@@ -45,6 +45,9 @@ The words of the Campaign's radio chatter (card space-game-campaign-chatter). Th
 | camp.chat.anomaly.1 | Something odd out there. |
 | camp.chat.anomaly.2 | Sensors show a ripple. |
 | camp.chat.anomaly.3 | Space is bending ahead. |
+| camp.chat.tender.1 | Tender on station. |
+| camp.chat.tender.2 | Supply ship is here. |
+| camp.chat.tender.3 | Tender is in. |
 | chatter.mode.on | Chatter on: the wing calls kills, hits and orders about every 3 seconds. |
 | chatter.mode.quiet | Chatter quiet: one call in 8 seconds, never over the computer or a warning. |
 | chatter.mode.off | Chatter off: the wing is silent. |

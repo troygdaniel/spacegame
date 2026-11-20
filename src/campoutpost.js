@@ -22,11 +22,17 @@ function campOutposts(level) {
   Object.keys(L.outposts).forEach(id => { const p = pl[id]; if (p && !p.hidden) out.push(campOutpostBase(L, id, pl)); });
   return out;
 }
+// what the carrier can dock at: the level's real outposts, and the supply ship (src/campsupply.js) while it is on station: a dock of its own kind, the same dock API
+function campDockables(C) {
+  const out = campOutposts(C.level), T = C.by && C.by.tender, K = typeof campSupplyRow === 'function' ? campSupplyRow(C) : null;
+  if (T && T.hp > 0 && K && C.supply && C.supply.state === 'on') out.push({ id: 'tender', kind: 'tender', name: uiText('camp.nav.tender'), place: uiText('camp.nav.tender'), x: T.x, y: T.y, r: K.r, range: K.range });
+  return out;
+}
 const campOutpostEdge = (C, o) => Math.max(0, Math.hypot(o.x - C.carrier.x, o.y - C.carrier.y) - o.r); // px from the carrier to the edge of the outpost's place
 const campOutpostHot = (C, o) => C.ships.some(u => u.team === 'alien' && u.hp > 0 && Math.hypot(u.x - o.x, u.y - o.y) <= CAMP.outpost.clear); // the dock's own rule (no alien within clear of the carrier) asked of the outpost: the carrier would arrive among them
 function campOutpostNear(C, safe) {
   let best = null;
-  campOutposts(C.level).forEach(o => { const d = campOutpostEdge(C, o); if (d <= o.range && (!best || d < best.d) && !(safe && campOutpostHot(C, o))) best = { o, d }; });
+  campDockables(C).forEach(o => { const d = campOutpostEdge(C, o); if (d <= o.range && (!best || d < best.d) && !(safe && campOutpostHot(C, o))) best = { o, d }; });
   return best;
 }
 // the HUD's line "U  dock at <outpost>": only when docking there is worth it now (the hull is hurt, there is ore for a ship, or the outpost buys ore and there is some), so a new player at the start of 1.1 is not sent to dock for nothing
@@ -38,7 +44,7 @@ function campDockHint(C) {
 }
 function campOutpostNearest(C, safe) {
   let best = null;
-  campOutposts(C.level).forEach(o => { const d = campOutpostEdge(C, o); if ((!best || d < best.d) && !(safe && campOutpostHot(C, o))) best = { o, d }; });
+  campDockables(C).forEach(o => { const d = campOutpostEdge(C, o); if ((!best || d < best.d) && !(safe && campOutpostHot(C, o))) best = { o, d }; });
   if (best) best.secs = typeof campNavEta === 'function' ? campNavEta(C, Math.hypot(best.o.x - C.carrier.x, best.o.y - C.carrier.y), true) : 0; // the flight on Fast, as the map says it
   return best;
 }
@@ -48,7 +54,7 @@ const campAboard = C => campOutposts(C.level).length === 0;
 // ---- docking ----
 function campDock(C, arg, dry) {
   if (C.docked) return campNo('docked');
-  const all = campOutposts(C.level); if (!all.length) return campNo('noposts');
+  const all = campDockables(C); if (!all.length) return campNo('noposts');
   const q = String(arg == null ? '' : arg).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\b(the|a|an|at|to|in)\b/g, ' ').replace(/\s+/g, ' ').trim();
   let o = null, d = 0;
   if (q) { // a named outpost: by its name or its place's ("luna", "lunar base")

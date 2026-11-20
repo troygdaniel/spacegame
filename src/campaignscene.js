@@ -20,6 +20,9 @@ const CAMP_LOOK = {
   patrol: campArtLook('patrol', 'patrol'), miner: campArtLook('miner', 'miner'), // the neutral ships: a pale police hull with a teal stripe, an industrial miner
   raider: { tex: 'raider', scale: 1 }, drone: { tex: 'drone', scale: 1 }, gunship: { tex: 'gunship', scale: 1 }, mother: { tex: 'reaver', scale: 2.6, tint: 0xc9a0ff }, tower: { tex: 'gunship', scale: 1.6, tint: 0xff9a3a }
 };
+// the supply ship and its guards (card space-game-campaign-supply-ship, behind CAMP.flags.supply): not kinds of CAMP_LOOK (the new ship look's table names every one of those), so their picture is borrowed: the tender a big tinted freighter, a guard a fighter
+const CAMP_LOOK_SUPPLY = { tender: { tex: 'freighter', scale: 3, tint: 0x9fe9ff }, guard: CAMP_LOOK.fighter };
+const campLookOf = kind => CAMP_LOOK[kind] || CAMP_LOOK_SUPPLY[kind] || CAMP_LOOK.drone;
 const CAMP_SHOT = { pirate: 0xffa83a, neutral: 0x7fe9ff, earth: 0x6dff9c }; // the colour of a pirate's shot (amber: not the aliens' red), of a neutral patrol's (cyan) and of the Earth side's (green: the cruiser's turrets and the three pilots; the wing's green of the Tab map, CAMPMAP.color.wing), as the textures 'shot-pirate', 'shot-neutral' and 'shot-earth' (campShotTextures); an alien's stays the game's red 'ebullet', and the Long Haul keeps its own 'bullet'
 function campShotTextures(scene) { // made once, 14 by 4 like the game's own bullet
   Object.keys(CAMP_SHOT).forEach(k => { const key = 'shot-' + k; if (scene.textures.exists(key)) return; const g = scene.make.graphics({ x: 0, y: 0, add: false }); g.fillStyle(CAMP_SHOT[k], 1); g.fillRect(0, 0, 14, 4); g.generateTexture(key, 14, 4); g.destroy(); });
@@ -266,7 +269,7 @@ class Campaign extends Phaser.Scene {
   }
   // docking: the ready room (src/camphubscene.js) opens over the battle, which is paused under it; its rows are the dock's (src/campdock.js). Undocking (Launch, Undock, Esc or T there) goes back to the flight
   openDock(id) {
-    const C = this.camp, o = C && typeof campOutposts === 'function' ? campOutposts(C.level).find(x => x.id === id) : null; if (!o || this.docked || !this.scene || !this.scene.launch) return;
+    const C = this.camp, o = C && typeof campOutposts === 'function' ? (typeof campDockables === 'function' ? campDockables(C) : campOutposts(C.level)).find(x => x.id === id) : null; if (!o || this.docked || !this.scene || !this.scene.launch) return; // campDockables: the outposts, and the supply ship while it is on station (src/campoutpost.js)
     this.docked = true; if (this.mp) campMapClose(this); if (typeof campPanelsClose === 'function') campPanelsClose(this);
     const d = { dock: id, camp: C, P: this.P, rows: CAMP_DOCK.rows.slice(), at: 'repair', station: { name: o.name }, onLaunch: h => this.undock(h), onLeave: h => this.undock(h) };
     this.scene.pause(); this.scene.launch('CampHub', d);
@@ -585,7 +588,7 @@ class Campaign extends Phaser.Scene {
 
   // the sprites follow the numbers: one per ship, one per shot, made when first seen and destroyed when the ship is gone
   texOf(kind) {
-    const look = CAMP_LOOK[kind] || CAMP_LOOK.drone;
+    const look = campLookOf(kind);
     const key = look.art ? campShipTexture(this, look.art) : look.model && typeof shipPreviewTexture === 'function' ? shipPreviewTexture(this, look.model) : look.tex;
     return this.textures.exists(key) ? key : 'ship';
   }
@@ -619,10 +622,10 @@ class Campaign extends Phaser.Scene {
     const C = this.camp, seen = {}, F = typeof slookFrame === 'function' ? slookFrame(this) : null; // F: the new ship look's state for this frame, asked once for all the ships (src/shiplookdraw.js)
     C.ships.forEach(u => {
       let sp = this.sp[u.id];
-      if (!sp) { const look = CAMP_LOOK[u.kind] || CAMP_LOOK.drone; sp = this.sp[u.id] = this.add.image(u.x, u.y, this.texOf(u.kind)).setScale(look.scale).setDepth(u.kind === 'carrier' ? 5 : u.team === 'earth' ? 4 : 3); if (look.tint) sp.setTint(look.tint); }
+      if (!sp) { const look = campLookOf(u.kind); sp = this.sp[u.id] = this.add.image(u.x, u.y, this.texOf(u.kind)).setScale(look.scale).setDepth(u.kind === 'carrier' ? 5 : u.team === 'earth' ? 4 : 3); if (look.tint) sp.setTint(look.tint); }
       sp.setPosition(u.x, u.y).setRotation(u.rot); seen[u.id] = true;
       if (typeof slookSync === 'function') slookSync(this, u, sp, F); // the new ship look (src/shiplookdraw.js): its texture and base scale while the switch is on, today's picture when it is off
-      if (typeof campZoomShipScale === 'function' && this.cameras && this.cameras.main && sp.width) { const look = CAMP_LOOK[u.kind] || CAMP_LOOK.drone, k = campZoomShipScale(this.cameras.main.zoom, typeof campZoomHull === 'function' ? campZoomHull(u.kind, sp.width * (sp._ls || look.scale)) : sp.width * (sp._ls || look.scale)); if (sp._k !== k) { sp._k = k; sp.setScale((sp._ls || look.scale) * k); } } // zoomed far out a ship is drawn no smaller than its least size (CAMPZOOM.view.leastSmall and leastBig, src/campzoom.js; the hull's length, campZoomHull)
+      if (typeof campZoomShipScale === 'function' && this.cameras && this.cameras.main && sp.width) { const look = campLookOf(u.kind), k = campZoomShipScale(this.cameras.main.zoom, typeof campZoomHull === 'function' ? campZoomHull(u.kind, sp.width * (sp._ls || look.scale)) : sp.width * (sp._ls || look.scale)); if (sp._k !== k) { sp._k = k; sp.setScale((sp._ls || look.scale) * k); } } // zoomed far out a ship is drawn no smaller than its least size (CAMPZOOM.view.leastSmall and leastBig, src/campzoom.js; the hull's length, campZoomHull)
       if (typeof look3dSync === 'function') look3dSync(this, u, sp, F); // ?look3d=1: Troy's own ships take the 3D-from-above look (src/look3dpaint.js); nothing without the address
     });
     Object.keys(this.sp).forEach(id => { if (!seen[id]) { this.sp[id].destroy(); delete this.sp[id]; } });

@@ -116,6 +116,7 @@ const CAMP_TUNE = {
     { id: 'autofire', kind: 'flag', group: 'systems', flag: 'autofire', when: 'now' },
     { id: 'laser', kind: 'flag', group: 'systems', flag: 'laser', when: 'now' },
     { id: 'hints', kind: 'flag', group: 'systems', flag: 'hints', when: 'now' },
+    { id: 'supply', kind: 'flag', group: 'systems', flag: 'supply', when: 'now' },     // card space-game-campaign-supply-ship: the call-in supply ship in other systems, OFF by default
     { id: 'pagedigit', kind: 'flag', group: 'systems', flag: 'pagedigit', when: 'now' } // card space-game-page-hud-3: the digit instead of the initial inside the page HUD's rings
   ],
   state: { over: {}, snap: null, loaded: false }

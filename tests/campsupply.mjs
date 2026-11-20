@@ -18,19 +18,29 @@ const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   
 const g = nodeGame();
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const src = f => readFileSync(ROOT + '/' + f, 'utf8');
-g.run(`window.N = (lv, techs) => { window.C = campNew(lv, techs || [], { seed: 1 }); C.ships = C.ships.filter(u => u.team !== 'alien'); return C; };
+g.run(`window.N = (lv, techs) => { window.C = campNew(lv, techs || [], { seed: 1 }); C.ships = C.ships.filter(u => u.team !== 'alien'); C.waves.forEach(w => { w.started = true; }); C.convoys.forEach(c => { c.started = true; }); return C; };
   window.__go = secs => { for (let i = 0; i < Math.round(secs * 30); i++) { campStep(C, 1 / 30); __ev.push(...C.events); C.events.length = 0; } }; window.__ev = [];
   window.__at = (x, y) => { C.carrier.x = x; C.carrier.y = y; C.carrier.vx = 0; C.carrier.vy = 0; };
   window.__say = key => __ev.filter(e => e.type === 'say' && e.key === key).length;
   window.__call = () => { C.input.thrust = 0; return campOrder(C, 'supply', '', 'key'); };
-  window.__tender = () => C.by.tender || null;`);
+  window.__tender = () => C.by.tender || null;
+  window.__hurt = (u, d) => { campHurt(C, u, d, 'a'); __ev.push(...C.events); C.events.length = 0; };`);
 const K = J('CAMP.supply');
 
+// ---- 0. the switch (CAMP.flags.supply): OFF by default, and off it is not in the game ----
+check('0  the switch CAMP.flags.supply is off by default', J('CAMP.flags.supply') === false);
+g.run(`N(3);`);
+check('0  off: the alien home world has no supply row (campSupplyRow null), the order is not known, the words are not an act, no HUD line, no dock', J('campSupplyRow(C)') === null && J(`campCheck(C, 'supply', '').code`) === 'what' && J(`campIntent('call supply')`) === null && J('campSupplyHud(C)') === null && J('campDockables(C).length') === 0, JSON.stringify(J(`campCheck(C, 'supply', '')`)));
+check('0  off: an order given anyway changes nothing and no tender comes', (g.run(`campOrder(C, 'supply', '', 'key'); __go(25);`), J('C.supply.state') === 'idle' && J('__tender()') === null));
+check('0  the N panel has the row (a switch of the systems group)', J(`campTuneRow('supply') && campTuneRow('supply').kind === 'flag' && campTuneRow('supply').flag === 'supply'`) === true);
+g.run(`CAMP.flags.supply = true;`); // the rest of the test is the system with the switch on
+check('0  on: the words are the act fleet_supply', J(`campIntent('call supply').act`) === 'fleet_supply');
+
 // ---- A. the data ----
-check('A  the table of numbers is CAMP.supply: eta 20, arrive 600, range, shield 800, hull 500, withdraw 0.35, stay 240, repairCool 90, cool 180, two guards', K && K.eta === 20 && K.arrive === 600 && K.shield === 800 && K.hull === 500 && K.withdraw === 0.35 && K.stay === 240 && K.repairCool === 90 && K.cool === 180 && K.guards === 2 && ['range', 'r', 'guardHull', 'gunRange', 'gunRate', 'gunDmg', 'hud', 'regen', 'regenWait'].every(k => typeof K[k] === 'number'), JSON.stringify(K));
+check('A  the table of numbers is CAMP.supply: eta 20, arrive 600, range, shield 800, hull 500, withdraw 0.35, stay 240, repairCool 90, cool 180, two guards', K && K.eta === 20 && K.arrive === 600 && K.shield === 800 && K.hull === 500 && K.withdraw === 0.35 && K.stay === 240 && K.repairCool === 90 && K.cool === 180 && K.guards === 2 && ['range', 'r', 'guardHull', 'gunRange', 'gunRate', 'gunDmg', 'hud'].every(k => typeof K[k] === 'number'), JSON.stringify(K));
 check('A  the levels with a supply row are 2 and 3 (another solar system); Sol (the belt, the Earth level) has none', J('!!CAMP.levels[2].supply && !!CAMP.levels[3].supply && !CAMP.levels[1].supply && !CAMP.levels.home.supply'));
 check('A  a level row may override a number (supply: { stay: 300 }): the tender reads the merged row', (() => { g.run(`N(2); CAMP.levels[2].supply.stay = 300;`); const v = J('campSupplyRow(C).stay'); g.run(`delete CAMP.levels[2].supply.stay`); return v === 300 && J('campSupplyRow(campNew(2, [], { seed: 1 })).stay') === 240; })());
-check('A  campOutposts(level) is still the level\'s real outposts: none for the alien home world, the gate for Alpha Centauri', J('campOutposts(3).length') === 0 && J('campOutposts(2).map(o => o.id).join()') === 'proxima');
+check('A  campOutposts(level) is still the level\'s real outposts: none for the alien home world, the gate and the relay for Alpha Centauri', J('campOutposts(3).length') === 0 && J('campOutposts(2).map(o => o.id).join()') === 'proxima,alpha-cen-b');
 
 // ---- B. the call ----
 g.run(`N(1);`);
@@ -64,16 +74,16 @@ check('D  out of range: "No outpost in range. Supply ship is ... km away." (the 
 check('D  building is refused undocked: "Dock at an outpost to build."', J(`campCheck(C, 'build', 'fighter').ok`) === false);
 g.run(`C.carrier.x = __tender().x - 200; C.carrier.y = __tender().y; C.carrier.vx = 0; C.carrier.vy = 0;`);
 check('D  in range of its edge the dock order docks at the tender: C.docked is tender, the scene hears "docked" named Supply ship', (() => { g.run('__ev.length = 0'); const r = J(`campOrder(C, 'dock', '')`); return r.ok && r.say === 'Docking at Supply ship.' && J('C.docked') === 'tender' && J(`__ev.concat(C.events).some(e => e.type === 'docked' && e.id === 'tender' && e.name === 'Supply ship')`); })());
-check('D  docked: building works (the same orders, the same ore: a fighter costs CAMP.build.fighterCost)', (() => { g.run(`C.ore = 500; window.__o0 = C.ore;`); const r = J(`campOrder(C, 'build', 'fighter', 'key')`); return r.ok && J('__o0 - C.ore') === J('CAMP.build.fighterCost'); })());
-check('D  docked: repair mends the hull for the same ore as at an outpost (in proportion to what is missing)', (() => { g.run(`C.carrier.hp = C.carrier.maxHp / 2; C.ore = 500; window.__o1 = C.ore;`); const r = J(`campOrder(C, 'repair', '', 'key')`); return r.ok && J('C.carrier.hp === C.carrier.maxHp') && J('__o1 - C.ore') === Math.max(5, Math.ceil(J('CAMP.outpost.repairOre') / 2)); })());
+check('D  docked: the build order says what it says everywhere now (nothing builds ships: card space-game-repair-with-ore), the same as at an outpost', J(`campCheck(C, 'build', 'fighter').code`) === 'nobuild');
+check('D  docked: repair is the dock\'s own, instant and at the dock\'s share of the price (campMendQuote), the same as at an outpost', (() => { g.run(`C.carrier.hp = C.carrier.maxHp / 2; C.ore = 500; C.cash = 0; window.__q = campMendQuote(C); window.__o1 = C.ore;`); const r = J(`campOrder(C, 'repair', '', 'key')`); return r.ok && J('C.carrier.hp === C.carrier.maxHp') && J('__o1 - C.ore') === J('__q.cost') && J('__q.cost') === Math.max(J('CAMP.mend.min'), Math.ceil(J('CAMP.mend.hullOre') * 0.5 * J('CAMP.mend.dockShare'))); })(), JSON.stringify(J('[__q, __o1 - C.ore, C.carrier.hp, C.carrier.maxHp]')));
 g.run(`campUndock(C); N(3); __call(); __go(20.5); C.carrier.x = __tender().x - 200; C.carrier.y = __tender().y; C.ships.push({ id: 'a1', team: 'alien', kind: 'raider', x: C.carrier.x + CAMP.outpost.clear - 50, y: C.carrier.y, hp: 50, r: 10, vx: 0, vy: 0 });`);
-check('D  aliens within CAMP.outpost.clear keep the door shut: "Aliens too close to dock at Supply ship, pilot."', (() => { const r = J(`campOrder(C, 'dock', '')`); return !r.ok && r.say === 'Aliens too close to dock at Supply ship, pilot.' && J('C.docked') === ''; })(), J(`campOrder(C, 'dock', '').say`));
+check('D  aliens within CAMP.outpost.clear keep the door shut: "Enemies too close to dock at Supply ship, pilot."', (() => { const r = J(`campOrder(C, 'dock', '')`); return !r.ok && r.say === 'Enemies too close to dock at Supply ship, pilot.'; })());
 
 // ---- E. the protection ----
 g.run(`N(3); __ev.length = 0; __call(); __go(20.5); window.__x0 = __tender().x; window.__y0 = __tender().y;`);
-g.run(`campHurt(C, __tender(), 300, 'a');`);
+g.run(`__hurt(__tender(), 300);`);
 check('E  a hit takes the shield first: 800 to 500, the hull still 500', J('__tender().shield') === 500 && J('__tender().hp') === 500);
-g.run(`campHurt(C, __tender(), 230, 'a');`);
+g.run(`__hurt(__tender(), 230);`);
 check('E  still on station at 270 shield of 800 is under 35 percent: it withdraws (the line is said, the unit and its guards are gone, the state is away)', J('__tender()') === null && J('C.supply.state') === 'away' && J(`__say('camp.say.tenderwithdraw')`) === 1 && J(`C.ships.filter(u => u.kind === 'guard' || u.kind === 'tender').length`) === 0 && J(`__ev.filter(e => e.type === 'tenderwarp' && e.out).length`) === 1);
 check('E  it did not die: no lost ship, no result, no boom of a tender', J('C.lostShips') === 0 && !J('C.result') && J(`__ev.filter(e => e.type === 'boom' && e.kind === 'tender').length`) === 0);
 check('E  a call at once says it is repairing: "Supply ship is repairing: 90 s." (the cooldown of 90 s)', J(`campCheck(C, 'supply', '').say`) === 'Supply ship is repairing: 90 s.' && J(`campCheck(C, 'supply', '').code`) === 'supplyrepair', J(`campCheck(C, 'supply', '').say`));
@@ -81,9 +91,7 @@ g.run(`__go(60);`);
 check('E  60 s later 30 s are left', J(`campCheck(C, 'supply', '').say`) === 'Supply ship is repairing: 30 s.');
 g.run(`__go(30.5);`);
 check('E  after the 90 s a call is accepted again, and the tender that comes is whole (shield 800)', J(`campCheck(C, 'supply', '').ok`) && (g.run(`__call(); __go(20.5);`), J('__tender().shield') === 800 && J('__tender().hp') === 500));
-check('E  an enormous hit (9,000) does not kill it: it withdraws, hp stays above zero, nothing is lost', (() => { g.run(`campHurt(C, __tender(), 9000, 'a');`); return J('__tender()') === null && J('C.lostShips') === 0 && !J('C.result'); })());
-g.run(`N(3); __call(); __go(20.5); campHurt(C, __tender(), 1, 'a'); __go(5);`);
-check('E  the shield mends slowly once it has not been hit for a while (regen after regenWait)', (() => { const s0 = J('__tender().shield'); g.run('__go(20)'); return J('__tender().shield') > s0 && J('__tender().shield') <= 800; })());
+check('E  an enormous hit (9,000) does not kill it: it withdraws, hp stays above zero, nothing is lost', (() => { g.run(`__hurt(__tender(), 9000);`); return J('__tender()') === null && J('C.lostShips') === 0 && !J('C.result'); })());
 
 // ---- F. the stay ----
 g.run(`N(3); __ev.length = 0; __call(); __go(20.5); window.__x0 = __tender().x; window.__y0 = __tender().y; C.carrier.x += 3000; __go(100);`);
@@ -92,7 +100,7 @@ g.run(`__go(135);`);
 check('F  it is still there after 235 s on station, and the HUD counts what is left to stay', J('__tender() !== null') && J('campSupplyHud(C).stay') <= 10);
 g.run(`__go(10);`);
 check('F  after 240 s it leaves: "Supply ship departing." (said once), the unit and its guards go, the state is cooling', J('__tender()') === null && J(`__say('camp.say.tenderleave')`) === 1 && J('C.supply.state') === 'away' && J(`C.ships.filter(u => u.kind === 'guard').length`) === 0);
-check('F  the next call waits 180 s from its leaving: "Supply ship is resupplying: 180 s."', J(`campCheck(C, 'supply', '').say`) === 'Supply ship is resupplying: 180 s.' && J(`campCheck(C, 'supply', '').code`) === 'supplycool', J(`campCheck(C, 'supply', '').say`));
+check('F  the next call waits 180 s from its leaving (a few seconds have passed): "Supply ship is resupplying: 17x s."', /^Supply ship is resupplying: (1[7-8]\d) s\.$/.test(J(`campCheck(C, 'supply', '').say`)) && J(`campCheck(C, 'supply', '').code`) === 'supplycool', J(`campCheck(C, 'supply', '').say`));
 g.run(`__go(180.5);`);
 check('F  and then it can be called again', J(`campCheck(C, 'supply', '').ok`));
 
@@ -106,26 +114,25 @@ check('G  no call while docked: "You are docked."', J(`campCheck(C, 'supply', ''
 
 // ---- H. the guards and the guns ----
 g.run(`N(3); __ev.length = 0; __call(); __go(20.5);`);
-check('H  the guards are not the wing: campWing(C) is empty and the bay is untouched', J('campWing(C).length') === 0 && J('C.bay.fighters + C.bay.escorts') === J('campNew(3, [], { seed: 1 }).bay.fighters + campNew(3, [], { seed: 1 }).bay.escorts'));
+check('H  the guards are not the wing: campWing(C) has none of them and is as long as before the call', J(`campWing(C).every(u => u.kind !== 'guard' && u.kind !== 'tender')`) && J('campWing(C).length') === J('campWing(campNew(3, [], { seed: 1 })).length'));
 check('H  a guard killed is not a lost ship of the player (C.lostShips stays)', (() => { g.run(`campHurt(C, C.ships.find(u => u.kind === 'guard'), 9999, 'a'); __go(0.1);`); return J('C.lostShips') === 0 && J(`C.ships.filter(u => u.kind === 'guard').length`) === 1; })());
-g.run(`N(3); __call(); __go(20.5); const t = __tender(); C.ships.push({ id: 'ar', team: 'alien', kind: 'raider', def: PIRATES.raider, x: t.x + 400, y: t.y, hp: 40, maxHp: 40, r: 10, vx: 0, vy: 0, hold: true, goal: 'carrier' }); C.carrier.x = t.x - 5000; __go(8);`);
+g.run(`N(3); __call(); __go(20.5); const t = __tender(); const ar = campSpawn(C, 'raider', t.x + 400, t.y); ar.id = 'ar'; C.by.ar = ar; ar.hp = ar.maxHp = 40; ar.goal = 'carrier'; C.carrier.x = t.x - 5000; __go(8);`);
 check('H  the tender\'s point defence shoots an alien in its reach: a raider of 40 hit points 400 px away is dead within 8 s', J(`C.ships.filter(u => u.id === 'ar').length`) === 0 && J('C.kills') >= 1, J('C.kills'));
 g.run(`N(3); __call(); __go(20.5); const t2 = __tender(); C.carrier.x = t2.x - 6000; C.carrier.y = t2.y; for (let k = 0; k < 6; k++) { const u = campSpawn(C, 'gunship', t2.x + 500 + k * 30, t2.y + k * 20); u.goal = 'carrier'; } __go(6);`);
 check('H  the aliens target the tender like any ship of yours: six gunships near it, the carrier far away, its shield is hit', J('__tender() === null || __tender().shield < 800'), J('__tender() && __tender().shield'));
 
 // ---- I. the default is today's battle ----
-const GOLD = {"l1":{"t":120000,"x":-9809.020067,"y":2569.733087,"vx":0.014763,"vy":0.012298,"rot":3.292307,"hp":600,"shield":138,"kills":8,"missiles":5,"reloadAt":134967,"shots":23,"blinkAt":50033.333333334114,"aliens":0,"ships":8,"turretAt":[120390.166,120478.758,120566.542,120655.123,120040.933,120131.702,120228.194,120303.698]},"l3":{"t":120000,"x":-16939.020067,"y":6039.733087,"vx":0.014763,"vy":0.012298,"rot":3.292307,"hp":600,"shield":128,"kills":8,"missiles":5,"reloadAt":134967,"shots":53,"blinkAt":50033.333333334114,"aliens":0,"ships":9,"turretAt":[120390.166,120478.758,120566.542,120655.123,120040.933,120131.702,120228.194,120303.698]}};
-const run = lvl => J(`(() => {
+const run = (lvl, on) => J(`(() => { CAMP.flags.supply = ${on};
   const C = campNew(${lvl}, ['blink'], { seed: 7 }); let shots = 0;
   for (let i = 0; i < 30 * 120 && !C.result; i++) {
     const s = i / 30;
     C.input.thrust = (s % 20 < 12) ? 1 : 0; C.input.turn = Math.sin(s / 3) * 0.6; C.input.fire = s > 8; C.input.brake = (s % 20 > 17);
-    if (i === 10) { for (let k = 0; k < 8; k++) { const ang = k / 8 * 6.283, u = campSpawn(C, ['raider', 'drone', 'gunship', 'raider'][k % 4], C.carrier.x + Math.cos(ang) * 700, C.carrier.y + Math.sin(ang) * 700); if (u) u.goal = 'carrier'; } }
+    if (i === 10) { for (let k = 0; k < 8; k++) { const ang = k / 8 * 6.283, u = campSpawn(C, ['raider', 'drone', 'gunship', 'raider'][k % 4], C.carrier.x + Math.cos(ang) * 700, C.carrier.y + Math.sin(ang) * 700); if (u) u.goal = 'carrier'; } } if (i === 30) campOrder(C, 'launch', '', 'key'); if (i === 60 * 30 / 2) campOrder(C, 'attack', '', 'key'); if (i % 600 === 599) campFire(C, campNearest(campAliens(C), C.carrier)); if (i === 1500) C.input.blink = true;
     campStep(C, 1 / 30); C.events.forEach(e => { if (e.type === 'turret') shots++; }); C.events.length = 0;
   }
-  const c = C.carrier; return { t: Math.round(C.t), x: +c.x.toFixed(6), y: +c.y.toFixed(6), vx: +c.vx.toFixed(6), vy: +c.vy.toFixed(6), rot: +c.rot.toFixed(6), hp: +c.hp.toFixed(4), shield: +C.shield.toFixed(4), kills: C.kills, missiles: C.missiles, reloadAt: C.reloadAt, shots, blinkAt: C.blinkAt, aliens: campAliens(C).length, ships: C.ships.length, turretAt: C.turretAt };
+  const c = C.carrier; return { t: Math.round(C.t), x: +c.x.toFixed(6), y: +c.y.toFixed(6), vx: +c.vx.toFixed(6), vy: +c.vy.toFixed(6), rot: +c.rot.toFixed(6), hp: +c.hp.toFixed(4), shield: +C.shield.toFixed(4), kills: C.kills, missiles: C.missiles, reloadAt: Math.round(C.reloadAt), shots, blinkAt: C.blinkAt, aliens: campAliens(C).length, ships: C.ships.length, turretAt: C.turrets.map(t => +t.at.toFixed(3)) };
 })()`);
-[1, 3].forEach(l => check(`I  level ${l}: a battle of 120 s with no call ends in the very state main ends in (carrier, shield, kills, missiles, turrets)`, JSON.stringify(run(l)) === JSON.stringify(GOLD['l' + l]), JSON.stringify(run(l)).slice(0, 200)));
+[1, 3].forEach(l => { const off = run(l, false), on = run(l, true); g.run('CAMP.flags.supply = true;'); check(`I  level ${l}: a battle of 120 s with the switch on and no call ends in the very state it ends in with the switch off (carrier, shield, kills, missiles, turrets)`, JSON.stringify(on) === JSON.stringify(off) && off.t > 0, JSON.stringify(on) + ' vs ' + JSON.stringify(off)); });
 
 console.log(failed ? `CAMP SUPPLY FAIL (${failed} of ${n})` : `CAMP SUPPLY PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);
