@@ -113,6 +113,17 @@ function campPanelRepeat(P, C, now) {
   }
   return null;
 }
+// THE DIGITS OF A MISSION (card space-game-q-lines-to-numbers): the number key of each row of the cruiser's list as THIS mission has it (the list leaves out the rows a mission cannot use: the dock where there is no outpost, the mine row where nobody mines), from the list itself, for the lines that name a row
+// before the mission is flown (the briefing's steps and key box). { digitgoal: '1', digittarget: '2', digitdock: '3', ... }: only the rows that are one of the bare digits (CAMP_PANELS.bare.most); a row that is not in this mission's list has no entry. The answer is kept per mission (a campaign is made once to read the list).
+const CAMP_MISSION_DIGITS = {};
+function campMissionDigits(level, i) {
+  const key = level + '.' + (i | 0); if (CAMP_MISSION_DIGITS[key]) return CAMP_MISSION_DIGITS[key];
+  const out = {}; try {
+    const C = typeof campNew === 'function' ? campNew(level, [], { seed: 1, mission: i | 0 }) : null, most = CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9;
+    if (C) campPanelList(C, 'cruiser').forEach((r, k) => { if (k < most) out['digit' + r.id] = String(k + 1); });
+  } catch (e) { /* a mission that cannot be made names no digits */ }
+  return (CAMP_MISSION_DIGITS[key] = out);
+}
 // the order a list just gave, remembered for Q (a row that is an order: not a pick of who or of a friend; item: the candidate it was given at)
 function campPanelNote(P, row, item) { if (P && row && !row.who && !row.fri && !row.open) P.last = { via: 'row', row: row.id, item: item || null }; }
 function campPanelKey(P, C, code, now) {

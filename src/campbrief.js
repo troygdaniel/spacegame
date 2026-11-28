@@ -93,7 +93,7 @@ function campBriefRoute(Y) {
 // ---- the words: the walkthrough is data ----
 function campBriefWalk(level, i) {
   const steps = [];
-  for (let k = 1; k <= CAMPBRIEF.walkMax; k++) { const key = 'camp.bf.' + level + '.' + (i + 1) + '.w' + k; if (!Object.prototype.hasOwnProperty.call(UI_TEXT, key)) break; steps.push(uiText(key, typeof campBeatKeys === 'function' ? campBeatKeys() : {})); } // (the keys of the panels and the map come from the key table: src/campbeats.js)
+  for (let k = 1; k <= CAMPBRIEF.walkMax; k++) { const key = 'camp.bf.' + level + '.' + (i + 1) + '.w' + k; if (!Object.prototype.hasOwnProperty.call(UI_TEXT, key)) break; steps.push(uiText(key, Object.assign({}, typeof campBeatKeys === 'function' ? campBeatKeys() : {}, typeof campMissionDigits === 'function' ? campMissionDigits(level, i) : {}))); } // (the keys of the panels and the map come from the key table: src/campbeats.js)
   return steps.length ? { steps, data: true } : { steps: [uiText('camp.bf.nowalk')], data: false };
 }
 const CAMPBRIEF_ORDER = ['skiff', 'cutter', 'brute', 'tboat', 'lancer', 'pirateleader', 'raider', 'drone', 'gunship', 'guard', 'tower', 'mother'];
@@ -193,7 +193,7 @@ const CAMPBRIEF_KEYS = {
   get fly() { return [CAMP_KEYS.fly.k]; }, get fire() { return [CAMP_KEYS.fire.k]; }, get map() { return [CAMP_KEYS.map.k]; }, get zoom() { return [CAMP_KEYS.zoomout.k, CAMP_KEYS.zoomin.k]; }, // the keys of the table (CAMP_KEYS in src/data_controls.js), read when asked
   get missile() { return [CAMP_KEYS.missile.k]; },
   get attack() { return [CAMP_KEYS.order.k]; }, get escort() { return [CAMP_KEYS.order.k]; }, get mine() { return [CAMP_KEYS.who.k, CAMP_KEYS.friendlies.k]; }, /* mining (card space-game-orders-f5-q-cruiser-only): W a pilot, E a rock field, then Enter (the words say it): the keys of the table */ // an order of a list: the key of the list it is in (Q, or a part's own: E fighters, R escorts), read from the key table when asked (a remap is one change there)
-  get dock() { return campKeyCaps(campKeyVia('dock').id); }, get shield() { return campKeyCaps(campKeyVia('emergency').id); } // the cruiser list's key, S; the power list is deleted, so the line is left out
+  get dock() { const d = typeof campKeyVar === 'function' ? campKeyVar('digitdock') : ''; return d ? [d] : []; }, get shield() { const d = typeof campKeyVar === 'function' ? campKeyVar('digitemergency') : ''; return d ? [d] : []; } // the number key of the row, as the table stands (card space-game-q-lines-to-numbers: Dock and Emergency shields are rows of the cruiser list, given by their number); campBriefKeys says the number THIS mission's list has them at
 };
 function campBriefKeys(level, i) {
   const L = campMissionRow(level, i); if (!L) return [];
@@ -205,8 +205,9 @@ function campBriefKeys(level, i) {
   if (bonus.indexOf('ore') >= 0 || kinds.indexOf('ore') >= 0) add('mine'); // the rim run's mining mission asks for ore as its goal (card space-game-night-hunt-l2-l3: its keys box did not list the mine row, and a pilot who never sends the wing to mine cannot win it)
   if (kinds.indexOf('cashin') >= 0) add('dock'); // and the ore is sold at the Works: docked
   if (bonus.indexOf('hull') >= 0) add('shield');
-  return ids.filter(id => CAMPBRIEF_KEYS[id].length).slice(0, CAMPBRIEF.keysMax - 1).concat('zoom').map(id => // a row with no key to show is left out (Emergency shields is a row of the cruiser list now: it has S)
-     ({ id, k: CAMPBRIEF_KEYS[id], text: uiText('camp.bf.key.' + id) }));
+  const dg = typeof campMissionDigits === 'function' ? campMissionDigits(level, i) : {}, caps = id => id === 'dock' ? (dg.digitdock ? [dg.digitdock] : []) : id === 'shield' ? (dg.digitemergency ? [dg.digitemergency] : []) : CAMPBRIEF_KEYS[id]; // Dock and Emergency shields are the cruiser list's rows, given by their number (card space-game-q-lines-to-numbers), the number THIS mission's list has them at
+  return ids.filter(id => caps(id).length).slice(0, CAMPBRIEF.keysMax - 1).concat('zoom').map(id => // a row with no key to show is left out (a mission whose list has no such row)
+     ({ id, k: caps(id), text: uiText('camp.bf.key.' + id) }));
 }
 
 // ---- where and why: the story line ----
