@@ -1,0 +1,113 @@
+// ---------- The 3D-from-above look for Troy's own ships: the pure half (card space-game-look3d-build; PROMPT 24, the cloud's mock-ups docs/look3d-mockups.html; Troy picked fighter A, the Lance, and cruiser A, the Sloop, 28 Nov 2026) ----------
+// The camera stays straight above. The ships are still flat drawings, but they are lit, they roll when they turn, they cast a soft shadow, and their engines and flaps move. Only YOUR ships (the cruiser and the three
+// pilots' fighters, in the commander's view and flown with C); the enemies come in a later round. All of it is behind the address ?look3d=1: without it nothing in this file does anything (every function asks lookOn
+// first or is a table), the Campaign draws what it drew, and every test that has no address sees today's look. The drawing is src/look3dpaint.js (the cloud's painter, ported); the scene's hook is look3dSync there.
+// This file is the SWITCH, the DESIGNS (the mock's tables, in units of the hull's length, nose at +x), and the maths of the look: what a ship is doing (its turn, its thrust, how high it is) as numbers. Pure, no Phaser:
+// tests/look3d.mjs runs it in plain Node.
+//   look3dOn()                is the look on now: ?look3d=1 (the value 1, true or on; the last one in the address counts), or a test's look3dSet(true)    look3dAddr(s)   what an address says (s: a search string, else the page's own)
+//   look3dSet(on)             the tests' and the tools' way: true or false whatever the address says, null gives it back to the address
+//   L3D.designs               { carrier: the Sloop, fighter: the Lance }: { name, seed, w (half width, for the light band), big, parts, canopy | bridge, engines, flaps, lines, deck }
+//   look3dDesign(kind)        the design of a kind ('carrier', 'fighter'), or null (every other ship keeps its look)       look3dOwn(u)   is the unit one of Troy's: team earth, a carrier or a fighter
+//   look3dStep(st, v, dt)     PURE: one frame of a ship's state st { rot, turn, roll, thrust, ... } for what the sim says v { rot, turnMax, speed, vmax, push (0..1, the stick's thrust, null: from the speed), steer (-1..1, the stick's turn,
+//                             null: from the nose's own turning), boost }, dt ms: the turn eases toward its share of the ship's own best turn, the roll is the turn times L3D.rollMax, the thrust eases to the stick or the speed
+//   look3dBox(kind)           the canvas a ship is drawn in, in units of the hull's length: { x0, x1, y0, y1 }: the hull, the longest exhaust, the bend of a hard turn and the shadow
+//   look3dSize(kind, bakeL)   the canvas in px for a hull bakeL px long: { w, h, px, py (where the middle of the hull is in it), L }; look3dBakeL(kind) is bakeL (L3D.bake x the sim's own length)
+//   look3dAlt(v)              how high a fighter is above the deck, 0..1 (the shadow's distance and the picture's size): climbing for L3D.alt.climb ms after it leaves, and coming down over the last L3D.alt.land px of a landing
+//   look3dShadow(rot, alt, L, big)  the soft shadow's offset in the ship's frame (the light is fixed on the screen: up and to the left), its blur and its darkness
+//   look3dMouth()             where a fighter leaves: the berth nearest the bow, on the centre line, in px from the cruiser's centre (the sim's mouth while the look is on); look3dMounts()  the eight turrets' places on the Sloop's slim hull
+//   look3dBerths(n)           the berths a cruiser has fighters in: [[x, y]] in units of the hull's length, the stern's first, the bow's last (so the bow's is the one that leaves first)
+const L3D = {
+  addr: 'look3d',                                          // the address's name for the switch: ?look3d=1 is on
+  memo: { s: null, v: false },                             // the page's address, read again only when it changed (the switch is asked many times a frame)
+  forced: null,                                            // look3dSet: true or false whatever the address says; null: the address
+  C: { metal: '#aebfd3', metalDk: '#7f90a6', deck: '#5c6b80', glass: '#132235', glow: '#6fd6ff', mine: '#cfe6ff', stripe: '#6fd6ff', dark: '#0b1220' }, // the mock's colour table (the Campaign's own: yours is pale blue metal with a blue engine glow; no pink, amber or gold)
+  rollMax: 0.7,                                            // rad: how far a ship rolls at its hardest turn (the mock's banking left is 0.62)
+  ease: { turn: 0.012, thrust: 0.01 },                     // per ms: the turn's and the thrust's ease (about 90% of the way in 190 ms and 230 ms)
+  idle: 0.15,                                              // the thrust of a ship at rest (the mock's)
+  alt: { climb: 900, land: 80, start: 2500 },              // ms a launched fighter takes to climb off the deck; px over which a landing fighter comes down (from dockAt + this); a ship seen before this many ms of mission clock was out at the start, so it is already up
+  bake: { carrier: 3, fighter: 4 },                        // times the sim's own length the picture is painted at: the cruiser's hull is then 294 px long in her picture, a fighter's 88, so both stay sharp up to the closest zoom (a flown fighter is shown 3 times closer)
+  light: [-0.7, -1],                                       // where the light comes from on the screen (the shadow falls the other way: down and to the right, as in the mock: x 0.7, y 1)
+  designs: null                                            // below
+};
+L3D.designs = {
+  fighter: { name: 'Lance', seed: 11, w: 0.3, big: 0,       // A: twin engine pods set out on the wing roots, a needle nose with two small canards, short swept wings, one stripe on the right wing
+    parts: [
+      { p: [[.02, .07], [-.16, .3], [-.27, .3], [-.25, .075]], c: L3D.C.metalDk, h: .2 },
+      { p: [[.25, .04], [.16, .14], [.11, .14], [.13, .05]], c: L3D.C.metalDk, h: .25 },
+      { p: [[-.06, .085], [-.1, .152], [-.43, .152], [-.47, .118], [-.43, .082]], c: L3D.C.metal, h: .45 },
+      { p: [[.5, 0], [.34, .032], [.1, .058], [-.1, .074], [-.3, .068], [-.37, .04], [-.37, 0]], c: L3D.C.metal, h: .55 },
+      { p: [[-.08, .19], [-.105, .226], [-.235, .226], [-.215, .19]], c: L3D.C.stripe, h: .22, one: 1, flat: 1 }
+    ],
+    canopy: [.13, 0, .075, .027], engines: [[-.47, .118, .034]], flaps: [[-.255, .1, -.27, .285]],
+    lines: [[.3, .02, .1, .04], [-.1, .0, -.1, .07], [-.2, .09, -.2, .15], [-.3, .09, -.3, .15], [-.1, .12, -.2, .26]] },
+  carrier: { name: 'Sloop', seed: 5, w: 0.15, big: 1,       // A: one slim hull that tapers to a fine bow, the flight deck down the middle with three berths in a row and a clear run off the bow, the raised bridge aft, two small swept fins
+    parts: [
+      { p: [[-.3, .066], [-.4, .112], [-.455, .112], [-.42, .06]], c: L3D.C.metalDk, h: .15 },
+      { p: [[.5, 0], [.44, .012], [.3, .036], [.05, .062], [-.25, .07], [-.42, .058], [-.5, .036], [-.5, 0]], c: L3D.C.metal, h: .4, s: 1 },
+      { p: [[.3, 0], [.3, .03], [-.27, .036], [-.27, 0]], c: L3D.C.deck, h: .45, flat: 1 },
+      { p: [[-.29, 0], [-.3, .034], [-.43, .03], [-.455, 0]], c: L3D.C.mine, h: 1 }
+    ],
+    deck: { x0: -.25, x1: .28, y: 0, spots: [[-.19, 0], [-.04, 0], [.11, 0]], rot: 0 }, bridge: [-.37, 0, .045, .014], engines: [[-.5, .022, .016]], flaps: [],
+    lines: [[.36, .0, .36, .024], [.05, .034, .05, .062], [-.2, .038, -.2, .07], [.47, .0, .3, .0]] }
+};
+const L3D_FIGHTER_BERTH = 0.085; // a parked fighter's length as a share of the cruiser's (the mock's: three of them fit the deck's berths)
+
+function look3dAddr(search) {
+  try {
+    const own = typeof search !== 'string', s = own ? (typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '') : search, M = L3D.memo;
+    if (own && M.s === s) return M.v;
+    let v = false;
+    s.replace(/^[?#]/, '').split('&').forEach(p => { const eq = p.indexOf('='), k = (eq < 0 ? p : p.slice(0, eq)).trim().toLowerCase(); if (k === L3D.addr) { const x = eq < 0 ? '1' : p.slice(eq + 1).trim().toLowerCase(); v = x === '1' || x === 'true' || x === 'on'; } }); // (a bare ?look3d is on; the last one counts)
+    if (own) { M.s = s; M.v = v; }
+    return v;
+  } catch (e) { return false; } // an address nobody can read is today's look
+}
+function look3dSet(on) { L3D.forced = on === null || on === undefined ? null : !!on; return look3dOn(); }
+function look3dOn() { return L3D.forced !== null ? L3D.forced : look3dAddr(); }
+const look3dDesign = kind => L3D.designs[kind] || null;
+const look3dOwn = u => !!u && u.team === 'earth' && (u.kind === 'carrier' || u.kind === 'fighter');
+
+const look3dClamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+const look3dWrap = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; }; // an angle in -PI..PI
+function look3dStep(st, v, dt) { // one frame of a ship's state: what it is doing, as numbers (see the header)
+  dt = dt > 0 ? Math.min(dt, 250) : 16.7;
+  const first = st.rot === undefined || st.rot === null;
+  const rate = first ? 0 : look3dWrap(v.rot - st.rot) / (dt / 1000), best = Math.max(0.5, +v.turnMax || 2.2); // rad/s the nose turns now, against the ship's own best
+  const share = v.steer !== null && v.steer !== undefined ? look3dClamp(+v.steer || 0, -1, 1) : look3dClamp(rate / best, -1, 1);
+  const kt = 1 - Math.exp(-dt * L3D.ease.turn), kh = 1 - Math.exp(-dt * L3D.ease.thrust);
+  st.turn = (st.turn || 0) + (share - (st.turn || 0)) * kt;
+  st.roll = st.turn * L3D.rollMax;
+  const want = v.push !== null && v.push !== undefined ? look3dClamp(+v.push || 0, 0, 1) : look3dClamp((+v.speed || 0) / Math.max(1, +v.vmax || 1), 0, 1);
+  const goal = look3dClamp(L3D.idle + (1 - L3D.idle) * want * (v.boost ? 1 : 0.85) , 0, 1);
+  st.thrust = (st.thrust === undefined ? goal : st.thrust) + (goal - (st.thrust === undefined ? goal : st.thrust)) * kh;
+  st.rot = v.rot;
+  return st;
+}
+// the canvas a ship is painted in: from the nose to the longest exhaust behind, the width of the wings and the bend of a hard turn, with the shadow's reach (units of the hull's length)
+function look3dBox(kind) {
+  if (kind === 'carrier') return { x0: -1.28, x1: 0.62, y0: -0.46, y1: 0.46 };   // the exhaust of a cruiser is half a fighter's (the mock's big: 0.5), so its trail ends about 0.7 hull astern
+  return { x0: -1.95, x1: 0.62, y0: -1.0, y1: 1.0 };                          // a fighter's at full thrust ends about 1.4 hulls astern and bends nearly one hull to the side in a hard turn
+}
+function look3dBakeL(kind) { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[kind] : null; return Math.round((t && t.len > 0 ? t.len : kind === 'carrier' ? 98 : 22) * (L3D.bake[kind] || 3)); }
+function look3dSize(kind, bakeL) {
+  const L = bakeL > 0 ? bakeL : look3dBakeL(kind), b = look3dBox(kind);
+  return { w: Math.ceil((b.x1 - b.x0) * L), h: Math.ceil((b.y1 - b.y0) * L), px: -b.x0 * L, py: -b.y0 * L, L };
+}
+// how high a fighter is, 0 on the deck and 1 in flight: the shadow's distance and the picture's size (the mock's alt)
+function look3dAlt(v) { // v: { age (ms since it left the deck, null: it was out at the start), dist (px from the cruiser's centre, null: no cruiser), dock (CAMP.bay.dockAt), recall (it is flying home) }
+  const K = L3D.alt; let up = 1, down = 1;
+  if (v.age !== null && v.age !== undefined) { const s = look3dClamp(v.age / K.climb, 0, 1); up = s * s * (3 - 2 * s); }
+  if (v.recall && v.dist !== null && v.dist !== undefined) { const s = look3dClamp((v.dist - (v.dock || 63)) / K.land, 0, 1); down = s * s * (3 - 2 * s); }
+  return Math.min(up, down);
+}
+// the shadow: the light is fixed on the screen, so in the ship's own frame (the canvas turns with the ship) its offset is turned back by the ship's heading. Farther from the deck the shadow is farther, softer and lighter
+function look3dShadow(rot, alt, L, big) {
+  const off = (big ? 5 : 3) + (big ? 10 : 16) * alt * (L / 120 + 0.6), dx = off * 0.7, dy = off, c = Math.cos(-rot), s = Math.sin(-rot);
+  return { x: dx * c - dy * s, y: dx * s + dy * c, blur: Math.max(2, L * (0.03 + 0.05 * alt)), alpha: 0.55 - 0.2 * alt, off };
+}
+// where a fighter leaves, and the turrets: on the Sloop's slim hull (the old pods are gone). px from the cruiser's centre in her frame (x along the nose, y to the side); the carrier's drawn length is CAMP.size.carrier.len
+function look3dLen() { return typeof CAMP === 'object' && CAMP.size && CAMP.size.carrier ? CAMP.size.carrier.len : 98; }
+function look3dMouth() { const D = L3D.designs.carrier.deck, L = look3dLen(); return [D.spots[2][0] * L, 0]; }
+const L3D_MOUNTS = [[.306, -.026], [.306, .026], [.1, -.046], [.1, .046], [-.08, -.05], [-.08, .05], [-.265, -.056], [-.265, .056]]; // in units of the hull's length: along the hull's sides where it is wide enough (the old table's eight, brought in from the pods to the Sloop's edge)
+function look3dMounts() { const L = look3dLen(); return L3D_MOUNTS.map(m => [Math.round(m[0] * L * 10) / 10, Math.round(m[1] * L * 10) / 10]); }
+function look3dBerths(n) { return L3D.designs.carrier.deck.spots.slice(0, Math.max(0, Math.min(3, n | 0))).map(s => s.slice()); }
