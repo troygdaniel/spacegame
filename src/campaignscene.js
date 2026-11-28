@@ -122,6 +122,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campCruiserHudMake === 'function') Object.assign(this.hud, campCruiserHudMake(this, uiFont)); // the cruiser's status at the top left, over the Q CRUISER title: SHIELD and HULL bars and the ORE line (src/campcruiserhud.js; card space-game-layout-cruiser): five texts in the HUD, so a result card hides them with the rest
     this.powerKey = this.camp.power.base.join(); // the setting as it was saved: a change of it is saved when it is made (update)
     this.hud.repair = mid(80, 14, '#9fe9ff'); // the fighters being mended in the bay (card space-game-fighter-repair): "REPAIR 2  7 s"
+    this.chx = typeof chatxNew === 'function' ? chatxNew() : null; // the characters' exchanges (src/campxchat.js): a fresh pool every mission; they do nothing without ?chatter=1
     this.radio = chatterNew(); this.orderSeen = Object.assign({}, this.camp.orders); this.chatUntil = 0; // the wing's radio (src/campchatter.js): its state, the orders seen so far, when its line goes
     this.hud.chat = this.add.text(CAMP.corner.edge - CAMP.corner.ink, H - CAMP.corner.radio, '', uiFont(15, '#ffd37a', { stroke: '#02060d', strokeThickness: 3, wordWrap: { width: 330 } })).setOrigin(0, 1).setScrollFactor(0).setDepth(101).setAlpha(0); // bottom left, above the key line and growing upward (placed each frame by chatterSpot, src/campchatter.js: it was drawn over the corner's title, card space-game-talk-over-fleet-corner)
     this.input.keyboard.on('keydown', e => this.onKey(e));
@@ -492,9 +493,12 @@ class Campaign extends Phaser.Scene {
       const now = performance.now(); // the wing's radio: the orders carried out since the last look make a call; the call that is due is said when nothing else is (src/campchatter.js)
       chatterOrderDiff(this.orderSeen, C.orders).forEach(ev => chatterPush(this.radio, ev, now, chatterOrderWho(C))); this.orderSeen = Object.assign({}, C.orders); // the answer is the voice of the pilot who was ordered (the leader's for All pilots)
       const out = typeof campSelList === 'function' ? campSelList(C).filter(e => e.kind === 'pilot' && e.unit).map(e => e.squad) : null; // the pilots with a ship out: the radio's turns skip the others
-      const line = chatterTick(this.radio, now, typeof voiceSpeaking === 'function' && voiceSpeaking(), out); if (line) this.chatShow(line, now);
+      const spoken = typeof voiceSpeaking === 'function' && voiceSpeaking();
+      if (this.chx && typeof chatxTick === 'function') chatxTick(this.chx, C, spoken || this.chatUntil > now); // an exchange starts only when no voiced line and none of today's calls is up (src/campxchat.js: the budget)
+      const line = chatterTick(this.radio, now, spoken || (this.chx && typeof chatxUp === 'function' && chatxUp(this.chx)), out); if (line) this.chatShow(line, now); // today's short calls never start while an exchange is up
     }
     const bs = this.mode === 'play' ? campBeamState(C) : null; beamHum(bs ? bs.level : 0, bs ? bs.rise : 0); // the beam hum (src/audio.js): the Beam turrets firing, or a laser on a rock
+    if (typeof campxchatSync === 'function') campxchatSync(this); // the radio mark over the speaker and the words in the radio strip (src/campxchatdraw.js)
     if (this.hud.chat) { const left = this.chatUntil - performance.now(); this.hud.chat.setAlpha(this.mode === 'play' && left > 0 ? Math.min(1, left / 500) : 0); } // the line fades; a card, the pause and the map hide it
     C.events.splice(0).forEach(e => this.onEvent(e));
     this.syncFar(time); this.syncRockets(Math.min(dt, 100)); this.syncBay(); if (typeof campRivalWorld === 'function') campRivalWorld(this); // (src/camprivaldraw.js)
@@ -532,6 +536,7 @@ class Campaign extends Phaser.Scene {
   onEvent(e) {
     if (this.mp) campFireHear(this.mp.fire, this.camp, e, performance.now()); // the Tab map shows the fight too: its marks come from the events, only while it is open (src/campmapfire.js)
     chatterHear(this, e); // the wing's radio hears every sim event (src/campchatter.js)
+    if (this.chx && typeof chatxHear === 'function') chatxHear(this.chx, this.camp, e); // and so do the characters' exchanges (src/campxchat.js): a kill, a hit, a stick taken, a wave, the computer's lines
     if (typeof campMomentsNote === 'function') campMomentsNote(this, e); // where the last kill, loss and arrival were, and the beat when the mission ends (src/campmoments.js)
     if (e.type === 'say') this.radioShow(campSayOffer(this.sayR || (this.sayR = campSayNew()), (this.time && this.time.now) || 0, { text: uiText(e.key, e.vars), keep: campSayKeep(e.key) })); // a radio line: shown at once, or after the kept line that is up (src/campsayhold.js)
     else if (e.type === 'boost') { if (e.stage === 'dry' && typeof sfx === 'function') sfx('empty'); } // the store ran dry: the boost is locked until a quarter is back (the Long Haul's own dry click)

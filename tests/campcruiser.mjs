@@ -119,7 +119,7 @@ console.log('G. the words');
   check('the H page\'s list rows have a line for Q ("Cruiser: repeat the last order", at most 43 characters with its cap) and none for S', J(`campPanelKeyRows().some(r => r.k.join() === 'Q' && r.t === 'Cruiser: repeat the last order' && (r.k.join().length + 3 + r.t.length) <= 43)`) && !J(`campPanelKeyRows().some(r => r.k.join() === 'S')`));
   check('the pause card says Q is the cruiser and what is in it', J(`uiText('camp.ui.pausepanels')`).includes('1 to 6 the cruiser: fly, dock, repair, shields; Q repeats the last order'), J(`uiText('camp.ui.pausepanels')`));
   check('the hints read Q from the table: the Mine row (via the cruiser list) and the emergency row', J(`campKeyVar('viafmine')`) === 'Q' && J(`campKeyVar('viaemergency')`) === 'Q' && J(`campKeyVar('cruiserkey')`) === 'Q', J(`[campKeyVar('viafmine'), campKeyVar('viaemergency'), campKeyVar('cruiserkey')].join()`));
-  check('the briefing\'s key box for the shield names the cruiser list, not Power', J(`uiText('camp.bf.key.shield')`) === 'Cruiser list: Emergency shields', J(`uiText('camp.bf.key.shield')`));
+  check('the briefing\'s key box for the shield names the row (Emergency shields) and shows its number, not Power (card space-game-q-lines-to-numbers)', J(`uiText('camp.bf.key.shield')`) === 'Emergency shields', J(`uiText('camp.bf.key.shield')`));
 }
 
 console.log('H. Repair hull replaces Dock and repair (card space-game-keys3-repair)');

@@ -56,7 +56,7 @@ The words of the big briefing in the ready room (card space-game-campaign-briefi
 | camp.bf.key.missile | Fire a homing missile at the target |
 | camp.bf.key.mine | Pick a pilot and a rock field, then Enter |
 | camp.bf.key.dock | Dock to build, mend and sell |
-| camp.bf.key.shield | Cruiser list: {rowemergency} |
+| camp.bf.key.shield | {rowemergency} |
 | camp.bf.keys.next | Enter or Right: next    Left: back    {keyready}: launch now    Esc: the board |
 | camp.bf.keys.launch | Enter or {keyready}: launch    Left: back    Esc: the board |
 | camp.bf.keys.zoom | {keyzoomout} {keyzoomin} zoom |
@@ -69,7 +69,7 @@ The words of the big briefing in the ready room (card space-game-campaign-briefi
 | camp.bf.1.1.n3 | The arrows fly the cruiser. {keywho} picks who, {keyorder} gives the order. |
 | camp.bf.1.2.w1 | Mine the rock fields: W a pilot, E a field, then Enter. |
 | camp.bf.1.2.w2 | The Works pays three credits an ore. Pirates hunt the miners. |
-| camp.bf.1.2.w3 | Beat the 5 raids, then dock ({viadock}, {rowdock}). |
+| camp.bf.1.2.w3 | Beat the 5 raids, then dock ({digitdock}: {rowdock}). |
 | camp.bf.1.2.w4 | The Works keeps its doors shut while a pirate is near. |
 | camp.bf.1.3.w1 | 3 haulers leave Ceres for Earth, 12 seconds apart. |
 | camp.bf.1.3.w2 | 1 must get home. Each hauler lost costs points. |
