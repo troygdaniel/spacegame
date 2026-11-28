@@ -547,7 +547,7 @@ class Campaign extends Phaser.Scene {
     else if (e.type === 'earthhit') { this.boom.explode(6, e.x, e.y); this.battleSound('earth', 'earthHit'); }
     else if (e.type === 'docked') this.openDock(e.id); // the carrier is in an outpost's bay: the ready room opens over the paused battle (src/campdock.js)
     else if (e.type === 'mend') { beep(660, 0.1, 'triangle', 0.04, 220); }
-    else if (e.type === 'launch' || e.type === 'dock') { this.bayAt[e.type === 'launch' ? 'launch' : 'land'] = this.camp.t; beep(e.type === 'launch' ? 560 : 420, 0.07, 'triangle', 0.04, 160); }
+    else if (e.type === 'launch' || e.type === 'dock') { this.bayAt[e.type === 'launch' ? 'launch' : 'land'] = this.camp.t; beep(e.type === 'launch' ? 560 : 420, 0.07, 'triangle', 0.04, 160); if (typeof look3dEvent === 'function') look3dEvent(this, e); }
     else if (e.type === 'pod') this.podShow(e); // the fighter he flew was shot down (card space-game-chunk5-pod-eject)
     else if (e.type === 'cockpit') { if (e.stage === 'take') { this.tuned = true; if (e.price) toast(this, uiText(e.price), '#9fe9ff'); } } // (e.price: the price of taking the stick in 1.2, said once as a toast on the radio panel and not voiced) // the stick of a fighter taken: the run is a tuned one (its score and rank are not kept) while the numbers are Troy's to settle (card space-game-fly-fighter-l1)
     else if (e.type === 'alarm') { sfx('siren'); this.cameras.main.flash(300, 255, 60, 60); this.cameras.main.shake(300, 0.004); } // the ambush: out of the dark
@@ -604,8 +604,10 @@ class Campaign extends Phaser.Scene {
       sp.setPosition(u.x, u.y).setRotation(u.rot); seen[u.id] = true;
       if (typeof slookSync === 'function') slookSync(this, u, sp, F); // the new ship look (src/shiplookdraw.js): its texture and base scale while the switch is on, today's picture when it is off
       if (typeof campZoomShipScale === 'function' && this.cameras && this.cameras.main && sp.width) { const look = CAMP_LOOK[u.kind] || CAMP_LOOK.drone, k = campZoomShipScale(this.cameras.main.zoom, typeof campZoomHull === 'function' ? campZoomHull(u.kind, sp.width * (sp._ls || look.scale)) : sp.width * (sp._ls || look.scale)); if (sp._k !== k) { sp._k = k; sp.setScale((sp._ls || look.scale) * k); } } // zoomed far out a ship is drawn no smaller than its least size (CAMPZOOM.view.leastSmall and leastBig, src/campzoom.js; the hull's length, campZoomHull)
+      if (typeof look3dSync === 'function') look3dSync(this, u, sp, F); // ?look3d=1: Troy's own ships take the 3D-from-above look (src/look3dpaint.js); nothing without the address
     });
     Object.keys(this.sp).forEach(id => { if (!seen[id]) { this.sp[id].destroy(); delete this.sp[id]; } });
+    if (typeof look3dSweep === 'function') look3dSweep(this); // the canvases of ships that are gone (src/look3dpaint.js)
     if (typeof campOrderLineTipSync === 'function') campOrderLineTipSync(this); // the tip on the picked target: "Wedge will attack" (src/camporderline.js)
     if (typeof campCockpitAimSync === 'function') campCockpitAimSync(this); // the thin mint ring at the lead point of the hostile the flown fighter's guns track (src/campcockpitaim.js)
     if (typeof campCockpitMendSync === 'function') campCockpitMendSync(this); // the thin pale-blue tether from the cruiser to the fighter he flies while she mends it (src/campcockpitmend.js)
@@ -654,6 +656,7 @@ class Campaign extends Phaser.Scene {
     const C = this.camp, c = C.carrier, B = CAMP_BAY;
     if (!this.bayG || (this.bayG.active === false && !this.bayG.scene)) { this.bayG = this.add.graphics().setDepth(5.2); this.bayGlow = this.add.graphics().setDepth(5.3).setBlendMode('ADD'); }
     const g = this.bayG, h = this.bayGlow; g.clear(); h.clear();
+    if (typeof look3dOn === 'function' && look3dOn()) return; // ?look3d=1: the Sloop's own deck lights say it (src/look3dpaint.js); the lit boxes of the old pods would float off her slim hull
     const csp = this.sp && this.sp[c.id]; if (csp && csp._fz === true) return; // out far (a sign, or the cruiser's small picture): no lit bay boxes (they and their glow blew up)
     if (!this.bayAt) this.bayAt = { launch: -1e9, land: -1e9 };
     const L = campBayLight(C, this.bayAt), bays = typeof slookOn === 'function' && slookOn() ? slookBays() : campArtBays('cruiser'), cs = Math.cos(c.rot), sn = Math.sin(c.rot), d = bays.half[0], w = bays.half[1];
