@@ -32,7 +32,7 @@ The words of the ready room's menu and its overlays (card space-game-ready-room-
 | camp.room.rank.togo | {n} points to the next rank |
 | camp.room.tech.shield | Damage the cruiser takes: {from} to {to} percent |
 | camp.room.tech.beam | Turret damage x{dmg}, reach {from} to {to} px, and shots go through |
-| camp.room.tech.blink | {viablink} list: hop the cruiser {dist} px ahead, ready again after {secs} seconds |
+| camp.room.tech.blink | {rowblink}: hop the cruiser {dist} px ahead, ready again after {secs} seconds |
 | camp.room.tech.plating | Cruiser hull: {from} to {to} |
 | camp.room.tech.bay2 | Wing strength: {from} to {to} |
 | camp.room.tech.repair | The cruiser and ships within {reach} px mend {rate} hit points a second |
