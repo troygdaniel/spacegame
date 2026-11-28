@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The Campaign's characters: the design (cloud session, 28 Nov 2026, PROMPT 25 / BRIEF 18). Open this file in a browser. Not part of the game. Everything is inline: no web request. -->
+<title>Rim Run Characters</title>
+<style>
+:root{color-scheme:dark;--bg:#070b14;--ink:#e6edf7;--mute:#8794ab;--line:rgba(140,170,210,.16);--text:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:15px;line-height:1.5;padding:28px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+h1{font-size:26px;font-weight:600;margin:0}h2{font-size:19px;font-weight:600;margin:0 0 6px}h3{font-size:16px;font-weight:600;margin:0}
+p{margin:0;max-width:74ch;color:#c3cde0}.note{color:var(--mute);font-size:13.5px}
+section{display:flex;flex-direction:column;gap:14px}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:980px}th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600}td b{color:var(--ink)}
+.who{display:inline-block;min-width:4.6em;font-size:11px;font-weight:700;letter-spacing:.08em;color:#cfe6ff}
+.who.s{color:#9fb3c8}
+.x{display:flex;flex-direction:column;gap:2px}
+.trig{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:rgba(207,230,255,.12);color:#cfe6ff;white-space:nowrap}
+.a{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.08em;padding:2px 8px;border-radius:999px;background:rgba(255,200,87,.14);color:#ffc857;white-space:nowrap;margin-right:6px}
+canvas{display:block;width:100%;min-width:900px;height:auto;border-radius:14px;border:1px solid var(--line)}
+ol,ul{margin:0;padding-left:1.3em;color:#c3cde0;display:flex;flex-direction:column;gap:7px;max-width:78ch}li b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div><h1>The people on the radio</h1><p>Three pilots and a ship's voice you come to know by hearing them work, a few words at a time. Nothing stops play, nothing is longer than twelve words, and for now every line is shown, not spoken.</p></div>
+
+  <section><h2>The cast</h2><p class="note">You are the Commander: you never speak, and they speak to you. The names in capitals are the ones in the game today; see Ask Troy, item 1, about them.</p>
+  <div class="scroll"><table><thead><tr><th>Who</th><th>One line</th><th>Wants</th><th>Flaw</th><th>How they talk</th><th>By mission 3.3 you know</th></tr></thead><tbody id="cast"></tbody></table></div>
+  <h3>How they get on</h3>
+  <div class="scroll"><table><thead><tr><th></th><th>with Wedge</th><th>with Kara</th><th>with Apollo</th><th>with the ship</th></tr></thead><tbody id="rel"></tbody></table></div></section>
+
+  <section><h2>Where you meet them</h2><p class="note">A map of moments from the title to the last mission. Each is one exchange of one to three lines.</p>
+  <div class="scroll"><table><thead><tr><th>Where</th><th>What happens</th><th>How much</th></tr></thead><tbody id="map"></tbody></table></div>
+  <h3>The budget, as rules the game can keep</h3><ul id="rules"></ul></section>
+
+  <section><h2>The speaking icon: two options</h2><div class="scroll"><canvas id="icon" width="1578" height="420"></canvas></div>
+  <p class="note">Both put a small radio mark over the ship that is speaking, in your own pale blue, for as long as the line is up. They differ in where the words go. <b>Option 1</b> puts the words beside the ship. <b>Option 2</b> puts them in the radio strip at the top centre, where the game's radio lines already stand, with the speaker's name and the same mark; the speaker's ring in the W row lights too. My pick is Option 2: the words are always in one place, they never cover the fight, and the mark over the ship still says who is talking.</p></section>
+
+  <section><h2>Sample lines</h2><p class="note">Three or four exchanges a mission, each with what sets it off, plus the ending and the two lines for a loss. Every line is twelve words or fewer; no exchange is over three lines. A mission's exchanges are a pool the game draws from when their moment comes, not a script: each is used once.</p>
+  <div class="scroll"><table><thead><tr><th>Mission</th><th>Trigger</th><th>Exchange</th></tr></thead><tbody id="lines"></tbody></table></div>
+  <p class="note" id="count"></p></section>
+
+  <section><h2>No audio yet</h2><p>Every new line is shown only: no recording, no text-to-speech, nothing wired to the voice pack. For later only: Wedge already answers in the voice HAWK, Kara in ROOK and Apollo in VEGA, and those would suit them as written here (steady, quick, young). The ship would keep the computer's own voice. LANCE stays spare.</p></section>
+
+  <section><h2>Ask Troy</h2><ol id="ask"></ol></section>
+  <p class="note">Nothing is built. No existing voiced line is changed by this design: today's short calls ("Splash one.", "Copy that.") stay as they are, and these exchanges are a second, slower layer on top of them. The characters, their names for the ship and every line were written for this page; none is taken from a show, a film or another game.</p>
+</div>
+<script>
+(function(){
+var CAST=[
+["WEDGE","flight lead","Ran freight escorts on the rim for years before the navy took him; he flies as if everything costs something.","To bring all three fighters home, every time.","He counts instead of trusting: slow to take a risk, slower to say well done.","Short and level. Numbers first. Never raises his voice. \"Copy.\" \"Three out, three back.\"","He lost a three-ship convoy on this lane once, which is why he counts. In 3.2 he says \"good flying\" for the first time."],
+["KARA","second seat","The best stick aboard and she knows it; dry, quick, first into every fight.","A ship of her own one day.","She keeps score and hates being covered.","Fast, dry, teasing. Half sentences. \"One. Who's counting?\"","She stops counting kills and starts counting who is still flying. In 3.3 she hands a kill to Apollo."],
+["APOLLO","the new one","Grew up on a mining rig at Ceres; this is his first posting and he wants to deserve it.","To belong to this wing.","He talks when he is nervous and says sorry too often.","Longer lines, questions, \"sorry\". They get shorter mission by mission.","He knows the miners at Ceres by name. By 3.3 his calls are as short and calm as Wedge's, and he teases Kara back."],
+["THE SHIP","the cruiser's voice","The cruiser's own computer: exact, literal, and dry without meaning to be.","All hands aboard: it counts its three berths after every flight.","It answers the question asked, and gives odds nobody wanted.","Whole short sentences, no contractions, a number where it has one. \"Three berths filled. Thank you.\"","It begins with reports only. Its last line of the campaign is not a report: \"Welcome home.\""]];
+document.getElementById('cast').innerHTML=CAST.map(function(r){return '<tr><td><b>'+r[0]+'</b><br><span class="note">'+r[1]+'</span></td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td></tr>'}).join('');
+var REL=[
+["Wedge","","Trusts her flying and checks it anyway; she is the one who can make him laugh.","Protective; corrects him once and then leaves him alone.","Treats it as crew. Says thank you to it."],
+["Kara","Pushes his patience to see where it ends; would follow him anywhere.","","Teases him, and is always the first to cover him.","Argues with its numbers."],
+["Apollo","Wants his approval more than he will say.","Stung by her teasing at first; learns to give it back.","","Asks it things he would not ask the others. It answers kindly."],
+["The ship","Reports to him as it would to an officer.","Corrects her odds.","Explains things to him without being asked.",""]];
+document.getElementById('rel').innerHTML=REL.map(function(r){return '<tr><td><b>'+r[0]+'</b></td>'+r.slice(1).map(function(c){return '<td>'+(c||'<span class="note">–</span>')+'</td>'}).join('')+'</tr>'}).join('');
+var MAP=[
+["The title","Nothing spoken. Under \"Campaign\", one changing line from the last mission you flew, in the speaker's name.","One line."],
+["The ready room","When you arrive, one exchange between two of them, shown by their rings on the Launch row. It changes with what happened last (a pilot shot down, a perfect run, a loss).","One exchange a visit."],
+["The briefing","One exchange after the goal line: somebody asks the question you would ask, or says what worries them.","One exchange; two for the first mission of a level."],
+["In flight","Radio exchanges tied to what is happening: a kill, a hit, a near miss, a call for help, a wave arriving, you taking a pilot's stick, a long quiet stretch.","At most one every 30 to 45 s on average."],
+["You take a stick","The pilot you take over says one line as he hands it to you, and one when you give it back.","One line each way, the first time in a mission."],
+["After a win","One exchange on the won card, under the numbers. This is where the arcs move.","One exchange."],
+["After a loss","One line from Wedge or the ship. Never blame.","One line."]];
+document.getElementById('map').innerHTML=MAP.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'}).join('');
+var RULES=["<b>One at a time.</b> An exchange never starts while a voiced line, a warning or another exchange is up; if it cannot start within three seconds of its trigger it is dropped, not queued.","<b>A gap between exchanges.</b> At least 30 s after one ends before the next may start, 45 s in the first mission.","<b>Not in the worst moment.</b> None starts while the cruiser's hull is falling fast or a wave arrived in the last five seconds; the one exception is a line whose trigger is that moment.","<b>Short.</b> No line over 12 words, no exchange over 3 lines, each line up for about 2.5 s.","<b>Once.</b> Each exchange is used once a mission, and the arc lines once a campaign.","<b>Never stops play.</b> No pause, no card, no key to press. The Settings row for chatter (On, Quiet, Off) covers these too: Quiet halves them, Off shows none."];
+document.getElementById('rules').innerHTML=RULES.map(function(t){return '<li>'+t+'</li>'}).join('');
+var W='WEDGE',K='KARA',A='APOLLO',S='SHIP';
+var L=[
+["1.1","A long quiet stretch (the first 30 s)",[[A,"Is it always this quiet, Wedge?"],[W,"Quiet is the job going right."]]],
+["1.1","Kara's first kill",[[K,"One. Who's counting?"],[W,"You are. Stay with the transport."]]],
+["1.1","You take Apollo's stick",[[A,"Oh. Your stick, Commander. Sorry, hands off."],[S,"Apollo is a passenger now."]]],
+["1.1","Won",[[W,"Transport's in. Three out, three back."],[S,"Three berths filled. Thank you."]]],
+["1.2","A miner calls for help",[[A,"That's Tavi's rig. I grew up on that rock."],[W,"Then we keep it flying. Go."]]],
+["1.2","Apollo is hit",[[A,"I'm hit! Sorry. I'm fine. Sorry."],[K,"Stop apologising and turn left."]]],
+["1.2","A long quiet stretch",[[K,"Ship, odds I out-score Wedge today?"],[S,"Low. He does not miss."]]],
+["1.2","Won",[[A,"They're all still digging. Every rig."],[W,"That's the count that matters."]]],
+["1.3","The first aliens arrive",[[K,"Those aren't pirates."],[S,"Correct. No record matches them."],[W,"Then we learn fast. Close up."]]],
+["1.3","A near miss on Kara",[[K,"That one parted my hair."],[W,"You wear a helmet."]]],
+["1.3","You take Kara's stick",[[K,"Fine. Don't scratch her, Commander."]]],
+["1.3","Won",[[W,"I lost a convoy on this lane once."],[K,"Not today you didn't."]]],
+["2.1","A long quiet stretch after arriving",[[A,"Two suns. Nobody at home will believe me."],[S,"I am recording it for you."]]],
+["2.1","The guarded cache is seen",[[K,"A guarded cache. Finally, something worth counting."]]],
+["2.1","Apollo's first kill here",[[A,"Got one! I got one!"],[K,"That's one. Call me at ten."]]],
+["2.1","Won",[[W,"Holds are full. Good, careful work."],[A,"Was that praise?"],[K,"Don't frighten it."]]],
+["2.2","The last guard runs",[[S,"One guard is running to call others."],[K,"Mine."],[W,"Take Apollo. Nobody chases alone."]]],
+["2.2","The cruiser's hull drops under 60 percent",[[S,"Hull at sixty percent. I would prefer more."],[W,"So would we. Pulling in."]]],
+["2.2","You take Wedge's stick",[[W,"Your stick, Commander. She pulls a little left."]]],
+["2.2","Won",[[K,"Apollo caught the runner. Not me."],[A,"You let me."],[K,"Prove it."]]],
+["2.3","The hold begins",[[S,"Holding. Please keep them off me."],[W,"You heard her. Wall up."]]],
+["2.3","A quiet moment in the hold",[[A,"What is that thing saying, Ship?"],[S,"I do not know yet. I am listening."]]],
+["2.3","A near miss on Apollo",[[A,"Close one. I'm all right."],[W,"Good call. Short and clear."]]],
+["2.3","Won",[[S,"The relic answered. I have a heading."],[K,"Whose heading?"],[S,"Theirs."]]],
+["3.1","Arriving",[[W,"Nobody has flown here and come back."],[K,"Then we're first. I like first."]]],
+["3.1","A fighter scouts a ring",[[A,"Ring two has six waiting. Marking them."],[W,"Good eyes. Come back slow."]]],
+["3.1","A long quiet stretch",[[K,"Wedge. That convoy you lost."],[W,"Three ships. I count so it stays three."]]],
+["3.1","Won",[[S,"Three scans complete. Three fighters aboard."],[A,"You always count us."],[S,"Yes."]]],
+["3.2","A tower turns on Kara",[[K,"Tower's on me. Good. Go, both of you."],[W,"Ten seconds, then you break. That's an order."]]],
+["3.2","Kara is hit",[[K,"I'm hit. It's fine. It's mostly fine."],[A,"Turn left, Kara."]]],
+["3.2","Won",[[W,"Outer ring is down. Kara, good flying."],[K,"Say that again, slower."]]],
+["3.3","The start",[[W,"Twelve towers. We clear one side, together."],[A,"Copy. On your wing."]]],
+["3.3","A tower falls to Apollo",[[K,"Apollo, that one's yours. Take it."],[A,"Splash. I stopped counting, by the way."],[K,"So did I."]]],
+["3.3","The cruiser's hull drops under 30 percent",[[S,"Hull at thirty. I am still here."],[W,"So are we. Nobody leaves her."]]],
+["3.3","Won",[[S,"All towers down. Three berths filled. Welcome home."],[W,"First time you've said that."],[S,"It is the first time I meant it."]]],
+["After 3.3","The ending is shown",[[K,"An outpost. So there's more."],[A,"Then we go again. Together."]]],
+["Any","Lost",[[W,"We fall back. All of us. Now."]]],
+["Any","Lost, the cruiser gone",[[S,"I will hold until you are aboard."]]]];
+var n=0,ex=0,long=0;
+document.getElementById('lines').innerHTML=L.map(function(r){ex++;return '<tr><td><b>'+r[0]+'</b></td><td><span class="trig">'+r[1]+'</span></td><td><div class="x">'+r[2].map(function(l){n++;if(l[1].split(/\s+/).length>12)long++;return '<div><span class="who'+(l[0]===S?' s':'')+'">'+l[0]+'</span>'+l[1]+'</div>'}).join('')+'</div></td></tr>'}).join('');
+document.getElementById('count').textContent=ex+' exchanges, '+n+' lines; '+(long?long+' lines are over twelve words.':'none is over twelve words.')+' The bots fly a level 1 mission in about 300 s, so its two or three in-flight exchanges are one about every 100 s, well inside the budget. Levels 2 and 3 take 45 to 80 s a mission: at one exchange every 30 to 45 s only one or two of a mission\'s in-flight exchanges will be heard in a run, and the won card carries the rest.';
+var ASK=[
+"<b>The names.</b> Wedge, Kara and Apollo are names well known from other films and shows. The rule for this work is original characters, so I would rename them. My suggestion: <b>Hale</b> (Wedge), <b>Noor</b> (Kara), <b>Pim</b> (Apollo). The names are in seven shown lines and in no voiced line. Rename, or keep?",
+"<b>The ship's name and voice.</b> Should the ship's voice have this much personality (dry, literal, counts its berths, says \"Welcome home\" at the end), or stay a plain computer? And should the cruiser have a name? My suggestion: the <b>Kittiwake</b>, and the pilots call the voice <b>Kit</b>.",
+"<b>You.</b> They call you \"Commander\" and you never speak. Is that right?",
+"<b>How much.</b> One exchange every 30 to 45 s in flight, about 33 in the whole campaign plus the ready room and the briefings. More, less, or right?",
+"<b>Tone.</b> Dry and warm, small jokes, no speeches. Apollo says sorry a lot in level 1. Too soft for a pilot, or right?",
+"<b>Wedge's lost convoy.</b> It is the one piece of history in the design (1.3 and 3.1). Keep it, or no back story at all?",
+"<b>Apollo and Ceres.</b> He grew up on a rig at Ceres and names a miner (Tavi) in 1.2. Keep?",
+"<b>Today's short calls.</b> \"Splash one.\" and the rest stay, spoken as now, under the new exchanges. Or should the new lines replace them while the switch is on?",
+"<b>The title and ready room lines.</b> One line on the title and one exchange in the ready room: wanted, or flight and briefing only?",
+"<b>Existing voiced lines.</b> I would change none. If the ship gets a name, the briefing's voiced lines that say \"the cruiser\" still fit."];
+document.getElementById('ask').innerHTML=ASK.map(function(t){return '<li>'+t+'</li>'}).join('');
+// ---- the two icon options, drawn ----
+var x=document.getElementById('icon').getContext('2d'),F='system-ui,-apple-system,"Segoe UI",sans-serif',C={mine:'#cfe6ff',foe:'#ff6fa8',mute:'#8794ab',ink:'#e6edf7'};
+var P={f:[[.5,0],[-.1,.28],[-.5,.44],[-.32,.1],[-.42,0],[-.32,-.1],[-.5,-.44],[-.1,-.28]],s:[[.5,0],[-.5,.38],[-.26,0],[-.5,-.38]],c:[[.5,0],[.38,.09],[.1,.11],[.05,.24],[-.3,.24],[-.34,.12],[-.5,.1],[-.5,-.1],[-.34,-.12],[-.3,-.24],[.05,-.24],[.1,-.11],[.38,-.09]]};
+function ship(k,px,py,rot,col,Ln){x.save();x.translate(px,py);x.rotate(rot);x.beginPath();P[k].forEach(function(q,i){x[i?'lineTo':'moveTo'](q[0]*Ln,q[1]*Ln)});x.closePath();x.fillStyle=col;x.fill();x.restore()}
+function T(s,px,py,c,f,al){x.fillStyle=c;x.font=f;x.textAlign=al||'left';x.fillText(s,px,py)}
+function radio(px,py,sz){x.save();x.strokeStyle=C.mine;x.fillStyle=C.mine;x.lineWidth=1.6;x.lineCap='round';x.beginPath();x.arc(px,py,sz*.18,0,7);x.fill();[.5,.85].forEach(function(r){x.beginPath();x.arc(px,py,sz*r,-Math.PI*.78,-Math.PI*.22);x.stroke()});x.restore()}
+function panel(px,py,w,h){x.beginPath();x.roundRect(px,py,w,h,12);x.fillStyle='rgba(14,22,36,.9)';x.fill();x.strokeStyle='rgba(140,170,210,.2)';x.lineWidth=1;x.stroke()}
+function stars(ox){var r=5;for(var i=0;i<90;i++){r=(r*16807)%2147483647;var a=r%780;r=(r*16807)%2147483647;var b=r%420;x.fillStyle='rgba(255,255,255,'+(.2+(i%5)*.12)+')';x.fillRect(ox+a,b,1,1)}}
+x.fillStyle='#05080f';x.fillRect(0,0,1578,420);stars(0);stars(790);x.fillStyle='rgba(140,170,210,.18)';x.fillRect(788,0,1,420);
+T('Option 1: the words beside the ship',20,32,C.ink,'600 14px '+F);T('Option 2: the words in the radio strip',808,32,C.ink,'600 14px '+F);
+[0,790].forEach(function(o,i){
+ ship('c',o+200,300,-.1,C.mine,110);ship('f',o+470,210,-.35,C.mine,34);ship('f',o+380,330,-.2,C.mine,34);ship('f',o+600,300,.1,C.mine,34);ship('s',o+690,150,2.7,C.foe,28);
+ radio(o+470,182,16);
+ if(!i){x.font='600 12px '+F;var w=x.measureText('Kara').width;panel(o+492,160,246,44);T('KARA',o+504,178,C.mine,'700 10px '+F);T('One. Who’s counting?',o+504,195,C.ink,'13px '+F)}
+ else{panel(o+244,56,300,54);radio(o+266,90,13);T('KARA',o+288,78,C.mine,'700 10px '+F);T('One. Who’s counting?',o+288,97,C.ink,'14px '+F);
+  panel(o+22,56,150,46);T('W',o+36,85,C.mute,'700 11px '+F);[0,1,2].forEach(function(j){x.beginPath();x.arc(o+70+j*34,80,12,0,7);x.strokeStyle=j===1?'#fff':'#4fe0a6';x.lineWidth=j===1?3:2;x.stroke();T(String(j+1),o+70+j*34,84,C.ink,'600 11px '+F,'center')})}
+});
+T('the mark is over the ship that speaks',20,400,C.mute,'12px '+F);T('the same mark; her ring in the W row lights too',808,400,C.mute,'12px '+F);
+})();
+</script>
+</body>
+</html>
