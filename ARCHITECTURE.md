@@ -36,6 +36,16 @@ The rule of the design: **reuse the Campaign's code, never copy it, never change
 | The page HUD | `lhpagehud.js` | `hud.js` `hudTick`, `space.js` (the key line) |
 | Hostile marks pink, reach rings blue | `lhtone.js` | `hud.js`, `feel.js` |
 
+## The 3D-from-above look for Troy's own ships (behind `?look3d=1`)
+
+Card `space-game-look3d-build` (PROMPT 24; the cloud's mock-ups `docs/look3d-mockups.html`; Troy picked fighter A, the Lance, and cruiser A, the Sloop, 28 Nov 2026). The camera stays straight above; the cruiser and the three pilots (not the enemies) are lit, roll in turns, cast a soft shadow, have a flare and a bending exhaust, flaps, worn metal, and the three pilots park on the Sloop's deck, leave off her bow and land from astern. Canvas drawing only (a canvas texture a ship, repainted each frame): no engine, no model, no image file. Every function asks `look3dOn()` first (true only for the address), so without it the Campaign draws what it drew and every test sees today's look. The sim keeps its hit circles; with the look on only the turrets' places (on the Sloop's hull) and the launch mouth (the third berth) are the look's.
+
+| Piece | File | Hook (asked first) |
+|---|---|---|
+| The switch, the designs (the Lance and the Sloop as tables), what a ship is doing as maths (turn, roll, thrust, height, shadow, the landing path), the canvas sizes | `look3d.js` (pure; `tests/look3d.mjs`) | `campaign.js` (`campTurretPlace`: the turrets; `campLaunch`: the mouth) |
+| The cloud's painter, ported; one canvas texture a ship; the sprite takes it; launch and dock events; the landing ghosts; the sweep | `look3dpaint.js` (`tests/look3dpaint.mjs`, Chrome: `tests/look3d-boot.mjs`) | `campaignscene.js` (`sync` after the least-size rule, the event handler, `syncBay`) |
+| The Campaign's engine flames, trails, ribbons, sparks, puffs and glow are quiet for a ship that wears it (`look3dQuiet`); rings, arcs, bars and tags are sized by the hull (`look3dSpriteLen`) | the same file, asked by `shiplookfx.js`, `campfeel.js`, `campfeelfx.js`, `shiplookmarks.js`, `campchargescene.js`, `camptargetdraw.js`, `campcockpitcam.js` | each asks `typeof ... === 'function'` first |
+
 ## The Campaign: simulation versus scene
 
 **The simulation** (`src/campaign.js`, no Phaser). `campNew(level, techs, opts)` makes one game `C`; `campStep(C, seconds)` advances it in fixed small steps; `campOrder(C, name, arg, how)` runs an order and `campCheck` says whether it could (so the lists, the command strip, voice and bots all ask the same question). `C.events` collects what the scene should show or play; the scene empties it every frame. A level is a row of `CAMP.levels`, a mission is a row of its `missions`, enemies come as `waves` or scripted `cues`. A seeded random stream (`opts.seed`) makes a battle repeat exactly, which is what lets tests pin a whole fight.

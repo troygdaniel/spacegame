@@ -40,7 +40,7 @@ The state of each system is in [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
 Open `index.html` in a browser (Chrome is what it is tested in). Double-clicking the file works; if you prefer a server, run `python3 -m http.server` in this folder and open http://localhost:8000. If you are editing the markdown in `content/`, run `node tools/serve.mjs` instead (http://127.0.0.1:8787/): it rebuilds `content.generated.js` when you save and the page reloads on **R** (see `docs/MODDING.md` section 4).
 
-On the title screen, **K** opens the Campaign; **Enter** starts Long Haul (or the choice the arrows picked, Up and Down or Left and Right); a click on a panel starts that mode. No other key starts a mode (so Alt+Tab or a stray key does nothing). Address options: `?campaign=N` opens Campaign level N at once; `?debug=1` turns on the Campaign's tuning keys.
+On the title screen, **K** opens the Campaign; **Enter** starts Long Haul (or the choice the arrows picked, Up and Down or Left and Right); a click on a panel starts that mode. No other key starts a mode (so Alt+Tab or a stray key does nothing). Address options: `?campaign=N` opens Campaign level N at once; `?debug=1` turns on the Campaign's tuning keys. `?look3d=1` draws your own ships, the cruiser and the three pilots, in a 3D-from-above look (lit, banking in turns, with a soft shadow, a flare and a bending exhaust, the fighters parked on her deck and launching and landing); without it nothing changes. `?longhaul=new` is the new Long Haul (see PROJECT_STATUS).
 
 ## Controls
 
