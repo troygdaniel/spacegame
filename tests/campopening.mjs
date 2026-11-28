@@ -47,7 +47,7 @@ console.log('B. the cruiser left behind');
 console.log('C. the words');
 {
   const T = J(`['camp.say.stray', 'camp.m.1.1.b2', 'camp.ui.promoted', 'camp.bf.ready.bay'].map(k => uiText(k, { name: 'Transport', km: '152', f: 8, fighters: 9 }))`);
-  check('the line has the list\'s key and the row\'s words from the key table, and is curt (12 words or fewer)', T[0].indexOf(J(`campKeyVar('viagoal')`)) > 0 && T[0].indexOf(J(`campKeyVar('rowgoal')`)) > 0 && T[0].split(/\s+/).length <= 12 && !/[{}]/.test(T[0]), T[0]);
+  check('the line has the list\'s key and the row\'s words from the key table, and is curt (12 words or fewer)', T[0].indexOf(J(`campKeyVar('digitgoal')`) + ':') > 0 /* the number (card space-game-voice-q-to-numbers) */ && T[0].indexOf(J(`campKeyVar('rowgoal')`)) > 0 && T[0].split(/\s+/).length <= 12 && !/[{}]/.test(T[0]), T[0]);
   check('the briefing of 1.1 no longer sends a squad ahead (squads and scouting are gone)', !/squad|ahead/i.test(T[1]), T[1]);
   check('the win card and the briefing no longer count fighters beside three named pilots', !/fighters? strong|\d/.test(T[2]) && !/fighters|\d/.test(T[3]) && /Wedge, Kara, Apollo/.test(T[3]), T[2] + ' / ' + T[3]);
 }

@@ -102,7 +102,7 @@ console.log('E. the table, the page and the scene');
   check('the keys page says it: Q repeats the last order (a Cruiser row on the order lists), 1 to 6 do a row at once, from the table', J(`(() => { const r = campPanelKeyRows(); const q = r.find(x => x.k[0] === 'Q'), d = r.find(x => /^1-/.test(x.k[0]) && /^Cruiser/.test(x.t)); return [q && q.t, d && d.t]; })()`).join('|') === 'Cruiser: repeat the last order|Cruiser: 1 to 6 do a row at once');
   check('the hints read the digit from the table: {digitgoal} is 1 and {cruiserbare} 6 (a row past the bare digits has none); the 1.1 hint says "Stay with the transport: 1, "Fly to the goal"."', J(`campKeyVar('digitgoal')`) === '1' && J(`campKeyVar('cruiserbare')`) === '6' && J(`campKeyVar('digitnone')`) === '' && J(`uiText('camp.hint.go')`) === 'Stay with the transport: 1, "Fly to the goal".');
   check('the first-minute teaching chip says it: Q, Cruiser, "1: stay with her" (shown only, nothing voiced)', J(`uiText('camp.corner.chip.teachq')`) === '1: stay with her');
-  check('the voiced lines that name Q and a row are not changed (the cruiser list keeps its key in the table): camp.say.stray still reads {viagoal}', /camp\.say\.stray \| \{name\} is \{km\} km off, alone\. \{viagoal\}: "\{rowgoal\}"\./.test(src('content/text/campopening.md')) && J(`campKeyVar('viagoal')`) === 'Q');
+  check('the voiced camp.say.stray says the number now (card space-game-voice-q-to-numbers): {digitgoal}: "{rowgoal}"', /camp\.say\.stray \| \{name\} is \{km\} km off, alone\. \{digitgoal\}: "\{rowgoal\}"\./.test(src('content/text/campopening.md')) && J(`campKeyVar('digitgoal')`) === '1');
 }
 
 check('the game was quiet', g.errors.length === 0, g.errors.join(' | '));

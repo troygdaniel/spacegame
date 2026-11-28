@@ -6,5 +6,5 @@ The words of the opening of an escort mission (found by flying mission 1.1): the
 ## Strings
 | key | text |
 |---|---|
-| camp.say.stray | {name} is {km} km off, alone. {viagoal}: "{rowgoal}". |
+| camp.say.stray | {name} is {km} km off, alone. {digitgoal}: "{rowgoal}". |
 | camp.hint.go | Stay with the transport: {digitgoal}, "{rowgoal}". |
