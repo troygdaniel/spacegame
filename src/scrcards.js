@@ -25,6 +25,7 @@ const scrStatN = (label, value) => ({ k: 'stat', label: String(label), value: St
 const scrRowN = (kids, o) => Object.assign({ k: 'row', kids: (kids || []).filter(Boolean) }, o);                          // o: just ('end', 'ctr', 'sp'), wrap, gap (em), push (margin-left:auto)
 const scrColN = (kids, o) => Object.assign({ k: 'col', kids: (kids || []).filter(Boolean) }, o);
 const scrTileN = (kids, o) => Object.assign({ k: 'tile', kids: (kids || []).filter(Boolean) }, o);                        // o: on (the picked one), dim, grow (flex-basis in em), fit (as wide as its words: it never shrinks)
+const scrChatN = lines => lines && lines.length ? scrTileN([scrColN(lines.map(l => scrRowN([scrTextN('lab', l.name, 'mine'), scrTextN('t3', l.text)], { gap: 0.6 })), { gap: 0.3 })], { flat: true }) : null;   // the characters' exchange on a card (card space-game-chatter-content, src/campxchat.js): each line with the speaker's name in the player's pale blue; null with no lines (the switch ?chatter=1 off)
 const scrKeyWordN = (id, word) => { const c = scrChipN(id); return c ? scrRowN([c, scrTextN('lab', word)]) : null; };       // a chip and what it does
 const scrScreenN = (id, kids) => ({ k: 'screen', id, kids: (kids || []).filter(Boolean) });                                 // a whole screen: its kids carry their own place (o.at: { left, top, right, bottom, transform }, o.bare: no panel)
 const scrRuleN = () => ({ k: 'rule' });
@@ -78,7 +79,7 @@ function scrRankGroup(P) { // the rank as a ring (the way to the next rank, the 
     return scrRowN([scrRingN(frac, 'gold', s.n, '2.6em'), scrColN([scrTextN('lab', uiText(P && P.promo ? 'scr.card.promoted' : 'scr.card.rank'), 'gold'), scrTextN('t3', s.name)], { gap: 0 })], { push: true });
   } catch (e) { return null; }
 }
-function scrWonModel(C, P, o) { // o: { sc: the score, title: the mission's name, replay: { first, improved, best } | null, tuned: true for a tuned run, mdone: the level is done (the level card is next) }
+function scrWonModel(C, P, o) { // o: { chat: the exchange's lines (scrChatN), sc: the score, title: the mission's name, replay: { first, improved, best } | null, tuned: true for a tuned run, mdone: the level is done (the level card is next) }
   o = o || {}; const sc = o.sc || (C && typeof campScore === 'function' ? campScore(C) : {}), R = o.replay || null;
   const hp = C && C.carrier ? Math.round(100 * C.carrier.hp / Math.max(1, C.carrier.maxHp)) : 100, stats = [scrStatN(uiText('scr.card.time'), scrClock(sc.t | 0)), scrStatN(uiText('scr.card.hull'), hp + '%'), scrStatN(uiText('scr.card.shipslost'), sc.shipsLost | 0)];
   if ((sc.haulersLost | 0) > 0) stats.push(scrStatN(uiText('scr.card.haulerslost'), sc.haulersLost | 0));
@@ -89,18 +90,20 @@ function scrWonModel(C, P, o) { // o: { sc: the score, title: the mission's name
     R ? scrRowN([scrPillN(uiText('scr.card.best', { best: scrNum(R.best | 0) }), null), R.improved || R.first ? scrPillN(uiText('scr.card.newbest'), true) : null], { gap: 0.5 }) : null,
     scrRowN((sc.bonuses || []).map(b => scrPillN(scrBonusText(b), !!b.ok)), { wrap: true, gap: 0.5 }),
     scrRowN(stats, { gap: 1.6 }),
+    scrChatN(o.chat), // an exchange of the wing's, under the numbers (ARJUN, Hale, Noor, Pim: src/campxchat.js, behind ?chatter=1)
     scrRowN(o.mdone ? [scrKeyWordN('pick', uiText('scr.card.continue'))] : [scrKeyWordN('pick', uiText('scr.hub.briefing')), scrKeyWordN('close', uiText('scr.card.readyroom'))], { just: 'end' })]; // Enter: the next mission's briefing, Esc: the ready room (BRIEF 13 A2); the level's last mission goes on to the level card as ever
   return scrCardN('won', { w: 36, top: 14, gap: 1 }, kids);
 }
 
 // ---- the mission lost card ----
-function scrLostModel(C, why, o) { // o: { mission: a mission of the list (else a level), level }
+function scrLostModel(C, why, o) { // o: { mission: a mission of the list (else a level), level, chat: the exchange's lines (scrChatN) }
   o = o || {}; const L = C && C.L, ms = o.mission !== undefined ? !!o.mission : !!(L && L.objectives), fill = scrTipFill();
   const lines = typeof campLoseLines === 'function' ? campLoseLines(C, why, fill) : [uiText('camp.lose.' + why)], cause = lines[0] || '', tip = lines.length > 2 ? lines[2] : '', segs = tip ? scrTipSegments(tip) : [];
   const kids = [
     scrColN([scrTextN('lab', ms ? uiText('scr.card.missionlost') : uiText('scr.card.levellost', { n: o.level != null ? o.level : (C && C.level) || 1 }), 'pink'), scrTextN('t2', cause)], { gap: 0.1 }),
     scrRowN([scrPillN(C ? scrClock(C.t / 1000) : '0:00', null), scrPillN(uiText(C && C.kills === 1 ? 'scr.card.kills.one' : 'scr.card.kills', { n: C ? C.kills | 0 : 0 }), null)]),
     segs.length ? scrTileN([scrTextN('lab', uiText('scr.card.nexttime'), 'gold'), scrRowN(segs.map((s, i) => s.chip ? (scrChipN('tip' + s.chip) || scrTextN('t3', (CAMP_KEYS[s.chip] || {}).k || s.chip)) : scrTextN(i === 0 ? 't3' : 'sm', s.text)))]) : null,
+    scrChatN(o.chat), // a line of Hale's or the ship's, never blame (src/campxchat.js, behind ?chatter=1)
     scrRowN([scrKeyWordN('pick', uiText('scr.card.again')), scrKeyWordN('close', uiText('scr.card.readyroom')), scrKeyWordN('title', uiText('scr.card.title'))], { just: 'end' })]; // Esc: back to the ready room (docs/screens-flow.html step 4)
   return scrCardN('lost', { w: 36, top: 26, gap: 0.9 }, kids);
 }
@@ -150,6 +153,6 @@ function scrPickModel(o) { // the plain pick after the later levels: the tiles w
 }
 
 // ---- the end card ----
-function scrEndModel(lines, star) { // lines: camp.end.1 to .3 (campEnding), star: the star's name
-  return scrCardN('end', { w: 40, top: 20, gap: 1.2, ctr: true }, [scrTextN('lab', uiText('scr.card.warnotover'), 'gold')].concat((lines || []).map(l => scrTextN('t2', l)), [star ? { k: 'star', text: String(star).toUpperCase() } : null, scrRowN([scrKeyWordN('pick', uiText('scr.card.title'))], { just: 'end', full: true })]));
+function scrEndModel(lines, star, chat) { // lines: camp.end.1 to .3 (campEnding), star: the star's name, chat: the exchange's lines (scrChatN)
+  return scrCardN('end', { w: 40, top: 20, gap: 1.2, ctr: true }, [scrTextN('lab', uiText('scr.card.warnotover'), 'gold')].concat((lines || []).map(l => scrTextN('t2', l)), [star ? { k: 'star', text: String(star).toUpperCase() } : null, scrChatN(chat), scrRowN([scrKeyWordN('pick', uiText('scr.card.title'))], { just: 'end', full: true })]));
 }

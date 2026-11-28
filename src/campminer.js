@@ -32,7 +32,7 @@ function campMinerTick(C) {
     const A = B.away || (B.away = { since: C.t, said: false });
     if (C.t - A.since < CAMPMINER.wait * 1000) return;
     A.said = true;
-    const all = out.length >= campWing(C).filter(u => u.pilot).length + (C.launchQ || []).length, names = out.map(u => ((CAMP.pilots || []).find(p => p.id === u.pilot) || {}).name || u.pilot);
+    const all = out.length >= campWing(C).filter(u => u.pilot).length + (C.launchQ || []).length, names = out.map(u => { const p = (CAMP.pilots || []).find(q => q.id === u.pilot); return p ? (typeof chatxNameOf === 'function' && chatxNameOf(p.squad)) || p.name : u.pilot; });
     campSay(C, all ? 'camp.say.miner.all' : 'camp.say.miner.short', { name: names.join(' and ') });
   } catch (e) { /* a line on the radio is a nicety */ }
 }

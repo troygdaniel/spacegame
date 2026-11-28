@@ -32,7 +32,7 @@ function campPilotSet(C, u) {
   u.pilot = P.id; u.str = str; u.maxHp = u.hp = CAMP.fighter.hp * str; if (u.def) u.def.hp = u.hp;
   return u;
 }
-const campPilotName = u => { const p = u && u.pilot ? CAMP.pilots.find(q => q.id === u.pilot) : null; return p ? p.name : ''; };
+const campPilotName = u => { const p = u && u.pilot ? CAMP.pilots.find(q => q.id === u.pilot) : null; return p ? (typeof chatxNameOf === 'function' && chatxNameOf(p.squad)) || p.name : ''; }; // the name SHOWN: Hale, Noor and Pim under ?chatter=1 (card space-game-chatter-content; the ids, the voices and the saves stay Wedge, Kara and Apollo), else the pilot's own
 function campPilots(C) {
   return CAMP.pilots.map((p, i) => ({ id: p.id, name: p.name, squad: p.squad, lead: !!p.lead, str: (C.pilotStr || campPilotStrengths(CAMP.pilotStrength))[i] || 1,
     ship: C.ships.find(u => u.team === 'earth' && u.hp > 0 && u.kind === 'fighter' && u.pilot === p.id) || null }));
