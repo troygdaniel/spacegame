@@ -44,6 +44,7 @@ Card `space-game-look3d-build` (PROMPT 24; the cloud's mock-ups `docs/look3d-moc
 |---|---|---|
 | The switch, the designs (the Lance and the Sloop as tables), what a ship is doing as maths (turn, roll, thrust, height, shadow, the landing path), the canvas sizes | `look3d.js` (pure; `tests/look3d.mjs`) | `campaign.js` (`campTurretPlace`: the turrets; `campLaunch`: the mouth) |
 | The cloud's painter, ported; one canvas texture a ship; the sprite takes it; launch and dock events; the landing ghosts; the sweep | `look3dpaint.js` (`tests/look3dpaint.mjs`, Chrome: `tests/look3d-boot.mjs`) | `campaignscene.js` (`sync` after the least-size rule, the event handler, `syncBay`) |
+| THE LEAST SIZE (card `space-game-look3d-min-size`): `L3D.least` (a pilot 40 px, the cruiser 110), `look3dLeastK(kind, zoom)`: the sprite's factor `sp._k` is the look's own for his ships (the Campaign's least-size rule is overridden for them only); the launch offset and the landing ghost follow | `look3d.js`, `look3dpaint.js` | the same hooks |
 | The Campaign's engine flames, trails, ribbons, sparks, puffs and glow are quiet for a ship that wears it (`look3dQuiet`); rings, arcs, bars and tags are sized by the hull (`look3dSpriteLen`) | the same file, asked by `shiplookfx.js`, `campfeel.js`, `campfeelfx.js`, `shiplookmarks.js`, `campchargescene.js`, `camptargetdraw.js`, `campcockpitcam.js` | each asks `typeof ... === 'function'` first |
 
 ## The Campaign: simulation versus scene

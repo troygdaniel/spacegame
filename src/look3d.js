@@ -12,6 +12,7 @@
 //   look3dStep(st, v, dt)     PURE: one frame of a ship's state st { rot, turn, roll, thrust, ... } for what the sim says v { rot, turnMax, speed, vmax, push (0..1, the stick's thrust, null: from the speed), steer (-1..1, the stick's turn,
 //                             null: from the nose's own turning), boost }, dt ms: the turn eases toward its share of the ship's own best turn, the roll is the turn times L3D.rollMax, the thrust eases to the stick or the speed
 //   look3dBox(kind)           the canvas a ship is drawn in, in units of the hull's length: { x0, x1, y0, y1 }: the hull, the longest exhaust, the bend of a hard turn and the shadow
+//   look3dLeastK(kind, zoom)  the factor a ship is drawn up by so its hull is at least L3D.least px (a pilot 40, the cruiser 110) long on the screen: 1 when zoomed in far enough, more as the view goes out; the scene's sprite takes it as its far-view factor (sp._k)
 //   look3dSize(kind, bakeL)   the canvas in px for a hull bakeL px long: { w, h, px, py (where the middle of the hull is in it), L }; look3dBakeL(kind) is bakeL (L3D.bake x the sim's own length)
 //   look3dAlt(v)              how high a fighter is above the deck, 0..1 (the shadow's distance and the picture's size): climbing for L3D.alt.climb ms after its launch event (a pilot that was out at the start is up), and coming down over the last L3D.alt.land px of a landing
 //   look3dShadow(rot, alt, L, big)  the soft shadow's offset in the ship's frame (the light is fixed on the screen: up and to the left), its blur and its darkness
@@ -27,6 +28,7 @@ const L3D = {
   idle: 0.15,                                              // the thrust of a ship at rest (the mock's)
   alt: { climb: 900, land: 80 },                           // ms a launched fighter takes to climb off the deck (from its launch event); px over which a landing fighter comes down (from dockAt + this)
   land: { ms: 950, astern: 70, split: 0.5 },               // a landing: how long the ghost takes, how far astern of the deck's stern end it goes round to, and the share of the time spent getting there (then forward onto the berth)
+  least: { fighter: 40, carrier: 110 },                    // THE LEAST SIZE ON THE SCREEN (card space-game-look3d-min-size; Troy, 28 Nov 2026, flying it zoomed out: "the ships are dots"): at any zoom his ship is drawn at least this many px long (the hull), growing as he zooms out and its true size when he zooms in. Drawing only: the sim, the hit circles and the turrets' places are untouched. Tune by eye: these two numbers
   bake: { carrier: 3, fighter: 4 },                        // times the sim's own length the picture is painted at: the cruiser's hull is then 294 px long in her picture, a fighter's 88, so both stay sharp up to the closest zoom (a flown fighter is shown 3 times closer)
   light: [-0.7, -1],                                       // where the light comes from on the screen (the shadow falls the other way: down and to the right, as in the mock: x 0.7, y 1)
   designs: null                                            // below
@@ -53,7 +55,13 @@ L3D.designs = {
     lines: [[.36, .0, .36, .024], [.05, .034, .05, .062], [-.2, .038, -.2, .07], [.47, .0, .3, .0]] }
 };
 const L3D_FIGHTER_BERTH = 0.085; // a parked fighter's length as a share of the cruiser's (the mock's: three of them fit the deck's berths)
-function look3dBerthK() { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size : null, c = t && t.carrier ? t.carrier.len : 98, f = t && t.fighter ? t.fighter.len : 22; return L3D_FIGHTER_BERTH * c / f; } // a fighter on the deck is drawn this share of its flying size (0.38: 8 px of 22)
+function look3dBerthK(kc, kf) { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size : null, c = t && t.carrier ? t.carrier.len : 98, f = t && t.fighter ? t.fighter.len : 22; return L3D_FIGHTER_BERTH * c * (kc > 1 ? kc : 1) / (f * (kf > 1 ? kf : 1)); } // a fighter on the deck is drawn this share of its flying size (0.38: 8 px of 22; with the least sizes, kc and kf the factors the cruiser and the pilot are drawn up by, the berth's size is the cruiser's)
+// the factor a ship is drawn up by so that its hull is at least L3D.least px long on the screen at this camera zoom: 1 when it is already that big (zoomed in) or the kind has no least size
+function look3dLeastK(kind, zoom) {
+  const want = L3D.least[kind]; if (!(want > 0)) return 1;
+  const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[kind] : null, len = t && t.len > 0 ? t.len : kind === 'carrier' ? 98 : 22, z = zoom > 0 ? zoom : 1, k = want / (len * z);
+  return k > 1 ? k : 1;
+}
 
 function look3dAddr(search) {
   try {
