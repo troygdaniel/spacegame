@@ -16,7 +16,7 @@ function campTgtCorners(g, v, col, z, al, drawn) { // the square marker round a 
   }
 }
 // how long a ship's picture is in the world when the far view holds it up (its sprite's scale _k over 1: src/campaignscene.js sync, src/campzoom.js campZoomShipScale), else 0: the square round it then is the one it always was
-const campTgtDrawn = (s, v) => { const sp = s && s.sp && v ? s.sp[v.id] : null; return sp && sp._k > 1 && sp.displayWidth > 0 ? Math.max(sp.displayWidth, sp.displayHeight || 0) : 0; };
+const campTgtDrawn = (s, v) => { const sp = s && s.sp && v ? s.sp[v.id] : null; return sp && sp._k > 1 && sp.displayWidth > 0 ? (sp._l3 === true && typeof look3dSpriteLen === 'function' ? look3dSpriteLen(sp, v) : Math.max(sp.displayWidth, sp.displayHeight || 0)) : 0; };
 function campTgtPaint(s) {
   if (!s || !s.add || !s.camp) return;
   if (!s.tgtG || (s.tgtG.active === false && !s.tgtG.scene)) s.tgtG = s.add.graphics().setDepth(CAMPTGT.depth); // a scene that starts again (a retry, the next mission) destroys its layers: the old graphics is not active and has no scene, and a new one is made

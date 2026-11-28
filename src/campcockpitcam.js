@@ -79,7 +79,7 @@ function campCamPaint(s, X, C, cam, z, d) {
   if (X.tagA > 0 && s.add && !map) {
     const T = K.tag, tag = X.tag || (X.tag = s.add.text(0, 0, uiText('camp.hud.cruiserauto'), { fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif', fontSize: T.size + 'px', fontStyle: '600', color: T.color, backgroundColor: T.fill, padding: { x: 7, y: 3 }, resolution: 2 }).setOrigin(0.5).setDepth(T.depth));
     const mid = campCamMid(cam), c = C.carrier, sp = s.sp ? s.sp[c.id] : null;
-    const half = (sp && sp.displayWidth > 0 ? sp.displayWidth : 44) * 0.3 * z, at = campCamTagAt((c.x - mid.x) * z, (c.y - mid.y) * z, cam.width || W, cam.height || H, half + T.below, T.pad, T.padY);
+    const half = (sp && sp._l3 === true && typeof look3dSpriteLen === 'function' ? look3dSpriteLen(sp, c) : sp && sp.displayWidth > 0 ? sp.displayWidth : 44) * 0.3 * z, at = campCamTagAt((c.x - mid.x) * z, (c.y - mid.y) * z, cam.width || W, cam.height || H, half + T.below, T.pad, T.padY);
     tag.setPosition(mid.x + at.x / z, mid.y + at.y / z).setScale(1 / z).setAlpha(T.a * campCamEase(X.tagA)).setVisible(true);
   } else if (X.tag) X.tag.setVisible(false);
 }

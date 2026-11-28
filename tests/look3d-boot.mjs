@@ -3,6 +3,7 @@
 //   A  the look is on, the cruiser and the three pilots have a canvas texture of their own and their sprites show it; the enemies, the transport and the rocks have none; no sprite is tinted (your ships stay pale blue; no pink, amber or gold)
 //   B  ten seconds of flight: the ships move, nothing throws, the hit circles are the sim's own (the cruiser 25, a pilot 6), the sprite's scale is the table's length over the canvas's (a pilot 22 px long, the cruiser 98) times the far view's factor
 //   C  the stick: C takes a fighter (the sim says so), it is drawn flown (its roll follows the held key: a left turn rolls the wing down), and C hands it back; no console error in any of it
+//   C2 the deck: all three pilots are recalled, land (a ghost carries each round astern onto its berth, the Sloop shows them parked), and launched again off the bow (they appear at the third berth, 10.8 px ahead of her middle, small and growing as they climb)
 //   D  the picture is saved (L3D_SHOTS, default ~/dev/spacegame-night/shots/look3d-*.png), never into the repository
 //   E  the cost: the milliseconds a frame of the game's step costs with the look on and off (same mission, same seconds), and the look's own paint cost a frame; printed, and held under a generous bound (the paint under 6 ms on this machine: four canvases)
 //   F  the same page WITHOUT the address has none of it: no canvas, today's flat pictures, the sim's own mouth and turret places
@@ -50,6 +51,8 @@ errors = errors.concat(await run('?look3d=1', async ({ t, j, key, down, up, shot
   check('the enemies have none: their pictures are the flat look\'s (look-...)', a.others.length > 0 && a.others.every(k => k === 'look' || k === 'ship' || !/^l3d/.test(k)), JSON.stringify(a.others.slice(0, 5)));
   const hit = await j(`(() => { const C = ${S}.camp; return { carrier: C.carrier.r, fighter: C.ships.find(u => u.kind === 'fighter').r, size: [CAMP.size.carrier.hit, CAMP.size.fighter.hit] }; })()`);
   check('the hit circles are the sim\'s own (the cruiser 25, a pilot 6)', hit.carrier === hit.size[0] && hit.fighter === hit.size[1], JSON.stringify(hit));
+  const ml = await j(`(() => { const s = ${S}, C = s.camp, f = C.ships.find(u => u.kind === 'fighter'); return { fighter: slookMarkLen(s, f), carrier: slookMarkLen(s, C.carrier), k: [s.sp[f.id]._k || 1, s.sp[C.carrier.id]._k || 1] }; })()`);
+  check('the rings and arcs are sized by the hull, not by the canvas: a pilot 28 px and the cruiser 104 px long (the flat look\'s own: length plus its margin) times the far view\'s factor', Math.abs(ml.fighter - 28 * ml.k[0]) < 0.5 && Math.abs(ml.carrier - 104 * ml.k[1]) < 0.5, JSON.stringify(ml));
   await shot('look3d-1-commander');
   console.log('B  ten seconds of flight');
   const p0 = await j(`({ x: ${S}.camp.carrier.x, y: ${S}.camp.carrier.y })`);
@@ -70,6 +73,19 @@ errors = errors.concat(await run('?look3d=1', async ({ t, j, key, down, up, shot
   await key('KeyC', 60); await t.run(800);
   check('C again hands the stick back', (await j(`!!${S}.camp.cockpit`)) === false);
 
+  console.log('C2 the deck: landing and launch');
+  await t.ev(`(() => { const C = ${S}.camp; C.god = true; window.__ghosts = 0; window.__first = null; const g0 = look3dGhosts; window.look3dGhosts = function (sc) { if (sc._l3 && sc._l3.ghosts && sc._l3.ghosts.length) window.__ghosts = Math.max(window.__ghosts, sc._l3.ghosts.length); return g0.apply(this, arguments); }; campWingOrder(C, 'fighters', 'recall', null, 'test'); return 1; })()`);
+  let landed = false; for (let i = 0; i < 60 && !landed; i++) { await t.run(250); landed = (await j(`${S}.camp.bay.fighters`)) === 3; if (i === 6) await shot('look3d-4-landing'); }
+  await t.run(1500);
+  const dk = await j(`(() => { const s = ${S}, C = s.camp; return { bay: C.bay.fighters, ghosts: window.__ghosts, left: s._l3.ghosts.length, fighters: C.ships.filter(u => u.kind === 'fighter' && u.hp > 0).length, cv: Object.keys(s._l3.cv).filter(k => /fighter|ghost/.test(k)).length }; })()`);
+  check('all three pilots landed (the bay has 3), a ghost carried them on (up to ' + dk.ghosts + ' at once), none is left, and no fighter canvas is left over', dk.bay === 3 && dk.ghosts >= 1 && dk.left === 0 && dk.fighters === 0 && dk.cv === 0, JSON.stringify(dk));
+  await t.ev(`(() => { ${S}.camp.cruiserStop = true; return 1; })()`); await shot('look3d-5-parked');
+  await t.ev(`(() => { const C = ${S}.camp; window.__born = []; const s = ${S}; campOrder(C, 'launch', null, 'test'); return 1; })()`);
+  const lau = []; for (let i = 0; i < 14; i++) { await t.run(150); lau.push(await j(`(() => { const s = ${S}, C = s.camp, c = C.carrier, f = C.ships.filter(u => u.kind === 'fighter' && u.hp > 0).sort((a, b) => a.id < b.id ? -1 : 1)[0]; if (!f) return null; const cs = Math.cos(c.rot), sn = Math.sin(c.rot), dx = f.x - c.x, dy = f.y - c.y, sp = s.sp[f.id]; return { id: f.id, lx: Math.round(dx * cs + dy * sn), ly: Math.round(-dx * sn + dy * cs), scale: Math.round(sp.scaleX * 1e4) / 1e4 }; })()`)); if (i === 3) await shot('look3d-6-launching'); }
+  const first = lau.find(x => x);
+  check('a launched pilot appears at the third berth, ahead of her middle on the centre line (about 11 px ahead, 0 to the side), and is first drawn small (about 0.38 of its flying size)', !!first && first.lx >= 8 && first.lx <= 40 && Math.abs(first.ly) <= 3 && first.scale < 0.25 * 0.6, JSON.stringify(first));
+  const sc2 = lau.filter(x => x && x.id === first.id).map(x => x.scale);
+  check('and it grows as it climbs (the sprite\'s scale rises and ends at 1/4: its own size)', sc2.length >= 5 && sc2[sc2.length - 1] > sc2[0] * 1.8 && Math.abs(sc2[sc2.length - 1] - 0.25) < 0.01, JSON.stringify(sc2));
   console.log('E  the cost (the game\'s own step, real time, 300 frames each; the same mission and the same seconds)');
   await t.ev(`(() => { window.__real = performance.now.bind(performance); return 1; })()`).catch(() => {});
   const measure = async () => (await j(`(() => { const r0 = (window.__realNow || performance.now.bind(performance)); const a = r0(); tick(300); return (r0() - a) / 300; })()`));

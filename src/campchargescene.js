@@ -22,12 +22,12 @@ function campChargeSync(scene) {
   campChargeBars(C).forEach(b => {
     let o = V[b.id]; if (!o) o = V[b.id] = { g: nl ? null : scene.add.graphics().setDepth(K.depth), t: null, key: '', side: 'right' }; // (the number's text is made the first time the bar is full: a ship nobody hits never has one)
     if (nl && o.g) o.g.setVisible(false); else if (!nl && !o.g) o.g = scene.add.graphics().setDepth(K.depth); // (a switch flipped on the N panel while playing: the bar's graphics is made when it is wanted again and kept hidden while it is not)
-    const sp = scene.sp && scene.sp[b.id], half = Math.max(K.bar.min, sp && sp.displayWidth ? Math.max(sp.displayWidth, sp.displayHeight) * z / 2 : 0); // px on the screen: the ship's half size, the least being what the far view draws
+    const sp = scene.sp && scene.sp[b.id], half = Math.max(K.bar.min, sp && sp.displayWidth ? (sp._l3 === true && typeof look3dSpriteLen === 'function' ? look3dSpriteLen(sp, C.by[b.id]) : Math.max(sp.displayWidth, sp.displayHeight)) * z / 2 : 0); // px on the screen: the ship's half size, the least being what the far view draws
     const k = Math.round(b.loud * 8) / 8, key = b.band + ':' + Math.round(b.hull * K.bar.w) + ':' + k * 8 + ':' + Math.round(b.hit * 5); // what the bar shows: drawn again only when this changes
     if (!nl && o.key !== key) { o.key = key; campChargeDraw(o.g, b.color, b.hull, Math.round(b.hit * 5) / 5, k); }
     const vis = !scene.mp, at = b.y - (half + K.bar.gap) / z; // the map is over the view: no bars under it
     if (!nl) o.g.setPosition(b.x, at).setScale(1 / z).setVisible(vis);
-    const offPx = nl ? slookMarkR((sp && sp.displayWidth ? Math.max(sp.displayWidth, sp.displayHeight) : slookMarkLen(scene, C.by[b.id])) * z) + SLOOK.ring.gap + K.number.gap : K.bar.w / 2 + K.number.gap; // px on the screen from the ship's middle to the number's near edge: the bar's half width and the gap, or the picked ring's edge and the gap
+    const offPx = nl ? slookMarkR((sp && sp.displayWidth && sp._l3 !== true ? Math.max(sp.displayWidth, sp.displayHeight) : slookMarkLen(scene, C.by[b.id])) * z) + SLOOK.ring.gap + K.number.gap : K.bar.w / 2 + K.number.gap; // px on the screen from the ship's middle to the number's near edge: the bar's half width and the gap, or the picked ring's edge and the gap
     if (k > 0 && !o.t) o.t = scene.add.text(0, 0, '', uiFont(K.number.font, '#ffffff', { stroke: '#02060d', strokeThickness: 3 })).setOrigin(0, 0.5).setDepth(K.depth);
     if (o.t) {
       const ncol = campChargeCss(nl ? slookHullColor(b.hull) : b.color); // the number is the arc's colour in the new look (red is retired: pink under 30 percent)

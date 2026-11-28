@@ -20,6 +20,7 @@ const SLOOKMARK = { pool: [], out: [], margin: 24, apart: 0.9 }; // the corner p
 const slookHullColor = frac => slookInt(slookArcColor(frac));
 function slookMarkLen(s, u) {
   const sp = s && s.sp && u ? s.sp[u.id] : null, k = u && typeof SLOOK === 'object' ? SLOOK.K[u.kind] : null;
+  if (sp && sp._l3 === true && typeof look3dSpriteLen === 'function') return look3dSpriteLen(sp, u); // ?look3d=1: the hull's length, not its canvas's (src/look3d.js)
   if (sp && sp.displayWidth > 0) return Math.max(sp.displayWidth, sp.displayHeight || 0);
   return k && k.px ? k.px : 2 * ((u && u.r) || 14);
 }

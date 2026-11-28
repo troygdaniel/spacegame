@@ -26,6 +26,7 @@ const L3D = {
   ease: { turn: 0.012, thrust: 0.01 },                     // per ms: the turn's and the thrust's ease (about 90% of the way in 190 ms and 230 ms)
   idle: 0.15,                                              // the thrust of a ship at rest (the mock's)
   alt: { climb: 900, land: 80 },                           // ms a launched fighter takes to climb off the deck (from its launch event); px over which a landing fighter comes down (from dockAt + this)
+  land: { ms: 950, astern: 70, split: 0.5 },               // a landing: how long the ghost takes, how far astern of the deck's stern end it goes round to, and the share of the time spent getting there (then forward onto the berth)
   bake: { carrier: 3, fighter: 4 },                        // times the sim's own length the picture is painted at: the cruiser's hull is then 294 px long in her picture, a fighter's 88, so both stay sharp up to the closest zoom (a flown fighter is shown 3 times closer)
   light: [-0.7, -1],                                       // where the light comes from on the screen (the shadow falls the other way: down and to the right, as in the mock: x 0.7, y 1)
   designs: null                                            // below
@@ -68,6 +69,8 @@ function look3dSet(on) { L3D.forced = on === null || on === undefined ? null : !
 function look3dOn() { return L3D.forced !== null ? L3D.forced : look3dAddr(); }
 const look3dDesign = kind => L3D.designs[kind] || null;
 const look3dOwn = u => !!u && u.team === 'earth' && (u.kind === 'carrier' || u.kind === 'fighter');
+// how long a ship's picture is, for the rings, arcs, bars and tags the Campaign sizes by its sprite: the hull's own length with the flat look's margin (L + 6) times the far view's factor for a sprite that wears the look (its canvas holds the exhaust and the shadow, so its width is not the hull's); else the sprite's own
+const look3dSpriteLen = (sp, u) => { if (sp && sp._l3 === true && u) { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[u.kind] : null; return ((t && t.len > 0 ? t.len : 22) + 6) * (sp._k > 1 ? sp._k : 1); } return sp && sp.displayWidth > 0 ? Math.max(sp.displayWidth, sp.displayHeight || 0) : 0; };
 const look3dQuiet = (u, sp) => look3dOn() && look3dOwn(u) && !!sp && sp._l3 === true; // the Campaign's own engine pictures (the flames, the trails, the ribbons, the sparks and puffs, the glow) are quiet for a ship that wears the look: the look draws the exhaust (the line ahead and the streaks, which say speed, stay)
 
 const look3dClamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
@@ -114,4 +117,17 @@ function look3dMouth() { const D = L3D.designs.carrier.deck, L = look3dLen(); re
 const L3D_MOUNTS = [[.306, -.026], [.306, .026], [.1, -.046], [.1, .046], [-.08, -.05], [-.08, .05], [-.265, -.056], [-.265, .056]]; // in units of the hull's length: along the hull's sides where it is wide enough (the old table's eight, brought in from the pods to the Sloop's edge)
 let L3D_MOUNTS_MEMO = null; // (asked every step of the sim: made once for a cruiser's length)
 function look3dMounts() { const L = look3dLen(); if (!L3D_MOUNTS_MEMO || L3D_MOUNTS_MEMO.L !== L) L3D_MOUNTS_MEMO = { L, m: L3D_MOUNTS.map(m => [Math.round(m[0] * L * 10) / 10, Math.round(m[1] * L * 10) / 10]) }; return L3D_MOUNTS_MEMO.m; }
+// THE LANDING (a fighter lands from astern): when the sim docks a fighter (it vanishes about dockAt px from the cruiser's centre, from whatever side), the look carries it on as a ghost over L3D.land.ms: from where it was, round to a point
+// L3D.land.astern px behind the deck's stern end, then forward along the centre line onto the berth it takes; it comes down as it goes and its picture shrinks to the berth's size. All in the cruiser's own frame (px, x along her nose): it turns with her.
+//   look3dLandPath(p, from, berth, L)  PURE: where the ghost is at p (0 to 1 of the way): { x, y, rot (relative to the cruiser's nose), alt }; from { x, y, rot } (the fighter's place and heading in her frame when it docked), berth [x, y] in px, L her length in px
+function look3dLandPath(p, from, berth, L) {
+  p = look3dClamp(p, 0, 1); const D = L3D.designs.carrier.deck, A = { x: D.x0 * L - L3D.land.astern, y: 0 }, ease = q => q * q * (3 - 2 * q), split = L3D.land.split;
+  const seg = (a, b, q) => ({ x: a.x + (b.x - a.x) * q, y: a.y + (b.y - a.y) * q });
+  let pt, alt;
+  if (p < split) { const q = ease(p / split); pt = seg(from, A, q); alt = 1 - 0.6 * q; } else { const q = ease((p - split) / (1 - split)); pt = seg(A, { x: berth[0], y: berth[1] }, q); alt = 0.4 * (1 - q); }
+  const q2 = look3dClamp(p + 0.02, 0, 1), ahead = p >= 1 ? pt : (q2 < split ? seg(from, A, ease(q2 / split)) : seg(A, { x: berth[0], y: berth[1] }, ease((q2 - split) / (1 - split))));
+  const turn = Math.atan2(ahead.y - pt.y, ahead.x - pt.x), still = Math.hypot(ahead.x - pt.x, ahead.y - pt.y) < 1e-9;
+  const rot = still ? 0 : p < split ? from.rot + look3dWrap(turn - from.rot) * look3dClamp(p / (split * 0.5), 0, 1) : turn * (1 - ease(look3dClamp((p - split) / (1 - split), 0, 1))) ; // heading: from its own to the path's tangent, and level with the cruiser on the berth
+  return { x: pt.x, y: pt.y, rot, alt };
+}
 function look3dBerths(n) { return L3D.designs.carrier.deck.spots.slice(0, Math.max(0, Math.min(3, n | 0))).map(s => s.slice()); }

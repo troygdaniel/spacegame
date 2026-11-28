@@ -99,7 +99,7 @@ function look3dFrame(ctx, kind, st, o) { // a ship's canvas, cleared and painted
 
 // ---- the scene's hook ----
 function look3dCanvas(scene, key, z) { // a canvas texture for one ship, made once: { tex, ctx, z }
-  const S = scene._l3 || (scene._l3 = { st: {}, cv: {}, n: 0 });
+  const S = look3dL3(scene);
   let c = S.cv[key];
   if (c) return c;
   if (!scene.textures || typeof scene.textures.createCanvas !== 'function') return null;
@@ -108,12 +108,32 @@ function look3dCanvas(scene, key, z) { // a canvas texture for one ship, made on
   c = S.cv[key] = { tex, ctx: tex.getContext(), z, key };
   return c;
 }
-function look3dEvent(scene, e) { // the scene's event of a launch (a ship leaves the deck): it is now that it climbs; a pilot that was out at the start never had one, so he is up (born: null)
-  if (!look3dOn() || !scene || !e || e.type !== 'launch') return;
-  const S = scene._l3 || (scene._l3 = { st: {}, cv: {}, n: 0, born: {} }); (S.born || (S.born = {}))[e.id] = scene.camp ? scene.camp.t : 0;
+function look3dL3(scene) { return scene._l3 || (scene._l3 = { st: {}, cv: {}, n: 0, born: {}, ghosts: [] }); }
+function look3dEvent(scene, e) { // the scene's events: a LAUNCH (a ship leaves the deck): it is now that it climbs (a pilot that was out at the start never had one, so he is up: born null); a DOCK (a fighter lands): it is carried on as a ghost, from where it vanished, round astern and onto its berth
+  if (!look3dOn() || !scene || !e || !scene.camp) return;
+  const S = look3dL3(scene), C = scene.camp;
+  if (e.type === 'launch') { (S.born || (S.born = {}))[e.id] = C.t; return; }
+  if (e.type !== 'dock') return;
+  const u = C.by && C.by[e.id] || (S.st[e.id] && S.st[e.id].last), c = C.carrier, csp = scene.sp && c ? scene.sp[c.id] : null; // (the sim has already dropped a docked ship: the look kept its last place, st.last)
+  if (!u || (u.kind !== undefined && u.kind !== 'fighter') || (!C.by || !C.by[e.id]) && !(S.st[e.id] && S.st[e.id].last) || !c || !(c.hp > 0) || (csp && csp._fz === true) || S.ghosts.some(g => g.id === e.id)) return;
+  const cs = Math.cos(c.rot), sn = Math.sin(c.rot), dx = u.x - c.x, dy = u.y - c.y, n = Math.max(1, Math.min(3, (C.bay ? C.bay.fighters | 0 : 0) + (C.repairs ? C.repairs.length : 0))), L = look3dLen();
+  S.ghosts.push({ id: e.id, t0: C.t, from: { x: dx * cs + dy * sn, y: -dx * sn + dy * cs, rot: look3dWrap(u.rot - c.rot) }, berth: [L3D.designs.carrier.deck.spots[n - 1][0] * L, 0], sp: null, key: 'l3d-ghost-' + e.id });
+}
+function look3dGhosts(scene) { // once a frame: the ghosts of landing fighters, placed along their path and painted; one that has arrived is given back (the berth then shows the parked fighter)
+  const S = scene && scene._l3, C = scene && scene.camp; if (!S || !S.ghosts || !S.ghosts.length || !C) return;
+  const c = C.carrier, on = look3dOn() && c && c.hp > 0, z = look3dSize('fighter');
+  S.ghosts = S.ghosts.filter(g => {
+    const p = on ? (C.t - g.t0) / L3D.land.ms : 1;
+    if (p >= 1 || p < 0) { if (g.sp) g.sp.destroy(); delete S.cv[g.key]; if (scene.textures && scene.textures.exists && scene.textures.exists(g.key)) scene.textures.remove(g.key); return false; }
+    if (!g.sp) { const cv = look3dCanvas(scene, g.key, z); if (!cv) return false; g.cv = cv; g.sp = scene.add.image(c.x, c.y, g.key).setDepth(5.2).setOrigin(z.px / z.w, z.py / z.h); }
+    const q = look3dLandPath(p, g.from, g.berth, look3dLen()), cs = Math.cos(c.rot), sn = Math.sin(c.rot), rot = c.rot + q.rot, k = look3dBerthK();
+    look3dFrame(g.cv.ctx, 'fighter', { roll: 0, thrust: 0.25 + 0.4 * q.alt, turn: 0 }, { t: C.t, alt: q.alt, head: rot, sh: look3dShadow(rot, q.alt, z.L, false) }); g.cv.tex.refresh();
+    g.sp.setPosition(c.x + q.x * cs - q.y * sn, c.y + q.x * sn + q.y * cs).setRotation(rot).setScale((1 / (L3D.bake.fighter || 4)) * (k + (1 - k) * q.alt));
+    return true;
+  });
 }
 function look3dState(scene, u) { // a ship's state, made the first time it is seen: born is when it left the deck (a launch event), else null (up)
-  const S = scene._l3 || (scene._l3 = { st: {}, cv: {}, n: 0, born: {} }), b = S.born && S.born[u.id];
+  const S = look3dL3(scene), b = S.born && S.born[u.id];
   return S.st[u.id] || (S.st[u.id] = { born: b === undefined ? null : b, at: -1, rot: null });
 }
 function look3dSync(scene, u, sp, F) {
@@ -135,9 +155,9 @@ function look3dSync(scene, u, sp, F) {
   if (kind === 'fighter') {
     const c = C.carrier, recall = !!((u.order && u.order.type === 'recall') || u.repair);
     alt = look3dAlt({ age: st.born === null ? null : C.t - st.born, dist: c ? Math.hypot(u.x - c.x, u.y - c.y) : null, dock: CAMP.bay.dockAt, recall });
-    o.sh = look3dShadow(u.rot, alt, z.L, false);
+    o.sh = look3dShadow(u.rot, alt, z.L, false); st.last = { x: u.x, y: u.y, rot: u.rot, kind: 'fighter' }; // (where it was last seen: the sim drops a docked ship before the scene hears of it)
   } else {
-    const n = Math.max(0, Math.min(3, (C.bay ? C.bay.fighters | 0 : 0) + (C.repairs ? C.repairs.length : 0)));
+    const n = Math.max(0, Math.min(3, (C.bay ? C.bay.fighters | 0 : 0) + (C.launchQ ? C.launchQ.length : 0) + (C.repairs ? C.repairs.length : 0) - (S.ghosts ? S.ghosts.length : 0))); // (the ones still queued to leave are on their berths; a fighter still landing is not yet on its)
     o.parked = n ? new Array(n).fill(L3D.designs.fighter) : null; o.lit = typeof campBayLight === 'function' ? campBayLight(C, scene.bayAt || { launch: -1e9, land: -1e9 }) : null;
     o.sh = look3dShadow(u.rot, 0.2, z.L, true);
   }
@@ -147,8 +167,9 @@ function look3dSync(scene, u, sp, F) {
   const k = sp._k > 1 ? sp._k : 1, up = kind === 'fighter' ? look3dBerthK() + (1 - look3dBerthK()) * alt : 1; // a fighter on the deck is drawn at the berth's size (the mock's parked fighters: 0.085 of the cruiser) and grows to its own as it climbs; a landing one shrinks back. Only the picture: the hit circle is the sim's
   sp.setScale(sp._ls * k * up);
 }
-function look3dSweep(scene) { // the canvases of the ships that are gone are given back: called after the ships' pass (a ship the sim no longer has; a look that is off gives them all back)
+function look3dSweep(scene) { // the canvases of the ships that are gone are given back: called after the ships' pass (a ship the sim no longer has; a look that is off gives them all back); and the landing fighters are carried on (look3dGhosts)
   const S = scene && scene._l3; if (!S) return;
+  look3dGhosts(scene);
   const C = scene.camp, on = look3dOn();
   Object.keys(S.st).forEach(id => {
     const u = C && C.by ? C.by[id] : null;
