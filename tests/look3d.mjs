@@ -5,6 +5,7 @@
 //   C  the step: a turn to the left (the nose's angle falling) is a negative turn and roll, to the right positive; it eases and never overshoots; an angle that wraps round is not a spin; the stick's own turn wins; the thrust is idle at rest, eases to the speed's share, 1 with the stick and the boost
 //   D  the canvas: it holds the longest exhaust the painter draws at full thrust and the bend of a hard turn, for both ships; the middle of the hull is where the size says
 //   E  height and shadow: a launched fighter climbs off the deck and is up after its climb, one that was out at the start is up; a landing one comes down over the last stretch; the shadow's offset is the screen's whatever the heading, softer and farther when high
+//   H  the least size on the screen: a pilot at least 40 px long and the cruiser at least 110, whatever the zoom; true size when zoomed in; other kinds have none; the berth's size follows the factors
 //   G  the landing path: it starts where the fighter vanished, goes round to a point astern of the deck's stern end, then forward along the centre line onto the berth; it comes down on the way and is level with the cruiser on the berth
 //   F  the cruiser: the mouth is the third berth on the centre line; the eight turrets are on the Sloop's hull (inside its width, outside nothing); berths are the stern's first
 // Run: node tests/look3d.mjs   (exit code 1 on a failed check)
@@ -78,6 +79,16 @@ console.log('G  the landing path');
   check('it never goes up (the height only falls) and never jumps (a step of 1/60 of the way is under 12 px) from any starting side', [{ x: 50, y: -40, rot: 1.2 }, { x: -63, y: 3, rot: 3 }, { x: 0, y: 63, rot: -1.5 }, { x: 63, y: 0, rot: 0 }].every(f => { let prev = path(0, f, berth), ok = true; for (let i = 1; i <= 60; i++) { const q = path(i / 60, f, berth); if (q.alt > prev.alt + 1e-9 || Math.hypot(q.x - prev.x, q.y - prev.y) > 12) ok = false; prev = q; } return ok; }));
   check('a fighter that vanished astern goes straight in (no loop through the bow): its x never goes ahead of where it began', (() => { const f = { x: -63, y: 3, rot: 3 }; let max = -1e9; for (let i = 0; i <= 60; i++) max = Math.max(max, path(i / 60, f, berth).x); return max <= -4 + 1e-6; })());
   check('p outside 0 and 1 is clamped', path(-3, from, berth).x === a.x && path(9, from, berth).x === c.x);
+}
+
+console.log('H  the least size');
+{
+  const k = (kind, z) => J(`look3dLeastK('${kind}', ${z})`);
+  check('a pilot at zoom 0.335 is drawn up 5.43 times (22 x 5.43 x 0.335 = 40 px) and the cruiser 3.35 times (98 x 3.35 x 0.335 = 110 px)', Math.abs(k('fighter', 0.335) - 40 / (22 * 0.335)) < 1e-9 && Math.abs(k('carrier', 0.335) - 110 / (98 * 0.335)) < 1e-9);
+  check('at every zoom under the point where it is big enough the hull on the screen is exactly 40 and 110 px; over it the factor is 1 (a pilot from zoom 1.82 in, the cruiser from 1.12)', [0.02, 0.05, 0.1, 0.2, 0.335, 0.7, 1.0].every(z => Math.abs(22 * k('fighter', z) * z - 40) < 1e-6 && Math.abs(98 * k('carrier', z) * z - 110) < 1e-6) && k('fighter', 1.82) === 1 && k('fighter', 3) === 1 && k('carrier', 1.2) === 1 && k('carrier', 1.6) === 1 && k('carrier', 1.1) > 1);
+  check('other kinds and no zoom: a kind with no least size is 1; zoom 0 or nothing is taken as 1', k('skiff', 0.1) === 1 && k('freighter', 0.1) === 1 && Math.abs(k('fighter', 0) - 40 / 22) < 1e-9 && Math.abs(J(`look3dLeastK('fighter')`) - 40 / 22) < 1e-9);
+  check('the berth\'s size follows the factors: 0.38 of a pilot\'s flying size at true size, and (kc x 8.3) over (kf x 22) at 0.335 (the cruiser drawn up 3.35 times, the pilot 5.43)', Math.abs(J('look3dBerthK()') - 0.0850 * 98 / 22) < 1e-9 && Math.abs(J('look3dBerthK(3.35, 5.427)') - 0.085 * 98 * 3.35 / (22 * 5.427)) < 1e-9 && J('look3dBerthK(0.5, 0.5)') === J('look3dBerthK()'));
+  check('the least sizes are the two numbers of the table (L3D.least: 40 and 110), drawing only: the sim\'s own table is not read or changed (CAMP.size carrier 98 / 25, fighter 22 / 6)', J('[L3D.least.fighter, L3D.least.carrier]').join() === '40,110' && J('[CAMP.size.carrier.len, CAMP.size.carrier.hit, CAMP.size.fighter.len, CAMP.size.fighter.hit]').join() === '98,25,22,6');
 }
 
 check('look3dSpriteLen: for a sprite that wears the look it is the hull\'s length plus the flat look\'s margin (22 + 6 for a pilot, 98 + 6 for the cruiser) times the far view\'s factor; for any other sprite it is the larger of its displayed width and height (as the Campaign always sized its rings and bars)', J(`[look3dSpriteLen({ _l3: true, _k: 1 }, { kind: 'fighter' }), look3dSpriteLen({ _l3: true, _k: 2.5 }, { kind: 'fighter' }), look3dSpriteLen({ _l3: true }, { kind: 'carrier' }), look3dSpriteLen({ displayWidth: 31, displayHeight: 40 }, { kind: 'fighter' }), look3dSpriteLen({ _l3: false, displayWidth: 50, displayHeight: 20 }, { kind: 'carrier' }), look3dSpriteLen(null, null)]`).join() === '28,70,104,40,50,0');

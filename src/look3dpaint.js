@@ -126,9 +126,10 @@ function look3dGhosts(scene) { // once a frame: the ghosts of landing fighters, 
     const p = on ? (C.t - g.t0) / L3D.land.ms : 1;
     if (p >= 1 || p < 0) { if (g.sp) g.sp.destroy(); delete S.cv[g.key]; if (scene.textures && scene.textures.exists && scene.textures.exists(g.key)) scene.textures.remove(g.key); return false; }
     if (!g.sp) { const cv = look3dCanvas(scene, g.key, z); if (!cv) return false; g.cv = cv; g.sp = scene.add.image(c.x, c.y, g.key).setDepth(5.2).setOrigin(z.px / z.w, z.py / z.h); }
-    const q = look3dLandPath(p, g.from, g.berth, look3dLen()), cs = Math.cos(c.rot), sn = Math.sin(c.rot), rot = c.rot + q.rot, k = look3dBerthK();
+    const cam = scene.cameras && scene.cameras.main, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, kc = look3dLeastK('carrier', zoom), kf = look3dLeastK('fighter', zoom); // the cruiser and the pilot are drawn up at this zoom (the least size): the path is her frame's, so it is drawn up with her
+    const q = look3dLandPath(p, g.from, g.berth, look3dLen()), cs = Math.cos(c.rot), sn = Math.sin(c.rot), rot = c.rot + q.rot, bk = look3dBerthK(kc, kf), qx = q.x * kc, qy = q.y * kc;
     look3dFrame(g.cv.ctx, 'fighter', { roll: 0, thrust: 0.25 + 0.4 * q.alt, turn: 0 }, { t: C.t, alt: q.alt, head: rot, sh: look3dShadow(rot, q.alt, z.L, false) }); g.cv.tex.refresh();
-    g.sp.setPosition(c.x + q.x * cs - q.y * sn, c.y + q.x * sn + q.y * cs).setRotation(rot).setScale((1 / (L3D.bake.fighter || 4)) * (k + (1 - k) * q.alt));
+    g.sp.setPosition(c.x + qx * cs - qy * sn, c.y + qx * sn + qy * cs).setRotation(rot).setScale((1 / (L3D.bake.fighter || 4)) * kf * (bk + (1 - bk) * q.alt));
     return true;
   });
 }
@@ -139,7 +140,7 @@ function look3dState(scene, u) { // a ship's state, made the first time it is se
 function look3dSync(scene, u, sp, F) {
   const own = look3dOn() && look3dOwn(u) && !!scene.camp;
   if (own) look3dState(scene, u).seen = scene._l3.n; // (seen in this pass: look3dSweep gives back what was not)
-  if (!own || sp._fz === true) { // off, not his, or far out (the signal shape): the flat look's picture
+  if (!own) { // off or not his: the flat look's picture (his ships keep the 3D look at every zoom now: the least size, card space-game-look3d-min-size)
     if (sp._l3) { sp._l3 = false; sp.setOrigin(0.5, 0.5); if (typeof slookSync === 'function') { sp._sl = ''; slookSync(scene, u, sp, F); } } // (slookSync only chooses again when its key changes: forget it, so it does)
     return;
   }
@@ -164,8 +165,14 @@ function look3dSync(scene, u, sp, F) {
   o.alt = alt;
   look3dFrame(cv.ctx, kind, st, o); cv.tex.refresh();
   if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); sp._ls = 1 / (L3D.bake[kind] || 3); } // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
-  const k = sp._k > 1 ? sp._k : 1, up = kind === 'fighter' ? look3dBerthK() + (1 - look3dBerthK()) * alt : 1; // a fighter on the deck is drawn at the berth's size (the mock's parked fighters: 0.085 of the cruiser) and grows to its own as it climbs; a landing one shrinks back. Only the picture: the hit circle is the sim's
+  // THE LEAST SIZE (card space-game-look3d-min-size): zoomed out his ship is drawn up so its hull is at least look3d's 40 px (a pilot) or 110 px (the cruiser) long; the Campaign's own least-size rule is overridden for his ships only (the picture only: the hit circles, the sim and the turrets' places are the sim's)
+  const cam = scene.cameras && scene.cameras.main, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, k = look3dLeastK(kind, zoom), kc = kind === 'carrier' ? k : look3dLeastK('carrier', zoom); sp._k = k;
+  const bk = look3dBerthK(kc, k), up = kind === 'fighter' ? bk + (1 - bk) * alt : 1; // a fighter on the deck is drawn at the berth's size (the mock's parked fighters: 0.085 of the cruiser, drawn up with her) and grows to its own as it climbs; a landing one shrinks back. Only the picture
   sp.setScale(sp._ls * k * up);
+  if (kind === 'fighter' && st.born !== null && C.carrier && kc > 1) { // a pilot leaving: the cruiser is drawn up, so her third berth is farther from her middle than the sim's mouth; he starts on the drawn berth and comes onto his true place as he climbs
+    const age = look3dClamp((C.t - st.born) / L3D.alt.climb, 0, 1), m = look3dMouth(), cs = Math.cos(C.carrier.rot), sn = Math.sin(C.carrier.rot), f = (kc - 1) * (1 - age * age * (3 - 2 * age));
+    if (f > 0) sp.setPosition(u.x + (m[0] * cs - m[1] * sn) * f, u.y + (m[0] * sn + m[1] * cs) * f);
+  }
 }
 function look3dSweep(scene) { // the canvases of the ships that are gone are given back: called after the ships' pass (a ship the sim no longer has; a look that is off gives them all back); and the landing fighters are carried on (look3dGhosts)
   const S = scene && scene._l3; if (!S) return;
