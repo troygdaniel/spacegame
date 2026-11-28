@@ -48,10 +48,10 @@ function look3dPaint(ctx, S, o) {
   // exhaust: a trail that bends away from the turn, then the flare at each nozzle
   S.engines.forEach(e => (e[1] === 0 ? [1] : [1, -1]).forEach(sd => {
     const ex = e[0] * L, ey = e[1] * sd * L * k, r = e[2] * L, fl = 0.85 + 0.15 * Math.sin(t / 37 + sd * 2 + e[0] * 9), len = (0.1 + 0.75 * th) * L * (S.big ? 0.5 : 1) * fl, bend = -turn * len * 0.45;
-    if (th > 0.05) for (let i = 0; i < 9; i++) { const a = i / 9, b = (i + 1) / 9; ctx.beginPath(); ctx.moveTo(ex - len * 1.6 * a, ey + bend * a * a * 2.2); ctx.lineTo(ex - len * 1.6 * b, ey + bend * b * b * 2.2); ctx.strokeStyle = 'rgba(111,214,255,' + (0.3 * th * (1 - a)) + ')'; ctx.lineWidth = r * 1.5 * (1 - a * 0.7); ctx.lineCap = 'round'; ctx.stroke(); }
-    const g = ctx.createLinearGradient(ex, 0, ex - len, 0); g.addColorStop(0, 'rgba(255,255,255,' + (0.5 + 0.5 * th) + ')'); g.addColorStop(0.25, 'rgba(111,214,255,' + (0.45 + 0.4 * th) + ')'); g.addColorStop(1, 'rgba(111,214,255,0)');
+    if (th > 0.05) for (let i = 0; i < 9; i++) { const a = i / 9, b = (i + 1) / 9; ctx.beginPath(); ctx.moveTo(ex - len * 1.6 * a, ey + bend * a * a * 2.2); ctx.lineTo(ex - len * 1.6 * b, ey + bend * b * b * 2.2); ctx.strokeStyle = 'rgba(47,180,255,' + (0.3 * th * (1 - a)) + ')'; ctx.lineWidth = r * 1.5 * (1 - a * 0.7); ctx.lineCap = 'round'; ctx.stroke(); }
+    const g = ctx.createLinearGradient(ex, 0, ex - len, 0); g.addColorStop(0, 'rgba(255,255,255,' + (0.5 + 0.5 * th) + ')'); g.addColorStop(0.25, 'rgba(47,180,255,' + (0.45 + 0.4 * th) + ')'); g.addColorStop(1, 'rgba(47,180,255,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ex, ey - r * 0.9); ctx.quadraticCurveTo(ex - len * 0.5, ey + bend * 0.3 - r * 0.7, ex - len, ey + bend * 0.6); ctx.quadraticCurveTo(ex - len * 0.5, ey + bend * 0.3 + r * 0.7, ex, ey + r * 0.9); ctx.fill();
-    const gg = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * (2.2 + 2 * th)); gg.addColorStop(0, 'rgba(160,230,255,' + (0.25 + 0.4 * th) + ')'); gg.addColorStop(1, 'rgba(111,214,255,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(ex, ey, r * (2.2 + 2 * th), 0, 7); ctx.fill();
+    const gg = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * (2.2 + 2 * th)); gg.addColorStop(0, 'rgba(110,210,255,' + (0.25 + 0.4 * th) + ')'); gg.addColorStop(1, 'rgba(47,180,255,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(ex, ey, r * (2.2 + 2 * th), 0, 7); ctx.fill();
   }));
   ctx.scale(L, L * k);
   // flaps: the trailing edge of each wing; the one on the inside of the turn goes up (short and light), the other down (long and dark)

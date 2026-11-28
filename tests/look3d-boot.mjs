@@ -97,6 +97,11 @@ errors = errors.concat(await run('?look3d=1', async ({ t, j, key, down, up, shot
   const sc2 = lau.filter(x => x && x.id === first.id).map(x => x.scale);
   const lastK = (lau.filter(x => x).pop() || {}).k || 1;
   check('and it grows as it climbs (the sprite\'s scale rises and ends at 1/4 times the least-size factor: its own size)', sc2.length >= 5 && sc2[sc2.length - 1] > sc2[0] * 1.8 && Math.abs(sc2[sc2.length - 1] - 0.25 * lastK) < 0.01, JSON.stringify([sc2, lastK]));
+  // who's who (card space-game-look3d-whos-who): hostiles brought beside the cruiser, two zooms
+  await t.ev(`(() => { const C = ${S}.camp; C.god = true; ['skiff', 'cutter', 'skiff'].forEach((k, i) => { const u = campSpawn(C, k, C.carrier.x + 120 + i * 40, C.carrier.y - 90 + i * 70); u.team = 'alien'; }); return 1; })()`).catch(() => {});
+  for (const w of [0.4, 0.1]) { await t.ev(`(() => { CAMZOOM.want = ${w}; return 1; })()`); await t.run(1500); await shot('look3d-9-whos-who-zoom-' + w); }
+  const glow = await j(`(() => { const x = L3D.C.glow, h = parseInt(x.substr(5, 2), 16), r = parseInt(x.substr(1, 2), 16); return { blueEngine: h > 200 && r < 90, hullBlue: [L3D.C.metal, L3D.C.metalDk, L3D.C.deck].every(c => parseInt(c.substr(5, 2), 16) - parseInt(c.substr(1, 2), 16) >= 40), stripe: L3D.designs.carrier.parts.some(q => q.c === L3D.C.stripe) && L3D.designs.fighter.parts.some(q => q.c === L3D.C.stripe) }; })()`);
+  check('his engines are a clear bright blue, his hull has a strong blue cast, each design has its blue stripe', glow.blueEngine && glow.hullBlue && glow.stripe, JSON.stringify(glow));
   console.log('E  the cost (the game\'s own step, real time, 300 frames each; the same mission and the same seconds)');
   await t.ev(`(() => { window.__real = performance.now.bind(performance); return 1; })()`).catch(() => {});
   const measure = async () => (await j(`(() => { const r0 = (window.__realNow || performance.now.bind(performance)); const a = r0(); tick(300); return (r0() - a) / 300; })()`));
