@@ -8,6 +8,7 @@
 //   look3dSet(on)             the tests' and the tools' way: true or false whatever the address says, null gives it back to the address
 //   L3D.designs               { carrier: the Sloop, fighter: the Lance }: { name, seed, w (half width, for the light band), big, parts, canopy | bridge, engines, flaps, lines, deck }
 //   look3dDesign(kind)        the design of a kind ('carrier', 'fighter'), or null (every other ship keeps its look)       look3dOwn(u)   is the unit one of Troy's: team earth, a carrier or a fighter
+//   look3dQuiet(u, sp)        true for a ship of his whose sprite wears the look (not far out, where it is its signal shape): the Campaign's engine flames, trails, ribbons, sparks, puffs and glow are not drawn for it (src/shiplookfx.js, src/campfeel.js, src/campfeelfx.js ask)
 //   look3dStep(st, v, dt)     PURE: one frame of a ship's state st { rot, turn, roll, thrust, ... } for what the sim says v { rot, turnMax, speed, vmax, push (0..1, the stick's thrust, null: from the speed), steer (-1..1, the stick's turn,
 //                             null: from the nose's own turning), boost }, dt ms: the turn eases toward its share of the ship's own best turn, the roll is the turn times L3D.rollMax, the thrust eases to the stick or the speed
 //   look3dBox(kind)           the canvas a ship is drawn in, in units of the hull's length: { x0, x1, y0, y1 }: the hull, the longest exhaust, the bend of a hard turn and the shadow
@@ -67,6 +68,7 @@ function look3dSet(on) { L3D.forced = on === null || on === undefined ? null : !
 function look3dOn() { return L3D.forced !== null ? L3D.forced : look3dAddr(); }
 const look3dDesign = kind => L3D.designs[kind] || null;
 const look3dOwn = u => !!u && u.team === 'earth' && (u.kind === 'carrier' || u.kind === 'fighter');
+const look3dQuiet = (u, sp) => look3dOn() && look3dOwn(u) && !!sp && sp._l3 === true; // the Campaign's own engine pictures (the flames, the trails, the ribbons, the sparks and puffs, the glow) are quiet for a ship that wears the look: the look draws the exhaust (the line ahead and the streaks, which say speed, stay)
 
 const look3dClamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 const look3dWrap = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; }; // an angle in -PI..PI

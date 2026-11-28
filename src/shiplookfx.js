@@ -159,12 +159,12 @@ function slookFxFrame(scene) { // once a frame, after the ships' sprites are in 
       const pool = u.kind === 'carrier' ? 'flames' : 'eyeFlames'; // (the cruiser's flames and a flown fighter's are two sets of pictures: he may fly one while the other burns)
       if (mine && typeof campFeelDraw === 'function' && campFeelDraw(scene, S, u, sp, C)) { (S[pool] || []).forEach(f => f.setVisible(false)); const t1 = trails[u.id]; if (t1) t1.setVisible(false); return; } // the flight feel (card space-game-cruiser-long-haul-feel, src/campfeel.js): ribbons from each engine and flickering layered flames in place of the steady streaks
       if (mine && typeof campFeelHide === 'function') campFeelHide(S);
-      const fs = u.hp > 0 && sp.visible !== false && typeof campFlameState === 'function' ? slookFlameSpecs(u, sp.displayWidth, campFlameState(C, u)) : [], fl = S[pool] || (S[pool] = []);
+      const fs = u.hp > 0 && sp.visible !== false && typeof campFlameState === 'function' && !(typeof look3dQuiet === 'function' && look3dQuiet(u, sp)) ? slookFlameSpecs(u, sp.displayWidth, campFlameState(C, u)) : [], fl = S[pool] || (S[pool] = []); // (?look3d=1: the look draws her exhaust, src/look3dpaint.js)
       fs.forEach((e, k) => { let im = fl[k]; if (!im) im = fl[k] = scene.add.image(e.x, e.y, e.key).setOrigin(1, 0.5); im.setDepth(SLOOKFX.flame.depth).setPosition(e.x, e.y).setRotation(e.rot).setDisplaySize(e.len, e.wid).setAlpha(e.alpha).setVisible(!map); });
       for (let k = fs.length; k < fl.length; k++) fl[k].setVisible(false);
       const t0 = trails[u.id]; if (t0) t0.setVisible(false); return;
     }
-    const spec = u.hp > 0 && sp.visible !== false ? slookTrailSpec(u, sp.displayWidth, slookSide(u, prot.indexOf(u) >= 0)) : null;
+    const spec = u.hp > 0 && sp.visible !== false && !(typeof look3dQuiet === 'function' && look3dQuiet(u, sp)) ? slookTrailSpec(u, sp.displayWidth, slookSide(u, prot.indexOf(u) >= 0)) : null; // (a pilot with the 3D look draws his own exhaust)
     let t = trails[u.id];
     if (!spec) { if (t) t.setVisible(false); return; }
     if (!t) t = trails[u.id] = scene.add.image(spec.x, spec.y, spec.key).setOrigin(1, 0.5);
