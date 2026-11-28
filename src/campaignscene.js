@@ -504,7 +504,7 @@ class Campaign extends Phaser.Scene {
       const out = typeof campSelList === 'function' ? campSelList(C).filter(e => e.kind === 'pilot' && e.unit).map(e => e.squad) : null; // the pilots with a ship out: the radio's turns skip the others
       const spoken = typeof voiceSpeaking === 'function' && voiceSpeaking();
       if (this.chx && typeof campXchatWatch === 'function') campXchatWatch(this.chx, C); // the moments the content card watches for (src/campxchathooks.js): a guard seen, the runner, a scout, a tower's lock, a near miss
-      if (this.chx && typeof chatxTick === 'function') chatxTick(this.chx, C, spoken || this.chatUntil > now); // an exchange starts only when no voiced line and none of today's calls is up (src/campxchat.js: the budget)
+      if (this.chx && typeof chatxTick === 'function') { const xv = chatxTick(this.chx, C, spoken || this.chatUntil > now); if (xv && typeof chatxVoiceWatch === 'function') chatxVoiceWatch(this.chx, xv); } // an exchange starts only when no voiced line and none of today's calls is up (src/campxchat.js: the budget)
       const line = chatterTick(this.radio, now, spoken || (this.chx && typeof chatxUp === 'function' && chatxUp(this.chx)), out); if (line) this.chatShow(line, now); // today's short calls never start while an exchange is up
     }
     const bs = this.mode === 'play' ? campBeamState(C) : null; beamHum(bs ? bs.level : 0, bs ? bs.rise : 0); // the beam hum (src/audio.js): the Beam turrets firing, or a laser on a rock

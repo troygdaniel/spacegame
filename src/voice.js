@@ -99,9 +99,11 @@ function voiceStatus() { return !VOICE.key ? (VOICE.on && typeof voicePackStatus
 // model is an Aura voice name: the ship computer uses voiceShip(), each bar character has their own (the voice field of NPCS in
 // shop.js, docs/NPC-CHAT.md section 2). onStart runs when the audio begins to play.
 const VOICE_NAME = /^aura(-2)?-[a-z]{3,12}-en$/; // the name goes into a URL, so anything else falls back to the ship computer's voice
-const voiceModelOf = m => (typeof m === 'string' && VOICE_NAME.test(m) ? m : voiceShip());
+const VOICE_ELEVEN = /^eleven-[a-z]{3,12}$/; // a character's own recorded voice (src/campxchatvoice.js): only ever played from the voice pack, never asked of Deepgram
+const voiceModelOf = m => (typeof m === 'string' && (VOICE_NAME.test(m) || VOICE_ELEVEN.test(m)) ? m : voiceShip());
 function voiceSay(text, prio = 0, model, onStart, meta) {
   const voice = voiceModelOf(model), pack = typeof voicePackPick === 'function' ? voicePackPick(text, voice, voiceShip(), !!VOICE.key) : null; // the recorded line, when there is one for these words in this voice
+  if (VOICE_ELEVEN.test(voice) && !pack) return false; // no recording of this character's line: shown only
   if (!(voiceUsable() || (pack && voicePlayable()))) return false;
   const line = { text, voice, onStart, prio, at: performance.now(), meta: meta || null, gen: VOICE.gen, pack }, id = line.voice + '|' + text;
   if (VOICE.said[id] && line.at - VOICE.said[id] < 8000) return false;
@@ -155,7 +157,7 @@ async function voiceRun(line) {
 // a line's audio: from the memory cache, or one call to Deepgram (the only network call in the game). Only the ship computer's lines are
 // cached: they repeat. A character's reply is free text and is spoken once.
 async function voiceBuffer(text, voice = voiceShip(), pack) {
-  if (pack) { const b = await voicePackBuffer(pack); if (b) return b; if (!VOICE.key) return null; } // the recorded line first; a file that cannot be read falls through to Deepgram when there is a key
+  if (pack) { const b = await voicePackBuffer(pack); if (b) return b; if (!VOICE.key || VOICE_ELEVEN.test(voice)) return null; } // the recorded line first; a file that cannot be read falls through to Deepgram when there is a key
   const keep = voice === voiceShip();
   if (keep && VOICE.cache.has(text)) return VOICE.cache.get(text);
   if (!audioReady()) return null; // audio.js: the shared AudioContext
