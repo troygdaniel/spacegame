@@ -52,7 +52,7 @@ The characters' exchanges, the rest of their words (card space-game-chatter-cont
 | camp.xc.c23-won.3 | Theirs. |
 | camp.xc.c31-arrive.1 | Nobody has flown here and come back. |
 | camp.xc.c31-arrive.2 | Then we're first. I like first. |
-| camp.xc.c31-scout.1 | Ring two has six waiting. Marking them. |
+| camp.xc.c31-scout.1 | Ring two has four waiting. Marking them. |
 | camp.xc.c31-scout.2 | Good eyes. Come back slow. |
 | camp.xc.c31-quiet.1 | Hale. That convoy you lost. |
 | camp.xc.c31-quiet.2 | Three ships. I count so it stays three. |

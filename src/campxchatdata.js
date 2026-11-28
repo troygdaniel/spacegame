@@ -28,7 +28,7 @@ const CHATX_EXCHANGES = [
   { id: 'c23-near-pim', mission: '2.3', on: { ev: 'near', who: 'pim' }, lines: [['pim', 'camp.xc.c23-near-pim.1'], ['hale', 'camp.xc.c23-near-pim.2']] },   // A near miss on Pim
   { id: 'c23-won', mission: '2.3', surface: 'won', lines: [['arjun', 'camp.xc.c23-won.1'], ['noor', 'camp.xc.c23-won.2'], ['arjun', 'camp.xc.c23-won.3']] },   // Won
   { id: 'c31-arrive', mission: '3.1', on: { ev: 'arrive' }, lines: [['hale', 'camp.xc.c31-arrive.1'], ['noor', 'camp.xc.c31-arrive.2']] },   // Arriving
-  { id: 'c31-scout', mission: '3.1', on: { ev: 'scout' }, lines: [['pim', 'camp.xc.c31-scout.1'], ['hale', 'camp.xc.c31-scout.2']] },   // A fighter scouts a ring
+  { id: 'c31-scout', mission: '3.1', on: { ev: 'scout', k: 1 }, lines: [['pim', 'camp.xc.c31-scout.1'], ['hale', 'camp.xc.c31-scout.2']] },   // A fighter scouts a ring
   { id: 'c31-quiet', mission: '3.1', on: { ev: 'quiet' }, lines: [['noor', 'camp.xc.c31-quiet.1'], ['hale', 'camp.xc.c31-quiet.2']] },   // A long quiet stretch
   { id: 'c31-won', mission: '3.1', surface: 'won', lines: [['arjun', 'camp.xc.c31-won.1'], ['pim', 'camp.xc.c31-won.2'], ['arjun', 'camp.xc.c31-won.3']] },   // Won
   { id: 'c32-tower-noor', mission: '3.2', on: { ev: 'towerlock', who: 'noor' }, lines: [['noor', 'camp.xc.c32-tower-noor.1'], ['hale', 'camp.xc.c32-tower-noor.2']] },   // A tower turns on Noor

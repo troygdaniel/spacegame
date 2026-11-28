@@ -60,7 +60,9 @@ console.log('B. the moments');
   g.run(`__new(2, 0); __away(); { const u = C.ships.find(s => s.guard && s.hp > 0); C.carrier.x = u.x; C.carrier.y = u.y; C.carrier.vx = C.carrier.vy = 0; campXchatWatch(S, C); }`);
   check('the first guard of 2.1 comes into sight: Noor\'s "A guarded cache."', J('__queued()') === 'c21-cache');
   g.run(`__new(3, 0); __away(); { const f = __pilot('red'); const p = C.scan[1]; f.x = p.x + p.r + 500; f.y = p.y; f.vmax = 300; C.carrier.x = -1e6; C.carrier.y = -1e6; campXchatWatch(S, C); }`);
-  check('a fighter reveals a scan ring\'s wave in 3.1: Pim\'s "Ring two has six waiting."', J('__queued()') === 'c31-scout');
+  check('a fighter reveals a scan ring\'s wave in 3.1: Pim\'s "Ring two has four waiting."', J('__queued()') === 'c31-scout');
+  g.run(`__new(3, 0);`);
+  check('it is about ring two (the second): a scout of the third ring only does not fire it, the second does', J(`[chatxFire(S, 'scout', { k: 2 }), chatxFire(S, 'scout', { k: 1 })]`).join() === ',c31-scout');
   g.run(`chatxSet(false); __new(3, 2); campXchatHears(S, C, { type: "arrived" }); campXchatWatch(S, C);`);
   check('with the switch off none of them does anything', J('__queued()') === null && J('S.hk === undefined')); g.run('chatxSet(true)');
 }
