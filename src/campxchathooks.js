@@ -52,3 +52,19 @@ function campXchatWatch(S, C) {
     });
   }
 }
+
+// ---- the screens that are not a mission: the title's line and the ready room's exchange (pure: they read the save, P) ----
+// the last mission the save has flown, '1.1' to '3.3' ('' when none): the title's line is for it
+function chatxhLastMission(P) { const r = (P && P.results) || {}, keys = Object.keys(r).filter(k => /^[123]\.[123]$/.test(k)).sort(); return keys.length ? keys[keys.length - 1] : ''; }
+// what happened last, for the ready room: 'lostpilot' (a ship lost), 'loss' (it took more than one try), 'perfect' (nothing lost, one try, two bonuses at least), else 'win'; '' with nothing flown yet (no exchange on a first visit)
+function chatxhLast(P) { const k = chatxhLastMission(P); if (!k) return ''; const r = P.results[k] || {}; if ((r.lost | 0) > 0) return 'lostpilot'; if ((r.tries | 0) > 1) return 'loss'; return (r.bonuses || []).length >= 2 ? 'perfect' : 'win'; }
+// the title's one changing line: { who, name, text } for the last mission flown, or null (switch off, nothing flown, chatter Off)
+function chatxhTitle(P) {
+  if (typeof chatxOn !== 'function' || !chatxOn() || typeof chatxPick !== 'function') return null; const m = chatxhLastMission(P); if (!m) return null;
+  const r = chatxPick(chatxNew(), 'title', { mission: m }), l = r ? chatxLines(r)[0] : null; return l ? { who: l.who, name: l.name, text: l.text } : null;
+}
+// the ready room's exchange: the lines [{ who, name, text, ... }] for what happened last, or null
+function chatxhReady(P) {
+  if (typeof chatxOn !== 'function' || !chatxOn() || typeof chatxPick !== 'function') return null; const last = chatxhLast(P); if (!last) return null;
+  const r = chatxPick(chatxNew(), 'ready', { ev: 'ready', last, mission: '*' }); return r ? chatxLines(r) : null;
+}

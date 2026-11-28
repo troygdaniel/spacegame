@@ -51,7 +51,7 @@ function campHubNewLook(sc) {
   const on = typeof scrOn === 'function' && scrOn() && !(sc.d && sc.d.dock) && typeof scrHubPaint === 'function';
   if (!on) { if (sc.scrHubOn === true) campHubOldLook(sc); return false; }
   const msg = sc.msg && sc.time && sc.msg.until > sc.time.now && sc.msg.over === (sc.hub.open || '') ? { text: sc.msg.text, ok: sc.msg.ok, key: sc.msg.key || '' } : null;
-  if (!scrHubPaint(sc, scrHubModel(sc.P, sc.hub, { station: String(sc.look && sc.look.name || ''), msg, oldNote: !!sc.oldNote && campHubOldSave(sc.P) }))) { if (sc.scrHubOn === true) campHubOldLook(sc); return false; }
+  if (!scrHubPaint(sc, scrHubModel(sc.P, sc.hub, { station: String(sc.look && sc.look.name || ''), msg, oldNote: !!sc.oldNote && campHubOldSave(sc.P), chat: typeof chatxhReady === 'function' ? chatxhReady(sc.P) : null }))) { if (sc.scrHubOn === true) campHubOldLook(sc); return false; }
   if (sc.scrHubOn !== true) {
     sc.scrHubOn = true;
     (sc.children && sc.children.list ? sc.children.list : []).forEach(o => { if (o.depth >= 80 && o.depth <= 90 && typeof o.setVisible === 'function') o.setVisible(false); }); // the glass, the rows, the pages, the overlay and its click zones, the key line

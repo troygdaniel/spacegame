@@ -65,10 +65,44 @@ console.log('B. the moments');
   check('with the switch off none of them does anything', J('__queued()') === null && J('S.hk === undefined')); g.run('chatxSet(true)');
 }
 
+console.log('E. the screens that are not the flight');
+{
+  const P = res => ({ results: res, level: 1, mission: 0, techs: [], ore: 0 });
+  const done = (o) => Object.assign({ score: 2000, bonuses: [], t: 100, hull: 800, lost: 0, tries: 1 }, o || {});
+  check('what happened last: nothing flown is no exchange; a ship lost, a retry, a clean run with two bonuses, and a plain win', J(`[chatxhLast(null), chatxhLast(${JSON.stringify(P({}))}), chatxhLast(${JSON.stringify(P({ '1.1': done({ lost: 1 }) }))}), chatxhLast(${JSON.stringify(P({ '1.1': done({ tries: 2 }) }))}), chatxhLast(${JSON.stringify(P({ '1.1': done({ bonuses: ['a', 'b'] }) }))}), chatxhLast(${JSON.stringify(P({ '1.1': done() }))})]`).join() === ',,lostpilot,loss,perfect,win');
+  check('the last mission flown is the furthest one the save has a result for', J(`chatxhLastMission(${JSON.stringify(P({ '1.1': done(), '2.2': done(), '1.3': done() }))})`) === '2.2' && J('chatxhLastMission({})') === '');
+  const ready = J(`chatxhReady(${JSON.stringify(P({ '1.1': done({ bonuses: ['a', 'b'] }) }))})`);
+  check('the ready room\'s exchange for a clean run is Hale\'s and Noor\'s two lines, named and worded', ready && ready.length === 2 && ready[0].name === 'Hale' && ready[1].name === 'Noor' && ready[0].text === 'Clean run. Nobody scratched.', JSON.stringify(ready));
+  check('and none on a first visit (nothing flown)', J(`chatxhReady(${JSON.stringify(P({}))})`) === null);
+  const title = J(`chatxhTitle(${JSON.stringify(P({ '1.1': done(), '3.2': done() }))})`);
+  check('the title\'s line is for the last mission flown, in the speaker\'s name: after 3.2 it is Noor\'s', title && title.name === 'Noor' && /Outer ring is down/.test(title.text), JSON.stringify(title));
+  check('the new title\'s Campaign door carries it, the Long Haul door does not, and a save with nothing flown has none', J(`(() => { const m = titleScrModel(${JSON.stringify(P({ '1.1': done() }))}, 0); return m.doors.filter(d => d.chat).map(d => d.go + ':' + d.chat.name); })()`).join() === 'campaign:Hale' && J(`titleScrModel(${JSON.stringify(P({}))}, 0).doors.every(d => !d.chat)`));
+  g.run('chatxSet(false)');
+  check('with the switch off: no title line, no ready-room exchange, no won, lost or ending exchange', J(`chatxhTitle(${JSON.stringify(P({ '1.1': done() }))})`) === null && J(`chatxhReady(${JSON.stringify(P({ '1.1': done() }))})`) === null && J('(() => { const f = { chx: chatxNew(), camp: { level: 1, mission: 0 } }; return ["won", "lost", "ending"].map(k => Campaign.prototype.chatCard.call(f, k)).join(); })()') === ',,');
+  g.run('chatxSet(true)');
+  g.run(`window.__fake = (level, mission) => ({ chx: chatxNew(), camp: { level, mission } });`);
+  const won = J(`(() => { const f = __fake(1, 0), a = Campaign.prototype.chatCard.call(f, 'won'), b = Campaign.prototype.chatCard.call(f, 'won'); return [a, b === a]; })()`);
+  check('the won card\'s exchange is asked once and kept: 1.1 is Hale\'s and the ship\'s "Three berths filled. Thank you."', won[0] && won[0].length === 2 && won[0][0].name === 'Hale' && won[0][1].name === 'Arjun' && won[0][1].text === 'Three berths filled. Thank you.' && won[1] === true, JSON.stringify(won));
+  const lost = J(`[Campaign.prototype.chatCard.call(__fake(2, 1), 'lost', { ev: 'lost', cruiser: false }), Campaign.prototype.chatCard.call(__fake(2, 1), 'lost', { ev: 'lost', cruiser: true })]`);
+  check('a loss is one line from Hale, never blame; the cruiser gone is the ship\'s', lost[0].length === 1 && lost[0][0].name === 'Hale' && lost[1].length === 1 && lost[1][0].name === 'Arjun' && /hold until you are aboard/.test(lost[1][0].text), JSON.stringify(lost));
+  const end = J(`Campaign.prototype.chatCard.call(__fake(3, 2), 'ending', { mission: '3.3' })`);
+  check('the ending is Noor\'s and Pim\'s two lines', end && end.length === 2 && end[0].name === 'Noor' && end[1].name === 'Pim', JSON.stringify(end));
+  const node = J(`(() => { const lines = Campaign.prototype.chatCard.call(__fake(1, 0), 'won'); const m = scrWonModel(null, { results: {} }, { sc: { score: 100, bonuses: [], t: 10 }, title: 'x', chat: lines }), m0 = scrWonModel(null, { results: {} }, { sc: { score: 100, bonuses: [], t: 10 }, title: 'x' }); const has = n => JSON.stringify(n).includes('Hale') && JSON.stringify(n).includes('"tone":"mine"'); return [has(m), has(m0), JSON.stringify(m0).length < JSON.stringify(m).length, scrChatN(null) === null, scrChatN([]) === null]; })()`);
+  check('the won card model carries the exchange (the speaker\'s name in the "mine" tone) when it is given one, and is the card it was without; scrChatN(no lines) is null', node.join() === 'true,false,true,true,true', node.join());
+  const lm = J(`JSON.stringify(scrLostModel({ L: { objectives: [] }, t: 1000, kills: 0 }, 'carrier', { mission: true, level: 1, chat: [{ name: 'Arjun', text: 'I will hold until you are aboard.' }] })).includes('Arjun')`);
+  const em = J(`JSON.stringify(scrEndModel(['a', 'b', 'c'], 'Star', [{ name: 'Noor', text: 'An outpost.' }])).includes('Noor') && !JSON.stringify(scrEndModel(['a', 'b', 'c'], 'Star')).includes('Noor')`);
+  check('the lost card and the end card take the exchange too', lm === true && em === true, JSON.stringify([lm, em]));
+  const sc = src('src/campaignscene.js'), hub = src('src/camphubscene.js'), ttl = src('src/title.js');
+  check('the scene asks for the won, lost and end exchanges once each, the hub for the ready room\'s, the title for its line', /chatCard\('won'\)/.test(sc) && /chatCard\('lost', \{ ev: 'lost', cruiser: why === 'carrier' \}\)/.test(sc) && /chatCard\('ending', \{ mission: '3\.3' \}\)/.test(sc) && /chatxhReady\(sc\.P\)/.test(hub) && /chatxhTitle\(P\)/.test(ttl));
+  check('the classic cards say the exchange as lines for reading, and never as the spoken text', /lines\.push\(l\.name \+ ': ' \+ l\.text\)/.test(sc) && /this\.say\(\[scoreLine\]\)/.test(sc));
+}
+
 console.log('C. the sim is untouched');
 {
-  const run = hooks => J(`(() => { chatxSet(true); const C = campNew(3, ['shield', 'plating'], { seed: 7, mission: 1 }), S = chatxNew(); S.C = C; for (let i = 0; i < 30 * 40; i++) { if (${hooks}) { campXchatWatch(S, C); C.events.forEach(e => campXchatHears(S, C, e)); } campStep(C, 1 / 30); C.events.length = 0; } return [C.t, C.ships.map(u => [u.id, Math.round(u.x * 100), Math.round(u.y * 100), Math.round(u.hp * 100)]), C.bullets.length, C.carrier.hp]; })()`);
-  check('3.2 for 40 s with the hooks called every step and not called ends in the same state (they read, they never write)', JSON.stringify(run(true)) === JSON.stringify(run(false)));
+  const run = (lv, mi, hooks) => J(`(() => { chatxSet(true); const C = campNew(${lv}, ${lv === 3 ? "['shield', 'plating']" : '[]'}, { seed: 7, mission: ${mi} }), S = chatxNew(); S.C = C; for (let i = 0; i < 30 * 25; i++) { if (${hooks}) { campXchatWatch(S, C); C.events.forEach(e => { campXchatHears(S, C, e); chatxHear(S, C, e); }); chatxTick(S, C, false); } campStep(C, 1 / 30); C.events.length = 0; } return [C.t, C.ships.map(u => [u.id, Math.round(u.x * 100), Math.round(u.y * 100), Math.round(u.hp * 100)]), C.bullets.length, C.carrier.hp, C.kills]; })()`);
+  const same = [];
+  for (let lv = 1; lv <= 3; lv++) for (let mi = 0; mi < 3; mi++) same.push(JSON.stringify(run(lv, mi, true)) === JSON.stringify(run(lv, mi, false)));
+  check('every mission (1.1 to 3.3) for 25 s with the hooks, the engine\'s hearing and its tick called every step and not called ends in the same state: the exchanges read the sim and never change a fight', same.length === 9 && same.every(Boolean), same.join());
   const code = src('src/campxchathooks.js');
   check('the hooks file writes nothing of the sim\'s and uses no random number: no C.x = , no Math.random, no campRnd', !/\bC\.[A-Za-z_.\[\]]+\s*=[^=]/.test(code.replace(/\/\/.*$/gm, '')) && !/Math\.random|campRnd/.test(code));
 }

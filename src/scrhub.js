@@ -19,7 +19,7 @@ const scrHubMsg = o => (o && o.msg && o.msg.text ? scrTextN('sm', o.msg.text, o.
 
 // ---- the ready room ----
 const scrHubGhost = (c, ghost) => c && ghost ? Object.assign(c, { ghost: true }) : c; // a chip drawn but not seen (visibility hidden): the unlit chips of the ready room keep the room of the lit one's Enter chip, so the row does not move as the cursor does (card space-game-screens-hub-polish-2)
-function scrReadyModel(P, H, o) { // o: { station: the dock's name, msg: { text, ok }, oldNote: tell an older save once }
+function scrReadyModel(P, H, o) { // o: { chat: the exchange's lines (scrChatN), station: the dock's name, msg: { text, ok }, oldNote: tell an older save once }
   o = o || {}; const t = campHubTarget(P, H), b = campHubBrief(P, t.level, t.i), nx = campHubNext(P), id = scrHubRowIds(H)[H.row] || '', all = campHubAll(), no = scrMissionNo(t.level, t.i);
   const tag = uiText(t.skipped ? 'scr.hub.skippedmission' : t.replay ? 'scr.hub.replay' : 'scr.hub.next', { n: no, all }), rk = campHubRank(P);
   const credits = Math.max(0, Math.floor(P.credits || 0)), first = campHubFlown(P) === 0; // first: the first visit, nothing flown yet (card space-game-b13-a5-a7-a8-trim, BRIEF 13 A7; Troy, 27 Nov 2026: yes): "0 of 9" and "0 credits" say nothing yet, and the pilots are on the briefing, so the room shows neither and no pilots strip
@@ -31,6 +31,7 @@ function scrReadyModel(P, H, o) { // o: { station: the dock's name, msg: { text,
     scrRowN([scrColN([scrTextN('lab', tag, 'gold'), scrTextN('t1', b ? b.title : ''), lines[0] ? scrTextN('sm', lines[0]) : null], { gap: 0.2 }), scrColN([id === 'launch' ? scrKeyWordN('pick', uiText('scr.hub.briefing')) : scrKeyWordN('launch', uiText('scr.hub.briefing'))], { gap: 0.3, ctr: true })], { just: 'sp' }), // lit on the card: Enter opens its briefing (BRIEF 13 A1), so the one chip is Enter; with the light on a row below, L still does it
     scrRuleN(),
     scrRowN(items, { gap: 0.6, wrap: true }),
+    scrChatN(o.chat), // the wing's exchange on arriving, for what happened last (src/campxchathooks.js chatxhReady, behind ?chatter=1)
     o.oldNote ? scrTextN('sm', uiText('scr.hub.oldsave'), 'amber') : null, scrHubMsg(o)]);
   const pilots = scrCardN('ready.pilots', { row: true, at: { left: '50%', bottom: '8%', transform: 'translateX(-50%)' }, gap: 1 }, scrPilotNames().map((n, i) => scrRingN(1, 'good', i + 1)).concat([scrColN([scrTextN('lab', uiText('scr.hub.pilots')), scrTextN('sm', scrPilotNames().join(', '))], { gap: 0.15 })]));
   return scrScreenN('ready', [bar, card, first ? null : pilots]);

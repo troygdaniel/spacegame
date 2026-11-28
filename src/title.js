@@ -42,7 +42,7 @@ function titleScrModel(P, sel) {
   return {
     lab: uiText('scr.title.lab'), name: uiText('scr.title.name'),
     doors: TITLE_SCR.doors.map(d => Object.assign({ id: d.id, go: d.go, chips: scrChips(d.go === lit ? [TITLE_SCR.enter] : d.role ? [d.role] : []), /* ONE cap on a door at most (card space-game-b13-a5-a7-a8-trim, BRIEF 13 A5; Troy, 27 Nov 2026: yes): the lit door shows Enter, the other its own letter if it has one (the Campaign's K); K and the arrows still work, unshown */ name: uiText(d.name), sub: uiText(d.sub + (d.go === 'campaign' && P && P.revealed ? '.r' : '')), on: d.go === lit },
-      d.go === 'campaign' ? { at: uiText('scr.title.camp.at', { n: at.n, of: at.of }), meter: scrMeter(at.frac, { tone: 'good' }) } : {})),
+      d.go === 'campaign' ? { at: uiText('scr.title.camp.at', { n: at.n, of: at.of }), meter: scrMeter(at.frac, { tone: 'good' }), chat: typeof chatxhTitle === 'function' ? chatxhTitle(P) : null } : {})), // chat: one line from the last mission flown, in the speaker's name (src/campxchathooks.js, behind ?chatter=1)
     settings: { chip: scrChip(TITLE_SCR.settings), label: uiText('scr.title.settings') }
   };
 }
@@ -168,6 +168,7 @@ class Title extends Phaser.Scene {
       const card = el(R, 'div', 'sc-p sc-c', row), r1 = el(R, 'div', 'sc-r', card), o = { el: card, go: d.go, keys: el(R, 'span', 'sc-r', r1), sig: null }; set(card, 'width', '19em'); card.setAttribute('data-door', d.id); set(o.keys, 'gap', '.35em');
       set(el(R, 'span', 'sc-t2', r1), 'text', d.name); o.sub = el(R, 'div', 'sc-sm', card); set(o.sub, 'text', d.sub);
       if (d.at) { const r2 = el(R, 'div', 'sc-r', card); o.at = el(R, 'span', 'sc-lab', r2); set(o.at, 'text', d.at); o.meter = scrHostMeter(R, r2, d.meter).firstChild; }
+      if (d.chat) { const r3 = el(R, 'div', 'sc-r', card); set(r3, 'gap', '.5em'); o.chatName = el(R, 'span', 'sc-lab sc-mine', r3); set(o.chatName, 'text', d.chat.name); o.chatText = el(R, 'span', 'sc-sm', r3); set(o.chatText, 'text', d.chat.text); } // (the wing's line, in the player's pale blue)
       return o;
     });
     const st = el(R, 'div', 'sc-abs sc-r'); set(st, 'right', '1.4em'); set(st, 'top', '1.3em'); st.setAttribute('data-door', 'settings'); scrHostChip(R, st, M.settings.chip); set(el(R, 'span', 'sc-lab', st), 'text', M.settings.label);
@@ -189,7 +190,7 @@ class Title extends Phaser.Scene {
   }
   titleScrFresh() { // the Campaign card says where the save is now
     const P = typeof campProgressLoad === 'function' ? campProgressLoad() : null, M = titleScrModel(P, this.sel);
-    (this.scrDoors || []).forEach(o => { const d = M.doors.find(x => x.go === o.go); if (!d) return; scrHostSet(o.sub, 'text', d.sub); if (o.at) { scrHostSet(o.at, 'text', d.at); scrHostSet(o.meter, 'width', d.meter.pct + '%'); } });
+    (this.scrDoors || []).forEach(o => { const d = M.doors.find(x => x.go === o.go); if (!d) return; scrHostSet(o.sub, 'text', d.sub); if (o.at) { scrHostSet(o.at, 'text', d.at); scrHostSet(o.meter, 'width', d.meter.pct + '%'); } if (o.chatText && d.chat) { scrHostSet(o.chatName, 'text', d.chat.name); scrHostSet(o.chatText, 'text', d.chat.text); } });
   }
   update(time, dt) {
     if (typeof fillSync === 'function') fillSync(this); // the title takes the window's shape while Fill the window is on (src/fillwindow.js): its layout stays in the 1280 by 720 safe area, the sky (this.fillBack) covers the window
