@@ -54,7 +54,7 @@ console.log('C. the words');
 console.log('D. the hint at the start of 1.1');
 {
   // card space-game-chunk2-opening-hint (Troy, 26 Nov 2026, brief 8 finding 5): the hint lives in the goal panel's hint row, not in the radio's one box, which the three story lines (kept, 5 s each) fill
-  const rowOk = h => h.indexOf(J(`campKeyVar('viagoal')`)) >= 0 && h.indexOf(J(`campKeyVar('rowgoal')`)) > 0 && !/[{}]/.test(h) && h.split(/\s+/).length <= 12;
+  const rowOk = h => h.indexOf(J(`campKeyVar('digitgoal')`)) >= 0 && /: 1, /.test(h) && h.indexOf(J(`campKeyVar('rowgoal')`)) > 0 && !/[{}]/.test(h) && h.split(/\s+/).length <= 12;
   const R = J(`(() => { CAMP.flags.pagehud = true; const C = campNew(1, [], { mission: 0, seed: 1 }), shown = {}, toasts = [], rows = []; let firstAlien = null; for (let i = 0; i < 60 * 50; i++) { campTick(C, 1 / 60); if (firstAlien === null && campAliens(C).length) firstAlien = Math.round(C.t / 1000); const h = campBeatNudge(C, shown); if (h) toasts.push([Math.round(C.t / 1000), h]); if (i % 60 === 59) { const r = campPageHudHint(C); rows.push([Math.round(C.t / 1000), r ? r.text : '']); } } return { toasts, rows, firstAlien }; })()`);
   const on = R.rows.filter(r => r[1]), first = on[0], last = on[on.length - 1];
   check('with the page HUD the hint is NO toast (the story lines have the radio\'s one box: it was overwritten both ways), and no toast of the go hint comes at all', R.toasts.every(t => t[1].indexOf(J(`campKeyVar('rowgoal')`)) < 0), JSON.stringify(R.toasts));

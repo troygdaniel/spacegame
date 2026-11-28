@@ -3,7 +3,7 @@
 //   A  a bare digit: with no list open, 1 to 6 are the rows of the cruiser's list as Q then the digit was (the order, the sentence line's P.did, the list shut after it); 7 to 9 and 0 are still no key
 //   B  the window: within CAMP_PANELS.bare.window ms of a W or E (its press, or a key in its pick) a digit is that pick's, not an order; after it it is the cruiser's
 //   C  Q: with no order given it opens the cruiser's row (the reminder, as it did); with one, it gives that order again, the cruiser's (a row, with its candidate) or the pilots' (Enter, with the picks it was given with); a list open: Q closes it as before
-//   D  what a bare digit leaves alone: the tune kit's own digits while ?debug=1, the Tab map open (nobare), a refused order (no order remembered, the list left up with the reason), a card that has just closed (the hold)
+//   D  what a bare digit leaves alone: the tune kit's own digits while ?debug=1, the Tab map open (mapOpen), a refused order (no order remembered, the list left up with the reason), a card that has just closed (the hold)
 //   E  the words: the table has the window, the keys page and the hints say it
 // Run: node tests/campbarenumbers.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
@@ -81,7 +81,7 @@ console.log('C. Q repeats the last order');
 console.log('D. what a bare digit leaves alone');
 {
   g.run(`window.P = campPanelNew(); window.C = __new();`);
-  check('the Tab map open (nobare): a digit is no order and opens no list', J(`(() => { const r = campPanelKey(P, C, 'Digit1', 70000, { nobare: true }); return !r.used && !r.ran && campPanelOpen(P) === ''; })()`));
+  check('the Tab map open (P.mapOpen, set by the scene): a digit is no order and opens no list', J(`(() => { P.mapOpen = true; const r = campPanelKey(P, C, 'Digit1', 70000); P.mapOpen = false; return !r.used && !r.ran && campPanelOpen(P) === ''; })()`));
   g.run(`campDebugSet(true);`);
   check('while ?debug=1 is on the tune kit keeps 6 (win) and 7 (lose): Digit6 is not the cruiser\'s row, Digit1 still is', J(`(() => { const r6 = campPanelKey(P, C, 'Digit6', 71000); const r1 = campPanelKey(P, C, 'Digit1', 72000); return [r6.used, r1.used].join(); })()`) === 'false,true');
   g.run(`campDebugSet(false); window.P = campPanelNew(); campPanelHold(P, 80000);`);
@@ -96,7 +96,7 @@ console.log('D. what a bare digit leaves alone');
 console.log('E. the table, the page and the scene');
 {
   const sc = src('src/campaignscene.js'), cp = src('src/camppanel.js');
-  check('the scene hands the map\'s state to the lists (nobare), and nothing else changed there', /campPanelKey\(this\.pn, C, c, now, this\.mp \? \{ nobare: true \} : undefined\)/.test(sc));
+  check('the scene hands the map\'s state to the lists (this.pn.mapOpen) and calls campPanelKey as it did', /this\.pn\.mapOpen = !!this\.mp;/.test(sc) && /campPanelKey\(this\.pn, C, c, now\)/.test(sc));
   check('W and E note the clock of their pick (weAt), the orders note what Q repeats (campPanelNote, the Enter note), and Q asks for a repeat first', /P\.weAt = now/.test(cp) && /campPanelNote\(P, row, item\)/.test(cp) && /campPanelNote\(P, row, it\)/.test(cp) && /P\.last = \{ via: 'enter'/.test(cp) && /campPanelRepeat\(P, C, now\)/.test(cp));
   check('the file asks the web for nothing', !/https?:\/\/|fetch\(|XMLHttpRequest/.test(cp));
   check('the keys page says it: Q repeats the last order (a Cruiser row on the order lists), 1 to 6 do a row at once, from the table', J(`(() => { const r = campPanelKeyRows(); const q = r.find(x => x.k[0] === 'Q'), d = r.find(x => /^1-/.test(x.k[0]) && /^Cruiser/.test(x.t)); return [q && q.t, d && d.t]; })()`).join('|') === 'Cruiser: repeat the last order|Cruiser: 1 to 6 do a row at once');

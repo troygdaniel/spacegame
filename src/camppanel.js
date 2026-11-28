@@ -88,8 +88,8 @@ const campPanelHeld = (P, now) => !!P && typeof now === 'number' && typeof P.hol
 // BARE NUMBERS (card space-game-bare-numbers-q-repeat; Troy, 28 Nov 2026: yes, 1 to 6 give the cruiser's orders at once). The digit of a row of the cruiser's list (Q's: 1 Goal, 2 Target, 3 Dock, 4 Repair, 5 Shields, 6 Form up, by the rows this mission has) pressed with no
 // list open is that row's order, with the sentence line and the check, as Q then the digit was (it opens the list for that one press: a row that needs a target opens its sub-list, a refused order leaves the list up with its reason said). It is not a bare digit's job
 // while a pick of W or E is on its way: within CAMP_PANELS.bare.window ms of one (P.weAt: its key, or a key in its list), the digit belongs to that pick. The tune kit keeps its own digits (campdebug.js: 6 wins, 7 loses) while ?debug=1 is on.
-function campPanelBareDigit(P, C, code, now, opts) {
-  const dn = campKeyDigit(code), K = CAMP_PANELS.bare; if (!K || !dn || dn > K.most || !C || !P || campPanelOpen(P) || P.pick || (opts && opts.nobare)) return 0;
+function campPanelBareDigit(P, C, code, now) {
+  const dn = campKeyDigit(code), K = CAMP_PANELS.bare; if (!K || !dn || dn > K.most || !C || !P || campPanelOpen(P) || P.pick || P.mapOpen) return 0; // P.mapOpen: the scene says the Tab map is up (a digit is no order over it)
   if (campPanelHeld(P, now) || (typeof now === 'number' && now - (P.weAt === undefined ? -1e9 : P.weAt) < K.window)) return 0;
   if (typeof campDebugKey === 'function' && campDebugKey(code)) return 0;
   const d = campPanelDef('cruiser'); if (!d || !d.numbers || dn > campPanelList(C, 'cruiser').length) return 0;
@@ -115,7 +115,7 @@ function campPanelRepeat(P, C, now) {
 }
 // the order a list just gave, remembered for Q (a row that is an order: not a pick of who or of a friend; item: the candidate it was given at)
 function campPanelNote(P, row, item) { if (P && row && !row.who && !row.fri && !row.open) P.last = { via: 'row', row: row.id, item: item || null }; }
-function campPanelKey(P, C, code, now, opts) { // opts: { nobare: true } while the Tab map is open (a digit is no order over it)
+function campPanelKey(P, C, code, now) {
   const res = { used: false, ran: false, ok: false, say: '', row: '', tgt: '', fleet: false, open: campPanelOpen(P) }; // fleet: an order of the left hand or a pick of the target (a label for the tests and the radio; nothing slows the battle for it: card space-game-no-command-slowdown)
   if (typeof now === 'number' && campPanelOpen(P)) P.touch = now; // a key in an open list is a touch: the fade starts again (campPanelFade)
   const pk = code ? CAMP_PANELS.panels.find(p => p.code && p.code === code) : null;
@@ -130,7 +130,7 @@ function campPanelKey(P, C, code, now, opts) { // opts: { nobare: true } while t
     if (campPanelOpen(P) === pk.id) campPanelClose(P); else campPanelGo(P, C, pk.id);
     res.open = campPanelOpen(P); return res;
   }
-  if (campPanelBareDigit(P, C, code, now, opts)) campPanelGo(P, C, 'cruiser'); // a bare digit: the cruiser's list opens for this one press and the digit does its row below (card space-game-bare-numbers-q-repeat)
+  if (campPanelBareDigit(P, C, code, now)) campPanelGo(P, C, 'cruiser'); // a bare digit: the cruiser's list opens for this one press and the digit does its row below (card space-game-bare-numbers-q-repeat)
   const open = campPanelOpen(P), nums = campPanelNumbered(P), dn = nums ? campKeyDigit(code) : 0; // nums: the open list is a numbered one: the digits do its rows, and the arrows and Enter are the ship's (card space-game-s-list-numbers)
   if (open) { // the open list has the arrows, Enter and Esc (a numbered one has the digits and Esc)
     const rows = campPanelList(C, open), def = campPanelDef(open);
