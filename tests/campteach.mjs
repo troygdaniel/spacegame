@@ -1,4 +1,4 @@
-// smoke: the bottom key row teaches: at 5 s into mission 1.1 the Q chip lights with "then 1: stay with her" at the left end of the row, and goes quiet once Q has been pressed (plain Node, no Chrome)
+// smoke: the bottom key row teaches: at 5 s into mission 1.1 the Q chip lights with "1: stay with her" at the left end of the row, and goes quiet once Q has been pressed (plain Node, no Chrome)
 // Card space-game-chunk12-teach-q (Troy, 26 Nov 2026; brief 8 proposal E, decision 5, first chip only). src/campteach.js is the mechanism (CAMP_TEACH, campTeachChips); the next chips are one more row each.
 //   A. the chip: not before 5 s, lit from 5 s in 1.1 only, at the left end of the row, its key the key table's, its words two or three; gone when the cruiser's list has been opened; gone after 120 s
 //   C. (card space-game-chunk13-teach-space-c) Space and C at the first hostiles: the row's own chips lit where they stand with a note, quiet once used, 45 s, C only with the cockpit switch on
@@ -25,7 +25,7 @@ console.log('A. the chip');
   check('not before 5 s: no teaching chip, and the row has its own chips', J('campTeachChips(C).length') === 0 && J('campPageHudFirst(C).items.every(i => !i.lit)'));
   g.run(`__mk(0, 5.5);`);
   const c = J('campTeachChips(C)');
-  check('at 5.5 s in 1.1 one chip: the key table\'s key for the cruiser\'s list (Q), the word Cruiser, the note "then 1: stay with her", lit', c.length === 1 && c[0].key === J('campKeyOpens("cruiser")') && c[0].key === 'Q' && c[0].word === 'Cruiser' && c[0].note === 'then 1: stay with her' && c[0].lit === true, JSON.stringify(c));
+  check('at 5.5 s in 1.1 one chip: the key table\'s key for the cruiser\'s list (Q), the word Cruiser, the note "1: stay with her", lit', c.length === 1 && c[0].key === J('campKeyOpens("cruiser")') && c[0].key === 'Q' && c[0].word === 'Cruiser' && c[0].note === '1: stay with her' && c[0].lit === true, JSON.stringify(c));
   const row = J('campPageHudFirst(C).items.map(i => i.id + (i.lit ? "*" : ""))');
   check('it is the first chip of the row, lit, and the row\'s own chips follow it unchanged (fly, fire, boost, missile)', row[0] === 'q*' && row.slice(1, 5).join() === 'fly,fire,boost,missile', row.join());
   g.run(`campPanelGo({ open: null, at: 0, top: 0, pick: null, trail: [] }, C, 'cruiser');`);
@@ -44,7 +44,7 @@ console.log('B. the rest');
   check('a mission that has ended shows none', J('(() => { C.result = "won"; try { return campTeachChips(C).length === 0; } finally { C.result = null; } })()'));
   const src = readFileSync(join(ROOT, 'src/campteach.js'), 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n').replace(/\s\/\/ .*$/gm, '');
   check('no key is written in the file: no quoted capital letter (the cap is the key table\'s), and the words are content keys', !/'[A-Z]'/.test(src) && /camp\.corner\.chip\.teachq/.test(src));
-  check('the two new words are in the table and the voice pack says they are shown, never said', J("uiText('camp.corner.chip.cruiser')") === 'Cruiser' && J("uiText('camp.corner.chip.teachq')") === 'then 1: stay with her' && J("VOICEPACK_FAMILIES.some(r => r.re.test('camp.corner.chip.teachq') && r.why && !r.spoken)") === true);
+  check('the two new words are in the table and the voice pack says they are shown, never said', J("uiText('camp.corner.chip.cruiser')") === 'Cruiser' && J("uiText('camp.corner.chip.teachq')") === '1: stay with her' && J("VOICEPACK_FAMILIES.some(r => r.re.test('camp.corner.chip.teachq') && r.why && !r.spoken)") === true);
 }
 
 console.log('C. Space and C at the first hostiles (card space-game-chunk13-teach-space-c)');
