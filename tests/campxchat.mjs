@@ -36,7 +36,7 @@ console.log('A. the switch');
 
 console.log('B. the rows');
 {
-  check('the three sample rows are 1.1\'s: a quiet stretch, Noor\'s first kill, you take Pim\'s stick', SAMPLE.length === 3 && SAMPLE.every(r => r.mission === '1.1') && SAMPLE.map(r => r.on.ev).join() === 'quiet,kill,take');
+  check('the table opens with the engine\'s three first rows, 1.1\'s: a quiet stretch, Noor\'s first kill, you take Pim\'s stick (card space-game-chatter-content filled the rest: tests/campxchatcontent.mjs)', SAMPLE.length >= 3 && SAMPLE.slice(0, 3).every(r => r.mission === '1.1') && SAMPLE.slice(0, 3).map(r => r.on.ev).join() === 'quiet,kill,take');
   check('every row keeps the page\'s rules: 1 to 3 lines, each 12 words or fewer, every key has words, ids and missions and speakers valid', J('chatxCheck(CHATX_EXCHANGES)').length === 0, J('chatxCheck(CHATX_EXCHANGES)').join('; '));
   const bad = J(`chatxCheck([
     { id: 'a', mission: '1.1', on: { ev: 'quiet' }, lines: [['pim', 'camp.xc.c11-quiet.1'], ['pim', 'camp.xc.c11-quiet.1'], ['pim', 'camp.xc.c11-quiet.1'], ['pim', 'camp.xc.c11-quiet.1']] },
@@ -55,7 +55,7 @@ console.log('B. the rows');
 
 console.log('C. shown only');
 {
-  check('the voice pack\'s rule for camp.xc. is "shown": no spoken source, every key classified', J(`(() => { const f = voicePackFamily('camp.xc.name.hale'); return !!f && !f.spoken && /SHOWN ONLY/.test(f.why); })()`) && J(`voicePackKeys().unclassified.filter(k => /^camp\\.xc\\./.test(k)).length`) === 0 && J(`voicePackKeys().silent.filter(k => /^camp\\.xc\\./.test(k.key)).length`) === 10);
+  check('the voice pack\'s rule for camp.xc. is "shown": no spoken source, every key classified', J(`(() => { const f = voicePackFamily('camp.xc.name.hale'); return !!f && !f.spoken && /SHOWN ONLY/.test(f.why); })()`) && J(`voicePackKeys().unclassified.filter(k => /^camp\\.xc\\./.test(k)).length`) === 0 && J(`voicePackKeys().silent.filter(k => /^camp\\.xc\\./.test(k.key)).length`) === J('CHATX_EXCHANGES.reduce((a, r) => a + r.lines.length, 0) + 4')); // (the four names and every line of every row: all silent)
   check('and none of the new words is in the voice pack\'s catalogue (nothing is recorded, nothing is to record)', J(`voicePackCatalogue().lines.filter(l => /^camp\\.xc\\./.test(l.key) || /Quiet is the job going right|Who's counting|Pim is a passenger/.test(l.text)).length`) === 0);
   const files = ['src/campxchat.js', 'src/campxchatdata.js', 'src/campxchatdraw.js'].map(src);
   check('the three files say nothing aloud: no voiceSay, no speechSynthesis, no Audio, no chatterPlay, no web request', files.every(t => !/voiceSay\(|speechSynthesis|new Audio|chatterPlay\(|fetch\(|XMLHttpRequest|https?:\/\//.test(t.replace(/\/\/.*$/gm, ''))));
