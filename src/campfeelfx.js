@@ -134,11 +134,12 @@ function campFxGraphics(scene, S) {
   return S;
 }
 // once a frame, from campFeelDraw (src/campfeel.js) after the ribbons and the flames: noz the nozzles, f the boost's flame state, dw the drawn length, z the zoom, t the clock in ms, dt the frame in ms, C the sim
-function campFxDraw(scene, S, u, noz, f, dw, z, t, dt, C, look) {
+function campFxDraw(scene, S, u, noz, f, dw, z, t, dt, C, look, quiet) { // quiet (?look3d=1, src/look3d.js): the ship draws its own exhaust, so no spark, puff or glow here; the line ahead and the streaks, which say speed, are drawn
   campFxGraphics(scene, S); const F = S.fxs || (S.fxs = campFxNew()), g = S.fxG, p = S.fxP, st = S.fxS, inp = typeof campFeelInput === 'function' ? campFeelInput(C) : C.input || {}, map = !!scene.mp, sp = Math.hypot(u.vx || 0, u.vy || 0), K = CAMPFX; // inp: the stick of the ship he flies (the fighter's while he holds it)
   g.setVisible(!map); p.setVisible(!map); g.clear(); p.clear(); // (both are drawn again each frame: a Graphics that is not cleared keeps every frame it ever drew)
-  campFxEmitDots(F, noz, u.rot || 0, f.th, f.boost, dw, t, dt); campFxEmitPuffs(F, { x: u.x, y: u.y, rot: u.rot, vx: u.vx, vy: u.vy, hp: u.hp, maxHp: u.maxHp }, inp, dw, t, dt, z, look && look.wid);
-  const burn = campFxBurn(F, f.th, f.boost, dt), glow = campFxGlow(burn, dw, f.boost), vel = campFxVelLine(u, z);
+  if (!quiet) { campFxEmitDots(F, noz, u.rot || 0, f.th, f.boost, dw, t, dt); campFxEmitPuffs(F, { x: u.x, y: u.y, rot: u.rot, vx: u.vx, vy: u.vy, hp: u.hp, maxHp: u.maxHp }, inp, dw, t, dt, z, look && look.wid); }
+  else { F.dots.length = 0; F.puffs.length = 0; }
+  const burn = campFxBurn(F, f.th, f.boost, dt), glow = quiet ? null : campFxGlow(burn, dw, f.boost), vel = campFxVelLine(u, z);
   noz.forEach(n => { if (glow) { g.fillStyle(glow.color, glow.a); g.fillCircle(n.x, n.y, glow.r); } });
   campFxDotsAt(F, t, z).forEach(d => { g.fillStyle(d.color, d.a); g.fillCircle(d.x, d.y, d.r); });
   campFxPuffsAt(F, t).forEach(q => { p.fillStyle(q.color, q.a); p.fillCircle(q.x, q.y, q.r); });

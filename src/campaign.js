@@ -1446,7 +1446,8 @@ function campLead(C, tu, u) {
 const campReach = C => CAMP.carrier.pdRange * (campHas(C, 'beam') ? CAMP.tech.beam.reach : 1); // px a turret reaches: the beam tech reaches further
 function campTurretPlace(C) { // each turret's place in the world, from the carrier's place and nose
   const c = C.carrier, cs = Math.cos(c.rot), sn = Math.sin(c.rot);
-  C.turrets.forEach((tu, i) => { const m = CAMP.carrier.mounts[i]; tu.x = c.x + cs * m[0] - sn * m[1]; tu.y = c.y + sn * m[0] + cs * m[1]; });
+  const mt = typeof look3dOn === 'function' && look3dOn() ? look3dMounts() : CAMP.carrier.mounts; // ?look3d=1 (src/look3d.js): the eight turrets sit on the Sloop's slim hull, not out where the old pods were
+  C.turrets.forEach((tu, i) => { const m = mt[i]; tu.x = c.x + cs * m[0] - sn * m[1]; tu.y = c.y + sn * m[0] + cs * m[1]; });
 }
 // when turret i's slot comes: its own grid (a cycle is pdDelay; turret i is i/n of a cycle behind the first, if CAMP.carrier.stagger) and a little jitter from a stream of its own
 function campTurretAt(C, i, slot) {
@@ -1506,7 +1507,7 @@ function campBullet(C, from, rot, speed, dmg, lifeMs, team, ahead, extra) {
 function campLaunch(C, again, order, squad) { // again: the kind of a fighter that was mended aboard (src/camprepair.js): it goes out at once, with the order it had and in the squad it was in
   if (!again && (!C.launchQ.length || C.t < C.nextLaunch || C.carrier.hp <= 0)) return;
   C.nextLaunch = C.t + CAMP.bay.launchEvery;
-  const kind = again || C.launchQ.shift(), c = C.carrier, side = (C.launched % 2 ? 1 : -1), m = CAMP.bay.mouth, cs = Math.cos(c.rot), sn = Math.sin(c.rot); // out of the mouth of a hangar pod, one side and then the other
+  const kind = again || C.launchQ.shift(), c = C.carrier, side = (C.launched % 2 ? 1 : -1), m = typeof look3dOn === 'function' && look3dOn() ? look3dMouth() : CAMP.bay.mouth, cs = Math.cos(c.rot), sn = Math.sin(c.rot); // out of the mouth of a hangar pod, one side and then the other
   const u = campSpawn(C, kind, c.x + cs * m[0] - sn * side * m[1], c.y + sn * m[0] + cs * side * m[1]); C.launched++;
   u.vx = c.vx + Math.cos(c.rot) * 140; u.vy = c.vy + Math.sin(c.rot) * 140; u.rot = c.rot;
   if (squad && kind === 'fighter') { u.squad = squad; campPilotSet(C, u); } // a pilot mended aboard flies again as itself, in its own squad

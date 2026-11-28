@@ -121,13 +121,14 @@ function campFeelDraw(scene, S, u, sp, C) {
   const R = S.feelR, f = typeof campFlameState === 'function' ? campFlameState(C) : { th: 0, boost: 0, flare: 0 };
   const t = C.t || 0, z = scene.cameras && scene.cameras.main && scene.cameras.main.zoom > 0 ? scene.cameras.main.zoom : 1, speed = Math.hypot(u.vx || 0, u.vy || 0), noz = campFeelNozzles(u, dw), size = campFeelFlameSize(dw, f, look);
   const lo = campFeelDashLo(typeof campBoostStatus === 'function' ? campBoostStatus(C).frac : 1, f.boost); // the store of the ship he flies: low, and the ribbon breaks into dashes
-  noz.forEach((p, i) => campFeelRibbonPush(R, i, p.x, p.y, t, f.th, f.boost, speed, dw * look.wid, lo)); // (the width is a share of the length given: the ship's own look makes a small ship's ribbon thicker)
-  R.rib.forEach(rib => campFeelRibbonSegs(rib, t, z).forEach(s => { g.lineStyle(s.w, s.color, s.a); g.lineBetween(s.x0, s.y0, s.x1, s.y1); }));
-  if (size) noz.forEach((p, i) => campFeelFlameParts(p.x, p.y, u.rot || 0, size.len, size.wid, campFeelFlick(t, i), f.boost).forEach(o => {
+  const quiet = typeof look3dQuiet === 'function' && look3dQuiet(u, sp); // ?look3d=1: the ship wears the 3D look, which draws its own exhaust: no ribbon, flame, spark, puff or glow of this file's (the line ahead and the streaks stay)
+  if (!quiet) noz.forEach((p, i) => campFeelRibbonPush(R, i, p.x, p.y, t, f.th, f.boost, speed, dw * look.wid, lo)); // (the width is a share of the length given: the ship's own look makes a small ship's ribbon thicker)
+  if (!quiet) R.rib.forEach(rib => campFeelRibbonSegs(rib, t, z).forEach(s => { g.lineStyle(s.w, s.color, s.a); g.lineBetween(s.x0, s.y0, s.x1, s.y1); }));
+  if (size && !quiet) noz.forEach((p, i) => campFeelFlameParts(p.x, p.y, u.rot || 0, size.len, size.wid, campFeelFlick(t, i), f.boost).forEach(o => {
     g.fillStyle(o.color, o.a);
     if (o.kind === 'disc') g.fillCircle(o.x, o.y, o.r); else g.fillTriangle(o.pts[0], o.pts[1], o.pts[2], o.pts[3], o.pts[4], o.pts[5]);
   }));
-  if (typeof campFxDraw === 'function') campFxDraw(scene, S, u, noz, f, dw, z, t, scene.game && scene.game.loop ? Math.min(250, scene.game.loop.delta) : 16.7, C, look); // the rest of the Long Haul's flight effects (src/campfeelfx.js): sparks, puffs, the engine glow, the line ahead, the streaks
+  if (typeof campFxDraw === 'function') campFxDraw(scene, S, u, noz, f, dw, z, t, scene.game && scene.game.loop ? Math.min(250, scene.game.loop.delta) : 16.7, C, look, quiet); // the rest of the Long Haul's flight effects (src/campfeelfx.js): sparks, puffs, the engine glow, the line ahead, the streaks
   return true;
 }
 function campFeelHide(S) { if (S && S.feelG) S.feelG.setVisible(false); if (S && S.feelR) S.feelR.rib.forEach(r => { r.length = 0; }); if (typeof campFxHide === 'function') campFxHide(S); } // the switch went off (or the look): the picture goes and the history with it

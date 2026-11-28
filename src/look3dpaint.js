@@ -1,0 +1,179 @@
+// ---------- The 3D-from-above look for Troy's own ships: the painter and the scene's hook (card space-game-look3d-build; the cloud's mock-ups, docs/look3d-mockups.html: the painter is theirs, ported) ----------
+// Every picture is canvas shapes, redrawn each frame: no 3D engine, no model, no image file. A hull part is filled with a band of light across its width (a highlight, the metal's tone, a dark edge); in a turn the hull is drawn
+// narrower (it rolls), the highlight slides to the raised side, the low side goes dark and the raised parts (canopy, bridge, fins) shift over the hull; a soft shadow is cast a little down and to the right (farther as a fighter
+// climbs off the deck); the engine flare grows with thrust, the exhaust trails and bends away from a turn, the flaps on the wings move with the stick; a few scuffs and panel lines; on the Sloop the deck's centre line, two lights that
+// blink in turn, the three berths, and the fighters at home on them. The tables and the maths are src/look3d.js; this file draws them.
+//   look3dPaint(ctx, S, o)        the cloud's painter, for one ship into a 2D context: S a design (L3D.designs), o { x, y (the middle of the hull), rot, L (px), roll, thrust, turn, t (ms), alt, sh (the shadow: look3dShadow), head (the ship's heading on the screen, which the parked ones' shadows turn back by), parked ([designs]), lit ({ launch, land }) }
+//   look3dFrame(ctx, kind, st, o) clears a ship's canvas and paints it: the size and the middle of the hull from look3dSize
+//   look3dSync(scene, u, sp, F)   once a ship a frame from the scene's sync() (src/campaignscene.js), after the flat look: with ?look3d=1 one of Troy's ships takes a canvas of its own as its picture (key l3d-<id>), is stepped and repainted;
+//                                 the sprite is the same sprite (the same place, heading and scale, so the hit circles, the least sizes and the far view's signal shapes stay as they are); without the switch, nothing
+//   look3dSweep(scene)            after the ships' pass: the canvases of ships that are gone are given back
+// The look is for the near view only: far out, where a ship is its signal shape (src/shiplookglyph.js), the flat look keeps it.
+const L3DP = { hexMemo: {}, mixMemo: new Map(), zero: { x: 0, y: 0, blur: 2, alpha: 0.5 } };
+function l3dHex(h) { return L3DP.hexMemo[h] || (L3DP.hexMemo[h] = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16))); }
+function l3dMix(a, b, t) { // a colour of the two, t of the way to b; remembered (the same few come back every frame)
+  const q = Math.round(t * 200) / 200, k = a + b + q; let v = L3DP.mixMemo.get(k);
+  if (v === undefined) { const A = l3dHex(a), B = l3dHex(b); v = 'rgb(' + A.map((c, i) => Math.round(c + (B[i] - c) * q)).join(',') + ')'; if (L3DP.mixMemo.size > 4000) L3DP.mixMemo.clear(); L3DP.mixMemo.set(k, v); }
+  return v;
+}
+function l3dRnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function l3dPath(ctx, P, side, smooth) { // one side of a mirrored part: y times side
+  const n = P.length; ctx.beginPath();
+  if (!smooth) { for (let i = 0; i < n; i++) ctx[i ? 'lineTo' : 'moveTo'](P[i][0], P[i][1] * side); ctx.closePath(); return; }
+  ctx.moveTo(P[0][0], P[0][1] * side);
+  for (let i = 1; i < n - 1; i++) { const mx = (P[i][0] + P[i + 1][0]) / 2, my = (P[i][1] + P[i + 1][1]) / 2; ctx.quadraticCurveTo(P[i][0], P[i][1] * side, mx, my * side); }
+  ctx.lineTo(P[n - 1][0], P[n - 1][1] * side); ctx.closePath();
+}
+const l3dSides = part => part.raw ? [1] : part.one ? [part.one] : [1, -1];
+function l3dBand(ctx, base, w, roll, flat) { // the light across the hull's width: the highlight slides to the raised side as she rolls
+  if (flat) return l3dMix(base, '#000000', 0.08);
+  const g = ctx.createLinearGradient(0, -w, 0, w), s = Math.sin(roll), hl = Math.max(0.12, Math.min(0.88, 0.4 - 0.34 * s));
+  g.addColorStop(0, l3dMix(base, '#000000', 0.5 + 0.25 * Math.max(0, -s)));
+  g.addColorStop(Math.max(0.02, hl - 0.22), l3dMix(base, '#000000', 0.1));
+  g.addColorStop(hl, l3dMix(base, '#ffffff', 0.55));
+  g.addColorStop(Math.min(0.98, hl + 0.22), l3dMix(base, '#000000', 0.12));
+  g.addColorStop(1, l3dMix(base, '#000000', 0.5 + 0.25 * Math.max(0, s)));
+  return g;
+}
+function l3dSilhouette(ctx, S, roll) { S.parts.forEach(q => l3dSides(q).forEach(sd => { ctx.save(); ctx.translate(0, q.h * Math.sin(roll) * 0.1); l3dPath(ctx, q.p, sd, q.s); ctx.fill(); ctx.restore(); })); }
+function look3dPaint(ctx, S, o) {
+  const L = o.L, roll = o.roll || 0, th = o.thrust || 0, turn = o.turn || 0, t = o.t || 0, k = Math.cos(roll), C = L3D.C;
+  // the soft shadow: the outline drawn far off the canvas, its blurred shadow thrown back to where it belongs (the offset is in the canvas's own frame: the picture turns with the ship, the light does not, look3dShadow)
+  if (o.shadow !== false) {
+    const sh = o.sh || L3DP.zero;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,' + sh.alpha + ')'; ctx.shadowBlur = sh.blur; ctx.shadowOffsetX = 20000 + sh.x; ctx.shadowOffsetY = sh.y;
+    ctx.translate(o.x - 20000, o.y); ctx.rotate(o.rot || 0); ctx.scale(L, L * k); ctx.fillStyle = '#000'; l3dSilhouette(ctx, S, roll); ctx.restore();
+  }
+  ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.rot || 0);
+  // exhaust: a trail that bends away from the turn, then the flare at each nozzle
+  S.engines.forEach(e => (e[1] === 0 ? [1] : [1, -1]).forEach(sd => {
+    const ex = e[0] * L, ey = e[1] * sd * L * k, r = e[2] * L, fl = 0.85 + 0.15 * Math.sin(t / 37 + sd * 2 + e[0] * 9), len = (0.1 + 0.75 * th) * L * (S.big ? 0.5 : 1) * fl, bend = -turn * len * 0.45;
+    if (th > 0.05) for (let i = 0; i < 9; i++) { const a = i / 9, b = (i + 1) / 9; ctx.beginPath(); ctx.moveTo(ex - len * 1.6 * a, ey + bend * a * a * 2.2); ctx.lineTo(ex - len * 1.6 * b, ey + bend * b * b * 2.2); ctx.strokeStyle = 'rgba(111,214,255,' + (0.3 * th * (1 - a)) + ')'; ctx.lineWidth = r * 1.5 * (1 - a * 0.7); ctx.lineCap = 'round'; ctx.stroke(); }
+    const g = ctx.createLinearGradient(ex, 0, ex - len, 0); g.addColorStop(0, 'rgba(255,255,255,' + (0.5 + 0.5 * th) + ')'); g.addColorStop(0.25, 'rgba(111,214,255,' + (0.45 + 0.4 * th) + ')'); g.addColorStop(1, 'rgba(111,214,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ex, ey - r * 0.9); ctx.quadraticCurveTo(ex - len * 0.5, ey + bend * 0.3 - r * 0.7, ex - len, ey + bend * 0.6); ctx.quadraticCurveTo(ex - len * 0.5, ey + bend * 0.3 + r * 0.7, ex, ey + r * 0.9); ctx.fill();
+    const gg = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * (2.2 + 2 * th)); gg.addColorStop(0, 'rgba(160,230,255,' + (0.25 + 0.4 * th) + ')'); gg.addColorStop(1, 'rgba(111,214,255,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(ex, ey, r * (2.2 + 2 * th), 0, 7); ctx.fill();
+  }));
+  ctx.scale(L, L * k);
+  // flaps: the trailing edge of each wing; the one on the inside of the turn goes up (short and light), the other down (long and dark)
+  (S.flaps || []).forEach(f => [1, -1].forEach(sd => {
+    const d = turn * sd, len = 0.03 * (1 + 0.7 * d); ctx.save(); ctx.translate(0, 0.2 * Math.sin(roll) * 0.1);
+    ctx.beginPath(); ctx.moveTo(f[0], f[1] * sd); ctx.lineTo(f[2], f[3] * sd); ctx.lineTo(f[2] - len, f[3] * sd); ctx.lineTo(f[0] - len, f[1] * sd); ctx.closePath();
+    ctx.fillStyle = l3dMix(C.metalDk, d > 0 ? '#000000' : '#ffffff', Math.min(0.6, Math.abs(d) * 0.6)); ctx.fill(); ctx.restore();
+  }));
+  const rr = l3dRnd(S.seed);
+  S.parts.forEach(q => l3dSides(q).forEach(sd => {
+    ctx.save(); ctx.translate(0, q.h * Math.sin(roll) * 0.1); l3dPath(ctx, q.p, sd, q.s);
+    ctx.fillStyle = l3dBand(ctx, q.c, S.w, roll, q.flat); ctx.fill(); ctx.lineWidth = Math.max(0.006, 0.9 / L); ctx.strokeStyle = 'rgba(5,8,14,.85)'; ctx.stroke();
+    if (!q.flat) { // worn metal: a few scuffs, kept inside the part
+      ctx.clip(); for (let i = 0; i < 3; i++) { const x = (rr() - 0.5) * 0.8, y = rr() * S.w * sd, l = 0.02 + rr() * 0.04; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - l, y + (rr() - 0.5) * 0.01); ctx.strokeStyle = rr() > 0.5 ? 'rgba(255,255,255,.22)' : 'rgba(10,16,28,.3)'; ctx.lineWidth = 0.004 + rr() * 0.004; ctx.stroke(); }
+    }
+    ctx.restore();
+  }));
+  // panel lines
+  ctx.save(); ctx.translate(0, 0.5 * Math.sin(roll) * 0.1); ctx.strokeStyle = 'rgba(10,16,28,.42)'; ctx.lineWidth = Math.max(0.004, 0.6 / L);
+  (S.lines || []).forEach(l => (l[1] === 0 && l[3] === 0 ? [1] : [1, -1]).forEach(sd => { ctx.beginPath(); ctx.moveTo(l[0], l[1] * sd); ctx.lineTo(l[2], l[3] * sd); ctx.stroke(); }));
+  ctx.restore();
+  // nozzles
+  S.engines.forEach(e => (e[1] === 0 ? [1] : [1, -1]).forEach(sd => { ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.ellipse(e[0] + e[2] * 0.3, e[1] * sd, e[2] * 0.7, e[2], 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(190,235,255,' + (0.35 + 0.6 * th) + ')'; ctx.beginPath(); ctx.ellipse(e[0], e[1] * sd, e[2] * 0.4, e[2] * 0.72, 0, 0, 7); ctx.fill(); }));
+  // the deck: its centre line, three berths, two lights that blink in turn (bright, both, while the wing leaves or comes home); the fighters at home on it
+  if (S.deck) {
+    const D = S.deck, lit = o.lit || { launch: 0, land: 0 }, busy = Math.max(lit.launch || 0, lit.land || 0);
+    ctx.save(); ctx.translate(0, 0.45 * Math.sin(roll) * 0.1); ctx.rotate(D.rot || 0);
+    ctx.strokeStyle = 'rgba(207,230,255,.55)'; ctx.lineWidth = 0.004; ctx.setLineDash([0.02, 0.016]); ctx.beginPath(); ctx.moveTo(D.x0, D.y); ctx.lineTo(D.x1, D.y); ctx.stroke(); ctx.setLineDash([]);
+    [0, 1].forEach(i => { const on = Math.floor(t / 500) % 2 === i, a = Math.max(on ? 0.95 : 0.25, busy * 0.95); ctx.fillStyle = 'rgba(207,230,255,' + a + ')'; ctx.beginPath(); ctx.arc(i ? D.x1 : D.x0, D.y, 0.006 * (1 + busy * 0.5), 0, 7); ctx.fill(); });
+    ctx.restore();
+    D.spots.forEach(sp => { ctx.save(); ctx.translate(sp[0], sp[1] + 0.45 * Math.sin(roll) * 0.1); ctx.strokeStyle = 'rgba(207,230,255,.3)'; ctx.lineWidth = 0.003; ctx.beginPath(); ctx.arc(0, 0, 0.03, 0, 7); ctx.stroke(); ctx.restore(); });
+  }
+  // glass: the canopy or the bridge windows, with a glint that slides as she rolls
+  const G = S.canopy || S.bridge; if (G) { ctx.save(); ctx.translate(0, (S.canopy ? 0.7 : 1) * Math.sin(roll) * 0.1); ctx.fillStyle = C.glass; ctx.beginPath(); ctx.ellipse(G[0], G[1], G[2], G[3], 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(190,230,255,.75)'; ctx.beginPath(); ctx.ellipse(G[0] + G[2] * 0.25, G[1] - G[3] * (0.25 + 0.5 * Math.sin(roll)), G[2] * 0.45, G[3] * 0.28, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  ctx.restore();
+  // the fighters parked on the deck (drawn after the hull, in the hull's frame)
+  if (S.deck && o.parked) { const D2 = S.deck; D2.spots.forEach((sp, i) => { if (o.parked[i]) { const c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0), px = sp[0] * L, py = (sp[1] + 0.45 * Math.sin(roll) * 0.1) * L * k; look3dPaint(ctx, o.parked[i], { x: o.x + px * c - py * s, y: o.y + px * s + py * c, rot: (o.rot || 0) + (D2.rot || 0), L: L * L3D_FIGHTER_BERTH, roll, thrust: 0, t, alt: 0, sh: look3dShadow(o.head || 0, 0, L * L3D_FIGHTER_BERTH, false) }); } }); }
+}
+function look3dFrame(ctx, kind, st, o) { // a ship's canvas, cleared and painted: o { t, alt, sh, parked, lit }, st the ship's state (look3dStep)
+  const S = L3D.designs[kind], z = look3dSize(kind);
+  ctx.clearRect(0, 0, z.w, z.h);
+  look3dPaint(ctx, S, { x: z.px, y: z.py, rot: 0, L: z.L, roll: st.roll || 0, thrust: st.thrust === undefined ? L3D.idle : st.thrust, turn: st.turn || 0, t: o.t || 0, alt: o.alt === undefined ? 1 : o.alt, sh: o.sh, head: o.head || 0, parked: o.parked || null, lit: o.lit || null });
+  return z;
+}
+
+// ---- the scene's hook ----
+function look3dCanvas(scene, key, z) { // a canvas texture for one ship, made once: { tex, ctx, z }
+  const S = look3dL3(scene);
+  let c = S.cv[key];
+  if (c) return c;
+  if (!scene.textures || typeof scene.textures.createCanvas !== 'function') return null;
+  if (scene.textures.exists && scene.textures.exists(key)) scene.textures.remove(key);
+  const tex = scene.textures.createCanvas(key, z.w, z.h); if (!tex) return null;
+  c = S.cv[key] = { tex, ctx: tex.getContext(), z, key };
+  return c;
+}
+function look3dL3(scene) { return scene._l3 || (scene._l3 = { st: {}, cv: {}, n: 0, born: {}, ghosts: [] }); }
+function look3dEvent(scene, e) { // the scene's events: a LAUNCH (a ship leaves the deck): it is now that it climbs (a pilot that was out at the start never had one, so he is up: born null); a DOCK (a fighter lands): it is carried on as a ghost, from where it vanished, round astern and onto its berth
+  if (!look3dOn() || !scene || !e || !scene.camp) return;
+  const S = look3dL3(scene), C = scene.camp;
+  if (e.type === 'launch') { (S.born || (S.born = {}))[e.id] = C.t; return; }
+  if (e.type !== 'dock') return;
+  const u = C.by && C.by[e.id] || (S.st[e.id] && S.st[e.id].last), c = C.carrier, csp = scene.sp && c ? scene.sp[c.id] : null; // (the sim has already dropped a docked ship: the look kept its last place, st.last)
+  if (!u || (u.kind !== undefined && u.kind !== 'fighter') || (!C.by || !C.by[e.id]) && !(S.st[e.id] && S.st[e.id].last) || !c || !(c.hp > 0) || (csp && csp._fz === true) || S.ghosts.some(g => g.id === e.id)) return;
+  const cs = Math.cos(c.rot), sn = Math.sin(c.rot), dx = u.x - c.x, dy = u.y - c.y, n = Math.max(1, Math.min(3, (C.bay ? C.bay.fighters | 0 : 0) + (C.repairs ? C.repairs.length : 0))), L = look3dLen();
+  S.ghosts.push({ id: e.id, t0: C.t, from: { x: dx * cs + dy * sn, y: -dx * sn + dy * cs, rot: look3dWrap(u.rot - c.rot) }, berth: [L3D.designs.carrier.deck.spots[n - 1][0] * L, 0], sp: null, key: 'l3d-ghost-' + e.id });
+}
+function look3dGhosts(scene) { // once a frame: the ghosts of landing fighters, placed along their path and painted; one that has arrived is given back (the berth then shows the parked fighter)
+  const S = scene && scene._l3, C = scene && scene.camp; if (!S || !S.ghosts || !S.ghosts.length || !C) return;
+  const c = C.carrier, on = look3dOn() && c && c.hp > 0, z = look3dSize('fighter');
+  S.ghosts = S.ghosts.filter(g => {
+    const p = on ? (C.t - g.t0) / L3D.land.ms : 1;
+    if (p >= 1 || p < 0) { if (g.sp) g.sp.destroy(); delete S.cv[g.key]; if (scene.textures && scene.textures.exists && scene.textures.exists(g.key)) scene.textures.remove(g.key); return false; }
+    if (!g.sp) { const cv = look3dCanvas(scene, g.key, z); if (!cv) return false; g.cv = cv; g.sp = scene.add.image(c.x, c.y, g.key).setDepth(5.2).setOrigin(z.px / z.w, z.py / z.h); }
+    const q = look3dLandPath(p, g.from, g.berth, look3dLen()), cs = Math.cos(c.rot), sn = Math.sin(c.rot), rot = c.rot + q.rot, k = look3dBerthK();
+    look3dFrame(g.cv.ctx, 'fighter', { roll: 0, thrust: 0.25 + 0.4 * q.alt, turn: 0 }, { t: C.t, alt: q.alt, head: rot, sh: look3dShadow(rot, q.alt, z.L, false) }); g.cv.tex.refresh();
+    g.sp.setPosition(c.x + q.x * cs - q.y * sn, c.y + q.x * sn + q.y * cs).setRotation(rot).setScale((1 / (L3D.bake.fighter || 4)) * (k + (1 - k) * q.alt));
+    return true;
+  });
+}
+function look3dState(scene, u) { // a ship's state, made the first time it is seen: born is when it left the deck (a launch event), else null (up)
+  const S = look3dL3(scene), b = S.born && S.born[u.id];
+  return S.st[u.id] || (S.st[u.id] = { born: b === undefined ? null : b, at: -1, rot: null });
+}
+function look3dSync(scene, u, sp, F) {
+  const own = look3dOn() && look3dOwn(u) && !!scene.camp;
+  if (own) look3dState(scene, u).seen = scene._l3.n; // (seen in this pass: look3dSweep gives back what was not)
+  if (!own || sp._fz === true) { // off, not his, or far out (the signal shape): the flat look's picture
+    if (sp._l3) { sp._l3 = false; sp.setOrigin(0.5, 0.5); if (typeof slookSync === 'function') { sp._sl = ''; slookSync(scene, u, sp, F); } } // (slookSync only chooses again when its key changes: forget it, so it does)
+    return;
+  }
+  const C = scene.camp, S = scene._l3, kind = u.kind, key = 'l3d-' + u.id, z = look3dSize(kind), cv = look3dCanvas(scene, key, z), st = S.st[u.id];
+  if (!cv) return;
+  const now = scene.time && scene.time.now !== undefined ? scene.time.now : (typeof performance !== 'undefined' ? performance.now() : 0);
+  if (st.at !== now) { // one step a frame, however many times the scene asks
+    const dt = st.at < 0 ? 16.7 : now - st.at, fly = C.cockpit && C.cockpit.id === u.id ? C.cockpit.input : null, speed = Math.hypot(u.vx || 0, u.vy || 0);
+    look3dStep(st, { rot: u.rot, turnMax: u.turn, speed, vmax: u.vmax, push: fly ? (fly.thrust > 0 ? 1 : 0) : null, steer: fly ? fly.turn : null, boost: fly ? !!fly.boost : speed > (u.vmax || 1) * 1.02 }, dt);
+    st.at = now;
+  }
+  let alt = 1; const o = { t: C.t, head: u.rot };
+  if (kind === 'fighter') {
+    const c = C.carrier, recall = !!((u.order && u.order.type === 'recall') || u.repair);
+    alt = look3dAlt({ age: st.born === null ? null : C.t - st.born, dist: c ? Math.hypot(u.x - c.x, u.y - c.y) : null, dock: CAMP.bay.dockAt, recall });
+    o.sh = look3dShadow(u.rot, alt, z.L, false); st.last = { x: u.x, y: u.y, rot: u.rot, kind: 'fighter' }; // (where it was last seen: the sim drops a docked ship before the scene hears of it)
+  } else {
+    const n = Math.max(0, Math.min(3, (C.bay ? C.bay.fighters | 0 : 0) + (C.launchQ ? C.launchQ.length : 0) + (C.repairs ? C.repairs.length : 0) - (S.ghosts ? S.ghosts.length : 0))); // (the ones still queued to leave are on their berths; a fighter still landing is not yet on its)
+    o.parked = n ? new Array(n).fill(L3D.designs.fighter) : null; o.lit = typeof campBayLight === 'function' ? campBayLight(C, scene.bayAt || { launch: -1e9, land: -1e9 }) : null;
+    o.sh = look3dShadow(u.rot, 0.2, z.L, true);
+  }
+  o.alt = alt;
+  look3dFrame(cv.ctx, kind, st, o); cv.tex.refresh();
+  if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); sp._ls = 1 / (L3D.bake[kind] || 3); } // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
+  const k = sp._k > 1 ? sp._k : 1, up = kind === 'fighter' ? look3dBerthK() + (1 - look3dBerthK()) * alt : 1; // a fighter on the deck is drawn at the berth's size (the mock's parked fighters: 0.085 of the cruiser) and grows to its own as it climbs; a landing one shrinks back. Only the picture: the hit circle is the sim's
+  sp.setScale(sp._ls * k * up);
+}
+function look3dSweep(scene) { // the canvases of the ships that are gone are given back: called after the ships' pass (a ship the sim no longer has; a look that is off gives them all back); and the landing fighters are carried on (look3dGhosts)
+  const S = scene && scene._l3; if (!S) return;
+  look3dGhosts(scene);
+  const C = scene.camp, on = look3dOn();
+  Object.keys(S.st).forEach(id => {
+    const u = C && C.by ? C.by[id] : null;
+    if (on && u && u.hp > 0 && !u.docked) return;
+    delete S.st[id]; if (S.born) delete S.born[id]; const c = S.cv['l3d-' + id]; if (c) { delete S.cv['l3d-' + id]; if (scene.textures && scene.textures.remove) scene.textures.remove(c.key); }
+  });
+}
