@@ -19,7 +19,7 @@
 //   campPanelTarget(C)               the line of the target: { name, km, hp } or null
 //   campPanelKeyLine()               'S Cruiser': the lists' keys, from the table;   campKeyLine(): the whole bottom key line (camp.ui.keys: the flying keys, not the lists')
 const campPanelDef = id => CAMP_PANELS.panels.find(p => p.id === id) || null;
-const campPanelNew = () => ({ open: '', at: 0, top: 0, lit: {}, trail: [], pick: null, seen: null, ring: null, touch: null });
+const campPanelNew = () => ({ open: '', at: 0, top: 0, lit: {}, trail: [], pick: null, seen: null, ring: null, touch: null, weAt: -1e9, last: null }); // weAt: the clock of the last key of a W or E pick (a bare digit waits CAMP_PANELS.bare.window after it); last: the last order given, for Q to repeat (campPanelRepeat)
 const campPanelOpen = P => (P && typeof P.open === 'string' && campPanelDef(P.open) ? P.open : '');
 // a NUMBERED list (the cruiser's: `numbers: 1`, card space-game-s-list-numbers) is driven by the digits 1 to 9 alone: it takes neither the arrows nor Enter, so while it is open the arrows fly the ship and Enter fires a missile. campPanelOwnsArrows: an open list that is NOT numbered has them
 const campPanelNumbered = P => { const d = campPanelDef(campPanelOpen(P)); return !!(d && d.numbers); };
@@ -78,19 +78,62 @@ function campPanelChoose(P, C, now, how, def) {
   const pk = P.pick, items = campPickSync(C, pk), it = items[pk.at], row = campKeyRow(pk.row), out = { ran: false, ok: false, say: '', row: pk.row };
   if (!it || !row) return out;
   const r = campPanelRun(C, row, how, it);
-  out.ran = true; out.ok = !!(r && r.ok); out.say = (r && r.say) || ''; out.fleet = !def || def.side === 'left'; P.lit[row.id] = now; if (out.ok) P.did = { id: row.id, at: now }; // (P.did: the last order a list ran that was taken: the line under the left panel reads it back, src/camporderline.js)
+  out.ran = true; out.ok = !!(r && r.ok); out.say = (r && r.say) || ''; out.fleet = !def || def.side === 'left'; P.lit[row.id] = now; if (out.ok) { P.did = { id: row.id, at: now }; campPanelNote(P, row, it); } // (P.did: the last order a list ran that was taken: the line under the left panel reads it back, src/camporderline.js)
   if (out.ok) { P.seen = { kind: pk.kind, id: it.id, until: now + CAMP_PICK.seen }; campPanelClose(P); }
   out.open = campPanelOpen(P); return out;
 }
 // the hold after a card (card space-game-enter-card-fires-missile; Troy, 24 Nov 2026: the Enter that closes the story card or the briefing also fired a missile, and a missile costs ore now): the scene calls campPanelHold(P, now) when a card closes and when a battle begins; for CAMP.card.lock ms after that campPanelHeld says true, and the missile key (and a click on a ship, shipClick) does nothing. The arrows, Space and the turrets are held-key reads (`isDown`), not presses, and the battle does not run under a card, so nothing else needs the hold.
 const campPanelHold = (P, now) => { if (P && typeof now === 'number') P.hold = now + CAMP.card.lock; };
 const campPanelHeld = (P, now) => !!P && typeof now === 'number' && typeof P.hold === 'number' && now < P.hold;
+// BARE NUMBERS (card space-game-bare-numbers-q-repeat; Troy, 28 Nov 2026: yes, 1 to 6 give the cruiser's orders at once). The digit of a row of the cruiser's list (Q's: 1 Goal, 2 Target, 3 Dock, 4 Repair, 5 Shields, 6 Form up, by the rows this mission has) pressed with no
+// list open is that row's order, with the sentence line and the check, as Q then the digit was (it opens the list for that one press: a row that needs a target opens its sub-list, a refused order leaves the list up with its reason said). It is not a bare digit's job
+// while a pick of W or E is on its way: within CAMP_PANELS.bare.window ms of one (P.weAt: its key, or a key in its list), the digit belongs to that pick. The tune kit keeps its own digits (campdebug.js: 6 wins, 7 loses) while ?debug=1 is on.
+function campPanelBareDigit(P, C, code, now) {
+  const dn = campKeyDigit(code), K = CAMP_PANELS.bare; if (!K || !dn || dn > K.most || !C || !P || campPanelOpen(P) || P.pick || P.mapOpen) return 0; // P.mapOpen: the scene says the Tab map is up (a digit is no order over it)
+  if (campPanelHeld(P, now) || (typeof now === 'number' && now - (P.weAt === undefined ? -1e9 : P.weAt) < K.window)) return 0;
+  if (typeof campDebugKey === 'function' && campDebugKey(code)) return 0;
+  const d = campPanelDef('cruiser'); if (!d || !d.numbers || dn > campPanelList(C, 'cruiser').length) return 0;
+  return dn;
+}
+// Q REPEATS THE LAST ORDER (the same card): the order given last, from a list or the digits (a row, with the candidate it was given at) or by Enter (the pilots' order with the picks it was given with: who, the target, the friend), is given again; the line under the left
+// panel reads it back as it does an order given the first time. Nothing to repeat: null, and Q does what it did (opens the cruiser's row, the reminder of the digits). A pick of who or of a friend is no order and is not remembered; a refused order is not either.
+function campPanelRepeat(P, C, now) {
+  const L = P && P.last; if (!L || !C || campPanelHeld(P, now)) return null;
+  const out = { used: true, ran: true, ok: false, say: '', row: '', fleet: true, repeat: true, open: '' };
+  if (L.via === 'row') {
+    const row = campKeyRow(L.row); if (!row) return null;
+    const r = campPanelRun(C, row, 'key', L.item || null), t = typeof now === 'number' ? now : 0;
+    out.ok = !!(r && r.ok); out.say = (r && r.say) || ''; out.row = row.id; if (P.lit) P.lit[row.id] = t; if (out.ok) P.did = { id: row.id, at: t };
+    return out;
+  }
+  if (L.via === 'enter' && typeof campSelOrder === 'function') {
+    C.sel = L.sel; C.tgt = L.tgt; C.fsel = L.fsel; // the picks it was given with (still held, as a rule: they stay until the order's ring runs out)
+    const r = campSelOrder(C, L.verb, 'key'); out.ok = !!(r && r.ok); out.say = (r && r.say) || ''; out.row = L.verb; out.sel = C.sel || ''; out.fsel = C.fsel || ''; out.tgt = C.tgt || '';
+    return out;
+  }
+  return null;
+}
+// THE DIGITS OF A MISSION (card space-game-q-lines-to-numbers): the number key of each row of the cruiser's list as THIS mission has it (the list leaves out the rows a mission cannot use: the dock where there is no outpost, the mine row where nobody mines), from the list itself, for the lines that name a row
+// before the mission is flown (the briefing's steps and key box). { digitgoal: '1', digittarget: '2', digitdock: '3', ... }: only the rows that are one of the bare digits (CAMP_PANELS.bare.most); a row that is not in this mission's list has no entry. The answer is kept per mission (a campaign is made once to read the list).
+const CAMP_MISSION_DIGITS = {};
+function campMissionDigits(level, i) {
+  const key = level + '.' + (i | 0); if (CAMP_MISSION_DIGITS[key]) return CAMP_MISSION_DIGITS[key];
+  const out = {}; try {
+    const C = typeof campNew === 'function' ? campNew(level, [], { seed: 1, mission: i | 0 }) : null, most = CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9;
+    if (C) campPanelList(C, 'cruiser').forEach((r, k) => { if (k < most) out['digit' + r.id] = String(k + 1); });
+  } catch (e) { /* a mission that cannot be made names no digits */ }
+  return (CAMP_MISSION_DIGITS[key] = out);
+}
+// the order a list just gave, remembered for Q (a row that is an order: not a pick of who or of a friend; item: the candidate it was given at)
+function campPanelNote(P, row, item) { if (P && row && !row.who && !row.fri && !row.open) P.last = { via: 'row', row: row.id, item: item || null }; }
 function campPanelKey(P, C, code, now) {
   const res = { used: false, ran: false, ok: false, say: '', row: '', tgt: '', fleet: false, open: campPanelOpen(P) }; // fleet: an order of the left hand or a pick of the target (a label for the tests and the radio; nothing slows the battle for it: card space-game-no-command-slowdown)
   if (typeof now === 'number' && campPanelOpen(P)) P.touch = now; // a key in an open list is a touch: the fade starts again (campPanelFade)
   const pk = code ? CAMP_PANELS.panels.find(p => p.code && p.code === code) : null;
+  if (P && typeof now === 'number' && ((pk && (pk.id === 'fleet' || pk.id === 'friends')) || campPanelOpen(P) === 'fleet' || campPanelOpen(P) === 'friends')) P.weAt = now; // a key of W's or E's pick: a bare digit waits (campPanelBareDigit)
   if (pk) { // a list's key (S): open that list at its first row, or close it when it is the one open
     res.used = true;
+    if (pk.id === 'cruiser' && !campPanelOpen(P)) { const rp = campPanelRepeat(P, C, now); if (rp) return rp; } // Q with an order to repeat repeats it (card space-game-bare-numbers-q-repeat); with none it opens the cruiser's row as it did
     if (pk.step && C && typeof campSelStep === 'function') {
       if (pk.step === 'fri') { if (!campFriNumbered(C).some(e => e.alive)) { res.tgt = C.tgt || ''; res.sel = C.sel || ''; res.fsel = C.fsel || ''; return res; } campFriStep(C, 1); } else if (campPanelOpen(P) !== pk.id) campSelAll(C); else campSelStep(C, 1); // W (card space-game-keys8-e-digit item 5): the first tap, the pick closed, picks ALL pilots and opens it; the next taps step Wedge, Kara, Apollo, all // E (card space-game-keys8-e-digit) steps the ships you protect in their numbers, the same way: no ship to protect, no pick
       if (campPanelOpen(P) !== pk.id) campPanelGo(P, C, pk.id); else { P.at = 0; P.top = 0; } res.open = campPanelOpen(P); res.sel = C.sel || ''; res.fsel = C.fsel || ''; res.tgt = C.tgt || ''; return res;
@@ -98,6 +141,7 @@ function campPanelKey(P, C, code, now) {
     if (campPanelOpen(P) === pk.id) campPanelClose(P); else campPanelGo(P, C, pk.id);
     res.open = campPanelOpen(P); return res;
   }
+  if (campPanelBareDigit(P, C, code, now)) campPanelGo(P, C, 'cruiser'); // a bare digit: the cruiser's list opens for this one press and the digit does its row below (card space-game-bare-numbers-q-repeat)
   const open = campPanelOpen(P), nums = campPanelNumbered(P), dn = nums ? campKeyDigit(code) : 0; // nums: the open list is a numbered one: the digits do its rows, and the arrows and Enter are the ship's (card space-game-s-list-numbers)
   if (open) { // the open list has the arrows, Enter and Esc (a numbered one has the digits and Esc)
     const rows = campPanelList(C, open), def = campPanelDef(open);
@@ -121,7 +165,7 @@ function campPanelKey(P, C, code, now) {
         if (plan.how === 'auto') item = plan.item;
       }
       const r = campPanelRun(C, row, 'key', item);
-      res.ran = (!row.who && !row.fri) || !(r && r.ok); res.ok = !!(r && r.ok); res.say = (r && r.say) || ''; res.row = row.id; res.fleet = def.side === 'left'; P.lit[row.id] = now; if (res.ok) P.did = { id: row.id, at: now }; // (a pick of who is no order: it says nothing unless it is refused)
+      res.ran = (!row.who && !row.fri) || !(r && r.ok); res.ok = !!(r && r.ok); res.say = (r && r.say) || ''; res.row = row.id; res.fleet = def.side === 'left'; P.lit[row.id] = now; if (res.ok) { P.did = { id: row.id, at: now }; campPanelNote(P, row, item); } // (a pick of who is no order: it says nothing unless it is refused; P.last: what Q repeats)
       if (res.ok && item) P.seen = { kind: campPickKind(row), id: item.id, until: now + CAMP_PICK.seen }; // the one that was taken keeps its bracket for a moment
       if (res.ok) campPanelClose(P); // the order is given: the keys go back to the ship. A refusal leaves the list open, with its reason said
       res.open = campPanelOpen(P); return res;
@@ -140,6 +184,7 @@ function campPanelKey(P, C, code, now) {
     const f = campSelNow(C), r = campSelOrder(C, ok, 'key');
     res.ran = true; res.ok = !!(r && r.ok); res.say = (r && r.say) || ''; res.row = r && r.verb || ok; res.fleet = true;
     if (res.ok) campSquadsKeep(P, f && f.kind === 'pilot' ? f.squad : 'squads', now); // the pilot (or all three) keep the ring a while
+    if (res.ok && r && !r.twice && (r.verb === 'attack' || r.verb === 'guard' || r.verb === 'mine')) P.last = { via: 'enter', verb: r.verb, sel: C.sel, tgt: C.tgt, fsel: C.fsel }; // what Q repeats: the first Enter's order with the picks it was given with (the second Enter, Enter twice, is not remembered)
     return res;
   }
   const pw = ['shields', 'engines', 'weapons'].find(id => campKeyIs(id, code));

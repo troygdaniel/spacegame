@@ -61,9 +61,9 @@ g.run(`
   g.run(`__new(1, ['blink']); __k('KeyQ', 100);`);
   check('with the warp tech and the blink switched on the list has an eighth row, the blink, before Form up on me: 7 does it (the blink hop needs to be ready; the key reaches the row)', (g.run('campBlinkSet(true)'), J('__rows().length') === 8 && J(`__k('Digit7', 1700).row`) === 'blink' && (g.run('campBlinkSet(false)'), true)));
   g.run(`__new(1);`);
-  check('with no list open a digit is nothing (a digit key belongs to the open S list only)', !J(`__k('Digit1')`).used && !J(`__k('Digit4')`).used && J('campPanelOpen(P)') === '');
+  check('with no list open a digit past the bare ones is nothing (1 to 6 are the cruiser\'s orders: card space-game-bare-numbers-q-repeat, tests/campbarenumbers.mjs; 7 to 9 belong to the open list only)', !J(`__k('Digit7')`).used && !J(`__k('Digit9')`).used && J('campPanelOpen(P)') === '');
   g.run(`__k('KeyQ', 100);`);
-  check('Esc closes the list, S too', J(`__k('Escape')`).used && J('campPanelOpen(P)') === '' && (g.run(`__k('KeyQ', 100)`), J('campPanelOpen(P)') === 'cruiser') && (g.run(`__k('KeyQ', 101)`), J('campPanelOpen(P)') === ''));
+  check('Esc closes the list, S too', J(`__k('Escape')`).used && J('campPanelOpen(P)') === '' && (g.run(`P.last = null; __k('KeyQ', 100)`), J('campPanelOpen(P)') === 'cruiser') && (g.run(`__k('KeyQ', 101)`), J('campPanelOpen(P)') === ''));
   g.run(`__new(1); __k('KeyQ', 100); P.touch = 100;`);
   check('the fade is still the list\'s: untouched it closes (campPanelFade)', J(`campPanelFade(P, 100 + CAMP_PANELS.anim.idle + CAMP_PANELS.anim.out + 5)`) === 0 && J('campPanelOpen(P)') === '');
   g.run(`__new(1); __k('KeyQ', 100); P.touch = 100;`);
@@ -124,13 +124,13 @@ g.run(`
   const most = J(`campPanelMost('cruiser')`);
   check('the Q list has seven rows: the table has seven that are not switched off (goal, target, mine, dock, repair, emergency, form up on me), and campPanelMost says 7', most === 7 && J(`campPanelDef('cruiser').rows.filter(r => !r.off).map(r => r.id).join()`) === 'goal,target,fmine,dock,srepair,emergency,formup', most);
   check('the H page\'s chip says 1-6 (it is read from the table as the game has it: six rows are on since card space-game-orders-f5-q-cruiser-only, not typed in)', J(`CONTROLS.find(x => x.id === 'panels').rows.some(r => r.k.join() === '1-6')`) && !J(`CONTROLS.find(x => x.id === 'panels').rows.some(r => r.k.join() === '1-7')`), J(`CONTROLS.find(x => x.id === 'panels').rows.map(r => r.k.join()).join(' | ')`));
-  check('the pause card says 1 to 7 (the {cruiserlast} placeholder), and the placeholder is the Q list\'s most rows; a list with no digits says nothing', J(`uiText('camp.ui.pausepanels')`).includes('then 1 to 7 does a row') && J(`campKeyVar('cruiserlast')`) === '7' && J(`campKeyVar('squadslast')`) === '' && J(`campKeyVar('nolast')`) === '');
+  check('the pause card says 1 to 6 (the {cruiserbare} placeholder: the digits that do a row with no list open), and {cruiserlast} is still the Q list\'s most rows (7); a list with no digits says nothing', J(`uiText('camp.ui.pausepanels')`).includes('1 to 6 the cruiser') && J(`campKeyVar('cruiserbare')`) === '6' && J(`campKeyVar('cruiserlast')`) === '7' && J(`campKeyVar('squadslast')`) === '' && J(`campKeyVar('nolast')`) === '');
   g.run(`{ const cr = campPanelDef('cruiser'); cr.rows.push({ id: 'zextra', order: 'repair', label: 'Extra', help: 'x' }); cr.rows.push({ id: 'zextra1', order: 'repair', label: 'Extra 1', help: 'x' }); }`);
-  check('a ninth row moves the words with it: the chip and the pause card say 9, and the digits stop at 9 (a tenth row is not counted)', J(`campPanelMost('cruiser')`) === 9 && J(`campPanelKeyRows().some(r => r.k.join() === '1-9')`) && J(`uiText('camp.ui.pausepanels')`).includes('1 to 9 does a row'));
+  check('a ninth row moves the words with it: the chip says 1-9 and {cruiserlast} 9, and the digits stop at 9 (a tenth row is not counted); the bare digits stay 1 to 6', J(`campPanelMost('cruiser')`) === 9 && J(`campPanelKeyRows().some(r => r.k.join() === '1-9')`) && J(`campKeyVar('cruiserlast')`) === '9' && J(`uiText('camp.ui.pausepanels')`).includes('1 to 6 the cruiser'));
   g.run(`{ const cr = campPanelDef('cruiser'); cr.rows.push({ id: 'zextra2', order: 'repair', label: 'Extra 2', help: 'x' }); }`);
   check('a tenth row is not a digit: still 9', J(`campPanelMost('cruiser')`) === 9);
   g.run(`{ const cr = campPanelDef('cruiser'); ['zextra2', 'zextra1', 'zextra'].forEach(id => cr.rows.splice(cr.rows.findIndex(r => r.id === id), 1)); }`);
-  check('taking them away puts the words back to 7', J(`campPanelMost('cruiser')`) === 7 && J(`uiText('camp.ui.pausepanels')`).includes('1 to 7 does a row'));
+  check('taking them away puts the words back to 7', J(`campPanelMost('cruiser')`) === 7 && J(`campKeyVar('cruiserlast')`) === '7' && J(`campPanelKeyRows().some(r => r.k.join() === '1-7')`));
   // the live list: eight rows only with the blink switched on AND its tech (card space-game-keys7-trim: the blink is off in the game); the foot says the live length, and digit 7 does the warp blink, 8 is Form up on me
   g.run(`campBlinkSet(true); __new(1, ['blink']); __k('KeyQ', 100);`);
   const rows8 = J('__rows().map(r => r.id)');

@@ -53,6 +53,7 @@ const CAMP_BLINK = { on: false }; // campBlinkSet(on) moves it, the row's `off` 
 const CAMP_VOICE = false;
 const CAMP_PANELS = {
   show: 11,                                // how many rows of a list are on the screen at once: a longer list scrolls with the highlight (the fleet list has eleven: the squads came in, card space-game-fighter-squads)
+  bare: { window: 1500, most: 6 },         // BARE NUMBERS (card space-game-bare-numbers-q-repeat; Troy, 28 Nov 2026: yes): a digit 1 to `most` pressed with NO list open gives the cruiser's row of that number at once (the Q list's rows: 1 Goal, 2 Target, 3 Dock ...), as Q then the digit did. A digit within `window` ms of a W or E (its press, or a key in its pick) still belongs to that pick: "W 1" picks pilot 1 and a second digit soon after is not an order
   anim: { flash: 160, idle: 4000, out: 500 }, // ms: a row lights up (two pulses) when Enter gives it; a list marked `fades` (the cruiser's) closes after idle ms with no key and no click, and dims over its last out ms (card space-game-keys2-cruiser)
   panels: [
     { id: 'cruiser', side: 'left', corner: 'tl', numbers: 1, key: 'Q', code: 'KeyQ', fades: 1, title: 'CRUISER ORDERS', tab: 'Cruiser', name: 'the cruiser list', rows: [ // cards space-game-keys2-cruiser (Troy, 23 Nov 2026: S puts the view on the cruiser AND opens its list; it fades after CAMP_PANELS.anim.idle ms untouched) and space-game-s-list-numbers (its digits do its rows, top to bottom). The first row burns by itself on a long clear leg (`fast: 'auto'`, src/campnav.js campNavAuto); Mine ore is the old all-squads list's row, Dock the dock list's, Emergency shields the power list's and the warp blink the ship list's (the five lists are deleted: card space-game-delete-off-lists)
@@ -199,9 +200,9 @@ const campKeyIs = (id, code) => campKeyCodes(id).indexOf(code) >= 0;
 const campPanelMost = id => { const p = CAMP_PANELS.panels.find(x => x.id === id); return p ? Math.min(9, p.rows.filter(r => !r.off).length) : 0; };
 // the rows the H page and Settings list for the lists: each list's key and what it is, then the keys every open list shares
 function campPanelKeyRows() {
-  const sub = 'THE ORDER LISTS', what = { cruiser: 'Cruiser: fly, mine, repair, shields', fleet: 'Fleet: pick who takes the orders', friends: 'Friends: pick a ship you protect', convoy: 'Convoy: tuck in, run, hold, carry on', yard: 'Dock, repair the hull and our ships' };
+  const sub = 'THE ORDER LISTS', what = { cruiser: 'Cruiser: repeat the last order', fleet: 'Fleet: pick who takes the orders', friends: 'Friends: pick a ship you protect', convoy: 'Convoy: tuck in, run, hold, carry on', yard: 'Dock, repair the hull and our ships' };
   const on = CAMP_PANELS.panels.filter(p => p.key), numd = on.filter(p => p.numbers), plain = on.some(p => !p.numbers); // a numbered list (the Q list and the W pick, cards space-game-s-list-numbers and space-game-keys5-qwe) is driven by its digits and takes neither Up, Down, Left, Right nor Enter: the rows for those are only said while a list that takes them is on
-  return on.map(p => ({ k: [p.key], t: what[p.id] || p.title, sub })).concat(numd.map(p => ({ k: ['1-' + campPanelMost(p.id)], t: p.id === 'cruiser' ? 'Cruiser list: its digit does a row' : p.id === 'friends' ? 'Friends pick: its digit holds that ship' : 'Fleet pick: its digit picks who', sub })), plain ? [
+  return on.map(p => ({ k: [p.key], t: what[p.id] || p.title, sub })).concat(numd.map(p => ({ k: ['1-' + campPanelMost(p.id)], t: p.id === 'cruiser' ? 'Cruiser: 1 to 6 do a row at once' : p.id === 'friends' ? 'Friends pick: its digit holds that ship' : 'Fleet pick: its digit picks who', sub })), plain ? [
     { k: [CAMP_KEYS.up.k, CAMP_KEYS.down.k], t: 'In a list: move the highlight', sub }, { k: [CAMP_KEYS.pick.k], t: 'In a list: give the order', sub }, { k: ['Left', 'Right'], t: 'In a list: back, or into a part', sub }] : [], [{ k: [CAMP_KEYS.pause.k], t: 'Back a step, or close the list', sub }]);
 }
 
@@ -209,7 +210,9 @@ function campPanelKeyRows() {
 //   campKeyVar(name)   a {placeholder} of a text (contentFill, src/contenttables.js, asks for the names it does not know):
 //                      {cruiserkey} {convoykey} {yardkey} the key that opens a list (its id + "key"; '' for a list no key opens);
 //                      {keymap} {keyfly} {keymissile} {keyshields} ... a direct key of CAMP_KEYS ("key" + its id);
+//                      {digitgoal} the number key of a row of the cruiser's list as the table stands ("digit" + its id: 1 for Fly to the goal; '' past the bare digits);
 //                      {rowdock} {rowfmine} ... the words of a row ("row" + its id);   {viadock} {viafmine} ... the way to the list that row is in ("via" + its id: its key, or its parent's key and its row when the list has none), for "Press {viadock}, pick {rowdock}";
+//                      {cruiserbare} the digits that give a row at once, 6 (CAMP_PANELS.bare);
 //                      {cruiserlast} the last digit of a numbered list (its most rows: 8 for the Q list, campPanelMost), for "1 to {cruiserlast} does a row";
 //                      {panels} what the lists' keys open (S opens the cruiser list);   '' when the name is none of these (the text keeps its braces)
 //   campKeyCaps(list)  the key cap of a list as the briefing's boxes draw it: ['S'] for 'cruiser'; [] when there is no such list or it has no key
@@ -237,10 +240,14 @@ function campKeyVar(name) {
   if (m) { const p = campKeyList(m[1]); return p ? campKeyOpens(p.id) : ''; }
   m = /^row([a-z][a-z0-9]*)$/.exec(name); // (a row id may end in a digit: fri1 to fri9, card space-game-keys8-e-digit)
   if (m) { const r = campKeyRow(m[1]); return r ? r.label : ''; }
+  m = /^digit([a-z][a-z0-9]*)$/.exec(name); // {digitgoal}: the number key of a row of the cruiser's list as the table stands (1 for Fly to the goal), when it is one of the bare digits (card space-game-bare-numbers-q-repeat); '' for a row with none
+  if (m) { const p = campKeyVia(m[1]); if (!p || !p.numbers) return ''; const i = p.rows.filter(r => !r.off).findIndex(r => r.id === m[1]); return i >= 0 && i < (CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9) ? String(i + 1) : ''; }
   m = /^via([a-z][a-z0-9]*)$/.exec(name);
   if (m) { const p = campKeyVia(m[1]); return p ? campKeyPath(p.id) : ''; }
   m = /^key([a-z]+)$/.exec(name);
   if (m) { const k = CAMP_KEYS[m[1]]; return k ? k.k : ''; }
+  m = /^([a-z]+)bare$/.exec(name); // {cruiserbare}: how many digits give a row with no list open (6; card space-game-bare-numbers-q-repeat)
+  if (m) { const p = campKeyList(m[1]); return p && p.numbers && CAMP_PANELS.bare ? String(Math.min(CAMP_PANELS.bare.most, campPanelMost(p.id))) : ''; }
   m = /^([a-z]+)last$/.exec(name);
   if (m) { const p = campKeyList(m[1]); return p && p.numbers ? String(campPanelMost(p.id)) : ''; } // {cruiserlast}: the last digit of a numbered list, 8 for the Q list (its most rows)
   return '';
