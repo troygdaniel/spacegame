@@ -99,6 +99,16 @@ console.log('E. the screens that are not the flight');
   check('the classic cards say the exchange as lines for reading, and never as the spoken text', /lines\.push\(l\.name \+ ': ' \+ l\.text\)/.test(sc) && /this\.say\(\[scoreLine\]\)/.test(sc));
 }
 
+console.log('F. the names');
+{
+  g.run(`__new(1, 0); window.__pu = id => C.ships.find(u => u.pilot === id);`);
+  check('with the switch on a pilot is shown as Hale, Noor or Pim: the ship\'s name, the ready room\'s three names, the minefield line\'s', J(`[campPilotName(__pu('wedge')), campPilotName(__pu('kara')), campPilotName(__pu('apollo'))].join()`) === 'Hale,Noor,Pim' && J('scrPilotNames().join()') === 'Hale,Noor,Pim');
+  check('and the ids, the voices and the saves stay: the pilots are still wedge, kara and apollo in CAMP.pilots', J('CAMP.pilots.map(p => p.id + ":" + p.name).join()') === 'wedge:Wedge,kara:Kara,apollo:Apollo');
+  g.run('chatxSet(false)');
+  check('with it off they are Wedge, Kara and Apollo as they were', J(`[campPilotName(__pu('wedge')), campPilotName(__pu('kara')), campPilotName(__pu('apollo'))].join()`) === 'Wedge,Kara,Apollo' && J('scrPilotNames().join()') === 'Wedge,Kara,Apollo');
+  g.run('chatxSet(true)');
+}
+
 console.log('C. the sim is untouched');
 {
   const run = (lv, mi, hooks) => J(`(() => { chatxSet(true); const C = campNew(${lv}, ${lv === 3 ? "['shield', 'plating']" : '[]'}, { seed: 7, mission: ${mi} }), S = chatxNew(); S.C = C; for (let i = 0; i < 30 * 25; i++) { if (${hooks}) { campXchatWatch(S, C); C.events.forEach(e => { campXchatHears(S, C, e); chatxHear(S, C, e); }); chatxTick(S, C, false); } campStep(C, 1 / 30); C.events.length = 0; } return [C.t, C.ships.map(u => [u.id, Math.round(u.x * 100), Math.round(u.y * 100), Math.round(u.hp * 100)]), C.bullets.length, C.carrier.hp, C.kills]; })()`);

@@ -115,7 +115,7 @@ function campSelList(C) { // the stops of Q and W: All pilots, then the pilots a
 function campSelLabel(id) { // a stop's words in the fleet pick and the corner: its name (CAMP.pilots: Wedge; the call signs Red 1 to 3 are gone: card space-game-page-hud-2), or All pilots
   if (id === CAMP_SELALL) return campSelAllName();
   const sq = String(id).replace(CAMP_SELPILOT, ''), p = (CAMP.pilots || []).find(q => q.squad === sq);
-  return p ? (p.call ? p.call + ' ' : '') + p.name : sq;
+  return p ? (p.call ? p.call + ' ' : '') + ((typeof chatxNameOf === 'function' && chatxNameOf(p.squad)) || p.name) : sq; // (the shown name: the characters' under ?chatter=1, src/campxchat.js)
 }
 const campSelIs = (C, id) => !!C && (id === CAMP_SELALL ? !C.sel || C.sel === CAMP_SELALL : C.sel === id); // is that stop the WHO now (nothing picked is All pilots)
 function campSelPick(C, id, how) { // a row of the fleet pick (W, then a digit): that pilot, or All pilots, is WHO. No order is given; a pilot who is lost (and has nothing in the bay) is no stop

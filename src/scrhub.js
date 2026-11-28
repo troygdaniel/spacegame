@@ -8,7 +8,7 @@
 //   scrHubPickModel(P, H, o)  the mission pick: nine tiles in rows of a level (lit, Next, dim, dashed when skipped), the bar with the chosen mission's goal line, its bonus count, +250 each and par
 //   scrHubModel(P, H, o)      the one for what is open (H.open: '' the ready room, 'board', 'refit', 'rank')
 const scrMissionNo = (level, i) => campHubLevels().filter(l => l < level).reduce((a, l) => a + campMissions(l).length, 0) + (i | 0) + 1; // the place of a mission in the whole campaign (1.1 is 1, 2.1 is 4)
-const scrPilotNames = () => (typeof CAMP === 'object' && Array.isArray(CAMP.pilots) ? CAMP.pilots : []).map(p => p.name);
+const scrPilotNames = () => (typeof CAMP === 'object' && Array.isArray(CAMP.pilots) ? CAMP.pilots : []).map(p => (typeof chatxNameOf === 'function' && chatxNameOf(p.squad)) || p.name); // the shown names: the characters' under ?chatter=1 (src/campxchat.js)
 function scrWingCap() { // the biggest wing there can be: the bay, the second bay, what the refit adds, the top rank's ships (the wing meter's full scale)
   const top = (CAMP.ranks || []).reduce((a, r) => Math.max(a, r.fighters | 0), 0);
   return CAMP.pilotStrength + ((CAMP.tech && CAMP.tech.bay2 && CAMP.tech.bay2.fighters) | 0) + (CAMP.refit.most | 0) + top;
