@@ -22,7 +22,7 @@ const L3D = {
   addr: 'look3d',                                          // the address's name for the switch: ?look3d=1 is on
   memo: { s: null, v: false },                             // the page's address, read again only when it changed (the switch is asked many times a frame)
   forced: null,                                            // look3dSet: true or false whatever the address says; null: the address
-  C: { metal: '#aebfd3', metalDk: '#7f90a6', deck: '#5c6b80', glass: '#132235', glow: '#6fd6ff', mine: '#cfe6ff', stripe: '#6fd6ff', dark: '#0b1220' }, // the mock's colour table (the Campaign's own: yours is pale blue metal with a blue engine glow; no pink, amber or gold)
+  C: { metal: '#9fbfe6', metalDk: '#6a8cb8', deck: '#4a6a94', glass: '#132235', glow: '#2fb4ff', mine: '#c4e0ff', stripe: '#2fb4ff', dark: '#0b1220' }, // (card space-game-look3d-whos-who: a stronger blue cast on his hulls, one blue stripe, a clear bright blue engine glow; hostiles' engines are the Campaign's pink) // the mock's colour table (the Campaign's own: yours is pale blue metal with a blue engine glow; no pink, amber or gold)
   rollMax: 0.7,                                            // rad: how far a ship rolls at its hardest turn (the mock's banking left is 0.62)
   ease: { turn: 0.012, thrust: 0.01 },                     // per ms: the turn's and the thrust's ease (about 90% of the way in 190 ms and 230 ms)
   idle: 0.15,                                              // the thrust of a ship at rest (the mock's)
@@ -49,6 +49,7 @@ L3D.designs = {
       { p: [[-.3, .066], [-.4, .112], [-.455, .112], [-.42, .06]], c: L3D.C.metalDk, h: .15 },
       { p: [[.5, 0], [.44, .012], [.3, .036], [.05, .062], [-.25, .07], [-.42, .058], [-.5, .036], [-.5, 0]], c: L3D.C.metal, h: .4, s: 1 },
       { p: [[.3, 0], [.3, .03], [-.27, .036], [-.27, 0]], c: L3D.C.deck, h: .45, flat: 1 },
+      { p: [[.3, .03], [.3, .038], [-.27, .044], [-.27, .036]], c: L3D.C.stripe, h: .45, flat: 1 }, // the one blue stripe along each deck edge
       { p: [[-.29, 0], [-.3, .034], [-.43, .03], [-.455, 0]], c: L3D.C.mine, h: 1 }
     ],
     deck: { x0: -.25, x1: .28, y: 0, spots: [[-.19, 0], [-.04, 0], [.11, 0]], rot: 0 }, bridge: [-.37, 0, .045, .014], engines: [[-.5, .022, .016]], flaps: [],
