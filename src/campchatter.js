@@ -148,7 +148,7 @@ function chatterTick(S, now, busy, out) { // out: the squads that have a pilot o
   if (pool.length > 1 && i === S.line[p.ev]) i = (i + 1) % pool.length; // and the same line is not said twice running
   S.line[p.ev] = i; S.last = now;
   const pl = R[S.pilot];
-  return { ev: p.ev, call: pl.name, who: pl.squad, voice: chatterVoice(pl.id), text: pool[i] }; // call: the pilot's own name, shown before the words
+  return { ev: p.ev, call: (typeof chatxNameOf === 'function' && chatxNameOf(pl.squad)) || pl.name, who: pl.squad, voice: chatterVoice(pl.id), text: pool[i] }; // call: the pilot's own name, shown before the words
 }
 
 // where the line stands: at the bottom left, its left edge the corner frames' margin less the stroke (CAMP.corner.edge - CAMP.corner.ink) and its bottom edge CAMP.corner.radio px up from the screen's bottom, above the key line; a longer line grows upward. (Card space-game-talk-over-fleet-corner put it above the FLEET corner at the bottom left;
