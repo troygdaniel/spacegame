@@ -140,7 +140,7 @@ g.run(`
   window.__tick = s => { for (let i = 0; i < s * 30; i++) F.update(0, 1000 / 30); };
   // give an order the way the player does now: S opens the cruiser list, the digit of the row does it (a numbered list: card space-game-s-list-numbers).
   // What the keys did: the list that was open, the row's place in it, and whether the list is shut after
-  window.__pick = (F, id) => { if (campPanelOpen(F.pn)) F.onKey({ code: 'Escape' }); const list = campKeyVia(id).id; F.onKey({ code: campKeyList(list).code });
+  window.__pick = (F, id) => { if (campPanelOpen(F.pn)) F.onKey({ code: 'Escape' }); F.pn.last = null; /* (nothing to repeat: Q opens the row: card space-game-bare-numbers-q-repeat) */ const list = campKeyVia(id).id; F.onKey({ code: campKeyList(list).code });
     const rows = campPanelList(F.camp, list), at = rows.findIndex(r => r.id === id), open = campPanelOpen(F.pn); if (at < 0) throw new Error('no row ' + id + ' in ' + list);
     F.onKey({ code: 'Digit' + (at + 1) }); return { list, at, n: rows.length, open, shut: campPanelOpen(F.pn) === '' }; };
 `);
