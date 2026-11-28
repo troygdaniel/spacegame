@@ -29,7 +29,7 @@ const f5 = k('KeyW') && k('Digit5');
 check('W then 5 does nothing now (the Form up row left the pick)', !f5.used || !f5.ran);
 k('KeyQ'); const fu = k('Digit6');
 check('Q then 6 is Form up on me (the seventh before Mine ore left the list, card space-game-orders-f5-q-cruiser-only): all pilots guard the cruiser at once, the pick closes, the target stays held', fu.ran && fu.ok && fu.row === 'formup' && fu.open === '' && J('C.tgt') === held && J(`['red', 'green', 'yellow'].every(q => campWingShips(C, q).every(u => u.order.type === 'guard'))`));
-check('Form up is for ALL pilots, whoever is picked: with Wedge picked and the pilots sent out, the others form up too', (() => { k('KeyW'); k('Digit1'); k('Enter'); k('KeyQ'); k('Digit6'); return ['red', 'green', 'yellow'].every(q => ord(q) === 'guard'); })());
+check('Form up is for ALL pilots, whoever is picked: with Wedge picked and the pilots sent out, the others form up too', (() => { k('KeyW'); k('Digit1'); k('Enter'); J(`campPanelKey(P, C, 'Digit6', 5000)`); return ['red', 'green', 'yellow'].every(q => ord(q) === 'guard'); })());
 check('Enter with nothing held forms up (as before)', (() => { g.run(`C.tgt = ''; C.fsel = ''; C.sel = 'all'`); const r = k('Enter'); return r.ran && r.ok && ord('red') === 'guard'; })());
 const x = k('KeyX');
 check('X is no key: not used, nothing changes', !x.used && J(`campKeyIs('clear', 'KeyX')`) === false);
