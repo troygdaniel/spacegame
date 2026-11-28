@@ -240,7 +240,7 @@ class Campaign extends Phaser.Scene {
     const M = this.camp.L, k = 'camp.m.' + this.level + '.' + (M.mission + 1) + '.', clock = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
     const R0 = this.replay === true && this.tuned !== true ? this.replayRes : null, R = R0 && !R0.first ? R0 : null, // (the first win of a skipped mission is a debrief as any other: there is no best to compare with)
        num = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const chat = this.chatCard('won'); // (the wing's exchange under the numbers, behind ?chatter=1)
+    const chat = (typeof this.chatCard === 'function' ? this.chatCard('won') : null); // (the wing's exchange under the numbers, behind ?chatter=1)
     if (campNewCard(this, () => scrWonModel(this.camp, this.P, { sc, title: uiText(k + 'title'), replay: R, tuned: this.tuned === true, mdone: this.mdone, chat }))) { this.mode = 'debrief'; this.say([uiText('camp.ui.score', { score: sc.score })]); return; } // the new look (src/scrcards.js): the same facts as numbers and ticks; the voice says the score as ever
     const scoreLine = uiText('camp.ui.score', { score: sc.score }), lines = [R ? scoreLine + '\n' + uiText('camp.ui.replayscore', { now: num(R.now), old: num(R.old) }) + ' ' + (R.improved || R.first ? uiText('camp.ui.replaybest', { best: num(R.best) }) : uiText('camp.ui.replaykept', { best: num(R.best) })) : scoreLine].concat(sc.bonuses.map(b => b.ok ? uiText('camp.ui.bonusmet', { pts: b.points, text: this.bonusText(b) }) : uiText('camp.ui.bonusmiss', { text: this.bonusText(b) })), [uiText('camp.ui.debriefstats', { time: clock(sc.t), hull: sc.hullLeft, lost: sc.shipsLost })], sc.haulersLost > 0 ? [uiText('camp.ui.debriefhaulers', { n: sc.haulersLost, pts: sc.haulerLost })] : []); // a replay says so, and the old best against this run
     const dk = M.dock && campPlaces(this.level)[M.dock]; if (dk && dk.outpost) lines.push(uiText('camp.ui.outpost', { outpost: dk.outpost, name: dk.name })); // the debrief is at the outpost of the mission's dock
@@ -337,7 +337,7 @@ class Campaign extends Phaser.Scene {
   }
   showLost(why) {
     this.mode = 'lost'; const lines = typeof campLoseLines === 'function' ? campLoseLines(this.camp, why) : [uiText('camp.lose.' + why)]; // src/camplose.js: what happened, how far, one thing to try
-    const ms = !!(this.camp && this.camp.L && this.camp.L.objectives), chat = this.chatCard('lost', { ev: 'lost', cruiser: why === 'carrier' }); // (a line of Hale's, or the ship's when she is gone, behind ?chatter=1)
+    const ms = !!(this.camp && this.camp.L && this.camp.L.objectives), chat = (typeof this.chatCard === 'function' ? this.chatCard('lost', { ev: 'lost', cruiser: why === 'carrier' }) : null); // (a line of Hale's, or the ship's when she is gone, behind ?chatter=1)
     if (campNewCard(this, () => scrLostModel(this.camp, why, { mission: ms, level: this.level, chat }))) { this.say([lines[0]].concat(lines.slice(2))); return; } // the new look: the cause, two numbers, the tip with its keys as chips; the cause and the tip are said as ever
     this.showCard(ms ? uiText('camp.ui.lostmission', { title: uiText('camp.m.' + this.level + '.' + (this.camp.L.mission + 1) + '.title') }) : uiText('camp.ui.lost', { n: this.level }), lines.concat(chat ? chat.map(l => l.name + ': ' + l.text) : []), uiText(ms ? 'camp.ui.retrymission' : 'camp.ui.retry')); this.say([lines[0]].concat(lines.slice(2))); // the numbers are for reading: the cause and the tip are said
   }
@@ -356,7 +356,7 @@ class Campaign extends Phaser.Scene {
   // SPOILER (card space-game-campaign-outpost-reveal): the ending turns. Level 3 was an outpost, not their home, and the war is not over; the data points to a star, drawn small and far on the card. Spoken line by line
   showEnd() {
     this.mode = 'end'; campReveal(true); const lines = campEnding(), R = CAMP.levels[3].reveal || {};
-    const chat = this.chatCard('ending', { mission: '3.3' }); // (the wing's two lines on the end card, behind ?chatter=1)
+    const chat = (typeof this.chatCard === 'function' ? this.chatCard('ending', { mission: '3.3' }) : null); // (the wing's two lines on the end card, behind ?chatter=1)
     if (campNewCard(this, () => scrEndModel(lines, R.star, chat))) { this.say(lines); return; } // the new look: the three lines large, the star a CSS glow
     this.showCard(uiText('camp.ui.title'), lines.concat(chat ? chat.map(l => l.name + ': ' + l.text) : []), uiText('camp.ui.end'), 300);
     const x = W / 2 + 320, y = H / 2 - 100, sg = this.add.graphics().setScrollFactor(0).setDepth(201); // the distant star, up in the corner of the card: a glow, a point, a faint cross

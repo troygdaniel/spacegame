@@ -75,8 +75,6 @@ The characters' exchanges, the rest of their words (card space-game-chatter-cont
 | camp.xc.c33-won.1 | All towers down. Three berths filled. Welcome home. |
 | camp.xc.c33-won.2 | First time you've said that. |
 | camp.xc.c33-won.3 | It is the first time I meant it. |
-| camp.xc.ending.1 | An outpost. So there's more. |
-| camp.xc.ending.2 | Then we go again. Together. |
 | camp.xc.lost.1 | We fall back. All of us. Now. |
 | camp.xc.lost-cruiser.1 | I will hold until you are aboard. |
 | camp.xc.t11.1 | First lane's behind us. Don't get comfortable. |
@@ -87,7 +85,7 @@ The characters' exchanges, the rest of their words (card space-game-chatter-cont
 | camp.xc.t23.1 | The relic's heading is saved. I am still listening. |
 | camp.xc.t31.1 | Three scans, three fighters aboard. I counted anyway. |
 | camp.xc.t32.1 | Outer ring is down. Hale said good flying. Twice. |
-| camp.xc.t33.1 | An outpost. So there is more out there. |
+| camp.xc.t33.1 | That was not the end of it, was it? |
 | camp.xc.ready-perfect.1 | Clean run. Nobody scratched. |
 | camp.xc.ready-perfect.2 | Say it louder, Hale. The Commander is listening. |
 | camp.xc.ready-lostpilot.1 | Hangar is one short. I counted twice. |
