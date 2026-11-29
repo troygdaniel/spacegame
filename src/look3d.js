@@ -1,11 +1,11 @@
 // ---------- The 3D-from-above look for Troy's own ships: the pure half (card space-game-look3d-build; PROMPT 24, the cloud's mock-ups docs/look3d-mockups.html; Troy picked fighter A, the Lance, and cruiser A, the Sloop, 28 Nov 2026) ----------
 // The camera stays straight above. The ships are still flat drawings, but they are lit, they roll when they turn, they cast a soft shadow, and their engines and flaps move. Only YOUR ships (the cruiser and the three
-// pilots' fighters, in the commander's view and flown with C); the enemies come in a later round. All of it is behind the address ?look3d=1: without it nothing in this file does anything (every function asks lookOn
-// first or is a table), the Campaign draws what it drew, and every test that has no address sees today's look. The drawing is src/look3dpaint.js (the cloud's painter, ported); the scene's hook is look3dSync there.
+// pilots' fighters, in the commander's view and flown with C); the enemies come in a later round. All of it is behind ONE switch, ON by default since card space-game-chatter-look3d-default-on (Troy, 29 Nov 2026): the table's CAMP.flags.look3d, the player's choice (Settings, Flight, 3D look) and the address ?look3d=0 (off) or ?look3d=1 (on) say it, in that order of weight reversed (address, choice, table). Off, nothing in this file does anything (every function asks lookOn
+// first or is a table), the Campaign draws what it drew, and every node test that has no word of it sees today's look (tests/nodegame.mjs turns the flag off unless a test asks for nodeGame({ look3d: 'table' })). The drawing is src/look3dpaint.js (the cloud's painter, ported); the scene's hook is look3dSync there.
 // This file is the SWITCH, the DESIGNS (the mock's tables, in units of the hull's length, nose at +x), and the maths of the look: what a ship is doing (its turn, its thrust, how high it is) as numbers. Pure, no Phaser:
 // tests/look3d.mjs runs it in plain Node.
-//   look3dOn()                is the look on now: ?look3d=1 (the value 1, true or on; the last one in the address counts), or a test's look3dSet(true)    look3dAddr(s)   what an address says (s: a search string, else the page's own)
-//   look3dSet(on)             the tests' and the tools' way: true or false whatever the address says, null gives it back to the address
+//   look3dOn()                is the look on now: a test's look3dSet, else the address (?look3d=1, true, on or bare is on; any other value is off; the last one counts), else the player's choice (look3dSetPref), else CAMP.flags.look3d    look3dAddr(s)   does an address ask for it (s: a search string, else the page's own); look3dAddrVal(s) what it says: null, true or false
+//   look3dSet(on)             the tests' and the tools' way: true or false whatever the address says, null gives it back to the address, the choice and the table
 //   L3D.designs               { carrier: the Sloop, fighter: the Lance }: { name, seed, w (half width, for the light band), big, parts, canopy | bridge, engines, flaps, lines, deck }
 //   look3dDesign(kind)        the design of a kind ('carrier', 'fighter'), or null (every other ship keeps its look)       look3dOwn(u)   is the unit one of Troy's: team earth, a carrier or a fighter
 //   look3dQuiet(u, sp)        true for a ship of his whose sprite wears the look (not far out, where it is its signal shape): the Campaign's engine flames, trails, ribbons, sparks, puffs and glow are not drawn for it (src/shiplookfx.js, src/campfeel.js, src/campfeelfx.js ask)
@@ -20,7 +20,8 @@
 //   look3dBerths(n)           the berths a cruiser has fighters in: [[x, y]] in units of the hull's length, the stern's first, the bow's last (so the bow's is the one that leaves first)
 const L3D = {
   addr: 'look3d',                                          // the address's name for the switch: ?look3d=1 is on
-  memo: { s: null, v: false },                             // the page's address, read again only when it changed (the switch is asked many times a frame)
+  memo: { s: null, v: null },                              // the page's address (null: no word of it), read again only when it changed (the switch is asked many times a frame)
+  store: 'longhaul.look3d', pref: null, prefLoaded: false,  // the player's choice in this browser ('1' or '0'), read once
   forced: null,                                            // look3dSet: true or false whatever the address says; null: the address
   C: { metal: '#9fbfe6', metalDk: '#6a8cb8', deck: '#4a6a94', glass: '#132235', glow: '#2fb4ff', mine: '#c4e0ff', stripe: '#2fb4ff', dark: '#0b1220' }, // (card space-game-look3d-whos-who: a stronger blue cast on his hulls, one blue stripe, a clear bright blue engine glow; hostiles' engines are the Campaign's pink) // the mock's colour table (the Campaign's own: yours is pale blue metal with a blue engine glow; no pink, amber or gold)
   rollMax: 0.7,                                            // rad: how far a ship rolls at its hardest turn (the mock's banking left is 0.62)
@@ -65,18 +66,30 @@ function look3dLeastK(kind, zoom) {
   return k > 1 ? k : 1;
 }
 
-function look3dAddr(search) {
+function look3dAddrVal(search) { // what the address says: null when ?look3d is not there, true for 1, true, on and a bare ?look3d, false for any other value (0, off, 2...); the last one counts
   try {
     const own = typeof search !== 'string', s = own ? (typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '') : search, M = L3D.memo;
     if (own && M.s === s) return M.v;
-    let v = false;
+    let v = null;
     s.replace(/^[?#]/, '').split('&').forEach(p => { const eq = p.indexOf('='), k = (eq < 0 ? p : p.slice(0, eq)).trim().toLowerCase(); if (k === L3D.addr) { const x = eq < 0 ? '1' : p.slice(eq + 1).trim().toLowerCase(); v = x === '1' || x === 'true' || x === 'on'; } }); // (a bare ?look3d is on; the last one counts)
     if (own) { M.s = s; M.v = v; }
     return v;
-  } catch (e) { return false; } // an address nobody can read is today's look
+  } catch (e) { return null; } // an address nobody can read says nothing: the player's choice and the table decide
 }
+const look3dAddr = search => look3dAddrVal(search) === true; // ?look3d=1 (and its spellings) asks for the look
+// the player's own choice (Settings, Flight: 3D look On or Off), kept in this browser; null until he has chosen (the table's switch CAMP.flags.look3d decides then)
+function look3dPref() {
+  if (!L3D.prefLoaded) { L3D.prefLoaded = true; try { const v = localStorage.getItem(L3D.store); L3D.pref = v === '1' ? true : v === '0' ? false : null; } catch (e) { L3D.pref = null; } }
+  return L3D.pref;
+}
+function look3dSetPref(on) { L3D.pref = on === null || on === undefined ? null : !!on; L3D.prefLoaded = true; try { if (L3D.pref === null) localStorage.removeItem(L3D.store); else localStorage.setItem(L3D.store, L3D.pref ? '1' : '0'); } catch (e) { /* storage is optional */ } return look3dOn(); }
 function look3dSet(on) { L3D.forced = on === null || on === undefined ? null : !!on; return look3dOn(); }
-function look3dOn() { return L3D.forced !== null ? L3D.forced : look3dAddr(); }
+function look3dOn() { // a test's look3dSet, then the address (?look3d=1 or =0), then the player's choice, then the table's switch (ON since card space-game-chatter-look3d-default-on, Troy, 29 Nov 2026)
+  if (L3D.forced !== null) return L3D.forced;
+  const a = look3dAddrVal(); if (a !== null) return a;
+  const p = look3dPref(); if (p !== null) return p;
+  return typeof campFlag === 'function' && !!campFlag('look3d');
+}
 const look3dDesign = kind => L3D.designs[kind] || null;
 const look3dOwn = u => !!u && u.team === 'earth' && (u.kind === 'carrier' || u.kind === 'fighter');
 // how long a ship's picture is, for the rings, arcs, bars and tags the Campaign sizes by its sprite: the hull's own length with the flat look's margin (L + 6) times the far view's factor for a sprite that wears the look (its canvas holds the exhaust and the shadow, so its width is not the hull's); else the sprite's own

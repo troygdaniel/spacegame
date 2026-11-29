@@ -1,7 +1,7 @@
 // ---------- The characters' exchanges: a SHOWN-ONLY dialogue layer (card space-game-chatter-engine; BRIEF 19 of the cloud session, the design is docs/characters.html; Troy, 28 Nov 2026) ----------
 // Three pilots and the cruiser's voice talk to the Commander a few words at a time, in exchanges of one to three lines. This file is the pure half (no Phaser; tests/campxchat.mjs runs it in Node): the switch, the budget that decides when an
 // exchange may start and when it is dropped, the pool of exchanges a mission draws from, and the hooks that turn what happens in the fight into a moment. src/campxchatdata.js holds the exchanges (the rows the content card fills), content/text/campxchat.md
-// their words, src/campxchatdraw.js draws them (the radio mark over the speaker, the words in the radio strip at the top centre, the speaker's number in the W row lit). Everything is behind ONE switch, the address ?chatter=1: off, every function here answers
+// their words, src/campxchatdraw.js draws them (the radio mark over the speaker, the words in the radio strip at the top centre, the speaker's number in the W row lit). Everything is behind ONE switch, ON by default since card space-game-chatter-look3d-default-on (Troy, 29 Nov 2026): CAMP.flags.chatter in the table, ?chatter=0 in the address for off (?chatter=1 for on); the Settings row Chatter (On, Quiet, Off: src/campchatter.js) is the player's: Off shows none. With the switch off, every function here answers
 // null or false and the game is what it was. SHOWN ONLY: no audio, no text-to-speech, nothing in the voice pack for these lines; today's short spoken calls (src/campchatter.js) stay as they are and never start while an exchange is up.
 // The engine only READS the sim (C): it never writes to it and never uses its random numbers, so which exchange is drawn cannot change a fight (the draw is a hash of the mission and the count, in this file). Its clock is the sim's (C.t, ms).
 //
@@ -19,7 +19,7 @@
 //     chatxCheck(rows)  the problems of a table of rows (the test and the load use it)      chatxMission(C)  '1.1'
 const CHATX = {
   addr: 'chatter', value: '1',               // the address's name for the switch and the one value that turns it on (?chatter=1)
-  memo: { s: null, v: false },               // the page's address, read again only when it changed
+  memo: { s: null, v: null },                // the page's address (null: no word of it), read again only when it changed
   view: null,                                // the exchange's line that is up now (chatxTick sets it): what the screens that draw a speaker read (chatxSpeaking)
   forced: null,                              // chatxSet: true or false whatever the address says; null: the address
   gap: 30000, gapFirst: 45000, firstMission: '1.1', // ms from the end of one exchange to the start of the next; the first mission's
@@ -40,18 +40,23 @@ const CHATX = {
 };
 
 // ---- the switch ----
-function chatxAddr(search) {
+function chatxAddrVal(search) { // what the address says: null when ?chatter is not there, true for ?chatter=1, false for any other value (0, none at all...); the last one counts
   try {
     const own = typeof search !== 'string', s = own ? (typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '') : search, M = CHATX.memo;
     if (own && M.s === s) return M.v;
-    let v = false;
+    let v = null;
     s.replace(/^[?#]/, '').split('&').forEach(p => { const eq = p.indexOf('='), k = (eq < 0 ? p : p.slice(0, eq)).trim().toLowerCase(); if (k === CHATX.addr) v = eq >= 0 && p.slice(eq + 1).trim() === CHATX.value; }); // the last one counts
     if (own) { M.s = s; M.v = v; }
     return v;
-  } catch (e) { return false; } // an address nobody can read is today's game
+  } catch (e) { return null; } // an address nobody can read says nothing: the table decides
 }
+const chatxAddr = search => chatxAddrVal(search) === true;   // ?chatter=1 asks for it
 function chatxSet(on) { CHATX.forced = on === null || on === undefined ? null : !!on; return chatxOn(); }   // the tests' and the tools' way
-function chatxOn() { return CHATX.forced !== null ? CHATX.forced : chatxAddr(); }
+function chatxOn() { // a test's chatxSet, then the address (?chatter=1 or =0), then the table's switch (ON)
+  if (CHATX.forced !== null) return CHATX.forced;
+  const a = chatxAddrVal(); if (a !== null) return a;
+  return typeof campFlag === 'function' && !!campFlag('chatter');
+}
 
 // ---- who ----
 const chatxRoles = () => Object.keys(CHATX.cast);
