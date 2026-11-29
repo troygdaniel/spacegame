@@ -232,8 +232,8 @@ const CAMP = {
     fade: 600,                             // ms it then takes to fade out (the target stays held and the corners' rows stay)
     verbs: ['launch', 'attack', 'escort', 'guard', 'recall', 'mine']   // the counters of C.orders that are the pilots' orders and bring both squares back (a missile, a power change and the convoy's orders do not)
   },
-  radio: {                                 // THE RADIO SOUND on the characters' voices (card space-game-chatter-radio-fx; Troy, 29 Nov 2026; src/radiofx.js; only under ?chatter=1, behind CAMP.flags.radiofx): how much of it, 0 (none) to 1 (twice the tuned amount); 0.5 is the tuned one. On the N panel (the `systems` group)
-    strength: 0.5
+  radio: {                                 // THE RADIO SOUND on the characters' voices (card space-game-chatter-radio-fx; Troy, 29 Nov 2026; src/radiofx.js; only under ?chatter=1, behind CAMP.flags.radiofx): how much of it, 0 (none) to 1 (twice the tuned amount); 0.6 is the preview Troy listened to. On the N panel (the `systems` group)
+    strength: 0.6                          // k of src/radiofx.js: the band, the crunch, the hiss and the bursts all scale with it
   },
   peek: {                                  // a pick that is off the screen glides the camera to it, holds, and glides back by itself (card space-game-pick-peek; Troy, 24 Nov 2026; src/campselzoom.js). All three are on the N panel (the `time` group)
     hold: 1500,                            // ms the camera stays on the picked ship once it is there
