@@ -49,10 +49,11 @@ try {
   check('A ... small and dim: the opacity is about a half, its height under a line', !!a0 && a0.op > 0.3 && a0.op < 0.7 && a0.b - a0.t < a0.ch * 0.04, JSON.stringify(a0));
   check('A ... along the very top, above the left panel and the mission panel (nothing overlaps)', !!a0 && !!ship && a0.b <= ship.t + 1 && (!goal || a0.b <= goal.t + 1), JSON.stringify([a0, ship, goal]));
   await key('KeyQ', 90); await t.run(700); await snap('after-q');
-  const a1 = await R('.ph-qamb'), q1 = await R('.ph-qrow');
+  const fade = async want => { let r = null; for (let i = 0; i < 40; i++) { r = await R('.ph-qamb'); if (r && want(r)) break; await sleep(100); } return r; }; // the page's CSS opacity fade runs on the real clock, not the stepped one: read it until it has settled (8-GEN: it read 0.97 once)
+  const a1 = await fade(r => r.op > 0.95), q1 = await R('.ph-qrow');
   check('B Q brightens it (opacity 1) and opens the full row beside the left panel', !!a1 && a1.op > 0.95 && !!q1 && /Goal/.test(q1.text), JSON.stringify([a1, q1]));
   await key('KeyQ', 90); await t.run(900);
-  const a2 = await R('.ph-qamb'), q2 = await R('.ph-qrow');
+  const a2 = await fade(r => r.op < 0.7), q2 = await R('.ph-qrow');
   check('C Q again shuts the row and the line goes dim again, still on show', !!a2 && a2.op < 0.7 && !q2, JSON.stringify([a2, q2]));
   const errs = await j(`(window.__errs || []).length`); check('D the game logged no error', t.errors.length === 0, t.errors.slice(0, 3).join(' | '));
 } finally { await t.close(); }
