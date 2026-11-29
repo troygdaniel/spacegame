@@ -195,10 +195,16 @@ function voicePlay(buf, onStart, line) { // through audio.js's master gain, so t
       res();
     };
     try {
-      const src = AC.createBufferSource(); src.buffer = buf; src.connect(AUD.master || AC.destination); src.onended = () => fin();
-      if (onStart) { try { onStart(); } catch (e) { /* the caller's trouble must not stop the voice */ } }
-      VOICE.src = src; VOICE.finish = fin; t0 = performance.now();
-      src.start();
+      if (line && line.meta && line.meta.radio && typeof radiofxOn === 'function' && radiofxOn()) { // a character's line under ?chatter=1: through the radio (src/radiofx.js: the open, the band-pass and hiss, the close), started by it after the open
+        const fx = radiofxPlay(AC, AUD.master || AC.destination, buf, line.meta.radio, CAMP.radio.strength); fx.src.onended = () => fin();
+        if (onStart) { try { onStart(); } catch (e) { /* the caller's trouble must not stop the voice */ } }
+        VOICE.src = { stop: () => fx.stop(), onended: null }; VOICE.finish = fin; t0 = performance.now();
+      } else {
+        const src = AC.createBufferSource(); src.buffer = buf; src.connect(AUD.master || AC.destination); src.onended = () => fin();
+        if (onStart) { try { onStart(); } catch (e) { /* the caller's trouble must not stop the voice */ } }
+        VOICE.src = src; VOICE.finish = fin; t0 = performance.now();
+        src.start();
+      }
     } catch (e) { fin(); }
     setTimeout(() => fin(), buf.duration * 1000 + 1500); // a suspended context never ends the line: do not wait forever
   });

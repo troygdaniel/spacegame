@@ -32,7 +32,7 @@ function chatxVoiceLines() {
 if (typeof voicePackSource === 'function') voicePackSource({ id: 'campaign.chatterx', voice: 'cast', lines: chatxVoiceLines });
 function chatxSpeak(who, text) {
   const c = CHATXV.cast[who]; if (!c || typeof voiceSay !== 'function' || typeof chatxOn !== 'function' || !chatxOn()) return false;
-  return voiceSay(text, 1, c.voice); // priority 1: the next line of an exchange waits (up to 6 s) for this one to end, not dropped
+  return voiceSay(text, 1, c.voice, null, { kind: 'chatter', radio: who }); // meta.radio: src/radiofx.js puts the line through the radio // priority 1: the next line of an exchange waits (up to 6 s) for this one to end, not dropped
 }
 function chatxVoiceWatch(S, view) {
   if (!S || !view) return false;

@@ -99,6 +99,8 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.leastclass | Cruiser size, times a fighter's |
 | camp.ui.tune.row.miningrate | Mining rate of a mining ship |
 | camp.ui.tune.row.distress | The distress call of mission 1.1 |
+| camp.ui.tune.row.radiofx | Radio sound on the characters' voices |
+| camp.ui.tune.row.radiostrength | Radio sound strength |
 | camp.ui.tune.row.tboats | Enemy torpedo boats |
 | camp.ui.tune.row.rival | The rival ship |
 | camp.ui.tune.row.repair | Hurt fighters fly home to be mended |

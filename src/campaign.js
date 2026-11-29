@@ -23,6 +23,7 @@ const CAMP = {
     waves: 1                               // times every `at` and `early` second of a wave row: 0.5 brings every timed wave in twice as soon, 2 holds each back twice as long (a wave that waits for a place or an event, `on`, is not timed)
   },
   flags: {                                 // THE SWITCHES (card space-game-tuning-panel; the tuning panel's ON and OFF rows, src/camptune.js): each is a whole system, and false takes it out as if it were not in the mission. Systems read them through campFlag
+    radiofx: true,                         // the radio sound on the characters' voices (src/radiofx.js, card space-game-chatter-radio-fx): a squelch and static before a line, a radio band and a little hiss over it, a burst and a click after it; only under ?chatter=1
     distress: true,                        // the distress call of mission 1.1 (beat 2, src/campbeats.js): off, the pirates never fall on the miner and the miner gives no thanks
     tboats: true,                          // the enemy torpedo boats (src/camptorpedo.js): off, none is ever made
     rival: true,                           // the rival ship, the pirate leader (src/camprival.js): off, it never comes (and its bonus cannot be met)
@@ -230,6 +231,9 @@ const CAMP = {
     show: 3000,                            // ms (the game's own clock, so a pause does not eat it) a square stays at full strength after it was brought back
     fade: 600,                             // ms it then takes to fade out (the target stays held and the corners' rows stay)
     verbs: ['launch', 'attack', 'escort', 'guard', 'recall', 'mine']   // the counters of C.orders that are the pilots' orders and bring both squares back (a missile, a power change and the convoy's orders do not)
+  },
+  radio: {                                 // THE RADIO SOUND on the characters' voices (card space-game-chatter-radio-fx; Troy, 29 Nov 2026; src/radiofx.js; only under ?chatter=1, behind CAMP.flags.radiofx): how much of it, 0 (none) to 1 (twice the tuned amount); 0.6 is the preview Troy listened to. On the N panel (the `systems` group)
+    strength: 0.6                          // k of src/radiofx.js: the band, the crunch, the hiss and the bursts all scale with it
   },
   peek: {                                  // a pick that is off the screen glides the camera to it, holds, and glides back by itself (card space-game-pick-peek; Troy, 24 Nov 2026; src/campselzoom.js). All three are on the N panel (the `time` group)
     hold: 1500,                            // ms the camera stays on the picked ship once it is there
