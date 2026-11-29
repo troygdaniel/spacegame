@@ -25,34 +25,18 @@
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
   },
-  "eleven-alice-01d9755f4a0229": {
-   "text": "One guard is running to call others.",
-   "voice": "eleven-alice",
-   "bytes": 41838,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "Xb7hH8MSUJpSbSDYk0k2"
-  },
-  "eleven-alice-04a7fb4520a485": {
-   "text": "Holding. Please keep them off me.",
-   "voice": "eleven-alice",
-   "bytes": 41838,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "Xb7hH8MSUJpSbSDYk0k2"
-  },
-  "eleven-alice-051b5765b6d3c6": {
-   "text": "Hull at thirty. I am still here.",
-   "voice": "eleven-alice",
-   "bytes": 54795,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "Xb7hH8MSUJpSbSDYk0k2"
-  },
   "eleven-alice-078134f04bfa22": {
    "text": "Pim is a passenger now.",
    "voice": "eleven-alice",
    "bytes": 29300,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-079193755f2978": {
+   "text": "Arjun to Noor. Low. He does not miss.",
+   "voice": "eleven-alice",
+   "bytes": 67752,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
@@ -65,10 +49,26 @@
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
   },
-  "eleven-alice-0dd8979bef6893": {
-   "text": "Correct. No record matches them.",
+  "eleven-alice-08f1040a4b19d6": {
+   "text": "Arjun to wing. One guard is running to call others.",
    "voice": "eleven-alice",
-   "bytes": 44764,
+   "bytes": 65244,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-0a0c4cabc6d26d": {
+   "text": "Arjun actual. I will hold until you are aboard.",
+   "voice": "eleven-alice",
+   "bytes": 58557,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-0b6eec16142fe3": {
+   "text": "Arjun actual. Hull at sixty percent. I would prefer more.",
+   "voice": "eleven-alice",
+   "bytes": 79037,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
@@ -81,10 +81,10 @@
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
   },
-  "eleven-alice-11739aa774e086": {
-   "text": "Low. He does not miss.",
+  "eleven-alice-102e0f44c47ca5": {
+   "text": "Arjun to wing. Correct. No record matches them.",
    "voice": "eleven-alice",
-   "bytes": 40585,
+   "bytes": 69006,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
@@ -93,6 +93,14 @@
    "text": "The relic's heading is saved. I am still listening.",
    "voice": "eleven-alice",
    "bytes": 61065,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-121782e71008fe": {
+   "text": "Arjun actual. Holding. Please keep them off me.",
+   "voice": "eleven-alice",
+   "bytes": 66498,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
@@ -121,10 +129,10 @@
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
   },
-  "eleven-alice-145e206acbf2f1": {
-   "text": "Hull at sixty percent. I would prefer more.",
+  "eleven-alice-1480021179eaee": {
+   "text": "Arjun actual. Hull at thirty. I am still here.",
    "voice": "eleven-alice",
-   "bytes": 58557,
+   "bytes": 75275,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
@@ -137,18 +145,10 @@
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
   },
-  "eleven-alice-16c5df66fa22aa": {
-   "text": "I will hold until you are aboard.",
+  "eleven-alice-17f6f627109065": {
+   "text": "Arjun to Pim. I do not know yet. I am listening.",
    "voice": "eleven-alice",
-   "bytes": 38077,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "Xb7hH8MSUJpSbSDYk0k2"
-  },
-  "eleven-alice-1b116267ed4227": {
-   "text": "I do not know yet. I am listening.",
-   "voice": "eleven-alice",
-   "bytes": 44764,
+   "bytes": 70260,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
@@ -161,14 +161,6 @@
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
   },
-  "eleven-george-006d829470e373": {
-   "text": "Quiet is the job going right.",
-   "voice": "eleven-george",
-   "bytes": 39331,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "JBFqnCBsd6RMkjVDRZzb"
-  },
   "eleven-george-00753bf3cfc2db": {
    "text": "Three scans, three fighters aboard. I counted anyway.",
    "voice": "eleven-george",
@@ -177,10 +169,10 @@
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
   },
-  "eleven-george-02944ade617618": {
-   "text": "Then we learn fast. Close up.",
+  "eleven-george-01f1c82d49eaab": {
+   "text": "Hale to all. We fall back. All of us. Now.",
    "voice": "eleven-george",
-   "bytes": 48526,
+   "bytes": 65244,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
@@ -201,22 +193,6 @@
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
   },
-  "eleven-george-03e52d87b8627b": {
-   "text": "Take Pim. Nobody chases alone.",
-   "voice": "eleven-george",
-   "bytes": 46018,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "JBFqnCBsd6RMkjVDRZzb"
-  },
-  "eleven-george-067b861389ac00": {
-   "text": "Good call. Short and clear.",
-   "voice": "eleven-george",
-   "bytes": 38077,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "JBFqnCBsd6RMkjVDRZzb"
-  },
   "eleven-george-06e2efd2f34988": {
    "text": "Transport's in. Three out, three back.",
    "voice": "eleven-george",
@@ -225,10 +201,18 @@
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
   },
-  "eleven-george-079172033b7cb2": {
-   "text": "Good eyes. Come back slow.",
+  "eleven-george-08d2ba18190722": {
+   "text": "Hale to wing. Then we learn fast. Close up.",
    "voice": "eleven-george",
-   "bytes": 36823,
+   "bytes": 66498,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-0b63116078f5b0": {
+   "text": "Hale to Noor. You are. Stay with the transport.",
+   "voice": "eleven-george",
+   "bytes": 61065,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
@@ -237,6 +221,38 @@
    "text": "Nobody has flown here and come back.",
    "voice": "eleven-george",
    "bytes": 41838,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-0c794cb768ef32": {
+   "text": "Hale to Noor. Take Pim. Nobody chases alone.",
+   "voice": "eleven-george",
+   "bytes": 65244,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-0ee98aff497733": {
+   "text": "Hale to Pim. Then we keep it flying. Go.",
+   "voice": "eleven-george",
+   "bytes": 57303,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-0f0ee81094e50a": {
+   "text": "Hale to Noor. Ten seconds, then you break. That's an order.",
+   "voice": "eleven-george",
+   "bytes": 77783,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-10112e569a36af": {
+   "text": "Hale to Pim. Good call. Short and clear.",
+   "voice": "eleven-george",
+   "bytes": 56049,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
@@ -257,18 +273,26 @@
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
   },
-  "eleven-george-1248b12f2a5dc9": {
-   "text": "You heard her. Wall up.",
+  "eleven-george-1285dfc4466fa1": {
+   "text": "Hale to wing. Twelve towers. We clear one side, together.",
    "voice": "eleven-george",
-   "bytes": 31807,
+   "bytes": 85724,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
   },
-  "eleven-george-12ca39474f6d97": {
-   "text": "Ten seconds, then you break. That's an order.",
+  "eleven-george-1475193529c67b": {
+   "text": "Hale to Pim. Quiet is the job going right.",
    "voice": "eleven-george",
-   "bytes": 58557,
+   "bytes": 57303,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-1600a443a079ac": {
+   "text": "Hale to Pim. Good eyes. Come back slow.",
+   "voice": "eleven-george",
+   "bytes": 57303,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
@@ -289,10 +313,10 @@
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
   },
-  "eleven-george-17da4de2654359": {
-   "text": "We fall back. All of us. Now.",
+  "eleven-george-17ecd715c8cc32": {
+   "text": "Hale to Arjun. So would we. Pulling in.",
    "voice": "eleven-george",
-   "bytes": 46018,
+   "bytes": 61065,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
@@ -313,14 +337,6 @@
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
   },
-  "eleven-george-19d2e2df0ee405": {
-   "text": "Twelve towers. We clear one side, together.",
-   "voice": "eleven-george",
-   "bytes": 63990,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "JBFqnCBsd6RMkjVDRZzb"
-  },
   "eleven-george-1a2fffce2e5b8e": {
    "text": "So are we. Nobody leaves her.",
    "voice": "eleven-george",
@@ -329,10 +345,10 @@
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
   },
-  "eleven-george-1aea8c29343a0e": {
-   "text": "So would we. Pulling in.",
+  "eleven-george-1a92437ec52f9f": {
+   "text": "Hale to wing. You heard her. Wall up.",
    "voice": "eleven-george",
-   "bytes": 40585,
+   "bytes": 56049,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
@@ -341,22 +357,6 @@
    "text": "First lane's behind us. Don't get comfortable.",
    "voice": "eleven-george",
    "bytes": 48526,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "JBFqnCBsd6RMkjVDRZzb"
-  },
-  "eleven-george-1b65aef3e2bc73": {
-   "text": "You are. Stay with the transport.",
-   "voice": "eleven-george",
-   "bytes": 39331,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "JBFqnCBsd6RMkjVDRZzb"
-  },
-  "eleven-george-1dcb8bdbd7478d": {
-   "text": "Then we keep it flying. Go.",
-   "voice": "eleven-george",
-   "bytes": 41838,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
@@ -385,6 +385,14 @@
    "model": "eleven_v4",
    "vid": "JBFqnCBsd6RMkjVDRZzb"
   },
+  "eleven-jessica-009efce347b0b6": {
+   "text": "Noor to Pim. That's one. Call me at ten.",
+   "voice": "eleven-jessica",
+   "bytes": 56049,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-02df750e04abda": {
    "text": "So did I.",
    "voice": "eleven-jessica",
@@ -401,18 +409,10 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
-  "eleven-jessica-0532b27aff19eb": {
-   "text": "Arjun, odds I out-score Hale today?",
+  "eleven-jessica-06c783f17a8ad1": {
+   "text": "Noor engaging. Mine.",
    "voice": "eleven-jessica",
-   "bytes": 47272,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "cgSgspJ2msm6clMCkdW9"
-  },
-  "eleven-jessica-06429288dad52f": {
-   "text": "Tower's on me. Good. Go, both of you.",
-   "voice": "eleven-jessica",
-   "bytes": 53541,
+   "bytes": 41838,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
@@ -433,6 +433,14 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-08042cb2cfd34c": {
+   "text": "Noor to Pim. Stop apologising and turn left.",
+   "voice": "eleven-jessica",
+   "bytes": 65244,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-08149621a3bd61": {
    "text": "Those weren't pirates. I keep thinking about that.",
    "voice": "eleven-jessica",
@@ -445,14 +453,6 @@
    "text": "Don't frighten it.",
    "voice": "eleven-jessica",
    "bytes": 24284,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "cgSgspJ2msm6clMCkdW9"
-  },
-  "eleven-jessica-0a36375e478a00": {
-   "text": "Stop apologising and turn left.",
-   "voice": "eleven-jessica",
-   "bytes": 44764,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
@@ -473,6 +473,22 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-0c6ad5ef728104": {
+   "text": "Noor to wing. I'm hit. It's mostly fine.",
+   "voice": "eleven-jessica",
+   "bytes": 66498,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0c8c89baaba9c2": {
+   "text": "Noor to Arjun. Those aren't pirates.",
+   "voice": "eleven-jessica",
+   "bytes": 52287,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-0d2c7d010fbffe": {
    "text": "Say it louder, Hale. The Commander is listening.",
    "voice": "eleven-jessica",
@@ -485,22 +501,6 @@
    "text": "Whose heading?",
    "voice": "eleven-jessica",
    "bytes": 16343,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "cgSgspJ2msm6clMCkdW9"
-  },
-  "eleven-jessica-0decaacbfb184f": {
-   "text": "I'm hit. It's fine. It's mostly fine.",
-   "voice": "eleven-jessica",
-   "bytes": 61065,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "cgSgspJ2msm6clMCkdW9"
-  },
-  "eleven-jessica-0e6f79c180242c": {
-   "text": "Pim, that one's yours. Take it.",
-   "voice": "eleven-jessica",
-   "bytes": 39331,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
@@ -529,18 +529,10 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
-  "eleven-jessica-11e0f12e75e55e": {
-   "text": "Those aren't pirates.",
+  "eleven-jessica-120131d2206cd7": {
+   "text": "Noor to wing. Tower's on me. Go, both of you.",
    "voice": "eleven-jessica",
-   "bytes": 28046,
-   "source": "campaign.chatterx",
-   "model": "eleven_v4",
-   "vid": "cgSgspJ2msm6clMCkdW9"
-  },
-  "eleven-jessica-1418bb3e51dd2e": {
-   "text": "One. Who's counting?",
-   "voice": "eleven-jessica",
-   "bytes": 33061,
+   "bytes": 56049,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
@@ -561,10 +553,10 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
-  "eleven-jessica-169f31e12579a7": {
-   "text": "That's one. Call me at ten.",
+  "eleven-jessica-164fcd5fd761ec": {
+   "text": "Noor to Pim. That one's yours. Take it.",
    "voice": "eleven-jessica",
-   "bytes": 34315,
+   "bytes": 52287,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
@@ -577,10 +569,18 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
-  "eleven-jessica-17b69dd9bb41a4": {
-   "text": "Mine.",
+  "eleven-jessica-1720f16d82e832": {
+   "text": "Noor to Arjun. Odds I out-score Hale today?",
    "voice": "eleven-jessica",
-   "bytes": 15089,
+   "bytes": 57303,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-17785d09103da6": {
+   "text": "Noor to Hale. One down. Who's counting?",
+   "voice": "eleven-jessica",
+   "bytes": 54795,
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
@@ -610,14 +610,14 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[uneasy] That was not the end of it, was it?"
   },
-  "eleven-liam-026d47c3e1026a": {
-   "text": "Turn left, Noor.",
+  "eleven-liam-033e6d1cdf341a": {
+   "text": "Pim to Hale. Close one. I'm all right.",
    "voice": "eleven-liam",
-   "bytes": 28046,
+   "bytes": 61065,
    "source": "campaign.chatterx",
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
-   "say": "[urgent] Turn left, Noor."
+   "say": "[shaky] Pim to Hale. Close one. [steadier] I'm all right."
   },
   "eleven-liam-045139c1e006c1": {
    "text": "Then we go again. Together.",
@@ -664,14 +664,14 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[hopeful] Was that praise?"
   },
-  "eleven-liam-0b13fb56071f20": {
-   "text": "Close one. I'm all right.",
+  "eleven-liam-0cd916ba5d6ff7": {
+   "text": "Pim to Noor. Turn left.",
    "voice": "eleven-liam",
-   "bytes": 41838,
+   "bytes": 35569,
    "source": "campaign.chatterx",
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
-   "say": "[shaky] Close one. [steadier] I'm all right."
+   "say": "[urgent] Pim to Noor. Turn left."
   },
   "eleven-liam-0d3e58e16f52ea": {
    "text": "I'm hit! Sorry. I'm fine. Sorry.",
@@ -682,15 +682,6 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[panicked] I'm hit! [sheepish] Sorry. I'm fine. Sorry."
   },
-  "eleven-liam-0e6a5c39c1cc7d": {
-   "text": "Ring two has four waiting. Marking them.",
-   "voice": "eleven-liam",
-   "bytes": 52287,
-   "source": "campaign.chatterx",
-   "model": "eleven_v3",
-   "vid": "TX3LPaxmHKxFdv7VOQHJ",
-   "say": "[focused] Ring two has four waiting. Marking them."
-  },
   "eleven-liam-0ee89da71b7a7f": {
    "text": "Got one! I got one!",
    "voice": "eleven-liam",
@@ -699,15 +690,6 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[excited] Got one! I got one!"
-  },
-  "eleven-liam-12f32688c6212c": {
-   "text": "What is that thing saying, Arjun?",
-   "voice": "eleven-liam",
-   "bytes": 30554,
-   "source": "campaign.chatterx",
-   "model": "eleven_v3",
-   "vid": "TX3LPaxmHKxFdv7VOQHJ",
-   "say": "[curious] What is that thing saying, Arjun?"
   },
   "eleven-liam-15368f7eee7ee2": {
    "text": "Sorry, Commander. We will do better.",
@@ -726,24 +708,6 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[grinning] Splash. I stopped counting, by the way."
-  },
-  "eleven-liam-18a3eb84a40930": {
-   "text": "Is it always this quiet, Hale?",
-   "voice": "eleven-liam",
-   "bytes": 28046,
-   "source": "campaign.chatterx",
-   "model": "eleven_v3",
-   "vid": "TX3LPaxmHKxFdv7VOQHJ",
-   "say": "[curious] Is it always this quiet, Hale?"
-  },
-  "eleven-liam-19da5fdae0be95": {
-   "text": "Copy. On your wing.",
-   "voice": "eleven-liam",
-   "bytes": 29300,
-   "source": "campaign.chatterx",
-   "model": "eleven_v3",
-   "vid": "TX3LPaxmHKxFdv7VOQHJ",
-   "say": "[steady] Copy. On your wing."
   },
   "eleven-liam-1acbd6f6c62a23": {
    "text": "That's Tavi's rig. I grew up on that rock.",
@@ -772,6 +736,33 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[softly] Tavi sent word. Every rig is still digging."
   },
+  "eleven-liam-1c98ff87a24d23": {
+   "text": "Pim to Arjun. What is that thing saying?",
+   "voice": "eleven-liam",
+   "bytes": 43510,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[curious] Pim to Arjun. What is that thing saying?"
+  },
+  "eleven-liam-1cb669ea4a04cc": {
+   "text": "Pim to Hale. Ring two has four waiting. Marking them.",
+   "voice": "eleven-liam",
+   "bytes": 99517,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[focused] Pim to Hale. Ring two has four waiting. Marking them."
+  },
+  "eleven-liam-1e7b9ee62af110": {
+   "text": "Pim copies. On your wing.",
+   "voice": "eleven-liam",
+   "bytes": 31807,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[steady] Pim copies. On your wing."
+  },
   "eleven-liam-1eafdad08d22a3": {
    "text": "They're all still digging. Every rig.",
    "voice": "eleven-liam",
@@ -780,6 +771,15 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[relieved] They're all still digging. Every rig."
+  },
+  "eleven-liam-1f73adc2b561c9": {
+   "text": "Pim to Hale. Is it always this quiet?",
+   "voice": "eleven-liam",
+   "bytes": 47272,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[curious] Pim to Hale. Is it always this quiet?"
   },
   "eleven-liam-1f74e7d144d692": {
    "text": "You always count us.",
