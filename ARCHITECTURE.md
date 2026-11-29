@@ -36,7 +36,7 @@ The rule of the design: **reuse the Campaign's code, never copy it, never change
 | The page HUD | `lhpagehud.js` | `hud.js` `hudTick`, `space.js` (the key line) |
 | Hostile marks pink, reach rings blue | `lhtone.js` | `hud.js`, `feel.js` |
 
-## The 3D-from-above look for Troy's own ships (behind `?look3d=1`)
+## The 3D-from-above look for Troy's own ships (ON by default; `?look3d=0` or Settings, Flight, 3D look turns it off)
 
 Card `space-game-look3d-build` (PROMPT 24; the cloud's mock-ups `docs/look3d-mockups.html`; Troy picked fighter A, the Lance, and cruiser A, the Sloop, 28 Nov 2026). The camera stays straight above; the cruiser and the three pilots (not the enemies) are lit, roll in turns, cast a soft shadow, have a flare and a bending exhaust, flaps, worn metal, and the three pilots park on the Sloop's deck, leave off her bow and land from astern. Canvas drawing only (a canvas texture a ship, repainted each frame): no engine, no model, no image file. Every function asks `look3dOn()` first (true only for the address), so without it the Campaign draws what it drew and every test sees today's look. The sim keeps its hit circles; with the look on only the turrets' places (on the Sloop's hull) and the launch mouth (the third berth) are the look's.
 

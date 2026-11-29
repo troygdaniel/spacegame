@@ -772,6 +772,7 @@ const UI_TEXT = {
   'scr.sett.f.secs': '{s} s',
   'scr.sett.f.now': 'at once',
   'scr.sett.f.keyhints': 'Key hints',
+  'scr.sett.f.look3d': '3D look',
   'scr.sett.f.on': 'On',
   'scr.sett.f.off': 'Off',
   'scr.sett.c.pack': 'Pack',
