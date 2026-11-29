@@ -1825,7 +1825,7 @@ const UI_TEXT = {
   'camp.keys.debug': 'DEBUG KEYS (THE TUNE KIT)',
   'title.camp.keys': 'H  all the keys',
   'camp.sel.all': 'All pilots',
-  'camp.ui.pausepanels': '{keywho} picks who, {keyhostiles} an enemy, {keyfriendlies} a friendly or a rock field, {keyorder} gives the order. 1 to {cruiserbare} the cruiser: fly, dock, repair, shields; {cruiserkey} repeats the last order. {keyfocus} looks at it. H lists every key.',
+  'camp.ui.pausepanels': '{keywho} picks who, {keyhostiles} an enemy, {keyfriendlies} a friendly or a rock field, {keyorder} gives the order. 1 to {cruiserbare} the cruiser: fly, dock, repair, shields; {cruiserkey} opens the order list. {keyfocus} looks at it. H lists every key.',
   'camp.map.local': 'AREA  {km} km across',
   'camp.map.whole': 'SYSTEM  {km} km across',
   'camp.nav.burnfoe': 'Hostiles near: burn off.',

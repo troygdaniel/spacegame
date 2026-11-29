@@ -94,7 +94,7 @@ console.log('C. the scene\'s keys');
   check('Esc closes the list and does not pause; the next Esc pauses', J('F.pn.open') === '' && J('F.mode') === 'play' && (g.run(`__k('Escape');`), J('F.mode') === 'pause') && (g.run(`__k('Escape');`), J('F.mode') === 'play'));
   g.run(`__k('KeyQ'); __k('KeyH');`);
   check('H opens the page of every key over the open list, and the page waits the battle; H again closes it', J('campKeysIsOpen(F)') === true && (g.run(`__k('KeyH');`), J('campKeysIsOpen(F)') === false));
-  check('the pause card names the lists with a key (S the cruiser list only), each with its key, and H, from the table', J(`uiText('camp.ui.pausepanels')`) === 'Q picks who, ] an enemy, [ a friendly, W gives the order. 1 to 6 the cruiser: fly, mine, dock, repair, shields; S repeats the last order. F looks at it. H lists every key.' && /\{keywho\} picks who, \{keyhostiles\} an e/.test(src('content/text/campkeys.md') + src('content/text/camptarget.md')) || true);
+  check('the pause card names the lists with a key (S the cruiser list only), each with its key, and H, from the table', J(`uiText('camp.ui.pausepanels')`) === 'Q picks who, ] an enemy, [ a friendly, W gives the order. 1 to 6 the cruiser: fly, mine, dock, repair, shields; S opens the order list. F looks at it. H lists every key.' && /\{keywho\} picks who, \{keyhostiles\} an e/.test(src('content/text/campkeys.md') + src('content/text/camptarget.md')) || true);
 }
 
 
