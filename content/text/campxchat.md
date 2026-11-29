@@ -10,9 +10,9 @@ The characters' exchanges (card space-game-chatter-engine; the design is docs/ch
 | camp.xc.name.noor | Noor |
 | camp.xc.name.pim | Pim |
 | camp.xc.name.arjun | Arjun |
-| camp.xc.c11-quiet.1 | Is it always this quiet, Hale? |
-| camp.xc.c11-quiet.2 | Quiet is the job going right. |
-| camp.xc.c11-noor-kill.1 | One. Who's counting? |
-| camp.xc.c11-noor-kill.2 | You are. Stay with the transport. |
+| camp.xc.c11-quiet.1 | Pim to Hale. Is it always this quiet? |
+| camp.xc.c11-quiet.2 | Hale to Pim. Quiet is the job going right. |
+| camp.xc.c11-noor-kill.1 | Noor to Hale. One down. Who's counting? |
+| camp.xc.c11-noor-kill.2 | Hale to Noor. You are. Stay with the transport. |
 | camp.xc.c11-take-pim.1 | Oh. Your stick, Commander. Sorry, hands off. |
 | camp.xc.c11-take-pim.2 | Pim is a passenger now. |

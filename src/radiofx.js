@@ -1,19 +1,26 @@
-// ---------- Radio sound on the characters' voices (card space-game-chatter-radio-fx; Troy, 29 Nov 2026: "likes the voices; wants them to sound like radio") ----------
-// All three, subtle, made live with Web Audio (no new files): an OPEN (a click and about 120 ms of static just before the line), a radio FILTER over the voice (a high-pass and low-pass band (about 300 to 4300 Hz at the default), a saturation "crunch" and a compressor,
-// a quiet hiss bed while it speaks), and a CLOSE (a short burst of static and a click after it: the roger-beep feel, not a loud chirp). The cruiser's voice (Arjun) is cleaner than the fighters'. ONLY the characters' exchanges
-// (src/campxchatvoice.js passes meta.radio = the speaker), only under ?chatter=1, and the N panel's switch (CAMP.flags.radiofx, default on) and strength (CAMP.radio.strength, 0 to 1, default 0.6; 0 is no effect at all).
-// The ship computer, the wing's short calls and everything else are exactly as they were. The voice stays understandable: the band keeps the speech, the hiss sits well under it, the bursts are short.
+// ---------- Radio sound on the characters' voices (card space-game-chatter-radio-fx, then space-game-chatter-radio-protocol; Troy, 29 Nov 2026) ----------
+// A character's line is heard as radio, live in Web Audio (no files), only under ?chatter=1, only the exchanges' lines (src/campxchatvoice.js passes meta.radio = the speaker). Every line OPENS with the marine VHF snap
+// (high-passed static hard-gated on for 90 ms, then a 40 ms gap), then the speaker's own channel cue; the voice goes through the radio chain (high-pass, low-pass, a crunch curve, a compressor, a quiet hiss under it); every line CLOSES with the
+// speaker's cue. THE CUES are Troy's choice of 29 Nov ("Make it so", from the preview page): THE ARJUN (the cruiser) a deep-space double blip in and one low blip out; NOOR click-click-tone in, click-tone out; HALE his Morse initial H (....) and
+// PIM his P (.--.), a higher pitch to open and a lower to close. N panel (systems): the switch CAMP.flags.radiofx (on) and CAMP.radio.strength, k, 0 to 1 (0.6; 0 is no effect). The ship computer and every other voice are exactly as they were.
 //   radiofxKind(who)             'ship' for Arjun, else 'fighter'
 //   radiofxOn()                  the switch and a strength above 0, under ?chatter=1
-//   radiofxPlan(who, k)          the numbers of one line, pure: { lead, band: [hp, lp], crunch, hiss, open: {click, burst}, close: {burst, click} }; strength 0 is { off: true }
-//   radiofxCurve(crunch, n)      the saturation curve: (1 + c) x / (1 + c |x|), an array of numbers (c 0 is a straight line)
-//   radiofxPlay(AC, dest, buf, who, strength)  builds the chain on the context, starts it, and returns { src, stop(), plan, dur }: src is the voice's source (its onended ends the line), stop() silences everything at once
+//   radiofxCues(who)             { open: [cue...], close: [cue...] }, each cue a list: ['static', s] ['tail', s] ['gap', s] ['click', hz] ['beep', hz, s, gain, type] ['tone', hz1, hz2, s, gain] ['morse', '..-.', hz]
+//   radiofxCueLen(list)          the seconds a cue list takes
+//   radiofxPlan(who, k)          the numbers of one line, pure: { band: [hp, lp], crunch, hiss, open (the whole opening list with the snap), close, lead }; k 0 is { off: true }
+//   radiofxCurve(c, n)           the crunch curve (1 + c) x / (1 + c |x|)
+//   radiofxPlay(AC, dest, buf, who, k)  builds it on the context and starts it: { src, stop(), plan, dur }; src is the voice's source (its onended ends the line)
 const RADIOFX = {
-  lead: 0.16,                              // s from the click to the voice: the open's static runs 130 ms of it
-  open: { click: 1600, clickGain: 0.12, burst: 0.13, burstGain: 0.35 },       // each times k
-  close: { gap: 0.02, burst: 0.16, burstGain: 0.30, clickAt: 0.17, click: 1200, clickGain: 0.10 },
-  band: { hp: [180, 220], lp: [6000, 2800], lpShip: 1800 },                    // the high-pass is a + b k, the low-pass a - b k
-  crunch: [14, 5], hiss: [0.05, 0.025], hissHz: 3000, burstHz: 2200            // [fighter, cruiser], each times k
+  snap: [['tail', 0.09], ['gap', 0.04]],   // every line opens with it: static high-passed at 900 Hz, hard-gated on for 90 ms at 0.42 k, then 40 ms of nothing
+  pre: 0.03, closeGap: 0.02,               // s between the opening and the voice, and between the voice and the close
+  tailHz: 900, burstHz: 2200, hissHz: 3000,
+  voice: { hpLow: 60, hp: 300, lpTop: 7000, hi: [3200, 4100], crunch: 12, hiss: 0.045, ship: 0.45 },   // the radio chain: the high-pass slides from 60 to 300 Hz and the low-pass from 7000 to 3200 Hz (4100 for the cruiser) with k; the cruiser's crunch and hiss are 0.45 of a fighter's
+  cues: {
+    arjun: { open: [['tone', 2400, 2400, 0.06, 0.14], ['gap', 0.06], ['tone', 2400, 2400, 0.06, 0.14]], close: [['tone', 1600, 1600, 0.08, 0.12]] },
+    noor: { open: [['click', 1400], ['gap', 0.05], ['click', 1400], ['gap', 0.03], ['beep', 1500, 0.08, 0.14, 'sine']], close: [['click', 1400], ['gap', 0.03], ['beep', 1000, 0.1, 0.13, 'sine']] },
+    hale: { open: [['morse', '....', 900], ['static', 0.08]], close: [['static', 0.1], ['morse', '....', 700]] },
+    pim: { open: [['morse', '.--.', 1100], ['static', 0.08]], close: [['static', 0.1], ['morse', '.--.', 900]] }
+  }
 };
 const radiofxKind = who => (who === 'arjun' ? 'ship' : 'fighter');
 const radiofxClamp = s => Math.max(0, Math.min(1, Number(s) || 0));
@@ -22,16 +29,14 @@ function radiofxOn() {
   if (typeof CAMP !== 'object' || !CAMP.flags || !CAMP.flags.radiofx) return false;
   return radiofxClamp(CAMP.radio && CAMP.radio.strength) > 0;
 }
+const radiofxCues = who => RADIOFX.cues[who] || RADIOFX.cues.hale;
+function radiofxCueLen(list) {
+  return list.reduce((a, c) => a + (c[0] === 'static' || c[0] === 'tail' || c[0] === 'gap' ? c[1] : c[0] === 'click' ? 0.04 : c[0] === 'beep' ? c[2] + 0.01 : c[0] === 'tone' ? c[3] + 0.02 : c[0] === 'morse' ? c[1].split('').reduce((m, d) => m + (d === '.' ? 0.06 : 0.18) + 0.06, 0) : 0), 0);
+}
 function radiofxPlan(who, strength) {
   const k = radiofxClamp(strength); if (k <= 0) return { off: true };
-  const ship = radiofxKind(who) === 'ship', R = RADIOFX, i = ship ? 1 : 0;
-  return {
-    off: false, k, lead: R.lead,
-    band: [Math.round(R.band.hp[0] + R.band.hp[1] * k), Math.round(R.band.lp[0] - (ship ? R.band.lpShip : R.band.lp[1]) * k)],
-    crunch: R.crunch[i] * k, hiss: R.hiss[i] * k, hissHz: R.hissHz,
-    open: { click: R.open.click, clickGain: R.open.clickGain * k, burst: R.open.burst, burstGain: R.open.burstGain * k },
-    close: { gap: R.close.gap, burst: R.close.burst, burstGain: R.close.burstGain * k, clickAt: R.close.clickAt, click: R.close.click, clickGain: R.close.clickGain * k }
-  };
+  const V = RADIOFX.voice, ship = radiofxKind(who) === 'ship', cl = ship ? V.ship : 1, c = radiofxCues(who), open = RADIOFX.snap.concat(c.open);
+  return { off: false, k, band: [Math.round(V.hpLow + (V.hp - V.hpLow) * k), Math.round(V.lpTop - (V.lpTop - V.hi[ship ? 1 : 0]) * k)], crunch: V.crunch * cl * k, hiss: V.hiss * cl * k, open, close: c.close, lead: radiofxCueLen(open) + RADIOFX.pre };
 }
 function radiofxCurve(crunch, n) {
   n = n || 1024; const c = Math.max(0, Number(crunch) || 0), out = new Array(n);
@@ -48,18 +53,30 @@ function radiofxPlay(AC, dest, buf, who, strength) {
   const plan = radiofxPlan(who, strength), t0 = AC.currentTime, nodes = [], ends = [];
   const src = AC.createBufferSource(); src.buffer = buf;
   if (plan.off) { src.connect(dest); src.start(t0); return { src, plan, dur: buf.duration, stop() { try { src.stop(); } catch (e) { /* over */ } } }; }
+  const k = plan.k, startAt = t0 + plan.lead, endAt = startAt + buf.duration;
   const gain = (v, to) => { const g = AC.createGain(); g.gain.value = v; if (to) g.connect(to); nodes.push(g); return g; };
   const filt = (type, f, q, to) => { const b = AC.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q) b.Q.value = q; if (to) b.connect(to); return b; };
-  const startAt = t0 + plan.lead, endAt = startAt + buf.duration, out = gain(1, dest);
-  const vg = gain(1.1, out), comp = AC.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 6; comp.connect(vg);
+  const out = gain(1, dest), vg = gain(1.1, out), comp = AC.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 6; comp.connect(vg);
   const sat = AC.createWaveShaper(); sat.curve = new Float32Array(radiofxCurve(plan.crunch)); sat.connect(comp);
   const lp = filt('lowpass', plan.band[1], 0.7, sat), hp = filt('highpass', plan.band[0], 0.7, lp); src.connect(hp);
-  const noise = (from, to, f, q, loop) => { const n = AC.createBufferSource(); n.buffer = radiofxNoise(AC); n.loop = !!loop; const b = filt('bandpass', f, q); n.connect(b); const g = gain(0, to); b.connect(g); n.start(from); ends.push(n); return { n, g }; };
-  const burst = (at, dur, level) => { const b = noise(at, out, RADIOFX.burstHz, 0.7, false); b.g.gain.setValueAtTime(level, at); b.g.gain.exponentialRampToValueAtTime(0.001, at + dur); b.n.stop(at + dur + 0.05); };
-  const click = (at, f, level) => { const o = AC.createOscillator(); o.type = 'square'; o.frequency.value = f; const g = gain(0, out); g.gain.setValueAtTime(level, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.035); o.connect(g); o.start(at); o.stop(at + 0.05); ends.push(o); };
-  click(t0, plan.open.click, plan.open.clickGain); burst(t0, plan.open.burst, plan.open.burstGain);
-  const hiss = noise(startAt, out, plan.hissHz, 0.5, true); hiss.g.gain.value = plan.hiss; hiss.n.stop(endAt + 0.05);
-  burst(endAt + plan.close.gap, plan.close.burst, plan.close.burstGain); click(endAt + plan.close.clickAt, plan.close.click, plan.close.clickGain);
+  const noise = (from, to, loop) => { const n = AC.createBufferSource(); n.buffer = radiofxNoise(AC); n.loop = !!loop; n.connect(to); n.start(from); ends.push(n); return n; };
+  const osc = (type, f, at, dur) => { const o = AC.createOscillator(); o.type = type; o.frequency.value = f; o.start(at); o.stop(at + dur + 0.02); ends.push(o); return o; };
+  const beep = (at, f, dur, level, type) => { const o = osc(type || 'sine', f, at, dur), g = gain(0, out); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(level, at + 0.005); g.gain.setValueAtTime(level, at + dur - 0.008); g.gain.linearRampToValueAtTime(0, at + dur); o.connect(g); };
+  const cue = (list, t) => { // plays a cue list in sequence from t, the way the preview page does
+    let at = t;
+    list.forEach(c => {
+      if (c[0] === 'gap') at += c[1];
+      else if (c[0] === 'static') { const b = filt('bandpass', RADIOFX.burstHz, 0.7), g = gain(0, out); b.connect(g); noise(at, b).stop(at + c[1] + 0.05); g.gain.setValueAtTime(0.35 * k, at); g.gain.exponentialRampToValueAtTime(0.001, at + c[1]); at += c[1]; }
+      else if (c[0] === 'tail') { const h = filt('highpass', RADIOFX.tailHz, 0, null), g = gain(0, out); h.connect(g); noise(at, h).stop(at + c[1] + 0.02); g.gain.setValueAtTime(0, at); g.gain.setValueAtTime(0.42 * k, at + 0.002); g.gain.setValueAtTime(0.42 * k, at + c[1]); g.gain.setValueAtTime(0, at + c[1] + 0.003); at += c[1]; }
+      else if (c[0] === 'click') { const o = osc('square', c[1], at, 0.05), g = gain(0, out); g.gain.setValueAtTime(0.12 * k, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.035); o.connect(g); at += 0.04; }
+      else if (c[0] === 'beep') { beep(at, c[1], c[2], c[3], c[4]); at += c[2] + 0.01; }
+      else if (c[0] === 'tone') { const o = osc('sine', c[1], at, c[3]), g = gain(0, out); o.frequency.setValueAtTime(c[1], at); o.frequency.setValueAtTime(c[2], at + c[3] / 2); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(c[4], at + 0.008); g.gain.setValueAtTime(c[4], at + c[3] - 0.015); g.gain.linearRampToValueAtTime(0, at + c[3]); o.connect(g); at += c[3] + 0.02; }
+      else if (c[0] === 'morse') c[1].split('').forEach(m => { const d = m === '.' ? 0.06 : 0.18; beep(at, c[2], d, 0.15, 'sine'); at += d + 0.06; });
+    });
+  };
+  cue(plan.open, t0);
+  const hb = filt('bandpass', RADIOFX.hissHz, 0.5), hg = gain(plan.hiss, out); hb.connect(hg); noise(startAt, hb, true).stop(endAt + 0.05);
+  cue(plan.close, endAt + RADIOFX.closeGap);
   src.start(startAt);
   return { src, plan, dur: buf.duration + plan.lead, stop() { [src].concat(ends).forEach(n => { try { n.stop(); } catch (e) { /* over */ } }); nodes.forEach(g => { try { g.gain.cancelScheduledValues(0); g.gain.value = 0; } catch (e) { /* over */ } }); } };
 }

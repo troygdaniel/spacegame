@@ -6,7 +6,7 @@ How Pim says his lines (card space-game-chatter-voices-elevenlabs; Troy, 28 Nov 
 ## Strings
 | key | text |
 |---|---|
-| camp.xc.say.c11-quiet.1 | [curious] Is it always this quiet, Hale? |
+| camp.xc.say.c11-quiet.1 | [curious] Pim to Hale. Is it always this quiet? |
 | camp.xc.say.c11-take-pim.1 | [sheepish] Oh. Your stick, Commander. [nervous] Sorry, hands off. |
 | camp.xc.say.c12-distress.1 | [worried] That's Tavi's rig. [quietly] I grew up on that rock. |
 | camp.xc.say.c12-pim-hit.1 | [panicked] I'm hit! [sheepish] Sorry. I'm fine. Sorry. |
@@ -15,12 +15,12 @@ How Pim says his lines (card space-game-chatter-voices-elevenlabs; Troy, 28 Nov 
 | camp.xc.say.c21-pim-kill.1 | [excited] Got one! I got one! |
 | camp.xc.say.c21-won.2 | [hopeful] Was that praise? |
 | camp.xc.say.c22-won.2 | [quietly] You let me. |
-| camp.xc.say.c23-quiet.1 | [curious] What is that thing saying, Arjun? |
-| camp.xc.say.c23-near-pim.1 | [shaky] Close one. [steadier] I'm all right. |
-| camp.xc.say.c31-scout.1 | [focused] Ring two has four waiting. Marking them. |
+| camp.xc.say.c23-quiet.1 | [curious] Pim to Arjun. What is that thing saying? |
+| camp.xc.say.c23-near-pim.1 | [shaky] Pim to Hale. Close one. [steadier] I'm all right. |
+| camp.xc.say.c31-scout.1 | [focused] Pim to Hale. Ring two has four waiting. Marking them. |
 | camp.xc.say.c31-won.2 | [warmly] You always count us. |
-| camp.xc.say.c32-noor-hit.2 | [urgent] Turn left, Noor. |
-| camp.xc.say.c33-start.2 | [steady] Copy. On your wing. |
+| camp.xc.say.c32-noor-hit.2 | [urgent] Pim to Noor. Turn left. |
+| camp.xc.say.c33-start.2 | [steady] Pim copies. On your wing. |
 | camp.xc.say.c33-tower-pim.2 | [grinning] Splash. I stopped counting, by the way. |
 | camp.xc.say.ending.2 | [quietly] Then we go again. [warmly] Together. |
 | camp.xc.say.t12.1 | [softly] Tavi sent word. Every rig is still digging. |
