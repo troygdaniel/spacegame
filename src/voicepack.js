@@ -131,7 +131,7 @@ const VOICEPACK_FAMILIES = [
   { re: /^camp\.bw\./, why: 'the names of the ships and the marks on the briefing\'s walking map (WING, PATROL, PIRATES?): drawn on the map, not said' },
   { re: /^scr\./, why: 'the words of the new screens around the flight (src/screens.js, the mock docs/screens-mock.html): the Settings row that turns them on and, in the pieces after landing F, each screen\'s own few words; drawn on the screens, never said (the ship speaks through the camp.* lines)' },
   { re: /^lh\./, why: 'the new Long Haul\'s own words (src/lhpagehud.js: the key row\'s chips Dock, Places and Keys): drawn on the key row beside their key caps, never said' },
-  { re: /^camp\.xc\./, why: 'the characters\' exchanges (card space-game-chatter-engine): the names and the lines of Hale, Noor, Pim and the cruiser\'s voice, shown in the radio strip at the top centre behind ?chatter=1: SHOWN ONLY, no recording and no text-to-speech (the cloud\'s page: "No audio yet")' },
+  { re: /^camp\.xc\./, why: 'the characters\' exchanges (card space-game-chatter-engine): the names and the lines of Hale, Noor, Pim and the cruiser\'s voice, shown in the radio strip at the top centre behind ?chatter=1: shown in the strip; the exchange lines are SPOKEN through their own source (campaign.chatterx, src/campxchatvoice.js: ElevenLabs, recorded by Troy), and the camp.xc.say. rows are direction tags that are never shown or spoken as they are' },
   { re: /^camp\.sel\./, why: 'the friend selection\'s words ("All pilots", Q): the friend display\'s title; shown, never said' },
   { re: /^camp\.tdisp\./, why: 'the target display\'s words: the box\'s names (hull, shield), a ship\'s type, how far, and the line of what it is doing; shown, never said (a line of the radio would crowd the pilots)' },
   { re: /^camp\.corner\./, why: 'the four corner panels\' titles (CRUISER, FLEET, HOSTILES, FRIENDLIES) and the word for a pilot in the bay: drawn in the corners beside their key chips, never said (the radio and the ship speak through camp.say)' },
@@ -178,13 +178,13 @@ function voicePackCatalogue(opts) {
   opts = opts || {};
   const ship = (Array.isArray(opts.voices) && opts.voices.length ? opts.voices : [VOICEPACK.ship]), pilots = typeof CHATTER === 'object' ? CHATTER.pilots.map(p => p[1]) : [];
   const lines = [], skipped = [], seen = new Set();
-  const put = (source, key, text, voice) => { const t = String(text); if (!t.trim()) return; const id = voicePackId(t, voice); if (seen.has(id)) return; seen.add(id); lines.push({ id, text: t, voice, source, key }); };
+  const put = (source, key, text, voice, extra) => { const t = String(text); if (!t.trim()) return; const id = voicePackId(t, voice); if (seen.has(id)) return; seen.add(id); lines.push(Object.assign({ id, text: t, voice, source, key }, extra || {})); }; // extra: a line that carries its own recording (an ElevenLabs voice: { eleven: { id, model, say } })
   const kk = voicePackKeys(), derived = Object.keys(kk.spoken).sort().map(id => ({ id, voice: kk.spoken[id].voice, keys: () => kk.spoken[id].keys }));
   VOICEPACK_SOURCES.concat(derived).forEach(src => {
-    const voices = src.voice === 'pilots' ? pilots : src.voice === 'ship' ? ship : [src.voice];
-    const items = src.lines ? src.lines().map(t => ({ key: '', text: t })) : src.keys().map(k => ({ key: k, text: vpText(k) }));
+    const voices = src.voice === 'pilots' ? pilots : src.voice === 'ship' ? ship : src.voice === 'cast' ? [''] : [src.voice]; // 'cast': each line names its own voice (the characters' exchanges)
+    const items = src.lines ? src.lines().map(t => (typeof t === 'string' ? { key: '', text: t } : t)) : src.keys().map(k => ({ key: k, text: vpText(k) }));
     items.forEach(it => {
-      if (!vpHasVar(it.text)) { voices.forEach(v => put(src.id, it.key, it.text, v)); return; }
+      if (!vpHasVar(it.text)) { voices.forEach(v => put(src.id, it.key, it.text, it.voice || v, it.eleven ? { eleven: it.eleven } : null)); return; }
       const ex = it.key && VOICEPACK_EXPAND[it.key] ? VOICEPACK_EXPAND[it.key]() : null;
       if (ex && ex.length) { ex.forEach(vars => { const filled = vpFill(it.text, vars); if (!vpHasVar(filled)) voices.forEach(v => put(src.id, it.key, filled, v)); }); return; }
       skipped.push({ source: src.id, key: it.key, text: it.text, why: 'has ' + (it.text.match(/\{[a-z0-9_]+\}/gi) || []).join(' ') + ' in it (a number or a name the game\'s tables do not list): kept live' });

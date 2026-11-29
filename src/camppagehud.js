@@ -246,7 +246,7 @@ function campPageHudEdgesClear(M, panels) {
 function campPageHudPanelRects(R, r, k) {
   const out = [], els = R && R.root && R.root.children ? Array.prototype.slice.call(R.root.children) : [];
   els.forEach(el => {
-    const cls = String(el.className || ''); if (!/(^|\s)ph-p(\s|$)/.test(cls) || /(^|\s)ph-(edge|place)(\s|$)/.test(cls) || (el.style && el.style.display === 'none') || typeof el.getBoundingClientRect !== 'function') return;
+    const cls = String(el.className || ''); if (!/(^|\s)ph-p(\s|$)/.test(cls) || /(^|\s)ph-(edge|place|qamb)(\s|$)/.test(cls) || (el.style && el.style.display === 'none') || typeof el.getBoundingClientRect !== 'function') return;
     const rc = el.getBoundingClientRect(), x0 = (rc.left - r.left) / k, y0 = (rc.top - r.top) / k, w = rc.width / k, h = rc.height / k;
     if (!(w > 0) || !(h > 0) || w > W * 0.98 || h > H * 0.6) return; // (0.98, not 0.6: the bottom key row is a panel too and is wide when its teaching chips are lit, 824 of 1280 px with three and about 1220 with the most that can be up at once, and the pills must keep clear of it; only a rectangle as wide as the screen is no panel: cards space-game-b10-c9-teach-r and -c10-teach-tab)
     out.push({ x: x0 + w / 2, y: y0 + h / 2, w, h });
@@ -349,6 +349,8 @@ function campPageHudBuild(doc) {
   R.pills = []; R.fedges = []; // the pills of the ships you protect: made when they are first needed
   const qr = campPageHudEl(doc, 'div', 'ph-p ph-qrow', root); campPageHudSet(qr, 'display', 'none'); R.qrow = { el: qr, head: campPageHudEl(doc, 'span', 'ph-lab ph-qh', qr), chips: [] }; // the cruiser's orders as ONE ROW to the right of the left panel (card space-game-orders-f2-q-row, mock F): a digit cap and a word each; the full label and the state are in hidden spans (the Chrome boots read them)
   for (let i = 0, n = Math.max(1, CAMP_PANELS.show | 0); i < n; i++) { const el = campPageHudEl(doc, 'div', 'ph-qc', qr); R.qrow.chips.push({ el, cap: campPageHudEl(doc, 'b', 'ph-k ph-qk', el), label: campPageHudEl(doc, 'span', 'ph-ql', el), full: campPageHudEl(doc, 'span', 'ph-qf', el), state: campPageHudEl(doc, 'span', 'ph-qs', el) }); }
+  const qa = campPageHudEl(doc, 'div', 'ph-p ph-qamb', root); campPageHudSet(qa, 'display', 'none'); R.qamb = { el: qa, cap: campPageHudEl(doc, 'b', 'ph-k ph-qak', qa), chips: [] }; // the cruiser's numbered orders ALWAYS on show, a thin dim line along the very top (card space-game-q-row-always-visible; Troy, 28 Nov 2026: he wants to see 1 Goal, 2 Target ... BEFORE he presses a number); Q brightens it, and opens the full row below the left panel
+  for (let i = 0, n = Math.max(1, CAMP_PANELS.show | 0); i < n; i++) { const el = campPageHudEl(doc, 'span', 'ph-qac', qa); R.qamb.chips.push({ el, cap: campPageHudEl(doc, 'b', 'ph-qan', el), label: campPageHudEl(doc, 'span', 'ph-qal', el) }); }
   const lst = campPageHudEl(doc, 'div', 'ph-p ph-list', root); R.list = { el: lst, head: campPageHudEl(doc, 'div', 'ph-lh', lst), rows: [], foot1: null, foot2: null }; // the open Q list as a panel under the left panel (card space-game-lists-panel-look): its rows are made here, shown as the list needs them
   for (let i = 0, n = Math.max(1, CAMP_PANELS.show | 0); i < n; i++) { const el = campPageHudEl(doc, 'div', 'ph-lr', lst), num = campPageHudEl(doc, 'b', 'ph-k ph-ln', el), label = campPageHudEl(doc, 'span', 'ph-ll', el), key2 = campPageHudEl(doc, 'b', 'ph-k ph-ln2', el), bar = campPageHudEl(doc, 'i', 'ph-lbar', el), fill = campPageHudEl(doc, 'i', 'ph-fill', bar), suffix = campPageHudEl(doc, 'span', 'ph-ls', el); R.list.rows.push({ el, num, label, key2, bar, fill, suffix }); }
   R.list.foot1 = campPageHudEl(doc, 'div', 'ph-lf1', lst); R.list.foot2 = campPageHudEl(doc, 'div', 'ph-lf2', lst);
@@ -390,6 +392,15 @@ function campPageHudQrowPaint(R, QR, fa, flown) {
     const st = QR.rows[i]; set(o.el, 'display', st ? '' : 'none'); if (!st) return;
     set(o.el, 'cls', 'ph-qc' + (st.ok ? '' : ' no') + (st.lit ? ' lit' : '')); set(o.cap, 'text', st.num);
     set(o.label, 'text', (typeof campOrderRowShort === 'function' ? campOrderRowShort(st.id, flown) : '') || st.label); set(o.full, 'text', st.label); set(o.state, 'text', st.short);
+  });
+}
+// the always-on line (card space-game-q-row-always-visible): AM is the cruiser list's model as if it were open (campPageHudListModel on a copy of the panel state), or null when no panels are up; bright: Q has opened the list. A digit is shown only for a row the digits reach (1 to CAMP_PANELS.bare.most), a row that cannot be done now is dimmer still.
+function campPageHudQambPaint(R, AM, bright, flown) {
+  const set = campPageHudSet, Q = R.qamb; if (!Q) return; const most = CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9; set(Q.el, 'display', AM ? '' : 'none'); if (!AM) return;
+  set(Q.el, 'cls', 'ph-p ph-qamb' + (bright ? ' bright' : '')); set(Q.cap, 'text', AM.key || '');
+  Q.chips.forEach((o, i) => {
+    const st = AM.rows[i], on = !!st && +st.num >= 1 && +st.num <= most; set(o.el, 'display', on ? '' : 'none'); if (!on) return;
+    set(o.el, 'cls', 'ph-qac' + (st.ok ? '' : ' no')); set(o.cap, 'text', st.num); set(o.label, 'text', (typeof campOrderRowShort === 'function' ? campOrderRowShort(st.id, flown) : '') || st.label);
   });
 }
 function campPageHudListPaint(R, LM, fa) {
@@ -539,6 +550,7 @@ function campPageHudSync(s, now) {
   const Pn = s.pn, fa = Pn && typeof campPanelFade === 'function' && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPanelFade(Pn, t) : 1, LM = Pn && fa >= 0 && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPageHudListModel(Pn, C, t) : null; // the open Q list (the fade first: a list that nothing touches closes)
   const QR = LM && LM.id === 'cruiser' && !LM.pick && CAMP.orderLine && CAMP.orderLine.row ? LM : null, LMV = QR ? null : LM, flown = !!(C.cockpit && typeof campCockpitFlown === 'function' && campCockpitFlown(C)); // the top level of the cruiser's list is a ROW beside the left panel (card space-game-orders-f2-q-row); a target sub-list is still the panel under it
   campPageHudListPaint(R, LMV, fa); campPageHudQrowPaint(R, QR, fa, flown);
+  campPageHudQambPaint(R, Pn && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPageHudListModel(Object.assign({}, Pn, { open: 'cruiser', pick: null }), C, t) : null, !!QR, flown); // (a copy: reading the list's rows must not scroll or open the real one)
   campPageHudHideLines(s, true);
   const OL = !LMV && typeof campOrderLineNow === 'function' ? campOrderLineNow(C, Pn) : null; // the sentence line stands right under the left panel; the open Q list stands there too, so while it is open the line is not shown
   campPageHudSentPaint(R, OL);

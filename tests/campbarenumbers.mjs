@@ -1,8 +1,8 @@
-// smoke: the number keys 1 to 6 give the cruiser's orders at once, a digit soon after W or E stays with that pick, and Q repeats the last order (plain Node, no Chrome)
+// smoke: the number keys 1 to 6 give the cruiser's orders at once, a digit soon after W or E stays with that pick, and Q no longer repeats the last order: it opens the list (plain Node, no Chrome)
 // Card space-game-bare-numbers-q-repeat (Troy, 28 Nov 2026: yes). campPanelKey (src/camppanel.js):
 //   A  a bare digit: with no list open, 1 to 6 are the rows of the cruiser's list as Q then the digit was (the order, the sentence line's P.did, the list shut after it); 7 to 9 and 0 are still no key
 //   B  the window: within CAMP_PANELS.bare.window ms of a W or E (its press, or a key in its pick) a digit is that pick's, not an order; after it it is the cruiser's
-//   C  Q: with no order given it opens the cruiser's row (the reminder, as it did); with one, it gives that order again, the cruiser's (a row, with its candidate) or the pilots' (Enter, with the picks it was given with); a list open: Q closes it as before
+//   C  Q (card space-game-q-row-always-visible, Troy 28 Nov 2026: the order row stays on show, Q brightens it): Q opens the cruiser's list whatever was ordered before and gives NO order (the repeat is dropped, with campPanelRepeat, campPanelNote and P.last); a list open: Q closes it as before
 //   D  what a bare digit leaves alone: the tune kit's own digits while ?debug=1, the Tab map open (mapOpen), a refused order (no order remembered, the list left up with the reason), a card that has just closed (the hold)
 //   E  the words: the table has the window, the keys page and the hints say it
 // Run: node tests/campbarenumbers.mjs   (exit code 1 on a failed check)
@@ -53,29 +53,20 @@ console.log('B. the window after W and E');
   check('the window is 1,500 ms in the table', J('CAMP_PANELS.bare.window') === 1500);
 }
 
-console.log('C. Q repeats the last order');
+console.log('C. Q opens the list and repeats nothing');
 {
   g.run(`window.P = campPanelNew(); window.C = __new();`);
   const q0 = J(`kp('KeyQ', 20000)`);
-  check('Q with no order to repeat opens the cruiser\'s row, as it did (the reminder of the digits), and Q again closes it', q0.used === true && q0.open === 'cruiser' && J(`kp('KeyQ', 20100).open`) === '');
-  g.run(`window.P = campPanelNew(); campPanelKey(P, C, 'Digit1', 30000);`);
-  check('after a digit order the order is remembered (the row and no candidate)', J('P.last.via') === 'row' && J('P.last.row') === 'goal');
-  g.run(`C.nav = null; C.orders = C.orders || {};`);
+  check('Q with no list open opens the cruiser\'s list (no order given), and Q again closes it', q0.used === true && q0.ran === false && q0.open === 'cruiser' && J(`kp('KeyQ', 20100).open`) === '');
+  g.run(`window.P = campPanelNew(); campPanelKey(P, C, 'Digit1', 30000); campPanelClose(P); C.nav = null; window.__n1 = Object.values(C.orders || {}).reduce((a, b) => a + b, 0); window.__did = P.did.at;`);
   const q1 = J(`kp('KeyQ', 40000)`);
-  check('Q now gives it again: used, the order ran and was taken, the row is Goal, and the cruiser flies there again; no list opens', q1.used === true && q1.ran === true && q1.ok === true && q1.row === 'goal' && q1.repeat === true && q1.open === '' && J('!!C.nav'), JSON.stringify(q1));
-  check('the sentence line reads it back as an order just given (P.did at the repeat\'s clock)', J('P.did.id') === 'goal' && J('P.did.at') === 40000);
-  g.run(`campPanelGo(P, C, 'cruiser');`);
-  check('with the cruiser\'s list open Q closes it (the reminder is a toggle), it does not repeat', J(`kp('KeyQ', 41000)`).open === '' && J('P.did.at') === 40000);
-  // the pilots' order by Enter: remembered with its picks
-  g.run(`window.P = campPanelNew(); window.C = __new(); campPanelKey(P, C, 'KeyW', 50000); campPanelKey(P, C, 'Digit1', 50100); window.__sel = C.sel;`);
+  check('after a digit order Q opens the list and gives nothing: no order ran, no repeat flag, the cruiser is not sent again, and the sentence line\'s clock is the digit\'s', q1.used === true && q1.ran === false && q1.repeat === false && q1.open === 'cruiser' && J('!!C.nav') === false && J('P.did.at') === 30000 && J('P.did.at') === J('__did'), JSON.stringify(q1));
+  g.run(`window.P = campPanelNew(); window.C = __new(); campPanelKey(P, C, 'KeyW', 50000); campPanelKey(P, C, 'Digit1', 50100);`);
   const en = J(`kp('Enter', 50200)`);
-  check('Enter with a pilot picked gives its order (the pilot guards the cruiser) and it is remembered with the picks', en.used === true && en.ok === true && J('P.last.via') === 'enter' && J('P.last.verb') === 'guard' && J('P.last.sel') === J('__sel'), JSON.stringify([en, J('P.last')]));
-  g.run(`C.orders.guard = 0; window.__n0 = Object.values(C.orders).reduce((a, b) => a + b, 0); C.sel = ''; C.tgt = ''; C.fsel = '';`);
+  g.run(`campPanelClose(P); window.__n0 = Object.values(C.orders).reduce((a, b) => a + b, 0); C.sel = ''; C.tgt = ''; C.fsel = '';`);
   const q2 = J(`kp('KeyQ', 60000)`);
-  check('Q then repeats it: the picks come back (who, the target) and the pilots are given the order again (one more order counted)', q2.used === true && q2.ran === true && q2.repeat === true && J('C.sel') === J('__sel') && J('Object.values(C.orders).reduce((a, b) => a + b, 0)') > J('__n0'), JSON.stringify(q2));
-  // a row with a candidate: Repair a ship we protect needs a ward; checked through the notes rather than a mission that has one
-  g.run(`window.P = campPanelNew(); campPanelNote(P, { id: 'srepair', order: 'mendship', pick: 'ward' }, { id: 'freighter-1' });`);
-  check('a row that needs a target is remembered with the candidate it was given at, and a pick of who or of a friend is no order', J('P.last.item.id') === 'freighter-1' && (g.run(`const P3 = campPanelNew(); campPanelNote(P3, { id: 'who1', who: 'red' }); campPanelNote(P3, { id: 'fri1', fri: 1 }); window.__none = P3.last;`), J('__none') === null));
+  check('after the pilots\' Enter order Q opens the list and gives no order (no picks come back, no order counted)', en.used === true && q2.ran === false && q2.repeat === false && q2.open === 'cruiser' && J('C.sel') === '' && J('Object.values(C.orders).reduce((a, b) => a + b, 0)') === J('__n0'), JSON.stringify([en, q2]));
+  check('the repeat is gone from the rules: no campPanelRepeat, no campPanelNote, and the panel state keeps no P.last', J(`typeof campPanelRepeat`) === 'undefined' && J(`typeof campPanelNote`) === 'undefined' && J(`'last' in campPanelNew()`) === false);
 }
 
 console.log('D. what a bare digit leaves alone');
@@ -88,7 +79,7 @@ console.log('D. what a bare digit leaves alone');
   check('a card that has just closed (the hold): the press that closed it, or one at once, gives no order', J(`(() => { const r = campPanelKey(P, C, 'Digit1', 80100); return !r.used && !r.ran; })()`));
   g.run(`window.P = campPanelNew(); window.C = __new(); C.tgt = ''; C.fsel = '';`);
   const rf = J(`kp('Digit2', 90000)`);
-  check('a refused order (Fly to the target with no target) says why and is not remembered; the list it opened stays up with the reason (as Q then 2 did)', rf.used === true && rf.ran === true && rf.ok === false && rf.say.length > 0 && J('P.last') === null && J('P.did') === null && J(`campPanelOpen(P)`) === 'cruiser', JSON.stringify(rf));
+  check('a refused order (Fly to the target with no target) says why and is not remembered; the list it opened stays up with the reason (as Q then 2 did)', rf.used === true && rf.ran === true && rf.ok === false && rf.say.length > 0 && J('P.did') === null && J(`campPanelOpen(P)`) === 'cruiser', JSON.stringify(rf));
   g.run(`campPanelClose(P);`);
   check('click on a row of the open list still works as it did (the mouse is untouched)', /campPanelsClick|campclick/.test(src('src/campclick.js')) && J(`typeof campPanelsClick`) === 'function');
 }
@@ -97,9 +88,9 @@ console.log('E. the table, the page and the scene');
 {
   const sc = src('src/campaignscene.js'), cp = src('src/camppanel.js');
   check('the scene hands the map\'s state to the lists (this.pn.mapOpen) and calls campPanelKey as it did', /this\.pn\.mapOpen = !!this\.mp;/.test(sc) && /campPanelKey\(this\.pn, C, c, now\)/.test(sc));
-  check('W and E note the clock of their pick (weAt), the orders note what Q repeats (campPanelNote, the Enter note), and Q asks for a repeat first', /P\.weAt = now/.test(cp) && /campPanelNote\(P, row, item\)/.test(cp) && /campPanelNote\(P, row, it\)/.test(cp) && /P\.last = \{ via: 'enter'/.test(cp) && /campPanelRepeat\(P, C, now\)/.test(cp));
+  check('W and E note the clock of their pick (weAt), and nothing notes an order to repeat (no campPanelNote, no P.last, no campPanelRepeat)', /P\.weAt = now/.test(cp) && !/campPanelNote|campPanelRepeat|P\.last/.test(cp));
   check('the file asks the web for nothing', !/https?:\/\/|fetch\(|XMLHttpRequest/.test(cp));
-  check('the keys page says it: Q repeats the last order (a Cruiser row on the order lists), 1 to 6 do a row at once, from the table', J(`(() => { const r = campPanelKeyRows(); const q = r.find(x => x.k[0] === 'Q'), d = r.find(x => /^1-/.test(x.k[0]) && /^Cruiser/.test(x.t)); return [q && q.t, d && d.t]; })()`).join('|') === 'Cruiser: repeat the last order|Cruiser: 1 to 6 do a row at once');
+  check('the keys page says it: Q opens the order list (a Cruiser row on the order lists), 1 to 6 do a row at once, from the table', J(`(() => { const r = campPanelKeyRows(); const q = r.find(x => x.k[0] === 'Q'), d = r.find(x => /^1-/.test(x.k[0]) && /^Cruiser/.test(x.t)); return [q && q.t, d && d.t]; })()`).join('|') === 'Cruiser: open the order list|Cruiser: 1 to 6 do a row at once');
   check('the hints read the digit from the table: {digitgoal} is 1 and {cruiserbare} 6 (a row past the bare digits has none); the 1.1 hint says "Stay with the transport: 1, "Fly to the goal"."', J(`campKeyVar('digitgoal')`) === '1' && J(`campKeyVar('cruiserbare')`) === '6' && J(`campKeyVar('digitnone')`) === '' && J(`uiText('camp.hint.go')`) === 'Stay with the transport: 1, "Fly to the goal".');
   check('the first-minute teaching chip says it: Q, Cruiser, "1: stay with her" (shown only, nothing voiced)', J(`uiText('camp.corner.chip.teachq')`) === '1: stay with her');
   check('the voiced camp.say.stray says the number now (card space-game-voice-q-to-numbers): {digitgoal}: "{rowgoal}"', /camp\.say\.stray \| \{name\} is \{km\} km off, alone\. \{digitgoal\}: "\{rowgoal\}"\./.test(src('content/text/campopening.md')) && J(`campKeyVar('digitgoal')`) === '1');

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The voice pack tool (card space-game-voice-pack): records every FIXED line the game speaks once, into voicepack/ (an mp3 per line and an index), so a repeated line costs nothing and the game speaks its fixed lines with no key.
-// You run it yourself, with your own Deepgram key, in a terminal. The key is read from the environment (DEEPGRAM_API_KEY) and nowhere else: it is never an argument, never printed, never written to a file, and an agent never has it.
+// You run it yourself, with your own keys, in a terminal. A key is read from the environment (DEEPGRAM_API_KEY for the ship and the wing, ELEVENLABS_API_KEY for the characters' exchanges) and nowhere else: it is never an argument, never printed, never written to a file, and an agent never has it.
+//   The characters' exchanges (Hale, Noor, Pim, Arjun) are ElevenLabs lines: node tools/voicepack.mjs --only campaign.chatterx (needs only ELEVENLABS_API_KEY).
 //   node tools/voicepack.mjs --dry-run      the plan: how many lines, how many characters, what it would cost. No key is read, nothing is sent. Start here.
 //   node tools/voicepack.mjs                 the plan, then it ASKS ("type yes"); only then it records what is new or changed, one line at a time, saving as it goes (stop it and run it again: it carries on)
 //   node tools/voicepack.mjs --list          every line of the catalogue with its name and whether it is recorded; --list --skipped adds the lines that are NOT recorded (a number or a name in them) and why
@@ -22,9 +23,16 @@ const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Deepgram's published text-to-speech prices, dollars per 1,000 characters (a guess to tell you the size of the bill, not a quote: see deepgram.com/pricing). Aura: 0.015, Aura-2: 0.030.
 export const PRICE_PER_1K = { aura: 0.015, 'aura-2': 0.030 };
 export const SPEAK_URL = 'https://api.deepgram.com/v1/speak';
+// ElevenLabs text to speech: one POST a line, the voice id in the path, the key in one header. PRICE_EL is dollars per 1,000 characters (a guess from the plans' published rates, about 22 dollars per 100,000 characters: see elevenlabs.io/pricing).
+export const PRICE_EL = 0.22;
+export const ELEVEN_URL = 'https://api.elevenlabs.io/v1/text-to-speech/';
+const ELEVEN_VOICE_ID = /^[A-Za-z0-9]{12,40}$/, ELEVEN_MODEL = /^eleven_[a-z0-9_]{1,20}$/;
+const sentOf = l => (l.eleven ? (l.eleven.say || l.text) : l.text); // what is sent: the line with its direction tags, or the words as shown
+
 const VOICE_NAME = /^aura(-2)?-[a-z]{3,12}-en$/;
 const priceOf = voice => (/^aura-2-/.test(voice) ? PRICE_PER_1K['aura-2'] : PRICE_PER_1K.aura);
-export const costOf = lines => lines.reduce((a, l) => a + l.text.length / 1000 * priceOf(l.voice), 0);
+const lineCost = l => sentOf(l).length / 1000 * (l.eleven ? PRICE_EL : priceOf(l.voice));
+export const costOf = lines => lines.reduce((a, l) => a + lineCost(l), 0);
 const usd = x => '$' + (x < 0.01 && x > 0 ? '0.01' : x.toFixed(2));
 
 // ---- the game's catalogue, read from its own scripts in Node ----
@@ -45,33 +53,36 @@ export function writeIndex(dir, index) { // atomic: a stopped run never leaves h
 // what is to do against the index and the folder: the lines to record (new, changed, or whose file is gone), the entries that are no line, the files that are no entry
 export function planOf(cat, index, dir) {
   const have = index.lines, ids = new Set(cat.lines.map(l => l.id));
-  const todo = cat.lines.filter(l => !(have[l.id] && have[l.id].text === l.text && have[l.id].voice === l.voice && existsSync(join(dir, l.id + '.mp3'))));
+  const todo = cat.lines.filter(l => !(have[l.id] && have[l.id].text === l.text && have[l.id].voice === l.voice && (!l.eleven || (have[l.id].say || '') === (l.eleven.say || '') && have[l.id].model === l.eleven.model) && existsSync(join(dir, l.id + '.mp3')))); // an ElevenLabs line is also to do again when its direction tags or its model changed
   const stale = Object.keys(have).filter(id => !ids.has(id));
   const orphans = existsSync(dir) ? readdirSync(dir).filter(f => /^[a-z0-9-]+\.mp3$/.test(f) && !have[f.slice(0, -4)]) : [];
-  return { total: cat.lines.length, done: cat.lines.length - todo.length, todo, stale, orphans, chars: todo.reduce((a, l) => a + l.text.length, 0), cost: costOf(todo) };
+  return { total: cat.lines.length, done: cat.lines.length - todo.length, todo, stale, orphans, chars: todo.reduce((a, l) => a + sentOf(l).length, 0), cost: costOf(todo) };
 }
 
 // ---- recording: one line at a time, saving as it goes ----
 // fetchFn and the key are given by the caller; the key is used in one header and goes nowhere else (not into a message, a log or a file)
-export async function record(plan, { fetchFn, key, dir, index, log = () => {}, wait = ms => new Promise(r => setTimeout(r, ms)), gap = 250 }) {
+export async function record(plan, { fetchFn, key, elKey, dir, index, log = () => {}, wait = ms => new Promise(r => setTimeout(r, ms)), gap = 250 }) {
   mkdirSync(dir, { recursive: true });
   let ok = 0, failed = 0, spent = 0, stopped = '';
   for (let i = 0; i < plan.todo.length; i++) {
     const l = plan.todo[i]; let res = null, tries = 0;
-    if (!VOICE_NAME.test(l.voice)) { log(`  skipped (not an Aura voice name): ${l.voice}`); failed++; continue; }
+    const el = l.eleven || null, svc = el ? 'ElevenLabs' : 'Deepgram';
+    if (el ? !(ELEVEN_VOICE_ID.test(el.id) && ELEVEN_MODEL.test(el.model)) : !VOICE_NAME.test(l.voice)) { log(`  skipped (not a ${el ? 'valid ElevenLabs voice id and model' : 'Aura voice name'}): ${l.voice}`); failed++; continue; }
     while (tries++ < 3) {
-      try { res = await fetchFn(SPEAK_URL + '?model=' + encodeURIComponent(l.voice) + '&encoding=mp3', { method: 'POST', headers: { Authorization: 'Token ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ text: l.text }) }); }
-      catch (e) { res = null; }
+      try {
+        res = el ? await fetchFn(ELEVEN_URL + el.id + '?output_format=mp3_44100_128', { method: 'POST', headers: { 'xi-api-key': elKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ text: sentOf(l), model_id: el.model }) })
+          : await fetchFn(SPEAK_URL + '?model=' + encodeURIComponent(l.voice) + '&encoding=mp3', { method: 'POST', headers: { Authorization: 'Token ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ text: l.text }) });
+      } catch (e) { res = null; }
       if (res && res.status === 429) { await wait(2000 * tries); continue; }
       break;
     }
-    if (res && (res.status === 401 || res.status === 402 || res.status === 403)) { stopped = `Deepgram refused the key (HTTP ${res.status}). Nothing more was spent; ${ok} line(s) are saved.`; break; }
+    if (res && (res.status === 401 || res.status === 402 || res.status === 403)) { stopped = `${svc} refused the key (HTTP ${res.status}). Nothing more was spent; ${ok} line(s) are saved.`; break; }
     if (!res || !res.ok) { failed++; log(`  failed (${res ? 'HTTP ' + res.status : 'no answer'}): ${l.text}`); if (failed >= 3 && ok === 0) { stopped = 'Three lines failed in a row. Stopped; nothing is lost.'; break; } continue; }
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length < 400) { failed++; log(`  failed (an empty answer): ${l.text}`); continue; }
     writeFileSync(join(dir, l.id + '.mp3'), buf);
-    index.lines[l.id] = { text: l.text, voice: l.voice, bytes: buf.length, source: l.source }; writeIndex(dir, index);
-    ok++; spent += l.text.length / 1000 * priceOf(l.voice); log(`  ${i + 1}/${plan.todo.length}  ${l.id}  ${buf.length} bytes  ${l.text}`);
+    index.lines[l.id] = Object.assign({ text: l.text, voice: l.voice, bytes: buf.length, source: l.source }, el ? Object.assign({ model: el.model, vid: el.id }, el.say ? { say: el.say } : {}) : {}); writeIndex(dir, index);
+    ok++; spent += lineCost(l); log(`  ${i + 1}/${plan.todo.length}  ${l.id}  ${buf.length} bytes  ${l.text}`);
     if (gap) await wait(gap);
   }
   return { ok, failed, spent, stopped };
@@ -92,7 +103,7 @@ export function parseArgs(argv) {
     else if (a === '--voices') o.voices = String(next() || '').split(',').map(s => s.trim()).filter(Boolean); else if (a === '--only') o.only = String(next() || '');
     else if (a === '--max-cost') o.maxCost = Number(next()); else if (a === '--root') o.root = resolve(String(next() || '')); else if (a === '--dir') o.dir = resolve(String(next() || ''));
     else if (a === '-h' || a === '--help') o.help = true;
-    else if (/^--?(key|token|api|secret|auth|password)/i.test(a)) { o.bad = 'The key is never an argument (it would sit in your shell history). Set DEEPGRAM_API_KEY in the environment.'; return o; } // stop here: what follows may be the key, and nothing of it is echoed
+    else if (/^--?(key|token|api|secret|auth|password)/i.test(a)) { o.bad = 'The key is never an argument (it would sit in your shell history). Set DEEPGRAM_API_KEY or ELEVENLABS_API_KEY in the environment.'; return o; } // stop here: what follows may be the key, and nothing of it is echoed
     else { o.bad = /^--[a-z-]{1,20}$/.test(a) ? 'Unknown option: ' + a : 'Unknown argument.'; return o; }
   }
   if (o.voices && o.voices.some(v => !VOICE_NAME.test(v))) o.bad = 'A voice is an Aura name such as aura-athena-en.';
@@ -131,17 +142,20 @@ export async function main(argv, io) {
     out(`Removed ${prune(plan, { dir, index })} file(s).`); return 0;
   }
   if (!plan.todo.length) { out('Nothing to record: the pack is complete for the text as it is.'); return 0; }
-  const chars = plan.chars, vo = {}; plan.todo.forEach(l => { vo[l.voice] = (vo[l.voice] || 0) + l.text.length; });
+  const chars = plan.chars, vo = {}; plan.todo.forEach(l => { vo[l.voice] = (vo[l.voice] || 0) + sentOf(l).length; });
+  const elTodo = plan.todo.filter(l => l.eleven), dgTodo = plan.todo.filter(l => !l.eleven);
   out(`To record: ${plan.todo.length} lines, ${chars} characters (${Object.keys(vo).map(v => `${v} ${vo[v]}`).join(', ')}).`);
-  out(`Estimate: about ${usd(plan.cost)} on your Deepgram account (Aura ${PRICE_PER_1K.aura} dollars and Aura-2 ${PRICE_PER_1K['aura-2']} dollars per 1,000 characters: a guess, see deepgram.com/pricing). Lines already recorded are not charged again.`);
+  if (dgTodo.length) out(`Estimate, Deepgram: about ${usd(costOf(dgTodo))} on your Deepgram account (Aura ${PRICE_PER_1K.aura} dollars and Aura-2 ${PRICE_PER_1K['aura-2']} dollars per 1,000 characters: a guess, see deepgram.com/pricing). Lines already recorded are not charged again.`);
+  if (elTodo.length) out(`Estimate, ElevenLabs: ${elTodo.reduce((a, l) => a + sentOf(l).length, 0)} characters of your plan, about ${usd(costOf(elTodo))} (${PRICE_EL} dollars per 1,000 characters: a guess, see elevenlabs.io/pricing; direction tags count as characters). Lines already recorded are not charged again.`);
   if (o.dry) { out('Dry run: no key was read and nothing was sent.'); return 0; }
   if (plan.cost > o.maxCost) { out(`That is over the limit of ${usd(o.maxCost)}. Raise it with --max-cost if you mean it.`); return 2; }
   if (!io.isTTY) { out('Run it in a terminal: it asks before it spends anything.'); return 2; }
-  const key = String(io.env.DEEPGRAM_API_KEY || '').trim();
-  if (!key) { out('Set your key in the environment first: export DEEPGRAM_API_KEY=... (this tool never writes it down). Then run it again.'); return 2; }
+  const key = String(io.env.DEEPGRAM_API_KEY || '').trim(), elKey = String(io.env.ELEVENLABS_API_KEY || '').trim();
+  if (dgTodo.length && !key) { out('Set your key in the environment first: export DEEPGRAM_API_KEY=... (this tool never writes it down). Then run it again.'); return 2; }
+  if (elTodo.length && !elKey) { out('Set your ElevenLabs key in the environment first: export ELEVENLABS_API_KEY=... (this tool never writes it down). Then run it again.'); return 2; }
   const answer = String(await io.ask(`Type yes to spend about ${usd(plan.cost)} recording ${plan.todo.length} lines: `)).trim().toLowerCase();
   if (answer !== 'yes') { out('Nothing was spent.'); return 0; }
-  const r = await record(plan, { fetchFn: io.fetch, key, dir, index, log: out, wait: io.wait, gap: io.gap });
+  const r = await record(plan, { fetchFn: io.fetch, key, elKey, dir, index, log: out, wait: io.wait, gap: io.gap });
   out(`Recorded ${r.ok} line(s)${r.failed ? `, ${r.failed} failed (run it again to retry them)` : ''}; about ${usd(r.spent)} spent.${r.stopped ? ' ' + r.stopped : ''}`);
   return r.stopped || r.failed ? 1 : 0;
 }

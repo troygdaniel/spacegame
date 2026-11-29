@@ -83,7 +83,9 @@ function campCockpitStep(C, dt) {
   if (!u || u.hp <= 0) { if (u) u.cockpit = false; C.cockpit = null; C.events.push({ type: 'cockpit', stage: 'give', id: S.id, why: 'dead' }); return; } // lost: the camera goes back to the cruiser (the pilot is lost as always: campKill)
   if (C.result || !C.carrier || C.carrier.hp <= 0) { campCockpitGive(C, 'result'); return; }
   const K = CAMP.cockpit, St = K.store, inp = S.input, B = S.boost;
-  u.rot += Math.max(-1, Math.min(1, +inp.turn || 0)) * K.turn * dt; // the Wren's turn: the key's whole rate the moment it is down (classic handling)
+  let tin = Math.max(-1, Math.min(1, +inp.turn || 0));
+  if (K.turnEase > 0) { const w = S.tw || 0; if (Math.abs(tin) >= Math.abs(w) || tin * w < 0) S.tw = tin; else S.tw = w + (tin - w) * (1 - Math.exp(-dt * 1000 / K.turnEase)); tin = S.tw; } // card space-game-look3d-smooth-bank (Troy, 28 Nov 2026: "as soon as I let go of the arrow keys it sharply goes straight"): the turn rate eases OUT over about turnEase ms after the key is released (a held key, or a turn the other way, is as quick as ever); 0 is today's stop
+  u.rot += tin * K.turn * dt; // the Wren's turn: the key's whole rate the moment it is down (classic handling)
   const th = Math.max(0, Math.min(1, +inp.thrust || 0));
   const ok = !!inp.boost && th > 0 && !B.locked && B.en > 0; // Shift with thrust, with energy in the store
   B.on = ok;
