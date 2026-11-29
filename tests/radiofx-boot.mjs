@@ -19,7 +19,9 @@ try {
   check('the flight has started with the characters on', (await j(`${SC}.mode`)) === 'play' && (await j('chatxOn()')) === true);
   await t.waitFor('voicePackStatus() === "ready"', 10000, 'the voice pack');
   await t.ev(`(() => { window.__fx = []; const o = radiofxPlay; radiofxPlay = function () { const r = o.apply(this, arguments); __fx.push({ who: arguments[3], dur: r.dur, off: !!(r.plan && r.plan.off) }); return r; }; VOICE.on = true; G.muted = false; G.volume = 0.8; if (AC && AC.state === 'suspended') AC.resume(); return 1; })()`);
-  const text = await j(`UI_TEXT['camp.xc.c11-quiet.1']`);
+  // a Pim line that HAS a recording in the pack (the words of some lines change and wait for a re-recording: the test must not depend on which)
+  const text = await j(`(() => { const l = chatxVoiceLines().find(x => x.voice === 'eleven-liam' && voicePackFind(x.text, x.voice)); return l ? l.text : null; })()`);
+  check('Pim has a recorded line in the pack', typeof text === 'string' && text.length > 0);
   const said = await j(`chatxSpeak('pim', ${JSON.stringify(text)})`);
   check('Pim\'s first line is said (its recording is in the pack)', said === true);
   await t.waitFor('__fx.length === 1', 5000, 'the radio chain');
