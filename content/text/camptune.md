@@ -37,6 +37,7 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.cockpithull | Flown hull (times the pilot's) |
 | camp.ui.tune.row.cockpitdamage | Flown guns (times the pilot's) |
 | camp.ui.tune.row.cockpitrate | Flown rate of fire (times) |
+| camp.ui.tune.row.cockpitturnease | Turn ease-out (ms, 0 is off) |
 | camp.ui.tune.row.cockpitaim | Auto-target cone (degrees, 0 is off) |
 | camp.ui.tune.row.cockpitaimk | Auto-target shot damage (times) |
 | camp.ui.tune.row.cockpitmend | Cruiser mends your fighter |
