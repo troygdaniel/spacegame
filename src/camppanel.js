@@ -57,6 +57,7 @@ function campPanelScroll(P, n) {
 // open a list: at its first row, or (back: the part we came back from) on that part's row; via: the list whose row opened this one (Esc goes back to it), none for a list opened by its own key
 function campPanelGo(P, C, id, back, via) {
   if (C) (C.keysUsed || (C.keysUsed = {}))[id] = true; // the lists a player has opened (card space-game-chunk12-teach-q: the key row's teaching chip goes quiet once its key has been used; src/campteach.js)
+  if (id === 'friends' && !via && typeof campKeyHintUse === 'function') campKeyHintUse('friends'); // E opened its list: the badge of E fades with its presses (src/campkeyhint.js)
   P.open = id; P.at = 0; P.top = 0; P.pick = null; P.trail = via ? (P.trail || []).concat(via) : [];
   if (back) { const rows = campPanelList(C, id), i = rows.findIndex(r => r.open === back); if (i >= 0) { P.at = i; campPanelScroll(P, rows.length); } }
 }
@@ -155,6 +156,7 @@ function campPanelKey(P, C, code, now) {
   if (tk) { // ] the next enemy, \ the nearest threat: one key and one direction each, each cycle going round with no empty stop (src/camptarget.js; cards space-game-keys4-onekey, space-game-keys5-qwe, space-game-keys6-enter and space-game-keys8-e-digit: W is the fleet pick and E the friends pick, lists' keys above; X is gone)
     res.used = true; res.fleet = true; if (!C) return res;
     if (tk === 'near') campTgtNearest(C); else campTgtCycle(C);
+    if (typeof campKeyHintUse === 'function') campKeyHintUse('near'); // the badge of \ fades with its presses (src/campkeyhint.js; ] counts too: it is the same walk)
     res.tgt = C.tgt || ''; res.sel = C.sel || ''; res.fsel = C.fsel || ''; return res;
   }
   const ok = typeof campSelOrder === 'function' && campKeyIs('order', code) ? 'engage' : '';
@@ -162,6 +164,7 @@ function campPanelKey(P, C, code, now) {
   if (ok) { // Enter: the pilots attack the enemy, guard the friend, or form up on the cruiser, by what is picked; a selected pilot takes the order alone (src/camptarget.js campSelOrder; cards space-game-keys2-orders and space-game-keys6-enter)
     res.used = true; if (!C || campPanelHeld(P, now)) return res; // a card has just closed (campPanelHold): the Enter that closed it gives no order
     const f = campSelNow(C), r = campSelOrder(C, ok, 'key');
+    if (typeof campKeyHintUse === 'function') campKeyHintUse('order'); // the badge of Enter fades with its presses
     res.ran = true; res.ok = !!(r && r.ok); res.say = (r && r.say) || ''; res.row = r && r.verb || ok; res.fleet = true;
     if (res.ok) campSquadsKeep(P, f && f.kind === 'pilot' ? f.squad : 'squads', now); // the pilot (or all three) keep the ring a while
     return res;
