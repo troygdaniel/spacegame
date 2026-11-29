@@ -87,6 +87,7 @@ function scrSetFlight() {
     const v = f(HANDLING[now.id]);
     rows.push({ label: uiText('scr.sett.f.' + key), items: [{ t: 'meter2', ms: ids.map(id => ({ pct: Math.round(Math.min(1, f(HANDLING[id]) / max) * 1000) / 10, tone: id === now.id ? 'amber' : 'blue' })) }, scrST(v ? uiText('scr.sett.f.secs', { s: v.toFixed(1) }) : uiText('scr.sett.f.now'), { cls: 'sec' })] });
   });
+  if (typeof campKeyHintOn === 'function') rows.push({ label: uiText('scr.sett.f.keyhints'), items: [scrSP(uiText('scr.sett.f.on'), { on: campKeyHintOn(), act: 'keyhints', arg: true }), scrSP(uiText('scr.sett.f.off'), { on: !campKeyHintOn(), act: 'keyhints', arg: false })] }); // the small key badge over the target a key acts on (src/campkeyhint.js; card space-game-key-hint-badges): On by default
   return rows;
 }
 function scrSetContent() {
@@ -158,6 +159,7 @@ function scrSetAct(s, act, arg, frac) {
     case 'mictest': s.testMic(); break;
     case 'ctab': s.ctab = arg; s.show('controls'); break;
     case 'feel': s.setFeel(arg); break;
+    case 'keyhints': campKeyHintSet(!!arg); beep(660, 0.08, 'triangle', 0.05); if (s.section === 'flight') s.show('flight'); break;
     case 'press': s.press(arg); break;
     case 'plon': s.playlogToggle(); break;
     case 'plget': s.playlogGet(); break;

@@ -451,6 +451,8 @@ class Settings extends Phaser.Scene {
         this.txt(x + 212, y, v ? v.toFixed(1) + ' s' : 'at once', 13, id === now.id ? '#ffd37a' : '#8fb4c9');
       });
     });
+    if (typeof campKeyHintOn === 'function') { this.label(bx, by + 336, 'KEY HINTS'); // the small key badge over the target a key acts on in the Campaign (src/campkeyhint.js)
+      [[true, 'On'], [false, 'Off']].forEach(([v, name], i) => this.button(bx + 200 + i * 96, by + 336, 88, name, () => { campKeyHintSet(v); beep(660, 0.08, 'triangle', 0.05); this.show('flight'); }, { size: 14 }).mark(campKeyHintOn() === v)); }
     this.txt(bx, by + 372, 'Top speed, boost, dash and the autopilot are the same in both. The choice stays in this browser and takes hold at once.', 12, '#5b7a92', { oy: 0, style: { wordWrap: { width: bw } } });
   }
   setFeel(id) { handlingSet(id); beep(660, 0.08, 'triangle', 0.05); if (this.section === 'flight') this.show('flight'); }
