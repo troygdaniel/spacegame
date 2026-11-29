@@ -265,7 +265,7 @@ class Settings extends Phaser.Scene {
     // the button says what the player will hear, not only the switch: on with no key (or a rejected one) is not ON, it is waiting for a key
     const waits = VOICE.on && st !== 'ON';
     s.voiceOn.set(!VOICE.on ? 'Ship voice: OFF' : waits ? 'Ship voice: NEEDS KEY' : 'Ship voice: ON').color(!VOICE.on ? '#8fb4c9' : waits ? '#ffb454' : '#6dff9c').mark(VOICE.on && !waits);
-    s.voiceStat.setText(st === 'NO KEY' ? 'No Deepgram key yet: the ship does not speak until you add one under Keys. The sound effects play.' : st === 'KEY REJECTED' ? 'Deepgram rejected the key (check it under Keys).' : st === 'ON' ? 'Speaking.' : 'Off.')
+    s.voiceStat.setText(st === 'NO KEY' ? 'No Deepgram key yet: the ship does not speak until you add one under Keys. The sound effects play.' : st === 'FIXED LINES' ? 'No Deepgram key yet: recorded lines only; the rest needs a key under Keys. The sound effects play.' : st === 'KEY REJECTED' ? 'Deepgram rejected the key (check it under Keys).' : st === 'ON' ? 'Speaking.' : 'Off.')
       .setColor(st === 'ON' ? '#6dff9c' : st === 'KEY REJECTED' ? '#ff4d6d' : '#8fb4c9');
     const c = VOICE_CHOICES.find(x => x[0] === VOICE.voice) || VOICE_CHOICES[0];
     s.voiceName.setText(c[1]); s.voiceDesc.setText(c[2]);
