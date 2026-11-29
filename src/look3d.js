@@ -24,7 +24,8 @@ const L3D = {
   forced: null,                                            // look3dSet: true or false whatever the address says; null: the address
   C: { metal: '#9fbfe6', metalDk: '#6a8cb8', deck: '#4a6a94', glass: '#132235', glow: '#2fb4ff', mine: '#c4e0ff', stripe: '#2fb4ff', dark: '#0b1220' }, // (card space-game-look3d-whos-who: a stronger blue cast on his hulls, one blue stripe, a clear bright blue engine glow; hostiles' engines are the Campaign's pink) // the mock's colour table (the Campaign's own: yours is pale blue metal with a blue engine glow; no pink, amber or gold)
   rollMax: 0.7,                                            // rad: how far a ship rolls at its hardest turn (the mock's banking left is 0.62)
-  ease: { turn: 0.012, thrust: 0.01 },                     // per ms: the turn's and the thrust's ease (about 90% of the way in 190 ms and 230 ms)
+  ease: { turn: 0.012, thrust: 0.01 },                     // per ms: the thrust's ease (about 90% of the way in 230 ms); the turn is a SPRING (below)
+  spring: { w: 14, zeta: 0.6, max: 1.2 },                  // card space-game-look3d-smooth-bank: the turn (and with it the roll, the exhaust's bend and the flaps) follows the turn asked like a spring, so letting go does not snap the ship level: it eases back over about 0.4 s with a little overshoot. w rad/s (the period is 0.45 s), zeta the damping, max how far past 1 it may swing
   idle: 0.15,                                              // the thrust of a ship at rest (the mock's)
   alt: { climb: 900, land: 80 },                           // ms a launched fighter takes to climb off the deck (from its launch event); px over which a landing fighter comes down (from dockAt + this)
   land: { ms: 950, astern: 70, split: 0.5 },               // a landing: how long the ghost takes, how far astern of the deck's stern end it goes round to, and the share of the time spent getting there (then forward onto the berth)
@@ -89,8 +90,10 @@ function look3dStep(st, v, dt) { // one frame of a ship's state: what it is doin
   const first = st.rot === undefined || st.rot === null;
   const rate = first ? 0 : look3dWrap(v.rot - st.rot) / (dt / 1000), best = Math.max(0.5, +v.turnMax || 2.2); // rad/s the nose turns now, against the ship's own best
   const share = v.steer !== null && v.steer !== undefined ? look3dClamp(+v.steer || 0, -1, 1) : look3dClamp(rate / best, -1, 1);
-  const kt = 1 - Math.exp(-dt * L3D.ease.turn), kh = 1 - Math.exp(-dt * L3D.ease.thrust);
-  st.turn = (st.turn || 0) + (share - (st.turn || 0)) * kt;
+  const kh = 1 - Math.exp(-dt * L3D.ease.thrust), S = L3D.spring, h = dt / 1000, n = Math.max(1, Math.ceil(h / 0.008)), hh = h / n; // (a few small steps: the spring stays stable on a long frame)
+  let x = st.turn || 0, sv = st.tv || 0;
+  for (let i = 0; i < n; i++) { sv += (S.w * S.w * (share - x) - 2 * S.zeta * S.w * sv) * hh; x += sv * hh; }
+  st.turn = look3dClamp(x, -S.max, S.max); st.tv = sv;
   st.roll = st.turn * L3D.rollMax;
   const want = v.push !== null && v.push !== undefined ? look3dClamp(+v.push || 0, 0, 1) : look3dClamp((+v.speed || 0) / Math.max(1, +v.vmax || 1), 0, 1);
   const goal = look3dClamp(L3D.idle + (1 - L3D.idle) * want * (v.boost ? 1 : 0.85) , 0, 1);
