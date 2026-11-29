@@ -117,7 +117,7 @@ console.log('G. the words');
 {
   check('the table names Q Cruiser and W Fleet (and no S), the bottom key line does not: it is the flying keys only (card space-game-layout-hud)', J(`campPanelKeyLine()`).includes('Q Cruiser') && J(`campPanelKeyLine()`).includes('W Fleet') && !/\bS\b/.test(J(`campPanelKeyLine()`)) && !J(`campKeyLine()`).includes('Cruiser') && !/\b[QW]\b/.test(J(`campKeyLine()`)), J(`campKeyLine()`));
   check('the H page\'s list rows have a line for Q ("Cruiser: open the order list", at most 43 characters with its cap) and none for S', J(`campPanelKeyRows().some(r => r.k.join() === 'Q' && r.t === 'Cruiser: open the order list' && (r.k.join().length + 3 + r.t.length) <= 43)`) && !J(`campPanelKeyRows().some(r => r.k.join() === 'S')`));
-  check('the pause card says Q is the cruiser and what is in it', J(`uiText('camp.ui.pausepanels')`).includes('1 to 6 the cruiser: fly, dock, repair, shields; Q repeats the last order'), J(`uiText('camp.ui.pausepanels')`));
+  check('the pause card says Q is the cruiser and what is in it', J(`uiText('camp.ui.pausepanels')`).includes('1 to 6 the cruiser: fly, dock, repair, shields; Q opens the order list'), J(`uiText('camp.ui.pausepanels')`));
   check('the hints read Q from the table: the Mine row (via the cruiser list) and the emergency row', J(`campKeyVar('viafmine')`) === 'Q' && J(`campKeyVar('viaemergency')`) === 'Q' && J(`campKeyVar('cruiserkey')`) === 'Q', J(`[campKeyVar('viafmine'), campKeyVar('viaemergency'), campKeyVar('cruiserkey')].join()`));
   check('the briefing\'s key box for the shield names the row (Emergency shields) and shows its number, not Power (card space-game-q-lines-to-numbers)', J(`uiText('camp.bf.key.shield')`) === 'Emergency shields', J(`uiText('camp.bf.key.shield')`));
 }
