@@ -10,7 +10,7 @@ import { nodeGame } from './nodegame.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
-const g = nodeGame({ store: new Map() });
+const g = nodeGame({ store: new Map() }); g.run('CAMP.alien.hpScale = 1'); // these numbers were set when the table factor was 1; it is 1.5 since card space-game-enemies-too-easy, so the suite pins 1 (the factor itself is pinned by camptune and measured by the bots)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 
 g.run(`
