@@ -1,4 +1,794 @@
 {
-  "v": 1,
-  "lines": {}
+ "v": 1,
+ "lines": {
+  "eleven-alice-0097d1a0d05b55": {
+   "text": "Three scans complete. Three fighters aboard.",
+   "voice": "eleven-alice",
+   "bytes": 51034,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-00e44077bca151": {
+   "text": "Theirs.",
+   "voice": "eleven-alice",
+   "bytes": 15089,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-01380fbd1f355e": {
+   "text": "Both suns are logged. The holds are full.",
+   "voice": "eleven-alice",
+   "bytes": 52287,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-01d9755f4a0229": {
+   "text": "One guard is running to call others.",
+   "voice": "eleven-alice",
+   "bytes": 41838,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-04a7fb4520a485": {
+   "text": "Holding. Please keep them off me.",
+   "voice": "eleven-alice",
+   "bytes": 41838,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-051b5765b6d3c6": {
+   "text": "Hull at thirty. I am still here.",
+   "voice": "eleven-alice",
+   "bytes": 54795,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-078134f04bfa22": {
+   "text": "Pim is a passenger now.",
+   "voice": "eleven-alice",
+   "bytes": 29300,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-07b3fcd9590331": {
+   "text": "It is the first time I meant it.",
+   "voice": "eleven-alice",
+   "bytes": 40585,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-0dd8979bef6893": {
+   "text": "Correct. No record matches them.",
+   "voice": "eleven-alice",
+   "bytes": 44764,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-0ec0a8ad746f5a": {
+   "text": "I am recording it for you.",
+   "voice": "eleven-alice",
+   "bytes": 28046,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-11739aa774e086": {
+   "text": "Low. He does not miss.",
+   "voice": "eleven-alice",
+   "bytes": 40585,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-11feadb5d6b6bd": {
+   "text": "The relic's heading is saved. I am still listening.",
+   "voice": "eleven-alice",
+   "bytes": 61065,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-126071dc754485": {
+   "text": "Berths filled: fewer than I would like.",
+   "voice": "eleven-alice",
+   "bytes": 51034,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-12dd436c4c345c": {
+   "text": "The relic answered. I have a heading.",
+   "voice": "eleven-alice",
+   "bytes": 48526,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-1314333510665d": {
+   "text": "Yes.",
+   "voice": "eleven-alice",
+   "bytes": 12581,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-145e206acbf2f1": {
+   "text": "Hull at sixty percent. I would prefer more.",
+   "voice": "eleven-alice",
+   "bytes": 58557,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-15ca475d8e2147": {
+   "text": "All towers down. Three berths filled. Welcome home.",
+   "voice": "eleven-alice",
+   "bytes": 74021,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-16c5df66fa22aa": {
+   "text": "I will hold until you are aboard.",
+   "voice": "eleven-alice",
+   "bytes": 38077,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-1b116267ed4227": {
+   "text": "I do not know yet. I am listening.",
+   "voice": "eleven-alice",
+   "bytes": 44764,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-alice-1e6947fb2572f3": {
+   "text": "Three berths filled. Thank you.",
+   "voice": "eleven-alice",
+   "bytes": 39331,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-george-006d829470e373": {
+   "text": "Quiet is the job going right.",
+   "voice": "eleven-george",
+   "bytes": 39331,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-00753bf3cfc2db": {
+   "text": "Three scans, three fighters aboard. I counted anyway.",
+   "voice": "eleven-george",
+   "bytes": 63990,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-02944ade617618": {
+   "text": "Then we learn fast. Close up.",
+   "voice": "eleven-george",
+   "bytes": 48526,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-0310861c59e0f4": {
+   "text": "You wear a helmet.",
+   "voice": "eleven-george",
+   "bytes": 24284,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-033b1570455c30": {
+   "text": "Hangar is one short. I counted twice.",
+   "voice": "eleven-george",
+   "bytes": 51034,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-03e52d87b8627b": {
+   "text": "Take Pim. Nobody chases alone.",
+   "voice": "eleven-george",
+   "bytes": 46018,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-067b861389ac00": {
+   "text": "Good call. Short and clear.",
+   "voice": "eleven-george",
+   "bytes": 38077,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-06e2efd2f34988": {
+   "text": "Transport's in. Three out, three back.",
+   "voice": "eleven-george",
+   "bytes": 47272,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-079172033b7cb2": {
+   "text": "Good eyes. Come back slow.",
+   "voice": "eleven-george",
+   "bytes": 36823,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-0be9ef2de24dbe": {
+   "text": "Nobody has flown here and come back.",
+   "voice": "eleven-george",
+   "bytes": 41838,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-11d1ea78970682": {
+   "text": "That's the count that matters.",
+   "voice": "eleven-george",
+   "bytes": 29300,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-1240019b07e89e": {
+   "text": "I lost a convoy on this lane once.",
+   "voice": "eleven-george",
+   "bytes": 38077,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-1248b12f2a5dc9": {
+   "text": "You heard her. Wall up.",
+   "voice": "eleven-george",
+   "bytes": 31807,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-12ca39474f6d97": {
+   "text": "Ten seconds, then you break. That's an order.",
+   "voice": "eleven-george",
+   "bytes": 58557,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-16d1749ada51c6": {
+   "text": "Your stick, Commander. She pulls a little left.",
+   "voice": "eleven-george",
+   "bytes": 52287,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-16f074c7985a79": {
+   "text": "Clean run. Nobody scratched.",
+   "voice": "eleven-george",
+   "bytes": 39331,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-17da4de2654359": {
+   "text": "We fall back. All of us. Now.",
+   "voice": "eleven-george",
+   "bytes": 46018,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-18783840619c8e": {
+   "text": "First time you've said that.",
+   "voice": "eleven-george",
+   "bytes": 29300,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-1987813604dd8c": {
+   "text": "Three ships. I count so it stays three.",
+   "voice": "eleven-george",
+   "bytes": 57303,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-19d2e2df0ee405": {
+   "text": "Twelve towers. We clear one side, together.",
+   "voice": "eleven-george",
+   "bytes": 63990,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-1a2fffce2e5b8e": {
+   "text": "So are we. Nobody leaves her.",
+   "voice": "eleven-george",
+   "bytes": 41838,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-1aea8c29343a0e": {
+   "text": "So would we. Pulling in.",
+   "voice": "eleven-george",
+   "bytes": 40585,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-1b5b941b14572c": {
+   "text": "First lane's behind us. Don't get comfortable.",
+   "voice": "eleven-george",
+   "bytes": 48526,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-1b65aef3e2bc73": {
+   "text": "You are. Stay with the transport.",
+   "voice": "eleven-george",
+   "bytes": 39331,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-1dcb8bdbd7478d": {
+   "text": "Then we keep it flying. Go.",
+   "voice": "eleven-george",
+   "bytes": 41838,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-1e803507b50d3e": {
+   "text": "Back at the dock. Next time, closer together.",
+   "voice": "eleven-george",
+   "bytes": 56049,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-1e9271350e2b71": {
+   "text": "Holds are full. Good, careful work.",
+   "voice": "eleven-george",
+   "bytes": 57303,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-george-1eb6585e080f53": {
+   "text": "Outer ring is down. Noor, good flying.",
+   "voice": "eleven-george",
+   "bytes": 57303,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "eleven-jessica-02df750e04abda": {
+   "text": "So did I.",
+   "voice": "eleven-jessica",
+   "bytes": 17597,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0420e80956b640": {
+   "text": "Pim caught the runner. I'm not bitter. Much.",
+   "voice": "eleven-jessica",
+   "bytes": 54795,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0532b27aff19eb": {
+   "text": "Arjun, odds I out-score Hale today?",
+   "voice": "eleven-jessica",
+   "bytes": 47272,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-06429288dad52f": {
+   "text": "Tower's on me. Good. Go, both of you.",
+   "voice": "eleven-jessica",
+   "bytes": 53541,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-06db16dea90446": {
+   "text": "Outer ring is down. Hale said good flying. Twice.",
+   "voice": "eleven-jessica",
+   "bytes": 65244,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-07cb26c54eca8b": {
+   "text": "Not today you didn't.",
+   "voice": "eleven-jessica",
+   "bytes": 28046,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-08149621a3bd61": {
+   "text": "Those weren't pirates. I keep thinking about that.",
+   "voice": "eleven-jessica",
+   "bytes": 56049,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-09f4a4ca831ace": {
+   "text": "Don't frighten it.",
+   "voice": "eleven-jessica",
+   "bytes": 24284,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0a36375e478a00": {
+   "text": "Stop apologising and turn left.",
+   "voice": "eleven-jessica",
+   "bytes": 44764,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0bda02dd19c58d": {
+   "text": "Pim caught the runner. Not me.",
+   "voice": "eleven-jessica",
+   "bytes": 39331,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0c13fb066bca5d": {
+   "text": "Say that again, slower.",
+   "voice": "eleven-jessica",
+   "bytes": 38077,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0d2c7d010fbffe": {
+   "text": "Say it louder, Hale. The Commander is listening.",
+   "voice": "eleven-jessica",
+   "bytes": 53541,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0d8127a58e59ea": {
+   "text": "Whose heading?",
+   "voice": "eleven-jessica",
+   "bytes": 16343,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0decaacbfb184f": {
+   "text": "I'm hit. It's fine. It's mostly fine.",
+   "voice": "eleven-jessica",
+   "bytes": 61065,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0e6f79c180242c": {
+   "text": "Pim, that one's yours. Take it.",
+   "voice": "eleven-jessica",
+   "bytes": 39331,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0e839ff436a9d3": {
+   "text": "Hale. That convoy you lost.",
+   "voice": "eleven-jessica",
+   "bytes": 44764,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-10bc24702f5421": {
+   "text": "Only the edge, then. So there's more.",
+   "voice": "eleven-jessica",
+   "bytes": 47272,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1140966d1e8c85": {
+   "text": "Prove it.",
+   "voice": "eleven-jessica",
+   "bytes": 13835,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-11e0f12e75e55e": {
+   "text": "Those aren't pirates.",
+   "voice": "eleven-jessica",
+   "bytes": 28046,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1418bb3e51dd2e": {
+   "text": "One. Who's counting?",
+   "voice": "eleven-jessica",
+   "bytes": 33061,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1529bc43d10138": {
+   "text": "Then we're first. I like first.",
+   "voice": "eleven-jessica",
+   "bytes": 43510,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-155c8d273e323d": {
+   "text": "Fine. Don't scratch her, Commander.",
+   "voice": "eleven-jessica",
+   "bytes": 48526,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-169f31e12579a7": {
+   "text": "That's one. Call me at ten.",
+   "voice": "eleven-jessica",
+   "bytes": 34315,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-16a4ce4588d168": {
+   "text": "A guarded cache. Finally, something worth counting.",
+   "voice": "eleven-jessica",
+   "bytes": 71514,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-17b69dd9bb41a4": {
+   "text": "Mine.",
+   "voice": "eleven-jessica",
+   "bytes": 15089,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1b356ee4acf83d": {
+   "text": "Back at the dock. Who flies first?",
+   "voice": "eleven-jessica",
+   "bytes": 41838,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1d3daee88ea8c9": {
+   "text": "That one parted my hair.",
+   "voice": "eleven-jessica",
+   "bytes": 33061,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-liam-00106b44dd4708": {
+   "text": "That was not the end of it, was it?",
+   "voice": "eleven-liam",
+   "bytes": 40585,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[uneasy] That was not the end of it, was it?"
+  },
+  "eleven-liam-026d47c3e1026a": {
+   "text": "Turn left, Noor.",
+   "voice": "eleven-liam",
+   "bytes": 28046,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Turn left, Noor."
+  },
+  "eleven-liam-045139c1e006c1": {
+   "text": "Then we go again. Together.",
+   "voice": "eleven-liam",
+   "bytes": 38077,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[quietly] Then we go again. [warmly] Together."
+  },
+  "eleven-liam-054f8a86a6d149": {
+   "text": "Oh. Your stick, Commander. Sorry, hands off.",
+   "voice": "eleven-liam",
+   "bytes": 84470,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[sheepish] Oh. Your stick, Commander. [nervous] Sorry, hands off."
+  },
+  "eleven-liam-05ba58d6b14d63": {
+   "text": "You let me.",
+   "voice": "eleven-liam",
+   "bytes": 16343,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[quietly] You let me."
+  },
+  "eleven-liam-0867398d3703ed": {
+   "text": "Two suns. Nobody at home will believe me.",
+   "voice": "eleven-liam",
+   "bytes": 62318,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[awed] Two suns. [laughs softly] Nobody at home will believe me."
+  },
+  "eleven-liam-0ac74b77f6c866": {
+   "text": "Was that praise?",
+   "voice": "eleven-liam",
+   "bytes": 20105,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[hopeful] Was that praise?"
+  },
+  "eleven-liam-0b13fb56071f20": {
+   "text": "Close one. I'm all right.",
+   "voice": "eleven-liam",
+   "bytes": 41838,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[shaky] Close one. [steadier] I'm all right."
+  },
+  "eleven-liam-0d3e58e16f52ea": {
+   "text": "I'm hit! Sorry. I'm fine. Sorry.",
+   "voice": "eleven-liam",
+   "bytes": 76529,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[panicked] I'm hit! [sheepish] Sorry. I'm fine. Sorry."
+  },
+  "eleven-liam-0e6a5c39c1cc7d": {
+   "text": "Ring two has four waiting. Marking them.",
+   "voice": "eleven-liam",
+   "bytes": 52287,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[focused] Ring two has four waiting. Marking them."
+  },
+  "eleven-liam-0ee89da71b7a7f": {
+   "text": "Got one! I got one!",
+   "voice": "eleven-liam",
+   "bytes": 23030,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] Got one! I got one!"
+  },
+  "eleven-liam-12f32688c6212c": {
+   "text": "What is that thing saying, Arjun?",
+   "voice": "eleven-liam",
+   "bytes": 30554,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[curious] What is that thing saying, Arjun?"
+  },
+  "eleven-liam-15368f7eee7ee2": {
+   "text": "Sorry, Commander. We will do better.",
+   "voice": "eleven-liam",
+   "bytes": 43510,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[sheepish] Sorry, Commander. We will do better."
+  },
+  "eleven-liam-15c5bb40e2fd28": {
+   "text": "Splash. I stopped counting, by the way.",
+   "voice": "eleven-liam",
+   "bytes": 61065,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[grinning] Splash. I stopped counting, by the way."
+  },
+  "eleven-liam-18a3eb84a40930": {
+   "text": "Is it always this quiet, Hale?",
+   "voice": "eleven-liam",
+   "bytes": 28046,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[curious] Is it always this quiet, Hale?"
+  },
+  "eleven-liam-19da5fdae0be95": {
+   "text": "Copy. On your wing.",
+   "voice": "eleven-liam",
+   "bytes": 29300,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[steady] Copy. On your wing."
+  },
+  "eleven-liam-1acbd6f6c62a23": {
+   "text": "That's Tavi's rig. I grew up on that rock.",
+   "voice": "eleven-liam",
+   "bytes": 74021,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[worried] That's Tavi's rig. [quietly] I grew up on that rock."
+  },
+  "eleven-liam-1b2076bb7b84c6": {
+   "text": "Can I? Sorry. If the Commander allows.",
+   "voice": "eleven-liam",
+   "bytes": 74021,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[hopeful] Can I? [sheepish] Sorry. If the Commander allows."
+  },
+  "eleven-liam-1bd63c5051594c": {
+   "text": "Tavi sent word. Every rig is still digging.",
+   "voice": "eleven-liam",
+   "bytes": 59811,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[softly] Tavi sent word. Every rig is still digging."
+  },
+  "eleven-liam-1eafdad08d22a3": {
+   "text": "They're all still digging. Every rig.",
+   "voice": "eleven-liam",
+   "bytes": 39331,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] They're all still digging. Every rig."
+  },
+  "eleven-liam-1f74e7d144d692": {
+   "text": "You always count us.",
+   "voice": "eleven-liam",
+   "bytes": 30554,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[warmly] You always count us."
+  }
+ }
 }
