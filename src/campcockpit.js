@@ -87,7 +87,7 @@ function campCockpitStep(C, dt) {
   if (K.turnEase > 0) { const w = S.tw || 0; if (Math.abs(tin) >= Math.abs(w) || tin * w < 0) S.tw = tin; else S.tw = w + (tin - w) * (1 - Math.exp(-dt * 1000 / K.turnEase)); tin = S.tw; } // card space-game-look3d-smooth-bank (Troy, 28 Nov 2026: "as soon as I let go of the arrow keys it sharply goes straight"): the turn rate eases OUT over about turnEase ms after the key is released (a held key, or a turn the other way, is as quick as ever); 0 is today's stop
   u.rot += tin * K.turn * dt; // the Wren's turn: the key's whole rate the moment it is down (classic handling)
   const th = Math.max(0, Math.min(1, +inp.thrust || 0));
-  const ok = !!inp.boost && th > 0 && !B.locked && B.en > 0; // Shift with thrust, with energy in the store
+  const ok = !!inp.boost && th > 0 && !B.locked && B.en > 0 && !(C.gates && C.gates.length && campQuiet(C, u)); // Shift with thrust, with energy in the store (not in a gate's ring: src/campgate.js)
   B.on = ok;
   if (ok) { B.en = Math.max(0, B.en - St.drain * dt); B.until = C.t + St.pause; if (B.en <= 0) { B.locked = true; C.events.push({ type: 'cockpit', stage: 'dry', id: u.id }); } }
   else if (C.t >= B.until) B.en = Math.min(St.max, B.en + St.regen * dt);

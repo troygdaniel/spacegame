@@ -102,6 +102,7 @@ function campTorpedoes(C, dt) {
     if (tg) t.rot = campRot(t.rot, Math.atan2(tg.y - t.y, tg.x - t.x), T.turn * dt);
     t.sp = Math.min(T.speed * C.shot, t.sp + T.accel * dt); t.vx = Math.cos(t.rot) * t.sp; t.vy = Math.sin(t.rot) * t.sp;
     const px = t.x, py = t.y; t.x += t.vx * dt; t.y += t.vy * dt;
+    if (C.gates && C.gates.length && campQuietCross(C, px, py, t.x, t.y)) { campGateSpark(C, t.x, t.y); campTorpedoEnd(C, t, 'fizzle'); return; } // its warhead fails at a gate's ring (src/campgate.js)
     let hit = null, hd = Infinity; // the first ship of yours or the neutrals along the step: the nearest to where it was
     C.ships.forEach(u => { if (u.hp > 0 && (u.team === 'earth' || u.team === 'neutral') && campSegHit(px, py, t.x, t.y, u.x, u.y, u.r + T.fuze)) { const d = Math.hypot(u.x - px, u.y - py); if (d < hd) { hd = d; hit = u; } } });
     if (hit) return campTorpedoBoom(C, t, hit);

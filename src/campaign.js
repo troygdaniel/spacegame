@@ -41,6 +41,7 @@ const CAMP = {
     feel: true,                            // the cruiser flies with the Long Haul ship's feel (card space-game-cruiser-long-haul-feel; Troy, 26 Nov 2026; src/campfeel.js): ribbon trails from both engines, flickering layered flames, a soft camera that pulls ahead and zooms out a little while boosting. Pictures and the camera only, no rule of the flight. ON for every player; the address ?feel=0 is the way back to the steady streaks and the plain camera. It needs the new ship look's own switch on for the flames and ribbons
     cockpit: true,                         // take the stick of a pilot's fighter with the C key (card space-game-fly-fighter-l1; Troy, 26 Nov 2026; src/campcockpit.js, the numbers CAMP.cockpit): the fighter flies with the Long Haul Wren's feel while the cruiser keeps its last order and its turrets fire by themselves. ON for every player since card space-game-cockpit-default-on (Troy, 27 Nov 2026: yes): C is on the bottom key row and the keys page, its teaching chip lights at the first hostiles, no row of Settings, nothing remembered. ?cockpit=0 is the way back to a game with no C key (the tests' and the comparison's way, not shown to a player); the N panel's row (Fly a pilot's fighter with C) is still there for the tuning. The old off state: no C key, no cockpit, nothing changes
     pilotsguard: true,                     // card space-game-b12-c10-12-pilots-guard-miners (Troy, 27 Nov 2026: yes; src/campminerpilots.js): in a mission whose row says pilotsGuardMiners (1.2), taking the stick sends the other two pilots to guard a miner each, while the player has given no pilot an order. false: the take sends nobody, as it did (the bot table's before: --set flags.pilotsguard=0)
+    gates: true,                           // card space-game-ancient-gates-quiet-zone (Troy, 30 Nov 2026; src/campgate.js): the way into a system is an ancient gate, and the space round it is QUIET: no weapon fires and no fast drive burns inside its ring, a shot from outside dies at the ring, the aliens break off and nothing spawns in it. false: no gate, nothing changes (the node tests start with it off, like the looks)
     fill: true,                            // fill the window (card space-game-fill-window-a-flight; Troy, 25 Nov 2026; src/fillwindow.js): the Campaign's flight takes the window's shape. ON for every player since card space-game-screens-fill-default-on (Troy, 26 Nov 2026): no row of Settings, nothing is remembered. ?fill=0 gives the game back at 1280 by 720 with bands (the tests' and the comparison's way, not shown to a player; the old drawing code stays for now)
     screens: true                          // the new screens around the flight (card space-game-screens-f-foundation; the mock is docs/screens-mock.html, the shared pieces src/screens.js, src/scrhost.js, src/screens.css). ON for every player since card space-game-screens-fill-default-on (Troy, 26 Nov 2026): no row of Settings, nothing is remembered. ?screens=0 draws the screens of before (the tests' and the comparison's way, not shown to a player; the old drawing code stays for now)
   },
@@ -649,6 +650,15 @@ const CAMP = {
     most: 3,                               // most extra fighters one refit buys
     fighterCost: 25                        // ore for an extra fighter (it was the workshop's price, CAMP.build.fighterCost, until card space-game-repair-with-ore)
   },
+  gate: {                                  // THE ANCIENT GATES (card space-game-ancient-gates-quiet-zone; src/campgate.js, src/campgatedraw.js; the rows are CAMP.levels[n].gates, behind CAMP.flags.gates)
+    r: 900,                                // px: the quiet ring's radius round a gate (the cruiser is about 100 px across and a level about 8000): inside it nothing fires and nothing burns
+    margin: 160,                           // px: a spawn that falls in a ring is put this far outside its edge
+    name: 'Ancient gate',                  // what a gate is called when its row has no name
+    line2: 6000,                           // ms: the second line of words comes this long after the first (what the gate does)
+    noEvery: 4000,                         // ms: Space or Shift held in the ring says 'quiet zone' at most this often
+    sparks: 40, sparkMs: 450,              // a shot or a missile that dies at the ring leaves a spark: how many at most, how long it shows (ms)
+    breakOff: 500                          // px: an alien within this of a ring that lost its target in it turns and goes (the ring's own edge is the rest)
+  },
   anomaly: {                               // the cloaked enemy caches (card space-game-campaign-anomalies; src/campanomaly.js; the rows are CAMP.levels[n].anomalies)
     sense: 2400,                           // px: the carrier this near notices one: a mark on the map, 'Anomaly' in the nav list, one line from the ship (the lens tech doubles it)
     visit: 260,                            // px: the carrier this near, for `hold` seconds, decloaks it
@@ -768,6 +778,7 @@ const CAMP = {
       outposts: { proxima: { name: 'Proxima Gate' }, 'alpha-cen-b': { name: 'Alpha B relay' } }, // the friendly outposts: the gate at Proxima b, where the relic is, and a relay at Alpha Centauri B, far from the guards that sit round Proxima b (mission 2): while they live the gate's doors are shut, so the relay is the retreat (card space-game-outpost-hot-gate)
       world: { system: 'alpha-centauri', star: 'sun', fit: { place: 'proxima', pack: 'proxima-b' }, same: { proxima: 'proxima-b' } }, // the star is the place 'sun'; the pack's other bodies round it sit on their rings and angles, fitted to Proxima b
       warp: { dest: 'Alpha Centauri', ly: 4.4, star: 'sun' },  // the warp cinematic plays when this level starts (src/campwarp.js): where to, how far, and which of the places below is the star that resolves ahead
+      gates: [{ id: 'in', place: 'arrival', name: 'Ancient gate' }], // the gate the cruiser comes through (card space-game-ancient-gates-quiet-zone): at the arrival place, with its quiet ring (src/campgate.js)
       places: {                                                 // the carrier warps in at arrival (not drawn); Proxima b holds the relic
         arrival: { x: -4800, y: 2400, name: 'Warp point', hidden: true },                           // where the carrier warps in, south-west of the relic (not drawn)
         sun: { x: -1800, y: -3600, name: 'Alpha Centauri', kind: 'lava', seed: 4371, r: 260 },       // the star of the level, drawn as a lava world, 260 px across its radius
@@ -802,6 +813,7 @@ const CAMP = {
       name: 'The home world', start: 'arrival', startAt: [0, 0], earth: false,
       reveal: { star: 'Tau Ceti', name: 'The outpost', place: 'Alien outpost' }, // SPOILER: after the win the ending says this was an outpost and the data points to this star; once the ending has been seen (the saved flag revealed) a replay says the true names (campReveal)
       warp: { dest: 'Epsilon Eridani', ly: 9.3, star: { kind: 'lava', seed: 551, look: 'star' }, behind: { kind: 'lava', seed: 4371, look: 'sun:lava' }, companions: [], l1: 'camp.warp.l1b' }, // the warp cinematic (src/campwarp.js) from Alpha Centauri to Epsilon Eridani: the star ahead and the one behind as pictures (kind, seed) since neither is a place of this level, no companion stars, and its own first line
+      gates: [{ id: 'in', place: 'arrival', name: 'Ancient gate' }], // the gate the cruiser comes through (card space-game-ancient-gates-quiet-zone): at the arrival place, with its quiet ring (src/campgate.js)
       // no outposts here: the alien home world is the only place, so nothing friendly to dock at: the hull is mended in space like anywhere (src/campmend.js)
       world: { system: 'epsilon-eridani', fit: { place: 'home', pack: 'epsilon-eridani-b' }, same: { home: 'epsilon-eridani-b' }, k: 3 }, // Epsilon Eridani's star and belts round the alien home world, which is the pack's Aegir; k: the rings are this many times the pack's (so the star is not on top of the towers)
       places: {
@@ -999,6 +1011,7 @@ function campNew(level, techs, opts) {
   (L.guards || []).forEach(g => { const a = campSpawn(C, g.kind, g.at[0], g.at[1]); if (a) { a.hold = true; a.guard = true; a.goal = 'carrier'; a.post = { x: g.at[0], y: g.at[1] }; } }); // guard: a kill objective 'guards' counts them; a guard's post: where it goes back to when it loses you
   if (typeof campTrafficNew === 'function') campTrafficNew(C); // the neutral ships of the level: patrols and other miners (src/camppirates.js)
   if (typeof campTorpedoNew === 'function') campTorpedoNew(C); // the torpedoes in flight and their counts (src/camptorpedo.js)
+  if (typeof campGateNew === 'function') campGateNew(C); // the ancient gates and their quiet rings (src/campgate.js), behind CAMP.flags.gates
   campAnomNew(C, opts.found); // the cloaked caches of the level (src/campanomaly.js); what was looted in earlier flights stays looted, and its weapons are yours
   campStartOut(C); // the three pilots are out beside the cruiser from the first second (card space-game-keys-orders)
   return C;
@@ -1042,6 +1055,7 @@ function campSpawn(C, kind, x, y) {
   if (u.faction === 'alien') C.alienSeen = true; // the first alien of the battle: from here the ship computer's summary counts them (before it, on the rim, it does not name them: card space-game-night-hunt-l1-rim)
   u.maxHp = u.hp; u.nextShot = C.t + 600 + C.rng() * 900;
   if (kind === 'fighter' && u.team === 'earth' && typeof campSquadNext === 'function') { u.squad = campSquadNext(C); campPilotSet(C, u); } // the wing's fighter joins a squad (src/campwing.js) and is its pilot: its name, its hull and its gun (card space-game-three-pilots)
+  if (u.team === 'alien' && C.gates && C.gates.length) { const q = campGateKeepOut(C, u.x, u.y); u.x = q.x; u.y = q.y; } // nothing hostile appears inside a gate's ring: no ambush at the arrival (src/campgate.js)
   C.ships.push(u); C.by[u.id] = u;
   return u;
 }
@@ -1259,6 +1273,7 @@ function campTick(C, dt) {
   campDogPair(C); // the fighters and the raiders pair off, one on one (src/campdogfight.js)
   campFightPace(C); // a small ship near a foe flies and fires at the fight pace (card space-game-slower-fights)
   if (typeof campWingGuardStep === 'function') campWingGuardStep(C); // a squad guarding a ship that is lost or safe goes back to the cruiser, and says so (src/campwing.js)
+  if (typeof campGateTick === 'function') campGateTick(C, dt); // the quiet rings: the first words, the key that does nothing, the hostiles in a ring flying out (src/campgate.js)
   C.ships.forEach(u => { if (u.hp > 0 && u.kind !== 'carrier' && !u.cockpit) campAI(C, u, dt); }); // (the fighter whose stick the player holds is flown by campCockpitStep, src/campcockpit.js)
   campBullets(C, dt);
   if (typeof campTorpedoes === 'function') campTorpedoes(C, dt); // the torpedoes fly, hit and go off (src/camptorpedo.js)
@@ -1428,11 +1443,13 @@ function campCarrier(C, dt) {
   c.rot += (inp.turn || 0) * k.turn * fx.turn * dt;
   const th = Math.max(0, Math.min(1, inp.thrust || 0)), bst = typeof campBoostStep === 'function' ? campBoostStep(C, th, dt) : { top: 1, acc: 1 }; // the boost (src/campboost.js): both are 1 unless Shift is held with thrust and the store has energy
   const f = (C.nav && C.nav.on && C.nav.fast ? (C.nav.burn || CAMP.nav.fast) : 1) * (campHas(C, 'overdrive') ? CAMP.tech.overdrive.speed : 1); // the map's Fast: a burn, while the autopilot flies (campNavGo: N.burn, from campNavBurn)
-  c.vx += Math.cos(c.rot) * k.accel * fx.accel * f * bst.acc * th * dt; c.vy += Math.sin(c.rot) * k.accel * fx.accel * f * bst.acc * th * dt;
+  const fQ = C.gates && C.gates.length && campQuiet(C, c) ? 1 : f; // in a gate's ring no fast drive burns: the Fast burn and overdrive are plain thrust (src/campgate.js)
+  c.vx += Math.cos(c.rot) * k.accel * fx.accel * fQ * bst.acc * th * dt; c.vy += Math.sin(c.rot) * k.accel * fx.accel * fQ * bst.acc * th * dt;
   const keep = Math.pow(inp.brake ? k.brakeDrag : k.drag, dt); c.vx *= keep; c.vy *= keep;
-  const top = k.speed * fx.speed * f * bst.top, sp = Math.hypot(c.vx, c.vy); if (sp > top) { c.vx *= top / sp; c.vy *= top / sp; }
+  const top = k.speed * fx.speed * fQ * bst.top, sp = Math.hypot(c.vx, c.vy); if (sp > top) { c.vx *= top / sp; c.vy *= top / sp; }
   c.x += c.vx * dt; c.y += c.vy * dt;
-  if (inp.blink && campHas(C, 'blink') && C.t - C.blinkAt >= campBlinkCooldown(C)) { C.blinkAt = C.t; c.x += Math.cos(c.rot) * CAMP.tech.blink.dist; c.y += Math.sin(c.rot) * CAMP.tech.blink.dist; C.events.push({ type: 'blink', x: c.x, y: c.y }); }
+  if (inp.blink && campHas(C, 'blink') && !(C.gates && C.gates.length && campQuiet(C, c)) && C.t - C.blinkAt >= campBlinkCooldown(C)) { // (no blink in a gate's ring: src/campgate.js)
+    C.blinkAt = C.t; c.x += Math.cos(c.rot) * CAMP.tech.blink.dist; c.y += Math.sin(c.rot) * CAMP.tech.blink.dist; C.events.push({ type: 'blink', x: c.x, y: c.y }); }
   inp.blink = false;
   campTurrets(C);
 }
@@ -1470,6 +1487,7 @@ function campTurrets(C) {
   const c = C.carrier, k = CAMP.carrier, beam = campHas(C, 'beam'), reach = campReach(C), dmg = k.pd * (beam ? CAMP.tech.beam.damage : 1) * (C.turretMul || 1), al = campFoes(C); // turretMul: the heavier turret of a looted cache (src/campanomaly.js)
   campTurretPlace(C);
   C.turrets.forEach((tu, i) => {
+    if (C.gates && C.gates.length && campQuiet(C, tu)) { tu.target = ''; tu.rock = ''; return; } // in a gate's ring the turrets are quiet (src/campgate.js)
     let best = null, bd = reach; al.forEach(u => { const d = campDist(u, tu) - u.r; if (d <= bd) { bd = d; best = u; } });
     if (C.torpedoes && C.torpedoes.length) { const tp = campTorpedoPick(C, tu, reach); if (tp && (!best || tp.d <= bd + CAMP.torpedo.torp.bias)) best = tp.t; } // a torpedo in reach is shot before an alien that is nearer by less than torp.bias (src/camptorpedo.js)
     tu.target = best ? best.id : ''; if (best) tu.aim = campLead(C, tu, best);
@@ -1506,6 +1524,7 @@ function campBeamState(C) {
 const k_laser_turret = C => CAMP.laser.turret * (campHas(C, 'beam') ? CAMP.tech.beam.damage : 1); // what a turret shot does to a rock (the beam tech cuts faster too)
 const campDrift = 0.3; // a shot keeps this share of its shooter's own speed (campLead reads it too)
 function campBullet(C, from, rot, speed, dmg, lifeMs, team, ahead, extra) {
+  if (C.gates && C.gates.length && campQuiet(C, from)) return { dead: true, quiet: true, x: from.x, y: from.y, vx: 0, vy: 0, dmg: 0, life: 0, team, from: from.id, rot }; // inside a gate's ring nothing fires (src/campgate.js): the shot is not made
   const b = Object.assign({ x: from.x + Math.cos(rot) * (ahead || 0), y: from.y + Math.sin(rot) * (ahead || 0), vx: Math.cos(rot) * speed + (from.vx || 0) * campDrift, vy: Math.sin(rot) * speed + (from.vy || 0) * campDrift, dmg, life: lifeMs, team, from: from.id, rot }, extra || {});
   C.bullets.push(b); return b;
 }
@@ -1670,12 +1689,13 @@ function campAlienAI(C, u, dt) {
   if (u.goal === 'relic' && C.relic && C.L.relic) return campRelicAlien(C, u, dt); // a wave sent at the relic holds the ring (below)
   if (u.hitBy && u.distractedUntil > C.t) { const h = C.by[u.hitBy]; if (h && h.hp > 0) tgt = h; }
   if (!tgt && u.goal && u.goal.indexOf('convoy:') === 0) { const f = C.by['freighter-' + u.goal.slice(7)]; if (f && f.hp > 0) tgt = f; }
-  if (!tgt) { const near = campDogFoe(C, u, campNearest(C.ships.filter(s => s.team === 'earth' && s.hp > 0), u, def.engage * 0.7)); if (near) { tgt = near; if (near !== C.carrier) u.lost = false; } } // one of your other ships in reach: it is on that ship (the carrier is the leash's: campPursuit)
+  if (!tgt) { const near = campDogFoe(C, u, campNearest(C.ships.filter(s => s.team === 'earth' && s.hp > 0 && !campGateHides(C, s)), u, def.engage * 0.7)); if (near) { tgt = near; if (near !== C.carrier) u.lost = false; } } // one of your other ships in reach: it is on that ship (the carrier is the leash's: campPursuit)
   if (u.focus === 'carrier' && C.carrier && C.carrier.hp > 0) tgt = C.carrier; // a group a mission calls (a wave row's or a hunt's `focus`; card space-game-chunk16-22-fighter-gap, Troy: yes) goes for the cruiser itself: a ship of yours that flies past it, or hits it, does not draw it away (a flown fighter used to drag the called groups off the cruiser in 2.2)
   if (campPursuit(C, u, tgt)) { // it has lost you: it goes back to its post (a guard) or settles where it is and guards (the rest), and an Earth wave goes on to Earth
     if (!C.earth) { // no Earth here: a guard goes back to its post and holds there again; the rest come to rest where they are, out of it until the carrier comes within the leash again (campPursuit clears it)
       if (u.post && campDist(u, u.post) > 90) { campSeek(u, u.post.x, u.post.y, dt); return; }
       if (u.post) { u.hold = true; u.lost = false; return; }
+      const gn = campGateNear(C, u, CAMP.gate.breakOff); if (gn) { const a = Math.atan2(u.y - gn.y, u.x - gn.x); campSeek(u, u.x + Math.cos(a) * 600, u.y + Math.sin(a) * 600, dt); return; } // it broke off at a gate's ring: it turns away from it, it does not sit at the edge (src/campgate.js)
       const keep = Math.pow(0.4, dt); u.vx *= keep; u.vy *= keep; u.x += u.vx * dt; u.y += u.vy * dt; return;
     }
     tgt = null; // Earth is its goal as it was
@@ -1757,7 +1777,8 @@ function campHunt(C, sec) {
 // pursuit: an alien that was on the carrier (it targeted it within the leash) and has been beyond the leash for loseAfter ms has lost it. Returns true while it has. A burn does it (every top speed is under the burn's,
 // and the aliens' are all over the carrier's regular speed, so at regular speed nothing is lost); an alien that has never been near (it is coming from afar) is not lost, it has nothing to lose.
 function campPursuit(C, u, tgt) {
-  const K = CAMP.alien.pursuit, car = C.carrier; if (!K || !car || car.hp <= 0 || (tgt && tgt !== car)) return false; // an alien fighting something else (a convoy, the ship that hit it, one of your ships in reach) is not chasing the carrier
+  const K = CAMP.alien.pursuit, car = C.carrier; if (!K || !car || car.hp <= 0 || (tgt && tgt !== car)) return false;
+  if (C.gates && C.gates.length && campQuiet(C, car) && (tgt === car || (!tgt && !C.earth))) { if (!u.lost) u.lostN = (u.lostN || 0) + 1; u.lost = true; u.seenAt = null; return true; } // the cruiser is in a gate's ring: a hostile that was after it has lost it, and breaks off (src/campgate.js); it hunts again when the cruiser leaves the ring (the leash rule below) // an alien fighting something else (a convoy, the ship that hit it, one of your ships in reach) is not chasing the carrier
   const d = campDist(u, car), onCar = tgt === car || (!tgt && !C.earth), leash = ((u.def && u.def.range) || 520) * K.leashOf; // with no Earth in the level an alien with nothing near comes for the carrier
   if (onCar && d <= leash) { u.seenAt = C.t; u.lost = false; return false; } // on the carrier and within the leash
   if (u.lost) return true;
@@ -1866,6 +1887,7 @@ function campBullets(C, dt) {
     if (b.dead) return;
     const px = b.x, py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt * 1000;
     if (b.life <= 0) { b.dead = true; return; }
+    if (C.gates && C.gates.length && campQuietCross(C, px, py, b.x, b.y)) { b.dead = true; campGateSpark(C, b.x, b.y); return; } // a shot from outside dies at the ring (src/campgate.js)
     const targets = b.team === 'earth' || b.team === 'neutral' ? al : el;
     for (const u of targets) {
       if (u.hp <= 0) continue;
@@ -1894,6 +1916,7 @@ function campMissileTarget(C, from) { // the mothership if it is in reach, else 
 }
 function campFire(C, tg) { // one missile out of the tube: the magazine is a missile less, the launcher cycles (it leaves the ship he flies: the cruiser, or the fighter whose stick he holds, card space-game-fly-fighter-l4)
   const k = CAMP.missile, c = campEye(C);
+  if (C.gates && C.gates.length && campQuiet(C, c)) { campGateNo(C); return null; } // nothing fires in a gate's ring, a missile either (src/campgate.js)
   (C.keysUsed || (C.keysUsed = {})).missile = true; // a missile has been fired: the key row's teaching chip for Z goes quiet (src/campteach.js, card space-game-b10-c8-teach-z)
   C.missiles--; C.nextRocket = C.t + k.delay; // (the magazine does not fill itself any more: at 0 the ship builds one for ore, R builds the rack; src/campmissilebuild.js)
   const m = { id: 'missile-' + (++C.rocketId), x: c.x + Math.cos(c.rot) * c.r, y: c.y + Math.sin(c.rot) * c.r, rot: c.rot, sp: k.launch, vx: 0, vy: 0, life: k.life, target: tg ? tg.id : '' };
@@ -1915,6 +1938,7 @@ function campMissiles(C, dt) {
     if (tg) m.rot = campRot(m.rot, Math.atan2(tg.y - m.y, tg.x - m.x), k.turn * dt);
     m.sp = Math.min(k.speed, m.sp + k.accel * dt); m.vx = Math.cos(m.rot) * m.sp; m.vy = Math.sin(m.rot) * m.sp;
     const px = m.x, py = m.y; m.x += m.vx * dt; m.y += m.vy * dt;
+    if (C.gates && C.gates.length && campQuietCross(C, px, py, m.x, m.y)) { m.dead = true; campGateSpark(C, m.x, m.y); C.events.push({ type: 'mfizzle', x: m.x, y: m.y, id: m.id }); return; } // its fuze fails at the ring (src/campgate.js)
     const hit = C.ships.find(u => u.team === 'alien' && u.hp > 0 && (campBig(u) || u.id === m.target) && campSegHit(px, py, m.x, m.y, u.x, u.y, u.r + k.fuze)) || (C.torpedoes && C.torpedoes.length ? campTorpedoFuze(C, px, py, m) : null); // a torpedo sets the fuze off too
     if (hit) { // it goes off: everything near it is hurt, a big ship most
       m.dead = true; C.events.push({ type: 'mboom', x: m.x, y: m.y, r: k.blast });
