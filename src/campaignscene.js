@@ -102,6 +102,7 @@ class Campaign extends Phaser.Scene {
     this.beamG = this.add.graphics().setDepth(3.5); // the cracks and the beams
     this.csp = this.camp.caches.map(k => (typeof campWorldCacheImage === 'function' && campWorldCacheImage(this, k)) || this.add.image(k.x, k.y, 'pod').setScale(1.8).setDepth(3).setTint(0xffd37a)); // resource caches (level 2): gold pods that go when collected (the world look: a gold diamond in a thin gold ring, src/campworldobjects.js)
     this.anomG = this.add.graphics().setDepth(1.5); // the haze of the anomalies and the decloaked caches (src/campanomalydraw.js)
+    this.gateG = this.add.graphics().setDepth(1.4); // the ancient gates' rings and their quiet (src/campgatedraw.js)
     this.squadG = this.add.graphics().setDepth(4.5); // the square marks on the fighters of a squad in focus (cards space-game-fighter-squads, space-game-friendly-display)
     this.relicG = this.add.graphics().setDepth(2); // the relic's ring (level 2), and how far the hold has got
     this.cachel = this.camp.caches.map(k => label(this, k.x, k.y + 34, uiText('camp.nav.cachelabel'), '#ffd37a', 12)); // a word under each cache: gold pods were easy to miss (docs/night/graphics.md finding 3)
@@ -654,6 +655,7 @@ class Campaign extends Phaser.Scene {
     if (bg && this.beams) { this.beams = this.beams.filter(b => b.until > performance.now()); this.beams.forEach(b => { // a beam: a soft wide line, a bright core, a hot spot where it lands. The same for a rock and an alien
       if (typeof campWorldBeamDraw === 'function' && typeof campWorldOn === 'function' && campWorldOn()) return campWorldBeamDraw(bg, b, campWorldZoom(this)); // the world look: one thin line and a dot, pale blue at a rock, mint at an alien (src/campworldobjects.js)
       bg.lineStyle(7, 0x7fe9ff, 0.22).lineBetween(b.x, b.y, b.tx, b.ty); bg.lineStyle(2.5, 0xe8fbff, 0.95).lineBetween(b.x, b.y, b.tx, b.ty); bg.fillStyle(0xbff6ff, 0.8).fillCircle(b.tx, b.ty, 5); }); }
+    if (this.gateG && typeof campGateDraw === 'function') { this.gateG.clear(); campGateDraw(this.gateG, C, this.cameras.main.worldView, performance.now()); } // the gates' rings (src/campgatedraw.js)
     if (this.anomG && typeof campAnomDraw === 'function') { this.anomG.clear(); if (typeof campWorldAnomDraw === 'function' && typeof campWorldOn === 'function' && campWorldOn()) campWorldAnomDraw(this.anomG, C, this.cameras.main.worldView, performance.now(), campWorldZoom(this)); else campAnomDraw(this.anomG, C, this.cameras.main.worldView, performance.now()); } // the world look: a white dashed ring and an empty diamond, a gold cache once found
     const rg = this.relicG, R = C.relic, L = C.L;
     rg.clear();

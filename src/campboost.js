@@ -9,7 +9,7 @@
 const campBoostNew = () => ({ en: CAMP.boost.max, locked: false, on: false, until: 0, top: 1, th: 0, flare: 0, fx: 0 });
 function campBoostStep(C, th, dt) {
   const B = CAMP.boost, S = C.boost || (C.boost = campBoostNew());
-  const want = !!B.on && !!C.input.boost && th > 0 && !(C.nav && C.nav.on); // the autopilot's own burn is not the boost
+  const want = !!B.on && !!C.input.boost && th > 0 && !(C.nav && C.nav.on) && !(C.gates && C.gates.length && campQuiet(C, C.carrier)); // the autopilot's own burn is not the boost; nor is a boost in a gate's ring (src/campgate.js)
   const ok = want && !S.locked && S.en > 0;
   S.on = ok;
   if (ok) {
