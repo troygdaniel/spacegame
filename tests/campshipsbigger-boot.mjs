@@ -13,7 +13,7 @@ const OUT = process.env.SHIPS_SHOTS || join(homedir(), 'dev/spacegame-night/shot
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
 const snap = async (t, name) => { for (let i = 0; i < 2; i++) { const r = await t.send('Page.captureScreenshot', { format: 'png' }, { retry: true }); if (i) writeFileSync(join(OUT, 'ships-' + name + '.png'), Buffer.from(r.data, 'base64')); await t.run(60); } };
-const t = await launch('?campaign=1&shiplook=1', ROOT); // the new ship look is the game's look (card space-game-ship-look-default-on): the boot helper would add shiplook=0 (today\'s pictures) to an address that does not name it
+const t = await launch('?campaign=1&shiplook=1&look3d=0', ROOT); // ?look3d=0: the 3D look is ON with no address (card space-game-chatter-look3d-default-on) and this test is of the flat sizes; the new ship look is the game's look (card space-game-ship-look-default-on): the boot helper would add shiplook=0 (today\'s pictures) to an address that does not name it
 try {
   const SC = `game.scene.getScene('Campaign')`, j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`));
   await t.waitFor(`!!(window.game && game.scene.isActive('Campaign'))`, 15000, 'the Campaign scene'); await t.clock(); await t.run(700);
