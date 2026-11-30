@@ -7,7 +7,7 @@
 //   C2 the deck: all three pilots are recalled, land (a ghost carries each round astern onto its berth, the Sloop shows them parked), and launched again off the bow (they appear at the third berth, 10.8 px ahead of her middle, small and growing as they climb)
 //   D  the picture is saved (L3D_SHOTS, default ~/dev/spacegame-night/shots/look3d-*.png), never into the repository
 //   E  the cost: the milliseconds a frame of the game's step costs with the look on and off (same mission, same seconds), and the look's own paint cost a frame; printed, and held under a generous bound (the paint under 6 ms on this machine: four canvases)
-//   F  the same page WITHOUT the address has none of it: no canvas, today's flat pictures, the sim's own mouth and turret places
+//   F  the same page with ?look3d=0 has none of it: no canvas, today's flat pictures, the sim's own mouth and turret places; F2 with no address the look and the chatter are ON (card space-game-chatter-look3d-default-on)
 //   G  the game logged no error in either                                                   node tests/look3d-boot.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -118,11 +118,17 @@ errors = errors.concat(await run('?look3d=1', async ({ t, j, key, down, up, shot
   check('the paint of the four canvases costs under 6 ms a frame here (and the look adds under 8 ms to a step)', cost.paint < 6 && cost.on - cost.off < 8, JSON.stringify(cost));
   writeFileSync(join(OUT, 'look3d-cost.json'), JSON.stringify(cost, null, 1));
 }));
-// ---- without the address
-errors = errors.concat(await run('', async ({ t, j }) => {
-  console.log('F  without the address');
+// ---- the look turned off: ?look3d=0 (the look is ON with no address since card space-game-chatter-look3d-default-on)
+errors = errors.concat(await run('?look3d=0', async ({ t, j }) => {
+  console.log('F  with ?look3d=0');
   const f = await j(`(() => { const s = ${S}, C = s.camp; return { on: look3dOn(), canvases: s._l3 ? Object.keys(s._l3.cv).length : 0, tex: C.ships.filter(u => u.team === 'earth').map(u => s.sp[u.id].texture.key), mouth: CAMP.bay.mouth.join(), turret: C.turrets.map(t => Math.round(Math.hypot(t.x - C.carrier.x, t.y - C.carrier.y))).join(), bayG: !!s.bayG }; })()`);
-  check('no address: no canvas, every ship of his is today\'s flat look, the mouth and the turret places are the table\'s', f.on === false && f.canvases === 0 && f.tex.every(k => /^look-/.test(k) || k === 'carrier' || k === 'fighter') && f.mouth === '9,20' && !f.tex.some(k => /^l3d/.test(k)), JSON.stringify(f));
+  check('?look3d=0: no canvas, every ship of his is today\'s flat look, the mouth and the turret places are the table\'s', f.on === false && f.canvases === 0 && f.tex.every(k => /^look-/.test(k) || k === 'carrier' || k === 'fighter') && f.mouth === '9,20' && !f.tex.some(k => /^l3d/.test(k)), JSON.stringify(f));
+}));
+// ---- no address: the look is the game's own (ON in the table)
+errors = errors.concat(await run('', async ({ t, j }) => {
+  console.log('F2 without the address');
+  const f = await j(`(() => { const s = ${S}; return { on: look3dOn(), canvases: s._l3 ? Object.keys(s._l3.cv).length : 0, chatter: chatxOn() }; })()`);
+  check('no address: the 3D look is ON (the table\'s switch) and his ships have canvases of their own; the chatter is ON too', f.on === true && f.canvases >= 1 && f.chatter === true, JSON.stringify(f));
 }));
 console.log('G  errors');
 check('the game logged no error in either page', errors.length === 0, errors.slice(0, 4).join(' | '));
