@@ -20,7 +20,7 @@ const CAMPMAP = {
   crowdZ: 0.6,                              // under this zoom a place's name that cannot be put clear of the others is not drawn (the whole system: the inner planets are a few pixels apart)
   minExtent: 3000,                          // px of space: never zoom in closer than this across (a level with only one place in it)
   km: 10,                                   // px of space in a km (the ship computer's "the mothership is N km away" says px / 10)
-  color: { star: 0xffe29a, earth: 0x4aa3ff, place: 0xb9a37a, cache: 0xffd37a, relic: 0x7fe9ff, alien: 0xff4d6d, mother: 0xff4dff, tower: 0xff9a3a, convoy: 0xffb454, carrier: 0xffffff, wing: 0x6dff9c, anomaly: 0xc58cff, rock: 0x8c8c8c, pickup: 0xffd37a, pirate: 0xe8d24a, patrol: 0x5fd8c0, miner: 0xc9d4e8, torpedo: 0xffe08a }
+  color: { star: 0xffe29a, earth: 0x4aa3ff, place: 0xb9a37a, cache: 0xffd37a, relic: 0x7fe9ff, alien: 0xff4d6d, mother: 0xff4dff, tower: 0xff9a3a, convoy: 0xffb454, carrier: 0xffffff, wing: 0x6dff9c, anomaly: 0xc58cff, rock: 0x8c8c8c, pickup: 0xffd37a, pirate: 0xe8d24a, patrol: 0x5fd8c0, miner: 0xc9d4e8, torpedo: 0xffe08a, gate: 0x9fd8d0 }
 };
 
 // the frame the open map is drawn in: its own (mp.F: the page HUD's card, src/campmappanel.js, or the glass panel's), else the table's
@@ -121,10 +121,11 @@ const campMapWholeZ = (base, whole) => whole && whole.s > 0 && base && base.s > 
 const campMapZMin = (base, whole, floor) => Math.min(floor == null ? 1 : floor, campMapWholeZ(base, whole));
 const campMapPoint = (fit, frame, x, y) => ({ x: frame.x + frame.w / 2 + (x - fit.cx) * fit.s, y: frame.y + frame.h / 2 + (y - fit.cy) * fit.s });
 
-const CAMPMAP_RANK = { lane: 0, place: 0, objective: 0, relic: 1, anomaly: 2, cache: 2, scan: 2, rock: 2, pickup: 2, tower: 3, convoy: 4, patrol: 4, miner: 4, pirate: 5, alien: 5, scout: 5, scout: 5, tboat: 5, wing: 6, rival: 7, mother: 7, torpedo: 7, carrier: 8 }; // drawn in this order: the carrier on top
+const CAMPMAP_RANK = { lane: 0, place: 0, objective: 0, gate: 1, relic: 1, anomaly: 2, cache: 2, scan: 2, rock: 2, pickup: 2, tower: 3, convoy: 4, patrol: 4, miner: 4, pirate: 5, alien: 5, scout: 5, scout: 5, tboat: 5, wing: 6, rival: 7, mother: 7, torpedo: 7, carrier: 8 }; // drawn in this order: the carrier on top
 function campMapMarks(C, whole, rings) { // whole: the far places too (the whole system); else only the level's own area; rings: the squads in focus (src/campwing.js campSquadsShown), whose fighters' marks carry the squad
   const L = (C.L || CAMP.levels[C.level]), pl = campPlaces(C.level), c = CAMPMAP.color, out = [];
   Object.keys(pl).forEach(id => { const p = pl[id]; if (p.hidden || (p.far && !whole && !campMapUsed(L, id))) return; out.push({ type: 'place', id, x: p.x, y: p.y, r: p.r || 60, name: String(p.name) + (p.base ? ' / ' + p.base : ''), color: p.kind === 'star' ? c.star : id === 'earth' ? c.earth : c.place, outpost: !!(L && L.outposts && L.outposts[id]) }); }); // outpost: a friendly station (the map draws a mark on it)
+  if (typeof campGateMarks === 'function') campGateMarks(C).forEach(m => out.push(Object.assign({ color: c.gate }, m))); // the ancient gates and their quiet rings (src/campgate.js)
   (C.caches || []).forEach(k => { if (!k.got) out.push({ type: 'cache', x: k.x, y: k.y, color: c.cache }); });
   if (typeof campRouteMarks === 'function') campRouteMarks(C).forEach(m => out.push(m)); // the lanes of a fork in the road (src/camproute.js)
   if (L.place && pl[L.place]) out.push({ type: 'objective', x: pl[L.place].x, y: pl[L.place].y, r: (pl[L.place].r || 60) + 260, color: c.relic }); // the mission's place: a ring round it, the objective
@@ -153,7 +154,7 @@ function campMapMarks(C, whole, rings) { // whole: the far places too (the whole
 function campMapLegend(C, marks) {
   marks = marks || campMapMarks(C);
   const n = t => marks.filter(m => m.type === t).length, c = CAMPMAP.color;
-  const rows = [['carrier', c.carrier, 0], ['wing', c.wing, 1], ['convoy', c.convoy, 1], ['alien', c.alien, 1], ['scout', c.alien, 1], ['pirate', c.pirate, 1], ['tboat', c.pirate, 1], ['torpedo', c.torpedo, 1], ['patrol', c.patrol, 1], ['miner', c.miner, 1], ['mother', c.mother, 0], ['rival', c.pirate, 0], ['tower', c.tower, 1], ['cache', c.cache, 1], ['anomaly', c.anomaly, 1], ['relic', c.relic, 0]];
+  const rows = [['carrier', c.carrier, 0], ['wing', c.wing, 1], ['convoy', c.convoy, 1], ['alien', c.alien, 1], ['scout', c.alien, 1], ['pirate', c.pirate, 1], ['tboat', c.pirate, 1], ['torpedo', c.torpedo, 1], ['patrol', c.patrol, 1], ['miner', c.miner, 1], ['mother', c.mother, 0], ['rival', c.pirate, 0], ['tower', c.tower, 1], ['cache', c.cache, 1], ['anomaly', c.anomaly, 1], ['gate', c.gate, 0], ['relic', c.relic, 0]];
   const out = rows.filter(r => n(r[0]) > 0).map(r => ({ type: r[0], color: r[1], text: uiText('camp.map.' + (r[0] === 'scout' ? 'scouted' : r[0]), { n: r[0] === 'scout' ? marks.filter(m => m.type === 'scout').reduce((a, m) => a + m.n, 0) : n(r[0]) }) })), at = out.findIndex(r => r.type === 'wing'); // (a scouted wave's row counts the ships of the waves revealed, not the marks)
   const sq = CAMP.wing.squads.filter(k => marks.some(m => m.squad === k)).map(k => ({ type: k, color: CAMP.wing.squadColor[k], text: uiText('camp.map.' + k, { n: marks.filter(m => m.squad === k).length }) })); // the squads in focus that have ships out, under the wing's row (their ring on the map: only a squad in focus has a coloured mark, so only it has a row)
   if (at >= 0) out.splice(at + 1, 0, ...sq); else out.push(...sq);
