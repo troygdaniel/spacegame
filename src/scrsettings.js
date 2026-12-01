@@ -97,7 +97,9 @@ function scrSetContent() {
   const rows = [
     { label: uiText('scr.sett.c.pack'), items: [scrSP(uiText(modded ? 'scr.sett.c.modded' : 'scr.sett.c.core'), { on: true }), packs.length ? scrST(packs.join(', '), { cls: 'sm' }) : null, n ? scrST(uiText(n === 1 ? 'scr.sett.c.one' : 'scr.sett.c.many', { n }), { cls: 'sm', amber: true }) : { t: 'ok', text: uiText('scr.sett.c.ok') }].filter(Boolean) }
   ];
+  if (n) rows.push({ items: [scrST(uiText('scr.sett.c.anyway'), { cls: 'sm', dim: true })] }); // what the old panel said first: the game started, what is listed was ignored (bug day, 1 Dec 2026: the new tab said nothing)
   errs.slice(0, SCRSET.problems).forEach(e => rows.push({ items: [scrST(typeof contentLine === 'function' ? contentLine(e) : String(e && e.message || e), { cls: 'sm', dim: true })] }));
+  if (n > SCRSET.problems) rows.push({ items: [scrST(uiText('scr.sett.c.more', { n: n - SCRSET.problems }), { cls: 'sm', dim: true })] }); // four of fourteen is shown: say so, and where the rest are
   return rows.filter(Boolean);
 }
 function scrSetReset(s) {
