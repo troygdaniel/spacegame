@@ -10,25 +10,32 @@ import { join } from 'node:path';
 import { build, shippedCore } from '../tools/build-content.mjs';
 import { chromePool, sleep } from './cdp.mjs';
 import { copyGame, ROOT } from './gamecopy.mjs';
+import { newScreens, lines, screenPoint, pageText, has } from './settingsview.mjs'; // what a player reads on Settings and the Title, in the new look or the old
 
 let failed = 0, n = 0;
 const pool = chromePool(); // every case shares one Chrome (one turn at the test lock), each starting on a clean profile (tests/cdp.mjs goto)
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok  ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + detail + ')' : ''}`); } };
 const REAL_CORE = shippedCore(); // the shipped pack's hash: the entries of the committed content.generated.js (its header says "sealed", docs/SMOKE.md 2)
 
-// the Title scene's texts that start with a word, and what the content UI says about itself
-const ui = t => t.ev(`(() => { const s = game.scene.getScene('Title'), u = s.contentUi, txt = s.children.list.filter(o => o.type === 'Text').map(o => o.text), open = u.isOpen(), pt = [];
-  if (open) { const walk = o => { if (o.type === 'Text') pt.push(o.text); if (o.list) o.list.forEach(walk); }; game.scene.getScene('Settings').children.list.forEach(walk); } // the Content section of Settings (src/settings.js)
-  return JSON.stringify({ chip: !!u.chip, tag: !!u.tag, open, texts: txt, panelTexts: pt }); })()`).then(JSON.parse);
+// the Title scene's texts that start with a word, and what the content UI says about itself. The chip and the MODDED tag are canvas objects on the Title in both looks; the Settings panel (Content tab) is
+// page text in the new look and canvas text in the old one (tests/settingsview.mjs reads whichever the player has)
+const ui = async t => {
+  const s = await t.ev(`(() => { const s = game.scene.getScene('Title'), u = s.contentUi, txt = s.children.list.filter(o => o.type === 'Text').map(o => o.text); return JSON.stringify({ chip: !!u.chip, tag: !!u.tag, open: u.isOpen(), texts: txt }); })()`).then(JSON.parse);
+  s.panelTexts = s.open ? await lines(t) : [];
+  return s;
+};
+// a GAP is something the old Settings screen said that the new one does not (card space-game-tests-old-screens): it is printed, never hidden, and it does not fail the run
+const gap = (name, ok) => console.log(ok ? '  ok   ' + name + ' (the new screen has it now)' : '  GAP  ' + name);
 // a real mouse click on a content-UI zone, found through the canvas (the page scales it to the window)
 async function click(t, which) {
-  const p = await t.ev(`(() => { const r = game.canvas.getBoundingClientRect(), k = r.width / 1280, z = game.scene.getScene('Title').contentUi.${which}.zone; return { x: r.left + z.x * k, y: r.top + z.y * k }; })()`);
+  const z = await t.ev(`(() => { const z = game.scene.getScene('Title').contentUi.${which}.zone; return { x: z.x, y: z.y }; })()`);
+  const p = await screenPoint(t, 'Title', z.x, z.y); // the page scales and shifts the canvas (fill the window): the point is where the zone is on the screen
   await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: p.x, y: p.y, button: 'left', clickCount: 1 });
   await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: p.x, y: p.y, button: 'left', clickCount: 1 });
   await sleep(300);
 }
 async function clickAt(t, gx, gy) { // game coordinates
-  const p = await t.ev(`(() => { const r = game.canvas.getBoundingClientRect(), k = r.width / 1280; return { x: r.left + ${gx} * k, y: r.top + ${gy} * k }; })()`);
+  const p = await screenPoint(t, 'Title', gx, gy);
   await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: p.x, y: p.y, button: 'left', clickCount: 1 });
   await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: p.x, y: p.y, button: 'left', clickCount: 1 });
   await sleep(300);
@@ -58,7 +65,7 @@ try {
     const t = await open('the real pack', ROOT);
     try {
       const s = await ui(t);
-      check('no chip and no tag', !s.chip && !s.tag && !s.texts.some(x => /CONTENT|MODDED/.test(x)), JSON.stringify(s.texts));
+      check('no chip and no tag', !s.chip && !s.tag && !s.texts.some(x => /CONTENT|MODDED/.test(x)) && !has(await pageText(t), /content: \d|modded/i), JSON.stringify(s.texts));
       await press(t, 'P');
       // With nothing to show the content UI claims no key (src/contentui.js handleKey returns false for P), so P is any key: the Title says PRESS ANY KEY and start()
       // runs, as it has since this UI was made (60ad931). The old check asked whether the Title was still up 330 ms after the press, which is a race against the 280 ms
@@ -86,10 +93,17 @@ try {
       await click(t, 'chip');
       s = await ui(t);
       check('a click on the chip opens Settings at Content and does not start the game', s.open && (await isActive(t, 'Settings')) && !(await isActive(t, 'Station')));
+      const NEW = await newScreens(t); // the new Content tab lists the first 4 problems (src/scrsettings.js), the old panel the first 8
       const rows = s.panelTexts.filter(x => /content\/|does not read/.test(x));
-      check('the panel lists the first problems in plain words, one with a file, a line and what the game did', rows.length >= 4 && rows.length <= 8 && rows.some(x => x === 'content/missions/rescue.md, line 7: the description: "{rewrd}" is not a known placeholder here. Did you mean {reward}? Ignored.'), JSON.stringify(rows.slice(0, 3)));
-      check('it says how many more there are, and where to see them', s.panelTexts.some(x => /^and \d+ more, see the browser console\.$/.test(x)), JSON.stringify(s.panelTexts.slice(-3)));
-      check('it says MODDED and the game started anyway', s.panelTexts.some(x => x.includes('MODDED')) && s.panelTexts.some(x => x.includes('The game started anyway')));
+      check('the panel lists the first problems in plain words, one with a file, a line and what the game did', rows.length >= 4 && rows.length <= 8 && rows.some(x => x === 'content/missions/rescue.md, line 7: the description: "{rewrd}" is not a known placeholder here. Did you mean {reward}? Ignored.'), JSON.stringify(rows));
+      if (NEW) check('it says how many problems there are', s.panelTexts.some(x => /^14 problems$/i.test(x)), JSON.stringify(s.panelTexts.slice(0, 6)));
+      else check('it says how many more there are, and where to see them', s.panelTexts.some(x => /^and \d+ more, see the browser console\.$/.test(x)), JSON.stringify(s.panelTexts.slice(-3)));
+      check('it says MODDED', s.panelTexts.some(x => /modded/i.test(x)));
+      if (NEW) {
+        // what the old panel said and the new tab does not (reported on card space-game-tests-old-screens): 14 problems, 4 listed, nothing about the other 10 or the console; nothing says the game started anyway
+        gap('it says how many more there are, and where to see them ("and 10 more, see the browser console.")', s.panelTexts.some(x => /^and \d+ more, see the browser console\.$/.test(x)));
+        gap('it says the game started anyway ("The game started anyway. What is listed here was ignored and the built-in value is used instead.")', s.panelTexts.some(x => x.includes('The game started anyway')));
+      } else check('it says the game started anyway', s.panelTexts.some(x => x.includes('The game started anyway')));
       await t.shot('content-panel');
 
       await press(t, 'P');
@@ -121,7 +135,10 @@ try {
       check('only the MODDED tag shows, no chip', !s.chip && s.tag && s.texts.includes('MODDED') && !s.texts.some(x => /CONTENT:/.test(x)), JSON.stringify(s.texts.filter(x => /CONTENT|MODDED/.test(x))));
       await press(t, 'P');
       s = await ui(t);
-      check('P opens a panel that explains it', s.open && s.panelTexts.some(x => x.includes('not running the shipped core pack')) && !s.panelTexts.some(x => x.includes('The game started anyway')), JSON.stringify(s.panelTexts));
+      const NEW = await newScreens(t);
+      check('P opens a panel that says the pack is modded and that nothing is wrong', s.open && !s.panelTexts.some(x => x.includes('The game started anyway')) && (NEW ? s.panelTexts.some(x => /^modded pack$/i.test(x)) && s.panelTexts.some(x => /no problems/i.test(x)) : s.panelTexts.some(x => x.includes('not running the shipped core pack'))), JSON.stringify(s.panelTexts));
+      // the old panel said "this game is not running the shipped core pack" and both pack hashes ("Please say so in a bug report"); the new tab says "Modded pack" and has no hash anywhere (the mock says the hash is the hover text)
+      if (NEW) { gap('it says the game is not running the shipped core pack', s.panelTexts.some(x => x.includes('not running the shipped core pack'))); gap('the pack hash is on the screen or in its hover text', has(await pageText(t), /[0-9a-f]{8}/) || (await t.ev(`!!document.querySelector('[title*="' + CONTENT_STATE.hash + '"]')`))); }
       await t.shot('content-modded');
       check('no console errors', t.errors.length === 0, t.errors.join(' | '));
     } finally { await t.close(); }

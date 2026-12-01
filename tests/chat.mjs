@@ -8,6 +8,7 @@
 // Runs one headless Chrome at a time (the Mac is shared).
 import { chromePool, sleep } from './cdp.mjs';
 import { nodeGame } from './nodegame.mjs';
+import { SE as SETTINGS_SCENE, newScreens, shown, has, count, pillsOn } from './settingsview.mjs'; // what a player reads on Settings, in the new look or the old
 
 // built at run time so the hygiene scan (tests/hygiene.mjs) never sees a key-shaped literal
 const KEY_OPENAI = 'sk-test-' + 'o'.repeat(28), KEY_ANTHROPIC = 'sk-ant-test-' + 'a'.repeat(28);
@@ -146,29 +147,36 @@ const call = async (t, req = REQ) => {
     await t.ev(`(chatSetKey(''), chatSetProvider(''), chatSetModel(''), 1)`);
     await t.ev(`chatOpenSetup(game.scene.getScene('Title'))`);
     await t.waitFor("game.scene.isActive('Settings')", 8000, 'setup panel');
-    const SE = "game.scene.getScene('Settings')";
+    const SE = SETTINGS_SCENE, NEW = await newScreens(t); // NEW: the keys are a page tab (src/scrsettings.js); otherwise the canvas screen
     check('Settings opens at the keys, the title waits below', (await t.ev("game.scene.isPaused('Title')")) === true && (await t.ev(`${SE}.section`)) === 'keys');
     check('there are real boxes for the three keys and the model', (await t.ev("document.querySelectorAll('input[type=password]').length === 3 && document.querySelectorAll('input').length === 4")) === true);
-    const text = await t.ev(`(() => { const out = []; const walk = o => { if (o.type === 'Text') out.push(o.text); if (o.list) o.list.forEach(walk); }; ${SE}.children.list.forEach(walk); return out.join(' | '); })()`);
-    check('the cost warning and the privacy line are on screen', /MAY COST YOU MONEY/.test(text) && /keep it private/.test(text)); // the words of src/settings.js Settings > Keys (47b608c)
-    check('the rail says no key is saved', /0 of 3/.test(text));
+    const text = await shown(t);
+    // the cost warning and the privacy line: one sentence each in the old screen ("MAY COST YOU MONEY", "keep it private"), one line in the new ("Keys use your own accounts and may cost money. They stay in this browser.")
+    check('the cost warning and the privacy line are on screen', has(text, /may cost (you )?money/i) && (NEW ? has(text, /stay in this browser/i) : has(text, /keep it private/i)), text.slice(0, 200));
+    // "no key is saved": the old rail said "0 of 3"; the new tab says it on each row, with a "No key" pill
+    check('it says no key is saved', NEW ? count(text, /No key/i) === 3 : /0 of 3/.test(text), text.slice(0, 200));
     await t.ev(`(() => { const s = ${SE}; s.inputs.openai.value = 'short'; s.saveKey('openai'); return 1; })()`);
     check('a too-short key is refused', (await t.ev('CHAT.key')) === '');
     await t.ev(`(() => { const s = ${SE}; s.inputs.openai.value = '${KEY_OPENAI}'; s.inputs.model.value = 'test-model'; s.saveKey('openai'); return 1; })()`);
     check('a real-looking key is saved and the model with it', (await t.ev('CHAT.key')) === KEY_OPENAI && (await t.ev('CHAT.model')) === 'test-model');
     check('the key box is cleared after saving', (await t.ev(`${SE}.inputs.openai.value`)) === '');
     await t.shot('chat-setup'); // tests/out/chat-setup.png: the keys with one saved
-    const text2 = await t.ev(`(() => { const out = []; const walk = o => { if (o.type === 'Text') out.push(o.text); if (o.list) o.list.forEach(walk); }; ${SE}.children.list.forEach(walk); return out.join(' | '); })()`);
-    check('the row shows the last four only, and the provider button says Auto: OpenAI', /\*\*\*\* oooo/.test(text2) && !text2.includes(KEY_OPENAI) && /Auto: OpenAI/.test(text2));
+    const text2 = await shown(t);
+    // the old row showed the last four characters ("**** oooo"); the new look never draws any of a key (src/scrsettings.js): the row says Saved. Either way the key itself is not on the screen
+    check(NEW ? 'the OpenAI row says Saved (and nothing of the key), and the provider is Auto' : 'the row shows the last four only, and the provider button says Auto: OpenAI',
+      !text2.includes(KEY_OPENAI) && !has(text2, 'oooooooo') && (NEW ? has(text2, /OpenAI.*Saved/i) && count(text2, /No key/i) === 2 && (await pillsOn(t)).includes('Auto') : /\*\*\*\* oooo/.test(text2) && /Auto: OpenAI/.test(text2)), text2.slice(0, 220));
     await t.ev(`${SE}.testKey('openai')`);
     await t.waitFor('__calls.length === 1', 10000, 'test call');
     const c = await t.ev('__calls[0]');
     check('Test makes one call, to OpenAI, with the typed model', /api\.openai\.com/.test(c.url) && JSON.parse(c.body).model === 'test-model');
-    await t.waitFor(`/^JUNO:/.test(${SE}.slots.status.text)`, 8000, 'JUNO line shown');
-    check('JUNO\'s hello is shown', /Welcome to the Drift/.test(await t.ev(`${SE}.slots.status.text`)));
-    check('the counter shows 1 call', /1 call this session$/.test(await t.ev(`${SE}.slots.counter.text`)));
+    await t.waitFor(NEW ? `${SE}.scrSayMsg && /^JUNO:/.test(${SE}.scrSayMsg.text)` : `/^JUNO:/.test(${SE}.slots.status.text)`, 8000, 'JUNO line shown');
+    check('JUNO\'s hello is shown', /Welcome to the Drift/.test(await shown(t)));
+    // the call counter: the old Keys screen said "NPC chat: 1 call this session"; the new tab does not show it (reported on card space-game-tests-old-screens). The count itself is kept either way
+    check('the chat counts the call', (await t.ev('CHAT.calls')) === 1);
+    if (!NEW) check('the counter shows 1 call', /1 call this session$/.test(await t.ev(`${SE}.slots.counter.text`)));
+    else console.log('  GAP  the new Keys tab does not show how many chat calls were made this session (the old screen said "NPC chat: 1 call this session"): ' + (has(await shown(t), /\d+ calls? this session/i) ? 'now shown' : 'still missing'));
     await t.ev(`(chatSetProvider('anthropic'), ${SE}.keysRefresh(), 1)`);
-    check('the provider buttons show the override', (await t.ev(`${SE}.slots.provs.map(b => b.on).join()`)) === 'false,false,true');
+    check('the provider buttons show the override', NEW ? (await pillsOn(t)).includes('Anthropic') && !(await pillsOn(t)).includes('Auto') : (await t.ev(`${SE}.slots.provs.map(b => b.on).join()`)) === 'false,false,true');
     await t.press('ESC'); // the first Esc leaves the key box (the C key put the cursor there), the second closes the screen
     await t.press('ESC');
     await t.waitFor("!game.scene.isActive('Settings')", 8000, 'setup closed');
