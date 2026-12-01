@@ -17,5 +17,7 @@ The words of taking a pilot's stick (card space-game-fly-fighter-l1; Troy, 26 No
 | camp.corner.backon | Back on the cruiser. |
 | camp.corner.pod | {name} ejected. Back in {s} s. |
 | camp.corner.podwait | Your pilot is mending: {s} s. |
+| camp.no.there | The cruiser is already beside you, pilot. |
+| camp.no.nopilot | No fighter is out to fly, pilot. |
 | scr.keys.r.cockpit | Pilot's stick: take, give back |
 | camp.nudge.cockpit | {keycockpit} flies a pilot's fighter. {keycockpit} again hands it back. |
