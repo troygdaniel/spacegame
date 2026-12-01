@@ -78,7 +78,7 @@ function campNewCard(s, model, veil) {
 class Campaign extends Phaser.Scene {
   constructor() { super('Campaign'); }
   init(d) { // d: { level, techs (instead of the saved ones: the address's), via, seed, god }
-    d = d || {}; this.d0 = d; this.walkin = d.walkin === true; this.warped = !!d.warped; // the start's own data, for the warp cinematic to hand back (src/campwarp.js)
+    d = d || {}; this.d0 = d; this.warped = !!d.warped; this.walkin = d.walkin === true; // the start's own data, for the warp cinematic to hand back (src/campwarp.js)
     this._wl = []; this.placeLabels = []; // the scene instance is reused by a Retry: the last mission's world labels and place names (destroyed Texts) do not stay on it (bug day, 1 Dec 2026)
     this.level = d.level || 1; this.via = d.via || 'menu'; this.opts = { seed: d.seed, god: !!d.god, via: this.via };
     this.P = campProgressLoad(); if (Array.isArray(d.techs)) this.P.techs = d.techs.filter(campIsTech);
