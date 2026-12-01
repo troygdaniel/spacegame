@@ -141,7 +141,11 @@ function look3dSync(scene, u, sp, F) {
   const own = look3dOn() && look3dOwn(u) && !!scene.camp;
   if (own) look3dState(scene, u).seen = scene._l3.n; // (seen in this pass: look3dSweep gives back what was not)
   if (!own) { // off or not his: the flat look's picture (his ships keep the 3D look at every zoom now: the least size, card space-game-look3d-min-size)
-    if (sp._l3) { sp._l3 = false; sp.setOrigin(0.5, 0.5); if (typeof slookSync === 'function') { sp._sl = ''; slookSync(scene, u, sp, F); } } // (slookSync only chooses again when its key changes: forget it, so it does)
+    if (sp._l3) { // today's picture first (its texture, tint and scale), so the sprite is never left on the canvas the sweep gives back (bug day 1 Dec 2026: Settings > 3D look OFF in flight, with the flat-cut look off too, threw on the next frame); then the flat-cut look chooses again
+      sp._l3 = false; sp.setOrigin(0.5, 0.5);
+      if (typeof scene.texOf === 'function') { const look = (typeof campLookOf === 'function' ? campLookOf(u.kind) : null) || { scale: 1 }; sp.setTexture(scene.texOf(u.kind)); if (look.tint && sp.setTint) sp.setTint(look.tint); else if (sp.clearTint) sp.clearTint(); sp.setScale(look.scale * (sp._k > 1 ? sp._k : 1)); }
+      if (typeof slookSync === 'function') { sp._sl = ''; slookSync(scene, u, sp, F); } // (slookSync only chooses again when its key changes: forget it, so it does)
+    }
     return;
   }
   const C = scene.camp, S = scene._l3, kind = u.kind, key = 'l3d-' + u.id, z = look3dSize(kind), cv = look3dCanvas(scene, key, z), st = S.st[u.id];
