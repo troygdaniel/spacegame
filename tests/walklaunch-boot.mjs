@@ -60,6 +60,19 @@ const errors = [];
     errors.push(...t.errors);
   } finally { await t.close(); }
 }
+{ // ---- E: through the walk-in (the retry: the launch alone, in its short form)
+  const { t, j } = await (async () => { const t = await launch('?walkin=1', ROOT); const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)); await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.clock(); await t.run(800); return { t, j }; })();
+  try {
+    console.log('E  through the walk-in: a retry plays the launch in its short form, then the flight');
+    await t.ev(`walkGo(game.scene.getScene('Title'), 'retry', { level: 1, mission: 0, techs: [] })`); await t.run(600);
+    check('the walk-in hands the screen to the launch scene (short form)', await j(`game.scene.isActive('WalkLaunch') && ${WL}.S.plan.form === 'short'`));
+    await t.run(4000);
+    check('the flight is under it (in play, no card) before the picture is gone', await j(`game.scene.isActive('Campaign') && ${CA}.mode === 'play' && !${CA}.card`));
+    await t.run(1500);
+    check('and after it the flight goes on, the walk-in scene is gone', await j(`!game.scene.isActive('WalkLaunch') && !game.scene.isActive('WalkIn') && game.scene.isActive('Campaign') && ${CA}.mode === 'play'`));
+    errors.push(...t.errors);
+  } finally { await t.close(); }
+}
 console.log('D  errors');
 check('the game logged no error', errors.length === 0, errors.slice(0, 4).join(' | '));
 console.log(bad ? `\nWALK LAUNCH BOOT FAIL: ${bad} checks failed` : '\nWALK LAUNCH BOOT PASS');

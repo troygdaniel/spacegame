@@ -5,6 +5,7 @@
 //   C  the distance is exact (a long frame cannot move the mouth): a closed form equal to summing the speed in small steps
 //   D  the clock and the skip: it ends by itself, a skip fades it off in the skip time, once, never in the grace, never when over
 //   E  the hand-over: no cut: the flight is started UNDER the picture before the picture fades, once, with the walk-in flag; a warp level starts it after; the picture is gone at the end
+//   E2 the walk-in's registration: the spine's launch scene is this one (src/walklaunch.js): it hands the screen to WalkLaunch with the long or short form and the walk's target
 //   F  the files: the pure half has no Phaser; no new words outside content; the sounds are the game's own
 // Run: node tests/walklaunch.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
@@ -93,13 +94,22 @@ console.log('E. the scene on a stand-in');
   check('the sounds are made once each, in the order of the table, and the deck control\'s lines are said (text, in the ship\'s voice once recorded)', r.sounds.slice(0, 5).join() === K.forms.long.cues.map(c => c.sfx).join() && r.said.length >= 3 && r.said[0] === 'Red Leader, you are clear to launch.', JSON.stringify([r.sounds, r.said]));
 }
 
+console.log('E2. the registration in the walk-in');
+{
+  const r = J(`(() => { const sc = WALKIN.scenes.launch, calls = [], h = { handOff: (k, d) => calls.push([k, d]) };
+    const w1 = walkNew('start', { level: 1, mission: 0, techs: [] }), w2 = walkNew('retry', { level: 1, mission: 0, techs: ['shield'], replay: true });
+    sc.enter(w1, h); sc.enter(w2, h);
+    return { stub: !!sc.stub, id: sc.id, calls, done: sc.done(w1, h) }; })()`);
+  check('the walk\'s launch scene is the real one (not the stub) and hands the screen to WalkLaunch: the long form after a start or a win, the short form after a loss, with the walk\'s target (walkin: true) as the flight\'s data', r.id === 'launch' && !r.stub && r.calls.length === 2 && r.calls[0][0] === 'WalkLaunch' && r.calls[0][1].form === 'long' && r.calls[1][1].form === 'short' && r.calls[0][1].go.walkin === true && r.calls[1][1].go.replay === true && r.calls[1][1].go.techs.join() === 'shield', JSON.stringify(r));
+}
+
 console.log('F. the files');
 {
-  const pure = readFileSync(ROOT + '/src/walklaunch.js', 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n'), draw = readFileSync(ROOT + '/src/walklaunchdraw.js', 'utf8');
+  const pure = readFileSync(ROOT + '/src/walklaunchtime.js', 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n'), draw = readFileSync(ROOT + '/src/walklaunchdraw.js', 'utf8');
   check('the pure half has no Phaser, no page, no sound', !/Phaser|document\.|window\.|this\.add\.|sfx\(/.test(pure));
   check('the drawing has no word of its own: every text is a key of content (walkin.launch.*), the sounds are sfx() names of audio.js', !/'[A-Z][a-z]+ [a-z]+[^']*'/.test(draw.replace(/\/\/.*$/gm, '').replace(/`[^`]*`/g, '')) && /uiText\('walkin\.launch\.skip'\)/.test(draw));
   const idx = readFileSync(ROOT + '/index.html', 'utf8'), main = readFileSync(ROOT + '/src/main.js', 'utf8');
-  check('the scene is in the game\'s list and loads after the warp (its pure half first)', /WalkLaunch\]/.test(main) && idx.indexOf('src/walklaunch.js') > idx.indexOf('src/campwarp.js') && idx.indexOf('src/walklaunch.js') < idx.indexOf('src/walklaunchdraw.js'));
+  check('the scene is in the game\'s list and loads after the warp (its pure half first)', /WalkLaunch\]/.test(main) && idx.indexOf('src/walklaunchtime.js') > idx.indexOf('src/campwarp.js') && idx.indexOf('src/walklaunchtime.js') < idx.indexOf('src/walklaunchdraw.js') && idx.indexOf('src/walklaunchdraw.js') < idx.indexOf('src/walklaunch.js') && idx.indexOf('src/walkin.js') < idx.indexOf('src/walklaunch.js'));
   check('the Campaign takes the walk-in flag: straight to the flight, no story card, no briefing', /this\.walkin = d\.walkin === true/.test(readFileSync(ROOT + '/src/campaignscene.js', 'utf8')) && /if \(this\.walkin === true\) \{ this\.afterIntro\(\)/.test(readFileSync(ROOT + '/src/campaignscene.js', 'utf8')));
 }
 
