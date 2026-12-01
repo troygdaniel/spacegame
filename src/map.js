@@ -174,8 +174,8 @@ class Overlay extends Phaser.Scene {
     this.hTips = h(mapText(this, SX, 140, '', 19, '#cfefff', 470));
     h(mapText(this, SX, 330, 'MISSION', 13, '#5b7a92'));
     this.hMission = h(mapText(this, SX, 358, '', 19, '#ffd37a', 470));
-    h(mapText(this, 100, 400, 'ANYWHERE', 13, '#5b7a92'));
-    h(mapText(this, 100, 428, 'Tab   sector map\nH   this help page\nEsc   pause menu, saves, volume', 20, '#cfefff'));
+    h(mapText(this, SX, 420, 'ANYWHERE', 13, '#5b7a92')); // under MISSION in the right column: the KEYS column on the left runs down the page (twenty rows in space) and sat on top of it here
+    h(mapText(this, SX, 446, 'Tab   sector map\nH   this help page\nEsc   pause menu, saves, volume', 20, '#cfefff'));
 
     this.setMode(this.mode);
     this.btnFly.setVisible(false); this.btnFast.setVisible(false); // destFrame shows them once there is a destination
@@ -209,6 +209,7 @@ class Overlay extends Phaser.Scene {
     this.helpObjs.forEach(o => o.setVisible(!map));
     if (!map) {
       this.hKeys.setText((typeof HELP !== 'undefined' && HELP[this.from] || []).join('\n'));
+      for (let px = 20; px > 13 && this.hKeys.height > 470; px--) this.hKeys.setFontSize(px - 1); // a long list (space has twenty rows) shrinks to stay on the page: it ran off the bottom of the panel at 20 px
       this.hTips.setText(SCENE_TIPS[this.from] || '');
     }
   }
