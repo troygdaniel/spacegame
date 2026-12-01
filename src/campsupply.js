@@ -80,8 +80,17 @@ function campSupplyShot(C, K, from, id, rng, dmg) {
   campBullet(C, { x: from.x, y: from.y, vx: 0, vy: 0, id }, a, sp, dmg, (rng + 300) / sp * 1000, 'earth', 0, { pd: true });
   return true;
 }
+// the switch (CAMP.flags.supply) turned OFF in the N panel while a tender is inbound, on station or cooling: it is gone at once, its guards with it, and the call state is the idle one ("with the switch off nothing of it is in the game"; bug day, 1 Dec 2026: they stayed for good, a still ship nobody could dock at)
+function campSupplyOff(C) {
+  const S = C.supply; if (!S || S.state === 'idle') return;
+  C.ships.forEach(u => { if (u.kind === 'tender' || u.kind === 'guard') { u.hp = 0; delete C.by[u.id]; } });
+  C.ships = C.ships.filter(u => u.kind !== 'tender' && u.kind !== 'guard'); delete C.by.tender;
+  if (C.docked === 'tender') { C.docked = ''; C.events.push({ type: 'undocked', id: 'tender', forced: true }); }
+  S.state = 'idle'; S.until = 0; S.leaveAt = 0; S.cool = 0; S.why = '';
+}
 function campSupplyStep(C, dt) {
-  const K = campSupplyRow(C), S = C.supply; if (!K || !S || S.state === 'idle') return;
+  const K = campSupplyRow(C), S = C.supply; if (S && !K && S.state !== 'idle') { campSupplyOff(C); return; }
+  if (!K || !S || S.state === 'idle') return;
   if (S.state === 'inbound') { if (C.t >= S.until) campTenderArrive(C, K); return; }
   if (S.state === 'away') { if (C.t >= S.cool) S.state = 'idle'; return; }
   const T = C.by.tender; if (!T || T.hp <= 0) { S.state = 'idle'; return; }

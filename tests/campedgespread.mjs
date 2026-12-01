@@ -91,6 +91,20 @@ console.log('B2. the stacked top corners (card space-game-keys6-layout, on main:
   check('the bottom corners are free: an arrow on the right side, low (the target display used to be there) is not pushed away, it sits where the line from the middle meets the border', (() => { const e = edgeAt(3000, 900), p = spread([item(3000, 900)])[0]; return Math.abs(p.x - e.x) < 1 && Math.abs(p.y - e.y) < 1 && p.y > 450 && p.moved === false; })());
 }
 
+console.log('B3. a label never stands on its own arrow (bug day, 1 Dec 2026: the goal "Cache 1 169 km" had its arrow drawn over the digits)');
+{
+  // the goal's arrow points LEFT, close to the top right corner (the hostiles panel is there): it is slid down the right edge, and its label, which wants to stand behind it (to the right), had no room there and was pushed back over the arrow
+  const want = (px, py, an) => ({ x: px - Math.cos(an) * 64, y: py - Math.sin(an) * 28 });
+  const goal = { x: W - M - 60, y: M, angle: -2.87, w: 121, h: 18 };
+  const wantStr = '(px, py, an) => ({ x: px - Math.cos(an) * 64, y: py - Math.sin(an) * 28 })';
+  const run = items => J(`campEdgeSpread(${JSON.stringify(items)}.map(it => Object.assign(it, { want: ${wantStr} })), ${JSON.stringify({ keep: KEEP, W, H, m: M, tri: 13 })})`);
+  const r = run([goal])[0];
+  check('the goal arrow pushed off the top right panel does not have its label on it', !overlap(r.boxes[0], r.boxes[1]), JSON.stringify(r.boxes));
+  check('both are on the screen and out of the corner panels', [r.boxes[0], r.boxes[1]].every(b => b[0] >= 0 && b[2] <= W && b[1] >= 0 && b[3] <= H && KEEP.every(k => !overlap(b, k))), JSON.stringify(r.boxes));
+  const cases = [[-2.87, W - M, 60], [3.0, W - M, 200], [0.1, M, 300], [-1.57, 400, M], [1.57, 700, H - M], [-3.1, W - M, 500]].map(([an, x, y]) => run([{ x, y, angle: an, w: 121, h: 18 }])[0]);
+  check('and on every side the arrow and its label stand apart (six arrows on all four edges, pointing along the edge or off it)', cases.every(c => !overlap(c.boxes[0], c.boxes[1])), JSON.stringify(cases.map(c => c.boxes)));
+}
+
 console.log('C. the scene');
 {
   g.run(`

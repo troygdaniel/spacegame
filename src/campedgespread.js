@@ -38,8 +38,14 @@ function campEdgeSpread(items, o) {
   const hitsKeep = b => K.some(r => b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1]);
   const unit = (it, px, py, ang) => { // the arrow's rectangle and its label's, with the arrow at (px, py) pointing at ang
     const ca = Math.cos(ang), sa = Math.sin(ang), w = it.w || 120, h = it.h || 16, back = tri * 0.8 + gap + Math.abs(ca) * w / 2 + Math.abs(sa) * h / 2, wp = typeof it.want === 'function' ? it.want(px, py, ang) : null, wx = wp ? wp.x : px - ca * back, wy = wp ? wp.y : py - sa * back; // where the label would like to be: back from the arrow by its own half-size along it (or where `want` says: the goal's label has its own rule)
-    const lp = typeof campNavLabelAt === 'function' ? campNavLabelAt(wx, wy, w, h, K, W_, H_) : { x: Math.max(w / 2 + 6, Math.min(W_ - w / 2 - 6, wx)), y: Math.max(h / 2 + 6, Math.min(H_ - h / 2 - 6, wy)) };
-    return { lx: lp.x, ly: lp.y, a: [px - tri, py - tri, px + tri, py + tri], l: [lp.x - w / 2, lp.y - h / 2, lp.x + w / 2, lp.y + h / 2] };
+    const lp0 = typeof campNavLabelAt === 'function' ? campNavLabelAt(wx, wy, w, h, K, W_, H_) : { x: Math.max(w / 2 + 6, Math.min(W_ - w / 2 - 6, wx)), y: Math.max(h / 2 + 6, Math.min(H_ - h / 2 - 6, wy)) };
+    const put = (x, y) => typeof campNavLabelAt === 'function' ? campNavLabelAt(x, y, w, h, K, W_, H_) : { x: Math.max(w / 2 + 6, Math.min(W_ - w / 2 - 6, x)), y: Math.max(h / 2 + 6, Math.min(H_ - h / 2 - 6, y)) };
+    const a = [px - tri, py - tri, px + tri, py + tri], rect = q => [q.x - w / 2, q.y - h / 2, q.x + w / 2, q.y + h / 2], onArrow = q => { const l = rect(q); return l[0] < a[2] && l[2] > a[0] && l[1] < a[3] && l[3] > a[1]; };
+    let lp = lp0;
+    // behind an arrow that points along the edge, at the edge, there is no room: the label was pushed (clamped to the screen, or off a keep rectangle) back over its own arrow (bug day, 1 Dec 2026: "Cache 1 169 km" had the arrow on its digits). It then stands under the arrow, over it, or beside it, the first that is clear of the arrow, the keep rectangles and the screen; none: the slot is bad and the arrow slides on. A label that was not pushed stays where its rule put it (it may stand close behind the arrow's base)
+    let bad = false;
+    if (Math.hypot(lp.x - wx, lp.y - wy) > 1 && onArrow(lp)) { const alt = [put(lp.x, py + tri + h / 2 + 4), put(lp.x, py - tri - h / 2 - 4), put(px - tri - w / 2 - 4, py), put(px + tri + w / 2 + 4, py)].find(q => !onArrow(q) && !hitsKeep(rect(q))); if (alt) lp = alt; else bad = true; }
+    return { lx: lp.x, ly: lp.y, a, l: rect(lp), bad };
   };
   items.forEach(it => {
     const t0 = campEdgeT(it.x, it.y, W_, H_, m), turn = (px, py) => it.tx != null && it.ty != null ? Math.atan2(it.ty - py, it.tx - px) : it.angle;
@@ -50,7 +56,7 @@ function campEdgeSpread(items, o) {
         if (inKeep(p.x, p.y)) continue;
         const ang = d ? turn(p.x, p.y) : it.angle, u = unit(it, p.x, p.y, ang), c = { x: p.x, y: p.y, angle: ang, lx: u.lx, ly: u.ly, moved: d > 0, boxes: [u.a, u.l] };
         if (!first) first = c;
-        if (!hitsKeep(u.a) && !hitsKeep(u.l) && !taken.some(r => meets(u.a, r) || meets(u.l, r))) pick = c; // the arrow and its label out of the keep rectangles, and touching nothing put before it
+        if (!hitsKeep(u.a) && !hitsKeep(u.l) && !u.bad && !taken.some(r => meets(u.a, r) || meets(u.l, r))) pick = c; // the arrow and its label out of the keep rectangles, and touching nothing put before it
       }
     }
     const c = pick || first || { x: it.x, y: it.y, angle: it.angle, lx: it.x, ly: it.y, moved: false, boxes: [] }; // no room anywhere (a screen full of things): where it was
