@@ -225,6 +225,7 @@ class Pause extends Phaser.Scene {
     this.rows.forEach((r, i) => {
       r.setText((i === this.sel ? '> ' : '  ') + this.rowText(PAUSE_ROWS[i]))
         .setColor(i === this.sel ? (PAUSE_ROWS[i] === 'new' && this.confirmNew ? '#ff4d6d' : '#ffd37a') : '#9fe9ff');
+      if (r.setScale) r.setScale(Math.min(1, 500 / Math.max(1, r.width))); // a long row (the Title screen one is 58 letters) shrinks to fit the 560 px card instead of running out of both sides
     });
   }
 
