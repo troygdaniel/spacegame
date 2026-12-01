@@ -315,6 +315,7 @@ The batch is the answer to "I want to direct the fleet more". Each item has its 
 
 ## Known issues and rough edges
 
+- **A goal arrow at the edge no longer has its label on top of it** (bug day, 1 Dec 2026): with the hostiles panel up and the goal off the screen to the upper left, the arrow was slid down the right edge, pointing left, and its label, which stands behind the arrow, had no room and was pushed back over it ("Cache 1 169 km" with the arrow on the digits). The label now stands under or over the arrow, or beside it, when pushing it back would cover the arrow (`src/campedgespread.js`; `tests/campedgespread.mjs` section B3).
 - **A mission has one number on every screen** (bug day, 1 Dec 2026; 1-GEN found it, ORCH decided): the title and the ready room said "mission 4 of 9" for 2.1, the briefing and the flight card said "Mission 1". The briefing head and the flight card now say the whole-campaign number as well (1.1 is 1, 2.1 is 4, 3.3 is 9: `campMissionNoAll`, src/camphub.js). With the new screens off the old look keeps its own numbers inside the level. Troy speaks of missions as 1.1, 2.1: a "2.1" label everywhere is an option for him to judge.
 
 - **Balance is mid-retune.** Levels 2 and 3 were tuned before the fleet-command batch; expect them to feel easier or odd until the retune lands. The last all-nine playthrough with findings is `docs/WRAPUP.md` (20 Nov, before the batch); the night's fixes are in `docs/night/*.md`.
