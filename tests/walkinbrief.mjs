@@ -70,6 +70,16 @@ check('a key after it is gone is not taken', g.run(`walkinBriefKeyDown(__scene, 
 g.run(`walkinBriefOpen(__scene, 1, 0, how => __done.push(how)); walkinBriefKeyDown(__scene, 'Escape');`);
 check('Esc closes it at once as "skip", and opening again after a close is clean', J('__done').join() === 'done,skip' && J('__live') === 0 && g.run(`walkinBriefOpen(__scene, 1, 0, () => {})`) === true && g.run(`walkinBriefClose(__scene); __live`) === 0);
 
+console.log('D2. the walk-in\'s scene (the shape of src/walkin.js)');
+g.run(`window.__sc2 = walkinBriefScene(); window.__w = { ctx: { level: 1, mission: 0 }, briefDone: '' }; window.__h = { scene: Object.assign(__scene, { time: { now: 0 } }) };`);
+g.run(`__sc2.enter(__w, __h);`);
+check('enter opens the briefing on the host\'s scene; it is not done; update draws a frame', g.run(`walkinBriefIsOpen(__h.scene)`) === true && g.run(`__sc2.done(__w, __h)`) === false && g.run(`__sc2.update(__w, __h, 33), 1`) === 1);
+const st5 = J(`(() => { const out = []; for (let k = 0; k < 5; k++) out.push(__sc2.skip(__w, __h)); return [out, __h.scene.wbm.st.i, __sc2.done(__w, __h)]; })()`);
+check('the walk\'s skip key goes beat by beat: it answers "stay" each time until the last beat', st5[0].join() === 'stay,stay,stay,stay,stay' && st5[1] === 5 && st5[2] === false, JSON.stringify(st5));
+check('the skip key on the last beat leaves: the scene is done and the objects are gone', g.run(`__sc2.skip(__w, __h)`) === '' && g.run(`__sc2.done(__w, __h)`) === true && J('__live') === 0 && J('__w.briefDone') === 'done');
+check('leave takes the briefing away even when it was not finished (Esc ends the walk)', g.run(`__sc2.enter(__w, __h); __sc2.leave(__w, __h); walkinBriefIsOpen(__h.scene)`) === false && J('__live') === 0);
+check('a mission with no moving briefing is passed over at once: done from the first frame', g.run(`__w.ctx.mission = 1; __sc2.enter(__w, __h); __sc2.done(__w, __h)`) === true && J('__live') === 0);
+
 console.log('E. words and files');
 const md = srcOf('content/text/walkinbrief.md'), keysMd = [...md.matchAll(/^\| (walkin\.[^ |]+) \|/gm)].map(m => m[1]);
 check('every key of the content file is in the code\'s defaults with the same text, and each beat has one', keysMd.length >= 13 && keysMd.every(k => { const v = md.match(new RegExp('^\\| ' + k.replace(/\./g, '\\.') + ' \\| (.*) \\|$', 'm'))[1]; return g.run(`UI_TEXT[${JSON.stringify(k)}]`) === v; }) && ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'].every(b => keysMd.includes('walkin.brief.1.1.' + b)));

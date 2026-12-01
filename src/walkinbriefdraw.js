@@ -27,7 +27,7 @@ function walkinBriefOpen(s, level, i, onDone) {
     words: txt('', 26, L.words, L.depth + 3, { wordWrap: { width: 1160 } }),
     hint: txt('', 13, '#9fb3c8', L.depth + 3).setOrigin(1, 0)
   };
-  w.head.setPosition(40, 22); w.title.setPosition(1240, 22); w.who.setPosition(60, 560); w.words.setPosition(60, 590); w.hint.setPosition(1240, 692);
+  w.head.setPosition(40, 22); w.title.setPosition(1240, 22); w.who.setPosition(60, 560); w.words.setPosition(60, 590); w.hint.setPosition(1240, 662);
   s.wbm = w; walkinBriefUpdate(s, 0, 0);
   return true;
 }
@@ -75,10 +75,11 @@ function walkinBriefUpdate(s, time, dt) {
     const hx = A.x + (B.x - A.x) * n.route, hy = A.y + (B.y - A.y) * n.route; g.lineStyle(3, L.route, 0.9).lineBetween(A.x, A.y, hx, hy); g.fillStyle(L.route, 1).fillCircle(hx, hy, 4.5);
     const dir = Math.atan2(B.y - A.y, B.x - A.x); for (let k = 1; k < 9; k++) { const f = k / 9 * n.route + ((w.clock * 0.18) % (1 / 9)) * n.route, cx = A.x + (B.x - A.x) * f, cy = A.y + (B.y - A.y) * f; g.lineStyle(2, L.route, 0.7).beginPath().moveTo(cx - Math.cos(dir - 0.5) * 7, cy - Math.sin(dir - 0.5) * 7).lineTo(cx, cy).lineTo(cx - Math.cos(dir + 0.5) * 7, cy - Math.sin(dir + 0.5) * 7).strokePath(); }
   }
+  const dl = Math.hypot(B.x - A.x, B.y - A.y) || 1, ox = -(B.y - A.y) / dl * 24, oy = (B.x - A.x) / dl * 24; // the way home runs beside the road, not on it
   if (n.home > 0) { // the way home: dashed, from the goal back to where you launched
-    const hx = B.x + (A.x - B.x) * n.home, hy = B.y + (A.y - B.y) * n.home; g.lineStyle(2.5, L.home, 0.9);
-    const segs = 40; for (let k = 0; k < segs; k += 2) { const f0 = k / segs * n.home, f1 = (k + 1) / segs * n.home; g.lineBetween(B.x + (A.x - B.x) * f0, B.y + (A.y - B.y) * f0, B.x + (A.x - B.x) * f1, B.y + (A.y - B.y) * f1); }
-    g.fillStyle(L.home, 1).fillCircle(hx, hy, 4.5);
+    const hx = B.x + ox + (A.x - B.x) * n.home, hy = B.y + oy + (A.y - B.y) * n.home; g.lineStyle(2.5, L.home, 0.9);
+    const segs = 40; for (let k = 0; k < segs; k += 2) { const f0 = k / segs * n.home, f1 = (k + 1) / segs * n.home; g.lineBetween(B.x + ox + (A.x - B.x) * f0, B.y + oy + (A.y - B.y) * f0, B.x + ox + (A.x - B.x) * f1, B.y + oy + (A.y - B.y) * f1); }
+    const hd = Math.atan2(A.y - B.y, A.x - B.x); g.fillStyle(L.home, 1).fillPoints([{ x: hx + Math.cos(hd) * 8, y: hy + Math.sin(hd) * 8 }, { x: hx + Math.cos(hd + 2.5) * 7, y: hy + Math.sin(hd + 2.5) * 7 }, { x: hx + Math.cos(hd - 2.5) * 7, y: hy + Math.sin(hd - 2.5) * 7 }], true);
   }
   // the marks of every beat so far (this beat's bright and breathing, the earlier ones dim)
   let li = 0; n.marks.forEach(m => {
@@ -86,7 +87,7 @@ function walkinBriefUpdate(s, time, dt) {
     if (m.kind === 'start') { g.lineStyle(2, L.start, 0.9 * Math.max(a, 0.5)).strokeCircle(q.x, q.y, 13 + 3 * pulse); g.fillStyle(L.start, 1).fillPoints([{ x: q.x + 8, y: q.y }, { x: q.x - 6, y: q.y - 6 }, { x: q.x - 6, y: q.y + 6 }], true); }
     else if (m.kind === 'help' || m.kind === 'threat') { const col = m.kind === 'help' ? L.help : L.threat, r = Math.max(12, m.r * v.s); g.lineStyle(2, col, 0.85 * a); walkinBriefDash(g, q.x, q.y, r, w.clock * (m.kind === 'help' ? 0.25 : -0.25), 28, 0.5); g.lineStyle(1, col, 0.35 * a).strokeCircle(q.x, q.y, r * 0.35); }
     else if (m.kind === 'goal') { const r = Math.max(14, m.r * v.s); g.lineStyle(2.5, L.goal, 0.95 * Math.max(a, 0.6)).strokeCircle(q.x, q.y, r + 2 * pulse); g.lineStyle(1, L.goal, 0.5 * Math.max(a, 0.6)).strokeCircle(q.x, q.y, r + 8); }
-    if (m.label && li < w.labels.length && (m.kind !== 'route')) { const col = m.kind === 'threat' ? '#ff9ec0' : m.kind === 'help' ? '#ffd37a' : m.kind === 'home' ? '#9fd8d0' : m.kind === 'start' ? '#ffffff' : '#ffb454'; const pos = m.kind === 'home' ? { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 - 16 } : { x: q.x, y: q.y - Math.max(16, m.r * v.s) - 12 }; w.labels[li++].setText(uiText(m.label)).setPosition(pos.x, pos.y).setColor(col).setAlpha(Math.max(0.4, a)).setVisible(true); }
+    if (m.label && li < w.labels.length && (m.kind !== 'route')) { const col = m.kind === 'threat' ? '#ff9ec0' : m.kind === 'help' ? '#ffd37a' : m.kind === 'home' ? '#9fd8d0' : m.kind === 'start' ? '#ffffff' : '#ffb454'; const pos = m.kind === 'home' ? { x: (A.x + B.x) / 2 + ox * 2.2, y: (A.y + B.y) / 2 + oy * 2.2 } : { x: q.x, y: q.y - Math.max(16, m.r * v.s) - 12 }; w.labels[li++].setText(uiText(m.label)).setPosition(pos.x, pos.y).setColor(col).setAlpha(Math.max(0.4, a)).setVisible(true); }
   });
   for (; li < w.labels.length; li++) w.labels[li].setVisible(false);
   // a slow scan line, so the map looks alive
@@ -100,4 +101,18 @@ function walkinBriefUpdate(s, time, dt) {
   const last = st.i >= plan.beats.length - 1; plan.beats.forEach((b, k) => { const x = 60 + k * 22; ui.fillStyle(k === st.i ? 0xe9b872 : k < st.i ? 0x4d7a96 : 0x1c3b52, 1).fillCircle(x, 700, k === st.i ? 5 : 3.5); });
   const wait = last && st.t >= n.beat.hold, blink = wait ? 0.55 + 0.45 * Math.sin(w.clock * 5) : 1;
   w.hint.setText(uiText(last ? 'walkin.brief.hint.last' : 'walkin.brief.hint.next') + '     ' + uiText('walkin.brief.hint.skip')).setAlpha(blink);
+}
+
+// THE WALK-IN'S SCENE (src/walkin.js: walkRegister({ id, enter, update, skip, done, leave }); src/walkbriefing.js registers this one for id 'briefing'): the walk hands it the mission that is next (w.ctx.level, w.ctx.mission) and the host
+// (h.scene is the Phaser scene it draws on, dt is in ms). The walk's skip key (Enter or Space) goes to the next BEAT: skip answers 'stay' until the last beat, whose Enter leaves; Esc ends the whole walk (the walk's own key). A mission with no
+// moving briefing is passed over at once (done from the first frame): the walk goes on to the launch. The briefing takes its objects away as it ends.
+function walkinBriefScene() {
+  return {
+    id: 'briefing',
+    enter(w, h) { w.briefDone = ''; if (!walkinBriefOpen(h.scene, w.ctx.level, w.ctx.mission, how => { w.briefDone = how; })) w.briefDone = 'none'; },
+    update(w, h, dt) { if (walkinBriefIsOpen(h.scene)) walkinBriefUpdate(h.scene, (h.scene.time && h.scene.time.now) || 0, (dt || 0) / 1000); },
+    skip(w, h) { walkinBriefKeyDown(h.scene, 'Enter'); return walkinBriefIsOpen(h.scene) ? 'stay' : ''; },
+    done(w, h) { return !!w.briefDone || !walkinBriefIsOpen(h.scene); },
+    leave(w, h) { walkinBriefClose(h.scene); }
+  };
 }
