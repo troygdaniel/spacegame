@@ -277,10 +277,10 @@ class Campaign extends Phaser.Scene {
   }
   undock(hub) { campUndock(this.camp); this.docked = false; if (hub && hub.scene) hub.scene.stop(); this.scene.resume(); toast(this, uiText('camp.say.undock'), '#9fe9ff'); }
   nextMission(brief) { go(this, 'CampHub', brief === true ? { brief: true } : {}); } // brief (the won card's Enter in the new look, card space-game-b13-a1-a2-enter-flow): the room opens on the next mission's briefing at once. After a debrief: the ready room (src/camphubscene.js), where the next mission's board, briefing and refit are and Launch flies it (no warp: only a level's first mission warps)
-  afterIntro() { if (this.via === 'hub' || this.walkin || campRetryFlies(this)) { this.hideCard(); this.mode = 'play'; } else this.showBrief(); } // a mission launched from the ready room was briefed there: it goes straight to the flight
+  afterIntro() { if (this.via === 'hub' || this.walkin === true || campRetryFlies(this)) { this.hideCard(); this.mode = 'play'; } else this.showBrief(); } // a mission launched from the ready room was briefed there: it goes straight to the flight
   showIntro() {
     if (this.replay === true || this.mi > 0) { this.afterIntro(); return; }
-    if (this.walkin) { this.afterIntro(); return; } // the walk-in's launch (src/walklaunchdraw.js) was the story and the briefing: the flight begins under the picture, no card
+    if (this.walkin === true) { this.afterIntro(); return; } // the walk-in's launch (src/walklaunchdraw.js) was the story and the briefing: the flight begins under the picture, no card
     if (campRetryFlies(this)) { this.afterIntro(); return; } // Again and Restart: the story was told and the mission briefed before the first try (docs/screens-flow.html step 2) // a replay has no story told again; a later mission of the level: straight to its briefing (read in the ready room already, when it was launched from there)
     if (this.via === 'hub' && typeof scrOn === 'function' && scrOn() && campOpeners(this) > 0) { this.afterIntro(); return; } // the new look: no card, the lines are on the radio (campOpeners)
     this.mode = 'intro'; const lines = campStory(this.level, 'before', !!(this.P && this.P.revealed));

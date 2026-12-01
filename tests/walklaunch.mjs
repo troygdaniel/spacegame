@@ -100,7 +100,7 @@ console.log('F. the files');
   check('the drawing has no word of its own: every text is a key of content (walkin.launch.*), the sounds are sfx() names of audio.js', !/'[A-Z][a-z]+ [a-z]+[^']*'/.test(draw.replace(/\/\/.*$/gm, '').replace(/`[^`]*`/g, '')) && /uiText\('walkin\.launch\.skip'\)/.test(draw));
   const idx = readFileSync(ROOT + '/index.html', 'utf8'), main = readFileSync(ROOT + '/src/main.js', 'utf8');
   check('the scene is in the game\'s list and loads after the warp (its pure half first)', /WalkLaunch\]/.test(main) && idx.indexOf('src/walklaunch.js') > idx.indexOf('src/campwarp.js') && idx.indexOf('src/walklaunch.js') < idx.indexOf('src/walklaunchdraw.js'));
-  check('the Campaign takes the walk-in flag: straight to the flight, no story card, no briefing', /this\.walkin = d\.walkin === true/.test(readFileSync(ROOT + '/src/campaignscene.js', 'utf8')) && /if \(this\.walkin\) \{ this\.afterIntro\(\)/.test(readFileSync(ROOT + '/src/campaignscene.js', 'utf8')));
+  check('the Campaign takes the walk-in flag: straight to the flight, no story card, no briefing', /this\.walkin = d\.walkin === true/.test(readFileSync(ROOT + '/src/campaignscene.js', 'utf8')) && /if \(this\.walkin === true\) \{ this\.afterIntro\(\)/.test(readFileSync(ROOT + '/src/campaignscene.js', 'utf8')));
 }
 
 check('the game was quiet', g.errors.length === 0, g.errors.join(' | '));
