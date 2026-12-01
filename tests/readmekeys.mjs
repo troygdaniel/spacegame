@@ -21,5 +21,8 @@ check('the README\'s address options say ?look3d=0 and ?chatter=0 turn the two d
 check('the README no longer says the 3D look needs ?look3d=1', !/`\?look3d=1` draws/.test(addr));
 const escRow = readme.split('\n').find(l => /^\| `Esc`, `H`/.test(l)) || '';
 check('the README\'s Esc and H row does not give M a mute in the Campaign (M does nothing in a battle)', /^\| `Esc`, `H` \|/.test(escRow) && !/`M`,/.test(escRow.slice(0, 20)), escRow.slice(0, 30));
+check('the README does not say Enter starts Long Haul (on the default title the Campaign is lit first and Enter starts the lit game)', !/\*\*Enter\*\* starts Long Haul/.test(addr) && /\*\*Enter\*\* starts the lit game/.test(addr));
+const kt = readFileSync(resolve(ROOT, 'src/data_controls.js'), 'utf8');
+check('the key table\'s Title row for Enter does not say Start Long Haul', !/k: \['Enter'\], t: 'Start Long Haul/.test(kt));
 console.log(bad ? `FAIL: ${bad}` : 'readmekeys: all ok');
 process.exit(bad ? 1 : 0);
