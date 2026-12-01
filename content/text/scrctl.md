@@ -57,7 +57,7 @@ The short words of the Controls tab of Settings in the new look (card space-game
 | scr.ctl.campaign.3 | Missile |
 | scr.ctl.campaign.4 | Build a missile |
 | scr.ctl.campaign.5 | Zoom |
-| scr.ctl.campaign.6 | Who, then 1 to 4 |
+| scr.ctl.campaign.6 | Who, then 1 to {nwho} |
 | scr.ctl.campaign.7 | Friendly, then a digit |
 | scr.ctl.campaign.8 | Next enemy |
 | scr.ctl.campaign.9 | Nearest threat |

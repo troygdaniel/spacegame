@@ -74,7 +74,7 @@ function scrSetControls(s) {
   const gid = SCRSET.ctl.indexOf(s && s.ctab) >= 0 ? s.ctab : 'station', g = controlsGroup(gid);
   return [
     { kind: 'pills', items: SCRSET.ctl.map(id => scrSP(scrSetCase(controlsGroup(id).title), { on: id === gid, act: 'ctab', arg: id })) },
-    { kind: 'grid', rows: g.rows.map((r, i) => ({ chips: [{ id: 'ctl:' + gid + ':' + i, k: r.k.join(' ') }], t: uiText('scr.ctl.' + gid + '.' + i) })) } // the caps are the table's; the words, one to four, are scr.ctl.<group>.<n>'s
+    { kind: 'grid', rows: g.rows.map((r, i) => ({ chips: [{ id: 'ctl:' + gid + ':' + i, k: r.k.join(' ') }], t: uiText('scr.ctl.' + gid + '.' + i, typeof campPanelDigits === 'function' ? campPanelDigits() : {}) })) } // the caps are the table's; the words, one to four, are scr.ctl.<group>.<n>'s
   ];
 }
 function scrSetFlightRows() { // the five rows of the feel's numbers: the label key, what each feel takes (seconds), and the scale: the table of the old tab (src/settings.js draw_flight) as data

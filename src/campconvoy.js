@@ -35,7 +35,8 @@ function campConvoyOrder(C, arg, dry) {
   if (!campFlag('convoyorders')) return campNo('cwhat'); // the convoy orders are switched off (the tuning panel): the escorted ships fly their own way
   const q = String(arg == null ? '' : arg).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(), verb = campConvoyVerb(q);
   if (!verb) return campNo('cwhat');
-  const t = campFind(C, q), one = t && t.kind === 'convoy' && C.by[t.id] && C.by[t.id].hp > 0 ? C.by[t.id] : null; // "tuck in Hauler 2": that ship only
+  const all = /\b(?:convoy|convoys|haulers|transports|freighters|miners|ships|all|everyone|everybody)\b/.test(q) && !/\b(?:hauler|miner|transport|freighter|ship) \d+\b/.test(q); // a word for the whole convoy is every ship (bug day 1 Dec 2026: "haulers hold" held one hauler, the nearest match)
+  const t = all ? null : campFind(C, q), one = t && t.kind === 'convoy' && C.by[t.id] && C.by[t.id].hp > 0 ? C.by[t.id] : null; // "tuck in Hauler 2": that ship only
   const ships = campConvoyShips(C, one);
   if (!ships.length) return campNo('cnone');
   const who = ships.length === 1 ? (ships[0].kind === 'freighter' ? campConvoyName(ships[0]) : (ships[0].cname || uiText('camp.say.cwho'))) : uiText('camp.say.cwho');
