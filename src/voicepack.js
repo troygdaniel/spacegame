@@ -120,6 +120,7 @@ const VOICEPACK_FAMILIES = [
   { re: /^walkin\.launch\.(l\d|short)$/, spoken: 'walkin.launch', voice: 'ship' },                  // the deck control's lines in the launch scene (src/walklaunch.js): fixed words, said by the ship's voice once Troy records them; text only until then
   { re: /^camp\.bf\.\d+\.\d+\.w1$/, spoken: 'campaign.walk', voice: 'ship' },                     // the first step of a mission's walkthrough: the ship reads it once when the big briefing opens (src/campbriefdraw.js, card space-game-campaign-briefing)
   { re: /^camp\.m\.\d+\.\d+\.b[12]$/, spoken: 'campaign.brief', voice: 'ship' },                  // a mission's briefing
+  { re: /^walkin\.brief\.\d+\.\d+\.b\d+$/, spoken: 'walkin.brief', voice: 'ship' },       // the commander's beats in the walk-in briefing (card space-game-walkin-briefing-map): one line a beat, text only until Troy records them
   { re: /^scr\.m\.\d+\.\d+\.goal$/, spoken: 'campaign.brief', voice: 'ship' },                  // the goal line of a mission, in the new briefing: the ship says it once when the briefing opens (one voiced sentence a mission; Troy records scr.m.1.1.goal and scr.m.1.2.goal)
   { re: /^walk\.land\.tc\./, spoken: 'walk.land', voice: 'ship' },                                  // the landing's four radio lines (src/walkland.js; card space-game-walkin-landing-and-loss): said in the ship's voice until a tower voice is recorded; text only until Troy records them
   { re: /^camp\.warp\./, spoken: 'campaign.warp', voice: 'ship' },                                  // the warp cinematic's lines
@@ -131,6 +132,7 @@ const VOICEPACK_FAMILIES = [
   { re: /^camp\.bf\.\d+\.\d+\.w\d$/, why: 'the other steps of a mission\'s walkthrough: on the big briefing, for the eyes (only the first is read, once, when it opens)' },
   { re: /^camp\.bf\./, why: 'the big briefing\'s headings, its enemies, readiness and warning lines, the route, the keys it lists, its key line and the ship\'s own line over a screen of mission 1.1: on the screen, and a key line or a number is not a fixed spoken line' },
   { re: /^walkin\.launch\.(tower|skip)$/, why: 'the launch scene\'s label for who is speaking and its skip hint: drawn on the screen, never said' },
+  { re: /^walkin\.brief\.(who|head|lbl\..+|hint\..+)$/, why: 'the walk-in briefing\'s speaker name, heading, map labels and key hints: drawn on the screen, not said' },
   { re: /^camp\.bw\./, why: 'the names of the ships and the marks on the briefing\'s walking map (WING, PATROL, PIRATES?): drawn on the map, not said' },
   { re: /^walk\.land\./, why: 'the landing\'s own words (the tower, the call and the cruiser\'s names, the picture\'s captions, the skip key\'s word): drawn on the landing, never said; only the four radio lines (walk.land.tc.) are spoken' },
   { re: /^walk\./, why: 'the walk-in scenes (src/walkin.js, card space-game-walkin-spine): the skip hint, the step count and the names of the scenes: drawn as text; the commander\'s and the pilots\' lines have their own families when their scenes land' },
