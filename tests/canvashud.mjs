@@ -6,6 +6,7 @@
 // (or ?shiplook=0, ?worldlook=0) in its own address, which wins as above. The environment says otherwise for a run: CAMP_LOOKS=old is the rule above for a boot too, CAMP_LOOKS=defaults is the same as a boot's own, CAMP_LOOKS=screens is the defaults
 // with ?screens=1 added (the new screens around the flight: what the screens' default-on will be). Every other test that opens the page (the playtests, the picture checks) keeps the rule above.
 // THE NEW SCREENS AND FILL THE WINDOW ARE ON FOR EVERY PLAYER TOO (card space-game-screens-fill-default-on, 26 Nov 2026): so the rule above also adds ?screens=0 and ?fill=0 for a test that is not a boot, and a boot (or CAMP_LOOKS=defaults) has them on, as a player does; a boot that is about the old screens names ?screens=0 itself.
+// THE WALK-IN (card space-game-walkin-spine): every address also gets ?walkin=0 unless it names walkin or CAMP_LOOKS has the word `walkin` (a test of the walk says ?walkin=1 itself).
 // CAMP_LOOKS is a list of words, comma between: `old` (a boot gets the rule above too), `defaults` (the address as it is: what a boot has), `screens` (adds ?screens=1: the new screens around the flight) and `fill` (adds ?fill=1: the flight takes the window's shape);
 // `screens,fill` is both (card space-game-boots-fill-screens: both switches are to become the default, so the boots must pass with them on). An address that names one of them keeps its own.
 // A HYBRID SUITE IS RUN WITH WHAT A PLAYER HAS TOO (card space-game-tests-old-screens, 1 Dec 2026): a test of the smoke that drives the page (a "// smoke:" first line and an import of tests/cdp.mjs, a node part and a Chrome part: mods.mjs,
@@ -21,7 +22,7 @@ export function canvasHudAddr(h = '') {
   const oldRule = !words.length || words.indexOf('old') >= 0;
   h = String(h || ''); const i = h.indexOf('#'), q = i < 0 ? h : h.slice(0, i), frag = i < 0 ? '' : h.slice(i);
   const named = name => new RegExp('(^\\?|&)' + name + '(=|&|$)', 'i').test(q);
-  const more = (oldRule ? ['pagehud', 'shiplook', 'worldlook', 'screens', 'fill'].filter(k => !named(k) && !(['screens', 'fill'].indexOf(k) >= 0 && words.indexOf(k) >= 0)).map(k => k + '=0') : []).concat(['screens', 'fill'].filter(k => words.indexOf(k) >= 0 && !named(k)).map(k => k + '=1')).join('&');
+  const more = (oldRule ? ['pagehud', 'shiplook', 'worldlook', 'screens', 'fill'].filter(k => !named(k) && !(['screens', 'fill'].indexOf(k) >= 0 && words.indexOf(k) >= 0)).map(k => k + '=0') : []).concat(['screens', 'fill'].filter(k => words.indexOf(k) >= 0 && !named(k)).map(k => k + '=1')).concat(!named('walkin') && words.indexOf('walkin') < 0 ? ['walkin=0'] : []).join('&'); // THE WALK-IN IS OFF FOR A TEST THAT HAS NO WORD OF IT (card space-game-walkin-spine, 1 Dec 2026): the title's Campaign door, a win and a retry go into the walk (12 s of launch, a ready room that waits for the door), and the many suites that start the Campaign through the title's K and wait for the old ready room, or press Enter on a lose card and wait for the flight, are about the old flow. They get ?walkin=0; the walk has its own suites (tests/walkin*.mjs) and a test of the walk says ?walkin=1 itself, or CAMP_LOOKS=walkin
   if (!more) return h;
   if (q === '') return '?' + more + frag;
   return q.charAt(0) === '?' ? q + '&' + more + frag : h;
