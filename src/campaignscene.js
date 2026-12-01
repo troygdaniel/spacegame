@@ -256,7 +256,6 @@ class Campaign extends Phaser.Scene {
     this.say([scoreLine]); // the voice says the score; the replay's comparison is for reading
   }
   missionWon() { // a mission won: its result is kept and the ore comes with the cruiser; the debrief, then the next mission, or after the last one the level's story and the refit
-    if (typeof walkLandNote === 'function') walkLandNote(this.camp); // how it went, for the landing and the ready room's pilot (src/walkland.js)
     const C = this.camp; if (!C.L.objectives) { this.showWon(); return; }
     const sc = this.tuned === true ? Object.assign({}, C.score, { score: 0, bonuses: [] }) : C.score; // a tuned run (the tuning panel): the level moves on, the best scores and the rank, which are sums of them, do not (src/camptune.js)
     if (this.replay === true) { // a replay (card space-game-campaign-replay; strict: a stand-in scene in a test answers any property): the best is kept, the ore comes with the cruiser as ever, a better best can still promote, and the level and the next mission stay where they are (no story, no refit, no pick)

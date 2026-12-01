@@ -74,9 +74,9 @@ function walkLandDraw(g, st, vars, t) {
 walkRegister({
   id: 'landing',
   enter(w, h) {
-    if (w.ctx && !w.ctx.reaction && WALK_LAND.last) w.ctx.reaction = WALK_LAND.last; // how the win went, for the ready room's pilot (walkLandNote, set when the mission was won)
+    if (w.ctx && !w.ctx.reaction && w.ctx.camp) w.ctx.reaction = walkLandReaction(w.ctx.camp); // how the win went, for the ready room's pilot (ctx.camp is the battle that was won: the spine's homeAfterWin)
     if (!h || !h.scene || !h.scene.add || !h.layer) { w.land = { plain: true }; return; } // a host with no Phaser (the spine's node tests): nothing is drawn
-    const sc = h.scene, L = w.land = { said: [], seen: {}, vars: walkLandVars({ level: w.ctx && w.ctx.level, L: { mission: w.ctx && w.ctx.mission } }, null) };
+    const sc = h.scene, L = w.land = { said: [], seen: {}, vars: walkLandVars(w.ctx && w.ctx.camp ? w.ctx.camp : { level: w.ctx && w.ctx.level, L: { mission: w.ctx && w.ctx.mission } }, null) };
     L.calls = walkLandCalls(L.vars);
     L.s1 = sc.add.tileSprite(0, 0, W, H, 'stars1').setOrigin(0); L.s2 = sc.add.tileSprite(0, 0, W, H, 'stars2').setOrigin(0);
     L.g = sc.add.graphics();

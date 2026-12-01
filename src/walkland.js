@@ -7,7 +7,6 @@
 //   walkLandAt(ms)              where the landing is at ms: { id, i, p (0 to 1 in the phase), total, k (how big the cruiser's stern looms), speed (0 to 1: the stars' rush), inside, ship, clamp, canopy, door, engine, fade }
 //   walkLandCalls(vars)         the radio lines due in order: [{ at, key, text }] with the names filled from the content (never a name in this file)
 //   walkLandVars(C, P)          the names and numbers the radio lines take: { tower, call, ship, pad }, all from the content tables and the battle
-//   walkLandNote(C)             keeps walkLandReaction(C) as WALK_LAND.last when a mission is won; the landing hands it to the walk's ctx (ctx.reaction)
 //   walkLandReaction(C)         what the ready room needs to pick a pilot's reaction line: { mood: 'clean' | 'losses' | 'close', lost, hullPct, kills, seconds } (src/camphubscene.js reads it)
 const WALK_LAND = {
   // the phases, in order, and how long each lasts (ms): about ten seconds in all. approach: the cruiser ahead and growing; glide: in through the mouth of the bay; pad: over the pad and down;
@@ -55,8 +54,6 @@ function walkLandVars(C, P) {
 function walkLandCalls(vars) {
   return WALK_LAND.calls.map(([at, key]) => ({ at, key, text: typeof uiText === 'function' ? uiText(key, vars) : key }));
 }
-// the reaction of the win just made, kept for the landing and the ready room (the Campaign scene calls walkLandNote when a mission is won; the landing puts it in the walk's ctx)
-function walkLandNote(C) { WALK_LAND.last = walkLandReaction(C); return WALK_LAND.last; }
 function walkLandReaction(C) {
   const out = { mood: 'clean', lost: 0, hullPct: 100, kills: 0, seconds: 0 };
   try {

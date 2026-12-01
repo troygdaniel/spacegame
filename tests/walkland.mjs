@@ -52,7 +52,7 @@ check('it is done at the end of its time and not before', J(`(() => { const s = 
 check('a win walks landing, ready room, briefing, launch (the spine\'s order)', J("walkNew('won', {}).steps.join()") === 'landing,readyroom,briefing,launch');
 check('the won walk carries the reaction to the ready room in its ctx', J("walkNew('won', { reaction: { mood: 'close' } }).ctx.reaction.mood") === 'close');
 
-check('a win is noted for the landing: walkLandNote keeps the reaction and the landing puts it in the walk\'s ctx (for the ready room\'s pilot)', J(`(() => { const C = campNew(1, [], { seed: 3 }); C.carrier.hp = C.carrier.maxHp * 0.2; walkLandNote(C); const w = walkNew('won', { level: 1, mission: 1 }); walkTick(w, { title() {}, say() {}, reset() {} }, 100); return w.ctx.reaction && w.ctx.reaction.mood; })()`) === 'close');
+check('the landing takes how the win went from the battle in the walk\'s ctx (ctx.camp) and puts it in ctx.reaction, for the ready room\'s pilot', J(`(() => { const C = campNew(1, [], { seed: 3 }); C.carrier.hp = C.carrier.maxHp * 0.2; const w = walkNew('won', { level: 1, mission: 1, camp: C }); walkTick(w, { title() {}, say() {}, reset() {} }, 100); return w.ctx.reaction && w.ctx.reaction.mood; })()`) === 'close');
 
 // ---- Retry: the same start every time, five in a row (a lost mission flown again has nothing left over)
 const snap = () => J(`(() => { const C = campNew(1, [], { seed: 3, mission: 0 }); return JSON.stringify(C); })()`);
