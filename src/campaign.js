@@ -2099,6 +2099,16 @@ function campMissions_tick(C, dt) {
   const st = campObjectives(C);
   st.forEach(o => { if (o.type === 'deliver' && C.delivered + campConvoys(C).length + C.L.convoys.filter((cv, i) => !C.convoys[i].started).length < o.need) campEnd(C, 'lost', 'convoy'); }); // too many haulers lost
   if (!C.result && st.length && st.every(o => o.done)) campEnd(C, 'won', C.L.win || (st[st.length - 1].what || st[st.length - 1].type));
+  if (!C.result && campOreGone(C, st)) campEnd(C, 'lost', 'noore'); // an ore goal that nothing can meet any more: lost, with words, as a hauler mission with too few haulers is (bug day, 1 Dec 2026)
+}
+// An ore goal (the store holds `n` at some time) or a cash-in goal (`n` sold at a market) that is not met, with ALL the ore the mission can still give not enough for it: the ore aboard, in the rocks and lying about.
+// It is judged only when nothing else can still leave ore: no alien alive and no wave still to come (their wrecks do). A dock sells everything aboard at once, so selling early twice left mission 1.2
+// (800 ore in its rocks, 450 to hold) on "Mine ore: 280 of 450" for ever: no win, no lose, no word.
+function campOreGone(C, st) {
+  const goals = (st || []).filter(o => (o.type === 'ore' || o.type === 'cashin') && !o.done);
+  if (!goals.length || campAliens(C).length || C.waves.some((w, k) => !w.started && !(C.L.waves[k] && C.L.waves[k].optional))) return false;
+  const have = (C.ore || 0) + C.rocks.reduce((a, r) => a + (r.hp > 0 ? r.ore | 0 : 0), 0) + C.pickups.reduce((a, p) => a + (p.ore | 0), 0);
+  return goals.some(o => (o.type === 'cashin' ? (C.sold || 0) : 0) + have < o.need);
 }
 // the bonus objectives of a mission row (`bonus`): { id, type: 'time' (secs) | 'lost' (n: at most this many ships lost) | 'hull' (pct: at least) | 'ore' (n) | 'sold' (n: at least this much ore sold at a market) | 'delivered' (all of the haulers), text }
 function campBonuses(C) {
