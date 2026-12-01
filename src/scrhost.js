@@ -32,7 +32,7 @@ function scrHostMount(s) {
   const canvas = s.game && s.game.canvas; if (!canvas || typeof canvas.getBoundingClientRect !== 'function') return null;
   if (!s.scrHost) {
     s.scrHost = scrHostBuild(document); document.body.appendChild(s.scrHost.root);
-    if (s.events && s.events.once) { const off = () => scrHostDrop(s); s.events.once('shutdown', off); s.events.once('destroy', off); } // a scene that ends takes its screen with it
+    sceneGone(s, () => scrHostDrop(s)); // a scene that ends takes its screen with it
   }
   scrHostFit(s.scrHost, canvas);
   return s.scrHost;
