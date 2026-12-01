@@ -212,6 +212,12 @@ g.run(`k2.inputs.openai.focus(); window.__says = []; const __sy = k2.say; k2.say
 check('Enter in a field does its one thing (Save: with nothing typed it says so) and gives the keyboard back', J('document.activeElement === null') && J('__says[0]') === 'Paste a key first.');
 g.run(`k2.inputs.model.focus(); __key(k2.inputs.model, 'Enter');`);
 check('the same for the Model field', J('document.activeElement === null'));
+// bug day, tests-old-screens (1 Dec 2026, ORCH): a click into a saved key's box and Enter threw the key away (the box's Enter ran Save, and Save with nothing typed is Clear in this look). The old screen did nothing.
+g.run(`VOICE.key = ${JSON.stringify(FAKE)}; k2.inputs.deepgram.value = ''; window.__says = []; k2.inputs.deepgram.focus(); __key(k2.inputs.deepgram, 'Enter');`);
+check('Enter in an EMPTY field with a key saved does nothing to the key (it says the saved key is unchanged, and gives the keyboard back): a stray Enter is not a delete', J('VOICE.key') === FAKE && J('__says[0]') === 'The saved key is unchanged.' && J('document.activeElement === null'));
+g.run(`scrSetAct(k2, 'keysave', 'deepgram');`);
+check('only the Save press, which says Clear then, with nothing typed, removes the saved key (the mock: Clear is Save with an empty field)', J('VOICE.key') === '');
+g.run(`VOICE.key = '';`);
 g.run(`k2.onKey({ code: 'ArrowDown', repeat: false });`);
 check('and the arrows move the tabs again', J('k2.section') === 'listen');
 g.run(`window.k3 = __set('keys', true); k3.inputs = { deepgram: document.createElement('input') }; document.body.appendChild(k3.inputs.deepgram); k3.focusKey = ''; document.activeElement = null; k3.focusFirst();`); await nap(130);

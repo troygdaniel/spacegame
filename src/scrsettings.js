@@ -214,7 +214,7 @@ function scrSetPad(s, what) {
   scrSetPaint(s, true); return true;
 }
 function scrSetInputs(s) { // the real inputs of the Keys tab, as src/settings.js draw_keys makes them (a password field a key, a text field the model); they are laid over the placeholders this draws
-  SETTINGS.keyRows.forEach(r => { s.inputs[r.id] = s.makeInput('password', 'paste your key here', 200, () => s.saveKey(r.id)); }); // (Settings.makeInput gives the keyboard back after Enter, as after Esc: card space-game-settings-keys-focus)
+  SETTINGS.keyRows.forEach(r => { s.inputs[r.id] = s.makeInput('password', 'paste your key here', 200, () => s.saveKey(r.id, true)); }); // (Settings.makeInput gives the keyboard back after Enter, as after Esc: card space-game-settings-keys-focus)
   s.inputs.model = s.makeInput('text', '', 60, () => s.saveModel()); s.inputs.model.value = CHAT.model; s.inputs.model.addEventListener('change', () => s.saveModel());
   Object.keys(s.inputs).forEach(id => {
     const el = s.inputs[id]; el.addEventListener('input', () => scrSetPaint(s)); // Save says Clear while a key is saved and nothing is typed
