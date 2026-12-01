@@ -175,5 +175,31 @@ console.log('I. the drawing and the wiring');
   check('no errors in the game scripts', g.errors.length === 0, g.errors.join(' | '));
 }
 
+console.log('J. a pilot who is lost does not speak (bug day, 1 Dec 2026: with Pim shot down, "Pim to Hale. Ring two has four waiting." was still shown and voiced)');
+{
+  g.run(`chatxSet(true); __rows(__ORIG.slice()); window.__kill = sq => { const u = C.ships.find(s => s.team === 'earth' && s.kind === 'fighter' && s.squad === sq && s.hp > 0); if (u) u.hp = 0; return !!u; };`);
+  g.run(`__new(0); window.C = campNew(3, [], { seed: 1, mission: 0 }); C.arrivedAt = 0; window.S = chatxNew(); S.C = C; C.t = 120000; S.now = C.t; S.startAt = 0; S.lastEnd = -1e9; __kill('yellow'); C.bay.fighters = 0;`);
+  check('the fixture: level 3.1, Pim (yellow) is shot down and nothing waits in the bay', J(`campWingShips(C, 'yellow').length === 0 && campWingDocked(C, 'yellow').length === 0`));
+  check('chatxHere: Pim is not here; Hale and Noor are; the cruiser\'s voice (Arjun) always is', J(`[chatxHere(C, 'pim'), chatxHere(C, 'hale'), chatxHere(C, 'noor'), chatxHere(C, 'arjun')].join()`) === 'false,true,true,true', J(`[chatxHere(C, 'pim'), chatxHere(C, 'hale'), chatxHere(C, 'noor'), chatxHere(C, 'arjun')].join()`));
+  check('a moment whose only row has Pim in it (3.1 scout: Pim then Hale) draws nothing', J(`chatxFire(S, 'scout', { k: 1 })`) === null && J('!S.q'));
+  g.run(`for (let i = 0; i < 40; i++) { C.t += 100; chatxTick(S, C, false); }`);
+  check('and Pim\'s exchange never comes up (the quiet stretch may start another one, which has Noor and Hale in it)', J(`!S.cur || S.cur.ex.id !== 'c31-scout'`) && J(`!S.view || S.view.id !== 'c31-scout'`));
+  g.run(`window.C = campNew(3, [], { seed: 1, mission: 0 }); C.arrivedAt = 0; window.S = chatxNew(); S.C = C; C.t = 120000; S.now = C.t; S.startAt = 0; S.lastEnd = -1e9;`);
+  g.run(`chatxFire(S, 'scout', { k: 1 }); __kill('yellow'); C.bay.fighters = 0; for (let i = 0; i < 20; i++) { C.t += 100; chatxTick(S, C, false); }`);
+  check('an exchange that waits for its moment when Pim is shot down is not started', J(`!S.cur || S.cur.ex.id !== 'c31-scout'`), J('JSON.stringify([S.cur && S.cur.ex.id, S.dropped, !!S.q])'));
+  g.run(`for (let i = 0; i < 40; i++) { C.t += 100; chatxTick(S, C, false); }`);
+  check('and it is dropped after the wait, not said (a dropped moment is counted)', J(`(!S.q || S.q.ex.id !== 'c31-scout') && (!S.cur || S.cur.ex.id !== 'c31-scout')`) && J('S.dropped') >= 1, J('JSON.stringify([S.cur && S.cur.ex.id, S.dropped, S.q && S.q.ex.id])'));
+  g.run(`window.C = campNew(3, [], { seed: 1, mission: 0 }); C.arrivedAt = 0; window.S = chatxNew(); S.C = C; C.t = 120000; S.now = C.t; S.startAt = 0; S.lastEnd = -1e9; (() => { const u = C.ships.find(s => s.team === 'earth' && s.kind === 'fighter' && s.squad === 'yellow'); u.hp = 0; u.docked = true; C.bay.fighters = 1; })();`);
+  check('Pim waiting in the bay (landed to be mended or called) still speaks: his exchange is drawn', J(`chatxHere(C, 'pim')`) === true && J(`chatxFire(S, 'scout', { k: 1 })`) === 'c31-scout');
+  g.run(`window.C = campNew(3, [], { seed: 1, mission: 0 }); C.arrivedAt = 0; window.S = chatxNew(); S.C = C; C.t = 120000; S.now = C.t; S.startAt = 0; S.lastEnd = -1e9; (() => { const u = C.ships.find(s => s.team === 'earth' && s.kind === 'fighter' && s.squad === 'yellow'); u.cockpit = true; C.cockpit = { id: u.id }; })();`);
+  check('Pim flown by the player (his fighter is the cockpit) is here too', J(`chatxHere(C, 'pim')`) === true && J(`chatxFire(S, 'scout', { k: 1 })`) === 'c31-scout');
+  g.run(`window.C = campNew(2, [], { seed: 1, mission: 0 }); C.arrivedAt = 0; window.S = chatxNew(); S.C = C; C.t = 5000; __kill('yellow'); C.bay.fighters = 0;`);
+  check('the won card (a screen of its own) skips a row that has the lost pilot in it: 2.1 won is Hale, Pim, Noor, so with Pim lost no row fits', J(`chatxPick(S, 'won', { mission: '2.1' })`) === null);
+  g.run(`window.C = campNew(2, [], { seed: 1, mission: 0 }); C.arrivedAt = 0; window.S = chatxNew(); S.C = C; C.t = 5000;`);
+  check('and with all three pilots out it is drawn as before', J(`(() => { const r = chatxPick(S, 'won', { mission: '2.1' }); return r && r.id; })()`) === 'c21-won');
+  check('a screen with no battle behind it (the title, the ready room) has no pilots to ask: its exchange is drawn', J(`(() => { const r = chatxPick(chatxNew(), 'title', { mission: '2.1' }); return r && r.id; })()`) === 't21');
+  g.run(`__rows(__ORIG.slice());`);
+}
+
 console.log(failed ? `\nCAMPXCHAT FAIL: ${failed} of ${n} checks failed` : `\nCAMPXCHAT PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);
