@@ -8,7 +8,7 @@
 //   enter  the scene starts (draw it);  update  every frame, dt in ms;  skip  the skip key was pressed (finish quickly: the sequencer goes on at once; return 'stay' to keep the scene on screen, a scene that steps on each press: the briefing's beats);  done  true when the scene is over by itself;  leave  optional, as it ends.
 // A scene that is not registered is skipped (logged), so the walk never stops on a missing piece; every scene has a STUB (walkStub) that shows its name and is done after WALKIN.stubMs.
 // THE SKIP KEY: Enter or Space ends the scene on screen; Esc ends the walk and flies. THE SWITCH: walkinOn(): ?walkin=0 (0, off, no, false) turns the whole walk off, so does the N panel's row (CAMP.flags.walkin);
-// off, the ready room (src/camphubscene.js) and the briefing are what they were. A browser driven by automation starts without the walk unless the address says ?walkin=1 (like the tuning store: the tests' flows are the old ones).
+// off, the ready room (src/camphubscene.js) and the briefing are what they were. ON for every browser, a driven one too (since 1 Dec 2026, 17:15: the player-looks Chrome batch must run on what Troy plays); the node harness (nodeGame) has it off unless it asks for the table's.
 // The hand-over INTO the mission is walkTarget(w): the data the Campaign scene starts with, via 'retry' (straight to the flight: no story card, no mission card: the walk was the story). Docs: docs/WALKIN.md.
 const WALKIN = {
   addr: 'walkin',                                  // the address's name for the switch: ?walkin=0 (0, off, no, false) is off, ?walkin=1 (1, on, yes, true) is on
@@ -36,12 +36,10 @@ function walkinAddrVal(search) { // what the address says (addrSwitch, src/commo
     return v;
   } catch (e) { return null; }
 }
-const walkinAutomated = () => { try { return typeof navigator === 'object' && !!navigator && navigator.webdriver === true; } catch (e) { return false; } };
 function walkinSet(on) { WALKIN.forced = on === null || on === undefined ? null : !!on; return walkinOn(); } // the tests' and the tools' way
-function walkinOn() { // a test's walkinSet, then the address (?walkin=0 or =1), then a driven browser (off), then the table's switch (CAMP.flags.walkin, ON for a player)
+function walkinOn() { // a test's walkinSet, then the address (?walkin=0 or =1), then the table's switch (CAMP.flags.walkin, ON)
   if (WALKIN.forced !== null) return WALKIN.forced;
   const a = walkinAddrVal(); if (a !== null) return a;
-  if (walkinAutomated()) return false;
   return typeof campFlag === 'function' && !!campFlag('walkin');
 }
 
