@@ -438,7 +438,7 @@ function campPageHudRadioPaint(R, s, now, k) {
   const show = a > 0 || ca > 0; set(RD.el, 'display', show ? '' : 'none'); if (!show) return;
   set(RD.line, 'display', a > 0 ? '' : 'none'); if (a > 0) { set(RD.line, 'text', T.lines.join('\n')); set(RD.line, '--rc', T.color); set(RD.line, 'opacity', String(Math.round(a * 100) / 100)); }
   set(RD.chat, 'display', ca > 0 ? '' : 'none'); if (ca > 0) { set(RD.chat, 'text', ct); set(RD.chat, 'opacity', String(Math.round(ca * 100) / 100)); }
-  const top = typeof s.toastTop === 'function' ? s.toastTop() : (s.pageHudStack || 0) + (CAMP.hud.toastGap || 6); set(RD.el, 'top', Math.round((top + (typeof fillOy === 'function' ? fillOy() : 0)) * k * 10) / 10 + 'px'); // (toastTop is in the canvas HUD's 1280 by 720 safe area: its top is fillOy below the canvas's while the flight has taken the window's shape)
+  const top = typeof s.toastTop === 'function' ? s.toastTop() : (s.pageHudStack || 0) + (CAMP.hud.toastGap || 6); set(RD.el, 'top', Math.max(Math.round((top + (typeof fillOy === 'function' ? fillOy() : 0)) * k * 10) / 10, Math.round(R.qrowBot || 0)) + 'px'); // (under the open Q row too, which stands under the goal panel: bug day 1 Dec 2026) // (toastTop is in the canvas HUD's 1280 by 720 safe area: its top is fillOy below the canvas's while the flight has taken the window's shape)
 }
 function campPageHudSet(el, prop, v) { if (!el) return false; const m = el._ph || (el._ph = {}); if (m[prop] === v) return false; m[prop] = v; if (prop === 'text') el.textContent = v; else if (prop === 'cls') el.className = v; else if (prop.charAt(0) === '-') el.style.setProperty(prop, v); else el.style[prop] = v; return true; }
 function campPageHudRings(doc, box, list, n) { // the rings of a group: made when the number is not what is there (a ship you protect comes into sight: once)
@@ -564,10 +564,15 @@ function campPageHudSync(s, now) {
     } else s.pageListGeo = null;
     if (QR) { // the row's place: right of the left panel, level with its top (the Q badge's row), not wider than the room before the stock panel; the page says where its chips are, in the safe area's numbers, for a click (src/campanelsdraw.js)
       const rr = b => b.right != null ? b.right : b.left + b.width, sb = R.ship.el.getBoundingClientRect(), tb = R.stock && R.stock.el.getBoundingClientRect ? R.stock.el.getBoundingClientRect() : null, left = Math.round(rr(sb) - r.left + 0.7 * fs), room = tb && tb.left > rr(sb) ? tb.left - r.left - left - 0.7 * fs : r.width - left - 0.7 * fs;
-      set(R.qrow.el, 'left', left + 'px'); set(R.qrow.el, 'top', Math.round(sb.top - r.top) + 'px'); set(R.qrow.el, 'maxWidth', Math.max(200, Math.round(room)) + 'px');
+      const gEl = R.goal && R.goal.el, gr = gEl && gEl.style.display !== 'none' && gEl.getBoundingClientRect ? gEl.getBoundingClientRect() : null;
+      if (gr && gr.width > 0) { // bug day 1 Dec 2026: beside the left panel the row covered the goal panel's title and number at every window from 1280 to 1920 wide; it stands UNDER the goal panel now, centred on it, still one row (ORCH: the smaller change; Troy can reverse it)
+        const mg = 0.7 * fs; set(R.qrow.el, 'maxWidth', Math.max(200, Math.round(r.width - 2 * mg)) + 'px'); set(R.qrow.el, 'top', Math.round((gr.bottom - r.top) + 0.5 * fs) + 'px');
+        const w = R.qrow.el.getBoundingClientRect().width || 0, cx = (gr.left + rr(gr)) / 2 - r.left; set(R.qrow.el, 'left', Math.round(Math.max(mg, Math.min(r.width - mg - w, cx - w / 2))) + 'px');
+      } else { set(R.qrow.el, 'left', left + 'px'); set(R.qrow.el, 'top', Math.round(sb.top - r.top) + 'px'); set(R.qrow.el, 'maxWidth', Math.max(200, Math.round(room)) + 'px'); }
       const rc = R.qrow.el.getBoundingClientRect(), sox = typeof fillOx === 'function' ? fillOx() : 0, chips = R.qrow.chips.slice(0, QR.rows.length).map(o => { const b = o.el.getBoundingClientRect(); return { x0: (b.left - r.left) / k - sox, x1: (rr(b) - r.left) / k - sox, y0: (b.top - r.top) / k - soy, y1: ((b.bottom != null ? b.bottom : b.top + b.height) - r.top) / k - soy }; });
       s.pageQrowGeo = { x: (rc.left - r.left) / k - sox, y: (rc.top - r.top) / k - soy, w: rc.width / k, h: rc.height / k, chips };
-    } else s.pageQrowGeo = null;
+      R.qrowBot = gr && gr.width > 0 ? ((rc.bottom != null ? rc.bottom : rc.top + rc.height) - r.top) + 0.5 * fs : 0; // (the radio panel stands under the open row: campPageHudRadioPaint)
+    } else { s.pageQrowGeo = null; R.qrowBot = 0; }
     if (OL) { const sb = R.ship.el.getBoundingClientRect(); set(R.sent.el, 'left', Math.round(sb.left - r.left) + 'px'); set(R.sent.el, 'top', Math.round((shipB + gap) * k * 10) / 10 + 'px'); }
     // the rows of the canvas that the panels replace keep their PLACE (the lists and the details open under it): the Q CRUISER row's under the ship panel; the FRIENDLIES row's under the friend panel (which slides down with the Q list); the HOSTILES row's under the lowest of the stock and hostiles panels
     CAMP_CORNER_SHIFT.tl = Math.round(shipB - soy - th - A.tl.y); // (the canvas rows are in the safe area: its top is soy below the canvas's)

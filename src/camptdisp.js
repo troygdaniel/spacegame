@@ -93,7 +93,8 @@ function campTdispDoing(C, u) {
     default: return t('guard');
   }
 }
-const campTdispHull = u => ({ now: Math.max(0, Math.ceil(u.hp)), max: Math.max(1, Math.round(u.maxHp || u.hp || 1)), share: Math.max(0, Math.min(1, u.hp / (u.maxHp || u.hp || 1))) });
+// the hull as numbers: both rounded UP, so a live ship never reads 0 and a full one reads now = most (a skiff of 19.4 hit points read 20 / 19: bug day, 1 Dec 2026)
+const campTdispHull = u => { const max = Math.max(1, Math.ceil((u.maxHp || u.hp || 1) - 1e-9)); return { now: Math.min(max, Math.max(0, Math.ceil(u.hp - 1e-9))), max, share: Math.max(0, Math.min(1, u.hp / (u.maxHp || u.hp || 1))) }; };
 function campTdispShield(C, u) { // the rival has a shield of its own; the cruiser's is C.shield; nothing else shields
   if (u.rival && u.rival.shMax > 0) return { now: Math.max(0, Math.ceil(u.rival.sh)), max: Math.round(u.rival.shMax), share: Math.max(0, Math.min(1, u.rival.sh / u.rival.shMax)) };
   if (u === C.carrier) return { now: Math.max(0, Math.ceil(C.shield)), max: CAMP.carrier.shield, share: Math.max(0, Math.min(1, C.shield / CAMP.carrier.shield)) };
