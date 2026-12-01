@@ -28,6 +28,8 @@ walkRegister({
 
 `h` is the host: `h.scene` (the WalkIn Phaser scene: add, tweens, time, cameras), `h.layer` (a container: everything added to it is taken away when the next scene starts), `h.title(name, sub)`, `h.say(text)` (a line along the bottom: text only until Troy records the voices), `h.reset(id)`, and `h.handOff(sceneKey, data)`: a LAST scene (the launch) may give the screen to a Phaser scene of its own; the host starts it with `data` (`walkTarget(w)` is the mission's start data) and the walk is over without starting the Campaign itself.
 
+`ctx.noLanding` drops the landing step (a landing shown by a Phaser scene of its own before the walk starts `walkGo(scene, 'won', { ...ctx, noLanding: true, reaction })` when it is done). On a win `ctx.camp` and `ctx.P` are the battle that was won and the progress, for the landing and the pilot's reaction.
+
 A scene that is not registered is skipped; one that throws as it starts, or while it runs, is passed over: the walk never stops on a broken piece and never traps the player.
 
 ## Names and words

@@ -61,7 +61,8 @@ function walkStub(id) {
 function walkNew(event, ctx) {
   const ev = WALKIN.order[event] ? event : 'start', c = Object.assign({ level: 1, mission: 0, techs: [], replay: false }, ctx || {});
   if (ev === 'retry') c.short = true; // the launch in its short form (about 5 s instead of about 12)
-  return { event: ev, steps: WALKIN.order[ev].slice(), i: -1, t: 0, ctx: c, done: false, target: null, log: [] };
+  let steps = WALKIN.order[ev].slice(); if (c.noLanding) steps = steps.filter(id => id !== 'landing'); // the landing was shown by a Phaser scene of its own before the walk (5-GEN's WalkLand: it starts walkGo(scene, 'won', { noLanding: true, reaction }) when it is done)
+  return { event: ev, steps, i: -1, t: 0, ctx: c, done: false, target: null, log: [] };
 }
 const walkCur = w => (w && !w.done && w.i >= 0 && w.i < w.steps.length ? WALKIN.scenes[w.steps[w.i]] || null : null);
 const walkId = w => (w && !w.done && w.i >= 0 && w.i < w.steps.length ? w.steps[w.i] : '');
