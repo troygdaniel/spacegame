@@ -27,12 +27,13 @@ function walkLandStern(g, st, t) {
   walkLandRect(g, X, Y, 1700 * k, 900 * k, C.hull); walkLandFrame(g, X, Y, 1700 * k, 900 * k, C.edge, 0.8, Math.max(1, 3 * k));
   [-1, 1].forEach(d => { walkLandRect(g, X + d * 940 * k, Y + 60 * k, 300 * k, 640 * k, C.hull2); walkLandFrame(g, X + d * 940 * k, Y + 60 * k, 300 * k, 640 * k, C.edge, 0.6, Math.max(1, 2 * k)); });
   walkLandRect(g, X, Y - 560 * k, 360 * k, 220 * k, C.hull2); // the bridge tower
+  [-1, 1].forEach(d => { for (let n = -1; n <= 1; n += 2) { const nx = X + d * 940 * k, ny = Y + 60 * k + n * 150 * k; g.fillStyle(0x0c1015, 1); g.fillCircle(nx, ny, 62 * k); g.fillStyle(0xff9a4a, 0.55 + 0.2 * Math.sin(t * 0.01 + n)); g.fillCircle(nx, ny, 44 * k); g.fillStyle(0xffe0b0, 0.8); g.fillCircle(nx, ny, 20 * k); } walkLandRect(g, X + d * 940 * k, Y - 215 * k, 120 * k, 44 * k, C.bay, 0.85); }); // the engines' nozzles on the pods (a dull glow) and the pods' lit landing bays
   for (let i = -3; i <= 3; i++) walkLandRect(g, X + i * 220 * k, Y - 330 * k, 120 * k, 8 * k, C.edge, 0.55); // panel seams
   [[-1, 1], [1, -1]].forEach(([d, c], n) => { const on = Math.floor(t / 420 + n) % 2 === 0; walkLandRect(g, X + d * 820 * k, Y - 410 * k, 26 * k, 26 * k, c < 0 ? 0xff5a5a : 0x6dff9c, on ? 1 : 0.25); }); // running lights: red to port, green to starboard
   walkLandRect(g, X, Y + 40 * k, 560 * k, 250 * k, C.bayDeep); walkLandRect(g, X, Y + 40 * k, 520 * k, 220 * k, C.bay, 0.9); walkLandRect(g, X, Y + 40 * k, 360 * k, 140 * k, 0xfff1cf, 0.95); // the mouth: the lit bay
   walkLandFrame(g, X, Y + 40 * k, 560 * k, 250 * k, C.amber, 1, Math.max(1.5, 4 * k));
   const N = 6, beat = (t * (0.00018 + 0.00045 * st.speed)) % 1; // the guide: rings of light in front of the mouth, each rushing at us, growing, and gone
-  for (let j = 0; j < N; j++) { const f = (j / N + beat) % 1, s = k * (1 + f * 3.4); walkLandFrame(g, X, Y + 40 * s - 40 * k + 40 * k * 0, 560 * s, 250 * s, C.cyan, (1 - f) * 0.85, Math.max(1.5, 3 * s)); }
+  for (let j = 0; j < N; j++) { const f = (j / N + beat) % 1, s = k * (1 + f * 3.4); walkLandFrame(g, X, Y + 40 * k, 560 * s, 250 * s, C.cyan, (1 - f) * 0.85, Math.max(1.5, 3 * s)); [-1, 1].forEach(a => [-1, 1].forEach(b => { g.fillStyle(0xe8fbff, (1 - f) * 0.95); g.fillCircle(X + a * 280 * s, Y + 40 * k + b * 125 * s, Math.max(2, 7 * s)); })); }
 }
 // the inside of the bay: the floor, the walls with their strips of light, the back wall with the ready room's door, the pad and the clamps
 function walkLandBay(g, st, t) {
@@ -49,7 +50,7 @@ function walkLandBay(g, st, t) {
   }
   for (let i = 0; i < 6; i++) { const f = (i / 6 + off) % 1, z = f * f, y = back.b + (H - back.b) * z; g.lineStyle(1 + 2 * z, C.edge, 0.2 + 0.2 * z); g.lineBetween(back.l * (1 - z), y, W - back.l * (1 - z) - 0, y); } // the floor's seams
   const dw = 150, dh = 150, dx = X, dy = back.b - dh / 2, open = st.door * 62; // the ready room's door: two halves that slide apart on a warm light
-  if (st.door > 0) { g.fillStyle(0xffe2a6, 0.35 + 0.5 * st.door); g.fillRect(dx - dw / 2 + 4, dy - dh / 2, dw - 8, dh); g.fillStyle(0xffd37a, 0.12 * st.door); g.fillPoints([{ x: dx - dw / 2, y: back.b }, { x: dx + dw / 2, y: back.b }, { x: X + 330, y: H }, { x: X - 330, y: H }], true); } // the light on the floor
+  if (st.door > 0) { const dd = st.door; g.fillStyle(0xfff0c8, 0.55 + 0.45 * dd); g.fillRect(dx - dw / 2 + 4, dy - dh / 2, dw - 8, dh); g.fillStyle(0xffffff, 0.5 * dd); g.fillRect(dx - 20 * dd, dy - dh / 2, 40 * dd, dh); g.fillStyle(0xffcf7a, 0.10 + 0.24 * dd); g.fillPoints([{ x: dx - dw / 2, y: back.b }, { x: dx + dw / 2, y: back.b }, { x: X + 360, y: H }, { x: X - 360, y: H }], true); g.fillStyle(0xffe6b0, 0.08 * dd); g.fillRect(back.l, back.t, back.r - back.l, back.b - back.t); } // the warm light of the room beyond, on the door, the floor and the wall
   walkLandRect(g, dx - dw / 4 - open, dy, dw / 2, dh, C.door); walkLandRect(g, dx + dw / 4 + open, dy, dw / 2, dh, C.door);
   walkLandFrame(g, dx, dy, dw, dh, C.steel, 0.9, 3); g.lineStyle(2, C.amber, 0.9); g.lineBetween(dx - dw / 2, dy - dh / 2 - 8, dx + dw / 2, dy - dh / 2 - 8); // the lintel's amber line
   const cy = 590, pulse = 0.55 + 0.45 * Math.sin(t * 0.008); // the pad: a ring of lights on the floor, beating while the ship comes down, steady once it is clamped
@@ -78,10 +79,10 @@ class WalkLand extends Phaser.Scene {
     this.cameras.main.fadeIn(260, 0, 0, 0);
     this.s1 = this.add.tileSprite(0, 0, W, H, 'stars1').setOrigin(0); this.s2 = this.add.tileSprite(0, 0, W, H, 'stars2').setOrigin(0);
     this.g = this.add.graphics().setDepth(5); this.ui = this.add.graphics().setDepth(20);
-    this.cap = this.add.text(W / 2, H - 92, '', { fontFamily: 'monospace', fontSize: '22px', color: '#ffb454' }).setOrigin(0.5).setDepth(21).setShadow(0, 0, '#ffb454', 8, false, true).setPadding(10, 8, 10, 8);
+    this.cap = this.add.text(W / 2, H - 50, '', { fontFamily: 'monospace', fontSize: '22px', color: '#ffb454' }).setOrigin(0.5).setDepth(21).setShadow(0, 0, '#ffb454', 8, false, true).setPadding(10, 8, 10, 8);
     this.radio = this.add.text(48, 40, '', { fontFamily: 'monospace', fontSize: '18px', color: '#9fe9ff', wordWrap: { width: 720 } }).setDepth(21).setPadding(10, 8, 10, 8);
     const cap = typeof keyCap === 'function' ? keyCap(this, 'ENTER', CYAN) : null, word = this.add.text(0, 0, uiText('walk.land.skip'), { fontFamily: 'monospace', fontSize: '15px', color: '#9fbdd1' }).setOrigin(0, 0.5).setDepth(21);
-    if (cap) { cap.setPosition(W - 150 + cap.kw / 2, H - 34).setDepth(21); word.setPosition(W - 150 + cap.kw + 10, H - 34); } else word.setPosition(W - 110, H - 34);
+    if (cap) { cap.setPosition(W - 150 + cap.kw / 2, H - 22).setDepth(21); word.setPosition(W - 150 + cap.kw + 10, H - 22); } else word.setPosition(W - 110, H - 22);
     this.input.keyboard.on('keydown', e => { if (walkLandKey(e, this.t) === 'skip') this.finish(true); });
     this.input.on('pointerdown', () => { if (this.t >= WALK_LAND.grace) this.finish(true); });
     this.at = walkLandAt(0);

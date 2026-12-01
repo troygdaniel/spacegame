@@ -28,7 +28,7 @@ try {
   const out = await j('window.__done');
   check('it ends by itself with the reaction handed back (hull 80 percent, one ship lost: losses)', !!out && out.skipped === false && out.reaction && out.reaction.mood === 'losses' && out.reaction.lost === 1, JSON.stringify(out));
   await start(); await t.run(200);
-  await t.key('Enter'); await t.run(500);
+  await t.key('ENTER'); await t.run(500);
   const sk = await j('window.__done');
   check('Enter skips it: it is over in under a second and says skipped', !!sk && sk.skipped === true, JSON.stringify(sk));
   await start('window.walkinOn = () => false;'); await t.run(300);
