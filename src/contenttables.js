@@ -1477,6 +1477,8 @@ const UI_TEXT = {
   'camp.corner.backon': 'Back on the cruiser.',
   'camp.corner.pod': '{name} ejected. Back in {s} s.',
   'camp.corner.podwait': 'Your pilot is mending: {s} s.',
+  'camp.no.there': 'The cruiser is already beside you, pilot.',
+  'camp.no.nopilot': 'No fighter is out to fly, pilot.',
   'scr.keys.r.cockpit': "Pilot's stick: take, give back",
   'camp.corner.lost': 'lost',
   'camp.corner.allshort': 'All',
