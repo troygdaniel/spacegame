@@ -995,7 +995,7 @@ function campNew(level, techs, opts) {
   const C = {
     level, mission: L.mission, L, flags: {}, arrivedAt: campHere(level, L) ? 0 : null, hpS: CAMP.alien.hpScale * (L.hpScale || 1), dmgS: CAMP.alien.damageScale * (L.dmgScale || 1), pace: campPaceMult(opts.pace), fightOn: campPaceIsMode(opts.pace), fightAt: 0, shot: Math.pow(campPaceMult(opts.pace), CAMP.pace.shots), via: opts.via || 'menu', t: 0, rng: campRng(opts.seed == null ? 1 : opts.seed), god: !!opts.god, nextId: 1, ships: [], by: {}, bullets: [], events: [],
     input: { turn: 0, thrust: 0, brake: false, fire: false, blink: false, boost: false },
-    techs: (techs || []).filter(t => CAMP.tech[t]),
+    techs: (techs || []).filter(campIsTech),
     earth: L.defend ? campDefend(level, L.defend) : L.earth === false ? null : { x: 0, y: 0, r: CAMP.earth.radius, shield: CAMP.earth.shield, max: CAMP.earth.shield }, caches: (L.caches || []).map(c => ({ x: c[0], y: c[1], got: false })), cachesGot: 0,
     ore: Math.max(0, Math.min(CAMP.ore.cap, opts.ore != null ? opts.ore : (L.startOre != null ? L.startOre : CAMP.ore.start))), shield: CAMP.carrier.shield, pickups: [], mends: [],
     relic: L.relic ? { x: campPlaces(level)[L.relic.place].x, y: campPlaces(level)[L.relic.place].y, hold: 0, best: 0, entered: false } : null,
@@ -1984,7 +1984,7 @@ function campMissiles(C, dt) {
 // ---------- tech, story and the save ----------
 function campTechChoices(level, P) { return Object.keys(CAMP.tech).filter(id => CAMP.tech[id].after === level && (id !== 'blink' || (typeof CAMP_BLINK === 'undefined' || CAMP_BLINK.on))).concat(P ? campAnomTechs(P.found, P.techs) : []); } // the level's own, then the items looted from the cloaked caches that are not picked yet (src/campanomaly.js)
 function campPick(P, id) {
-  if (!CAMP.tech[id] || P.techs.indexOf(id) >= 0) return false;
+  if (!campIsTech(id) || P.techs.indexOf(id) >= 0) return false;
   P.techs.push(id); return true;
 }
 // the story lines of a level, before or after it. revealed: the ending has been seen (the saved flag), so a level that has lines of its own for it (camp.lN.when.r.n) says those instead
@@ -2008,6 +2008,8 @@ function campEnding() {
 }
 function campProgressNew() { return { level: 1, mission: 0, levelDone: 0, techs: [], found: [], ore: 0, credits: 0, bonus: { fighters: 0 }, results: {}, revealed: false }; } // level and mission: the next one to fly; ore: carried into the next level; bonus: the extra ships the Earth refit bought for it; results: { '<level>.<mission>': { score, bonuses: [ids], t, hull, lost, tries } }, one for each mission flown (the best score is kept)
 const campResultKey = (level, i) => level + '.' + ((i | 0) + 1);
+// a tech id: a key of the CAMP.tech table itself (a bare CAMP.tech[id] also answers for constructor, toString, __proto__: names a hand-edited save or an address can carry)
+const campIsTech = t => typeof t === 'string' && Object.prototype.hasOwnProperty.call(CAMP.tech, t);
 function campProgressLoad() {
   const P = campProgressNew();
   campTry(() => {
@@ -2015,7 +2017,7 @@ function campProgressLoad() {
     if (Number.isInteger(raw.level) && raw.level >= 1 && raw.level <= 9) P.level = raw.level;
     if (Number.isInteger(raw.mission) && raw.mission >= 0 && raw.mission < 9) P.mission = raw.mission;
     if (Number.isInteger(raw.levelDone) && raw.levelDone >= 0 && raw.levelDone < 9) P.levelDone = raw.levelDone; // the level whose last mission is won and whose story and pick are not done yet (a tab closed at the pick)
-    if (Array.isArray(raw.techs)) raw.techs.forEach(t => { if (CAMP.tech[t] && P.techs.indexOf(t) < 0) P.techs.push(t); });
+    if (Array.isArray(raw.techs)) raw.techs.forEach(t => { if (campIsTech(t) && P.techs.indexOf(t) < 0) P.techs.push(t); });
     if (Array.isArray(raw.found)) raw.found.slice(0, 99).forEach(k => { if (typeof k === 'string' && /^[1-9]\.[a-z0-9]{1,16}$/.test(k) && P.found.indexOf(k) < 0) P.found.push(k); }); // the cloaked caches looted: '<level>.<id>'
     if (Number.isFinite(raw.credits) && raw.credits > 0) P.credits = Math.floor(raw.credits); // credits: what the outposts paid for ore, no cap (card space-game-credits-apart-from-ore)
     if (Number.isFinite(raw.ore)) { const ore = Math.max(0, Math.floor(raw.ore)); P.ore = Math.min(CAMP.ore.cap, ore); P.credits += ore - P.ore; } // the store holds CAMP.ore.cap; what an OLD save has over it was the cash of a sale (saved as ore, and cut here until this card): it becomes credits, nothing is lost

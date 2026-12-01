@@ -52,7 +52,7 @@ function campAddrPlan(search) {
     const q = String(search).replace(/^[?#]/, '').split('&').find(p => /^tech=/i.test(p));
     if (q) {
       let raw = q.slice(5); try { raw = decodeURIComponent(raw.replace(/\+/g, ' ')); } catch (e) { /* as it came */ }
-      const want = raw.toLowerCase().split(/[\s,]+/).filter(Boolean), known = want.filter((t, i) => CAMP.tech[t] && want.indexOf(t) === i), unknown = want.filter(t => !CAMP.tech[t]);
+      const want = raw.toLowerCase().split(/[\s,]+/).filter(Boolean), known = want.filter((t, i) => campIsTech(t) && want.indexOf(t) === i), unknown = want.filter(t => !campIsTech(t));
       techs = known;
       if (unknown.length) say = 'The address names a tech that is not there: ' + unknown.slice(0, 3).map(t => t.replace(/[^\w.-]/g, '?').slice(0, 12)).join(', ') + '. Techs: ' + Object.keys(CAMP.tech).join(', ') + '.';
     } else for (let l = 1; l < a.level; l++) { const first = campTechChoices(l)[0]; if (first) techs.push(first); }
