@@ -161,5 +161,22 @@ const run = (lvl, on) => J(`(() => { CAMP.flags.supply = ${on};
 })()`);
 [1, 3].forEach(l => { const off = run(l, false), on = run(l, true); g.run('CAMP.flags.supply = true;'); check(`I  level ${l}: a battle of 120 s with the switch on and no call ends in the very state it ends in with the switch off (carrier, shield, kills, missiles, turrets)`, JSON.stringify(on) === JSON.stringify(off) && off.t > 0, JSON.stringify(on) + ' vs ' + JSON.stringify(off)); });
 
+// ---- K. the switch turned OFF in the middle of a flight (found on bug day, 1 Dec 2026: the tender and its guards stayed for good, still, not a dock, nothing of the rule left) ----
+g.run(`CAMP.flags.supply = true; N(3); __call(); __go(21);`);
+check('K  the tender is on station with its guards (the fixture)', J('C.supply.state') === 'on' && J(`C.ships.filter(u => u.kind === 'tender' || u.kind === 'guard').length`) === 3);
+g.run(`CAMP.flags.supply = false; __go(1);`);
+check('K  the switch off: the tender and both guards are gone at the next step, the state is idle, no dock, no HUD line', J(`C.ships.filter(u => u.kind === 'tender' || u.kind === 'guard').length`) === 0 && J('C.supply.state') === 'idle' && J('!!C.by.tender') === false && J('campDockables(C).length') === 0 && J('campSupplyHud(C)') === null);
+g.run(`__go(300);`);
+check('K  and they do not come back by themselves: 300 s later nothing of it is in the battle', J(`C.ships.every(u => u.kind !== 'tender' && u.kind !== 'guard')`) && J('C.supply.state') === 'idle');
+g.run(`CAMP.flags.supply = true; __go(1);`);
+check('K  the switch on again: idle, no call is made for the player (nothing arrives)', J('C.supply.state') === 'idle' && J(`C.ships.every(u => u.kind !== 'tender')`));
+g.run(`N(3); __call(); __go(5); CAMP.flags.supply = false; __go(30); CAMP.flags.supply = true; __go(1);`);
+check('K  a call still inbound when the switch goes off is dropped: on again, no tender appears out of the old call', J('C.supply.state') === 'idle' && J(`C.ships.every(u => u.kind !== 'tender')`));
+g.run(`N(3); __call(); __go(21); campHurt(C, __tender(), 1e6, 'x'); __go(1); CAMP.flags.supply = false; __go(1); CAMP.flags.supply = true;`);
+check('K  a tender that withdrew (cooling down) and then the switch off: the cooldown is cleared too, a call can be made at once', J('C.supply.state') === 'idle' && J(`campCheck(C, 'supply', '').ok`) === true);
+g.run(`N(3); __call(); __go(21); C.carrier.x = __tender().x - 200; C.carrier.y = __tender().y; campOrder(C, 'dock', '', 'key'); CAMP.flags.supply = false; __go(1);`);
+check('K  docked at the tender when the switch goes off: the cruiser is launched (the dock is gone)', J(`C.docked`) === '' && J('C.supply.state') === 'idle');
+g.run(`CAMP.flags.supply = true;`);
+
 console.log(failed ? `CAMP SUPPLY FAIL (${failed} of ${n})` : `CAMP SUPPLY PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);
