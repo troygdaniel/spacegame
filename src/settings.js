@@ -352,10 +352,10 @@ class Settings extends Phaser.Scene {
     return el;
   }
   saveModel() { const el = this.inputs.model; if (el) { chatSetModel(el.value); el.value = CHAT.model; this.keysRefresh(); } }
-  saveKey(id) {
+  saveKey(id, viaEnter) { // viaEnter: Enter in the box (never a delete)
     const el = this.inputs[id], v = el ? el.value.trim() : '';
     if (id !== 'deepgram') this.saveModel();
-    if (!v && this.scr && this.keyOf(id)) return this.forgetKey(id); // the new look folds Clear into Save: Save with nothing typed removes the saved key (the pill says Clear then)
+    if (!v && this.scr && this.keyOf(id) && !viaEnter) return this.forgetKey(id); // the new look folds Clear into Save: the Save PRESS with nothing typed removes the saved key (the pill says Clear then); Enter in the empty box does not (bug day, 1 Dec 2026: a stray Enter threw the key away)
     if (!v) return this.say(this.keyOf(id) ? 'The saved key is unchanged.' : 'Paste a key first.');
     if (v.length < 16 || /\s/.test(v)) return this.say('That does not look like ' + (id === 'deepgram' ? 'a Deepgram' : 'an API') + ' key.', '#ff4d6d');
     if (id === 'openai' && /^sk-ant-/.test(v)) return this.say('That looks like an Anthropic key. Paste it in the Anthropic row.', '#ff4d6d');

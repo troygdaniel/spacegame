@@ -208,10 +208,10 @@ const open = async (t, press, key, section) => { await press(key); await t.waitF
     await t.ev(`${SE}.inputs.deepgram.focus()`);
     await press('M'); await press('S'); await press('W');
     check('M, S and W typed into a box do not mute or change section', await t.ev('G.muted') === false && await t.ev(`${SE}.section`) === 'keys' && await t.ev('VOICE.key') === KEY_DG);
-    await press('ENTER'); // Enter in an EMPTY box: the old screen did nothing; the new one treats an empty box as "Clear" (the mock: "Clear: folded into Save with an empty field") and throws the saved key away
+    await press('ENTER'); // Enter in an EMPTY box does nothing to a saved key in either look (the new tab once treated it as Clear: fixed on card space-game-tests-old-screens, ORCH 1 Dec 2026; only the Save press, which says Clear then, removes a key)
     const kept = await t.ev('VOICE.key') === KEY_DG;
-    if (NEW) { gap('Enter in an empty key box does not throw the saved key away (a click into the box and Enter wiped the Deepgram key: reported on card space-game-tests-old-screens)', kept); if (!kept) { await set('deepgram', KEY_DG); await save('deepgram'); } }
-    else check('Enter typed into an empty box does not save or clear anything', kept);
+    check('Enter typed into an empty box does not save or clear anything', kept);
+    if (!kept) { await set('deepgram', KEY_DG); await save('deepgram'); } // (so one failure does not cascade into the sections after it)
     await t.ev(`${SE}.blurInputs()`);
 
     console.log('H. controls');

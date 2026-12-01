@@ -80,13 +80,26 @@ g.run(`handlingSet(Object.keys(HANDLING)[0]);`);
 M = J(`__M('content')`);
 check('Content: one row, Pack: Core pack and a tick with No problems (the New screens and Fill the window rows went with card space-game-screens-fill-default-on: both are on for every player, no switch)', M.body.length === 1 && M.body[0].label === 'Pack' && M.body[0].items[0].text === 'Core pack' && M.body[0].items[1].t === 'ok' && M.body[0].items[1].text === 'No problems' && M.body.every(r => r.label !== 'New screens' && r.label !== 'Fill the window'), JSON.stringify(M.body));
 g.run(`CONTENT_ERRORS.push({ path: 'a.md', message: 'one' }, { path: 'b.md', message: 'two' }); CONTENT_STATE.modded = true;`);
-check('with problems and a mod: Modded pack, the number of problems (amber), and the first lines of what went wrong (not more than four)', J(`__M('content').body[0].items[0].text`) === 'Modded pack' && J(`__M('content').body[0].items[1].text`) === '2 problems' && J(`__M('content').body.length`) === 3);
+check('with problems and a mod: Modded pack, the number of problems (amber), the line that the game started anyway, and the first lines of what went wrong (not more than four)', J(`__M('content').body[0].items[0].text`) === 'Modded pack' && J(`__M('content').body[0].items[1].text`) === '2 problems' && J(`__M('content').body.length`) === 4);
 // the packs that are on are named (card space-game-mods-content-packs-red, 26 Nov 2026): the old tab said "packs on: example", the new one said only Modded pack and a player could not see which; Chrome's tests/mods.mjs reads this row in the page
 g.run(`CONTENT_STATE.packs = [{ name: 'example', on: true }, { name: 'sol', on: false }, { name: 'near-stars', on: true }];`);
 check('with packs on: the pack row names exactly the ones that are on, after Modded pack and before the problems (example, near-stars; sol is off)', J(`__M('content').body[0].items.map(i => i.text).join('|')`) === 'Modded pack|example, near-stars|2 problems', J(`__M('content').body[0].items.map(i => i.text).join('|')`));
 check('the names are in what the screen shows (so the page has them), and the tab stays inside its word budget with two packs on and two problems', J(`scrSetShown(__M('content')).join(' ')`).indexOf('example, near-stars') >= 0 && J(`__w(__M('content'))`) <= J(`scrWordsMax(scrSetBudget('content'))`), J(`__w(__M('content'))`) + ' of ' + J(`scrWordsMax(scrSetBudget('content'))`));
 g.run(`CONTENT_STATE.modded = false;`);
 check('a game on the core pack names none, whatever the list holds (nothing is on over the core)', J(`__M('content').body[0].items.map(i => i.text).join('|')`) === 'Core pack|2 problems');
+// bug day, tests-old-screens (1 Dec 2026, ORCH): 14 problems were listed as 4 with nothing said about the other 10 (the old panel said "and 10 more, see the browser console." and "The game started anyway..."), and the pack's hash and the bug-report line were nowhere (the mock moves the hash to the hover text)
+g.run(`CONTENT_STATE.modded = true; CONTENT_STATE.hash = 'abcd1234'; CONTENT_STATE.core = 'ef567890'; CONTENT_ERRORS.length = 0; for (let i = 1; i <= 14; i++) CONTENT_ERRORS.push({ level: 'error', path: 'content/x' + i + '.md', line: i, message: 'bad ' + i });`);
+check('Content, 14 problems: four lines are listed and the screen says how many more there are and where the rest are ("and 10 more, see the browser console.")', J(`__M('content').body.length`) === 1 + 1 + 4 + 1 && J(`scrSetShown(__M('content')).includes('and 10 more, see the browser console.')`) === true, J(`scrSetShown(__M('content')).join(' | ')`));
+check('Content, with problems: it says the game started anyway with the built-in values', J(`scrSetShown(__M('content')).some(t => /started anyway/i.test(t) && /built-in/i.test(t))`) === true);
+g.run(`CONTENT_ERRORS.length = 4; `);
+check('Content, exactly four problems: all four are listed and there is no "and N more" line', J(`scrSetShown(__M('content')).some(t => /^and \\d+ more/.test(t))`) === false && J(`__M('content').body.length`) === 1 + 1 + 4);
+g.run(`CONTENT_ERRORS.length = 0;`);
+check('Content, no problems: neither of the two lines', J(`scrSetShown(__M('content')).some(t => /started anyway|more, see/.test(t))`) === false);
+check('Content, modded: the pack pill carries the hash on hover (a title), both hashes and the bug-report line', J(`__M('content').body[0].items[0].hint`) === 'Content abcd1234, shipped ef567890. Please say so in a bug report.', J(`__M('content').body[0].items[0].hint`));
+g.run(`CONTENT_STATE.modded = false;`);
+check('Content, the core pack: its pill carries the content hash on hover', J(`__M('content').body[0].items[0].hint`) === 'Content abcd1234.', J(`__M('content').body[0].items[0].hint`));
+check('and the hover text is a title on the page element (the page draws a hint as the element\'s title)', /if \(it\.hint\) e\.title = it\.hint/.test(readFileSync(ROOT + '/src/scrsettings.js', 'utf8')));
+g.run(`CONTENT_ERRORS.length = 0; CONTENT_STATE.modded = false; CONTENT_STATE.packs = []; CONTENT_STATE.hash = ''; CONTENT_STATE.core = '';`);
 g.run(`CONTENT_ERRORS.length = 0; CONTENT_STATE.modded = false; CONTENT_STATE.packs = [];`);
 
 M = J(`__M('reset')`);
@@ -212,6 +225,12 @@ g.run(`k2.inputs.openai.focus(); window.__says = []; const __sy = k2.say; k2.say
 check('Enter in a field does its one thing (Save: with nothing typed it says so) and gives the keyboard back', J('document.activeElement === null') && J('__says[0]') === 'Paste a key first.');
 g.run(`k2.inputs.model.focus(); __key(k2.inputs.model, 'Enter');`);
 check('the same for the Model field', J('document.activeElement === null'));
+// bug day, tests-old-screens (1 Dec 2026, ORCH): a click into a saved key's box and Enter threw the key away (the box's Enter ran Save, and Save with nothing typed is Clear in this look). The old screen did nothing.
+g.run(`VOICE.key = ${JSON.stringify(FAKE)}; k2.inputs.deepgram.value = ''; window.__says = []; k2.inputs.deepgram.focus(); __key(k2.inputs.deepgram, 'Enter');`);
+check('Enter in an EMPTY field with a key saved does nothing to the key (it says the saved key is unchanged, and gives the keyboard back): a stray Enter is not a delete', J('VOICE.key') === FAKE && J('__says[0]') === 'The saved key is unchanged.' && J('document.activeElement === null'));
+g.run(`scrSetAct(k2, 'keysave', 'deepgram');`);
+check('only the Save press, which says Clear then, with nothing typed, removes the saved key (the mock: Clear is Save with an empty field)', J('VOICE.key') === '');
+g.run(`VOICE.key = '';`);
 g.run(`k2.onKey({ code: 'ArrowDown', repeat: false });`);
 check('and the arrows move the tabs again', J('k2.section') === 'listen');
 g.run(`window.k3 = __set('keys', true); k3.inputs = { deepgram: document.createElement('input') }; document.body.appendChild(k3.inputs.deepgram); k3.focusKey = ''; document.activeElement = null; k3.focusFirst();`); await nap(130);

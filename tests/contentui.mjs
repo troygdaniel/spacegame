@@ -24,8 +24,6 @@ const ui = async t => {
   s.panelTexts = s.open ? await lines(t) : [];
   return s;
 };
-// a GAP is something the old Settings screen said that the new one does not (card space-game-tests-old-screens): it is printed, never hidden, and it does not fail the run
-const gap = (name, ok) => console.log(ok ? '  ok   ' + name + ' (the new screen has it now)' : '  GAP  ' + name);
 // a real mouse click on a content-UI zone, found through the canvas (the page scales it to the window)
 async function click(t, which) {
   const z = await t.ev(`(() => { const z = game.scene.getScene('Title').contentUi.${which}.zone; return { x: z.x, y: z.y }; })()`);
@@ -97,13 +95,9 @@ try {
       const rows = s.panelTexts.filter(x => /content\/|does not read/.test(x));
       check('the panel lists the first problems in plain words, one with a file, a line and what the game did', rows.length >= 4 && rows.length <= 8 && rows.some(x => x === 'content/missions/rescue.md, line 7: the description: "{rewrd}" is not a known placeholder here. Did you mean {reward}? Ignored.'), JSON.stringify(rows));
       if (NEW) check('it says how many problems there are', s.panelTexts.some(x => /^14 problems$/i.test(x)), JSON.stringify(s.panelTexts.slice(0, 6)));
-      else check('it says how many more there are, and where to see them', s.panelTexts.some(x => /^and \d+ more, see the browser console\.$/.test(x)), JSON.stringify(s.panelTexts.slice(-3)));
+      check('it says how many more there are, and where to see them', s.panelTexts.some(x => /^and \d+ more, see the browser console\.$/.test(x)), JSON.stringify(s.panelTexts.slice(-3)));
       check('it says MODDED', s.panelTexts.some(x => /modded/i.test(x)));
-      if (NEW) {
-        // what the old panel said and the new tab does not (reported on card space-game-tests-old-screens): 14 problems, 4 listed, nothing about the other 10 or the console; nothing says the game started anyway
-        gap('it says how many more there are, and where to see them ("and 10 more, see the browser console.")', s.panelTexts.some(x => /^and \d+ more, see the browser console\.$/.test(x)));
-        gap('it says the game started anyway ("The game started anyway. What is listed here was ignored and the built-in value is used instead.")', s.panelTexts.some(x => x.includes('The game started anyway')));
-      } else check('it says the game started anyway', s.panelTexts.some(x => x.includes('The game started anyway')));
+      check('it says the game started anyway (with the built-in values)', s.panelTexts.some(x => /started anyway/i.test(x)), JSON.stringify(s.panelTexts.slice(0, 8)));
       await t.shot('content-panel');
 
       await press(t, 'P');
@@ -137,8 +131,8 @@ try {
       s = await ui(t);
       const NEW = await newScreens(t);
       check('P opens a panel that says the pack is modded and that nothing is wrong', s.open && !s.panelTexts.some(x => x.includes('The game started anyway')) && (NEW ? s.panelTexts.some(x => /^modded pack$/i.test(x)) && s.panelTexts.some(x => /no problems/i.test(x)) : s.panelTexts.some(x => x.includes('not running the shipped core pack'))), JSON.stringify(s.panelTexts));
-      // the old panel said "this game is not running the shipped core pack" and both pack hashes ("Please say so in a bug report"); the new tab says "Modded pack" and has no hash anywhere (the mock says the hash is the hover text)
-      if (NEW) { gap('it says the game is not running the shipped core pack', s.panelTexts.some(x => x.includes('not running the shipped core pack'))); gap('the pack hash is on the screen or in its hover text', has(await pageText(t), /[0-9a-f]{8}/) || (await t.ev(`!!document.querySelector('[title*="' + CONTENT_STATE.hash + '"]')`))); }
+      // the old panel wrote both hashes and "Please say so in a bug report" on the screen; the new tab has them as the pack pill's hover text (the mock; fixed on card space-game-tests-old-screens)
+      if (NEW) check('the pack pill carries the hash and the bug-report line as its hover text', await t.ev(`[...${'game.scene.getScene(\'Settings\')'}.scrHost.root.querySelectorAll('[title]')].some(e => e.title.includes(CONTENT_STATE.hash) && /bug report/.test(e.title))`));
       await t.shot('content-modded');
       check('no console errors', t.errors.length === 0, t.errors.join(' | '));
     } finally { await t.close(); }
