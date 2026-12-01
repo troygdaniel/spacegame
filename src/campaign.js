@@ -41,6 +41,7 @@ const CAMP = {
     feel: true,                            // the cruiser flies with the Long Haul ship's feel (card space-game-cruiser-long-haul-feel; Troy, 26 Nov 2026; src/campfeel.js): ribbon trails from both engines, flickering layered flames, a soft camera that pulls ahead and zooms out a little while boosting. Pictures and the camera only, no rule of the flight. ON for every player; the address ?feel=0 is the way back to the steady streaks and the plain camera. It needs the new ship look's own switch on for the flames and ribbons
     cockpit: true,                         // take the stick of a pilot's fighter with the C key (card space-game-fly-fighter-l1; Troy, 26 Nov 2026; src/campcockpit.js, the numbers CAMP.cockpit): the fighter flies with the Long Haul Wren's feel while the cruiser keeps its last order and its turrets fire by themselves. ON for every player since card space-game-cockpit-default-on (Troy, 27 Nov 2026: yes): C is on the bottom key row and the keys page, its teaching chip lights at the first hostiles, no row of Settings, nothing remembered. ?cockpit=0 is the way back to a game with no C key (the tests' and the comparison's way, not shown to a player); the N panel's row (Fly a pilot's fighter with C) is still there for the tuning. The old off state: no C key, no cockpit, nothing changes
     pilotsguard: true,                     // card space-game-b12-c10-12-pilots-guard-miners (Troy, 27 Nov 2026: yes; src/campminerpilots.js): in a mission whose row says pilotsGuardMiners (1.2), taking the stick sends the other two pilots to guard a miner each, while the player has given no pilot an order. false: the take sends nobody, as it did (the bot table's before: --set flags.pilotsguard=0)
+    supply: false,                         // the call-in supply ship, a mobile outpost in other systems (card space-game-campaign-supply-ship; src/campsupply.js, the numbers CAMP.supply): OFF until Troy has tried it (ORCH, 1 Dec 2026: "just merge all the good stuff in", behind its switch). The N panel's Supply ship row turns it on; off, the order, the words and the tender are not in the game at all
     gates: true,                           // card space-game-ancient-gates-quiet-zone (Troy, 30 Nov 2026; src/campgate.js): the way into a system is an ancient gate, and the space round it is QUIET: no weapon fires and no fast drive burns inside its ring, a shot from outside dies at the ring, the aliens break off and nothing spawns in it. false: no gate, nothing changes (the node tests start with it off, like the looks)
     fill: true,                            // fill the window (card space-game-fill-window-a-flight; Troy, 25 Nov 2026; src/fillwindow.js): the Campaign's flight takes the window's shape. ON for every player since card space-game-screens-fill-default-on (Troy, 26 Nov 2026): no row of Settings, nothing is remembered. ?fill=0 gives the game back at 1280 by 720 with bands (the tests' and the comparison's way, not shown to a player; the old drawing code stays for now)
     screens: true                          // the new screens around the flight (card space-game-screens-f-foundation; the mock is docs/screens-mock.html, the shared pieces src/screens.js, src/scrhost.js, src/screens.css). ON for every player since card space-game-screens-fill-default-on (Troy, 26 Nov 2026): no row of Settings, nothing is remembered. ?screens=0 draws the screens of before (the tests' and the comparison's way, not shown to a player; the old drawing code stays for now)
@@ -679,6 +680,20 @@ const CAMP = {
     clear: 900,                            // px: no alien within this of the carrier, or the outpost keeps its doors shut (docking stops the battle: it must not be a free breather in a fight)
     retreatHull: 0.35                      // below this share of the hull, with no ship of the wing left (in the bay, out, launching or being mended), the HUD says where to retreat
   },
+  supply: {                                // the supply ship, a mobile outpost in other systems (card space-game-campaign-supply-ship, src/campsupply.js; a level with a `supply` row can call one; the row may override any of these)
+    eta: 20,                               // seconds from the call to its warp-in
+    arrive: 600,                           // px ahead of the carrier's nose where it warps in
+    range: 280,                            // px from its edge within which the carrier can dock at it (the outposts' own dock)
+    r: 70,                                 // px: its size (the dock range and the shots count from its edge)
+    shield: 800, hull: 500,                // its protection; it never dies: the hull stays at 1 at least
+    withdraw: 0.35,                        // its shield under this share and it withdraws (warps out, its guards with it)
+    stay: 240,                             // seconds it stays after arriving, then it leaves
+    repairCool: 90,                        // seconds after a withdrawal before a call is taken (it comes back whole)
+    cool: 180,                             // seconds after it left before the next call is taken (so it cannot be camped)
+    guards: 2, guardHull: 60,              // the small friendly ships that come with it, and their hull
+    gunRange: 650, gunRate: 600, gunDmg: 6, // its two point-defence turrets (and the guards' lighter ones): px of reach, ms between volleys, hit points a shot takes
+    hud: 2500                              // px: its shield is on the HUD while the carrier is this near (or the map is open)
+  },
   tech: {                                  // what each tech does; names and words are in content/text/ui.md (camp.tech.<id>.name, .text)
     shield: { after: 1, taken: 0.6 },      // after level 1: the carrier takes this share of the damage it is dealt (0.6 = 40 percent less)
     beam: { after: 1, damage: 2, reach: 1.5 }, // after level 1: the turrets fire beams: this many times the damage, this many times the reach, and a shot goes through everything it hits
@@ -779,6 +794,7 @@ const CAMP = {
     2: {                                                          // Alpha Centauri: warp in, gather resources, break the relic's guards, hold the relic until it answers
       docks: { 'proxima-w': 'Toliman Waypoint' },  // the dock of the level: a waypoint on Proxima w (a mission's `dock`)
       name: 'Alpha Centauri', start: 'arrival', startAt: [0, 0], earth: false,
+      supply: {},                                                 // another solar system: a supply ship can be called (src/campsupply.js)
       outposts: { proxima: { name: 'Proxima Gate' }, 'alpha-cen-b': { name: 'Alpha B relay' } }, // the friendly outposts: the gate at Proxima b, where the relic is, and a relay at Alpha Centauri B, far from the guards that sit round Proxima b (mission 2): while they live the gate's doors are shut, so the relay is the retreat (card space-game-outpost-hot-gate)
       world: { system: 'alpha-centauri', star: 'sun', fit: { place: 'proxima', pack: 'proxima-b' }, same: { proxima: 'proxima-b' } }, // the star is the place 'sun'; the pack's other bodies round it sit on their rings and angles, fitted to Proxima b
       warp: { dest: 'Alpha Centauri', ly: 4.4, star: 'sun' },  // the warp cinematic plays when this level starts (src/campwarp.js): where to, how far, and which of the places below is the star that resolves ahead
@@ -819,6 +835,7 @@ const CAMP = {
       warp: { dest: 'Epsilon Eridani', ly: 9.3, star: { kind: 'lava', seed: 551, look: 'star' }, behind: { kind: 'lava', seed: 4371, look: 'sun:lava' }, companions: [], l1: 'camp.warp.l1b' }, // the warp cinematic (src/campwarp.js) from Alpha Centauri to Epsilon Eridani: the star ahead and the one behind as pictures (kind, seed) since neither is a place of this level, no companion stars, and its own first line
       gates: [{ id: 'in', place: 'arrival', name: 'Ancient gate' }], // the gate the cruiser comes through (card space-game-ancient-gates-quiet-zone): at the arrival place, with its quiet ring (src/campgate.js)
       // no outposts here: the alien home world is the only place, so nothing friendly to dock at: the hull is mended in space like anywhere (src/campmend.js)
+      supply: {},                                                 // another solar system: a supply ship can be called (src/campsupply.js)
       world: { system: 'epsilon-eridani', fit: { place: 'home', pack: 'epsilon-eridani-b' }, same: { home: 'epsilon-eridani-b' }, k: 3 }, // Epsilon Eridani's star and belts round the alien home world, which is the pack's Aegir; k: the rings are this many times the pack's (so the star is not on top of the towers)
       places: {
         arrival: { x: -7000, y: 3500, name: 'Warp point', hidden: true },                          // where the carrier warps in: 7,800 px from the world (not drawn)
@@ -1018,6 +1035,7 @@ function campNew(level, techs, opts) {
   if (typeof campGateNew === 'function') campGateNew(C); // the ancient gates and their quiet rings (src/campgate.js), behind CAMP.flags.gates
   campAnomNew(C, opts.found); // the cloaked caches of the level (src/campanomaly.js); what was looted in earlier flights stays looted, and its weapons are yours
   campStartOut(C); // the three pilots are out beside the cruiser from the first second (card space-game-keys-orders)
+  campSupplyNew(C); // the supply ship's state (src/campsupply.js): nothing is called yet
   return C;
 }
 
@@ -1033,6 +1051,10 @@ function campSpawn(C, kind, x, y) {
     const k = CAMP.fighter;
     Object.assign(u, { team: 'earth', hp: k.hp, r: CAMP.size.fighter.hit, vmax: k.speed, accel: k.accel, turn: k.turn,
       def: { key: 'raider', hold: k.hold, speed: k.accel, max: k.speed, hp: k.hp } }); // the shape pirateSteer reads
+  } else if (kind === 'tender') { // the supply ship (src/campsupply.js, behind CAMP.flags.supply): still, heavy; the shield is set when it arrives
+    Object.assign(u, { team: 'earth', hp: CAMP.supply.hull, r: CAMP.supply.r, vmax: 0, accel: 0, turn: 0, fixed: true, shield: CAMP.supply.shield });
+  } else if (kind === 'guard') { // one of its guards: a small ship of the Earth side that is not the wing (it flies like a pilot's fighter)
+    Object.assign(u, { team: 'earth', hp: CAMP.supply.guardHull, r: CAMP.size.fighter.hit, vmax: CAMP.fighter.speed, accel: CAMP.fighter.accel, turn: CAMP.fighter.turn });
   } else if (kind === 'freighter') {
     Object.assign(u, { team: 'earth', hp: CAMP.convoy.hp, r: 22, vmax: CAMP.convoy.speed, accel: 400, turn: 2 });
   } else if (kind === 'mother') {
@@ -1091,6 +1113,7 @@ function campNearest(list, p, max) { let best = null, bd = max == null ? Infinit
 function campHitAngle(C, u, byId) { const s = byId && C.by ? C.by[byId] : null; return s && s !== u ? Math.atan2(s.y - u.y, s.x - u.x) : undefined; }
 function campHurt(C, u, dmg, byId, ang) {
   if (u.hp <= 0 || C.result) return;
+  if (u.kind === 'tender') return campTenderHurt(C, u, dmg); // it never dies (src/campsupply.js)
   if (u.cord === 'tuck' && typeof campConvoyCover === 'function') { const c = campConvoyCover(C, u); if (c) u = c; } // a ship tucked in under the cruiser's shield: the hit is the cruiser's (src/campconvoy.js)
   if (u.kind === 'carrier') {
     if (campHas(C, 'shield')) dmg *= CAMP.tech.shield.taken; if (C.god) dmg = 0;
@@ -1120,7 +1143,7 @@ function campKill(C, u) {
   else if (u.kind === 'carrier') campEnd(C, 'lost', 'carrier');
   else if (u.kind === 'freighter') { C.lost++; campSay(C, u.named ? 'camp.say.shiplost' : 'camp.say.convoylost', { name: campConvoyName(u) }); }
   else if (u.team === 'neutral') campNeutralLost(C, u); // a patrol or a miner: not one of your ships (src/camppirates.js)
-  else { C.lostShips++; }
+  else if (u.kind !== 'guard') { C.lostShips++; } // (a guard of the supply ship is not one of your wing)
 }
 // the win rules call this: a mission with objectives is won when ALL of them are met (campObjectives); the old rows with none are won at once by the rule that fired
 function campWin(C, why) { if (C.L.objectives) { C.flags[why] = true; return; } campEnd(C, 'won', why); }
@@ -1207,6 +1230,7 @@ function campDo(C, name, arg, dry, how) {
   if (name === 'recharge') return campNo('shieldauto'); // the old pay-ore recharge (card space-game-shield-auto): the shield mends by itself now, and "recharge shields" says so
   if (name === 'build') return campNo('nobuild'); // nothing builds ships any more (card space-game-repair-with-ore): the strip and the voice still understand the word, and say what to do instead
   if (name === 'dock') return campDock(C, arg, dry); // src/campoutpost.js
+  if (name === 'supply' && campFlag('supply')) return campSupplyCall(C, dry); // src/campsupply.js, behind CAMP.flags.supply (off: an order it does not know)
   if (name === 'repair') return campMend(C, arg, dry); // the hull, anywhere (src/campmend.js)
   if (name === 'mendship') return campMendWard(C, arg, dry); // a ship you protect, when it is near
   return campNo('what');
@@ -1236,6 +1260,7 @@ function campIntent(text) {
   if (/^(?:reload|rearm|restock|rebuild|build|make)(?: (?:the|our|all|some|more|new))*(?: (?:missiles?|rockets?|rack|magazine|launcher|tubes?))?$/.test(q) && !/^(?:build|make|rebuild)$/.test(q)) return { act: 'fleet_reload', arg: '' }; // "reload", "reload missiles", "build more missiles": the rack is built up for ore (before the missiles line below: "reload missiles" fired one)
   if (/\b(?:missiles?|rockets?|torpedoe?s?)\b/.test(q)) return { act: 'fleet_missiles', arg: q.replace(/\b(?:fire|launch|shoot|send|loose|use|the|our|all|some|a|one|missiles?|rockets?|torpedoe?s?|with|at|on|to)\b/g, ' ').replace(/\s+/g, ' ').trim() }; // "fire missiles", "missiles at the mothership": before "launch", which is the bay
   if (/^(?:launch|scramble|deploy|open the bay|open the bay doors|bay doors|send out the (?:wing|fighters|ships|fleet)|launch the (?:wing|fighters|ships|fleet)|get them out)(?: now)?$/.test(q) || /^launch\b/.test(q)) return { act: 'fleet_launch', arg: '' };
+  if (campFlag('supply') && (/^(?:call|request|summon|call in|order|get)\s+(?:in\s+)?(?:a |the |our |us a |me a )?(?:supply|tender)(?: ship)?$/.test(q) || /^(?:supply|tender)(?: ship)?$/.test(q))) return { act: 'fleet_supply', arg: '' }; // "call supply", "request supply ship": the supply ship (src/campsupply.js)
   if ((m = /^(?:dock|land|put in|moor|berth)\s+(?:at|in|on|with|to)\s+(.+)$/.exec(q)) && !/^(?:the )?(?:carrier|cruiser|ship|base|bay)$/.test(m[1])) return { act: 'fleet_dock', arg: m[1].replace(/^(?:the |an? )/, '').replace(/^(?:outpost|station)$/, '') }; // "dock at Luna", "land at the lunar base", "dock at an outpost": the CARRIER docks at an outpost (card space-game-campaign-outposts); a bare "dock" or "land" is the wing's, below
   if ((m = /^retreat to (?!the (?:carrier|cruiser|ship)\b|base\b)(.+)$/.exec(q))) return { act: 'fleet_fly', arg: m[1] }; // "retreat to Luna": the carrier flies there by itself (the HUD's retreat line says the words); a bare "retreat" is the wing's
   if ((m = /^(?:recall|come home|come back|return(?: home| to the carrier| to base)?|land|dock|rtb|fall back|retreat|pull back|bring them (?:home|back))\b\s*(.*)$/.exec(q))) return { act: 'fleet_recall', arg: '' };
@@ -1301,6 +1326,7 @@ function campTick(C, dt) {
   if (typeof campSightStep === 'function') campSightStep(C); // the hostiles that come into sight for the first time are called on the radio (src/campsight.js)
   if (typeof campOutpostTick === 'function') campOutpostTick(C, dt); // the retreat line (src/campoutpost.js)
   if (typeof campFriRegister === 'function') campFriRegister(C); // every ship you protect has its number before the dead leave (card space-game-keys8-e-digit: a number is the ship's for the whole mission)
+  campSupplyStep(C, dt); // the supply ship: its arrival, its stay, its guns (src/campsupply.js)
   C.ships = C.ships.filter(u => u.hp > 0 || (delete C.by[u.id], false)); // the dead leave the list (the scene was told by the boom event)
 }
 
@@ -1557,7 +1583,7 @@ function campStartOut(C) {
 function campCaches(C) {
   C.caches.forEach(k => {
     if (k.got || k.carried) return;
-    if (!C.ships.some(u => u.team === 'earth' && u.hp > 0 && Math.hypot(u.x - k.x, u.y - k.y) <= CAMP.cache.radius)) return;
+    if (!C.ships.some(u => u.team === 'earth' && u.hp > 0 && campNotTender(u) && Math.hypot(u.x - k.x, u.y - k.y) <= CAMP.cache.radius)) return;
     k.got = true; C.cachesGot++; if (k.ore) C.ore = Math.min(CAMP.ore.cap, C.ore + k.ore); C.events.push({ type: 'cache', x: k.x, y: k.y }); // a cache on a lane holds ore (src/camproute.js)
     campSay(C, 'camp.say.cache', { n: C.cachesGot, total: C.caches.length });
   });
@@ -1596,7 +1622,7 @@ function campRockHit(C, rock, dmg) {
 }
 // ore: a ship of yours that comes close takes it (unless the store is full); a wreck's ore goes after wreckLife
 function campPickups(C) {
-  const k = CAMP.ore, mine = C.ships.filter(u => u.team === 'earth' && u.hp > 0);
+  const k = CAMP.ore, mine = C.ships.filter(u => u.team === 'earth' && u.hp > 0 && campNotTender(u));
   C.rocks = C.rocks.filter(r => r.hp > 0); // a broken rock is gone (its chunk lies where it was)
   C.pickups = C.pickups.filter(p => {
     if (p.kind === 'wreck' && C.t - p.born > k.wreckLife) return false;
@@ -1655,6 +1681,8 @@ function campSeek(u, px, py, dt, face) {
 }
 function campAI(C, u, dt) {
   if (u.kind === 'tower') return campTowerAI(C, u, dt);
+  if (u.kind === 'tender') return; // it holds still; its guns are campSupplyStep's
+  if (u.kind === 'guard') return campGuardAI(C, u, dt);
   if (u.kind === 'freighter') return campConvoyAI(C, u, dt);
   if (u.kind === 'mother') return campMotherAI(C, u, dt);
   if (u.rival) return campRivalAI(C, u, dt); // a rival ship fights in phases (src/camprival.js)
@@ -2055,7 +2083,7 @@ function campMissions_tick(C, dt) {
   if (C.ore > C.oreBest) C.oreBest = C.ore;
   if (C.arrivedAt == null) { const p = campMissionPlace(C); if (!p || Math.hypot(C.carrier.x - p.x, C.carrier.y - p.y) <= CAMP.mission.arrive) { C.arrivedAt = C.t; if (C.nav && p && C.nav.id === 'place:' + C.L.place && typeof campNavClear === 'function') campNavClear(C, 'mission'); C.events.push({ type: 'arrived', place: p ? p.name : '' }); campSay(C, 'camp.say.arrived', { name: p ? p.name : '' }); } return; } // the mission begins when the cruiser is there (the autopilot lets go without a line of its own: the ship's "Arrived at X." says it once)
   if (!C.L.objectives) return;
-  const mine = C.ships.filter(u => u.team === 'earth' && u.hp > 0 && u.kind !== 'freighter');
+  const mine = C.ships.filter(u => u.team === 'earth' && u.hp > 0 && u.kind !== 'freighter' && campNotTender(u));
   const scanHit = C.scanPause > 0 && C.t - (C.carrier.hurtAt === undefined ? -1e9 : C.carrier.hurtAt) < C.scanPause * 1000; // the cruiser was hit lately: the scans stand still
   C.scan.forEach(p => {
     if (p.got) return;

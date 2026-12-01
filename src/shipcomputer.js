@@ -517,6 +517,7 @@ const SC_ACT = {
   fleet_lane: (s, arg) => scFleet(s, 'lane', arg), // the pick at a fork in the road (card space-game-scout-route)
   fleet_build: (s, arg) => scFleet(s, 'build', arg), // typed or spoken "build a fighter" (campIntent) is still an act: the order answers that nothing is built now and what to do instead
   fleet_mendship: (s, arg) => scFleet(s, 'mendship', arg), // a ship you protect, mended for ore (card space-game-repair-with-ore; nothing builds ships now)
+  fleet_supply: (s, arg) => scFleet(s, 'supply', arg), // card space-game-campaign-supply-ship: call the supply ship (campIntent gives this act only with CAMP.flags.supply on)
   fleet_dock: (s, arg) => scFleet(s, 'dock', arg), // card space-game-campaign-outposts: the carrier docks at the outpost in range (or the one named); the ready room opens
   fleet_repair: (s, arg) => scFleet(s, 'repair', arg), // the hull, anywhere in space for ore (half price docked)
   fleet_fly: (s, arg) => scNav(s, arg) // the carrier flies by itself to a place, the goal, the relic, a cache or a convoy; "stop" gives the wheel back (src/campnav.js; card space-game-campaign-navigate)
