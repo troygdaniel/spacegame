@@ -8,8 +8,14 @@
 // THE NEW SCREENS AND FILL THE WINDOW ARE ON FOR EVERY PLAYER TOO (card space-game-screens-fill-default-on, 26 Nov 2026): so the rule above also adds ?screens=0 and ?fill=0 for a test that is not a boot, and a boot (or CAMP_LOOKS=defaults) has them on, as a player does; a boot that is about the old screens names ?screens=0 itself.
 // CAMP_LOOKS is a list of words, comma between: `old` (a boot gets the rule above too), `defaults` (the address as it is: what a boot has), `screens` (adds ?screens=1: the new screens around the flight) and `fill` (adds ?fill=1: the flight takes the window's shape);
 // `screens,fill` is both (card space-game-boots-fill-screens: both switches are to become the default, so the boots must pass with them on). An address that names one of them keeps its own.
+// A HYBRID SUITE IS RUN WITH WHAT A PLAYER HAS TOO (card space-game-tests-old-screens, 1 Dec 2026): a test of the smoke that drives the page (a "// smoke:" first line and an import of tests/cdp.mjs, a node part and a Chrome part: mods.mjs,
+// settings.mjs, chat.mjs ...) got the old canvas screens with every switch off, so it tested what no player sees; three of them failed the day the whole batch ran with CAMP_LOOKS=defaults. Now they get the defaults like a boot.
+// What still gets the old rule: the playtests and picture tools (not tests: "not in the smoke"), and any run with CAMP_LOOKS=old (the second pass: node tests/x.mjs with CAMP_LOOKS=old, which every look-aware suite passes too).
+import { readFileSync } from 'node:fs';
+export const playerRun = (file, source = '') => /-boot\.mjs$/.test(String(file || '')) || (/\.mjs$/.test(String(file || '')) && /^\/\/ smoke( FULL=1)?: /.test(String(source)) && /cdp\.mjs/.test(String(source)));
+function mainScript() { try { const f = String(process.argv[1] || ''); return playerRun(f, /-boot\.mjs$/.test(f) ? '' : readFileSync(f, 'utf8')); } catch (e) { return false; } }
 export function canvasHudAddr(h = '') {
-  const boot = typeof process !== 'undefined' && process.argv && /-boot\.mjs$/.test(String(process.argv[1] || '')); // a boot test (tests/*-boot.mjs) is run with what a player has: the defaults, unless CAMP_LOOKS says otherwise
+  const boot = typeof process !== 'undefined' && process.argv && mainScript(); // a boot test (tests/*-boot.mjs) or a hybrid suite is run with what a player has: the defaults, unless CAMP_LOOKS says otherwise
   const env = typeof process !== 'undefined' && process.env && process.env.CAMP_LOOKS ? String(process.env.CAMP_LOOKS) : '';
   const words = (env || (boot ? 'defaults' : '')).split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
   const oldRule = !words.length || words.indexOf('old') >= 0;
