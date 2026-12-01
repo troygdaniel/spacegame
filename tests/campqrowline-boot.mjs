@@ -51,7 +51,9 @@ try {
   await key('KeyQ', 90); await t.run(700); await snap('after-q');
   const fade = async want => { let r = null; for (let i = 0; i < 40; i++) { r = await R('.ph-qamb'); if (r && want(r)) break; await sleep(100); } return r; }; // the page's CSS opacity fade runs on the real clock, not the stepped one: read it until it has settled (8-GEN: it read 0.97 once)
   const a1 = await fade(r => r.op > 0.95), q1 = await R('.ph-qrow');
-  check('B Q brightens it (opacity 1) and opens the full row beside the left panel', !!a1 && a1.op > 0.95 && !!q1 && /Goal/.test(q1.text), JSON.stringify([a1, q1]));
+  check('B Q brightens it (opacity 1) and opens the full row', !!a1 && a1.op > 0.95 && !!q1 && /Goal/.test(q1.text), JSON.stringify([a1, q1]));
+  const g1 = await R('.ph-goal'), s1 = await R('.ph-ship'), cross = (a, b) => !!a && !!b && Math.min(a.r, b.r) > Math.max(a.l, b.l) && Math.min(a.b, b.b) > Math.max(a.t, b.t);
+  check('B the open row covers neither the goal panel nor the left panel: it stands under the goal panel (bug day 1 Dec 2026: beside the left panel it hid the goal\'s title and number at 1280 to 1920 wide)', !!q1 && !cross(q1, g1) && !cross(q1, s1) && (!g1 || q1.t >= g1.b), JSON.stringify([q1, g1, s1]));
   await key('KeyQ', 90); await t.run(900);
   const a2 = await fade(r => r.op < 0.7), q2 = await R('.ph-qrow');
   check('C Q again shuts the row and the line goes dim again, still on show', !!a2 && a2.op < 0.7 && !q2, JSON.stringify([a2, q2]));
