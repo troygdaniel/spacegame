@@ -10,7 +10,7 @@ const { launch } = await import('./cdp.mjs');
 const OUT = process.env.WALKIN_SHOTS || join(homedir(), 'dev/spacegame-night/shots'); mkdirSync(OUT, { recursive: true });
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
-const t = await launch('', ROOT);
+const t = await launch('?walkin=1', ROOT);
 try {
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`));
   const snap = async name => { for (let i = 0; i < 2; i++) { const r = await t.send('Page.captureScreenshot', { format: 'png' }, { retry: true }); if (i) writeFileSync(join(OUT, 'walkinbrief-' + name + '.png'), Buffer.from(r.data, 'base64')); } }; // twice: the first capture can be a frame behind
