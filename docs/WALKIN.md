@@ -1,0 +1,49 @@
+# The walk-in: the scenes between the title and the cockpit
+
+Card `space-game-walkin-spine` (Troy, 1 Dec 2026: "just like X-Wing"). The way into a mission is a short walk of scenes, in the same order every time the game starts: TITLE (the existing Title scene, the carrier in space) > APPROACH > READY ROOM (stays until the player chooses the briefing) > BRIEFING > LAUNCH from the seat > the mission. After a WIN: LANDING > READY ROOM (a pilot reacts) > BRIEFING > LAUNCH > the next mission. After a LOSS: Retry > LAUNCH in its short form > the mission. Troy's six decisions are on the card; this note is the shape.
+
+## The pieces
+
+| file | what it is |
+|---|---|
+| `src/walkin.js` | the SEQUENCER: pure rules, no Phaser (`WALKIN` table, `walkNew`, `walkTick`, `walkSkip`, `walkSkipAll`, `walkTarget`, the switch `walkinOn()`, the ways in `walkGo`). Tested in plain Node: `tests/walkin.mjs`. |
+| `src/walkinscene.js` | the Phaser scene `WalkIn`: black ground, the skip hint, the keys, and the host `h` the walk scenes draw on. Starts the Campaign when the walk is done. |
+| `src/walkapproach.js`, `walkreadyroom.js`, `walkbriefing.js`, `walklaunch.js`, `walklanding.js` | one file per scene; each registers itself with `walkRegister(...)`. A STUB until its owner replaces it. |
+| `content/text/walkin.md` | the spine's words: `walk.hint`, `walk.step`, `walk.<scene>.name`, the N panel row. A scene's own words go in a file of its own (`walk<scene>.md`) with their own keys. |
+
+## The shape of a scene (one agreed shape)
+
+```js
+walkRegister({
+  id: 'approach',                       // one of: approach, readyroom, briefing, launch, landing
+  enter(w, h)  { },                     // the scene starts: draw it
+  update(w, h, dt) { },                 // every frame, dt in ms (w.t is the ms in this scene)
+  skip(w, h)   { },                     // the skip key was pressed: finish quickly, the sequencer goes on at once; return 'stay' to keep the scene (a scene that steps on each press)
+  done(w, h)   { return w.t >= 6000 },  // true when the scene is over by itself (the ready room is done only when the player chooses the briefing)
+  leave(w, h)  { }                      // optional: as it ends
+});
+```
+
+`w` is the walk: `w.event` ('start', 'won', 'retry'), `w.steps`, `w.i`, `w.t`, `w.ctx` (what the mission needs: `level`, `mission`, `techs`, `replay`; `ctx.reaction` is how the last mission went, for a pilot's line; `ctx.short` is true on a retry: the launch in its short form), `w.log`.
+
+`h` is the host: `h.scene` (the WalkIn Phaser scene: add, tweens, time, cameras), `h.layer` (a container: everything added to it is taken away when the next scene starts), `h.title(name, sub)`, `h.say(text)` (a line along the bottom: text only until Troy records the voices), `h.reset(id)`, and `h.handOff(sceneKey, data)`: a LAST scene (the launch) may give the screen to a Phaser scene of its own; the host starts it with `data` (`walkTarget(w)` is the mission's start data) and the walk is over without starting the Campaign itself.
+
+A scene that is not registered is skipped; one that throws as it starts, or while it runs, is passed over: the walk never stops on a broken piece and never traps the player.
+
+## Names and words
+
+Every name (ship, pilots, commander) comes from the game's content tables (`CAMP`, `content/text/*`), never from a drawing or a line of code: Troy says the names may change. Every new line of text goes in `content/text` with its key (grep the key first: a reused key silently replaces the old text), gets a rule in `src/voicepack.js` (the `walk.` family is shown-only), and then `node tools/build-content.mjs --seal`, `--check` and `node tests/voicepack.mjs`. Never run `tools/voicepack.mjs`.
+
+## The keys and the switch
+
+- Enter, NumpadEnter or Space ends the scene on screen (not in its first quarter second: the press that began the walk must not skip its first scene); Esc ends the whole walk and flies. A hint for the keys is on the screen (`walk.hint`).
+- One switch turns the whole walk off: `?walkin=0` (0, off, no, false; 1, on, yes, true turn it on, the same reading as every address switch, `tests/addrswitch.mjs`) or the N panel row "Walk-in scenes" (`CAMP.flags.walkin`, ON for a player). Off, the ready room (`src/camphubscene.js`) and the briefing are what they were.
+- A browser driven by automation starts WITHOUT the walk unless the address says `?walkin=1` (like the tuning store): the tests' flows are the old ones. A Chrome walk of the walk uses `?walkin=1`. The node harness (`nodeGame`) has the flag off unless it is given `walkin: 'table'`.
+
+## The ways in (all behind the switch)
+
+- the title's Campaign door (`campaignStart` in `src/campaignscene.js`) > `walkGo(s, 'start')`
+- a mission won, the debrief done (`homeAfterWin`) > `walkGo(this, 'won')`
+- a lost mission's Enter and the pause card's Restart (`retryMission`) > `walkGo(this, 'retry', ...)`
+
+The hand-over into the mission is `walkTarget(w)`: `{ level, mission, techs, via: 'retry', replay, walkin: true }`: the Campaign scene flies straight to the flight (no story card, no mission card: the walk was the story). Simulation numbers do not change: this is pictures and sequence only.

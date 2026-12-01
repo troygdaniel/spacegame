@@ -46,7 +46,7 @@ const CAMP_ADDR = { used: false }; // the address (?campaign=N, src/title.js) op
 
 // (every start of the ready room passes {}: Phaser starts a scene with the data of its LAST start when it is given none, and the last may have been a dock's, with a battle that is long over in it)
 function campaignStart(s, level) { // the title's K: the ready room (src/camphubscene.js) of the mission the save says is next; a level asked for by number goes straight to that level, as the tune kit does
-  if (!level) { go(s, 'CampHub', {}); return; }
+  if (!level) { if (typeof walkinOn === 'function' && walkinOn()) { walkGo(s, 'start'); return; } go(s, 'CampHub', {}); return; } // the walk-in (src/walkin.js, card space-game-walkin-spine): the approach, the ready room, the briefing and the launch, then the mission; off, the ready room as it was
   let n = level; while (n > 1 && !CAMP.levels[n]) n--;
   go(s, 'Campaign', { level: n });
 }
@@ -276,6 +276,10 @@ class Campaign extends Phaser.Scene {
     this.scene.pause(); this.scene.launch('CampHub', d);
   }
   undock(hub) { campUndock(this.camp); this.docked = false; if (hub && hub.scene) hub.scene.stop(); this.scene.resume(); toast(this, uiText('camp.say.undock'), '#9fe9ff'); }
+  // a mission restarted (the lost card's Enter, the pause card's Backspace): straight back to the flight as 'retry'; with the walk-in on it goes through the launch in its short form first (src/walkin.js)
+  retryMission() { const d = { level: this.level, mission: this.mi, techs: this.P.techs, via: 'retry', replay: this.replay === true }; if (typeof walkinOn === 'function' && walkinOn()) walkGo(this, 'retry', { level: d.level, mission: d.mission, techs: d.techs, replay: d.replay }); else go(this, 'Campaign', d); }
+  // a mission won, the debrief done: home. With the walk-in on: the landing, the ready room with a pilot's reaction, the next briefing, the launch (src/walkin.js); off, the ready room as it was
+  homeAfterWin(brief) { if (typeof walkinOn === 'function' && walkinOn()) walkGo(this, 'won'); else this.nextMission(brief); }
   nextMission(brief) { go(this, 'CampHub', brief === true ? { brief: true } : {}); } // brief (the won card's Enter in the new look, card space-game-b13-a1-a2-enter-flow): the room opens on the next mission's briefing at once. After a debrief: the ready room (src/camphubscene.js), where the next mission's board, briefing and refit are and Launch flies it (no warp: only a level's first mission warps)
   afterIntro() { if (this.via === 'hub' || campRetryFlies(this)) { this.hideCard(); this.mode = 'play'; } else this.showBrief(); } // a mission launched from the ready room was briefed there: it goes straight to the flight
   showIntro() {
@@ -384,13 +388,13 @@ class Campaign extends Phaser.Scene {
     if (this.mode === 'play' && typeof campCornerKey === 'function') campCornerKey(C, c); // a key of a corner panel opens its details (src/campcorner.js: Q W FLEET, and the keys of the corners other cards add)
     if (this.mode === 'intro') { if (c === 'Enter') { this.hideCard(); this.afterIntro(); } return; }
     if (this.mode === 'brief') { if (c === 'Enter') { this.hideCard(); this.mode = 'play'; } return; }
-    if (this.mode === 'debrief') { if (c === 'Enter' || (c === 'Escape' && campCardEsc(this))) { this.hideCard(); if (this.mdone) this.showWon(); else this.nextMission(c === 'Enter' && campCardEsc(this)); } return; } // the new look: Enter goes to the next mission's briefing, Esc to the ready room (BRIEF 13 A2; the old look: Enter to the ready room as ever)
+    if (this.mode === 'debrief') { if (c === 'Enter' || (c === 'Escape' && campCardEsc(this))) { this.hideCard(); if (this.mdone) this.showWon(); else this.homeAfterWin(c === 'Enter' && campCardEsc(this)); } return; } // the new look: Enter goes to the next mission's briefing, Esc to the ready room (BRIEF 13 A2; the old look: Enter to the ready room as ever)
     if (this.mode === 'won') { if (c === 'Enter') { if (CAMP.levels[this.level].refit) this.showRefit(); else if (campTechChoices(this.level).length) this.showPick(); else this.next(); } return; }
     if (this.mode === 'refit') { this.refitKey(c); return; }
     if (this.mode === 'end') { if (c === 'Enter' || c === 'KeyT') go(this, 'Title'); return; }
     if (this.mode === 'pick') { this.pickKey(c); return; }
-    if (this.mode === 'lost') { if (c === 'Enter') go(this, 'Campaign', { level: this.level, mission: this.mi, techs: this.P.techs, via: 'retry', replay: this.replay === true }); else if (c === 'KeyT') go(this, 'Title'); else if (c === 'Escape' && campCardEsc(this)) this.nextMission(); return; } // a lost mission is flown again; the level is not lost
-    if (this.mode === 'pause') { if (c === 'Escape' || campKeyIs('pick', c)) { this.hideCard(); this.mode = 'play'; } else if (c === 'KeyT') go(this, 'Title'); else if (c === 'KeyK') this.nextMission(); else if (c === 'KeyH') this.openKeys(); else if (campKeyIs('settings', c) && typeof settingsOpen === 'function') settingsOpen(this, 'sound'); else if (campKeyIs('restart', c) && (this.camp && this.camp.L && this.camp.L.objectives)) go(this, 'Campaign', { level: this.level, mission: this.mi, techs: this.P.techs, via: 'retry', replay: this.replay === true }); return; } // Enter resumes as Esc does and K goes to the ready room, as the lost card's Esc does (the key table's pick and hub roles; card space-game-b13-a3-a9-pause-settings); Backspace (CAMP_KEYS restart; it was R, which is the missile rack in play): restart the mission (the level is kept; a replay is flown again as a replay); H: every key
+    if (this.mode === 'lost') { if (c === 'Enter') this.retryMission(); else if (c === 'KeyT') go(this, 'Title'); else if (c === 'Escape' && campCardEsc(this)) this.nextMission(); return; } // a lost mission is flown again; the level is not lost
+    if (this.mode === 'pause') { if (c === 'Escape' || campKeyIs('pick', c)) { this.hideCard(); this.mode = 'play'; } else if (c === 'KeyT') go(this, 'Title'); else if (c === 'KeyK') this.nextMission(); else if (c === 'KeyH') this.openKeys(); else if (campKeyIs('settings', c) && typeof settingsOpen === 'function') settingsOpen(this, 'sound'); else if (campKeyIs('restart', c) && (this.camp && this.camp.L && this.camp.L.objectives)) this.retryMission(); return; } // Enter resumes as Esc does and K goes to the ready room, as the lost card's Esc does (the key table's pick and hub roles; card space-game-b13-a3-a9-pause-settings); Backspace (CAMP_KEYS restart; it was R, which is the missile rack in play): restart the mission (the level is kept; a replay is flown again as a replay); H: every key
     if (campKeyCodes('help').indexOf(c) >= 0) { this.openKeys(); return; } // H: every key, on one page
     if (campKeyIs('tune', c)) { if (typeof campTuneLiveIsOpen === 'function' && campTuneLiveIsOpen(this)) { campTuneLiveClose(this); return; } if (typeof this.openTune === 'function') this.openTune(); return; } // N: closes the live sliders when they are up (card space-game-cruiser-feel-sliders), else the tuning panel (src/camptunedraw.js), over the battle, which waits
     const typing = typeof document !== 'undefined' && !!document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName); // a word typed into the strip is not a key
