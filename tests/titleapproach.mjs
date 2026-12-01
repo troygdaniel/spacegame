@@ -16,17 +16,21 @@ check('the window grows past the view width, so it fills the view', W.w * v1.sca
 check('the fall only speeds up: the scale never goes down as time passes', (() => { let p = 0; for (let i = 0; i <= 100; i++) { const s = J(`titleApproachView(${i / 100})`).scale; if (s < p) return false; p = s; } return true; })());
 check('the wall comes in only in the last tenth', J('titleApproachView(0.8)').wall === 0 && Math.abs(J('titleApproachView(1)').wall - 1) < 1e-9);
 check('about 6 seconds of glide, then the door', J('TITLE_APPROACH.glide') === 6000 && J('TITLE_APPROACH.door') > 800);
-const on = s => J(`(() => { globalThis.location = { search: ${JSON.stringify(s)} }; return titleApproachOn(); })()`);
-check('the switch: on by default, off for walkin=0, off, no, false (any case); on for anything else', on('') && on('?walkin=1') && on('?walkin=on') && !on('?walkin=0') && !on('?walkin=OFF') && !on('?x=1&walkin=no') && !on('?walkin=false'));
-J('(() => { delete globalThis.location; return 1; })()');
-// the skip and the hand-over, on a stand-in scene
-const stand = J(`(() => { const made = []; const gfx = () => ({ clear() {}, fillStyle() {}, fillRect() {}, destroy() { this.dead = true; }, setDepth() { return this; } });
-  const s = { carrier: { setScale() { return this; }, setPosition() { return this; } }, add: { graphics: gfx, text: () => ({ setOrigin() { return this; }, setDepth() { return this; }, setAlpha() { return this; }, setVisible() { return this; }, destroy() {} }) }, scrParts: [], s1: null };
-  let calls = 0; const ok1 = titleApproachPlay(s, () => calls++), ok2 = titleApproachPlay(s, () => calls += 10);
-  const other = titleApproachKey(s, { code: 'KeyA' }), mid = calls; titleApproachKey(s, { code: 'Enter' }); titleApproachKey(s, { code: 'Space' });
-  return { ok1, ok2, other, mid, calls }; })()`);
-check('a second Enter while it plays starts nothing new', stand.ok1 === true && stand.ok2 === false);
-check('another key does nothing; Enter skips to the ready room once (Space after it does nothing more)', stand.other === true && stand.mid === 0 && stand.calls === 1);
-check('with no carrier (the switch off) the Campaign door goes straight through', /titleApproachPlay\(s, \(\) => go\(s, 'CampHub'/.test(src('src/campaignscene.js')) && /if \(!s\.carrier \|\| typeof performance/.test(src('src/titleapproach.js')));
-check('the carrier\'s name is content, not a literal; the skip hint is a content key', /uiText\('camp\.map\.carrier'\)/.test(src('src/titleapproach.js')) && /scr\.title\.approach\.skip \|/.test(src('content/text/scrtitle.md')));
+const reg = J("(() => { const s = WALKIN.scenes.approach; return { stub: !!s.stub, fns: ['enter', 'update', 'skip', 'done', 'leave'].every(k => typeof s[k] === 'function') }; })()");
+check('the approach is registered with the walk-in and is no longer a stub; it has the one agreed shape', reg.stub === false && reg.fns === true, JSON.stringify(reg));
+// the scene on a stand-in host: it draws, plays about 7.5 s, is done only then, a skip ends it at once, and nothing in it throws
+const run = J(`(() => { const made = [];
+  const o = () => { const x = { calls: [], clear() { return x; }, fillStyle() { return x; }, fillRect() { return x; }, fillPath() { return x; }, beginPath() { return x; }, closePath() { return x; }, moveTo() { return x; }, lineTo() { return x; }, setScale() { return x; }, setPosition() { return x; }, setDepth() { return x; }, setOrigin() { return x; }, tilePositionY: 0 }; return x; };
+  const s = { add: { graphics: o, container: () => o(), tileSprite: () => o() } };
+  const h = { scene: s, layer: { add() {} } }, sc = WALKIN.scenes.approach, w = { t: 0 };
+  sc.enter(w, h); const e0 = sc.done(w, h); let err = null;
+  try { for (let t = 0; t <= 8000; t += 100) { w.t = t; sc.update(w, h, 100); } } catch (e) { err = String(e); }
+  w.t = 5900; const d1 = sc.done(w, h); w.t = 7600; const d2 = sc.done(w, h);
+  const w2 = { t: 0 }; sc.enter(w2, h); sc.skip(w2, h); const d3 = sc.done(w2, h);
+  return { e0, err, d1, d2, d3 }; })()`);
+check('it draws and runs through the glide and the door without an error', run.err === null, run.err);
+check('it is not done at the start or during the glide; it is done after the door has opened', run.e0 === false && run.d1 === false && run.d2 === true, JSON.stringify(run));
+check('a skip ends it at once', run.d3 === true);
+check('the title\'s carrier is there only with the walk-in on (titleApproachMount asks the walk-in switch)', /walkinOn\(\)/.test(src('src/titleapproach.js')) && /titleApproachMount\(this\)/.test(src('src/title.js')));
+check('the carrier\'s name is content, not a literal', /uiText\('camp\.map\.carrier'\)/.test(src('src/titleapproach.js')));
 console.log(failed ? `\n${failed} of ${n} failed` : `\nall ${n} checks passed`); process.exit(failed ? 1 : 0);

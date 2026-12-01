@@ -1,16 +1,9 @@
 // THE TITLE AND THE APPROACH (card space-game-walkin-title-approach; Troy, 1 Dec 2026: "the title screen is your carrier in space; on Enter the camera glides toward her, in through a lit window, and you are at the
-// ready room door", no words). The carrier is DRAWN here in the game's own look (no outside art): a long hull with a lit window row, hanging behind the title's panels and drifting very slowly. On Enter (the
-// Campaign door: the key, K, or a click) the panels go, and for TITLE_APPROACH.glide ms the camera falls toward one window (she grows until the window fills the view), a low hum rises, the picture becomes the wall
-// of the ready room's door, and the door slides open on the light: that last frame is the hand-over (the ready room scene fades in from it). Enter, Space or Esc skips at once. Pictures and sequence only: no
-// simulation number is read or changed. The carrier's name comes from content (camp.map.carrier); nothing here is baked in. The walk-in switch: ?walkin=0 (also off, no, false) turns this off, and the title then
-// does what it always did (a sequencer, when it lands, can also answer titleApproachOn).
-const TITLE_APPROACH = { glide: 6000, door: 1300, hold: 250, scale0: 0.55, scale1: 96, anchor: { x: 640, y: 360 }, win: { x: 120, y: 20, w: 16, h: 10 }, drift: 1.6, hum: [58, 7.4, 150] };
-const TITLE_APPROACH_OFF = ['0', 'off', 'no', 'false'];
-function titleApproachOn() { // the one switch (address walkin=0|off|no|false); on for everybody else
-  try { if (typeof walkinOn === 'function') return !!walkinOn(); } catch (e) { /* a sequencer that is not there yet */ }
-  try { const m = /[?&]walkin=([^&#]*)/i.exec(typeof location !== 'undefined' ? location.search || '' : ''); if (m && TITLE_APPROACH_OFF.indexOf(decodeURIComponent(m[1]).toLowerCase()) >= 0) return false; } catch (e) { /* no address */ }
-  return true;
-}
+// ready room door", no words). This file is what the TITLE and the walk scene APPROACH (src/walkapproach.js) share: the carrier DRAWN in the game's own look (no outside art): a long hull with a lit window row, which
+// hangs behind the title's panels and drifts very slowly (the title, with the walk-in on: stars and her, nothing else), and the view maths of the fall toward one window. The walk scene plays the glide (the walk's
+// sequencer, src/walkin.js, owns the skip key, the switch and the hand-over). The carrier's name comes from content (camp.map.carrier). Pictures and sequence only: no simulation number is read or changed.
+const TITLE_APPROACH = { glide: 6000, door: 1300, hold: 250, scale0: 0.55, scale1: 96, anchor: { x: 640, y: 360 }, win: { x: 120, y: 20, w: 16, h: 10 }, drift: 1.6, hum: [58, 7.4, 150], doorW: 220, doorH: 400 };
+const titleApproachOn = () => typeof walkinOn === 'function' && !!walkinOn(); // the walk-in's one switch (src/walkin.js: ?walkin=0, the N panel row)
 // the carrier's lines in her own units (1000 long, the origin at her middle): hull, bridge, engines, and the window rows (the lit one the glide falls into is TITLE_APPROACH.win)
 function titleApproachHull() { return [[-500, 12], [-440, -38], [-300, -46], [260, -46], [420, -22], [500, 10], [430, 50], [-450, 50]]; }
 function titleApproachWindows() {
@@ -51,43 +44,4 @@ function titleApproachDrift(s, time) { // the slow drift of the title (her scale
   const t = (time - (s.carrierT0 || 0)) / 1000, v = titleApproachView(0);
   s.carrier.setPosition(v.x + Math.sin(t / 9) * TITLE_APPROACH.drift * 6, v.y + Math.cos(t / 13) * TITLE_APPROACH.drift * 3);
   if (s.carrierName) s.carrierName.setPosition(v.x + Math.sin(t / 9) * TITLE_APPROACH.drift * 6, TITLE_APPROACH.anchor.y + 70);
-}
-function titleApproachPlay(s, done) { // Enter on the Campaign door: the glide; done() is the ready room (once, however it ended)
-  if (s.approach || s.leaving) return false;
-  if (!s.carrier || typeof performance === 'undefined') { done(); return true; }
-  const T = TITLE_APPROACH, now = () => performance.now(), A = s.approach = { t0: now(), done, fin: false };
-  (s.scrParts || []).forEach(p => typeof scrHostSet === 'function' && scrHostSet(p, 'visibility', 'hidden'));
-  if (s.scrHost && s.scrHost.root && s.scrHost.root.style) s.scrHost.root.style.visibility = 'hidden';
-  if (s.carrierName) s.carrierName.setVisible(false);
-  A.wall = s.add.graphics().setDepth(40); A.door = s.add.graphics().setDepth(41);
-  A.hint = s.add.text(W / 2, H - 28, typeof uiText === 'function' ? uiText('scr.title.approach.skip') : '', { fontFamily: 'monospace', fontSize: '13px', color: '#5b7a92' }).setOrigin(0.5).setDepth(42).setAlpha(0.8);
-  try { beep(T.hum[0], T.hum[1], 'sine', 0.05, T.hum[2]); beep(T.hum[0] * 2, T.hum[1], 'triangle', 0.015, T.hum[2] * 2); } catch (e) { /* silent is acceptable */ }
-  return true;
-}
-function titleApproachFinish(s, whole) { // the end (whole: the door is open and its light stays up until the scene goes), or a skip: one hand-over
-  const A = s.approach; if (!A || A.fin) return; A.fin = true;
-  const d = A.done; if (!whole) { if (A.wall) A.wall.destroy(); if (A.door) A.door.destroy(); } if (A.hint) A.hint.destroy();
-  d();
-}
-function titleApproachKey(s, e) { // a key during the glide: Enter, Space and Esc skip; nothing else does anything (and nothing traps)
-  if (!s.approach || !e || e.repeat) return false;
-  if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space' || e.code === 'Escape') titleApproachFinish(s);
-  return true;
-}
-function titleApproachTick(s, time) { // every frame: the fall, the wall, the door
-  if (!s.approach) { titleApproachDrift(s, time); return; }
-  if (s.approach.fin) return;
-  const T = TITLE_APPROACH, A = s.approach, el = performance.now() - A.t0, p = Math.min(1, el / T.glide), v = titleApproachView(p);
-  s.carrier.setScale(v.scale).setPosition(v.x, v.y);
-  if (s.s1) { s.s1.tilePositionY -= 0.02; s.s2.tilePositionY -= 0.05; } // the stars slip a little
-  const w = A.wall; w.clear();
-  if (v.wall > 0) { w.fillStyle(0x16202c, v.wall); w.fillRect(0, 0, W, H); w.fillStyle(0x23374a, v.wall * 0.8); w.fillRect(0, H - 150, W, 150); } // the wall of the corridor
-  const dg = A.door; dg.clear();
-  if (p >= 1) { // the door: a frame, two leaves that slide apart on the light of the ready room
-    const k = Math.min(1, (el - T.glide) / T.door), open = k * k * (3 - 2 * k), dw = 220, dh = 400, x0 = W / 2 - dw / 2, y0 = H / 2 - dh / 2 - 20, half = dw / 2, slide = half * open;
-    dg.fillStyle(0xffd98a, 1); dg.fillRect(x0, y0, dw, dh); dg.fillStyle(0xfff3d0, 0.9 * open); dg.fillRect(x0 + half - slide, y0, slide * 2, dh);
-    dg.fillStyle(0x3a5068, 1); dg.fillRect(x0 - slide, y0, half, dh); dg.fillRect(x0 + half + slide, y0, half, dh); dg.fillStyle(0x0b1520, 1); dg.fillRect(x0 - 10, y0 - 10, dw + 20, 10); // lintel
-    if (!A.sounded && k > 0.05) { A.sounded = true; try { beep(220, 0.35, 'sawtooth', 0.025, -120); } catch (e) { /* silent */ } }
-    if (el >= T.glide + T.door + T.hold) titleApproachFinish(s, true);
-  }
 }

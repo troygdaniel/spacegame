@@ -37,7 +37,6 @@ check('the rule is pure: it does not change the state it is given', (() => { con
 
 // ---- B. the scene
 console.log('B. the scene');
-g.run(`window.walkinOn = () => false;`); // these keys go straight through: the glide in has its own test (tests/titleapproach.mjs)
 g.run(`
   window.__calls = []; window.__go0 = go; go = (s, key, data) => { __calls.push('go ' + key); };
   window.__cuiu0 = contentTitleUi; contentTitleUi = () => ({ handleKey: () => false });

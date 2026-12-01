@@ -15,4 +15,3 @@ The words of the new title, direction A of docs/screens-mock.html: two doors (la
 | scr.title.long.name | Long Haul |
 | scr.title.long.sub | A trading run to Kepler-4b. |
 | scr.title.settings | Settings |
-| scr.title.approach.skip | Enter to skip |

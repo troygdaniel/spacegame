@@ -49,7 +49,7 @@ function titleScrModel(P, sel) {
 class Title extends Phaser.Scene {
   constructor() { super('Title'); }
   create() {
-    this.approach = null; this.carrier = null; this.leaving = false; this.born = performance.now(); this.sel = 0; this.focusAt = -1e9;
+    this.carrier = null; this.leaving = false; this.born = performance.now(); this.sel = 0; this.focusAt = -1e9;
     this.scr = !!(typeof scrOn === 'function' && scrOn() && typeof scrHostMount === 'function' && scrHostMount(this)); // the new title (two doors, page panels: titleScr below) while the screens switch is on and the page has a place for them
     if (this.scr === true) this.sel = titleScrFirst(); // the new title opens with the Campaign lit: Enter starts the Campaign (Troy, 25 Nov 2026); today's title keeps Long Haul
     if (this.events && this.events.on && typeof scrOn === 'function') { const want = scrOn(), flip = () => { if (!this.leaving && scrOn() !== want) this.scene.restart(); }; this.events.on('resume', flip); this.events.once('shutdown', () => this.events.off('resume', flip)); } // the switch was flipped in Settings: the title is made again in the other look
@@ -63,7 +63,7 @@ class Title extends Phaser.Scene {
     this.s2 = this.add.tileSprite(0, 0, W, H, 'stars2').setOrigin(0);
     const pl = this.add.image(1030, 790, 'planet').setScale(1.15);
     const st = this.add.image(230, 210, 'station').setScale(0.5).setAlpha(0.9);
-    if (typeof titleApproachMount === 'function') titleApproachMount(this); // the carrier hangs in the sky (src/titleapproach.js; ?walkin=0 turns it off)
+    if (typeof titleApproachMount === 'function') { titleApproachMount(this); if (this.carrier) { pl.setVisible(false); st.setVisible(false); } } // with the walk-in on the title is the carrier in space: stars and her (src/titleapproach.js; ?walkin=0 leaves the planet and the station)
     this.fillBack = [this.s1, this.s2, pl, st]; // the sky: on the whole window when the title has taken its shape (src/fillwindow.js)
     if (typeof fillSync === 'function') fillSync(this); // from its first frame (no frame at the old fit)
     this.tweens.add({ targets: st, angle: 360, duration: 160000, repeat: -1 });
@@ -108,7 +108,6 @@ class Title extends Phaser.Scene {
     }
     this.contentUi = contentTitleUi(this); // src/contentui.js: the content problems chip, its panel and the MODDED tag (nothing when all is well)
     this.input.keyboard.on('keydown', e => {
-      if (this.approach) { titleApproachKey(this, e); return; } // the glide in: Enter, Space or Esc skips it, nothing else counts
       if (typeof campKeysIsOpen === 'function' && campKeysIsOpen(this)) { campKeysKey(this, e.code); return; }
       if (e.repeat || this.contentUi.handleKey(e)) return;
       const r = titleKeyAct({ sel: this.sel, focusAt: this.focusAt }, e, performance.now()); // only a choice does anything (above): not any key, not a modifier, not a key held with one
@@ -195,10 +194,10 @@ class Title extends Phaser.Scene {
     (this.scrDoors || []).forEach(o => { const d = M.doors.find(x => x.go === o.go); if (!d) return; scrHostSet(o.sub, 'text', d.sub); if (o.at) { scrHostSet(o.at, 'text', d.at); scrHostSet(o.meter, 'width', d.meter.pct + '%'); } if (o.chatText && d.chat) { scrHostSet(o.chatName, 'text', d.chat.name); scrHostSet(o.chatText, 'text', d.chat.text); } });
   }
   update(time, dt) {
-    if (typeof titleApproachTick === 'function') titleApproachTick(this, time);
+    if (typeof titleApproachDrift === 'function') titleApproachDrift(this, time);
     if (typeof fillSync === 'function') fillSync(this); // the title takes the window's shape while Fill the window is on (src/fillwindow.js): its layout stays in the 1280 by 720 safe area, the sky (this.fillBack) covers the window
     if (this.scr === true && this.scrHost) { // the panels follow the canvas (a window that changed size) and step aside for the keys page, which is drawn on the canvas
-      if (!this.approach && time - (this.scrFitAt || 0) > TITLE_SCR.refit) { this.scrFitAt = time; scrHostMount(this); }
+      if (time - (this.scrFitAt || 0) > TITLE_SCR.refit) { this.scrFitAt = time; scrHostMount(this); }
       const keys = typeof campKeysIsOpen === 'function' && campKeysIsOpen(this) ? 'hidden' : ''; (this.scrParts || []).forEach(p => scrHostSet(p, 'visibility', keys)); // H: the doors make way for the keys page, which is in the same root (so the root stays shown: hiding it showed a blank screen)
     }
     this.s1.tilePositionX += dt * 0.006; this.s1.tilePositionY += dt * 0.0015;

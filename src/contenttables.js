@@ -1095,7 +1095,6 @@ const UI_TEXT = {
   'scr.title.long.name': 'Long Haul',
   'scr.title.long.sub': 'A trading run to Kepler-4b.',
   'scr.title.settings': 'Settings',
-  'scr.title.approach.skip': 'Enter to skip',
   'camp.ui.ore': 'ORE',
   'camp.ui.shield': 'SHIELD',
   'camp.l1.before.3': 'Then mine at the rim and bring the haulers home.',
