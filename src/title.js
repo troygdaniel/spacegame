@@ -194,8 +194,8 @@ class Title extends Phaser.Scene {
     (this.scrDoors || []).forEach(o => { const d = M.doors.find(x => x.go === o.go); if (!d) return; scrHostSet(o.sub, 'text', d.sub); if (o.at) { scrHostSet(o.at, 'text', d.at); scrHostSet(o.meter, 'width', d.meter.pct + '%'); } if (o.chatText && d.chat) { scrHostSet(o.chatName, 'text', d.chat.name); scrHostSet(o.chatText, 'text', d.chat.text); } });
   }
   update(time, dt) {
-    if (typeof titleApproachDrift === 'function') titleApproachDrift(this, time);
     if (typeof fillSync === 'function') fillSync(this); // the title takes the window's shape while Fill the window is on (src/fillwindow.js): its layout stays in the 1280 by 720 safe area, the sky (this.fillBack) covers the window
+    if (typeof titleApproachDrift === 'function') titleApproachDrift(this, time);
     if (this.scr === true && this.scrHost) { // the panels follow the canvas (a window that changed size) and step aside for the keys page, which is drawn on the canvas
       if (time - (this.scrFitAt || 0) > TITLE_SCR.refit) { this.scrFitAt = time; scrHostMount(this); }
       const keys = typeof campKeysIsOpen === 'function' && campKeysIsOpen(this) ? 'hidden' : ''; (this.scrParts || []).forEach(p => scrHostSet(p, 'visibility', keys)); // H: the doors make way for the keys page, which is in the same root (so the root stays shown: hiding it showed a blank screen)
