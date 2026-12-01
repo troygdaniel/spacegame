@@ -117,6 +117,7 @@ const VOICEPACK_FAMILIES = [
   { re: /^camp\.help\./, spoken: 'campaign.help', voice: 'ship' },                                  // the computer's answers to "what do I do", "which keys", "status"
   { re: /^camp\.lose\.(carrier|earth|debug|other|convoy(\.transport)?|base|miners|noore|withdraw|tip\..+)$/, spoken: 'campaign.lose', voice: 'ship' }, // the lose card: the cause and the tip are said, the numbers line is not
   { re: /^camp\.l\d+\.(before|after)\.(r\.)?\d+$/, spoken: 'campaign.story', voice: 'ship' },    // the story before and after each level (r.: level 3 once the reveal has been seen, campStory)
+  { re: /^walkin\.launch\.(l\d|short)$/, spoken: 'walkin.launch', voice: 'ship' },                  // the deck control's lines in the launch scene (src/walklaunch.js): fixed words, said by the ship's voice once Troy records them; text only until then
   { re: /^camp\.bf\.\d+\.\d+\.w1$/, spoken: 'campaign.walk', voice: 'ship' },                     // the first step of a mission's walkthrough: the ship reads it once when the big briefing opens (src/campbriefdraw.js, card space-game-campaign-briefing)
   { re: /^camp\.m\.\d+\.\d+\.b[12]$/, spoken: 'campaign.brief', voice: 'ship' },                  // a mission's briefing
   { re: /^scr\.m\.\d+\.\d+\.goal$/, spoken: 'campaign.brief', voice: 'ship' },                  // the goal line of a mission, in the new briefing: the ship says it once when the briefing opens (one voiced sentence a mission; Troy records scr.m.1.1.goal and scr.m.1.2.goal)
@@ -128,6 +129,7 @@ const VOICEPACK_FAMILIES = [
   // ---- silent: shown, never said ----
   { re: /^camp\.bf\.\d+\.\d+\.w\d$/, why: 'the other steps of a mission\'s walkthrough: on the big briefing, for the eyes (only the first is read, once, when it opens)' },
   { re: /^camp\.bf\./, why: 'the big briefing\'s headings, its enemies, readiness and warning lines, the route, the keys it lists, its key line and the ship\'s own line over a screen of mission 1.1: on the screen, and a key line or a number is not a fixed spoken line' },
+  { re: /^walkin\.launch\.(tower|skip)$/, why: 'the launch scene\'s label for who is speaking and its skip hint: drawn on the screen, never said' },
   { re: /^camp\.bw\./, why: 'the names of the ships and the marks on the briefing\'s walking map (WING, PATROL, PIRATES?): drawn on the map, not said' },
   { re: /^scr\./, why: 'the words of the new screens around the flight (src/screens.js, the mock docs/screens-mock.html): the Settings row that turns them on and, in the pieces after landing F, each screen\'s own few words; drawn on the screens, never said (the ship speaks through the camp.* lines)' },
   { re: /^lh\./, why: 'the new Long Haul\'s own words (src/lhpagehud.js: the key row\'s chips Dock, Places and Keys): drawn on the key row beside their key caps, never said' },
