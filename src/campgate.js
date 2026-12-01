@@ -14,6 +14,7 @@
 //   campGateSpark(C, x, y)     a shot died at the ring: a small spark for the drawing
 //   campGateTick(C, dt)        once a tick: the words on the first entry, the key that does nothing, the sparks' age, the hostiles in the ring flying out
 //   campGateHides(C, u)        true when the ship u (yours) is in a ring: the aliens do not turn on it
+//   campGateMarks(C)           the gates' marks for the Tab map: [{ type: 'gate', id, x, y, r, name }]      campGateHold(C)  how far the hold for the jump back out has come, 0 to 1      campGateAt(C, p, pad)  the gate whose centre is within pad of p
 
 function campGateRows(level) {
   const L = CAMP.levels[level], pl = typeof campPlaces === 'function' ? campPlaces(level) : {}, out = [];
@@ -23,7 +24,7 @@ function campGateRows(level) {
 
 function campGateNew(C) {
   C.gates = campFlag('gates') ? campGateRows(C.level) : [];
-  C.gateIn = false; C.gateSaid = false; C.gateLine2At = null; C.gateNoAt = -1e9; C.gateSparks = [];
+  C.gateIn = false; C.gateSaid = false; C.gateLine2At = null; C.gateLine3At = null; C.gateNoAt = -1e9; C.gateSparks = []; C.gateHoldAt = null; C.gateJumpAt = -1e9; C.gateHold = 0; C.gateArmed = false;
 }
 
 function campQuiet(C, p) {
@@ -31,11 +32,21 @@ function campQuiet(C, p) {
   for (let i = 0; i < G.length; i++) { const g = G[i]; if (Math.hypot(p.x - g.x, p.y - g.y) <= g.r) return g; }
   return null;
 }
+function campGateAt(C, p, pad) { // the gate whose centre is within pad px of p, else null
+  const G = C && C.gates; if (!G || !G.length || !p) return null;
+  for (let i = 0; i < G.length; i++) { const g = G[i]; if (Math.hypot(p.x - g.x, p.y - g.y) <= pad) return g; }
+  return null;
+}
 function campGateNear(C, p, pad) { // the gate whose ring, with pad px more, holds p, else null (the aliens that broke off turn away from it)
   const G = C && C.gates; if (!G || !G.length || !p) return null;
   for (let i = 0; i < G.length; i++) { const g = G[i]; if (Math.hypot(p.x - g.x, p.y - g.y) <= g.r + (pad || 0)) return g; }
   return null;
 }
+// THE MARK ON THE MAP (card space-game-gates-map-and-return): the gate and its quiet ring, one mark each; the map draws the ring (r, the quiet radius) and the core
+function campGateMarks(C) { return (C && C.gates || []).map(g => ({ type: 'gate', id: 'gate:' + g.id, x: g.x, y: g.y, r: g.r, name: g.name })); }
+// THE WAY BACK OUT: the cruiser held within CAMP.gate.jumpR of a gate's centre for CAMP.gate.jumpHold ms jumps back through it: the mission ends as a withdrawal (a 'lost' card that says so; Enter flies it again).
+// campGateHold(C) is how far the hold has come, 0 to 1 (the gate's drawing fills its core with it)
+const campGateHold = C => (C && C.gateHold) || 0;
 function campGateNo(C) { if (C.t - C.gateNoAt >= CAMP.gate.noEvery) { C.gateNoAt = C.t; campSay(C, 'camp.say.gate.no'); } } // a key that does nothing in the ring (a missile): the ship says so, not often
 const campGateHides = (C, u) => !!(u && campQuiet(C, u));
 function campQuietCross(C, x0, y0, x1, y1) { return !!(C.gates && C.gates.length) && !campQuiet(C, { x: x0, y: y0 }) && !!campQuiet(C, { x: x1, y: y1 }); }
@@ -55,7 +66,15 @@ function campGateTick(C, dt) {
   if (c && c.hp > 0) {
     const inside = !!campQuiet(C, c);
     if (inside && !C.gateSaid) { C.gateSaid = true; campSay(C, 'camp.say.gate.l1'); C.gateLine2At = C.t + K.line2; } // the first time the cruiser is in a ring: who built it, then what it does
-    if (C.gateLine2At != null && C.t >= C.gateLine2At) { C.gateLine2At = null; if (inside) campSay(C, 'camp.say.gate.l2'); }
+    if (C.gateLine2At != null && C.t >= C.gateLine2At) { C.gateLine2At = null; if (inside) { campSay(C, 'camp.say.gate.l2'); C.gateLine3At = C.t + K.line3; } }
+    if (!C.gateArmed && !campGateAt(C, c, K.jumpR)) C.gateArmed = true; // the level starts AT the gate: the jump is armed only once the cruiser has been away from the centre, so waiting at the start never jumps
+    if (C.gateLine3At != null && C.t >= C.gateLine3At && C.gateArmed) { C.gateLine3At = null; if (inside) campSay(C, 'camp.say.gate.out'); } // the way back: how (said once the jump is armed)
+    const at = !C.result && !C.docked && C.gateArmed ? campGateAt(C, c, K.jumpR) : null;
+    if (at) {
+      if (C.gateHoldAt == null) { C.gateHoldAt = C.t; if (C.t - C.gateJumpAt >= K.jumpSay) { C.gateJumpAt = C.t; campSay(C, 'camp.say.gate.hold'); } }
+      C.gateHold = Math.min(1, (C.t - C.gateHoldAt) / K.jumpHold);
+      if (C.gateHold >= 1) { campSay(C, 'camp.say.gate.jump'); campEnd(C, 'lost', 'withdraw'); } // the jump: the cruiser and her wing leave; the mission is not done
+    } else { C.gateHoldAt = null; C.gateHold = 0; }
     const held = !!(C.input && (C.input.fire || C.input.boost)) || !!(C.cockpit && C.cockpit.input && (C.cockpit.input.fire || C.cockpit.input.boost)); // Space or Shift down in the ring does nothing: say so, not often
     if (inside && held && C.t - C.gateNoAt >= K.noEvery) { C.gateNoAt = C.t; campSay(C, 'camp.say.gate.no'); }
     C.gateIn = inside;

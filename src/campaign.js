@@ -658,7 +658,11 @@ const CAMP = {
     line2: 6000,                           // ms: the second line of words comes this long after the first (what the gate does)
     noEvery: 4000,                         // ms: Space or Shift held in the ring says 'quiet zone' at most this often
     sparks: 40, sparkMs: 450,              // a shot or a missile that dies at the ring leaves a spark: how many at most, how long it shows (ms)
-    breakOff: 500                          // px: an alien within this of a ring that lost its target in it turns and goes (the ring's own edge is the rest)
+    breakOff: 500,                         // px: an alien within this of a ring that lost its target in it turns and goes (the ring's own edge is the rest)
+    line3: 6000,                           // ms: the third line (how to jump back out) comes this long after the second
+    jumpR: 160,                            // px: the cruiser this near a gate's centre is holding for the jump back out (a ring much smaller than the quiet one; it is slow there or it is gone)
+    jumpHold: 3000,                        // ms the cruiser must stay within jumpR to jump: the way back out, a withdrawal that ends the mission (card space-game-gates-map-and-return)
+    jumpSay: 8000                          // ms: the line 'holding for the jump' is said at most this often
   },
   anomaly: {                               // the cloaked enemy caches (card space-game-campaign-anomalies; src/campanomaly.js; the rows are CAMP.levels[n].anomalies)
     sense: 2400,                           // px: the carrier this near notices one: a mark on the map, 'Anomaly' in the nav list, one line from the ship (the lens tech doubles it)

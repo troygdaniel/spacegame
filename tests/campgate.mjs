@@ -2,6 +2,7 @@
 // Card space-game-ancient-gates-quiet-zone (src/campgate.js, src/campgatedraw.js; CAMP.gate, CAMP.levels[n].gates and CAMP.flags.gates in src/campaign.js; Troy, 30 Nov 2026).
 // The way into a system is an ancient gate; round it nothing high-energy works: no weapon fires (guns, turrets, missiles, torpedoes), no fast drive burns (boost, Fast, overdrive, blink); plain thrust does.
 //   A. the table and the switch      B. the ring            C. nothing fires inside, nothing comes in     D. no boost, no Fast
+//   H. the mark on the map and the jump back out (card space-game-gates-map-and-return)
 //   E. the hostiles: break off, fly out, no spawn in the ring, no ambush at the arrival                      F. the words, once   G. the drawing and the content
 // Run: node tests/campgate.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
@@ -112,6 +113,24 @@ check('the drawing uses the graphics\' own calls: no shader, no texture, no load
 check('the drawing runs on a stub: a ring, a core, eight chevrons and the sparks, off-screen gates skipped', g.run(`(() => { let n = 0; const gr = new Proxy({}, { get: () => (...a) => { n++; return gr; } }); __new(2); C.gateSparks.push({ x: 0, y: 0, at: C.t }); campGateDraw(gr, C, { x: -99999, y: -99999, width: 10, height: 10 }, 0); const off = n; campGateDraw(gr, C, { x: __gate().x - 500, y: __gate().y - 500, width: 1000, height: 1000 }, 0); return off < n && n > 20; })()`) === true);
 check('the scene and the page know the files: index.html has the two scripts, the scene draws once a frame', src('index.html').includes('src/campgate.js') && src('index.html').includes('src/campgatedraw.js') && src('src/campaignscene.js').includes('campGateDraw(this.gateG'));
 check('the repo is clean of keys and paths in the new files', !/\/Users\/|@[a-z]+\.(com|ca)|sk-[A-Za-z0-9]{10}/.test(draw + src('src/campgate.js') + src('content/text/campgate.md')));
+console.log('H. the map mark and the way back out (card space-game-gates-map-and-return)');
+check('the Tab map has a gate mark for each gate: its place and the quiet radius, and none with the switch off or on level 1', J(`(() => { __new(2); const m = campMapMarks(C, true, []).filter(x => x.type === 'gate'); const n1 = campMapMarks(campNew(1, [], { seed: 5, god: true }), true, []).filter(x => x.type === 'gate').length; return [m.length, m[0] && m[0].x === __gate().x, m[0] && m[0].r, n1]; })()`).join() === '1,true,900,0');
+check('the legend has a row for it ("Ancient gate"), and the swatch is a ring', J(`(() => { __new(2); const r = campMapLegend(C, campMapMarks(C, true, [])).find(x => x.type === 'gate'); return [r && r.text, campMapSwatch('gate', 0x9fd8d0, false).shapes.length]; })()`).join() === 'Ancient gate,2');
+check('the map draws the mark on a stub, and the sealed content and the voice rule know the new keys', g.run(`(() => { const k = ['camp.say.gate.out', 'camp.say.gate.hold', 'camp.say.gate.jump', 'camp.lose.withdraw', 'camp.lose.tip.withdraw', 'camp.map.gate']; return k.every(x => uiText(x) !== x); })()`) === true && /withdraw\|tip/.test(src('src/voicepack.js')));
+g.run(`__new(2); window.__t0 = C.t; __run(4);`);
+check('the level starts AT the gate: waiting there at the start never jumps (the jump is armed only after the cruiser has been away from the centre)', J(`[C.result || '', C.gateArmed, C.gateHold]`).join() === ',false,0');
+g.run(`__put(C.carrier, 700, 0); __run(0.5); __put(C.carrier, 0, 0); window.__h0 = C.t; __run(1.5);`);
+check('back at the centre the hold begins: the ship says so once, and the gate\'s ring fills (0 to 1)', J(`[C.gateArmed, C.gateHold > 0.3 && C.gateHold < 0.7, __say().filter(k => k === 'camp.say.gate.hold').length]`).join() === 'true,true,1');
+g.run(`__put(C.carrier, 400, 0); __run(0.2); window.__after = C.gateHold; __put(C.carrier, 0, 0); __run(1);`);
+check('leaving the middle drops the hold: it starts again from nothing', J(`[__after, C.gateHold < 0.5, C.result || '']`).join() === '0,true,');
+g.run(`__put(C.carrier, 0, 0); __run(3.5);`);
+check('holding three seconds at the middle jumps: the mission ends as a withdrawal (lost, why withdraw), the ship says it', J(`[C.result, C.why, __say().includes('camp.say.gate.jump'), C.events.some(e => e.type === 'end' && e.why === 'withdraw')]`).join() === 'lost,withdraw,true,true');
+check('the lose card has words for it (the cause and the tip), and no raw key', J(`campLoseLines(C, 'withdraw')`).every(l => !/^camp\./.test(l)) && J(`campLoseLines(C, 'withdraw')[0]`) === 'You jumped back out through the gate. The job is not done.');
+g.run(`__new(2); __put(C.carrier, 700, 0); __run(0.5); __put(C.carrier, 0, 0); campEnd(C, 'won', 'x'); __run(4);`);
+check('a mission that has ended does not jump again', J(`[C.result, C.why]`).join() === 'won,x');
+g.run(`CAMP.flags.gates = false; window.C = campNew(2, [], { seed: 5, god: true }); __put = (u, dx, dy) => { u.x += dx; u.y += dy; }; for (let i = 0; i < 300; i++) campStep(C, 1 / 30);`);
+check('with the switch off there is no mark, no hold and no jump', J(`[C.result || '', campGateMarks(C).length, campGateHold(C)]`).join() === ',0,0');
+
 check('the game logged no error', g.errors.length === 0, g.errors.join(' | '));
 
 console.log(failed ? `\n${failed} of ${n} FAILED` : `\nall ${n} passed`);

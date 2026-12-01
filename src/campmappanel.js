@@ -60,6 +60,7 @@ function campMapSwatch(type, color, flat) { // a legend row's swatch: the ship l
   }
   if (type === 'cache') return { color: hex, shapes: [{ t: 'poly', pts: [0, -5, 5, 0, 0, 5, -5, 0], dark: false }] };
   if (type === 'outpost') return { color: hex, shapes: [{ t: 'ring', x: 0, y: 0, r: 4.8, w: 1.4 }] }; // a dock: the thin ring round a place you can dock at
+  if (type === 'gate') return { color: hex, shapes: [{ t: 'ring', x: 0, y: 0, r: 5.4, w: 1.2 }, { t: 'ring', x: 0, y: 0, r: 2.2, w: 1.6 }] }; // a gate: its ring round a small core
   if (type === 'relic' || type === 'anomaly') return { color: hex, shapes: [{ t: 'ring', x: 0, y: 0, r: 4.2, w: 1.8 }] };
   return { color: hex, shapes: [D(0, 0, 4.4)] };
 }

@@ -11,6 +11,8 @@ function campGateDraw(g, C, view, now) {
     g.lineStyle(2, 0x9fd8d0, 0.16 + 0.1 * br).strokeCircle(gt.x, gt.y, gt.r); // the edge
     g.lineStyle(1, 0x9fd8d0, 0.08).strokeCircle(gt.x, gt.y, gt.r * 0.97);
     g.fillStyle(0x0b1418, 0.9).fillCircle(gt.x, gt.y, 46); g.lineStyle(2, 0xbfeee6, 0.55).strokeCircle(gt.x, gt.y, 46); // the core
+    const hold = typeof campGateHold === 'function' ? campGateHold(C) : 0; // the jump back out: while the cruiser holds at the centre a bright arc fills round the core
+    if (hold > 0) { g.lineStyle(5, 0xdff8f3, 0.55 + 0.4 * hold).beginPath(); g.arc(gt.x, gt.y, 58, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * hold); g.strokePath(); }
     for (let i = 0; i < 8; i++) { // the chevrons of the old ring
       const a = i / 8 * 2 * Math.PI + t, r0 = 74, r1 = 98, w = 0.13, x0 = gt.x + Math.cos(a) * r1, y0 = gt.y + Math.sin(a) * r1;
       g.lineStyle(3, 0xbfeee6, 0.5).beginPath(); g.moveTo(gt.x + Math.cos(a - w) * r0, gt.y + Math.sin(a - w) * r0); g.lineTo(x0, y0); g.lineTo(gt.x + Math.cos(a + w) * r0, gt.y + Math.sin(a + w) * r0); g.strokePath();
