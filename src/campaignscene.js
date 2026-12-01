@@ -430,14 +430,14 @@ class Campaign extends Phaser.Scene {
     if (this.mode === 'play') { this.mode = 'pause'; this.keysPaused = true; }
     campKeysOpen(this);
   }
-  closeKeys() { campKeysClose(this); if (this.keysPaused) { this.keysPaused = false; this.mode = 'play'; } }
+  closeKeys() { campKeysClose(this); if (this.keysPaused) { this.keysPaused = false; if (this.mode === 'pause') this.mode = 'play'; } } // (only the pause the page made: a lose or won card that came up under it keeps its mode and its keys; bug day, 1 Dec 2026)
   openTune() { // the tuning panel: the lists and the map close, the battle waits (the pause card's own mode), and the panel comes up
     if (typeof campTuneOpen !== 'function' || this.mode !== 'play' || (typeof document !== 'undefined' && document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) return; // not while a word is typed into the strip
     if (typeof campPanelsClose === 'function') campPanelsClose(this);
     if (this.mp && typeof campMapClose === 'function') campMapClose(this);
     if (campTuneOpen(this)) { this.mode = 'pause'; this.tunePaused = true; } // the mode waits only when the panel is up
   }
-  closeTune() { campTuneClose(this); if (this.tunePaused) { this.tunePaused = false; this.mode = 'play'; } }
+  closeTune() { campTuneClose(this); if (this.tunePaused) { this.tunePaused = false; if (this.mode === 'pause') this.mode = 'play'; } } // (the same: the panel gives back only its own pause)
 
   // a tower turned on the fighter you fly (src/campaign.js campTowerAI says it with a 'towertell' event; card space-game-b12-c9-tower-delay, the cloud's BRIEF 12 chunk 9: its first shot comes CAMP.tower.flownDelay ms later): a thin pink ring (the look's hostile pink) closes on the tower for that long, steadily and brighter as it closes, and is gone as the shot leaves, so the shot is seen coming. A picture only: the rule is the sim's
   towerTell(e) {
