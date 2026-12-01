@@ -117,7 +117,8 @@ const CAMP_TUNE = {
     { id: 'laser', kind: 'flag', group: 'systems', flag: 'laser', when: 'now' },
     { id: 'hints', kind: 'flag', group: 'systems', flag: 'hints', when: 'now' },
     { id: 'supply', kind: 'flag', group: 'systems', flag: 'supply', when: 'now' },     // card space-game-campaign-supply-ship: the call-in supply ship in other systems, OFF by default
-    { id: 'pagedigit', kind: 'flag', group: 'systems', flag: 'pagedigit', when: 'now' } // card space-game-page-hud-3: the digit instead of the initial inside the page HUD's rings
+    { id: 'pagedigit', kind: 'flag', group: 'systems', flag: 'pagedigit', when: 'now' }, // card space-game-page-hud-3: the digit instead of the initial inside the page HUD's rings
+    { id: 'walkin', kind: 'flag', group: 'systems', flag: 'walkin', when: 'next' }       // card space-game-walkin-spine: the walk-in scenes between the title and the cockpit (src/walkin.js); felt at the next start, win or loss
   ],
   state: { over: {}, snap: null, loaded: false }
 };
