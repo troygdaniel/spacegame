@@ -1,5 +1,40 @@
-// ---------- The walk-in scene 'approach' (card space-game-walkin-spine; owner: 9-GEN) ----------
-// A STUB: it shows the scene's name and is done after a second, so the whole walk works end to end from the first landing. 9-GEN: REPLACE the registration below with the real scene (one shape: enter(w, h), update(w, h, dt),
-// skip(w, h), done(w, h), leave(w, h); the order, the skip key and the hand-over are src/walkin.js; docs/WALKIN.md). What this scene is for: The camera glides from the title's carrier toward her and in through a lit window (about 6 s, no words); it ends at the ready room door.
-// Names and words come from content (content/text/walkin.md: walk.approach.name; a new line of text gets its own key there or in a file of its own); no name is baked into a drawing or a line of code.
-walkRegister(walkStub('approach'));
+// ---------- The walk-in scene 'approach' (card space-game-walkin-spine, card space-game-walkin-title-approach; owner: 9-GEN) ----------
+// Troy, 1 Dec 2026: on Enter there are NO words: the camera glides toward the carrier for about six seconds, she grows until one lit window fills the view, and the picture becomes the ready room's door, which slides open.
+// The picture is the title's own (src/titleapproach.js draws her and says where the camera is at each moment; the title hangs her at the same place, so the cut from the title is the same picture). The walk's sequencer
+// (src/walkin.js) owns the skip key (Enter or Space: the door stays shut, the walk goes on at once), the switch and the hand-over; the last frame is the open door's light, where the ready room (src/walkreadyroom.js) begins.
+// Sound: a low hum that rises (the game's own beep), a door note as the leaves part; silent is acceptable.
+const WALKAPPR = { glide: 6000, door: 1300, hold: 300 }; // hold: the last 300 ms fade to black over the open door, where the ready room (a camera that fades in over 300 ms) joins without a pop
+function walkApproachDoor(g, open) { // the door of the ready room: the frame, the light behind, and two leaves that slide apart (open 0..1)
+  const dw = TITLE_APPROACH.doorW, dh = TITLE_APPROACH.doorH, x0 = W / 2 - dw / 2, y0 = H / 2 - dh / 2 - 20, half = dw / 2, slide = half * open;
+  g.fillStyle(0x0b1520, 1); g.fillRect(x0 - 10, y0 - 12, dw + 20, 12); g.fillRect(x0 - 10, y0 - 12, 10, dh + 12); g.fillRect(x0 + dw, y0 - 12, 10, dh + 12); // lintel and posts
+  g.fillStyle(0xffd98a, 1); g.fillRect(x0, y0, dw, dh); g.fillStyle(0xfff3d0, 0.9 * open); g.fillRect(x0 + half - slide, y0, slide * 2, dh); // the light behind
+  g.fillStyle(0x3a5068, 1); g.fillRect(x0 - slide, y0, half, dh); g.fillRect(x0 + half + slide, y0, half, dh); // the two leaves (they slide into the wall)
+  g.fillStyle(0x23374a, 1); g.fillRect(x0 - dw, y0 - 12, dw, dh + 12); g.fillRect(x0 + dw, y0 - 12, dw, dh + 12); // wall panels beside it hide the leaves
+}
+walkRegister({
+  id: 'approach',
+  enter(w, h) {
+    const s = h.scene, st = w.st = { wall: null, door: null, sounded: false };
+    w.st.s1 = s.add.tileSprite(-W, -H, W * 3, H * 3, 'stars1').setOrigin(0); w.st.s2 = s.add.tileSprite(-W, -H, W * 3, H * 3, 'stars2').setOrigin(0); // wide: Fill the window shows beyond the safe area h.layer.add([w.st.s1, w.st.s2]);
+    const c = w.st.carrier = titleApproachBuild(s); if (c) h.layer.add(c);
+    st.wall = s.add.graphics(); st.door = s.add.graphics(); h.layer.add([st.wall, st.door]);
+    try { const T = TITLE_APPROACH; beep(T.hum[0], T.hum[1], 'sine', 0.05, T.hum[2]); beep(T.hum[0] * 2, T.hum[1], 'triangle', 0.015, T.hum[2] * 2); } catch (e) { /* silent is acceptable */ }
+  },
+  update(w, h, dt) {
+    const st = w.st; if (!st) return;
+    const el = w.t, p = Math.min(1, el / WALKAPPR.glide), v = titleApproachView(p);
+    if (st.carrier) st.carrier.setScale(v.scale).setPosition(v.x, v.y);
+    st.s1.tilePositionY -= 0.02; st.s2.tilePositionY -= 0.05; // the stars slip a little
+    st.wall.clear(); if (v.wall > 0) { st.wall.fillStyle(0x16202c, v.wall); st.wall.fillRect(-W, -H, W * 3, H * 3); st.wall.fillStyle(0x23374a, v.wall * 0.8); st.wall.fillRect(-W, H - 150, W * 3, H); } // the corridor's wall comes in the last tenth
+    st.door.clear();
+    if (p >= 1) {
+      const k = Math.min(1, (el - WALKAPPR.glide) / WALKAPPR.door), open = k * k * (3 - 2 * k);
+      walkApproachDoor(st.door, open);
+      const tail = el - WALKAPPR.glide - WALKAPPR.door; if (tail > 0) { st.door.fillStyle(0x000000, Math.min(1, tail / WALKAPPR.hold)); st.door.fillRect(-W, -H, W * 3, H * 3); }
+      if (!st.sounded && k > 0.05) { st.sounded = true; try { beep(220, 0.35, 'sawtooth', 0.025, -120); } catch (e) { /* silent */ } }
+    }
+  },
+  skip(w, h) { w.st = null; },
+  done(w, h) { return !w.st || w.t >= WALKAPPR.glide + WALKAPPR.door + WALKAPPR.hold; },
+  leave(w, h) { w.st = null; }
+});
