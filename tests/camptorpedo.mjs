@@ -370,5 +370,12 @@ console.log('M. the pictures, the torpedo\'s drawing, the arming glow');
   check('the game logged no error', g.errors.length === 0, g.errors.join(' | '));
 }
 
+// bug day 1 Dec 2026 (1-GEN, level 1, mission 1.2): a torpedo that killed a miner said "We lost Miner 2." and then "Miner 2 took a torpedo.": the hit line came after the loss line. A ship the torpedo killed gets the loss line only
+{ const g3 = nodeGame(), J3 = e => JSON.parse(g3.run(`JSON.stringify(${e}) ?? 'null'`));
+  const said = dmg => J3(`(() => { const C = campNew(1, [], { seed: 2, mission: 1 }); for (let i = 0; i < 30; i++) campStep(C, 1 / 30); C.events.length = 0; const m = C.ships.find(u => u.team === 'neutral' && u.hp > 0); C.torpSay = {}; campTorpedoBoom(C, { id: 'tq', from: 'b', target: m.id, x: m.x, y: m.y, dmg: ${dmg} }, m); return { alive: m.hp > 0, keys: C.events.filter(e => e.type === 'say').map(e => e.key) }; })()`);
+  const kill = said(99999), hurt = said(1);
+  check('a torpedo that kills a miner: the loss line only, never "took a torpedo" after it', !kill.alive && kill.keys.some(k => /neutral\.lost/.test(k)) && !kill.keys.some(k => /torp\.hit/.test(k)), JSON.stringify(kill));
+  check('a torpedo that hurts a miner: "took a torpedo" as before', hurt.alive && hurt.keys.some(k => /torp\.hit/.test(k)), JSON.stringify(hurt)); }
+
 console.log(failed ? `\n${failed} of ${n} checks FAILED` : `\nall ${n} checks passed`);
 process.exit(failed ? 1 : 0);

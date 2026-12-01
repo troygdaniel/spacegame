@@ -126,7 +126,7 @@ function campTorpedoBoom(C, t, hit) {
     campHurt(C, hit, t.dmg, undefined, Math.atan2(t.y - hit.y, t.x - hit.x)); // (the angle: toward the torpedo, for the shield's arc)
     C.ships.forEach(u => { if (u !== hit && u.hp > 0 && (u.team === 'earth' || u.team === 'neutral') && campDist(u, t) <= T.blast + u.r) campHurt(C, u, t.dmg * T.splash); });
     const took = hit.cord === 'tuck' && typeof campConvoyCover === 'function' && campConvoyCover(C, hit, true) || hit; // a tucked ship's hit is the cruiser's (src/campconvoy.js)
-    if (took.kind === 'carrier' || took.kind === 'freighter' || took.team === 'neutral') campTorpSay(C, 'hit', campTorpKey(took, 'camp.say.torp.hit'), { name: campTorpName(took) });
+    if (took.hp > 0 && (took.kind === 'carrier' || took.kind === 'freighter' || took.team === 'neutral')) campTorpSay(C, 'hit', campTorpKey(took, 'camp.say.torp.hit'), { name: campTorpName(took) }); // (a ship it killed has its loss line already: "took a torpedo" after "We lost Miner 2." was bug day's 1.2 find, 1 Dec 2026)
   } else if (C.earth) {
     if (!C.god) C.earth.shield -= t.dmg * CAMP.alien.earthDamage; C.earth.hitAt = C.t; C.events.push({ type: 'earthhit', x: t.x, y: t.y });
     if (C.earth.shield <= 0) { C.earth.shield = 0; campEnd(C, 'lost', C.earth.loseWhy === 'base' ? 'base' : 'earth'); }
