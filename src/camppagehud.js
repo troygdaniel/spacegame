@@ -152,7 +152,8 @@ function campPageHudHint(C) {
   const sale = C.L && C.L.objectives && !C.result && !C.docked && typeof campObjectives === 'function' ? campObjectives(C).find(x => !x.done) : null;
   if (sale && sale.type === 'cashin' && sale.aboard >= 1) { const k = typeof campKeyVar === 'function' ? String(campKeyVar('yardkey') || '') : ''; return { text: uiText('camp.hud.aboard', { n: sale.aboard }), tone: 'warn', key: k.length <= 6 ? k : '' }; }
   const nr = typeof campDockHint === 'function' ? campDockHint(C) : ''; if (nr) return { text: nr, tone: 'warn' };
-  const go = typeof campBeatGoHint === 'function' ? campBeatGoHint(C) : ''; return go ? { text: go, tone: 'warn' } : null; // mission 1.1's opening hint ("Stay with the transport: Q, Fly to the goal"): its own place, so the radio's story lines never push it out (card space-game-chunk2-opening-hint)
+  const sp = typeof campSupplyHud === 'function' ? campSupplyHud(C) : null; if (sp && sp.line) return { text: sp.line, tone: 'warn' }; // the supply ship's countdown and, on station, its shield and the time it stays (src/campsupply.js; the dock hint above comes first when docking is worth it)
+  const go =typeof campBeatGoHint === 'function' ? campBeatGoHint(C) : ''; return go ? { text: go, tone: 'warn' } : null; // mission 1.1's opening hint ("Stay with the transport: Q, Fly to the goal"): its own place, so the radio's story lines never push it out (card space-game-chunk2-opening-hint)
 }
 // 3.1's scout (card space-game-fighter-job-31, src/campscout.js): while nothing hostile is in sight and a fighter of yours has revealed the wave a scan ring will call, the hostiles panel says so: the group is named "Scouted", with how many and of what, the side
 // it will come from and how far; dimmed (the class scout) until the wave is real. Real hostiles in sight, or a picked target, come first as always.
