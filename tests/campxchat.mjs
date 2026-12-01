@@ -27,7 +27,7 @@ const SAMPLE = J('__ORIG');
 
 console.log('A. the switch');
 {
-  check('the address ?chatter=1 turns it on; ?chatter=0, no value, another name and an empty address do not', J(`['?chatter=1', '?x=1&Chatter=1', '#a&chatter=1'].map(chatxAddr).join()`) === 'true,true,true' && J(`['?chatter=0', '?chatter', '?chatters=1', '', '?chatter=1&chatter=0'].map(chatxAddr).join()`) === 'false,false,false,false,false');
+  check('the address ?chatter=1 (also on, yes, true and a bare ?chatter: bug day, 1 Dec 2026, one reading for every address switch, tests/addrswitch.mjs) turns it on; ?chatter=0, off, another name and an empty address do not', J(`['?chatter=1', '?x=1&Chatter=1', '#a&chatter=1', '?chatter=on', '?chatter=yes', '?chatter=true', '?chatter'].map(chatxAddr).join()`) === 'true,true,true,true,true,true,true' && J(`['?chatter=0', '?chatter=off', '?chatters=1', '', '?chatter=1&chatter=0', '?chatter=maybe'].map(chatxAddr).join()`) === 'false,false,false,false,false,false');
   g.run('chatxSet(false); __new(0)');
   check('off: nothing fires, ticks or hears, the names are empty, the pick is null, and nothing is shown', J(`(() => { chatxHear(S, C, { type: 'boom', team: 'alien', by: __fid('green') }); S.C = C; return [chatxFire(S, 'quiet', { for: 99 }), chatxTick(S, C, false), chatxNameOf('red'), chatxPick(S, 'won', { mission: '1.1' }), chatxSpeaking(), S.q, Object.keys(S.used).length].join('|'); })()`) === '||||||0' || J(`[chatxFire(S, 'quiet', { for: 99 }), chatxTick(S, C, false), chatxNameOf('red'), chatxPick(S, 'won', { mission: '1.1' }), chatxSpeaking(), S.q, Object.keys(S.used).length].join('|')`) === '||||||0');
   g.run('chatxSet(true)');

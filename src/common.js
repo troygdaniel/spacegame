@@ -27,6 +27,13 @@ window.addEventListener('keydown', () => { if (AC && AC.state === 'suspended') A
 // Run fn once when a scene shuts down or is destroyed, whichever comes first, and take the other listener off. A scene that RESTARTS shuts down and is never destroyed: a bare
 // `events.once('destroy', off)` beside the `once('shutdown', off)` was left on the scene at every start (160 of them after 40 Campaign restarts), each keeping its closure and the text
 // objects it had seen alive: about 0.12 MB a mission start, in a straight line (found by the 30-minute soak, bug day 1 Dec 2026; tests/scenegone.mjs).
+// What an address says for a switch, from the value after its name (lower case; '' for a bare name; null when the name is not there): true for 1, on, yes, true (and a bare name), false for 0, off, no, false, null for anything else,
+// which leaves the switch at its default. The one reading of the spelling for every address switch (bug day, 1 Dec 2026: chatter and look3d read "only =1 is on", so ?chatter=on turned the chatter OFF).
+function addrSwitch(v) {
+  if (v === null || v === undefined) return null;
+  const x = String(v).trim().toLowerCase();
+  return ['', '1', 'on', 'yes', 'true'].indexOf(x) >= 0 ? true : ['0', 'off', 'no', 'false'].indexOf(x) >= 0 ? false : null;
+}
 function sceneGone(s, fn) {
   if (!s || !s.events || !s.events.once) return;
   const run = () => { try { s.events.off('shutdown', run); s.events.off('destroy', run); } catch (e) { /* gone */ } fn(); };

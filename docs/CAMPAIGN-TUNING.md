@@ -587,7 +587,7 @@ What it does, from the 32-seed bot tables (`node tools/campaign-bot.mjs --level 
 
 ## Fill the window: the sizing numbers (cards `space-game-fill-window-a-flight`, `space-game-fill-window-scale-bug`)
 
-`src/fillwindow.js`, table `FILL`; the rule is `fillSize(window)`, pinned in `tests/fillwindow.mjs`. Behind `CAMP.flags.fill` (off; Settings > CONTENT, `?fill=1`). All sizes are CSS px; the screen's pixel ratio plays no part.
+`src/fillwindow.js`, table `FILL`; the rule is `fillSize(window)`, pinned in `tests/fillwindow.mjs`. Behind `CAMP.flags.fill` (ON for every player since card `space-game-screens-fill-default-on`: `?fill=0` draws the fixed 1280 by 720 window; there is no Settings row for it). All sizes are CSS px; the screen's pixel ratio plays no part.
 
 - `FILL.k: 1.23` (Troy, 25 Nov 2026): the fixed scale, screen px for a game px: the size the game had on his own window that day. A bigger window is more game px at the same size on the glass.
 - The least window is 1575 by 886 px (1280 by 720 game px at 1.23). Under it, either way, the picture scales down to fit, as the game always did: the HUD and the lists are laid out for 1280 by 720.

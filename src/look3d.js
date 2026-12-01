@@ -4,7 +4,7 @@
 // first or is a table), the Campaign draws what it drew, and every node test that has no word of it sees today's look (tests/nodegame.mjs turns the flag off unless a test asks for nodeGame({ look3d: 'table' })). The drawing is src/look3dpaint.js (the cloud's painter, ported); the scene's hook is look3dSync there.
 // This file is the SWITCH, the DESIGNS (the mock's tables, in units of the hull's length, nose at +x), and the maths of the look: what a ship is doing (its turn, its thrust, how high it is) as numbers. Pure, no Phaser:
 // tests/look3d.mjs runs it in plain Node.
-//   look3dOn()                is the look on now: a test's look3dSet, else the address (?look3d=1, true, on or bare is on; any other value is off; the last one counts), else the player's choice (look3dSetPref), else CAMP.flags.look3d    look3dAddr(s)   does an address ask for it (s: a search string, else the page's own); look3dAddrVal(s) what it says: null, true or false
+//   look3dOn()                is the look on now: a test's look3dSet, else the address (?look3d=1, on, yes, true or bare is on; 0, off, no, false is off; any other value says nothing; the last one counts), else the player's choice (look3dSetPref), else CAMP.flags.look3d    look3dAddr(s)   does an address ask for it (s: a search string, else the page's own); look3dAddrVal(s) what it says: null, true or false
 //   look3dSet(on)             the tests' and the tools' way: true or false whatever the address says, null gives it back to the address, the choice and the table
 //   L3D.designs               { carrier: the Sloop, fighter: the Lance }: { name, seed, w (half width, for the light band), big, parts, canopy | bridge, engines, flaps, lines, deck }
 //   look3dDesign(kind)        the design of a kind ('carrier', 'fighter'), or null (every other ship keeps its look)       look3dOwn(u)   is the unit one of Troy's: team earth, a carrier or a fighter
@@ -66,12 +66,12 @@ function look3dLeastK(kind, zoom) {
   return k > 1 ? k : 1;
 }
 
-function look3dAddrVal(search) { // what the address says: null when ?look3d is not there, true for 1, true, on and a bare ?look3d, false for any other value (0, off, 2...); the last one counts
+function look3dAddrVal(search) { // what the address says (addrSwitch, src/common.js): null when ?look3d is not there or says nothing known, true for 1, on, yes, true and a bare ?look3d, false for 0, off, no, false; the last one counts
   try {
     const own = typeof search !== 'string', s = own ? (typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '') : search, M = L3D.memo;
     if (own && M.s === s) return M.v;
     let v = null;
-    s.replace(/^[?#]/, '').split('&').forEach(p => { const eq = p.indexOf('='), k = (eq < 0 ? p : p.slice(0, eq)).trim().toLowerCase(); if (k === L3D.addr) { const x = eq < 0 ? '1' : p.slice(eq + 1).trim().toLowerCase(); v = x === '1' || x === 'true' || x === 'on'; } }); // (a bare ?look3d is on; the last one counts)
+    s.replace(/^[?#]/, '').split('&').forEach(p => { const eq = p.indexOf('='), k = (eq < 0 ? p : p.slice(0, eq)).trim().toLowerCase(); if (k === L3D.addr) v = addrSwitch(eq < 0 ? '' : p.slice(eq + 1)); }); // (a bare ?look3d is on; the last one counts)
     if (own) { M.s = s; M.v = v; }
     return v;
   } catch (e) { return null; } // an address nobody can read says nothing: the player's choice and the table decide
