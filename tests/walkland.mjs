@@ -54,6 +54,11 @@ check('the won walk carries the reaction to the ready room in its ctx', J("walkN
 
 check('the landing takes how the win went from the battle in the walk\'s ctx (ctx.camp) and puts it in ctx.reaction, for the ready room\'s pilot', J(`(() => { const C = campNew(1, [], { seed: 3 }); C.carrier.hp = C.carrier.maxHp * 0.2; const w = walkNew('won', { level: 1, mission: 1, camp: C }); walkTick(w, { title() {}, say() {}, reset() {} }, 100); return w.ctx.reaction && w.ctx.reaction.mood; })()`) === 'close');
 
+g.run(`walkinSet(true)`);
+const chips = on => { g.run(`walkinSet(${on})`); return g.run(`JSON.stringify(scrWonModel(campNew(1, [], { seed: 3 }), null, { sc: { score: 1, bonuses: [] }, title: 'T', mdone: false }))`); };
+check('the mission-complete card says one thing when the walk is on: Enter, Home (both keys go home through the landing); off it says Briefing and Ready room as ever', (() => { const on = chips(true), off = chips(false); return on.includes('Home') && !on.includes('BRIEFING') && !/Ready room/i.test(on) && /Briefing/i.test(off) && /Ready room/i.test(off); })());
+g.run(`walkinSet(null)`);
+
 // ---- Retry: the same start every time, five in a row (a lost mission flown again has nothing left over)
 const snap = () => J(`(() => { const C = campNew(1, [], { seed: 3, mission: 0 }); return JSON.stringify(C); })()`);
 const first = snap();

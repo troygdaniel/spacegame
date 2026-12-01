@@ -20,3 +20,4 @@ The words of the walk-in's landing (card space-game-walkin-landing-and-loss; Tro
 | walk.land.cap.canopy | ENGINES OFF |
 | walk.land.cap.door | HOME |
 | walk.land.skip | skip |
+| walk.land.card.home | Home |

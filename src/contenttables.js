@@ -948,6 +948,7 @@ const UI_TEXT = {
   'walk.land.cap.canopy': 'ENGINES OFF',
   'walk.land.cap.door': 'HOME',
   'walk.land.skip': 'skip',
+  'walk.land.card.home': 'Home',
   'scr.card.paused': 'Paused',
   'scr.card.resume': 'Resume',
   'scr.card.restart': 'Restart',
