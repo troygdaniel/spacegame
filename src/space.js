@@ -139,7 +139,7 @@ class Space extends Phaser.Scene {
     // while a first-run tip of the guide is up (update below), because that tip says the same keys two lines higher (docs/CRITIC.md run 1, finding 19)
     // (card space-game-key-line, Troy 18 Nov 2026: G jump, H help and Z fly by click are on it, Q/E dash is not: the keys docs/KEYS-PROPOSAL.md found he did not know; the tip says Z too)
     this.keyLine = this.add.text(24, H - 44, 'W thrust  A/D turn  S brake  Shift boost  Space or click fire  L land/dock  P autopilot  N places  B ships  G jump  H help  Z fly by click', {
-      fontFamily: 'monospace', fontSize: '14px', color: '#9fbdd1', stroke: '#02060d', strokeThickness: 4
+      fontFamily: 'monospace', fontSize: '12px', color: '#9fbdd1', stroke: '#02060d', strokeThickness: 4   // 12 px: at 14 the line ran 1168 px and its end sat under the Tab map / H help tags (tests/lhkeyline.mjs)
     }).setScrollFactor(0).setDepth(100);
     if (this.from === 'station') { bountyReset(); toast(this, spaceLaunchLine(this), '#9fe9ff'); } // enemies.js: a new flight's bounty count starts at 0
     else if (this.jumped) { const fresh = galaxyChart(); toast(this, 'Arrived in ' + sysDef().name + '.' + (fresh.length ? ' Charted in range: ' + fresh.map(x => x.name).join(', ') + '. G opens the galaxy map.' : ''), '#9fe9ff'); } // src/galaxymap.js: the stars in range of here are now known
