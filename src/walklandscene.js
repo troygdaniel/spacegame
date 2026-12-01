@@ -73,7 +73,7 @@ class WalkLand extends Phaser.Scene {
   constructor() { super('WalkLand'); }
   init(d) { this.d = d || {}; }
   create() {
-    this.leaving = false; this.t = 0; this.said = []; this.seen = {}; this.reaction = walkLandReaction(this.d.camp);
+    this.leaving = false; this.t = 0; this.said = []; this.seen = {}; this.g = this.ui = this.cap = this.radio = null; this.reaction = walkLandReaction(this.d.camp); // (a scene instance is reused: nothing of the last landing stays on it)
     this.vars = walkLandVars(this.d.camp, this.d.P); this.calls = walkLandCalls(this.vars);
     if (!walkLandOn()) { this.time.delayedCall(0, () => this.finish(true)); return; } // the walk-in is switched off: nothing is shown
     this.cameras.main.fadeIn(260, 0, 0, 0);

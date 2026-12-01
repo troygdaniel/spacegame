@@ -17,12 +17,12 @@ try {
   await t.run(1500);
   const state = () => j(`(() => { const s = game.scene.getScene('Campaign'), C = s.camp; return { mode: s.mode, result: C.result || null, t: Math.round(C.t / 100), hp: Math.round(C.carrier.hp), kills: C.kills, lost: C.lostShips | 0,
     objs: s.children.list.length, tweens: s.tweens.getTweens().length, timers: s.time._active ? s.time._active.length : -1, labels: (s.placeLabels || []).length + (s._wl || []).length, card: !!s.card, panel: !!s.panel }; })()`);
-  const lose = async () => { await t.ev(`(() => { const s = game.scene.getScene('Campaign'); s.camp.carrier.hp = 0; return 1; })()`); await t.run(3500); };
+  const lose = async () => { await t.ev(`(() => { const s = game.scene.getScene('Campaign'); campEnd(s.camp, 'lost', 'carrier'); return 1; })()`); await t.run(3500); };
   const seen = [];
   for (let i = 0; i < 5; i++) {
     await lose();
     const lost = await state(); check('try ' + (i + 1) + ': the mission is lost and the lose card is up', lost.mode === 'lost' && lost.result === 'lost', JSON.stringify(lost));
-    await t.key('Enter'); await t.run(1800);
+    await t.key('ENTER'); await t.run(1800);
     const s = await state(); seen.push(s);
     check('Retry ' + (i + 1) + ': back in the flight, no card, the cruiser whole, nothing killed or lost yet', s.mode === 'play' && !s.result && !s.card && s.hp >= 590 && s.kills === 0 && s.lost === 0, JSON.stringify(s));
   }
