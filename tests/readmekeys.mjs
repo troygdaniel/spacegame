@@ -19,5 +19,7 @@ check('the README look-at row lets go with that key, not S', lookRow.indexOf('`'
 const addr = readme.split('\n').find(l => /^On the title screen, \*\*K\*\*/.test(l)) || '';
 check('the README\'s address options say ?look3d=0 and ?chatter=0 turn the two default-on switches off', addr.includes('`?look3d=0`') && addr.includes('`?chatter=0`'), addr.slice(0, 40));
 check('the README no longer says the 3D look needs ?look3d=1', !/`\?look3d=1` draws/.test(addr));
+const escRow = readme.split('\n').find(l => /^\| `Esc`, `H`/.test(l)) || '';
+check('the README\'s Esc and H row does not give M a mute in the Campaign (M does nothing in a battle)', /^\| `Esc`, `H` \|/.test(escRow) && !/`M`,/.test(escRow.slice(0, 20)), escRow.slice(0, 30));
 console.log(bad ? `FAIL: ${bad}` : 'readmekeys: all ok');
 process.exit(bad ? 1 : 0);
