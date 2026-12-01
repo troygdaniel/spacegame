@@ -979,7 +979,7 @@ const UI_TEXT = {
   'scr.room.close.3': 'We made it. Barely. Next time, earlier.',
   'scr.room.door': 'Briefing room',
   'scr.room.board': 'Mission board',
-  'scr.room.hint': 'Enter  walk to the briefing',
+  'scr.room.hint': 'Space  walk to the briefing',
   'scr.room.flown': 'flown',
   'scr.room.next': 'next',
   'scr.card.paused': 'Paused',

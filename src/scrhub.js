@@ -34,7 +34,7 @@ function scrReadyModel(P, H, o) { // o: { chat: the exchange's lines (scrChatN),
     scrChatN(o.chat), // the wing's exchange on arriving, for what happened last (src/campxchathooks.js chatxhReady, behind ?chatter=1)
     o.oldNote ? scrTextN('sm', uiText('scr.hub.oldsave'), 'amber') : null, scrHubMsg(o)]);
   const pilots = scrCardN('ready.pilots', { row: true, at: { left: '50%', bottom: '8%', transform: 'translateX(-50%)' }, gap: 1 }, scrPilotNames().map((n, i) => scrRingN(1, 'good', i + 1)).concat([scrColN([scrTextN('lab', uiText('scr.hub.pilots')), scrTextN('sm', scrPilotNames().join(', '))], { gap: 0.15 })]));
-  return scrScreenN('ready', [bar, card, first ? null : pilots]);
+  return scrScreenN('ready', [bar, card, first || o.room ? null : pilots]); // o.room: the walk-in's room (src/walkinroomdraw.js) has the pilots standing in the hall, with their names
 }
 
 // ---- the refit ----

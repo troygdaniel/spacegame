@@ -4,7 +4,7 @@
 // Every name comes from the content (the cast's name keys of src/campxchat.js, the missions' titles of src/camphub.js) and every word from content/text/walkinroom.md: Troy may rename anyone, nothing here says a name.
 // The drawing is src/walkinroomdraw.js; the room's rows (Missions, Refit, Rank, a dock's Repair and Undock) stay the hub's own (src/camphub.js), as they were.
 //   wroomPilots()          the pilots in the room: [{ who, name, squad }] (the cast's pilots, in the cast's order; the cruiser's own voice is not a person in the room)
-//   wroomHow(last)         how a won run went: 'costly' (a ship was lost), 'close' (the cruiser came home with WROOM.close of her hull or less), 'clean', or '' (no run: you came in from the title)
+//   wroomHow(last)         how a won run went (the landing's mood, or the run's numbers): 'costly' (a ship was lost), 'close' (the cruiser came home with WROOM.close of her hull or less), 'clean', or '' (no run: you came in from the title)
 //   wroomLine(o)           the one line said as you come in: { who, name, text, how }; o: { last: { hull, lost } of the run just won, or null; n: the visit's number (picks from the pool) }
 //   wroomBoard(P)          the mission board: { level, name, rows: [{ id, n, title, state: 'done' | 'next' | 'later' | 'passed', score }] } for the level of the next mission
 //   wroomModel(P, o)       all of it: { pilots, line, board, door, hint }
@@ -28,8 +28,10 @@ function wroomPilots() {
   if (out.length) return out;
   return (typeof CAMP === 'object' && Array.isArray(CAMP.pilots) ? CAMP.pilots : []).map(p => ({ who: p.id || p.name, name: p.name, squad: p.squad })); // no cast (a stand-in page): the pilots of the CAMP table
 }
-function wroomHow(last) {
+function wroomHow(last) { // last: the landing's reaction (src/walkland.js: { mood: 'clean' | 'losses' | 'close', ... }, the walk's ctx.reaction), or a run's numbers { hull, lost }
   if (!last || typeof last !== 'object') return '';
+  if (last.mood === 'clean' || last.mood === 'close') return last.mood;
+  if (last.mood === 'losses') return 'costly';
   if ((last.lost | 0) > 0) return 'costly';
   const full = typeof CAMP === 'object' && CAMP.carrier && CAMP.carrier.hull > 0 ? CAMP.carrier.hull : 600;
   return Number.isFinite(last.hull) && last.hull / full <= WROOM.close ? 'close' : 'clean';
