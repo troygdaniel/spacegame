@@ -51,7 +51,7 @@ function campHubNewLook(sc) {
   const on = typeof scrOn === 'function' && scrOn() && !(sc.d && sc.d.dock) && typeof scrHubPaint === 'function';
   if (!on) { if (sc.scrHubOn === true) campHubOldLook(sc); return false; }
   const msg = sc.msg && sc.time && sc.msg.until > sc.time.now && sc.msg.over === (sc.hub.open || '') ? { text: sc.msg.text, ok: sc.msg.ok, key: sc.msg.key || '' } : null;
-  if (!scrHubPaint(sc, scrHubModel(sc.P, sc.hub, { station: String(sc.look && sc.look.name || ''), msg, oldNote: !!sc.oldNote && campHubOldSave(sc.P), chat: typeof chatxhReady === 'function' ? chatxhReady(sc.P) : null }))) { if (sc.scrHubOn === true) campHubOldLook(sc); return false; }
+  if (!scrHubPaint(sc, scrHubModel(sc.P, sc.hub, { station: String(sc.look && sc.look.name || ''), msg, oldNote: !!sc.oldNote && campHubOldSave(sc.P), chat: typeof wroomOf === 'function' && wroomOf(sc) ? null : typeof chatxhReady === 'function' ? chatxhReady(sc.P) : null, room: typeof wroomOf === 'function' && !!wroomOf(sc) }))) { if (sc.scrHubOn === true) campHubOldLook(sc); return false; }
   if (sc.scrHubOn !== true) {
     sc.scrHubOn = true;
     (sc.children && sc.children.list ? sc.children.list : []).forEach(o => { if (o.depth >= 80 && o.depth <= 90 && typeof o.setVisible === 'function') o.setVisible(false); }); // the glass, the rows, the pages, the overlay and its click zones, the key line
@@ -60,7 +60,7 @@ function campHubNewLook(sc) {
     if (sc.scrVeil) sc.scrVeil.setVisible(true);
     if (sc.events && typeof sc.events.once === 'function') sc.events.once('shutdown', () => { sc.scrHubOn = false; });
   }
-  if (sc.scrVeil && typeof sc.scrVeil.setAlpha === 'function') { const a = sc.hub && sc.hub.open === 'board' ? CAMP_HUBS.veil.pick : CAMP_HUBS.veil.room; if (sc.scrVeilA !== a) { sc.scrVeilA = a; sc.scrVeil.setAlpha(a); } } // darker behind the mission pick (its tiles are bare over the hangar), as it was behind the rest
+  if (sc.scrVeil && typeof sc.scrVeil.setAlpha === 'function') { const a = sc.hub && sc.hub.open === 'board' ? CAMP_HUBS.veil.pick : typeof wroomOf === 'function' && wroomOf(sc) ? WROOMD.veil : CAMP_HUBS.veil.room; if (sc.scrVeilA !== a) { sc.scrVeilA = a; sc.scrVeil.setAlpha(a); } } // darker behind the mission pick (its tiles are bare over the hangar), as it was behind the rest
   return true;
 }
 function campHubHideNames(sc) { // the hangar's own words (MISSIONS, HANGAR 1, the station's name, BAY 01 THE CRUISER, the YOU tag) are canvas text under the panels: hidden while the new look is up (card space-game-screens-batch-fixes)
@@ -94,6 +94,7 @@ class CampHub extends Phaser.Scene {
     this.build();
     this.keyFn = e => this.onKey(e); this.input.keyboard.on('keydown', this.keyFn);
     this.events.once('shutdown', () => { this.input.keyboard.off('keydown', this.keyFn); });
+    if (typeof wroomEnter === 'function') wroomEnter(this); // the walk-in (card space-game-walkin-ready-room, src/walkinroomdraw.js): the pilots in the hall, one's line, the mission board, the briefing door; nothing with its switch off
     this.paint(); this.stand(true);
     campHubWarm(this, nx.level); // the planets of the level to come, painted while the room is up
   }
@@ -307,6 +308,8 @@ class CampHub extends Phaser.Scene {
     if (r.changed) campProgressSave(this.P); // a purchase is kept at once
     if (r.moved) { sfx('tick'); this.stand(false); }
     this.paint();
+    const walk = typeof wroomOf === 'function' && wroomOf(this); // the walk-in opened this room (src/walkreadyroom.js): its way out is the door to the walk's briefing, every time (Troy's order: ready room, briefing, launch)
+    if (walk && (r.action === 'launch' || r.action === 'ready' || r.action === 'brief')) { wroomDoor(this, () => wroomChose(this)); return; } // the door slides open, then the walk goes on (the mission picked on the grid is the one it flies)
     const run = r.action && CAMP_HUBS.run[r.action]; if (run) run(this);
   }
   launch() {
@@ -318,6 +321,7 @@ class CampHub extends Phaser.Scene {
   update(time) {
     if (typeof fillSync === 'function') fillSync(this); // the ready room keeps its 1280 by 720 layout in the safe area while Fill the window is on (src/fillwindow.js)
     interiorTick(this, time);
+    if (typeof wroomTick === 'function') wroomTick(this, time); // the walk-in's line fades in, the speaker's ring breathes
     if (typeof campTuneMark === 'function') campTuneMark(this); // the TUNED mark, while any override is on (src/camptunedraw.js)
     if (typeof campWalkTickScene === 'function') campWalkTickScene(this, time); // the briefing's walking map plays on (src/campbriefwalkdraw.js)
     if (typeof scrBriefTick === 'function') scrBriefTick(this, time); // the one page's map moves to the moment lit (src/scrbriefdraw.js, card space-game-screens-arrows-walk)

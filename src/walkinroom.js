@@ -1,0 +1,60 @@
+// ---------- The walk-in: the ready room as a PLACE you linger in, the pure half (card space-game-walkin-ready-room; Troy, 1 Dec 2026: "the ready room is a place you linger in: your pilots are there, one says a line, the mission board is on the wall, you choose to walk into the briefing") ----------
+// What the room shows, for a save (P) and how the last run went: who is in the room, the one line one of them says as you come in (a small pool, so it is not the same line every visit), the line after a WIN that reacts
+// to how it went (clean, costly or close), the mission board on the wall (the level's missions: flown, next, later) and the door to the briefing. No Phaser, no page: tests/walkinroom.mjs runs it in Node.
+// Every name comes from the content (the cast's name keys of src/campxchat.js, the missions' titles of src/camphub.js) and every word from content/text/walkinroom.md: Troy may rename anyone, nothing here says a name.
+// The drawing is src/walkinroomdraw.js; the room's rows (Missions, Refit, Rank, a dock's Repair and Undock) stay the hub's own (src/camphub.js), as they were.
+//   wroomPilots()          the pilots in the room: [{ who, name, squad }] (the cast's pilots, in the cast's order; the cruiser's own voice is not a person in the room)
+//   wroomHow(last)         how a won run went (the landing's mood, or the run's numbers): 'costly' (a ship was lost), 'close' (the cruiser came home with WROOM.close of her hull or less), 'clean', or '' (no run: you came in from the title)
+//   wroomLine(o)           the one line said as you come in: { who, name, text, how }; o: { last: { hull, lost } of the run just won, or null; n: the visit's number (picks from the pool) }
+//   wroomBoard(P)          the mission board: { level, name, rows: [{ id, n, title, state: 'done' | 'next' | 'later' | 'passed', score }] } for the level of the next mission
+//   wroomModel(P, o)       all of it: { pilots, line, board, door, hint }
+const WROOM = {
+  hello: [                                      // as you come in from the title (or a dock): one of them looks up
+    ['hale', 'scr.room.hello.1'], ['noor', 'scr.room.hello.2'], ['pim', 'scr.room.hello.3'],
+    ['hale', 'scr.room.hello.4'], ['noor', 'scr.room.hello.5'], ['pim', 'scr.room.hello.6']
+  ],
+  after: {                                      // after a win, for how it went
+    clean: [['hale', 'scr.room.clean.1'], ['pim', 'scr.room.clean.2'], ['noor', 'scr.room.clean.3']],
+    costly: [['noor', 'scr.room.costly.1'], ['hale', 'scr.room.costly.2'], ['pim', 'scr.room.costly.3']],
+    close: [['noor', 'scr.room.close.1'], ['pim', 'scr.room.close.2'], ['hale', 'scr.room.close.3']]
+  },
+  close: 0.35,                                  // a win with the cruiser's hull at or under this share of her full hull (CAMP.carrier.hull) was close
+  store: 'walkin.room.visits'                   // the visit count, a key of its own beside the save (never the save): picks the line, so a new game does not open on the same one
+};
+
+const wroomCast = () => (typeof CHATX === 'object' && CHATX.cast ? CHATX.cast : {});
+function wroomPilots() {
+  const cast = wroomCast(), out = Object.keys(cast).filter(w => cast[w] && cast[w].squad).map(w => ({ who: w, name: typeof chatxName === 'function' ? chatxName(w) : w, squad: cast[w].squad }));
+  if (out.length) return out;
+  return (typeof CAMP === 'object' && Array.isArray(CAMP.pilots) ? CAMP.pilots : []).map(p => ({ who: p.id || p.name, name: p.name, squad: p.squad })); // no cast (a stand-in page): the pilots of the CAMP table
+}
+function wroomHow(last) { // last: the landing's reaction (src/walkland.js: { mood: 'clean' | 'losses' | 'close', ... }, the walk's ctx.reaction), or a run's numbers { hull, lost }
+  if (!last || typeof last !== 'object') return '';
+  if (last.mood === 'clean' || last.mood === 'close') return last.mood;
+  if (last.mood === 'losses') return 'costly';
+  if ((last.lost | 0) > 0) return 'costly';
+  const full = typeof CAMP === 'object' && CAMP.carrier && CAMP.carrier.hull > 0 ? CAMP.carrier.hull : 600;
+  return Number.isFinite(last.hull) && last.hull / full <= WROOM.close ? 'close' : 'clean';
+}
+function wroomLine(o) {
+  o = o || {}; const how = wroomHow(o.last), here = wroomPilots().map(p => p.who);
+  const pool = (how ? WROOM.after[how] : WROOM.hello).filter(l => !here.length || here.indexOf(l[0]) >= 0); // only a pilot who is in the room speaks
+  if (!pool.length) return null;
+  const n = Math.max(0, Math.floor(Number(o.n) || 0)), l = pool[n % pool.length];
+  return { who: l[0], name: typeof chatxName === 'function' ? chatxName(l[0]) : l[0], text: typeof uiText === 'function' ? uiText(l[1]) : l[1], how, key: l[1] };
+}
+function wroomBoard(P) {
+  if (typeof campHubBoard !== 'function' || typeof campHubNext !== 'function') return { level: 1, name: '', rows: [] };
+  const nx = campHubNext(P), rows = campHubBoard(P).filter(r => !r.head && r.level === nx.level);
+  return { level: nx.level, name: String(CAMP.levels[nx.level] ? CAMP.levels[nx.level].name : ''), rows: rows.map(r => ({ id: r.level + '.' + r.n, n: r.n, title: r.title, state: r.state, score: r.score | 0 })) };
+}
+function wroomModel(P, o) {
+  o = o || {};
+  return { pilots: wroomPilots(), line: wroomLine(o), board: wroomBoard(P), door: typeof uiText === 'function' ? uiText('scr.room.door') : 'Briefing', hint: typeof uiText === 'function' ? uiText('scr.room.hint') : '' };
+}
+// the visit's number, counted once each time the room is entered (storage is optional: with none, every visit is the first)
+function wroomVisit() {
+  let n = 0;
+  try { n = Math.max(0, parseInt(localStorage.getItem(WROOM.store), 10) || 0); localStorage.setItem(WROOM.store, String(n + 1)); } catch (e) { /* storage is optional */ }
+  return n;
+}
