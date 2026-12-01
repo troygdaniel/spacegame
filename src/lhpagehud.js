@@ -70,6 +70,11 @@ function lhPageHudSync(scene, now) {
     const hr = R.ship.el.querySelector ? R.ship.el.querySelector('.ph-hr') : null; if (hr) hr.style.display = 'none';
     R.ship.el.style.minWidth = LHHUD.shipW; // (the Campaign's panel is as wide as its pilots' row; with no row the meters would be a few px long)
     if (scene.events && scene.events.once) scene.events.once('shutdown', () => lhPageHudDrop(scene));
+    if (scene.events && scene.events.on) { // the panels are page elements over the canvas: a page drawn on the canvas (the H help, the Tab map, the pause card) would sit under them, so they wait hidden while the flight is paused
+      const hide = () => { if (scene.lhHud) campPageHudSet(scene.lhHud.root, 'display', 'none'); }, show = () => { if (scene.lhHud) { scene.lhHud.at = -1e9; campPageHudSet(scene.lhHud.root, 'display', ''); } };
+      scene.events.on('pause', hide); scene.events.on('resume', show);
+      scene.events.once('shutdown', () => { scene.events.off('pause', hide); scene.events.off('resume', show); });
+    }
   }
   const R = scene.lhHud; if (t - R.at < LHHUD.every && t >= R.at) return true;
   R.at = t;

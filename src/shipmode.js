@@ -54,9 +54,9 @@ class ShipBay extends Phaser.Scene {
     this.callLayer = this.statusBox = this.hintRow = null; // a restarted scene keeps its old fields: they point at objects that are gone
     this.view = this.hangarFirst(); // src/hangar.js: what the stage shows, { kind: 'fleet', rec } or { kind: 'yard', model }
     this.bayBackdrop(); this.bayShip(); this.bayCallouts(); this.bayTitle();
-    const bottom = this.bayStatusView(24);              // each panel returns where it ends, the next one starts 16 px below
-    const bottom2 = this.bayMission(bottom + 16);
-    this.bayLaunch(bottom2 + 16);
+    const bottom = this.bayStatusView(16);              // each panel returns where it ends, the next one starts 8 px below (the whole column, with the advice line and the key hints under LAUNCH, has to fit in 720 px)
+    const bottom2 = this.bayMission(bottom + 8);
+    this.bayLaunch(bottom2 + 8);
     this.hangarBuild();                                 // the panel at the bottom left: fleet, yard, controls
     this.bayKeys();
     this.hangarApply();
@@ -234,7 +234,7 @@ class ShipBay extends Phaser.Scene {
     if (!first) this.statusBox.setAlpha(0), this.tweens.add({ targets: this.statusBox, alpha: 1, duration: 160 });
     return bottom;
   }
-  statusHeight() { const hasFuel = bayShipInfo().fuelMax != null; return 40 + 16 + 46 + 46 + (hasFuel ? 46 : 0) + 14 + 22 + PART_ORDER.length * 29 + 14; }
+  statusHeight() { const hasFuel = bayShipInfo().fuelMax != null; return 40 + 16 + 46 + 46 + (hasFuel ? 46 : 0) + 14 + 22 + PART_ORDER.length * 22 + 14; }
 
   bayStatus(top) {
     const info = bayShipInfo(this.view.rec), L = -190, R = 190, w = 420, hasFuel = bayShipInfo().fuelMax != null, h = this.statusHeight();
@@ -262,7 +262,7 @@ class ShipBay extends Phaser.Scene {
       this.text(box, L, y, p.name, 13, on ? '#cfefff' : '#6b8296');
       box.add(pips(this, -58, y - 4, p.tier, p.max, GREEN));
       this.text(box, R, y, on ? (typeof lhPartWords === 'function' ? lhPartWords(p.key, p.tier - 1, p.descs[p.tier - 1]) : p.descs[p.tier - 1]) : 'not fitted', 12, on ? '#9fe9ff' : '#4d6579', { ox: 1 });
-      y += 29;
+      y += 22;
     });
     this.fadeSet.push(box); this.statusBox = box; this.statusUI = ui;
     return top + h;

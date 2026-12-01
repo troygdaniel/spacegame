@@ -16,5 +16,8 @@ check('the README zoom row names that key (' + reset + ')', zoomRow.indexOf('`' 
 check('the README zoom row does not name S for the reset', !/^\| `-` `=` `S`/.test(zoomRow));
 const lookRow = readme.split('\n').find(l => /^\| `F` \| \*\*look at the selected ship/.test(l)) || '';
 check('the README look-at row lets go with that key, not S', lookRow.indexOf('`' + reset + '` (or a drag)') > 0 && !/`S` \(or a drag\)/.test(lookRow));
+const addr = readme.split('\n').find(l => /^On the title screen, \*\*K\*\*/.test(l)) || '';
+check('the README\'s address options say ?look3d=0 and ?chatter=0 turn the two default-on switches off', addr.includes('`?look3d=0`') && addr.includes('`?chatter=0`'), addr.slice(0, 40));
+check('the README no longer says the 3D look needs ?look3d=1', !/`\?look3d=1` draws/.test(addr));
 console.log(bad ? `FAIL: ${bad}` : 'readmekeys: all ok');
 process.exit(bad ? 1 : 0);
