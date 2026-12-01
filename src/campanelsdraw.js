@@ -35,7 +35,7 @@ function campPanelsInstall(s) {
   L.more = tx(12, '#9fbdd1').setOrigin(0, 0.5); L.keys = tx(12, '#9fbdd1').setOrigin(0, 0.5);
   L.onPointer = p => { s.pnTook = campPanelsClick(s, campPX(p), campPY(p)) && typeof p.downTime === 'number' ? p.downTime : null; }; // the press the list took is marked (its time): the drag's own handler ignores it, whichever of the two runs first (card space-game-drag-on-list-pans: a row's order closes the list, and the drag then saw none)
   if (s.input && s.input.on) s.input.on('pointerdown', L.onPointer);
-  if (s.events && s.events.once) { const off = () => { try { if (s.input && s.input.off) s.input.off('pointerdown', L.onPointer); } catch (e) { /* gone */ } }; s.events.once('shutdown', off); s.events.once('destroy', off); }
+  sceneGone(s, () => { try { if (s.input && s.input.off) s.input.off('pointerdown', L.onPointer); } catch (e) { /* gone */ } });
 }
 // the list closes at once: a card, the map or the end took the screen
 function campPanelsClose(s) { if (s && s.pn && typeof s.pn === 'object') campPanelClose(s.pn); }

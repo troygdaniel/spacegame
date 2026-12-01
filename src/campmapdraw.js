@@ -33,7 +33,7 @@ function campMapInstall(s, target) {
   };
   w.addEventListener('keydown', on);
   const off = () => { try { w.removeEventListener('keydown', on); } catch (e) { /* gone */ } };
-  if (s.events && s.events.once) { s.events.once('shutdown', off); s.events.once('destroy', off); }
+  sceneGone(s, off);
   return off;
 }
 

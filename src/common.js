@@ -24,6 +24,14 @@ function beep(f = 440, d = 0.08, type = 'square', v = 0.03, slide = 0) {
   } catch (e) { /* audio is optional */ }
 }
 window.addEventListener('keydown', () => { if (AC && AC.state === 'suspended') AC.resume(); });
+// Run fn once when a scene shuts down or is destroyed, whichever comes first, and take the other listener off. A scene that RESTARTS shuts down and is never destroyed: a bare
+// `events.once('destroy', off)` beside the `once('shutdown', off)` was left on the scene at every start (160 of them after 40 Campaign restarts), each keeping its closure and the text
+// objects it had seen alive: about 0.12 MB a mission start, in a straight line (found by the 30-minute soak, bug day 1 Dec 2026; tests/scenegone.mjs).
+function sceneGone(s, fn) {
+  if (!s || !s.events || !s.events.once) return;
+  const run = () => { try { s.events.off('shutdown', run); s.events.off('destroy', run); } catch (e) { /* gone */ } fn(); };
+  s.events.once('shutdown', run); s.events.once('destroy', run);
+}
 
 // ---- toasts: one box, in a band of its own ----
 // A toast is the line that pops up top centre. They used to stack down from y 96, three deep, over whatever was under them: the autopilot

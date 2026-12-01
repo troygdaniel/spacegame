@@ -136,7 +136,7 @@ function campDragInstall(s) {
   const wheel = p => { if (s.panned && !s.mp && typeof camzoomCanWheel === 'function' && camzoomCanWheel(s)) campViewAnchor(s, campPX(p), campPY(p)); };
   s.input.on('pointerdown', down); s.input.on('pointermove', move); s.input.on('pointerup', up); s.input.on('pointerupoutside', up); s.input.on('wheel', wheel);
   const off = () => { try { ['pointerdown', 'pointermove', 'pointerup', 'pointerupoutside', 'wheel'].forEach((n, i) => s.input.off(n, [down, move, up, up, wheel][i])); } catch (e) { /* gone */ } };
-  if (s.events && s.events.once) { s.events.once('shutdown', off); s.events.once('destroy', off); }
+  sceneGone(s, off);
 }
 // the map: a press on the frame waits for the release (a click then, as it was; a drag pans); a press anywhere else (the list at the side, the buttons) is a click at once, as before
 function campDragMapDown(s, p) {
