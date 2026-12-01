@@ -365,7 +365,7 @@ const CONTROLS = [
     { k: ['M'], t: 'Briefing map: area, system, route', sub: 'THE BRIEFING' }
   ] },
   { id: 'title', title: 'TITLE', scene: null, rows: [
-    { k: ['Enter'], t: 'Start Long Haul (or the choice the arrows picked)' },
+    { k: ['Enter'], t: 'Start the lit game (Up and Down move the light)' },
     { k: ['Up', 'Down'], t: 'Pick Long Haul or the Campaign (Left, Right too)' },
     { k: ['K'], t: 'Open the Campaign' },
     { k: ['S'], t: 'Open Settings' },

@@ -99,7 +99,7 @@ The short words of the Controls tab of Settings in the new look (card space-game
 | scr.ctl.readyroom.16 | Back |
 | scr.ctl.readyroom.17 | Zoom the map |
 | scr.ctl.readyroom.18 | Map area |
-| scr.ctl.title.0 | Start Long Haul |
+| scr.ctl.title.0 | Start the lit game |
 | scr.ctl.title.1 | Pick a game |
 | scr.ctl.title.2 | Campaign |
 | scr.ctl.title.3 | Settings |

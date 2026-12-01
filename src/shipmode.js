@@ -288,8 +288,8 @@ class ShipBay extends Phaser.Scene {
     });
     g.lineStyle(1, CYAN, 0.35); g.lineBetween(-w / 2 + 14, y - 8, w / 2 - 14, y - 8);
     this.text(box, L, y + 12, 'FITS UP TO TIER', 11, '#5b7a92', { style: { letterSpacing: 2 } });
-    this.text(box, R, y + 12, PART_ORDER.map(k => PARTS[k].short + ' ' + shipMaxTier(this.view.model, k)).join('  '), 12, '#9fe9ff', { ox: 1 });
-    this.text(box, L, y + 34, 'amber tick: your ' + activeShip().name, 11, '#ffb454');
+    this.text(box, R, y + 30, PART_ORDER.map(k => PARTS[k].short + ' ' + shipMaxTier(this.view.model, k)).join('  '), 12, '#9fe9ff', { ox: 1 }); // on its own line: next to the label it ran into it (the label is 129 px, the six tiers 288, the panel 380)
+    this.text(box, L, y + 50, 'amber tick: your ' + activeShip().name, 11, '#ffb454');
     this.fadeSet.push(box); this.statusBox = box; this.statusUI = ui;
     return top + h;
   }
@@ -336,7 +336,7 @@ class ShipBay extends Phaser.Scene {
     this.launchBox = box;
 
     // one line of advice under the button: the thing most worth knowing before you go (src/hangar.js changes it for the other buttons)
-    this.advText = this.add.text(cx, cy + h / 2 + 24, '', uiFont(13, '#ffd37a', { align: 'center', wordWrap: { width: 400 } })).setOrigin(0.5).setDepth(20); this.fadeSet.push(this.advText);
+    this.advText = this.add.text(cx, H - 44 - 18, '', uiFont(13, '#ffd37a', { align: 'center', wordWrap: { width: 400 } })).setOrigin(0.5, 1).setDepth(20); // its bottom sits just over the key hints (at H - 44), so a two-line advice grows up, not down over them this.fadeSet.push(this.advText);
     this.hintCy = cx; this.bayHints('Launch');
   }
 
