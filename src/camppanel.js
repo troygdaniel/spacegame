@@ -43,7 +43,7 @@ function campPanelWhen(C, row) {
   if (!row.when || !C) return true;
   if (row.when === 'convoy') return campFlag('convoyorders') && !!((C.L && C.L.convoys && C.L.convoys.length) || (typeof campConvoyShips === 'function' && campConvoyShips(C).length));
   if (row.when === 'blink') return campHas(C, 'blink');
-  if (row.when === 'outpost') return typeof campAboard !== 'function' || !campAboard(C); // the dock row: not in a level with no outpost to dock at (card space-game-repair-with-ore: the hull is mended anywhere)
+  if (row.when === 'outpost') return typeof campAboard !== 'function' || !campAboard(C) || (typeof campSupplyRow === 'function' && !!campSupplyRow(C)); // the dock row: not in a level with no outpost to dock at (card space-game-repair-with-ore: the hull is mended anywhere), unless the supply ship can come there (switch on): then the row stays, grey until the tender is on station, so no digit moves when it arrives (bug day, 1 Dec 2026)
   return true;
 }
 const campPanelList = (C, id) => { const d = campPanelDef(id); return d ? d.rows.filter(r => campPanelWhen(C, r)) : []; };
