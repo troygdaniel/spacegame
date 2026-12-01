@@ -428,7 +428,9 @@ function campPageHudToast(s, msg, color, hold) {
   if (!s || !s.camp || s.mp || typeof toastPlan !== 'function' || typeof TOAST !== 'object' || !campPageHudOn()) return false;
   const T0 = TOAST, now = s.time && typeof s.time.now === 'number' ? s.time.now : 0, old = s.radioToast, prev = old && now < old.until + T0.fade ? old : null;
   const plan = toastPlan(prev, msg, now); // (a message that comes soon after one that said something else shares the box with it: two lines at most)
-  s.radioToast = { msg: String(msg), last: String(msg), at: now, until: now + Math.max(T0.hold, hold | 0), lines: plan.lines, color: color || '#ffd37a' };
+  // a message that stands alone goes to the panel WHOLE: the box's own wrap (43 columns at the big type, 54 and 61 at the smaller ones) is for the canvas box; joined with newlines it was wrapped again by the narrower panel and left a word alone on a line ("(OpenAI" / "or" / "Anthropic) to answer: ...", bug day, 1 Dec 2026). A pair of short lines, the older on top, stays as the box made it
+  const alone = plan.lines.join('\n') === toastFit(msg).lines.join('\n');
+  s.radioToast = { msg: String(msg), last: String(msg), at: now, until: now + Math.max(T0.hold, hold | 0), lines: alone ? [String(msg)] : plan.lines, color: color || '#ffd37a' };
   return true;
 }
 function campPageHudRadioPaint(R, s, now, k) {

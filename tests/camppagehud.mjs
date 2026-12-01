@@ -591,6 +591,18 @@ check('S the same time up and the same fade as the box: full until TOAST.hold, h
 g.run(`SS.time.now = 4600; campPageHudToast(SS, 'Retreat now.', '#ffd37a', 9000); SS.time.now = 5000; campPageHudToast(SS, 'Convoy under attack.', '#9fe9ff', 0);`);
 const T2 = J('SS.radioToast');
 check('S a message that comes soon after one that said something else shares the panel with it (two lines, the older on top, as the box did: TOAST.pair), a new one that comes later stands alone; a kept radio line\'s hold is the longest of the two', T2.lines.join('|') === 'Retreat now.|Convoy under attack.' && (g.run(`SS.time.now = 5000 + TOAST.pair + 10; campPageHudToast(SS, 'All clear.', '#9fe9ff', 0);`), J('SS.radioToast.lines.join("|")') === 'All clear.') && (g.run(`SS.time.now = 5600; campPageHudToast(SS, 'Kept.', '#9fe9ff', 9000);`), J('SS.radioToast.until') === 14600), JSON.stringify(T2));
+// a long message is the panel's to wrap (bug day, 1 Dec 2026: the box's own wrap, 54 columns at the smaller type, was joined with newlines and re-wrapped by the narrower panel: "(OpenAI" / "or" / "Anthropic) to answer: ..." with a word alone on a line)
+{
+  const LONG = "The ship's computer needs a chat key (OpenAI or Anthropic) to answer: Settings > Keys.";
+  g.run(`SS.radioToast = null; SS.time.now = 20000; campPageHudToast(SS, ${JSON.stringify(LONG)}, '#ffd37a', 0);`);
+  check('S a message the box wraps in three steps of type (over 86 characters) is given to the panel whole: one line of words, the page wraps it to the panel\'s width (no pre-wrapped line for the narrower panel to break again)', J('SS.radioToast.lines.length') === 1 && J('SS.radioToast.lines[0]') === LONG, J('SS.radioToast.lines'));
+  g.run(`SS.radioToast = null; SS.time.now = 30000; campPageHudToast(SS, 'That gate is older than the aliens. Whoever built it is gone.', '#9fe9ff', 0);`);
+  check('S a message of two lines at the box\'s big type stays one line of words too (the panel wraps it: "That gate is older than the aliens. Whoever" / "built it is gone.")', J('SS.radioToast.lines.length') === 1 && J('SS.radioToast.lines[0]') === 'That gate is older than the aliens. Whoever built it is gone.');
+  g.run(`SS.radioToast = null; SS.time.now = 40000; campPageHudToast(SS, 'Retreat now.', '#ffd37a', 0); SS.time.now = 40500; campPageHudToast(SS, 'Convoy under attack.', '#9fe9ff', 0);`);
+  check('S two short messages that come together still stand as two lines, the older on top', J('SS.radioToast.lines.join("|")') === 'Retreat now.|Convoy under attack.');
+  g.run(`SS.radioToast = null; SS.time.now = 50000; campPageHudToast(SS, 'First line.\\nSecond line.', '#9fe9ff', 0);`);
+  check('S a message with its own line break keeps it (the panel shows line breaks as they are)', J('SS.radioToast.lines.join("|")') === 'First line.\nSecond line.', J('SS.radioToast.lines'));
+}
 g.run(`CAMP.flags.pagehud = false; SS.radioToast = null; window.TQ = campPageHudToast(SS, 'x', '#fff', 0);`);
 check('S the page HUD off (pagehud=0): the panel does not take the message (the old box is made) and nothing is kept; with the map open the same (the page HUD is away: the box shows over the map)', J('TQ') === false && J('SS.radioToast') === null && (g.run(`CAMP.flags.pagehud = true; SS.mp = {}; window.TR2 = campPageHudToast(SS, 'x', '#fff', 0); SS.mp = null;`), J('TR2') === false && J('SS.radioToast') === null));
 g.run(`window.TO = { time: { now: 1 }, add: { get text() { throw new Error('a box was made'); } }, toastPanel() { return true; } }; window.__tpOK = true; try { toast(TO, 'hello', '#fff', 0); } catch (e) { window.__tpOK = false; }`);
