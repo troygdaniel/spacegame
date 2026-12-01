@@ -1,6 +1,6 @@
-// smoke: the walk-in's landing after a win (timeline, skip key, radio lines, reaction facts, switch) and a clean Retry five times (plain Node, no Chrome)
-// Card space-game-walkin-landing-and-loss (Troy, 1 Dec 2026). src/walkland.js is the pure half of the landing: about ten seconds in six phases, one key (Enter or Space) skips it, four radio lines say the names the
-// content gives (never one baked into the code), the ready room is told how the win went (clean, losses or close), and one switch turns it off. The Retry half: a lost mission flown again starts from a state
+// smoke: the walk-in's landing after a win (timeline, radio lines, reaction facts, the spine's shape) and a clean Retry five times (plain Node, no Chrome)
+// Card space-game-walkin-landing-and-loss (Troy, 1 Dec 2026). src/walkland.js is the pure half of the landing: about ten seconds in six phases, four radio lines say the names the
+// content gives (never one baked into the code), the ready room is told how the win went (clean, losses or close). The Retry half: a lost mission flown again starts from a state
 // with nothing left over, five times in a row.
 // Run: node tests/walkland.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
@@ -26,13 +26,6 @@ check('the ship is inside the bay from the pad on, and outside before', at(plan.
 check('the ship comes down onto the pad and stays there', at(plan.phases[2].from).ship.y < at(plan.phases[2].to).ship.y && at(plan.phases[3].from).ship.y === at(plan.total).ship.y);
 check('a time past the end or a bad one does not throw and holds the end', at(1e9).id === 'door' && at(-5).id === 'approach' && at('x').id === 'approach');
 
-// ---- the one key
-const key = (code, ms, extra = {}) => J(`walkLandKey(${JSON.stringify(Object.assign({ code }, extra))}, ${ms})`);
-check('Enter, Numpad Enter and Space skip it once it has begun', key('Enter', 1000) === 'skip' && key('NumpadEnter', 1000) === 'skip' && key('Space', 1000) === 'skip');
-check('a press in the first grace ms is the card\'s own key still held: nothing', key('Enter', 100) === '' && key('Space', 0) === '');
-check('any other key, a repeat and a modified key do nothing (it never traps, it never skips by accident)', key('KeyA', 1000) === '' && key('Enter', 1000, { repeat: true }) === '' && key('Enter', 1000, { altKey: true }) === '' && key('Space', 1000, { metaKey: true }) === '' && key('Escape', 1000) === '');
-check('no event does not throw', J('walkLandKey(null, 1000)') === '');
-
 // ---- the radio lines: names from the content
 const vars = J('walkLandVars(null, null)');
 check('the names are the content\'s rows (tower, call, cruiser) and the pad is 1 to 4', vars.tower === J(`uiText('walk.land.tower')`) && vars.call === J(`uiText('walk.land.call')`) && vars.ship === J(`uiText('walk.land.ship')`) && vars.pad >= 1 && vars.pad <= 4, JSON.stringify(vars));
@@ -41,7 +34,7 @@ check('four lines, in time order, each inside the landing, each filled in (no { 
 check('the pad called when it clears you and at the touch is the same one', calls[0].text.includes('Pad ' + vars.pad) && calls[2].text.includes('Pad ' + vars.pad));
 g.run(`UI_TEXT['walk.land.tower'] = 'Deck boss'; UI_TEXT['walk.land.call'] = 'Ace';`);
 check('rename the tower and the call in the content and the lines follow (no name is in the code)', J(`walkLandCalls(walkLandVars(null, null))[3].text`) === 'Deck boss: Welcome home, Ace.', J(`walkLandCalls(walkLandVars(null, null))[3].text`));
-const src = readFileSync(new URL('../src/walkland.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/walklandscene.js', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../src/walkland.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/walklanding.js', import.meta.url), 'utf8');
 check('neither file has a pilot, the tower, the cruiser or the call written into it', !/Wedge|Kara|Apollo|Hale|Noor|Pim|Flight control|Welcome home/.test(src));
 check('the same mission always lands on the same pad, and the pads are spread', J('walkLandPad(1, 0)') === J('walkLandPad(1, 0)') && new Set([0, 1, 2, 3, 4, 5].map(m => J(`walkLandPad(1, ${m})`))).size >= 3);
 
@@ -53,12 +46,13 @@ check('a win with the hull under the line is "close", whatever else (close comes
 check('the line is the tune: just above it is not close', react(0.36, 0, 3).mood === 'clean' && react(0.34, 0, 3).mood === 'close');
 check('no battle says clean and does not throw', J('walkLandReaction(null)').mood === 'clean' && J('walkLandReaction({})').mood === 'clean');
 
-// ---- the switch
-check('with no switch in the game the landing is on', J('walkLandOn()') === true);
-g.run(`window.walkinOn = () => false;`);
-check('the spine\'s switch off turns it off', J('walkLandOn()') === false);
-g.run(`window.walkinOn = () => true;`);
-check('and on turns it on', J('walkLandOn()') === true);
+// ---- the spine's shape
+check('the landing is registered with the spine as the real scene, not the stub', J("!!WALKIN.scenes.landing && WALKIN.scenes.landing.stub !== true && typeof WALKIN.scenes.landing.enter === 'function' && typeof WALKIN.scenes.landing.update === 'function' && typeof WALKIN.scenes.landing.done === 'function'"));
+check('it is done at the end of its time and not before', J(`(() => { const s = WALKIN.scenes.landing; return s.done({ t: 9999 }) === false && s.done({ t: ${plan.total} }) === true; })()`));
+check('a win walks landing, ready room, briefing, launch (the spine\'s order)', J("walkNew('won', {}).steps.join()") === 'landing,readyroom,briefing,launch');
+check('the won walk carries the reaction to the ready room in its ctx', J("walkNew('won', { reaction: { mood: 'close' } }).ctx.reaction.mood") === 'close');
+
+check('a win is noted for the landing: walkLandNote keeps the reaction and the landing puts it in the walk\'s ctx (for the ready room\'s pilot)', J(`(() => { const C = campNew(1, [], { seed: 3 }); C.carrier.hp = C.carrier.maxHp * 0.2; walkLandNote(C); const w = walkNew('won', { level: 1, mission: 1 }); walkTick(w, { title() {}, say() {}, reset() {} }, 100); return w.ctx.reaction && w.ctx.reaction.mood; })()`) === 'close');
 
 // ---- Retry: the same start every time, five in a row (a lost mission flown again has nothing left over)
 const snap = () => J(`(() => { const C = campNew(1, [], { seed: 3, mission: 0 }); return JSON.stringify(C); })()`);

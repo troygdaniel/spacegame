@@ -1,8 +1,8 @@
-// ---------- The walk-in: the landing scene (card space-game-walkin-landing-and-loss; the rules and every number are src/walkland.js) ----------
+// ---------- The walk-in scene 'landing': coming home after a win (card space-game-walkin-landing-and-loss, on the spine of card space-game-walkin-spine; Troy, 1 Dec 2026) ----------
 // About ten seconds after a win: the cruiser's stern ahead, a flight-control line, the guided glide in through the lit mouth of the bay with rings of light sliding past, the pad, the clamps catching, the engines
-// winding down, the canopy lifting and the ready room's door opening on its light. Drawn here with shapes only (no pictures), in the game's own colours, and skippable with one press (Enter or Space).
-// It is started with { camp: <the battle>, P: <its progress>, onDone: fn({ reaction, skipped }) } and tells whoever started it, through onDone, what the ready room needs for the pilot's reaction line
-// (walkLandReaction: mood clean, losses or close). With no onDone it goes on to the ready room by itself ('CampHub', with { reaction }).
+// winding down, the canopy lifting and the ready room's door opening on its light. Drawn with shapes only (no pictures), in the game's own colours. The rules and every number are src/walkland.js (pure);
+// the order, the skip key (Enter or Space), the hint and the switch are the spine's (src/walkin.js, docs/WALKIN.md); this file is the one shape the spine asks of a scene (enter, update, skip, done, leave).
+// What the ready room is told: w.ctx.reaction (walkLandReaction: mood clean, losses or close), set by the Campaign scene when it starts the walk (homeAfterWin).
 //   walkLandDraw(g, st, vars, t)   draws one frame of the landing into a Phaser Graphics: st is walkLandAt(ms), t the clock in ms (the lights' beat)
 const WALK_LAND_COL = { hull: 0x1c2631, hull2: 0x2a3644, edge: 0x4a6278, bay: 0xffcf7a, bayDeep: 0x2b1a08, cyan: 0x38e1ff, amber: 0xffb454, floor: 0x141c26, wall: 0x1f2a36, door: 0x39485a, steel: 0x8fa3b5, ship: 0x9db0c0, ship2: 0x6c7f90, glow: 0x7ae6ff };
 const WALK_VX = 640, WALK_VY = 320;
@@ -69,46 +69,37 @@ function walkLandDraw(g, st, vars, t) {
   if (st.fade > 0) { g.fillStyle(0x000000, st.fade); g.fillRect(0, 0, W, H); }
 }
 
-class WalkLand extends Phaser.Scene {
-  constructor() { super('WalkLand'); }
-  init(d) { this.d = d || {}; }
-  create() {
-    this.leaving = false; this.t = 0; this.said = []; this.seen = {}; this.g = this.ui = this.cap = this.radio = null; this.reaction = walkLandReaction(this.d.camp); // (a scene instance is reused: nothing of the last landing stays on it)
-    this.vars = walkLandVars(this.d.camp, this.d.P); this.calls = walkLandCalls(this.vars);
-    if (!walkLandOn()) { this.time.delayedCall(0, () => this.finish(true)); return; } // the walk-in is switched off: nothing is shown
-    this.cameras.main.fadeIn(260, 0, 0, 0);
-    this.s1 = this.add.tileSprite(0, 0, W, H, 'stars1').setOrigin(0); this.s2 = this.add.tileSprite(0, 0, W, H, 'stars2').setOrigin(0);
-    this.g = this.add.graphics().setDepth(5); this.ui = this.add.graphics().setDepth(20);
-    this.cap = this.add.text(W / 2, H - 50, '', { fontFamily: 'monospace', fontSize: '22px', color: '#ffb454' }).setOrigin(0.5).setDepth(21).setShadow(0, 0, '#ffb454', 8, false, true).setPadding(10, 8, 10, 8);
-    this.radio = this.add.text(48, 40, '', { fontFamily: 'monospace', fontSize: '18px', color: '#9fe9ff', wordWrap: { width: 720 } }).setDepth(21).setPadding(10, 8, 10, 8);
-    const cap = typeof keyCap === 'function' ? keyCap(this, 'ENTER', CYAN) : null, word = this.add.text(0, 0, uiText('walk.land.skip'), { fontFamily: 'monospace', fontSize: '15px', color: '#9fbdd1' }).setOrigin(0, 0.5).setDepth(21);
-    if (cap) { cap.setPosition(W - 150 + cap.kw / 2, H - 22).setDepth(21); word.setPosition(W - 150 + cap.kw + 10, H - 22); } else word.setPosition(W - 110, H - 22);
-    this.input.keyboard.on('keydown', e => { if (walkLandKey(e, this.t) === 'skip') this.finish(true); });
-    this.input.on('pointerdown', () => { if (this.t >= WALK_LAND.grace) this.finish(true); });
-    this.at = walkLandAt(0);
-  }
-  once(key, fn) { if (!this.seen[key]) { this.seen[key] = true; fn(); } }
-  update(time, dt) {
-    if (this.leaving || !this.g) return;
-    this.t += Math.min(dt, 100); const st = this.at = walkLandAt(this.t);
-    this.s1.setVisible(!st.inside).tilePositionX -= dt * 0.35 * st.speed; this.s2.setVisible(!st.inside).tilePositionX -= dt * 0.9 * st.speed;
-    walkLandDraw(this.g, st, this.vars, this.t);
-    this.calls.forEach((c, i) => { if (this.t >= c.at && !this.said[i]) { this.said[i] = true; this.radio.setText(c.text); if (typeof shipcompSay === 'function') shipcompSay(c.text); } });
-    const capKey = 'walk.land.cap.' + st.id; this.cap.setText(uiText(capKey, this.vars)); this.sounds(st);
-    if (this.t >= st.total) this.finish(false);
-  }
-  sounds(st) { // the landing's sounds (the game's own): the thrusters, a chime on guidance, the pad's ticks, the clamps' heavy latch, the engines winding down, the canopy's hiss, the door
-    if (st.id === 'approach') this.once('a', () => sfx('thrusters'));
-    if (st.id === 'glide') this.once('g', () => { beep(880, 0.08, 'sine', 0.04, 240); beep(1320, 0.1, 'sine', 0.03, 0); });
-    if (st.id === 'pad') this.once('p', () => { sfx('thrusters'); sfx('tick'); });
-    if (st.id === 'clamps') { this.once('c0', () => beep(220, 0.9, 'sawtooth', 0.03, -150)); if (st.p > 0.4) this.once('c1', () => { sfx('dock'); this.cameras.main.shake(180, 0.004); }); } // the thud, and the hull shakes once
-    if (st.id === 'canopy') this.once('k', () => beep(300, 0.4, 'triangle', 0.03, 260));
-    if (st.id === 'door') this.once('d', () => { sfx('dash'); beep(600, 0.1, 'sine', 0.03, 0); });
-  }
-  finish(skipped) {
-    if (this.leaving) return; this.leaving = true;
-    const out = { reaction: this.reaction, skipped: !!skipped }, done = typeof this.d.onDone === 'function' ? () => this.d.onDone(out) : () => this.scene.start('CampHub', out);
-    if (!this.g) { done(); return; } // switched off: no fade, no picture
-    this.cameras.main.fadeOut(skipped ? 180 : 60, 0, 0, 0); this.cameras.main.once('camerafadeoutcomplete', done);
-  }
-}
+
+// the scene, in the spine's one shape
+walkRegister({
+  id: 'landing',
+  enter(w, h) {
+    if (w.ctx && !w.ctx.reaction && WALK_LAND.last) w.ctx.reaction = WALK_LAND.last; // how the win went, for the ready room's pilot (walkLandNote, set when the mission was won)
+    if (!h || !h.scene || !h.scene.add || !h.layer) { w.land = { plain: true }; return; } // a host with no Phaser (the spine's node tests): nothing is drawn
+    const sc = h.scene, L = w.land = { said: [], seen: {}, vars: walkLandVars({ level: w.ctx && w.ctx.level, L: { mission: w.ctx && w.ctx.mission } }, null) };
+    L.calls = walkLandCalls(L.vars);
+    L.s1 = sc.add.tileSprite(0, 0, W, H, 'stars1').setOrigin(0); L.s2 = sc.add.tileSprite(0, 0, W, H, 'stars2').setOrigin(0);
+    L.g = sc.add.graphics();
+    L.cap = sc.add.text(W / 2, 40, '', { fontFamily: 'monospace', fontSize: '22px', color: '#ffb454' }).setOrigin(0.5, 0).setShadow(0, 0, '#ffb454', 8, false, true).setPadding(10, 8, 10, 8);
+    [L.s1, L.s2, L.g, L.cap].forEach(o => h.layer.add(o));
+    sc.cameras.main.setBackgroundColor('#02040a');
+  },
+  update(w, h, dt) {
+    const L = w.land; if (!L || L.plain || !L.g) return;
+    const st = walkLandAt(w.t); L.at = st;
+    L.s1.setVisible(!st.inside); L.s2.setVisible(!st.inside); L.s1.tilePositionX -= dt * 0.35 * st.speed; L.s2.tilePositionX -= dt * 0.9 * st.speed;
+    walkLandDraw(L.g, st, L.vars, w.t);
+    L.calls.forEach((c, i) => { if (w.t >= c.at && !L.said[i]) { L.said[i] = true; if (h.say) h.say(c.text); if (typeof shipcompSay === 'function') shipcompSay(c.text); } }); // the radio, said once each
+    L.cap.setText(uiText('walk.land.cap.' + st.id, L.vars));
+    const once = (k, fn) => { if (!L.seen[k]) { L.seen[k] = true; fn(); } }; // the landing's sounds (the game's own): thrusters, a chime on guidance, the pad's tick, the clamps' heavy latch, the engines winding down, the canopy's hiss, the door
+    if (st.id === 'approach') once('a', () => sfx('thrusters'));
+    if (st.id === 'glide') once('g', () => { beep(880, 0.08, 'sine', 0.04, 240); beep(1320, 0.1, 'sine', 0.03, 0); });
+    if (st.id === 'pad') once('p', () => { sfx('thrusters'); sfx('tick'); });
+    if (st.id === 'clamps') { once('c0', () => beep(220, 0.9, 'sawtooth', 0.03, -150)); if (st.p > 0.4) once('c1', () => { sfx('dock'); h.scene.cameras.main.shake(180, 0.004); }); } // the thud, and the hull shakes once
+    if (st.id === 'canopy') once('k', () => beep(300, 0.4, 'triangle', 0.03, 260));
+    if (st.id === 'door') once('d', () => { sfx('dash'); beep(600, 0.1, 'sine', 0.03, 0); });
+  },
+  skip() { }, // the sequencer goes on at once: the landing ends where it is
+  done(w) { return w.t >= walkLandPlan().total; },
+  leave(w) { w.land = null; } // the layer is emptied by the host (h.reset): nothing of this landing stays
+});

@@ -2,20 +2,17 @@
 // Troy: "7. WIN brings you home: a short landing, back in the ready room, a pilot reacts to how it went", and "i love how elite dangerous docks ships and undocks.. even when its on autopilot. doesnt need to be
 // as long, but love the effects". So after the mission-complete card the player sees about ten seconds of the ship being guided home: the cruiser ahead, a flight-control line, the glide in through the mouth of
 // the bay with its lights sliding past, the pad, the clamps catching with a thud, the engines winding down, the canopy lifting and the ready room's door opening. Inspired by that feel, drawn here from scratch.
-// THE FILE IS PURE (no Phaser, no page): the timeline, the skip key, the radio lines and what the ready room is told. src/walklandscene.js draws it. Every number is in WALK_LAND, so a tune is one line.
+// THE FILE IS PURE (no Phaser, no page): the timeline, the skip key, the radio lines and what the ready room is told. src/walklanding.js draws it (the spine's scene shape: docs/WALKIN.md; the skip key, its grace and the switch are the spine's). Every number is in WALK_LAND, so a tune is one line.
 //   walkLandPlan()              the phases of the landing in order: [{ id, from, to }] in ms, and the total
 //   walkLandAt(ms)              where the landing is at ms: { id, i, p (0 to 1 in the phase), total, k (how big the cruiser's stern looms), speed (0 to 1: the stars' rush), inside, ship, clamp, canopy, door, engine, fade }
-//   walkLandKey(e, ms)          the one key: 'skip' for Enter or Space after the grace, else '' (a key held from the card before does nothing for WALK_LAND.grace ms)
 //   walkLandCalls(vars)         the radio lines due in order: [{ at, key, text }] with the names filled from the content (never a name in this file)
 //   walkLandVars(C, P)          the names and numbers the radio lines take: { tower, call, ship, pad }, all from the content tables and the battle
+//   walkLandNote(C)             keeps walkLandReaction(C) as WALK_LAND.last when a mission is won; the landing hands it to the walk's ctx (ctx.reaction)
 //   walkLandReaction(C)         what the ready room needs to pick a pilot's reaction line: { mood: 'clean' | 'losses' | 'close', lost, hullPct, kills, seconds } (src/camphubscene.js reads it)
-//   walkLandOn()                the one switch: false when the whole walk-in is off (the spine's walkinOn, address walkin=0), true otherwise
 const WALK_LAND = {
   // the phases, in order, and how long each lasts (ms): about ten seconds in all. approach: the cruiser ahead and growing; glide: in through the mouth of the bay; pad: over the pad and down;
   // clamps: they catch (the thud); canopy: it lifts; door: the ready room's door opens on its light
   phases: [['approach', 2400], ['glide', 3000], ['pad', 1600], ['clamps', 1000], ['canopy', 1000], ['door', 1000]],
-  keys: ['Enter', 'NumpadEnter', 'Space'], // one press skips the whole landing (never a trap); the hint for it is on screen
-  grace: 450, // ms: a press this soon after the landing begins is the card's own key still held, not a choice
   // the radio lines: when each is said (ms from the start), and its content key (content/text/walkland.md). The last is the welcome as the door opens
   calls: [[300, 'walk.land.tc.clear'], [3200, 'walk.land.tc.glide'], [5600, 'walk.land.tc.pad'], [8300, 'walk.land.tc.home']],
   pads: 4, // the pads a bay has: the pad called is the mission's, so the same mission lands on the same pad
@@ -48,11 +45,6 @@ function walkLandAt(ms) {
   o.fade = ph.id === 'door' ? walkLandEase((p - 0.55) / 0.45) : 0; // the last half second fades to the ready room
   return o;
 }
-function walkLandKey(e, ms) {
-  if (!e || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return '';
-  if ((+ms || 0) < WALK_LAND.grace) return '';
-  return WALK_LAND.keys.indexOf(e.code) >= 0 ? 'skip' : '';
-}
 // which pad: the mission's own (level and mission index), 1 to WALK_LAND.pads
 const walkLandPad = (level, mission) => ((((level | 0) * 3 + (mission | 0)) % WALK_LAND.pads) + WALK_LAND.pads) % WALK_LAND.pads + 1;
 function walkLandVars(C, P) {
@@ -63,6 +55,8 @@ function walkLandVars(C, P) {
 function walkLandCalls(vars) {
   return WALK_LAND.calls.map(([at, key]) => ({ at, key, text: typeof uiText === 'function' ? uiText(key, vars) : key }));
 }
+// the reaction of the win just made, kept for the landing and the ready room (the Campaign scene calls walkLandNote when a mission is won; the landing puts it in the walk's ctx)
+function walkLandNote(C) { WALK_LAND.last = walkLandReaction(C); return WALK_LAND.last; }
 function walkLandReaction(C) {
   const out = { mood: 'clean', lost: 0, hullPct: 100, kills: 0, seconds: 0 };
   try {
@@ -72,8 +66,4 @@ function walkLandReaction(C) {
     out.mood = out.hullPct < WALK_LAND.react.close * 100 ? 'close' : out.lost > 0 ? 'losses' : 'clean'; // a close one first (the cruiser nearly lost), then ships lost, else clean
   } catch (e) { /* no battle: a clean win says nothing wrong */ }
   return out;
-}
-function walkLandOn() {
-  try { if (typeof walkinOn === 'function') return walkinOn() !== false; } catch (e) { /* the spine's switch is not there yet: the landing is on */ }
-  return true;
 }
