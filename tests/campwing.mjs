@@ -174,6 +174,14 @@ console.log('H. the words: the strip, the voice, the ship computer');
 check('a recall of one part of the wing names that part ("Fighters, return to the cruiser."), and the whole wing\'s is still "Wing, return to the cruiser."',
   (() => { const r = J(`(() => { const C = campNew(1, [], { seed: 1 }); campOrder(C, 'launch'); for (let i = 0; i < 300; i++) campStep(C, 1 / 30); const f = campWingOrder(C, 'fighters', 'recall', null, 'key', true), e = campWingOrder(C, 'yellow', 'recall', null, 'key', true), a = campWingOrder(C, 'all', 'recall', null, 'key', true), o = campCheck(C, 'recall', ''); return [f.say, e.say, a.say, o.say]; })()`); return r[0] === 'Fighters, return to the cruiser.' && r[1] === 'Apollo, return to the cruiser.' && r[2] === 'Wing, return to the cruiser.' && r[3] === 'Wing, return to the cruiser.' ? '' : JSON.stringify(r); })() === '');
 
+// bug day 1 Dec 2026 (1-GEN, level 1, mission 1.1): with the pilots named Hale, Noor and Pim (the chatter switch, ON for every player), W 1 then Enter said "Wedge, guard Transport convoy.": the order's line took the group table's old name
+{ const g4 = nodeGame({ chatter: 'table' }), J4 = e => JSON.parse(g4.run(`JSON.stringify(${e}) ?? 'null'`));
+  const r = J4(`(() => { const C = campNew(1, [], { seed: 1 }); for (let i = 0; i < 30; i++) campStep(C, 1 / 30); const cv = C.ships.find(u => u.kind === 'freighter') || C.carrier; return { on: chatxOn(), say: campWingOrder(C, 'red', 'guard', cv.id).say, name: campWingGroupName(C, 'red'), green: campWingGroupName(C, 'green'), all: campWingGroupName(C, 'fighters') }; })()`);
+  check('the chatter names are the order lines\' names: Hale, not Wedge (and Noor, not Kara); a group that is not a pilot keeps its own word', r.on && /^Hale, /.test(r.say || '') && r.name === 'Hale' && r.green === 'Noor' && r.all === 'Fighters', JSON.stringify(r)); }
+// bug day 1 Dec 2026 (1-GEN, level 1): the strip understood "wedge attack" but not "hale attack": the shown names were not words of the order
+{ const g6 = nodeGame({ chatter: 'table' }), J6 = e => JSON.parse(g6.run(`JSON.stringify(${e}) ?? 'null'`));
+  const r = J6(`['hale attack', 'noor guard the transport', 'pim recall', 'cancel hale', 'wedge attack', 'halest'].map(q => { const i = campIntent(q); return i ? i.arg : null; })`);
+  check('the strip takes the shown names (hale, noor, pim) as it takes the old ones, and a longer word is not a name', JSON.stringify(r) === JSON.stringify(['red attack', 'green guard transport', 'yellow recall', 'cancel red', 'red attack', null]), JSON.stringify(r)); }
 check('no errors in the game scripts', g.errors.length === 0, g.errors.join(' | '));
 console.log(failed ? `\nCAMPWING FAIL (${failed} of ${n})` : `\nCAMPWING PASS (${n})`);
 process.exitCode = failed ? 1 : 0;

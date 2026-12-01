@@ -26,7 +26,7 @@ const campMendQuote = C => {
 function campMend(C, arg, dry) {
   const c = C.carrier, K = CAMP.mend, q = campMendQuote(C);
   if (q.missing <= 0.5) return campNo('hullfull');
-  if (!C.docked && campMending(C, c.id)) return campNo('mending', { name: 'the hull' });
+  if (!C.docked && campMending(C, c.id)) return campNo('mending', { name: 'The hull' }); // (the name starts the line: bug day 1 Dec 2026, it read "the hull is already being mended.")
   if (campMendFunds(C) < q.cost) return campNo('noore2', { need: q.cost, have: campMendFunds(C) });
   const secs = C.docked ? 0 : Math.round(K.hullSecs * q.missing / c.maxHp);
   if (dry) return campYes(C.docked ? 'repair' : 'mendhull', { pts: Math.round(q.missing), ore: q.cost, s: secs });

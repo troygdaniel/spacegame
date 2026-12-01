@@ -29,6 +29,11 @@ R(`window.__new = (seed, mission) => { window.C = campNew(1, [], { seed: seed ||
   window.__ward = () => campConvoyShips(C).find(u => u.kind === 'freighter');`);
 
 // ---- A. the numbers, and what is gone ----
+// bug day 1 Dec 2026 (1-GEN, level 1): a repair while the hull is already being mended said "the hull is already being mended." with a small t at the start of the line
+{ const g5 = nodeGame(), J5 = e => JSON.parse(g5.run(`JSON.stringify(${e}) ?? 'null'`));
+  const r = J5(`(() => { const C = campNew(1, [], { seed: 1 }); C.carrier.hp = C.carrier.maxHp / 2; C.ore = 200; campOrder(C, 'repair', '', 'key'); return campCheck(C, 'repair', ''); })()`);
+  check('a second repair while the hull mends is refused with a line that starts with a capital: "The hull is already being mended."', !r.ok && r.say === 'The hull is already being mended.', JSON.stringify(r)); }
+
 console.log('A. the numbers, and what is gone');
 const M = J('CAMP.mend');
 check('CAMP.mend: the price of a whole hull, the seconds it takes, the price of a point of a protected ship, its seconds, its range, the dock\'s share', M && M.hullOre > 0 && M.hullSecs > 0 && M.wardPoint > 0 && M.wardSecs > 0 && M.range > 0 && M.dockShare > 0 && M.dockShare < 1, JSON.stringify(M));

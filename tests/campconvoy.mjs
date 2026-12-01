@@ -266,5 +266,12 @@ console.log('I. the same seed flies the same');
   check('two runs of one seed with the same order are the same, to the pixel', a === b, a + ' | ' + b);
 }
 
+// bug day 1 Dec 2026 (1-GEN, level 1, mission 1.3): "haulers hold" (the strip's own example) and "convoy tuck in" went to ONE hauler (the name matched the nearest, Hauler 3); a word for the whole convoy is every ship, a number is one
+{ const g7 = nodeGame(), J7 = e => JSON.parse(g7.run(`JSON.stringify(${e}) ?? 'null'`));
+  const r = J7(`(() => { const out = {}; [['haulers hold', 'hold'], ['convoy tuck in', 'tuck'], ['hauler 2 run for it', 'run']].forEach(([q, v]) => { const C = campNew(1, [], { seed: 1, mission: 2 }); for (let i = 0; i < 30 * 35; i++) campStep(C, 1 / 30); const s = campOrder(C, 'convoy', q, 'strip'); out[q] = { say: s.say, n: campConvoyShips(C).filter(u => u.cord === v).length, of: campConvoyShips(C).length }; }); return out; })()`);
+  check('"haulers hold" holds every hauler and says "Convoy, hold here."', r['haulers hold'].n === r['haulers hold'].of && r['haulers hold'].of >= 2 && r['haulers hold'].say === 'Convoy, hold here.', JSON.stringify(r));
+  check('"convoy tuck in" tucks every hauler in', r['convoy tuck in'].n === r['convoy tuck in'].of && r['convoy tuck in'].of >= 2, JSON.stringify(r));
+  check('"hauler 2 run for it" is still one ship, by its number', r['hauler 2 run for it'].n === 1 && /^Hauler 2, /.test(r['hauler 2 run for it'].say), JSON.stringify(r)); }
+
 console.log(failed ? `\n${failed} of ${n} checks FAILED` : `\nall ${n} checks passed`);
 process.exit(failed ? 1 : 0);

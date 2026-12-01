@@ -49,7 +49,7 @@ function campWingGroupId(C, group) {
   return CAMPWING_GROUP_WORDS[g] || null;
 }
 const campWingGroupSpec = (C, id) => (C && C.groups && C.groups[id]) || CAMP.wing.groups[id] || null;
-const campWingGroupName = (C, id) => { const s = campWingGroupSpec(C, id); return s ? String(s.name) : String(id); };
+const campWingGroupName = (C, id) => { const s = campWingGroupSpec(C, id); if (!s) return String(id); const shown = s.squad && typeof chatxNameOf === 'function' ? chatxNameOf(s.squad) : ''; return shown || String(s.name); }; // a pilot's group by the name SHOWN (Hale, Noor, Pim with the chatter switch on, as campPilotName): bug day 1 Dec 2026, the order lines said "Wedge"
 // the ships of a group that are out now
 function campWingShips(C, id) {
   const sp = campWingGroupSpec(C, id); if (!sp) return [];
@@ -367,8 +367,12 @@ function campWingSmart(C, target) {
 // ---- the strip and the voice ----
 // "fighters at the mothership", "red squad escort the convoy", "all guard Ceres", "fighters hold at Ceres", "cancel the fighters", "red squad attack the mothership", "yellow guard", "all squads recall"
 const CAMPWING_VERB_WORDS = { attack: 'attack', engage: 'attack', hit: 'attack', strike: 'attack', guard: 'guard', defend: 'guard', protect: 'guard', escort: 'escort', cover: 'escort', fetch: 'fetch', get: 'fetch', collect: 'fetch', grab: 'fetch', retrieve: 'fetch', hold: 'hold', mine: 'mine', recall: 'recall' };
+// the pilots' SHOWN names as words of the strip (Hale, Noor, Pim with the chatter switch on): 'hale' -> 'red' (bug day 1 Dec 2026: "hale attack" was not understood, only the old "wedge attack")
+function campWingShownWords() { const o = {}; if (typeof chatxNameOf === 'function') ['red', 'green', 'yellow'].forEach(sq => { const n = String(chatxNameOf(sq) || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim(); if (n && !CAMPWING_GROUP_WORDS[n]) o[n] = sq; }); return o; }
 function campWingParse(text) {
-  const q = String(text == null ? '' : text).toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(?:the |our )/, '');
+  let q = String(text == null ? '' : text).toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(?:the |our )/, '');
+  const sw = campWingShownWords(), names = Object.keys(sw).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (names.length) q = q.replace(new RegExp('^((?:cancel|stop|stand down|release|clear) (?:the |our )?)?(' + names.join('|') + ')\\b'), (all, c, n) => (c || '') + sw[n]); // a shown name is its squad's word
   const mc = /^(?:cancel|stop|stand down|release|clear)\s+(?:the |our )?(wedge|kara|apollo|red squad|green squad|yellow squad|red|green|yellow|all squads|squads|fighters?|all|everyone|everybody|wing|fleet|squadron|ships)\b/.exec(q); if (mc) return { group: CAMPWING_GROUP_WORDS[mc[1]], verb: 'cancel', target: '' };
   let m = /^(wedge|kara|apollo|red squad|green squad|yellow squad|red|green|yellow|all squads|squads|fighters?|all|everyone|everybody|wing|fleet|squadron|ships)\b\s*(.*)$/.exec(q); if (!m) return null;
   const group = CAMPWING_GROUP_WORDS[m[1]]; let rest = m[2].replace(/^(?:to |should |must |please )/, '');

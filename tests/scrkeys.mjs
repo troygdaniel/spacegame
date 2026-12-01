@@ -23,8 +23,8 @@ check('three groups, in the mock\'s order: Fly and fire, Fleet, Cruiser', M.grou
 check('seven, six and four rows', M.groups.map(x => x.rows.length).join() === '7,6,4'); // (C, take a pilot\'s stick, is the seventh of Fly and fire since card space-game-cockpit-default-on; Shift, the boost, moved from the Cruiser group to Fly and fire: card space-game-chunk1-c-on-key-row; it was five, six and five)
 const rows = x => x.rows.map(r => r.chips.map(c => c.k).join(' ') + '=' + r.t);
 check('Fly and fire: Arrows Fly, Space Fire (the bottom key row says Fire too: it said Turrets here), Shift Boost, Z Missile, R Build a missile, - = Zoom, in the key row\'s order', rows(M.groups[0]).join('|') === 'Arrows=Fly|Space=Fire|Shift=Boost|Z=Missile|R=Build a missile|- ==Zoom|C=Pilot\'s stick: take, give back' && J("uiText('camp.corner.chip.fire')") === 'Fire', rows(M.groups[0]).join('|'));
-check('Fleet: W, E, ], \\, Enter and F, with the mock\'s words', rows(M.groups[1]).join('|') === 'W=Who, then 1 to 4|E=Friendly, then a digit|]=Next enemy|\\=Nearest threat|Enter=Attack, guard or form up|F=Look at it', rows(M.groups[1]).join('|'));
-check('Cruiser: the list key, Tab, Esc and N (Shift, the boost, is under Fly and fire now)', rows(M.groups[2]).join('|') === 'Q=List, then 1 to 7|Tab=Map: Enter flies the cruiser|Esc=Back, then pause|N=Tuning', rows(M.groups[2]).join('|'));
+check('Fleet: W, E, ], \\, Enter and F, with the mock\'s words (the digits are the lists\' own: 1 to 3, bug day 1 Dec 2026)', rows(M.groups[1]).join('|') === 'W=Who, then 1 to 3|E=Friendly, then a digit|]=Next enemy|\\=Nearest threat|Enter=Attack, guard or form up|F=Look at it', rows(M.groups[1]).join('|'));
+check('Cruiser: the list key, Tab, Esc and N (Shift, the boost, is under Fly and fire now)', rows(M.groups[2]).join('|') === 'Q=List, then 1 to 6|Tab=Map: Enter flies the cruiser|Esc=Back, then pause|N=Tuning', rows(M.groups[2]).join('|'));
 check('C, take a pilot\'s stick, is on the page and on the bottom key row by default (card space-game-cockpit-default-on), and gone with the cockpit switch off (?cockpit=0: the page and the row as they were)', (() => { const has = () => J("scrKeysModel().groups.some(x => x.rows.some(r => r.chips.some(c => c.k === 'C')))"), row = () => J("(() => { const C = campNew(1, [], { seed: 1, mission: 0 }); const f = campPageHudFirst(C); return !!f && f.items.some(i => i.id === 'cockpit'); })()"); const on = [has(), row()]; g.run('CAMP.flags.cockpit = false;'); const off = [has(), row()]; g.run('CAMP.flags.cockpit = true;'); return off.join() === 'false,false' && on.join() === 'true,true'; })());
 check('the heading is Keys and the close chip is H (the key table\'s help key), with the word Close', M.title === 'Keys' && M.close && M.close.k === J('CAMP_KEYS.help.k') && M.closeWord === 'Close', JSON.stringify(M.close));
 
@@ -53,7 +53,7 @@ g.run(`
 `);
 check('with the switch on the page opens (true) as a panel of the host: s.ck is the open page, one veil, the panel in the root', J('campKeysOpen(S)') === true && J('campKeysIsOpen(S)') === true && J('__veils.length') === 1 && J('!!S.ck.scr') && J('S.scrHost.root.children.length') === 1);
 const txt = J('__texts(S.scrHost.root)');
-check('it reads: Keys, the H chip and Close, then the three groups with their chips and words', txt[0] === 'Keys' && txt[1] === 'H' && txt[2] === 'Close' && txt.includes('Fly and fire') && txt.includes('Look at it') && txt.includes('List, then 1 to 7') && txt.includes('Arrows') && txt.includes('- ='), txt.join('|'));
+check('it reads: Keys, the H chip and Close, then the three groups with their chips and words', txt[0] === 'Keys' && txt[1] === 'H' && txt[2] === 'Close' && txt.includes('Fly and fire') && txt.includes('Look at it') && txt.includes('List, then 1 to 6') && txt.includes('Arrows') && txt.includes('- ='), txt.join('|'));
 check('what a person reads is the model\'s words, nothing more', J(`scrWords(__texts(S.scrHost.root))`) === words, J(`scrWords(__texts(S.scrHost.root))`));
 check('three columns of a group each, a heading in gold; the chips are elements of the table\'s role (the cap)', J(`__find(S.scrHost.root, e => / sc-gold/.test(e._cls)).length`) === 3 && J(`__find(S.scrHost.root, e => /(^| )sc-k( |$)/.test(e._cls)).length`) === 1 + 17);
 check('nothing is focusable and nothing takes a click: only div, span and body were made, no handler on the page', J('__tags.every(t => ["div", "span", "body"].indexOf(t) >= 0)') && J(`__find(S.scrHost.root, e => Object.keys(e.listeners).length).length`) === 0, J('[...new Set(__tags)]').join());
@@ -93,5 +93,9 @@ check('opened for the room it is the same panel in two columns, with the room\'s
 g.run(`campKeysClose(S4);`);
 
 check('no errors in the game scripts', g.errors.length === 0, g.errors.join(' | '));
+// bug day 1 Dec 2026 (1-GEN, level 1): the keys page said "W  Who, then 1 to 4" and "Q  List, then 1 to 7" while the fleet pick has 3 rows and the cruiser list 6: the digits are the lists' own now
+{ const rows = J(`scrKeysModel().groups.reduce((a, gg) => a.concat(gg.rows.map(r => r.t)), [])`), most = J(`[campPanelMost('fleet'), campPanelMost('cruiser')]`), ctl = J(`scrSetControls({ ctab: 'campaign' })[1].rows.map(r => r.t)`);
+  check('the keys page counts the W pick and the Q list as they are (1 to ' + most[0] + ', 1 to ' + most[1] + '), and so does the Controls tab', rows.indexOf('Who, then 1 to ' + most[0]) >= 0 && rows.indexOf('List, then 1 to ' + most[1]) >= 0 && ctl.indexOf('Who, then 1 to ' + most[0]) >= 0 && !rows.concat(ctl).some(t => /\{|1 to 4$|1 to 7$/.test(t)), JSON.stringify({ most, rows: rows.filter(t => /1 to/.test(t)), ctl: ctl.filter(t => /1 to/.test(t)) })); }
+
 console.log(failed ? `SCR KEYS FAIL (${failed} of ${n})` : `SCR KEYS PASS (${n} checks)`);
 process.exitCode = failed ? 1 : 0;
