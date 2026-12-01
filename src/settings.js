@@ -406,7 +406,7 @@ class Settings extends Phaser.Scene {
     s.listenOn.set(LISTEN.on ? 'Listening: ON' : 'Listening: OFF').color(LISTEN.on ? '#6dff9c' : '#8fb4c9').mark(LISTEN.on);
     s.listenStat.setText(st.line).setColor(st.color);
     s.listenUsed.setText(listenUsedLine());
-    s.listenBar.clear(); hudBar(s.listenBar, this.bx + 330, this.by + 393, 300, 14, Math.min(1, LISTEN.s.used / (LISTEN.limit.minutes * 60000)), CYAN, 20);
+    s.listenBar.clear(); hudBar(s.listenBar, this.bx + Math.max(330, Math.ceil(s.listenUsed.width) + 16), this.by + 393, 300, 14, Math.min(1, LISTEN.s.used / (LISTEN.limit.minutes * 60000)), CYAN, 20);
     s.listenHint.setText(h.text).setColor(h.warn ? '#ffb454' : '#5b7a92');
     this.railDraw();
   }
