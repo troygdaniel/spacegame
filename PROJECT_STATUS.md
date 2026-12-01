@@ -11,6 +11,16 @@ A browser game, plain JavaScript on Phaser 3, no build step. Two modes on one ti
 
 The owner is Troy. He plays the build himself and gives feedback in chat; his feedback becomes the work. His standing goal for the Campaign (21 Nov 2026): *fights were not interactive and escorts were boring; he wants to direct the fleet more.* Feature freeze since 20 Nov: **bug fixes and the fleet-command batch only; new ideas go on the bench** (`ROADMAP.md`).
 
+## Where things left off (1 Dec 2026)
+
+Everything Troy approved is on `main`; nothing good is waiting on a side branch. Of the 25 local branches that were not merged (card `space-game-merge-good-stuff`), 20 are already on `main` under other hashes, or were superseded by later work (credits apart from ore, 1.1 beats, the galaxy generator, the escort cut, slower fights, stars at zoom, power presets, the miner guard, the L3 refusals, the rim tune, the old verify and gate-merge branches). Five hold work that is NOT on `main` and does not apply cleanly any more (the code around it moved): **map orders** (`campaign-map-orders`, a numbered order menu, right-click and group chips on the Tab map; benched 20 Nov), the **supply ship** (`space-game-campaign-supply-ship`, 340 lines and 50 checks), the **one-time "what to press" hint** (`night-gameplay-hint`, probably covered now by the key-hint badges), the **deck-shots tool** (`now-deck-shots`, tools only) and the **Z X C panel keys snapshot** (`panel-keys-zxc`, never handed in; the keys moved on). Each needs its owner to rebuild it on today's `main`; none was merged, because a conflict goes back to its owner.
+
+The most fun things to try next:
+
+1. **Fly a pilot's fighter yourself** (`C` in a mission, with the 3D ship look and the radio chatter, both on by default): level 1.1 with the whole fleet-command batch is still the one Troy has not judged together.
+2. **Level 2 and 3's ancient gate** (landed 30 Nov): the way into a system is a gate with quiet space round it; try Alpha Centauri and the alien home world.
+3. **The new Long Haul round Earth** (`?longhaul=new`): the Campaign's look and the fighter's feel in the trader game.
+
 ## Running version
 
 There is **no hosted deploy**. Troy runs the game on his own computer with `node tools/serve.mjs` (http://127.0.0.1:8787/), which serves a checkout of `main`. The running version is `main` at or just after the commit that last changed this file (`git log -1 -- PROJECT_STATUS.md`; a landing moves `main` by one merge commit); if the page and this file disagree, ask Troy which commit he is on. Anyone else runs it the same way (see `README.md`).
