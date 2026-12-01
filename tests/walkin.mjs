@@ -3,7 +3,7 @@
 // replace them), docs/WALKIN.md the note. This walks the order with the stubs and a host that only records.
 //   A. the order: start, won, retry; every scene entered once, the walk done at the end, the target
 //   B. the skip: Enter or Space ends the scene on screen (after its grace), Esc ends the walk, nothing after the end
-//   C. the switch: the flag, ?walkin= in its spellings, a browser driven by automation, a test's walkinSet
+//   C. the switch: the flag, ?walkin= in its spellings, a browser driven by automation (ON too), a test's walkinSet
 //   D. a scene that is missing, or that throws, never stops the walk
 //   E. the scenes: five registered with one shape, their words in content, the N panel row, the scene in the game's list, the script order
 //   F. the ways in: the title's Campaign door, the win's way home, the retry, each behind the switch
@@ -59,9 +59,9 @@ check('the address ?walkin=off turns the whole walk off though the table says on
 g.run(`globalThis.location = { search: '?campaign=1' };`);
 check('another address says nothing: the table decides (on)', J('walkinOn()') === true);
 g.run(`globalThis.navigator = { webdriver: true };`);
-check('a browser driven by automation starts without the walk (the tests\' flows are the old ones) ...', J('walkinOn()') === false);
-g.run(`globalThis.location = { search: '?walkin=1' };`);
-check('... unless the address says ?walkin=1', J('walkinOn()') === true);
+check('a browser driven by automation has the walk ON too (the Chrome batch runs on what a player has)', J('walkinOn()') === true);
+g.run(`globalThis.location = { search: '?walkin=0' };`);
+check('... and ?walkin=0 turns it off there as anywhere', J('walkinOn()') === false);
 g.run(`globalThis.navigator = undefined; globalThis.location = { search: '' }; CAMP.flags.walkin = false;`);
 check('the N panel row (CAMP.flags.walkin) off turns it off', J('walkinOn()') === false);
 g.run(`CAMP.flags.walkin = true;`);

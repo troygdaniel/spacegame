@@ -40,7 +40,7 @@ Every name (ship, pilots, commander) comes from the game's content tables (`CAMP
 
 - Enter, NumpadEnter or Space ends the scene on screen (not in its first quarter second: the press that began the walk must not skip its first scene); Esc ends the whole walk and flies. A hint for the keys is on the screen (`walk.hint`).
 - One switch turns the whole walk off: `?walkin=0` (0, off, no, false; 1, on, yes, true turn it on, the same reading as every address switch, `tests/addrswitch.mjs`) or the N panel row "Walk-in scenes" (`CAMP.flags.walkin`, ON for a player). Off, the ready room (`src/camphubscene.js`) and the briefing are what they were.
-- A browser driven by automation starts WITHOUT the walk unless the address says `?walkin=1` (like the tuning store): the tests' flows are the old ones. A Chrome walk of the walk uses `?walkin=1`. The node harness (`nodeGame`) has the flag off unless it is given `walkin: 'table'`.
+- The walk is ON for every browser, a driven one too (the player-looks Chrome batch runs on what Troy plays; it was off for a driven browser for the first hours). The node harness (`nodeGame`) has the flag off unless it is given `walkin: 'table'`. A Chrome test that needs the old flow says `?walkin=0`.
 
 ## The ways in (all behind the switch)
 
