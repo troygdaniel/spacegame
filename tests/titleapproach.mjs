@@ -32,5 +32,5 @@ check('it draws and runs through the glide and the door without an error', run.e
 check('it is not done at the start or during the glide; it is done after the door has opened', run.e0 === false && run.d1 === false && run.d2 === true, JSON.stringify(run));
 check('a skip ends it at once', run.d3 === true);
 check('the title\'s carrier is there only with the walk-in on (titleApproachMount asks the walk-in switch)', /walkinOn\(\)/.test(src('src/titleapproach.js')) && /titleApproachMount\(this\)/.test(src('src/title.js')));
-check('the carrier\'s name is content, not a literal', /uiText\('camp\.map\.carrier'\)/.test(src('src/titleapproach.js')));
+check('no name is drawn or typed in: the carrier is a picture only (the cruiser\'s name is on the Campaign card, from content)', !/add\.text|fillText/.test(src('src/titleapproach.js')));
 console.log(failed ? `\n${failed} of ${n} failed` : `\nall ${n} checks passed`); process.exit(failed ? 1 : 0);

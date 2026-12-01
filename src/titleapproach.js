@@ -1,7 +1,7 @@
 // THE TITLE AND THE APPROACH (card space-game-walkin-title-approach; Troy, 1 Dec 2026: "the title screen is your carrier in space; on Enter the camera glides toward her, in through a lit window, and you are at the
 // ready room door", no words). This file is what the TITLE and the walk scene APPROACH (src/walkapproach.js) share: the carrier DRAWN in the game's own look (no outside art): a long hull with a lit window row, which
 // hangs behind the title's panels and drifts very slowly (the title, with the walk-in on: stars and her, nothing else), and the view maths of the fall toward one window. The walk scene plays the glide (the walk's
-// sequencer, src/walkin.js, owns the skip key, the switch and the hand-over). The carrier's name comes from content (camp.map.carrier). Pictures and sequence only: no simulation number is read or changed.
+// sequencer, src/walkin.js, owns the skip key, the switch and the hand-over). Pictures and sequence only: no simulation number is read or changed.
 const TITLE_APPROACH = { glide: 6000, door: 1300, hold: 250, scale0: 0.55, scale1: 96, anchor: { x: 640, y: 360 }, win: { x: 120, y: 20, w: 16, h: 10 }, drift: 1.6, hum: [58, 7.4, 150], doorW: 220, doorH: 400 };
 const titleApproachOn = () => typeof walkinOn === 'function' && !!walkinOn(); // the walk-in's one switch (src/walkin.js: ?walkin=0, the N panel row)
 // the carrier's lines in her own units (1000 long, the origin at her middle): hull, bridge, engines, and the window rows (the lit one the glide falls into is TITLE_APPROACH.win)
@@ -35,13 +35,10 @@ function titleApproachMount(s) { // the title's create(): the carrier hangs in t
   if (!titleApproachOn() || s.carrier) return null;
   s.carrier = titleApproachBuild(s); if (!s.carrier) return null;
   s.carrierT0 = (s.time && s.time.now) || 0;
-  const A = TITLE_APPROACH, nm = typeof uiText === 'function' ? uiText('camp.map.carrier') : '';
-  if (nm && s.add.text) s.carrierName = s.add.text(A.anchor.x, A.anchor.y + 70, nm, { fontFamily: 'monospace', fontSize: '13px', color: '#7fb4cc' }).setOrigin(0.5).setAlpha(0.7).setDepth(3);
   return s.carrier;
 }
 function titleApproachDrift(s, time) { // the slow drift of the title (her scale and place barely change)
   if (!s.carrier || s.approach) return;
   const t = (time - (s.carrierT0 || 0)) / 1000, v = titleApproachView(0);
   s.carrier.setPosition(v.x + Math.sin(t / 9) * TITLE_APPROACH.drift * 6, v.y + Math.cos(t / 13) * TITLE_APPROACH.drift * 3);
-  if (s.carrierName) s.carrierName.setPosition(v.x + Math.sin(t / 9) * TITLE_APPROACH.drift * 6, TITLE_APPROACH.anchor.y + 70);
 }

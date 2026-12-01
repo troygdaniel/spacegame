@@ -15,7 +15,7 @@ walkRegister({
   id: 'approach',
   enter(w, h) {
     const s = h.scene, st = w.st = { wall: null, door: null, sounded: false };
-    w.st.s1 = s.add.tileSprite(0, 0, W, H, 'stars1').setOrigin(0); w.st.s2 = s.add.tileSprite(0, 0, W, H, 'stars2').setOrigin(0); h.layer.add([w.st.s1, w.st.s2]);
+    w.st.s1 = s.add.tileSprite(-W, -H, W * 3, H * 3, 'stars1').setOrigin(0); w.st.s2 = s.add.tileSprite(-W, -H, W * 3, H * 3, 'stars2').setOrigin(0); // wide: Fill the window shows beyond the safe area h.layer.add([w.st.s1, w.st.s2]);
     const c = w.st.carrier = titleApproachBuild(s); if (c) h.layer.add(c);
     st.wall = s.add.graphics(); st.door = s.add.graphics(); h.layer.add([st.wall, st.door]);
     try { const T = TITLE_APPROACH; beep(T.hum[0], T.hum[1], 'sine', 0.05, T.hum[2]); beep(T.hum[0] * 2, T.hum[1], 'triangle', 0.015, T.hum[2] * 2); } catch (e) { /* silent is acceptable */ }
@@ -25,12 +25,12 @@ walkRegister({
     const el = w.t, p = Math.min(1, el / WALKAPPR.glide), v = titleApproachView(p);
     if (st.carrier) st.carrier.setScale(v.scale).setPosition(v.x, v.y);
     st.s1.tilePositionY -= 0.02; st.s2.tilePositionY -= 0.05; // the stars slip a little
-    st.wall.clear(); if (v.wall > 0) { st.wall.fillStyle(0x16202c, v.wall); st.wall.fillRect(0, 0, W, H); st.wall.fillStyle(0x23374a, v.wall * 0.8); st.wall.fillRect(0, H - 150, W, 150); } // the corridor's wall comes in the last tenth
+    st.wall.clear(); if (v.wall > 0) { st.wall.fillStyle(0x16202c, v.wall); st.wall.fillRect(-W, -H, W * 3, H * 3); st.wall.fillStyle(0x23374a, v.wall * 0.8); st.wall.fillRect(-W, H - 150, W * 3, H); } // the corridor's wall comes in the last tenth
     st.door.clear();
     if (p >= 1) {
       const k = Math.min(1, (el - WALKAPPR.glide) / WALKAPPR.door), open = k * k * (3 - 2 * k);
       walkApproachDoor(st.door, open);
-      const tail = el - WALKAPPR.glide - WALKAPPR.door; if (tail > 0) { st.door.fillStyle(0x000000, Math.min(1, tail / WALKAPPR.hold)); st.door.fillRect(0, 0, W, H); }
+      const tail = el - WALKAPPR.glide - WALKAPPR.door; if (tail > 0) { st.door.fillStyle(0x000000, Math.min(1, tail / WALKAPPR.hold)); st.door.fillRect(-W, -H, W * 3, H * 3); }
       if (!st.sounded && k > 0.05) { st.sounded = true; try { beep(220, 0.35, 'sawtooth', 0.025, -120); } catch (e) { /* silent */ } }
     }
   },
