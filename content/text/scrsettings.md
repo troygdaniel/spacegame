@@ -88,6 +88,8 @@ The words of Settings in the new look (card space-game-screens-e-keys-settings; 
 | scr.sett.c.many | {n} problems |
 | scr.sett.c.anyway | Started anyway with built-in values. |
 | scr.sett.c.more | and {n} more, see the browser console. |
+| scr.sett.c.hashmod | Content {hash}, shipped {core}. Please say so in a bug report. |
+| scr.sett.c.hashcore | Content {hash}. |
 | scr.sett.r.campaign | Campaign |
 | scr.sett.r.campaignbtn | Reset campaign |
 | scr.sett.r.campaignhint | Missions, score and rank. Long Haul is kept. |

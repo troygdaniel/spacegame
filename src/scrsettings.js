@@ -94,8 +94,10 @@ function scrSetFlight() {
 function scrSetContent() {
   const errs = typeof CONTENT_ERRORS !== 'undefined' ? CONTENT_ERRORS : [], n = errs.length, modded = typeof CONTENT_STATE !== 'undefined' && !!CONTENT_STATE.modded;
   const packs = modded && Array.isArray(CONTENT_STATE.packs) ? CONTENT_STATE.packs.filter(r => r && r.on && r.name).map(r => String(r.name)) : []; // the packs laid over the core (src/mods.js): the old tab said "packs on: example" and a player must still see which are on (card space-game-mods-content-packs-red)
+  const st = typeof CONTENT_STATE !== 'undefined' ? CONTENT_STATE : {}, hash = st.hash ? String(st.hash) : '';
+  const hint = hash ? (modded ? uiText('scr.sett.c.hashmod', { hash, core: st.core ? String(st.core) : '?' }) : uiText('scr.sett.c.hashcore', { hash })) : ''; // the hash is the pill's hover text (the mock); a modded game also says what to do with it
   const rows = [
-    { label: uiText('scr.sett.c.pack'), items: [scrSP(uiText(modded ? 'scr.sett.c.modded' : 'scr.sett.c.core'), { on: true }), packs.length ? scrST(packs.join(', '), { cls: 'sm' }) : null, n ? scrST(uiText(n === 1 ? 'scr.sett.c.one' : 'scr.sett.c.many', { n }), { cls: 'sm', amber: true }) : { t: 'ok', text: uiText('scr.sett.c.ok') }].filter(Boolean) }
+    { label: uiText('scr.sett.c.pack'), items: [scrSP(uiText(modded ? 'scr.sett.c.modded' : 'scr.sett.c.core'), Object.assign({ on: true }, hint ? { hint } : {})), packs.length ? scrST(packs.join(', '), { cls: 'sm' }) : null, n ? scrST(uiText(n === 1 ? 'scr.sett.c.one' : 'scr.sett.c.many', { n }), { cls: 'sm', amber: true }) : { t: 'ok', text: uiText('scr.sett.c.ok') }].filter(Boolean) }
   ];
   if (n) rows.push({ items: [scrST(uiText('scr.sett.c.anyway'), { cls: 'sm', dim: true })] }); // what the old panel said first: the game started, what is listed was ignored (bug day, 1 Dec 2026: the new tab said nothing)
   errs.slice(0, SCRSET.problems).forEach(e => rows.push({ items: [scrST(typeof contentLine === 'function' ? contentLine(e) : String(e && e.message || e), { cls: 'sm', dim: true })] }));

@@ -95,7 +95,10 @@ g.run(`CONTENT_ERRORS.length = 4; `);
 check('Content, exactly four problems: all four are listed and there is no "and N more" line', J(`scrSetShown(__M('content')).some(t => /^and \\d+ more/.test(t))`) === false && J(`__M('content').body.length`) === 1 + 1 + 4);
 g.run(`CONTENT_ERRORS.length = 0;`);
 check('Content, no problems: neither of the two lines', J(`scrSetShown(__M('content')).some(t => /started anyway|more, see/.test(t))`) === false);
+check('Content, modded: the pack pill carries the hash on hover (a title), both hashes and the bug-report line', J(`__M('content').body[0].items[0].hint`) === 'Content abcd1234, shipped ef567890. Please say so in a bug report.', J(`__M('content').body[0].items[0].hint`));
 g.run(`CONTENT_STATE.modded = false;`);
+check('Content, the core pack: its pill carries the content hash on hover', J(`__M('content').body[0].items[0].hint`) === 'Content abcd1234.', J(`__M('content').body[0].items[0].hint`));
+check('and the hover text is a title on the page element (the page draws a hint as the element\'s title)', /if \(it\.hint\) e\.title = it\.hint/.test(readFileSync(ROOT + '/src/scrsettings.js', 'utf8')));
 g.run(`CONTENT_ERRORS.length = 0; CONTENT_STATE.modded = false; CONTENT_STATE.packs = []; CONTENT_STATE.hash = ''; CONTENT_STATE.core = '';`);
 g.run(`CONTENT_ERRORS.length = 0; CONTENT_STATE.modded = false; CONTENT_STATE.packs = [];`);
 
