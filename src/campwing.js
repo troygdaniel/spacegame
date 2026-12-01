@@ -49,7 +49,7 @@ function campWingGroupId(C, group) {
   return CAMPWING_GROUP_WORDS[g] || null;
 }
 const campWingGroupSpec = (C, id) => (C && C.groups && C.groups[id]) || CAMP.wing.groups[id] || null;
-const campWingGroupName = (C, id) => { const s = campWingGroupSpec(C, id); return s ? String(s.name) : String(id); };
+const campWingGroupName = (C, id) => { const s = campWingGroupSpec(C, id); if (!s) return String(id); const shown = s.squad && typeof chatxNameOf === 'function' ? chatxNameOf(s.squad) : ''; return shown || String(s.name); }; // a pilot's group by the name SHOWN (Hale, Noor, Pim with the chatter switch on, as campPilotName): bug day 1 Dec 2026, the order lines said "Wedge"
 // the ships of a group that are out now
 function campWingShips(C, id) {
   const sp = campWingGroupSpec(C, id); if (!sp) return [];
