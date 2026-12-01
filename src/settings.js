@@ -420,7 +420,11 @@ class Settings extends Phaser.Scene {
   draw_controls() {
     const bx = this.bx, by = this.by, bw = this.bw, n = CONTROLS.length, cw = bw / n;
     this.slots.tabs = CONTROLS.map((g, i) => this.button(bx + i * cw, by + 14, cw - 6, g.title, () => { this.ctab = g.id; this.show('controls'); }, { size: 12 }).mark(g.id === this.ctab));
-    const g = controlsGroup(this.ctab);
+    let g = controlsGroup(this.ctab);
+    if (g.id === 'campaign' && typeof campCockpitOn === 'function' && campCockpitOn() && !g.rows.some(r => r.k.indexOf(CAMP_KEYS.cockpit.k) >= 0)) { // the H page adds the C row while the fly-a-fighter switch is on (src/campkeys.js); this page said the same and left it out
+      const at = g.rows.findIndex(r => /^Zoom/.test(r.t)) + 1;
+      g = Object.assign({}, g, { rows: g.rows.slice(0, at).concat([{ k: [CAMP_KEYS.cockpit.k], t: "Take a pilot's stick; again hands it back", sub: 'FLY AND FIRE' }], g.rows.slice(at)) });
+    }
     this.txt(bx, by + 66, g.scene ? 'WHAT THE KEYS DO IN THE ' + g.title + '  (the H page in the game shows the same)' : g.title, 11, '#5b7a92', { style: { letterSpacing: 2 } });
     const L = settingsControlsLayout(g.rows, bw); // a long group (FLIGHT has 22) is in columns, so every row is on the panel
     L.items.forEach(it => {
