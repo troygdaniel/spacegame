@@ -615,7 +615,7 @@ The tones are `CAMPDISC.tones`, keyed by the place's key in `campPlaces` (`'eart
 
 ## The new ship look: fire, trails, the missile and the kill (card `space-game-ship-look-c-fire-trails`; Troy, 25 Nov 2026: hostile fire pink, every moving ship an engine trail, a missile a white dart, a kill rings and shards)
 
-Behind `CAMP.flags.shiplook` (the N panel's New ship look row, `?shiplook=1`; off: today's drawing, unchanged). The shapes are the mock's, `docs/ship-look-mock.html`, direction 1; the table is `src/shiplook.js`; the code is `src/shiplookfx.js`.
+Behind `CAMP.flags.shiplook` (ON for every player since card `space-game-ship-look-default-on`: `?shiplook=0` draws today's pictures, unchanged; there is no N panel row for it). The shapes are the mock's, `docs/ship-look-mock.html`, direction 1; the table is `src/shiplook.js`; the code is `src/shiplookfx.js`.
 
 - **Shots.** `slookShotKey(b)` gives a bullet one of three baked textures (38 by 8: a white core 10 long, a coloured tail 9 long, a glow): `slook-shot-own` (mint, the Earth side), `slook-shot-foe` (pink: the pirates' and the aliens' alike, `slookFireColor`), `slook-shot-neutral`. The bullet loop keeps its own sizes (`campZoomShotScale`, the beam and point-defence scales) and its beam tint.
 - **The missile.** `slookRocket(scene, m, seen)` draws a white dart (the mock's outline at 10 px) and a 34 px tail that fades to nothing, as thick as a shot at the far view; the sprites are stored as `body` and `flame` of `scene.msp[id]` so the scene's own clean-up destroys them. No smoke puff, no tween.
