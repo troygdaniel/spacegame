@@ -234,7 +234,7 @@ function campHubTechChange(id, P) { // P (optional): the pilot's progress, for t
 }
 function campHubRefit(P) {
   const b = P.bonus || {};
-  return { ore: P.ore | 0, credits: Math.max(0, Math.floor(P.credits || 0)), techs: P.techs.filter(t => CAMP.tech[t]).map(id => ({ id, name: uiText('camp.tech.' + id + '.name'), text: uiText('camp.tech.' + id + '.text'), change: campHubTechChange(id, P) })), wing: campHubWing(P),
+  return { ore: P.ore | 0, credits: Math.max(0, Math.floor(P.credits || 0)), techs: P.techs.filter(campIsTech).map(id => ({ id, name: uiText('camp.tech.' + id + '.name'), text: uiText('camp.tech.' + id + '.text'), change: campHubTechChange(id, P) })), wing: campHubWing(P),
       extra: { fighters: b.fighters | 0 }, most: CAMP.refit.most, fc: CAMP.refit.fighterCost, items: campHubRefitItems(P) };
 }
 // the refit's choices, each with what it changes (the numbers), what it costs, what you have, and whether you can have it now
