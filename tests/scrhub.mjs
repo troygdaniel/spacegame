@@ -63,6 +63,10 @@ console.log('B. the ready room');
 
 console.log('C. the refit');
 {
+  // bug day 1 Dec 2026 (1-GEN, level 1): with the most fighters bought (No more) the row still read "Wing 12 ... 13": the meter's end said one more than can be had
+  g.run(`__fresh(); PR.credits = 500; PR.bonus = { fighters: CAMP.refit.most }; window.__fmf = scrHubRefitModel(PR, HB, {}); window.__fmw = campHubRefit(PR).wing.fighters;`);
+  check('at the most bought the fighter row ends at the wing it has (no "one more" number), and its old-look change line says so too', texts('__fmf').indexOf(String(J('__fmw') + 1)) < 0 && texts('__fmf').indexOf('Wing ' + J('__fmw')) >= 0 && J(`campHubRefitItems(PR)[0].change`).indexOf(String(J('__fmw') + 1)) < 0, JSON.stringify([J('__fmw'), texts('__fmf'), J(`campHubRefitItems(PR)[0].change`)]));
+  g.run(`PR.credits = 0; PR.bonus = { fighters: 0 };`); // (the checks below start from nothing bought)
   g.run(`__fresh(); window.__fm = scrHubRefitModel(PR, HB, {});`);
   check('Refit, credits and ore as pills with their numbers in gold, no tech yet', texts('__fm')[0] === 'Refit' && kinds('__fm', 'pill').filter(p => p.lead).map(p => p.lead + ' ' + p.text).join('|') === '0 credits|0 ore' && texts('__fm').indexOf('No tech fitted yet.') > 0);
   check('the fighter row: Wing 8 as a blue meter to 9, the cost from the table (25) and what is missing (Need 25 more)', texts('__fm').indexOf('Wing 8') > 0 && texts('__fm').indexOf('9') > 0 && kinds('__fm', 'meter')[0].tone === 'blue' && Math.abs(kinds('__fm', 'meter')[0].pct - J('Math.round(1000 * 8 / scrWingCap()) / 10')) < 0.2 && texts('__fm').indexOf('25') > 0 && texts('__fm').indexOf('Need 25 more') > 0);

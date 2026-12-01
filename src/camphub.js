@@ -241,8 +241,8 @@ function campHubRefit(P) {
 function campHubRefitItems(P) {
   const b = P.bonus || {}, ore = P.ore | 0, credits = Math.max(0, Math.floor(P.credits || 0)), funds = campWealth(P), w = campHubWing(P), most = CAMP.refit.most; // the refit spends credits first, then ore (campSpend, src/campaign.js: card space-game-credits-apart-from-ore)
   const ship = (id, have, cost) => {
-    const n = b[id] | 0, full = n >= most, ok = !full && funds >= cost;
-    return { id, name: uiText('camp.room.item.' + id), change: uiText('camp.room.change.' + id, { from: have, to: have + 1 }), cost, have: uiText('camp.room.have.ship', { ore, credits, n, most }), ok,
+    const n = b[id] | 0, full = n >= most, ok = !full && funds >= cost; // (full: the change says the wing it has, not one more: bug day 1 Dec 2026, it said 12 to 13 beside No more)
+    return { id, name: uiText('camp.room.item.' + id), change: uiText('camp.room.change.' + id, { from: have, to: full ? have : have + 1 }), cost, have: uiText('camp.room.have.ship', { ore, credits, n, most }), ok,
       status: ok ? uiText('camp.room.can') : full ? uiText('camp.room.most', { most }) : uiText('camp.room.need', { need: cost - funds }) };
   };
     return [ship('fighters', w.fighters, CAMP.refit.fighterCost)];
