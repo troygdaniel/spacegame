@@ -8,6 +8,7 @@ The words of the Campaign's friendly outposts (card space-game-campaign-outposts
 |---|---|
 | camp.no.docked | Already docked, pilot. |
 | camp.no.noposts | There is no outpost in this system, pilot. |
+| camp.no.supplysol | Outposts are near. |
 | camp.no.whichpost | I know no outpost called {name}, pilot. |
 | camp.no.farpost | No outpost in range. {name} is {km} km away. |
 | camp.no.hotdock | Enemies too close to dock at {name}, pilot. |
