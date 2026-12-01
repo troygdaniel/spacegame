@@ -40,17 +40,17 @@ const CHATX = {
 };
 
 // ---- the switch ----
-function chatxAddrVal(search) { // what the address says: null when ?chatter is not there, true for ?chatter=1, false for any other value (0, none at all...); the last one counts
+function chatxAddrVal(search) { // what the address says (addrSwitch, src/common.js): null when ?chatter is not there or says nothing known, true for 1, on, yes, true or a bare ?chatter, false for 0, off, no, false; the last one counts
   try {
     const own = typeof search !== 'string', s = own ? (typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '') : search, M = CHATX.memo;
     if (own && M.s === s) return M.v;
     let v = null;
-    s.replace(/^[?#]/, '').split('&').forEach(p => { const eq = p.indexOf('='), k = (eq < 0 ? p : p.slice(0, eq)).trim().toLowerCase(); if (k === CHATX.addr) v = eq >= 0 && p.slice(eq + 1).trim() === CHATX.value; }); // the last one counts
+    s.replace(/^[?#]/, '').split('&').forEach(p => { const eq = p.indexOf('='), k = (eq < 0 ? p : p.slice(0, eq)).trim().toLowerCase(); if (k === CHATX.addr) v = addrSwitch(eq < 0 ? '' : p.slice(eq + 1)); }); // the last one counts
     if (own) { M.s = s; M.v = v; }
     return v;
   } catch (e) { return null; } // an address nobody can read says nothing: the table decides
 }
-const chatxAddr = search => chatxAddrVal(search) === true;   // ?chatter=1 asks for it
+const chatxAddr = search => chatxAddrVal(search) === true;   // ?chatter=1 (or on, yes, true) asks for it
 function chatxSet(on) { CHATX.forced = on === null || on === undefined ? null : !!on; return chatxOn(); }   // the tests' and the tools' way
 function chatxOn() { // a test's chatxSet, then the address (?chatter=1 or =0), then the table's switch (ON)
   if (CHATX.forced !== null) return CHATX.forced;

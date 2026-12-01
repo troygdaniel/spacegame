@@ -21,7 +21,7 @@ check('the table has both switches ON', T('CAMP.flags.chatter === true && CAMP.f
 check('a node test with no word of them has both OFF (today\'s tests are as they were)', P('chatxOn() === false && look3dOn() === false && CAMP.flags.chatter === false && CAMP.flags.look3d === false'));
 check('asking for the table gives both ON with no address and no test switch', T('chatxOn() === true && look3dOn() === true'));
 check('the address helpers say nothing with no address: null, so the table decides', T('look3dAddrVal("") === null && chatxAddrVal("") === null && look3dAddr("") === false && chatxAddr("") === false'));
-check('the address says it: ?look3d=0 and ?chatter=0 are off, =1 on, a bare ?look3d on, the last one counts', T(`[look3dAddrVal('?look3d=0'), look3dAddrVal('?look3d=1'), look3dAddrVal('?look3d'), look3dAddrVal('?look3d=1&look3d=0'), chatxAddrVal('?chatter=0'), chatxAddrVal('?chatter=1'), chatxAddrVal('?chatter')].join()`) === 'false,true,true,false,false,true,false');
+check('the address says it: ?look3d=0 and ?chatter=0 are off, =1 on, a bare ?look3d and a bare ?chatter on (bug day, 1 Dec 2026: a bare ?chatter used to say off; tests/addrswitch.mjs has the whole table), the last one counts', T(`[look3dAddrVal('?look3d=0'), look3dAddrVal('?look3d=1'), look3dAddrVal('?look3d'), look3dAddrVal('?look3d=1&look3d=0'), chatxAddrVal('?chatter=0'), chatxAddrVal('?chatter=1'), chatxAddrVal('?chatter')].join()`) === 'false,true,true,false,false,true,true');
 
 console.log('B. the order of weight');
 {
