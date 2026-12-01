@@ -47,3 +47,6 @@ Every name (ship, pilots, commander) comes from the game's content tables (`CAMP
 - a lost mission's Enter and the pause card's Restart (`retryMission`) > `walkGo(this, 'retry', ...)`
 
 The hand-over into the mission is `walkTarget(w)`: `{ level, mission, techs, via: 'retry', replay, walkin: true }`: the Campaign scene flies straight to the flight (no story card, no mission card: the walk was the story). Simulation numbers do not change: this is pictures and sequence only.
+
+## The briefing scene (card `space-game-walkin-briefing-map`, 2-GEN)
+`src/walkbriefing.js` registers `walkinBriefScene()` (`src/walkinbriefdraw.js`). The BEATS are data about the mission the walk hands it (`src/walkinbrief.js`: `WALKINBRIEFS['1.1']`, or a mission row's own `briefmap`, in the place language of `src/data_briefwalk.js`): each beat says where the camera looks and what the map draws (launch point, route, a hint ring, the goal, the way home); the words are `walkin.brief.<level>.<mission>.<beat>` in `content/text/walkinbrief.md`, one key a beat (the speaker's name is `walkin.brief.who`). Enter or Space goes to the next beat (`skip()` answers `'stay'`), the last one leaves, Esc ends the walk; a mission with no briefmap is passed over at once. Tests: `tests/walkinbrief.mjs` (Node), `tests/walkinbrief-boot.mjs` (Chrome, by hand).

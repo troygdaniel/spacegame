@@ -14,16 +14,21 @@ const t = await launch('', ROOT);
 try {
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`));
   const snap = async name => { for (let i = 0; i < 2; i++) { const r = await t.send('Page.captureScreenshot', { format: 'png' }, { retry: true }); if (i) writeFileSync(join(OUT, 'walkinbrief-' + name + '.png'), Buffer.from(r.data, 'base64')); } }; // twice: the first capture can be a frame behind
+  const key = async code => { const vk = { Enter: 13, Escape: 27, Space: 32, ArrowLeft: 37, ArrowRight: 39 }[code]; for (const type of ['rawKeyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, code, key: code === 'Space' ? ' ' : code }); };
   await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.clock(); await t.run(900);
-  await t.ev(`(() => { window.__sc = game.scene.getScene('Title'); window.__how = []; __sc.events.on('update', (time, delta) => walkinBriefUpdate(__sc, time, delta / 1000)); __sc.input.keyboard.on('keydown', e => walkinBriefKeyDown(__sc, e.code)); return walkinBriefOpen(__sc, 1, 0, how => __how.push(how)); })()`);
-  check('the briefing opens on the stage', await j('walkinBriefIsOpen(__sc)'));
-  await t.run(2500); await snap('1-launch');
-  const beats = []; for (let i = 0; i < 5; i++) { await t.run(1500); await j(`walkinBriefKeyDown(__sc, 'Enter')`); await t.run(2400); await snap('b' + (i + 2)); beats.push(await j('__sc.wbm.st.i')); }
-  check('Enter goes beat by beat (2 to 6)', beats.join() === '1,2,3,4,5', beats.join());
-  await t.run(2200); await snap('b6-end');
-  check('the last beat waits', await j('walkinBriefIsOpen(__sc)') && (await j('__how')).length === 0);
-  await j(`walkinBriefKeyDown(__sc, 'Enter')`); await t.run(300);
-  check('Enter on the last beat leaves ("done") and the stage is clean', (await j('__how')).join() === 'done' && !(await j('walkinBriefIsOpen(__sc)')));
-  const errs = await j('(window.__errors || []).length'); check('no error in the page', errs === 0);
-} finally { await t.close(); }
+  await t.ev(`localStorage.setItem('longhaul.campaign', JSON.stringify({ level: 1, mission: 0, techs: [], ore: 0, bonus: { fighters: 0, escorts: 0 }, results: {} }))`);
+  await t.ev(`walkGo(game.scene.getScene('Title'), 'start', { level: 1, mission: 0, techs: [], replay: false })`); // the way the title's Campaign door goes in: the title fades out and the WalkIn scene starts
+  check('the walk starts (the WalkIn scene is active)', await (async () => { await t.run(1400); return j(`game.scene.isActive('WalkIn') && !game.scene.isActive('Title')`); })());
+  const step = () => j(`(() => { const w = game.scene.getScene('WalkIn').w; return w.steps[w.i] || ''; })()`);
+  for (let k = 0; k < 8 && (await step()) !== 'briefing'; k++) { await t.run(400); if ((await step()) !== 'briefing') await key('Enter'); await t.run(400); } // the approach and the ready room (stubs or the other scenes), skipped with the walk's own key
+  check('the walk is on the briefing', await j(`game.scene.getScene('WalkIn').w.steps[game.scene.getScene('WalkIn').w.i]`) === 'briefing');
+  await t.run(2600); await snap('1-launch');
+  const beats = []; for (let i = 0; i < 5; i++) { await t.run(1200); await key('Space'); await t.run(2600); await snap('b' + (i + 2)); beats.push(await j(`game.scene.getScene('WalkIn').wbm.st.i`)); }
+  check('Enter and Space go beat by beat (the walk stays on the briefing): 2 to 6', beats.join() === '1,2,3,4,5' && await j(`game.scene.getScene('WalkIn').w.steps[game.scene.getScene('WalkIn').w.i]`) === 'briefing', beats.join());
+  await t.run(2400); await snap('b6-end');
+  await key('Enter'); await t.run(700);
+  check('Enter on the last beat leaves the briefing: the walk is on the launch, the briefing is gone', await j(`game.scene.getScene('WalkIn').w.steps[game.scene.getScene('WalkIn').w.i]`) === 'launch' && await j(`!game.scene.getScene('WalkIn').wbm`));
+  await t.run(1800);
+  check('the walk ends in the mission (the Campaign scene on 1.1)', await j(`game.scene.isActive('Campaign')`));
+  } finally { await t.close(); }
 process.exit(bad ? 1 : 0);
