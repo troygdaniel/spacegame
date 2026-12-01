@@ -75,6 +75,8 @@ function campHubBonusText(b) { const none = 'camp.b.no' + b.type; return !b.n &&
 const campHubResults = P => (P && P.results && typeof P.results === 'object') ? P.results : {};
 function campHubFlown(P) { return Object.keys(campHubResults(P)).length; }
 function campHubAll() { return campHubLevels().reduce((a, l) => a + campMissions(l).length, 0); }
+// the place of a mission in the whole campaign (1.1 is 1, 2.1 is 4): the number the title door, the ready room, the briefing and the flight card all say (bug day, 1 Dec 2026: the briefing and the flight card said the number inside the level, "Mission 1" for 2.1, where the ready room said "mission 4 of 9")
+const campMissionNoAll = (level, i) => campHubLevels().filter(l => l < level).reduce((a, l) => a + campMissions(l).length, 0) + (i | 0) + 1;
 function campHubTotal(P) { const r = campHubResults(P); return Object.keys(r).reduce((a, k) => a + ((r[k] && r[k].score) | 0), 0); }
 
 // the name of a rank by its index (the ranks card, CAMP.ranks): '' when there are no ranks

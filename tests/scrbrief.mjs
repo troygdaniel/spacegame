@@ -147,5 +147,22 @@ g.run(`
   check('the first-minute chips and the radio\'s own lines are untouched: no file but the Campaign scene and the briefing\'s own are changed for the openers (src/campnudge.js, src/campsayhold.js, src/voice.js say nothing of the new look)', !/\bscr[A-Z]/.test(code('src/campnudge.js') + code('src/campsayhold.js') + code('src/voice.js')));
 }
 
+console.log('G. the mission number (bug day, 1 Dec 2026: 2.1 was "mission 4 of 9" on the title and the ready room but "Mission 1" on the briefing and the flight card)');
+{
+  g.run(`CAMP.flags.screens = true; window.__gn = {}; MISSIONS_ALL = [[1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [3, 2]];
+    const P9 = campProgressNew(); MISSIONS_ALL.forEach(([l, i]) => { P9.results[l + '.' + (i + 1)] = { score: 2000, bonuses: [], t: 100, hull: 800, lost: 0, tries: 1 }; }); P9.level = 3; P9.mission = 2;
+    MISSIONS_ALL.forEach(([l, i], k) => { const H2 = campHubNew(P9, {}); H2.pick = { level: l, i };
+      const rm = __texts(scrReadyModel(P9, H2, { station: 'x' })).join('|'), bm = __texts(scrBriefModel(PR, { t: { level: l, i, replay: false, skipped: false }, brief: campHubBrief(PR, l, i), moments: [] })).join('|');
+      const S = { level: l, camp: campNew(l, [], { seed: 1, mission: i }), shown: [], mode: '', showCard() { this.shown.push([].slice.call(arguments)); }, say() {}, hideCard() {}, bonusText() { return 'b'; } };
+      Campaign.prototype.showBrief.call(S);
+      __gn[l + '.' + (i + 1)] = { ready: (/mission (\\d+) of 9/i.exec(rm) || [])[1] | 0, brief: (/^Mission (\\d+) /.exec(bm.split('|')[0]) || [])[1] | 0, card: (/^MISSION (\\d+):/.exec(String(S.shown[0] && S.shown[0][0])) || [])[1] | 0 }; });`);
+  const gn = J('__gn'), keys = Object.keys(gn);
+  check('campMissionNoAll: 1.1 is 1, 2.1 is 4, 3.3 is 9', J('[campMissionNoAll(1, 0), campMissionNoAll(2, 0), campMissionNoAll(3, 2)]').join() === '1,4,9');
+  check('the ready room, the briefing and the flight card say the same number for every one of the nine missions', keys.length === 9 && keys.every(k => gn[k].ready > 0 && gn[k].ready === gn[k].brief && gn[k].ready === gn[k].card), JSON.stringify(gn));
+  check('and it is the whole-campaign number, 1 to 9 in order (2.1 is 4)', keys.map(k => gn[k].card).join() === '1,2,3,4,5,6,7,8,9', keys.map(k => gn[k].card).join());
+  g.run(`CAMP.flags.screens = false; window.__S0 = { level: 2, camp: campNew(2, [], { seed: 1, mission: 0 }), shown: [], mode: '', showCard() { this.shown.push([].slice.call(arguments)); }, say() {}, hideCard() {}, bonusText() { return 'b'; } }; Campaign.prototype.showBrief.call(__S0); CAMP.flags.screens = true;`);
+  check('with the new screens off the flight card keeps the number inside the level (the old ready room says "mission 1 of 3": the old look agrees with itself)', J('__S0.shown[0][0]').indexOf('MISSION 1:') === 0, J('__S0.shown[0][0]'));
+}
+
 console.log(`\n${n - failed}/${n} checks passed`);
 process.exit(failed ? 1 : 0);

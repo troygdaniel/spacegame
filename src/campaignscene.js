@@ -230,7 +230,7 @@ class Campaign extends Phaser.Scene {
     this.mode = 'brief';
     const tr = typeof campTravel === 'function' ? campTravel(this.level, M.mission) : null, pl = M.place && campPlaces(this.level)[M.place];
     const where = !pl ? [] : [tr ? uiText('camp.ui.briefplace', { name: pl.name, km: tr.km, secs: tr.secs }) : uiText('camp.ui.briefhere', { name: pl.name })]; // the place of the mission, how far, how long by Fast
-    this.showCard(uiText('camp.ui.mission', { n, of: M.missions, title: uiText(k + 'title') }), where.concat(lines, bonus.length ? [uiText('camp.ui.bonushead')].concat(bonus) : []), uiText('camp.ui.briefgo'), 330);
+    this.showCard(uiText('camp.ui.mission', { n: typeof scrOn === 'function' && scrOn() && typeof campMissionNoAll === 'function' ? campMissionNoAll(this.level, M.mission) : n, of: M.missions, title: uiText(k + 'title') }), where.concat(lines, bonus.length ? [uiText('camp.ui.bonushead')].concat(bonus) : []), uiText('camp.ui.briefgo'), 330);
     this.say(lines);
   }
   bonusText(b) { return campHubBonusText(b); } // the same words as the ready room's board (src/camphub.js)
