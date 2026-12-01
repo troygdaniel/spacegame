@@ -19,7 +19,7 @@ const WALK_LAND = {
   // how big the cruiser's stern is drawn (k, 1 = the bay's mouth fills the screen) at the start and end of the approach and the glide, and the stars' rush (speed, 0 to 1)
   look: { k0: 0.1, k1: 0.3, k2: 1, rush0: 1, rush1: 0.8, rush2: 0.3 },
   // the ship: where it sits on the screen (x, y in a 1280 by 720 frame) while it flies in, and over the pad (y falls onto it)
-  ship: { x: 640, yFly: 560, yPad0: 470, yPad1: 566, s0: 0.7, s1: 1 },
+  ship: { x: 640, yFly: 560, yPad0: 470, yPad1: 556, s0: 0.7, s1: 1 },
   // what the ready room is told after a win (walkLandReaction): the hull left, as a share of the maximum, under which the win was close
   react: { close: 0.35 }
 };

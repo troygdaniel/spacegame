@@ -53,7 +53,7 @@ function walkLandBay(g, st, t) {
   if (st.door > 0) { const dd = st.door; g.fillStyle(0xfff0c8, 0.55 + 0.45 * dd); g.fillRect(dx - dw / 2 + 4, dy - dh / 2, dw - 8, dh); g.fillStyle(0xffffff, 0.5 * dd); g.fillRect(dx - 20 * dd, dy - dh / 2, 40 * dd, dh); g.fillStyle(0xffcf7a, 0.10 + 0.24 * dd); g.fillPoints([{ x: dx - dw / 2, y: back.b }, { x: dx + dw / 2, y: back.b }, { x: X + 360, y: H }, { x: X - 360, y: H }], true); g.fillStyle(0xffe6b0, 0.08 * dd); g.fillRect(back.l, back.t, back.r - back.l, back.b - back.t); } // the warm light of the room beyond, on the door, the floor and the wall
   walkLandRect(g, dx - dw / 4 - open, dy, dw / 2, dh, C.door); walkLandRect(g, dx + dw / 4 + open, dy, dw / 2, dh, C.door);
   walkLandFrame(g, dx, dy, dw, dh, C.steel, 0.9, 3); g.lineStyle(2, C.amber, 0.9); g.lineBetween(dx - dw / 2, dy - dh / 2 - 8, dx + dw / 2, dy - dh / 2 - 8); // the lintel's amber line
-  const cy = 590, pulse = 0.55 + 0.45 * Math.sin(t * 0.008); // the pad: a ring of lights on the floor, beating while the ship comes down, steady once it is clamped
+  const cy = 578, pulse = 0.55 + 0.45 * Math.sin(t * 0.008); // the pad: a ring of lights on the floor, beating while the ship comes down, steady once it is clamped
   const lit = st.clamp > 0.9 ? 1 : pulse; g.lineStyle(4, C.amber, 0.9); g.strokeEllipse(X, cy, 470, 98); g.lineStyle(2, C.cyan, 0.7); g.strokeEllipse(X, cy, 330, 66);
   for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832; g.fillStyle(C.amber, 0.35 + 0.65 * lit * ((i % 2) ? 1 : 0.6)); g.fillCircle(X + Math.cos(a) * 235, cy + Math.sin(a) * 49, 5); }
 }
