@@ -14,7 +14,7 @@ const OUT = process.env.CX_SHOTS || join(homedir(), 'dev/spacegame-night/shots')
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
 const VK = { Digit4: 52, KeyK: 75, KeyL: 76, Enter: 13 };
-const t = await launch('?chatter=1', ROOT);
+const t = await launch('?chatter=1&walkin=0', ROOT);
 try {
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)), HUB = `game.scene.getScene('CampHub')`, S = `game.scene.getScene('Campaign')`;
   const key = async (code, wait = 50) => { const k = { windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code], code, key: code.replace(/^(Key|Digit)/, '').toLowerCase() }; await t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyDown' }, k)); await t.run(wait); await t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyUp' }, k)); await t.run(wait); };
@@ -26,7 +26,7 @@ try {
   const progress = { level: 1, mission: 2, techs: [], ore: 60, bonus: { fighters: 0, escorts: 0 }, results: { '1.1': done, '1.2': done } };
   await t.ev(`localStorage.setItem('longhaul.campaign', ${JSON.stringify(JSON.stringify(progress))})`);
   // the page again with the save in it (the title reads the save when it is made): away and back, the storage stays
-  await t.send('Page.navigate', { url: 'about:blank' }); await sleep(150); await t.send('Page.navigate', { url: 'file://' + ROOT + '/index.html?chatter=1' });
+  await t.send('Page.navigate', { url: 'about:blank' }); await sleep(150); await t.send('Page.navigate', { url: 'file://' + ROOT + '/index.html?chatter=1&walkin=0' });
   await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title again'); await t.clock(); await t.ev(`(() => { const d0 = Date.now(), t0 = window.__t; Date.now = () => d0 + (window.__t - t0); return 1; })()`); await t.run(1500);
 
   console.log('A. the title');
