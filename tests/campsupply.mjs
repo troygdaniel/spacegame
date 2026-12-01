@@ -79,6 +79,33 @@ check('D  docked: repair is the dock\'s own, instant and at the dock\'s share of
 g.run(`campUndock(C); N(3); __call(); __go(20.5); C.carrier.x = __tender().x - 200; C.carrier.y = __tender().y; C.ships.push({ id: 'a1', team: 'alien', kind: 'raider', x: C.carrier.x + CAMP.outpost.clear - 50, y: C.carrier.y, hp: 50, r: 10, vx: 0, vy: 0 });`);
 check('D  aliens within CAMP.outpost.clear keep the door shut: "Enemies too close to dock at Supply ship, pilot."', (() => { const r = J(`campOrder(C, 'dock', '')`); return !r.ok && r.say === 'Enemies too close to dock at Supply ship, pilot.'; })());
 
+// ---- D2. the dock row of the cruiser list (found on bug day, 1 Dec 2026: the alien home world has no outposts, so the list had no Dock row and the HUD's "Q  dock at Supply ship" had nothing to press) ----
+g.run(`N(3); window.__idx = () => campPanelList(C, 'cruiser').map(r => r.id).indexOf('dock'); window.__row = () => campPanelRows(C, 'cruiser').find(r => r.id === 'dock');`);
+const dockAt0 = J('__idx()');
+check('D2 level 3 has no outposts, the switch is on: the cruiser list has the Dock row before any call (it is grey), so no digit moves when the tender comes', dockAt0 >= 0 && J('__row() && __row().ok') === false, dockAt0 + ' ' + J(`campPanelList(C, 'cruiser').map(r => r.id)`));
+g.run(`__call(); __go(20.5); C.carrier.x = __tender().x - 200; C.carrier.y = __tender().y; C.carrier.vx = 0; C.carrier.vy = 0; C.carrier.hp = C.carrier.maxHp / 2;`);
+check('D2 the tender on station and in reach: the HUD says "Q  dock at Supply ship" and the Dock row is in the same place and can be given', J('campDockHint(C)') === 'Q  dock at Supply ship' && J('__idx()') === dockAt0 && J('__row().ok') === true, J('campDockHint(C)') + ' ' + J('__idx()'));
+check('D2 the Dock row says what it docks at (the tender), as at an outpost', J(`campPanelShortState(C, { id: 'dock' })`) === 'Supply ship');
+g.run(`campOrder(C, 'dock', '', 'key');`);
+check('D2 the row\'s order docks at the tender', J('C.docked') === 'tender');
+g.run(`campUndock(C); CAMP.flags.supply = false; N(3);`);
+check('D2 the switch off: level 3 has no Dock row, as before (nowhere to dock)', J('__idx()') === -1);
+g.run(`CAMP.flags.supply = true; N(2);`);
+check('D2 level 2 (outposts): the Dock row is there with the switch on or off, in the same place', J('__idx()') === 2 && (g.run(`CAMP.flags.supply = false; N(2);`), J('__idx()') === 2) && (g.run(`CAMP.flags.supply = true;`), true));
+
+// ---- D3. the HUD line (found on bug day, 1 Dec 2026: campSupplyHud and its two words were written and pinned, and nothing showed them: the player had the radio line and no countdown, no shield, no time left) ----
+g.run(`N(3); window.__hint = () => { const h = campPageHudHint(C); return h ? h.text : ''; };`);
+check('D3 idle: the goal panel\'s second line says nothing of the supply ship', J('__hint()') === '');
+g.run(`__call(); __go(3);`);
+check('D3 inbound: the second line counts it down ("Supply ship inbound: 17 s")', J('__hint()') === 'Supply ship inbound: 17 s', J('__hint()'));
+g.run(`__go(18);`);
+check('D3 on station: the second line gives its shield and the time it stays', /^SUPPLY SHIP {2}shield 800 {2}stays \d+ s$/.test(J('__hint()')), J('__hint()'));
+g.run(`C.carrier.x = __tender().x - 200; C.carrier.y = __tender().y; C.carrier.vx = 0; C.carrier.vy = 0; C.carrier.hp = C.carrier.maxHp / 2;`);
+check('D3 hurt and in reach: the dock hint comes first, as at an outpost', J('__hint()') === 'Q  dock at Supply ship', J('__hint()'));
+g.run(`CAMP.flags.supply = false; N(3); campSupplyCall(C); `);
+check('D3 the switch off: the second line never mentions it', J('__hint()') === '');
+g.run(`CAMP.flags.supply = true;`);
+
 // ---- E. the protection ----
 g.run(`N(3); __ev.length = 0; __call(); __go(20.5); window.__x0 = __tender().x; window.__y0 = __tender().y;`);
 g.run(`__hurt(__tender(), 300);`);
