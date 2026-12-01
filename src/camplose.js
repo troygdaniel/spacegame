@@ -10,7 +10,8 @@ function campLoseLines(C, why, fill) { // fill (optional): extra words for the t
   const out = [has('camp.lose.' + w) ? uiText(key('camp.lose.' + w)) : uiText('camp.lose.other')];
   try {
     const L = (C.L || CAMP.levels[C.level]);
-    out.push(uiText('camp.lose.reached', { time: campClock(C.t), wave: typeof campWaveCount === 'function' ? campWaveCount(C).n : C.waves.filter(x => x.started).length, total: typeof campWaveCount === 'function' ? campWaveCount(C).total : L.waves.length, kills: C.kills }));
+    // an escort's HUD has no WAVE line (CAMP.hud.noWave), so its card counts no waves either (bug day 1 Dec 2026: losing 1.1 said "wave 0 of 4")
+    out.push(uiText(typeof campWaveLineOn === 'function' && !campWaveLineOn(C) ? 'camp.lose.reached.nowave' : 'camp.lose.reached', { time: campClock(C.t), wave: typeof campWaveCount === 'function' ? campWaveCount(C).n : C.waves.filter(x => x.started).length, total: typeof campWaveCount === 'function' ? campWaveCount(C).total : L.waves.length, kills: C.kills }));
   } catch (e) { /* no battle: the cause alone */ }
   const towers = w === 'carrier' && C && ((C.L || CAMP.levels[C.level]) || {}).win === 'towers'; // the tower missions: the tip that helps against towers
   if (towers && has('camp.lose.tip.towers')) out.push(uiText('camp.lose.tip.towers', fill));

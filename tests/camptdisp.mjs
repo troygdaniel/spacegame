@@ -142,5 +142,12 @@ console.log('F. the radar is gone; the arrows for ships you protect');
   check('the hostile arrows are as they were (campSightArrows is untouched by the friends)', J('typeof campSightArrows') === 'function');
 }
 
+// bug day 1 Dec 2026 (1-GEN, level 1): a pirate skiff in 1.1 showed HULL 20 / 19 at full health: its hit points are a fraction (the mission's hpScale), the hull now was rounded up and the most to the nearest
+{
+  const cases = [[19.4, 19.4], [19.6, 19.6], [0.3, 19.4], [12.5, 19.4], [40, 40]].map(([hp, maxHp]) => J(`campTdispHull(${JSON.stringify({ hp: 0, maxHp: 0 })} && { hp: ${hp}, maxHp: ${maxHp} })`));
+  check('B  the hull numbers never say more than the most (a full skiff of 19.4 hit points is 20 / 20, not 20 / 19), and a live ship never shows 0', cases.every(h => h.now <= h.max && h.now >= 1), JSON.stringify(cases));
+  check('B  a full ship shows now equal to the most', cases[0].now === cases[0].max && cases[1].now === cases[1].max && cases[4].now === 40 && cases[4].max === 40, JSON.stringify(cases));
+}
+
 console.log(failed ? `\nCAMPAIGN TARGET DISPLAY FAIL: ${failed} of ${n} checks failed` : `\nCAMPAIGN TARGET DISPLAY PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);

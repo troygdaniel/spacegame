@@ -416,6 +416,7 @@ const UI_TEXT = {
   'camp.lose.debug': 'The level was ended with the debug key.',
   'camp.lose.other': 'The level is lost.',
   'camp.lose.reached': 'You lasted {time}: wave {wave} of {total}, kills: {kills}.',
+  'camp.lose.reached.nowave': 'You lasted {time}, kills: {kills}.',
   'camp.lose.tip.towers': 'Fire missiles ({keymissile}) at the towers. Send the wing at them.',
   'camp.lose.tip.carrier': 'Use the pilots early: they draw fire. Keep moving.',
   'camp.lose.tip.earth': 'Aliens at Earth shell it. Attack early: {keynear}, then {keyorder}.',

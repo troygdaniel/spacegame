@@ -67,5 +67,12 @@ g.run('campDebugSet(false)');
 g.run(`campDebugSet(true); window.F = __fake(1); F.onKey({ code: 'Enter' }); __cards.length = 0; campDebugRun(F.camp, F.P, 'lose'); F.update(0, 33); campDebugSet(false);`); // the tune kit is off in the normal game (card space-game-debug-keys-off): this check turns it on, as a bot would
 check('the debug lose key shows its own words on the card, not "camp.lose.debug"', J('__cards.pop().lines.join("|")').startsWith('The level was ended with the debug key.|You lasted'), '');
 check('no errors in the game scripts', g.errors.length === 0, g.errors.join(' | '));
+// bug day 1 Dec 2026 (1-GEN, level 1): losing 1.1 (an escort) said "You lasted 0:14: wave 0 of 4, kills: 0.": the escort's HUD has no WAVE line on purpose (CAMP.hud.noWave), so the card must not count waves either
+{ const g2 = nodeGame(), J2 = e => JSON.parse(g2.run(`JSON.stringify(${e}) ?? 'null'`)); // a fresh game: the checks above changed the level rows
+  const esc = J2(`(() => { const C = campNew(1, [], { seed: 1, mission: 0 }); for (let i = 0; i < 30 * 5; i++) campStep(C, 1 / 30); return { kind: C.L.kind, lines: campLoseLines(C, 'convoy') }; })()`);
+  check('an escort mission (1.1) has no wave count on the lose card: the time and the kills only', esc.kind === 'escort' && /^You lasted \d+:\d\d, kills: \d+\.$/.test(esc.lines[1] || ''), JSON.stringify(esc));
+  const mine = J2(`(() => { const C = campNew(1, [], { seed: 1, mission: 1 }); for (let i = 0; i < 30 * 5; i++) campStep(C, 1 / 30); return { kind: C.L.kind, wave: campWaveLineOn(C), lines: campLoseLines(C, 'carrier') }; })()`);
+  check('a mission whose HUD counts waves still says the wave on the lose card', mine.wave === true && / wave \d+ of \d+/.test(mine.lines[1] || ''), JSON.stringify(mine)); }
+
 console.log(failed ? `UX LOSE FAIL (${failed} of ${n})` : `UX LOSE PASS (${n} checks)`);
 process.exitCode = failed ? 1 : 0;
