@@ -114,10 +114,19 @@ function chatxMatch(on, name, ctx) {
   }) && (name !== 'quiet' || (+ctx.for || 0) >= (on.secs || CHATX.quiet));
 }
 
+// is the character here to speak: a pilot has a fighter of his squad out (or the one the player flies), or one waiting in the bay or being mended; the cruiser's voice (no squad) always is. A pilot who was lost and has nothing in the bay to take his place does not
+// speak (the game already drops him from the W list): bug day, 1 Dec 2026, "Pim to Hale. Ring two has four waiting." was shown and voiced with Pim shot down. With no battle behind the call (the title, the ready room) nobody is asked.
+function chatxHere(C, who) {
+  const c = CHATX.cast[who], sq = c ? c.squad : ''; if (!sq || !C || !C.ships || typeof campWingShips !== 'function') return true;
+  const fl = C.cockpit && C.by ? C.by[C.cockpit.id] : null; if (fl && fl.squad === sq) return true;
+  return campWingShips(C, sq).length > 0 || (typeof campWingDocked === 'function' && campWingDocked(C, sq).length > 0);
+}
+const chatxCast = (C, ex) => (ex.lines || []).every(l => chatxHere(C, l[0]));
+
 // a moment: the rows that fit it, unused this mission, for this mission; one is drawn and waits for a clear moment (CHATX.wait) to start. Nothing already waiting or up is queued behind: the moment is dropped. Returns the row's id, or null
 function chatxFire(S, name, ctx, delay) {
   const C = S && S.C; if (!S || !C || !chatxOn() || S.q || S.cur) return null;
-  const mis = chatxMission(C), fits = chatxRows().filter(r => chatxSurface(r) === 'flight' && !S.used[r.id] && (r.mission === '*' || r.mission === mis) && chatxMatch(r.on, name, ctx));
+  const mis = chatxMission(C), fits = chatxRows().filter(r => chatxSurface(r) === 'flight' && !S.used[r.id] && (r.mission === '*' || r.mission === mis) && chatxMatch(r.on, name, ctx) && chatxCast(C, r));
   if (!fits.length) return null;
   const row = fits[fits.length === 1 ? 0 : chatxHash(mis + ':' + S.drawn) % fits.length]; S.drawn++;
   const at = S.now + (delay | 0);
@@ -143,7 +152,7 @@ function chatxHear(S, C, e) {
 function chatxPick(S, surface, ctx) {
   if (!S || surface === 'flight' || !chatxOn() || (typeof chatterMode === 'function' && chatterMode() === 'off')) return null; // (the flight has its budget: its rows come through chatxFire)
   ctx = ctx || {}; const mis = ctx.mission || chatxMission(S.C);
-  const fits = chatxRows().filter(r => chatxSurface(r) === surface && !S.used[r.id] && (r.mission === '*' || r.mission === mis) && (!r.on || (r.on.ev === undefined || ctx.ev === undefined || r.on.ev === ctx.ev) && Object.keys(r.on).every(k => k === 'ev' || ctx[k] === r.on[k])));
+  const fits = chatxRows().filter(r => chatxSurface(r) === surface && !S.used[r.id] && (r.mission === '*' || r.mission === mis) && (!r.on || (r.on.ev === undefined || ctx.ev === undefined || r.on.ev === ctx.ev) && Object.keys(r.on).every(k => k === 'ev' || ctx[k] === r.on[k])) && chatxCast(S.C, r));
   if (!fits.length) return null;
   const row = fits[fits.length === 1 ? 0 : chatxHash(mis + ':' + surface + ':' + S.drawn) % fits.length]; S.drawn++; S.used[row.id] = true; S.shown++;
   return row;
@@ -153,6 +162,7 @@ function chatxPick(S, surface, ctx) {
 function chatxCanStart(S, C, t, busy, ex) {
   const mode = typeof chatterMode === 'function' ? chatterMode() : 'on', first = chatxMission(C) === CHATX.firstMission;
   if (mode === 'off' || busy || C.result || t < S.hold) return false;
+  if (!chatxCast(C, ex)) return false; // a pilot of the exchange was shot down while it waited: it is dropped after CHATX.wait, not said
   if (t - S.lastEnd < (first ? CHATX.gapFirst : CHATX.gap) * (mode === 'quiet' ? CHATX.quietK : 1)) return false;
   if (t - S.waveAt < CHATX.waveHold && ex.on.ev !== 'wave') return false;
   if (chatxHullFast(S, t) && ex.on.ev !== 'hull') return false;
