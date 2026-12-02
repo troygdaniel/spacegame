@@ -15,16 +15,17 @@ walkRegister({
   id: 'approach',
   enter(w, h) {
     const s = h.scene, st = w.st = { wall: null, door: null, sounded: false };
-    w.st.s1 = s.add.tileSprite(-W, -H, W * 3, H * 3, 'stars1').setOrigin(0); w.st.s2 = s.add.tileSprite(-W, -H, W * 3, H * 3, 'stars2').setOrigin(0); // wide: Fill the window shows beyond the safe area h.layer.add([w.st.s1, w.st.s2]);
+    const sg = w.st.stars = s.add.graphics().setDepth(-20); let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648; // the stars are drawn here, not tiled: a tile sprite of the title's sky drew OVER the station in Chrome (the fill-the-window backdrop)
+    for (let i = 0; i < 170; i++) { const x = rnd() * W, y = rnd() * H, big = rnd() < 0.08; sg.fillStyle(rnd() < 0.2 ? 0xffd9b0 : 0xcfe6ff, 0.35 + rnd() * 0.6); sg.fillRect(x, y, big ? 3 : 2, big ? 3 : 2); }
+    h.layer.add(sg);
     const c = w.st.carrier = titleApproachBuild(s); if (c) h.layer.add(c);
-    st.wall = s.add.graphics(); st.door = s.add.graphics(); h.layer.add([st.wall, st.door]);
+    st.wall = s.add.graphics().setDepth(20); st.door = s.add.graphics().setDepth(21); h.layer.add([st.wall, st.door]);
     try { const T = TITLE_APPROACH; beep(T.hum[0], T.hum[1], 'sine', 0.05, T.hum[2]); beep(T.hum[0] * 2, T.hum[1], 'triangle', 0.015, T.hum[2] * 2); } catch (e) { /* silent is acceptable */ }
   },
   update(w, h, dt) {
     const st = w.st; if (!st) return;
     const el = w.t, p = Math.min(1, el / WALKAPPR.glide), v = titleApproachView(p);
     if (st.carrier) st.carrier.setScale(v.scale).setPosition(v.x, v.y);
-    st.s1.tilePositionY -= 0.02; st.s2.tilePositionY -= 0.05; // the stars slip a little
     st.wall.clear(); if (v.wall > 0) { st.wall.fillStyle(0x16202c, v.wall); st.wall.fillRect(-W, -H, W * 3, H * 3); st.wall.fillStyle(0x23374a, v.wall * 0.8); st.wall.fillRect(-W, H - 150, W * 3, H); } // the corridor's wall comes in the last tenth
     st.door.clear();
     if (p >= 1) {
