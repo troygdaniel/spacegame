@@ -13,7 +13,7 @@
 //   walkLaunchDist(plan, t)            the distance the craft has glided by the moment t (closed form: nothing is integrated, so a long frame cannot change where the mouth is)
 const WALKLAUNCH = {
   px: 6,                               // world px a unit of the glide is (the top-down bay's px are the flight's, src/walkbay.js: the carrier is 52 px long)
-  zoom0: 2.4,                          // how far in the camera starts (the pad fills the picture), easing out to the flight's own 1
+  zoom0: 1.5,                          // how far in the camera starts (the pad fills the picture), easing out to the flight's own 1
   v: 22,                               // units a second: the glide's top speed (the lights stand 4 units apart, the bay's lane is 14 wide: a light passes in about 0.18 s at the top)
   lane: { gap: 4, count: 16, half: 3.4 },   // the pad lights: one every `gap` units, `count` of them in the lane, `half` the lane's half width in units
   bay: { w: 7, up: 5, down: 1.7, near: 0.45 },  // the bay's half width, the ceiling's height above the eye, the eye's height above the floor, and the nearest distance anything is drawn at
@@ -31,7 +31,7 @@ const WALKLAUNCH = {
       handAt: 9.8,                     // s: the flight (Campaign) is started under the picture
       fade: [10.4, 12],                // s: the bay picture fades off the flight
       hum: 3.4,                        // s: the engine's hum begins
-      lines: [{ key: 'walkin.launch.l1', at: 3.2, hold: 2.1 }, { key: 'walkin.launch.l2', at: 6.4, hold: 2.1 }, { key: 'walkin.launch.l3', at: 9.7, hold: 1.5 }],
+      lines: [{ key: 'walkin.launch.l1', at: 3.2, hold: 2.1 }],
       cues: [{ at: 1.5, sfx: 'thrusters' }, { at: 3.0, sfx: 'click' }, { at: 5.0, sfx: 'dock' }, { at: 5.4, sfx: 'cruiseOn' }, { at: 9.2, sfx: 'hyperArrive' }]
     },
     short: {

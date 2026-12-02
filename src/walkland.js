@@ -13,7 +13,7 @@ const WALK_LAND = {
   // clamps: they catch (the thud); canopy: it lifts; door: the ready room's door opens on its light
   phases: [['approach', 2400], ['glide', 3000], ['pad', 1600], ['clamps', 1000], ['canopy', 1000], ['door', 1000]],
   // the radio lines: when each is said (ms from the start), and its content key (content/text/walkland.md). The last is the welcome as the door opens
-  calls: [[300, 'walk.land.tc.clear'], [3200, 'walk.land.tc.glide'], [5600, 'walk.land.tc.pad'], [8300, 'walk.land.tc.home']],
+  calls: [[300, 'walk.land.tc.clear']],
   pads: 4, // the pads a bay has: the pad called is the mission's, so the same mission lands on the same pad
   // how big the cruiser's stern is drawn (k, 1 = the bay's mouth fills the screen) at the start and end of the approach and the glide, and the stars' rush (speed, 0 to 1)
   look: { k0: 0.1, k1: 0.3, k2: 1, rush0: 1, rush1: 0.8, rush2: 0.3 },
@@ -24,7 +24,7 @@ const WALK_LAND = {
   // THE TOP-DOWN PICTURE (Troy, 1 Dec 2026: "the 2d top down view would be better.. so the transition and mental model holds"; src/walkbay.js is the bay, the launch's picture): world px at the flight's own scale, the pad at 0,0,
   // the carrier comes in from the right along the lane. startX: where it is when the picture opens (off the screen); mouthX: the lip of the bay; run: the part of the landing the glide takes (approach, glide and pad, as a share
   // of the whole); curve: how hard it slows (x = startX * (1 - u) ^ curve); zoom: the camera's, in on the pad at the end (the flight's own is 1); lit: the lane's lights that come on (px from the pad)
-  top: { startX: 1100, mouthX: 330, curve: 2.2, zoom0: 1, zoom1: 2.4, zoomFrom: 0.55, lit: 640, lipHalf: 26 }
+  top: { startX: 1100, mouthX: 330, curve: 2.2, zoom0: 1, zoom1: 1.5, zoomFrom: 0.55, lit: 640, lipHalf: 26 }
 };
 const walkLandEase = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 const walkLandLerp = (a, b, t) => a + (b - a) * t;

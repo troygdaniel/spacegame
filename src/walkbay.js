@@ -4,6 +4,7 @@
 // of the line from the pad to the mouth, and the mouth is at x = st.mouthX. The scene says where the camera is and how far in it is (zoom: 1 is the flight's), so the picture ends where the flight begins.
 //   walkBayDraw(g, st)    the hull, the floor, the pad, the lane, the lip (st: { camX, zoom, cx, cy, mouthX, lit, clamp, beat, alpha, flash })
 //   walkBayCraft(g, st)   the carrier at st.craftX on the line, its engine glow from st.speed (0 to 1)
+//   walkBayShip(scene, st)   the player's own carrier as the flight draws it (below); st also carries scene, layer, ease (the camera's ease: 1 is the flight's zoom), shipAlpha
 //   walkBayStars(g, st, stars)   the stars past the mouth, a little slower than the bay (parallax)
 // st.lit: how many px of the lane's lights are on, counted from the pad; st.clamp: 0 holding the craft to 1 swung clear; st.alpha: how much of the picture is on (it fades off the flight).
 const WALKBAY = {
@@ -75,12 +76,46 @@ function walkBayStars(g, st, stars) { // stars is [{ x, y, w, c }] on a 1280 by 
   });
 }
 
-function walkBayCraft(g, st) { // the carrier from above, at world x st.craftX: a long hull, a bridge, the engine's glow aft
+// THE SHIP IS THE PLAYER'S OWN, as the mission draws it a second later (Troy, 2 Dec 2026: "that ship needs to look just like me"). walkBayShip runs the Campaign's own sprite pass for one carrier (the same functions in the same order as
+// Campaign.sync: texOf, slookSync, the zoom's least size, look3dSync), on a stand-in scene that only lends the Campaign's camera zoom (the flight's start zoom times the picture's ease) and a sim clock. So the look setting (the 3D look, the flat
+// cut or today's picture), the colours, the size at the mission's zoom, the engine glow (the 3D look's own, from the speed) and the facing (heading 0: nose to +x) are the mission's, not a copy. The sprite lives in the scene (st.scene, and st.layer
+// when the scene draws into a container); its screen size is the picture the flight would show at that zoom, and the bay is drawn at walkBayFit() screen px a px so the two always match.
+//   walkBayFit()    how many screen px a bay px is at ease 1 (the flight's own zoom): the carrier's drawn length at the flight's start zoom over WALKBAY.craft.len
+function walkBayZc(ease) { return (typeof campZoomStart === 'function' ? campZoomStart() : 0.335) * (ease > 0 ? ease : 1); } // the Campaign camera's zoom this picture stands for
+function walkBayShipLen(zc) { // the carrier's drawn length on the screen at the camera zoom zc (px): the 3D look's least size, else the flat look's (src/campzoom.js)
+  const len = typeof CAMP === 'object' && CAMP.size && CAMP.size.carrier ? CAMP.size.carrier.len : 98;
+  if (typeof look3dOn === 'function' && look3dOn() && typeof look3dLeastK === 'function') return len * look3dLeastK('carrier', zc) * zc;
+  if (typeof campZoomShipScale === 'function') return len * campZoomShipScale(zc, typeof campZoomHull === 'function' ? campZoomHull('carrier', len) : len) * zc;
+  return len * zc;
+}
+function walkBayFit() { return walkBayShipLen(walkBayZc(1)) / WALKBAY.craft.len; }
+function walkBayShip(scene, st) { // draws the carrier for this frame; false when the Campaign's drawing is not loaded (a test's stand-in): the caller draws the plain shape
+  if (!scene || !scene.add || typeof slookSync !== 'function' || typeof campLookOf !== 'function' || typeof Campaign !== 'function' || !scene.textures) return false;
+  const W = scene._wbShip || (scene._wbShip = { u: { id: 'walkbay-carrier', kind: 'carrier', team: 'earth', x: 0, y: 0, rot: 0, vx: 0, vy: 0, vmax: CAMP.carrier.speed, turn: CAMP.carrier.turn, hp: 1, docked: false }, sp: null, out: null });
+  const u = W.u, zc = walkBayZc(st.ease), look = campLookOf('carrier');
+  const fake = Object.create(scene); fake.cameras = { main: { zoom: zc } }; fake.camp = { t: (st.beat || 0) / 1000, carrier: u, cockpit: null, bay: { fighters: 0 }, launchQ: [], repairs: [], by: { [u.id]: u } }; fake.bayAt = { launch: -1e9, land: -1e9 };
+  if (!W.sp) {
+    const key = Campaign.prototype.texOf.call(fake, 'carrier');
+    W.sp = scene.add.image(0, 0, key).setScale(look.scale).setVisible(false); if (look.tint) W.sp.setTint(look.tint); // the Campaign's own sprite, kept off the screen: the picture it ends on is drawn from it below
+    W.out = scene.add.image(0, 0, key).setDepth(5); if (st.layer) st.layer.add(W.out);
+  }
+  const sp = W.sp, out = W.out, sp0 = Math.max(0, Math.min(1, st.speed || 0));
+  u.vx = sp0 * u.vmax; u.vy = 0; u.rot = 0;
+  const F = slookFrame(fake);
+  slookSync(fake, u, sp, F);
+  if (typeof campZoomShipScale === 'function' && sp.width) { const k = campZoomShipScale(zc, typeof campZoomHull === 'function' ? campZoomHull('carrier', sp.width * (sp._ls || look.scale)) : sp.width * (sp._ls || look.scale)); if (sp._k !== k) { sp._k = k; sp.setScale((sp._ls || look.scale) * k); } }
+  if (typeof look3dSync === 'function') look3dSync(fake, u, sp, F);
+  out.setTexture(sp.texture.key).setOrigin(sp.originX, sp.originY).setScale(sp.scaleX * zc, sp.scaleY * zc).setRotation(0).setPosition(walkBayX(st, st.craftX), walkBayY(st, 0)).setAlpha(st.shipAlpha === undefined ? (st.alpha === undefined ? 1 : st.alpha) : st.shipAlpha).setVisible(true);
+  if (sp.isTinted) out.setTint(sp.tintTopLeft); else out.clearTint();
+  return { quiet: typeof look3dQuiet === 'function' && look3dQuiet(u, sp) };
+}
+
+function walkBayCraft(g, st) { // the carrier from above, at world x st.craftX: the player's own ship (walkBayShip) with the engine's glow aft; the plain shape when the Campaign's drawing is not there
   const C = WALKBAY.col, L = WALKBAY.craft, A = st.alpha === undefined ? 1 : st.alpha, z = st.zoom, x = walkBayX(st, st.craftX), y = walkBayY(st, 0), sp = st.speed || 0;
-  const hl = L.len / 2 * z, hw = L.wid / 2 * z;
-  if (sp > 0.02) { g.fillStyle(C.glow, A * 0.18 * sp); g.fillTriangle(x - hl, y - hw * 0.55, x - hl, y + hw * 0.55, x - hl - (26 + 40 * sp) * z, y); g.fillStyle(C.cyan, A * (0.5 + 0.4 * sp)); g.fillTriangle(x - hl, y - hw * 0.3, x - hl, y + hw * 0.3, x - hl - (8 + 18 * sp) * z, y); }
+  const hl = L.len / 2 * z, hw = L.wid / 2 * z, real = walkBayShip(st.scene, st);
+  if ((!real || !real.quiet) && sp > 0.02) { g.fillStyle(C.glow, A * 0.18 * sp); g.fillTriangle(x - hl, y - hw * 0.55, x - hl, y + hw * 0.55, x - hl - (26 + 40 * sp) * z, y); g.fillStyle(C.cyan, A * (0.5 + 0.4 * sp)); g.fillTriangle(x - hl, y - hw * 0.3, x - hl, y + hw * 0.3, x - hl - (8 + 18 * sp) * z, y); } // (the 3D look draws its own flame)
+  if (real) return;
   walkBayPoly(g, [{ x: x - hl, y: y - hw }, { x: x + hl * 0.55, y: y - hw }, { x: x + hl, y: y }, { x: x + hl * 0.55, y: y + hw }, { x: x - hl, y: y + hw }], C.ship2, A);
   walkBayPoly(g, [{ x: x - hl * 0.8, y: y - hw * 0.6 }, { x: x + hl * 0.5, y: y - hw * 0.6 }, { x: x + hl * 0.85, y: y }, { x: x + hl * 0.5, y: y + hw * 0.6 }, { x: x - hl * 0.8, y: y + hw * 0.6 }], C.ship, A);
-  g.fillStyle(C.cyan, A * 0.9); g.fillRect(x + hl * 0.1, y - hw * 0.22, hl * 0.4, hw * 0.44); // the bridge's glow
-  g.fillStyle(C.amber, A * 0.9); g.fillCircle(x - hl * 0.75, y - hw * 0.8, Math.max(1, 1.3 * z)); g.fillCircle(x - hl * 0.75, y + hw * 0.8, Math.max(1, 1.3 * z)); // the wing lights
+  g.fillStyle(C.cyan, A * 0.9); g.fillRect(x + hl * 0.1, y - hw * 0.22, hl * 0.4, hw * 0.44);
 }

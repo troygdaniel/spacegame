@@ -29,7 +29,7 @@ for (const form of ['long', 'short']) {
   check(`${form}: the sounds are the game's own (audio.js) and inside the scene, in order`, F.cues.every((c, i) => J(`typeof SFX === 'object' && !!SFX['${c.sfx}']`) && inside(c.at) && (i === 0 || c.at >= F.cues[i - 1].at)), JSON.stringify(F.cues.map(c => c.sfx)));
 }
 check('the short form has the canopy already down; the long form closes it', K.forms.short.canopy === null && K.forms.long.canopy.length === 2);
-check('the words exist: the three lines, the short line, the control\'s name and the hint', ['l1', 'l2', 'l3', 'short', 'tower', 'skip'].every(k => J(`uiText('walkin.launch.${k}')`).length > 6 && !J(`uiText('walkin.launch.${k}')`).startsWith('walkin.')));
+check('the words exist: the one line, the short line, the control\'s name and the hint', ['l1', 'short', 'tower', 'skip'].every(k => J(`uiText('walkin.launch.${k}')`).length > 6 && !J(`uiText('walkin.launch.${k}')`).startsWith('walkin.')));
 
 console.log('B. the timeline');
 {
@@ -41,7 +41,7 @@ console.log('B. the timeline');
   check('the craft is still while the clamps hold, gathers speed after, holds the top speed, and is at REST in the last frame (mission 1.1 starts at rest)', f('long', L.clamp).speed === 0 && f('long', L.glide.up[0] + 1.6).speed > 0.3 && f('long', (L.glide.up[1] + L.glide.down[0]) / 2).speed === 1 && f('long', L.total).speed === 0 && f('long', L.total).v === 0);
   check('the distance only grows and the mouth is at the nose when it goes by (the eye is through it after)', J(`(() => { const p = walkLaunchPlan('long'); let last = -1, ok = true; for (let t = 0; t <= p.total; t += 0.05) { const d = walkLaunchDist(p, t); if (d < last - 1e-9) ok = false; last = d; } return ok; })()`) && Math.abs(f('long', L.mouthAt).mouth - (K.bay.near + 0.55)) < 0.01 && f('long', L.mouthAt + 0.5).mouth < K.bay.near && f('long', L.mouthAt - 1).mouth > 2);
   check('the flash of the open dark is at the mouth and nowhere else', f('long', L.mouthAt).flash > 0.4 && f('long', 2).flash === 0 && f('long', 11).flash === 0);
-  check('a line is up between its times and none outside', f('long', 3.5).line === 0 && f('long', 3.5).lineAlpha > 0.9 && f('long', 0.5).line === -1 && f('long', 6.8).line === 1 && f('long', 10.2).line === 2);
+  check('a line is up between its times and none outside', f('long', 3.5).line === 0 && f('long', 3.5).lineAlpha > 0.9 && f('long', 0.5).line === -1 && f('long', 6.8).line === -1 && f('long', 10.2).line === -1);
   check('the bay picture is all there until the fade and gone at the end (the flight shows through)', f('long', 5).fade === 1 && f('long', L.fade[0] - 0.01).fade === 1 && f('long', L.total).fade === 0 && f('long', (L.fade[0] + L.fade[1]) / 2).fade > 0.2 && f('long', (L.fade[0] + L.fade[1]) / 2).fade < 0.8);
   check('the flight is called for from its time (hand) and not before', f('long', L.handAt - 0.1).hand === false && f('long', L.handAt).hand === true);
   const S = K.forms.short;
@@ -115,6 +115,15 @@ console.log('G. the top-down bay: the flight\'s own scale at the end, the craft 
     return { len: Math.max(...xs) - Math.min(...xs), mid: (Math.min(...ys) + Math.max(...ys)) / 2, nose: Math.max(...xs), endDist: end.dist * WALKLAUNCH.px, mouthX: walkLaunchDist(plan, plan.mouthAt) * WALKLAUNCH.px, dark: lane(0), lit: lane(500), clampOpen: (() => { rec.length = 0; walkBayDraw(gf, Object.assign({}, base, { camX: 0, craftX: 0, mouthX: 300, clamp: 1 })); return rec.length; })() };
   })()`);
   check('the craft is the flight\'s size (52 px) and on the screen\'s middle line at the flight\'s zoom', Math.abs(r.len - 52) < 1 && r.mid === 360 && r.nose === 640 + 26, JSON.stringify(r));
+  const ship = J(`(() => {
+    const made = []; const img = () => { const o = { sc: [1, 1], pos: [0, 0], alpha: 1, vis: true, width: 100, originX: 0.5, originY: 0.5, texture: { key: 'camp-carrier' }, setScale(a, b) { this.sc = [a, b === undefined ? a : b]; this.scaleX = this.sc[0]; this.scaleY = this.sc[1]; return this; }, setVisible(v) { this.vis = v; return this; }, setTint() { return this; }, clearTint() { return this; }, setTexture(k) { this.texture = { key: k }; return this; }, setOrigin(a, b) { this.originX = a; this.originY = b; return this; }, setRotation() { return this; }, setPosition(x, y) { this.pos = [x, y]; return this; }, setAlpha(a) { this.alpha = a; return this; }, setDepth() { return this; } }; o.scaleX = 1; o.scaleY = 1; made.push(o); return o; };
+    const scene = { add: { image: img }, textures: { exists: () => true, createCanvas: () => null, remove() {} }, time: { now: 0 }, cameras: { main: { zoom: 1 } } };
+    const st = { scene, ease: 1, craftX: 100, camX: 100, zoom: walkBayFit(), cx: 640, cy: 360, speed: 0.5, beat: 1000, alpha: 1 };
+    const r = walkBayShip(scene, st), out = made[1];
+    return { ran: !!r, two: made.length === 2, hidden: made[0].vis === false, at: out && out.pos, fit: walkBayFit(), zc: walkBayZc(1), len: walkBayShipLen(walkBayZc(1)) };
+  })()`);
+  check('the ship is the Campaign\'s own sprite pass (a second, hidden sprite goes through the Campaign\'s functions; the one shown stands on the craft\'s place)', ship.ran && ship.two && ship.hidden && ship.at[0] === 640 && ship.at[1] === 360, JSON.stringify(ship));
+  check('the bay is drawn at the carrier\'s own size at the flight\'s start zoom (the fit is its drawn length over 52 px)', Math.abs(ship.fit * 52 - ship.len) < 0.01 && ship.len > 20, JSON.stringify(ship));
   check('the glide ends beyond the mouth by more than the craft is long (the flight starts in open space, the bay behind)', r.endDist - r.mouthX > 100, JSON.stringify(r));
   check('the lane draws the same shapes lit or dark (the lights are circles: no new rectangle)', r.dark === r.lit && r.clampOpen > 0, JSON.stringify(r));
 }

@@ -16,7 +16,7 @@ class WalkLaunch extends Phaser.Scene {
     const cam = this.cameras.main, plan = this.S.plan;
     cam.setBackgroundColor(this.under ? 'rgba(0,0,0,0)' : '#02060d'); if (!this.under) cam.fadeIn(250, 0, 0, 0);
     if (typeof fillSync === 'function') fillSync(this);
-    this.g = this.add.graphics().setDepth(10);
+    this.g = this.add.graphics().setDepth(4);   // under the ship's own sprite (depth 5, src/walkbay.js walkBayShip) and the words
     this.stars = []; for (let i = 0; i < 150; i++) this.stars.push({ x: Math.random() * 1280, y: Math.random() * 720, w: 0.6 + Math.random() * 1.2, c: Math.random() < 0.15 ? 0xffd9a0 : 0xdfefff }); // a seeded stream is not needed: the stars are not part of the simulation
     this.band = this.add.rectangle(W / 2, H * 0.14, 760, 64, 0x02060d, 1).setDepth(59).setAlpha(0);
     this.tower = this.add.text(W / 2, H * 0.14 - 22, '', uiFont(12, '#ffb454', { stroke: '#02060d', strokeThickness: 3 })).setOrigin(0.5).setDepth(60).setAlpha(0);
@@ -60,8 +60,8 @@ class WalkLaunch extends Phaser.Scene {
     // the dark behind it all (the flight shows through as the picture fades)
     g.fillStyle(0x02060d, A); g.fillRect(-20, -20, W + 40, H + 40);
     // the camera is the craft's: it stands on the craft's x and eases out from close in (zoom Z0, the pad) to the flight's own scale (1) as the craft leaves the mouth
-    const craftX = f.dist * K, Z0 = WALKLAUNCH.zoom0, zk = walkSS(plan.glide.up[0] - 0.4, plan.mouthAt + 1.2, t), zoom = Z0 + (1 - Z0) * zk, mouthX = walkLaunchDist(plan, plan.mouthAt) * K + B.craft.len / 2;  // the lip is at the nose when the mouth goes by
-    const st = { camX: craftX, zoom, cx: W / 2, cy: H / 2, mouthX, lit: f.wake * K, clamp: f.clamp, beat: t * 1000, alpha: A, flash: f.flash, craftX, speed: f.speed };
+    const craftX = f.dist * K, Z0 = WALKLAUNCH.zoom0, zk = walkSS(plan.glide.up[0] - 0.4, plan.mouthAt + 1.2, t), ease = Z0 + (1 - Z0) * zk, zoom = ease * walkBayFit(), mouthX = walkLaunchDist(plan, plan.mouthAt) * K + B.craft.len / 2;  // the lip is at the nose when the mouth goes by
+    const st = { scene: this, ease, shipAlpha: A, camX: craftX, zoom, cx: W / 2, cy: H / 2, mouthX, lit: f.wake * K, clamp: f.clamp, beat: t * 1000, alpha: A, flash: f.flash, craftX, speed: f.speed };
     walkBayStars(g, st, this.stars);
     walkBayDraw(g, st);
     walkBayCraft(g, st);

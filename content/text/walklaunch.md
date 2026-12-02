@@ -8,7 +8,5 @@ The words of the launch scene seen from the seat (card space-game-walkin-launch;
 |---|---|
 | walkin.launch.tower | Deck control |
 | walkin.launch.l1 | Red Leader, you are clear to launch. |
-| walkin.launch.l2 | Lights are green. Follow the lane out. |
-| walkin.launch.l3 | Bay is behind you. Good hunting. |
 | walkin.launch.short | Clear to launch. Go get them. |
 | walkin.launch.skip | Enter or Space skips |

@@ -30,10 +30,10 @@ check('a time past the end or a bad one does not throw and holds the end', at(1e
 const vars = J('walkLandVars(null, null)');
 check('the names are the content\'s rows (tower, call, cruiser) and the pad is 1 to 4', vars.tower === J(`uiText('walk.land.tower')`) && vars.call === J(`uiText('walk.land.call')`) && vars.ship === J(`uiText('walk.land.ship')`) && vars.pad >= 1 && vars.pad <= 4, JSON.stringify(vars));
 const calls = J(`walkLandCalls(walkLandVars(null, null))`);
-check('four lines, in time order, each inside the landing, each filled in (no { left over), each said by the tower', calls.length === 4 && calls.every((c, i) => c.at >= 0 && c.at < plan.total && (!i || c.at > calls[i - 1].at) && !/[{}]/.test(c.text) && c.text.startsWith(vars.tower)), JSON.stringify(calls));
-check('the pad called when it clears you and at the touch is the same one', calls[0].text.includes('Pad ' + vars.pad) && calls[2].text.includes('Pad ' + vars.pad));
+check('ONE line (Troy, 2 Dec 2026: the docking speech was too much), inside the landing, filled in (no { left over), said by the tower', calls.length === 1 && calls.every((c, i) => c.at >= 0 && c.at < plan.total && (!i || c.at > calls[i - 1].at) && !/[{}]/.test(c.text) && c.text.startsWith(vars.tower)), JSON.stringify(calls));
+check('the line is short (under 40 characters)', calls[0].text.length < 40, calls[0].text);
 g.run(`UI_TEXT['walk.land.tower'] = 'Deck boss'; UI_TEXT['walk.land.call'] = 'Ace';`);
-check('rename the tower and the call in the content and the lines follow (no name is in the code)', J(`walkLandCalls(walkLandVars(null, null))[3].text`) === 'Deck boss: Welcome home, Ace.', J(`walkLandCalls(walkLandVars(null, null))[3].text`));
+check('rename the tower and the call in the content and the lines follow (no name is in the code)', J(`walkLandCalls(walkLandVars(null, null))[0].text`) === 'Deck boss: Cleared in, Ace.', J(`walkLandCalls(walkLandVars(null, null))[0].text`));
 const src = readFileSync(new URL('../src/walkland.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/walklanding.js', import.meta.url), 'utf8');
 check('neither file has a pilot, the tower, the cruiser or the call written into it', !/Wedge|Kara|Apollo|Hale|Noor|Pim|Flight control|Welcome home/.test(src));
 check('the same mission always lands on the same pad, and the pads are spread', J('walkLandPad(1, 0)') === J('walkLandPad(1, 0)') && new Set([0, 1, 2, 3, 4, 5].map(m => J(`walkLandPad(1, ${m})`))).size >= 3);

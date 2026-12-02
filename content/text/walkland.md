@@ -9,10 +9,7 @@ The words of the walk-in's landing (card space-game-walkin-landing-and-loss; Tro
 | walk.land.tower | Flight control |
 | walk.land.call | Commander |
 | walk.land.ship | the cruiser |
-| walk.land.tc.clear | {tower}: {call}, you are cleared in. Pad {pad}. |
-| walk.land.tc.glide | {tower}: Guidance has you. Hands off. |
-| walk.land.tc.pad | {tower}: Pad {pad}. Clamps on contact. |
-| walk.land.tc.home | {tower}: Welcome home, {call}. |
+| walk.land.tc.clear | {tower}: Cleared in, {call}. |
 | walk.land.cap.approach | APPROACH |
 | walk.land.cap.glide | GUIDANCE ENGAGED |
 | walk.land.cap.pad | PAD {pad} |
