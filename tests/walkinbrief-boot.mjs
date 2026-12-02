@@ -28,7 +28,7 @@ try {
   await t.run(2400); await snap('b6-end');
   await key('Enter'); await t.run(700);
   check('Enter on the last beat leaves the briefing: the walk is on the launch, the briefing is gone', await j(`game.scene.getScene('WalkIn').w.steps[game.scene.getScene('WalkIn').w.i]`) === 'launch' && await j(`!game.scene.getScene('WalkIn').wbm`));
-  await t.run(1800);
+  await t.run(1500); await key('Enter'); await t.run(3000); // the launch scene plays on; its own skip key (after its grace) hands off to the mission
   check('the walk ends in the mission (the Campaign scene on 1.1)', await j(`game.scene.isActive('Campaign')`));
   } finally { await t.close(); }
 process.exit(bad ? 1 : 0);
