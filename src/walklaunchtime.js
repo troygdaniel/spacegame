@@ -1,17 +1,19 @@
-// ---------- The launch seen from the seat: the timeline, the pure half (card space-game-walkin-launch; Troy, 1 Dec 2026) ----------
+// ---------- The launch seen from above (top-down, Troy 1 Dec 2026: "the 2d top down view would be better.. so the transition and mental model holds"; the picture is src/walkbay.js): the timeline, the pure half (card space-game-walkin-launch; Troy, 1 Dec 2026) ----------
 // Troy: "i love how elite dangerous docks ships and undocks.. even when its on autopilot. doesnt need to be as long, but love the effects", and the walk-in should open "just like xwing". The last beat before mission 1.1
 // is the launch SEEN FROM THE SEAT: the canopy comes down, the pad lights run ahead, the clamps let go with a thud, deck control clears you, the craft glides on its lane through the mouth of the bay, the stars open up,
 // and the flight is yours with NO CUT. About 12 seconds; a short form of about 5 seconds (canopy already down) plays after a loss when the player presses Retry. Inspired by that feel, drawn and worded from nothing else.
 // Two halves: THIS file (src/walklaunchtime.js) is the timeline (no Phaser, no page; tests/walklaunch.mjs runs it in Node): walkLaunchFrame(plan, t) says, for the moment t, how far the canopy is down, which lights are lit, how far the clamps are
 // released, how fast the craft glides, how far the mouth of the bay is, the flash, the shake, the line of words and how much of the cockpit picture is still over the flight. src/walklaunchdraw.js draws it (the scene); src/walklaunch.js registers it as the walk-in's launch scene.
 // NO CUT: the glide slows to a stop in the last seconds (mission 1.1 starts with the cruiser at rest: vx 0, vy 0, heading 0), the mission's Campaign scene is started UNDER the picture at plan.handAt (its own first frame is
-// the cruiser at rest with its pilots beside it) and the cockpit picture fades off it between plan.fade[0] and plan.fade[1]: the last frame of the scene IS the first frame of the flight, the player's own, and the keys are
+// the cruiser at rest with its pilots beside it) and the bay picture fades off it between plan.fade[0] and plan.fade[1]: the last frame of the scene IS the first frame of the flight, the player's own, and the keys are
 // the flight's from the moment it is under. The spine's sequencer (card space-game-walkin-spine) owns the order; this scene takes the flight's start data in `go` and nothing else.
 //   walkLaunchPlan(form)               the table of a form ('long' about 12 s, 'short' about 5 s) made ready: its times, the mouth's distance, the lines
 //   walkLaunchFrame(plan, t, skippedAt)   one moment: { t, form, canopy, wake, clamp, speed, dist, mouth, flash, shake, line, lineAlpha, fade, hand, done, skipped }
 //   walkLaunchNew(form) / walkLaunchStep(S, dt) / walkLaunchSkip(S)   the clock: S = { plan, t, skippedAt, done }; a step is at most 0.1 s; a skip is once, after the grace, never when it is over
 //   walkLaunchDist(plan, t)            the distance the craft has glided by the moment t (closed form: nothing is integrated, so a long frame cannot change where the mouth is)
 const WALKLAUNCH = {
+  px: 6,                               // world px a unit of the glide is (the top-down bay's px are the flight's, src/walkbay.js: the carrier is 52 px long)
+  zoom0: 2.4,                          // how far in the camera starts (the pad fills the picture), easing out to the flight's own 1
   v: 22,                               // units a second: the glide's top speed (the lights stand 4 units apart, the bay's lane is 14 wide: a light passes in about 0.18 s at the top)
   lane: { gap: 4, count: 16, half: 3.4 },   // the pad lights: one every `gap` units, `count` of them in the lane, `half` the lane's half width in units
   bay: { w: 7, up: 5, down: 1.7, near: 0.45 },  // the bay's half width, the ceiling's height above the eye, the eye's height above the floor, and the nearest distance anything is drawn at
@@ -27,7 +29,7 @@ const WALKLAUNCH = {
       glide: { up: [5.3, 9.0], down: [10.2, 12.0] },   // s: the craft gathers speed, then slows to REST again by the end (the mission starts at rest)
       mouthAt: 9.2,                    // s: the mouth of the bay goes by (the eye is through it)
       handAt: 9.8,                     // s: the flight (Campaign) is started under the picture
-      fade: [10.4, 12],                // s: the cockpit picture fades off the flight
+      fade: [10.4, 12],                // s: the bay picture fades off the flight
       hum: 3.4,                        // s: the engine's hum begins
       lines: [{ key: 'walkin.launch.l1', at: 3.2, hold: 2.1 }, { key: 'walkin.launch.l2', at: 6.4, hold: 2.1 }, { key: 'walkin.launch.l3', at: 9.7, hold: 1.5 }],
       cues: [{ at: 1.5, sfx: 'thrusters' }, { at: 3.0, sfx: 'click' }, { at: 5.0, sfx: 'dock' }, { at: 5.4, sfx: 'cruiseOn' }, { at: 9.2, sfx: 'hyperArrive' }]
