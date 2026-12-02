@@ -5,6 +5,7 @@
 //   D. after a win: costly when a ship was lost, close when the hull came home low, clean otherwise; each from its own pool
 //   E. the board: the next mission's level, its missions flown, next and later; the door and its hint
 //   F. no name is written in the code: src/walkinroom.js has no pilot's or ship's name in it
+//   H. the room as a picture with depth: the far wall holds the vanishing point, the window and the door; three pilots at three distances; the line a caption over the console; the page card at the top left
 //   G. the walk's scene (src/walkreadyroom.js): it opens the game's ready room over the host with the reaction, takes the keys while up, Space opens the door (not over an open page), the walk flies the mission chosen, the keys go back
 // Run: node tests/walkinroom.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
@@ -85,6 +86,15 @@ g.run(`__R.leave(__w, __K.h);`);
 check('as it ends: the host has its keys and its hint back, the room is stopped, and the walk flies the mission chosen', J('__K.sc.onKey === __ownKey') === true && J('__K.sc.hint.v') === true && J('__K.sc.stopped') === 'CampHub' && J('__w.ctx.mission') === 0 && J('__w.ctx.replay') === true);
 g.run(`window.__w2 = walkNew('start', { level: 1, mission: 0, techs: [] }); window.__h2 = { calls: [], title(a) { __h2.calls.push(a); } }; __R.enter(__w2, __h2);`);
 check('a host with no Phaser behind it (a plain test): the stub\'s way, its name and a second, and a skip ends it', J('__h2.calls.length') === 1 && J('__R.done(__w2)') === false && (g.run('__w2.t = 1000'), J('__R.done(__w2)')) === true && J('__R.skip(__w2)') === null);
+
+console.log('H. the room as a picture with depth (src/walkinroomdraw.js; Troy, 1 Dec 2026: "room looks flat"), its layout');
+const lay = J(`(() => { const K = WROOMD, B = K.back, W = K.win, Dd = K.door; return { vpIn: K.vp.x > B.x0 && K.vp.x < B.x1 && K.vp.y > B.y0 && K.vp.y < B.y1, win: W.x0 > B.x0 && W.x1 < B.x1 && W.y0 > B.y0 && W.y1 < B.y1, door: Dd.x - Dd.w / 2 > W.x1 && Dd.x + Dd.w / 2 < B.x1 && Dd.y + Dd.h / 2 === B.y1, feet: K.pilots.at.map(a => a[1]), floor: B.y1, fg: K.fg.y, say: K.say.bottom, out: wroomOut(B.x0, B.y1, 2) }; })()`);
+check('the far wall holds the vanishing point, the window and the briefing door (the door stands on the floor)', lay.vpIn && lay.win && lay.door, JSON.stringify(lay));
+check('the pilots stand at three distances on the floor, nearest first, the nearest at the console', lay.feet.length === 3 && lay.feet[0] > lay.feet[1] && lay.feet[1] > lay.feet[2] && lay.feet[2] > lay.floor && lay.feet[0] > lay.fg);
+check('a point run out from the far wall moves away from the vanishing point (twice as far at t = 2)', lay.out.x === J('WROOMD.vp.x') + 2 * (J('WROOMD.back.x0') - J('WROOMD.vp.x')) && lay.out.y === J('WROOMD.vp.y') + 2 * (J('WROOMD.back.y1') - J('WROOMD.vp.y')));
+check('the line is a caption over the console, clear of the page card at the top left', lay.say <= lay.fg && J('WROOMD.say.x') - J('WROOMD.say.w') / 2 > 300);
+const card = room => J(`(() => { const P = campProgressNew(), m = scrHubModel(P, campHubNew(P, {}), { room: ${room} }), c = (m.kids || []).find(k => k && k.id === 'ready'); return c ? { at: c.at || null, top: c.top, w: c.w } : null; })()`);
+check('the room the walk opened moves the page card to the top left; any other room keeps it in the middle', card(true) && card(true).at && card(true).at.left && card(true).at.top && card(false) && !card(false).at && card(false).top === 20, JSON.stringify([card(true), card(false)]));
 
 console.log(failed ? `WALKIN ROOM FAIL: ${failed} of ${n}` : `WALKIN ROOM PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);
