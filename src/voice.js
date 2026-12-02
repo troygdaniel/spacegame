@@ -200,7 +200,9 @@ function voicePlay(buf, onStart, line) { // through audio.js's master gain, so t
         if (onStart) { try { onStart(); } catch (e) { /* the caller's trouble must not stop the voice */ } }
         VOICE.src = { stop: () => fx.stop(), onended: null }; VOICE.finish = fin; t0 = performance.now();
       } else {
-        const src = AC.createBufferSource(); src.buffer = buf; src.connect(AUD.master || AC.destination); src.onended = () => fin();
+        const src = AC.createBufferSource(); src.buffer = buf; src.onended = () => fin();
+        if (line && line.meta && (line.meta.radio || line.meta.traffic) && typeof radiofxGain === 'function') { const lg = AC.createGain(); lg.gain.value = radiofxGain('voice'); lg.connect(AUD.master || AC.destination); src.connect(lg); } // a character's line with the radio effect off, and the walk-in's traffic-control line: the radio voices level (src/radiofx.js, Settings > Sound)
+        else src.connect(AUD.master || AC.destination);
         if (onStart) { try { onStart(); } catch (e) { /* the caller's trouble must not stop the voice */ } }
         VOICE.src = src; VOICE.finish = fin; t0 = performance.now();
         src.start();

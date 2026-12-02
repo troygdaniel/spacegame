@@ -35,6 +35,8 @@ function scrSetSound() {
     { label: uiText('scr.sett.s.music'), items: [scrSM(mus * 100, 'blue', { act: 'music' }), scrST(pc(mus), { cls: 'val' })] },   // a meter at 0 is off (the old switch and the old volume are one)
     { label: uiText('scr.sett.s.fx'), items: [scrSM(FX.vol * 100, 'blue', { act: 'fx' }), scrST(pc(FX.vol), { cls: 'val' })] },
     { label: uiText('scr.sett.s.chatter'), items: CHATTER_MODES.map(([id, name]) => scrSP(scrSetCase(name), { on: chatterMode() === id, act: 'chatter', arg: id })) },
+    { label: uiText('scr.sett.s.radiovoice'), items: [scrSM(radiofxLevel('voice') * 10, 'blue', { act: 'radiovoice' }), scrST(radiofxLevel('voice') * 10 + '%', { cls: 'val' })] },   // the characters' radio lines and the walk-in's traffic control: 100% is how loud they were before 2 Dec, the default is 70% (src/radiofx.js)
+    { label: uiText('scr.sett.s.radiobeep'), items: [scrSM(radiofxLevel('beep') * 10, 'blue', { act: 'radiobeep' }), scrST(radiofxLevel('beep') * 10 + '%', { cls: 'val' })] },    // the snap, clicks, blips and Morse before and after a radio line: the default is 60% (-12 dB)
     { label: uiText('scr.sett.s.voice'), items: [scrSP(uiText(!VOICE.on ? 'scr.sett.s.voiceoff' : bad ? 'scr.sett.s.voicebad' : waits ? 'scr.sett.s.voiceneeds' : 'scr.sett.s.voiceon'), { on: !!VOICE.on && !waits, tone: waits ? (bad ? 'pink' : 'amber') : '', act: 'voiceon' }), waits ? scrST(uiText('scr.sett.s.voicehint'), { dim: true }) : null].filter(Boolean) },
     { label: uiText('scr.sett.s.voicename'), items: [scrSP(scrSetCase(vc[1]), { on: true, act: 'voicestep' }), scrSP(uiText('scr.sett.s.hear'), { act: 'hear' })] },
     { label: uiText('scr.sett.s.replies'), items: VOICE_SPOKEN_MODES.map(([id, name]) => scrSP(scrSetCase(name), { on: VOICE.spoken === id, act: 'spoken', arg: id })) }
@@ -151,6 +153,8 @@ function scrSetAct(s, act, arg, frac) {
     case 'music': if (f < 0.05) musicSetOn(false); else { musicSetOn(true); musicSetVol(f); } musicPreview(); s.soundRefresh(); break; // a meter at 0 is off
     case 'fx': fxSetVol(f); beep(660, 0.08, 'triangle', 0.05); s.soundRefresh(); break;
     case 'chatter': chatterSetMode(arg); s.soundRefresh(); s.say(uiText('chatter.mode.' + arg)); break;
+    case 'radiovoice': radiofxSetLevel('voice', Math.round(f * 10)); s.soundRefresh(); break; // the next line is at the new level
+    case 'radiobeep': radiofxSetLevel('beep', Math.round(f * 10)); radiofxPreview(); s.soundRefresh(); break; // and the beeps play once, so the ear can set them
     case 'voiceon': voiceSetOn(!VOICE.on); s.soundRefresh(); break;
     case 'voicestep': s.stepVoice(1); break;
     case 'hear': s.hearVoice(); break;
