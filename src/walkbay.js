@@ -93,7 +93,7 @@ function walkBayShip(scene, st) { // draws the carrier for this frame; false whe
   if (!scene || !scene.add || typeof slookSync !== 'function' || typeof campLookOf !== 'function' || typeof Campaign !== 'function' || !scene.textures) return false;
   const W = scene._wbShip || (scene._wbShip = { u: { id: 'walkbay-carrier', kind: 'carrier', team: 'earth', x: 0, y: 0, rot: 0, vx: 0, vy: 0, vmax: CAMP.carrier.speed, turn: CAMP.carrier.turn, hp: 1, docked: false }, sp: null, out: null });
   const u = W.u, zc = walkBayZc(st.ease), look = campLookOf('carrier');
-  const fake = Object.create(scene); fake.cameras = { main: { zoom: zc } }; fake.camp = { t: (st.beat || 0) / 1000, carrier: u, cockpit: null, bay: { fighters: 0 }, launchQ: [], repairs: [], by: { [u.id]: u } }; fake.bayAt = { launch: -1e9, land: -1e9 };
+  const fake = Object.create(scene); fake.cameras = { main: { zoom: zc } }; fake.camp = { t: (st.beat || 0) / 1000, carrier: u, ships: [u],  cockpit: null, bay: { fighters: 0 }, launchQ: [], repairs: [], by: { [u.id]: u } }; fake.bayAt = { launch: -1e9, land: -1e9 };
   if (!W.sp) {
     const key = Campaign.prototype.texOf.call(fake, 'carrier');
     W.sp = scene.add.image(0, 0, key).setScale(look.scale).setVisible(false); if (look.tint) W.sp.setTint(look.tint); // the Campaign's own sprite, kept off the screen: the picture it ends on is drawn from it below
