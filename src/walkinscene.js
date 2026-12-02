@@ -23,6 +23,7 @@ class WalkIn extends Phaser.Scene {
       reset() { self.layer.removeAll(true); if (self.sayText) { self.sayText.destroy(); self.sayText = null; } },
       handOff(key, data) { self.leaving = true; self.w.handedOff = true; self.w.done = true; self.w.target = walkTarget(self.w); self.scene.start(key, data); } // the screen goes to a scene of its own (the launch); the walk is over and the Campaign is that scene's to start
     };
+    if (Object.prototype.hasOwnProperty.call(this, 'onKey')) delete this.onKey; // the ready room puts its own onKey on this reused scene object; a walk that was stopped in the room (Esc: the Title) must not leave it, or Enter does nothing in the next walk
     this.input.keyboard.on('keydown', e => this.onKey(e));
   }
   onKey(e) {
