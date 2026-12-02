@@ -253,10 +253,10 @@ async function shipcompAsk(text, s) {
     return { error: 'Something went wrong on my side. Ask me again.', code: 'error' };
   } finally { SHIPCOMP.busy = false; }
 }
-function shipcompSay(text, then) { // the answer through the ship voice, as much of it as Settings > Sound says; then() is called when it starts, or at once when the voice is off
+function shipcompSay(text, then, opt) { // the answer through the ship voice, as much of it as Settings > Sound says; then() is called when it starts, or at once when the voice is off
   const say = typeof voiceSpokenText === 'function' ? voiceSpokenText(text) : String(text || ''); // short: the first sentence or two; full: all; off: nothing aloud
   if (!say) { if (then) then('silent'); return false; }
-  if (typeof voiceSayThen === 'function') return voiceSayThen(say, 1, SHIPCOMP.voice || undefined, then || (() => {}), { kind: 'computer', full: String(text || '').length });
+  if (typeof voiceSayThen === 'function') return voiceSayThen(say, 1, SHIPCOMP.voice || undefined, then || (() => {}), { kind: 'computer', full: String(text || '').length, traffic: !!(opt && opt.traffic) }); // opt.traffic: a traffic-control line of the walk-in (the launch and the landing): it follows the radio voices level in Settings > Sound
   if (then) then('silent'); return false;
 }
 

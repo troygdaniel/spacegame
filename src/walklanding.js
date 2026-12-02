@@ -41,7 +41,7 @@ walkRegister({
     const L = w.land; if (!L || L.plain || !L.g) return;
     const st = walkLandAt(w.t); L.at = st;
     walkLandDraw(L.g, st, L.vars, w.t, L.stars, h);
-    L.calls.forEach((c, i) => { if (w.t >= c.at && !L.said[i]) { L.said[i] = true; if (h.say) h.say(c.text); if (typeof shipcompSay === 'function') shipcompSay(c.text); } }); // the radio, said once each
+    L.calls.forEach((c, i) => { if (w.t >= c.at && !L.said[i]) { L.said[i] = true; if (h.say) h.say(c.text); if (typeof shipcompSay === 'function') shipcompSay(c.text, null, { traffic: true }); } }); // the radio, said once each
     L.cap.setText(uiText('walk.land.cap.' + st.id, L.vars));
     const once = (k, fn) => { if (!L.seen[k]) { L.seen[k] = true; fn(); } }; // the landing's sounds (the game's own): thrusters, a chime on guidance, the pad's tick, the clamps' heavy latch, the engines winding down, the canopy's hiss, the door
     if (st.id === 'approach') once('a', () => sfx('thrusters'));

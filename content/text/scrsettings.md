@@ -22,6 +22,8 @@ The words of Settings in the new look (card space-game-screens-e-keys-settings; 
 | scr.sett.s.muted | Muted |
 | scr.sett.s.music | Music |
 | scr.sett.s.fx | Effects |
+| scr.sett.s.radiovoice | Radio voices |
+| scr.sett.s.radiobeep | Radio beeps |
 | scr.sett.s.chatter | Chatter |
 | scr.sett.s.voice | Ship voice |
 | scr.sett.s.voiceon | On |
