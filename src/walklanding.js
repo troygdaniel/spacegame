@@ -13,8 +13,9 @@ function walkLandDoor(g, st, d) { // world px: the back wall of the bay is at x 
   walkBayRect(g, st, wx - 8, -26, wx + 2, -26 + 26 * (1 - d), 0x39485a, A); walkBayRect(g, st, wx - 8, 26 - 26 * (1 - d), wx + 2, 26, 0x39485a, A); // the two halves, closing the doorway as they slide
   walkBayRect(g, st, wx - 9, -28, wx + 3, -26, 0x8fa3b5, A); walkBayRect(g, st, wx - 9, 26, wx + 3, 28, 0x8fa3b5, A); // the frame
 }
-function walkLandDraw(g, st, vars, t, stars) {
-  g.clear(); const T = st.td, o = { camX: T.camX, zoom: T.zoom, cx: W / 2, cy: H / 2, mouthX: T.mouthX, lit: T.lit, clamp: T.clamp, beat: t, alpha: 1, flash: T.flash, craftX: T.craftX, speed: T.speed };
+function walkLandDraw(g, st, vars, t, stars, host) {
+  if (host) { st.scene = host.scene; st.layer = host.layer; }
+  g.clear(); const T = st.td, o = { scene: st.scene, layer: st.layer, ease: T.zoom, shipAlpha: 1 - st.fade, camX: T.camX, zoom: T.zoom * walkBayFit(), cx: W / 2, cy: H / 2, mouthX: T.mouthX, lit: T.lit, clamp: T.clamp, beat: t, alpha: 1, flash: T.flash, craftX: T.craftX, speed: T.speed };
   g.fillStyle(0x02060d, 1); g.fillRect(-20, -20, W + 40, H + 40);
   walkBayStars(g, o, stars); walkBayDraw(g, o); walkLandDoor(g, o, st.door); walkBayCraft(g, o);
   if (st.canopy > 0) { const x = walkBayX(o, T.craftX), y = walkBayY(o, 0); g.fillStyle(0xbfeeff, 0.35 * st.canopy); g.fillCircle(x + WALKBAY.craft.len * 0.2 * o.zoom, y, 14 * o.zoom * st.canopy); } // the bridge's light comes up as the engines are off: the cockpit opens
@@ -39,7 +40,7 @@ walkRegister({
   update(w, h, dt) {
     const L = w.land; if (!L || L.plain || !L.g) return;
     const st = walkLandAt(w.t); L.at = st;
-    walkLandDraw(L.g, st, L.vars, w.t, L.stars);
+    walkLandDraw(L.g, st, L.vars, w.t, L.stars, h);
     L.calls.forEach((c, i) => { if (w.t >= c.at && !L.said[i]) { L.said[i] = true; if (h.say) h.say(c.text); if (typeof shipcompSay === 'function') shipcompSay(c.text); } }); // the radio, said once each
     L.cap.setText(uiText('walk.land.cap.' + st.id, L.vars));
     const once = (k, fn) => { if (!L.seen[k]) { L.seen[k] = true; fn(); } }; // the landing's sounds (the game's own): thrusters, a chime on guidance, the pad's tick, the clamps' heavy latch, the engines winding down, the canopy's hiss, the door
