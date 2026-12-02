@@ -14,11 +14,11 @@ const RADIOFX = {
   pre: 0.03, closeGap: 0.02,               // s between the opening and the voice, and between the voice and the close
   tailHz: 900, burstHz: 2200, hissHz: 3000,
   voice: { hpLow: 60, hp: 300, lpTop: 7000, hi: [3200, 4100], crunch: 12, hiss: 0.045, ship: 0.45 },   // the radio chain: the high-pass slides from 60 to 300 Hz and the low-pass from 7000 to 3200 Hz (4100 for the cruiser) with k; the cruiser's crunch and hiss are 0.45 of a fighter's
-  toneDrop: 4,                             // semitones the tone of the click-and-tone cue is pitched below the options page's L (Troy, 2 Dec 2026: "l for all pilots.. lower pitch though"); 0 is L as it was, 7 is the lowest version on the page
+  toneDrop: 7,                             // semitones the tone of the click-and-tone cue is pitched below the options page's L (Troy, 2 Dec 2026: "l for all pilots.. lower pitch though"); 0 is L as it was; Troy picked the 7 version on the page (L7) on 2 Dec
   cues: {}                                 // filled below: every speaker has the same cue (style L), see radiofxStyleL
 };
 // THE CUE (card space-game-radio-voices-too-loud; Troy, 2 Dec 2026, picking from the options page: "im thinking l for all pilots.. lower pitch though"): style L, CLICK AND TONE, for every pilot and the carrier alike. It opens with two clicks and a tone, and closes with a click and a lower tone;
-// the tones are pitched RADIOFX.toneDrop semitones below the options page's L (1500 Hz open and 1000 Hz close there; 1191 and 794 at the 4 now). Every line still opens with the marine VHF snap first. A different drop or style changes this one function.
+// the tones are pitched RADIOFX.toneDrop semitones below the options page's L (1500 Hz open and 1000 Hz close there; 1001 and 667 at the 7 now). Every line still opens with the marine VHF snap first. A different drop or style changes this one function.
 const radiofxToneHz = hz => Math.round(hz * Math.pow(2, -RADIOFX.toneDrop / 12));
 function radiofxStyleL() {
   return { open: [['click', 1400], ['gap', 0.05], ['click', 1400], ['gap', 0.03], ['beep', radiofxToneHz(1500), 0.08, 0.14, 'sine']], close: [['click', 1400], ['gap', 0.03], ['beep', radiofxToneHz(1000), 0.1, 0.13, 'sine']] };
