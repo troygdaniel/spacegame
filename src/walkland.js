@@ -20,7 +20,11 @@ const WALK_LAND = {
   // the ship: where it sits on the screen (x, y in a 1280 by 720 frame) while it flies in, and over the pad (y falls onto it)
   ship: { x: 640, yFly: 560, yPad0: 470, yPad1: 556, s0: 0.7, s1: 1 },
   // what the ready room is told after a win (walkLandReaction): the hull left, as a share of the maximum, under which the win was close
-  react: { close: 0.35 }
+  react: { close: 0.35 },
+  // THE TOP-DOWN PICTURE (Troy, 1 Dec 2026: "the 2d top down view would be better.. so the transition and mental model holds"; src/walkbay.js is the bay, the launch's picture): world px at the flight's own scale, the pad at 0,0,
+  // the carrier comes in from the right along the lane. startX: where it is when the picture opens (off the screen); mouthX: the lip of the bay; run: the part of the landing the glide takes (approach, glide and pad, as a share
+  // of the whole); curve: how hard it slows (x = startX * (1 - u) ^ curve); zoom: the camera's, in on the pad at the end (the flight's own is 1); lit: the lane's lights that come on (px from the pad)
+  top: { startX: 1100, mouthX: 330, curve: 2.2, zoom0: 1, zoom1: 2.4, zoomFrom: 0.55, lit: 640, lipHalf: 26 }
 };
 const walkLandEase = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 const walkLandLerp = (a, b, t) => a + (b - a) * t;
@@ -41,8 +45,17 @@ function walkLandAt(ms) {
     else { o.ship.y = S.yPad1; o.ship.s = S.s1; if (ph.id === 'clamps') { o.clamp = e; o.engine = walkLandLerp(0.7, 0, e); } else { o.clamp = 1; o.engine = 0; } }
     if (ph.id === 'canopy') o.canopy = e; else if (ph.id === 'door') { o.canopy = 1; o.door = e; }
   }
+  o.td = walkLandTop(t, plan, o);
   o.fade = ph.id === 'door' ? walkLandEase((p - 0.55) / 0.45) : 0; // the last half second fades to the ready room
   return o;
+}
+// the top-down picture at ms (the pure half of the scene): where the carrier is on the lane, where the camera is, the lane's lights, the clamps (walkbay's: 0 holding, 1 clear), the flash as the lip goes by, the door
+function walkLandTop(t, plan, o) {
+  const T = WALK_LAND.top, run = plan.phases[0].to - plan.phases[0].from + (plan.phases[1].to - plan.phases[1].from) + (plan.phases[2].to - plan.phases[2].from);
+  const u = Math.max(0, Math.min(1, t / run)), x = T.startX * Math.pow(1 - u, T.curve), zk = walkLandEase((u - T.zoomFrom) / (1 - T.zoomFrom));
+  const lip = T.mouthX - T.lipHalf, flash = Math.max(0, 1 - Math.abs(x - lip) / 60) * 0.3; // the light as the nose goes through the mouth
+  const lit = T.lit * walkLandEase(t / (plan.phases[0].to || 1));
+  return { craftX: x, camX: x, zoom: T.zoom0 + (T.zoom1 - T.zoom0) * zk, mouthX: T.mouthX, lit, clamp: 1 - o.clamp, flash, speed: Math.max(0, o.engine * (0.3 + 0.7 * Math.pow(1 - u, 0.8))) };
 }
 // which pad: the mission's own (level and mission index), 1 to WALK_LAND.pads
 const walkLandPad = (level, mission) => ((((level | 0) * 3 + (mission | 0)) % WALK_LAND.pads) + WALK_LAND.pads) % WALK_LAND.pads + 1;
