@@ -38,7 +38,7 @@ const wroomMix = (a, b, k) => { const c = s => [(s >> 16) & 255, (s >> 8) & 255,
 const wroomOut = (x, y, t) => ({ x: WROOMD.vp.x + (x - WROOMD.vp.x) * t, y: WROOMD.vp.y + (y - WROOMD.vp.y) * t });
 // the room itself, once: four planes run out from the far wall in slices (lit near the window, darker toward you), the lines that run to the vanishing point, the ceiling's light strips, the far wall and its window frame
 function wroomShell(g) {
-  const K = WROOMD, B = K.back, T = [1, 1.18, 1.4, 1.66, 1.98, 2.36, 2.82, 3.4, 4.2, 5.4];
+  const K = WROOMD, B = K.back, T = [1, 1.18, 1.4, 1.66, 1.98, 2.36, 2.82, 3.4, 4.2, 5.4, 9]; // out to 9: a window wider than the game's 16:9 shows more of the room round the edges (the fill look), never the hall under it
   const plane = (a, b, lit, dark) => { for (let i = 0; i < T.length - 1; i++) { const k = i / (T.length - 2); g.fillStyle(wroomMix(lit, dark, k), 1).fillPoints([wroomOut(a[0], a[1], T[i]), wroomOut(b[0], b[1], T[i]), wroomOut(b[0], b[1], T[i + 1]), wroomOut(a[0], a[1], T[i + 1])], true); } };
   plane([B.x0, B.y1], [B.x1, B.y1], 0x1a2e44, 0x070e18); // the floor: lit by the window at the far end
   plane([B.x0, B.y0], [B.x1, B.y0], 0x0f1d2e, 0x04080f); // the ceiling
@@ -46,12 +46,12 @@ function wroomShell(g) {
   plane([B.x1, B.y0], [B.x1, B.y1], 0x18293d, 0x060b14); // the right wall (the window's light falls on it a little more)
   // the floor's plates: seams that run to the vanishing point, and seams across that come closer together as they go away
   g.lineStyle(1, 0x5fd6ff, 0.16);
-  for (let x = B.x0; x <= B.x1 + 0.5; x += (B.x1 - B.x0) / 8) { const p = wroomOut(x, B.y1, 1), q = wroomOut(x, B.y1, 5.4); g.lineBetween(p.x, p.y, q.x, q.y); }
+  for (let x = B.x0; x <= B.x1 + 0.5; x += (B.x1 - B.x0) / 8) { const p = wroomOut(x, B.y1, 1), q = wroomOut(x, B.y1, 9); g.lineBetween(p.x, p.y, q.x, q.y); }
   [1.12, 1.3, 1.55, 1.88, 2.32, 2.9, 3.7].forEach(t => { const p = wroomOut(B.x0, B.y1, t), q = wroomOut(B.x1, B.y1, t); g.lineBetween(p.x, p.y, q.x, q.y); });
   // the walls' ribs, and a glowing strip along each wall just over the floor
   g.lineStyle(2, 0x020509, 0.7);
   [1.3, 1.75, 2.4, 3.3].forEach(t => { [B.x0, B.x1].forEach(x => { const p = wroomOut(x, B.y0, t), q = wroomOut(x, B.y1, t); g.lineBetween(p.x, p.y, q.x, q.y); }); const a = wroomOut(B.x0, B.y0, t), b = wroomOut(B.x1, B.y0, t); g.lineBetween(a.x, a.y, b.x, b.y); });
-  [[B.x0, 0x38e1ff], [B.x1, 0x38e1ff]].forEach(([x, c]) => { const p = wroomOut(x, B.y1 - 14, 1), q = wroomOut(x, B.y1 - 14, 5.4); g.lineStyle(3, c, 0.28).lineBetween(p.x, p.y, q.x, q.y); g.lineStyle(1, 0xbff4ff, 0.6).lineBetween(p.x, p.y, q.x, q.y); });
+  [[B.x0, 0x38e1ff], [B.x1, 0x38e1ff]].forEach(([x, c]) => { const p = wroomOut(x, B.y1 - 14, 1), q = wroomOut(x, B.y1 - 14, 9); g.lineStyle(3, c, 0.28).lineBetween(p.x, p.y, q.x, q.y); g.lineStyle(1, 0xbff4ff, 0.6).lineBetween(p.x, p.y, q.x, q.y); });
   // a row of lockers on the left wall, each with its light (they get taller as they come toward you)
   [[1.05, 1.2], [1.22, 1.4], [1.42, 1.63], [1.65, 1.9], [1.92, 2.24], [2.26, 2.66]].forEach(([a, b], i) => {
     const q = (y0, y1, t0, t1) => [wroomOut(B.x0, y0, t0), wroomOut(B.x0, y0, t1), wroomOut(B.x0, y1, t1), wroomOut(B.x0, y1, t0)];
@@ -60,7 +60,7 @@ function wroomShell(g) {
     const l = wroomOut(B.x0, 350, a + (b - a) * 0.8); g.fillStyle(i === 3 ? 0xffb454 : 0x3ee86a, 0.8).fillCircle(l.x, l.y, 1.2 * (a + b) / 2);
   });
   // the ceiling's two light strips, running toward you (where the light comes down from, with the window)
-  [[690, 712], [848, 870]].forEach(([a, b]) => { g.fillStyle(0xbfefff, 0.22).fillPoints([wroomOut(a, B.y0, 1), wroomOut(b, B.y0, 1), wroomOut(b, B.y0, 5.4), wroomOut(a, B.y0, 5.4)], true); g.fillStyle(0xeafaff, 0.35).fillPoints([wroomOut(a + 8, B.y0, 1), wroomOut(b - 8, B.y0, 1), wroomOut(b - 8, B.y0, 5.4), wroomOut(a + 8, B.y0, 5.4)], true); });
+  [[690, 712], [848, 870]].forEach(([a, b]) => { g.fillStyle(0xbfefff, 0.22).fillPoints([wroomOut(a, B.y0, 1), wroomOut(b, B.y0, 1), wroomOut(b, B.y0, 9), wroomOut(a, B.y0, 9)], true); g.fillStyle(0xeafaff, 0.35).fillPoints([wroomOut(a + 8, B.y0, 1), wroomOut(b - 8, B.y0, 1), wroomOut(b - 8, B.y0, 9), wroomOut(a + 8, B.y0, 9)], true); });
   // the far wall, its panels, and the window's frame (the window's insides are drawn under the frame, masked to it)
   g.fillStyle(0x1b3048, 1).fillRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0);
   g.lineStyle(1, 0x060c15, 0.9); for (let x = B.x0 + 55; x < B.x1; x += 110) g.lineBetween(x, B.y0, x, B.y1);
@@ -148,8 +148,8 @@ function wroomPilotsDraw(sc, R, D, M) {
 }
 function wroomConsole(sc, R, D, M) { // the near edge: a console across the bottom (its top catches the room's light, its lights blink); the walk's key is lit on it
   const y = WROOMD.fg.y, g = sc.add.graphics().setDepth(D); R.objs.push(g);
-  g.fillStyle(0x0c1a2a, 1).fillPoints([{ x: 0, y: y + 8 }, { x: 1280, y: y + 8 }, { x: 1280, y: y - 6 }, { x: 0, y: y + 2 }], true); g.lineStyle(1, 0x8fdcff, 0.45).lineBetween(0, y + 2, 1280, y - 6); // its top, tilted to you
-  g.fillStyle(0x050b14, 1).fillRect(0, y + 8, 1280, 720 - y - 8);
+  g.fillStyle(0x0c1a2a, 1).fillPoints([{ x: -1000, y: y + 8 }, { x: 2280, y: y + 8 }, { x: 2280, y: y - 12 }, { x: -1000, y: y + 8 }], true); g.lineStyle(1, 0x8fdcff, 0.45).lineBetween(-1000, y + 8, 2280, y - 12); // its top, tilted to you
+  g.fillStyle(0x050b14, 1).fillRect(-1000, y + 8, 3280, 1000); // runs on past the game's edges, for a wider window
   [[90, 150], [380, 110], [620, 180]].forEach(([x, w]) => { g.fillStyle(0x0b2a40, 1).fillRect(x, y + 18, w, 22); g.lineStyle(1, 0x38e1ff, 0.35).strokeRect(x, y + 18, w, 22); for (let k = 8; k < w - 8; k += 14) g.fillStyle(0x38e1ff, 0.25).fillRect(x + k, y + 31 - (k * 7 % 9), 8, 3 + (k * 7 % 9)); }); // its little screens
   R.blinks = [[52, 0], [70, 900], [316, 400], [338, 1500], [530, 2100], [840, 300], [862, 1200], [1236, 700]].map(([x, ph], i) => { const b = sc.add.rectangle(x, y + 30, 8, 4, i % 3 ? 0x7ff0ff : 0xffb454, 1).setDepth(D + 0.001); R.objs.push(b); return { b, ph }; });
   // the walk's key, lit on the console: the key as a chip (the words before the first double space), then what it does

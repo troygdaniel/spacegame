@@ -5,7 +5,7 @@
 //   D. after a win: costly when a ship was lost, close when the hull came home low, clean otherwise; each from its own pool
 //   E. the board: the next mission's level, its missions flown, next and later; the door and its hint
 //   F. no name is written in the code: src/walkinroom.js has no pilot's or ship's name in it
-//   H. the room as a picture with depth: the far wall holds the vanishing point, the window and the door; three pilots at three distances; the line a caption over the console; the page card at the top left
+//   H. the room as a picture with depth: the far wall holds the vanishing point, the window and the door; three pilots at three distances; the line a caption over the console; the page card a slim strip under the bar with every word and key
 //   G. the walk's scene (src/walkreadyroom.js): it opens the game's ready room over the host with the reaction, takes the keys while up, Space opens the door (not over an open page), the walk flies the mission chosen, the keys go back
 // Run: node tests/walkinroom.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
@@ -92,9 +92,11 @@ const lay = J(`(() => { const K = WROOMD, B = K.back, W = K.win, Dd = K.door; re
 check('the far wall holds the vanishing point, the window and the briefing door (the door stands on the floor)', lay.vpIn && lay.win && lay.door, JSON.stringify(lay));
 check('the pilots stand at three distances on the floor, nearest first, the nearest at the console', lay.feet.length === 3 && lay.feet[0] > lay.feet[1] && lay.feet[1] > lay.feet[2] && lay.feet[2] > lay.floor && lay.feet[0] > lay.fg);
 check('a point run out from the far wall moves away from the vanishing point (twice as far at t = 2)', lay.out.x === J('WROOMD.vp.x') + 2 * (J('WROOMD.back.x0') - J('WROOMD.vp.x')) && lay.out.y === J('WROOMD.vp.y') + 2 * (J('WROOMD.back.y1') - J('WROOMD.vp.y')));
-check('the line is a caption over the console, clear of the page card at the top left', lay.say <= lay.fg && J('WROOMD.say.x') - J('WROOMD.say.w') / 2 > 300);
+check('the line is a caption over the console, clear of the page card', lay.say <= lay.fg && J('WROOMD.say.x') - J('WROOMD.say.w') / 2 > 300);
 const card = room => J(`(() => { const P = campProgressNew(), m = scrHubModel(P, campHubNew(P, {}), { room: ${room} }), c = (m.kids || []).find(k => k && k.id === 'ready'); return c ? { at: c.at || null, top: c.top, w: c.w } : null; })()`);
-check('the room the walk opened moves the page card to the top left; any other room keeps it in the middle', card(true) && card(true).at && card(true).at.left && card(true).at.top && card(false) && !card(false).at && card(false).top === 20, JSON.stringify([card(true), card(false)]));
+check('the room the walk opened makes the page card a slim strip under the bar, edge to edge; any other room keeps it in the middle', card(true) && card(true).at && card(true).at.left && card(true).at.right && card(true).at.top && card(false) && !card(false).at && card(false).top === 20, JSON.stringify([card(true), card(false)]));
+const strip = J(`(() => { const P = campProgressNew(), H = campHubNew(P, {}), w = o => { const m = scrHubModel(P, H, o), c = m.kids.find(k => k && k.id === 'ready'), words = []; (function f(n) { if (!n) return; if (n.k === 'text') words.push(n.text); if (n.k === 'chip') words.push('#' + n.id); (n.kids || []).forEach(f); })(c); return { rows: c.kids.length, words }; }; return { room: w({ room: true }), hall: w({}) }; })()`);
+check('the strip is one row, and shows every word and key the full card does (the mission, its goal, Enter, the three rows)', strip.room.rows === 1 && strip.hall.words.every(x => strip.room.words.includes(x)) && strip.room.words.length === strip.hall.words.length, JSON.stringify(strip));
 
 console.log(failed ? `WALKIN ROOM FAIL: ${failed} of ${n}` : `WALKIN ROOM PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);
