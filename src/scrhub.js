@@ -27,12 +27,14 @@ function scrReadyModel(P, H, o) { // o: { chat: the exchange's lines (scrChatN),
   const items = ['board', 'refit', 'rank'].filter(k => scrHubRowIds(H).indexOf(k) >= 0).map(k => scrTileN([scrRowN([scrChipN(scrHubDigit(H, k)), scrTextN('t3', uiText('scr.hub.' + { board: 'missions', refit: 'refit', rank: 'rank' }[k])), note[k] ? scrTextN('sm', note[k]) : null, scrHubGhost(scrChipN('pick'), id !== k)])], { flat: true, fit: true, on: id === k, click: 'row:' + scrHubRowIds(H).indexOf(k) })); // fit: a chip is as wide as its words and never shrinks to run them over its border; the picked one carries its key (Enter) inside it, where it reads as what it opens (card space-game-screens-hub-polish: a lone Enter OPEN chip after Rank read as a fourth button)
   const lines = [scrGoalLine(t.level, t.i)];
   const bar = scrCardN('ready.bar', { bare: true, at: { left: '1.4em', right: '1.4em', top: '1.2em' }, gap: 0 }, [scrRowN([scrRowN([scrTextN('lab', o.station || ''), scrTextN('dim', '·'), scrTextN('lab', uiText('scr.hub.level', { n: nx.level, name: CAMP.levels[nx.level].name }))]), scrKeyWordN('close', uiText('scr.card.title'))], { just: 'sp', full: true })]);
-  const card = scrCardN('ready', o.room ? { w: 30, at: { left: '1.4em', top: '3.4em' }, gap: 0.8 } : { w: 40, top: 20, gap: 1 }, [ // o.room: the walk-in's room is a picture with depth (src/walkinroomdraw.js); the card moves to the top left so the room has the middle
-    scrRowN([scrColN([scrTextN('lab', tag, 'gold'), scrTextN('t1', b ? b.title : ''), lines[0] ? scrTextN('sm', lines[0]) : null], { gap: 0.2 }), scrColN([id === 'launch' ? scrKeyWordN('pick', uiText('scr.hub.briefing')) : scrKeyWordN('launch', uiText('scr.hub.briefing'))], { gap: 0.3, ctr: true })], { just: 'sp' }), // lit on the card: Enter opens its briefing (BRIEF 13 A1), so the one chip is Enter; with the light on a row below, L still does it
-    scrRuleN(),
-    scrRowN(items, { gap: 0.6, wrap: true }),
+  const brief = id === 'launch' ? scrKeyWordN('pick', uiText('scr.hub.briefing')) : scrKeyWordN('launch', uiText('scr.hub.briefing')); // lit on the card: Enter opens its briefing (BRIEF 13 A1), so the one chip is Enter; with the light on a row below, L still does it
+  const head = scrColN([scrTextN('lab', tag, 'gold'), scrTextN(o.room ? 't2' : 't1', b ? b.title : ''), lines[0] ? scrTextN('sm', lines[0]) : null], { gap: o.room ? 0.1 : 0.2 });
+  const card = o.room // the walk-in's room is a picture with depth (src/walkinroomdraw.js): the card is a slim strip under the bar, over the ceiling, on one line (the mission, its Enter, then the three rows), so the window, the door, the board and the pilots are clear (ORCH for Troy, 1 Dec 2026)
+    ? scrCardN('ready', { at: { left: '1.4em', right: '1.4em', top: '2.9em' }, gap: 0.5 }, [scrRowN([head, scrRowN([brief, scrRowN(items, { gap: 0.4 })], { gap: 1.2 })], { just: 'sp', full: true, wrap: true, gap: 1 })])
+    : scrCardN('ready', { w: 40, top: 20, gap: 1 }, [scrRowN([head, scrColN([brief], { gap: 0.3, ctr: true })], { just: 'sp' }), scrRuleN(), scrRowN(items, { gap: 0.6, wrap: true })]);
+  card.kids.push(...[
     scrChatN(o.chat), // the wing's exchange on arriving, for what happened last (src/campxchathooks.js chatxhReady, behind ?chatter=1)
-    o.oldNote ? scrTextN('sm', uiText('scr.hub.oldsave'), 'amber') : null, scrHubMsg(o)]);
+    o.oldNote ? scrTextN('sm', uiText('scr.hub.oldsave'), 'amber') : null, scrHubMsg(o)].filter(Boolean));
   const pilots = scrCardN('ready.pilots', { row: true, at: { left: '50%', bottom: '8%', transform: 'translateX(-50%)' }, gap: 1 }, scrPilotNames().map((n, i) => scrRingN(1, 'good', i + 1)).concat([scrColN([scrTextN('lab', uiText('scr.hub.pilots')), scrTextN('sm', scrPilotNames().join(', '))], { gap: 0.15 })]));
   return scrScreenN('ready', [bar, card, first || o.room ? null : pilots]); // o.room: the walk-in's room (src/walkinroomdraw.js) has the pilots standing in the hall, with their names
 }
