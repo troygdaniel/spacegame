@@ -1,4 +1,4 @@
-// smoke: the launch scene seen from the seat: its timeline, the skip, that it ends at rest (the flight starts at rest), the words and sounds, and the scene drawn on a stand-in (plain Node, no Chrome, nothing waits)
+// smoke: the launch scene seen from above (top-down): its timeline, the skip, that it ends at rest (the flight starts at rest), the words and sounds, and the scene drawn on a stand-in (plain Node, no Chrome, nothing waits)
 // Card space-game-walkin-launch (src/walklaunch.js the timeline, src/walklaunchdraw.js the scene; Troy, 1 Dec 2026: "i love how elite dangerous docks ships and undocks.. doesnt need to be as long, but love the effects").
 //   A  the table: the long form is about 12 s, the short about 5 s; every time inside it, in order; the words and the sounds exist
 //   B  the timeline: the canopy comes down, the lights run down the lane, the clamps let go, the craft gathers speed and slows to REST by the end (the flight starts at rest), the mouth goes by, the lines come and go
@@ -6,6 +6,7 @@
 //   D  the clock and the skip: it ends by itself, a skip fades it off in the skip time, once, never in the grace, never when over
 //   E  the hand-over: no cut: the flight is started UNDER the picture before the picture fades, once, with the walk-in flag; a warp level starts it after; the picture is gone at the end
 //   E2 the walk-in's registration: the spine's launch scene is this one (src/walklaunch.js): it hands the screen to WalkLaunch with the long or short form and the walk's target
+//   G  the top-down bay (src/walkbay.js): the craft is 52 px at the flight's zoom, on the middle line; the glide ends beyond the mouth
 //   F  the files: the pure half has no Phaser; no new words outside content; the sounds are the game's own
 // Run: node tests/walklaunch.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
@@ -41,7 +42,7 @@ console.log('B. the timeline');
   check('the distance only grows and the mouth is at the nose when it goes by (the eye is through it after)', J(`(() => { const p = walkLaunchPlan('long'); let last = -1, ok = true; for (let t = 0; t <= p.total; t += 0.05) { const d = walkLaunchDist(p, t); if (d < last - 1e-9) ok = false; last = d; } return ok; })()`) && Math.abs(f('long', L.mouthAt).mouth - (K.bay.near + 0.55)) < 0.01 && f('long', L.mouthAt + 0.5).mouth < K.bay.near && f('long', L.mouthAt - 1).mouth > 2);
   check('the flash of the open dark is at the mouth and nowhere else', f('long', L.mouthAt).flash > 0.4 && f('long', 2).flash === 0 && f('long', 11).flash === 0);
   check('a line is up between its times and none outside', f('long', 3.5).line === 0 && f('long', 3.5).lineAlpha > 0.9 && f('long', 0.5).line === -1 && f('long', 6.8).line === 1 && f('long', 10.2).line === 2);
-  check('the cockpit picture is all there until the fade and gone at the end (the flight shows through)', f('long', 5).fade === 1 && f('long', L.fade[0] - 0.01).fade === 1 && f('long', L.total).fade === 0 && f('long', (L.fade[0] + L.fade[1]) / 2).fade > 0.2 && f('long', (L.fade[0] + L.fade[1]) / 2).fade < 0.8);
+  check('the bay picture is all there until the fade and gone at the end (the flight shows through)', f('long', 5).fade === 1 && f('long', L.fade[0] - 0.01).fade === 1 && f('long', L.total).fade === 0 && f('long', (L.fade[0] + L.fade[1]) / 2).fade > 0.2 && f('long', (L.fade[0] + L.fade[1]) / 2).fade < 0.8);
   check('the flight is called for from its time (hand) and not before', f('long', L.handAt - 0.1).hand === false && f('long', L.handAt).hand === true);
   const S = K.forms.short;
   check('the short form: the canopy is shut from the first frame, it is over in 5 s, at rest at the end, the clamps go in the first second', f('short', 0).canopy === 1 && f('short', S.total).done === true && f('short', S.total).speed === 0 && f('short', S.clamp + 0.6).clamp === 1);
@@ -73,7 +74,7 @@ console.log('E. the scene on a stand-in');
     globalThis.sfx = n => log.sounds.push(n); globalThis.shipcompSay = t => log.said.push(t); globalThis.hyperHum = () => null; globalThis.hyperHumStop = () => {};
     const mk = (form, go) => { const s = Object.create(WalkLaunch.prototype); s.d = { form, go }; s.S = walkLaunchNew(form); s.under = wlUnder(go); s.handed = false; s.went = false; s.said = {}; s.cued = {}; s.hum = null; s.humOn = false; s.plan = s.S.plan;
       const noop = () => ({ setAlpha() { return this; }, setText() { return this; } }); s.words = noop(); s.tower = noop(); s.band = noop(); s.hint = noop();
-      const gfx = { clear() {}, setPosition() {}, fillStyle() {}, fillRect() {}, fillCircle() {}, lineStyle() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fillPath() {}, strokePath() {}, strokeCircle() {} };
+      const gfx = { clear() {}, setPosition() {}, fillStyle() {}, fillRect() {}, fillCircle() {}, fillTriangle() {}, lineStyle() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fillPath() {}, strokePath() {}, strokeCircle() {} };
       s.g = gfx; s.stars = [{ x: 1, y: 1, z: 5, w: 1, c: 0xffffff }];
       s.scene = { launch: (k, d) => log.launched.push([k, d]), bringToTop: () => { log.top++; }, start: (k, d) => log.started.push([k, d]), stop: () => { log.stopped++; } };
       return s; };
@@ -101,6 +102,21 @@ console.log('E2. the registration in the walk-in');
     sc.enter(w1, h); sc.enter(w2, h);
     return { stub: !!sc.stub, id: sc.id, calls, done: sc.done(w1, h) }; })()`);
   check('the walk\'s launch scene is the real one (not the stub) and hands the screen to WalkLaunch: the long form after a start or a win, the short form after a loss, with the walk\'s target (walkin: true) as the flight\'s data', r.id === 'launch' && !r.stub && r.calls.length === 2 && r.calls[0][0] === 'WalkLaunch' && r.calls[0][1].form === 'long' && r.calls[1][1].form === 'short' && r.calls[0][1].go.walkin === true && r.calls[1][1].go.replay === true && r.calls[1][1].go.techs.join() === 'shield', JSON.stringify(r));
+}
+
+console.log('G. the top-down bay: the flight\'s own scale at the end, the craft on the middle, the clamps swing clear, the lights come on from the pad');
+{
+  const r = J(`(() => {
+    const rec = []; const gf = { fillStyle() {}, lineStyle() {}, fillRect(x, y, w, h) { rec.push(['rect', x, y, w, h]); }, fillCircle() {}, fillTriangle() {}, strokeCircle() {}, beginPath() { this.pts = []; }, moveTo(x, y) { this.pts.push([x, y]); }, lineTo(x, y) { this.pts.push([x, y]); }, closePath() {}, fillPath() { rec.push(['poly', this.pts]); } };
+    const base = { camX: 400, zoom: 1, cx: 640, cy: 360, mouthX: 200, lit: 0, clamp: 0, beat: 0, alpha: 1, flash: 0, craftX: 400, speed: 0 };
+    walkBayCraft(gf, base); const poly = rec.filter(q => q[0] === 'poly')[0][1], xs = poly.map(p => p[0]), ys = poly.map(p => p[1]);
+    const plan = walkLaunchPlan('long'), end = walkLaunchFrame(plan, plan.total), z = (plan.glide.up[0] - 0.4);
+    const lane = lit => { rec.length = 0; walkBayDraw(gf, Object.assign({}, base, { camX: 0, craftX: 0, mouthX: 300, lit })); return rec.length; };
+    return { len: Math.max(...xs) - Math.min(...xs), mid: (Math.min(...ys) + Math.max(...ys)) / 2, nose: Math.max(...xs), endDist: end.dist * WALKLAUNCH.px, mouthX: walkLaunchDist(plan, plan.mouthAt) * WALKLAUNCH.px, dark: lane(0), lit: lane(500), clampOpen: (() => { rec.length = 0; walkBayDraw(gf, Object.assign({}, base, { camX: 0, craftX: 0, mouthX: 300, clamp: 1 })); return rec.length; })() };
+  })()`);
+  check('the craft is the flight\'s size (52 px) and on the screen\'s middle line at the flight\'s zoom', Math.abs(r.len - 52) < 1 && r.mid === 360 && r.nose === 640 + 26, JSON.stringify(r));
+  check('the glide ends beyond the mouth by more than the craft is long (the flight starts in open space, the bay behind)', r.endDist - r.mouthX > 100, JSON.stringify(r));
+  check('the lane draws the same shapes lit or dark (the lights are circles: no new rectangle)', r.dark === r.lit && r.clampOpen > 0, JSON.stringify(r));
 }
 
 console.log('F. the files');
