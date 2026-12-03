@@ -21,6 +21,22 @@ const CAMPSTATION = {
 };
 
 function campStationRadius() { return typeof orbStBakeOn === 'function' && orbStBakeOn() ? ORBSTBAKE.size / 2 * ORBSTBAKE.world / ORBSTBAKE.ppu * 0.55 : CAMPSTATION.world; } // world px: the station's radius for its docking ring (the 3D model's is its ring's and blocks' reach, a little over half the picture)
+// WHERE THE 3D STATION STANDS (card space-game-stations-are-the-3d-model; ORCH's photo of mission 1.1: "there is NO station anywhere at Luna"): a station stands beside a place that has a `base`, AND beside every outpost of the level (the Lunar Base is Luna, a
+// moon the level adds with no `base` field; Earth Orbital is Earth). It stands clear of the place's disc (the flat steel one sat on its planet), on the side away from where the cruiser starts when the place is the level's start (the slot, which faces
+// the lower right of the picture, then faces the cruiser as she leaves), else up and to the right as it always did. Picture only: docking is still measured from the place.
+//   campStationName(p, id, level)  the name of the station beside a place (its `base`, else the level's outpost name), or null     campStationAt(p, id, level)  { x, y }: the middle of its picture
+function campStationName(p, id, level) {
+  if (p && p.base) return String(p.base);
+  const L = typeof CAMP === 'object' && CAMP.levels ? CAMP.levels[level] : null, o = L && L.outposts ? L.outposts[id] : null;
+  return o && p && !p.hidden ? String(o.name || p.base || (p.name + ' outpost')) : null;
+}
+function campStationAt(p, id, level) {
+  const K = CAMPSTATION, L = typeof CAMP === 'object' && CAMP.levels ? CAMP.levels[level] : null;
+  if (!(typeof orbStBakeOn === 'function' && orbStBakeOn())) return { x: p.x + K.off.x, y: p.y + K.off.y }; // the flat steel look: where it always stood
+  let dx = K.off.x, dy = K.off.y; if (L && L.start === id && L.startAt && (L.startAt[0] || L.startAt[1])) { dx = -L.startAt[0]; dy = -L.startAt[1] - 40; } // away from the cruiser's start
+  const l = Math.hypot(dx, dy) || 1, d = Math.max(Math.hypot(K.off.x, K.off.y), (p.r || 60) + 110);
+  return { x: Math.round(p.x + dx / l * d), y: Math.round(p.y + dy / l * d) };
+}
 const campStationKind = p => (p && p.station === 'hex' ? 'hex' : 'ring');
 
 function campStationPaint(ctx, S, kind) {
@@ -52,7 +68,7 @@ function campDockMarks(C) {
   campOutposts(C.level).forEach(op => {
     const p = pl[op.id]; if (!op.market || !p || !p.base) return;
     if (p.far && Math.hypot(p.x - C.carrier.x, p.y - C.carrier.y) - (p.r || 60) >= CAMP.world.draw) return; // a far body is drawn only within CAMP.world.draw (Campaign.syncFar)
-    out.push({ id: op.id, x: p.x + K.off.x, y: p.y + K.off.y, r: campStationRadius() * K.dock.k });
+    const at = campStationAt(p, op.id, C.level); out.push({ id: op.id, x: at.x, y: at.y, r: campStationRadius() * K.dock.k });
   });
   return out;
 }
