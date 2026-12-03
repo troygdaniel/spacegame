@@ -20,9 +20,9 @@ walkRegister({
   },
   update(w, h, dt) {
     const st = w.st; if (!st) return;
-    const el = w.t, p = Math.min(1, el / WALKAPPR.glide), wall = Math.min(1, Math.max(0, (p - 0.9) / 0.1));
+    const el = w.t, p = Math.min(1, el / WALKAPPR.glide), wall = Math.min(1, Math.max(0, (p - 0.975) / 0.025)); // a hard cut from the window's light to the corridor (no slow cross-fade: it went to mud)
     titleApproachPaint(st.g, p, W, H);
-    st.wall.clear(); if (wall > 0) { st.wall.fillStyle(0x16202c, wall); st.wall.fillRect(-W, -H, W * 3, H * 3); st.wall.fillStyle(0x23374a, wall * 0.8); st.wall.fillRect(-W, H - 150, W * 3, H); } // the corridor's wall comes in the last tenth, over the window's light
+    st.wall.clear(); if (wall > 0) { st.wall.fillStyle(0x16202c, wall); st.wall.fillRect(-W, -H, W * 3, H * 3); st.wall.fillStyle(0x23374a, wall * 0.8); st.wall.fillRect(-W, H - 150, W * 3, H); } // the corridor's wall cuts in at the end, over the window's light
     st.door.clear();
     if (p >= 1) {
       const k = Math.min(1, (el - WALKAPPR.glide) / WALKAPPR.door), open = k * k * (3 - 2 * k);
