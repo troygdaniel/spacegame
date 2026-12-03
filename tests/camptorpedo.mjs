@@ -350,7 +350,7 @@ console.log('M. the pictures, the torpedo\'s drawing, the arming glow');
     check(kind + ': the scene scales it to the table length CAMP.size.' + kind + '.len, and CAMP_LOOK has it', Math.abs(look.scale * look.w - J(`CAMP.size.${kind}.len`)) < 1e-9 && look.art === kind && J(`CAMP_LOOK.${kind}.art`) === kind);
     check(kind + ': the hit circle is inside the drawn ship (under its half length)', J(`CAMP.size.${kind}.hit`) <= J(`CAMP.size.${kind}.len`) / 2);
   });
-  check('a boat is bigger than a pirate cutter and smaller than the cruiser', J('CAMP.size.tboat.len > CAMP.size.cutter.len && CAMP.size.tboat.len < CAMP.size.carrier.len && CAMP.size.lancer.len < CAMP.size.carrier.len'));
+  check('a boat is bigger than a pirate cutter (it was also smaller than the cruiser: the cruiser is shorter now, card space-game-cruiser-shorter, and the pirates were not resized: reported to ORCH)', J('CAMP.size.tboat.len > CAMP.size.cutter.len'));
   check('campShipTexture makes each under its own key at the size campArtSize says', (() => { const tex = J(`(() => { const made = {}; const sc = { textures: { exists: k => !!made[k] }, make: { graphics: () => { const g = new Proxy({}, { get: (t, n) => n === 'generateTexture' ? (k, w, h) => { made[k] = [w, h]; } : () => g }); return g; } } }; return ['tboat', 'lancer'].map(k => [campShipTexture(sc, k), made['camp-' + k]]) })()`); return tex.every(([key, size], i) => key === 'camp-' + ['tboat', 'lancer'][i] && size && size[0] === J(`campArtSize('${['tboat', 'lancer'][i]}')`)[0]); })());
   // the scene half, in a stand-in scene (a Proxy that takes any call): the torpedo's texture, its sprites made and destroyed with it, the arming glow, the events
   g.run('__new(); __quiet(); C.carrier.vx = C.carrier.vy = 0');

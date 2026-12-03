@@ -51,17 +51,17 @@ errors = errors.concat(await run('?look3d=1', async ({ t, j, key, down, up, shot
   check('the cruiser and the three pilots have a canvas texture of their own, shown by their sprites, and none is tinted', a.mine.filter(m => /^l3d-/.test(m[1])).length === 4 && a.mine.every(m => m[2]) && a.canvases === 4, JSON.stringify(a.mine));
   check('the enemies have none: their pictures are the flat look\'s (look-...)', a.others.length > 0 && a.others.every(k => k === 'look' || k === 'ship' || !/^l3d/.test(k)), JSON.stringify(a.others.slice(0, 5)));
   const hit = await j(`(() => { const C = ${S}.camp; return { carrier: C.carrier.r, fighter: C.ships.find(u => u.kind === 'fighter').r, size: [CAMP.size.carrier.hit, CAMP.size.fighter.hit] }; })()`);
-  check('the hit circles are the sim\'s own (the cruiser 25, a pilot 6)', hit.carrier === hit.size[0] && hit.fighter === hit.size[1], JSON.stringify(hit));
+  check('the hit circles are the sim\'s own (the cruiser 8, a pilot 6)', hit.carrier === hit.size[0] && hit.fighter === hit.size[1], JSON.stringify(hit));
   const ml = await j(`(() => { const s = ${S}, C = s.camp, f = C.ships.find(u => u.kind === 'fighter'); return { fighter: slookMarkLen(s, f), carrier: slookMarkLen(s, C.carrier), k: [s.sp[f.id]._k || 1, s.sp[C.carrier.id]._k || 1] }; })()`);
-  check('the rings and arcs are sized by the hull, not by the canvas: a pilot 28 px and the cruiser 104 px long (the flat look\'s own: length plus its margin) times the far view\'s factor', Math.abs(ml.fighter - 28 * ml.k[0]) < 0.5 && Math.abs(ml.carrier - 104 * ml.k[1]) < 0.5, JSON.stringify(ml));
+  check('the rings and arcs are sized by the hull, not by the canvas: a pilot 28 px and the cruiser 38 px long (32 and the flat look\'s margin 6; card space-game-cruiser-shorter) times the far view\'s factor', Math.abs(ml.fighter - 28 * ml.k[0]) < 0.5 && Math.abs(ml.carrier - 38 * ml.k[1]) < 0.5, JSON.stringify(ml));
   console.log('A2 the least size on the screen');
   const sz = async w => { await t.ev(`(() => { CAMZOOM.want = ${w}; return 1; })()`); await t.run(1600); return j(`(() => { const s = ${S}, C = s.camp, f = C.ships.find(u => u.kind === 'fighter'), z = s.cameras.main.zoom; return { zoom: z, fighter: CAMP.size.fighter.len * (s.sp[f.id]._k || 1) * z, carrier: CAMP.size.carrier.len * (s.sp[C.carrier.id]._k || 1) * z, kf: s.sp[f.id]._k, kc: s.sp[C.carrier.id]._k, hit: [C.carrier.r, f.r], fz: s.sp[C.carrier.id]._fz === true }; })()`); };
   const z1 = await sz(1), z2 = await sz(0.4), z3 = await sz(1.6);
   await shot('look3d-7-min-size-zoom-' + z2.zoom.toFixed(2));
   const zFar = await sz(0.1); await shot('look3d-8-min-size-zoom-' + zFar.zoom.toFixed(2));
-  check('zoomed out (' + z2.zoom.toFixed(2) + ' and ' + zFar.zoom.toFixed(2) + ') a pilot is 40 px long on the screen and the cruiser 110 px', [z2, zFar].every(z => Math.abs(z.fighter - 40) < 0.5 && Math.abs(z.carrier - 110) < 0.5), JSON.stringify([z2, zFar]));
-  check('at the closest zoom (' + z3.zoom.toFixed(2) + ') the cruiser is her true size (98 x zoom, factor 1) and a pilot is at least 40', z3.kc === 1 && z3.fighter >= 39.5, JSON.stringify(z3));
-  check('the hit circles do not move with the picture (the cruiser 25, a pilot 6, at every zoom), and the far view\'s signal shapes do not take his ships', [z1, z2, z3, zFar].every(z => z.hit[0] === 25 && z.hit[1] === 6), JSON.stringify([z1.hit, zFar.hit, zFar.fz]));
+  check('zoomed out (' + z2.zoom.toFixed(2) + ' and ' + zFar.zoom.toFixed(2) + ') a pilot is 40 px long on the screen and the cruiser 56 px', [z2, zFar].every(z => Math.abs(z.fighter - 40) < 0.5 && Math.abs(z.carrier - 56) < 0.5), JSON.stringify([z2, zFar]));
+  check('at the closest zoom (' + z3.zoom.toFixed(2) + ') the cruiser is within 10 percent of her true size (32 x zoom: her least size is 56 px, so at 1.6 the factor is 1.09) and a pilot is at least 40', z3.kc >= 1 && z3.kc < 1.1 && z3.fighter >= 39.5, JSON.stringify(z3));
+  check('the hit circles do not move with the picture (the cruiser 8, a pilot 6, at every zoom), and the far view\'s signal shapes do not take his ships', [z1, z2, z3, zFar].every(z => z.hit[0] === 8 && z.hit[1] === 6), JSON.stringify([z1.hit, zFar.hit, zFar.fz]));
   await t.ev(`(() => { CAMZOOM.want = 1; return 1; })()`); await t.run(1200);
   await shot('look3d-1-commander');
   console.log('B  ten seconds of flight');
@@ -93,7 +93,7 @@ errors = errors.concat(await run('?look3d=1', async ({ t, j, key, down, up, shot
   await t.ev(`(() => { const C = ${S}.camp; window.__born = []; const s = ${S}; campOrder(C, 'launch', null, 'test'); return 1; })()`);
   const lau = []; for (let i = 0; i < 14; i++) { await t.run(150); lau.push(await j(`(() => { const s = ${S}, C = s.camp, c = C.carrier, f = C.ships.filter(u => u.kind === 'fighter' && u.hp > 0).sort((a, b) => a.id < b.id ? -1 : 1)[0]; if (!f) return null; const cs = Math.cos(c.rot), sn = Math.sin(c.rot), dx = f.x - c.x, dy = f.y - c.y, sp = s.sp[f.id]; return { id: f.id, lx: Math.round(dx * cs + dy * sn), ly: Math.round(-dx * sn + dy * cs), scale: Math.round(sp.scaleX * 1e4) / 1e4, k: sp._k || 1 }; })()`)); if (i === 3) await shot('look3d-6-launching'); }
   const first = lau.find(x => x);
-  check('a launched pilot appears at the third berth, ahead of her middle on the centre line (about 11 px ahead, 0 to the side), and is first drawn small (about 0.38 of its flying size)', !!first && first.lx >= 8 && first.lx <= 40 && Math.abs(first.ly) <= 3 && first.scale < 0.25 * 0.6, JSON.stringify(first));
+  check('a launched pilot appears at the third berth, ahead of her middle on the centre line (about 3.5 px ahead, 0 to the side), and is first drawn small (about 0.38 of its flying size)', !!first && first.lx >= 2 && first.lx <= 14 && Math.abs(first.ly) <= 3 && first.scale < 0.25 * 0.6, JSON.stringify(first));
   const sc2 = lau.filter(x => x && x.id === first.id).map(x => x.scale);
   const lastK = (lau.filter(x => x).pop() || {}).k || 1;
   check('and it grows as it climbs (the sprite\'s scale rises and ends at 1/4 times the least-size factor: its own size)', sc2.length >= 5 && sc2[sc2.length - 1] > sc2[0] * 1.8 && Math.abs(sc2[sc2.length - 1] - 0.25 * lastK) < 0.01, JSON.stringify([sc2, lastK]));
