@@ -14,7 +14,8 @@
 const WALKLAUNCH = {
   grace: 0.4,                          // s: a key that began the scene may still be down: no skip in the first of it
   shakeAt: 0.7,                        // s: the thud of the clamps shakes the picture for this long
-  decalTheta: 1.15,                    // rad: from this height angle the ship is the game's own picture of it, laid flat (src/walkslotpaint.js wslShipDecal); and the flight's world (its bodies, its wing) comes up under the picture
+  decalTheta: 0.8,                     // rad: from this height angle every ship is the game's own picture of it, laid flat in its plane (src/walkslotpaint.js wslSheet): the cruiser and the wing, where the flight puts them; the flight's sim runs from here (the wing fans out of the cruiser as the camera comes over)
+  groundTheta: 1.15,                   // rad: from this height angle the flight's own ground (its sky, its places, its marker) comes up under the picture
   fadeWords: 0.35,                     // s: a line of words fades in and out in this long (the words, not the ship)
   bay: { back: -17.6, slot: -7.2, half: 0.85, h: 1.05 }, // L: the bay's rear wall, the slot's wall, the half width and the height (the pad stands at -15, so it is 8 L from the pad to the slot)
   cam: { theta: 0.3, slotTheta: 0.2, dist: 2.1, ahead: 0.55, up: 0.06, push: 0.35, lag: 0 }, // the camera behind the ship: its height angle (rad), its distance from what it looks at (L), where it looks (L ahead of the ship's middle, L above the floor), how far it pushes in over the first of the bay (then it chases at that distance, through the slot and out), how far it falls back at speed (none: a chase camera keeps its distance)
@@ -61,8 +62,8 @@ function walkLaunchPlan(form) {
   const [a, b] = F.glide.up, [c, d] = F.glide.down;
   plan.V = -F.pad / ((b - a) / 2 + (c - b) + (d - c) / 2);     // the top speed (L a second) that ends the glide at rest exactly at x 0
   plan.slotAt = (function () { const S = WALKLAUNCH.bay.slot - F.pad; let lo = 0, hi = F.total; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (walkLaunchDist(plan, m) < S) lo = m; else hi = m; } return hi; })(); // the moment the ship's middle is at the slot's wall
-  plan.reveal = [1e9, 1e9 + 1]; let t1 = plan.total; for (let t = plan.lift[0]; t <= plan.total; t += 0.02) if (walkLaunchFrame(plan, t).cam.theta >= WALKLAUNCH.decalTheta) { t1 = t; break; } // the flight's own world comes up under the picture from the moment the camera is overhead enough for the game's own picture of the ship (the sheet), over 0.9 s: its bodies, its wing in formation, its marker
-  plan.reveal = [t1, Math.min(plan.total, t1 + 0.9)];
+  plan.reveal = [1e9, 1e9 + 1]; plan.runAt = 1e9; let t0 = plan.total, t1 = plan.total; for (let t = plan.lift[0]; t <= plan.total; t += 0.02) { const th = walkLaunchFrame(plan, t).cam.theta; if (t0 === plan.total && th >= WALKLAUNCH.decalTheta) t0 = t; if (th >= WALKLAUNCH.groundTheta) { t1 = t; break; } }
+  plan.runAt = t0; plan.reveal = [t1, Math.min(plan.total, t1 + 0.9)]; // the flight runs (and its ships are drawn as sheets) from t0; its ground comes up under the picture from t1
   return plan;
 }
 
@@ -99,7 +100,7 @@ function walkLaunchFrame(plan, t, skippedAt) {
   plan.lines.forEach((l, i) => { if (t >= l.at && t < l.at + l.hold + W.fadeWords) { line = i; lineAlpha = Math.min(walkSS(l.at, l.at + W.fadeWords, t), 1 - walkSS(l.at + l.hold, l.at + l.hold + W.fadeWords, t)); } });
   if (skipped) { line = -1; lineAlpha = 0; }
   const done = t >= plan.total || skipped;
-  return { t, form: plan.form, x, z, dist, speed, v: speed * plan.V, thrust, clamp, rise, wake, cam, lift: e, reveal, run: t >= plan.reveal[0], flash, shake: thump, line, lineAlpha, hand: t >= plan.handAt || skipped, skipped, done, inside: x < B.slot + 1.4 };
+  return { t, form: plan.form, x, z, dist, speed, v: speed * plan.V, thrust, clamp, rise, wake, cam, lift: e, reveal, run: t >= plan.runAt, flash, shake: thump, line, lineAlpha, hand: t >= plan.handAt || skipped, skipped, done, inside: x < B.slot + 1.4 };
 }
 
 const walkLaunchNew = form => ({ plan: walkLaunchPlan(form), t: 0, skippedAt: null, done: false });
