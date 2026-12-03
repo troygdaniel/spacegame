@@ -132,7 +132,7 @@ function campMomentsKill(s, e) {
   const C = s.camp, K = CAMPMOM.kill, k = campMomentsKillAcquire(s, S); if (!k) return true;
   const burst = e.kind === 'torpedo', side = campMomentsSide(e), col = burst ? campMomentsFireColor('own') : campMomentsColor(side), still = campMomentsStill(), sp = s.sp && s.sp[e.id], z = campMomentsUnit(s); // (a torpedo shot down: the small mint burst, the save is yours to see)
   k.born = campMomentsNow(s); k.x = e.x; k.y = e.y; k.unit = z; k.still = still; k.spec = burst ? CAMPMOM.burst : K; S.kills.push(k);
-  const key = sp && sp.texture && sp.texture.key && s.textures.exists(sp.texture.key) ? sp.texture.key : K.keys.disc;
+  const key = sp && sp._l3 !== true && sp.texture && sp.texture.key && s.textures.exists(sp.texture.key) ? sp.texture.key : K.keys.disc; // (a ship in the 3D look is a canvas the look's sweep GIVES BACK the frame its ship is gone: a white frame that wore it was drawn with no texture and threw 'glTexture of null' on every frame, 2 Dec 2026: it is a disc then)
   k.hasPic = key !== K.keys.disc; k.flash.setTexture(key); // the white frame: the ship's own picture filled white; a ship with none is a disc
   if (k.hasPic && typeof k.flash.setTintFill === 'function') k.flash.setTintFill(CAMPMOM.colors.white); else k.flash.setTint(CAMPMOM.colors.white);
   if (sp && k.hasPic) { k.flash.setPosition(sp.x, sp.y).setRotation(sp.rotation).setScale(sp.scaleX, sp.scaleY); } else k.flash.setPosition(e.x, e.y).setRotation(0).setScale(z * 0.9);
