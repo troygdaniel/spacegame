@@ -431,8 +431,9 @@ class Campaign extends Phaser.Scene {
     const C = this.camp; if (!C || this.mode !== 'play' || this.mp || this.leaving || typeof campClickAct !== 'function') return false;
     if (typeof campPanelOpen === 'function' && campPanelOpen(this.pn)) return false; // a list is open: the keys are its, and a click does not reach under it
     if (typeof campPanelHeld === 'function' && campPanelHeld(this.pn, (this.time && this.time.now) || 0)) return false; // a card has just closed: the click that closed it does nothing in the flight view (campPanelHold)
-    const cam = this.cameras.main, w = campClickWorld(cam, px, py), r = campClickAct(this.pn, C, campClickHit(C, w.x, w.y, cam.zoom), button, (this.time && this.time.now) || 0);
+    const cam = this.cameras.main, w = campClickWorld(cam, px, py), hit = campClickHit(C, w.x, w.y, cam.zoom), r = campClickAct(this.pn, C, hit, button, (this.time && this.time.now) || 0);
     if (r.ran) toast(this, r.say, r.ok ? '#9fe9ff' : '#ffb454'); // the order's answer, as the key's toast
+    if (!r.used && !hit && button === 'left' && typeof campWpClick === 'function') { const k = campWpClick(C, w.x, w.y, cam.zoom); if (k) { toast(this, uiText(k === 'wp' ? 'camp.nav.wp.set' : 'camp.nav.wp.place'), '#ffd37a'); return true; } } // a click on nothing: the waypoint flag (src/campwaypoint.js); on a planet or an outpost: that place is held
     return !!r.used;
   }
 
@@ -485,6 +486,7 @@ class Campaign extends Phaser.Scene {
     if (typeof fillSync === 'function') fillSync(this); // the flight takes the window's shape while its switch is on (src/fillwindow.js): it asks every frame, and the window is given back by itself when no scene asks any more (a scene of the Long Haul)
     spaceBackdropTick(this);
     if (typeof campWorldBackTick === 'function') campWorldBackTick(this, time); // the stars fade as the view zooms out (src/campworldback.js, switch CAMP.flags.starsfade)
+    if (typeof campWpDraw === 'function') campWpDraw(this); // the waypoint flag (src/campwaypoint.js)
     if (typeof campFocusFrame === 'function') campFocusFrame(this, dt); // the camera on the ship that is watched, the label, the cruiser's arrow (src/campfocus.js)
     if (typeof campDragFrame === 'function') campDragFrame(this, dt, campDragFlying(this)); // the view dragged off the cruiser: the way back (a flying key held, the battle over), and its mark
     if (typeof campTuneMark === 'function') campTuneMark(this); // the TUNED mark, while any override is on (src/camptunedraw.js)

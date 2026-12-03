@@ -121,7 +121,7 @@ const campMapWholeZ = (base, whole) => whole && whole.s > 0 && base && base.s > 
 const campMapZMin = (base, whole, floor) => Math.min(floor == null ? 1 : floor, campMapWholeZ(base, whole));
 const campMapPoint = (fit, frame, x, y) => ({ x: frame.x + frame.w / 2 + (x - fit.cx) * fit.s, y: frame.y + frame.h / 2 + (y - fit.cy) * fit.s });
 
-const CAMPMAP_RANK = { lane: 0, place: 0, objective: 0, gate: 1, relic: 1, anomaly: 2, cache: 2, scan: 2, rock: 2, pickup: 2, tower: 3, convoy: 4, patrol: 4, miner: 4, pirate: 5, alien: 5, scout: 5, scout: 5, tboat: 5, wing: 6, rival: 7, mother: 7, torpedo: 7, carrier: 8 }; // drawn in this order: the carrier on top
+const CAMPMAP_RANK = { wp: 2, lane: 0, place: 0, objective: 0, gate: 1, relic: 1, anomaly: 2, cache: 2, scan: 2, rock: 2, pickup: 2, tower: 3, convoy: 4, patrol: 4, miner: 4, pirate: 5, alien: 5, scout: 5, scout: 5, tboat: 5, wing: 6, rival: 7, mother: 7, torpedo: 7, carrier: 8 }; // drawn in this order: the carrier on top
 function campMapMarks(C, whole, rings) { // whole: the far places too (the whole system); else only the level's own area; rings: the squads in focus (src/campwing.js campSquadsShown), whose fighters' marks carry the squad
   const L = (C.L || CAMP.levels[C.level]), pl = campPlaces(C.level), c = CAMPMAP.color, out = [];
   Object.keys(pl).forEach(id => { const p = pl[id]; if (p.hidden || (p.far && !whole && !campMapUsed(L, id))) return; out.push({ type: 'place', id, x: p.x, y: p.y, r: p.r || 60, name: String(p.name) + (p.base ? ' / ' + p.base : ''), color: p.kind === 'star' ? c.star : id === 'earth' ? c.earth : c.place, outpost: !!(L && L.outposts && L.outposts[id]) }); }); // outpost: a friendly station (the map draws a mark on it)
@@ -147,6 +147,7 @@ function campMapMarks(C, whole, rings) { // whole: the far places too (the whole
   });
   if (typeof campScoutReveals === 'function') campScoutReveals(C).forEach(r => out.push({ type: 'scout', x: r.x, y: r.y, n: r.n, color: c.alien })); // a wave a fighter has revealed (card space-game-fighter-job-31, src/campscout.js): where it will come from and how many, dimmed, until it is real
   (C.torpedoes || []).forEach(t => { if (!t.dead) out.push({ type: 'torpedo', id: t.id, x: t.x, y: t.y, rot: t.rot, color: c.torpedo }); }); // a torpedo in flight: a bright mark, the one thing to look for
+  if (C.wp && typeof campWpOn === 'function' && campWpOn()) out.push({ type: 'wp', x: C.wp.x, y: C.wp.y, color: 0xffd37a }); // the waypoint flag (src/campwaypoint.js)
   return out.sort((a, b) => CAMPMAP_RANK[a.type] - CAMPMAP_RANK[b.type]);
 }
 
