@@ -49,6 +49,8 @@ g.run(`window.F = campFxNew(); step(0, {}, 0);`); let slow = 0; for (let k = 1; 
 check('a slow turn (under 0.3 rad/s) shows nothing', slow === 0);
 g.run(`window.F = campFxNew(); step(0, { brake: true }, 0);`); let braked = 0; for (let k = 1; k < 20; k++) braked += J(`step(0, { brake: true }, ${k * 16.7})`);
 check('braking at speed makes two jets forward, one off each side of the nose, going forward faster than the ship; no jets while nearly stopped', braked >= 6 && J('F.puffs.every(p => p.x > 40)') && J('F.puffs[0].vx') > 200 && (g.run('window.F = campFxNew(); U.vx = 10; step(0, { brake: true }, 0); step(0, { brake: true }, 100);'), J('F.puffs.length') === 0));
+g.run(`window.F = campFxNew(); window.U.vx = 200;`); let noJets = 0; for (let k = 0; k < 20; k++) noJets += J(`campFxEmitPuffs(F, U, { brake: true }, 100, ${k * 16.7}, 16.7, 1, undefined, false, true)`);
+check('the cruiser shows no forward braking jets: with noBrake set the brake at speed makes no puff', noJets === 0 && J('F.puffs.length') === 0);
 g.run(`U.vx = 200; window.F = campFxNew(); step(0, {}, 0);`); let smoke0 = 0, smokeL = 0, smokeH = 0;
 for (let k = 1; k < 300; k++) { smoke0 += J(`step(0, {}, ${k * 16.7}, 1000)`); }
 g.run(`window.F = campFxNew(); step(0, {}, 0, 500);`); for (let k = 1; k < 300; k++) smokeL += J(`step(0, {}, ${k * 16.7}, 500)`);
