@@ -120,6 +120,9 @@ function look3dBox(kind) {
   return { x0: -1.95, x1: 0.62, y0: -1.0, y1: 1.0 };                          // a fighter's at full thrust ends about 1.4 hulls astern and bends nearly one hull to the side in a hard turn
 }
 function look3dBakeL(kind) { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[kind] : null; const len = t && t.len > 0 ? t.len : kind === 'carrier' ? 98 : 22; return Math.round((typeof campSizeBaseLen === 'function' ? campSizeBaseLen(kind, len) : len) * (L3D.bake[kind] || 3)); } // (a bake keeps the length of 2 Dec: the live sizes, src/campsizes.js, draw the same texture larger)
+// the share a kind's picture is drawn larger than its bake: the live length (CAMP.size, src/campsizes.js) over the 2 Dec length it was baked from. 1 when the sizes are the 2 Dec ones
+// (card space-game-fighters-as-big-as-enemies: the 3D picture was always drawn at the 2 Dec hull, 22 and 32 px, whatever the live size: Troy's fighters stayed small against the enemies)
+function look3dLiveK(kind) { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[kind] : null; if (!(t && t.len > 0)) return 1; const b = typeof campSizeBaseLen === 'function' ? campSizeBaseLen(kind, t.len) : t.len; return b > 0 ? t.len / b : 1; }
 function look3dSize(kind, bakeL) {
   const L = bakeL > 0 ? bakeL : look3dBakeL(kind), b = look3dBox(kind);
   return { w: Math.ceil((b.x1 - b.x0) * L), h: Math.ceil((b.y1 - b.y0) * L), px: -b.x0 * L, py: -b.y0 * L, L };
