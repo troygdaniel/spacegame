@@ -40,6 +40,16 @@ const WALKLAUNCH = {
       handAt: 0.3,
       hum: 0.1,
       cues: [{ at: 0.2, sfx: 'cruiseOn' }]
+    },
+    dockout: {                         // a mid-mission UNDOCK (src/dockfly.js, card space-game-dock-undock-short-scenes): 3 s from just inside the slot to the flight's own frame; the world is held under it, so there is no flight to hand over and no words
+      total: 3.0, pad: -9.0, rise: 0,
+      clamp: null,
+      lines: [],
+      glide: { up: [0.0, 0.7], down: [1.9, 2.9] },
+      lift: [0.8, 3.0],
+      handAt: 0,
+      hum: 99,
+      cues: [{ at: 0.1, sfx: 'cruiseOn' }]
     }
   }
 };
@@ -58,7 +68,7 @@ function walkLaunchDist(plan, t) {
 }
 
 function walkLaunchPlan(form) {
-  const F = WALKLAUNCH.forms[form === 'short' ? 'short' : 'long'], plan = Object.assign({ form: form === 'short' ? 'short' : 'long' }, F);
+  const nm = form === 'short' || form === 'dockout' ? form : 'long', F = WALKLAUNCH.forms[nm], plan = Object.assign({ form: nm }, F);
   const [a, b] = F.glide.up, [c, d] = F.glide.down;
   plan.V = -F.pad / ((b - a) / 2 + (c - b) + (d - c) / 2);     // the top speed (L a second) that ends the glide at rest exactly at x 0
   plan.slotAt = (function () { const S = WALKLAUNCH.bay.slot - F.pad; let lo = 0, hi = F.total; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (walkLaunchDist(plan, m) < S) lo = m; else hi = m; } return hi; })(); // the moment the ship's middle is at the slot's wall
