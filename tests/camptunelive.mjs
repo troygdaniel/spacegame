@@ -20,6 +20,7 @@ const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   
 const g = nodeGame({ store: new Map() });
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 g.run('CAMP.bay.startOut = false;');
+g.run('CAMPZOOM.view.startShipPx = 0; // this suite is about the six-press start (0.335): the fallback the table keeps (card space-game-start-zoomed-in made the shipped start the cruiser 80 px long)');
 
 // the stand-in page: elements with a class, a text, children, listeners, and the few properties a slider has
 g.run(`
@@ -44,7 +45,7 @@ g.run('campTuneResetAll(); __mkdoc(); window.S = __sc(); window.__ok = campTuneL
 check('it opens in a flight (a page and a scene with a battle), and not twice', J('__ok') === true && J('campTuneLiveOpen(S)') === false && J('campTuneLiveIsOpen(S)') === true && J('__by("ct-live").length') === 1);
 const rows = J('__by("ct-r").map(r => ({ n: r.children[0].children[0].textContent, v: r.children[0].children[1].textContent, t: r.children[1].type, min: r.children[1].min, max: r.children[1].max, step: r.children[1].step, val: r.children[1].value, d: r.children[2].textContent, cls: r.className }))');
 check('five rows: Cruiser top speed, Cruiser thrust, Cruiser turn rate, Boost top speed, Start zoom', rows.map(r => r.n).join() === 'Cruiser top speed,Cruiser thrust,Cruiser turn rate,Boost top speed,Start zoom', rows.map(r => r.n).join());
-check('each is a real slider (type range) from its row\'s own range and step', rows.every(r => r.t === 'range') && rows[0].min === '60' && rows[0].max === '600' && rows[0].step === '10' && rows[1].min === '170' && rows[1].max === '900' && rows[2].max === '4' && rows[3].min === '210' && rows[3].max === '1000' && rows[4].min === '0.2' && rows[4].max === '1' && rows[4].step === '0.005', JSON.stringify(rows));
+check('each is a real slider (type range) from its row\'s own range and step', rows.every(r => r.t === 'range') && rows[0].min === '60' && rows[0].max === '600' && rows[0].step === '10' && rows[1].min === '170' && rows[1].max === '900' && rows[2].max === '4' && rows[3].min === '210' && rows[3].max === '1000' && rows[4].min === '0.2' && rows[4].max === '4' && rows[4].step === '0.005', JSON.stringify(rows));
 check('each shows its value and today\'s default: 210 px/s, 340, 2.2 rad/s, 330 px/s, 0.335', rows.map(r => r.v).join() === '210 px/s,340 px/s a second,2.2 rad/s,330 px/s,0.335 x' && rows.map(r => r.d).join() === 'default 210 px/s,default 340 px/s a second,default 2.2 rad/s,default 330 px/s,default 0.335 x', rows.map(r => r.v + '|' + r.d).join('  '));
 check('the five numbers are written out as text under them (so they can be read back)', J('S.tl.line.textContent') === 'Top speed 210 px/s · Thrust 340 · Turn 2.2 rad/s · Boost 330 px/s · Start zoom 0.335' && J('__by("ct-l").length') === 1, J('S.tl.line.textContent'));
 check('a Reset button and a Close button, with their words', J('__by("ct-b").map(b => b.textContent).join()') === 'Reset to defaults,Close' && J('__by("ct-h")[0].textContent') === 'Cruiser feel, live');

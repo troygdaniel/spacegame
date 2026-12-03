@@ -18,6 +18,7 @@ let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
 const store = new Map(), g = nodeGame({ store });
 g.run('CAMP.bay.startOut = false; // this suite\'s set-up is the old start: the pilots begin in the bay (the game starts them out beside the cruiser: card space-game-keys-orders; tests/campkeysorders.mjs has the new start)');
+g.run('CAMPZOOM.view.startShipPx = 0; // this suite is about the six-press start (0.335): the fallback the table keeps (card space-game-start-zoomed-in made the shipped start the cruiser 80 px long)');
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const CAMP0 = g.run('JSON.stringify([CAMP])'); // the tables as shipped, to prove nothing moves
 
@@ -184,7 +185,7 @@ g.run('campTuneResetAll(); window.__top = () => { const c = __C.carrier; return 
 const FEEL0 = g.run('JSON.stringify([CAMP.carrier, CAMP.boost, CAMPZOOM.view])'); // (the tables the five rows touch, as shipped: a whole-CAMP compare would see campNew fill a place in)
 const feel = J('campTuneFeelRows().map(r => ({ id: r.id, group: r.group, when: r.when, min: r.min, max: r.max, step: r.step, derive: r.derive || "", d: campTuneDefault(r.id) }))');
 check('the cruiser\'s feel is the first group, with five rows in order: top speed, thrust, turn, the boost\'s top speed, the start zoom; every one is felt at once', J('CAMP_TUNE.groups[0]') === 'feel' && feel.map(r => r.id).join() === 'cruiserspeed,cruiseraccel,cruiserturn,boostspeed,startview' && feel.every(r => r.when === 'now'), JSON.stringify(feel.map(r => r.id + ':' + r.when)));
-check('the ranges are Troy\'s: top speed to 600, thrust 170 to 900, turn to 4, the boost to 1000 from 210, the start zoom 0.2 to 1', feel[0].max === 600 && feel[1].min === 170 && feel[1].max === 900 && feel[2].max === 4 && feel[3].min === 210 && feel[3].max === 1000 && feel[4].min === 0.2 && feel[4].max === 1);
+check('the ranges are Troy\'s: top speed to 600, thrust 170 to 900, turn to 4, the boost to 1000 from 210, the start zoom 0.2 to 4 (it was 1 until the start was the cruiser 80 px long: 2.5)', feel[0].max === 600 && feel[1].min === 170 && feel[1].max === 900 && feel[2].max === 4 && feel[3].min === 210 && feel[3].max === 1000 && feel[4].min === 0.2 && feel[4].max === 4);
 check('the defaults are today\'s: 210, 340, 2.2, the boost 210 x 1.57 (about 330) and the start zoom six presses of minus (0.335); the shipped tables hold what they held', feel[0].d === 210 && feel[1].d === 340 && feel[2].d === 2.2 && Math.abs(feel[3].d - 329.7) < 0.01 && Math.abs(feel[4].d - 0.3349) < 0.001 && J('CAMP.boost.speed') === 1.57 && J('CAMPZOOM.view.startOver') === 0 && J('CAMPZOOM.view.startPresses') === 6);
 check('the five numbers are shown as text, with the defaults: one line, nothing else in it', g.run('campTuneFeelText()') === 'Top speed 210 px/s · Thrust 340 · Turn 2.2 rad/s · Boost 330 px/s · Start zoom 0.335', g.run('campTuneFeelText()'));
 // a flight in hand: the same cruiser, the numbers changed under it, felt at once (no new mission)
