@@ -29,6 +29,7 @@ const run = async (addr, body) => {
   const shot = async name => { for (let i = 0; i < 2; i++) { const r = await t.send('Page.captureScreenshot', { format: 'png' }, { retry: true }); if (i) writeFileSync(join(OUT, name + '.png'), Buffer.from(r.data, 'base64')); } };
   try {
     await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.clock(); await t.run(900);
+    await t.ev('(campSizeAll(22, 27.5, 32), 1)'); // this suite pins the 2 Dec sizes (live sizes, cards space-game-ship-sizes-live-tuning and space-game-fighters-as-big-as-enemies)
     const done = { score: 2000, bonuses: ['swift'], t: 100, hull: 800, lost: 0, tries: 1 };
     await t.ev(`localStorage.setItem('longhaul.campaign', ${JSON.stringify(JSON.stringify({ level: 2, mission: 0, techs: ['shield'], ore: 60, bonus: { fighters: 0, escorts: 0 }, results: { '1.1': done, '1.2': done, '1.3': done } }))})`);
     await key('KeyK'); await settle(`game.scene.isActive('CampHub') && game.scene.getScene('CampHub').player`); await t.run(900);

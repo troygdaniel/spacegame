@@ -1,9 +1,9 @@
 // ---------- Campaign: the ships' sizes as three LIVE numbers (card space-game-ship-sizes-live-tuning; Troy, 3 Dec 2026) ----------
 // Troy plays at true scale and wants his ships bigger: "fighters as big as the enemy ships, the ships we escort bigger, my cruiser the biggest... gameplay will help me tell whats right".
 // So the sizes are three numbers he steps in the N panel while a mission runs (src/camptune.js rows sizefighter, sizeescort, sizecruiser):
-//   fighter   the player's fighters and the wing (a hull length in px, as CAMP.size.fighter.len)      second cut 40 (the 2 Dec one was 22, the first cut 27)
-//   escort    the ships he escorts: the transport, the haulers, the freighter class, the friendly miners   first cut 40 (it was 27.5)
-//   cruiser   his cruiser, and the rival's with it (the pirate leader is its equal)                       first cut 54 (it was 32)
+//   fighter   the player's fighters and the wing (a hull length in px, as CAMP.size.fighter.len)      third cut 50 (the 2 Dec one was 22, the first cut 27, the second 40)
+//   escort    the ships he escorts: the transport, the haulers, the freighter class, the friendly miners   third cut 66 (it was 27.5)
+//   cruiser   his cruiser, and the rival's with it (the pirate leader is its equal)                       third cut 90 (it was 32)
 // The enemies go with the fighters by the same 1.5 (live.enemy, a share of their 2 Dec length: no row of its own), so his fighters still match them; the mothership, the towers and the stations keep the size they have.
 //   all       ALL SHIPS: one number (1 = as above) that every size above, and the enemies', is multiplied by: the N panel's fourth row steps all the ships together by 0.1 (about 10 percent)
 //
@@ -19,7 +19,7 @@
 
 const CAMPSIZE = {
   was: { fighter: 22, escort: 27.5, cruiser: 32, enemy: 1, all: 1 },       // the sizes of 2 Dec 2026: the tables' own numbers, what every share is taken from
-  live: { fighter: 40, escort: 60, cruiser: 80, enemy: 1.5, all: 1 },  // the sizes now, and (the N panel's default of each row) the second cut of Troy, 4 Dec 2026 ("too small.. all": 40, 60 and 80, the enemies by the same 1.5 so his fighters still match them); the reset row puts these back; tools/apply-tuning.mjs rewrites this line when he settles his numbers
+  live: { fighter: 50, escort: 66, cruiser: 90, enemy: 1.5, all: 1 },  // the sizes now, and (the N panel's default of each row) the third cut of Troy, 4 Dec 2026 (the second cut was 40, 60, 80: "mine, fighters .. in regular view. needs to increase to be as big (if not bigger) than enemy ships"; the enemies stay at their 1.5, and a fighter is at least 1.25 times the longest fighter-class enemy: tests/campsizes.mjs); the reset row puts these back; tools/apply-tuning.mjs rewrites this line when he settles his numbers
   min: { fighter: 18, escort: 22, cruiser: 30, enemy: 0.5, all: 0.5 },
   max: { fighter: 100, escort: 150, cruiser: 200, enemy: 3, all: 2 },
   step: 5,                                               // the N panel's step for each length, px (the ALL SHIPS row's is 0.1: about 10 percent)
