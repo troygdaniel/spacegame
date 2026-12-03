@@ -637,6 +637,7 @@ class Campaign extends Phaser.Scene {
     });
     Object.keys(this.sp).forEach(id => { if (!seen[id]) { this.sp[id].destroy(); delete this.sp[id]; } });
     if (typeof look3dSweep === 'function') look3dSweep(this); // the canvases of ships that are gone (src/look3dpaint.js)
+    if (typeof campShipMarksSync === 'function') campShipMarksSync(this); // the small quiet mark of a ship too small to see (src/campshipmark.js; ships are at true scale at every zoom)
     if (typeof campOrderLineTipSync === 'function') campOrderLineTipSync(this); // the tip on the picked target: "Wedge will attack" (src/camporderline.js)
     if (typeof campCockpitAimSync === 'function') campCockpitAimSync(this); // the thin mint ring at the lead point of the hostile the flown fighter's guns track (src/campcockpitaim.js)
     if (typeof campCockpitMendSync === 'function') campCockpitMendSync(this); // the thin pale-blue tether from the cruiser to the fighter he flies while she mends it (src/campcockpitmend.js)

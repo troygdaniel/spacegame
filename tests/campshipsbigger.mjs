@@ -15,6 +15,7 @@ let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
 const g = nodeGame({ store: new Map() });
 const J = e => JSON.parse(g.run(`(() => { try { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); } catch (e) { return JSON.stringify({ THROWS: e.message }); } })()`));
+g.run('CAMPZOOM.view.leastSmall = 16;'); // TRUE SCALE (card space-game-ships-true-scale-zoom, 2 Dec 2026): the default least size is now 0 (ships shrink with the camera); this suite tests the MECHANISM of a least size, with the old number put back
 const src = f => readFileSync(ROOT + '/' + f, 'utf8');
 const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
 // the drawn length of every kind the flight view draws (px, before any scaling): the table's own for the ones in CAMP.size, the picture's width times its look scale for the aliens, the freighter, the mothership and the towers
