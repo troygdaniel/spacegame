@@ -9,11 +9,11 @@
 // charges half a credit a point, so a full 100-hull repair is 50 cr (70 with both armour plates): two kills of any type
 // cover it and one gunship covers it with change.
 const PIRATES = {
-  raider:  { key: 'raider',  tex: 'raider',  hp: 20, credits: 35, bounty: 45, ram: 8,  radar: 0xff6b8a, body: [6.1, 6.1, 3], // body: circle radius and offset in the texture, which has a glow margin (ships.js)
+  raider:  { key: 'raider',  tex: 'raider',  hp: 20, credits: 35, bounty: 45, ram: 8,  radar: 0xff6b8a, body: [10, 10, 5], // body: circle radius and offset in the texture, which has a glow margin (ships.js)
              engage: 1000, speed: 520, max: 430, turn: 0.07, hold: 460, strafe: true, range: 520, aim: 0.4, shot: [550, 950], bullet: 540, dmg: 6 },
-  drone:   { key: 'drone',   tex: 'drone',   hp: 30, credits: 25, bounty: 40, ram: 12, radar: RED,      body: [7.9, 4.5, 4.5],
+  drone:   { key: 'drone',   tex: 'drone',   hp: 30, credits: 25, bounty: 40, ram: 12, radar: RED,      body: [14, 8, 8],
              engage: 900, speed: 300, max: 260, turn: 0.035, hold: 280, range: 650, aim: 0.25, shot: [900, 1500], bullet: 420, dmg: 8 },
-  gunship: { key: 'gunship', tex: 'gunship', hp: 80, credits: 70, bounty: 100, ram: 18, radar: 0xff8c3a, body: [8.6, 5, 2.7],
+  gunship: { key: 'gunship', tex: 'gunship', hp: 80, credits: 70, bounty: 100, ram: 18, radar: 0xff8c3a, body: [19, 11, 6],
              engage: 1000, speed: 170, max: 150, turn: 0.022, hold: 430, range: 780, aim: 0.5, shot: [1500, 2100], bullet: 380, dmg: 10, spread: 3 }
 };
 
