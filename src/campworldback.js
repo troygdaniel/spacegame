@@ -20,7 +20,9 @@ const CAMPWORLDBACK = {
     { n: 80, rMin: 0.5, rMax: 1.5, aMin: 0.35, aMax: 0.95, glint: 0.04, margin: 22 },          // layer 2: as today's (80 stars on 512 px)
     { n: 26, rMin: 1.1, rMax: 2.6, aMin: 0.7, aMax: 1, glint: 0.55, margin: 44 }],             // layer 3: as today's (26 bright stars on 1024 px, a share with a glint)
   seed: 4711,                                     // the painters' seed (the Long Haul's too): the same sky every run
-  breathe: { alpha: 0.78, ms: 3400 }              // the least layer's breathing: as today's
+  breathe: { alpha: 0.78, ms: 3400 },             // the least layer's breathing: as today's
+  // THE STARS FADE WHEN ZOOMED OUT (card space-game-stars-fade-zoomed-out; Troy, 3 Dec 2026, playing at true scale: "remove/reduce stars when zooming out so i can see the key elements"): each layer's alpha goes from full at `from` (the camera's zoom) to `floor` at `to`, smoothly (smoothstep); the bright sparkles (layer 3) go first and furthest, the small stars last and least; parallax is untouched. Switch: CAMP.flags.starsfade (the N panel's `systems` row; off = as it was)
+  fade: [{ from: 0.24, to: 0.1, floor: 0.2 }, { from: 0.28, to: 0.12, floor: 0.08 }, { from: 0.34, to: 0.16, floor: 0 }]
 };
 function campWorldCloudPlan(w, h) {
   const K = CAMPWORLDBACK.cloud, W_ = w || CAMPWORLDBACK.tile[0][0], H_ = h || CAMPWORLDBACK.tile[0][1];
@@ -66,11 +68,21 @@ function campWorldBackTextures(s) { // the three tiles, made once for the game (
   });
   return K.keys.slice();
 }
+function campWorldBackFade(z) { // PURE: the three layers' share of their strength at the camera's zoom z (1 = as painted); z unknown or 1 and over: all 1
+  const zz = +z > 0 ? +z : 1;
+  return CAMPWORLDBACK.fade.map(f => { const t = Math.max(0, Math.min(1, (zz - f.to) / (f.from - f.to))), k = t * t * (3 - 2 * t); return f.floor + (1 - f.floor) * k; });
+}
+function campWorldBackFadeOn() { return typeof campFlag === 'function' ? campFlag('starsfade') : true; }
+function campWorldBackTick(s, now) { // once a frame (campaignscene update): the layers' alpha = the fade at the camera's zoom (1 each when the switch is off) times the least layer's breathing (done here, not by a tween, so the two do not fight over the alpha)
+  const L = s && s.bgLayers; if (!L || L.length !== 3 || !L[0].wfade) return;
+  const f = campWorldBackFadeOn() && s.cameras && s.cameras.main ? campWorldBackFade(s.cameras.main.zoom) : [1, 1, 1], B = CAMPWORLDBACK.breathe, ph = (0.5 - 0.5 * Math.cos(2 * Math.PI * ((+now || 0) % (2 * B.ms)) / (2 * B.ms))); // 1 down to B.alpha and back over 2 * B.ms (the Sine.inOut yoyo)
+  L[0].setAlpha(f[0]); L[1].setAlpha(f[1]); L[2].setAlpha(f[2] * (1 - (1 - B.alpha) * ph));
+}
 function campWorldBackdrop(s) { // in place of spaceBackdrop(s, true) for the Campaign while the world look is on: no tint, no star of a Long Haul system
   const K = CAMPWORLDBACK, keys = campWorldBackTextures(s);
   s.cameras.main.setBackgroundColor(K.bg);
   s.bgLayers = keys.map((key, i) => { const t = s.add.tileSprite(0, 0, W, H, key).setOrigin(0).setScrollFactor(0).setDepth(K.depth[i]).setAlpha(1); t.par = K.par[i]; return t; }); // three full-screen layers: each one costs fill rate
   s.bgLast = null; // the camera's scroll at the last tick (spaceBackdropTick): the scene object is used again on the next launch, so it starts again here
-  s.tweens.add({ targets: s.bgLayers[2], alpha: K.breathe.alpha, duration: K.breathe.ms, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); // the bright stars breathe a little
+  s.bgLayers.forEach(t => { t.wfade = true; }); // campWorldBackTick (each frame) sets the alphas: the fade with the zoom, and the bright stars' small breathing
   return true;
 }
