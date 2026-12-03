@@ -8,7 +8,7 @@
 //   walkBayStars(g, st, stars)   the stars past the mouth, a little slower than the bay (parallax)
 // st.lit: how many px of the lane's lights are on, counted from the pad; st.clamp: 0 holding the craft to 1 swung clear; st.alpha: how much of the picture is on (it fades off the flight).
 const WALKBAY = {
-  craft: { len: 52, wid: 18 },          // px: the carrier at the flight's start zoom (CAMPZOOM.view.leastSmall times leastClass: 16 by 3.25)
+  craft: { len: 52, wid: 18 },          // a drawing unit, not a size: the bay's own px, 52 long by 18 wide (the cruiser's shape, 11 over 32 as in 9-GEN's model); walkBayFit() scales it to the carrier's real drawn length (CAMP.size.carrier.len, 32 now)
   half: 64,                             // px: the bay's half width
   hull: { back: -230, half: 140 },      // px: the station's hull behind the pad and beside the bay (the hull's block is x from back to the mouth, y within half)
   pad: { r: 30, corner: 46 },           // px: the pad's ring, and how far its four lights stand from its centre

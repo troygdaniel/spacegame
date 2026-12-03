@@ -49,7 +49,7 @@ function wslSortDraw(ctx, cam, faces, o, ctxo, out) {
 
 function walkSlotPaint(ctx, f, o) {
   o = Object.assign({ w: 1280, h: 720, endPx: 110, bg: null }, o || {});
-  const out = { faces: 0, glows: 0 }, B = WALKLAUNCH.bay, S = WSL.slot, K = WSL.col, cm = f.cam, e = cm.e, dEnd = wslEndDist(o.endPx);
+  const out = { faces: 0, glows: 0 }, B = WALKLAUNCH.bay, S = wslSlot(), K = WSL.col, cm = f.cam, e = cm.e, dEnd = wslEndDist(o.endPx);
   const dist = cm.dist0 + (dEnd - cm.dist0) * e, cam = wslCam(cm.T, cm.theta, cm.phi, dist), plan = o.plan || walkLaunchPlan(f.form);
   ctx.clearRect(0, 0, o.w, o.h); if (o.bg) { ctx.fillStyle = o.bg; ctx.fillRect(0, 0, o.w, o.h); }
   const x = f.x, z = f.z, thrust = f.thrust, ctxo = { eng: [x - 0.52, 0, z + 0.06], thrust };
