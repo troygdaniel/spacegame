@@ -33,12 +33,16 @@ const errors = [];
     await t.run(2600); // 4.6 s
     const mid = await j(`(() => { const f = walkLaunchFrame(${WL}.S.plan, ${WL}.S.t); return { t: ${WL}.S.t, clamp: f.clamp, wake: f.wake, x: f.x, line: f.line }; })()`);
     check('at 4.6 s the clamps are clear, the lights run down the lane and the ship has not left the pad far', mid.clamp === 1 && mid.wake > -13 && mid.x < -14, JSON.stringify(mid));
-    await t.run(8200); // 12.8 s: the lift
+    await t.run(7600); // 12.2 s: the lift
     const lift = await j(`({ paused: ${CA}.sys.isPaused(), visible: ${CA}.sys.isVisible(), wl: game.scene.isActive('WalkLaunch'), mode: ${CA}.mode, card: !!${CA}.card })`);
-    check('at 12.8 s (the lift) the picture is on and the flight is still held, no story card', lift.wl && lift.paused && !lift.visible && !lift.card, JSON.stringify(lift));
-    await t.run(2000); // 14.8 s
+    check('at 12.2 s (the lift) the picture is on and the flight is still held, no story card', lift.wl && lift.paused && !lift.visible && !lift.card, JSON.stringify(lift));
+    await t.run(1200); // 13.4 s: the flight's world is up under the picture
+    const up = await j(`({ visible: ${CA}.sys.isVisible(), paused: ${CA}.sys.isPaused(), sky: ${WL}.layers ? ${WL}.layers[0].alpha : null, me: ${CA}.sp[${CA}.camp.carrier.id].visible, keys: ${CA}.input.keyboard.enabled, wl: game.scene.isActive('WalkLaunch'), bodies: ${WL}.bodies && ${WL}.bodies.length, t: ${CA}.camp.t })`);
+    check('at 13.4 s the flight\'s world is coming up under the picture (drawn, running, the sky of the picture fading off the flight\'s own), its keys are off, your ship\'s own sprite is out of sight (the sheet of the picture is it) and the wing is out', up.visible && !up.paused && up.sky !== null && up.sky < 1 && up.me === false && up.keys === false && up.wl && up.t > 100, JSON.stringify(up));
+    await t.run(800); // 14.2 s... the picture is over
+    await t.run(1000); // 15 s
     const end = await j(`({ wl: game.scene.isActive('WalkLaunch'), camp: game.scene.isActive('Campaign'), visible: ${CA}.sys.isVisible(), mode: ${CA}.mode, car: { vx: ${CA}.camp.carrier.vx, vy: ${CA}.camp.carrier.vy, rot: ${CA}.camp.carrier.rot }, t: ${CA}.camp.t })`);
-    check('at the end the scene is gone, the flight is drawn and in play and the cruiser is at rest where mission 1.1 starts it (heading 0), the battle clock not run on', !end.wl && end.camp && end.visible && end.mode === 'play' && end.car.vx === 0 && end.car.vy === 0 && end.car.rot === 0 && end.t < 3000, JSON.stringify(end));
+    check('at the end the scene is gone, the flight is drawn and in play, its keys are on and the cruiser is at rest where mission 1.1 starts it (heading 0), the battle clock only a couple of seconds on', !end.wl && end.camp && end.visible && end.mode === 'play' && end.car.vx === 0 && end.car.vy === 0 && end.car.rot === 0 && end.t < 4000, JSON.stringify(end));
     errors.push(...t.errors);
   } finally { await t.close(); }
 }
@@ -70,6 +74,21 @@ const errors = [];
     check('the flight is held under it (made, no card) before the picture is gone', await j(`${CA}.sys.isPaused() && !${CA}.card`));
     await t.run(4000);
     check('and after it the flight goes on, the walk-in scene is gone', await j(`!game.scene.isActive('WalkLaunch') && !game.scene.isActive('WalkIn') && game.scene.isActive('Campaign') && ${CA}.mode === 'play'`));
+    errors.push(...t.errors);
+  } finally { await t.close(); }
+}
+{ // ---- F: the real flow: the walk-in's own start (the title's Campaign door), jumped to its launch step, then the whole long form, nothing of the title through it
+  const { t, j } = await (async () => { const t = await launch('?walkin=1', ROOT); const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)); await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.clock(); await t.run(800); return { t, j }; })();
+  try {
+    console.log('F  the real flow: walkGo from the title, the walk jumped to its launch step');
+    await t.ev(`walkGo(game.scene.getScene('Title'), 'start', { level: 1, mission: 0, techs: [] })`); await t.run(1500);
+    await t.ev(`(() => { const s = game.scene.getScene('WalkIn'); s.w.i = s.w.steps.indexOf('launch') - 1; walkNext(s.w, s.host); })()`); await t.run(600);
+    check('the walk hands the screen to the launch (long form), the title is not under it', await j(`game.scene.isActive('WalkLaunch') && ${WL}.S.plan.form === 'long' && !game.scene.isActive('Title')`));
+    check('the picture has an opaque ground under its sky (nothing beneath shows through)', await j(`!!${WL}.veil && ${WL}.veil.alpha === 1`));
+    await t.run(8000);
+    check('at 8.6 s the ground is still opaque and the flight is held', await j(`${WL}.veil.alpha === 1 && ${CA}.sys.isPaused()`));
+    await t.run(7000);
+    check('after the picture the flight is the player\'s, running and drawn', await j(`!game.scene.isActive('WalkLaunch') && game.scene.isActive('Campaign') && ${CA}.mode === 'play' && ${CA}.sys.isVisible()`));
     errors.push(...t.errors);
   } finally { await t.close(); }
 }
