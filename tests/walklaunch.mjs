@@ -197,7 +197,7 @@ console.log('F. the files');
   check('the drawing has no word of its own: every text is a key of content (walkin.launch.*), the sounds are sfx() names of audio.js', !/'[A-Z][a-z]+ [a-z]+[^']*'/.test(draw.replace(/\/\/.*$/gm, '').replace(/`[^`]*`/g, '')) && /uiText\('walkin\.launch\.skip'\)/.test(draw));
   const idx = readFileSync(ROOT + '/index.html', 'utf8'), main = readFileSync(ROOT + '/src/main.js', 'utf8');
   const at = s => idx.indexOf('src/' + s);
-  check('the scene is in the game\'s list and loads after the warp (its pure half, the maths and the painter first)', /WalkLaunch\]/.test(main) && at('walklaunchtime.js') > at('campwarp.js') && at('walklaunchtime.js') < at('walkslot.js') && at('walkslot.js') < at('walkslotpaint.js') && at('walkslotpaint.js') < at('walklaunchdraw.js') && at('walklaunchdraw.js') < at('walklaunch.js') && at('walkin.js') < at('walklaunch.js'));
+  check('the scene is in the game\'s list and loads after the warp (its pure half, the maths and the painter first)', /WalkLaunch(, DockFly)?\]/.test(main) && at('walklaunchtime.js') > at('campwarp.js') && at('walklaunchtime.js') < at('walkslot.js') && at('walkslot.js') < at('walkslotpaint.js') && at('walkslotpaint.js') < at('walklaunchdraw.js') && at('walklaunchdraw.js') < at('walklaunch.js') && at('walkin.js') < at('walklaunch.js'));
   check('the Campaign takes the walk-in flag: straight to the flight, no story card, no briefing', /this\.walkin = d\.walkin === true/.test(readFileSync(ROOT + '/src/campaignscene.js', 'utf8')) && /if \(this\.walkin === true\) \{ this\.afterIntro\(\)/.test(readFileSync(ROOT + '/src/campaignscene.js', 'utf8')));
 }
 

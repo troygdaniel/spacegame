@@ -23,6 +23,7 @@ const CAMP = {
     waves: 1                               // times every `at` and `early` second of a wave row: 0.5 brings every timed wave in twice as soon, 2 holds each back twice as long (a wave that waits for a place or an event, `on`, is not timed)
   },
   flags: {                                 // THE SWITCHES (card space-game-tuning-panel; the tuning panel's ON and OFF rows, src/camptune.js): each is a whole system, and false takes it out as if it were not in the mission. Systems read them through campFlag
+    dockfly: true,                         // the three second fly through the slot when the carrier docks at an outpost in a mission and when it undocks (card space-game-dock-undock-short-scenes, src/dockfly.js): off, the dock and the undock are instant
     walkin: true,                          // the walk-in: the scenes between the title and the cockpit (card space-game-walkin-spine; Troy, 1 Dec 2026: "just like X-Wing"; src/walkin.js, docs/WALKIN.md): ON for a player; ?walkin=0 and this row of the N panel turn it off, and the ready room and the briefing are what they were
     chatter: true,                         // the characters' exchanges, with the radio sound on their voices (src/campxchat.js, src/radiofx.js; cards space-game-chatter-engine and space-game-chatter-look3d-default-on, Troy, 29 Nov 2026: ON for everyone, no address needed): ?chatter=0 turns it off, and so does Off in the Settings row Chatter. Lines with no recording stay shown-only text, silent without a voice key
     look3d: true,                          // the 3D-from-above look for Troy's own ships (src/look3d.js, src/look3dpaint.js; cards space-game-look3d-build and space-game-chatter-look3d-default-on, Troy, 29 Nov 2026: ON for everyone, no address needed): ?look3d=0 turns it off, and so does Off in Settings, Flight, 3D look. Look only: it moves the Sloop's turret places and launch mouth, no other sim number
@@ -48,6 +49,7 @@ const CAMP = {
     fill: true,                            // fill the window (card space-game-fill-window-a-flight; Troy, 25 Nov 2026; src/fillwindow.js): the Campaign's flight takes the window's shape. ON for every player since card space-game-screens-fill-default-on (Troy, 26 Nov 2026): no row of Settings, nothing is remembered. ?fill=0 gives the game back at 1280 by 720 with bands (the tests' and the comparison's way, not shown to a player; the old drawing code stays for now)
     screens: true                          // the new screens around the flight (card space-game-screens-f-foundation; the mock is docs/screens-mock.html, the shared pieces src/screens.js, src/scrhost.js, src/screens.css). ON for every player since card space-game-screens-fill-default-on (Troy, 26 Nov 2026): no row of Settings, nothing is remembered. ?screens=0 draws the screens of before (the tests' and the comparison's way, not shown to a player; the old drawing code stays for now)
   },
+  pirateHit: { raider: 6.1, drone: 7.9, gunship: 8.6 },   // the hit circles of the Campaign's raider, drone and gunship (the cruiser's proportion rule); src/enemies.js PIRATES is the Long Haul's too and keeps its own
   size: {                                  // how big your ships are: the one place for it (card space-game-campaign-look: another 30 percent smaller than the 140 x 100, 31 x 23 and 40 x 29 px they were drawn at). len: the drawn length in px (the scene scales the picture to it); hit: the hit circle's radius in px, about half of len over two, as it always was
     carrier: { len: 32, hit: 8 },         // it was 140 and 36
     fighter: { len: 22, hit: 6 },          // it was 31 and 8
@@ -1076,7 +1078,7 @@ function campSpawn(C, kind, x, y) {
     Object.assign(u, { post: { x, y }, range: k.r, slot: 0, cname: k.name }); if (kind === 'miner') Object.assign(u, { home: { x, y, r: 0 }, field: null, phase: 'out', until: 0, beam: '', rockId: '' }); // a neutral made by hand stays where it was made (src/camppirates.js campTrafficNew gives a row's own post and home)
   } else if (PIRATES[kind]) {
     const d = PIRATES[kind];
-    Object.assign(u, { team: 'alien', def: d, hp: d.hp * C.hpS, r: d.body[0], vmax: d.max, accel: d.speed, turn: d.turn * 60 }); // the table's turn is a Phaser step per frame at 60 a second
+    Object.assign(u, { team: 'alien', def: d, hp: d.hp * C.hpS, r: CAMP.pirateHit[kind] || d.body[0], vmax: d.max, accel: d.speed, turn: d.turn * 60 }); // (the Campaign's hit circle is its own table, CAMP.pirateHit: the PIRATES body is the Long Haul's, which keeps its size) the table's turn is a Phaser step per frame at 60 a second
   } else return null;
   if (campSmall(kind)) { u.base = { vmax: u.vmax, accel: u.accel, turn: u.turn, def: u.def }; campPaceShip(C, u); } // the small ships fly at the battle's pace
   u.faction = u.faction || (u.team === 'alien' ? 'alien' : u.team); // who it belongs to: 'earth', 'alien', 'pirate' or 'neutral'

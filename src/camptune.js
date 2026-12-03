@@ -109,6 +109,7 @@ const CAMP_TUNE = {
     { id: 'radiofx', kind: 'flag', group: 'systems', flag: 'radiofx', when: 'now' },   // the radio sound on the characters' voices (card space-game-chatter-radio-fx)
     { id: 'radiostrength', group: 'systems', root: 'CAMP', path: 'radio.strength', min: 0, max: 1, step: 0.05, unit: 'x', when: 'now' },
     { id: 'distress', kind: 'flag', group: 'systems', flag: 'distress', when: 'next' },
+    { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
     { id: 'tboats', kind: 'flag', group: 'systems', flag: 'tboats', when: 'next' },
     { id: 'rival', kind: 'flag', group: 'systems', flag: 'rival', when: 'next' },
     { id: 'repair', kind: 'flag', group: 'systems', flag: 'repair', when: 'now' },
