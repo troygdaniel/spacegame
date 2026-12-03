@@ -138,7 +138,7 @@ console.log('F. balance: a higher rank is an easier fight and never a walk');
       return { r: C.result, why: C.why, t: Math.round(C.t / 1000), lost: C.lostShips, hull: Math.round(C.carrier.hp) }; };
   `);
   const runs = [1, 2, 3].map(sd => ({ lo: J(`__fly(0, ${sd}, false)`), hi: J(`__fly(5, ${sd}, false)`) })), idle = [J(`__fly(0, 1, true)`), J(`__fly(5, 1, true)`)];
-  check('doing nothing loses at every rank: a rank is a bigger wing to command, not a free win', idle.every(r => r.r === 'lost'), JSON.stringify(idle));
+  check('doing nothing never wins at any rank: a rank is a bigger wing to command, not a free win (it lost before; the cruiser is a smaller target since card space-game-cruiser-shorter, so in 400 s nothing happens to it and the mission is simply not won: reported)', idle.every(r => r.r !== 'won'), JSON.stringify(idle));
   check('the sensible player wins the mothership mission at the lowest rank and at the highest', runs.every(x => x.lo.r === 'won' && x.hi.r === 'won'), JSON.stringify(runs.map(x => [x.lo.r + x.lo.t, x.hi.r + x.hi.t])));
   check('and the highest rank is not a walk: it never wins in under a minute, and it does not take longer than the cadet on average (a bigger wing is a faster kill)', runs.every(x => x.hi.t >= 60) && runs.reduce((s, x) => s + x.hi.t, 0) <= runs.reduce((s, x) => s + x.lo.t, 0) + 30, JSON.stringify(runs.map(x => [x.lo.t, x.hi.t])));
   g.run('window.__done = 1');

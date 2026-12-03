@@ -9,8 +9,8 @@
 //   slookLen(kind), slookScale(kind)       the hull's drawn length in the world, and the sprite's base scale (that length over the baked one)
 //   slookBays()                the cruiser's bay lights on the new hull, in the shape of campArtBays (src/campcruiser.js): where the launch tubes and the landing bays are
 const SLOOKDRAW = {
-  len: { raider: 30, drone: 34, gunship: 48, freighter: 64, mother: 250, tower: 77 }, // the hull's drawn length in the world (px) of the kinds with no CAMP.size row: today's picture of src/ships.js less its glow margin (raider 40 less 2 x 5, drone 44 less 2 x 5, gunship 60 less 2 x 6, freighter 76 less 2 x 6; the mothership is the Reaver's 112 less 2 x 8 times CAMP_LOOK's 2.6, a tower the gunship's 48 times 1.6)
-  pad: { raider: 5, drone: 5, gunship: 6, freighter: 6, mother: 21, tower: 10 },       // the margin round that hull in the world (px): the same as today's, so the width the least-size rule goes by for these kinds (campZoomHull: the picture's drawn width) does not change
+  len: { raider: 23.1, drone: 23.6, gunship: 25.4, freighter: 27.5, mother: 250, tower: 77 }, // the hull's drawn length in the world (px) of the kinds with no CAMP.size row: today's picture of src/ships.js less its glow margin (raider 40 less 2 x 5, drone 44 less 2 x 5, gunship 60 less 2 x 6, freighter 76 less 2 x 6; the mothership is the Reaver's 112 less 2 x 8 times CAMP_LOOK's 2.6, a tower the gunship's 48 times 1.6)
+  pad: { raider: 0.7, drone: 0.7, gunship: 0.8, freighter: 0.8, mother: 21, tower: 10 },       // the margin round that hull in the world (px): the same as today's, so the width the least-size rule goes by for these kinds (campZoomHull: the picture's drawn width) does not change
   padSized: 3,                                                                           // the margin for a kind with a size row (the rule goes by CAMP.size there): room for the rim
   bake: [[40, 4], [120, 2], [1e9, 1]],                                                  // [length up to, times it is baked at]: a small ship is baked 4 times its length so it stays sharp zoomed in, a big one once
   rim: { color: 0x050810, alpha: 0.9 },                                                  // the mock's rgba(5,8,14,.9)
@@ -69,4 +69,7 @@ function slookSync(scene, u, sp, F) { // one ship's sprite, once a frame: the ne
   if (!key || sp._sl === key) return;
   sp._sl = key; sp._ls = far && gb ? slookLen(u.kind) / gb : slookScale(u.kind); sp.setTexture(key); sp.clearTint(); sp.setScale(sp._ls * (sp._k > 1 ? sp._k : 1)); // (_k: how many times the far view draws it up, src/campzoom.js: the scene keeps it)
 }
-function slookBays() { const b = SLOOKDRAW.bays; return { launch: [[b.launch[0], -b.launch[1]], [b.launch[0], b.launch[1]]], land: [[b.land[0], -b.land[1]], [b.land[0], b.land[1]]], half: b.half }; }
+function slookBays() { // the drawing's units are those of a hull 98 long; the table's hull (CAMP.size.carrier.len, 32 since card space-game-cruiser-shorter) is smaller, and the lit boxes are placed in the sim's px, so the numbers go through that share
+  const b = SLOOKDRAW.bays, k = typeof CAMP === 'object' && CAMP.size && CAMP.size.carrier && typeof CAMP_ART === 'object' ? CAMP.size.carrier.len / CAMP_ART.cruiser.len : 1;
+  return { launch: [[b.launch[0] * k, -b.launch[1] * k], [b.launch[0] * k, b.launch[1] * k]], land: [[b.land[0] * k, -b.land[1] * k], [b.land[0] * k, b.land[1] * k]], half: [b.half[0] * k, b.half[1] * k] };
+}

@@ -28,9 +28,9 @@ const L3D = {
   ease: { turn: 0.012, thrust: 0.01 },                     // per ms: the thrust's ease (about 90% of the way in 230 ms); the turn is a SPRING (below)
   spring: { w: 14, zeta: 0.6, max: 1.2 },                  // card space-game-look3d-smooth-bank: the turn (and with it the roll, the exhaust's bend and the flaps) follows the turn asked like a spring, so letting go does not snap the ship level: it eases back over about 0.4 s with a little overshoot. w rad/s (the period is 0.45 s), zeta the damping, max how far past 1 it may swing
   idle: 0.15,                                              // the thrust of a ship at rest (the mock's)
-  alt: { climb: 900, land: 80 },                           // ms a launched fighter takes to climb off the deck (from its launch event); px over which a landing fighter comes down (from dockAt + this)
-  land: { ms: 950, astern: 70, split: 0.5 },               // a landing: how long the ghost takes, how far astern of the deck's stern end it goes round to, and the share of the time spent getting there (then forward onto the berth)
-  least: { fighter: 40, carrier: 110 },                    // THE LEAST SIZE ON THE SCREEN (card space-game-look3d-min-size; Troy, 28 Nov 2026, flying it zoomed out: "the ships are dots"): at any zoom his ship is drawn at least this many px long (the hull), growing as he zooms out and its true size when he zooms in. Drawing only: the sim, the hit circles and the turrets' places are untouched. Tune by eye: these two numbers
+  alt: { climb: 900, land: 40 },                           // ms a launched fighter takes to climb off the deck (from its launch event); px over which a landing fighter comes down (from dockAt + this)
+  land: { ms: 950, astern: 23, split: 0.5 },               // a landing: how long the ghost takes, how far astern of the deck's stern end it goes round to, and the share of the time spent getting there (then forward onto the berth)
+  least: { fighter: 40, carrier: 56 },                    // THE LEAST SIZE ON THE SCREEN (card space-game-look3d-min-size; Troy, 28 Nov 2026, flying it zoomed out: "the ships are dots"): at any zoom his ship is drawn at least this many px long (the hull), growing as he zooms out and its true size when he zooms in. Drawing only: the sim, the hit circles and the turrets' places are untouched. Tune by eye: these two numbers
   bake: { carrier: 3, fighter: 4 },                        // times the sim's own length the picture is painted at: the cruiser's hull is then 294 px long in her picture, a fighter's 88, so both stay sharp up to the closest zoom (a flown fighter is shown 3 times closer)
   light: [-0.7, -1],                                       // where the light comes from on the screen (the shadow falls the other way: down and to the right, as in the mock: x 0.7, y 1)
   designs: null                                            // below
@@ -48,14 +48,14 @@ L3D.designs = {
     lines: [[.3, .02, .1, .04], [-.1, .0, -.1, .07], [-.2, .09, -.2, .15], [-.3, .09, -.3, .15], [-.1, .12, -.2, .26]] },
   carrier: { name: 'Sloop', seed: 5, w: 0.15, big: 1,       // A: one slim hull that tapers to a fine bow, the flight deck down the middle with three berths in a row and a clear run off the bow, the raised bridge aft, two small swept fins
     parts: [
-      { p: [[-.3, .066], [-.4, .112], [-.455, .112], [-.42, .06]], c: L3D.C.metalDk, h: .15 },
-      { p: [[.5, 0], [.44, .012], [.3, .036], [.05, .062], [-.25, .07], [-.42, .058], [-.5, .036], [-.5, 0]], c: L3D.C.metal, h: .4, s: 1 },
-      { p: [[.3, 0], [.3, .03], [-.27, .036], [-.27, 0]], c: L3D.C.deck, h: .45, flat: 1 },
-      { p: [[.3, .03], [.3, .038], [-.27, .044], [-.27, .036]], c: L3D.C.stripe, h: .45, flat: 1 }, // the one blue stripe along each deck edge
-      { p: [[-.29, 0], [-.3, .034], [-.43, .03], [-.455, 0]], c: L3D.C.mine, h: 1 }
+      { p: [[-.3, .158], [-.4, .269], [-.455, .269], [-.42, .144]], c: L3D.C.metalDk, h: .15 },
+      { p: [[.5, 0], [.44, .029], [.3, .086], [.05, .149], [-.25, .168], [-.42, .139], [-.5, .086], [-.5, 0]], c: L3D.C.metal, h: .4, s: 1 },
+      { p: [[.3, 0], [.3, .072], [-.27, .086], [-.27, 0]], c: L3D.C.deck, h: .45, flat: 1 },
+      { p: [[.3, .072], [.3, .091], [-.27, .106], [-.27, .086]], c: L3D.C.stripe, h: .45, flat: 1 }, // the one blue stripe along each deck edge
+      { p: [[-.29, 0], [-.3, .082], [-.43, .072], [-.455, 0]], c: L3D.C.mine, h: 1 }
     ],
-    deck: { x0: -.25, x1: .28, y: 0, spots: [[-.19, 0], [-.04, 0], [.11, 0]], rot: 0 }, bridge: [-.37, 0, .045, .014], engines: [[-.5, .022, .016]], flaps: [],
-    lines: [[.36, .0, .36, .024], [.05, .034, .05, .062], [-.2, .038, -.2, .07], [.47, .0, .3, .0]] }
+    deck: { x0: -.25, x1: .28, y: 0, spots: [[-.19, 0], [-.04, 0], [.11, 0]], rot: 0 }, bridge: [-.37, 0, .045, .034], engines: [[-.5, .053, .038]], flaps: [],
+    lines: [[.36, .0, .36, .058], [.05, .082, .05, .149], [-.2, .091, -.2, .168], [.47, .0, .3, .0]] }
 };
 const L3D_FIGHTER_BERTH = 0.085; // a parked fighter's length as a share of the cruiser's (the mock's: three of them fit the deck's berths)
 function look3dBerthK(kc, kf) { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size : null, c = t && t.carrier ? t.carrier.len : 98, f = t && t.fighter ? t.fighter.len : 22; return L3D_FIGHTER_BERTH * c * (kc > 1 ? kc : 1) / (f * (kf > 1 ? kf : 1)); } // a fighter on the deck is drawn this share of its flying size (0.38: 8 px of 22; with the least sizes, kc and kf the factors the cruiser and the pilot are drawn up by, the berth's size is the cruiser's)
@@ -116,7 +116,7 @@ function look3dStep(st, v, dt) { // one frame of a ship's state: what it is doin
 }
 // the canvas a ship is painted in: from the nose to the longest exhaust behind, the width of the wings and the bend of a hard turn, with the shadow's reach (units of the hull's length)
 function look3dBox(kind) {
-  if (kind === 'carrier') return { x0: -1.28, x1: 0.62, y0: -0.46, y1: 0.46 };   // the exhaust of a cruiser is half a fighter's (the mock's big: 0.5), so its trail ends about 0.7 hull astern
+  if (kind === 'carrier') return { x0: -1.28, x1: 0.62, y0: -0.5, y1: 0.5 };   // the exhaust of a cruiser is half a fighter's (the mock's big: 0.5), so its trail ends about 0.7 hull astern
   return { x0: -1.95, x1: 0.62, y0: -1.0, y1: 1.0 };                          // a fighter's at full thrust ends about 1.4 hulls astern and bends nearly one hull to the side in a hard turn
 }
 function look3dBakeL(kind) { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[kind] : null; return Math.round((t && t.len > 0 ? t.len : kind === 'carrier' ? 98 : 22) * (L3D.bake[kind] || 3)); }
@@ -139,7 +139,7 @@ function look3dShadow(rot, alt, L, big) {
 // where a fighter leaves, and the turrets: on the Sloop's slim hull (the old pods are gone). px from the cruiser's centre in her frame (x along the nose, y to the side); the carrier's drawn length is CAMP.size.carrier.len
 function look3dLen() { return typeof CAMP === 'object' && CAMP.size && CAMP.size.carrier ? CAMP.size.carrier.len : 98; }
 function look3dMouth() { const D = L3D.designs.carrier.deck, L = look3dLen(); return [D.spots[2][0] * L, 0]; }
-const L3D_MOUNTS = [[.306, -.026], [.306, .026], [.1, -.046], [.1, .046], [-.08, -.05], [-.08, .05], [-.265, -.056], [-.265, .056]]; // in units of the hull's length: along the hull's sides where it is wide enough (the old table's eight, brought in from the pods to the Sloop's edge)
+const L3D_MOUNTS = [[.306, -.062], [.306, .062], [.1, -.11], [.1, .11], [-.08, -.12], [-.08, .12], [-.265, -.134], [-.265, .134]]; // in units of the hull's length: along the hull's sides where it is wide enough (the old table's eight, brought in from the pods to the Sloop's edge)
 let L3D_MOUNTS_MEMO = null; // (asked every step of the sim: made once for a cruiser's length)
 function look3dMounts() { const L = look3dLen(); if (!L3D_MOUNTS_MEMO || L3D_MOUNTS_MEMO.L !== L) L3D_MOUNTS_MEMO = { L, m: L3D_MOUNTS.map(m => [Math.round(m[0] * L * 10) / 10, Math.round(m[1] * L * 10) / 10]) }; return L3D_MOUNTS_MEMO.m; }
 // THE LANDING (a fighter lands from astern): when the sim docks a fighter (it vanishes about dockAt px from the cruiser's centre, from whatever side), the look carries it on as a ghost over L3D.land.ms: from where it was, round to a point

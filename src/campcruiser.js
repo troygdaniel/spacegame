@@ -23,8 +23,8 @@ const CAMP_ART = {
 // the picture's size in px: the hull and its margin
 function campArtSize(kind) { const a = CAMP_ART[kind], k = a.k; return [Math.round((a.len + 2 * a.pad) * k), Math.round((2 * a.half + 2 * a.pad) * k)]; }
 // where a point of the hull is in the carrier's frame (x along the nose, y to the right), for the scene: the bays lie in the pods' faces, one on each side
-function campArtBays(kind) {
-  const a = CAMP_ART[kind]; return { launch: [[a.launch[0], -a.launch[1]], [a.launch[0], a.launch[1]]], land: [[a.land[0], -a.land[1]], [a.land[0], a.land[1]]], half: a.bay };
+function campArtBays(kind) { // in the sim's px: the drawing's units go through the share of the table's hull to the drawing's (CAMP.size.carrier.len is 32 and the drawing's hull 98 since card space-game-cruiser-shorter)
+  const a = CAMP_ART[kind], t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[kind === 'cruiser' ? 'carrier' : kind] : null, k = t && t.len > 0 ? t.len / a.len : 1; return { launch: [[a.launch[0] * k, -a.launch[1] * k], [a.launch[0] * k, a.launch[1] * k]], land: [[a.land[0] * k, -a.land[1] * k], [a.land[0] * k, a.land[1] * k]], half: [a.bay[0] * k, a.bay[1] * k] };
 }
 
 const CAMP_HULL = { // the colours: grey steel and bronze, all muted (no colour is bright; the only light is the windows, the bays and the engines, and those are warm and small)
