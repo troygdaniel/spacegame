@@ -45,7 +45,7 @@ let errors = [];
     await t.run(100);
     const b = await j(`({ me: ${S}.ship.texture.key, foe: __p.texture.key, r: __p.body.radius, w: __p.width, h: __p.height, hw: __p.body.halfWidth })`);
     check('your ship (the Wren, with the plating and barrels you own: card space-game-lh-hull-shapes) and a pirate show their flat-cut pictures', /^lh-ship-wren-\d\d-\d+x\d+$/.test(b.me) && b.foe === 'lh-raider-40x30', JSON.stringify(b));
-    check('the pirate\'s picture is the old size and its hit circle the old radius', b.w === 40 && b.h === 30 && b.r === 10, JSON.stringify(b));
+    check('the pirate\'s picture is the old size and its hit circle the radius the proportions gave it (card space-game-ships-proportions: 6.1, it was 10 before the shorter cruiser)', b.w === 40 && b.h === 30 && Math.abs(b.r - 6.1) < 0.05, JSON.stringify(b));
     await t.ev(`(() => { __p.destroy(); return 1; })()`);
 
     console.log('C  ten seconds of flight with the guns held');
