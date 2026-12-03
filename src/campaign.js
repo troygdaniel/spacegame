@@ -595,7 +595,7 @@ const CAMP = {
   },
   tower: {                                 // an alien defence tower: a gun that does not move (level 3)
     hp: 200,                               // hit points (a level may give its own). 160 until card space-game-tune-after-strafing: the wing's strafing runs (src/campflight.js) kill a tower in about two thirds of the time, so a quarter more hull brings the fighters' kill time back to what it was (7 fighters: 6 s, strafing 4 s, now 5 s)
-    radius: 8.6,                           // px, the hit circle (it was 26: card space-game-cruiser-shorter, every ship in proportion)
+    radius: 26,                            // px, the hit circle (kept: ORCH, 2 Dec 2026, card space-game-cruiser-shorter: a tower is a fixed structure of the boss fight, not a ship; Troy can reverse it)
     damage: 10,                            // per shot
     delay: [1300, 1900],                   // ms between shots
     bullet: 440,                           // px/s of a shot

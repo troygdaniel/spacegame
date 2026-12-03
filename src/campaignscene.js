@@ -18,7 +18,7 @@ const CAMP_LOOK = {
   pirateleader: campArtLook('pirateleader', 'pirateleader'), // the rival ship: the cruiser's size, a picture of its own (src/camppirateart.js)
   tboat: campArtLook('tboat', 'tboat'), lancer: campArtLook('lancer', 'lancer'), // the torpedo boats (card space-game-torpedo-art): the pirates' rust tube with the warhead showing, the aliens' violet spear (src/camppirateart.js)
   patrol: campArtLook('patrol', 'patrol'), miner: campArtLook('miner', 'miner'), // the neutral ships: a pale police hull with a teal stripe, an industrial miner
-  raider: { tex: 'raider', scale: 0.609 }, drone: { tex: 'drone', scale: 0.566 }, gunship: { tex: 'gunship', scale: 0.45 }, mother: { tex: 'reaver', scale: 2.6, tint: 0xc9a0ff }, tower: { tex: 'gunship', scale: 0.529, tint: 0xff9a3a }
+  raider: { tex: 'raider', scale: 0.609 }, drone: { tex: 'drone', scale: 0.566 }, gunship: { tex: 'gunship', scale: 0.45 }, mother: { tex: 'reaver', scale: 2.6, tint: 0xc9a0ff }, tower: { tex: 'gunship', scale: 1.6, tint: 0xff9a3a }
 };
 // the supply ship and its guards (card space-game-campaign-supply-ship, behind CAMP.flags.supply): not kinds of CAMP_LOOK (the new ship look's table names every one of those), so their picture is borrowed: the tender a big tinted freighter, a guard a fighter
 const CAMP_LOOK_SUPPLY = { tender: { tex: 'freighter', scale: 0.98, tint: 0x9fe9ff }, guard: CAMP_LOOK.fighter };
