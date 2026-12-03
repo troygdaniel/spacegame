@@ -188,6 +188,7 @@ function campMapPaint(s, time) {
     if (flat && m.type === 'convoy' && m.to) { const q = pin(X(m.to.x), Y(m.to.y)); g.lineStyle(1, m.color, 0.55).lineBetween(p.x, p.y, q.x, q.y); } // a convoy's course to where it is heading, as before (the sign replaces only its dot)
     if (flat && m.kind && slookGlyphMark(g, m, p.x, p.y)) { if (m.arming) g.lineStyle(1.5, slookInt(SLOOK.C.foe), 0.5 + 0.5 * Math.sin(time / 120)).strokeCircle(p.x, p.y, 8 + 2 * Math.sin(time / 120)); } // a ship: its signal shape (a torpedo boat keeps its ring while it arms, pink)
     else if (m.type === 'place') { const r = Math.max(m.color === col.star ? 7 : 5, m.r * f.s); g.fillStyle(m.color, 0.85).fillCircle(p.x, p.y, r); g.lineStyle(1, m.color, 0.5).strokeCircle(p.x, p.y, r + 4); if (m.outpost) { if (mp.dom) g.lineStyle(1.5, CAMPMAPPANEL.dock, 0.85).strokeCircle(p.x, p.y, r + 8); else { const q = r + 9; g.lineStyle(2, 0x6dff9c, 0.95).strokeRect(p.x - q, p.y - q, q * 2, q * 2); g.fillStyle(0x6dff9c, 0.95).fillRect(p.x - 2, p.y - q - 5, 4, 4); } } } // a friendly outpost (the level's `outposts`) wears a green frame and a beacon: the dock // a dock (the level's `outposts`): a thin pale ring on the page HUD's card (yours: pale blue; gold is for the goal), a green frame and a beacon on the glass map
+    else if (m.type === 'wp') { g.lineStyle(1.5, m.color, 0.95).lineBetween(p.x, p.y, p.x, p.y - 13); g.fillStyle(m.color, 0.95).fillTriangle(p.x, p.y - 13, p.x + 9, p.y - 9, p.x, p.y - 5); g.lineStyle(1, m.color, 0.6).strokeCircle(p.x, p.y, 4); } // the waypoint flag (src/campwaypoint.js)
     else if (m.type === 'gate') { const r = Math.max(10, m.r * f.s), br = 0.5 + 0.5 * Math.sin(time / 1300); g.fillStyle(m.color, 0.05).fillCircle(p.x, p.y, r); g.lineStyle(1.5, m.color, 0.45 + 0.15 * br).strokeCircle(p.x, p.y, r); g.lineStyle(1.5, m.color, 0.9).strokeCircle(p.x, p.y, 4.5); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; g.lineBetween(p.x + Math.cos(a) * 6.5, p.y + Math.sin(a) * 6.5, p.x + Math.cos(a) * 10, p.y + Math.sin(a) * 10); } } // an ancient gate: a calm ring the size of its quiet zone (never smaller than a dock's mark) and a small core with four ticks (card space-game-gates-map-and-return)
     else if (m.type === 'lane') { // a lane of a fork in the road (src/camproute.js): the chosen one is a firm green line, the others are dashed; one that a scout has read is brighter
       const pts = m.pts.map(q => pin(X(q.x), Y(q.y))), col = m.chosen ? 0x6dff9c : 0x7fe9ff;
@@ -337,14 +338,19 @@ function campMapKey(s, code, shift) {
   if (code === 'KeyX') { if (s.camp && s.camp.nav) { campNavClear(s.camp, 'clear'); mp.dirty = true; } if (mp.flewId && mp.setId === mp.flewId) { mp.setId = ''; mp.flewId = ''; } return true; }
   return false;
 }
+function campMapWpAt(s, px, py) { // the flag at the point of the map under the click (the map's scale and centre, mp.fit): set, selected, and the list and marks redrawn; true when set
+  const mp = s.mp, F = campMapFrameOf(mp), f = mp.fit, set = campWpSet(s.camp, f.cx + (px - (F.x + F.w / 2)) / f.s, f.cy + (py - (F.y + F.h / 2)) / f.s);
+  if (!set) return false; mp.selId = mp.setId = CAMPWP.id; mp.userSel = true; mp.dirty = true; return true;
+}
 // a click: on one of the two buttons by a place you have set (Fly, Fast), on a line of the list, or on a mark of the map. A place is SET by the first click (ring, line, distance, the two buttons)
 // and flown to at regular speed by a second click on it (card space-game-map-click-fly: a click used to fly at once). true when it picked something.
-function campMapClick(s, px, py) {
+function campMapClick(s, px, py, shift) {
   const mp = s.mp; if (!mp) return false;
   const onBtn = t => !!t && t.visible && px >= t.x && px <= t.x + t.width && py >= t.y && py <= t.y + t.height;
   if (onBtn(mp.btnTake)) { const set = mp.rows.find(r => r.id === mp.setId); if (set) campMapTake(s, set); return true; }
   if (onBtn(mp.btnFly) || onBtn(mp.btnFast)) { const set = mp.rows.find(r => r.id === mp.setId); if (set) campMapFly(s, set, onBtn(mp.btnFast)); return true; }
   const F = campMapFrameOf(mp), hit = mp.list.find(t => t.rowId && px >= t.x && px <= t.x + 260 && Math.abs(py - t.y) <= 11);
+  if (shift && !hit && px >= F.x && px <= F.x + F.w && py >= F.y && py <= F.y + F.h && typeof campWpSet === 'function' && s.camp && campMapWpAt(s, px, py)) return true; // SHIFT + click always drops the flag, over a mark too (src/campwaypoint.js)
   let row = hit ? mp.rows.find(r => r.id === hit.rowId) : null;
   const inF = r => { const q = campMapPoint(mp.fit, F, r.x, r.y); return q.x >= F.x && q.x <= F.x + F.w && q.y >= F.y && q.y <= F.y + F.h; };
   let cycled = false;
@@ -353,6 +359,9 @@ function campMapClick(s, px, py) {
     if (stack.length > 1 && at >= 0 && same) { row = stack[(at + 1) % stack.length]; cycled = true; } else row = stack[0] || null;
   }
   mp.lastClick = row && !hit ? { x: px, y: py } : null;
+  if (!row && !hit && px >= F.x && px <= F.x + F.w && py >= F.y && py <= F.y + F.h && typeof campWpSet === 'function' && s.camp) { // a click on NOTHING on the map: the waypoint flag there, set and held (src/campwaypoint.js); Fly, Fast and Enter fly to it
+    if (campMapWpAt(s, px, py)) return true;
+  }
   return campMapPickRow(s, row, cycled);
 }
 // a row picked, by a click on the map, on a line of the list, or (the page HUD's card) on a row of its list panel (campMapRowClick): the first pick sets the place, a second on it flies

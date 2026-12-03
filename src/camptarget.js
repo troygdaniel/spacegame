@@ -211,7 +211,7 @@ function campFriShip(C, id) { // a click on a ship you protect (card space-game-
 }
 function campFriNow(C) { // the friendly now: a ship of the list, or the place a map click holds; null when there is none (a ship that was lost is let go the next time anyone asks)
   if (!C || !C.fsel) return null;
-  const e = campFriList(C).find(x => x.id === C.fsel) || campFriPlace(C, C.fsel) || campFriField(C, C.fsel) || (C.fsel === 'cruiser' ? campFriCruiser(C) : null) || (C.fsel === 'me' ? campFriMe(C) : null);
+  const e = campFriList(C).find(x => x.id === C.fsel) || campFriPlace(C, C.fsel) || campFriField(C, C.fsel) || (C.fsel === 'cruiser' ? campFriCruiser(C) : null) || (C.fsel === 'me' ? campFriMe(C) : null) || (C.fsel === 'wp:1' && typeof campWpPlace === 'function' ? campWpPlace(C) : null); // (wp:1: the waypoint a click on empty space set, src/campwaypoint.js)
   if (!e) { C.fsel = ''; return null; }
   return e;
 }

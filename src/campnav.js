@@ -73,6 +73,7 @@ function campNavRows(C) {
   const pl = campPlaces(C.level), c = C.carrier, rows = [], add = r => { r.dist = Math.hypot(r.x - c.x, r.y - c.y); rows.push(r); return r; };
   const posts = C.level != null && CAMP.levels[C.level] && CAMP.levels[C.level].outposts || {}; // the friendly outposts of the level: a place in the list that is one says so (the map marks it with a station)
   Object.keys(pl).forEach(id => { const p = pl[id]; if (!p.hidden) add({ id: 'place:' + id, kind: 'place', group: 'places', name: String(p.name), x: p.x, y: p.y, r: p.r || 60, far: !!p.far, star: p.kind === 'star', outpost: !!posts[id], moon: !!p.moon }); });
+  if (typeof campWpRow === 'function') { const w = campWpRow(C); if (w) add(w); } // the waypoint a click on empty space set (src/campwaypoint.js)
   if (typeof campRouteRows === 'function') campRouteRows(C).forEach(r => add(r)); // the lanes of a fork in the road, to scout and to pick (src/camproute.js)
   campConvoys(C).forEach(u => add({ id: 'convoy:' + u.id, kind: 'convoy', group: 'convoys', name: uiText('camp.nav.convoy', { name: campConvoyName(u) }), x: u.x, y: u.y, r: u.r || 22, moving: true, ref: u.id }));
   C.ships.forEach(u => { if (u.hp > 0 && u.team === 'neutral') add({ id: 'neutral:' + u.id, kind: 'neutral', group: 'traffic', name: u.cname || campNavUnitName(u), x: u.x, y: u.y, r: u.r || 0, moving: true, ref: u.id }); }); // the neutral ships: the patrols and the other miners (src/camppirates.js)
@@ -95,6 +96,7 @@ function campNavRows(C) {
 function campNavTarget(C, N) {
   const id = N.of || N.id, kind = N.kind;
   if (kind === 'place') { const p = campPlaces(C.level)[String(id).slice(6)]; return p ? { x: p.x, y: p.y, r: p.r || 60 } : null; }
+  if (kind === 'wp') return C.wp && typeof campWpOn === 'function' && campWpOn() ? { x: C.wp.x, y: C.wp.y, r: 0 } : null; // the flag: a new click moves it, and a trip to it follows
   if (kind === 'lane') { const l = C.route && C.route.geo.lanes[String(id).slice(5)]; return l ? { x: l.mid.x, y: l.mid.y, r: 0 } : null; } // the middle of a lane (src/camproute.js)
   if (kind === 'cache') { const k = C.caches[+String(id).slice(6)]; return k && !k.got ? { x: k.x, y: k.y, r: 0 } : null; }
   if (kind === 'scan') { const k = C.scan[+String(id).slice(5)]; return k && !k.got ? { x: k.x, y: k.y, r: 0 } : null; }
@@ -142,7 +144,7 @@ function campNavResume(C, N) {
 }
 function campNavClear(C, why) {
   const N = C && C.nav; if (!N) return false;
-  C.nav = null;
+  C.nav = null; if (N.kind === 'wp' && why === 'arrived' && typeof campWpDone === 'function') campWpDone(C); // the flag is gone at arrival (src/campwaypoint.js)
   const key = { key: 'camp.nav.tripoff', clear: 'camp.nav.cleared', arrived: 'camp.nav.arrived', lost: 'camp.nav.lost' }[why]; // key: a steering key took the wheel (the scene, src/campaignscene.js): one short line, once, with the way back
   if (key) C.events.push({ type: 'nav', key, vars: why === 'key' ? campNavResume(C, N) : { name: N.name } });
   return true;
