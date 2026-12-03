@@ -54,7 +54,7 @@ const campFxMix = (a, b, k) => typeof campFeelMix === 'function' ? campFeelMix(a
 
 // the puffs: the turn's, the brake's and the hull's smoke, for one frame. u: { x, y, rot, vx, vy, hp, maxHp }; inp: { turn, brake }; the turn rate is read from the heading itself, as feelBurn reads it (nothing asks who is flying)
 // z the zoom and sk the ship's own size multiplier (campFeelLook's wid: 1 for the cruiser) are optional: with them a puff is never under CAMPFX.puff.minPx on the screen and a small ship's are bigger
-function campFxEmitPuffs(F, u, inp, dw, t, dt, z, sk, noSmoke) { // noSmoke: the 3D look draws its own hull smoke; the turn and braking jets are drawn in every look
+function campFxEmitPuffs(F, u, inp, dw, t, dt, z, sk, noSmoke, noBrake) { // noSmoke: the 3D look draws its own hull smoke; the turn and braking jets are drawn in every look
   const K = CAMPFX.puff, S = CAMPFX.smoke, rot = u.rot || 0, c = Math.cos(rot), s = Math.sin(rot), kk = sk > 0 ? sk : 1, flo = z > 0 ? K.minPx / z : 0; if (!(dw > 0) || !(dt > 0) || dt > 250) { F.rotPrev = rot; return 0; } // a frame longer than 250 ms is a hitch, not a manoeuvre
   let d = F.rotPrev === null ? 0 : Math.atan2(Math.sin(rot - F.rotPrev), Math.cos(rot - F.rotPrev)); F.rotPrev = rot;
   F.turn += (d / (dt / 1000) - F.turn) * Math.min(1, dt / 70); // smoothed rad/s (feelBurn's turnEase 70 ms)
@@ -65,7 +65,7 @@ function campFxEmitPuffs(F, u, inp, dw, t, dt, z, sk, noSmoke) { // noSmoke: the
     campFxPush(F.puffs, K.cap, { x: u.x + c * dw * K.nose + px * ax * T.nose.across, y: u.y + s * dw * K.nose + py * ax * T.nose.across, vx: (u.vx || 0) * 0.6 + px * T.nose.out * K.out, vy: (u.vy || 0) * 0.6 + py * T.nose.out * K.out, t0: t, r0, life: K.life, a: K.a, color: K.color, grow: K.grow }); n++;
     campFxPush(F.puffs, K.cap, { x: u.x - c * dw * K.tail + px * ax * T.tail.across, y: u.y - s * dw * K.tail + py * ax * T.tail.across, vx: (u.vx || 0) * 0.6 + px * T.tail.out * K.out, vy: (u.vy || 0) * 0.6 + py * T.tail.out * K.out, t0: t, r0, life: K.life, a: K.a, color: K.color, grow: K.grow }); n++;
   }
-  const brake = inp && inp.brake && sp > K.brakeMin ? campFxClamp((sp - K.brakeMin) / (K.brakeFull - K.brakeMin), 0, 1) : 0;
+  const brake = !noBrake && inp && inp.brake && sp > K.brakeMin ? campFxClamp((sp - K.brakeMin) / (K.brakeFull - K.brakeMin), 0, 1) : 0;
   if (brake > 0 && t >= (F.brakeAt || 0)) { // two jets forward, one off each side of the nose, against the way it is going
     F.brakeAt = t + K.every; const r0 = Math.max(dw * K.r * kk * (1 + brake), flo), px = -s, py = c;
     [-1, 1].forEach(sd => { campFxPush(F.puffs, K.cap, { x: u.x + c * dw * K.nose + px * sd * dw * K.side, y: u.y + s * dw * K.nose + py * sd * dw * K.side, vx: (u.vx || 0) + c * K.brakeJet, vy: (u.vy || 0) + s * K.brakeJet, t0: t, r0, life: K.life, a: K.a, color: K.color, grow: K.grow }); n++; });
@@ -139,7 +139,7 @@ function campFxDraw(scene, S, u, noz, f, dw, z, t, dt, C, look, quiet) { // quie
   campFxGraphics(scene, S); const F = S.fxs || (S.fxs = campFxNew()), g = S.fxG, p = S.fxP, st = S.fxS, inp = typeof campFeelInput === 'function' ? campFeelInput(C) : C.input || {}, map = !!scene.mp, sp = Math.hypot(u.vx || 0, u.vy || 0), K = CAMPFX; // inp: the stick of the ship he flies (the fighter's while he holds it)
   g.setVisible(!map); p.setVisible(!map); g.clear(); p.clear(); // (both are drawn again each frame: a Graphics that is not cleared keeps every frame it ever drew)
   if (!quiet) campFxEmitDots(F, noz, u.rot || 0, f.th, f.boost, dw, t, dt); else F.dots.length = 0;
-  campFxEmitPuffs(F, { x: u.x, y: u.y, rot: u.rot, vx: u.vx, vy: u.vy, hp: u.hp, maxHp: u.maxHp }, inp, dw, t, dt, z, look && look.wid, quiet); // the jets of a turn and of braking are the Long Haul's rule (src/thrusters.js) in every look, the 3D look too (it has no side thrusters of its own)
+  campFxEmitPuffs(F, { x: u.x, y: u.y, rot: u.rot, vx: u.vx, vy: u.vy, hp: u.hp, maxHp: u.maxHp }, inp, dw, t, dt, z, look && look.wid, quiet, u === (C && C.carrier) || u.kind === 'carrier'); // the cruiser shows no forward braking jets (Troy, 3 Dec 2026: "the cruisers slowing down shouldnt have forward thrusters"; the fighter keeps its two); the jets of a turn and of braking are the Long Haul's rule (src/thrusters.js) in every look, the 3D look too (it has no side thrusters of its own)
   const burn = campFxBurn(F, f.th, f.boost, dt), glow = quiet ? null : campFxGlow(burn, dw, f.boost), vel = campFxVelLine(u, z);
   noz.forEach(n => { if (glow) { g.fillStyle(glow.color, glow.a); g.fillCircle(n.x, n.y, glow.r); } });
   campFxDotsAt(F, t, z).forEach(d => { g.fillStyle(d.color, d.a); g.fillCircle(d.x, d.y, d.r); });

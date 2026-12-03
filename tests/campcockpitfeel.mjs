@@ -55,6 +55,8 @@ console.log('B. the stick and the store he flies');
   const brakePuffs = J('SF.fxs.puffs.length');
   g.run(`C.input.brake = true; C.cockpit.input.brake = false; window.SG = {}; window.sc2 = __scene(1); for (let k = 0; k < 20; k++) { C.t = 2000 + k * 16.7; campFeelDraw(sc2, SG, fu, spf, C); }`);
   check('the braking jets come from the fighter\'s own brake key: with the fighter\'s brake down and the cruiser\'s up there are jets, with the cruiser\'s down and the fighter\'s up there are none', brakePuffs >= 2 && J('SG.fxs.puffs.length') === 0, [brakePuffs, J('SG.fxs.puffs.length')]);
+  g.run(`C.input.brake = true; C.cockpit.input.brake = true; window.SJ = {}; window.sc5 = __scene(1); window.uk = C.carrier; uk.x = 0; uk.y = 0; uk.rot = 0; uk.vx = 300; uk.vy = 0; window.spk = { displayWidth: 100, visible: true }; for (let k = 0; k < 20; k++) { C.t = 1500 + k * 16.7; campFeelDraw(sc5, SJ, uk, spk, C); }`);
+  check('the cruiser shows no forward braking jets even with the brake down at speed (the fighter, above, keeps its two)', J('SJ.fxs.puffs.length') === 0, J('SJ.fxs.puffs.length'));
   g.run(`C.input.brake = false; C.cockpit.input.brake = false; C.nav = { on: true, fast: true }; fu.vx = 760; window.SH = {}; window.sc3 = __scene(1); for (let k = 0; k < 60; k++) { C.t = 3000 + k * 16.7; campFeelDraw(sc3, SH, fu, spf, C); }`);
   const kFighter = J('SH.fxs.k');
   g.run(`campCockpitGive(C, 'hand'); window.uc = C.carrier; uc.x = 0; uc.y = 0; uc.rot = 0; uc.vx = 300; uc.vy = 0; window.spc = { displayWidth: 100, visible: true }; C.nav = { on: true, fast: true }; window.SI = {}; window.sc4 = __scene(1); for (let k = 0; k < 60; k++) { C.t = 5000 + k * 16.7; uc.vx = 300; campFeelDraw(sc4, SI, uc, spc, C); }`);
