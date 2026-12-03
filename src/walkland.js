@@ -21,10 +21,10 @@ const WALK_LAND = {
   ship: { x: 640, yFly: 560, yPad0: 470, yPad1: 556, s0: 0.7, s1: 1 },
   // what the ready room is told after a win (walkLandReaction): the hull left, as a share of the maximum, under which the win was close
   react: { close: 0.35 },
-  // THE TOP-DOWN PICTURE (Troy, 1 Dec 2026: "the 2d top down view would be better.. so the transition and mental model holds"; src/walkbay.js is the bay, the launch's picture): world px at the flight's own scale, the pad at 0,0,
-  // the carrier comes in from the right along the lane. startX: where it is when the picture opens (off the screen); mouthX: the lip of the bay; run: the part of the landing the glide takes (approach, glide and pad, as a share
-  // of the whole); curve: how hard it slows (x = startX * (1 - u) ^ curve); zoom: the camera's, in on the pad at the end (the flight's own is 1); lit: the lane's lights that come on (px from the pad)
-  top: { startX: 1100, mouthX: 330, curve: 2.2, zoom0: 1, zoom1: 1.5, zoomFrom: 0.55, lit: 640, lipHalf: 26 }
+  // THE LANDING THROUGH THE SLOT (Troy, 2 Dec 2026: an Elite Dangerous docking, the launch played the other way; the bay, the station and the painter are 3-GEN's and 9-GEN's: src/walkslot.js, src/walkslotpaint.js, src/walklaunchtime.js).
+  // Units are ship lengths (L), as the launch's: the pad is at -15, the slot at -7.2, the mission's end (the flight's first frame) at 0, the ship nose-first toward -x. It starts straight above the ship in the game's own top-down view (the
+  // last frame of the flight), the camera drops and swings round behind it (drop, seconds), it gathers speed (up), goes through the slot, slows to rest on the pad (down). The numbers of the camera are the launch's.
+  slot: { pad: -15, glide: { up: [0.3, 2.6], down: [4.6, 7.0] }, drop: [0, 2.8], cam: { theta: 0.3, slotTheta: 0.2, dist: 2.1, ahead: 0.55, up: 0.06, swing: 0.9 }, line: 0.8, lightsAt: 6 }
 };
 const walkLandEase = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 const walkLandLerp = (a, b, t) => a + (b - a) * t;
@@ -45,17 +45,33 @@ function walkLandAt(ms) {
     else { o.ship.y = S.yPad1; o.ship.s = S.s1; if (ph.id === 'clamps') { o.clamp = e; o.engine = walkLandLerp(0.7, 0, e); } else { o.clamp = 1; o.engine = 0; } }
     if (ph.id === 'canopy') o.canopy = e; else if (ph.id === 'door') { o.canopy = 1; o.door = e; }
   }
-  o.td = walkLandTop(t, plan, o);
+  o.fr = walkLandSlot(t / 1000, o);
   o.fade = ph.id === 'door' ? walkLandEase((p - 0.55) / 0.45) : 0; // the last half second fades to the ready room
   return o;
 }
-// the top-down picture at ms (the pure half of the scene): where the carrier is on the lane, where the camera is, the lane's lights, the clamps (walkbay's: 0 holding, 1 clear), the flash as the lip goes by, the door
-function walkLandTop(t, plan, o) {
-  const T = WALK_LAND.top, run = plan.phases[0].to - plan.phases[0].from + (plan.phases[1].to - plan.phases[1].from) + (plan.phases[2].to - plan.phases[2].from);
-  const u = Math.max(0, Math.min(1, t / run)), x = T.startX * Math.pow(1 - u, T.curve), zk = walkLandEase((u - T.zoomFrom) / (1 - T.zoomFrom));
-  const lip = T.mouthX - T.lipHalf, flash = Math.max(0, 1 - Math.abs(x - lip) / 60) * 0.3; // the light as the nose goes through the mouth
-  const lit = T.lit * walkLandEase(t / (plan.phases[0].to || 1));
-  return { craftX: x, camX: x, zoom: T.zoom0 + (T.zoom1 - T.zoom0) * zk, mouthX: T.mouthX, lit, clamp: 1 - o.clamp, flash, speed: Math.max(0, o.engine * (0.3 + 0.7 * Math.pow(1 - u, 0.8))) };
+// the landing seen through the slot at t seconds (the pure half of the picture): the frame the painter (walkSlotPaint) takes, in the launch's own shape: x (the ship's middle, L), z (its height), thrust, clamp (0 holding to 1 clear),
+// wake (how far the lane's lights are on), cam { T, theta, phi, dist0, e }, flash, dir (-1: the ship goes in nose to -x), t. The camera starts above the ship (the top-down view) and drops round behind it.
+function walkLandSS(a, b, t) { const u = Math.max(0, Math.min(1, (t - a) / ((b - a) || 1))); return u * u * (3 - 2 * u); }
+function walkLandSlotPlan() {
+  const S = WALK_LAND.slot, [a, b] = S.glide.up, [c, d] = S.glide.down, plan = { glide: S.glide, pad: S.pad, clamp: null };
+  plan.V = -S.pad / ((b - a) / 2 + (c - b) + (d - c) / 2); // the top speed (L a second) that ends the glide at rest exactly on the pad
+  const slot = typeof WALKLAUNCH === 'object' && WALKLAUNCH.bay ? WALKLAUNCH.bay.slot : -7.2; plan.slot = slot;
+  let lo = 0, hi = d; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (walkLaunchDist(plan, m) < -slot) lo = m; else hi = m; } plan.slotAt = hi; // the moment the ship's middle is in the slot
+  return plan;
+}
+function walkLandSlot(t, o) {
+  const S = WALK_LAND.slot, C = S.cam, plan = walkLandSlotPlan(), B = { slot: plan.slot };
+  const dist = walkLaunchDist(plan, t), x = -dist, [a, b] = S.glide.up, [c, d] = S.glide.down;
+  const speed = Math.min(walkLandSS(a, b, t), 1 - walkLandSS(c, d, t));
+  const liftU = 1 - walkLandSS(S.drop[0], S.drop[1], t), e = liftU * liftU * (3 - 2 * liftU), eP = walkLandSS(0, 0.7, liftU), eT = walkLandSS(0.3, 1, liftU), eD = walkLandSS(0.05, 1, liftU);
+  const xm = 2 * B.slot - x, dip = walkLandSS(B.slot - 3.5, B.slot - 1.0, xm) * (1 - walkLandSS(B.slot + 1.8, B.slot + 2.6, xm)), thBase = C.theta - (C.theta - C.slotTheta) * dip;
+  const z = (0.1 + 0.07 * (1 - walkLandSS(6.0, 7.0, t))) * (1 - e); // up to the flying height as the camera comes down, onto the pedestal at the end
+  const thrust = Math.min(1, speed * 0.88 + 0.12) * (o.engine >= 0.7 ? 1 : Math.max(0, o.engine / 0.7));
+  const wake = S.pad + 1.2 + t * S.lightsAt, flash = Math.max(0, 1 - Math.abs(t - (plan.slotAt + 0.55)) / 0.3) * 0.5;
+  return {
+    t, form: 'landing', x, z, thrust, speed, dir: -1, clamp: 1 - o.clamp, wake, flash, lift: e,
+    cam: { T: [x - C.ahead * (1 - eD) + C.swing * Math.sin(Math.PI * eD), 0, C.up * (1 - eD) * (1 - dip)], theta: thBase + (Math.PI / 2 - thBase) * eT, phi: (Math.PI / 2) * eP, dist0: C.dist, e: eD }, slotAt: plan.slotAt
+  };
 }
 // which pad: the mission's own (level and mission index), 1 to WALK_LAND.pads
 const walkLandPad = (level, mission) => ((((level | 0) * 3 + (mission | 0)) % WALK_LAND.pads) + WALK_LAND.pads) % WALK_LAND.pads + 1;
