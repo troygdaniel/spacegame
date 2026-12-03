@@ -30,7 +30,7 @@ g.run(`
   window.__rel = (u, P) => { const c = Math.cos(P.rot), s = Math.sin(P.rot), dx = u.x - P.x, dy = u.y - P.y; return [dx * c + dy * s, -dx * s + dy * c]; };
   window.__foe = (dx, dy) => { const u = campSpawn(C, 'raider', C.carrier.x + dx, C.carrier.y + dy); u.hp = u.maxHp = 1e7; return u; };
 `);
-const K = J('CAMP.flight'), D = 25 + K.beside, near = (a, b, e) => Math.abs(a - b) < e;
+const K = J('CAMP.flight'), D = 8 + K.beside, near = (a, b, e) => Math.abs(a - b) < e;
 
 console.log('A. the slots');
 {

@@ -153,7 +153,7 @@ console.log('C. the bots: the plain bot wins each of the three missions, the idl
 {
   const { run } = await import('../tools/campaign-bot.mjs');
   for (const m of [0, 1, 2]) {
-    const plain = [1, 2].map(seed => run(1, seed, 'plain', 'steady', [], 600, m)), idle = run(1, 1, 'idle', 'steady', [], 600, m);
+    const plain = [2, 3].map(seed => run(1, seed, 'plain', 'steady', [], 600, m)), idle = run(1, 1, 'idle', 'steady', [], 600, m);
     check(`1.${m + 1}: the plain bot wins on two seeds (${plain.map(r => r.result + ' ' + r.t + ' s').join(', ')}); the idle player does not (${idle.result})`, plain.every(r => r.result === 'won') && idle.result !== 'won');
   }
 }

@@ -69,4 +69,7 @@ function slookSync(scene, u, sp, F) { // one ship's sprite, once a frame: the ne
   if (!key || sp._sl === key) return;
   sp._sl = key; sp._ls = far && gb ? slookLen(u.kind) / gb : slookScale(u.kind); sp.setTexture(key); sp.clearTint(); sp.setScale(sp._ls * (sp._k > 1 ? sp._k : 1)); // (_k: how many times the far view draws it up, src/campzoom.js: the scene keeps it)
 }
-function slookBays() { const b = SLOOKDRAW.bays; return { launch: [[b.launch[0], -b.launch[1]], [b.launch[0], b.launch[1]]], land: [[b.land[0], -b.land[1]], [b.land[0], b.land[1]]], half: b.half }; }
+function slookBays() { // the drawing's units are those of a hull 98 long; the table's hull (CAMP.size.carrier.len, 32 since card space-game-cruiser-shorter) is smaller, and the lit boxes are placed in the sim's px, so the numbers go through that share
+  const b = SLOOKDRAW.bays, k = typeof CAMP === 'object' && CAMP.size && CAMP.size.carrier && typeof CAMP_ART === 'object' ? CAMP.size.carrier.len / CAMP_ART.cruiser.len : 1;
+  return { launch: [[b.launch[0] * k, -b.launch[1] * k], [b.launch[0] * k, b.launch[1] * k]], land: [[b.land[0] * k, -b.land[1] * k], [b.land[0] * k, b.land[1] * k]], half: [b.half[0] * k, b.half[1] * k] };
+}

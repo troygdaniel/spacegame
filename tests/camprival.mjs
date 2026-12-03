@@ -33,7 +33,7 @@ console.log('A. the kind and its sides');
   const s = J(`(() => { const u = campSpawn(C, 'pirateleader', C.carrier.x + 2000, C.carrier.y); return { team: u.team, faction: u.faction, hp: u.hp, hull: CAMP.rival.kinds.pirateleader.hull, sh: u.rival.sh, shMax: u.rival.shMax, r: u.r, carr: CAMP.size.carrier.hit, hurts: u.def.dmg, kind: u.kind } })()`);
   check('it is on the hostile side, faction pirate (the turrets, the wing and the map need no change)', s.team === 'alien' && s.faction === 'pirate');
   check('it has a hull and a shield of its own', s.hp === s.hull && s.sh === 600 && s.shMax === 600, JSON.stringify(s));
-  check('it is the cruiser\'s size', s.r === s.carr && J('CAMP.size.pirateleader.len') === J('CAMP.size.carrier.len'));
+  check('it keeps the size the cruiser had (98 px long, hit 25): the cruiser is shorter now (card space-game-cruiser-shorter), the rival is a big enemy ship', s.r === 25 && J('CAMP.size.pirateleader.len') === 98 && J('CAMP.size.pirateleader.hit') === 25);
   check('it is a ship a wave can call by kind, with its own name', s.kind === 'pirateleader' && J(`CAMP.rival.kinds.pirateleader.name`) === 'Pirate leader');
   check('the pace scales it like the other small ships', J(`campSmall('pirateleader')`));
   check('its wreck holds ore (CAMP.rival.kinds.ore)', J(`(() => { const u = C.ships.find(s => s.kind === 'pirateleader'); campKill(C, u); return C.pickups.some(p => p.kind === 'wreck' && p.ore === CAMP.rival.kinds.pirateleader.ore) })()`));

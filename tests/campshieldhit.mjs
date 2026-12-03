@@ -24,7 +24,7 @@ console.log('A. the sim: the angle on the event');
 g.run(`__new(); C.shield = 100; window.AL = campSpawn(C, 'raider', CA.x + 300, CA.y - 300); campHurt(C, CA, 5, AL.id);`);
 const e1 = J(`__ev('shieldhit')[0]`);
 check('a hit with a shooter: the shieldhit event has the angle (radians, the bearing from the cruiser to the shooter: 0 east, y down): up and to the right is -45 degrees', e1 && near(e1.a, -Math.PI / 4) && Object.keys(e1).sort().join() === 'a,type,x,y', JSON.stringify(e1));
-g.run(`__new(); C.shield = 100; window.AL = campSpawn(C, 'raider', CA.x + 3000, CA.y + 3000); AL.hp = 100; C.bullets.push({ team: 'alien', x: CA.x + 22, y: CA.y - 22, vx: -300, vy: 300, life: 1000, dmg: 5, from: AL.id }); campBullets(C, 1 / 30);`);
+g.run(`__new(); C.shield = 100; window.AL = campSpawn(C, 'raider', CA.x + 3000, CA.y + 3000); AL.hp = 100; C.bullets.push({ team: 'alien', x: CA.x + 12, y: CA.y - 12, vx: -300, vy: 300, life: 1000, dmg: 5, from: AL.id }); campBullets(C, 1 / 30);`);
 const e2 = J(`__ev('shieldhit')[0]`);
 check('a shot: the angle is the way the shot CAME from (the opposite of its velocity), not the shooter\'s bearing (the shooter is far away to the south-east here and the shot comes from the north-east)', e2 && near(e2.a, -Math.PI / 4), JSON.stringify(e2));
 g.run(`__new(); C.shield = 100; window.TB = { id: 'torp-x', from: 'nobody', x: CA.x - 40, y: CA.y, dmg: 20, vx: 0, vy: 0, life: 1000 }; campTorpedoBoom(C, TB, CA);`);

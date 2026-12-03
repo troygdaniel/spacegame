@@ -48,10 +48,10 @@ const CAMP = {
     screens: true                          // the new screens around the flight (card space-game-screens-f-foundation; the mock is docs/screens-mock.html, the shared pieces src/screens.js, src/scrhost.js, src/screens.css). ON for every player since card space-game-screens-fill-default-on (Troy, 26 Nov 2026): no row of Settings, nothing is remembered. ?screens=0 draws the screens of before (the tests' and the comparison's way, not shown to a player; the old drawing code stays for now)
   },
   size: {                                  // how big your ships are: the one place for it (card space-game-campaign-look: another 30 percent smaller than the 140 x 100, 31 x 23 and 40 x 29 px they were drawn at). len: the drawn length in px (the scene scales the picture to it); hit: the hit circle's radius in px, about half of len over two, as it always was
-    carrier: { len: 98, hit: 25 },         // it was 140 and 36
+    carrier: { len: 32, hit: 8 },         // it was 140 and 36
     fighter: { len: 22, hit: 6 },          // it was 31 and 8
     skiff: { len: 28, hit: 9 }, cutter: { len: 34, hit: 12 }, brute: { len: 46, hit: 17 }, // the pirates (card space-game-l1-pirates-traffic): about the hit circles of the raider, the drone and the gunship they fly like (10, 14, 19), a little smaller
-    pirateleader: { len: 98, hit: 25 },    // a rival ship (card space-game-rival-duel): the cruiser's own size
+    pirateleader: { len: 98, hit: 25 },    // a rival ship (card space-game-rival-duel): it was the cruiser's own size and is now the old one, the cruiser being shorter (card space-game-cruiser-shorter): a big enemy ship against a small command ship
     patrol: { len: 38, hit: 12 }, miner: { len: 36, hit: 14 },                         // the neutral ships
     tboat: { len: 44, hit: 16 }, lancer: { len: 44, hit: 16 }                          // the torpedo boats (card space-game-torpedo-boats): the pirates' and the aliens'
   },
@@ -73,7 +73,7 @@ const CAMP = {
     turn: 2.2,                             // rad/s the nose turns (A, D): 1.1 before card space-game-cruiser-quicker-handling
     drag: 0.55,                            // velocity kept after one second with no thrust (0.55 is the Wren's)
     brakeDrag: 0.12,                       // the same with S held
-    mounts: [[30, -7], [30, 7], [2, -20], [2, 20], [-6, -20], [-6, 20], [-22, -20], [-22, 20]], // the turrets (there is no other gun): where each sits, px from the carrier's centre in its own frame (x along the nose), spread along the hull; the number of turrets is the number of rows // the two at the front sat at x 10 until card space-game-ship-look-default-on: the flat-cut hull is only 11 px wide forward of x 5, so they are at x 2, back on the pods (the bots' 32-seed table of missions 1.1 to 1.3, old numbers against these, is in docs/CAMPAIGN-TUNING.md)
+    mounts: [[9.8, -2.3], [9.8, 2.3], [0.7, -6.5], [0.7, 6.5], [-2, -6.5], [-2, 6.5], [-7.2, -6.5], [-7.2, 6.5]], // the turrets (there is no other gun): where each sits, px from the carrier's centre in its own frame (x along the nose), spread along the hull; the number of turrets is the number of rows // the two at the front sat at x 10 until card space-game-ship-look-default-on: the flat-cut hull is only 11 px wide forward of x 5, so they are at x 2, back on the pods (the bots' 32-seed table of missions 1.1 to 1.3, old numbers against these, is in docs/CAMPAIGN-TUNING.md)
     pd: 4,                                 // hit points one turret shot takes off an alien
     pdDelay: 700,                          // ms between the shots of one turret (eight of them: 46 hit points a second in all): they fire only while Space is held, each at the nearest alien in its reach, and never on their own
     pdRange: 500,                          // px a turret reaches (to the edge of the alien it aims at: about three and a half carrier lengths)
@@ -163,8 +163,8 @@ const CAMP = {
     fighters: 3,                           // fighters in the bay at the start: THREE PILOTS, one for each squad (card space-game-three-pilots, Troy, 23 Nov 2026; CAMP.pilots). It was eight fighters in three squads of 3, 3 and 2: the pilot of a squad is as strong as the squad was (CAMP.pilotStrength)
     startOut: true,                        // true: the pilots are out beside the cruiser when a mission begins (card space-game-keys-orders; Troy, 23 Nov 2026); false: they start in the bay and leave on an order, as before (the node suites about the bay, and the launch queue, set it)
     launchEvery: 600,                      // ms between ships leaving the bay once Launch is ordered
-    mouth: [9, 20],                        // px from the carrier's centre (x along the nose, y to the side): where a launched ship appears, one side and then the other: just in front of the launch tube of a hangar pod (CAMP_ART.cruiser.launch) // (was (21, 19.5) until card space-game-ship-look-default-on: the flat-cut hull is narrow forward of x 5, so a launched ship appears 3 px in front of the pod's front face, level with the launch tube)
-    dockAt: 63                             // px: a recalled ship this close to the carrier lands (and is whole again when next launched)
+    mouth: [2.9, 6.5],                        // px from the carrier's centre (x along the nose, y to the side): where a launched ship appears, one side and then the other: just in front of the launch tube of a hangar pod (CAMP_ART.cruiser.launch) // (was (21, 19.5) until card space-game-ship-look-default-on: the flat-cut hull is narrow forward of x 5, so a launched ship appears 3 px in front of the pod's front face, level with the launch tube)
+    dockAt: 40                             // px: a recalled ship this close to the carrier lands (and is whole again when next launched)
   },
   pilots: [                                // THE THREE PILOTS (card space-game-three-pilots; Troy, 23 Nov 2026: "one fighter replaces each squad: Wedge (red, the leader), Kara (green), Apollo (yellow)"; src/campwing.js campPilots). A pilot is one fighter that flies for a squad: its ship has u.pilot (the id here) and u.squad, and the squad's group ('red', 'green', 'yellow') is that one ship. The order is the order the squads fill
     { id: 'wedge', name: 'Wedge', squad: 'red', lead: true },   // the name alone is shown (card space-game-page-hud-2, Troy, 25 Nov 2026: no Red 1, Red 2, Red 3 anywhere; the squads keep their colours); a `call` field, if a pilot has one, is still shown before the name (src/camptarget.js campSelLabel)

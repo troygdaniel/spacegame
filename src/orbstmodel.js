@@ -9,7 +9,7 @@
 //   orbStAnchors()            the named places: slotMouth, bayCentre, bayBack, readyWindow, hullPath, ringCentre, each { p: [x,y,z], n: [x,y,z] (the way it faces) }, plus slot { w, h }, exit (the way a ship leaves: +z), size (the whole station's box)
 //   orbStShipFits()           true when the carrier (ORBST.shipLen long, shipWid wide) goes through the slot (for the test, and for 3-GEN and 5-GEN to read)
 const ORBST = {
-  shipLen: 98, shipWid: 34, shipHigh: 14,                  // the player's carrier, in the station's units (the sim's own: CAMP.size.carrier.len is 98)
+  shipLen: 32, shipWid: 11, shipHigh: 5,                  // the player's carrier, in the station's units (the sim's own: CAMP.size.carrier.len is 98)
   ringRate: 0.00011,                                       // rad per ms: one turn in about 57 s (the ring is the only part that turns)
   maxTile: 70,                                             // the longest side of a flat tile (a big facet is cut into tiles so the painter's order holds)
   col: { plate: 0xa7b6c6, plate2: 0x8d9fb2, dark: 0x5b6d82, trim: 0x2b3a4c, bayWall: 0xd9a35c, bayFloor: 0x8a6a42, solar: 0x2a67b0, solar2: 0x1d4f8c, ring: 0x9aabbd, glass: 0xffd98a, ready: 0xffe6a8, cyan: 0x38e1ff, amber: 0xffb454, red: 0xff5a4a }
