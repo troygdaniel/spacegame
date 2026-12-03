@@ -1,0 +1,87 @@
+// ---------- The launch through the slot: the painter (card space-game-launch-through-the-slot; the maths and the faces are src/walkslot.js, the timeline src/walklaunchtime.js) ----------
+// One 2D canvas context, one frame: the bay and the station's body as faces (back to front), the pad, the lane's lights, the soft shadow, the engine's glow on the deck, the player's own ship as solid parts, the vapour of the clamps, the shimmer in the slot.
+// It is the ship's own way of painting (src/look3dpaint.js): a face is its colour mixed toward the dark by how far it turns from the light (up and to the left), a thin edge, a glow that adds light instead of covering it, and a haze with distance.
+// Nothing here knows Phaser: a Node test hands it a stand-in context. The canvas is TRANSPARENT where nothing is drawn: the stars and the flight's own sky are behind it (src/walklaunchdraw.js), seen through the slot and over the station.
+//   walkSlotPaint(ctx, f, o)    f: one walkLaunchFrame; o: { plan, w, h, endPx (the pixels a ship length is at the flight's start zoom), bg (a colour or null) }; returns { faces, glows } for a test to count
+const WSLP = { memo: {}, haze: '#050c16' };
+function wslRgb(h) { return WSLP.memo[h] || (WSLP.memo[h] = h[0] === '#' ? [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)) : h.match(/\d+/g).map(Number)); }
+function wslCol(a) { return 'rgb(' + Math.round(a[0]) + ',' + Math.round(a[1]) + ',' + Math.round(a[2]) + ')'; }
+const wslLerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const WSLP_L = (() => { const l = WSL.light, n = Math.hypot(l[0], l[1], l[2]); return [l[0] / n, l[1] / n, l[2] / n]; })();
+
+// the colour of a face: lit by the light and by the engine's glow, then hazed by the distance
+function wslShade(face, c, d, f, ctxo) {
+  const base = wslRgb(face.c), dark = wslRgb('#070d18');
+  let lit = Math.max(0, face.n[0] * WSLP_L[0] + face.n[1] * WSLP_L[1] + face.n[2] * WSLP_L[2]);
+  let col = face.em > 0 ? wslLerp(base, [255, 255, 255], 0.12 * face.em) : wslLerp(dark, base, 0.38 + 0.62 * Math.min(1, lit * 1.1 + 0.18));
+  const e = ctxo.eng; // the engine's light on what stands near it: a pale blue added, less with the square of the distance
+  if (e && face.em === 0 && ctxo.thrust > 0.05) { const dx = c[0] - e[0], dy = c[1] - e[1], dz = c[2] - e[2], r2 = dx * dx + dy * dy + dz * dz, k = ctxo.thrust * 0.9 / (1 + r2 * 2.2); col = [col[0] + 40 * k, col[1] + 140 * k, col[2] + 255 * k]; }
+  const haze = Math.min(0.78, Math.pow(Math.max(0, d - 2.2) / 17, 1.15)) * (face.em > 0 ? 0.5 : 1);
+  col = wslLerp(col, wslRgb(WSLP.haze), haze);
+  return wslCol([Math.min(255, col[0]), Math.min(255, col[1]), Math.min(255, col[2])]);
+}
+
+function wslDrawFace(ctx, cam, face, o, ctxo, out) {
+  const p = face.p, n = p.length; let cx = 0, cy = 0, cz = 0; for (let i = 0; i < n; i++) { cx += p[i][0]; cy += p[i][1]; cz += p[i][2]; } const c = [cx / n, cy / n, cz / n];
+  const to = [cam.C[0] - c[0], cam.C[1] - c[1], cam.C[2] - c[2]]; if (face.n[0] * to[0] + face.n[1] * to[1] + face.n[2] * to[2] <= 0) return false; // turned away
+  const poly = wslClip(cam, p); if (poly.length < 3) return false;
+  const q = poly.map(a => wslProject(cam, a, o.w / 2, o.h / 2)); if (q.some(a => !a)) return false;
+  const dep = wslV.dot(wslV.sub(c, cam.C), cam.f);
+  ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length; i++) ctx.lineTo(q[i][0], q[i][1]); ctx.closePath();
+  ctx.fillStyle = wslShade(face, c, dep, 0, ctxo); ctx.fill();
+  if (face.e) { ctx.strokeStyle = face.e; ctx.globalAlpha = Math.max(0.12, 0.55 - dep / 40); ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1; }
+  if (face.ln) { ctx.strokeStyle = 'rgba(150,190,230,0.22)'; ctx.lineWidth = 1; face.ln.forEach(s => { const a = wslProject(cam, s[0], o.w / 2, o.h / 2), b = wslProject(cam, s[1], o.w / 2, o.h / 2); if (a && b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } }); }
+  out.faces++; return true;
+}
+function wslGlow(ctx, cam, p, r, rgb, a, o, out, sy) { // a soft light that adds: r in L, rgb '47,180,255', a 0..1; sy squashes it (a pool of light on the deck is wide and low)
+  const q = wslProject(cam, p, o.w / 2, o.h / 2); if (!q) return; const R = WSL.F * r / q[2]; if (R < 0.6 || R > 4000 || a <= 0.003) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(q[0], q[1]); if (sy && sy !== 1) ctx.scale(1, sy);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, 'rgba(' + rgb + ',' + Math.min(1, a) + ')'); g.addColorStop(0.35, 'rgba(' + rgb + ',' + Math.min(1, a) * 0.4 + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill(); ctx.restore(); out.glows++;
+}
+function wslSortDraw(ctx, cam, faces, o, ctxo, out) {
+  const keyed = faces.map(f => { const p = f.p, n = p.length; let x = 0, y = 0, z = 0; for (let i = 0; i < n; i++) { x += p[i][0]; y += p[i][1]; z += p[i][2]; } return { f, d: wslV.dot(wslV.sub([x / n, y / n, z / n], cam.C), cam.f) + (f.bias || 0) }; });
+  keyed.sort((a, b) => b.d - a.d); keyed.forEach(k => wslDrawFace(ctx, cam, k.f, o, ctxo, out));
+}
+
+function walkSlotPaint(ctx, f, o) {
+  o = Object.assign({ w: 1280, h: 720, endPx: 110, bg: null }, o || {});
+  const out = { faces: 0, glows: 0 }, B = WALKLAUNCH.bay, S = WSL.slot, K = WSL.col, cm = f.cam, e = cm.e, dEnd = wslEndDist(o.endPx);
+  const dist = cm.dist0 + (dEnd - cm.dist0) * e, cam = wslCam(cm.T, cm.theta, cm.phi, dist), plan = o.plan || walkLaunchPlan(f.form);
+  ctx.clearRect(0, 0, o.w, o.h); if (o.bg) { ctx.fillStyle = o.bg; ctx.fillRect(0, 0, o.w, o.h); }
+  const x = f.x, z = f.z, thrust = f.thrust, ctxo = { eng: [x - 0.52, 0, z + 0.06], thrust };
+  const inside = cam.C[0] < B.slot + 0.9;
+  // the station's body from outside (after the slot), then the bay's inside while the eye is in it
+  wslSortDraw(ctx, cam, wslHullFaces(B), o, ctxo, out);
+  if (inside) wslSortDraw(ctx, cam, wslBayFaces(B), o, ctxo, out);
+  // the pad and its clamps, the lane's lights, the lights round the slot
+  if (inside) {
+    const pad = wslPadFaces(f.clamp); wslSortDraw(ctx, cam, pad, o, ctxo, out);
+    const br = 0.7 + 0.3 * Math.sin(f.t * 5);
+    wslLights().forEach((l, i) => { if (l[0] > f.wake) return; const near = l[0] > B.slot - 3.2, a = (near ? 0.95 : 0.85) * (0.6 + 0.4 * Math.sin(f.t * 6 - l[0] * 2.2)); wslGlow(ctx, cam, [l[0], l[1], 0.012], 0.11, near ? '255,180,84' : '120,215,255', a, o, out, 0.5); });
+    wslSlotRing().forEach(p => wslGlow(ctx, cam, p, 0.09, '255,180,84', 0.55 * br, o, out));
+    // the slot's open dark: a pale light in it that is brightest as the ship's nose goes through
+    const nose = x + 0.5 - B.slot, shim = Math.max(0, 1 - Math.abs(nose - 0.15) / 0.55), q = wslProject(cam, [B.slot + 0.2, 0, S.top / 2], o.w / 2, o.h / 2);
+    if (q && shim > 0.01) { const R = WSL.F * 0.9 / q[2]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); g.addColorStop(0, 'rgba(210,240,255,' + (0.5 * shim) + ')'); g.addColorStop(1, 'rgba(120,190,255,0)'); ctx.fillStyle = g; ctx.fillRect(q[0] - R, q[1] - R, 2 * R, 2 * R); ctx.restore(); out.glows++; }
+    // the engine's pool of light on the deck behind and under the ship, and the vapour of the clamps
+    wslGlow(ctx, cam, [x - 0.7, 0, 0.01], 0.55 + 0.5 * thrust, '47,180,255', 0.16 + 0.34 * thrust, o, out, 0.45);
+    const since = plan.clamp == null ? -1 : f.t - plan.clamp;
+    if (since >= 0 && since < 2.2) for (let i = 0; i < 16; i++) { const sd = i % 2 ? 1 : -1, k = (i * 0.618) % 1, age = since - k * 0.12; if (age < 0) continue; const px = plan.pad - 0.4 + (i % 4) * 0.28, py = sd * (0.14 + age * (0.45 + 0.4 * k)), r = 0.07 + age * 0.22, a = Math.max(0, 0.34 - age * 0.17); wslGlow(ctx, cam, [px - age * 0.1, py, 0.05 + age * 0.08], r, '190,215,240', a, o, out, 0.8); }
+  }
+  // the shadow of the ship on the deck: its top parts thrown down along the light, soft; it separates from the ship as the ship rises
+  if (inside && z > 0.001) {
+    const sh = wslShipFaces().filter(q => q.n[2] === 1 && q.part !== undefined && q.part < 4), lx = -WSL.light[0] / WSL.light[2], ly = -WSL.light[1] / WSL.light[2];
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.34)'; try { ctx.filter = 'blur(3px)'; } catch (err) { /* a canvas without filters draws it hard */ }
+    sh.forEach(q => { const pts = q.p.map(a => wslProject(cam, [x + a[0] + lx * (a[2] + z), a[1] + ly * (a[2] + z), 0.004], o.w / 2, o.h / 2)); if (pts.some(a => !a)) return; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); ctx.fill(); });
+    ctx.restore();
+  }
+  // the ship, as solid parts lifted to where it is, nose to +x
+  const ship = wslShipFaces().map(q => ({ p: q.p.map(a => [a[0] + x, a[1], a[2] + z]), n: q.n, c: q.c, e: q.e, em: q.em, ln: q.ln, bias: 0 }));
+  wslSortDraw(ctx, cam, ship, o, ctxo, out);
+  // the engines: two nozzles aft, a glow that grows with the thrust, a long soft flame, and its halo
+  [-1, 1].forEach(sd => { const E = [x - 0.5, sd * 0.022, z + 0.06]; wslGlow(ctx, cam, E, 0.05 + 0.06 * thrust, '255,255,255', 0.55 + 0.4 * thrust, o, out); wslGlow(ctx, cam, [E[0] - 0.05, E[1], E[2]], 0.14 + 0.2 * thrust, '47,180,255', 0.35 + 0.4 * thrust, o, out); });
+  wslGlow(ctx, cam, [x - 0.62 - 0.25 * thrust, 0, z + 0.06], 0.3 + 0.55 * thrust, '47,180,255', 0.14 + 0.2 * thrust, o, out);
+  // the light that comes when the eye is through the slot
+  if (f.flash > 0.01) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(200,230,255,' + f.flash + ')'; ctx.fillRect(0, 0, o.w, o.h); ctx.restore(); }
+  return out;
+}
