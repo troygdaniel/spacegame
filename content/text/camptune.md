@@ -60,7 +60,9 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.sizefighter | Fighters: length |
 | camp.ui.tune.row.sizeescort | Ships you escort: length |
 | camp.ui.tune.row.sizecruiser | Your cruiser: length |
-| camp.ui.tune.sizes.reset | Ship sizes: back to the first cut |
+| camp.ui.tune.row.sizeall | All ships: size together |
+| camp.ui.tune.row.sizestart | Start: cruiser on screen |
+| camp.ui.tune.sizes.reset | Ship sizes: back to the second cut |
 | camp.ui.tune.group.ore | Ore |
 | camp.ui.tune.group.systems | Switches: a whole system, in or out |
 | camp.ui.tune.when.now | at once |
