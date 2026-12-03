@@ -11,6 +11,9 @@ let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name + (detail ? '  ' + detail : '')); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
 const g = nodeGame();
 const J = e => JSON.parse(g.run(`(() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })()`));
+// TRUE SCALE (card space-game-ships-true-scale-zoom): leastSmall is 0 by default, so campZoomShipScale is 1 at every zoom; the checks below test the mechanism with the old number (16) put back
+check('a ship is NOT scaled up at any zoom by default (leastSmall 0): the picture shrinks with the camera as a planet does', J('CAMPZOOM.view.leastSmall === 0 && [0.05, 0.2, 0.5, 1].every(z => campZoomShipScale(z, 22) === 1 && campZoomShipScale(z, 98) === 1)'));
+g.run('CAMPZOOM.view.leastSmall = 16;');
 const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const Z = J('({ min: CAMZOOM.min, max: CAMZOOM.max, key: CAMZOOM.key, hold: CAMZOOM.keyHold })');
