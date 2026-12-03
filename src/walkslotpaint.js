@@ -2,7 +2,7 @@
 // One 2D canvas context, one frame: the bay and the station's body as faces (back to front), the pad, the lane's lights, the soft shadow, the engine's glow on the deck, the player's own ship as solid parts, the vapour of the clamps, the shimmer in the slot.
 // It is the ship's own way of painting (src/look3dpaint.js): a face is its colour mixed toward the dark by how far it turns from the light (up and to the left), a thin edge, a glow that adds light instead of covering it, and a haze with distance.
 // Nothing here knows Phaser: a Node test hands it a stand-in context. The canvas is TRANSPARENT where nothing is drawn: the stars and the flight's own sky are behind it (src/walklaunchdraw.js), seen through the slot and over the station.
-//   walkSlotPaint(ctx, f, o)    f: one walkLaunchFrame; o: { plan, w, h, endPx (the pixels a ship length is at the flight's start zoom), bg (a colour or null) }; returns { faces, glows } for a test to count
+//   walkSlotPaint(ctx, f, o)    f: one walkLaunchFrame (f.dir -1: the ship turned half way round, for the landing); o: { plan, w, h, endPx (the pixels a ship length is at the flight's start zoom), bg (a colour or null) }; returns { faces, glows } for a test to count
 const WSLP = { memo: {}, haze: '#050c16' };
 function wslRgb(h) { return WSLP.memo[h] || (WSLP.memo[h] = h[0] === '#' ? [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)) : h.match(/\d+/g).map(Number)); }
 function wslCol(a) { return 'rgb(' + Math.round(a[0]) + ',' + Math.round(a[1]) + ',' + Math.round(a[2]) + ')'; }
@@ -52,7 +52,7 @@ function walkSlotPaint(ctx, f, o) {
   const out = { faces: 0, glows: 0 }, B = WALKLAUNCH.bay, S = wslSlot(), K = WSL.col, cm = f.cam, e = cm.e, dEnd = wslEndDist(o.endPx);
   const dist = cm.dist0 + (dEnd - cm.dist0) * e, cam = wslCam(cm.T, cm.theta, cm.phi, dist), plan = o.plan || walkLaunchPlan(f.form);
   ctx.clearRect(0, 0, o.w, o.h); if (o.bg) { ctx.fillStyle = o.bg; ctx.fillRect(0, 0, o.w, o.h); }
-  const x = f.x, z = f.z, thrust = f.thrust, ctxo = { eng: [x - 0.52, 0, z + 0.06], thrust };
+  const x = f.x, z = f.z, thrust = f.thrust, d = f.dir === -1 ? -1 : 1, ctxo = { eng: [x - 0.52 * d, 0, z + 0.06], thrust }; // f.dir -1: the ship is turned half way round about its height (the landing flies nose first INTO the slot): its engines, flame and shadow are on the +x side
   const inside = cam.C[0] < B.slot;
   // the station's body from outside (after the slot), then the bay's inside while the eye is in it
   if (o.bodies && o.bodies.length) wslBodies(ctx, cam, o.bodies, o, out); else wslPlanet(ctx, cam, f, o, out);
@@ -75,17 +75,17 @@ function walkSlotPaint(ctx, f, o) {
   if (inside && z > 0.001 && x - 0.5 < B.slot) {
     const sh = wslShipFaces().filter(q => q.n[2] === 1 && q.part !== undefined && q.part < 4), lx = -WSL.light[0] / WSL.light[2], ly = -WSL.light[1] / WSL.light[2];
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.34)'; try { ctx.filter = 'blur(3px)'; } catch (err) { /* a canvas without filters draws it hard */ }
-    sh.forEach(q => { /* the shadow ends at the deck's edge, the station's outer face */ const pts = q.p.map(a => wslProject(cam, [Math.min(B.slot, x + a[0] + lx * (a[2] + z)), a[1] + ly * (a[2] + z), 0.004], o.w / 2, o.h / 2)); if (pts.some(a => !a)) return; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); ctx.fill(); });
+    sh.forEach(q => { /* the shadow ends at the deck's edge, the station's outer face */ const pts = q.p.map(a => wslProject(cam, [Math.min(B.slot, x + d * a[0] + lx * (a[2] + z)), d * a[1] + ly * (a[2] + z), 0.004], o.w / 2, o.h / 2)); if (pts.some(a => !a)) return; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); ctx.fill(); });
     ctx.restore();
   }
   // the ship: solid parts of the design while the camera is low; from nearly overhead (the height angle past 66 degrees) the GAME'S OWN picture of it, as a flat sheet laid in the ship's plane (the flight's own sprite: its panel lines, running lights, outline, engine), so that at the top-down end it is the very picture the flight draws and the hand-over cannot be seen
   const decal = !!(o.sheets && o.sheets.length && cm.theta >= WALKLAUNCH.decalTheta);
   if (decal) o.sheets.forEach(S => { if (S.station && !(f.join >= 1)) return; wslSheet(ctx, cam, S, x, o, out); }); else {
-  const ship = wslShipFaces().map(q => ({ p: q.p.map(a => [a[0] + x, a[1], a[2] + z]), n: q.n, c: q.c, e: q.e, em: q.em, ln: q.ln, bias: 0, part: q.part }));
+  const ship = wslShipFaces().map(q => ({ p: q.p.map(a => [d * a[0] + x, d * a[1], a[2] + z]), n: [d * q.n[0], d * q.n[1], q.n[2]], c: q.c, e: q.e, em: q.em, ln: q.ln, bias: 0, part: q.part }));
   wslSortDraw(ctx, cam, ship, o, ctxo, out);
   // the engines: two nozzles aft, a glow that grows with the thrust, a long soft flame, and its halo
-  [-1, 1].forEach(sd => { const E = [x - 0.5, sd * 0.022, z + 0.06]; wslGlow(ctx, cam, E, 0.03 + 0.03 * thrust, '230,245,255', 0.34 + 0.2 * thrust, o, out, 1, 7); wslGlow(ctx, cam, [E[0] - 0.04, E[1], E[2]], 0.08 + 0.08 * thrust, '47,180,255', 0.16 + 0.18 * thrust, o, out, 1, 16); }); // (a glow is a small bright core: it never covers the hull)
-  wslGlow(ctx, cam, [x - 0.6 - 0.15 * thrust, 0, z + 0.06], 0.16 + 0.24 * thrust, '47,180,255', 0.05 + 0.08 * thrust, o, out, 1, 34);
+  [-1, 1].forEach(sd => { const E = [x - 0.5 * d, sd * 0.022, z + 0.06]; wslGlow(ctx, cam, E, 0.03 + 0.03 * thrust, '230,245,255', 0.34 + 0.2 * thrust, o, out, 1, 7); wslGlow(ctx, cam, [E[0] - 0.04 * d, E[1], E[2]], 0.08 + 0.08 * thrust, '47,180,255', 0.16 + 0.18 * thrust, o, out, 1, 16); }); // (a glow is a small bright core: it never covers the hull)
+  wslGlow(ctx, cam, [x - (0.6 + 0.15 * thrust) * d, 0, z + 0.06], 0.16 + 0.24 * thrust, '47,180,255', 0.05 + 0.08 * thrust, o, out, 1, 34);
   }
   return out;
 }
