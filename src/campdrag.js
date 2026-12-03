@@ -116,7 +116,7 @@ function campDragInstall(s) {
   const t = s.add.text(0, 0, '', uiFont(14, K.ink, { backgroundColor: K.back, padding: { x: 8, y: 3 } })).setScrollFactor(0).setDepth(K.depth + 1).setOrigin(0.5).setVisible(false);
   s.dragMark = { g, t, on: false, shown: '' };
   const ok = p => typeof p.leftButtonDown === 'function' ? p.leftButtonDown() : true; // the left button (a right press or a wheel press is not a drag)
-  const shipClick = (x, y, b) => { if (!s.mp && typeof s.shipClick === 'function') s.shipClick(x, y, b); }; // card space-game-click-target: the scene's (src/campaignscene.js shipClick), in the flight view only (the map has its own clicks)
+  const shipClick = (x, y, b, sh) => { if (!s.mp && typeof s.shipClick === 'function') s.shipClick(x, y, b, sh); }; // card space-game-click-target: the scene's (src/campaignscene.js shipClick), in the flight view only (the map has its own clicks)
   if (s.input && s.input.mouse && typeof s.input.mouse.disableContextMenu === 'function') s.input.mouse.disableContextMenu(); // the browser's menu on a right click is off on the canvas: the right click is the order
   const down = p => {
     if (typeof p.downTime === 'number' && s.pnTook === p.downTime) return; // an open list took this press (campPanelsClick sets pnTook): it is the list's click, not the start of a drag or a click on the ship under it (card space-game-drag-on-list-pans)
@@ -131,7 +131,7 @@ function campDragInstall(s) {
   };
   const up = () => {
     const u = campDragUp(s.dragIn); if (!u) return;
-    if (s.mp) campDragMapUp(s, u); else if (!u.drag) shipClick(u.x, u.y, 'left'); // a press that did not move is a click on a ship (or on space: nothing)
+    if (s.mp) campDragMapUp(s, u); else if (!u.drag) shipClick(u.x, u.y, 'left', !!(s.input && s.input.activePointer && s.input.activePointer.event && s.input.activePointer.event.shiftKey)); // a press that did not move is a click on a ship (or on space: nothing)
   };
   const wheel = p => { if (s.panned && !s.mp && typeof camzoomCanWheel === 'function' && camzoomCanWheel(s)) campViewAnchor(s, campPX(p), campPY(p)); };
   s.input.on('pointerdown', down); s.input.on('pointermove', move); s.input.on('pointerup', up); s.input.on('pointerupoutside', up); s.input.on('wheel', wheel);
@@ -150,5 +150,5 @@ function campDragMapMove(s, r) {
 }
 function campDragMapUp(s, u) {
   const mp = s.mp; if (!mp) return;
-  if (u.drag) { mp.dragging = false; mp.namesZ = -1; } else campMapClick(s, u.x, u.y); // the names are put afresh clear of one another when the hand lets go
+  if (u.drag) { mp.dragging = false; mp.namesZ = -1; } else campMapClick(s, u.x, u.y, !!(s.input && s.input.activePointer && s.input.activePointer.event && s.input.activePointer.event.shiftKey)); // the names are put afresh clear of one another when the hand lets go
 }

@@ -338,14 +338,19 @@ function campMapKey(s, code, shift) {
   if (code === 'KeyX') { if (s.camp && s.camp.nav) { campNavClear(s.camp, 'clear'); mp.dirty = true; } if (mp.flewId && mp.setId === mp.flewId) { mp.setId = ''; mp.flewId = ''; } return true; }
   return false;
 }
+function campMapWpAt(s, px, py) { // the flag at the point of the map under the click (the map's scale and centre, mp.fit): set, selected, and the list and marks redrawn; true when set
+  const mp = s.mp, F = campMapFrameOf(mp), f = mp.fit, set = campWpSet(s.camp, f.cx + (px - (F.x + F.w / 2)) / f.s, f.cy + (py - (F.y + F.h / 2)) / f.s);
+  if (!set) return false; mp.selId = mp.setId = CAMPWP.id; mp.userSel = true; mp.dirty = true; return true;
+}
 // a click: on one of the two buttons by a place you have set (Fly, Fast), on a line of the list, or on a mark of the map. A place is SET by the first click (ring, line, distance, the two buttons)
 // and flown to at regular speed by a second click on it (card space-game-map-click-fly: a click used to fly at once). true when it picked something.
-function campMapClick(s, px, py) {
+function campMapClick(s, px, py, shift) {
   const mp = s.mp; if (!mp) return false;
   const onBtn = t => !!t && t.visible && px >= t.x && px <= t.x + t.width && py >= t.y && py <= t.y + t.height;
   if (onBtn(mp.btnTake)) { const set = mp.rows.find(r => r.id === mp.setId); if (set) campMapTake(s, set); return true; }
   if (onBtn(mp.btnFly) || onBtn(mp.btnFast)) { const set = mp.rows.find(r => r.id === mp.setId); if (set) campMapFly(s, set, onBtn(mp.btnFast)); return true; }
   const F = campMapFrameOf(mp), hit = mp.list.find(t => t.rowId && px >= t.x && px <= t.x + 260 && Math.abs(py - t.y) <= 11);
+  if (shift && !hit && px >= F.x && px <= F.x + F.w && py >= F.y && py <= F.y + F.h && typeof campWpSet === 'function' && s.camp && campMapWpAt(s, px, py)) return true; // SHIFT + click always drops the flag, over a mark too (src/campwaypoint.js)
   let row = hit ? mp.rows.find(r => r.id === hit.rowId) : null;
   const inF = r => { const q = campMapPoint(mp.fit, F, r.x, r.y); return q.x >= F.x && q.x <= F.x + F.w && q.y >= F.y && q.y <= F.y + F.h; };
   let cycled = false;
@@ -355,8 +360,7 @@ function campMapClick(s, px, py) {
   }
   mp.lastClick = row && !hit ? { x: px, y: py } : null;
   if (!row && !hit && px >= F.x && px <= F.x + F.w && py >= F.y && py <= F.y + F.h && typeof campWpSet === 'function' && s.camp) { // a click on NOTHING on the map: the waypoint flag there, set and held (src/campwaypoint.js); Fly, Fast and Enter fly to it
-    const f = mp.fit, set = campWpSet(s.camp, f.cx + (px - (F.x + F.w / 2)) / f.s, f.cy + (py - (F.y + F.h / 2)) / f.s);
-    if (set) { mp.selId = mp.setId = CAMPWP.id; mp.userSel = true; mp.dirty = true; return true; }
+    if (campMapWpAt(s, px, py)) return true;
   }
   return campMapPickRow(s, row, cycled);
 }

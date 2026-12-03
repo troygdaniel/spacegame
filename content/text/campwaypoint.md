@@ -7,6 +7,7 @@ The words of the waypoint a click on empty space drops (card space-game-click-wa
 | key | text |
 |---|---|
 | camp.nav.wp.name | Waypoint |
-| camp.nav.wp.set | Waypoint set. Q 2 flies there. |
+| camp.nav.wp.set | Waypoint set: {km} km. Q 2 to fly there. |
+| camp.nav.wp.first | Waypoint set: {km} km. Q 2 to fly there. Shift+click sets one anywhere, even over a ship. |
 | camp.nav.wp.place | Held. Q 2 flies there. |
 | camp.ui.tune.row.waypoint | Click on empty space sets a waypoint |
