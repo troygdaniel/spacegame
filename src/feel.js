@@ -200,9 +200,9 @@ function feelBurn(s, f, now) {
     b.puffAt = now + BURN.puffEvery;
     if (turn > 0.12) {
       const out = 90 + 60 * turn; // px/s away from the hull
-      const [nx, ny] = at(15, -7 * side), [tx, ty] = at(-14, 7 * side);
-      feelPuff(b, now, nx, ny, vx * 0.6 + n * side * out, vy * 0.6 - c * side * out, (2.2 + 2.2 * turn) * k, 0xdff6ff);
-      feelPuff(b, now, tx, ty, vx * 0.6 - n * side * out, vy * 0.6 + c * side * out, (2.2 + 2.2 * turn) * k, 0xdff6ff);
+      const T = thrusterTurn(side), [nx, ny] = at(15, 7 * T.nose.across), [tx, ty] = at(-14, 7 * T.tail.across); // the rule is src/thrusters.js: the same for the Campaign's ships (the ship's right-hand direction is (-n, c))
+      feelPuff(b, now, nx, ny, vx * 0.6 - n * T.nose.out * out, vy * 0.6 + c * T.nose.out * out, (2.2 + 2.2 * turn) * k, 0xdff6ff);
+      feelPuff(b, now, tx, ty, vx * 0.6 - n * T.tail.out * out, vy * 0.6 + c * T.tail.out * out, (2.2 + 2.2 * turn) * k, 0xdff6ff);
     }
     if (b.brake > 0.2) { // the braking jets leave a little cloud ahead of the ship
       const sp = Math.hypot(vx, vy) || 1, ux = vx / sp, uy = vy / sp;
