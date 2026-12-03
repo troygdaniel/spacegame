@@ -137,6 +137,8 @@ console.log('G. the camera, the faces and the painter');
     const per = {}, bad = []; for (const form of ['long', 'short']) { const plan = walkLaunchPlan(form); per[form] = []; for (let t = 0; t <= plan.total; t += 0.2) { calls.fill = 0; try { const o = walkSlotPaint(ctx, walkLaunchFrame(plan, t), { plan, endPx: 110 }); per[form].push([t, o.faces, o.glows]); } catch (e) { bad.push(form + ' ' + t + ' ' + e.message); } } }
     return { bad, long: per.long, short: per.short };
   })()`);
+  const dr = J(`(() => { const rec = []; const ctx = new Proxy({}, { get: (o, k) => k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : k in o ? o[k] : () => {}, set: (o, k, v) => { o[k] = v; return true; } }); const plan = walkLaunchPlan('long'); const f = walkLaunchFrame(plan, 7); const a = walkSlotPaint(ctx, f, { plan }), b = walkSlotPaint(ctx, Object.assign({}, f, { dir: -1 }), { plan }); return [a.faces, b.faces, a.glows, b.glows]; })()`);
+  check('f.dir -1 turns the ship half way round for the landing (it draws about the same parts, the same glows, without throwing: a turned ship shows other walls)', dr[1] > 0 && Math.abs(dr[0] - dr[1]) < 12 && dr[2] === dr[3], JSON.stringify(dr));
   check('the painter draws every moment of both forms without throwing', p.bad.length === 0, p.bad.slice(0, 3).join('; '));
   const at = (arr, t) => arr.reduce((b, q) => Math.abs(q[0] - t) < Math.abs(b[0] - t) ? q : b);
   check('the bay is drawn while the eye is in it (many faces at the start) and the station\'s body (9-GEN\'s model) and the ship after the slot', at(p.long, 0)[1] > 100 && at(p.long, 14.2)[1] >= 10, JSON.stringify([at(p.long, 0), at(p.long, 14.2)]));
