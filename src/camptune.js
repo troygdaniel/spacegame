@@ -118,6 +118,7 @@ const CAMP_TUNE = {
     { id: 'radiostrength', group: 'systems', root: 'CAMP', path: 'radio.strength', min: 0, max: 1, step: 0.05, unit: 'x', when: 'now' },
     { id: 'distress', kind: 'flag', group: 'systems', flag: 'distress', when: 'next' },
     { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
+    { id: 'reticles', kind: 'flag', group: 'view', flag: 'reticles', when: 'now' },
     { id: 'tboats', kind: 'flag', group: 'systems', flag: 'tboats', when: 'next' },
     { id: 'rival', kind: 'flag', group: 'systems', flag: 'rival', when: 'next' },
     { id: 'repair', kind: 'flag', group: 'systems', flag: 'repair', when: 'now' },
