@@ -577,7 +577,7 @@ const CAMP = {
   mother: {
     hp: 700,                               // hit points of the mothership (was 900)
     speed: 55,                             // px/s
-    radius: 29.4,                          // px, the hit circle (it was 90: card space-game-cruiser-shorter, every ship in proportion)
+    radius: 90,                            // px, the hit circle (kept: Troy, 2 Dec 2026, card space-game-cruiser-shorter: the mothership is the boss and stays huge)
     damage: 8,                             // per shot (was 12)
     shots: 3,                              // a spread of this many
     range: 1000,                           // px it shoots from
