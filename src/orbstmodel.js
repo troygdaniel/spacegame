@@ -116,4 +116,4 @@ function orbStAnchors() {
     size: { x0: R.x - 168, x1: B.x1, y: R.r + R.thick, z: R.r + R.thick }
   };
 }
-function orbStShipFits() { const B = ORBST_BAY; return ORBST.shipWid < B.sw && ORBST.shipHigh < B.sh && ORBST.shipLen < B.depth * 2; }
+function orbStShipFits() { const B = ORBST_BAY, r = typeof CAMP === 'object' && CAMP && CAMP.size && CAMP.size.carrier && CAMP.size.carrier.len > 0 ? CAMP.size.carrier.len / ORBST.shipLen : 1; return ORBST.shipWid * r < B.sw && ORBST.shipHigh * r < B.sh && ORBST.shipLen * r < B.depth * 2; } // (the cruiser's CURRENT length: the N panel steps it while he plays, card space-game-dock-live-ship-length; the width and height go with it)
