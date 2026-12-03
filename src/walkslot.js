@@ -107,7 +107,7 @@ function wslBayFaces(B) { // the bay's inside, from the plan's numbers (B: WALKL
 }
 
 let WSL_ST = null;
-function wslStationFaces(t) { // 9-GEN's station (src/orbstmodel.js, card space-game-station-and-opening) as faces in this picture's frame and units (a ship length is its carrier's 98): its +z (where the bay opens) is our +x, its +y (up) our +z, its +x our +y;
+function wslStationFaces(t, J) { // 9-GEN's station (src/orbstmodel.js, card space-game-station-and-opening) as faces in this picture's frame and units (a ship length is its carrier's 98): its +z (where the bay opens) is our +x, its +y (up) our +z, its +x our +y;
   // its slot's outer face is at x = WALKLAUNCH.bay.slot and the slot's floor is our z 0. The ring turns (orbStModel's `ring` faces), once a frame; every other face is made once. t is in ms. A frame without the model (a test's stand-in) gets a plain block.
   if (typeof orbStModel !== 'function') return wslHullFaces();
   const A = orbStAnchors(), s = 1 / ORBST.shipLen, X0 = A.slotMouth.p[0], Z0 = A.slotMouth.p[2], Y0 = -A.slot.h / 2, xs = WALKLAUNCH.bay.slot;
@@ -117,6 +117,11 @@ function wslStationFaces(t) { // 9-GEN's station (src/orbstmodel.js, card space-
     const c = Math.cos(ang), sn = Math.sin(ang), n = f.src.n; f.n = [(n[2] * c + n[1] * sn), n[0], (n[1] * c - n[2] * sn)]; };
   WSL_ST.forEach(f => { const ang = f.ring ? rot : 0; f.p = f.src.p.map(p => M(p, ang)); if (f.ring) { const n = f.src.n, c = Math.cos(ang), sn = Math.sin(ang); f.n = [n[2] * c + n[1] * sn, n[0], n[1] * c - n[2] * sn]; } f.kids.forEach(k => { k.p = k.src.p.map(p => M(p, ang)); if (k.ring) { const n = k.src.n, c = Math.cos(ang), sn = Math.sin(ang); k.n = [n[2] * c + n[1] * sn, n[0], n[1] * c - n[2] * sn]; } k.bl = k.blink ? 0.55 + 0.45 * Math.sin(((t || 0) * k.blink.rate * 6.28) + k.blink.phase) : 1; }); });
   void turn;
+  if (J && J.e > 0) { // THE STATIONS JOIN: this station and the flight's own (a small baked picture of the same model beside the cruiser's start, src/orbstbake.js) are one object: as the camera lifts, the big one is scaled down about its slot's mouth to the flight's size (J.s: the flight's share of the true size), the mouth goes to where the flight's slot is (J.mx, J.my: L from where the cruiser rests) and the station turns so its slot faces the way the flight's does (J.psi, about the up axis)
+    const e = J.e, sc = 1 + (J.s - 1) * e, ang = J.psi * e, ca = Math.cos(ang), sa = Math.sin(ang), mx = xs + (J.mx - xs) * e, my = J.my * e;
+    const TP = p => { const rx = p[0] - xs, ry = p[1], rz = p[2]; return [mx + sc * (rx * ca - ry * sa), my + sc * (rx * sa + ry * ca), sc * rz]; }, TN = n => [n[0] * ca - n[1] * sa, n[0] * sa + n[1] * ca, n[2]];
+    WSL_ST.forEach(f => { f.p = f.p.map(TP); f.n = TN(f.n); f.kids.forEach(k => { k.p = k.p.map(TP); k.n = TN(k.n); }); });
+  }
   return WSL_ST;
 }
 

@@ -10,7 +10,7 @@ const wlUnder = go => !!go && !(typeof CAMP !== 'undefined' && CAMP.levels && CA
 
 class WalkLaunch extends Phaser.Scene {
   constructor() { super('WalkLaunch'); }
-  init(d) { this.d = d || {}; this.S = walkLaunchNew(this.d.form); this.under = wlUnder(this.d.go); this.handed = false; this.went = false; this.said = {}; this.cued = {}; this.hum = null; this.humOn = false; this.layers = null; this.phase = 'none'; this.hidden = []; this.bodies = null; this.k = 0; this.prepared = false; }
+  init(d) { this.d = d || {}; this.S = walkLaunchNew(this.d.form); this.under = wlUnder(this.d.go); this.handed = false; this.went = false; this.said = {}; this.cued = {}; this.hum = null; this.humOn = false; this.layers = null; this.phase = 'none'; this.hidden = []; this.bodies = null; this.join = null; this.stSprite = null; this.k = 0; this.prepared = false; }
   create() {
     const plan = this.S.plan;
     if (typeof fillSync === 'function') fillSync(this);
@@ -64,6 +64,17 @@ class WalkLaunch extends Phaser.Scene {
     this.prepared = true; const cam = c.cameras.main, cc = c.camp.carrier; const z0 = typeof campZoomStart === 'function' ? campZoomStart() : (cam.zoom > 0 ? cam.zoom : 1); this.k = z0 / this.endPx; // L per world px: the flight's START zoom (not the zoom of the scene this moment: it is set on its first frame) over the pixels a ship length is at it
     try { if (typeof c.syncFar === 'function') c.syncFar(1e12); } catch (e) { /* the far bodies (Earth) are made now, not on the flight's first frame: nothing pops in at the hand-over */ }
     this.bodies = (c.placeSets || []).filter(e => e.im && e.im.texture && e.im.frame).map(e => { const im = e.im, f = im.frame; return { img: im.texture.getSourceImage(), sx: f.cutX, sy: f.cutY, sw: f.cutWidth, sh: f.cutHeight, x: (e.p.x - cc.x) * this.k, y: (e.p.y - cc.y) * this.k, r: im.width * (e.base > 0 ? e.base : im.scaleX) * (typeof campZoomWorldScale === 'function' ? campZoomWorldScale(z0, e.r) : 1) / 2 * this.k }; }).filter(b => Math.abs(b.x) < 16 && Math.abs(b.y) < 16 && b.r > 0.02);
+    this.join = null; this.stSprite = null;
+    try { // the flight's own station (a baked picture of the same model, beside the cruiser's start): where its slot is and which way it faces, in L from where the cruiser rests, and how big it is against the model's true size: what the big station joins
+      const imgs = (c.stationImgs || []).filter(im => im && im.texture && im.frame).sort((a, b) => Math.hypot(a.x - cc.x, a.y - cc.y) - Math.hypot(b.x - cc.x, b.y - cc.y)), im = imgs[0];
+      if (im && typeof ORBSTBAKE === 'object' && typeof orbStBasis === 'function' && typeof orbStAnchors === 'function' && Math.hypot(im.x - cc.x, im.y - cc.y) * this.k < 16) {
+        const K = ORBSTBAKE, Sz = K.size, cen = K.centre, cy = Math.cos(K.yaw), sy = Math.sin(K.yaw), ce = Math.cos(K.elev), se = Math.sin(K.elev), A = orbStAnchors();
+        const B = orbStBasis({ pos: [cen[0] + K.dist * sy * ce, cen[1] + K.dist * se, cen[2] + K.dist * cy * ce], target: cen.slice(), focal: K.dist * K.ppu }), o = { cx: Sz / 2, cy: Sz / 2 };
+        const m = A.slotMouth.p, pm = orbStProject(B, m, o), pn = orbStProject(B, [m[0] + A.exit[0] * 100, m[1] + A.exit[1] * 100, m[2] + A.exit[2] * 100], o);
+        this.join = { mx: (im.x + (pm.x - Sz / 2) * im.scaleX - cc.x) * this.k, my: (im.y + (pm.y - Sz / 2) * im.scaleY - cc.y) * this.k, psi: Math.atan2(pn.y - pm.y, pn.x - pm.x), s: K.ppu * im.scaleX * this.k * (typeof ORBST === 'object' ? ORBST.shipLen : 98) };
+        this.stSprite = im;
+      }
+    } catch (e) { this.join = null; this.stSprite = null; /* no station beside this start: the big one just falls away */ }
     const T = typeof Phaser === 'object' && Phaser.GameObjects;
     this.hidden = (c.children.list || []).filter(o => T && (o instanceof T.Text || (o.scrollFactorX === 0 && !(o instanceof T.TileSprite)))); ['squadG', 'hudG'].forEach(k => { if (c[k]) this.hidden.push(c[k]); });
     this.was = this.hidden.map(o => o.visible); this.alpha0 = this.hidden.map(o => o.alpha);
@@ -83,7 +94,8 @@ class WalkLaunch extends Phaser.Scene {
       } else { if (!settled) return; wL = sp.displayWidth * this.k; hL = sp.displayHeight * this.k; }
       out.push({ img: sp.texture.getSourceImage(), sx: sp.frame.cutX, sy: sp.frame.cutY, sw: sp.frame.cutWidth, sh: sp.frame.cutHeight, wL, hL, ox: sp.originX, oy: sp.originY, dx: (sp.x - cc.x) * this.k, dy: (sp.y - cc.y) * this.k, rot: sp.rotation || 0, alpha: sp.alpha, me });
     });
-    out.sort((a, b) => (a.me ? 1 : 0) - (b.me ? 1 : 0));                         // the cruiser last: it lies over the wing it carries
+    const st = this.stSprite; if (st && st.active !== false && st.texture && st.frame && this.join) out.push({ station: true, img: st.texture.getSourceImage(), sx: st.frame.cutX, sy: st.frame.cutY, sw: st.frame.cutWidth, sh: st.frame.cutHeight, wL: st.displayWidth * this.k, hL: st.displayHeight * this.k, ox: st.originX, oy: st.originY, dx: (st.x - cc.x) * this.k, dy: (st.y - cc.y) * this.k, rot: 0, alpha: 1, me: false }); // the flight's station: drawn flat from the moment the big one has joined it
+    out.sort((a, b) => (a.me ? 1 : 0) - (b.me ? 1 : 0) || (b.station ? 1 : 0) - (a.station ? 1 : 0));                         // the cruiser last: it lies over the wing it carries
     return out;
   }
   startRun() { // the picture's last seconds: the flight's world comes up under the picture and its sim runs, so the wing is out in formation; its HUD and your ship's own sprite stay out of sight until control passes
@@ -123,7 +135,7 @@ class WalkLaunch extends Phaser.Scene {
     if (f.run && this.phase === 'held' && this.prepared) this.startRun();
     const sheets = this.phase === 'run' ? this.sheets() : null;                       // (read before the ships are put out of sight)
     if (this.phase === 'run') this.hideMine();
-    walkSlotPaint(this.ctx, f, { plan, w: W, h: H, endPx: this.endPx, bodies: this.bodies, sheets: this.phase === 'run' ? sheets : null });
+    walkSlotPaint(this.ctx, f, { plan, w: W, h: H, endPx: this.endPx, bodies: this.bodies, join: this.join, sheets: this.phase === 'run' ? sheets : null });
     this.cv.refresh();
   }
 }
