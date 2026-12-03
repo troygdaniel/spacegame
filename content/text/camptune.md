@@ -56,6 +56,11 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.group.foes | The enemy |
 | camp.ui.tune.group.time | Time |
 | camp.ui.tune.group.view | Ships on the screen |
+| camp.ui.tune.group.sizes | Ship sizes |
+| camp.ui.tune.row.sizefighter | Fighters: length |
+| camp.ui.tune.row.sizeescort | Ships you escort: length |
+| camp.ui.tune.row.sizecruiser | Your cruiser: length |
+| camp.ui.tune.sizes.reset | Ship sizes: back to the first cut |
 | camp.ui.tune.group.ore | Ore |
 | camp.ui.tune.group.systems | Switches: a whole system, in or out |
 | camp.ui.tune.when.now | at once |

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { nodeGame } from '../tests/nodegame.mjs';
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const FILES = { CAMP: 'src/campaign.js', CAMPZOOM: 'src/campzoom.js', CAMPSTRAY: 'src/campstray.js', CAMPMINER: 'src/campminer.js' }; // where each table is written (the last two: card space-game-stray-n-rows, a table on ONE line: const CAMPSTRAY = { far: 1500, grace: 4, again: 25 };)
+export const FILES = { CAMP: 'src/campaign.js', CAMPZOOM: 'src/campzoom.js', CAMPSTRAY: 'src/campstray.js', CAMPMINER: 'src/campminer.js', CAMPSIZE: 'src/campsizes.js' }; // where each table is written (the last two: card space-game-stray-n-rows, a table on ONE line: const CAMPSTRAY = { far: 1500, grace: 4, again: 25 };)
 
 // the line of a path in a table written as the sources write them: one key a line (an inline object may carry the next keys on its own lines, indented further)
 // text: the file; name: a table of FILES; parts: ['carrier', 'speed']. Returns the 0-based index of the line that holds the last key, or -1.

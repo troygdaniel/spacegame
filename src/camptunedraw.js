@@ -71,6 +71,7 @@ function campTunePaint(s) {
     if (it.kind === 'head') { ln.head.setText(uiText('camp.ui.tune.group.' + it.group).toUpperCase()); return; }
     if (M.top + i === M.cur) { T.hi.setPosition(L.hiX + L.hiW / 2, y + L.hiH / 2).setVisible(true); T.bar.setPosition(L.hiX + 2, y + L.hiH / 2).setVisible(true); }
     if (it.kind === 'copy') { ln.name.setText(uiText('camp.ui.tune.copy')).setColor('#ffd37a'); ln.val.setText(uiText(n ? 'camp.ui.tune.changed' : 'camp.ui.tune.nochange', { n })).setColor(n ? '#ffffff' : '#5b7a92'); return; }
+    if (it.kind === 'sizesreset') { ln.name.setText(uiText('camp.ui.tune.sizes.reset')).setColor('#ffd37a'); return; }
     if (it.kind === 'reset') { ln.name.setText(uiText('camp.ui.tune.reset')).setColor('#ffd37a'); return; }
     if (it.kind === 'live') { ln.name.setText(uiText('camp.ui.tune.live')).setColor('#ffd37a'); ln.val.setText(uiText('camp.ui.tune.live.note')).setColor('#9fe9ff'); return; }
     const r = it.row, ch = campTuneChanged(r.id);

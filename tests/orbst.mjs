@@ -4,6 +4,7 @@ import { nodeGame } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name + (detail ? '  ' + String(detail).slice(0, 160) : '')); else { failed++; console.log('  FAIL ' + name + (detail ? '  ' + detail : '')); } };
 const g = nodeGame({ store: new Map() });
+g.run('campSizeAll(22, 27.5, 32);'); // the sizes of 2 Dec 2026: the ships' sizes are live numbers now (card space-game-ship-sizes-live-tuning, 3 Dec: first cut 27, 40, 54, under tuning); this suite's numbers are the 2 Dec ones
 const J = e => JSON.parse(g.run(`(() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })()`));
 const A = J('orbStAnchors()');
 for (const k of ['slotMouth', 'bayCentre', 'bayBack', 'readyWindow', 'ringCentre']) check('anchor ' + k + ' is a point with a facing', Array.isArray(A[k].p) && A[k].p.length === 3 && Array.isArray(A[k].n));

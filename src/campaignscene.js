@@ -632,6 +632,7 @@ class Campaign extends Phaser.Scene {
     draw(); this.tweens.add({ targets: o, t: 1, duration: 1600, onUpdate: draw, onComplete: () => g.destroy() });
   }
   sync() {
+    if (typeof CAMPSIZE === 'object' && this._sizeVer !== CAMPSIZE.ver && typeof campSizeRefresh === 'function') campSizeRefresh(this); // the live sizes moved (src/campsizes.js): the ships' circles and pictures follow
     const C = this.camp, seen = {}, F = typeof slookFrame === 'function' ? slookFrame(this) : null; // F: the new ship look's state for this frame, asked once for all the ships (src/shiplookdraw.js)
     C.ships.forEach(u => {
       let sp = this.sp[u.id];

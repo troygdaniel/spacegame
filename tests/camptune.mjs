@@ -17,6 +17,7 @@ import { run as botRun, techsFor, botGame } from '../tools/campaign-bot.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
 const store = new Map(), g = nodeGame({ store });
+botGame.run('campSizeAll(22, 27.5, 32);'); // the bots fly the 2 Dec sizes in this suite (live sizes, card space-game-ship-sizes-live-tuning)
 g.run('CAMP.bay.startOut = false; // this suite\'s set-up is the old start: the pilots begin in the bay (the game starts them out beside the cruiser: card space-game-keys-orders; tests/campkeysorders.mjs has the new start)');
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const CAMP0 = g.run('JSON.stringify([CAMP])'); // the tables as shipped, to prove nothing moves
@@ -77,7 +78,7 @@ g.run('window.navigator = { clipboard: { writeText: t => { window.__clip = t; re
 mk();
 check('N in flight opens the panel and the battle waits: the scene is in its pause mode', (press(null, 'KeyN'), sc('mode') === 'pause' && J('campTuneIsOpen(window.__sc)') === true));
 const items = J('campTuneItems(window.__sc.tp.model).map(i => i.kind === "row" ? i.row.id : i.kind === "head" ? "#" + i.group : i.kind)');
-check('the list: Copy my settings, Reset everything, Live sliders (in a flight), then each group\'s heading and its rows, in the groups\' order (a group with no rows would have no heading)', items[0] === 'copy' && items[1] === 'reset' && items[2] === 'live' && items[3] === '#feel' && items.indexOf('cruiserspeed') === 4 && items.filter(x => x[0] === '#').join() === J('CAMP_TUNE.groups.map(x => "#" + x)').join() && items.length === 3 + J('CAMP_TUNE.groups.length') + rows.length, items.join());
+check('the list: Copy my settings, Reset everything, Live sliders (in a flight), then each group\'s heading and its rows, in the groups\' order (a group with no rows would have no heading)', items[0] === 'copy' && items[1] === 'reset' && items[2] === 'live' && items[3] === '#feel' && items.indexOf('cruiserspeed') === 4 && items.filter(x => x[0] === '#').join() === J('CAMP_TUNE.groups.map(x => "#" + x)').join() && items.length === 4 + J('CAMP_TUNE.groups.length') + rows.length /* (3 + the ship sizes' reset row) */, items.join());
 check('the highlight starts on the first row, Down skips a heading, and Up from the top goes round to the last row', sc('tp.model.cur') === 0 && (press(null, 'ArrowDown'), press(null, 'ArrowDown'), press(null, 'ArrowDown'), sc('tp.model.cur') === 4) && (press(null, 'ArrowUp'), press(null, 'ArrowUp'), press(null, 'ArrowUp'), press(null, 'ArrowUp'), items[sc('tp.model.cur')] === items[items.length - 1]));
 mk(); press(null, 'KeyN'); press(null, 'ArrowDown'); press(null, 'ArrowDown'); press(null, 'ArrowDown');
 check('Right on a number is one step, Shift+Right is ten, Left goes back; the live table follows', (press(null, 'ArrowRight'), J('CAMP.carrier.speed') === 220) && (press(null, 'ArrowRight', { shiftKey: true }), J('CAMP.carrier.speed') === 320) && (press(null, 'ArrowLeft'), J('CAMP.carrier.speed') === 310) && J('campTuneCount()') === 1);
