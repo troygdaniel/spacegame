@@ -9,6 +9,7 @@ import { nodeGame } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
 const g = nodeGame();
+g.run('campSizeAll(22, 27.5, 32);'); // the sizes of 2 Dec 2026: the ships' sizes are live numbers now (card space-game-ship-sizes-live-tuning, 3 Dec: first cut 27, 40, 54, under tuning); this suite's numbers are the 2 Dec ones
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 
 g.run(`
@@ -151,7 +152,8 @@ console.log('D. 1.2 has a goal to fly to (card space-game-l1-mine-goal)');
 
 console.log('C. the bots: the plain bot wins each of the three missions, the idle player wins none');
 {
-  const { run } = await import('../tools/campaign-bot.mjs');
+  const { run, botGame } = await import('../tools/campaign-bot.mjs');
+  botGame.run('campSizeAll(22, 27.5, 32);'); // the 2 Dec sizes in the bots' game too (live sizes, card space-game-ship-sizes-live-tuning)
   for (const m of [0, 1, 2]) {
     const plain = [2, 3].map(seed => run(1, seed, 'plain', 'steady', [], 600, m)), idle = run(1, 1, 'idle', 'steady', [], 600, m);
     check(`1.${m + 1}: the plain bot wins on two seeds (${plain.map(r => r.result + ' ' + r.t + ' s').join(', ')}); the idle player does not (${idle.result})`, plain.every(r => r.result === 'won') && idle.result !== 'won');

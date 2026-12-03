@@ -18,7 +18,7 @@ const SLOOKDRAW = {
 };
 const slookLen = kind => { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[kind] : null; return t && t.len > 0 ? t.len : (SLOOKDRAW.len[kind] || 30); };
 const slookPadW = kind => SLOOKDRAW.pad[kind] !== undefined ? SLOOKDRAW.pad[kind] : SLOOKDRAW.padSized;
-function slookBakeL(kind) { const w = slookLen(kind), r = SLOOKDRAW.bake.find(b => w <= b[0]); return Math.round(w * (r ? r[1] : 1)); } // the hull's length in the baked picture, px
+function slookBakeL(kind) { const w = typeof campSizeBaseLen === 'function' ? campSizeBaseLen(kind, slookLen(kind)) : slookLen(kind), r = SLOOKDRAW.bake.find(b => w <= b[0]); return Math.round(w * (r ? r[1] : 1)); } // the hull's length in the baked picture, px
 const slookScale = kind => slookLen(kind) / slookBakeL(kind);                                                                     // the sprite's base scale: the hull is then as long as CAMP.size says
 function slookSizeL(kind, L) { // the picture's size, px, for a hull L px long in it: the hull and its margin all round; the middle of the hull is the middle of the picture, so a sprite turns about the ship's own place
   const k = SLOOK.K[kind], pad = slookPadW(kind) * L / slookLen(kind), hy = Math.max(...k.p.map(q => Math.abs(q[1])));

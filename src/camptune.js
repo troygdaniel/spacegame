@@ -21,8 +21,12 @@ const CAMP_TUNE = {
   store: 'longhaul.campaign.tuning',      // the localStorage key: { v: 1, over: { id: value } }
   ver: 1,
   bigStep: 10,                            // Shift with Left or Right: this many steps at once
-  groups: ['feel', 'cockpit', 'ship', 'guns', 'wing', 'foes', 'time', 'view', 'ore', 'systems'],   // the panel's headings, in order (camp.ui.tune.group.<id>)
+  groups: ['feel', 'sizes', 'cockpit', 'ship', 'guns', 'wing', 'foes', 'time', 'view', 'ore', 'systems'],   // the panel's headings, in order (camp.ui.tune.group.<id>)
   rows: [
+    // THE SHIPS' SIZES (card space-game-ship-sizes-live-tuning; Troy, 3 Dec 2026: "gameplay will help me tell whats right"): three lengths in px, stepped by 3, each applied at once to the picture, the hit circle, the turrets, the bay and the slots (src/campsizes.js); the default is the first cut
+    { id: 'sizefighter', group: 'sizes', root: 'CAMPSIZE', path: 'live.fighter', derive: 'sizefighter', min: 18, max: 60, step: 3, unit: 'px', when: 'now' },
+    { id: 'sizeescort', group: 'sizes', root: 'CAMPSIZE', path: 'live.escort', derive: 'sizeescort', from: 1, min: 22, max: 88, step: 3, unit: 'px', when: 'now' },
+    { id: 'sizecruiser', group: 'sizes', root: 'CAMPSIZE', path: 'live.cruiser', derive: 'sizecruiser', min: 30, max: 120, step: 3, unit: 'px', when: 'now' },
     // the cruiser's feel (card space-game-cruiser-feel-sliders; Troy, 26 Nov 2026: he wants to dial the way it flies in, by feel, before anyone guesses numbers): five numbers, each read by the flight every frame, so each is felt at once; the live strip (src/camptunedraw.js) shows these five as sliders over the running battle
     { id: 'cruiserspeed', group: 'feel', root: 'CAMP', path: 'carrier.speed', min: 60, max: 600, step: 10, unit: 'px/s', when: 'now', holds: 'boostspeed' },   // the top speed (campCarrier: k.speed)
     { id: 'cruiseraccel', group: 'feel', root: 'CAMP', path: 'carrier.accel', min: 170, max: 900, step: 10, unit: 'px/s a second', when: 'now' },               // the thrust (k.accel)
@@ -130,6 +134,7 @@ const campTuneIsFlag = row => !!row && row.kind === 'flag';
 
 // where a row's number lives: its table and path
 function campTuneRoot(name) { // the tables a row can live in: the Campaign's own (src/campaign.js), the flight view's zoom (src/campzoom.js), the radio's two rules' numbers (src/campstray.js, src/campminer.js: card space-game-stray-n-rows)
+  if (name === 'CAMPSIZE') return typeof CAMPSIZE === 'object' ? CAMPSIZE : null;
   if (name === 'CAMPZOOM') return typeof CAMPZOOM === 'object' ? CAMPZOOM : null;
   if (name === 'CAMPSTRAY') return typeof CAMPSTRAY === 'object' ? CAMPSTRAY : null;
   if (name === 'CAMPMINER') return typeof CAMPMINER === 'object' ? CAMPMINER : null;
@@ -157,6 +162,9 @@ const CAMP_TUNE_DERIVE = {
     read: () => (CAMP.cockpit.turrets === 'auto' ? 1 : 0),
     put: (v, s) => { CAMP.cockpit.turrets = v >= 0.5 ? 'auto' : 'off'; }
   },
+  sizefighter: { read: () => CAMPSIZE.live.fighter, put: (v, s) => { campSizeSet('fighter', v); } },   // the ships' sizes (src/campsizes.js): the number the row shows is the length itself
+  sizeescort: { read: () => CAMPSIZE.live.escort, put: (v, s) => { campSizeSet('escort', v); } },
+  sizecruiser: { read: () => CAMPSIZE.live.cruiser, put: (v, s) => { campSizeSet('cruiser', v); } },
   startview: {
     read: () => (typeof campZoomDefault === 'function' ? campZoomDefault() : 0),
     put: (v, s) => { CAMPZOOM.view.startOver = Math.abs(v - s.v) < 1e-6 ? (s.raw || 0) : v; }
@@ -194,7 +202,7 @@ function campTunePut(row, v) {
 function campTuneClamp(row, v) {
   if (campTuneIsFlag(row)) return !!v;
   v = Number(v); if (!isFinite(v)) return campTuneDefault(row.id);
-  return campTuneRound(row, Math.max(row.min, Math.min(row.max, Math.round(v / row.step) * row.step)));
+  return campTuneRound(row, Math.max(row.min, Math.min(row.max, Math.round((v - (row.from || 0)) / row.step) * row.step + (row.from || 0))));  // (a row may sit on a grid that is not the multiples of its step: row.from, the escorted ships' 40 is 1 more than a multiple of 3)
 }
 const campTuneSame = (row, a, b) => campTuneIsFlag(row) ? !!a === !!b : Math.abs(a - b) < (row.derive ? row.step / 2 : 1e-9); // (a derived row's default is worked out, 329.7 for 330: a value within half a step of it is the default)
 
@@ -296,7 +304,7 @@ const CAMP_TUNE_VIEW = { show: 15 };        // how many lines of the list are on
 function campTuneItems(P) {
   const it = [{ kind: 'copy' }, { kind: 'reset' }];
   if (P && P.live) it.push({ kind: 'live' });                // in a flight only: the sliders over the running battle (src/camptunedraw.js campTuneLiveOpen)
-  CAMP_TUNE.groups.forEach(g => { const rows = campTuneRows(g); if (!rows.length) return; it.push({ kind: 'head', group: g }); rows.forEach(r => it.push({ kind: 'row', row: r })); });
+  CAMP_TUNE.groups.forEach(g => { const rows = campTuneRows(g); if (!rows.length) return; it.push({ kind: 'head', group: g }); rows.forEach(r => it.push({ kind: 'row', row: r })); if (g === 'sizes') it.push({ kind: 'sizesreset' }); });
   return it;
 }
 const campTunePanelNew = () => ({ cur: 0, top: 0, msg: '' });
@@ -319,6 +327,7 @@ function campTunePanelKey(P, code, shift) {
   else if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') {
     if (cur.kind === 'copy') { res.action = 'copy'; res.text = campTuneText(); P.msg = res.text ? 'copied' : 'nothing'; }
     else if (cur.kind === 'reset') { const n = campTuneCount(); campTuneResetAll(); res.action = 'reset'; res.changed = n > 0; P.msg = n ? 'reset' : 'nothing'; }
+    else if (cur.kind === 'sizesreset') { const n = ['sizefighter', 'sizeescort', 'sizecruiser'].filter(campTuneChanged).length; ['sizefighter', 'sizeescort', 'sizecruiser'].forEach(campTuneReset); res.changed = n > 0; P.msg = n ? 'reset' : 'nothing'; }  // back to the first cut
     else if (cur.kind === 'live') { res.action = 'live'; res.close = true; }                    // the panel closes and the strip comes up over the battle, which runs
     else if (cur.kind === 'row' && campTuneIsFlag(cur.row)) { campTuneStep(cur.row.id, 1, false); res.changed = true; P.msg = ''; }
   } else if (code === 'Backspace' || code === 'Delete') { if (cur.kind === 'row' && campTuneChanged(cur.row.id)) { campTuneReset(cur.row.id); res.changed = true; P.msg = ''; } }

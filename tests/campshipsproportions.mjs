@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
 const g = nodeGame({ store: new Map() });
+g.run('campSizeAll(22, 27.5, 32);'); // the sizes of 2 Dec 2026: the ships' sizes are live numbers now (card space-game-ship-sizes-live-tuning, 3 Dec: first cut 27, 40, 54, under tuning); this suite's numbers are the 2 Dec ones
 const J = e => JSON.parse(g.run(`(() => { try { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); } catch (e) { return JSON.stringify({ THROWS: e.message }); } })()`));
 g.run('CAMPZOOM.view.leastSmall = 16;'); // TRUE SCALE (card space-game-ships-true-scale-zoom, 2 Dec 2026): the default least size is now 0 (ships shrink with the camera); this suite tests the MECHANISM of a least size, with the old number put back
 const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;

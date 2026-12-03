@@ -1060,7 +1060,7 @@ function campSpawn(C, kind, x, y) {
   } else if (kind === 'guard') { // one of its guards: a small ship of the Earth side that is not the wing (it flies like a pilot's fighter)
     Object.assign(u, { team: 'earth', hp: CAMP.supply.guardHull, r: CAMP.size.fighter.hit, vmax: CAMP.fighter.speed, accel: CAMP.fighter.accel, turn: CAMP.fighter.turn });
   } else if (kind === 'freighter') {
-    Object.assign(u, { team: 'earth', hp: CAMP.convoy.hp, r: 8.4, vmax: CAMP.convoy.speed, accel: 400, turn: 2 });
+    Object.assign(u, { team: 'earth', hp: CAMP.convoy.hp, r: CAMP.size.freighter ? CAMP.size.freighter.hit : 8.4, vmax: CAMP.convoy.speed, accel: 400, turn: 2 });
   } else if (kind === 'mother') {
     const k = CAMP.mother; Object.assign(u, { team: 'alien', hp: k.hp * C.hpS, r: k.radius, vmax: k.speed, accel: 200, turn: 0.5 });
   } else if (kind === 'tower') {

@@ -6,6 +6,7 @@ import { nodeGame } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
 const g = nodeGame(), J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
+g.run('campSizeAll(22, 27.5, 32);'); // the sizes of 2 Dec 2026: the ships' sizes are live numbers now (card space-game-ship-sizes-live-tuning, 3 Dec: first cut 27, 40, 54, under tuning); this suite's numbers are the 2 Dec ones
 g.run(`window.__mk = (m, seed) => { const C = window.C = campNew(3, ['shield', 'plating'], { seed: seed || 1, mission: m }); C.arrivedAt = 0; return C; };
   window.__run = (secs) => { for (let i = 0; i < secs * 30; i++) { campStep(C, 1 / 30); C.events.length = 0; } };
   window.__alive = () => C.ships.filter(u => u.team === 'alien' && u.hp > 0).length;
