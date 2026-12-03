@@ -20,6 +20,7 @@ const CAMPSTATION = {
   dock: { color: 0xe9b872, alpha: 0.95, k: 1.5, dashes: 12, fill: 0.64, w: 1.6, wMax: 12, steps: 4 } // the ring: 1.5 times the station's radius, twelve dashes of 0.64 of their share, 1.6 px on the screen (wider in world px as the view zooms out, at most wMax)
 };
 
+function campStationRadius() { return typeof orbStBakeOn === 'function' && orbStBakeOn() ? ORBSTBAKE.size / 2 * ORBSTBAKE.world / ORBSTBAKE.ppu * 0.55 : CAMPSTATION.world; } // world px: the station's radius for its docking ring (the 3D model's is its ring's and blocks' reach, a little over half the picture)
 const campStationKind = p => (p && p.station === 'hex' ? 'hex' : 'ring');
 
 function campStationPaint(ctx, S, kind) {
@@ -36,6 +37,7 @@ function campStationPaint(ctx, S, kind) {
 }
 
 function campStationTexture(sc, p) {
+  if (typeof orbStBakeOn === 'function' && orbStBakeOn()) return orbStBakeTexture(sc); // the 3D station model, the same for every station (src/orbstbake.js; card space-game-stations-are-the-3d-model); the flat-cut steel below is its switch's other side
   const kind = campStationKind(p), key = 'cstation-' + kind;
   if (!sc.textures.exists(key)) { const S = CAMPSTATION.size, tex = sc.textures.createCanvas(key, S, S); campStationPaint(tex.getContext(), S, kind); tex.refresh(); }
   return { key, R: CAMPSTATION.R };
@@ -50,7 +52,7 @@ function campDockMarks(C) {
   campOutposts(C.level).forEach(op => {
     const p = pl[op.id]; if (!op.market || !p || !p.base) return;
     if (p.far && Math.hypot(p.x - C.carrier.x, p.y - C.carrier.y) - (p.r || 60) >= CAMP.world.draw) return; // a far body is drawn only within CAMP.world.draw (Campaign.syncFar)
-    out.push({ id: op.id, x: p.x + K.off.x, y: p.y + K.off.y, r: K.world * K.dock.k });
+    out.push({ id: op.id, x: p.x + K.off.x, y: p.y + K.off.y, r: campStationRadius() * K.dock.k });
   });
   return out;
 }
