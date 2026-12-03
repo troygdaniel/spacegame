@@ -9,7 +9,7 @@
 const wlUnder = go => !!go && !(typeof CAMP !== 'undefined' && CAMP.levels && CAMP.levels[go.level] && CAMP.levels[go.level].warp && !(go.mission > 0) && go.via !== 'retry'); // true when the flight can start under the picture
 
 class WalkLaunch extends Phaser.Scene {
-  constructor() { super('WalkLaunch'); }
+  constructor(key) { super(key || 'WalkLaunch'); }
   init(d) { this.d = d || {}; this.S = walkLaunchNew(this.d.form); this.under = wlUnder(this.d.go); this.handed = false; this.went = false; this.said = {}; this.cued = {}; this.hum = null; this.humOn = false; this.layers = null; this.phase = 'none'; this.hidden = []; this.bodies = null; this.join = null; this.stSprite = null; this.k = 0; this.prepared = false; }
   create() {
     const plan = this.S.plan;
@@ -60,8 +60,9 @@ class WalkLaunch extends Phaser.Scene {
     if (c.sys.settings && c.sys.settings.visible !== false) { try { this.scene.setVisible(false, 'Campaign'); } catch (e) { /* as above */ } }
     if (!this.prepared && c.camp && c.sp && c.cameras && c.cameras.main) this.prepare(c);
   }
+  zStart(c) { return typeof campZoomStart === 'function' ? campZoomStart() : (c.cameras.main.zoom > 0 ? c.cameras.main.zoom : 1); } // the zoom the picture is sized from: the flight's START zoom (a dock's picture takes the live one, src/dockfly.js)
   prepare(c) { // the flight is made: what the picture needs of it is read once (its zoom, its bodies and where they stand, its ship's picture), and what is the player's (the HUD, the labels, his ship's own sprite) is put out of sight until control passes
-    this.prepared = true; const cam = c.cameras.main, cc = c.camp.carrier; const z0 = typeof campZoomStart === 'function' ? campZoomStart() : (cam.zoom > 0 ? cam.zoom : 1); this.k = z0 / this.endPx; // L per world px: the flight's START zoom (not the zoom of the scene this moment: it is set on its first frame) over the pixels a ship length is at it
+    this.prepared = true; const cam = c.cameras.main, cc = c.camp.carrier; const z0 = this.zStart(c); this.k = z0 / this.endPx; // L per world px: the flight's START zoom (not the zoom of the scene this moment: it is set on its first frame) over the pixels a ship length is at it
     try { if (typeof c.syncFar === 'function') c.syncFar(1e12); } catch (e) { /* the far bodies (Earth) are made now, not on the flight's first frame: nothing pops in at the hand-over */ }
     this.bodies = (c.placeSets || []).filter(e => e.im && e.im.texture && e.im.frame).map(e => { const im = e.im, f = im.frame; return { img: im.texture.getSourceImage(), sx: f.cutX, sy: f.cutY, sw: f.cutWidth, sh: f.cutHeight, x: (e.p.x - cc.x) * this.k, y: (e.p.y - cc.y) * this.k, r: im.width * (e.base > 0 ? e.base : im.scaleX) * (typeof campZoomWorldScale === 'function' ? campZoomWorldScale(z0, e.r) : 1) / 2 * this.k }; }).filter(b => Math.abs(b.x) < 16 && Math.abs(b.y) < 16 && b.r > 0.02);
     this.join = null; this.stSprite = null;
@@ -82,7 +83,7 @@ class WalkLaunch extends Phaser.Scene {
   hideMine() { const c = this.scene.get && this.scene.get('Campaign'), R = c && c.pageHud && c.pageHud.root; if (R && R.style) R.style.opacity = '0'; /* the page HUD is DOM: it is made when the flight runs, and stays clear until control passes (its panels set their own opacity, never the root's) */ this.hidden.forEach(o => { if (o && o.active !== false && o.setVisible) o.setVisible(false); }); if (c && c.sp) Object.keys(c.sp).forEach(id => { const o = c.sp[id]; if (o && o.active !== false && o.setVisible) o.setVisible(false); }); } // (every ship of the flight is out of sight under the picture: the picture draws them as sheets until control passes)
   sheets() { // every ship the flight shows, as its own picture this frame (each texture is repainted every frame by the flight's own pass): what the picture lays flat; none until the flight has settled on its own zoom (its first frame is at the zoom of the scene, not the mission's)
     const c = this.scene.get && this.scene.get('Campaign'); if (!c || !c.sp || !c.camp || !this.k || !c.cameras || !c.cameras.main) return [];
-    const z0 = typeof campZoomStart === 'function' ? campZoomStart() : c.cameras.main.zoom, settled = Math.abs(c.cameras.main.zoom - z0) <= 0.02; // (the flight's camera takes about a second to settle on its zoom after it runs: a picture of the 3D look is sized from the start zoom, not from the camera, so it does not wait; a flat sprite's size is the camera's, so it does)
+    const z0 = this.zStart(c), settled = Math.abs(c.cameras.main.zoom - z0) <= 0.02; // (the flight's camera takes about a second to settle on its zoom after it runs: a picture of the 3D look is sized from the start zoom, not from the camera, so it does not wait; a flat sprite's size is the camera's, so it does)
     const cc = c.camp.carrier, out = [], has3d = typeof look3dLeastK === 'function' && typeof look3dBakeL === 'function';
     Object.keys(c.sp).forEach(id => {
       const sp = c.sp[id]; if (!sp || sp.active === false || !sp.texture || !sp.frame || sp.alpha <= 0.01) return;  // (a ship the flight shows: its own visible flag is ours to keep false under the picture, so it is not asked)

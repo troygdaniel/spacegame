@@ -274,9 +274,15 @@ class Campaign extends Phaser.Scene {
     const C = this.camp, o = C && typeof campOutposts === 'function' ? (typeof campDockables === 'function' ? campDockables(C) : campOutposts(C.level)).find(x => x.id === id) : null; if (!o || this.docked || !this.scene || !this.scene.launch) return; // campDockables: the outposts, and the supply ship while it is on station (src/campoutpost.js)
     this.docked = true; if (this.mp) campMapClose(this); if (typeof campPanelsClose === 'function') campPanelsClose(this);
     const d = { dock: id, camp: C, P: this.P, rows: CAMP_DOCK.rows.slice(), at: 'repair', station: { name: o.name }, onLaunch: h => this.undock(h), onLeave: h => this.undock(h) };
-    this.scene.pause(); this.scene.launch('CampHub', d);
+    this.scene.pause();
+    const open = () => this.scene.launch('CampHub', d), p = typeof campPlaces === 'function' && o.kind !== 'tender' ? campPlaces(C.level)[o.id] : null, at = p && typeof campStationAt === 'function' ? campStationAt(p, o.id, C.level) : null;
+    if (!(at && typeof dockFlyStart === 'function' && dockFlyStart(this, 'in', open, at))) open(); // the three second fly in through the slot (src/dockfly.js), then the room; anything else: the room at once
   }
-  undock(hub) { campUndock(this.camp); this.docked = false; if (hub && hub.scene) hub.scene.stop(); this.scene.resume(); toast(this, uiText('camp.say.undock'), '#9fe9ff'); }
+  undock(hub) {
+    campUndock(this.camp); this.docked = false; if (hub && hub.scene) hub.scene.stop();
+    const back = () => { this.scene.resume(); toast(this, uiText('camp.say.undock'), '#9fe9ff'); };
+    if (!(typeof dockFlyStart === 'function' && dockFlyStart(this, 'out', back))) back(); // the fly out through the slot, ending on the flight's own frame; or at once
+  }
   // a mission restarted (the lost card's Enter, the pause card's Backspace): straight back to the flight as 'retry'; with the walk-in on it goes through the launch in its short form first (src/walkin.js)
   retryMission() { const d = { level: this.level, mission: this.mi, techs: this.P.techs, via: 'retry', replay: this.replay === true }; if (typeof walkinOn === 'function' && walkinOn()) walkGo(this, 'retry', { level: d.level, mission: d.mission, techs: d.techs, replay: d.replay }); else go(this, 'Campaign', d); }
   // a mission won, the debrief done: home. With the walk-in on: the landing, the ready room with a pilot's reaction, the next briefing, the launch (src/walkin.js); off, the ready room as it was
