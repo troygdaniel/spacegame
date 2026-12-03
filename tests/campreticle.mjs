@@ -48,7 +48,7 @@ g.run('CAMP.flags.reticles = true;'); // (the off run above put it back here)
 console.log('E. the file is in the page and the scene, and the switch is on with a row');
 const idx = readFileSync(ROOT + '/index.html', 'utf8'), scene = readFileSync(ROOT + '/src/campaignscene.js', 'utf8');
 check('its own script tag after the chevron\'s and before the scene', idx.indexOf('src/campreticle.js') > idx.indexOf('src/campshipmark.js') && idx.indexOf('src/campreticle.js') < idx.indexOf('src/campaignscene.js'));
-check('the scene asks once a frame as "if the function exists", after the far marks', /campFarSync\(this\);\s*\n\s*if \(typeof campReticleSync === 'function'\) campReticleSync\(this\)/.test(scene));
+check('the scene asks once a frame as "if the function exists", after the far marks and the sight arrows (so the boxes sit over them)', /campSightSync\(this\);[^\n]*\n\s*if \(typeof campReticleSync === 'function'\) campReticleSync\(this\)/.test(scene) && scene.indexOf('campFarSync(this)') < scene.indexOf('campReticleSync(this)'));
 check('the switch is on by default and the N panel has its row (a flag, in the view group, live)', J('CAMP.flags.reticles') === true && J("CAMP_TUNE.rows.some(r => r.id === 'reticles' && r.kind === 'flag' && r.group === 'view' && r.flag === 'reticles' && r.when === 'now')"));
 check('the game logged no error', g.errors.length === 0, g.errors.join(' | '));
 console.log(failed ? `\nfailed: ${failed}` : '\nfailed: 0');

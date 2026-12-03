@@ -9,7 +9,7 @@
 //   campReticleCorners(x, y, w, h, k)          PURE: the eight short lines (x0, y0, x1, y1) of the four corner brackets of a w by h box about x, y, each k of the side long
 //   campReticleSync(scene)                     once a frame, after the far marks: draws them (kept in scene.hud.ret: a scene that starts again has its own)
 const CAMPRETICLE = { floor: 18, pad: 6, full: 10, gone: 56, merge: 30, width: 1.6, corner: 0.32, alpha: 0.9, ring: 0.6, font: 11, count: 14, edge: 12, keep: 40, bodyGone: 64, depth: 59,
-  color: { goal: 0xffd37a, place: 0x9fbdd1, ring: 0x9fd8d0, friend: 0x6fd6ff, foe: 0xff7a9a }, text: { goal: '#ffd37a', place: '#b9c8de', friend: '#9fe9ff', foe: '#ff9ec0' } }; // px, but corner (a share of the side), alpha; floor: the box's least side; pad: past the ship; merge: how near ships on the screen are one box; bodyGone: a world's size on the screen past which it needs no box; count: the count's distance from the corner
+  color: { goal: 0xffd37a, place: 0x9fbdd1, ring: 0x9fd8d0, friend: 0x6fd6ff}, text: { goal: '#ffd37a', place: '#b9c8de', friend: '#9fe9ff', foe: '#ff9ec0' } }; // px, but corner (a share of the side), alpha; floor: the box's least side; pad: past the ship; merge: how near ships on the screen are one box; bodyGone: a world's size on the screen past which it needs no box; count: the count's distance from the corner
 const campReticleOn = () => typeof campFlag === 'function' ? campFlag('reticles') : false;
 function campReticleAlpha(px) { const K = CAMPRETICLE; if (!(px > 0)) return 1; return Math.max(0, Math.min(1, (K.gone - px) / (K.gone - K.full))); }
 function campReticleSize(px) { const K = CAMPRETICLE; return Math.max(K.floor, (px > 0 ? px : 0) + 2 * K.pad); }
