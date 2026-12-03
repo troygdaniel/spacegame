@@ -33,7 +33,9 @@ class WalkLaunch extends Phaser.Scene {
     if (typeof campWorldOn === 'function' && campWorldOn() && typeof campWorldBackdrop === 'function') campWorldBackdrop(this); else if (typeof spaceBackdrop === 'function') spaceBackdrop(this, true);
     this.layers = this.bgLayers || null;
     if (this.layers) this.tweens.killTweensOf(this.layers[2]);                       // (the layer's breathing is the flight's own once it is up)
-    this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');                            // nothing opaque but the layers: the flight shows through them when they fade
+    const bc = this.cameras.main.backgroundColor, col = bc && typeof bc.color === 'number' ? bc.color : 0x02050e;
+    this.veil = this.add.rectangle(0, 0, W, H, col, 1).setOrigin(0).setScrollFactor(0).setDepth(-20); // an OPAQUE ground under the layers (the star textures are see-through where there is no star): the launch is never transparent onto what is beneath it (the title, the walk's black); it goes off with the layers, when the flight's own world is under
+    this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
   }
   skip() { if (walkLaunchSkip(this.S)) this.humStop(); }
   humStop() { if (this.hum && typeof hyperHumStop === 'function') hyperHumStop(this.hum); this.hum = null; }
@@ -101,7 +103,7 @@ class WalkLaunch extends Phaser.Scene {
     plan.lines.forEach((l, i) => { if (t >= l.at && !this.said[i] && !f.skipped) { this.said[i] = true; if (typeof shipcompSay === 'function') shipcompSay(uiText(l.key), null, { traffic: true }); } });
     if (f.line >= 0) { this.words.setText(uiText(plan.lines[f.line].key)).setAlpha(f.lineAlpha); this.tower.setText(uiText('walkin.launch.tower').toUpperCase()).setAlpha(f.lineAlpha); this.band.setAlpha(0.55 * f.lineAlpha); } else { this.words.setAlpha(0); this.tower.setAlpha(0); this.band.setAlpha(0); }
     // the sky swings with the camera: the layers are at their own start positions (0) when the lift is over, as the Campaign's are on its first frame
-    if (this.layers) { const w = 1 - walkSS(0.8, WALKLAUNCH.decalTheta, cm.theta), u = (cm.phi - Math.PI / 2) * 420 * w, v = (cm.theta - Math.PI / 2) * 420 * w, ox = -f.x * 18 * w; this.layers.forEach(l => { l.tilePositionX = (u + ox) * l.par; l.tilePositionY = v * l.par; l.setAlpha(1 - f.reveal); }); } // the sky swings with the camera and is still at the flight's own start positions once the camera is overhead; then it fades off the flight's own identical layers
+    if (this.layers) { const w = 1 - walkSS(0.8, WALKLAUNCH.decalTheta, cm.theta), u = (cm.phi - Math.PI / 2) * 420 * w, v = (cm.theta - Math.PI / 2) * 420 * w, ox = -f.x * 18 * w; this.layers.forEach(l => { l.tilePositionX = (u + ox) * l.par; l.tilePositionY = v * l.par; l.setAlpha(1 - f.reveal); }); if (this.veil) this.veil.setAlpha(1 - f.reveal); } // the sky swings with the camera and is still at the flight's own start positions once the camera is overhead; then it fades off the flight's own identical layers
     const sx = (Math.random() - 0.5) * 8 * f.shake, sy = (Math.random() - 0.5) * 8 * f.shake; this.pic.setPosition(sx, sy);
     if (f.run && this.phase === 'held' && this.prepared) this.startRun();
     if (this.phase === 'run') this.hideMine();

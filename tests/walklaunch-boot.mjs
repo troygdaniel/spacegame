@@ -77,6 +77,21 @@ const errors = [];
     errors.push(...t.errors);
   } finally { await t.close(); }
 }
+{ // ---- F: the real flow: the walk-in's own start (the title's Campaign door), jumped to its launch step, then the whole long form, nothing of the title through it
+  const { t, j } = await (async () => { const t = await launch('?walkin=1', ROOT); const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)); await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.clock(); await t.run(800); return { t, j }; })();
+  try {
+    console.log('F  the real flow: walkGo from the title, the walk jumped to its launch step');
+    await t.ev(`walkGo(game.scene.getScene('Title'), 'start', { level: 1, mission: 0, techs: [] })`); await t.run(1500);
+    await t.ev(`(() => { const s = game.scene.getScene('WalkIn'); s.w.i = s.w.steps.indexOf('launch') - 1; walkNext(s.w, s.host); })()`); await t.run(600);
+    check('the walk hands the screen to the launch (long form), the title is not under it', await j(`game.scene.isActive('WalkLaunch') && ${WL}.S.plan.form === 'long' && !game.scene.isActive('Title')`));
+    check('the picture has an opaque ground under its sky (nothing beneath shows through)', await j(`!!${WL}.veil && ${WL}.veil.alpha === 1`));
+    await t.run(8000);
+    check('at 8.6 s the ground is still opaque and the flight is held', await j(`${WL}.veil.alpha === 1 && ${CA}.sys.isPaused()`));
+    await t.run(7000);
+    check('after the picture the flight is the player\'s, running and drawn', await j(`!game.scene.isActive('WalkLaunch') && game.scene.isActive('Campaign') && ${CA}.mode === 'play' && ${CA}.sys.isVisible()`));
+    errors.push(...t.errors);
+  } finally { await t.close(); }
+}
 console.log('D  errors');
 check('the game logged no error', errors.length === 0, errors.slice(0, 4).join(' | '));
 console.log(bad ? `\nWALK LAUNCH BOOT FAIL: ${bad} checks failed` : '\nWALK LAUNCH BOOT PASS');
