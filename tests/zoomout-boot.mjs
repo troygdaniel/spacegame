@@ -53,7 +53,7 @@ try {
   note('2 s of the battle took ' + w1 + ' ms at the start zoom and ' + w2 + ' ms at ' + far.toFixed(4) + ' (virtual time stepped by hand: frames cost the same unless drawing does)');
   check('the far-out view costs no more than twice the frames of the near one', w2 <= Math.max(2 * w1, w1 + 1500), w1 + ' -> ' + w2);
   const sz = await j(`(() => { const out = {}; Object.keys(${S}.sp).forEach(id => { const u = ${S}.camp.by[id]; if (!u) return; const sp = ${S}.sp[id]; out[u.kind] = Math.round(sp.displayWidth * ${S}.cameras.main.zoom * 10) / 10; }); return out; })()`);
-  note('drawn width on the screen by kind at the farthest zoom: ' + JSON.stringify(sz)); check('every ship is drawn at least 9 px across on the screen at the farthest zoom (the least is 10)', Object.values(sz).length > 3 && Object.values(sz).every(v => v >= 9), JSON.stringify(sz));
+  note('drawn width on the screen by kind at the farthest zoom: ' + JSON.stringify(sz)); check('no ship is held up to a least size at the farthest zoom (card space-game-ships-true-scale-zoom): each is drawn at its true length, a few px or less across, and the quiet marker (src/campshipmark.js) is what says where it is', Object.values(sz).length > 3 && Object.values(sz).every(v => v < 9), JSON.stringify(sz));
   const fps = await j(`Math.round(game.loop.actualFps || 0)`); note('actualFps (as the loop sees it, stepped clock): ' + fps);
   await key(await zr(), 40); await t.run(1200); check('Q puts the view back to the start zoom (0.335, six presses of -), not 1', Math.abs((await j(`${S}.cameras.main.zoom`)) - DEF) < 0.01); await shut();
   // the Tab map: - and the wheel out to the whole system
