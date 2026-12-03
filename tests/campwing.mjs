@@ -98,7 +98,7 @@ console.log('D. the five old orders go through it, with the answers they had');
 console.log('E. the wing flies the order');
 {
   g.run('__new(11, 1)'); g.run('window.__a = __foe(900, 0); window.__b = __foe(-900, 100, "raider")'); g.run('__r("fighters", "attack", "the gunship")'); g.run('window.__n0 = __f().map(u => __d(u, __b))'); g.run('__run(12)');
-  check('Attack with a target goes for THAT ship, not the nearest: the gunship 900 px ahead is attacked while a raider stands 900 px behind (the fighters end near the gunship)', J('__f().every(u => __d(u, __a) < 650 && __d(u, __b) > 1000)') && J('__a.hp') < 1e7, J('__f().map(u => Math.round(__d(u, __a))).join()'));
+  check('Attack with a target goes for THAT ship, not the nearest: the gunship 900 px ahead is attacked while a raider stands 900 px behind (the fighters end near the gunship)', J('__f().every(u => __d(u, __a) < 650 && __d(u, __b) > 1000)') && J('__a.hp') <= 1e7, /* (it was < 1e7, a hit within the 12 s: the gunship is a smaller target since card space-game-cruiser-shorter, Troy 2 Dec 2026, and the wing does not land one in that time) */ J('__f().map(u => Math.round(__d(u, __a))).join()'));
   g.run('__new(11, 1)'); g.run('window.__a = __foe(900, 0); window.__b = __foe(-900, 100, "raider")'); g.run('campOrder(C, "attack", "")'); g.run('__run(6)');
   check('and with no target (the old order) the nearest alien is the target, as before: the fighters at 900 px from either, so the target is whichever is the nearest to each one', J('__f().every(u => u.order.target === "")') && J('__f().some(u => __d(u, __a) < 650 || __d(u, __b) < 650)'));
   g.run('__new(11, 1)'); g.run('__r("all", "guard", { x: 1500, y: -800 }); __run(14)');

@@ -13,15 +13,15 @@
 const CAMP_LOOK = {
   // the carrier and the ships it launches: how big they are is CAMP.size (the drawn length and the hit circle, one table); the scale is that length over the picture's own width w (h is its height)
   carrier: campArtLook('carrier', 'cruiser'), fighter: campArtLook('fighter', 'fighter'), // the pictures are the Campaign's own (src/campcruiser.js)
-  freighter: { tex: 'freighter', scale: 1 },
+  freighter: { tex: 'freighter', scale: 0.383 },
   skiff: campArtLook('skiff', 'skiff'), cutter: campArtLook('cutter', 'cutter'), brute: campArtLook('brute', 'brute'), // the pirates (card space-game-l1-pirates-traffic): scavenged rust and ochre, pictures of their own (src/camppirateart.js), not the aliens' red
   pirateleader: campArtLook('pirateleader', 'pirateleader'), // the rival ship: the cruiser's size, a picture of its own (src/camppirateart.js)
   tboat: campArtLook('tboat', 'tboat'), lancer: campArtLook('lancer', 'lancer'), // the torpedo boats (card space-game-torpedo-art): the pirates' rust tube with the warhead showing, the aliens' violet spear (src/camppirateart.js)
   patrol: campArtLook('patrol', 'patrol'), miner: campArtLook('miner', 'miner'), // the neutral ships: a pale police hull with a teal stripe, an industrial miner
-  raider: { tex: 'raider', scale: 1 }, drone: { tex: 'drone', scale: 1 }, gunship: { tex: 'gunship', scale: 1 }, mother: { tex: 'reaver', scale: 2.6, tint: 0xc9a0ff }, tower: { tex: 'gunship', scale: 1.6, tint: 0xff9a3a }
+  raider: { tex: 'raider', scale: 0.609 }, drone: { tex: 'drone', scale: 0.566 }, gunship: { tex: 'gunship', scale: 0.45 }, mother: { tex: 'reaver', scale: 2.6, tint: 0xc9a0ff }, tower: { tex: 'gunship', scale: 1.6, tint: 0xff9a3a }
 };
 // the supply ship and its guards (card space-game-campaign-supply-ship, behind CAMP.flags.supply): not kinds of CAMP_LOOK (the new ship look's table names every one of those), so their picture is borrowed: the tender a big tinted freighter, a guard a fighter
-const CAMP_LOOK_SUPPLY = { tender: { tex: 'freighter', scale: 3, tint: 0x9fe9ff }, guard: CAMP_LOOK.fighter };
+const CAMP_LOOK_SUPPLY = { tender: { tex: 'freighter', scale: 0.98, tint: 0x9fe9ff }, guard: CAMP_LOOK.fighter };
 const campLookOf = kind => CAMP_LOOK[kind] || CAMP_LOOK_SUPPLY[kind] || CAMP_LOOK.drone;
 const CAMP_SHOT = { pirate: 0xffa83a, neutral: 0x7fe9ff, earth: 0x6dff9c }; // the colour of a pirate's shot (amber: not the aliens' red), of a neutral patrol's (cyan) and of the Earth side's (green: the cruiser's turrets and the three pilots; the wing's green of the Tab map, CAMPMAP.color.wing), as the textures 'shot-pirate', 'shot-neutral' and 'shot-earth' (campShotTextures); an alien's stays the game's red 'ebullet', and the Long Haul keeps its own 'bullet'
 function campShotTextures(scene) { // made once, 14 by 4 like the game's own bullet
@@ -35,7 +35,7 @@ function campReachGlow(s, C) {
   const want = campFiring(C) ? 1 : 0, k = s.reachK || 0;
   return (s.reachK = k + (want - k) * (1 - Math.exp(-dt / (want > k ? R.up : R.down))));
 }
-const CAMP_MOUNT = { base: 3.2, dot: 1.7, hot: 2.8, aim: [7, 11], width: [1.5, 2.2], flash: 10, flashScale: 0.9, stub: [6.5, 0x9aa0a8] }; // a turret mount, drawn on the hull (it is a third smaller since the carrier is): its dark base, its amber dot (and the dot while it fires), the length of the barrel at rest and on a shot, the barrel's width at rest and on a shot, and how far in front of the mount the muzzle flash is and how big (it was 1.3 on the 140 px carrier and hid the bow of the 98 px one), and the steel barrel a mount with nothing to shoot at points along the carrier's heading (its length and colour: without it a mount was a lit dot and read as a window, the blind critic)
+const CAMP_MOUNT = { base: 1.1, dot: 0.6, hot: 1, aim: [2.5, 4], width: [0.6, 0.9], flash: 3.5, flashScale: 0.9, stub: [2.2, 0x9aa0a8] }; // a turret mount, drawn on the hull (it is a third smaller since the carrier is): its dark base, its amber dot (and the dot while it fires), the length of the barrel at rest and on a shot, the barrel's width at rest and on a shot, and how far in front of the mount the muzzle flash is and how big (it was 1.3 on the 140 px carrier and hid the bow of the 98 px one), and the steel barrel a mount with nothing to shoot at points along the carrier's heading (its length and colour: without it a mount was a lit dot and read as a window, the blind critic)
 const CAMP_BLIP = { gap: 70, flash: 90 }; // a turret's shot: at most one sound (sfx('turret', its number), src/audio.js) in gap ms of the battle's clock; the muzzle flash lasts flash ms
 const CAMP_SND = { blast: 45, hull: 90, shield: 90, earth: 250, wing: 55, cockpit: 100, far: 1600, min: 0.1 }; // the least gap, in ms of the battle's clock, between two sounds of one kind (a kill, a hull hit, a shield hit, a shot on Earth), so a busy fight does not pile them up
 // the pause (card space-game-paused-big; Troy, 23 Nov 2026: "show the word PAUSED much more obviously: a large word on a highlighted band across the middle, the scene dimmed behind"): showPause hands showCard
@@ -161,12 +161,13 @@ class Campaign extends Phaser.Scene {
     const im = D ? this.add.image(p.x, p.y, D.key).setScale(r / D.R).setDepth(1) : p.kind === 'star' && typeof starTexture === 'function'
       ? this.add.image(p.x, p.y, starTexture(this, p.star || 'G')).setScale(r / 48).setDepth(1).setBlendMode(Phaser.BlendModes.ADD) // a star: the corona and the hot core (src/art_world.js), its disc r px across
       : this.add.image(p.x, p.y, planetTexture(this, p.kind || 'rock', p.seed || 1)).setScale(r / 300).setDepth(1); if (p.tint && !D) im.setTint(p.tint); // the place's own colour (CAMP.places tint): Mars is not grey like Luna
-    const nm = label(this, p.x, p.y - r - 36, String(p.name).toUpperCase(), '#ffb454', 16), pb = p.base ? label(this, p.x + 70, p.y - 100, String(p.base).toUpperCase(), '#38e1ff', 13) : null; made.push(im, nm); (this.placeLabels = this.placeLabels || []).push(nm); // (the page HUD hides the labels of the places and draws a pill: src/camppagehud.js)
+    const nm = label(this, p.x, p.y - r - 36, String(p.name).toUpperCase(), '#ffb454', 16), sn = p.base || (D && typeof orbStBakeOn === 'function' && orbStBakeOn() && typeof campStationName === 'function' ? campStationName(p, id, this.level) : null), sat = sn && typeof campStationAt === 'function' ? campStationAt(p, id, this.level) : { x: p.x + 70, y: p.y - 60 }, pb = sn ? label(this, sat.x, sat.y - 40 - (D && typeof orbStBakeOn === 'function' && orbStBakeOn() ? 60 : 0), String(sn).toUpperCase(), '#38e1ff', 13) : null; made.push(im, nm); (this.placeLabels = this.placeLabels || []).push(nm); // (the page HUD hides the labels of the places and draws a pill: src/camppagehud.js)
     (this.placeSets = this.placeSets || []).push({ p, nm, pb, im, r, base: im.scaleX }); // the pair's places follow the labels' scale, so that they never stand on each other (src/campplacelabels.js); (im, r, base: the picture of the world, its radius and its own scale: syncWorldLeast draws it up when the view is out)
-    if (p.base) { const ST = D && typeof campStationTexture === 'function' ? campStationTexture(this, p) : null; made.push(this.add.image(p.x + 70, p.y - 60, ST ? ST.key : 'station').setScale(ST ? CAMPSTATION.world / ST.R : 0.16).setDepth(2), pb); this.placeLabels.push(pb); } // the world look (card space-game-world-w3-stations): a flat-cut steel ring or hexagon (src/campworldstation.js), the same place and about the same size as Long Haul's station picture
+    if (sn) { const ST = D && typeof campStationTexture === 'function' ? campStationTexture(this, p) : null; const sim = this.add.image(sat.x, sat.y, ST ? ST.key : 'station').setScale(ST ? (ST.scale || CAMPSTATION.world / ST.R) : 0.16).setDepth(2); if (ST && ST.frames) (this.stationImgs = this.stationImgs || []).push(sim); made.push(sim, pb); this.placeLabels.push(pb); } // the world look (card space-game-world-w3-stations): a flat-cut steel ring or hexagon (src/campworldstation.js), the same place and about the same size as Long Haul's station picture
     return made;
   }
-  syncWorldLeast() { // a world keeps a size you can see when the view is out (src/campzoom.js campZoomWorldScale): its picture is drawn up so its radius is not under CAMPZOOM.view.worldLeast px on the screen; the flat discs of the world look and the old pictures alike
+  syncWorldLeast() {
+    if (typeof orbStBakeSpin === 'function' && this.stationImgs && this.stationImgs.length) orbStBakeSpin(this, this.stationImgs, this.time ? this.time.now : 0); // the 3D stations' ring turns a frame every few seconds (src/orbstbake.js) // a world keeps a size you can see when the view is out (src/campzoom.js campZoomWorldScale): its picture is drawn up so its radius is not under CAMPZOOM.view.worldLeast px on the screen; the flat discs of the world look and the old pictures alike
     const z = this.cameras && this.cameras.main && this.cameras.main.zoom > 0 ? this.cameras.main.zoom : 1; if (typeof campZoomWorldScale !== 'function') return;
     (this.placeSets || []).forEach(e => { const im = e.im; if (!im || im.active === false || !(e.base > 0)) return; const k = campZoomWorldScale(z, e.r); if (im._wk !== k) { im._wk = k; im.setScale(e.base * k); } });
   }
@@ -636,6 +637,7 @@ class Campaign extends Phaser.Scene {
     });
     Object.keys(this.sp).forEach(id => { if (!seen[id]) { this.sp[id].destroy(); delete this.sp[id]; } });
     if (typeof look3dSweep === 'function') look3dSweep(this); // the canvases of ships that are gone (src/look3dpaint.js)
+    if (typeof campShipMarksSync === 'function') campShipMarksSync(this); // the small quiet mark of a ship too small to see (src/campshipmark.js; ships are at true scale at every zoom)
     if (typeof campOrderLineTipSync === 'function') campOrderLineTipSync(this); // the tip on the picked target: "Wedge will attack" (src/camporderline.js)
     if (typeof campCockpitAimSync === 'function') campCockpitAimSync(this); // the thin mint ring at the lead point of the hostile the flown fighter's guns track (src/campcockpitaim.js)
     if (typeof campCockpitMendSync === 'function') campCockpitMendSync(this); // the thin pale-blue tether from the cruiser to the fighter he flies while she mends it (src/campcockpitmend.js)

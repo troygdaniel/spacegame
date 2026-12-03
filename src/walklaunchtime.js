@@ -100,7 +100,7 @@ function walkLaunchFrame(plan, t, skippedAt) {
   plan.lines.forEach((l, i) => { if (t >= l.at && t < l.at + l.hold + W.fadeWords) { line = i; lineAlpha = Math.min(walkSS(l.at, l.at + W.fadeWords, t), 1 - walkSS(l.at + l.hold, l.at + l.hold + W.fadeWords, t)); } });
   if (skipped) { line = -1; lineAlpha = 0; }
   const done = t >= plan.total || skipped;
-  return { t, form: plan.form, x, z, dist, speed, v: speed * plan.V, thrust, clamp, rise, wake, cam, lift: e, reveal, run: t >= plan.runAt, flash, shake: thump, line, lineAlpha, hand: t >= plan.handAt || skipped, skipped, done, inside: x < B.slot + 1.4 };
+  return { t, form: plan.form, x, z, dist, speed, v: speed * plan.V, thrust, clamp, rise, wake, cam, lift: e, reveal, run: t >= plan.runAt, join: walkSS(plan.lift[0], plan.total - 0.5, t), flash, shake: thump, line, lineAlpha, hand: t >= plan.handAt || skipped, skipped, done, inside: x < B.slot + 1.4 };
 }
 
 const walkLaunchNew = form => ({ plan: walkLaunchPlan(form), t: 0, skippedAt: null, done: false });

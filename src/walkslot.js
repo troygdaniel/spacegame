@@ -51,9 +51,14 @@ const wslBox = (f, x0, x1, y0, y1, z0, z1, col, o) => { // a box with five faces
   f.push(wslQuad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], col, o)); f.push(wslQuad([x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [0, 1, 0], col, o));
   f.push(wslQuad([x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [-1, 0, 0], col, o)); f.push(wslQuad([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1], [1, 0, 0], col, o));
 };
+function wslSlot() { // the slot and the tunnel in L (the ship's length), read from 9-GEN's station model over ORBST.shipLen, so a shorter ship (the 32-long cruiser) sees the slot as wide as it is; the carrier's 98 gives the old half .51, top .41, tunnel .71. Without the model (a test's stand-in) the WSL numbers stand. bayHalf and bayH: the bay's own room, never narrower than the slot's frame needs
+  let half = WSL.slot.half, top = WSL.slot.top, tun = WSL.tunnel;
+  if (typeof orbStAnchors === 'function' && typeof ORBST === 'object' && ORBST.shipLen > 0) { const A = orbStAnchors(), L = ORBST.shipLen; half = A.slot.w / 2 / L; top = A.slot.h / L; tun = A.slot.depth / L; }
+  const B = WALKLAUNCH.bay; return { half, top, tunnel: tun, bayHalf: Math.max(B.half, half + 0.2), bayH: Math.max(B.h, top + 0.25) };
+}
 function wslBayFaces(B) { // the bay's inside, from the plan's numbers (B: WALKLAUNCH.bay); made once. B.slot is the station's OUTER face (9-GEN's slot is in it); the bay's far wall is the slot's depth inside it, and the tunnel joins them
-  B = B || WALKLAUNCH.bay; if (WSL_BAY && WSL_BAY.k === B.back + ':' + B.slot) return WSL_BAY.f;
-  const K = WSL.col, f = [], y0 = -B.half, y1 = B.half, H = B.h, x0 = B.back, T = WSL.tunnel, x1 = B.slot - T, S = WSL.slot, step = 1.5, pad = WALKLAUNCH.forms.long.pad;
+  B = B || WALKLAUNCH.bay; const S = wslSlot(), key = B.back + ':' + B.slot + ':' + S.half + ':' + S.top + ':' + S.tunnel; if (WSL_BAY && WSL_BAY.k === key) return WSL_BAY.f;
+  const K = WSL.col, f = [], y0 = -S.bayHalf, y1 = S.bayHalf, H = S.bayH, x0 = B.back, T = S.tunnel, x1 = B.slot - T, step = 1.5, pad = WALKLAUNCH.forms.long.pad;
   for (let x = x0, i = 0; x < x1 - 0.01; x += step, i++) {
     const xe = Math.min(x + step, x1), a = i % 2 ? K.floor : K.floor2, wl = i % 2 ? K.wall : K.wall2;
     f.push(wslQuad([x, y0, 0], [xe, y0, 0], [xe, y1, 0], [x, y1, 0], [0, 0, 1], a, { e: '#3b5470', ln: [[[x, -0.3, 0], [xe, -0.3, 0]], [[x, 0.3, 0], [xe, 0.3, 0]], [[x + step / 2, y0, 0], [x + step / 2, y1, 0]]] }));            // the deck: panels, with the lane's two rails
@@ -102,12 +107,12 @@ function wslBayFaces(B) { // the bay's inside, from the plan's numbers (B: WALKL
   f.push(wslQuad([x1, -sy, sz], [x1 + T, -sy, sz], [x1 + T, sy, sz], [x1, sy, sz], [0, 0, -1], warm.roof, { e: K.frame, em: 0.2 }));
   f.push(wslQuad([x1, -sy, 0], [x1 + T, -sy, 0], [x1 + T, -sy, sz], [x1, -sy, sz], [0, 1, 0], warm.wall, { e: K.frame, em: 0.3, ln: [[[x1 + 0.24, -sy, 0], [x1 + 0.24, -sy, sz]], [[x1 + 0.48, -sy, 0], [x1 + 0.48, -sy, sz]]] }));
   f.push(wslQuad([x1, sy, 0], [x1, sy, sz], [x1 + T, sy, sz], [x1 + T, sy, 0], [0, -1, 0], warm.wall, { e: K.frame, em: 0.3, ln: [[[x1 + 0.24, sy, 0], [x1 + 0.24, sy, sz]], [[x1 + 0.48, sy, 0], [x1 + 0.48, sy, sz]]] }));
-  WSL_BAY = { k: B.back + ':' + B.slot, f };
+  WSL_BAY = { k: key, f };
   return f;
 }
 
 let WSL_ST = null;
-function wslStationFaces(t) { // 9-GEN's station (src/orbstmodel.js, card space-game-station-and-opening) as faces in this picture's frame and units (a ship length is its carrier's 98): its +z (where the bay opens) is our +x, its +y (up) our +z, its +x our +y;
+function wslStationFaces(t, J) { // 9-GEN's station (src/orbstmodel.js, card space-game-station-and-opening) as faces in this picture's frame and units (a ship length is its carrier's 98): its +z (where the bay opens) is our +x, its +y (up) our +z, its +x our +y;
   // its slot's outer face is at x = WALKLAUNCH.bay.slot and the slot's floor is our z 0. The ring turns (orbStModel's `ring` faces), once a frame; every other face is made once. t is in ms. A frame without the model (a test's stand-in) gets a plain block.
   if (typeof orbStModel !== 'function') return wslHullFaces();
   const A = orbStAnchors(), s = 1 / ORBST.shipLen, X0 = A.slotMouth.p[0], Z0 = A.slotMouth.p[2], Y0 = -A.slot.h / 2, xs = WALKLAUNCH.bay.slot;
@@ -117,11 +122,16 @@ function wslStationFaces(t) { // 9-GEN's station (src/orbstmodel.js, card space-
     const c = Math.cos(ang), sn = Math.sin(ang), n = f.src.n; f.n = [(n[2] * c + n[1] * sn), n[0], (n[1] * c - n[2] * sn)]; };
   WSL_ST.forEach(f => { const ang = f.ring ? rot : 0; f.p = f.src.p.map(p => M(p, ang)); if (f.ring) { const n = f.src.n, c = Math.cos(ang), sn = Math.sin(ang); f.n = [n[2] * c + n[1] * sn, n[0], n[1] * c - n[2] * sn]; } f.kids.forEach(k => { k.p = k.src.p.map(p => M(p, ang)); if (k.ring) { const n = k.src.n, c = Math.cos(ang), sn = Math.sin(ang); k.n = [n[2] * c + n[1] * sn, n[0], n[1] * c - n[2] * sn]; } k.bl = k.blink ? 0.55 + 0.45 * Math.sin(((t || 0) * k.blink.rate * 6.28) + k.blink.phase) : 1; }); });
   void turn;
+  if (J && J.e > 0) { // THE STATIONS JOIN: this station and the flight's own (a small baked picture of the same model beside the cruiser's start, src/orbstbake.js) are one object: as the camera lifts, the big one is scaled down about its slot's mouth to the flight's size (J.s: the flight's share of the true size), the mouth goes to where the flight's slot is (J.mx, J.my: L from where the cruiser rests) and the station turns so its slot faces the way the flight's does (J.psi, about the up axis)
+    const e = J.e, sc = 1 + (J.s - 1) * e, ang = J.psi * e, ca = Math.cos(ang), sa = Math.sin(ang), mx = xs + (J.mx - xs) * e, my = J.my * e;
+    const TP = p => { const rx = p[0] - xs, ry = p[1], rz = p[2]; return [mx + sc * (rx * ca - ry * sa), my + sc * (rx * sa + ry * ca), sc * rz]; }, TN = n => [n[0] * ca - n[1] * sa, n[0] * sa + n[1] * ca, n[2]];
+    WSL_ST.forEach(f => { f.p = f.p.map(TP); f.n = TN(f.n); f.kids.forEach(k => { k.p = k.p.map(TP); k.n = TN(k.n); }); });
+  }
   return WSL_ST;
 }
 
 function wslHullFaces(B) { // the station's body as a plain block: only when 9-GEN's model is not there (a test's stand-in)
-  B = B || WALKLAUNCH.bay; const H = WSL.hull, K = WSL.col, x1 = B.slot, x0 = x1 - H.len, hy = H.half, lo = H.lo, hi = H.hi, f = [], S = WSL.slot;
+  B = B || WALKLAUNCH.bay; const H = WSL.hull, K = WSL.col, x1 = B.slot, x0 = x1 - H.len, hy = H.half, lo = H.lo, hi = H.hi, f = [], S = wslSlot();
   f.push(wslQuad([x0, -hy, hi], [x1, -hy, hi], [x1, hy, hi], [x0, hy, hi], [0, 0, 1], K.hullTop, { e: '#456482' }));
   f.push(wslQuad([x0, -hy, lo], [x0, hy, lo], [x0, hy, hi], [x0, -hy, hi], [-1, 0, 0], K.hullSide));
   f.push(wslQuad([x0, -hy, lo], [x1, -hy, lo], [x1, -hy, hi], [x0, -hy, hi], [0, -1, 0], K.hullSide, { e: '#3c566f' }));
@@ -173,6 +183,6 @@ function wslPadFaces(clamp) { // the pad under the ship: a pedestal the ship sta
   return f;
 }
 function wslLights() { // the lane's lights, two rows along the deck, one every 0.8 L from the pad to the slot: [x, y, ring] (the painter lights those the plan's wake has reached)
-  const out = [], B = WALKLAUNCH.bay; for (let x = WALKLAUNCH.forms.long.pad + 1.2; x < B.slot - WSL.tunnel + 0.3; x += 0.8) { out.push([x, -0.3, 0]); out.push([x, 0.3, 0]); } return out;
+  const out = [], B = WALKLAUNCH.bay; for (let x = WALKLAUNCH.forms.long.pad + 1.2; x < B.slot - wslSlot().tunnel + 0.3; x += 0.8) { out.push([x, -0.3, 0]); out.push([x, 0.3, 0]); } return out;
 }
-function wslSlotRing() { const S = WSL.slot, T = WSL.tunnel, x = WALKLAUNCH.bay.slot - T, o = []; for (let i = 0; i <= 8; i++) { const a = -S.half + (2 * S.half) * i / 8; o.push([x, a, S.top - 0.02]); } for (let z = 0.1; z < S.top; z += 0.2) { o.push([x, -S.half + 0.02, z]); o.push([x, S.half - 0.02, z]); } return o; }
+function wslSlotRing() { const S = wslSlot(), T = S.tunnel, x = WALKLAUNCH.bay.slot - T, o = []; for (let i = 0; i <= 8; i++) { const a = -S.half + (2 * S.half) * i / 8; o.push([x, a, S.top - 0.02]); } for (let z = 0.1; z < S.top; z += 0.2) { o.push([x, -S.half + 0.02, z]); o.push([x, S.half - 0.02, z]); } return o; }

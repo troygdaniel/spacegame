@@ -189,5 +189,10 @@ const sc = src('src/campaignscene.js'), html = src('index.html');
 check('the scene asks for the moments in four places, each as "if the function exists": the hit (after the shield\'s own say), the kill (before the ship look\'s), the wave, and the frame after the sprites are in place', /campShieldHitSkip\(this, e\)\) && !\(typeof campMomentsHit === 'function' && campMomentsHit\(this, e\)\)/.test(sc) && /campMomentsKill\(this, e\)\)\s*&&\s*!\(typeof slookKill/.test(sc) && /e\.type === 'wave'\) \{ if \(typeof campMomentsWave === 'function'\) campMomentsWave\(this, e\)/.test(sc) && sc.indexOf('campMomentsFrame(this, dt)') > sc.indexOf('campShieldHitPaint(this'));
 check('the file has its own script tag, after the shield hit\'s', html.indexOf('src/campmoments.js') > html.indexOf('src/campshieldhit.js') && html.split('src/campmoments.js').length === 2);
 
+console.log('D2. a ship in the 3D look: its canvas is given back the frame it dies, so the white frame must not wear it (the crash: glTexture of null)');
+g.run(`__new(); __scene(1); window.AF = campSpawn(C, 'fighter', CA.x + 100, CA.y); AF.team = 'earth'; AF.hp = 1; window.SPF = __ship(AF, 'l3d-' + AF.id); SPF._l3 = true; campHurt(C, AF, 5, CA.id); window.BF = __ev('boom')[0]; window.RF = campMomentsKill(S, BF);`);
+check('the kill of a 3D-look fighter is taken, and its white frame is the disc, not the canvas the look gives back', J('RF') === true && J('S.hud.mom.kills[0].flash.key === CAMPMOM.kill.keys.disc') && J('S.hud.mom.kills[0].hasPic === false'), J('S.hud.mom.kills[0].flash.key'));
+check('a flat-look ship still gets its own picture as the white frame (the first test above)', J('typeof SPK !== "undefined" && SPK._l3 !== true'));
+
 console.log(failed ? `\n${failed} of ${n} checks FAILED` : `\nall ${n} checks passed`);
 process.exit(failed ? 1 : 0);

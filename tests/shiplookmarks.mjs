@@ -53,7 +53,7 @@ check('All pilots picked again with one pilot hurt: that pilot has its hull arc 
 g.run(`__heal();`);
 g.run(`__fade(); campTgtStep(C, 1); campTgtPaint(S);`);
 const ring1 = J('__ring()');
-check('after the pilots\' squares fade only the enemy held has its ring; it is 25 px (the raider is 25 px long: 0.66 x 25 + 4, and the ring 4.5 outside it) from the ship\'s middle, 1.6 px thick, bright', ring1.length === 1 && near(Math.hypot(ring1[0].x0 - J('R1.x'), ring1[0].y0 - J('R1.y')), 25, 1e-6) && near(ring1[0].w, 1.6) && ring1[0].a > 0.6 && ring1[0].a <= 1);
+check('after the pilots\' squares fade only the enemy held has its ring; it is 18.5 px (the raider is 15.2 px long since card space-game-cruiser-shorter: 0.66 x 15.2 + 4, and the ring 4.5 outside it; it was 25 px for a raider of 25) from the ship\'s middle, 1.6 px thick, bright', ring1.length === 1 && near(Math.hypot(ring1[0].x0 - J('R1.x'), ring1[0].y0 - J('R1.y')), J('slookMarkR(15.2)') + 4.5, 1e-6) && near(ring1[0].w, 1.6) && ring1[0].a > 0.6 && ring1[0].a <= 1);
 g.run(`__scene(0.5); S.sp[R1.id] = { displayWidth: 50, displayHeight: 20 }; campTgtPaint(S);`);
 const ring2 = J('__ring()');
 check('at half the zoom, with the ship drawn twice as long in the world (as the far view holds it), the ring is the same size on the SCREEN: twice the world px (50), its line twice as thick in the world (3.2)', ring2.length === 1 && near(Math.hypot(ring2[0].x0 - J('R1.x'), ring2[0].y0 - J('R1.y')), 50, 1e-6) && near(ring2[0].w, 3.2));
@@ -79,9 +79,9 @@ g.run(`__new(); window.R1 = __foe(300, 0); window.R2 = __foe(-250, 120); window.
 check('hulls all full and nothing picked: no ring and no arc at all (the ring and the arc are only for the picked ship and the hurt ones)', J('REC.strokes.length') === 0 && J('REC.rects') === 0);
 g.run(`R2.hp = 50; campTgtPaint(S);`);
 const a2 = J('REC.strokes');
-check('a hurt ship that is not picked has its arc and no ring: the faint full ring (white at 13 percent) and an amber arc of half a turn, from twelve o\'clock to six', a2.length === 2 && a2[0].c === 0xffffff && near(a2[0].a, 0.13) && a2[0].close && a2[1].c === 0xffc857 && !a2[1].close && near(a2[1].x0, J('R2.x')) && near(a2[1].y0, J('R2.y') - J('slookMarkR(25)')) && near(a2[1].x1, J('R2.x'), 1e-6) && near(a2[1].y1, J('R2.y') + J('slookMarkR(25)'), 1e-6) && near(a2[1].w, 2));
+check('a hurt ship that is not picked has its arc and no ring: the faint full ring (white at 13 percent) and an amber arc of half a turn, from twelve o\'clock to six', a2.length === 2 && a2[0].c === 0xffffff && near(a2[0].a, 0.13) && a2[0].close && a2[1].c === 0xffc857 && !a2[1].close && near(a2[1].x0, J('R2.x')) && near(a2[1].y0, J('R2.y') - J('slookMarkR(15.2)')) && near(a2[1].x1, J('R2.x'), 1e-6) && near(a2[1].y1, J('R2.y') + J('slookMarkR(15.2)'), 1e-6) && near(a2[1].w, 2));
 g.run(`R2.hp = 75; campTgtPaint(S);`);
-check('above 60 percent the arc is green, and shorter the less it is hurt: 75 percent is three quarters of a turn (it ends at nine o\'clock)', J('REC.strokes[1].c') === 0x4fe0a6 && near(J('REC.strokes[1].x1'), J('R2.x') - J('slookMarkR(25)'), 1e-6) && near(J('REC.strokes[1].y1'), J('R2.y'), 1e-6));
+check('above 60 percent the arc is green, and shorter the less it is hurt: 75 percent is three quarters of a turn (it ends at nine o\'clock)', J('REC.strokes[1].c') === 0x4fe0a6 && near(J('REC.strokes[1].x1'), J('R2.x') - J('slookMarkR(15.2)'), 1e-6) && near(J('REC.strokes[1].y1'), J('R2.y'), 1e-6));
 g.run(`R2.hp = 25; campTgtPaint(S);`);
 check('under 30 percent it is pink (the hostiles\' colour: red is retired)', J('REC.strokes[1].c') === 0xff6fa8);
 g.run(`R2.hp = 50; R3.hp = 90; campTgtPaint(S);`);
