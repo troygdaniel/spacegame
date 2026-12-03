@@ -13,15 +13,15 @@
 const CAMP_LOOK = {
   // the carrier and the ships it launches: how big they are is CAMP.size (the drawn length and the hit circle, one table); the scale is that length over the picture's own width w (h is its height)
   carrier: campArtLook('carrier', 'cruiser'), fighter: campArtLook('fighter', 'fighter'), // the pictures are the Campaign's own (src/campcruiser.js)
-  freighter: { tex: 'freighter', scale: 1 },
+  freighter: { tex: 'freighter', scale: 0.383 },
   skiff: campArtLook('skiff', 'skiff'), cutter: campArtLook('cutter', 'cutter'), brute: campArtLook('brute', 'brute'), // the pirates (card space-game-l1-pirates-traffic): scavenged rust and ochre, pictures of their own (src/camppirateart.js), not the aliens' red
   pirateleader: campArtLook('pirateleader', 'pirateleader'), // the rival ship: the cruiser's size, a picture of its own (src/camppirateart.js)
   tboat: campArtLook('tboat', 'tboat'), lancer: campArtLook('lancer', 'lancer'), // the torpedo boats (card space-game-torpedo-art): the pirates' rust tube with the warhead showing, the aliens' violet spear (src/camppirateart.js)
   patrol: campArtLook('patrol', 'patrol'), miner: campArtLook('miner', 'miner'), // the neutral ships: a pale police hull with a teal stripe, an industrial miner
-  raider: { tex: 'raider', scale: 1 }, drone: { tex: 'drone', scale: 1 }, gunship: { tex: 'gunship', scale: 1 }, mother: { tex: 'reaver', scale: 2.6, tint: 0xc9a0ff }, tower: { tex: 'gunship', scale: 1.6, tint: 0xff9a3a }
+  raider: { tex: 'raider', scale: 0.609 }, drone: { tex: 'drone', scale: 0.566 }, gunship: { tex: 'gunship', scale: 0.45 }, mother: { tex: 'reaver', scale: 0.849, tint: 0xc9a0ff }, tower: { tex: 'gunship', scale: 0.529, tint: 0xff9a3a }
 };
 // the supply ship and its guards (card space-game-campaign-supply-ship, behind CAMP.flags.supply): not kinds of CAMP_LOOK (the new ship look's table names every one of those), so their picture is borrowed: the tender a big tinted freighter, a guard a fighter
-const CAMP_LOOK_SUPPLY = { tender: { tex: 'freighter', scale: 3, tint: 0x9fe9ff }, guard: CAMP_LOOK.fighter };
+const CAMP_LOOK_SUPPLY = { tender: { tex: 'freighter', scale: 0.98, tint: 0x9fe9ff }, guard: CAMP_LOOK.fighter };
 const campLookOf = kind => CAMP_LOOK[kind] || CAMP_LOOK_SUPPLY[kind] || CAMP_LOOK.drone;
 const CAMP_SHOT = { pirate: 0xffa83a, neutral: 0x7fe9ff, earth: 0x6dff9c }; // the colour of a pirate's shot (amber: not the aliens' red), of a neutral patrol's (cyan) and of the Earth side's (green: the cruiser's turrets and the three pilots; the wing's green of the Tab map, CAMPMAP.color.wing), as the textures 'shot-pirate', 'shot-neutral' and 'shot-earth' (campShotTextures); an alien's stays the game's red 'ebullet', and the Long Haul keeps its own 'bullet'
 function campShotTextures(scene) { // made once, 14 by 4 like the game's own bullet

@@ -51,10 +51,10 @@ const CAMP = {
   size: {                                  // how big your ships are: the one place for it (card space-game-campaign-look: another 30 percent smaller than the 140 x 100, 31 x 23 and 40 x 29 px they were drawn at). len: the drawn length in px (the scene scales the picture to it); hit: the hit circle's radius in px, about half of len over two, as it always was
     carrier: { len: 32, hit: 8 },         // it was 140 and 36
     fighter: { len: 22, hit: 6 },          // it was 31 and 8
-    skiff: { len: 28, hit: 9 }, cutter: { len: 34, hit: 12 }, brute: { len: 46, hit: 17 }, // the pirates (card space-game-l1-pirates-traffic): about the hit circles of the raider, the drone and the gunship they fly like (10, 14, 19), a little smaller
-    pirateleader: { len: 98, hit: 25 },    // a rival ship (card space-game-rival-duel): it was the cruiser's own size and is now the old one, the cruiser being shorter (card space-game-cruiser-shorter): a big enemy ship against a small command ship
-    patrol: { len: 38, hit: 12 }, miner: { len: 36, hit: 14 },                         // the neutral ships
-    tboat: { len: 44, hit: 16 }, lancer: { len: 44, hit: 16 }                          // the torpedo boats (card space-game-torpedo-boats): the pirates' and the aliens'
+    skiff: { len: 22.8, hit: 7.3 }, cutter: { len: 23.6, hit: 8.3 }, brute: { len: 25.2, hit: 9.3 }, // the pirates (card space-game-l1-pirates-traffic): about the hit circles of the raider, the drone and the gunship they fly like (10, 14, 19), a little smaller
+    pirateleader: { len: 32, hit: 8.2 },    // a rival ship (card space-game-rival-duel): it was the cruiser's own size and is now the old one, the cruiser being shorter (card space-game-cruiser-shorter): a big enemy ship against a small command ship
+    patrol: { len: 24.1, hit: 7.6 }, miner: { len: 23.8, hit: 9.3 },                         // the neutral ships
+    tboat: { len: 24.9, hit: 9.1 }, lancer: { len: 24.9, hit: 9.1 }                          // the torpedo boats (card space-game-torpedo-boats): the pirates' and the aliens'
   },
   boost: {                                 // THE CRUISER'S BOOST (card space-game-cruiser-boost-flames; Troy, 26 Nov 2026: he loves the Long Haul ship's bursts of thrust, "take the feel, not the numbers" for a heavy ship; modelled on the Long Haul's src/boost.js BOOST: drain, pause, back). Hold Shift WITH thrust: the top speed and the thrust go up while an energy store drains; empty locks the boost until a quarter is back; the store refills after a pause. Plain thrust, turn and top speed are untouched when it is not held (src/campboost.js)
     on: true,                              // the boost exists (false: none, as before the card)
@@ -421,7 +421,7 @@ const CAMP = {
     bubble: 120,                           // px: Tuck in. A ship this close to the cruiser is under its shield: a hit on it is a hit on the cruiser's shield instead (then its hull). It flies to the cruiser, and goes on along its road only while it stays inside
     run: 1.6,                              // times its own top speed: Run for it, full speed to its goal (a miner goes home), and no cover
     accel: 160,                            // px/s per s: how fast a ship under an order gains or loses speed (a held ship stops in a second or so); without an order a convoy ship goes at its speed at once, as ever
-    slots: [[-46, -44], [-46, 44], [-84, -44], [-84, 44], [-122, 0], [-10, -58]] // px, in the cruiser's frame (x along its nose, y to its right): where the tucked miners lie under the shield (a convoy ship holds its road and only keeps inside the bubble)
+    slots: [[-15, -14.4], [-15, 14.4], [-27.4, -14.4], [-27.4, 14.4], [-39.8, 0], [-3.3, -18.9]] // px, in the cruiser's frame (x along its nose, y to its right): where the tucked miners lie under the shield (a convoy ship holds its road and only keeps inside the bubble)
   },
   warp: {                                  // the warp cinematic at the start of a level that warps in (src/campwarp.js): times are seconds from its start, places are fractions of the screen, sizes are px
     total: 7.2,                            // s: the whole cinematic (6 to 8); any key skips it
@@ -577,7 +577,7 @@ const CAMP = {
   mother: {
     hp: 700,                               // hit points of the mothership (was 900)
     speed: 55,                             // px/s
-    radius: 90,                            // px, the hit circle
+    radius: 29.4,                          // px, the hit circle (it was 90: card space-game-cruiser-shorter, every ship in proportion)
     damage: 8,                             // per shot (was 12)
     shots: 3,                              // a spread of this many
     range: 1000,                           // px it shoots from
@@ -595,7 +595,7 @@ const CAMP = {
   },
   tower: {                                 // an alien defence tower: a gun that does not move (level 3)
     hp: 200,                               // hit points (a level may give its own). 160 until card space-game-tune-after-strafing: the wing's strafing runs (src/campflight.js) kill a tower in about two thirds of the time, so a quarter more hull brings the fighters' kill time back to what it was (7 fighters: 6 s, strafing 4 s, now 5 s)
-    radius: 26,                            // px, the hit circle
+    radius: 8.6,                           // px, the hit circle (it was 26: card space-game-cruiser-shorter, every ship in proportion)
     damage: 10,                            // per shot
     delay: [1300, 1900],                   // ms between shots
     bullet: 440,                           // px/s of a shot
@@ -686,7 +686,7 @@ const CAMP = {
     eta: 20,                               // seconds from the call to its warp-in
     arrive: 600,                           // px ahead of the carrier's nose where it warps in
     range: 280,                            // px from its edge within which the carrier can dock at it (the outposts' own dock)
-    r: 70,                                 // px: its size (the dock range and the shots count from its edge)
+    r: 22.9,                               // px: its size (the dock range and the shots count from its edge; it was 70: card space-game-cruiser-shorter)
     shield: 800, hull: 500,                // its protection; it never dies: the hull stays at 1 at least
     withdraw: 0.35,                        // its shield under this share and it withdraws (warps out, its guards with it)
     stay: 240,                             // seconds it stays after arriving, then it leaves
@@ -1058,7 +1058,7 @@ function campSpawn(C, kind, x, y) {
   } else if (kind === 'guard') { // one of its guards: a small ship of the Earth side that is not the wing (it flies like a pilot's fighter)
     Object.assign(u, { team: 'earth', hp: CAMP.supply.guardHull, r: CAMP.size.fighter.hit, vmax: CAMP.fighter.speed, accel: CAMP.fighter.accel, turn: CAMP.fighter.turn });
   } else if (kind === 'freighter') {
-    Object.assign(u, { team: 'earth', hp: CAMP.convoy.hp, r: 22, vmax: CAMP.convoy.speed, accel: 400, turn: 2 });
+    Object.assign(u, { team: 'earth', hp: CAMP.convoy.hp, r: 8.4, vmax: CAMP.convoy.speed, accel: 400, turn: 2 });
   } else if (kind === 'mother') {
     const k = CAMP.mother; Object.assign(u, { team: 'alien', hp: k.hp * C.hpS, r: k.radius, vmax: k.speed, accel: 200, turn: 0.5 });
   } else if (kind === 'tower') {
