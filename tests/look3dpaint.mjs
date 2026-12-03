@@ -16,9 +16,9 @@ let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
 const g = nodeGame();
 const J = e => JSON.parse(g.run(`(() => { try { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); } catch (e) { return JSON.stringify({ THROWS: e.message }); } })()`));
-// TRUE SCALE (card space-game-ships-true-scale-zoom): the default table has no least size; these checks test the mechanism with the old numbers (40 and 110) put back
+// TRUE SCALE (card space-game-ships-true-scale-zoom): the default table has no least size; these checks test the mechanism with the old numbers (40 and 56) put back
 check('the table\'s least sizes are 0 by default: the ships are at true scale at every zoom', J('L3D.least.fighter === 0 && L3D.least.carrier === 0'));
-g.run('L3D.least.fighter = 40; L3D.least.carrier = 110;');
+g.run('L3D.least.fighter = 40; L3D.least.carrier = 56;');
 const src = f => readFileSync(ROOT + '/' + f, 'utf8');
 // a recording 2D context: every call is noted by name; a gradient remembers its stops
 g.run(`window.rec = () => { const calls = [], cnt = {}; const grad = () => { const o = { stops: [], addColorStop(p, c) { o.stops.push([p, c]); } }; return o; };
