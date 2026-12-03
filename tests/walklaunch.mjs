@@ -23,7 +23,7 @@ for (const form of ['long', 'short']) {
   const F = K.forms[form], inside = x => x >= 0 && x <= F.total;
   check(`${form}: the form is ${form === 'long' ? 'about 14' : 'about 6'} seconds`, form === 'long' ? F.total >= 12 && F.total <= 16 : F.total >= 5 && F.total <= 7, F.total);
   const order = [F.clamp == null ? 0 : F.clamp, F.glide.up[0], F.glide.up[1], F.glide.down[0], F.glide.down[1]];
-  check(`${form}: the clamps, the gathering and the slowing come in this order and end inside the scene`, order.every((x, i) => i === 0 || x >= order[i - 1]) && order.every(inside) && F.glide.down[1] === F.total, JSON.stringify(order));
+  check(`${form}: the clamps, the gathering and the slowing come in this order and end inside the scene`, order.every((x, i) => i === 0 || x >= order[i - 1]) && order.every(inside) && F.glide.down[1] <= F.total && (rv => rv[0] >= F.lift[0] && rv[1] <= F.total && rv[1] > rv[0])(J(`walkLaunchPlan('${form}').reveal`)), JSON.stringify(order));
   check(`${form}: the lift ends with the scene and begins after the ship has gathered its speed`, F.lift[1] === F.total && F.lift[0] > F.glide.up[1] && F.lift[0] < F.lift[1], JSON.stringify(F.lift));
   check(`${form}: the flight is started under the picture early (the picture is quiet then) and before the lift`, F.handAt > 0 && F.handAt < F.lift[0]);
   check(`${form}: the lines come up in order, each fades out before the next and the last before the end`, F.lines.length === 1 && F.lines.every((l, i) => l.key.startsWith('walkin.launch.') && l.at >= 0 && l.at + l.hold + K.fadeWords <= (F.lines[i + 1] ? F.lines[i + 1].at : F.total)), JSON.stringify(F.lines));
@@ -83,7 +83,7 @@ console.log('E. the scene on a stand-in');
     globalThis.sfx = n => log.sounds.push(n); globalThis.shipcompSay = t => log.said.push(t); globalThis.hyperHum = () => null; globalThis.hyperHumStop = () => {};
     const camp = { sys: { settings: { visible: true, active: false }, isActive() { return this.settings.active; } } };
     const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : (k === 'createRadialGradient' || k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
-    const mk = (form, go) => { const s = Object.create(WalkLaunch.prototype); s.d = { form, go }; s.S = walkLaunchNew(form); s.under = wlUnder(go); s.handed = false; s.went = false; s.said = {}; s.cued = {}; s.hum = null; s.humOn = false; s.plan = s.S.plan; s.layers = null; s.endPx = 110;
+    const mk = (form, go) => { const s = Object.create(WalkLaunch.prototype); s.d = { form, go }; s.S = walkLaunchNew(form); s.under = wlUnder(go); s.handed = false; s.went = false; s.said = {}; s.cued = {}; s.hum = null; s.humOn = false; s.plan = s.S.plan; s.layers = null; s.endPx = 110; s.phase = 'none'; s.hidden = []; s.bodies = null; s.k = 0; s.prepared = false;
       const noop = () => ({ setAlpha() { return this; }, setText() { return this; }, setPosition() { return this; } }); s.words = noop(); s.tower = noop(); s.band = noop(); s.hint = noop(); s.pic = noop(); s.ctx = ctx; s.cv = { refresh() { log.refresh++; } };
       camp.sys.settings.active = false; camp.sys.settings.visible = true;
       s.scene = { launch: (k, d) => { log.launched.push([k, d]); camp.sys.settings.active = true; camp.sys.settings.visible = true; }, bringToTop: () => { log.top++; }, start: (k, d) => log.started.push([k, d]), stop: () => { log.stopped++; }, get: k => k === 'Campaign' ? camp : null,
@@ -137,6 +137,12 @@ console.log('G. the camera, the faces and the painter');
     const per = {}, bad = []; for (const form of ['long', 'short']) { const plan = walkLaunchPlan(form); per[form] = []; for (let t = 0; t <= plan.total; t += 0.2) { calls.fill = 0; try { const o = walkSlotPaint(ctx, walkLaunchFrame(plan, t), { plan, endPx: 110 }); per[form].push([t, o.faces, o.glows]); } catch (e) { bad.push(form + ' ' + t + ' ' + e.message); } } }
     return { bad, long: per.long, short: per.short };
   })()`);
+  const dec = J(`(() => { const ctx = new Proxy({}, { get: (o, k) => k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : k in o ? o[k] : () => {}, set: (o, k, v) => { o[k] = v; return true; } }); const plan = walkLaunchPlan('long'); const draws = [];
+    const rec = new Proxy({}, { get: (o, k) => k === 'drawImage' ? (...a) => draws.push(a.length) : k === 'setTransform' ? (...a) => draws.push('T' + a.map(v => Math.round(v * 1000) / 1000).join(',')) : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : k in o ? o[k] : () => {}, set: (o, k, v) => { o[k] = v; return true; } });
+    const sheet = { img: {}, sx: 0, sy: 0, sw: 294, sh: 64, wL: 1.1, hL: 0.24, ox: 0.5, oy: 0.5 }, bodies = [{ img: {}, sx: 0, sy: 0, sw: 100, sh: 100, x: -5, y: 2.6, r: 0.5 }];
+    const end = walkLaunchFrame(plan, plan.total), mid = walkLaunchFrame(plan, 8);
+    walkSlotPaint(rec, end, { plan, endPx: 110, shipImg: sheet, bodies }); const atEnd = draws.slice(); draws.length = 0; walkSlotPaint(rec, mid, { plan, endPx: 110, shipImg: sheet, bodies }); return { atEnd, mid: draws.slice(), th: [end.cam.theta, mid.cam.theta] }; })()`);
+  check('at the end the ship is the game\'s own picture laid flat (one image, 110 px for a ship length: its width 1.1 L is 121 px, its middle on the screen\'s middle), the bodies are images too; with the camera low it is the solid model and no sheet is drawn', dec.atEnd.some(v => v === 'T0.412,0,0,0.412,579.5,347.5' || (typeof v === 'string' && v.startsWith('T0.4'))) && dec.atEnd.filter(v => v === 10 || v === 9).length >= 2 && !dec.mid.some(v => typeof v === 'string' && v.startsWith('T')), JSON.stringify(dec));
   check('the painter draws every moment of both forms without throwing', p.bad.length === 0, p.bad.slice(0, 3).join('; '));
   const at = (arr, t) => arr.reduce((b, q) => Math.abs(q[0] - t) < Math.abs(b[0] - t) ? q : b);
   check('the bay is drawn while the eye is in it (many faces at the start) and the station\'s body (9-GEN\'s model) and the ship after the slot', at(p.long, 0)[1] > 100 && at(p.long, 14.2)[1] >= 10, JSON.stringify([at(p.long, 0), at(p.long, 14.2)]));

@@ -14,6 +14,7 @@
 const WALKLAUNCH = {
   grace: 0.4,                          // s: a key that began the scene may still be down: no skip in the first of it
   shakeAt: 0.7,                        // s: the thud of the clamps shakes the picture for this long
+  decalTheta: 1.15,                    // rad: from this height angle the ship is the game's own picture of it, laid flat (src/walkslotpaint.js wslShipDecal); and the flight's world (its bodies, its wing) comes up under the picture
   fadeWords: 0.35,                     // s: a line of words fades in and out in this long (the words, not the ship)
   bay: { back: -17.6, slot: -7.2, half: 0.85, h: 1.05 }, // L: the bay's rear wall, the slot's wall, the half width and the height (the pad stands at -15, so it is 8 L from the pad to the slot)
   cam: { theta: 0.3, slotTheta: 0.2, dist: 2.1, ahead: 0.55, up: 0.06, push: 0.35, lag: 0 }, // the camera behind the ship: its height angle (rad), its distance from what it looks at (L), where it looks (L ahead of the ship's middle, L above the floor), how far it pushes in over the first of the bay (then it chases at that distance, through the slot and out), how far it falls back at speed (none: a chase camera keeps its distance)
@@ -23,7 +24,7 @@ const WALKLAUNCH = {
       total: 14.2, pad: -15, rise: 0.6,
       clamp: 2.7,                      // s: the clamps let go (they take 0.5 s to swing clear, the ship rises a little on its thrusters)
       lines: [{ key: 'walkin.launch.l1', at: 3.0, hold: 2.0 }],
-      glide: { up: [4.2, 7.0], down: [10.4, 14.2] },  // s: the ship gathers speed, then slows to REST again by the end (the mission starts at rest)
+      glide: { up: [4.2, 7.0], down: [10.4, 13.0] },  // s: the ship gathers speed, then slows to REST by 13 s (the mission starts at rest; the last 1.2 s the camera comes over it)
       lift: [9.9, 14.2],               // s: the camera rises up and over the ship until it is the top-down view
       handAt: 0.5,                     // s: the flight (Campaign) is started under the picture, held, and shown on the last frame
       hum: 4.0,
@@ -33,7 +34,7 @@ const WALKLAUNCH = {
       total: 6.4, pad: -11.5, rise: 0,
       clamp: null,                     // already clear
       lines: [{ key: 'walkin.launch.short', at: 0.3, hold: 2.0 }],
-      glide: { up: [0.2, 1.6], down: [3.8, 6.4] },
+      glide: { up: [0.2, 1.6], down: [3.8, 5.4] },
       lift: [3.3, 6.4],
       handAt: 0.3,
       hum: 0.1,
@@ -60,6 +61,8 @@ function walkLaunchPlan(form) {
   const [a, b] = F.glide.up, [c, d] = F.glide.down;
   plan.V = -F.pad / ((b - a) / 2 + (c - b) + (d - c) / 2);     // the top speed (L a second) that ends the glide at rest exactly at x 0
   plan.slotAt = (function () { const S = WALKLAUNCH.bay.slot - F.pad; let lo = 0, hi = F.total; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (walkLaunchDist(plan, m) < S) lo = m; else hi = m; } return hi; })(); // the moment the ship's middle is at the slot's wall
+  plan.reveal = [1e9, 1e9 + 1]; let t1 = plan.total; for (let t = plan.lift[0]; t <= plan.total; t += 0.02) if (walkLaunchFrame(plan, t).cam.theta >= WALKLAUNCH.decalTheta) { t1 = t; break; } // the flight's own world comes up under the picture from the moment the camera is overhead enough for the game's own picture of the ship (the sheet), over 0.9 s: its bodies, its wing in formation, its marker
+  plan.reveal = [t1, Math.min(plan.total, t1 + 0.9)];
   return plan;
 }
 
@@ -83,19 +86,20 @@ function walkLaunchFrame(plan, t, skippedAt) {
   const behind = C.dist - C.push * walkSS(0, plan.clamp == null ? 1 : plan.clamp, t) + C.lag * speed;
   const dip = walkSS(B.slot - 3.5, B.slot - 1.0, x) * (1 - walkSS(B.slot + 1.8, B.slot + 2.6, x)), thBase = C.theta - (C.theta - C.slotTheta) * dip; // through the slot the eye comes down a little (the slot is 0.41 L high): 17 to 11 degrees, still behind and above looking down the hull
   const cam = {
-    T: [x + C.ahead * (1 - eD) - 0.9 * Math.sin(Math.PI * eD), 0, C.up * (1 - eD) * (1 - dip)], // what it looks at: a little ahead of the ship, then back toward the station as it swings, and at the end the ship itself
+    T: [x + C.ahead * (1 - eD) - 0.9 * Math.sin(Math.PI * eD), 0, C.up * (1 - eD) * (1 - dip)], // what it looks at: a little ahead of the ship, then back toward the station (2.2 L) as it swings, so the slot it left and the station's face are in frame, and at the end the ship itself
     theta: thBase + (Math.PI / 2 - thBase) * eT,                               // the height angle
     phi: Math.PI + (Math.PI / 2 - Math.PI) * eP,                               // the way round: behind the ship (the camera on the -x side) to the south side (the game's own up is the screen's up)
     dist0: behind,                                                             // the camera's distance behind the ship (the end's distance is the painter's: it knows the flight's pixels a ship length is)
     e: eD                                                                      // how far the distance has gone from dist0 to the end's
   };
+  const reveal = walkSS(plan.reveal[0], plan.reveal[1], t);
   const flash = Math.max(0, 1 - Math.abs(t - (plan.slotAt + 0.6)) / 0.3) * 0.5; // the light of the open dark when the camera is through the slot
   const thump = plan.clamp != null && t >= plan.clamp && t < plan.clamp + W.shakeAt ? Math.pow(1 - (t - plan.clamp) / W.shakeAt, 2) : 0;
   let line = -1, lineAlpha = 0;
   plan.lines.forEach((l, i) => { if (t >= l.at && t < l.at + l.hold + W.fadeWords) { line = i; lineAlpha = Math.min(walkSS(l.at, l.at + W.fadeWords, t), 1 - walkSS(l.at + l.hold, l.at + l.hold + W.fadeWords, t)); } });
   if (skipped) { line = -1; lineAlpha = 0; }
   const done = t >= plan.total || skipped;
-  return { t, form: plan.form, x, z, dist, speed, v: speed * plan.V, thrust, clamp, rise, wake, cam, lift: e, flash, shake: thump, line, lineAlpha, hand: t >= plan.handAt || skipped, skipped, done, inside: x < B.slot + 1.4 };
+  return { t, form: plan.form, x, z, dist, speed, v: speed * plan.V, thrust, clamp, rise, wake, cam, lift: e, reveal, run: t >= plan.reveal[0], flash, shake: thump, line, lineAlpha, hand: t >= plan.handAt || skipped, skipped, done, inside: x < B.slot + 1.4 };
 }
 
 const walkLaunchNew = form => ({ plan: walkLaunchPlan(form), t: 0, skippedAt: null, done: false });

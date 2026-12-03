@@ -33,12 +33,16 @@ const errors = [];
     await t.run(2600); // 4.6 s
     const mid = await j(`(() => { const f = walkLaunchFrame(${WL}.S.plan, ${WL}.S.t); return { t: ${WL}.S.t, clamp: f.clamp, wake: f.wake, x: f.x, line: f.line }; })()`);
     check('at 4.6 s the clamps are clear, the lights run down the lane and the ship has not left the pad far', mid.clamp === 1 && mid.wake > -13 && mid.x < -14, JSON.stringify(mid));
-    await t.run(8200); // 12.8 s: the lift
+    await t.run(7600); // 12.2 s: the lift
     const lift = await j(`({ paused: ${CA}.sys.isPaused(), visible: ${CA}.sys.isVisible(), wl: game.scene.isActive('WalkLaunch'), mode: ${CA}.mode, card: !!${CA}.card })`);
-    check('at 12.8 s (the lift) the picture is on and the flight is still held, no story card', lift.wl && lift.paused && !lift.visible && !lift.card, JSON.stringify(lift));
-    await t.run(2000); // 14.8 s
+    check('at 12.2 s (the lift) the picture is on and the flight is still held, no story card', lift.wl && lift.paused && !lift.visible && !lift.card, JSON.stringify(lift));
+    await t.run(1200); // 13.4 s: the flight's world is up under the picture
+    const up = await j(`({ visible: ${CA}.sys.isVisible(), paused: ${CA}.sys.isPaused(), alpha: ${CA}.cameras.main.alpha, me: ${CA}.sp[${CA}.camp.carrier.id].visible, keys: ${CA}.input.keyboard.enabled, wl: game.scene.isActive('WalkLaunch'), bodies: ${WL}.bodies && ${WL}.bodies.length, t: ${CA}.camp.t })`);
+    check('at 13.4 s the flight\'s world is coming up under the picture (drawn, running, partly opaque), its keys are off, your ship\'s own sprite is out of sight (the picture\'s sheet is it) and the wing is out', up.visible && !up.paused && up.alpha > 0.2 && up.alpha <= 1 && up.me === false && up.keys === false && up.wl && up.t > 100, JSON.stringify(up));
+    await t.run(800); // 14.2 s... the picture is over
+    await t.run(1000); // 15 s
     const end = await j(`({ wl: game.scene.isActive('WalkLaunch'), camp: game.scene.isActive('Campaign'), visible: ${CA}.sys.isVisible(), mode: ${CA}.mode, car: { vx: ${CA}.camp.carrier.vx, vy: ${CA}.camp.carrier.vy, rot: ${CA}.camp.carrier.rot }, t: ${CA}.camp.t })`);
-    check('at the end the scene is gone, the flight is drawn and in play and the cruiser is at rest where mission 1.1 starts it (heading 0), the battle clock not run on', !end.wl && end.camp && end.visible && end.mode === 'play' && end.car.vx === 0 && end.car.vy === 0 && end.car.rot === 0 && end.t < 3000, JSON.stringify(end));
+    check('at the end the scene is gone, the flight is drawn and in play, its keys are on and the cruiser is at rest where mission 1.1 starts it (heading 0), the battle clock only a couple of seconds on', !end.wl && end.camp && end.visible && end.mode === 'play' && end.car.vx === 0 && end.car.vy === 0 && end.car.rot === 0 && end.t < 4000, JSON.stringify(end));
     errors.push(...t.errors);
   } finally { await t.close(); }
 }

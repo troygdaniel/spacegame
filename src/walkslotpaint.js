@@ -55,7 +55,7 @@ function walkSlotPaint(ctx, f, o) {
   const x = f.x, z = f.z, thrust = f.thrust, ctxo = { eng: [x - 0.52, 0, z + 0.06], thrust };
   const inside = cam.C[0] < B.slot;
   // the station's body from outside (after the slot), then the bay's inside while the eye is in it
-  wslPlanet(ctx, cam, f, o, out);
+  if (o.bodies && o.bodies.length) wslBodies(ctx, cam, o.bodies, o, out); else wslPlanet(ctx, cam, f, o, out);
   if (inside) wslSortDraw(ctx, cam, wslBayFaces(B), o, ctxo, out); else wslSortDraw(ctx, cam, wslStationFaces(f.t * 1000), o, ctxo, out);
   // the pad and its clamps, the lane's lights, the lights round the slot
   if (inside) {
@@ -78,12 +78,15 @@ function walkSlotPaint(ctx, f, o) {
     sh.forEach(q => { /* the shadow ends at the deck's edge, the station's outer face */ const pts = q.p.map(a => wslProject(cam, [Math.min(B.slot, x + a[0] + lx * (a[2] + z)), a[1] + ly * (a[2] + z), 0.004], o.w / 2, o.h / 2)); if (pts.some(a => !a)) return; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); ctx.fill(); });
     ctx.restore();
   }
-  // the ship, as solid parts lifted to where it is, nose to +x
+  // the ship: solid parts of the design while the camera is low; from nearly overhead (the height angle past 66 degrees) the GAME'S OWN picture of it, as a flat sheet laid in the ship's plane (the flight's own sprite: its panel lines, running lights, outline, engine), so that at the top-down end it is the very picture the flight draws and the hand-over cannot be seen
+  const decal = !!(o.shipImg && cm.theta >= WALKLAUNCH.decalTheta);
+  if (decal) wslShipDecal(ctx, cam, o.shipImg, x, o, out); else {
   const ship = wslShipFaces().map(q => ({ p: q.p.map(a => [a[0] + x, a[1], a[2] + z]), n: q.n, c: q.c, e: q.e, em: q.em, ln: q.ln, bias: 0, part: q.part }));
   wslSortDraw(ctx, cam, ship, o, ctxo, out);
   // the engines: two nozzles aft, a glow that grows with the thrust, a long soft flame, and its halo
   [-1, 1].forEach(sd => { const E = [x - 0.5, sd * 0.022, z + 0.06]; wslGlow(ctx, cam, E, 0.03 + 0.03 * thrust, '230,245,255', 0.34 + 0.2 * thrust, o, out, 1, 7); wslGlow(ctx, cam, [E[0] - 0.04, E[1], E[2]], 0.08 + 0.08 * thrust, '47,180,255', 0.16 + 0.18 * thrust, o, out, 1, 16); }); // (a glow is a small bright core: it never covers the hull)
   wslGlow(ctx, cam, [x - 0.6 - 0.15 * thrust, 0, z + 0.06], 0.16 + 0.24 * thrust, '47,180,255', 0.05 + 0.08 * thrust, o, out, 1, 34);
+  }
   return out;
 }
 
@@ -97,4 +100,12 @@ function wslPlanet(ctx, cam, f, o, out) { // the planet the station turns above:
   const c = ctx.createRadialGradient(sx - R * 0.2, sy - R * 0.1, R * 0.1, sx - R * 0.2, sy - R * 0.1, R * 0.8); c.addColorStop(0, 'rgba(255,255,255,0.1)'); c.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(sx - R * 0.2, sy - R * 0.1, R * 0.7, R * 0.22, -0.35, 0, 7); ctx.fill();   // a band of cloud
   ctx.restore();
   const h = ctx.createRadialGradient(sx, sy, R * 0.97, sx, sy, R * 1.07); h.addColorStop(0, 'rgba(120,190,255,0.28)'); h.addColorStop(1, 'rgba(120,190,255,0)'); ctx.save(); ctx.fillStyle = h; ctx.beginPath(); ctx.arc(sx, sy, R * 1.07, 0, 7); ctx.fill(); ctx.restore(); out.glows++; // the thin light of its air
+}
+
+function wslBodies(ctx, cam, bodies, o, out) { // the places of the mission's own sky: each the flight's own picture of a body (its texture), a disc standing at its place, its size and its colour: { img, sx, sy, sw, sh (the part of the picture), x, y (L from the ship's end place), r (L) }
+  bodies.forEach(b => { const q = wslProject(cam, [b.x, b.y, 0], o.w / 2, o.h / 2); if (!q) return; const R = WSL.F * b.r / q[2]; if (!(R > 0.5) || R > 4000 || q[0] < -R || q[0] > o.w + R || q[1] < -R || q[1] > o.h + R) return; ctx.drawImage(b.img, b.sx, b.sy, b.sw, b.sh, q[0] - R, q[1] - R, 2 * R, 2 * R); out.faces++; });
+}
+function wslShipDecal(ctx, cam, S, x, o, out) { // S: { img, sx, sy, sw, sh (the picture's part), wL, hL (its size, L), ox, oy (the sprite's origin, 0..1) }: three corners projected, one affine map (seamless; near overhead it is exact)
+  const P = (u, v) => wslProject(cam, [x + (u - S.ox) * S.wL, (v - S.oy) * S.hL, 0.02], o.w / 2, o.h / 2), tl = P(0, 0), tr = P(1, 0), bl = P(0, 1); if (!tl || !tr || !bl) return;
+  ctx.save(); ctx.setTransform((tr[0] - tl[0]) / S.sw, (tr[1] - tl[1]) / S.sw, (bl[0] - tl[0]) / S.sh, (bl[1] - tl[1]) / S.sh, tl[0], tl[1]); ctx.drawImage(S.img, S.sx, S.sy, S.sw, S.sh, 0, 0, S.sw, S.sh); ctx.restore(); out.faces++;
 }
