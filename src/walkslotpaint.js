@@ -56,7 +56,7 @@ function walkSlotPaint(ctx, f, o) {
   const inside = cam.C[0] < B.slot;
   // the station's body from outside (after the slot), then the bay's inside while the eye is in it
   if (o.bodies && o.bodies.length) wslBodies(ctx, cam, o.bodies, o, out); else wslPlanet(ctx, cam, f, o, out);
-  if (inside) wslSortDraw(ctx, cam, wslBayFaces(B), o, ctxo, out); else wslSortDraw(ctx, cam, wslStationFaces(f.t * 1000), o, ctxo, out);
+  if (inside) wslSortDraw(ctx, cam, wslBayFaces(B), o, ctxo, out); else if (!(f.join >= 1 && o.sheets && o.sheets.some(S => S.station))) wslSortDraw(ctx, cam, wslStationFaces(f.t * 1000, o.join ? Object.assign({ e: f.join || 0 }, o.join) : null), o, ctxo, out); // (joined: the flight's own picture of the station takes over from the model when it has come down to its size)
   // the pad and its clamps, the lane's lights, the lights round the slot
   if (inside) {
     const pad = wslPadFaces(f.clamp); wslSortDraw(ctx, cam, pad, o, ctxo, out);
@@ -80,7 +80,7 @@ function walkSlotPaint(ctx, f, o) {
   }
   // the ship: solid parts of the design while the camera is low; from nearly overhead (the height angle past 66 degrees) the GAME'S OWN picture of it, as a flat sheet laid in the ship's plane (the flight's own sprite: its panel lines, running lights, outline, engine), so that at the top-down end it is the very picture the flight draws and the hand-over cannot be seen
   const decal = !!(o.sheets && o.sheets.length && cm.theta >= WALKLAUNCH.decalTheta);
-  if (decal) o.sheets.forEach(S => wslSheet(ctx, cam, S, x, o, out)); else {
+  if (decal) o.sheets.forEach(S => { if (S.station && !(f.join >= 1)) return; wslSheet(ctx, cam, S, x, o, out); }); else {
   const ship = wslShipFaces().map(q => ({ p: q.p.map(a => [a[0] + x, a[1], a[2] + z]), n: q.n, c: q.c, e: q.e, em: q.em, ln: q.ln, bias: 0, part: q.part }));
   wslSortDraw(ctx, cam, ship, o, ctxo, out);
   // the engines: two nozzles aft, a glow that grows with the thrust, a long soft flame, and its halo
