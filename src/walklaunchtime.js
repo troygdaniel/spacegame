@@ -16,7 +16,7 @@ const WALKLAUNCH = {
   shakeAt: 0.7,                        // s: the thud of the clamps shakes the picture for this long
   fadeWords: 0.35,                     // s: a line of words fades in and out in this long (the words, not the ship)
   bay: { back: -17.6, slot: -7.2, half: 0.85, h: 1.05 }, // L: the bay's rear wall, the slot's wall, the half width and the height (the pad stands at -15, so it is 8 L from the pad to the slot)
-  cam: { theta: 0.3, dist: 2.1, ahead: 0.55, up: 0.06, push: 0.35, lag: 0.16 }, // the camera behind the ship: its height angle (rad), its distance from what it looks at (L), where it looks (L ahead of the ship's middle, L above the floor), how far it pushes in over the first of the bay, how far it falls back at speed
+  cam: { theta: 0.3, dist: 2.1, ahead: 0.55, up: 0.06, push: 0.35, lag: 0 }, // the camera behind the ship: its height angle (rad), its distance from what it looks at (L), where it looks (L ahead of the ship's middle, L above the floor), how far it pushes in over the first of the bay (then it chases at that distance, through the slot and out), how far it falls back at speed (none: a chase camera keeps its distance)
   endDist: 1.0,                        // the camera's distance at the top-down end is not here: it is F over the pixels a ship length is at the flight's zoom (src/walkslot.js wslEndDist)
   forms: {
     long: {
@@ -78,16 +78,16 @@ function walkLaunchFrame(plan, t, skippedAt) {
   // where the lights have come on: from the pad up the lane, running ahead of the ship once it moves (L; the lane's end is the slot)
   const wake = plan.clamp == null ? 1e3 : Math.max(plan.pad + 1.2, plan.pad + 1.2 + (t - plan.clamp - 0.4) * 5.5);
   // the camera
-  const e = liftU * liftU * (3 - 2 * liftU); // ease in out (smoothstep of the smoothstep: slow to leave, slow to arrive, never faster than 0.9 rad a second)
-  const sx = plan.clamp == null ? 0 : walkSS(0, plan.clamp, t);                // (the push in, over the first of the bay)
+  const e = liftU * liftU * (3 - 2 * liftU); // ease in out (smoothstep of the smoothstep: slow to leave, slow to arrive)
+  const eT = 1 - Math.pow(1 - e, 1.7), eP = walkSS(0.15, 1, liftU);  // the camera RISES first (the height angle and the distance lead: the station comes into frame behind the ship as it falls away), and swings round to the game's up late, when it is nearly overhead
   const behind = C.dist - C.push * walkSS(0, plan.clamp == null ? 1 : plan.clamp, t) + C.lag * speed;
   const dip = walkSS(B.slot - 3.5, B.slot - 1.0, x) * (1 - walkSS(B.slot + 1.8, B.slot + 2.6, x)), thBase = C.theta - (C.theta - 0.1) * dip;
   const cam = {
-    T: [x + C.ahead * (1 - e), 0, C.up * (1 - e) * (1 - settle * 0)],        // what it looks at: a little ahead of the ship, and at the end the ship itself
-    theta: thBase + (Math.PI / 2 - thBase) * e,                                // the height angle: 17 degrees to straight down (it dips to 6 degrees as the camera goes through the slot, which is 0.41 L high)
-    phi: Math.PI + (Math.PI / 2 - Math.PI) * e,                                // the way round: behind the ship (the camera on the -x side) to the south side (the game's own up is the screen's up)
+    T: [x + C.ahead * (1 - eT) - 1.3 * Math.sin(Math.PI * eT), 0, C.up * (1 - eT)], // what it looks at: a little ahead of the ship, then back toward the station as it rises, and at the end the ship itself
+    theta: thBase + (Math.PI / 2 - thBase) * eT,                               // the height angle: 17 degrees (6 through the slot, which is 0.41 L high) to straight down
+    phi: Math.PI + (Math.PI / 2 - Math.PI) * eP,                               // the way round: behind the ship (the camera on the -x side) to the south side (the game's own up is the screen's up)
     dist0: behind,                                                             // the camera's distance behind the ship (the end's distance is the painter's: it knows the flight's pixels a ship length is)
-    e
+    e: eT
   };
   const flash = Math.max(0, 1 - Math.abs(t - (plan.slotAt + 0.6)) / 0.3) * 0.5; // the light of the open dark when the camera is through the slot
   const thump = plan.clamp != null && t >= plan.clamp && t < plan.clamp + W.shakeAt ? Math.pow(1 - (t - plan.clamp) / W.shakeAt, 2) : 0;

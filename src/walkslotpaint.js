@@ -13,7 +13,7 @@ const WSLP_L = (() => { const l = WSL.light, n = Math.hypot(l[0], l[1], l[2]); r
 function wslShade(face, c, d, f, ctxo) {
   const base = wslRgb(face.c), dark = wslRgb('#070d18');
   let lit = Math.max(0, face.n[0] * WSLP_L[0] + face.n[1] * WSLP_L[1] + face.n[2] * WSLP_L[2]);
-  let col = face.em > 0 ? wslLerp(base, [255, 255, 255], 0.12 * face.em) : wslLerp(dark, base, 0.38 + 0.62 * Math.min(1, lit * 1.1 + 0.18));
+  let col = face.em > 0 ? wslLerp(base, [255, 255, 255], 0.12 * face.em) : face.part !== undefined ? wslLerp(dark, base, 0.34 + 0.5 * Math.min(1, lit + 0.1)) : wslLerp(dark, base, 0.38 + 0.62 * Math.min(1, lit * 1.1 + 0.18)); // (the ship's own faces top out at about four fifths of their colour: the hull stays a hull)
   const e = ctxo.eng; // the engine's light on what stands near it: a pale blue added, less with the square of the distance
   if (e && face.em === 0 && face.part === undefined && ctxo.thrust > 0.05) { const dx = c[0] - e[0], dy = c[1] - e[1], dz = c[2] - e[2], r2 = dx * dx + dy * dy + dz * dz, k = ctxo.thrust * 0.26 / (1 + r2 * 6); col = [col[0] + 20 * k, col[1] + 70 * k, col[2] + 130 * k]; } // (a faint pale blue on what stands near the nozzles; never on the ship: it stays readable)
   if (face.bl !== undefined && face.bl < 1) col = wslLerp(wslLerp(dark, col, 0.4), col, face.bl);
@@ -36,8 +36,8 @@ function wslDrawFace(ctx, cam, face, o, ctxo, out) {
   if (face.kids && face.kids.length) face.kids.forEach(k => { if (k.p) wslDrawFace(ctx, cam, k, o, ctxo, out); });
   return true;
 }
-function wslGlow(ctx, cam, p, r, rgb, a, o, out, sy) { // a soft light that adds: r in L, rgb '47,180,255', a 0..1; sy squashes it (a pool of light on the deck is wide and low)
-  const q = wslProject(cam, p, o.w / 2, o.h / 2); if (!q) return; const R = WSL.F * r / q[2]; if (R < 0.6 || R > 4000 || a <= 0.003) return;
+function wslGlow(ctx, cam, p, r, rgb, a, o, out, sy, maxPx) { // a soft light that adds: r in L, rgb '47,180,255', a 0..1; sy squashes it (a pool of light on the deck is wide and low)
+  const q = wslProject(cam, p, o.w / 2, o.h / 2); if (!q) return; let R = WSL.F * r / q[2]; if (maxPx && R > maxPx) { R = maxPx; a *= 0.85; } if (R < 0.6 || R > 4000 || a <= 0.003) return;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(q[0], q[1]); if (sy && sy !== 1) ctx.scale(1, sy);
   const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, 'rgba(' + rgb + ',' + Math.min(1, a) + ')'); g.addColorStop(0.35, 'rgba(' + rgb + ',' + Math.min(1, a) * 0.4 + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill(); ctx.restore(); out.glows++;
@@ -65,7 +65,7 @@ function walkSlotPaint(ctx, f, o) {
     wslSlotRing().forEach(p => wslGlow(ctx, cam, p, 0.09, '255,180,84', 0.55 * br, o, out));
     // the slot's open dark: a pale light in it that is brightest as the ship's nose goes through
     const nose = x + 0.5 - B.slot, shim = Math.max(0, 1 - Math.abs(nose - 0.15) / 0.55), q = wslProject(cam, [B.slot + 0.2, 0, S.top / 2], o.w / 2, o.h / 2);
-    if (q && shim > 0.01) { const R = WSL.F * 0.9 / q[2]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); g.addColorStop(0, 'rgba(210,240,255,' + (0.5 * shim) + ')'); g.addColorStop(1, 'rgba(120,190,255,0)'); ctx.fillStyle = g; ctx.fillRect(q[0] - R, q[1] - R, 2 * R, 2 * R); ctx.restore(); out.glows++; }
+    if (q && shim > 0.01) { const R = Math.min(170, WSL.F * 0.9 / q[2]); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); g.addColorStop(0, 'rgba(210,240,255,' + (0.28 * shim) + ')'); g.addColorStop(1, 'rgba(120,190,255,0)'); ctx.fillStyle = g; ctx.fillRect(q[0] - R, q[1] - R, 2 * R, 2 * R); ctx.restore(); out.glows++; }
     // the engine's pool of light on the deck behind and under the ship, and the vapour of the clamps
     wslGlow(ctx, cam, [x - 0.7, 0, 0.01], 0.4 + 0.3 * thrust, '47,180,255', 0.04 + 0.1 * thrust, o, out, 0.45);
     const since = plan.clamp == null ? -1 : f.t - plan.clamp;
@@ -82,21 +82,19 @@ function walkSlotPaint(ctx, f, o) {
   const ship = wslShipFaces().map(q => ({ p: q.p.map(a => [a[0] + x, a[1], a[2] + z]), n: q.n, c: q.c, e: q.e, em: q.em, ln: q.ln, bias: 0, part: q.part }));
   wslSortDraw(ctx, cam, ship, o, ctxo, out);
   // the engines: two nozzles aft, a glow that grows with the thrust, a long soft flame, and its halo
-  [-1, 1].forEach(sd => { const E = [x - 0.5, sd * 0.022, z + 0.06]; wslGlow(ctx, cam, E, 0.03 + 0.035 * thrust, '230,245,255', 0.4 + 0.3 * thrust, o, out); wslGlow(ctx, cam, [E[0] - 0.04, E[1], E[2]], 0.09 + 0.1 * thrust, '47,180,255', 0.22 + 0.25 * thrust, o, out); });
-  wslGlow(ctx, cam, [x - 0.62 - 0.2 * thrust, 0, z + 0.06], 0.2 + 0.3 * thrust, '47,180,255', 0.06 + 0.1 * thrust, o, out);
-  // the light that comes when the eye is through the slot
-  if (f.flash > 0.01) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(200,230,255,' + f.flash + ')'; ctx.fillRect(0, 0, o.w, o.h); ctx.restore(); }
+  [-1, 1].forEach(sd => { const E = [x - 0.5, sd * 0.022, z + 0.06]; wslGlow(ctx, cam, E, 0.03 + 0.03 * thrust, '230,245,255', 0.34 + 0.2 * thrust, o, out, 1, 7); wslGlow(ctx, cam, [E[0] - 0.04, E[1], E[2]], 0.08 + 0.08 * thrust, '47,180,255', 0.16 + 0.18 * thrust, o, out, 1, 16); }); // (a glow is a small bright core: it never covers the hull)
+  wslGlow(ctx, cam, [x - 0.6 - 0.15 * thrust, 0, z + 0.06], 0.16 + 0.24 * thrust, '47,180,255', 0.05 + 0.08 * thrust, o, out, 1, 34);
   return out;
 }
 
 function wslPlanet(ctx, cam, f, o, out) { // the planet the station turns above: a big lit disc far off, ahead and below the horizon, in the sky (a direction, no distance): it is in view while the camera looks along the flight and slides out of it as the camera comes over
   const D = wslV.norm([0.8, -0.38, -0.42]), df = wslV.dot(D, cam.f); if (df < 0.12) return;
-  const sx = o.w / 2 + WSL.F * wslV.dot(D, cam.r) / df, sy = o.h / 2 - WSL.F * wslV.dot(D, cam.u) / df, R = Math.min(2600, WSL.F * Math.tan(0.62) / Math.max(0.35, df));
+  const sx = o.w / 2 + WSL.F * wslV.dot(D, cam.r) / df, sy = o.h / 2 - WSL.F * wslV.dot(D, cam.u) / df, R = Math.min(2600, WSL.F * Math.tan(0.42) / Math.max(0.35, df));
   if (sx < -R || sx > o.w + R || sy < -R || sy > o.h + R) return;
   ctx.save(); ctx.beginPath(); ctx.arc(sx, sy, R, 0, 7); ctx.clip();
-  const g = ctx.createRadialGradient(sx - R * 0.45, sy - R * 0.42, R * 0.05, sx, sy, R); g.addColorStop(0, '#9fd0ff'); g.addColorStop(0.35, '#3d7cc4'); g.addColorStop(0.75, '#14335e'); g.addColorStop(1, '#050d1c');
+  const g = ctx.createRadialGradient(sx - R * 0.45, sy - R * 0.42, R * 0.05, sx, sy, R); g.addColorStop(0, '#6aa8e8'); g.addColorStop(0.35, '#2a5fa8'); g.addColorStop(0.75, '#0f2a52'); g.addColorStop(1, '#040a16');
   ctx.fillStyle = g; ctx.fillRect(sx - R, sy - R, 2 * R, 2 * R);
-  const c = ctx.createRadialGradient(sx - R * 0.2, sy - R * 0.1, R * 0.1, sx - R * 0.2, sy - R * 0.1, R * 0.8); c.addColorStop(0, 'rgba(255,255,255,0.28)'); c.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(sx - R * 0.2, sy - R * 0.1, R * 0.7, R * 0.22, -0.35, 0, 7); ctx.fill();   // a band of cloud
+  const c = ctx.createRadialGradient(sx - R * 0.2, sy - R * 0.1, R * 0.1, sx - R * 0.2, sy - R * 0.1, R * 0.8); c.addColorStop(0, 'rgba(255,255,255,0.1)'); c.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(sx - R * 0.2, sy - R * 0.1, R * 0.7, R * 0.22, -0.35, 0, 7); ctx.fill();   // a band of cloud
   ctx.restore();
-  const h = ctx.createRadialGradient(sx, sy, R * 0.97, sx, sy, R * 1.07); h.addColorStop(0, 'rgba(120,190,255,0.5)'); h.addColorStop(1, 'rgba(120,190,255,0)'); ctx.save(); ctx.fillStyle = h; ctx.beginPath(); ctx.arc(sx, sy, R * 1.07, 0, 7); ctx.fill(); ctx.restore(); out.glows++; // the thin light of its air
+  const h = ctx.createRadialGradient(sx, sy, R * 0.97, sx, sy, R * 1.07); h.addColorStop(0, 'rgba(120,190,255,0.28)'); h.addColorStop(1, 'rgba(120,190,255,0)'); ctx.save(); ctx.fillStyle = h; ctx.beginPath(); ctx.arc(sx, sy, R * 1.07, 0, 7); ctx.fill(); ctx.restore(); out.glows++; // the thin light of its air
 }
