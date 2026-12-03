@@ -35,7 +35,8 @@ try {
   check('the red squad is on the pirates', (await j(`${SC}.camp.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.squad === 'red').every(u => u.order && u.order.type === 'attack')`)) === true);
   await snap(t, 'sendred');
   await t.run(20000);
-  // beat 3: the ambush
+  // beat 3: the ambush. (Beat 2's pirates are cleared first: with the smaller hit circles the wing needs longer to finish them, and one torpedo boat of the first wave was still about at the ambush, so the count of two was three. The test is about the ambush's own two.)
+  await t.ev(`(() => { const C = ${SC}.camp; C.ships.filter(u => u.team === 'alien').forEach(u => { u.hp = 0; }); return 1; })()`); await t.run(800);
   await toShare(0.525); await t.run(2500);
   check('beat 3: the ambush is out: skiffs and two torpedo boats', (await j(`campAliens(${SC}.camp).filter(u => u.kind === 'tboat').length`)) === 2);
   await snap(t, 'ambush');
