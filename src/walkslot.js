@@ -51,9 +51,11 @@ const wslBox = (f, x0, x1, y0, y1, z0, z1, col, o) => { // a box with five faces
   f.push(wslQuad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], col, o)); f.push(wslQuad([x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [0, 1, 0], col, o));
   f.push(wslQuad([x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [-1, 0, 0], col, o)); f.push(wslQuad([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1], [1, 0, 0], col, o));
 };
+// the cruiser's length NOW, in the station's units (the station's picture is one world px a unit, ORBST.shipLen was the carrier's length when it was made): CAMP.size.carrier.len, read at every use because the N panel's row steps it while he plays (card space-game-dock-live-ship-length; 5-GEN's bigger ships, 7104248a); the model's own number only when there is no table (a test's stand-in)
+function wslShipLen() { const l = typeof CAMP === 'object' && CAMP && CAMP.size && CAMP.size.carrier ? CAMP.size.carrier.len : 0; return l > 0 ? l : (typeof ORBST === 'object' && ORBST.shipLen > 0 ? ORBST.shipLen : 98); }
 function wslSlot() { // the slot and the tunnel in L (the ship's length), read from 9-GEN's station model over ORBST.shipLen, so a shorter ship (the 32-long cruiser) sees the slot as wide as it is; the carrier's 98 gives the old half .51, top .41, tunnel .71. Without the model (a test's stand-in) the WSL numbers stand. bayHalf and bayH: the bay's own room, never narrower than the slot's frame needs
   let half = WSL.slot.half, top = WSL.slot.top, tun = WSL.tunnel;
-  if (typeof orbStAnchors === 'function' && typeof ORBST === 'object' && ORBST.shipLen > 0) { const A = orbStAnchors(), L = ORBST.shipLen; half = A.slot.w / 2 / L; top = A.slot.h / L; tun = A.slot.depth / L; }
+  if (typeof orbStAnchors === 'function' && typeof ORBST === 'object' && ORBST.shipLen > 0) { const A = orbStAnchors(), L = wslShipLen(); half = A.slot.w / 2 / L; top = A.slot.h / L; tun = A.slot.depth / L; }
   const B = WALKLAUNCH.bay; return { half, top, tunnel: tun, bayHalf: Math.max(B.half, half + 0.2), bayH: Math.max(B.h, top + 0.25) };
 }
 function wslBayFaces(B) { // the bay's inside, from the plan's numbers (B: WALKLAUNCH.bay); made once. B.slot is the station's OUTER face (9-GEN's slot is in it); the bay's far wall is the slot's depth inside it, and the tunnel joins them
@@ -115,7 +117,7 @@ let WSL_ST = null;
 function wslStationFaces(t, J) { // 9-GEN's station (src/orbstmodel.js, card space-game-station-and-opening) as faces in this picture's frame and units (a ship length is its carrier's 98): its +z (where the bay opens) is our +x, its +y (up) our +z, its +x our +y;
   // its slot's outer face is at x = WALKLAUNCH.bay.slot and the slot's floor is our z 0. The ring turns (orbStModel's `ring` faces), once a frame; every other face is made once. t is in ms. A frame without the model (a test's stand-in) gets a plain block.
   if (typeof orbStModel !== 'function') return wslHullFaces();
-  const A = orbStAnchors(), s = 1 / ORBST.shipLen, X0 = A.slotMouth.p[0], Z0 = A.slotMouth.p[2], Y0 = -A.slot.h / 2, xs = WALKLAUNCH.bay.slot;
+  const A = orbStAnchors(), s = 1 / wslShipLen(), X0 = A.slotMouth.p[0], Z0 = A.slotMouth.p[2], Y0 = -A.slot.h / 2, xs = WALKLAUNCH.bay.slot;
   const hex = c => '#' + ('000000' + c.toString(16)).slice(-6), M = (p, rot) => { let y = p[1], z = p[2]; if (rot) { const c = Math.cos(rot), sn = Math.sin(rot); y = p[1] * c - p[2] * sn; z = p[1] * sn + p[2] * c; } return [xs + (z - Z0) * s, (p[0] - X0) * s, (y - Y0) * s]; };
   if (!WSL_ST) { WSL_ST = []; const R = ORBST_RING, ring = []; orbStModel().forEach(m => { const fc = { src: m, n: [m.n[2], m.n[0], m.n[1]], c: hex(m.col), em: m.em, ring: m.ring, e: null, ln: null, p: null, kids: m.kids.map(k => ({ src: k, n: [k.n[2], k.n[0], k.n[1]], c: hex(k.col), em: k.em, blink: k.blink, ring: k.ring, e: null, ln: null, p: null })) }; WSL_ST.push(fc); }); WSL_ST.R = ORBST_RING; }
   const rot = (typeof ORBST === 'object' ? ORBST.ringRate : 0) * (t || 0), turn = (f, ang) => { // a face of the turning ring: its points about the ring's axis (its x through y 0, z 0 in the station's own frame) and its normal with them

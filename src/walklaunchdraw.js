@@ -72,7 +72,7 @@ class WalkLaunch extends Phaser.Scene {
         const K = ORBSTBAKE, Sz = K.size, cen = K.centre, cy = Math.cos(K.yaw), sy = Math.sin(K.yaw), ce = Math.cos(K.elev), se = Math.sin(K.elev), A = orbStAnchors();
         const B = orbStBasis({ pos: [cen[0] + K.dist * sy * ce, cen[1] + K.dist * se, cen[2] + K.dist * cy * ce], target: cen.slice(), focal: K.dist * K.ppu }), o = { cx: Sz / 2, cy: Sz / 2 };
         const m = A.slotMouth.p, pm = orbStProject(B, m, o), pn = orbStProject(B, [m[0] + A.exit[0] * 100, m[1] + A.exit[1] * 100, m[2] + A.exit[2] * 100], o);
-        this.join = { mx: (im.x + (pm.x - Sz / 2) * im.scaleX - cc.x) * this.k, my: (im.y + (pm.y - Sz / 2) * im.scaleY - cc.y) * this.k, psi: Math.atan2(pn.y - pm.y, pn.x - pm.x), s: K.ppu * im.scaleX * this.k * (typeof ORBST === 'object' ? ORBST.shipLen : 98) };
+        this.join = { mx: (im.x + (pm.x - Sz / 2) * im.scaleX - cc.x) * this.k, my: (im.y + (pm.y - Sz / 2) * im.scaleY - cc.y) * this.k, psi: Math.atan2(pn.y - pm.y, pn.x - pm.x), s: K.ppu * im.scaleX * this.k * (typeof wslShipLen === 'function' ? wslShipLen() : typeof ORBST === 'object' ? ORBST.shipLen : 98) };
         this.stSprite = im;
       }
     } catch (e) { this.join = null; this.stSprite = null; /* no station beside this start: the big one just falls away */ }
