@@ -5,21 +5,21 @@
 // the order, the skip key (Enter or Space), the hint and the switch are the spine's (src/walkin.js, docs/WALKIN.md); this file is the one shape the spine asks of a scene (enter, update, skip, done, leave).
 // What the ready room is told: w.ctx.reaction (walkLandReaction: mood clean, losses or close), set by the Campaign scene when it starts the walk (homeAfterWin).
 //   walkLandDraw(g, st, vars, t)   draws one frame of the landing into a Phaser Graphics: st is walkLandAt(ms), t the clock in ms (the lights' beat)
-// the picture is src/walkbay.js (the station's bay from above, the one the launch uses: 3-GEN); this file adds what only the landing has: the door of the ready room in the bay's back wall, opening on its light
-function walkLandDoor(g, st, d) { // world px: the back wall of the bay is at x = hull.back + 60; the door is in it, two halves that slide apart on a warm light that spills onto the floor
-  if (d <= 0) return; const B = WALKBAY, wx = B.hull.back + 60, A = st.alpha === undefined ? 1 : st.alpha;
-  walkBayRect(g, st, wx - 8, -26, wx + 2, 26, 0xfff0c8, A * (0.5 + 0.5 * d)); // the light in the doorway
-  walkBayRect(g, st, wx + 2, -22 * d - 4, wx + 2 + 70 * d, 22 * d + 4, 0xffe2a8, A * 0.22 * d); // the light on the floor
-  walkBayRect(g, st, wx - 8, -26, wx + 2, -26 + 26 * (1 - d), 0x39485a, A); walkBayRect(g, st, wx - 8, 26 - 26 * (1 - d), wx + 2, 26, 0x39485a, A); // the two halves, closing the doorway as they slide
-  walkBayRect(g, st, wx - 9, -28, wx + 3, -26, 0x8fa3b5, A); walkBayRect(g, st, wx - 9, 26, wx + 3, 28, 0x8fa3b5, A); // the frame
+// the picture is 3-GEN's and 9-GEN's (src/walkslotpaint.js paints the bay, the station and the ship from the frame walkLandSlot gives, the launch's own painter, played the other way); this file adds what only the landing has: the door of the ready
+// room in the bay's right wall near the pad, two halves that slide apart on a warm light. Drawn after the painter, with its camera (the same maths: wslCam, wslProject), and only while the eye is inside the bay.
+const WALK_LAND_DOOR = { x0: -16.7, x1: -15.6, y: -0.847, h: 0.62 }; // L: the door in the wall beside the pad (the wall at y = -half; the ship's nose stands at -15.5)
+function walkLandQuad(ctx, cam, pts, fill, w, h) { const q = pts.map(p => wslProject(cam, p, w / 2, h / 2)); if (q.some(a => !a)) return; ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length; i++) ctx.lineTo(q[i][0], q[i][1]); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+function walkLandDoor(ctx, f, door, o) { // door 0 (shut) to 1 (open)
+  const cm = f.cam, cam = wslCam(cm.T, cm.theta, cm.phi, cm.dist0 + (wslEndDist(o.endPx) - cm.dist0) * cm.e); if (cam.C[0] >= WALKLAUNCH.bay.slot) return;
+  const D = WALK_LAND_DOOR, xm = (D.x0 + D.x1) / 2, hw = (D.x1 - D.x0) / 2, y = D.y, H = D.h, span = hw * door, w = o.w, h = o.h;
+  walkLandQuad(ctx, cam, [[D.x0 - 0.04, y, 0.01], [D.x1 + 0.04, y, 0.01], [D.x1 + 0.04, y, H + 0.04], [D.x0 - 0.04, y, H + 0.04]], '#6585a6', w, h); // the frame
+  walkLandQuad(ctx, cam, [[D.x0, y + 0.003, 0.02], [D.x1, y + 0.003, 0.02], [D.x1, y + 0.003, H], [D.x0, y + 0.003, H]], door > 0 ? 'rgb(' + Math.round(150 + 105 * door) + ',' + Math.round(130 + 100 * door) + ',' + Math.round(90 + 78 * door) + ')' : '#1d2a3a', w, h); // the light in the doorway
+  walkLandQuad(ctx, cam, [[D.x0, y + 0.006, 0.02], [xm - span, y + 0.006, 0.02], [xm - span, y + 0.006, H], [D.x0, y + 0.006, H]], '#39485a', w, h); walkLandQuad(ctx, cam, [[xm + span, y + 0.006, 0.02], [D.x1, y + 0.006, 0.02], [D.x1, y + 0.006, H], [xm + span, y + 0.006, H]], '#39485a', w, h); // the two halves
+  if (door > 0) wslGlow(ctx, cam, [xm, y + 0.05, 0.05], 0.55, '255,226,168', 0.5 * door, { w, h }, { faces: 0, glows: 0 }, 0.6); // the light on the deck
 }
-function walkLandDraw(g, st, vars, t, stars, host) {
-  if (host) { st.scene = host.scene; st.layer = host.layer; }
-  g.clear(); const T = st.td, o = { scene: st.scene, layer: st.layer, ease: T.zoom, shipAlpha: 1 - st.fade, camX: T.camX, zoom: T.zoom * walkBayFit(), cx: W / 2, cy: H / 2, mouthX: T.mouthX, lit: T.lit, clamp: T.clamp, beat: t, alpha: 1, flash: T.flash, craftX: T.craftX, speed: T.speed };
-  g.fillStyle(0x02060d, 1); g.fillRect(-20, -20, W + 40, H + 40);
-  walkBayStars(g, o, stars); walkBayDraw(g, o); walkLandDoor(g, o, st.door); walkBayCraft(g, o);
-  if (st.canopy > 0) { const x = walkBayX(o, T.craftX), y = walkBayY(o, 0); g.fillStyle(0xbfeeff, 0.35 * st.canopy); g.fillCircle(x + WALKBAY.craft.len * 0.2 * o.zoom, y, 14 * o.zoom * st.canopy); } // the bridge's light comes up as the engines are off: the cockpit opens
-  if (st.fade > 0) { g.fillStyle(0x000000, st.fade); g.fillRect(-20, -20, W + 40, H + 40); }
+function walkLandDraw(ctx, st, o) { // one frame of the landing into the canvas context (transparent where nothing is drawn); st is walkLandAt(ms)
+  walkSlotPaint(ctx, st.fr, { plan: { clamp: null }, w: o.w, h: o.h, endPx: o.endPx });
+  walkLandDoor(ctx, st.fr, st.door, o);
 }
 
 
@@ -31,18 +31,19 @@ walkRegister({
     if (!h || !h.scene || !h.scene.add || !h.layer) { w.land = { plain: true }; return; } // a host with no Phaser (the spine's node tests): nothing is drawn
     const sc = h.scene, L = w.land = { said: [], seen: {}, vars: walkLandVars(w.ctx && w.ctx.camp ? w.ctx.camp : { level: w.ctx && w.ctx.level, L: { mission: w.ctx && w.ctx.mission } }, null) };
     L.calls = walkLandCalls(L.vars);
-    L.stars = []; for (let i = 0; i < 150; i++) L.stars.push({ x: Math.random() * 1280, y: Math.random() * 720, w: 0.6 + Math.random() * 1.2, c: Math.random() < 0.15 ? 0xffd9a0 : 0xdfefff });
-    L.g = sc.add.graphics();
-    L.cap = sc.add.text(W / 2, 40, '', { fontFamily: 'monospace', fontSize: '22px', color: '#ffb454' }).setOrigin(0.5, 0).setShadow(0, 0, '#ffb454', 8, false, true).setPadding(10, 8, 10, 8);
-    [L.g, L.cap].forEach(o => h.layer.add(o));
+    const stars = sc.add.graphics(); for (let i = 0; i < 150; i++) { stars.fillStyle(Math.random() < 0.15 ? 0xffd9a0 : 0xdfefff, 0.5 + Math.random() * 0.4); stars.fillCircle(Math.random() * W, Math.random() * H, 0.6 + Math.random() * 1.2); } // (not part of the simulation: the stars need no seed)
+    if (sc.textures.exists('walkslotland')) sc.textures.remove('walkslotland'); // a landing played again makes its canvas anew
+    L.cv = sc.textures.createCanvas('walkslotland', W, H); L.ctx = L.cv.getContext('2d'); L.pic = sc.add.image(0, 0, 'walkslotland').setOrigin(0);
+    L.endPx = typeof walkBayShipLen === 'function' && typeof walkBayZc === 'function' ? walkBayShipLen(walkBayZc(1)) : 110; // the pixels a ship length is at the flight's start zoom: where the landing starts (and the launch ends)
+    L.black = sc.add.rectangle(W / 2, H / 2, W + 40, H + 40, 0x000000, 1).setAlpha(0);
+    [stars, L.pic, L.black].forEach(o => h.layer.add(o));
     sc.cameras.main.setBackgroundColor('#02040a');
   },
   update(w, h, dt) {
-    const L = w.land; if (!L || L.plain || !L.g) return;
+    const L = w.land; if (!L || L.plain || !L.ctx) return;
     const st = walkLandAt(w.t); L.at = st;
-    walkLandDraw(L.g, st, L.vars, w.t, L.stars, h);
-    L.calls.forEach((c, i) => { if (w.t >= c.at && !L.said[i]) { L.said[i] = true; if (h.say) h.say(c.text); if (typeof shipcompSay === 'function') shipcompSay(c.text, null, { traffic: true }); } }); // the radio, said once each
-    L.cap.setText(uiText('walk.land.cap.' + st.id, L.vars));
+    walkLandDraw(L.ctx, st, { w: W, h: H, endPx: L.endPx }); L.cv.refresh(); L.black.setAlpha(st.fade);
+    L.calls.forEach((c, i) => { if (w.t >= c.at && !L.said[i]) { L.said[i] = true; if (h.say) h.say(c.text); if (typeof shipcompSay === 'function') shipcompSay(c.text, null, { traffic: true }); } });
     const once = (k, fn) => { if (!L.seen[k]) { L.seen[k] = true; fn(); } }; // the landing's sounds (the game's own): thrusters, a chime on guidance, the pad's tick, the clamps' heavy latch, the engines winding down, the canopy's hiss, the door
     if (st.id === 'approach') once('a', () => sfx('thrusters'));
     if (st.id === 'glide') once('g', () => { beep(880, 0.08, 'sine', 0.04, 240); beep(1320, 0.1, 'sine', 0.03, 0); });
