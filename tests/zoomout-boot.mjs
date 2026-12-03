@@ -41,11 +41,11 @@ try {
   await t.ev(`(() => { const C = ${S}.camp, c = C.carrier; if (C.arrivedAt == null) C.arrivedAt = C.t - 5000; C.orders.launch = 1; C.bay.fighters = 4; for (let i = 0; i < 6; i++) campSpawn(C, i < 3 ? 'skiff' : 'raider', c.x + 700 + i * 120, c.y + (i % 2 ? 260 : -260)); for (let i = 0; i < 4; i++) { const f = campSpawn(C, 'fighter', c.x + 80 + i * 30, c.y + (i % 2 ? 60 : -60)); f.order = { type: 'attack', target: '' }; } C.shield = campShieldMax(C); C.god = true; })()`);
   await t.run(600);
   const ms = async n => { const t0 = Date.now(); await t.run(n); return Date.now() - t0; };
-  const w1 = await ms(2000), z1 = await j('CAMZOOM.want'), DEF = 1 / Math.pow(1.2, 6); await snap('1-flight-start');
-  check('the flight starts at the zoom six presses of - reach (card space-game-zoom-start-six): 0.335', Math.abs(z1 - DEF) < 1e-6, String(z1));
+  const w1 = await ms(2000), z1 = await j('CAMZOOM.want'), DEF = await j('campZoomStart()'); await snap('1-flight-start'); // (the start zoom is the cruiser about 110 px long since card space-game-start-zoomed-in: 1.375, not six presses of -, 0.335)
+  check('the flight starts at the start zoom (campZoomStart: the cruiser about 110 px long; card space-game-start-zoomed-in)', Math.abs(z1 - DEF) < 1e-6, String(z1));
   // - presses: the camera goes out in steps (1.2 to 0.2, 1.5 past it) to this mission's farthest zoom, where the whole route fits (card space-game-zoom-fit-mission), and stops there
   const far = await j('CAMZOOM.min');
-  let zs = [z1]; for (let i = 0; i < 12; i++) { await key('Minus', 40); zs.push(await j('CAMZOOM.want')); }
+  let zs = [z1]; for (let i = 0; i < 20; i++) { await key('Minus', 40); zs.push(await j('CAMZOOM.want')); }
   note('zoom after each press of -: ' + zs.map(z => +z.toFixed(3)).join(' '));
   check('- zooms the flight view out in steps and stops at the mission\'s farthest zoom (' + far.toFixed(4) + ': the route fits; 0.2 or under, the Long Haul\'s is 0.4)', zs[zs.length - 1] === far && far <= 0.2 && zs.every((z, i) => !i || z <= zs[i - 1]) && zs.filter(z => z === far).length >= 2);
   await t.run(900); const cz = await j(`${S}.cameras.main.zoom`); check('the camera arrives at the farthest zoom', Math.abs(cz - far) < 0.0005, String(cz));
@@ -55,7 +55,7 @@ try {
   const sz = await j(`(() => { const out = {}; Object.keys(${S}.sp).forEach(id => { const u = ${S}.camp.by[id]; if (!u) return; const sp = ${S}.sp[id]; out[u.kind] = Math.round(sp.displayWidth * ${S}.cameras.main.zoom * 10) / 10; }); return out; })()`);
   note('drawn width on the screen by kind at the farthest zoom: ' + JSON.stringify(sz)); check('no ship is held up to a least size at the farthest zoom (card space-game-ships-true-scale-zoom): each is drawn at its true length, a few px or less across, and the quiet marker (src/campshipmark.js) is what says where it is', Object.values(sz).length > 3 && Object.values(sz).every(v => v < 9), JSON.stringify(sz));
   const fps = await j(`Math.round(game.loop.actualFps || 0)`); note('actualFps (as the loop sees it, stepped clock): ' + fps);
-  await key(await zr(), 40); await t.run(1200); check('Q puts the view back to the start zoom (0.335, six presses of -), not 1', Math.abs((await j(`${S}.cameras.main.zoom`)) - DEF) < 0.01); await shut();
+  await key(await zr(), 40); await t.run(1200); check('Q puts the view back to the start zoom (campZoomStart), not 1', Math.abs((await j(`${S}.cameras.main.zoom`)) - DEF) < 0.01); await shut();
   // the Tab map: - and the wheel out to the whole system
   await key('Tab'); await t.run(700); const m0 = await j(`({ z: ${S}.mp.z, zMin: ${S}.mp.zMin, whole: ${S}.mp.whole })`); note('map opened: ' + JSON.stringify(m0)); await snap('3-map-open');
   let mz = []; for (let i = 0; i < 6; i++) { await key('Minus', 40); mz.push(+(await j(`${S}.mp.zWant`)).toFixed(3)); } await t.run(1200); await snap('4-map-6-presses');

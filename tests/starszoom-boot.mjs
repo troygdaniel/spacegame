@@ -53,7 +53,7 @@ try {
   check('Luna is a place of level 1 to measure against', lunaOk);
 
   await snap('1-start-zoom-before');
-  const far = await j('CAMZOOM.min'), DEF = 1 / Math.pow(1.2, 6);
+  const far = await j('CAMZOOM.min'), /* 22 presses below, not 14: the way out from the start zoom 1.375 is longer than from 0.335 */ DEF = await j('campZoomStart()');
   const at = async (name, setup) => {
     await setup(); await t.run(900);
     const r = await walk(60, 60);
@@ -62,10 +62,10 @@ try {
     return { r, ratios };
   };
   const a = await at('start zoom', async () => {});
-  check('start zoom (0.335): the near layer moves about 0.85 of what a fixed place does on the screen, never more (it was 2.5 times)', a.ratios[2] > 0.7 && a.ratios[2] <= 0.88, a.ratios.map(v => v.toFixed(3)).join(' / '));
-  check('start zoom: the far layers lag in order (0.2, 0.45, 0.85 of the place)', a.ratios[0] < a.ratios[1] && a.ratios[1] < a.ratios[2] && a.ratios[0] > 0.1 && a.ratios[0] < 0.3, a.ratios.map(v => v.toFixed(3)).join(' / '));
+  check('start zoom (1.375 since card space-game-start-zoomed-in, it was 0.335): the near layer moves less than a fixed place does on the screen and more than the far layers (0.61 measured; 0.85 at 0.335: the layers\' factors are per zoom)', a.ratios[2] > 0.5 && a.ratios[2] <= 0.88, a.ratios.map(v => v.toFixed(3)).join(' / '));
+  check('start zoom: the far layers lag in order (0.14, 0.33, 0.61 of the place at 1.375)', a.ratios[0] < a.ratios[1] && a.ratios[1] < a.ratios[2] && a.ratios[0] > 0.05 && a.ratios[0] < 0.3, a.ratios.map(v => v.toFixed(3)).join(' / '));
   await snap('2-start-zoom-after');
-  let zs = 0; const b = await at('farthest zoom', async () => { for (let i = 0; i < 14; i++) { await key('Minus', 40); zs++; } });
+  let zs = 0; const b = await at('farthest zoom', async () => { for (let i = 0; i < 22; i++) { await key('Minus', 40); zs++; } });
   check('the farthest zoom of the mission (' + far.toFixed(4) + '): the near layer is still no faster than a fixed place', Math.abs(b.r.z - far) < 0.01 && b.ratios[2] <= 0.88 && b.ratios[2] > 0.5, b.ratios.map(v => v.toFixed(3)).join(' / '));
   check('the farthest zoom: the stars barely move on the screen for a flight (the near layer under 100 px for 3,600 px of flight)', Math.abs(b.r.layers[2]) < 100, b.r.layers.map(v => v.toFixed(1)).join(' / '));
   await snap('3-far-zoom');

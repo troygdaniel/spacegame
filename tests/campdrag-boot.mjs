@@ -74,7 +74,7 @@ try {
   // Q (the zoom reset and the cruiser list: it was S until card space-game-keys5-qwe)
   await drag(700, 300, 400, 300); check('dragged again: off the cruiser', (await cam()).panned);
   await key(await zr(), 40); await t.run(1800);
-  const c4 = await cam(); check('Q recentres the flight view (and puts the zoom back to the start 0.335)', c4.follow && !c4.panned && Math.abs(c4.z - 1 / Math.pow(1.2, 6)) < 0.01, JSON.stringify(c4));
+  const c4 = await cam(); check('Q recentres the flight view (and puts the zoom back to the start zoom: the cruiser about 110 px long, 1.375; it was 0.335, card space-game-start-zoomed-in)', c4.follow && !c4.panned && Math.abs(c4.z - (await j('campZoomStart()'))) < 0.01, JSON.stringify(c4));
   // a flying key held: not at once, then yes
   await drag(700, 300, 400, 300); await keyDown('ArrowUp'); await t.run(150);
   check('a flying key held a moment does not take the view back yet (150 ms of 350)', (await cam()).panned);
