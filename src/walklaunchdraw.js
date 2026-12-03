@@ -68,10 +68,10 @@ class WalkLaunch extends Phaser.Scene {
     this.hidden = (c.children.list || []).filter(o => T && (o instanceof T.Text || (o.scrollFactorX === 0 && !(o instanceof T.TileSprite)))); ['squadG', 'hudG'].forEach(k => { if (c[k]) this.hidden.push(c[k]); });
     this.was = this.hidden.map(o => o.visible); this.alpha0 = this.hidden.map(o => o.alpha);
   }
-  hideMine() { const c = this.scene.get && this.scene.get('Campaign'); this.hidden.forEach(o => { if (o && o.active !== false && o.setVisible) o.setVisible(false); }); if (c && c.sp) Object.keys(c.sp).forEach(id => { const o = c.sp[id]; if (o && o.active !== false && o.setVisible) o.setVisible(false); }); } // (every ship of the flight is out of sight under the picture: the picture draws them as sheets until control passes)
+  hideMine() { const c = this.scene.get && this.scene.get('Campaign'), R = c && c.pageHud && c.pageHud.root; if (R && R.style) R.style.opacity = '0'; /* the page HUD is DOM: it is made when the flight runs, and stays clear until control passes (its panels set their own opacity, never the root's) */ this.hidden.forEach(o => { if (o && o.active !== false && o.setVisible) o.setVisible(false); }); if (c && c.sp) Object.keys(c.sp).forEach(id => { const o = c.sp[id]; if (o && o.active !== false && o.setVisible) o.setVisible(false); }); } // (every ship of the flight is out of sight under the picture: the picture draws them as sheets until control passes)
   sheets() { // every ship the flight shows, as its own picture this frame (each texture is repainted every frame by the flight's own pass): what the picture lays flat; none until the flight has settled on its own zoom (its first frame is at the zoom of the scene, not the mission's)
     const c = this.scene.get && this.scene.get('Campaign'); if (!c || !c.sp || !c.camp || !this.k || !c.cameras || !c.cameras.main) return [];
-    const z0 = typeof campZoomStart === 'function' ? campZoomStart() : c.cameras.main.zoom; if (Math.abs(c.cameras.main.zoom - z0) > 0.02) return [];
+    const z0 = typeof campZoomStart === 'function' ? campZoomStart() : c.cameras.main.zoom, settled = Math.abs(c.cameras.main.zoom - z0) <= 0.02; // (the flight's camera takes about a second to settle on its zoom after it runs: a picture of the 3D look is sized from the start zoom, not from the camera, so it does not wait; a flat sprite's size is the camera's, so it does)
     const cc = c.camp.carrier, out = [], has3d = typeof look3dLeastK === 'function' && typeof look3dBakeL === 'function';
     Object.keys(c.sp).forEach(id => {
       const sp = c.sp[id]; if (!sp || sp.active === false || !sp.texture || !sp.frame || sp.alpha <= 0.01) return;  // (a ship the flight shows: its own visible flag is ours to keep false under the picture, so it is not asked)
@@ -80,7 +80,7 @@ class WalkLaunch extends Phaser.Scene {
       if (look) { // the 3D look's picture is painted with the hull this many px long: the hull is a ship length for the cruiser, and the wing's hull is its share of it at the least sizes the flight draws them at
         const hull = (kind === 'carrier' ? 1 : (typeof CAMP === 'object' && CAMP.size && CAMP.size[kind] && CAMP.size.carrier ? CAMP.size[kind].len / CAMP.size.carrier.len : 0.22) * look3dLeastK(kind, z0) / look3dLeastK('carrier', z0)), bake = look3dBakeL(kind);
         wL = sp.frame.cutWidth / bake * hull; hL = sp.frame.cutHeight / bake * hull;
-      } else { wL = sp.displayWidth * this.k; hL = sp.displayHeight * this.k; }
+      } else { if (!settled) return; wL = sp.displayWidth * this.k; hL = sp.displayHeight * this.k; }
       out.push({ img: sp.texture.getSourceImage(), sx: sp.frame.cutX, sy: sp.frame.cutY, sw: sp.frame.cutWidth, sh: sp.frame.cutHeight, wL, hL, ox: sp.originX, oy: sp.originY, dx: (sp.x - cc.x) * this.k, dy: (sp.y - cc.y) * this.k, rot: sp.rotation || 0, alpha: sp.alpha, me });
     });
     out.sort((a, b) => (a.me ? 1 : 0) - (b.me ? 1 : 0));                         // the cruiser last: it lies over the wing it carries
@@ -99,6 +99,7 @@ class WalkLaunch extends Phaser.Scene {
     if (c && c.input && c.input.keyboard) c.input.keyboard.enabled = true;
     this.hidden.forEach((o, i) => { if (o && o.active !== false && o.setVisible) { o.setVisible(this.was && this.was[i] !== undefined ? this.was[i] : true); const a = this.alpha0 && this.alpha0[i] > 0 ? this.alpha0[i] : 0; if (a > 0 && c.tweens) { o.setAlpha(0); c.tweens.add({ targets: o, alpha: a, duration: 900, ease: 'Sine.out' }); } } }); // the HUD and the labels come up over about a second after control passes, they do not snap
     if (c && c.sp) Object.keys(c.sp).forEach(id => { const o = c.sp[id]; if (o && o.active !== false && o.setVisible) o.setVisible(true); }); // (the ships are the flight's own again: the Campaign's own pass sets who is shown from the next frame)
+    const R = c && c.pageHud && c.pageHud.root; if (R && R.style) { R.style.transition = 'opacity 0.9s ease-out'; R.style.opacity = '1'; if (typeof setTimeout === 'function') setTimeout(() => { if (R.style) { R.style.transition = ''; R.style.opacity = ''; } }, 1300); } // the page HUD comes up over about a second after control passes
     this.phase = 'done';
   }
   finish() {
@@ -116,7 +117,8 @@ class WalkLaunch extends Phaser.Scene {
     plan.lines.forEach((l, i) => { if (t >= l.at && !this.said[i] && !f.skipped) { this.said[i] = true; if (typeof shipcompSay === 'function') shipcompSay(uiText(l.key), null, { traffic: true }); } });
     if (f.line >= 0) { this.words.setText(uiText(plan.lines[f.line].key)).setAlpha(f.lineAlpha); this.tower.setText(uiText('walkin.launch.tower').toUpperCase()).setAlpha(f.lineAlpha); this.band.setAlpha(0.55 * f.lineAlpha); } else { this.words.setAlpha(0); this.tower.setAlpha(0); this.band.setAlpha(0); }
     // the sky swings with the camera: the layers are at their own start positions (0) when the lift is over, as the Campaign's are on its first frame
-    if (this.layers) { const w = 1 - walkSS(0.8, WALKLAUNCH.decalTheta, cm.theta), u = (cm.phi - Math.PI / 2) * 420 * w, v = (cm.theta - Math.PI / 2) * 420 * w, ox = -f.x * 18 * w; this.layers.forEach(l => { l.tilePositionX = (u + ox) * l.par; l.tilePositionY = v * l.par; l.setAlpha(1 - f.reveal); }); if (this.veil) this.veil.setAlpha(1 - f.reveal); } // the sky swings with the camera and is still at the flight's own start positions once the camera is overhead; then it fades off the flight's own identical layers
+    const cc = this.scene.get && this.scene.get('Campaign'), zs = cc && cc.cameras && cc.cameras.main && typeof campZoomStart === 'function' ? Math.abs(cc.cameras.main.zoom - campZoomStart()) : 0, reveal = f.reveal * (1 - Math.max(0, Math.min(1, (zs - 0.005) / 0.05))); // the flight's world is not shown while its camera is still settling on the mission's zoom (about a second after it runs): it is the same pictures at the wrong size
+    if (this.layers) { const w = 1 - walkSS(0.8, WALKLAUNCH.decalTheta, cm.theta), u = (cm.phi - Math.PI / 2) * 420 * w, v = (cm.theta - Math.PI / 2) * 420 * w, ox = -f.x * 18 * w; this.layers.forEach(l => { l.tilePositionX = (u + ox) * l.par; l.tilePositionY = v * l.par; l.setAlpha(1 - reveal); }); if (this.veil) this.veil.setAlpha(1 - reveal); } // the sky swings with the camera and is still at the flight's own start positions once the camera is overhead; then it fades off the flight's own identical layers
     const sx = (Math.random() - 0.5) * 8 * f.shake, sy = (Math.random() - 0.5) * 8 * f.shake; this.pic.setPosition(sx, sy);
     if (f.run && this.phase === 'held' && this.prepared) this.startRun();
     const sheets = this.phase === 'run' ? this.sheets() : null;                       // (read before the ships are put out of sight)
