@@ -7,7 +7,7 @@
 const ORBCAM = {
   dur: 8000, focal: 820, drift: 16,
   keys: [ // [progress, camera position, look-at point]: station units (the carrier is 98 long), the anchors are in src/orbstmodel.js
-    [0.00, [70, 190, 1400], [-60, 0, 0]],        // the wide shot: the whole station, the ring turning, the planet under it
+    [0.00, [70, 190, 1400], [-60, -110, 0]],        // the wide shot: the whole station, the ring turning, the planet under it
     [0.20, [330, 150, 1020], [220, 5, 40]],      // coming round toward the bay end
     [0.42, [700, 70, 470], [330, 0, 105]],       // the bay in view, the lit slot, still far enough to see the block whole
     [0.58, [460, 30, 290], [260, 4, 105]],       // along the hull past the slot, its lights going by
