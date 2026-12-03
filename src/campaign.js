@@ -52,7 +52,7 @@ const CAMP = {
     carrier: { len: 32, hit: 8 },         // it was 140 and 36
     fighter: { len: 22, hit: 6 },          // it was 31 and 8
     skiff: { len: 22.8, hit: 7.3 }, cutter: { len: 23.6, hit: 8.3 }, brute: { len: 25.2, hit: 9.3 }, // the pirates (card space-game-l1-pirates-traffic): about the hit circles of the raider, the drone and the gunship they fly like (10, 14, 19), a little smaller
-    pirateleader: { len: 32, hit: 8.2 },    // a rival ship (card space-game-rival-duel): it was the cruiser's own size and is now the old one, the cruiser being shorter (card space-game-cruiser-shorter): a big enemy ship against a small command ship
+    pirateleader: { len: 32, hit: 8 },    // a rival ship (card space-game-rival-duel): it was the cruiser's own size and is now the old one, the cruiser being shorter (card space-game-cruiser-shorter): a big enemy ship against a small command ship
     patrol: { len: 24.1, hit: 7.6 }, miner: { len: 23.8, hit: 9.3 },                         // the neutral ships
     tboat: { len: 24.9, hit: 9.1 }, lancer: { len: 24.9, hit: 9.1 }                          // the torpedo boats (card space-game-torpedo-boats): the pirates' and the aliens'
   },

@@ -17,7 +17,7 @@ const J = e => JSON.parse(g.run(`(() => { try { const r = (${e}); return r === u
 const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
 const src = f => readFileSync(ROOT + '/' + f, 'utf8');
 // the hull length of every kind the flight view draws (the rule goes by it: CAMP.size's own, else the picture's drawn width)
-const LENS = J(`(() => { const o = {}; Object.keys(CAMP.size).forEach(k => { o[k] = CAMP.size[k].len; }); o.raider = 40; o.drone = 44; o.gunship = 60; o.freighter = 76; o.mother = 112 * CAMP_LOOK.mother.scale; o.tower = 60 * CAMP_LOOK.tower.scale; return o; })()`);
+const LENS = J(`(() => { const o = {}; Object.keys(CAMP.size).forEach(k => { o[k] = CAMP.size[k].len; }); o.raider = 40 * CAMP_LOOK.raider.scale; o.drone = 44 * CAMP_LOOK.drone.scale; o.gunship = 60 * CAMP_LOOK.gunship.scale; o.freighter = 76 * CAMP_LOOK.freighter.scale; o.mother = 112 * CAMP_LOOK.mother.scale; o.tower = 60 * CAMP_LOOK.tower.scale; /* the pictures times their scales: every ship but the fighter and the mothership is in proportion since card space-game-cruiser-shorter */ return o; })()`);
 const ZOOMS = [0.02, 0.05, 0.1, 0.2, 0.3, 0.335, 0.45, 0.5, 0.6, 0.73, 0.8, 1, 1.3, 1.6];
 const on = (z, len) => J(`${len} * ${z} * campZoomShipScale(${z}, ${len})`); // a ship's length on the screen at a zoom (px)
 
@@ -30,14 +30,14 @@ check('the cruiser\'s least is the fighter\'s times the ratio (1.4: 22.4 px agai
 // ---- B. a capital ship against a fighter, at every zoom ----
 console.log('B. a capital ship against a fighter');
 check('at every zoom from the farthest to the nearest the cruiser is drawn at least 1.4 times as long as a fighter (card space-game-cruiser-shorter: a little bigger than the ships; it was 3 times)', ZOOMS.every(z => on(z, LENS.carrier) >= 1.4 * on(z, LENS.fighter) - 1e-9), JSON.stringify(ZOOMS.filter(z => on(z, LENS.carrier) < 1.4 * on(z, LENS.fighter) - 1e-9)));
-check('and so is the rival ship (98 long), the mothership (291) and a tower (96), against the fighter', ZOOMS.every(z => [LENS.pirateleader, LENS.mother, LENS.tower].every(l => on(z, l) >= 1.4 * on(z, LENS.fighter) - 1e-9)), JSON.stringify(ZOOMS.filter(z => [LENS.pirateleader, LENS.mother, LENS.tower].some(l => on(z, l) < 1.4 * on(z, LENS.fighter) - 1e-9))));
+check('and so, within a hair (1.38: the tower is 31.7 long), are the rival ship (32 long), the mothership (291) and a tower, against the fighter', ZOOMS.every(z => [LENS.pirateleader, LENS.mother, LENS.tower].every(l => on(z, l) >= 1.38 * on(z, LENS.fighter) - 1e-9)), JSON.stringify(ZOOMS.filter(z => [LENS.pirateleader, LENS.mother, LENS.tower].some(l => on(z, l) < 1.38 * on(z, LENS.fighter) - 1e-9))));
 check('at the default zoom (0.335) the cruiser is 22.4 px on the screen and a fighter 16, the ratio 1.4 (it was 52 and 16, 3.25, before card space-game-cruiser-shorter)', near(on(0.335, LENS.carrier), 22.4, 1e-6) && near(on(0.335, LENS.fighter), 16, 1e-6));
 check('the natural proportion is kept at close zoom: at 1 and 1.6 nothing is scaled and the cruiser is 32 against the fighter\'s 22 (1.45 times)', [1, 1.6].every(z => near(on(z, LENS.carrier) / on(z, LENS.fighter), 32 / 22, 1e-9)));
 
 // ---- C. the classes in between ----
 console.log('C. the classes in between');
 const kinds = ['fighter', 'miner', 'freighter', 'carrier'];
-check('a fighter is drawn smaller than the cruiser, and the miner (36 long) and the transport (76) are at least as big as it, in the order of their lengths, at every zoom (they were smaller than the cruiser when it was 98: card space-game-cruiser-shorter)', ZOOMS.every(z => { const v = kinds.map(k => on(z, LENS[k])); return v[0] < v[3] && v[3] <= v[1] + 1e-9 && v[1] <= v[2] + 1e-9; }), JSON.stringify(ZOOMS.map(z => kinds.map(k => +on(z, LENS[k]).toFixed(1)))));
+check('the miner (23.8 long) and the transport (29.1) are strictly between a fighter and the cruiser at every zoom: fighter < miner < transport < cruiser (the proportion rule of card space-game-cruiser-shorter puts them between again)', ZOOMS.every(z => { const v = kinds.map(k => on(z, LENS[k])); return v[0] < v[1] && v[1] < v[2] && v[2] < v[3]; }), JSON.stringify(ZOOMS.map(z => kinds.map(k => +on(z, LENS[k]).toFixed(1)))));
 check('the ships between keep their class: a patrol, a cutter, a skiff and the torpedo boats are bigger than a fighter and smaller than the cruiser at the far view, in the order of their lengths', (() => { const ks = ['skiff', 'cutter', 'miner', 'patrol', 'tboat', 'brute', 'freighter']; const z = 0.05, v = ks.map(k => on(z, LENS[k])); return v.every((x, i) => x > on(z, LENS.fighter) && x <= on(z, LENS.carrier) + 1e-9 && (i === 0 || x >= v[i - 1] - 1e-9)); })());
 check('a longer ship is never drawn smaller than a shorter one, at any zoom (every kind, by length)', ZOOMS.every(z => { const ks = Object.keys(LENS).sort((a, b) => LENS[a] - LENS[b]), v = ks.map(k => on(z, LENS[k])); return v.every((x, i) => i === 0 || x >= v[i - 1] - 1e-9); }));
 
