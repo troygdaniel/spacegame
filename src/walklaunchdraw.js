@@ -72,10 +72,15 @@ class WalkLaunch extends Phaser.Scene {
   sheets() { // every ship the flight shows, as its own picture this frame (each texture is repainted every frame by the flight's own pass): what the picture lays flat; none until the flight has settled on its own zoom (its first frame is at the zoom of the scene, not the mission's)
     const c = this.scene.get && this.scene.get('Campaign'); if (!c || !c.sp || !c.camp || !this.k || !c.cameras || !c.cameras.main) return [];
     const z0 = typeof campZoomStart === 'function' ? campZoomStart() : c.cameras.main.zoom; if (Math.abs(c.cameras.main.zoom - z0) > 0.02) return [];
-    const cc = c.camp.carrier, out = [];
-    Object.keys(c.sp).forEach(id => { const sp = c.sp[id]; if (!sp || sp.active === false || !sp.texture || !sp.frame || sp.alpha <= 0.01) return; // (a ship the flight shows: its own visible flag is ours to keep false under the picture, so it is not asked) const me = id === cc.id, bake = sp._l3 === true && typeof look3dBakeL === 'function' ? look3dBakeL(me ? 'carrier' : 'fighter') : 0, ref = bake || 0; // (the 3D look's picture is painted with the hull this many px long, and a ship length of the carrier is the hull)
-      const u = c.camp.by && c.camp.by[id]; const kind = u ? u.kind : 'carrier', unit = kind === 'carrier' ? 1 : (typeof CAMP === 'object' && CAMP.size && CAMP.size[kind] && CAMP.size.carrier ? CAMP.size[kind].len / CAMP.size.carrier.len : 0.22);
-      const lk = sp._l3 === true && typeof look3dLeastK === 'function' ? look3dLeastK(kind, z0) : 1; const wL = ref ? sp.frame.cutWidth / ref * unit * (kind === 'carrier' ? 1 : lk / (typeof look3dLeastK === 'function' ? look3dLeastK('carrier', z0) : 1)) : sp.displayWidth * this.k, hL = ref ? sp.frame.cutHeight / ref * unit * (kind === 'carrier' ? 1 : lk / (typeof look3dLeastK === 'function' ? look3dLeastK('carrier', z0) : 1)) : sp.displayHeight * this.k;
+    const cc = c.camp.carrier, out = [], has3d = typeof look3dLeastK === 'function' && typeof look3dBakeL === 'function';
+    Object.keys(c.sp).forEach(id => {
+      const sp = c.sp[id]; if (!sp || sp.active === false || !sp.texture || !sp.frame || sp.alpha <= 0.01) return;  // (a ship the flight shows: its own visible flag is ours to keep false under the picture, so it is not asked)
+      const me = id === cc.id, u = c.camp.by && c.camp.by[id], kind = me ? 'carrier' : (u && u.kind) || 'fighter', look = sp._l3 === true && has3d;
+      let wL, hL;
+      if (look) { // the 3D look's picture is painted with the hull this many px long: the hull is a ship length for the cruiser, and the wing's hull is its share of it at the least sizes the flight draws them at
+        const hull = (kind === 'carrier' ? 1 : (typeof CAMP === 'object' && CAMP.size && CAMP.size[kind] && CAMP.size.carrier ? CAMP.size[kind].len / CAMP.size.carrier.len : 0.22) * look3dLeastK(kind, z0) / look3dLeastK('carrier', z0)), bake = look3dBakeL(kind);
+        wL = sp.frame.cutWidth / bake * hull; hL = sp.frame.cutHeight / bake * hull;
+      } else { wL = sp.displayWidth * this.k; hL = sp.displayHeight * this.k; }
       out.push({ img: sp.texture.getSourceImage(), sx: sp.frame.cutX, sy: sp.frame.cutY, sw: sp.frame.cutWidth, sh: sp.frame.cutHeight, wL, hL, ox: sp.originX, oy: sp.originY, dx: (sp.x - cc.x) * this.k, dy: (sp.y - cc.y) * this.k, rot: sp.rotation || 0, alpha: sp.alpha, me });
     });
     out.sort((a, b) => (a.me ? 1 : 0) - (b.me ? 1 : 0));                         // the cruiser last: it lies over the wing it carries
