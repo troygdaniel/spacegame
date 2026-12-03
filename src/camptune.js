@@ -25,7 +25,7 @@ const CAMP_TUNE = {
   rows: [
     // THE SHIPS' SIZES (card space-game-ship-sizes-live-tuning; Troy, 3 Dec 2026: "gameplay will help me tell whats right"): three lengths in px, stepped by 3, each applied at once to the picture, the hit circle, the turrets, the bay and the slots (src/campsizes.js); the default is the first cut
     { id: 'sizefighter', group: 'sizes', root: 'CAMPSIZE', path: 'live.fighter', derive: 'sizefighter', min: 20, max: 100, step: 5, unit: 'px', when: 'now' },
-    { id: 'sizeescort', group: 'sizes', root: 'CAMPSIZE', path: 'live.escort', derive: 'sizeescort', min: 25, max: 150, step: 5, unit: 'px', when: 'now' },
+    { id: 'sizeescort', group: 'sizes', root: 'CAMPSIZE', path: 'live.escort', derive: 'sizeescort', from: 1, min: 26, max: 151, step: 5, unit: 'px', when: 'now' },
     { id: 'sizecruiser', group: 'sizes', root: 'CAMPSIZE', path: 'live.cruiser', derive: 'sizecruiser', min: 35, max: 200, step: 5, unit: 'px', when: 'now' },
     // card space-game-ship-sizes-second-cut (Troy, 4 Dec 2026, "too small.. all"): the fourth row steps EVERY ship together (the three above and the enemies with them, 1 = as set), by 0.1, about 10 percent; the fifth is how long the cruiser is on the screen at the start of a flight
     { id: 'sizeall', group: 'sizes', root: 'CAMPSIZE', path: 'live.all', derive: 'sizeall', min: 0.5, max: 2, step: 0.1, unit: 'x', when: 'now' },
@@ -118,6 +118,7 @@ const CAMP_TUNE = {
     { id: 'radiostrength', group: 'systems', root: 'CAMP', path: 'radio.strength', min: 0, max: 1, step: 0.05, unit: 'x', when: 'now' },
     { id: 'distress', kind: 'flag', group: 'systems', flag: 'distress', when: 'next' },
     { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
+    { id: 'reticles', kind: 'flag', group: 'view', flag: 'reticles', when: 'now' },
     { id: 'tboats', kind: 'flag', group: 'systems', flag: 'tboats', when: 'next' },
     { id: 'rival', kind: 'flag', group: 'systems', flag: 'rival', when: 'next' },
     { id: 'repair', kind: 'flag', group: 'systems', flag: 'repair', when: 'now' },
