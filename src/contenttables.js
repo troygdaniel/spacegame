@@ -676,6 +676,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.radiostrength': 'Radio sound strength',
   'camp.ui.tune.row.tboats': 'Enemy torpedo boats',
   'camp.ui.tune.row.dockfly': 'Fly-in and fly-out at a dock',
+  'camp.ui.tune.row.reticles': 'Reticle boxes when zoomed out',
   'camp.ui.tune.row.rival': 'The rival ship',
   'camp.ui.tune.row.repair': 'Hurt fighters fly home to be mended',
   'camp.ui.tune.row.convoyorders': 'Convoy orders',
