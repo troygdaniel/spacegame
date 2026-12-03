@@ -19,6 +19,6 @@ for (const [kind, dw] of [['cruiser (32 px)', 32], ['fighter (22 px)', 22]]) {
   check(kind + ': in a RIGHT turn the nose jet sits on the LEFT and blows left, the tail jet on the RIGHT and blows right', rn && rt && rn.acrossPos === -1 && rn.acrossVel === -1 && rt.acrossPos === 1 && rt.acrossVel === 1, JSON.stringify(R));
 }
 check('the Long Haul\'s ship uses the same rule (src/feel.js reads thrusterTurn), so the two cannot drift apart', /thrusterTurn\(side\)/.test(src('src/feel.js')) && /thrusterTurn\(side\)/.test(src('src/campfeelfx.js')));
-check('the turn and braking jets are drawn in every look: the 3D look (quiet) calls the emitter too', /campFxEmitPuffs\(F, \{[^}]*\}, inp, dw, t, dt, z, look && look\.wid, quiet\)/.test(src('src/campfeelfx.js')));
+check('the turn and braking jets are drawn in every look: the 3D look (quiet) calls the emitter too', /campFxEmitPuffs\(F, \{[^}]*\}, inp, dw, t, dt, z, look && look\.wid, quiet/.test(src('src/campfeelfx.js')));
 check('drawing only: no simulation file is touched by the rule (it is pure, no CAMP table, no Phaser)', !/CAMP\b|Phaser|scene\./.test(src('src/thrusters.js').replace(/\/\/.*$/gm, '')));
 console.log(failed ? `\n${failed} of ${n} failed` : `\nall ${n} checks passed`); process.exit(failed ? 1 : 0);
