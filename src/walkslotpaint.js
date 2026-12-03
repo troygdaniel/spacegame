@@ -72,10 +72,10 @@ function walkSlotPaint(ctx, f, o) {
     if (since >= 0 && since < 2.2) for (let i = 0; i < 16; i++) { const sd = i % 2 ? 1 : -1, k = (i * 0.618) % 1, age = since - k * 0.12; if (age < 0) continue; const px = plan.pad - 0.4 + (i % 4) * 0.28, py = sd * (0.14 + age * (0.45 + 0.4 * k)), r = 0.07 + age * 0.22, a = Math.max(0, 0.34 - age * 0.17); wslGlow(ctx, cam, [px - age * 0.1, py, 0.05 + age * 0.08], r, '190,215,240', a, o, out, 0.8); }
   }
   // the shadow of the ship on the deck: its top parts thrown down along the light, soft; it separates from the ship as the ship rises
-  if (inside && z > 0.001) {
+  if (inside && z > 0.001 && x - 0.5 < B.slot) {
     const sh = wslShipFaces().filter(q => q.n[2] === 1 && q.part !== undefined && q.part < 4), lx = -WSL.light[0] / WSL.light[2], ly = -WSL.light[1] / WSL.light[2];
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.34)'; try { ctx.filter = 'blur(3px)'; } catch (err) { /* a canvas without filters draws it hard */ }
-    sh.forEach(q => { const pts = q.p.map(a => wslProject(cam, [x + a[0] + lx * (a[2] + z), a[1] + ly * (a[2] + z), 0.004], o.w / 2, o.h / 2)); if (pts.some(a => !a)) return; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); ctx.fill(); });
+    sh.forEach(q => { /* the shadow ends at the deck's edge, the station's outer face */ const pts = q.p.map(a => wslProject(cam, [Math.min(B.slot, x + a[0] + lx * (a[2] + z)), a[1] + ly * (a[2] + z), 0.004], o.w / 2, o.h / 2)); if (pts.some(a => !a)) return; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); ctx.fill(); });
     ctx.restore();
   }
   // the ship, as solid parts lifted to where it is, nose to +x
