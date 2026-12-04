@@ -17,7 +17,7 @@ const g = nodeGame({ store: new Map() });
 const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
 
 g.run(`{
-  window.__reset = () => { Object.assign(CAMP.cockpit, { hpK: 2, damageK: 0.5, rateK: 3, turrets: 'auto', aimCone: 20, aimReach: 0.85, aimAhead: 1, aimK: 0.32, aimOn: 4, aimMark: 30 }); };
+  window.__reset = () => { Object.assign(CAMP.cockpit, { hpK: 2, damageK: 0.5, rateK: 3, turrets: 'auto', aimCone: 20, aimReach: 0.85, aimAhead: 1, aimK: 0.32, aimOn: 4, aimMark: 30, assist: 1 }); CAMP.flags.cockpitauto = false; };
   // a flown fighter alone with the hostiles it is given: the others of the wing are put far away, the aliens of the mission removed, the cruiser's turrets off
   window.__mk = () => { __reset(); const C = window.C = campNew(1, [], { seed: 3 }); CAMP.flags.cockpit = true; CAMP.cockpit.turrets = 'off'; for (let i = 0; i < 90; i++) campStep(C, 1 / 30); C.events.length = 0; C.ships = C.ships.filter(u => u.team !== 'alien'); C.by = {}; C.ships.forEach(u => { C.by[u.id] = u; }); C.waves.forEach(w => { w.started = true; });
     const f = C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked); campCockpitTake(C, f.id); f.x = 0; f.y = 0; f.vx = 0; f.vy = 0; f.rot = 0; C.carrier.x = -9000; C.carrier.y = 0; window.__f = f; return C; };
