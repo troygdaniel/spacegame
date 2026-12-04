@@ -104,7 +104,7 @@ g.run(`C.ships = C.ships.filter(u => u.id !== 'rock-x'); __heal(); R2.hp = 50; S
 check('under the map nothing is drawn', J('REC.strokes.length') === 0);
 g.run(`S.mp = null; CAMP.flags.shiplook = false; campTgtPaint(S);`);
 check('switch off: the hurt ship has no arc (nothing of the new look is drawn)', J('REC.strokes.length') === 0);
-g.run(`CAMP.flags.shiplook = true; __heal(); C.tgt = ''; __scene(0.1); __fade(); C.carrier.hp = C.carrier.maxHp * 0.5; campTgtPaint(S);`);
+g.run(`CAMP.flags.shiplook = true; __heal(); C.tgt = ''; __scene(0.1); __fade(); C.carrier.hp = C.carrier.maxHp * 0.5; CAMP.flags.heading = false; campTgtPaint(S); CAMP.flags.heading = true;`); // (with the heading pointer on, the ship he flies wears the quiet ring instead of this arc: src/campheading.js, tests/campheading.mjs)
 check('the cruiser too: hurt at the far zoom (0.1), its arc is the least size on the screen, in the world 10 times the px', J('REC.strokes.filter(s => !s.close).length') === 1 && J('REC.strokes.filter(s => !s.close)[0].c') === 0xffc857);
 g.run(`__heal(); C.tgt = ''; R1.hp = 50; __scene(1); __fade(); window.G1 = S.slookGen || 0; campTgtPaint(S); window.G2 = S.slookGen; campTgtPaint(S);`);
 check('every frame is a new count (so a ship is drawn once a frame, not once ever)', J('G2') === J('G1') + 1 && J('S.slookGen') === J('G1') + 2 && J('REC.strokes.length') === 2);

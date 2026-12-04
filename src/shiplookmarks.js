@@ -40,6 +40,7 @@ function slookArcSpan(x, y, r, f0, f1) { // the corners of the part of the turn 
 function slookMarksBegin(s) { if (s) { s.slookGen = (s.slookGen || 0) + 1; s.slookRings = []; } } // (slookRings: where the arcs of this frame are on the screen: { x, y, R })
 function slookArcDraw(g, s, u, z) {
   if (!g || !u) return false;
+  if (typeof campHeadOwns === 'function' && campHeadOwns(s, u)) return false; // the ship he flies wears the quiet ring and the heading triangle instead (src/campheading.js)
   const gen = s && s.slookGen || 0, seen = s && (s.slookArcs || (s.slookArcs = {})); if (seen && gen && seen[u.id] === gen) return false; if (seen) seen[u.id] = gen; // (once a frame: the ring of a picked ship and the hurt pass both name it)
   const A = SLOOK.arc, f = slookHull(u), Rs = slookMarkR(slookMarkLen(s, u) * z), R = Rs / z, w = A.w / z, cam = s && s.cameras && s.cameras.main;
   if (cam && s.slookRings) s.slookRings.push({ x: (u.x - camzoomSX(cam) - W / 2) * z + W / 2, y: (u.y - camzoomSY(cam) - H / 2) * z + H / 2, R: Rs }); // where it is on the screen: the next ship's arc keeps clear of it (slookArcsPaint)
@@ -53,6 +54,7 @@ function slookPickMark(g, v, col, z, al, drawn, s) {
   if (!g || !v) return g;
   const R = slookMarkR(slookMarkLen(s, v) * z), r = (R + SLOOK.ring.gap) / z;
   slookArcDraw(g, s, v, z);
+  if (typeof campHeadOwns === 'function' && campHeadOwns(s, v)) return g;
   g.lineStyle(SLOOK.ring.w / z, slookInt(SLOOK.ring.color), al > 0 ? Math.min(1, al) : 1); campRing(g, v.x, v.y, r); // the bright ring: the HUD's outline of a picked pilot
   return g;
 }
