@@ -489,6 +489,7 @@ class Campaign extends Phaser.Scene {
     if (typeof fillSync === 'function') fillSync(this); // the flight takes the window's shape while its switch is on (src/fillwindow.js): it asks every frame, and the window is given back by itself when no scene asks any more (a scene of the Long Haul)
     spaceBackdropTick(this);
     if (typeof campWorldBackTick === 'function') campWorldBackTick(this, time); // the stars fade as the view zooms out (src/campworldback.js, switch CAMP.flags.starsfade)
+    if (typeof campLabLinkTick === 'function') campLabLinkTick(this, Date.now()); // the Flight Lab's live link: only in the lab (src/camplablink.js)
     if (typeof campLabStrip === 'function') campLabStrip(this); // the Flight Lab's line at the foot (src/camplab.js)
     if (typeof campWpDraw === 'function') campWpDraw(this); // the waypoint flag (src/campwaypoint.js)
     if (typeof campFocusFrame === 'function') campFocusFrame(this, dt); // the camera on the ship that is watched, the label, the cruiser's arrow (src/campfocus.js)
@@ -537,6 +538,7 @@ class Campaign extends Phaser.Scene {
     const bs = this.mode === 'play' ? campBeamState(C) : null; beamHum(bs ? bs.level : 0, bs ? bs.rise : 0); // the beam hum (src/audio.js): the Beam turrets firing, or a laser on a rock
     if (typeof campxchatSync === 'function') campxchatSync(this); // the radio mark over the speaker and the words in the radio strip (src/campxchatdraw.js)
     if (this.hud.chat) { const left = this.chatUntil - performance.now(); this.hud.chat.setAlpha(this.mode === 'play' && left > 0 ? Math.min(1, left / 500) : 0); } // the line fades; a card, the pause and the map hide it
+    if (C.lab && typeof campLabLinkNote === 'function') campLabLinkNote(C, C.events); // the Flight Lab's short log of hits and kills (src/camplablink.js)
     C.events.splice(0).forEach(e => this.onEvent(e));
     this.syncFar(time); this.syncRockets(Math.min(dt, 100)); this.syncBay(); if (typeof campRivalWorld === 'function') campRivalWorld(this); // (src/camprivaldraw.js)
     if (typeof campConvoySync === 'function') campConvoySync(this); // the shield bubble and the links of the ships that are tucked in (src/campconvoyscene.js)
