@@ -18,6 +18,8 @@ const CAMPLAB = {
   dist: { ahead: 700, around: 600, far: 2400 }, fan: { ahead: 0.25, far: 0.3 }, // px from the ship he flies; the angle between two ships side by side
   wholeBelow: 0.25, retake: 2000, // the cruiser is made whole under this share of its hull; ms before a fighter he lost is taken again
   fly: ['fighter', 'cruiser'],
+  feel: { hp: 1, speed: 1, turn: 1, rate: 1, dmg: 1, shot: 1 }, // THE ENEMY FEEL, times (the N panel's rows, 'Lab' ones, and bin/lab later): hull, top speed and thrust, turn rate, shots per second, shot damage, shot speed. Applied live to every hostile ship in the lab, 1 is the game as it is
+  limit: { hp: [0.1, 5], speed: [0.2, 3], turn: [0.2, 3], rate: [0.2, 5], dmg: [0, 5], shot: [0.3, 3] },
   keys: { next: 'PageDown', prev: 'PageUp', where: 'End', spawn: 'Insert', clear: 'Delete', heal: 'Home', fly: 'F2' }
 };
 function campLabEnsure() {
@@ -67,8 +69,19 @@ function campLabFly(C, which) {
   if (C.lab.fly === 'cruiser') { if (C.cockpit && typeof campCockpitGive === 'function') campCockpitGive(C, 'hand'); } else if (!C.cockpit && typeof campCockpitTake === 'function') campCockpitTake(C);
   return true;
 }
+function campLabFeel(C) { // every hostile ship takes the feel numbers: its own base (kept the first time it is seen) times the number; shots are slowed or sped by moving the next one's time
+  const F = CAMPLAB.feel, X = CAMPLAB.limit, g = k => Math.max(X[k][0], Math.min(X[k][1], +F[k] || 1));
+  C.dmgS = (C.lab.dmg0 = C.lab.dmg0 || C.dmgS) * g('dmg'); C.shot = (C.lab.shot0 = C.lab.shot0 || C.shot) * g('shot');
+  C.ships.forEach(u => {
+    if (u.team !== 'alien' || !(u.hp > 0)) return;
+    const b = u.lab0 = u.lab0 || { hp: u.hp, max: u.maxHp || u.hp, vmax: u.vmax, accel: u.accel, turn: u.turn, hs: 1 };
+    const h = g('hp'); if (h !== b.hs) { const share = b.max ? u.hp / (b.max * b.hs) : 1; u.maxHp = b.max * h; u.hp = u.maxHp * share; b.hs = h; } // the hull keeps its share when the number moves
+    u.vmax = b.vmax * g('speed'); u.accel = b.accel * g('speed'); u.turn = b.turn * g('turn');
+    if (u.nextShot !== b.ns) { const gap = u.nextShot - C.t, r = g('rate'); if (gap > 0 && r !== 1) u.nextShot = C.t + gap / r; b.ns = u.nextShot; } // a new shot time: its wait is cut or stretched once
+  });
+}
 function campLabTick(C) {
-  if (!C || !C.lab) return; const c = C.carrier; if (!c) return;
+  if (!C || !C.lab) return; const c = C.carrier; if (!c) return; campLabFeel(C);
   if (c.hp > 0 && c.hp < (c.maxHp || c.hp) * CAMPLAB.wholeBelow) { c.hp = c.maxHp || c.hp; C.shield = typeof campShieldMax === 'function' ? campShieldMax(C) : C.shield; C.events.push({ type: 'say', key: 'camp.lab.whole' }); }
   if (C.lab.fly === 'fighter' && !C.cockpit && typeof campCockpitTake === 'function') { // the fighter he flew is lost (or he has not taken one yet): after a moment he takes one again
     if (C.lab.lostAt < 0) C.lab.lostAt = C.t; else if (C.t - C.lab.lostAt >= (C.lab.took ? CAMPLAB.retake : 800)) { campCockpitTake(C); C.lab.took = true; C.lab.lostAt = -1; }

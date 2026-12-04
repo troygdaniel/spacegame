@@ -54,6 +54,21 @@ check('PageDown and PageUp choose the kind (round), Shift with them the count (1
 check('Insert spawns what is set, Delete removes every enemy, Home mends, Shift+Home resets, F2 switches the ship; every one says so; other keys are not the lab\'s', (() => { g.run('C.lab.n = 3; C.lab.kind = "skiff"; C.lab.where = "ahead"; T.length = 0;'); const a = J('campLabKey(S, ev("Insert"))') && J('C.ships.filter(u => u.lab).length') === 3; const b = J('campLabKey(S, ev("Delete"))') && J('C.ships.filter(u => u.lab).length') === 0; g.run('C.carrier.hp = 50;'); const c = J('campLabKey(S, ev("Home"))') && J('C.carrier.hp === C.carrier.maxHp'); const d = J('campLabKey(S, ev("Home", true))'); const e = J('campLabKey(S, ev("F2"))') && J('C.lab.fly') === 'cruiser'; const f = J('campLabKey(S, ev("KeyA"))') === false && J('campLabKey({ camp: { lab: null } }, ev("Insert"))') === false; return a && b && c && d && e && f && J('T.length') >= 5; })(), J('T.length'));
 check('the scene: the lab\'s keys come before the panels\' in play and only in the lab; the strip and the address are wired; the file is in the page once', /C && C\.lab && !typing && typeof campLabKey === 'function' && campLabKey\(this, e\)/.test(src('src/campaignscene.js')) && /campLabStrip\(this\)/.test(src('src/campaignscene.js')) && /campLabAddr\(\) && !CAMP_ADDR\.used/.test(src('src/title.js')) && (src('index.html').match(/src\/camplab\.js/g) || []).length === 1);
 check('a battle of any other level is not the lab\'s (no C.lab, ends as before); the Long Haul files do not mention the lab', (() => { g.run('window.C1 = campNew(1, [], { seed: 1 });'); return J('C1.lab') === undefined || J('C1.lab') === null; })() && !/campLab|camplab/.test(src('src/feel.js') + src('src/clickmove.js') + src('src/enemies.js')));
+console.log('E. the enemy feel');
+g.run('mk(); campLabSpawn(C, "raider", 2, "ahead"); campStep(C, 1 / 30); window.U = C.ships.find(u => u.lab);');
+const b0 = J('({ hp: U.hp, v: U.vmax, t: U.turn })');
+g.run('CAMPLAB.feel.hp = 2; CAMPLAB.feel.speed = 1.5; CAMPLAB.feel.turn = 0.5; campStep(C, 1 / 30);');
+check('hull x2 doubles it and keeps its share; speed x1.5 and turn x0.5 apply live', J('U.hp') === b0.hp * 2 && J('U.maxHp') === b0.hp * 2 && Math.abs(J('U.vmax') - b0.v * 1.5) < 1e-6 && Math.abs(J('U.turn') - b0.t * 0.5) < 1e-9);
+g.run('CAMPLAB.feel.hp = 1; CAMPLAB.feel.speed = 1; CAMPLAB.feel.turn = 1; campStep(C, 1 / 30);');
+check('back to 1 gives the original numbers', J('U.hp') === b0.hp && J('U.vmax') === b0.v && J('U.turn') === b0.t);
+g.run('CAMPLAB.feel.dmg = 3; campStep(C, 1 / 30);');
+check('damage x3 reaches the shots (C.dmgS)', Math.abs(J('C.dmgS / C.lab.dmg0') - 3) < 1e-9);
+g.run('CAMPLAB.feel.dmg = 99; CAMPLAB.feel.hp = -4; campStep(C, 1 / 30);');
+check('a number far out is held to its limit (damage 5, hull 0.1)', Math.abs(J('C.dmgS / C.lab.dmg0') - 5) < 1e-9 && Math.abs(J('U.maxHp / U.lab0.max') - 0.1) < 1e-9);
+g.run('CAMPLAB.feel.dmg = 1; CAMPLAB.feel.hp = 1;');
+check('a battle of another level is not touched by the feel', (g.run('window.C1 = campNew(1, [], { seed: 1 }); CAMPLAB.feel.hp = 3; for (let i = 0; i < 30; i++) campStep(C1, 1 / 30); CAMPLAB.feel.hp = 1;'), J('C1.ships.every(u => !u.lab0)')));
+check('every feel number is an N row in the Foes group, with words', ['labhp', 'labspeed', 'labturn', 'labrate', 'labdmg', 'labshot'].every(id => J('CAMP_TUNE.rows.some(r => r.id === "' + id + '" && r.group === "foes")') && src('content/text/camptune.md').includes('camp.ui.tune.row.' + id + ' |')));
+
 check('no errors in the game scripts', g.errors.length === 0, g.errors.join(' | '));
 console.log(failed ? `\nFLIGHT LAB FAIL: ${failed} of ${n} checks failed` : `\nFLIGHT LAB PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);

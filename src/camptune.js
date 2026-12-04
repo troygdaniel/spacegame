@@ -90,6 +90,12 @@ const CAMP_TUNE = {
     { id: 'contactdrones', group: 'foes', root: 'CAMP', path: 'levels.1.missions.2.waves.5.ships.drone', min: 0, max: 6, step: 1, unit: 'ships', when: 'now' },     // the drones of FIRST CONTACT in 1.3 (card space-game-13-all-haulers-savable; the wave reads it when it comes, so a change is felt if the wave has not come yet)
     { id: 'contactgunships', group: 'foes', root: 'CAMP', path: 'levels.1.missions.2.waves.5.ships.gunship', min: 0, max: 6, step: 1, unit: 'ships', when: 'now' }, // and its gunships, the ships that killed the lead hauler
     { id: 'enemyhull', group: 'foes', root: 'CAMP', path: 'alien.hpScale', min: 0.2, max: 5, step: 0.1, unit: 'x', when: 'next' },
+    { id: 'labhp', group: 'foes', root: 'CAMPLAB', path: 'feel.hp', min: 0.1, max: 5, step: 0.1, unit: 'x', when: 'now' },       // THE FLIGHT LAB's enemy feel (src/camplab.js; card space-game-flight-lab): hull,
+    { id: 'labspeed', group: 'foes', root: 'CAMPLAB', path: 'feel.speed', min: 0.2, max: 3, step: 0.1, unit: 'x', when: 'now' },
+    { id: 'labturn', group: 'foes', root: 'CAMPLAB', path: 'feel.turn', min: 0.2, max: 3, step: 0.1, unit: 'x', when: 'now' },
+    { id: 'labrate', group: 'foes', root: 'CAMPLAB', path: 'feel.rate', min: 0.2, max: 5, step: 0.1, unit: 'x', when: 'now' },
+    { id: 'labdmg', group: 'foes', root: 'CAMPLAB', path: 'feel.dmg', min: 0, max: 5, step: 0.1, unit: 'x', when: 'now' },
+    { id: 'labshot', group: 'foes', root: 'CAMPLAB', path: 'feel.shot', min: 0.3, max: 3, step: 0.1, unit: 'x', when: 'now' },
     { id: 'enemydamage', group: 'foes', root: 'CAMP', path: 'alien.damageScale', min: 0.2, max: 5, step: 0.1, unit: 'x', when: 'next' },
     // time
     { id: 'pace', group: 'time', root: 'CAMP', path: 'pace.scale', min: 0.4, max: 1.6, step: 0.05, unit: 'x', when: 'next' },
@@ -144,6 +150,7 @@ const campTuneIsFlag = row => !!row && row.kind === 'flag';
 function campTuneRoot(name) { // the tables a row can live in: the Campaign's own (src/campaign.js), the flight view's zoom (src/campzoom.js), the radio's two rules' numbers (src/campstray.js, src/campminer.js: card space-game-stray-n-rows)
   if (name === 'CAMPSIZE') return typeof CAMPSIZE === 'object' ? CAMPSIZE : null;
   if (name === 'CAMPZOOM') return typeof CAMPZOOM === 'object' ? CAMPZOOM : null;
+  if (name === 'CAMPLAB') return typeof CAMPLAB === 'object' ? CAMPLAB : null; // the Flight Lab's enemy feel (src/camplab.js)
   if (name === 'CAMPFX') return typeof CAMPFX === 'object' ? CAMPFX : null; // the cruiser's flight effects (src/campfeelfx.js): the thrust puffs' size
   if (name === 'CAMPSTRAY') return typeof CAMPSTRAY === 'object' ? CAMPSTRAY : null;
   if (name === 'CAMPMINER') return typeof CAMPMINER === 'object' ? CAMPMINER : null;
