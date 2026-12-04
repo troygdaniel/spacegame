@@ -2,7 +2,7 @@
 // A place in the Campaign to experiment with how the game FEELS: an empty field, no goal, no score, nothing that ends the run. First landing (this file): the lab mission, enemies on demand, heal, clear, reset, flown in a fighter or the cruiser.
 // The tuning rows are the N panel's (src/camptune.js), every one live. The live link (a local server and bin/lab, so ORCH can set numbers while he flies) and the feel marker come in their own landings.
 // Reached by the address ?lab=1 (src/title.js); the title and the ready room get a Flight Lab entry in the next small step. The level is made LAZILY (campLabEnsure) so no table that walks CAMP.levels ever sees it.
-//   Keys in the lab (the keys no other mode uses): PageUp / PageDown choose the enemy kind, Shift + PageUp / PageDown the count (1 to 8), End where (ahead, around, far), Insert spawns them, Delete removes every enemy, Home mends everything, Shift + Home puts the field back (everything removed and mended, the cruiser at the start), F2 flies the fighter or the cruiser.
+//   Keys in the lab (the keys no other mode uses; a Mac has no Insert, so V spawns too, and Delete, Home, End, PageUp and PageDown are fn+Backspace, fn+Left, fn+Right, fn+Up, fn+Down there; the strip says so): PageUp / PageDown choose the enemy kind, Shift + PageUp / PageDown the count (1 to 8), End where (ahead, around, far), Insert spawns them, Delete removes every enemy, Home mends everything, Shift + Home puts the field back (everything removed and mended, the cruiser at the start), F2 flies the fighter or the cruiser.
 //   campLabEnsure()                 the lab level is in CAMP.levels.lab (made once); returns it
 //   campLabNew(C)                   a battle of the lab is the lab's: C.lab = { kind, n, where, fly, spawned }; called by campNew
 //   campLabSpawn(C, kind, n, where) enemies on demand: n (1 to 8) of a kind, ahead of the ship he flies, round it, or far off; returns how many were made
@@ -20,7 +20,7 @@ const CAMPLAB = {
   fly: ['fighter', 'cruiser'],
   feel: { hp: 1, speed: 1, turn: 1, rate: 1, dmg: 1, shot: 1 }, // THE ENEMY FEEL, times (the N panel's rows, 'Lab' ones, and bin/lab later): hull, top speed and thrust, turn rate, shots per second, shot damage, shot speed. Applied live to every hostile ship in the lab, 1 is the game as it is
   limit: { hp: [0.1, 5], speed: [0.2, 3], turn: [0.2, 3], rate: [0.2, 5], dmg: [0, 5], shot: [0.3, 3] },
-  keys: { next: 'PageDown', prev: 'PageUp', where: 'End', spawn: 'Insert', clear: 'Delete', heal: 'Home', fly: 'F2', mark: 'F3' }
+  keys: { next: 'PageDown', prev: 'PageUp', where: 'End', spawn: 'Insert', spawn2: 'KeyV', clear: 'Delete', heal: 'Home', fly: 'F2', mark: 'F3' }
 };
 function campLabEnsure() {
   if (CAMP.levels.lab) return CAMP.levels.lab;
@@ -96,7 +96,7 @@ function campLabKey(s, e) {
     L.kind = step(CAMPLAB.kinds, L.kind, d); return say('Lab: ' + L.n + ' ' + L.kind + ' ' + L.where);
   }
   if (c === K.where) { L.where = step(CAMPLAB.wheres, L.where, 1); return say('Lab: ' + L.n + ' ' + L.kind + ' ' + L.where); }
-  if (c === K.spawn) { const m = campLabSpawn(C, L.kind, L.n, L.where); return say(m ? 'Lab: ' + m + ' ' + L.kind + ' ' + L.where : 'Lab: none made (' + L.kind + ' is not in this game)'); }
+  if (c === K.spawn || c === K.spawn2) { const m = campLabSpawn(C, L.kind, L.n, L.where); return say(m ? 'Lab: ' + m + ' ' + L.kind + ' ' + L.where : 'Lab: none made (' + L.kind + ' is not in this game)'); }
   if (c === K.clear) { const m = campLabClear(C); return say('Lab: ' + m + ' removed'); }
   if (c === K.heal) { if (e.shiftKey) { campLabReset(C); return say('Lab: the field is back as it began'); } campLabHeal(C); return say('Lab: mended'); }
   if (c === K.mark) { if (typeof campLabMarkOpen === 'function') campLabMarkOpen(s); return true; }
@@ -106,8 +106,8 @@ function campLabKey(s, e) {
 function campLabStrip(s) { // the line at the foot of the screen: what the next Insert makes, and the keys
   const C = s && s.camp; if (!s || !s.add || typeof s.add.text !== 'function') return;
   if (!C || !C.lab || s.mp) { if (s.labStrip) s.labStrip.setVisible(false); return; }
-  if (!s.labStrip) s.labStrip = s.add.text(12, H - 22, '', { fontFamily: 'monospace', fontSize: '12px', color: '#9fc4d8' }).setScrollFactor(0).setDepth(60);
-  const L = C.lab, want = 'LAB  ' + L.n + ' ' + L.kind + ' ' + L.where + '   Ins spawn  Del clear  Home mend  PgUp PgDn kind  Shift+PgUp/Dn count  End where  F2 ' + (L.fly === 'fighter' ? 'cruiser' : 'fighter') + '  F3 mark';
+  if (!s.labStrip) s.labStrip = s.add.text(12, H - 36, '', { fontFamily: 'monospace', fontSize: '12px', color: '#9fc4d8' }).setScrollFactor(0).setDepth(60);
+  const L = C.lab, want = 'LAB  ' + L.n + ' ' + L.kind + ' ' + L.where + '   V or Ins spawn  Del clear  Home mend  PgUp PgDn kind  Shift+PgUp/Dn count  End where  F2 ' + (L.fly === 'fighter' ? 'cruiser' : 'fighter') + '  F3 mark\nMac (fn): Del = fn+Backspace   Home = fn+Left   End = fn+Right   PgUp = fn+Up   PgDn = fn+Down   (no Insert key: use V)';
   if (s.labStrip.text !== want) s.labStrip.setText(want); s.labStrip.setVisible(true);
 }
 // the address: ?lab, ?lab=1, ?lab=on, ?lab=true or ?lab=yes opens the Flight Lab (the title screen asks once, as it asks for ?campaign=N); pure, a string in. search: for a test, in place of the page's.
