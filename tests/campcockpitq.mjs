@@ -72,15 +72,15 @@ console.log('C. W and the pilot he flies');
 console.log('D. C with a list or the map open');
 {
   g.run(`__mk(); campPanelKey(P, C, 'KeyW', 0); window.__r = campPanelKey(P, C, 'KeyC', 100);`);
-  check('with a NUMBERED list open (the fleet pick: its digits are its keys) C takes the stick, as Z fires with one open', J('__r.ran') === true && J('!!C.cockpit') === true && J('campPanelOpen(P)') === 'fleet');
-  g.run(`window.__r = campPanelKey(P, C, 'KeyC', 200);`);
-  check('and again hands it back, with the list still up', J('__r.ran') === true && J('C.cockpit') === null);
+  check('with a NUMBERED list open (the fleet pick: its digits are its keys) C takes the stick, as Z fires with one open', J('__r.ok') === true && J('!!C.cockpit') === true && J('campPanelOpen(P)') === 'fleet');
+  g.run(`for (let i = 0; i < 12 && C.cockpit; i++) window.__r = campPanelKey(P, C, 'KeyC', 200 + i);`);
+  check('and again (round the fighters) hands it back, with the list still up', J('__r.ok') === true && J('C.cockpit') === null);
   g.run(`__mk(); window.__fl = CAMP_PANELS.panels.find(p => p.id === 'fleet'); __fl.numbers = 0; campPanelKey(P, C, 'KeyW', 0); window.__r = campPanelKey(P, C, 'KeyC', 100); __fl.numbers = 1;`);
   check('a list that HAS the arrows (one with no digits: the probe turns the fleet pick into one) has the keys: C is used and does nothing', J('__r.used') === true && J('__r.ran') !== true && J('C.cockpit') === null, JSON.stringify(J('__r')));
   g.run(`campPanelClose(P); window.__r = campPanelKey(P, C, 'KeyC', 1000);`);
-  check('shut, C takes the stick', J('__r.ran') === true && J('!!C.cockpit') === true);
+  check('shut, C takes the stick', J('__r.ok') === true && J('!!C.cockpit') === true);
   g.run(`campCockpitGive(C, 'hand'); campPanelClose(P); campPanelKey(P, C, 'KeyQ', 2000); window.__r = campPanelKey(P, C, 'KeyC', 2100);`);
-  check('with the numbered Q list open C takes the stick too', J('__r.ran') === true && J('!!C.cockpit') === true);
+  check('with the numbered Q list open C takes the stick too', J('__r.ok') === true && J('!!C.cockpit') === true);
   const sc = src('src/campaignscene.js');
   check('with the map open the scene does not give C to the lists at all: the map has the keys (the line is before the map\'s own key handler, so C neither takes nor gives)', /if \(this\.mp && campKeyIs\('cockpit', c\)\) return;[^\n]*\n\s*if \(this\.mp && typeof campMapKey === 'function'/.test(sc));
 }

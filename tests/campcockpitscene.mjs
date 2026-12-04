@@ -1,6 +1,6 @@
 // smoke: taking the stick of a pilot's fighter, L1 part 2 (plain Node, no Chrome): the real Campaign scene's keys on a stand-in, the camera on the eye, the cruiser's order kept, the page HUD's fighter bars, the C chip and the feel's one hook
 // Card space-game-fly-fighter-l1-scene (Troy, 26 Nov 2026), after the simulation half (tests/campcockpit.mjs). Behind CAMP.flags.cockpit.
-//   A. the switch: off, the C key does nothing in the scene; on, C takes the stick and a second C hands it back (the toast, and the run is marked tuned)
+//   A. the switch: off, the C key does nothing in the scene; on, C takes the stick and C again (round the fighters) hands it back (the toast, and the run is marked tuned)
 //   B. the keys: the arrows, Space and Shift write the fighter's input and not the cruiser's; the cruiser's turrets are the sim's; the map's or a list's arrows are not the wheel
 //   C. the cruiser's order: the arrows in a fighter do not give up the autopilot's trip (out of a fighter they do, as always)
 //   D. the camera: on the fighter after a take, on the cruiser after a hand-back and after the fighter is lost
@@ -17,7 +17,7 @@ const J = e => JSON.parse(g.run(`(() => { const r = (${e}); return r === undefin
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 g.run(`
-  window.__toasts = []; window.__went = []; go = (s, key, data) => { __went.push({ key, data }); }; toast = (s, msg) => { __toasts.push(msg); }; shipcompSay = () => true; beep = () => {};
+  window.__toasts = []; window.__home = () => { for (let i = 0; i < 12 && F.camp.cockpit; i++) F.onKey({ code: 'KeyC' }); }; window.__went = []; go = (s, key, data) => { __went.push({ key, data }); }; toast = (s, msg) => { __toasts.push(msg); }; shipcompSay = () => true; beep = () => {};
   window.__fake = (level) => { const f = Object.create(Campaign.prototype); f.add = document; f.cameras = document; f.input = document; f.textures = document; f.tweens = document;
     f.time = { delayedCall: (ms, fn) => fn() }; f.boom = { explode() {} }; f.bgLayers = []; f.hudG = document; f.relicG = document;
     const h = {}; ['hull', 'earth', 'bay', 'wave', 'mother', 'blink', 'obj', 'keys', 'nav', 'arrow'].forEach(k => { h[k] = { text: '', vis: true, setText(t) { h[k].text = t; return h[k]; }, setVisible(v) { h[k].vis = v; return h[k]; }, setPosition() { return h[k]; } }; }); f.hud = h;
@@ -35,11 +35,11 @@ console.log('A. the switch');
   g.run(`F.onKey({ code: 'KeyC' }); __tick(0.2);`);
   check('off: the C key does nothing in the scene (no cockpit, no toast)', J('F.camp.cockpit') === null && J('__toasts.length') === 0);
   g.run(`CAMP.flags.cockpit = true; __toasts.length = 0; F.onKey({ code: 'KeyC' }); __tick(0.1);`);
-  check('on: C says so in a line (never an empty toast: that left an empty plate on the screen): You are flying Wedge.', J('__toasts.length') === 1 && J('__toasts[0]') === 'You are flying Wedge.', J('__toasts'));
+  check('on: C says so in a line (never an empty toast: that left an empty plate on the screen): Flying Wedge', J('__toasts.length') === 1 && J('__toasts[0]') === 'Flying Wedge', J('__toasts'));
   check('on: C takes the stick of a pilot (Wedge, nothing being picked), the fighter is marked, and the run is a tuned one (score and rank not kept)', J('!!F.camp.cockpit') === true && J(`F.camp.by[F.camp.cockpit.id].squad`) === 'red' && J('F.tuned') === true);
-  g.run(`__toasts.length = 0; F.onKey({ code: 'KeyC' }); __tick(0.1);`);
-  check('and says so: Back on the cruiser.', J('__toasts.length') === 1 && J('__toasts[0]') === 'Back on the cruiser.', J('__toasts'));
-  check('a second C hands it back', J('F.camp.cockpit') === null && J(`F.camp.ships.some(u => u.cockpit)`) === false);
+  g.run(`__toasts.length = 0; __home(); __tick(0.1);`);
+  check('and says so: Back in the cruiser', J('__toasts.length') >= 1 && J('__toasts[__toasts.length - 1]') === 'Back in the cruiser', J('__toasts'));
+  check('C again (round the fighters) hands it back', J('F.camp.cockpit') === null && J(`F.camp.ships.some(u => u.cockpit)`) === false);
   g.run(`F.camp.ships.filter(u => u.kind === 'fighter').forEach(u => { u.hp = 0; }); F.camp.ships = F.camp.ships.filter(u => u.hp > 0); __toasts.length = 0; F.onKey({ code: 'KeyC' });`);
   check('no pilot out: C says so (the W pick\'s own refusal), and nothing is taken', J('F.camp.cockpit') === null && J('__toasts.length') === 1 && J('__toasts[0]') === J(`uiText('camp.no.nopilot')`), J('__toasts'));
 }
@@ -54,7 +54,7 @@ console.log('B. the keys');
   g.run(`F.pn.open = CAMP_PANELS.panels.find(p => !p.numbers).id; __keys({ UP: 1, RIGHT: 1, SHIFT: 1, SPACE: 1 }); __tick(0.1); campPanelClose(F.pn);`);
   check('with a list that owns the arrows open (and the Tab map: the same `hold`) they are the list\'s: the fighter has no thrust, turn or boost (Space is still its gun)', J('F.camp.cockpit.input.thrust') === 0 && J('F.camp.cockpit.input.turn') === 0 && J('F.camp.cockpit.input.boost') === false && J('F.camp.cockpit.input.fire') === true);
   check('the map is the same hold in the code: the scene\'s `hold` is the map or a list', /hold = this\.mp \|\| listed/.test(src('src/campaignscene.js')));
-  g.run(`__keys({}); F.onKey({ code: 'KeyC' }); __keys({ UP: 1, SPACE: 1 }); __tick(0.1);`);
+  g.run(`__keys({}); __home(); __keys({ UP: 1, SPACE: 1 }); __tick(0.1);`);
   check('handed back: the same keys are the cruiser\'s again (thrust 1, fire)', J('F.camp.input.thrust') === 1 && J('F.camp.input.fire') === true && J('F.camp.cockpit') === null);
 }
 
@@ -62,7 +62,7 @@ console.log('C. the cruiser\'s order');
 {
   g.run(`CAMP.flags.cockpit = true; window.F = __fake(1); campStep(F.camp, 2); campNavGo(F.camp, campNavRows(F.camp).find(r => r.id === 'place:earth'), false); F.onKey({ code: 'KeyC' }); __keys({ UP: 1, LEFT: 1 }); __tick(4); window.__d0 = Math.hypot(F.camp.carrier.vx, F.camp.carrier.vy);`);
   check('in a fighter the arrows do not give up the cruiser\'s trip: the autopilot is on and the cruiser is under way', J('F.camp.nav && F.camp.nav.on') === true && J('__d0') > 5, J('[F.camp.nav, __d0]'));
-  g.run(`__keys({}); F.onKey({ code: 'KeyC' }); __tick(0.1);`);
+  g.run(`__keys({}); __home(); __tick(0.1);`);
   check('the trip is still its order when the stick is handed back (the arrows let go)', J('F.camp.nav && F.camp.nav.on') === true);
   g.run(`__keys({ LEFT: 1 }); __tick(0.1);`);
   check('out of a fighter a steering key gives the trip up, as always', J('F.camp.nav') === null || J('F.camp.nav.on') === false);
@@ -75,7 +75,7 @@ console.log('D. the camera');
   g.run(`F.onKey({ code: 'KeyC' }); __tick(0.1);`);
   check('after a take it follows the fighter whose stick he holds', J('F.followed') === J('F.camp.cockpit.id') && J('F.eyeId') === J('F.camp.cockpit.id'));
   check('the camera\'s way home (a drag, F, a peek) goes to the sprite of the ship he flies: the fighter\'s while he holds the stick', J('campEyeSprite(F).id') === J('F.camp.cockpit.id'));
-  g.run(`F.onKey({ code: 'KeyC' }); __tick(0.1);`);
+  g.run(`__home(); __tick(0.1);`);
   check('after a hand-back, the cruiser again', J('F.followed') === J('F.camp.carrier.id'));
   check('and the way home is the cruiser\'s sprite again (and a scene with no sprite for it answers null)', J('campEyeSprite(F).id') === J('F.camp.carrier.id') && J('campEyeSprite({ camp: F.camp, sp: {} })') === null);
   g.run(`F.onKey({ code: 'KeyC' }); __tick(0.1); { const u = F.camp.by[F.camp.cockpit.id]; u.hp = 0; campKill(F.camp, u); } __tick(0.2);`);

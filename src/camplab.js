@@ -17,7 +17,7 @@ const CAMPLAB = {
   max: 30, alive: 60, bigStep: 5, arc: 1.8, // the most one Insert / V makes (Troy, 4 Dec 2026: "when i spawn tonnes of enemies it's super fun"), the most hostile ships the lab keeps at once (the oldest go first), the count step with Shift+Alt, the widest the ships ahead spread (rad)
   wheres: ['ahead', 'around', 'far'],
   dist: { ahead: 700, around: 600, far: 2400 }, fan: { ahead: 0.25, far: 0.3 }, // px from the ship he flies; the angle between two ships side by side
-  wholeBelow: 0.25, retake: 2000, // the cruiser is made whole under this share of its hull; ms before a fighter he lost is taken again
+  wholeBelow: 0.25, retake: 2000, // the cruiser is made whole under this share of its hull (retake: no longer used: the lab does not take a fighter again by itself)
   fly: ['fighter', 'cruiser'],
   feel: { hp: 1, speed: 1, turn: 1, rate: 1, dmg: 1, shot: 1 }, // THE ENEMY FEEL, times (the N panel's rows, 'Lab' ones, and bin/lab later): hull, top speed and thrust, turn rate, shots per second, shot damage, shot speed. Applied live to every hostile ship in the lab, 1 is the game as it is
   limit: { hp: [0.1, 5], speed: [0.2, 3], turn: [0.2, 3], rate: [0.2, 5], dmg: [0, 5], shot: [0.3, 3] },
@@ -89,8 +89,9 @@ function campLabFeel(C) { // every hostile ship takes the feel numbers: its own 
 function campLabTick(C) {
   if (!C || !C.lab) return; const c = C.carrier; if (!c) return; campLabFeel(C);
   if (c.hp > 0 && c.hp < (c.maxHp || c.hp) * CAMPLAB.wholeBelow) { c.hp = c.maxHp || c.hp; C.shield = typeof campShieldMax === 'function' ? campShieldMax(C) : C.shield; C.events.push({ type: 'say', key: 'camp.lab.whole' }); }
-  if (C.lab.fly === 'fighter' && !C.cockpit && typeof campCockpitTake === 'function') { // the fighter he flew is lost (or he has not taken one yet): after a moment he takes one again
-    if (C.lab.lostAt < 0) C.lab.lostAt = C.t; else if (C.t - C.lab.lostAt >= (C.lab.took ? CAMPLAB.retake : 800)) { campCockpitTake(C); C.lab.took = true; C.lab.lostAt = -1; }
+  if (C.cockpit) C.lab.took = true; // THE LAB NO LONGER TAKES THE STICK BY ITSELF (card space-game-control-changes-clear; Troy, 4 Dec 2026): only the first fighter, a moment after the lab opens as a fighter; after one is lost he stays in the cruiser until he presses C or F2 (the banner says so)
+  if (!C.lab.took && C.lab.fly === 'fighter' && !C.cockpit && typeof campCockpitTake === 'function') {
+    if (C.lab.lostAt < 0) C.lab.lostAt = C.t; else if (C.t - C.lab.lostAt >= 800) { campCockpitTake(C); C.lab.took = true; C.lab.lostAt = -1; }
   } else C.lab.lostAt = -1;
 }
 function campLabKey(s, e) {

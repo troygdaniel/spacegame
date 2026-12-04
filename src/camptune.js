@@ -127,6 +127,7 @@ const CAMP_TUNE = {
     { id: 'fightermend', group: 'ore', root: 'CAMP', path: 'repair.ore', min: 0, max: 50, step: 1, unit: 'ore', when: 'now' },                  // a landed fighter's mend (none: twice the time)
     // the switches (each turns a whole system off, as if it were not in the mission; autofire turns one on)
     { id: 'radiofx', kind: 'flag', group: 'systems', flag: 'radiofx', when: 'now' },   // the radio sound on the characters' voices (card space-game-chatter-radio-fx)
+    { id: 'ctlbanner', kind: 'flag', group: 'systems', flag: 'ctlbanner', when: 'now' },   // the banner when the stick changes hands (card space-game-control-changes-clear)
     { id: 'starsfade', kind: 'flag', group: 'systems', flag: 'starsfade', when: 'now' },   // the stars thin out as the view zooms out (card space-game-stars-fade-zoomed-out)
     { id: 'puffscale', group: 'systems', root: 'CAMPFX', path: 'puff.scale', min: 0, max: 3, step: 0.1, unit: 'x', when: 'now' },   // the thrust puffs' size (card space-game-thrust-puffs-in-scale): a multiplier of the in-scale size, 1 as set, 0 = no puffs
     { id: 'waypoint', kind: 'flag', group: 'systems', flag: 'waypoint', when: 'now' },   // a click on empty space drops a waypoint (card space-game-click-waypoint)

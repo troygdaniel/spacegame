@@ -45,12 +45,24 @@ function campCockpitPick(C) {
   return C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && !u.cockpit).sort((a, b) => (a.id < b.id ? -1 : 1))[0] || null;
 }
 
+const campCockpitName = u => { try { return u && u.squad && typeof campSelLabel === 'function' ? campSelLabel(CAMP_SELPILOT + u.squad) : ''; } catch (e) { return ''; } };
+const campCockpitBanner = (C, code, u, s) => C.events.push({ type: 'ctl', code, name: campCockpitName(u), s: s || 0, lab: !!C.lab }); // the banner whenever the stick changes hands (the scene shows it: camp.ctl.<code>)
+// C IS A CYCLE (card space-game-control-changes-clear; Troy, 4 Dec 2026: "c will flip through all the fighters and cruiser"): the cruiser, fighter 1, 2, 3, back to the cruiser; a fighter that is lost, docked or mending (a pod) is skipped; Shift+C goes the other way
+const campCockpitStops = C => [{ kind: 'cruiser', id: '' }].concat(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && (!u.cockpit || (C.cockpit && C.cockpit.id === u.id))).sort((a, b) => (a.id < b.id ? -1 : 1)).map(u => ({ kind: 'fighter', id: u.id })));
+const campCockpitBannerKey = e => 'camp.ctl.' + (e.code === 'lost' && e.lab ? 'lostlab' : e.code); // the words of a ctl event: the lab's lost fighter says press C or F2
+function campCockpitNext(C, dir) { // the stop the next press goes to: { kind, id, name } (the cruiser: kind 'cruiser'); null when no fighter is out to fly
+  if (!C) return null; const st = campCockpitStops(C); if (st.length < 2) return null; const cur = C.cockpit ? Math.max(0, st.findIndex(x => x.id === C.cockpit.id)) : 0, to = st[(cur + (dir < 0 ? -1 : 1) + st.length) % st.length];
+  return { kind: to.kind, id: to.id, name: to.kind === 'cruiser' ? '' : campCockpitName(C.by[to.id]) };
+}
+function campCockpitCycle(C, dir) { // one press of C: true when the stick moved (the banner is the take's or the hand back's own)
+  const to = campCockpitNext(C, dir); if (!to) return false; if (to.kind === 'cruiser') return campCockpitGive(C, 'hand'); return campCockpitTake(C, to.id);
+}
 function campCockpitTake(C, id) {
   if (!C || !C.carrier || C.carrier.hp <= 0 || C.result || !campCockpitOn()) return false;
   if (C.podUntil && C.t < C.podUntil) return false; // his pilot is mending after a pod (campCockpitEject): C waits
   const u = id ? (C.by ? C.by[id] : null) : campCockpitPick(C);
   if (!u || u.kind !== 'fighter' || u.team !== 'earth' || u.hp <= 0 || u.docked) return false;
-  if (C.cockpit) { if (C.cockpit.id === u.id) return true; campCockpitGive(C, 'hand'); }
+  if (C.cockpit) { if (C.cockpit.id === u.id) return true; campCockpitGive(C, 'switch'); } // (the banner of the take names the new pilot: the hand back inside a switch says nothing)
   const K = CAMP.cockpit, k = campCockpitHull();
   C.cockpit = { id: u.id, k, input: campCockpitInput(), boost: { en: K.store.max, locked: false, on: false, until: 0, th: 0, flare: 0, fx: 0 }, vmax: K.speed, nextShot: C.t, since: C.t };
   C.flights = null; C.cockpitTaken = true; // the flights of the tick are made again without this ship; cockpitTaken: once taken, the first-minute tip is not shown
@@ -60,6 +72,7 @@ function campCockpitTake(C, id) {
   if (typeof campMinerPilots === 'function') campMinerPilots(C); // 1.2 only (the row's pilotsGuardMiners): the other two pilots each guard a miner, unless he has given a pilot an order (card space-game-b12-c10-12-pilots-guard-miners, src/campminerpilots.js)
   const ev = { type: 'cockpit', stage: 'take', id: u.id, x: u.x, y: u.y };
   if (C.level === 1 && C.L && C.L.mid === 'mine' && !C.pricePaid) { C.pricePaid = true; ev.price = 'camp.price.stick'; } // 1.2 only: taking a pilot has a price here (a miner is lost when a pilot leaves the wing) and nothing said so: the first time, once a mission, the scene shows one line (card space-game-chunk11-12-price-line; BRIEF 8 decision 10); shown only, never voiced
+  campCockpitBanner(C, 'take', u);
   C.events.push(ev);
   return true;
 }
@@ -74,13 +87,14 @@ function campCockpitGive(C, why) {
   }
   C.cockpit = null; C.flights = null; // (the flights are made again with it back in its squad)
   C.events.push({ type: 'cockpit', stage: 'give', id: S.id, why: why || 'hand' });
+  if (!why || why === 'hand') campCockpitBanner(C, 'hand', u);
   return true;
 }
 
 function campCockpitStep(C, dt) {
   const S = C && C.cockpit; if (!S) return;
   const u = C.by ? C.by[S.id] : null;
-  if (!u || u.hp <= 0) { if (u) u.cockpit = false; C.cockpit = null; C.events.push({ type: 'cockpit', stage: 'give', id: S.id, why: 'dead' }); return; } // lost: the camera goes back to the cruiser (the pilot is lost as always: campKill)
+  if (!u || u.hp <= 0) { if (u) u.cockpit = false; C.cockpit = null; C.events.push({ type: 'cockpit', stage: 'give', id: S.id, why: 'dead' }); campCockpitBanner(C, 'lost', u); return; } // lost: the camera goes back to the cruiser (the pilot is lost as always: campKill)
   if (C.result || !C.carrier || C.carrier.hp <= 0) { campCockpitGive(C, 'result'); return; }
   const K = CAMP.cockpit, St = K.store, inp = S.input, B = S.boost;
   let tin = Math.max(-1, Math.min(1, +inp.turn || 0));

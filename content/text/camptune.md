@@ -114,6 +114,7 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.radiofx | Radio sound on the characters' voices |
 | camp.ui.tune.row.starsfade | Stars fade out when zoomed out |
 | camp.ui.tune.row.puffscale | Thrust puff size |
+| camp.ui.tune.row.ctlbanner | Control change banner |
 | camp.ui.tune.row.labhp | Lab: enemy hull |
 | camp.ui.tune.row.labspeed | Lab: enemy speed |
 | camp.ui.tune.row.labturn | Lab: enemy turn rate |
