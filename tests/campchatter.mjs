@@ -17,6 +17,7 @@ let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
 const store = new Map();
 const g = nodeGame({ store });
+g.run('CAMP.eme.on = 0;'); // card space-game-e1-is-me: these checks pin the ships-first numbering (the N row E 1 is me, off); tests/campe1isme.mjs pins the new one (on, the default)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const read = f => { try { return readFileSync(ROOT + '/' + f, 'utf8'); } catch (e) { return ''; } }; // a file that is not there yet reads as empty: the checks fail, the test does not crash
 const words = s => String(s).split(/\s+/).filter(Boolean).length;

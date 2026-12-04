@@ -36,6 +36,7 @@ const CAMP_TUNE = {
     { id: 'cruiserturn', group: 'feel', root: 'CAMP', path: 'carrier.turn', min: 0.3, max: 4, step: 0.1, unit: 'rad/s', when: 'now' },                           // the turn (k.turn)
     { id: 'boostspeed', group: 'feel', root: 'CAMP', path: 'boost.speed', derive: 'boostspeed', min: 210, max: 1000, step: 10, unit: 'px/s', when: 'now' },       // the boost's top speed in px/s: what the table holds is a multiple of the top speed (CAMP.boost.speed, 1.57: 210 to about 330); the row shows the product and keeps it when the top speed moves
     { id: 'startview', group: 'feel', root: 'CAMPZOOM', path: 'view.startOver', derive: 'startview', min: 0.2, max: 4, step: 0.005, unit: 'x', when: 'now' },       // the zoom a flight starts at and Backspace goes back to (0.335 today: six presses of minus); the table's startOver is 0 (the presses) until a value is put in it
+    { id: 'e1isme', group: 'cockpit', root: 'CAMP', path: 'eme.on', min: 0, max: 1, step: 1, unit: '', when: 'next' },   // card space-game-e1-is-me: E 1 is the ship he flies (1), the ships you protect follow as E 2, E 3 (0: the old numbering); read when a mission starts
     { id: 'strafeside', group: 'cockpit', root: 'CAMP', path: 'slide.side', min: 0, max: 1, step: 0.05, unit: 'x', when: 'now' },   // card space-game-strafe-and-reverse: A and D slide sideways at this share of the forward thrust (0: off; src/campstrafe.js)
     { id: 'reversethrust', group: 'cockpit', root: 'CAMP', path: 'slide.back', min: 0, max: 1, step: 0.05, unit: 'x', when: 'now' },   // the back arrow, held once the ship has stopped, backs up at this share of the forward thrust (0: it only brakes)
     // THE FLOWN FIGHTER (card space-game-fly-fighter-l3; Troy, 26 Nov 2026: he will fly a pilot's fighter with the C key, src/campcockpit.js, the table CAMP.cockpit): the Wren's flight numbers, the hull, the guns and the rate as multiples of the pilot's own, and the cruiser's turrets while he is away.
@@ -57,7 +58,7 @@ const CAMP_TUNE = {
     // card space-game-fighter-auto-target (Troy, 4 Dec 2026): the flown fighter picks a target for him (the bracket), and Space shots lean toward the lead point inside the cone by the strength; three rows, each at once
     { id: 'cockpitauto', kind: 'flag', group: 'cockpit', flag: 'cockpitauto', when: 'now' },
     { id: 'cockpitassist', group: 'cockpit', root: 'CAMP', path: 'cockpit.assist', min: 0, max: 1, step: 0.1, unit: 'x', when: 'now' },
-    { id: 'cockpitautorange', group: 'cockpit', root: 'CAMP', path: 'cockpit.autoRange', min: 200, max: 1500, step: 50, unit: 'px', when: 'now' },
+    { id: 'cockpitautorange', group: 'cockpit', root: 'CAMP', path: 'cockpit.autoRange', min: 500, max: 100000, step: 1000, unit: 'px', when: 'now' },
     { id: 'cockpitaimk', group: 'cockpit', root: 'CAMP', path: 'cockpit.aimK', min: 0.05, max: 2, step: 0.01, unit: 'x', when: 'now' },     // and the damage of a shot the help sent, times the flown gun's own (0.32: it hits about three times as many of its shots)
     { id: 'cockpitturrets', group: 'cockpit', root: 'CAMP', path: 'cockpit.turrets', derive: 'cockpitturrets', min: 0, max: 1, step: 1, unit: '', when: 'now' },
     // the cruiser
