@@ -605,7 +605,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.cockpitaim': 'Auto-target cone (degrees, 0 is off)',
   'camp.ui.tune.row.cockpitauto': 'Fighter auto target',
   'camp.ui.tune.row.cockpitassist': 'Aim assist (0 is off, 1 is full lead)',
-  'camp.ui.tune.row.cockpitautorange': 'Auto target range (px)',
+  'camp.ui.tune.row.cockpitautorange': 'Auto target range (max: any)',
   'camp.ui.tune.row.cockpitaimk': 'Auto-target shot damage (times)',
   'camp.ui.tune.row.cockpitmend': 'Cruiser mends your fighter',
   'camp.ui.tune.row.cockpitturrets': 'Cruiser turrets on their own',

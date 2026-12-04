@@ -45,7 +45,7 @@ function campCockpitAimPick(C, f, cone, hold) {
 }
 
 // THE AUTO TARGET (card space-game-fighter-auto-target; Troy, 4 Dec 2026: "it just auto targets. i still need to press space to fire"): with no target of HIS held (C.tgt a [ ] pick or a click, C.fsel a friendly), the nearest hostile in
-// CAMP.cockpit.autoRange (a hostile inside autoCone of the nose first) is the auto target, S.autoId. It is NOT C.tgt: the wing's orders, the missiles and the order line read C.tgt, and a pick the player never made must not send them anywhere.
+// CAMP.cockpit.autoRange (100000: anywhere; the NEAREST seen hostile, front or behind: card space-game-fighter-auto-target-2) is the auto target, S.autoId. It is NOT C.tgt: the wing's orders, the missiles and the order line read C.tgt, and a pick the player never made must not send them anywhere.
 // The bracket and the name in the target corner read it through campCockpitAutoUnit (src/camptargetdraw.js, src/camptdisp.js); the gun's aim prefers it. When it dies or leaves the range the next pick waits CAMP.cockpit.autoHold s
 // (S.autoLost), so the bracket does not flicker between two ships. Off (the cockpitauto switch), or his own pick held: no auto target.
 function campCockpitAutoUnit(C) {
@@ -55,12 +55,12 @@ function campCockpitAutoUnit(C) {
 function campCockpitAutoPick(C, f) {
   const S = C.cockpit, K = CAMP.cockpit, on = !!(CAMP.flags && CAMP.flags.cockpitauto), seen = typeof campSeen === 'function';
   if (!on || campTgtNow(C) || (typeof campFriNow === 'function' && campFriNow(C))) { S.autoId = ''; return null; } // off, or his own pick wins
-  const range = +K.autoRange || 0, cone = campAimRad(K.autoCone), inR = u => u && u.hp > 0 && !u.docked && u.team === 'alien' && !(seen && !campSeen(C, u)) && campDist(f, u) - (u.r || 0) <= range;
+  const range = +K.autoRange || 0, inR = u => u && u.hp > 0 && !u.docked && u.team === 'alien' && !(seen && !campSeen(C, u)) && campDist(f, u) - (u.r || 0) <= range;
   if (S.autoId) { const u = C.by[S.autoId]; if (inR(u)) return u; S.autoId = ''; S.autoLost = C.t; } // ours, and still there: kept (no flicker)
   if (S.autoLost && C.t - S.autoLost < (+K.autoHold || 0) * 1000) return null;
-  const list = campAliens(C).filter(inR).map(u => ({ u, d: campDist(f, u), front: Math.abs(campAimWrap(Math.atan2(u.y - f.y, u.x - f.x) - f.rot)) <= cone }));
+  const list = campAliens(C).filter(inR).map(u => ({ u, d: campDist(f, u) }));
   if (!list.length) return null;
-  list.sort((p, q) => (p.front === q.front ? p.d - q.d : p.front ? -1 : 1));
+  list.sort((p, q) => p.d - q.d);                                                // the nearest wins, front or not
   S.autoId = list[0].u.id; S.autoLost = 0;
   return list[0].u;
 }

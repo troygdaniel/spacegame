@@ -57,7 +57,7 @@ const CAMP_TUNE = {
     // card space-game-fighter-auto-target (Troy, 4 Dec 2026): the flown fighter picks a target for him (the bracket), and Space shots lean toward the lead point inside the cone by the strength; three rows, each at once
     { id: 'cockpitauto', kind: 'flag', group: 'cockpit', flag: 'cockpitauto', when: 'now' },
     { id: 'cockpitassist', group: 'cockpit', root: 'CAMP', path: 'cockpit.assist', min: 0, max: 1, step: 0.1, unit: 'x', when: 'now' },
-    { id: 'cockpitautorange', group: 'cockpit', root: 'CAMP', path: 'cockpit.autoRange', min: 200, max: 1500, step: 50, unit: 'px', when: 'now' },
+    { id: 'cockpitautorange', group: 'cockpit', root: 'CAMP', path: 'cockpit.autoRange', min: 500, max: 100000, step: 1000, unit: 'px', when: 'now' },
     { id: 'cockpitaimk', group: 'cockpit', root: 'CAMP', path: 'cockpit.aimK', min: 0.05, max: 2, step: 0.01, unit: 'x', when: 'now' },     // and the damage of a shot the help sent, times the flown gun's own (0.32: it hits about three times as many of its shots)
     { id: 'cockpitturrets', group: 'cockpit', root: 'CAMP', path: 'cockpit.turrets', derive: 'cockpitturrets', min: 0, max: 1, step: 1, unit: '', when: 'now' },
     // the cruiser
