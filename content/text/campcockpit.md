@@ -8,6 +8,12 @@ The words of taking a pilot's stick (card space-game-fly-fighter-l1; Troy, 26 No
 |---|---|
 | camp.corner.chip.cockpit | Cockpit |
 | camp.corner.chip.cockpitback | Hand back |
+| camp.ctl.take | Flying {name} |
+| camp.ctl.hand | Back in the cruiser |
+| camp.ctl.dead | Fighter lost: back in the cruiser |
+| camp.ctl.deadlab | Fighter lost: press C or F2 |
+| camp.corner.chip.cockpittake | Take {name} |
+| camp.corner.chip.cockpitnext | Next {name} |
 | camp.hud.cruiserauto | CRUISER AUTO |
 | camp.corner.cruiserauto | Cruiser (auto) |
 | camp.corner.comehere | Cruiser, come to me |
@@ -15,7 +21,7 @@ The words of taking a pilot's stick (card space-game-fly-fighter-l1; Troy, 26 No
 | camp.corner.comesay | Cruiser on its way to you. |
 | camp.corner.flying | You are flying {name}. |
 | camp.corner.backon | Back on the cruiser. |
-| camp.corner.pod | {name} ejected. Back in {s} s. |
+| camp.corner.pod | Pod ejected: back in the cruiser, {name} is mending ({s} s). |
 | camp.corner.podwait | Your pilot is mending: {s} s. |
 | camp.no.there | The cruiser is already beside you, pilot. |
 | camp.no.nopilot | No fighter is out to fly, pilot. |

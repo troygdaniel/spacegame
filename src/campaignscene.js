@@ -416,9 +416,9 @@ class Campaign extends Phaser.Scene {
     if (this.mp && !typing && (CAMP_PANELS.panels.some(p => p.code && p.code === c) || campKeyIs('missile', c) || campKeyIs('order', c))) { if (campKeyIs('missile', c) || campKeyIs('order', c)) return; campMapClose(this); } // a list's key over the map: the map closes and the list opens; Enter is never the order, nor M a missile, over the map
     if (!typing && campKeyIs('focus', c)) { const pk = typeof campPeekBreak === 'function' && campPeekBreak(this); if (typeof campFocusPress === 'function') campFocusPress(this); if (pk && typeof campPeekHome === 'function') campPeekHome(this); return; } // F: the camera to the selected ship (a sub-list's candidate, a squad's leader, the target), or back to the cruiser with none (src/campfocus.js); it works with a list open and the ship flies on
     if (this.pn && typeof this.pn === 'object') this.pn.mapOpen = !!this.mp; // a digit is no order over the Tab map (src/camppanel.js campPanelBareDigit; card space-game-bare-numbers-q-repeat)
-    const now = (this.time && this.time.now) || 0, pr = !typing && typeof campPanelKey === 'function' ? campPanelKey(this.pn, C, c, now) : { used: false }; // the lists and the direct keys (src/camppanel.js): Q W E R and P O U open a list (Up, Down, Enter in it), A D S X the target, J K L ; the power, Enter a missile
+    const now = (this.time && this.time.now) || 0, pr = !typing && typeof campPanelKey === 'function' ? campPanelKey(this.pn, C, c, now, !!e.shiftKey) : { used: false }; // the lists and the direct keys (src/camppanel.js): Q W E R and P O U open a list (Up, Down, Enter in it), A D S X the target, J K L ; the power, Enter a missile
     if (pr.ok && !pr.open && pr.fleet && pr.digit && /^who/.test(String(pr.row || '')) && typeof campCornerShut === 'function') campCornerShut(C, 'fleet'); // W then a digit takes the pick and closes its menu at once, as Q then a digit closes the cruiser list (card space-game-page-hud-2); W alone steps and keeps it open
-    if (pr.ran) { toast(this, pr.say, pr.ok ? '#9fe9ff' : '#ffb454'); if (pr.ok && pr.row === 'balance' && this.gaugeAnim) this.gaugeAnim.flash = this.gaugeAnim.flash.map(() => 1); } // the balance key flashes all three bars, even when the power was even already
+    if (pr.ran && (pr.say || pr.row !== 'cockpit' || !pr.ok)) { toast(this, pr.say, pr.ok ? '#9fe9ff' : '#ffb454'); if (pr.ok && pr.row === 'balance' && this.gaugeAnim) this.gaugeAnim.flash = this.gaugeAnim.flash.map(() => 1); } // the balance key flashes all three bars, even when the power was even already
     if (pr.used) return;
     if (typeof campDebugKey === 'function') { // the tune kit (src/campdebug.js): ' skip, 6 win, 7 lose, ` god mode; none is a key you fly by
       const id = campDebugKey(c); if (!id) return;
@@ -596,6 +596,7 @@ class Campaign extends Phaser.Scene {
     else if (e.type === 'docked') this.openDock(e.id); // the carrier is in an outpost's bay: the ready room opens over the paused battle (src/campdock.js)
     else if (e.type === 'mend') { beep(660, 0.1, 'triangle', 0.04, 220); }
     else if (e.type === 'launch' || e.type === 'dock') { this.bayAt[e.type === 'launch' ? 'launch' : 'land'] = this.camp.t; beep(e.type === 'launch' ? 560 : 420, 0.07, 'triangle', 0.04, 160); if (typeof look3dEvent === 'function') look3dEvent(this, e); }
+    else if (e.type === 'ctl') this.ctlBanner(e); // the stick changed hands: one line at the top (src/campcockpit.js, card space-game-control-changes-clear)
     else if (e.type === 'pod') this.podShow(e); // the fighter he flew was shot down (card space-game-chunk5-pod-eject)
     else if (e.type === 'cockpit') { if (e.stage === 'take') { this.tuned = true; if (e.price) toast(this, uiText(e.price), '#9fe9ff'); } } // (e.price: the price of taking the stick in 1.2, said once as a toast on the radio panel and not voiced) // the stick of a fighter taken: the run is a tuned one (its score and rank are not kept) while the numbers are Troy's to settle (card space-game-fly-fighter-l1)
     else if (e.type === 'alarm') { sfx('siren'); this.cameras.main.flash(300, 255, 60, 60); this.cameras.main.shake(300, 0.004); } // the ambush: out of the dark
@@ -635,6 +636,10 @@ class Campaign extends Phaser.Scene {
     const was = this.eyeId; this.eyeId = e.id;
     if (typeof campCamEye === 'function' && campCamEye(this, e, sp, was)) return; // the glide, the ring and the pill (src/campcockpitcam.js, card space-game-b7-camera-lead-stick): the camera takes the ship by a 0.4 s glide
     cam.startFollow(sp, true, 0.12, 0.12);
+  }
+  ctlBanner(e) { // the stick changed hands: one line at the top for the toast's time (about 2.5 s), with the pilot's name; the N row 'ctlbanner' turns it off
+    if (typeof campFlag === 'function' && !campFlag('ctlbanner')) return;
+    const key = e.code === 'dead' && e.lab ? 'camp.ctl.deadlab' : 'camp.ctl.' + e.code; toast(this, uiText(key, { name: e.name || '', s: e.s || 0 }), '#9fe9ff');
   }
   podShow(e) { // the fighter he flew was shot down (card space-game-chunk5-pod-eject): one white frame, a small pale-blue pod leaves the wreck and flies to the cruiser, and the line says when the pilot is back (the view goes home by the follow's own glide: eyeSync)
     const cam = this.cameras && this.cameras.main; if (cam && typeof cam.flash === 'function') cam.flash(70, 255, 255, 255);
