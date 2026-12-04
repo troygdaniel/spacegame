@@ -10,7 +10,7 @@
 //   campLabMarkOpen(s)        F3 in the lab: the moment is taken at once and a one-line box opens; Enter writes it (with the line he typed, or none), Esc drops it
 //   campLabLinkAddr(search)   the port from ?labport=N (default CAMPLABLINK.port)
 const CAMPLABLINK = {
-  host: '127.0.0.1', port: 8799, pollMs: 500, stateMs: 1000, backoffMs: 5000, logMax: 40,
+  host: '127.0.0.1', port: 8801, pollMs: 500, stateMs: 1000, backoffMs: 5000, logMax: 40,
   ops: ['set', 'spawn', 'clear', 'heal', 'reset', 'fly', 'pick', 'snapshot', 'mark'],
   evKinds: ['kill', 'hull', 'lost', 'shield']
 };

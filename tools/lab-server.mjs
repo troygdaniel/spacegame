@@ -1,5 +1,5 @@
 // The FLIGHT LAB's local link (card space-game-flight-lab, second part): a tiny server between the game page (while it is in the lab) and the command line (bin/lab).
-//   node tools/lab-server.mjs [--port 8799]      listens on 127.0.0.1 ONLY; no packages; nothing personal in the repo
+//   node tools/lab-server.mjs [--port 8801]      listens on 127.0.0.1 ONLY; no packages; nothing personal in the repo
 //   GET  /lab/state   the page's last state (+ age in ms, + the last command results)       POST /lab/state   the page posts { state, results }
 //   POST /lab/cmd     a command from bin/lab (checked against the whitelist below, queued)   GET  /lab/cmd     the page takes the queue ({ cmds: [...] })
 //   POST /lab/snap    the page posts a picture (a data URL); written to the fixed folder      POST /lab/log     one line for the log (the feel marker)
@@ -24,7 +24,7 @@ export function clean(c) { // a command from the line, made safe: only whitelist
   return o;
 }
 export function start(opts = {}) {
-  const dir = opts.dir || process.env.LAB_DIR || join(homedir(), 'dev', 'spacegame-night', 'lab'), port = opts.port === undefined ? 8799 : opts.port;
+  const dir = opts.dir || process.env.LAB_DIR || join(homedir(), 'dev', 'spacegame-night', 'lab'), port = opts.port === undefined ? 8801 : opts.port;
   mkdirSync(join(dir, 'snaps'), { recursive: true });
   const S = { state: null, at: 0, results: [], queue: [], seq: 0, snaps: 0 }, log = line => { try { appendFileSync(join(dir, 'lab-log.md'), line + '\n'); } catch (e) {} };
   const stamp = () => new Date().toISOString().replace('T', ' ').slice(0, 19);
@@ -51,6 +51,6 @@ export function start(opts = {}) {
   return new Promise(ok => server.listen(port, '127.0.0.1', () => ok({ server, port: server.address().port, dir, S, close: () => new Promise(r => server.close(r)) })));
 }
 if (import.meta.url === 'file://' + process.argv[1]) {
-  const i = process.argv.indexOf('--port'), p = i > 0 ? +process.argv[i + 1] : 8799;
+  const i = process.argv.indexOf('--port'), p = i > 0 ? +process.argv[i + 1] : 8801;
   start({ port: p }).then(h => console.log('lab server on http://127.0.0.1:' + h.port + '/lab/  (log and pictures in ' + h.dir + ')'));
 }
