@@ -250,7 +250,7 @@ const CAMP = {
   },
   eme: { on: 1 },                          // card space-game-e1-is-me (Troy, 4 Dec 2026): 1 = E 1 is the ship he flies in every mission, the ships you protect are E 2 and up (src/camptarget.js campFriRegister); 0 = the old numbering (the ships first)
   turnjets: { size: 1 },                   // the side jets' size, a multiple (0 hides them; card space-game-steady-thrusters-side-jets)
-  heading: { size: 1, ring: 1 },           // the heading triangle's size (a multiple, 0 hides it) and the shield ring: 0 off, 1 on a hit and under half (the default), 2 always (card space-game-heading-pointer-quiet-ring, src/campheading.js)
+  heading: { size: 1, ring: 1, marker: 1 },           // the heading triangle's size (a multiple, 0 hides it) and the shield ring: 0 off, 1 on a hit and under half (the default), 2 always (card space-game-heading-pointer-quiet-ring, src/campheading.js)
   reticle: {                               // the corner boxes round the ships (card space-game-reticles-only-when-tiny; Troy, 4 Dec 2026, with his own sizes: "the reticles.. at this zoom level its not needed": four friendly ships 20 to 30 px long, each in a box; src/campreticle.js): a ship wears a box only while it is SMALLER than this on the screen (its live length x the zoom, not the 2 Dec length)
     under: 14,                             // px: a ship this long or longer on the screen has no box; the N panel's row 'Reticle shows under (px)' (0: no ship box at all)
     fade: 4                                // px: the box fades in over this many px below `under` (14 to 10): full at under - fade or smaller
