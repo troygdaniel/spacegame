@@ -8,11 +8,14 @@ const g = nodeGame();
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
 
-console.log('A. the triangle');
-const t = J('campHeadTri(100, 50, 0, 20, 10, 6)');
-check('facing east: the tip is 10 px outside the ring on the nose line, the base is on the ring, 12 px wide', near(t[0][0], 130) && near(t[0][1], 50) && near(t[1][0], 120) && near(t[2][0], 120) && near(Math.abs(t[1][1] - t[2][1]), 12));
-const t2 = J('campHeadTri(0, 0, Math.PI / 2, 20, 10, 6)');
-check('facing south (y down): the tip is below', near(t2[0][0], 0, 1e-9) && near(t2[0][1], 30));
+console.log('A. the bump');
+const bp = J('campHeadBump(100, 50, 0, 20, 2, 14)');
+check('facing east: 15 corners, the middle one is the nose, h = 2 outside the ring on the nose line; the ends are ON the ring', bp.length === 15 && near(bp[7][0], 122) && near(bp[7][1], 50) && near(Math.hypot(bp[0][0] - 100, bp[0][1] - 50), 20, 1e-9) && near(Math.hypot(bp[14][0] - 100, bp[14][1] - 50), 20, 1e-9));
+check('it is symmetric about the nose line and never lower than the ring', near(bp[3][1] - 50, -(bp[11][1] - 50), 1e-9) && bp.every(q => Math.hypot(q[0] - 100, q[1] - 50) >= 20 - 1e-9));
+const bs = J('campHeadBump(0, 0, Math.PI / 2, 20, 2, 14)');
+check('facing south (y down): the nose is below', near(bs[7][0], 0, 1e-9) && near(bs[7][1], 22));
+check('the bump is small: its height is a tenth of the ring and its width about 4 h of ring', Math.hypot(bp[0][0] - bp[14][0], bp[0][1] - bp[14][1]) < 2 * 4 * 2);
+check('the bump is a quarter of the old triangle: the table says 0.25, and a bump alone shows at 40 percent', J('[CAMPHEAD.bumpK, CAMPHEAD.bumpA]').join() === '0.25,0.4');
 
 console.log('B. the ring');
 const r = (m, l, s) => J(`campHeadRing(${m}, ${l}, ${s})`);
