@@ -32,22 +32,22 @@ check('the key help line says auto target', J('/auto target/.test(uiText("scr.ke
 
 console.log('B. the pick');
 g.run(`__mk(); __sees(); window.__a = __foe(500, 0); window.__b = __foe(300, 400); window.__c = __foe(-200, 0); __tick(1);`);
-check('the nearest hostile in front of the nose: the one at 500 ahead (the one behind at 200 is nearer but outside the cone)', J('C.tgt') === g.run(`__a.id`) || J('C.tgt === __a.id'), J('C.tgt'));
-check('it is the held target the bracket draws (campTgtNow)', J('campTgtNow(C) === __a'));
+check('the nearest hostile in front of the nose: the one at 500 ahead (the one behind at 200 is nearer but outside the cone)', J('C.cockpit.autoId === __a.id'), J('C.cockpit.autoId'));
+check('it is what the bracket and the target corner show, and C.tgt stays empty so the wing\'s orders are not sent', J('campCockpitAutoUnit(C) === __a && C.tgt === "" && campHeldNow(C) === null && campTdispHeld(C).unit === __a'));
 g.run(`__mk(); __sees(); window.__a = __foe(900, 0); __tick(1);`);
-check('nothing in range (700): no pick', J('C.tgt') === '');
+check('nothing in range (700): no pick', !J('C.cockpit.autoId'));
 g.run(`__mk(); __sees(); window.__a = __foe(500, 0); window.__b = __foe(300, 0); campTgtHold(C, __a.id); __tick(3);`);
-check('his own pick wins over a nearer hostile and stays', J('C.tgt === __a.id'));
-g.run(`__mk(); __sees(); window.__a = __foe(500, 0); C.fsel = C.carrier.id; __tick(2);`);
-check('a friendly he picked also stops the auto pick', J('C.tgt') === '' && J('C.fsel === C.carrier.id'));
+check('his own pick wins over a nearer hostile and stays; no auto target beside it', J('C.tgt === __a.id && C.cockpit.autoId === "" && campCockpitAutoUnit(C) === null'));
+g.run(`__mk(); __sees(); window.__a = __foe(500, 0); C.fsel = 'me'; __tick(2);`);
+check('a friendly he picked also stops the auto pick', !J('C.cockpit.autoId') && J('C.fsel === "me"'));
 
 console.log('C. the hold');
 g.run(`__mk(); __sees(); window.__a = __foe(500, 0); __tick(1); window.__b = __foe(200, 0); __tick(3);`);
-check('a nearer hostile arriving does not take the pick while the first is in range', J('C.tgt === __a.id'));
+check('a nearer hostile arriving does not take the pick while the first is in range', J('C.cockpit.autoId === __a.id'));
 g.run(`__a.hp = 0; __tick(1);`);
-check('when it dies the next waits (no flicker): no target for 0.4 s', J('C.tgt') === '');
+check('when it dies the next waits (no flicker): no auto target for 0.4 s', !J('C.cockpit.autoId'));
 g.run(`__tick(14);`);
-check('then the nearest is picked', J('C.tgt === __b.id'), J('C.tgt'));
+check('then the nearest is picked', J('C.cockpit.autoId === __b.id'), J('C.cockpit.autoId'));
 
 console.log('D. the shot');
 const shot = strength => { g.run(`__mk(); __sees(); CAMP.cockpit.assist = ${strength}; window.__a = __foe(600, 0, 0, 300); C.cockpit.input.fire = true; __tick(1); window.__s = C.bullets.filter(b => b.team === 'earth').pop();`); return J('__s ? Math.atan2(__s.vy, __s.vx) : null'); };
@@ -58,11 +58,11 @@ check('strength 0.6: 0.6 of the way', near(shot(0.6), 0.6 * lead, 1e-3), shot(0.
 g.run(`__mk(); __sees(); window.__a = __foe(500, 400, 0, 100); C.cockpit.input.fire = true; __tick(1); window.__s = C.bullets.filter(b => b.team === 'earth').pop();`);
 check('outside the 20 degree cone the shot is straight along the nose', near(J('Math.atan2(__s.vy, __s.vx)'), 0, 1e-6));
 g.run(`__mk(); __sees(); CAMP.flags.cockpitauto = false; window.__a = __foe(500, 0); __tick(2);`);
-check('switch off: no pick, no bracket', J('C.tgt') === '');
+check('switch off: no pick, no bracket', !J('C.cockpit.autoId') && J('campCockpitAutoUnit(C)') === null);
 
 console.log('E. the stick back; the Long Haul');
 g.run(`__mk(); __sees(); window.__a = __foe(500, 0); __tick(1); campCockpitGive(C, 'hand');`);
-check('giving the stick back lets go of the auto pick', J('C.tgt') === '');
+check('giving the stick back lets go of the auto pick', J('campCockpitAutoUnit(C)') === null);
 g.run(`__mk(); __sees(); window.__a = __foe(500, 0); campTgtHold(C, __a.id); __tick(1); campCockpitGive(C, 'hand');`);
 check('and not of his own', J('C.tgt === __a.id'));
 check('the Long Haul bridge sets strength 1 and the switch off for its call', (src => /K\.assist = 1; CAMP\.flags\.cockpitauto = false/.test(src))(g.run(`String(lhAimSync)`)));

@@ -72,7 +72,6 @@ function campCockpitGive(C, why) {
     if (u.hp > 0) { u.hp /= S.k; u.maxHp = (u.maxHp || u.hp * S.k) / S.k; } // back to the pilot's own hull by the same ratio
     u.run = null; u.mate = null; // its own flying starts fresh: the pairing is made again next tick
   }
-  if (S.autoId && C.tgt === S.autoId) C.tgt = ''; // the auto target's pick goes with the stick (his own stays)
   C.cockpit = null; C.flights = null; // (the flights are made again with it back in its squad)
   C.events.push({ type: 'cockpit', stage: 'give', id: S.id, why: why || 'hand' });
   return true;

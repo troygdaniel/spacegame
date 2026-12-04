@@ -40,27 +40,28 @@ function campCockpitAimPick(C, f, cone, hold) {
     list.push({ u, d, off });
   });
   if (!list.length) return null;
-  const picked = typeof campTgtNow === 'function' ? campTgtNow(C) : null;
+  const picked = (typeof campTgtNow === 'function' ? campTgtNow(C) : null) || (typeof campCockpitAutoUnit === 'function' ? campCockpitAutoUnit(C) : null);
   return list.find(e => picked && e.u === picked) || list.find(e => hold && e.u.id === hold) || list.sort((p, q) => p.d - q.d)[0];
 }
 
-// THE AUTO TARGET (card space-game-fighter-auto-target; Troy, 4 Dec 2026: "it just auto targets. i still need to press space to fire"): with no target of HIS held (C.tgt a [ ] pick or a click, C.fsel a friendly), the nearest hostile in CAMP.cockpit.autoRange
-// (a hostile inside autoCone of the nose first) becomes C.tgt, so the existing bracket and name show it. S.autoId remembers that the pick is ours: a C.tgt that is not S.autoId is his and is never touched. When ours dies or leaves the range
-// the next pick waits CAMP.cockpit.autoHold s (S.autoLost), so the bracket does not flicker between two ships. Off (the cockpitauto switch): our pick is let go and none is made.
+// THE AUTO TARGET (card space-game-fighter-auto-target; Troy, 4 Dec 2026: "it just auto targets. i still need to press space to fire"): with no target of HIS held (C.tgt a [ ] pick or a click, C.fsel a friendly), the nearest hostile in
+// CAMP.cockpit.autoRange (a hostile inside autoCone of the nose first) is the auto target, S.autoId. It is NOT C.tgt: the wing's orders, the missiles and the order line read C.tgt, and a pick the player never made must not send them anywhere.
+// The bracket and the name in the target corner read it through campCockpitAutoUnit (src/camptargetdraw.js, src/camptdisp.js); the gun's aim prefers it. When it dies or leaves the range the next pick waits CAMP.cockpit.autoHold s
+// (S.autoLost), so the bracket does not flicker between two ships. Off (the cockpitauto switch), or his own pick held: no auto target.
+function campCockpitAutoUnit(C) {
+  const S = C && C.cockpit, u = S && S.autoId && C.by ? C.by[S.autoId] : null;
+  return u && u.hp > 0 && !u.docked && typeof campTgtNow === 'function' && !campTgtNow(C) && !(typeof campFriNow === 'function' && campFriNow(C)) ? u : null;
+}
 function campCockpitAutoPick(C, f) {
   const S = C.cockpit, K = CAMP.cockpit, on = !!(CAMP.flags && CAMP.flags.cockpitauto), seen = typeof campSeen === 'function';
-  const mine = !!(S.autoId && C.tgt === S.autoId);
-  if (!on) { if (mine) C.tgt = ''; S.autoId = ''; return null; }
-  if (C.tgt && !mine) { S.autoId = ''; return null; }                          // his own pick wins
-  if (C.fsel) { S.autoId = ''; return null; }                                  // so does a friendly he picked
-  const range = +K.autoRange || 0, cone = campAimRad(K.autoCone), inR = u => u && u.hp > 0 && !u.docked && !(seen && !campSeen(C, u)) && campDist(f, u) - (u.r || 0) <= range;
-  if (mine) { const u = campTgtNow(C); if (inR(u)) return u; if (C.tgt === S.autoId) C.tgt = ''; S.autoId = ''; S.autoLost = C.t; }   // ours, and still there: kept (no flicker)
-  else if (S.autoId) { S.autoId = ''; S.autoLost = C.t; }                      // ours died (campTgtNow cleared it)
+  if (!on || campTgtNow(C) || (typeof campFriNow === 'function' && campFriNow(C))) { S.autoId = ''; return null; } // off, or his own pick wins
+  const range = +K.autoRange || 0, cone = campAimRad(K.autoCone), inR = u => u && u.hp > 0 && !u.docked && u.team === 'alien' && !(seen && !campSeen(C, u)) && campDist(f, u) - (u.r || 0) <= range;
+  if (S.autoId) { const u = C.by[S.autoId]; if (inR(u)) return u; S.autoId = ''; S.autoLost = C.t; } // ours, and still there: kept (no flicker)
   if (S.autoLost && C.t - S.autoLost < (+K.autoHold || 0) * 1000) return null;
   const list = campAliens(C).filter(inR).map(u => ({ u, d: campDist(f, u), front: Math.abs(campAimWrap(Math.atan2(u.y - f.y, u.x - f.x) - f.rot)) <= cone }));
   if (!list.length) return null;
   list.sort((p, q) => (p.front === q.front ? p.d - q.d : p.front ? -1 : 1));
-  C.tgt = list[0].u.id; C.fsel = ''; S.autoId = C.tgt; S.autoLost = 0;
+  S.autoId = list[0].u.id; S.autoLost = 0;
   return list[0].u;
 }
 

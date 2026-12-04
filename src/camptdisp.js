@@ -17,11 +17,13 @@ const campTdispName = u => {
   return campNavUnitName(u);
 };
 const campTdispWho = (C, t) => !t ? '' : t === C.carrier ? uiText('camp.tdisp.who.cruiser') : t === C.earth ? uiText('camp.tdisp.who.earth') : campTdispName(t); // who it is at: the cruiser, Earth or a ship by its name
+// what the target corner shows: the target held, else (a flown fighter, card space-game-fighter-auto-target) the auto target; the orders read campHeldNow alone
+const campTdispHeld = C => campHeldNow(C) || (typeof campCockpitAutoUnit === 'function' && campCockpitAutoUnit(C) ? { kind: 'hostile', id: campCockpitAutoUnit(C).id, name: campNavUnitName(campCockpitAutoUnit(C)), unit: campCockpitAutoUnit(C), post: null } : null);
 function campTdispSubject(C, P, now) { // the ONE target box (bottom right): a ship an order's list is on, else the one target held: an enemy ([ ] \\) or a friendly ship or outpost (O P), held: true (card space-game-keys2-panels)
   if (!C || !C.carrier) return null;
   const it = P && typeof campPickShown === 'function' ? campPickShown(P, C, now) : null, u = it && it.what === 'ship' && C.by ? C.by[it.id] : null;
   if (u && u.hp > 0) return { u, side: u.team === 'alien' ? 'hostile' : 'friend' };
-  const h = typeof campHeldNow === 'function' ? campHeldNow(C) : null; // the ONE target held: the enemy or the friendly (src/camptarget.js)
+  const h = typeof campHeldNow === 'function' ? campTdispHeld(C) : null; // the ONE target held: the enemy or the friendly (src/camptarget.js)
   if (!h) return null;
   if (h.post) return { u: null, post: h.post, side: 'friend', held: true };
   return h.unit && h.unit.hp > 0 && !h.unit.gone ? { u: h.unit, side: h.kind === 'hostile' ? 'hostile' : 'friend', held: true } : null;
@@ -39,7 +41,7 @@ function campTcornerKeys(which) { return (which === 'host' ? [campTcornerKeyCap(
 function campTcornerHold(C, P, now, which) { // one of the two target corners (card space-game-layout-targets): HOSTILES top right ('host', [ ]) or FRIENDLIES bottom right ('fri', O P); the one target is held in one of them
   const host = which === 'host';
   if (!C || !C.carrier) return { which, side: host ? 'hostile' : 'friend', keys: campTcornerKeys(which), titleKey: '', title: '', name: '', empty: true, held: false, subject: null };
-  const held = typeof campHeldNow === 'function' ? campHeldNow(C) : null, mine = held && (held.kind === 'hostile') === host ? held : null; // the target held, when it is on this side
+  const held = typeof campHeldNow === 'function' ? campTdispHeld(C) : null, mine = held && (held.kind === 'hostile') === host ? held : null; // the target held, when it is on this side
   const sub = campTdispSubject(C, P, now), here = sub && (sub.side === 'hostile') === host ? sub : null; // what the details show: the target held on this side, or the ship an order's list is on
   const n = host ? (typeof campTgtList === 'function' ? campTgtList(C).length : 0) : (typeof campFriList === 'function' ? campFriList(C).length : 0);
   const empty = !n && !mine; // nothing here to pick: no hostile alive, or no ship you protect and no place held (a map-clicked outpost or planet is a friendly held)
