@@ -14,7 +14,7 @@ bin/preview publish --card <card-id> --note "what to try"
 
 ## For Troy
 
-Open `http://127.0.0.1:8820/`. The first lane is `main` (what you play now); each other lane has its agent, card, the head's short hash and subject, and the minutes since its last commit. A click opens that lane's game in the lab (`?lab=1&preview=1`). While the page is open it asks the lane every 2 s for its version and, when the agent publishes something new, shows a thin strip "new version: reloading" for a second and reloads; the address stays, so the lab stays a lab. Your lab settings live in the browser's own storage for `127.0.0.1:8820` (shared by the lanes, separate from your game on its own address), so a reload keeps them. Only pages with `?preview=1` in a lane path poll; nothing else does.
+Open `http://127.0.0.1:8820/`. The first lane is `main` (what you play now); each other lane has its agent, card, the head's short hash and subject, and the minutes since its last commit. A click opens that lane's game in the lab (`?lab=1&preview=1`). While the page is open it asks the lane every 2 s for its version. Only a NEW COMMIT counts (the lane's head): an agent editing a test, a doc or an uncommitted file never moves the page. When a new commit arrives and you are out of a flight, a thin strip "new version: reloading" shows for a second and the page reloads; the address stays, so the lab stays a lab. **While you fly it never restarts:** a pill "New version ready: click to reload" waits at the top right, and the page loads the new version when you click it or when the flight is over. Your lab settings live in the browser's own storage for `127.0.0.1:8820` (shared by the lanes, separate from your game on its own address), so a reload keeps them. Only pages with `?preview=1` in a lane path poll; nothing else does.
 
 ## "Save my numbers"
 
@@ -22,7 +22,7 @@ After tuning in the lab: `bin/lab defaults` reads the rows that differ from thei
 
 ## Where things live and the rules
 
-- `tools/preview-server.mjs` the lane server (`node tools/preview-server.mjs [--port 8820]`), 127.0.0.1 only, GET and HEAD only, the Host header must be 127.0.0.1 or localhost. `GET /preview/version/<lane>` answers `{head, mtime}`.
+- `tools/preview-server.mjs` the lane server (`node tools/preview-server.mjs [--port 8820]`), 127.0.0.1 only, GET and HEAD only, the Host header must be 127.0.0.1 or localhost. `GET /preview/version/<lane>` answers `{head, mtime}` (the head decides; the mtime, of src, content and index.html only, is for people).
 - `tools/preview-publish.mjs` and `bin/preview` the publishing; `src/camppreview.js` the page's poll; `tools/lab-defaults.mjs` and `bin/lab` the defaults.
 - The registry is ONE file outside the repo: `$PREVIEW_DIR` or `~/dev/spacegame-night/preview/lanes.json` (`{name: {path, card, agent, note}}`), read at every request, replaced whole (never half-written).
 - A lane's path must be a git worktree of the game (the same common git dir as the main checkout) and a name must be letters, digits, `_` or `-`; `main` cannot be replaced. The server serves only files under that path, never `..`, a dotfile, `.git` or `node_modules`, only html, js, css, json, images, audio and fonts, and never a link that leads out of the lane. No key and no environment variable is read or sent.
