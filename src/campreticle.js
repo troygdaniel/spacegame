@@ -8,7 +8,7 @@
 //   campReticleGroups(items, merge)            PURE: items { x, y, side, a, px } (screen px) -> boxes { x, y, w, h, n, side, a } where same-side items within `merge` of a box's middle are one box
 //   campReticleCorners(x, y, w, h, k)          PURE: the eight short lines (x0, y0, x1, y1) of the four corner brackets of a w by h box about x, y, each k of the side long
 //   campReticleSync(scene)                     once a frame, after the far marks: draws them (kept in scene.hud.ret: a scene that starts again has its own)
-const CAMPRETICLE = { floor: 18, pad: 6, merge: 30, width: 1.6, corner: 0.32, alpha: 0.9, ring: 0.6, font: 11, count: 14, edge: 12, keep: 40, bodyGone: 64, under: 14, fade: 4, depth: 59,
+const CAMPRETICLE = { floor: 18, pad: 6, merge: 30, width: 1.6, corner: 0.32, alpha: 0.9, ring: 0.6, font: 11, count: 14, edge: 12, keep: 40, bodyGone: 64, under: 14, fade: 4, depth: 59, foeDim: 0.4, foeWidth: 1,
   color: { goal: 0xffd37a, place: 0x9fbdd1, ring: 0x9fd8d0, friend: 0x6fd6ff}, text: { goal: '#ffd37a', place: '#b9c8de', friend: '#9fe9ff', foe: '#ff9ec0' } }; // px, but corner (a share of the side), alpha; floor: the box's least side; pad: past the ship; merge: how near ships on the screen are one box; bodyGone: a world's size on the screen past which it needs no box; count: the count's distance from the corner
 const campReticleOn = () => typeof campFlag === 'function' ? campFlag('reticles') : false;
 function campReticleUnder() { const T = typeof CAMP === 'object' && CAMP && CAMP.reticle ? CAMP.reticle : CAMPRETICLE, u = Number(T.under), f = Number(T.fade); return { under: u >= 0 ? u : CAMPRETICLE.under, fade: f > 0 ? f : CAMPRETICLE.fade }; } // the table's numbers (the N row sets under), with this file's own as the fallback
@@ -38,7 +38,7 @@ function campReticleSync(scene) {
   const sx = x => (x - camzoomSX(cam) - W / 2) * z + W / 2, sy = y => (y - camzoomSY(cam) - H / 2) * z + H / 2;
   const x0 = typeof fillX0 === 'function' ? fillX0() : 0, x1 = typeof fillX1 === 'function' ? fillX1() : W, y0 = typeof fillY0 === 'function' ? fillY0() : 0, y1 = typeof fillY1 === 'function' ? fillY1() : H;
   const inside = (x, y) => x >= x0 + K.edge && x <= x1 - K.edge && y >= y0 + K.edge && y <= y1 - K.keep;
-  const box = (b, col, a) => { g.lineStyle(K.width, col, a); campReticleCorners(b.x, b.y, b.w, b.h, K.corner).forEach(l => { g.beginPath(); g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); g.strokePath(); }); };
+  const box = (b, col, a, wd) => { g.lineStyle(wd || K.width, col, a); campReticleCorners(b.x, b.y, b.w, b.h, K.corner).forEach(l => { g.beginPath(); g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); g.strokePath(); }); };
   const label = (txt, color, x, y, ox, oy, a) => {
     let t = V.t[n]; if (!t) t = V.t[n] = scene.add.text(0, 0, '', { fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif', fontSize: K.font + 'px', fontStyle: '600', color: '#ffffff', stroke: '#02060d', strokeThickness: 3 }).setScrollFactor(0).setDepth(K.depth + 1);
     t.setColor(color); if (t.text !== txt) t.setText(txt); t.setOrigin(ox, oy).setPosition(x, y).setAlpha(a).setVisible(true); n++;
@@ -46,17 +46,19 @@ function campReticleSync(scene) {
   // the ships: one box for the ones of a side that stand together
   const side = typeof slookSideOf === 'function' ? u => slookSideOf(C, u) : u => (u.team === 'earth' ? 'friend' : 'foe'), col = typeof slookColor === 'function' && typeof slookInt === 'function' ? sd => slookInt(slookColor(sd)) : () => 0xffffff;
   const own = typeof SLOOK === 'object' && SLOOK.C ? parseInt(String(SLOOK.C.friendHi).replace('#', ''), 16) : K.color.friend, items = [];
+  const sel0 = typeof campSelUnits === 'function' ? campSelUnits(C) : null, pick = (sel0 && sel0.hostile) || (typeof campCockpitAutoUnit === 'function' ? campCockpitAutoUnit(C) : null);
   (C.ships || []).forEach(u => {
     if (!(u.hp > 0) || u.docked || u.kind === 'torpedo' || u.kind === 'tower') return;
     const len = typeof campShipMarkHull === 'function' ? campShipMarkHull(u) : 0; if (!(len > 0)) return;
     const px = len * z, a = campReticleAlpha(px); if (a <= 0.01) return;
     const X = sx(u.x), Y = sy(u.y); if (!inside(X, Y)) return;
-    items.push({ x: X, y: Y, side: u === C.carrier ? 'own' : side(u), a, px, c: u === C.carrier ? own : col(side(u)) });
+    const sd = u === C.carrier ? 'own' : side(u), hostile = u.team === 'alien', sel = hostile && u === pick; // card space-game-fighter-auto-target-2: ONE red box, on the selected hostile (his pick, else the auto target); every other hostile's box is thin and dim
+    items.push({ x: X, y: Y, side: sel ? 'foesel' : sd, a, px, c: u === C.carrier ? own : col(sd) });
   });
   const colOf = {}; items.forEach(it => { colOf[it.side] = it.c; });
   campReticleGroups(items, K.merge).forEach(b => {
-    box(b, colOf[b.side] || K.color.friend, K.alpha * b.a);
-    if (b.n > 1) label(String(b.n), b.side === 'foe' ? K.text.foe : K.text.friend, b.x + b.w / 2 + 2, b.y - b.h / 2 - 2, 0, 1, b.a);
+    if (b.side === 'foe' || b.side === 'alien') box(b, colOf[b.side] || K.color.friend, K.alpha * b.a * K.foeDim, K.foeWidth); else box(b, colOf[b.side] || K.color.friend, K.alpha * b.a);
+    if (b.n > 1) label(String(b.n), b.side === 'foe' || b.side === 'alien' ? K.text.foe : K.text.friend, b.x + b.w / 2 + 2, b.y - b.h / 2 - 2, 0, 1, b.a);
   });
   // the goal, and the stations and worlds that are small on the screen
   const goal = typeof campNavGoal === 'function' ? campNavGoal(C) : null, pl = typeof campPlaces === 'function' ? campPlaces(C.level) : {}, gid = goal && goal.kind === 'place' ? goal.id : null, drawn = [];
