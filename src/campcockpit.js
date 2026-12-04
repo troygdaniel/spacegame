@@ -72,6 +72,7 @@ function campCockpitGive(C, why) {
     if (u.hp > 0) { u.hp /= S.k; u.maxHp = (u.maxHp || u.hp * S.k) / S.k; } // back to the pilot's own hull by the same ratio
     u.run = null; u.mate = null; // its own flying starts fresh: the pairing is made again next tick
   }
+  if (S.autoId && C.tgt === S.autoId) C.tgt = ''; // the auto target's pick goes with the stick (his own stays)
   C.cockpit = null; C.flights = null; // (the flights are made again with it back in its squad)
   C.events.push({ type: 'cockpit', stage: 'give', id: S.id, why: why || 'hand' });
   return true;
@@ -106,7 +107,7 @@ function campCockpitStep(C, dt) {
     const F = CAMP.fighter, helped = !!(A && A.steer);
     const gap = (F.delay[0] + F.delay[1]) / 2 / Math.max(0.1, +K.rateK || 1);
     S.nextShot = Math.max(S.nextShot + gap, C.t); // on a schedule of one gap, so the rate does not depend on the tick (never a burst after a pause: not before now)
-    campBullet(C, u, helped ? A.rot : u.rot, F.bullet * C.shot, F.damage * (u.str || 1) * (+K.damageK || 1) * (helped ? (+K.aimK || 1) : 1), CAMP_COCKPIT_LIFE, 'earth', 14);
+    campBullet(C, u, helped ? A.shot : u.rot, F.bullet * C.shot, F.damage * (u.str || 1) * (+K.damageK || 1) * (helped ? (+K.aimK || 1) : 1), CAMP_COCKPIT_LIFE, 'earth', 14);
     C.events.push({ type: 'wingshot', x: u.x, y: u.y, kind: u.kind, id: u.id });
   }
 }

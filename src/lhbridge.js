@@ -68,7 +68,7 @@ function lhBridge(scene, now) {
 function lhAimSync(scene, ship, off, now) {
   const S = lhBridge(scene, now); if (!S) return false;
   const C = S.C;
-  if (off || scene.dead) C.cockpit.aim = null; else { const K = CAMP.cockpit, was = K.aimCone; K.aimCone = lhAimCone(lhAimTier()); try { campCockpitAim(C); } finally { K.aimCone = was; } } // the part's cone for this one call (LHAIM)
+  if (off || scene.dead) C.cockpit.aim = null; else { const K = CAMP.cockpit, was = K.aimCone, wasA = K.assist, wasF = CAMP.flags.cockpitauto; K.aimCone = lhAimCone(lhAimTier()); K.assist = 1; CAMP.flags.cockpitauto = false; try { campCockpitAim(C); } finally { K.aimCone = was; K.assist = wasA; CAMP.flags.cockpitauto = wasF; } } // the part's cone for this one call (LHAIM)
   const A = C.cockpit.aim; scene.aimTarget = A ? S.view.sp[A.id] || null : null;
   if (A && typeof G !== 'undefined' && G.aimOff) A.steer = false; // R: the help is off, the ring still shows the lead
   if (typeof campCockpitAimSync === 'function') campCockpitAimSync(S.view);
