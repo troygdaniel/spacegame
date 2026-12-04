@@ -49,7 +49,6 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.boostspeed | Boost top speed |
 | camp.ui.tune.row.startview | Start zoom |
 | camp.ui.tune.row.strafeside | Strafe thrust |
-| camp.ui.tune.row.reversethrust | Reverse thrust |
 | camp.ui.tune.feel.line | Top speed {speed} px/s · Thrust {accel} · Turn {turn} rad/s · Boost {boost} px/s · Start zoom {zoom} |
 | camp.ui.tune.live | Live sliders |
 | camp.ui.tune.live.note | fly while you tune |
@@ -129,6 +128,7 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.headsize | Heading pointer size |
 | camp.ui.tune.row.shieldring | Shield ring (0 off, 1 on hit, 2 always) |
 | camp.ui.tune.row.aimspeed | Aimed shot speed (x) |
+| camp.ui.tune.row.brakestrength | Brake strength |
 | camp.ui.tune.row.reticleunder | Reticle shows under (px) |
 | camp.ui.tune.row.e1isme | E 1 is me |
 | camp.ui.tune.row.rival | The rival ship |

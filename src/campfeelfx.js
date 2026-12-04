@@ -79,8 +79,9 @@ function campFxEmitPuffs(F, u, inp, dw, t, dt, z, sk, noSmoke, noBrake) { // noS
   }
   const brake = !noBrake && inp && inp.brake && sp > K.brakeMin ? campFxClamp((sp - K.brakeMin) / (K.brakeFull - K.brakeMin), 0, 1) : 0;
   if (brake > 0 && K.scale > 0 && t >= (F.brakeAt || 0)) { // two jets forward, one off each side of the nose, against the way it is going
-    F.brakeAt = t + K.every; const r0 = Math.max((F.pl > 0 ? F.pl : dw) * K.size0 * K.scale, flo), px = -s, py = c;
-    [-1, 1].forEach(sd => { campFxPush(F.puffs, K.cap, { x: u.x + c * dw * K.nose + px * sd * dw * K.side, y: u.y + s * dw * K.nose + py * sd * dw * K.side, vx: (u.vx || 0) + c * K.brakeJet, vy: (u.vy || 0) + s * K.brakeJet, t0: t, r0, life: K.life, a: K.a, color: K.color, grow: K.grow }); n++; });
+    // (card space-game-down-arrow-brake: the jets are on the side the drift comes from and blow against it, forward, backward or sideways: d is the unit vector of the drift; going forward it is the nose, as before)
+    F.brakeAt = t + K.every; const r0 = Math.max((F.pl > 0 ? F.pl : dw) * K.size0 * K.scale, flo), dx = (u.vx || 0) / sp, dy = (u.vy || 0) / sp, px = -dy, py = dx;
+    [-1, 1].forEach(sd => { campFxPush(F.puffs, K.cap, { x: u.x + dx * dw * K.nose + px * sd * dw * K.side, y: u.y + dy * dw * K.nose + py * sd * dw * K.side, vx: (u.vx || 0) + dx * K.brakeJet, vy: (u.vy || 0) + dy * K.brakeJet, t0: t, r0, life: K.life, a: K.a, color: K.color, grow: K.grow }); n++; });
   }
   const frac = u.maxHp > 0 ? u.hp / u.maxHp : 1;
   if (!noSmoke && frac < S.hull && frac > 0) { // the smoke of a hurt ship, from an engine
