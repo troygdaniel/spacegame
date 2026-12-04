@@ -121,6 +121,23 @@ console.log('D. the shot');
   check('the cruiser\'s turrets are not the auto-target\'s: campLead (the turrets\') is the function it was and the cruiser\'s shot speed is still read there', J(`campLead.toString().indexOf('pdSpeed') > 0`) === true);
 }
 
+console.log('D2. the wide cone and the turrets\' shot speed (card space-game-fighter-turret-aim; Troy, 4 Dec 2026: "i want the SPEED AND CONNECTION to be like the cruiser")');
+{
+  g.run(`__mk(); __sees(); CAMP.cockpit.aimCone = 90; window.__a = __foe(Math.cos(80 * Math.PI / 180) * 600, Math.sin(80 * Math.PI / 180) * 600, 0, 0); C.cockpit.input.fire = true; __tick(1);`);
+  const w = J('(() => { const b = __shots()[0], L = campCockpitLead(C, __f, __a, true); return b && { rot: b.rot, lead: L.rot, sp: Math.hypot(b.vx, b.vy), shot: C.shot }; })()');
+  check('a target 80 degrees off the nose gets a lead shot with the cone 90 (the shot leaves along the lead, 80 degrees round)', w && near(w.rot, w.lead, 0.03) && w.rot > 1.2, JSON.stringify(w));
+  check('a helped shot flies at the cruiser turrets\' speed (CAMP.carrier.pdSpeed 800 times aimSpeed 1), not the plain 700', w && J('CAMP.carrier.pdSpeed') === 800 && J('CAMP.fighter.bullet') === 700 && near(w.sp / w.shot, 800, 1), JSON.stringify(w));
+  g.run(`__mk(); __sees(); CAMP.cockpit.aimCone = 20; window.__a = __foe(Math.cos(80 * Math.PI / 180) * 600, Math.sin(80 * Math.PI / 180) * 600, 0, 0); C.cockpit.input.fire = true; __tick(1);`);
+  const p = J('(() => { const b = __shots()[0]; return b && { rot: b.rot, sp: Math.hypot(b.vx, b.vy), shot: C.shot }; })()');
+  check('outside a narrow cone (20) the same target gets the plain shot: straight along the nose, at the plain 700', p && near(p.rot, 0, 1e-6) && near(p.sp / p.shot, 700, 1), JSON.stringify(p));
+  g.run(`__mk(); __sees(); CAMP.cockpit.aimSpeed = 0.5; window.__a = __foe(300, 0, 0, 50); C.cockpit.input.fire = true; __tick(1);`);
+  const v5 = J('(() => { const b = __shots()[0]; return b && Math.hypot(b.vx, b.vy) / C.shot; })()');
+  check('the row Aimed shot speed scales it: 0.5 is 400 px/s; 0 is the plain 700 (a slower shot also reaches less far: the target is at 300 px; got ' + v5, near(J('(() => { const b = __shots()[0]; return Math.hypot(b.vx, b.vy) / C.shot; })()'), 400, 1) && (g.run(`CAMP.cockpit.aimSpeed = 0; __mk(); __sees(); window.__a = __foe(300, 0, 0, 50); C.cockpit.input.fire = true; __tick(1);`), near(J('(() => { const b = __shots()[0]; return Math.hypot(b.vx, b.vy) / C.shot; })()'), 700, 1)));
+  const rs = J('campTuneRow("aimspeed")');
+  check('the N panel has the row: cockpit group, CAMP.cockpit.aimSpeed, 0 to 2, the words Aimed shot speed (x)', rs && rs.group === 'cockpit' && rs.path === 'cockpit.aimSpeed' && rs.min === 0 && rs.max === 2 && J(`uiText('camp.ui.tune.row.aimspeed')`) === 'Aimed shot speed (x)', JSON.stringify(rs));
+  g.run('__reset(); CAMP.cockpit.aimSpeed = 1;');
+}
+
 console.log('E. a run: the help lands shots a human\'s aim misses');
 {
   // damage dealt with aimK 1 (so it counts hits, not the price); the hostile is parked or on a line, and takes no part in the fight but the shots
