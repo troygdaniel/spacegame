@@ -1,0 +1,13 @@
+#!/usr/bin/env node
+// bin/preview: publish finished work to the PREVIEW LANE (card space-game-preview-lane; docs/PREVIEW.md). Troy tries it on http://127.0.0.1:8820/ before the gate.
+//   preview publish [--card ID] [--note TEXT] [--name LANE]   run inside your worktree after a commit: syntax check, fresh content, then it registers the lane and prints the URL
+//   preview list                                              the lanes and their heads              preview remove NAME      take a lane off
+import { publish, list, remove, PREVIEW_PORT } from '../tools/preview-publish.mjs';
+const [cmd, ...a] = process.argv.slice(2), opt = n => { const i = a.indexOf('--' + n); return i >= 0 ? a[i + 1] : undefined; };
+if (cmd === 'publish') {
+  const r = publish({ card: opt('card'), note: opt('note'), name: opt('name') });
+  if (!r.ok) { console.error('preview: NOT published: ' + r.problems.join('; ')); process.exit(1); }
+  console.log('published lane "' + r.name + '" at ' + r.head + ' (' + r.files + ' changed files checked' + (r.content === 'built' ? '; content.generated.js was stale, rebuilt (commit it)' : '') + ')\n' + r.url + '\n(the lane server: node tools/preview-server.mjs, port ' + PREVIEW_PORT + ')');
+} else if (cmd === 'list') { const r = list(); r.lanes.forEach(l => console.log(l.name.padEnd(14) + (l.head || '').padEnd(10) + (l.agent || '').padEnd(10) + (l.card || '').padEnd(32) + l.path)); Object.keys(r.bad).forEach(n => console.log('(left out: ' + n + ': ' + r.bad[n] + ')')); }
+else if (cmd === 'remove' && a[0]) console.log(remove(a[0]) ? 'removed ' + a[0] : 'no lane ' + a[0]);
+else console.log('preview publish [--card ID] [--note TEXT] [--name LANE] | list | remove NAME');
