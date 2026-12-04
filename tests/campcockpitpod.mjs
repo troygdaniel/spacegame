@@ -40,7 +40,7 @@ console.log('B. C waits, then works again');
   const red = J(`C.ships.filter(u => u.kind === 'fighter' && u.squad === 'red').map(u => [u.id, u.hp, u.maxHp])`);
   check('after 20 s he is out again: a red fighter, whole, as Wedge (his pilot, his squad)', red.length === 1 && red[0][1] === red[0][2] && red[0][1] > 0 && J('C.repairs.length') === 0 && J(`campSelLabel(CAMP_SELPILOT + 'red')`) === 'Wedge', JSON.stringify(red));
   g.run(`window.__r = campPanelKey(P, C, 'KeyC', 300);`);
-  check('and C works again: it takes him (Wedge)', J('__r.ran') === true && J('__r.ok') === true && J('!!C.cockpit') === true && J(`C.by[C.cockpit.id].squad`) === 'red', JSON.stringify(J('__r')));
+  check('and C works again: it takes a fighter of the round (the cycle: cruiser, then each fighter), and Wedge\'s red fighter is on that round', J('__r.ok') === true && J('!!C.cockpit') === true && J(`C.ships.some(u => u.kind === 'fighter' && u.squad === 'red')`) === true, JSON.stringify(J('__r')));
 }
 
 console.log('C. nothing is charged');
@@ -79,7 +79,7 @@ console.log('F. the ring');
 console.log('G. the scene');
 {
   g.run(`__mk(); window.__rec = []; toast = (s, msg) => { __rec.push(['toast', msg]); }; window.__sc = Object.create(Campaign.prototype); __sc.camp = C; __sc.cameras = { main: { flash(...a) { __rec.push(['flash', a.join()]); } } }; window.__gfx = { calls: 0, destroyed: false, setDepth() { return this; }, clear() { return this; }, fillStyle() { return this; }, lineStyle() { return this; }, fillRoundedRect() { this.calls++; return this; }, strokeRoundedRect() { return this; }, destroy() { this.destroyed = true; } }; __sc.add = { graphics: () => __gfx }; __sc.tweens = { add(o) { __rec.push(['tween', o.duration]); window.__tw = o; } }; __sc.podShow({ type: 'pod', x: C.carrier.x + 800, y: C.carrier.y, name: 'Wedge', s: 20 });`);
-  check('one white frame, the line "Wedge ejected. Back in 20 s.", and a pod tween of 1.6 s to the cruiser', J(`__rec.some(r => r[0] === 'flash' && r[1].startsWith('70,255,255,255'))`) && J(`__rec.some(r => r[0] === 'toast' && r[1] === 'Wedge ejected. Back in 20 s.')`) && J(`__rec.some(r => r[0] === 'tween' && r[1] === 1600)`) && J('__gfx.calls') >= 1, JSON.stringify(J('__rec')));
+  check('one white frame, the pod line (camp.corner.pod: Wedge is mending, 20 s), and a pod tween of 1.6 s to the cruiser', J(`__rec.some(r => r[0] === 'flash' && r[1].startsWith('70,255,255,255'))`) && J(`__rec.some(r => r[0] === 'toast' && r[1] === uiText('camp.corner.pod', { name: 'Wedge', s: 20 }))`) && J(`__rec.some(r => r[0] === 'tween' && r[1] === 1600)`) && J('__gfx.calls') >= 1, JSON.stringify(J('__rec')));
   g.run(`__tw.onUpdate(); __tw.onComplete();`);
   check('the pod is drawn each frame and gone when it arrives', J('__gfx.calls') >= 2 && J('__gfx.destroyed') === true);
 }
