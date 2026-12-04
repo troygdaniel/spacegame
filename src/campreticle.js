@@ -1,17 +1,18 @@
 // ---------- Reticle boxes: zoomed out in a fight, the things that matter wear a box you can find (card space-game-reticle-boxes; Troy, 3 Dec 2026, playing the true-scale build: zoomed out "its hard to see things") ----------
 // The ships are at their true size, so a fight seen from far out is specks among the stars. The quiet chevron of campshipmark.js (6 px) says where a ship is; this says WHAT and how many: four corner brackets round it, in the colour of its side,
-// a floor size on the screen so it is never a speck (CAMPRETICLE.floor) and the bigger the ship is on the screen the fainter its box (full under CAMPRETICLE.full px, gone by CAMPRETICLE.gone). Ships of one side that stand close
+// a floor size on the screen so it is never a speck (CAMPRETICLE.floor) and a ship has its box only while it is SMALL on the screen: full under CAMP.reticle.under - fade px, fading out to nothing at CAMP.reticle.under (14; card space-game-reticles-only-when-tiny: at readable sizes a box is clutter; the N row 'Reticle shows under (px)'). The size is the ship's live length x the zoom. Ships of one side that stand close
 // on the screen (CAMPRETICLE.merge px) share ONE box that holds them all, with their count in the corner. The goal (amber), a station or a world (grey-blue) that is small on the screen, and the fight ring (the quiet zone's edge) have theirs.
 // Drawing only: nothing here is read by the sim; it is one Graphics and a few texts on the HUD's layer, once a frame. One switch, the N panel's row (CAMP.flags.reticles, on).
-//   campReticleAlpha(px)                       PURE: 0..1 for a ship px long on the screen: 1 at full or under, 0 at gone or over
+//   campReticleAlpha(px)                       PURE: 0..1 for a ship px long on the screen: 1 at (under - fade) or less, 0 at under (CAMP.reticle) or more
 //   campReticleSize(px)                        PURE: the side of a ship's box on the screen: its length and a pad, never under the floor
 //   campReticleGroups(items, merge)            PURE: items { x, y, side, a, px } (screen px) -> boxes { x, y, w, h, n, side, a } where same-side items within `merge` of a box's middle are one box
 //   campReticleCorners(x, y, w, h, k)          PURE: the eight short lines (x0, y0, x1, y1) of the four corner brackets of a w by h box about x, y, each k of the side long
 //   campReticleSync(scene)                     once a frame, after the far marks: draws them (kept in scene.hud.ret: a scene that starts again has its own)
-const CAMPRETICLE = { floor: 18, pad: 6, full: 10, gone: 56, merge: 30, width: 1.6, corner: 0.32, alpha: 0.9, ring: 0.6, font: 11, count: 14, edge: 12, keep: 40, bodyGone: 64, depth: 59,
+const CAMPRETICLE = { floor: 18, pad: 6, merge: 30, width: 1.6, corner: 0.32, alpha: 0.9, ring: 0.6, font: 11, count: 14, edge: 12, keep: 40, bodyGone: 64, under: 14, fade: 4, depth: 59,
   color: { goal: 0xffd37a, place: 0x9fbdd1, ring: 0x9fd8d0, friend: 0x6fd6ff}, text: { goal: '#ffd37a', place: '#b9c8de', friend: '#9fe9ff', foe: '#ff9ec0' } }; // px, but corner (a share of the side), alpha; floor: the box's least side; pad: past the ship; merge: how near ships on the screen are one box; bodyGone: a world's size on the screen past which it needs no box; count: the count's distance from the corner
 const campReticleOn = () => typeof campFlag === 'function' ? campFlag('reticles') : false;
-function campReticleAlpha(px) { const K = CAMPRETICLE; if (!(px > 0)) return 1; return Math.max(0, Math.min(1, (K.gone - px) / (K.gone - K.full))); }
+function campReticleUnder() { const T = typeof CAMP === 'object' && CAMP && CAMP.reticle ? CAMP.reticle : CAMPRETICLE, u = Number(T.under), f = Number(T.fade); return { under: u >= 0 ? u : CAMPRETICLE.under, fade: f > 0 ? f : CAMPRETICLE.fade }; } // the table's numbers (the N row sets under), with this file's own as the fallback
+function campReticleAlpha(px) { const T = campReticleUnder(); if (!(T.under > 0)) return 0; const full = Math.max(0, T.under - T.fade); if (!(px > full)) return 1; return Math.max(0, Math.min(1, (T.under - px) / (T.under - full))); } // under 0: no ship box at all
 function campReticleSize(px) { const K = CAMPRETICLE; return Math.max(K.floor, (px > 0 ? px : 0) + 2 * K.pad); }
 function campReticleGroups(items, merge) {
   const out = [], m = merge > 0 ? merge : 0;

@@ -19,7 +19,7 @@
 
 const CAMPSIZE = {
   was: { fighter: 22, escort: 27.5, cruiser: 32, enemy: 1, all: 1 },       // the sizes of 2 Dec 2026: the tables' own numbers, what every share is taken from
-  live: { fighter: 50, escort: 66, cruiser: 90, enemy: 1.5, all: 1 },  // the sizes now, and (the N panel's default of each row) the third cut of Troy, 4 Dec 2026 (the second cut was 40, 60, 80: "mine, fighters .. in regular view. needs to increase to be as big (if not bigger) than enemy ships"; the enemies stay at their 1.5, and a fighter is at least 1.25 times the longest fighter-class enemy: tests/campsizes.mjs); the reset row puts these back; tools/apply-tuning.mjs rewrites this line when he settles his numbers
+  live: { fighter: 50, escort: 76, cruiser: 92, enemy: 0.75, all: 1 }, // sizes under live tuning, 3 Dec: the fifth cut, what Troy plays ("whatever the settings are now, it feels pretty good": his saved rows 100, 151, 185 with ALL SHIPS 0.5, worked out with ALL SHIPS back at 1; the enemies 1.5 x 0.5; it was 50, 66, 90 and 1.5);  // the sizes now, and (the N panel's default of each row) the third cut of Troy, 4 Dec 2026 (the second cut was 40, 60, 80: "mine, fighters .. in regular view. needs to increase to be as big (if not bigger) than enemy ships"; the enemies stay at their 1.5, and a fighter is at least 1.25 times the longest fighter-class enemy: tests/campsizes.mjs); the reset row puts these back; tools/apply-tuning.mjs rewrites this line when he settles his numbers
   min: { fighter: 18, escort: 22, cruiser: 30, enemy: 0.5, all: 0.5 },
   max: { fighter: 100, escort: 150, cruiser: 200, enemy: 3, all: 2 },
   step: 5,                                               // the N panel's step for each length, px (the ALL SHIPS row's is 0.1: about 10 percent)
@@ -69,7 +69,7 @@ function campSizeApply() {
 function campSizeSet(which, v) {
   if (!(which in CAMPSIZE.live)) return null;
   const n = Number(v); if (!isFinite(n)) return CAMPSIZE.live[which];
-  CAMPSIZE.live[which] = Math.max(CAMPSIZE.min[which], Math.min(CAMPSIZE.max[which], Math.round(n * 100) / 100));
+  CAMPSIZE.live[which] = Math.max(CAMPSIZE.min[which], Math.min(CAMPSIZE.max[which], Math.round(n * 1000) / 1000));
   campSizeApply();
   return CAMPSIZE.live[which];
 }
