@@ -312,7 +312,7 @@ const CONTROLS = [
     { k: ['C'], t: 'Show the controls panel again' }
   ] },
   { id: 'campaign', title: 'CAMPAIGN', scene: 'Campaign', rows: [ // the Campaign's H page (src/campkeys.js) is these rows under their sub headings, the debug keys after them; the LISTS group after it is made from CAMP_PANELS above, the codes of these from CAMP_KEYS. A line is the caps and at most 36 characters (Settings fits four columns). tests/controlshelp.mjs fails when a key the Campaign binds is not here
-    { k: ['Arrows'], t: 'Thrust, brake, turn; A D slide', sub: 'FLY AND FIRE' }, // card space-game-strafe-and-reverse: the back arrow brakes while the ship moves forward and, held once stopped, backs up; A and D slide sideways (src/campstrafe.js). One row, with the two keys in its words: the H page and the Settings tab have no room for another line or a wider key column (tests/controlshelp.mjs reads A and D as named by this row)
+    { k: ['Arrows'], t: 'Thrust, Down stops, turn; A D slide', sub: 'FLY AND FIRE' }, // card space-game-strafe-and-reverse: the back arrow brakes while the ship moves forward and, held once stopped, backs up; A and D slide sideways (src/campstrafe.js). One row, with the two keys in its words: the H page and the Settings tab have no room for another line or a wider key column (tests/controlshelp.mjs reads A and D as named by this row)
     { k: ['Space'], t: 'Hold: turrets fire at ships in reach', sub: 'FLY AND FIRE' },
     { k: [CAMP_KEYS.boost.k], t: 'Hold with thrust: boost', sub: 'FLY AND FIRE' }, // card space-game-cruiser-boost-flames: above the top speed while the store lasts
     { k: [CAMP_KEYS.missile.k], t: 'Missile at the target', sub: 'FLY AND FIRE' }, // (read from the table: card space-game-missile-key-z)
