@@ -108,7 +108,7 @@ function campMissionDigits(level, i) {
   return (CAMP_MISSION_DIGITS[key] = out);
 }
 // the order a list just gave, remembered for Q (a row that is an order: not a pick of who or of a friend; item: the candidate it was given at)
-function campPanelKey(P, C, code, now, shift) {
+function campPanelKey(P, C, code, now) {
   const res = { used: false, ran: false, ok: false, say: '', row: '', tgt: '', fleet: false, open: campPanelOpen(P) }; // fleet: an order of the left hand or a pick of the target (a label for the tests and the radio; nothing slows the battle for it: card space-game-no-command-slowdown)
   if (typeof now === 'number' && campPanelOpen(P)) P.touch = now; // a key in an open list is a touch: the fade starts again (campPanelFade)
   const pk = code ? CAMP_PANELS.panels.find(p => p.code && p.code === code) : null;
@@ -188,8 +188,8 @@ function campPanelKey(P, C, code, now, shift) {
   }
   if (campKeyIs('cockpit', code) && typeof campCockpitOn === 'function' && campCockpitOn()) { // C: take the stick of a pilot's fighter, or hand it back (card space-game-fly-fighter-l1; with the switch off this key is no key)
     res.used = true; if (!C || campPanelHeld(P, now) || campPanelOwnsArrows(P)) return res; // (a list that has the arrows has the keys: C waits until it is shut)
-    let r = null, say = ''; if (!campCockpitCycle(C, shift ? -1 : 1)) r = campCockpitPodWait(C) > 0 ? { ok: false, say: uiText('camp.corner.podwait', { s: campCockpitPodWait(C) }) } : campNo('nopilot'); else if (typeof campFlag === 'function' && !campFlag('ctlbanner')) { const f = campCockpitFlown(C); say = f ? uiText('camp.corner.flying', { name: campSelLabel(CAMP_SELPILOT + (f.squad || '')) }) : uiText('camp.corner.backon'); } // C cycles the stick: the cruiser, fighter 1, 2, 3, the cruiser (Shift+C the other way); the banner (src/campaignscene.js ctlBanner) says each stop, so the key says nothing more unless the banner is off
-    res.ran = true; res.ok = !r; res.say = r ? r.say : say; res.row = 'cockpit'; return res;
+    let r = null, say = ''; if (!campCockpitCycle(C, P.shift ? -1 : 1)) r = campCockpitPodWait(C) > 0 ? { ok: false, say: uiText('camp.corner.podwait', { s: campCockpitPodWait(C) }) } : campNo('nopilot'); else if (typeof campFlag === 'function' && !campFlag('ctlbanner')) { const f = campCockpitFlown(C); say = f ? uiText('camp.corner.flying', { name: campSelLabel(CAMP_SELPILOT + (f.squad || '')) }) : uiText('camp.corner.backon'); } // C cycles the stick: the cruiser, fighter 1, 2, 3, the cruiser (Shift+C the other way); the banner (src/campaignscene.js ctlBanner) says each stop, so the key says nothing more unless the banner is off
+    res.ran = !!(r || say); res.ok = !r; res.say = r ? r.say : say; res.row = 'cockpit'; return res; // (ran is false when the banner says it all: the scene toasts only what a key says)
   }
   return res;
 }

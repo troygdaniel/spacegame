@@ -49,6 +49,7 @@ const campCockpitName = u => { try { return u && u.squad && typeof campSelLabel 
 const campCockpitBanner = (C, code, u, s) => C.events.push({ type: 'ctl', code, name: campCockpitName(u), s: s || 0, lab: !!C.lab }); // the banner whenever the stick changes hands (the scene shows it: camp.ctl.<code>)
 // C IS A CYCLE (card space-game-control-changes-clear; Troy, 4 Dec 2026: "c will flip through all the fighters and cruiser"): the cruiser, fighter 1, 2, 3, back to the cruiser; a fighter that is lost, docked or mending (a pod) is skipped; Shift+C goes the other way
 const campCockpitStops = C => [{ kind: 'cruiser', id: '' }].concat(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && (!u.cockpit || (C.cockpit && C.cockpit.id === u.id))).sort((a, b) => (a.id < b.id ? -1 : 1)).map(u => ({ kind: 'fighter', id: u.id })));
+const campCockpitBannerKey = e => 'camp.ctl.' + (e.code === 'lost' && e.lab ? 'lostlab' : e.code); // the words of a ctl event: the lab's lost fighter says press C or F2
 function campCockpitNext(C, dir) { // the stop the next press goes to: { kind, id, name } (the cruiser: kind 'cruiser'); null when no fighter is out to fly
   if (!C) return null; const st = campCockpitStops(C); if (st.length < 2) return null; const cur = C.cockpit ? Math.max(0, st.findIndex(x => x.id === C.cockpit.id)) : 0, to = st[(cur + (dir < 0 ? -1 : 1) + st.length) % st.length];
   return { kind: to.kind, id: to.id, name: to.kind === 'cruiser' ? '' : campCockpitName(C.by[to.id]) };
@@ -93,7 +94,7 @@ function campCockpitGive(C, why) {
 function campCockpitStep(C, dt) {
   const S = C && C.cockpit; if (!S) return;
   const u = C.by ? C.by[S.id] : null;
-  if (!u || u.hp <= 0) { if (u) u.cockpit = false; C.cockpit = null; C.events.push({ type: 'cockpit', stage: 'give', id: S.id, why: 'dead' }); campCockpitBanner(C, 'dead', u); return; } // lost: the camera goes back to the cruiser (the pilot is lost as always: campKill)
+  if (!u || u.hp <= 0) { if (u) u.cockpit = false; C.cockpit = null; C.events.push({ type: 'cockpit', stage: 'give', id: S.id, why: 'dead' }); campCockpitBanner(C, 'lost', u); return; } // lost: the camera goes back to the cruiser (the pilot is lost as always: campKill)
   if (C.result || !C.carrier || C.carrier.hp <= 0) { campCockpitGive(C, 'result'); return; }
   const K = CAMP.cockpit, St = K.store, inp = S.input, B = S.boost;
   let tin = Math.max(-1, Math.min(1, +inp.turn || 0));

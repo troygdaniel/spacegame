@@ -20,11 +20,13 @@ check('a take pushes one ctl take event with the pilot\'s name', e1.length === 1
 g.run('C.events.length = 0; campCockpitGive(C, "hand");');
 check('the hand back pushes one ctl hand event', ctl().join() === 'hand:' + (e1[0].split(':')[1] === undefined ? '' : J('campCockpitName(C.by[F[1]])')) || ctl()[0].startsWith('hand:'));
 g.run('mk(); campCockpitTake(C, out()[0]); C.events.length = 0; const f = C.by[C.cockpit.id]; f.hp = 0; campStep(C, 1 / 30);');
-check('the flown fighter lost with no pod: one ctl dead event, the stick is the cruiser\'s', ctl()[0].startsWith('dead:') && J('C.cockpit') === null);
+check('the flown fighter lost with no pod: one ctl dead event, the stick is the cruiser\'s', ctl()[0].startsWith('lost:') && J('C.cockpit') === null);
 g.run('mk(); campCockpitTake(C, out()[0]); C.events.length = 0; C.carrier.hp = C.carrier.hp; campCockpitGive(C, "result");');
 check('a mission end hands back with no banner (nothing to say: the result screen is up)', ctl().length === 0);
 check('the scene shows the banner from the ctl event, once, only while the flag is on; the flag is an N row, default on', /else if \(e\.type === 'ctl'\) this\.ctlBanner\(e\)/.test(src('src/campaignscene.js')) && /campFlag\('ctlbanner'\)/.test(src('src/campaignscene.js')) && J('CAMP.flags.ctlbanner') === true && J('CAMP_TUNE.rows.some(r => r.id === "ctlbanner" && r.kind === "flag")'));
-check('the words: take, hand, dead, the lab\'s dead, the pod line says where he is and when the pilot is back', ['camp.ctl.take', 'camp.ctl.hand', 'camp.ctl.dead', 'camp.ctl.deadlab'].every(k => J('uiText("' + k + '", { name: "Wedge", s: 6 })').length > 5) && J('uiText("camp.ctl.take", { name: "Wedge" })') === 'Flying Wedge' && J('uiText("camp.ctl.deadlab")') === 'Fighter lost: press C or F2' && /back in the cruiser, Wedge is mending \(6 s\)/.test(J('uiText("camp.corner.pod", { name: "Wedge", s: 6 })')));
+check('the words: take, hand, dead, the lab\'s dead, the pod line says where he is and when the pilot is back', ['camp.ctl.take', 'camp.ctl.hand', 'camp.ctl.lost', 'camp.ctl.lostlab'].every(k => J('uiText("' + k + '", { name: "Wedge", s: 6 })').length > 5) && J('uiText("camp.ctl.take", { name: "Wedge" })') === 'Flying Wedge' && J('uiText("camp.ctl.lostlab")') === 'Fighter lost: press C or F2' && /back in the cruiser, Wedge is mending \(6 s\)/.test(J('uiText("camp.corner.pod", { name: "Wedge", s: 6 })')));
+
+check('the banner key: a lost fighter in the lab says press C or F2, elsewhere it says back in the cruiser', J('campCockpitBannerKey({ code: "lost", lab: true })') === 'camp.ctl.lostlab' && J('campCockpitBannerKey({ code: "lost" })') === 'camp.ctl.lost' && J('campCockpitBannerKey({ code: "take" })') === 'camp.ctl.take');
 
 console.log('B. C is a cycle: the cruiser, fighter 1, 2, 3, the cruiser');
 g.run('mk(); window.F = out(); window.cyc = d => { C.events.length = 0; const ok = campCockpitCycle(C, d); return [ok, C.cockpit ? C.cockpit.id : "cruiser"].join(); };');
@@ -51,7 +53,7 @@ g.run('C.by[C.cockpit.id].hp = 0; for (let i = 0; i < 30 * 8; i++) campStep(C, 1
 check('the fighter lost: he stays in the cruiser (no new fighter is taken by itself, however long)', J('C.cockpit') === null && J('C.lab.took'));
 g.run('window.S = { camp: C }; window.toast = () => {}; campLabKey(S, { code: "F2" }); campLabKey(S, { code: "F2" });');
 check('F2 (cruiser then fighter) and C take one again', J('!!C.cockpit') && (g.run('campCockpitGive(C, "hand"); campCockpitCycle(C, 1);'), J('!!C.cockpit')));
-check('the lab\'s lost-fighter banner says "press C or F2"; the key line is the chip "Take {name}" with the next fighter named, "Hand back" while he flies', /camp\.corner\.chip\.cockpittake/.test(src('src/camppagehud.js')) && J('uiText("camp.corner.chip.cockpittake", { name: "Wedge" })') === 'Take Wedge' && J('uiText("camp.ctl.deadlab")').includes('C or F2'));
+check('the lab\'s lost-fighter banner says "press C or F2"; the key line is the chip "Take {name}" with the next fighter named, "Hand back" while he flies', /camp\.corner\.chip\.cockpittake/.test(src('src/camppagehud.js')) && J('uiText("camp.corner.chip.cockpittake", { name: "Wedge" })') === 'Take Wedge' && J('uiText("camp.ctl.lostlab")').includes('C or F2'));
 check('Long Haul is untouched: its files do not name the banner or the pick', !/campCockpit|ctlbanner|camp\.ctl/.test(['src/game.js', 'src/lhnew.js'].map(f => { try { return src(f); } catch (e) { return ''; } }).join('')));
 check('no errors in the game scripts', g.errors.length === 0, g.errors.join(' | '));
 console.log(failed ? `\nCONTROL CHANGE FAIL: ${failed} of ${n} checks failed` : `\nCONTROL CHANGE PASS (${n} checks)`);
