@@ -696,6 +696,8 @@ const UI_TEXT = {
   'camp.ui.tune.row.tboats': 'Enemy torpedo boats',
   'camp.ui.tune.row.dockfly': 'Fly-in and fly-out at a dock',
   'camp.ui.tune.row.reticles': 'Reticle boxes when zoomed out',
+  'camp.ui.tune.row.turnjets': 'Turn jets (steady flame)',
+  'camp.ui.tune.row.turnjetsize': 'Turn jet size',
   'camp.ui.tune.row.heading': 'Heading pointer',
   'camp.ui.tune.row.headsize': 'Heading pointer size',
   'camp.ui.tune.row.shieldring': 'Shield ring (0 off, 1 on hit, 2 always)',
