@@ -1047,6 +1047,7 @@ function campNew(level, techs, opts) {
   campAnomNew(C, opts.found); // the cloaked caches of the level (src/campanomaly.js); what was looted in earlier flights stays looted, and its weapons are yours
   campStartOut(C); // the three pilots are out beside the cruiser from the first second (card space-game-keys-orders)
   campSupplyNew(C); // the supply ship's state (src/campsupply.js): nothing is called yet
+  if (level === 'lab' && typeof campLabNew === 'function') campLabNew(C); // the Flight Lab (src/camplab.js): no goal, no score, nothing ends it
   return C;
 }
 
@@ -1158,7 +1159,7 @@ function campKill(C, u) {
 }
 // the win rules call this: a mission with objectives is won when ALL of them are met (campObjectives); the old rows with none are won at once by the rule that fired
 function campWin(C, why) { if (C.L.objectives) { C.flags[why] = true; return; } campEnd(C, 'won', why); }
-function campEnd(C, result, why) { if (C.result) return; C.result = result; C.why = why; if (typeof campCockpitGive === 'function') campCockpitGive(C, 'result'); if (result === 'won') C.score = campScore(C); C.events.push({ type: 'end', result, why, score: C.score || null }); }
+function campEnd(C, result, why) { if (C.result || C.lab) return; C.result = result; C.why = why; if (typeof campCockpitGive === 'function') campCockpitGive(C, 'result'); if (result === 'won') C.score = campScore(C); C.events.push({ type: 'end', result, why, score: C.score || null }); }
 const campConvoyName = u => u.cname || (CAMP.places[String(u.id).split('-')[1]] || {}).name || 'a';
 // a defended place (a mission of kind defend): an Earth-like thing with a shield the aliens go for; the mission is won by holding it for hold seconds
 function campDefend(level, d) { const p = campPlaces(level)[d.place]; return { x: p.x, y: p.y, r: d.r || p.r || 120, shield: d.shield, max: d.shield, name: d.name || p.name, loseWhy: 'base' }; }
@@ -1298,6 +1299,7 @@ function campStep(C, sec) {
   while (sec > 1e-9 && !C.result) { const d = Math.min(sec, CAMP.step); campTick(C, d); sec -= d; }
 }
 function campTick(C, dt) {
+  if (C.lab && typeof campLabTick === 'function') campLabTick(C); // the Flight Lab keeps the cruiser whole and takes a fighter again (src/camplab.js)
   C.t += dt * 1000; C.dt = dt; C.laserNow.length = 0;
   if (C.input.fire || (C.cockpit && C.cockpit.input && C.cockpit.input.fire)) (C.keysUsed || (C.keysUsed = {})).fire = true; // Space has been held (the cruiser's turrets or the flown fighter's gun): the key row's teaching chip for it goes quiet (src/campteach.js, card space-game-chunk13-teach-space-c)
   if (C.input.boost || (C.cockpit && C.cockpit.input && C.cockpit.input.boost)) (C.keysUsed || (C.keysUsed = {})).boost = true; // Shift has been held (the cruiser's or the flown fighter's): the key row's teaching chip for it goes quiet (src/campteach.js, card space-game-b10-c7-teach-shift)
