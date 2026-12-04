@@ -6,6 +6,8 @@
 //   campLabLinkDo(s, cmd)     one command; returns { ok, msg } (never throws)
 //   campLabLinkNote(C, evs)   the scene hands in the events of the frame before it takes them: kills, hits on the cruiser, losses go in the lab's short log
 //   campLabLinkTick(s, now)   the scene's, once a frame: the poll and the post (fetch; a failure backs off and is silent)
+//   campLabMark(C, text)      THE FEEL MARKER: the moment, written down: the time, what he wrote, the lab's picks, the feel numbers, every N row that is changed, the cruiser, the last events; one line (campLabMarkLine) for the log
+//   campLabMarkOpen(s)        F3 in the lab: the moment is taken at once and a one-line box opens; Enter writes it (with the line he typed, or none), Esc drops it
 //   campLabLinkAddr(search)   the port from ?labport=N (default CAMPLABLINK.port)
 const CAMPLABLINK = {
   host: '127.0.0.1', port: 8799, pollMs: 500, stateMs: 1000, backoffMs: 5000, logMax: 40,
@@ -47,7 +49,7 @@ function campLabLinkDo(s, cmd) {
     if (op === 'reset') { campLabReset(C); return { ok: true, msg: 'reset' }; }
     if (op === 'fly') { campLabFly(C, cmd.which === 'cruiser' ? 'cruiser' : 'fighter'); return { ok: true, msg: 'flying the ' + L.fly }; }
     if (op === 'snapshot') { s.labSnap = true; return { ok: true, msg: 'picture asked' }; }
-    if (op === 'mark') { return { ok: true, msg: 'marked' }; } // the feel marker (the next landing) takes it from here
+    if (op === 'mark') { const m = campLabMark(C, cmd.text); campLabMarkPost(s, m); return { ok: true, msg: 'marked ' + m.n }; }
     return { ok: false, msg: 'not done' };
   } catch (e) { return { ok: false, msg: 'error ' + String(e && e.message || e).slice(0, 60) }; }
 }
@@ -64,4 +66,27 @@ function campLabLinkTick(s, now) {
     fetch(L.base + 'state', { method: 'POST', body: JSON.stringify(body) }).catch(fail);
     if (s.labSnap && s.game && s.game.renderer && typeof s.game.renderer.snapshot === 'function') { s.labSnap = false; s.game.renderer.snapshot(img => { try { fetch(L.base + 'snap', { method: 'POST', body: String(img && img.src || '') }).catch(() => {}); } catch (e) {} }); }
   }
+}
+
+function campLabMark(C, text) {
+  const st = campLabLinkState(C); if (!st) return null; const L = C.lab; L.marks = L.marks || [];
+  const m = { n: L.marks.length + 1, t: st.t, text: String(text || '').replace(/\s+/g, ' ').trim().slice(0, 300), lab: st.lab, feel: st.feel, tune: st.tune, cruiser: st.cruiser, enemies: st.enemies, events: st.events.slice(-8) };
+  L.marks.push(m); if (L.marks.length > 200) L.marks.shift(); return m;
+}
+function campLabMarkLine(m) {
+  if (!m) return ''; const kv = o => Object.keys(o).map(k => k + '=' + o[k]).join(' '), ev = m.events.map(e => e.type + (e.kind ? ':' + e.kind : '')).join(',');
+  return 'MARK #' + m.n + ' t=' + m.t + 's' + (m.text ? ' "' + m.text + '"' : '') + ' | ' + m.lab.n + ' ' + m.lab.kind + ' ' + m.lab.where + ' flying ' + m.lab.fly + ' | feel ' + kv(m.feel) + ' | changed ' + (kv(m.tune) || 'none') + (m.cruiser ? ' | cruiser ' + m.cruiser.hp + '/' + m.cruiser.max + ' shield ' + m.cruiser.shield : '') + ' | enemies ' + m.enemies + ' | last ' + (ev || 'none');
+}
+function campLabMarkPost(s, m) { // the line to the server's log when the link is up (the log is outside the repo); the mark is kept in the lab either way
+  try { if (!m || typeof fetch !== 'function') return; const base = (s.labLink && s.labLink.base) || 'http://' + CAMPLABLINK.host + ':' + campLabLinkAddr(typeof location === 'object' && location ? location.search : '') + '/lab/'; fetch(base + 'log', { method: 'POST', body: JSON.stringify({ text: campLabMarkLine(m) }) }).catch(() => {}); } catch (e) {}
+}
+function campLabMarkSave(s, m, text) { const C = s.camp; m.text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 300); m.n = C.lab.marks.length + 1; C.lab.marks.push(m); if (C.lab.marks.length > 200) C.lab.marks.shift(); campLabMarkPost(s, m); if (typeof toast === 'function') toast(s, 'Marked #' + m.n, '#ffd37a'); return m; }
+function campLabMarkOpen(s) {
+  const C = s && s.camp; if (!C || !C.lab) return false; const m = campLabMark(C, ''); if (!m) return false; C.lab.marks.pop(); // the moment is taken now; it is kept only when he presses Enter (campLabMarkSave)
+  if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') { campLabMarkSave(s, m, ''); return true; } // no page: written at once
+  if (s.labMarkBox) return true; const box = s.labMarkBox = document.createElement('input');
+  box.type = 'text'; box.maxLength = 200; box.placeholder = 'how did that feel?  Enter saves, Esc drops'; box.style.cssText = 'position:fixed;left:50%;bottom:44px;transform:translateX(-50%);width:min(520px,80vw);z-index:2147483000;font:14px monospace;padding:6px 10px;background:#0b1620;color:#cfe8f5;border:1px solid #5fa8d3;border-radius:3px';
+  const close = () => { try { box.remove(); } catch (e) {} s.labMarkBox = null; };
+  box.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') { campLabMarkSave(s, m, box.value); close(); } else if (ev.key === 'Escape') close(); });
+  document.body.appendChild(box); box.focus(); return true;
 }
