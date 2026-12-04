@@ -23,6 +23,7 @@ const CAMP = {
     waves: 1                               // times every `at` and `early` second of a wave row: 0.5 brings every timed wave in twice as soon, 2 holds each back twice as long (a wave that waits for a place or an event, `on`, is not timed)
   },
   flags: {                                 // THE SWITCHES (card space-game-tuning-panel; the tuning panel's ON and OFF rows, src/camptune.js): each is a whole system, and false takes it out as if it were not in the mission. Systems read them through campFlag
+    turnjets: true,                        // the main flame stays straight and a turn shows as small side jets at the nose and the tail (card space-game-steady-thrusters-side-jets, src/campturnjets.js)
     heading: true,                         // the heading triangle at the nose of the ship he flies and its quiet ring (card space-game-heading-pointer-quiet-ring, src/campheading.js): off, the old hull arc and bright ring
     reticles: true,                        // corner boxes round the ships, the goal, a station or world and the fight ring when the view is out (card space-game-reticle-boxes, src/campreticle.js): off, only the quiet chevron of src/campshipmark.js
     dockfly: true,                         // the three second fly through the slot when the carrier docks at an outpost in a mission and when it undocks (card space-game-dock-undock-short-scenes, src/dockfly.js): off, the dock and the undock are instant
@@ -248,6 +249,7 @@ const CAMP = {
     fwdMin: 12                             // px/s: the back arrow brakes while the ship still moves forward faster than this along its nose; at or under it, held, it backs up
   },
   eme: { on: 1 },                          // card space-game-e1-is-me (Troy, 4 Dec 2026): 1 = E 1 is the ship he flies in every mission, the ships you protect are E 2 and up (src/camptarget.js campFriRegister); 0 = the old numbering (the ships first)
+  turnjets: { size: 1 },                   // the side jets' size, a multiple (0 hides them; card space-game-steady-thrusters-side-jets)
   heading: { size: 1, ring: 1, marker: 1 },           // the heading triangle's size (a multiple, 0 hides it) and the shield ring: 0 off, 1 on a hit and under half (the default), 2 always (card space-game-heading-pointer-quiet-ring, src/campheading.js)
   reticle: {                               // the corner boxes round the ships (card space-game-reticles-only-when-tiny; Troy, 4 Dec 2026, with his own sizes: "the reticles.. at this zoom level its not needed": four friendly ships 20 to 30 px long, each in a box; src/campreticle.js): a ship wears a box only while it is SMALLER than this on the screen (its live length x the zoom, not the 2 Dec length)
     under: 14,                             // px: a ship this long or longer on the screen has no box; the N panel's row 'Reticle shows under (px)' (0: no ship box at all)
