@@ -30,13 +30,13 @@ g.run(`{
 console.log('A. the table and the N panel');
 {
   g.run(`__reset();`);
-  check('the cone is 20 degrees, the price aimK 0.32, the reach 0.85 of a shot\'s flight, the lead 1, the lit nose 4 degrees, the marker looks 30 degrees when the cone is 0', J('[CAMP.cockpit.aimCone, CAMP.cockpit.aimK, CAMP.cockpit.aimReach, CAMP.cockpit.aimAhead, CAMP.cockpit.aimOn, CAMP.cockpit.aimMark]').join() === '20,0.32,0.85,1,4,30');
+  check('the cone is 20 degrees in this game here (the shipped default is 90, card space-game-fighter-turret-aim), the price aimK 0.32, the reach 0.85 of a shot\'s flight, the lead 1, the lit nose 4 degrees, the marker looks 30 degrees when the cone is 0', J('[CAMP.cockpit.aimCone, CAMP.cockpit.aimK, CAMP.cockpit.aimReach, CAMP.cockpit.aimAhead, CAMP.cockpit.aimOn, CAMP.cockpit.aimMark]').join() === '20,0.32,0.85,1,4,30' && nodeGame({ store: new Map() }).run('CAMP.cockpit.aimCone + "," + CAMP.cockpit.assist + "," + CAMP.cockpit.aimSpeed + "," + CAMP.cockpit.aimK') === '90,1,1,0.07'); // (this game is set to 20 by __reset; a fresh one has the shipped defaults: cone 90, assist 1, the turrets' shot speed)
   check('the gun\'s own numbers are as they were: damageK 0.5, rateK 3 (the price is on top of them, not instead)', J('[CAMP.cockpit.damageK, CAMP.cockpit.rateK]').join() === '0.5,3');
   const row = J('campTuneRow("cockpitaim")'), rowk = J('campTuneRow("cockpitaimk")');
-  check('the N panel has the cone row: the group of the flown fighter, CAMP.cockpit.aimCone, 0 to 30 in steps of 1, in degrees, felt at once', row && row.group === 'cockpit' && row.path === 'cockpit.aimCone' && row.min === 0 && row.max === 30 && row.step === 1 && row.unit === 'deg' && row.when === 'now', JSON.stringify(row));
+  check('the N panel has the cone row: the group of the flown fighter, CAMP.cockpit.aimCone, 0 to 180 in steps of 1, in degrees, felt at once', row && row.group === 'cockpit' && row.path === 'cockpit.aimCone' && row.min === 0 && row.max === 180 && row.step === 1 && row.unit === 'deg' && row.when === 'now', JSON.stringify(row));
   check('and the price row: CAMP.cockpit.aimK, times', rowk && rowk.group === 'cockpit' && rowk.path === 'cockpit.aimK' && rowk.unit === 'x' && rowk.when === 'now', JSON.stringify(rowk));
   g.run(`campTuneSet('cockpitaim', 12);`);
-  check('the slider writes the table (12), clamps to 30 and to 0, and resets to 20', J('CAMP.cockpit.aimCone') === 12 && (g.run(`campTuneSet('cockpitaim', 99);`), J('CAMP.cockpit.aimCone')) === 30 && (g.run(`campTuneSet('cockpitaim', -5);`), J('CAMP.cockpit.aimCone')) === 0 && (g.run(`campTuneReset('cockpitaim');`), J('CAMP.cockpit.aimCone')) === 20);
+  check('the slider writes the table (12), clamps to 180 and to 0, and resets to what it was (20 in this game)', J('CAMP.cockpit.aimCone') === 12 && (g.run(`campTuneSet('cockpitaim', 999);`), J('CAMP.cockpit.aimCone')) === 180 && (g.run(`campTuneSet('cockpitaim', -5);`), J('CAMP.cockpit.aimCone')) === 0 && (g.run(`campTuneReset('cockpitaim');`), J('CAMP.cockpit.aimCone')) === 20);
   check('both rows have their words (the panel shows them)', J('uiText("camp.ui.tune.row.cockpitaim")').indexOf('Auto-target') === 0 && J('uiText("camp.ui.tune.row.cockpitaimk")').indexOf('Auto-target') === 0);
   g.run(`campTuneResetAll();`);
 }
@@ -97,7 +97,7 @@ console.log('C. the pick');
 console.log('D. the shot');
 {
   g.run(`__mk(); __sees(); window.__a = __foe(600, 0, 0, 300); C.cockpit.input.fire = true; __tick(1);`);
-  const s = J('(() => { const b = __shots()[0]; const L = campCockpitLead(C, __f, __a); return b && { rot: b.rot, dmg: b.dmg, lead: L.rot, nose: __f.rot }; })()');
+  const s = J('(() => { const b = __shots()[0]; const L = campCockpitLead(C, __f, __a, true); return b && { rot: b.rot, dmg: b.dmg, lead: L.rot, nose: __f.rot }; })()');
   check('the nose is straight and the hostile crosses: the first shot leaves along the lead point (not along the nose)', s && s.nose === 0 && s.rot > 0.15 && near(s.rot, s.lead, 0.03), JSON.stringify(s));
   const F = J('CAMP.fighter.damage'), str = J('__f.str || 1');
   check('and its damage is the pilot\'s times damageK times aimK: 8 * 0.5 * 0.32 = 1.28 (times his strength)', near(s.dmg, F * 0.5 * 0.32 * str, 1e-9), s.dmg);
@@ -119,6 +119,23 @@ console.log('D. the shot');
   const pb = J(`C.bullets.filter(b => b.team === 'earth' && b.from === __p.id).map(b => b.dmg)`);
   check('a pilot\'s own gun is as it was: its shots (if it fired) are the plain 8 times its strength, not the help\'s', pb.every(d => near(d, F * (J('__p.str || 1')), 1e-9)), JSON.stringify(pb));
   check('the cruiser\'s turrets are not the auto-target\'s: campLead (the turrets\') is the function it was and the cruiser\'s shot speed is still read there', J(`campLead.toString().indexOf('pdSpeed') > 0`) === true);
+}
+
+console.log('D2. the wide cone and the turrets\' shot speed (card space-game-fighter-turret-aim; Troy, 4 Dec 2026: "i want the SPEED AND CONNECTION to be like the cruiser")');
+{
+  g.run(`__mk(); __sees(); CAMP.cockpit.aimCone = 90; window.__a = __foe(Math.cos(80 * Math.PI / 180) * 600, Math.sin(80 * Math.PI / 180) * 600, 0, 0); C.cockpit.input.fire = true; __tick(1);`);
+  const w = J('(() => { const b = __shots()[0], L = campCockpitLead(C, __f, __a, true); return b && { rot: b.rot, lead: L.rot, sp: Math.hypot(b.vx, b.vy), shot: C.shot }; })()');
+  check('a target 80 degrees off the nose gets a lead shot with the cone 90 (the shot leaves along the lead, 80 degrees round)', w && near(w.rot, w.lead, 0.03) && w.rot > 1.2, JSON.stringify(w));
+  check('a helped shot flies at the cruiser turrets\' speed (CAMP.carrier.pdSpeed 800 times aimSpeed 1), not the plain 700', w && J('CAMP.carrier.pdSpeed') === 800 && J('CAMP.fighter.bullet') === 700 && near(w.sp / w.shot, 800, 1), JSON.stringify(w));
+  g.run(`__mk(); __sees(); CAMP.cockpit.aimCone = 20; window.__a = __foe(Math.cos(80 * Math.PI / 180) * 600, Math.sin(80 * Math.PI / 180) * 600, 0, 0); C.cockpit.input.fire = true; __tick(1);`);
+  const p = J('(() => { const b = __shots()[0]; return b && { rot: b.rot, sp: Math.hypot(b.vx, b.vy), shot: C.shot }; })()');
+  check('outside a narrow cone (20) the same target gets the plain shot: straight along the nose, at the plain 700', p && near(p.rot, 0, 1e-6) && near(p.sp / p.shot, 700, 1), JSON.stringify(p));
+  g.run(`__mk(); __sees(); CAMP.cockpit.aimSpeed = 0.5; window.__a = __foe(300, 0, 0, 50); C.cockpit.input.fire = true; __tick(1);`);
+  const v5 = J('(() => { const b = __shots()[0]; return b && Math.hypot(b.vx, b.vy) / C.shot; })()');
+  check('the row Aimed shot speed scales it: 0.5 is 400 px/s; 0 is the plain 700 (a slower shot also reaches less far: the target is at 300 px; got ' + v5, near(J('(() => { const b = __shots()[0]; return Math.hypot(b.vx, b.vy) / C.shot; })()'), 400, 1) && (g.run(`CAMP.cockpit.aimSpeed = 0; __mk(); __sees(); window.__a = __foe(300, 0, 0, 50); C.cockpit.input.fire = true; __tick(1);`), near(J('(() => { const b = __shots()[0]; return Math.hypot(b.vx, b.vy) / C.shot; })()'), 700, 1)));
+  const rs = J('campTuneRow("aimspeed")');
+  check('the N panel has the row: cockpit group, CAMP.cockpit.aimSpeed, 0 to 2, the words Aimed shot speed (x)', rs && rs.group === 'cockpit' && rs.path === 'cockpit.aimSpeed' && rs.min === 0 && rs.max === 2 && J(`uiText('camp.ui.tune.row.aimspeed')`) === 'Aimed shot speed (x)', JSON.stringify(rs));
+  g.run('__reset(); CAMP.cockpit.aimSpeed = 1;');
 }
 
 console.log('E. a run: the help lands shots a human\'s aim misses');
@@ -171,16 +188,16 @@ console.log('F. the ace bot');
     botGame.run(`CAMP.cockpit.aimCone = ${cone};`);
     const rs = seeds.map(s => run(2, s, 'ace', 'steady', techs, 120, 0)), T = { shots: 0, hits: 0, dmg: 0, fire: 0 };
     rs.forEach(r => { T.shots += r.cockShots; T.hits += r.cockHits; T.dmg += r.cockDmg; T.fire += r.cockFire; });
-    botGame.run(`CAMP.cockpit.aimCone = 20;`);
+    botGame.run(`CAMP.cockpit.aimCone = 90;`);
     return { hit: T.hits / Math.max(1, T.shots), dpf: T.dmg / Math.max(1, T.fire), won: rs.filter(r => r.result === 'won').length, shots: T.shots };
   };
-  const a0 = gun(0), a20 = gun(20);
-  check('the bot reports its gun (shots, hits, damage, seconds of fire): it fired and hit in both runs', a0.shots > 200 && a20.shots > 200 && a0.hit > 0 && a20.hit > 0, JSON.stringify([a0, a20]));
-  check('the ace gets the same help a human would: its hit rate with the cone 20 is at least twice what it is with the cone 0', a20.hit >= a0.hit * 2, JSON.stringify([a0.hit, a20.hit]));
-  check('and the price holds its damage for a second of fire near what it was (within 35 percent here, 6 seeds of one mission; the 32-seed table of every mission is in PROJECT_STATUS.md)', a20.dpf >= a0.dpf * 0.65 && a20.dpf <= a0.dpf * 1.9, JSON.stringify([a0.dpf, a20.dpf])); // (1.35 became 1.9 with card space-game-cruiser-shorter, Troy 2 Dec 2026: the aliens are smaller targets, so the price's damage per second of fire moved from about 1.0 to 1.8 times: 11.1 and 20.0 here)
-  check('the ace still wins what it won', a20.won >= a0.won, JSON.stringify([a0.won, a20.won]));
+  const a0 = gun(0), a90 = gun(90);
+  check('the bot reports its gun (shots, hits, damage, seconds of fire): it fired and hit in both runs', a0.shots > 200 && a90.shots > 200 && a0.hit > 0 && a90.hit > 0, JSON.stringify([a0, a90]));
+  check('the ace gets the same help a human would: its hit rate with the shipped cone 90 is at least twice what it is with the cone 0', a90.hit >= a0.hit * 2, JSON.stringify([a0.hit, a90.hit]));
+  check('and the price holds its damage for a second of fire near what it was (within 35 percent here, 6 seeds of one mission; the 32-seed table of every mission is in PROJECT_STATUS.md)', a90.dpf >= a0.dpf * 0.65 && a90.dpf <= a0.dpf * 1.9, JSON.stringify([a0.dpf, a90.dpf])); // (1.35 became 1.9 with card space-game-cruiser-shorter, Troy 2 Dec 2026: the aliens are smaller targets, so the price's damage per second of fire moved from about 1.0 to 1.8 times: 11.1 and 20.0 here)
+  check('the ace still wins what it won', a90.won >= a0.won, JSON.stringify([a0.won, a90.won]));
   g.run('__reset();');
-check('the table is as it was after the runs (the cone is 20 in the bot\'s game and in this one, aimK 0.32)', J('CAMP.cockpit.aimCone') === 20 && botGame.run('CAMP.cockpit.aimCone') === 20 && botGame.run('CAMP.cockpit.aimK') === 0.32, botGame.run('CAMP.cockpit.aimCone'));
+check('the table is as it was after the runs (the cone is 90 in the bot\'s game and 20 in this one, aimK 0.07)', J('CAMP.cockpit.aimCone') === 20 && botGame.run('CAMP.cockpit.aimCone') === 90 && botGame.run('CAMP.cockpit.aimK') === 0.07, botGame.run('CAMP.cockpit.aimCone'));
 }
 
 check('the game logged no errors', g.errors.length === 0, g.errors.join(' | '));

@@ -696,6 +696,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.tboats': 'Enemy torpedo boats',
   'camp.ui.tune.row.dockfly': 'Fly-in and fly-out at a dock',
   'camp.ui.tune.row.reticles': 'Reticle boxes when zoomed out',
+  'camp.ui.tune.row.aimspeed': 'Aimed shot speed (x)',
   'camp.ui.tune.row.reticleunder': 'Reticle shows under (px)',
   'camp.ui.tune.row.e1isme': 'E 1 is me',
   'camp.ui.tune.row.rival': 'The rival ship',
