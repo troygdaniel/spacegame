@@ -6,6 +6,7 @@
 //   lab clear | heal | reset     remove enemies / mend / the field as it began       lab fly fighter|cruiser
 //   lab events                   the last hits, kills and losses                      lab snapshot   a picture of the screen
 //   lab mark [TEXT]              the feel marker: a line in the lab log with the settings
+//   lab defaults [--card]        SAVE MY NUMBERS: the rows he tuned (default, his value, where it lives), written to the lab folder as .json / .txt (a settings block for tools/apply-tuning.mjs) / .md; --card prints a ready card text
 const base = 'http://127.0.0.1:' + (process.env.LAB_PORT || 8801) + '/lab/';
 const post = async (path, obj) => { const r = await fetch(base + path, { method: 'POST', body: JSON.stringify(obj) }); return r.json(); };
 const get = async path => (await fetch(base + path)).json();
@@ -19,6 +20,10 @@ try {
   else if (cmd === 'clear' || cmd === 'heal' || cmd === 'reset' || cmd === 'snapshot') out(await post('cmd', { op: cmd }));
   else if (cmd === 'fly') out(await post('cmd', { op: 'fly', which: a[0] }));
   else if (cmd === 'events') { const j = await get('state'); out(j.state ? j.state.events : 'no state'); }
+  else if (cmd === 'defaults') { const j = await get('state'); if (!j.state) { out('no state: is the game in the lab (?lab=1) and the server running? age ' + j.age); process.exit(1); }
+    const L = await import('../tools/lab-defaults.mjs'), rep = L.report(j.state.tune || {}), f = rep.rows.length ? L.save(rep) : null;
+    if (a.includes('--card')) out(L.cardText(rep, f && f.txt)); else { out('Troy\'s numbers (' + rep.rows.length + ' differ from the defaults):\n' + rep.words + (f ? '\nwritten: ' + f.json + '\n         ' + f.txt + ' (node tools/apply-tuning.mjs --write FILE)\n         ' + f.md : '')); }
+    rep.bad.forEach(l => console.error('not understood: ' + l)); }
   else if (cmd === 'mark') out(await post('cmd', { op: 'mark', text: a.join(' ') }));
-  else console.log('lab get [id] | set ID VALUE | set --many ID=V.. | spawn [KIND] [N] [WHERE] | clear | heal | reset | fly fighter|cruiser | events | snapshot | mark [TEXT]');
+  else console.log('lab get [id] | set ID VALUE | set --many ID=V.. | spawn [KIND] [N] [WHERE] | clear | heal | reset | fly fighter|cruiser | events | snapshot | mark [TEXT] | defaults [--card]');
 } catch (e) { console.error('lab: cannot reach the lab server on ' + base + ' (node tools/lab-server.mjs). ' + (e.cause && e.cause.code || e.message)); process.exit(1); }
