@@ -609,6 +609,8 @@ const UI_TEXT = {
   'camp.ui.tune.row.cruiseraccel': 'Cruiser thrust',
   'camp.ui.tune.row.boostspeed': 'Boost top speed',
   'camp.ui.tune.row.startview': 'Start zoom',
+  'camp.ui.tune.row.strafeside': 'Strafe thrust',
+  'camp.ui.tune.row.reversethrust': 'Reverse thrust',
   'camp.ui.tune.feel.line': 'Top speed {speed} px/s · Thrust {accel} · Turn {turn} rad/s · Boost {boost} px/s · Start zoom {zoom}',
   'camp.ui.tune.live': 'Live sliders',
   'camp.ui.tune.live.note': 'fly while you tune',

@@ -97,8 +97,9 @@ function campCockpitStep(C, dt) {
   B.flare = th > 0 && B.th <= 0.02 ? 1 : Math.max(0, B.flare - dt * 3); B.th += (th - B.th) * Math.min(1, dt * 8); B.fx += ((ok ? 1 : 0) - B.fx) * Math.min(1, dt * 10); // the look's own numbers, as the cruiser's boost keeps them
   const a = K.accel * (ok ? K.boostAccel : 1) * th;
   u.vx += Math.cos(u.rot) * a * dt; u.vy += Math.sin(u.rot) * a * dt;
-  const keep = Math.pow(inp.brake ? K.brakeDrag : K.drag, dt); u.vx *= keep; u.vy *= keep;
-  const sp = Math.hypot(u.vx, u.vy); if (sp > S.vmax) { u.vx *= S.vmax / sp; u.vy *= S.vmax / sp; }
+  const sr = typeof campStrafeStep === 'function' ? campStrafeStep(u, inp, K.accel, dt) : { back: false }; // A and D slide, the back arrow backs up once it has stopped him (src/campstrafe.js)
+  const keep = Math.pow(inp.brake && !sr.back ? K.brakeDrag : K.drag, dt); u.vx *= keep; u.vy *= keep;
+  const cap = typeof campStrafeTop === 'function' ? campStrafeTop(S.vmax, sr.back) : S.vmax, sp = Math.hypot(u.vx, u.vy); if (sp > cap) { u.vx *= cap / sp; u.vy *= cap / sp; }
   u.x += u.vx * dt; u.y += u.vy * dt;
   if (typeof campCockpitMendTick === 'function') campCockpitMendTick(C, dt); // the cruiser slowly mends him while he is beside her (src/campcockpitmend.js)
   const A = typeof campCockpitAim === 'function' ? campCockpitAim(C) : null; // the hostile the guns track now, if the auto-target finds one in its cone (src/campcockpitaim.js; the cone 0: none steers)

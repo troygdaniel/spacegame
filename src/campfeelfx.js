@@ -65,6 +65,11 @@ function campFxEmitPuffs(F, u, inp, dw, t, dt, z, sk, noSmoke, noBrake) { // noS
     campFxPush(F.puffs, K.cap, { x: u.x + c * dw * K.nose + px * ax * T.nose.across, y: u.y + s * dw * K.nose + py * ax * T.nose.across, vx: (u.vx || 0) * 0.6 + px * T.nose.out * K.out, vy: (u.vy || 0) * 0.6 + py * T.nose.out * K.out, t0: t, r0, life: K.life, a: K.a, color: K.color, grow: K.grow }); n++;
     campFxPush(F.puffs, K.cap, { x: u.x - c * dw * K.tail + px * ax * T.tail.across, y: u.y - s * dw * K.tail + py * ax * T.tail.across, vx: (u.vx || 0) * 0.6 + px * T.tail.out * K.out, vy: (u.vy || 0) * 0.6 + py * T.tail.out * K.out, t0: t, r0, life: K.life, a: K.a, color: K.color, grow: K.grow }); n++;
   }
+  const slide = inp && inp.strafe ? (inp.strafe > 0 ? 1 : -1) : 0; // A and D (card space-game-strafe-and-reverse, src/campstrafe.js): to slide RIGHT the jets are on the LEFT side, nose and tail both, and blow out to the left (to slide left: the other way round); the turn's own rule, but the two jets push the same way
+  if (slide && t >= (F.slideAt || 0)) {
+    F.slideAt = t + K.every; const r0 = Math.max(dw * K.r * kk, flo), px = -s, py = c, ax = dw * K.across;
+    [K.nose, -K.tail].forEach(along => campFxPush(F.puffs, K.cap, { x: u.x + c * dw * along - px * ax * slide, y: u.y + s * dw * along - py * ax * slide, vx: (u.vx || 0) * 0.6 - px * slide * K.out, vy: (u.vy || 0) * 0.6 - py * slide * K.out, t0: t, r0, life: K.life, grow: K.grow, a: K.a, color: K.color })); n += 2;
+  }
   const brake = !noBrake && inp && inp.brake && sp > K.brakeMin ? campFxClamp((sp - K.brakeMin) / (K.brakeFull - K.brakeMin), 0, 1) : 0;
   if (brake > 0 && t >= (F.brakeAt || 0)) { // two jets forward, one off each side of the nose, against the way it is going
     F.brakeAt = t + K.every; const r0 = Math.max(dw * K.r * kk * (1 + brake), flo), px = -s, py = c;

@@ -238,6 +238,12 @@ const CAMP = {
     twice: 1000,                           // ms: a second Enter within this long of one that was taken switches the order just given to its secondary (card space-game-orders-f4-enter-twice): a ship you protect, guard then ESCORT; a rock field, mine then GUARD it; an enemy, the picked pilot attacks then THE WHOLE WING does
     row: true                              // card space-game-orders-f2-q-row (Troy, 27 Nov 2026: mock F): Q opens the cruiser's orders as ONE ROW at the top, to the right of the left panel, in place of the vertical list under it (a target sub-list still opens under the panel); false: the vertical list, as it was
   },
+  slide: {                                 // A and D slide the cruiser and the fighter he flies sideways; the back arrow brakes and then backs up (card space-game-strafe-and-reverse; Troy, 4 Dec 2026; src/campstrafe.js). Campaign only; the AI's ships never do
+    side: 0.6,                             // the sideways thrust, as a share of the forward thrust; the N panel's row 'Strafe thrust' (0: A and D do nothing)
+    back: 0.6,                             // the reverse thrust, as a share of the forward thrust; the N panel's row 'Reverse thrust' (0: the back arrow only brakes, as before)
+    backTop: 0.6,                          // the top speed while backing up, as a share of the ship's own
+    fwdMin: 12                             // px/s: the back arrow brakes while the ship still moves forward faster than this along its nose; at or under it, held, it backs up
+  },
   reticle: {                               // the corner boxes round the ships (card space-game-reticles-only-when-tiny; Troy, 4 Dec 2026, with his own sizes: "the reticles.. at this zoom level its not needed": four friendly ships 20 to 30 px long, each in a box; src/campreticle.js): a ship wears a box only while it is SMALLER than this on the screen (its live length x the zoom, not the 2 Dec length)
     under: 14,                             // px: a ship this long or longer on the screen has no box; the N panel's row 'Reticle shows under (px)' (0: no ship box at all)
     fade: 4                                // px: the box fades in over this many px below `under` (14 to 10): full at under - fade or smaller
@@ -1486,8 +1492,9 @@ function campCarrier(C, dt) {
   const f = (C.nav && C.nav.on && C.nav.fast ? (C.nav.burn || CAMP.nav.fast) : 1) * (campHas(C, 'overdrive') ? CAMP.tech.overdrive.speed : 1); // the map's Fast: a burn, while the autopilot flies (campNavGo: N.burn, from campNavBurn)
   const fQ = C.gates && C.gates.length && campQuiet(C, c) ? 1 : f; // in a gate's ring no fast drive burns: the Fast burn and overdrive are plain thrust (src/campgate.js)
   c.vx += Math.cos(c.rot) * k.accel * fx.accel * fQ * bst.acc * th * dt; c.vy += Math.sin(c.rot) * k.accel * fx.accel * fQ * bst.acc * th * dt;
-  const keep = Math.pow(inp.brake ? k.brakeDrag : k.drag, dt); c.vx *= keep; c.vy *= keep;
-  const top = k.speed * fx.speed * fQ * bst.top, sp = Math.hypot(c.vx, c.vy); if (sp > top) { c.vx *= top / sp; c.vy *= top / sp; }
+  const sr = typeof campStrafeStep === 'function' ? campStrafeStep(c, inp, k.accel * fx.accel, dt) : { back: false }; // A and D slide, the back arrow backs up once it has stopped the ship (src/campstrafe.js)
+  const keep = Math.pow(inp.brake && !sr.back ? k.brakeDrag : k.drag, dt); c.vx *= keep; c.vy *= keep;
+  const top = (typeof campStrafeTop === 'function' ? campStrafeTop : (t => t))(k.speed * fx.speed * fQ * bst.top, sr.back), sp = Math.hypot(c.vx, c.vy); if (sp > top) { c.vx *= top / sp; c.vy *= top / sp; }
   c.x += c.vx * dt; c.y += c.vy * dt;
   if (inp.blink && campHas(C, 'blink') && !(C.gates && C.gates.length && campQuiet(C, c)) && C.t - C.blinkAt >= campBlinkCooldown(C)) { // (no blink in a gate's ring: src/campgate.js)
     C.blinkAt = C.t; c.x += Math.cos(c.rot) * CAMP.tech.blink.dist; c.y += Math.sin(c.rot) * CAMP.tech.blink.dist; C.events.push({ type: 'blink', x: c.x, y: c.y }); }
