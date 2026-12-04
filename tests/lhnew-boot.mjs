@@ -65,7 +65,7 @@ let errors = [];
     check('a pirate ahead inside the cone is tracked and the mint ring is drawn', !!aim && aim.steer === true && aim.is === true && aim.ring === true, JSON.stringify(aim));
     await t.ev(`(() => { const s = ${S}, sh = s.shoot; s.shoot = (g, x, y, rot, speed, now) => { const b = sh(g, x, y, rot, speed, now); if (b && g === s.pb) setTimeout(() => __dmg.push(b.dmg), 0); return b; }; return 1; })()`);
     await fly(t, 1200, ['Space']); await t.ev(`new Promise(r => setTimeout(() => r(1), 30))`).catch(() => {}); // the guns only: the ship stands still, so the pirate stays in the cone
-    const dmg = await j(`({ d: __dmg.slice(0, 3), want: Math.round(shipStat('damage') * CAMP.cockpit.aimK * 10) / 10, hurt: __p.hp < 1e6 })`);
+    const dmg = await j(`({ d: __dmg.slice(0, 3), want: Math.round(shipStat('damage') * LHAIM.k * 10) / 10, hurt: __p.hp < 1e6 })`);
     check('a helped shot does the Campaign\'s price of the damage, and the shots land', dmg.d.length > 0 && dmg.d.every(d => d === dmg.want) && dmg.hurt === true, JSON.stringify(dmg));
     const kill = await j(`(() => { const s = ${S}; s.killDrone(__p); const F = s.lhB.view.hud.slfx; return F ? { made: F.made, live: F.kills.length } : null; })()`);
     check('a kill draws the Campaign\'s kill effect', !!kill && kill.made >= 1 && kill.live >= 1, JSON.stringify(kill));
