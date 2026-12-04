@@ -137,6 +137,7 @@ const CAMP_TUNE = {
     { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
     { id: 'reticles', kind: 'flag', group: 'view', flag: 'reticles', when: 'now' },
     { id: 'heading', kind: 'flag', group: 'view', flag: 'heading', when: 'now' },
+    { id: 'headmarker', group: 'view', root: 'CAMP', path: 'heading.marker', min: 0, max: 2, step: 1, when: 'now' },
     { id: 'headsize', group: 'view', root: 'CAMP', path: 'heading.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
     { id: 'shieldring', group: 'view', root: 'CAMP', path: 'heading.ring', min: 0, max: 2, step: 1, when: 'now' },
     { id: 'reticleunder', group: 'view', root: 'CAMP', path: 'reticle.under', min: 0, max: 60, step: 1, unit: 'px', when: 'now' },   // card space-game-reticles-only-when-tiny: a ship has a box only while it is shorter than this on the screen

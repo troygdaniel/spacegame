@@ -125,8 +125,9 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.tboats | Enemy torpedo boats |
 | camp.ui.tune.row.dockfly | Fly-in and fly-out at a dock |
 | camp.ui.tune.row.reticles | Reticle boxes when zoomed out |
-| camp.ui.tune.row.heading | Heading bump |
-| camp.ui.tune.row.headsize | Heading bump size |
+| camp.ui.tune.row.heading | Heading marker |
+| camp.ui.tune.row.headmarker | Heading marker (0 off, 1 peak, 2 triangle) |
+| camp.ui.tune.row.headsize | Heading marker size |
 | camp.ui.tune.row.shieldring | Shield ring (0 off, 1 on hit, 2 always) |
 | camp.ui.tune.row.aimspeed | Aimed shot speed (x) |
 | camp.ui.tune.row.reticleunder | Reticle shows under (px) |
