@@ -132,9 +132,9 @@ console.log('E. the puffs of a small ship');
 {
   g.run(`window.PF = (z, sk) => { const F = campFxNew(); const u = { x: 0, y: 0, rot: 0, vx: 0, vy: 0, hp: 50, maxHp: 50 }; for (let k = 0; k < 40; k++) { u.rot += 3 * 0.0167; campFxEmitPuffs(F, u, { turn: 1 }, 22, k * 16.7, 16.7, z, sk); } return F.puffs.map(p => p.r0); };`);
   const plain = J('PF()'), floor = J('PF(1, 1)'), big = J('PF(1, 2)'), far = J('PF(0.2, 1)');
-  check('with no zoom and no ship look the puffs are what they were (2 percent of the length, up to twice that on a hard turn)', plain.length > 0 && plain.every(r => r <= 22 * 0.02 * 2 + 1e-9 && r >= 22 * 0.02 - 1e-9));
-  check('a 22 px ship\'s puffs are never under a pixel on the screen (r 1 at zoom 1, 5 at zoom 0.2), and its own look makes them bigger (2.5 times at the same turn)', floor.every(r => r >= 1 - 1e-9) && far.every(r => r >= 5 - 1e-9) && Math.max(...big) > Math.max(...floor) && Math.max(...big) <= 22 * 0.02 * 2 * 2 + 1e-9);
-  check('the cruiser is untouched by the floor at its own sizes (a 100 px hull: 2 px, over the pixel at zoom 1)', (g.run(`window.PC = (() => { const F = campFxNew(); const u = { x: 0, y: 0, rot: 0, vx: 0, vy: 0, hp: 50, maxHp: 50 }; for (let k = 0; k < 40; k++) { u.rot += 3 * 0.0167; campFxEmitPuffs(F, u, { turn: 1 }, 100, k * 16.7, 16.7, 1, 1); } return F.puffs.map(p => p.r0); })();`), J('PC.every(r => r >= 100 * 0.02 - 1e-9 && r <= 100 * 0.02 * 2 + 1e-9)')));
+  check('with no zoom and no ship look the puffs are in scale (card space-game-thrust-puffs-in-scale: 6 percent of the length, a diameter of about 0.12, whatever the turn)', plain.length > 0 && plain.every(r => Math.abs(r - 22 * 0.06) < 1e-9));
+  check('a 22 px ship\'s puffs are never under a pixel on the screen (r 1 at zoom 1, 5 at zoom 0.2), and its own look no longer makes them bigger (they are sized from the hull in scale, not the look)', floor.every(r => r >= 1 - 1e-9) && far.every(r => r >= 5 - 1e-9) && Math.abs(Math.max(...big) - Math.max(...floor)) < 1e-9);
+  check('the cruiser is untouched by the floor at its own sizes (a 100 px hull: 6 px, over the pixel at zoom 1)', (g.run(`window.PC = (() => { const F = campFxNew(); const u = { x: 0, y: 0, rot: 0, vx: 0, vy: 0, hp: 50, maxHp: 50 }; for (let k = 0; k < 40; k++) { u.rot += 3 * 0.0167; campFxEmitPuffs(F, u, { turn: 1 }, 100, k * 16.7, 16.7, 1, 1); } return F.puffs.map(p => p.r0); })();`), J('PC.every(r => Math.abs(r - 100 * 0.06) < 1e-9)')));
 }
 
 console.log('F. the slider and the files');

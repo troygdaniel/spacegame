@@ -1,0 +1,105 @@
+// ---------- Campaign: the FLIGHT LAB (card space-game-flight-lab; Troy, 4 Dec 2026: "great - fight lab it is.. make it super easy + quick to make these changes, and for me to play") ----------
+// A place in the Campaign to experiment with how the game FEELS: an empty field, no goal, no score, nothing that ends the run. First landing (this file): the lab mission, enemies on demand, heal, clear, reset, flown in a fighter or the cruiser.
+// The tuning rows are the N panel's (src/camptune.js), every one live. The live link (a local server and bin/lab, so ORCH can set numbers while he flies) and the feel marker come in their own landings.
+// Reached by the address ?lab=1 (src/title.js); the title and the ready room get a Flight Lab entry in the next small step. The level is made LAZILY (campLabEnsure) so no table that walks CAMP.levels ever sees it.
+//   Keys in the lab (the keys no other mode uses): PageUp / PageDown choose the enemy kind, Shift + PageUp / PageDown the count (1 to 8), End where (ahead, around, far), Insert spawns them, Delete removes every enemy, Home mends everything, Shift + Home puts the field back (everything removed and mended, the cruiser at the start), F2 flies the fighter or the cruiser.
+//   campLabEnsure()                 the lab level is in CAMP.levels.lab (made once); returns it
+//   campLabNew(C)                   a battle of the lab is the lab's: C.lab = { kind, n, where, fly, spawned }; called by campNew
+//   campLabSpawn(C, kind, n, where) enemies on demand: n (1 to 8) of a kind, ahead of the ship he flies, round it, or far off; returns how many were made
+//   campLabClear(C)                 every enemy and every ship the lab made is taken out (no kill is counted, nothing respawns)
+//   campLabHeal(C)                  the cruiser's hull and shield, the fighters' hulls, mended; a lost wing comes back
+//   campLabReset(C)                 the field as it began: clear, heal, the cruiser at the start, still
+//   campLabTick(C)                  once a tick: nothing ends the run, the cruiser is never lost (below a quarter of its hull it is whole again, saying so), a fighter he flew and lost is taken again after a moment when the lab flies the fighter
+//   campLabKey(s, e)                a key of the lab (the scene's): true when it was one; campLabStrip(s) the line at the foot of the screen
+const CAMPLAB = {
+  level: 'lab',
+  kinds: ['skiff', 'cutter', 'brute', 'patrol', 'tboat', 'raider', 'drone', 'gunship'], // the enemy kinds (patrol is a neutral ship of the traffic table: it is here to see how the others treat it)
+  max: 8, wheres: ['ahead', 'around', 'far'],
+  dist: { ahead: 700, around: 600, far: 2400 }, fan: { ahead: 0.25, far: 0.3 }, // px from the ship he flies; the angle between two ships side by side
+  wholeBelow: 0.25, retake: 2000, // the cruiser is made whole under this share of its hull; ms before a fighter he lost is taken again
+  fly: ['fighter', 'cruiser'],
+  keys: { next: 'PageDown', prev: 'PageUp', where: 'End', spawn: 'Insert', clear: 'Delete', heal: 'Home', fly: 'F2' }
+};
+function campLabEnsure() {
+  if (CAMP.levels.lab) return CAMP.levels.lab;
+  CAMP.levels.lab = {
+    name: 'Flight Lab', start: 'field', startAt: [0, 0], earth: false, startOre: 0, moons: [], docks: {}, outposts: {},
+    places: { field: { x: 0, y: 0, name: 'Lab field', kind: 'rock', seed: 7, r: 40 } },
+    rocks: [], anomalies: [],
+    missions: [{ id: 'lab', kind: 'lab', par: 0, waves: [], convoys: [] }]
+  };
+  return CAMP.levels.lab;
+}
+function campLabNew(C) {
+  C.lab = { kind: CAMPLAB.kinds[0], n: 3, where: 'ahead', fly: 'fighter', spawned: 0, lostAt: -1, took: false };
+  return C.lab;
+}
+const campLabEye = C => (typeof campEye === 'function' ? campEye(C) : null) || C.carrier;
+function campLabSpawn(C, kind, n, where) {
+  if (!C || !C.lab || !C.carrier || CAMPLAB.kinds.indexOf(kind) < 0) return 0;
+  n = Math.max(1, Math.min(CAMPLAB.max, n | 0)); if (CAMPLAB.wheres.indexOf(where) < 0) where = 'ahead';
+  const eye = campLabEye(C), rot = eye.rot || 0, d = CAMPLAB.dist[where]; let made = 0;
+  for (let i = 0; i < n; i++) {
+    const a = where === 'around' ? rot + i / n * 2 * Math.PI : rot + (i - (n - 1) / 2) * CAMPLAB.fan[where];
+    const u = campSpawn(C, kind, eye.x + Math.cos(a) * d, eye.y + Math.sin(a) * d); if (!u) continue;
+    u.lab = true; u.rot = a + Math.PI; if (u.team === 'alien') u.goal = 'carrier'; made++;
+  }
+  C.lab.spawned += made; return made;
+}
+function campLabClear(C) {
+  if (!C || !C.lab) return 0; const out = C.ships.filter(u => u.team === 'alien' || u.lab); if (!out.length) return 0;
+  C.ships = C.ships.filter(u => !(u.team === 'alien' || u.lab)); out.forEach(u => { delete C.by[u.id]; if (C.tgt === u.id) C.tgt = ''; });
+  return out.length;
+}
+function campLabHeal(C) {
+  if (!C || !C.lab || !C.carrier) return false;
+  const c = C.carrier; c.hp = c.maxHp || c.hp; C.shield = typeof campShieldMax === 'function' ? campShieldMax(C) : C.shield;
+  C.ships.forEach(u => { if (u.team === 'earth' && u.kind !== 'carrier' && u.hp > 0) u.hp = u.maxHp || u.hp; });
+  if (!C.ships.some(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0) && typeof campStartOut === 'function') { C.bay.fighters = CAMP.bay.fighters; campStartOut(C); } // the wing is gone: it comes back, out beside the cruiser as at the start
+  return true;
+}
+function campLabReset(C) {
+  if (!C || !C.lab || !C.carrier) return false; campLabClear(C); campLabHeal(C);
+  const p = campPlaces(C.level).field, c = C.carrier; c.x = p.x; c.y = p.y; c.vx = 0; c.vy = 0; c.rot = 0; C.nav = null; return true;
+}
+function campLabFly(C, which) {
+  if (!C || !C.lab) return false; C.lab.fly = which === 'cruiser' ? 'cruiser' : 'fighter';
+  if (C.lab.fly === 'cruiser') { if (C.cockpit && typeof campCockpitGive === 'function') campCockpitGive(C, 'hand'); } else if (!C.cockpit && typeof campCockpitTake === 'function') campCockpitTake(C);
+  return true;
+}
+function campLabTick(C) {
+  if (!C || !C.lab) return; const c = C.carrier; if (!c) return;
+  if (c.hp > 0 && c.hp < (c.maxHp || c.hp) * CAMPLAB.wholeBelow) { c.hp = c.maxHp || c.hp; C.shield = typeof campShieldMax === 'function' ? campShieldMax(C) : C.shield; C.events.push({ type: 'say', key: 'camp.lab.whole' }); }
+  if (C.lab.fly === 'fighter' && !C.cockpit && typeof campCockpitTake === 'function') { // the fighter he flew is lost (or he has not taken one yet): after a moment he takes one again
+    if (C.lab.lostAt < 0) C.lab.lostAt = C.t; else if (C.t - C.lab.lostAt >= (C.lab.took ? CAMPLAB.retake : 800)) { campCockpitTake(C); C.lab.took = true; C.lab.lostAt = -1; }
+  } else C.lab.lostAt = -1;
+}
+function campLabKey(s, e) {
+  const C = s && s.camp; if (!C || !C.lab || !e) return false; const K = CAMPLAB.keys, L = C.lab, c = e.code, say = t => { if (typeof toast === 'function') toast(s, t, '#ffd37a'); return true; };
+  const step = (list, cur, d) => list[(list.indexOf(cur) + d + list.length) % list.length];
+  if (c === K.next || c === K.prev) {
+    const d = c === K.next ? 1 : -1;
+    if (e.shiftKey) { L.n = Math.max(1, Math.min(CAMPLAB.max, L.n + d)); return say('Lab: ' + L.n + ' ' + L.kind + ' ' + L.where); }
+    L.kind = step(CAMPLAB.kinds, L.kind, d); return say('Lab: ' + L.n + ' ' + L.kind + ' ' + L.where);
+  }
+  if (c === K.where) { L.where = step(CAMPLAB.wheres, L.where, 1); return say('Lab: ' + L.n + ' ' + L.kind + ' ' + L.where); }
+  if (c === K.spawn) { const m = campLabSpawn(C, L.kind, L.n, L.where); return say(m ? 'Lab: ' + m + ' ' + L.kind + ' ' + L.where : 'Lab: none made (' + L.kind + ' is not in this game)'); }
+  if (c === K.clear) { const m = campLabClear(C); return say('Lab: ' + m + ' removed'); }
+  if (c === K.heal) { if (e.shiftKey) { campLabReset(C); return say('Lab: the field is back as it began'); } campLabHeal(C); return say('Lab: mended'); }
+  if (c === K.fly) { campLabFly(C, L.fly === 'fighter' ? 'cruiser' : 'fighter'); return say('Lab: flying the ' + L.fly); }
+  return false;
+}
+function campLabStrip(s) { // the line at the foot of the screen: what the next Insert makes, and the keys
+  const C = s && s.camp; if (!s || !s.add || typeof s.add.text !== 'function') return;
+  if (!C || !C.lab || s.mp) { if (s.labStrip) s.labStrip.setVisible(false); return; }
+  if (!s.labStrip) s.labStrip = s.add.text(12, H - 22, '', { fontFamily: 'monospace', fontSize: '12px', color: '#9fc4d8' }).setScrollFactor(0).setDepth(60);
+  const L = C.lab, want = 'LAB  ' + L.n + ' ' + L.kind + ' ' + L.where + '   Ins spawn  Del clear  Home mend  PgUp PgDn kind  Shift+PgUp/Dn count  End where  F2 ' + (L.fly === 'fighter' ? 'cruiser' : 'fighter');
+  if (s.labStrip.text !== want) s.labStrip.setText(want); s.labStrip.setVisible(true);
+}
+// the address: ?lab, ?lab=1, ?lab=on, ?lab=true or ?lab=yes opens the Flight Lab (the title screen asks once, as it asks for ?campaign=N); pure, a string in. search: for a test, in place of the page's.
+function campLabAddr(search) {
+  try {
+    const s = typeof search === 'string' ? search : (typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '');
+    return s.replace(/^[?#]/, '').split('&').some(p => { const eq = p.indexOf('='), k = (eq < 0 ? p : p.slice(0, eq)).trim().toLowerCase(), v = eq < 0 ? '' : decodeURIComponent(p.slice(eq + 1)).trim().toLowerCase(); return k === 'lab' && ['', '1', 'on', 'true', 'yes'].indexOf(v) >= 0; });
+  } catch (e) { return false; }
+}
