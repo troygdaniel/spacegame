@@ -119,6 +119,7 @@ const CAMP_TUNE = {
     // the switches (each turns a whole system off, as if it were not in the mission; autofire turns one on)
     { id: 'radiofx', kind: 'flag', group: 'systems', flag: 'radiofx', when: 'now' },   // the radio sound on the characters' voices (card space-game-chatter-radio-fx)
     { id: 'starsfade', kind: 'flag', group: 'systems', flag: 'starsfade', when: 'now' },   // the stars thin out as the view zooms out (card space-game-stars-fade-zoomed-out)
+    { id: 'puffscale', group: 'systems', root: 'CAMPFX', path: 'puff.scale', min: 0, max: 3, step: 0.1, unit: 'x', when: 'now' },   // the thrust puffs' size (card space-game-thrust-puffs-in-scale): a multiplier of the in-scale size, 1 as set, 0 = no puffs
     { id: 'waypoint', kind: 'flag', group: 'systems', flag: 'waypoint', when: 'now' },   // a click on empty space drops a waypoint (card space-game-click-waypoint)
     { id: 'radiostrength', group: 'systems', root: 'CAMP', path: 'radio.strength', min: 0, max: 1, step: 0.05, unit: 'x', when: 'now' },
     { id: 'distress', kind: 'flag', group: 'systems', flag: 'distress', when: 'next' },
@@ -147,6 +148,7 @@ const campTuneIsFlag = row => !!row && row.kind === 'flag';
 function campTuneRoot(name) { // the tables a row can live in: the Campaign's own (src/campaign.js), the flight view's zoom (src/campzoom.js), the radio's two rules' numbers (src/campstray.js, src/campminer.js: card space-game-stray-n-rows)
   if (name === 'CAMPSIZE') return typeof CAMPSIZE === 'object' ? CAMPSIZE : null;
   if (name === 'CAMPZOOM') return typeof CAMPZOOM === 'object' ? CAMPZOOM : null;
+  if (name === 'CAMPFX') return typeof CAMPFX === 'object' ? CAMPFX : null; // the cruiser's flight effects (src/campfeelfx.js): the thrust puffs' size
   if (name === 'CAMPSTRAY') return typeof CAMPSTRAY === 'object' ? CAMPSTRAY : null;
   if (name === 'CAMPMINER') return typeof CAMPMINER === 'object' ? CAMPMINER : null;
   return typeof CAMP === 'object' ? CAMP : null;

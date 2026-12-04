@@ -677,6 +677,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.distress': 'The distress call of mission 1.1',
   'camp.ui.tune.row.radiofx': 'Radio sound on the characters\' voices',
   'camp.ui.tune.row.starsfade': 'Stars fade out when zoomed out',
+  'camp.ui.tune.row.puffscale': 'Thrust puff size',
   'camp.nav.wp.name': 'Waypoint',
   'camp.nav.wp.set': 'Waypoint set: {km} km. Q 2 to fly there.',
   'camp.nav.wp.first': 'Waypoint set: {km} km. Q 2 to fly there. Shift+click sets one anywhere, even over a ship.',

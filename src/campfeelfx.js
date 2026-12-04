@@ -13,7 +13,7 @@
 // cruiser) and the streaks (screen space, behind the world: the bg camera of src/camzoom.js, like the Long Haul's).
 const CAMPFX = {
   dots: { life: 520, rate: 30, boostRate: 48, speed: [4, 20], r: 0.012, minPx: 1, cap: 70, color: 0x6fd6ff, hot: 0xb8ecff, a: 0.85, back: 0.04 }, // life ms (380 in the Long Haul, the ribbon's 600 here); rate: dots a second for each engine at full thrust, boostRate on boost; speed: world px/s they drift off in a random direction (the Long Haul's 20 to 70 for a smaller ship); r: the first radius as a share of the cruiser's length, shrinking to nothing; minPx: never smaller than this on the screen; back: how far behind the nozzle they start, as a share of the length
-  puff: { minPx: 1, life: 380, every: 50, turnMin: 0.3, turnFull: 2.4, out: 70, r: 0.02, grow: 1.2, cap: 60, color: 0xdff6ff, a: 0.42, nose: 0.46, tail: 0.5, across: 0.2, side: 0.07, brakeMin: 45, brakeFull: 450, brakeJet: 140 }, // minPx: never smaller than this on the screen (a fighter's puffs at its own size are under a pixel); every: ms between two puffs (feelBurn's puffEvery 50); turnMin and turnFull: rad/s under which a turn shows nothing and over which it is a full puff (BURN.turnMin 0.3, turnFull 2.4); out: px/s the puffs leave sideways; r: a puff's radius as a share of the length, growing to 1 + grow times; nose and tail: where the turn puffs are, along the ship from the middle; brakeMin, brakeFull: px/s of speed under which there is nothing to brake and at which the jets are full; brakeJet: px/s the jets go forward
+  puff: { minPx: 1, life: 380, every: 100, scale: 1, size0: 0.06, size1: 0.15, turnMin: 0.3, turnFull: 2.4, out: 70, r: 0.02, grow: 1.5, cap: 24, color: 0xdff6ff, a: 0.22, nose: 0.46, tail: 0.5, across: 0.2, side: 0.07, brakeMin: 45, brakeFull: 450, brakeJet: 140 }, // minPx: never smaller than this on the screen (a fighter's puffs at its own size are under a pixel); every: ms between two puffs (feelBurn's puffEvery 50); turnMin and turnFull: rad/s under which a turn shows nothing and over which it is a full puff (BURN.turnMin 0.3, turnFull 2.4); out: px/s the puffs leave sideways; r: a puff's radius as a share of the length, growing to 1 + grow times; nose and tail: where the turn puffs are, along the ship from the middle; brakeMin, brakeFull: px/s of speed under which there is nothing to brake and at which the jets are full; brakeJet: px/s the jets go forward
   smoke: { hull: 0.6, heavy: 0.3, rate: 0.12, heavyRate: 0.5, life: 800, r: 0.035, grow: 1.6, color: 0x9fb3c8, a: 0.4, rise: 12 }, // the damage smoke from an engine under 60 percent hull (ships.js): a chance each frame (0.12, and 0.5 under 30 percent), a soft grey-blue puff that grows and fades
   glow: { rise: 850, fall: 200, r: 0.17, a: 0.3, color: 0x6fd6ff, hot: 0xcfe6ff },   // the engine that builds from nothing to full in 850 ms (the heavy ship's, BURN.rise.heavy) and drops in 200; the disc's radius as a share of the length, and its opacity at full burn
   vel: { s: 0.35, min: 30, w: 1.5, a: 0.45, dot: 2.5, dotA: 0.75, color: 0x6fd6ff },  // the line: 0.35 s of travel ahead, over 30 px/s, 1.5 px wide on the screen, the dot 2.5 px at its end (feelSpace)
@@ -24,6 +24,13 @@ const CAMPFX = {
 };
 
 // ---- the state and its random numbers (pure) ----
+// THE THRUST PUFFS IN SCALE (card space-game-thrust-puffs-in-scale; Troy, 4 Dec 2026, flying a fighter: "the burst of thrust for the fighters looks off.. should it be smaller.. at scale?": a ring of big grey puffs, some bigger than the ship). It is the PUFFS, not the jets: the turn puffs at the nose and the tail (and the braking jets' puffs) took their size from the sprite's width,
+// which is the picture (wider than the hull) and is scaled up when the view is far out. They now take it from the hull's own live length (CAMP.size, the N panel's ship sizes) times the scale it is drawn at (campZoomShipScale: the least size at a far zoom): a puff starts at size0 (0.06, a diameter of about 0.12) of that length and grows to size1 (0.15: 0.3) while it fades,
+// at about half the strength and half as many (every 100 ms, cap 24). puff.scale is the N panel's "Thrust puff size" (a multiplier, 1 as set; 0 = none). Drawing only.
+function campFxPuffLen(u, C, dw, z) { // the length a puff is sized from: the hull's live length times its drawn scale; dw (the sprite's width) when the unit's kind is not known
+  const kind = u && u.kind ? u.kind : (C && u === C.carrier ? 'carrier' : ''), hull = typeof campZoomHull === 'function' && kind ? campZoomHull(kind, 0) : 0;
+  if (!(hull > 0)) return dw; return hull * (typeof campZoomShipScale === 'function' && z > 0 ? campZoomShipScale(z, hull) : 1);
+}
 const campFxNew = () => ({ seed: 12345, dots: [], puffs: [], acc: [0, 0], puffAt: 0, rotPrev: null, turn: 0, burn: 0, k: 0, streaks: null, t: 0 });
 function campFxRnd(F) { F.seed = (F.seed * 1664525 + 1013904223) >>> 0; return F.seed / 4294967296; } // an LCG: 0 to 1, the same every run for the same frames (the Long Haul uses Math.random)
 const campFxClamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -59,15 +66,15 @@ function campFxEmitPuffs(F, u, inp, dw, t, dt, z, sk, noSmoke, noBrake) { // noS
   let d = F.rotPrev === null ? 0 : Math.atan2(Math.sin(rot - F.rotPrev), Math.cos(rot - F.rotPrev)); F.rotPrev = rot;
   F.turn += (d / (dt / 1000) - F.turn) * Math.min(1, dt / 70); // smoothed rad/s (feelBurn's turnEase 70 ms)
   const turn = campFxClamp((Math.abs(F.turn) - K.turnMin) / (K.turnFull - K.turnMin), 0, 1), side = F.turn >= 0 ? 1 : -1, sp = Math.hypot(u.vx || 0, u.vy || 0); let n = 0;
-  if (turn > 0 && t >= F.puffAt) { // the nose and the tail push apart, so the ship swings: puffs go off the nose one way and off the tail the other
-    F.puffAt = t + K.every; const r0 = Math.max(dw * K.r * kk * (1 + turn), flo), px = -s, py = c;
+  if (turn > 0 && K.scale > 0 && t >= F.puffAt) { // the nose and the tail push apart, so the ship swings: puffs go off the nose one way and off the tail the other
+    F.puffAt = t + K.every; const r0 = Math.max((F.pl > 0 ? F.pl : dw) * K.size0 * K.scale, flo), px = -s, py = c;
     const T = thrusterTurn(side), ax = dw * K.across; // the Long Haul's own rule (src/thrusters.js): to turn left the nose jet is on the RIGHT and blows right, the tail jet on the LEFT and blows left; the jets sit off the centre line, as the Long Haul's do
     campFxPush(F.puffs, K.cap, { x: u.x + c * dw * K.nose + px * ax * T.nose.across, y: u.y + s * dw * K.nose + py * ax * T.nose.across, vx: (u.vx || 0) * 0.6 + px * T.nose.out * K.out, vy: (u.vy || 0) * 0.6 + py * T.nose.out * K.out, t0: t, r0, life: K.life, a: K.a, color: K.color, grow: K.grow }); n++;
     campFxPush(F.puffs, K.cap, { x: u.x - c * dw * K.tail + px * ax * T.tail.across, y: u.y - s * dw * K.tail + py * ax * T.tail.across, vx: (u.vx || 0) * 0.6 + px * T.tail.out * K.out, vy: (u.vy || 0) * 0.6 + py * T.tail.out * K.out, t0: t, r0, life: K.life, a: K.a, color: K.color, grow: K.grow }); n++;
   }
   const brake = !noBrake && inp && inp.brake && sp > K.brakeMin ? campFxClamp((sp - K.brakeMin) / (K.brakeFull - K.brakeMin), 0, 1) : 0;
-  if (brake > 0 && t >= (F.brakeAt || 0)) { // two jets forward, one off each side of the nose, against the way it is going
-    F.brakeAt = t + K.every; const r0 = Math.max(dw * K.r * kk * (1 + brake), flo), px = -s, py = c;
+  if (brake > 0 && K.scale > 0 && t >= (F.brakeAt || 0)) { // two jets forward, one off each side of the nose, against the way it is going
+    F.brakeAt = t + K.every; const r0 = Math.max((F.pl > 0 ? F.pl : dw) * K.size0 * K.scale, flo), px = -s, py = c;
     [-1, 1].forEach(sd => { campFxPush(F.puffs, K.cap, { x: u.x + c * dw * K.nose + px * sd * dw * K.side, y: u.y + s * dw * K.nose + py * sd * dw * K.side, vx: (u.vx || 0) + c * K.brakeJet, vy: (u.vy || 0) + s * K.brakeJet, t0: t, r0, life: K.life, a: K.a, color: K.color, grow: K.grow }); n++; });
   }
   const frac = u.maxHp > 0 ? u.hp / u.maxHp : 1;
@@ -139,6 +146,7 @@ function campFxDraw(scene, S, u, noz, f, dw, z, t, dt, C, look, quiet) { // quie
   campFxGraphics(scene, S); const F = S.fxs || (S.fxs = campFxNew()), g = S.fxG, p = S.fxP, st = S.fxS, inp = typeof campFeelInput === 'function' ? campFeelInput(C) : C.input || {}, map = !!scene.mp, sp = Math.hypot(u.vx || 0, u.vy || 0), K = CAMPFX; // inp: the stick of the ship he flies (the fighter's while he holds it)
   g.setVisible(!map); p.setVisible(!map); g.clear(); p.clear(); // (both are drawn again each frame: a Graphics that is not cleared keeps every frame it ever drew)
   if (!quiet) campFxEmitDots(F, noz, u.rot || 0, f.th, f.boost, dw, t, dt); else F.dots.length = 0;
+  F.pl = campFxPuffLen(u, C, dw, z); // the puffs' size comes from the hull's live length and the scale it is drawn at, not the sprite's width
   campFxEmitPuffs(F, { x: u.x, y: u.y, rot: u.rot, vx: u.vx, vy: u.vy, hp: u.hp, maxHp: u.maxHp }, inp, dw, t, dt, z, look && look.wid, quiet, u === (C && C.carrier) || u.kind === 'carrier'); // the cruiser shows no forward braking jets (Troy, 3 Dec 2026: "the cruisers slowing down shouldnt have forward thrusters"; the fighter keeps its two); the jets of a turn and of braking are the Long Haul's rule (src/thrusters.js) in every look, the 3D look too (it has no side thrusters of its own)
   const burn = campFxBurn(F, f.th, f.boost, dt), glow = quiet ? null : campFxGlow(burn, dw, f.boost), vel = campFxVelLine(u, z);
   noz.forEach(n => { if (glow) { g.fillStyle(glow.color, glow.a); g.fillCircle(n.x, n.y, glow.r); } });
