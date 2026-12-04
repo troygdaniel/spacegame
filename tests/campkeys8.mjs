@@ -5,6 +5,7 @@ import { nodeGame } from './nodegame.mjs';
 let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
 const g = nodeGame({ store: new Map() });
+g.run('CAMP.eme.on = 0;'); // card space-game-e1-is-me: these checks pin the ships-first numbering (the N row E 1 is me, off); tests/campe1isme.mjs pins the new one (on, the default)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const mission = (m, secs) => g.run(`window.C = campNew(1, [], { seed: 5, god: true, mission: ${m} }); C.arrivedAt = 0; window.P = campPanelNew(); for (let i = 0; i < ${secs * 30}; i++) campStep(C, 1 / 30);`);
 const nums = () => J(`campFriNumbered(C).map(e => e.number + ':' + e.name + (e.alive ? '' : '(dark)')).join(' | ')`);

@@ -8,6 +8,7 @@ let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const g = nodeGame({ store: new Map() });
+g.run('CAMP.eme.on = 0;'); // card space-game-e1-is-me: these checks pin the ships-first numbering (the N row E 1 is me, off); tests/campe1isme.mjs pins the new one (on, the default)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 g.run(`window.__run = (C, s) => { for (let i = 0; i < Math.round(s * 30) && !C.result; i++) campStep(C, 1 / 30); C.events.length = 0; };
   window.C = campNew('home', [], { seed: 3, god: true }); C.ships = C.ships.filter(u => u.team !== 'alien'); C.rocks = []; /* (a rock field is an E target since card space-game-orders-f3-enter-fits; these checks are about the ships) */ campOrder(C, 'launch'); __run(C, 8); window.P = campPanelNew();
