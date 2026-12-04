@@ -55,7 +55,7 @@ check('then the nearest is picked', J('C.cockpit.autoId === __b.id'), J('C.cockp
 
 console.log('D. the shot');
 const shot = strength => { g.run(`__mk(); __sees(); CAMP.cockpit.assist = ${strength}; window.__a = __foe(600, 0, 0, 300); C.cockpit.input.fire = true; __tick(1); window.__s = C.bullets.filter(b => b.team === 'earth').pop();`); return J('__s ? Math.atan2(__s.vy, __s.vx) : null'); };
-const lead = (g.run(`__mk(); __sees(); window.__a = __foe(600, 0, 0, 300); ''`), J('campCockpitLead(C, __f, __a).rot'));
+const lead = (g.run(`__mk(); __sees(); window.__a = __foe(600, 0, 0, 300); ''`), J('campCockpitLead(C, __f, __a, true).rot'));
 check('strength 0: straight along the nose', near(shot(0), 0, 1e-6), shot(0));
 check('strength 1: the full lead angle', near(shot(1), lead, 1e-3), shot(1) + ' vs ' + lead);
 check('strength 0.6: 0.6 of the way', near(shot(0.6), 0.6 * lead, 1e-3), shot(0.6) + ' vs ' + 0.6 * lead);
