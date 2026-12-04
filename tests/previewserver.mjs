@@ -50,6 +50,8 @@ console.log('C. the server');
   check('the version of an unknown lane is 404', (await get(p, '/preview/version/stranger')).code === 404);
   writeFileSync(join(wt, 'src', 'a.js'), 'var a=2;', { flag: 'w' }); const t = new Date(Date.now() + 5000); (await import('node:fs')).utimesSync(join(wt, 'src', 'a.js'), t, t);
   const v2 = JSON.parse((await get(p, '/preview/version/lane1')).body); check('an edited file moves the version', v2.mtime > v.mtime, JSON.stringify([v, v2]));
+  mkdirSync(join(wt, 'tests'), { recursive: true }); writeFileSync(join(wt, 'tests', 't.mjs'), 'x'); writeFileSync(join(wt, 'NOTES.md'), 'x'); const t2 = new Date(Date.now() + 60000); (await import('node:fs')).utimesSync(join(wt, 'tests', 't.mjs'), t2, t2); (await import('node:fs')).utimesSync(join(wt, 'NOTES.md'), t2, t2);
+  const v3 = JSON.parse((await get(p, '/preview/version/lane1')).body); check('a test file or a doc edited later does not move the version (only the game\'s own files: src, content, index.html)', v3.mtime === v2.mtime, JSON.stringify([v2, v3]));
   writeFileSync(reg, JSON.stringify({})); check('the registry is read per request: an emptied one drops the lane', (await get(p, '/lane1/index.html')).code === 404);
   await h.close();
   const bound = await start({ port: 0, mainPath: main, registry: reg }); check('it listens on 127.0.0.1 only', bound.server.address().address === '127.0.0.1'); await bound.close();

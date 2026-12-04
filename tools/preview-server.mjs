@@ -34,9 +34,12 @@ export function resolveFile(lanePath, rel) { // the file a lane URL means, or nu
   if (!TYPES[extname(f).toLowerCase()]) return null;
   try { const r = realpathSync(f), root = realpathSync(lanePath); if (r !== root && r.indexOf(root + sep) !== 0) return null; if (!statSync(r).isFile()) return null; return r; } catch (e) { return null; } // a link out of the lane is refused
 }
-export function newestMtime(path, depth = 6) { // the newest file time under a lane (the page reloads when it moves); the same folders the server hides are not walked
+export const RUNTIME = ['src', 'content', 'index.html', 'content.generated.js', 'mods.generated.js']; // what the game runs from: a test, a doc or a tool is not a new version
+export function newestMtime(path, depth = 6) { // the newest RUNTIME file time under a lane (for people to read: the page reloads on a new commit only, never on this); the same folders the server hides are not walked
   let m = 0; const walk = (d, k) => { let es = []; try { es = readdirSync(d, { withFileTypes: true }); } catch (e) { return; } es.forEach(e => { if (e.name[0] === '.' || e.name === 'node_modules') return; const f = join(d, e.name); if (e.isDirectory()) { if (k < depth) walk(f, k + 1); } else if (TYPES[extname(e.name).toLowerCase()]) { try { const t = statSync(f).mtimeMs; if (t > m) m = t; } catch (x) {} } }); };
-  walk(path, 0); return Math.round(m);
+  let top = []; try { top = readdirSync(path, { withFileTypes: true }); } catch (e) {}
+  top.forEach(e => { if (RUNTIME.indexOf(e.name) < 0) return; const f = join(path, e.name); if (e.isDirectory()) walk(f, 1); else { try { const t = statSync(f).mtimeMs; if (t > m) m = t; } catch (x) {} } });
+  return Math.round(m);
 }
 export function laneHead(path) { try { const [h, ts, ...s] = git(path, ['log', '-1', '--format=%h%x09%ct%x09%s']).split('\t'); return { head: h, at: +ts * 1000, subject: s.join('\t') }; } catch (e) { return { head: '', at: 0, subject: '' }; } }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
