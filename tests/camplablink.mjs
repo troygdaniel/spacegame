@@ -51,6 +51,18 @@ check('the log has the commands, the results and a marker line (one line each), 
 check('a body over the limit is dropped (the connection ends)', (await req('POST', '/lab/cmd', 'x'.repeat(30000))).code === 0);
 await h.close();
 
+console.log('D. the feel marker');
+g.run('mk(); CAMPLAB.feel.rate = 1.5; campLabSpawn(C, "raider", 2, "ahead"); C.events.push({ type: "hull", id: "c", kind: "", v: 7 }); campLabLinkNote(C, C.events);');
+g.run('window.M = campLabMark(C, "  the raiders\\nfelt   slow  ");');
+check('a mark has the time, the cleaned text, the picks, the feel numbers, the cruiser, the enemies and the last events', J('M.n') === 1 && J('M.text') === 'the raiders felt slow' && J('M.lab.kind') === 'skiff' && J('M.feel.rate') === 1.5 && J('M.enemies') === 2 && J('M.cruiser.hp') > 0 && J('M.events.length') >= 1 && J('C.lab.marks.length') === 1);
+const line = J('campLabMarkLine(M)');
+check('its line is ONE line with the number, the words, the feel, what is changed and the last events', typeof line === 'string' && !line.includes('\n') && line.startsWith('MARK #1') && line.includes('"the raiders felt slow"') && line.includes('rate=1.5') && line.includes('hull'));
+g.run('window.T = []; window.toast = (s, t) => { T.push(t); }; window.R = campLabKey(S, { code: "F3" }); if (S.labMarkBox) { campLabMarkSave(S, C.lab.pend || campLabMark(C, ""), "typed"); C.lab.marks.pop(); }');
+check('F3 is the lab\'s key and takes the moment at once (a box opens when there is a page); saving keeps it with the words, and says so', J('R') === true && (g.run('window.M2 = campLabMark(C, ""); C.lab.marks.pop(); campLabMarkSave(S, M2, "  saved   words "); '), J('C.lab.marks[C.lab.marks.length - 1].text') === 'saved words' && J('T[T.length - 1]').startsWith('Marked #')) && /F3 mark/.test(src('src/camplab.js')));
+check('the command line op mark makes a mark with its words; a mark never throws without a link', D({ op: 'mark', text: 'from the line' }).ok && J('C.lab.marks[C.lab.marks.length - 1].text') === 'from the line');
+check('the marks are kept short (200 at most)', (g.run('for (let i = 0; i < 230; i++) campLabMark(C, "x");'), J('C.lab.marks.length') <= 200));
+g.run('CAMPLAB.feel.rate = 1;');
+
 console.log('C. the wiring');
 check('the page loads the file once, after camplab.js; the scene takes the log and ticks the link; the CLI is there and runs on node', (src('index.html').match(/camplablink\.js/g) || []).length === 1 && src('index.html').indexOf('camplab.js') < src('index.html').indexOf('camplablink.js') && /campLabLinkNote\(C, C\.events\)/.test(src('src/campaignscene.js')) && /campLabLinkTick\(this, Date\.now\(\)\)/.test(src('src/campaignscene.js')) && src('bin/lab').startsWith('#!/usr/bin/env node'));
 check('the page only reaches out to 127.0.0.1 and only in the lab', /host: '127\.0\.0\.1'/.test(src('src/camplablink.js')) && /if \(!C \|\| !C\.lab/.test(src('src/camplablink.js')));

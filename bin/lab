@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// bin/lab: the command line of the FLIGHT LAB (card space-game-flight-lab). Talks to tools/lab-server.mjs on 127.0.0.1 (LAB_PORT, default 8799).
+// bin/lab: the command line of the FLIGHT LAB (card space-game-flight-lab). Talks to tools/lab-server.mjs on 127.0.0.1 (LAB_PORT, default 8801).
 //   lab get [id]                 the lab's state; with an id, that one row's value
 //   lab set ID VALUE             an N-panel row (clamped by the row)       lab set --many ID=VALUE ID=VALUE ...
 //   lab spawn [KIND] [N] [WHERE] enemies (kinds: skiff cutter brute patrol tboat raider drone gunship; where: ahead around far)
 //   lab clear | heal | reset     remove enemies / mend / the field as it began       lab fly fighter|cruiser
 //   lab events                   the last hits, kills and losses                      lab snapshot   a picture of the screen
 //   lab mark [TEXT]              the feel marker: a line in the lab log with the settings
-const base = 'http://127.0.0.1:' + (process.env.LAB_PORT || 8799) + '/lab/';
+const base = 'http://127.0.0.1:' + (process.env.LAB_PORT || 8801) + '/lab/';
 const post = async (path, obj) => { const r = await fetch(base + path, { method: 'POST', body: JSON.stringify(obj) }); return r.json(); };
 const get = async path => (await fetch(base + path)).json();
 const [cmd, ...a] = process.argv.slice(2), out = o => console.log(typeof o === 'string' ? o : JSON.stringify(o, null, 1));

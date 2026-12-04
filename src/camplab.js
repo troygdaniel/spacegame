@@ -20,7 +20,7 @@ const CAMPLAB = {
   fly: ['fighter', 'cruiser'],
   feel: { hp: 1, speed: 1, turn: 1, rate: 1, dmg: 1, shot: 1 }, // THE ENEMY FEEL, times (the N panel's rows, 'Lab' ones, and bin/lab later): hull, top speed and thrust, turn rate, shots per second, shot damage, shot speed. Applied live to every hostile ship in the lab, 1 is the game as it is
   limit: { hp: [0.1, 5], speed: [0.2, 3], turn: [0.2, 3], rate: [0.2, 5], dmg: [0, 5], shot: [0.3, 3] },
-  keys: { next: 'PageDown', prev: 'PageUp', where: 'End', spawn: 'Insert', clear: 'Delete', heal: 'Home', fly: 'F2' }
+  keys: { next: 'PageDown', prev: 'PageUp', where: 'End', spawn: 'Insert', clear: 'Delete', heal: 'Home', fly: 'F2', mark: 'F3' }
 };
 function campLabEnsure() {
   if (CAMP.levels.lab) return CAMP.levels.lab;
@@ -99,6 +99,7 @@ function campLabKey(s, e) {
   if (c === K.spawn) { const m = campLabSpawn(C, L.kind, L.n, L.where); return say(m ? 'Lab: ' + m + ' ' + L.kind + ' ' + L.where : 'Lab: none made (' + L.kind + ' is not in this game)'); }
   if (c === K.clear) { const m = campLabClear(C); return say('Lab: ' + m + ' removed'); }
   if (c === K.heal) { if (e.shiftKey) { campLabReset(C); return say('Lab: the field is back as it began'); } campLabHeal(C); return say('Lab: mended'); }
+  if (c === K.mark) { if (typeof campLabMarkOpen === 'function') campLabMarkOpen(s); return true; }
   if (c === K.fly) { campLabFly(C, L.fly === 'fighter' ? 'cruiser' : 'fighter'); return say('Lab: flying the ' + L.fly); }
   return false;
 }
@@ -106,7 +107,7 @@ function campLabStrip(s) { // the line at the foot of the screen: what the next 
   const C = s && s.camp; if (!s || !s.add || typeof s.add.text !== 'function') return;
   if (!C || !C.lab || s.mp) { if (s.labStrip) s.labStrip.setVisible(false); return; }
   if (!s.labStrip) s.labStrip = s.add.text(12, H - 22, '', { fontFamily: 'monospace', fontSize: '12px', color: '#9fc4d8' }).setScrollFactor(0).setDepth(60);
-  const L = C.lab, want = 'LAB  ' + L.n + ' ' + L.kind + ' ' + L.where + '   Ins spawn  Del clear  Home mend  PgUp PgDn kind  Shift+PgUp/Dn count  End where  F2 ' + (L.fly === 'fighter' ? 'cruiser' : 'fighter');
+  const L = C.lab, want = 'LAB  ' + L.n + ' ' + L.kind + ' ' + L.where + '   Ins spawn  Del clear  Home mend  PgUp PgDn kind  Shift+PgUp/Dn count  End where  F2 ' + (L.fly === 'fighter' ? 'cruiser' : 'fighter') + '  F3 mark';
   if (s.labStrip.text !== want) s.labStrip.setText(want); s.labStrip.setVisible(true);
 }
 // the address: ?lab, ?lab=1, ?lab=on, ?lab=true or ?lab=yes opens the Flight Lab (the title screen asks once, as it asks for ?campaign=N); pure, a string in. search: for a test, in place of the page's.
