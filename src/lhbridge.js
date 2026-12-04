@@ -24,13 +24,13 @@ const LHBRIDGE = { me: 'lh-me', r: 16, body: [14, 4] }; // the flown fighter's i
 // THE AUTOTARGET PART WIDENS THE CONE (card space-game-lh-giant-and-aim-part, BRIEF 16 item 6; ORCH's default under Troy's "assume defaults", 28 Nov 2026). With the switch on the aim help is on every ship (the Campaign's 20 degree cone), so the part, which
 // used to switch the help on, would give nothing. It now WIDENS the cone: `widen` is the degrees the part's tier adds to CAMP.cockpit.aimCone (tier 1, 2, 3), so the cone is 20 degrees with no part and 24, 27 and 30 with it. Nothing else of the aim changes (the reach,
 // the lead, the damage price). The Campaign's own function reads the cone from its table, so the bridge puts the wider one there for the one call and puts the table back: the Campaign never sees it.
-const LHAIM = { widen: [0, 4, 7, 10] };
+const LHAIM = { widen: [0, 4, 7, 10], cone: 20 }; // cone: the Long Haul's own base cone (degrees), 20 as it always was; the Campaign's fighter has its own wider one since card space-game-fighter-turret-aim (CAMP.cockpit.aimCone 90), and the Long Haul must not change with it
 const lhAimTier = () => typeof partTier === 'function' ? partTier('aim') | 0 : 0;   // the tier of the autotarget part fitted to the active ship (src/fleet.js)
-function lhAimCone(tier) { const base = +CAMP.cockpit.aimCone || 0; return base > 0 ? base + (LHAIM.widen[Math.min(3, Math.max(0, tier | 0))] || 0) : 0; } // degrees; the Campaign's cone at 0 (the tuning slider) stays 0: no help, part or none
+function lhAimCone(tier) { const base = +CAMP.cockpit.aimCone > 0 ? LHAIM.cone : 0; return base > 0 ? base + (LHAIM.widen[Math.min(3, Math.max(0, tier | 0))] || 0) : 0; } // degrees; the Campaign's cone at 0 (the tuning slider) stays 0: no help, part or none
 // the part's words in the shop and on the ship panel while the switch is on (shown only; nothing is spoken): `i` is the tier's place in the part's lists (0 to 2), `text` what the part says today; anything but the autotarget part, or the switch off, is `text`
 function lhPartWords(slot, i, text) {
   if (slot !== 'aim' || typeof lhNewOn !== 'function' || !lhNewOn() || typeof CAMP !== 'object') return text;
-  const w = LHAIM.widen[(i | 0) + 1], base = +CAMP.cockpit.aimCone || 0; if (!(w > 0) || !(base > 0)) return text;
+  const w = LHAIM.widen[(i | 0) + 1], base = +CAMP.cockpit.aimCone > 0 ? LHAIM.cone : 0; if (!(w > 0) || !(base > 0)) return text;
   return 'aim cone ' + (base + w) + ' degrees' + (i === 0 ? ', from ' + base : i === 2 ? ', the widest' : '');
 }
 const lhBridgeOn = () => typeof lhNewOn === 'function' && lhNewOn() && typeof campCockpitAim === 'function' && typeof CAMP === 'object';

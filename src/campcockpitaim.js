@@ -13,12 +13,14 @@ const campAimRad = d => Math.max(0, +d || 0) * Math.PI / 180;
 const campAimWrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const CAMP_COCKPIT_AIMDRAW = { r: 10, line: 1.5, dim: 0.6, depth: 9 }; // the ring's radius and line on the SCREEN (px), its alpha while the nose is off the lead point, the depth over the ships (4 and 5), the wing tag (6) and the target's square (8)
 
-const campCockpitAimReach = C => (CAMP.fighter.bullet * (C.shot || 1)) * (CAMP_COCKPIT_LIFE / 1000) * (+CAMP.cockpit.aimReach || 0);
+// the speed of a shot the help sends (card space-game-fighter-turret-aim; Troy, 4 Dec 2026): the cruiser turrets' (CAMP.carrier.pdSpeed) times CAMP.cockpit.aimSpeed, with the fighter's own shot upgrades (C.shot); `fly` is true only from the Campaign's own flown fighter (campCockpitStep): the Long Haul's bridge asks without it and keeps the plain shot's speed
+const campCockpitAimSpeed = (C, fly) => { const K = CAMP.cockpit, k = +K.aimSpeed; return fly && k > 0 && +CAMP.cockpit.aimCone > 0 && CAMP.carrier && +CAMP.carrier.pdSpeed > 0 ? CAMP.carrier.pdSpeed * k * (C.shot || 1) : CAMP.fighter.bullet * (C.shot || 1); };
+const campCockpitAimReach = (C, fly) => campCockpitAimSpeed(C, fly) * (CAMP_COCKPIT_LIFE / 1000) * (+CAMP.cockpit.aimReach || 0);
 
 // where to point so the shot and a moving ship meet: in the frame of the shot, which keeps campDrift of the fighter's own speed, the ship is at p and moves at v; the shot, at speed s, reaches it at the time t where |p + v t| = s t
 // (the smaller positive root). No such time, or one too far for the shot's flight: where the ship is now.
-function campCockpitLead(C, f, u) {
-  const s = CAMP.fighter.bullet * (C.shot || 1), px = u.x - f.x, py = u.y - f.y, out = { rot: Math.atan2(py, px), t: 0, x: u.x, y: u.y }, k = +CAMP.cockpit.aimAhead;
+function campCockpitLead(C, f, u, fly) {
+  const s = campCockpitAimSpeed(C, fly), px = u.x - f.x, py = u.y - f.y, out = { rot: Math.atan2(py, px), t: 0, x: u.x, y: u.y }, k = +CAMP.cockpit.aimAhead;
   if (!(k > 0)) return out;
   const vx = (u.vx || 0) - (f.vx || 0) * campDrift, vy = (u.vy || 0) - (f.vy || 0) * campDrift;
   const a = vx * vx + vy * vy - s * s, b = 2 * (px * vx + py * vy), cc = px * px + py * py;
@@ -31,8 +33,8 @@ function campCockpitLead(C, f, u) {
   return out;
 }
 
-function campCockpitAimPick(C, f, cone, hold) {
-  const reach = campCockpitAimReach(C), seen = typeof campSeen === 'function', list = [];
+function campCockpitAimPick(C, f, cone, hold, fly) {
+  const reach = campCockpitAimReach(C, fly), seen = typeof campSeen === 'function', list = [];
   campAliens(C).forEach(u => {
     if (u.docked || (seen && !campSeen(C, u))) return; // a hostile the sensors have not seen is not one the guns can know
     const d = campDist(f, u); if (d - (u.r || 0) > reach) return;
@@ -65,16 +67,16 @@ function campCockpitAutoPick(C, f) {
   return list[0].u;
 }
 
-function campCockpitAim(C) {
+function campCockpitAim(C, fly) {
   const S = C && C.cockpit; if (!S) return null;
   const f = C.by && C.by[S.id], K = CAMP.cockpit;
   if (!f || f.hp <= 0) { S.aim = null; return null; }
   campCockpitAutoPick(C, f);
-  const cone = campAimRad(K.aimCone), e = campCockpitAimPick(C, f, cone > 0 ? cone : campAimRad(K.aimMark), S.aim && S.aim.id); // with the cone 0 the marker still looks about (aimMark) but nothing steers
+  const cone = campAimRad(K.aimCone), e = campCockpitAimPick(C, f, cone > 0 ? cone : campAimRad(K.aimMark), S.aim && S.aim.id, fly); // with the cone 0 the marker still looks about (aimMark) but nothing steers
   if (!e) { S.aim = null; return null; }
-  const L = campCockpitLead(C, f, e.u);
+  const L = campCockpitLead(C, f, e.u, fly);
   const as = Math.max(0, Math.min(1, K.assist === undefined ? 1 : +K.assist || 0)); // the strength: the share of the correction the shot takes (card space-game-fighter-auto-target)
-  S.aim = { id: e.u.id, rot: L.rot, shot: f.rot + as * campAimWrap(L.rot - f.rot), x: L.x, y: L.y, off: e.off, steer: cone > 0 && as > 0, on: Math.abs(campAimWrap(L.rot - f.rot)) <= campAimRad(K.aimOn) };
+  S.aim = { id: e.u.id, speed: campCockpitAimSpeed(C, fly), rot: L.rot, shot: f.rot + as * campAimWrap(L.rot - f.rot), x: L.x, y: L.y, off: e.off, steer: cone > 0 && as > 0, on: Math.abs(campAimWrap(L.rot - f.rot)) <= campAimRad(K.aimOn) };
   return S.aim;
 }
 
