@@ -11,7 +11,10 @@ const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
 
 console.log('A. the ramp and the size');
-check('the box is full at 10 px or under and gone by 56 px, a line between', J('[campReticleAlpha(2), campReticleAlpha(10), campReticleAlpha(33), campReticleAlpha(56), campReticleAlpha(200)]').join() === '1,1,0.5,0,0');
+check('card space-game-reticles-only-when-tiny: the box is full at 10 px or under, a line between, gone at 14 px and over (so gone well before 18 going up)', J('[campReticleAlpha(2), campReticleAlpha(10), campReticleAlpha(12), campReticleAlpha(14), campReticleAlpha(18), campReticleAlpha(25), campReticleAlpha(200)]').join() === '1,1,0.5,0,0,0,0');
+check('the numbers are one table, CAMP.reticle (under 14, fade 4), and the N row sets under: at 30 the box is full to 26 px and gone at 30', J('[CAMP.reticle.under, CAMP.reticle.fade]').join() === '14,4' && (() => { g.run('CAMP.reticle.under = 30'); const r = J('[campReticleAlpha(26), campReticleAlpha(28), campReticleAlpha(30)]').join(); g.run('CAMP.reticle.under = 14'); return r === '1,0.5,0'; })());
+check('under 0 is no ship box at all, and with the table gone the file\'s own 14 holds', (() => { g.run('CAMP.reticle.under = 0'); const r = J('[campReticleAlpha(0), campReticleAlpha(3)]').join(); g.run('CAMP.reticle.under = 14'); return r === '0,0'; })() && J("(() => { const t = CAMP.reticle; delete CAMP.reticle; const v = campReticleAlpha(20) + campReticleAlpha(5); CAMP.reticle = t; return v; })()") === 1);
+check('Troy\'s picture (four friendly ships 20 to 30 px long on the screen) has no box, and the N panel has the row for it', J('[campReticleAlpha(20), campReticleAlpha(30)]').join() === '0,0' && J("CAMP_TUNE.rows.some(r => r.id === 'reticleunder' && r.group === 'view' && r.root === 'CAMP' && r.path === 'reticle.under' && r.when === 'now')") && J("uiText('camp.ui.tune.row.reticleunder')") === 'Reticle shows under (px)');
 check('a ship with no size is full (never lost)', J('campReticleAlpha(0)') === 1);
 check('the box is never under the floor (18 px) and grows with the ship: 40 px long is 52 px', J('[campReticleSize(1), campReticleSize(40), campReticleSize(0)]').join() === '18,52,18');
 
