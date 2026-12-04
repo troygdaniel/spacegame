@@ -8,6 +8,7 @@ import { nodeGame } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
 const g = nodeGame();
+g.run('CAMP.eme.on = 0;'); // card space-game-e1-is-me: these checks pin the ships-first numbering (the N row E 1 is me, off); tests/campe1isme.mjs pins the new one (on, the default)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 g.run(`
   CAMP.bay.startOut = true; // the game starts the pilots out beside the cruiser
