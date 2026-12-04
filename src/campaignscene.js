@@ -502,21 +502,23 @@ class Campaign extends Phaser.Scene {
       // the autopilot (src/campnav.js, card space-game-campaign-navigate): while the map is open the arrows are the list's, not the wheel's; with it closed any of them takes the wheel back
       const typing = typeof document !== 'undefined' && !!document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName); // the strip's own box: the letters typed there are not the wheel
       const listed = (this.pn && typeof campPanelOwnsArrows === 'function' && campPanelOwnsArrows(this.pn)); // an open list that has the arrows (card one-list-keys): the ship coasts. The Q list does not (card space-game-s-list-numbers: it is the digits'): with it open the arrows fly
-      const wheel = !this.mp && !listed && !typing && [k.UP, k.DOWN, k.LEFT, k.RIGHT, k.A, k.D].some(x => x && x.isDown); // the arrows fly (Up thrust, Left and Right turn, Down brake)
+      const wheel = !this.mp && !listed && !typing && [k.UP, k.DOWN, k.LEFT, k.RIGHT].some(x => x && x.isDown); // the arrows fly (Up thrust, Left and Right turn, Down brake)
       if (wheel && !cp && C.nav && typeof campNavClear === 'function') campNavClear(C, 'key'); // a steering key gives up the trip (not in a fighter: the arrows are his, and the cruiser keeps its order)
       if (cp) { // the fighter's stick: the arrows, Space and Shift are HIS; the cruiser keeps its last order (the autopilot) or coasts, and its turrets are the sim's (campCockpitAuto)
         const fi = cp.input, hold = this.mp || listed; // the map's or a list's arrows are not the wheel
-        fi.turn = hold ? 0 : (k.RIGHT.isDown ? 1 : 0) - (k.LEFT.isDown ? 1 : 0); fi.thrust = !hold && k.UP.isDown ? 1 : 0; fi.brake = !hold && !!k.DOWN.isDown; fi.boost = !hold && !typing && !!k.SHIFT && k.SHIFT.isDown; fi.fire = !!k.SPACE.isDown; fi.strafe = hold || typing || typeof campStrafeSign !== 'function' ? 0 : campStrafeSign(k.A && k.A.isDown, k.D && k.D.isDown);
-        if (!(C.nav && C.nav.on)) { inp.turn = 0; inp.thrust = 0; inp.brake = false; inp.boost = false; inp.strafe = 0; }
+        fi.turn = hold ? 0 : (k.RIGHT.isDown ? 1 : 0) - (k.LEFT.isDown ? 1 : 0); fi.thrust = !hold && k.UP.isDown ? 1 : 0; fi.brake = !hold && !!k.DOWN.isDown; fi.boost = !hold && !typing && !!k.SHIFT && k.SHIFT.isDown; fi.fire = !!k.SPACE.isDown; fi.strafe = hold || typing || typeof campStrafeSign !== 'function' ? 0 : campStrafeSign(k.A && k.A.isDown, k.D && k.D.isDown); fi.reverse = fi.brake;
+        if (!(C.nav && C.nav.on)) { inp.turn = 0; inp.thrust = 0; inp.brake = false; inp.boost = false; }
+        inp.strafe = 0; inp.reverse = false; // (the cruiser's own input: the stick is the fighter's)
       } else if (!(C.nav && C.nav.on)) {
-        if (this.mp || listed) { inp.turn = 0; inp.thrust = 0; inp.brake = false; inp.boost = false; inp.strafe = 0; }
+        if (this.mp || listed) { inp.turn = 0; inp.thrust = 0; inp.brake = false; inp.boost = false; inp.strafe = 0; inp.reverse = false; }
         else {
           inp.turn = (k.RIGHT.isDown ? 1 : 0) - (k.LEFT.isDown ? 1 : 0);
           inp.thrust = k.UP.isDown ? 1 : 0; inp.brake = k.DOWN.isDown;
           inp.boost = !typing && !!k.SHIFT && k.SHIFT.isDown; // Shift with thrust is the boost (the key table's `boost`)
           inp.strafe = typing || typeof campStrafeSign !== 'function' ? 0 : campStrafeSign(k.A && k.A.isDown, k.D && k.D.isDown); // A and D slide sideways (src/campstrafe.js)
+          inp.reverse = !!inp.brake; // the back arrow held by the player: once the ship has stopped it backs up (the autopilot's brake at its stop does not set this)
         }
-      }
+      } else { inp.strafe = 0; inp.reverse = false; } // the autopilot flies: A and D and the back arrow do nothing (and no stale slide is left in the input)
       inp.fire = cp ? false : k.SPACE.isDown; // (in a fighter Space is his gun: the cruiser's turrets fire by themselves, or not, by CAMP.cockpit.turrets)
       if (this.sayR && this.sayR.wait.length) this.radioShow(campSayDue(this.sayR, this.time.now)); // the radio lines that waited for a kept line's hold are shown now (src/campsayhold.js)
       campStep(C, Math.min(dt, 100) / 1000);

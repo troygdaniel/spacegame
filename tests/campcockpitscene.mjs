@@ -47,7 +47,7 @@ console.log('A. the switch');
 console.log('B. the keys');
 {
   g.run(`CAMP.flags.cockpit = true; window.F = __fake(1); campStep(F.camp, 2); F.onKey({ code: 'KeyC' }); __keys({ UP: 1, LEFT: 1, SPACE: 1, SHIFT: 1 }); __tick(0.1);`);
-  check('Up, Left, Space and Shift are the FIGHTER\'S: thrust 1, turn -1, fire, boost', J('JSON.stringify(F.camp.cockpit.input)') === JSON.stringify({ turn: -1, thrust: 1, brake: false, boost: true, fire: true }));
+  check('Up, Left, Space and Shift are the FIGHTER\'S: thrust 1, turn -1, fire, boost', J('JSON.stringify(F.camp.cockpit.input)') === JSON.stringify({ turn: -1, thrust: 1, brake: false, boost: true, fire: true, strafe: 0, reverse: false }));
   check('and not the cruiser\'s: its thrust, turn, boost and fire stay down (its turrets are the sim\'s), and it has not given up anything', J('F.camp.input.thrust') === 0 && J('F.camp.input.turn') === 0 && J('F.camp.input.boost') === false && J('F.camp.input.fire') === false);
   g.run(`__keys({ DOWN: 1, RIGHT: 1 }); __tick(0.1);`);
   check('Down is the brake and Right the other turn', J('F.camp.cockpit.input.brake') === true && J('F.camp.cockpit.input.turn') === 1 && J('F.camp.cockpit.input.thrust') === 0 && J('F.camp.cockpit.input.fire') === false);

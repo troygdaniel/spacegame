@@ -157,9 +157,10 @@ console.log('6. the Campaign: every bound key is on the table');
   const named = new Set(); ['campaign', 'panels'].forEach(id => group(id).rows.forEach(r => r.k.forEach(cap => capKeys(cap).forEach(k => named.add(k)))));
   J('Object.values(CAMP_KEYS).map(k => k.k)').forEach(cap => capKeys(cap).forEach(k => named.add(k))); // the keys of CAMP_KEYS are the table too (the zoom's reset, the arrows)
   if (group('campaign').rows.some(r => /Shift\+Enter/.test(r.t) && r.k.includes('Enter'))) named.add('SHIFT'); // Shift is no key of its own any more: it is named only where it is read, in the line of the map's Enter ("Shift+Enter: fast")
-  const ALSO = { UP: 'ARROWS', DOWN: 'ARROWS', LEFT: 'ARROWS', RIGHT: 'ARROWS', ARROWUP: 'ARROWS', ARROWDOWN: 'ARROWS', ARROWLEFT: 'ARROWS', ARROWRIGHT: 'ARROWS' }; // the arrows are the one cap "Arrows"
+  const ALSO = { UP: 'ARROWS', DOWN: 'ARROWS', LEFT: 'ARROWS', RIGHT: 'ARROWS', ARROWUP: 'ARROWS', ARROWDOWN: 'ARROWS', ARROWLEFT: 'ARROWS', ARROWRIGHT: 'ARROWS', A: 'ARROWS', D: 'ARROWS' }; // the arrows are the one cap "Arrows"; A and D (the slide, card space-game-strafe-and-reverse) are named in that row's words ("A D slide", checked in the next line): a third and fourth cap there would widen the Settings tab's key column and push the other rows to three lines
   const bnd = campBound();
   const silent = [...bnd].filter(k => !named.has(k) && !(ALSO[k] && named.has(ALSO[k])));
+  check('A and D, the slide, are named in the words of the Arrows row (a cap each would not fit the Settings tab)', J("controlsGroup('campaign').rows.some(r => r.k.join() === 'Arrows' && /\\bA D slide\\b/.test(r.t))"));
   check('no key the Campaign binds is missing from the CAMPAIGN and LISTS groups', silent.length === 0, 'bound and not named: ' + silent.join(' ') + '   bound: ' + [...bnd].join(' '));
   const SAW = ['ARROWS', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'SPACE', 'ENTER', 'X', '\\', 'J', 'K', 'L', 'Q', 'W', 'E', 'R', 'TAB', 'T', 'R', 'ESC', 'H', 'Z', '/', '=', '-', 'SHIFT', '4'];
   check('the scan saw the keys it should (fly, fire, the missile, the picks Q W [ ] backslash, the power, the keys of the lists, the map and its X, the cards, pause, help, strip, the missile Z (mute M is held in the Campaign), zoom with Q)', SAW.every(k => bnd.has(k)), SAW.filter(k => !bnd.has(k)).join(' '));
