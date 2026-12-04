@@ -36,7 +36,6 @@ const CAMP_TUNE = {
     { id: 'cruiserturn', group: 'feel', root: 'CAMP', path: 'carrier.turn', min: 0.3, max: 4, step: 0.1, unit: 'rad/s', when: 'now' },                           // the turn (k.turn)
     { id: 'boostspeed', group: 'feel', root: 'CAMP', path: 'boost.speed', derive: 'boostspeed', min: 210, max: 1000, step: 10, unit: 'px/s', when: 'now' },       // the boost's top speed in px/s: what the table holds is a multiple of the top speed (CAMP.boost.speed, 1.57: 210 to about 330); the row shows the product and keeps it when the top speed moves
     { id: 'startview', group: 'feel', root: 'CAMPZOOM', path: 'view.startOver', derive: 'startview', min: 0.2, max: 4, step: 0.005, unit: 'x', when: 'now' },       // the zoom a flight starts at and Backspace goes back to (0.335 today: six presses of minus); the table's startOver is 0 (the presses) until a value is put in it
-    { id: 'puffscale', group: 'feel', root: 'CAMPFX', path: 'puff.scale', min: 0, max: 3, step: 0.1, unit: 'x', when: 'now' },   // the thrust puffs' size (card space-game-thrust-puffs-in-scale): a multiplier of the in-scale size, 1 as set, 0 = no puffs
     // THE FLOWN FIGHTER (card space-game-fly-fighter-l3; Troy, 26 Nov 2026: he will fly a pilot's fighter with the C key, src/campcockpit.js, the table CAMP.cockpit): the Wren's flight numbers, the hull, the guns and the rate as multiples of the pilot's own, and the cruiser's turrets while he is away.
     // The flight numbers, the multipliers of the guns and the turrets are read every tick of a flown fighter, so they are felt at once; hpK is read when the stick is taken (the next C). The switch is CAMP.flags.cockpit: off, nothing of this runs.
     { id: 'cockpitflag', kind: 'flag', group: 'cockpit', flag: 'cockpit', when: 'now' },
@@ -116,6 +115,7 @@ const CAMP_TUNE = {
     // the switches (each turns a whole system off, as if it were not in the mission; autofire turns one on)
     { id: 'radiofx', kind: 'flag', group: 'systems', flag: 'radiofx', when: 'now' },   // the radio sound on the characters' voices (card space-game-chatter-radio-fx)
     { id: 'starsfade', kind: 'flag', group: 'systems', flag: 'starsfade', when: 'now' },   // the stars thin out as the view zooms out (card space-game-stars-fade-zoomed-out)
+    { id: 'puffscale', group: 'systems', root: 'CAMPFX', path: 'puff.scale', min: 0, max: 3, step: 0.1, unit: 'x', when: 'now' },   // the thrust puffs' size (card space-game-thrust-puffs-in-scale): a multiplier of the in-scale size, 1 as set, 0 = no puffs
     { id: 'waypoint', kind: 'flag', group: 'systems', flag: 'waypoint', when: 'now' },   // a click on empty space drops a waypoint (card space-game-click-waypoint)
     { id: 'radiostrength', group: 'systems', root: 'CAMP', path: 'radio.strength', min: 0, max: 1, step: 0.05, unit: 'x', when: 'now' },
     { id: 'distress', kind: 'flag', group: 'systems', flag: 'distress', when: 'next' },
@@ -143,6 +143,7 @@ const campTuneIsFlag = row => !!row && row.kind === 'flag';
 function campTuneRoot(name) { // the tables a row can live in: the Campaign's own (src/campaign.js), the flight view's zoom (src/campzoom.js), the radio's two rules' numbers (src/campstray.js, src/campminer.js: card space-game-stray-n-rows)
   if (name === 'CAMPSIZE') return typeof CAMPSIZE === 'object' ? CAMPSIZE : null;
   if (name === 'CAMPZOOM') return typeof CAMPZOOM === 'object' ? CAMPZOOM : null;
+  if (name === 'CAMPFX') return typeof CAMPFX === 'object' ? CAMPFX : null; // the cruiser's flight effects (src/campfeelfx.js): the thrust puffs' size
   if (name === 'CAMPSTRAY') return typeof CAMPSTRAY === 'object' ? CAMPSTRAY : null;
   if (name === 'CAMPMINER') return typeof CAMPMINER === 'object' ? CAMPMINER : null;
   return typeof CAMP === 'object' ? CAMP : null;
