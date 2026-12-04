@@ -2,10 +2,10 @@
 // A place in the Campaign to experiment with how the game FEELS: an empty field, no goal, no score, nothing that ends the run. First landing (this file): the lab mission, enemies on demand, heal, clear, reset, flown in a fighter or the cruiser.
 // The tuning rows are the N panel's (src/camptune.js), every one live. The live link (a local server and bin/lab, so ORCH can set numbers while he flies) and the feel marker come in their own landings.
 // Reached by the address ?lab=1 (src/title.js); the title and the ready room get a Flight Lab entry in the next small step. The level is made LAZILY (campLabEnsure) so no table that walks CAMP.levels ever sees it.
-//   Keys in the lab (the keys no other mode uses; a Mac has no Insert, so V spawns too, and Delete, Home, End, PageUp and PageDown are fn+Backspace, fn+Left, fn+Right, fn+Up, fn+Down there; the strip says so): PageUp / PageDown choose the enemy kind, Shift + PageUp / PageDown the count (1 to 8), End where (ahead, around, far), Insert spawns them, Delete removes every enemy, Home mends everything, Shift + Home puts the field back (everything removed and mended, the cruiser at the start), F2 flies the fighter or the cruiser.
+//   Keys in the lab (the keys no other mode uses; a Mac has no Insert, so V spawns too, and Delete, Home, End, PageUp and PageDown are fn+Backspace, fn+Left, fn+Right, fn+Up, fn+Down there; the strip says so): PageUp / PageDown choose the enemy kind, Shift + PageUp / PageDown the count (1 to 30; with Alt a step of 5), End where (ahead, around, far), Insert spawns them, Delete removes every enemy, Home mends everything, Shift + Home puts the field back (everything removed and mended, the cruiser at the start), F2 flies the fighter or the cruiser.
 //   campLabEnsure()                 the lab level is in CAMP.levels.lab (made once); returns it
 //   campLabNew(C)                   a battle of the lab is the lab's: C.lab = { kind, n, where, fly, spawned }; called by campNew
-//   campLabSpawn(C, kind, n, where) enemies on demand: n (1 to 8) of a kind, ahead of the ship he flies, round it, or far off; returns how many were made
+//   campLabSpawn(C, kind, n, where) enemies on demand: n (1 to 30) of a kind; 60 hostile ships at most alive (the oldest are removed), ahead of the ship he flies, round it, or far off; returns how many were made
 //   campLabClear(C)                 every enemy and every ship the lab made is taken out (no kill is counted, nothing respawns)
 //   campLabHeal(C)                  the cruiser's hull and shield, the fighters' hulls, mended; a lost wing comes back
 //   campLabReset(C)                 the field as it began: clear, heal, the cruiser at the start, still
@@ -14,7 +14,8 @@
 const CAMPLAB = {
   level: 'lab',
   kinds: ['skiff', 'cutter', 'brute', 'patrol', 'tboat', 'raider', 'drone', 'gunship'], // the enemy kinds (patrol is a neutral ship of the traffic table: it is here to see how the others treat it)
-  max: 8, wheres: ['ahead', 'around', 'far'],
+  max: 30, alive: 60, bigStep: 5, arc: 1.8, // the most one Insert / V makes (Troy, 4 Dec 2026: "when i spawn tonnes of enemies it's super fun"), the most hostile ships the lab keeps at once (the oldest go first), the count step with Shift+Alt, the widest the ships ahead spread (rad)
+  wheres: ['ahead', 'around', 'far'],
   dist: { ahead: 700, around: 600, far: 2400 }, fan: { ahead: 0.25, far: 0.3 }, // px from the ship he flies; the angle between two ships side by side
   wholeBelow: 0.25, retake: 2000, // the cruiser is made whole under this share of its hull; ms before a fighter he lost is taken again
   fly: ['fighter', 'cruiser'],
@@ -42,11 +43,16 @@ function campLabSpawn(C, kind, n, where) {
   n = Math.max(1, Math.min(CAMPLAB.max, n | 0)); if (CAMPLAB.wheres.indexOf(where) < 0) where = 'ahead';
   const eye = campLabEye(C), rot = eye.rot || 0, d = CAMPLAB.dist[where]; let made = 0;
   for (let i = 0; i < n; i++) {
-    const a = where === 'around' ? rot + i / n * 2 * Math.PI : rot + (i - (n - 1) / 2) * CAMPLAB.fan[where];
-    const u = campSpawn(C, kind, eye.x + Math.cos(a) * d, eye.y + Math.sin(a) * d); if (!u) continue;
+    const step = n > 1 ? Math.min(CAMPLAB.fan[where] || 0, CAMPLAB.arc / (n - 1)) : 0, dd = d + (n > 12 ? (i % 3) * 140 : 0); // many ships: the arc stays narrow and they stand in three ranks
+    const a = where === 'around' ? rot + i / n * 2 * Math.PI : rot + (i - (n - 1) / 2) * step;
+    const u = campSpawn(C, kind, eye.x + Math.cos(a) * dd, eye.y + Math.sin(a) * dd); if (!u) continue;
     u.lab = true; u.rot = a + Math.PI; if (u.team === 'alien') u.goal = 'carrier'; made++;
   }
-  C.lab.spawned += made; return made;
+  campLabCap(C); C.lab.spawned += made; return made;
+}
+function campLabCap(C) { // 60 hostile ships alive at most: the oldest the lab made are taken out (no kill counted)
+  const hostile = C.ships.filter(u => u.lab && u.team === 'alien' && u.hp > 0), over = hostile.length - CAMPLAB.alive; if (over <= 0) return 0;
+  const gone = new Set(hostile.slice(0, over).map(u => u.id)); C.ships = C.ships.filter(u => !gone.has(u.id)); gone.forEach(id => { delete C.by[id]; if (C.tgt === id) C.tgt = ''; }); return over;
 }
 function campLabClear(C) {
   if (!C || !C.lab) return 0; const out = C.ships.filter(u => u.team === 'alien' || u.lab); if (!out.length) return 0;
@@ -92,7 +98,7 @@ function campLabKey(s, e) {
   const step = (list, cur, d) => list[(list.indexOf(cur) + d + list.length) % list.length];
   if (c === K.next || c === K.prev) {
     const d = c === K.next ? 1 : -1;
-    if (e.shiftKey) { L.n = Math.max(1, Math.min(CAMPLAB.max, L.n + d)); return say('Lab: ' + L.n + ' ' + L.kind + ' ' + L.where); }
+    if (e.shiftKey) { L.n = Math.max(1, Math.min(CAMPLAB.max, L.n + d * (e.altKey ? CAMPLAB.bigStep : 1))); return say('Lab: ' + L.n + ' ' + L.kind + ' ' + L.where); }
     L.kind = step(CAMPLAB.kinds, L.kind, d); return say('Lab: ' + L.n + ' ' + L.kind + ' ' + L.where);
   }
   if (c === K.where) { L.where = step(CAMPLAB.wheres, L.where, 1); return say('Lab: ' + L.n + ' ' + L.kind + ' ' + L.where); }
@@ -107,7 +113,7 @@ function campLabStrip(s) { // the line at the foot of the screen: what the next 
   const C = s && s.camp; if (!s || !s.add || typeof s.add.text !== 'function') return;
   if (!C || !C.lab || s.mp) { if (s.labStrip) s.labStrip.setVisible(false); return; }
   if (!s.labStrip) s.labStrip = s.add.text(12, H - 36, '', { fontFamily: 'monospace', fontSize: '12px', color: '#9fc4d8' }).setScrollFactor(0).setDepth(60);
-  const L = C.lab, want = 'LAB  ' + L.n + ' ' + L.kind + ' ' + L.where + '   V or Ins spawn  Del clear  Home mend  PgUp PgDn kind  Shift+PgUp/Dn count  End where  F2 ' + (L.fly === 'fighter' ? 'cruiser' : 'fighter') + '  F3 mark\nMac (fn): Del = fn+Backspace   Home = fn+Left   End = fn+Right   PgUp = fn+Up   PgDn = fn+Down   (no Insert key: use V)';
+  const L = C.lab, want = 'LAB  ' + L.n + ' ' + L.kind + ' ' + L.where + '   V or Ins spawn  Del clear  Home mend  PgUp PgDn kind  Shift+PgUp/Dn count (+Alt: 5)  End where  F2 ' + (L.fly === 'fighter' ? 'cruiser' : 'fighter') + '  F3 mark\nMac (fn): Del = fn+Backspace   Home = fn+Left   End = fn+Right   PgUp = fn+Up   PgDn = fn+Down   (no Insert key: use V)';
   if (s.labStrip.text !== want) s.labStrip.setText(want); s.labStrip.setVisible(true);
 }
 // the address: ?lab, ?lab=1, ?lab=on, ?lab=true or ?lab=yes opens the Flight Lab (the title screen asks once, as it asks for ?campaign=N); pure, a string in. search: for a test, in place of the page's.

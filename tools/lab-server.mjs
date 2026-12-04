@@ -18,7 +18,7 @@ export function clean(c) { // a command from the line, made safe: only whitelist
   if (c.op === 'set') { if (!o.id || !isFinite(+c.value)) return null; o.value = Math.max(-1e6, Math.min(1e6, +c.value)); }
   if (c.kind !== undefined) { if (KINDS.indexOf(c.kind) < 0) return null; o.kind = c.kind; }
   if (c.where !== undefined) { if (WHERES.indexOf(c.where) < 0) return null; o.where = c.where; }
-  if (c.n !== undefined) { if (!isFinite(+c.n)) return null; o.n = Math.max(1, Math.min(8, Math.round(+c.n))); }
+  if (c.n !== undefined) { if (!isFinite(+c.n)) return null; o.n = Math.max(1, Math.min(30, Math.round(+c.n))); }
   if (c.which !== undefined) o.which = c.which === 'cruiser' ? 'cruiser' : 'fighter';
   if (c.text !== undefined) o.text = str(c.text, 400);
   return o;
