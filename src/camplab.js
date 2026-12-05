@@ -114,7 +114,7 @@ function campLabStrip(s) { // the line at the foot of the screen: what the next 
   const C = s && s.camp; if (!s || !s.add || typeof s.add.text !== 'function') return;
   if (!C || !C.lab || s.mp) { if (s.labStrip) s.labStrip.setVisible(false); return; }
   if (!s.labStrip) s.labStrip = s.add.text(12, H - 36, '', { fontFamily: 'monospace', fontSize: '12px', color: '#9fc4d8' }).setScrollFactor(0).setDepth(60);
-  const L = C.lab, want = 'LAB  ' + L.n + ' ' + L.kind + ' ' + L.where + '   V or Ins spawn  Del clear  Home mend  PgUp PgDn kind  Shift+PgUp/Dn count (+Alt: 5)  End where  F2 ' + (L.fly === 'fighter' ? 'cruiser' : 'fighter') + '  F3 mark\nMac (fn): Del = fn+Backspace   Home = fn+Left   End = fn+Right   PgUp = fn+Up   PgDn = fn+Down   (no Insert key: use V)';
+  const L = C.lab, want = 'LAB  ' + L.n + ' ' + L.kind + ' ' + L.where + '   V or Ins spawn  Del clear  Home mend  PgUp PgDn kind  End where\nMac (fn): Del = fn+Backspace   Home = fn+Left   End = fn+Right   PgUp = fn+Up   PgDn = fn+Down   (no Insert key: use V)';
   if (s.labStrip.text !== want) s.labStrip.setText(want); s.labStrip.setVisible(true);
 }
 // the address: ?lab, ?lab=1, ?lab=on, ?lab=true or ?lab=yes opens the Flight Lab (the title screen asks once, as it asks for ?campaign=N); pure, a string in. search: for a test, in place of the page's.
