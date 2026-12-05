@@ -40,7 +40,7 @@ function campHeadSync(scene) {
   if (V.id !== u.id) { V.id = u.id; V.prev = null; V.hitAt = -1e9; } else if (V.prev != null && lv < V.prev - 1e-4) V.hitAt = now; V.prev = lv;
   const Ls = (typeof slookMarkLen === 'function' ? slookMarkLen(scene, u) : 2 * (u.r || 14)) * z, size = campHeadNum('size', 1);
   const R = (K.ringK * Ls / 2 + K.ringPad) / z; // a ring clear of the hull (px on the screen, world units here)
-  const ring = campHeadRing(campHeadNum('ring', 1), lv, now - V.hitAt), col = typeof slookHullColor === 'function' ? slookHullColor(lv) : 0x4fe0a6, mark = size > 0 && campHeadNum('marker', 1) >= 1; // the saved marker row's 1 and 2 (peak, triangle) both mean the arrow now
+  const ring = campHeadRing(typeof campHealthRingsOff === 'function' && campHealthRingsOff() ? 0 : campHeadNum('ring', 1), lv, now - V.hitAt), col = typeof slookHullColor === 'function' ? slookHullColor(lv) : 0x4fe0a6, mark = size > 0 && campHeadNum('marker', 1) >= 1; // the saved marker row's 1 and 2 (peak, triangle) both mean the arrow now
   const h = Math.max(K.markH * R * size, K.arrowMin / z), lw = Math.max(ring.w, K.markLine) / z;
   if (ring.a > 0) { V.r.lineStyle(lw, col, ring.a); if (typeof campRing === 'function') campRing(V.r, u.x, u.y, R); else V.r.strokeCircle(u.x, u.y, R); } // the ring: a whole circle, nothing else on it
   if (mark) { // the arrow: a small solid triangle just OUTSIDE the ring, pointing outward, touching nothing; 60 percent at least when the ring is faded or hidden (the heading is never lost), and no second circle
