@@ -26,7 +26,7 @@ function campCockpitMendTick(C, dt) {
   const r = campCockpitMendRate(C), u = r > 0 ? campCockpitMendNear(C) : null;
   if (!u) { S.mending = 0; return; }
   const give = Math.min(u.maxHp - u.hp, u.maxHp * r / 100 * dt);
-  u.hp += give; S.mending = give / u.maxHp;
+  u.hp += give; S.mending = give / u.maxHp; if (u.hp >= u.maxHp - 1e-6 && typeof campMissileFillNow === 'function') campMissileFillNow(C); // whole: the rack loads at once (card space-game-recharge-missiles-instant)
 }
 
 // the scene's half: one thin pale-blue line from the cruiser to the fighter while it mends. It breathes slowly (alpha) so it reads as a flow, and holds still under reduced motion. Only while a fighter is flown.
