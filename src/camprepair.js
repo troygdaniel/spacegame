@@ -48,9 +48,9 @@ function campRepairTick(C) {
     if (C.t < r.until) return true;
     if (!r.stay) { // whole: out again at once, with the order it had, fight or none (card space-game-keys2-orders: the pilots stay out all mission; there is no Launch and no recall)
       if (C.t < C.nextLaunch) return true; // the bay mouth is busy this tick: the next one
-      campLaunch(C, r.kind, r.order, r.squad); C.mended = (C.mended | 0) + 1; campRepairSay(C, 'back'); return false;
+      campLaunch(C, r.kind, r.order, r.squad); C.mended = (C.mended | 0) + 1; campRepairSay(C, 'back'); campMissileFillNow(C); return false;
     }
-    C.bay[r.kind + 's']++; C.mended = (C.mended | 0) + 1; campRepairSay(C, 'done'); return false;
+    C.bay[r.kind + 's']++; C.mended = (C.mended | 0) + 1; campRepairSay(C, 'done'); campMissileFillNow(C); return false;
   });
 }
 
