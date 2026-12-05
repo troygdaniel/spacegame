@@ -91,6 +91,16 @@ function campCockpitGive(C, why) {
   return true;
 }
 
+// MATCH TARGET SPEED (card space-game-match-target-speed; Troy, 5 Dec 2026: "automatically match the speed of the enemy that im targeting (unless its a tower, or fixed position)... if i accelerate i briefly close the distance and get back to the same speed as the enemy"; and, via ORCH, "speed matching alone is wrong when he flies a different direction"): with a hostile targeted (his pick C.tgt, else the auto target) that moves, and the nose within CAMP.cockpit.matchAngle of the way it is going, his velocity (speed AND direction) closes on the target's at matchRate of the gap a second. His thrust still wins for a moment (a thrust of 720 against a pull of matchRate times the gap); steering the nose away, a tower or a fixed target, the brake (DOWN, the autopilot's), the launch settle or no target: no matching. Only the fighter he flies.
+function campCockpitMatch(C, u, S, inp, dt) {
+  const K = CAMP.cockpit; if (!(CAMP.flags && CAMP.flags.matchspeed) || !(+K.matchRate > 0) || S.settle || inp.brake || inp.reverse) return false;
+  const t = (typeof campTgtNow === 'function' ? campTgtNow(C) : null) || (typeof campCockpitAutoUnit === 'function' ? campCockpitAutoUnit(C) : null);
+  if (!t || t.hp <= 0 || t.docked || t.kind === 'tower') return false;
+  const tv = Math.hypot(t.vx || 0, t.vy || 0); if (tv < (+K.matchMin || 0)) return false;
+  if (Math.abs(campAimWrap(Math.atan2(t.vy, t.vx) - u.rot)) > campAimRad(K.matchAngle)) return false; // he is not flying with it
+  const k = Math.min(1, K.matchRate * dt); u.vx += ((t.vx || 0) - u.vx) * k; u.vy += ((t.vy || 0) - u.vy) * k;
+  return true;
+}
 function campCockpitStep(C, dt) {
   const S = C && C.cockpit; if (!S) return;
   const u = C.by ? C.by[S.id] : null;
@@ -114,6 +124,7 @@ function campCockpitStep(C, dt) {
   const sr = typeof campStrafeStep === 'function' ? campStrafeStep(u, inp, K.accel, dt, K.speed) : { stop: false }; // A and D slide, the back arrow backs up once it has stopped him (src/campstrafe.js)
   if (S.settle && (th > 0 || inp.strafe || inp.reverse || inp.brake)) S.settle = false; // his own hand on the ship ends the settle
   const keep = sr.stop ? 1 : (S.settle ? Math.pow(K.settleKeep, dt) : inp.brake ? Math.pow(K.brakeDrag, dt) : campDriftKeep(dt)); u.vx *= keep; u.vy *= keep; if (S.settle && Math.hypot(u.vx, u.vy) < 2) { u.vx = 0; u.vy = 0; S.settle = false; } // a launched fighter he takes settles to a stop in about a second; after that it drifts only from his own thrust // (sr.stop: DOWN held, the brake's jets stop him on their own, no drag: src/campstrafe.js)
+  if (!sr.stop) campCockpitMatch(C, u, S, inp, dt); // the targeted hostile's velocity pulls his (not while DOWN's jets stop him)
   const cap = S.vmax, sp = Math.hypot(u.vx, u.vy); if (sp > cap) { u.vx *= cap / sp; u.vy *= cap / sp; }
   u.x += u.vx * dt; u.y += u.vy * dt;
   if (typeof campCockpitMendTick === 'function') campCockpitMendTick(C, dt); // the cruiser slowly mends him while he is beside her (src/campcockpitmend.js)
