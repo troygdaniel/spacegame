@@ -38,7 +38,7 @@ try {
   console.log('A. on by default');
   check('no ?cockpit in the address, and the switch is on: CAMP.flags.cockpit and campCockpitOn() are true', !/cockpit/i.test(await j('location.search')) && (await j('CAMP.flags.cockpit')) === true && (await j('campCockpitOn()')) === true, await j('location.search'));
   const row0 = await keyRow();
-  check('the bottom key row names C: "C" then "Cockpit"', /(^|\n)C\nCOCKPIT/i.test(row0), JSON.stringify(row0));
+  check('the bottom key row names C: "C" then "Take Hale" (the first pilot to take, since C cycles)', /(^|\n)C\nTAKE HALE/i.test(row0), JSON.stringify(row0));
   await key('KeyH'); await t.run(500);
   check('the H keys page has the line for C: "Pilot\'s stick: take, auto target"', (await j(`campKeysIsOpen(${S})`)) === true && (await j(`/Pilot.s stick: take, auto target/i.test(document.body.innerText)`)) === true);
   await key('KeyH'); await t.run(400);
@@ -57,11 +57,11 @@ try {
   check('C took the stick of a pilot (Wedge)', (await j(`!!${S}.camp.cockpit`)) === true && (await j(`${S}.camp.by[${S}.camp.cockpit.id].squad`)) === 'red');
   const g1 = await view(); await t.run(100); const g2 = await view(); await t.run(100); const g3 = await view();
   check('a glide is on: the camera is on its way (the distance to the fighter shrinks at each look) and the ring is shrinking onto the fighter', g1.glide && g2.glide && g1.toFighter > g2.toFighter && g2.toFighter > g3.toFighter && g1.ring, JSON.stringify([g1, g2, g3]));
-  check('and the view stays where it is: the start zoom is already past the pilot\'s own (1.0), so there is no closer view to go to (campFeelCockpitK; card space-game-start-zoomed-in; it grew toward 3 times the old 0.335)', Math.abs(g3.z - v0.z) < 0.02 && Math.abs(g1.z - v0.z) < 0.02, JSON.stringify([v0.z, g1.z, g3.z]));
+  check('and the view closes in a little toward the pilot\'s own zoom (1.0) and never past it (the start zoom is now 0.8; it only grows, and stays at or under 1.05)', g3.z >= g1.z - 0.02 && g3.z <= 1.05 && Math.abs(g1.z - v0.z) < 0.1, JSON.stringify([v0.z, g1.z, g3.z]));
   await t.run(600); const g4 = await view();
   check('about 0.8 s on the glide is over and the camera follows the fighter (within 40 px of it), the ring is gone, the view is close (over 0.9)', !g4.glide && g4.toFighter < 40 && !g4.ring && g4.z > 0.9, JSON.stringify(g4));
   check('the CRUISER AUTO pill is up (it fades in over 0.3 s)', g4.pill > 0.99, g4.pill);
-  check('the key row now says Hand back for C', /(^|\n)C\nHAND BACK/i.test(await keyRow()), JSON.stringify(await keyRow()));
+  check('the key row now says Next Noor for C (C cycles on to the next ship)', /(^|\n)C\nNEXT NOOR/i.test(await keyRow()), JSON.stringify(await keyRow()));
 
   console.log('D. the auto-target');
   await t.ev(`(() => { const C = ${S}.camp, f = C.by[C.cockpit.id]; f.vx = 0; f.vy = 0; f.rot = 0; const u = campSpawn(C, 'raider', f.x + 520, f.y - 40); u.vx = 0; u.vy = 110; u.hp = u.maxHp = 1e6; u.hold = true; window.__u = u; window.__f = f; window.campSeen = () => true; return 1; })()`); await t.run(250);
@@ -78,13 +78,13 @@ try {
   check('with nothing in the cone the ring is gone', (await j(`!${S}.camp.cockpit.aim && !(${S}.hud.aimMark && ${S}.hud.aimMark.visible)`)) === true);
 
   console.log('E. handing it back');
-  await key('KeyC', 40);
-  check('C again hands the stick back', (await j(`${S}.camp.cockpit`)) === null);
-  const h1 = await view(); await t.run(100); const h2 = await view();
-  check('the camera glides back to the cruiser (the distance to it shrinks) and the zoom is the same (start zoom)', h1.glide && h1.toCruiser > h2.toCruiser && Math.abs(h2.z - h1.z) < 0.02, JSON.stringify([h1, h2]));
+  let presses = 0; for (let i = 0; i < 6 && (await j(`${S}.camp.cockpit`)) !== null; i++) { await key('KeyC', 40); presses++; } // (C cycles the pilots, then the cruiser: Hale, Noor, Pim, home)
+  check('C again (cycling on through the pilots) hands the stick back to the cruiser', (await j(`${S}.camp.cockpit`)) === null && presses >= 2 && presses <= 4, presses);
+  const st0 = await j('campZoomStart()'); const h1 = await view(); await t.run(100); const h2 = await view();
+  check('the camera glides back to the cruiser (the distance to it shrinks) and the zoom is on its way back to the start zoom', h1.glide && h1.toCruiser > h2.toCruiser && Math.abs(h2.z - st0) <= Math.abs(h1.z - st0) + 0.005, JSON.stringify([h1, h2, st0]));
   await t.run(900); const h3 = await view();
   check('about a second on the camera is on the cruiser (within 40 px), the view is out again, no ring, the pill is gone', !h3.glide && h3.toCruiser < 40 && Math.abs(h3.z - (await j('campZoomStart()'))) < 0.02 && !h3.ring && h3.pill === 0, JSON.stringify(h3));
-  check('the key row says Cockpit again', /(^|\n)C\nCOCKPIT/i.test(await keyRow()), JSON.stringify(await keyRow()));
+  check('the key row says Take Hale again', /(^|\n)C\nTAKE HALE/i.test(await keyRow()), JSON.stringify(await keyRow()));
 
   console.log('F. no error');
   const errs = (await j(`window.__errors || []`)).concat(t.errors || []);
