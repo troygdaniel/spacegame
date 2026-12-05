@@ -64,7 +64,7 @@ function campCockpitTake(C, id) {
   if (!u || u.kind !== 'fighter' || u.team !== 'earth' || u.hp <= 0 || u.docked) return false;
   if (C.cockpit) { if (C.cockpit.id === u.id) return true; campCockpitGive(C, 'switch'); } // (the banner of the take names the new pilot: the hand back inside a switch says nothing)
   const K = CAMP.cockpit, k = campCockpitHull();
-  C.cockpit = { id: u.id, k, input: campCockpitInput(), boost: { en: K.store.max, locked: false, on: false, until: 0, th: 0, flare: 0, fx: 0 }, vmax: K.speed, nextShot: C.t, since: C.t };
+  C.cockpit = { id: u.id, k, input: campCockpitInput(), boost: { en: K.store.max, locked: false, on: false, until: 0, th: 0, flare: 0, fx: 0 }, vmax: K.speed, nextShot: C.t, since: C.t, settle: +K.settleWithin > 0 && u.launchAt != null && C.t - u.launchAt <= K.settleWithin };
   C.flights = null; C.cockpitTaken = true; // the flights of the tick are made again without this ship; cockpitTaken: once taken, the first-minute tip is not shown
   if (typeof campOrderLineQuiet === 'function') campOrderLineQuiet(C); C.fsel = ''; C.tgt = ''; // TAKING THE STICK LETS GO OF THE PICKED TARGET (card space-game-b14-c14-15-e-pick, chunk 15; Troy yes, 27 Nov 2026): a sentence like "All pilots mine Rock field 1" no longer waits for one Enter in the hardest fighter fight; the line is dark until he picks again (a pick made WHILE flying is kept: this runs once, at the take)
   u.cockpit = true; u.hp *= k; u.maxHp = (u.maxHp || u.hp / k) * k; // the hull is the pilot's times hpK, from where it is
@@ -112,7 +112,8 @@ function campCockpitStep(C, dt) {
   const a = K.accel * (ok ? K.boostAccel : 1) * th;
   u.vx += Math.cos(u.rot) * a * dt; u.vy += Math.sin(u.rot) * a * dt;
   const sr = typeof campStrafeStep === 'function' ? campStrafeStep(u, inp, K.accel, dt, K.speed) : { stop: false }; // A and D slide, the back arrow backs up once it has stopped him (src/campstrafe.js)
-  const keep = sr.stop ? 1 : (inp.brake ? Math.pow(K.brakeDrag, dt) : campDriftKeep(dt)); u.vx *= keep; u.vy *= keep; // (sr.stop: DOWN held, the brake's jets stop him on their own, no drag: src/campstrafe.js)
+  if (S.settle && (th > 0 || inp.strafe || inp.reverse || inp.brake)) S.settle = false; // his own hand on the ship ends the settle
+  const keep = sr.stop ? 1 : (S.settle ? Math.pow(K.settleKeep, dt) : inp.brake ? Math.pow(K.brakeDrag, dt) : campDriftKeep(dt)); u.vx *= keep; u.vy *= keep; if (S.settle && Math.hypot(u.vx, u.vy) < 2) { u.vx = 0; u.vy = 0; S.settle = false; } // a launched fighter he takes settles to a stop in about a second; after that it drifts only from his own thrust // (sr.stop: DOWN held, the brake's jets stop him on their own, no drag: src/campstrafe.js)
   const cap = S.vmax, sp = Math.hypot(u.vx, u.vy); if (sp > cap) { u.vx *= cap / sp; u.vy *= cap / sp; }
   u.x += u.vx * dt; u.y += u.vy * dt;
   if (typeof campCockpitMendTick === 'function') campCockpitMendTick(C, dt); // the cruiser slowly mends him while he is beside her (src/campcockpitmend.js)
