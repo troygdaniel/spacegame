@@ -197,7 +197,8 @@ g.run(`(() => {
     C.input.turn = clampi(d * sk.gain);
     const turrets = typeof campReach === 'function', reach = turrets ? campReach(C) : 800 * (campHas(C, 'beam') ? 1.5 : 1); // the turrets (6-GEN) fire in every direction, to 500 px from the edge of the target; the old main gun fired along the nose to about 800
     const hold = st.tuck && goal && goal.kind === 'freighter' ? 70 : goal === C.relic ? 60 : (goal && goal.got === false ? 40 : (a && goal === a ? (turrets ? reach * 0.6 : 420) : 300));
-    C.input.thrust = dist > hold ? 1 : 0;
+    const toward = ((c.vx || 0) * (goal.x - c.x) + (c.vy || 0) * (goal.y - c.y)) / (dist || 1), late = toward > 20 && dist - hold < toward / 2.1; // the drift is endless now (card space-game-endless-drift): the pilot brakes (DOWN) when the speed toward the goal would carry him past its hold distance (the brake sheds about 2.1 of its speed a second)
+    C.input.thrust = dist > hold && !late ? 1 : 0; C.input.brake = late || dist <= hold;
     const tgt = a || goal, w2 = Math.atan2(tgt.y - c.y, tgt.x - c.x) + st.err, d2 = Math.atan2(Math.sin(w2 - c.rot), Math.cos(w2 - c.rot));
     C.input.blink = !!(campHas(C, 'blink') && dist > 2200 && Math.abs(d) < 0.25 && C.t - C.blinkAt >= campBlinkCooldown(C));
     C.input.fire = !!a && (turrets ? campDist(a, c) - a.r < reach : Math.abs(d2) < sk.thr && campDist(a, c) < reach); // Space held while an alien is in reach

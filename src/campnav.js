@@ -144,7 +144,8 @@ function campNavResume(C, N) {
 }
 function campNavClear(C, why) {
   const N = C && C.nav; if (!N) return false;
-  C.nav = null; if (N.kind === 'wp' && why === 'arrived' && typeof campWpDone === 'function') campWpDone(C); // the flag is gone at arrival (src/campwaypoint.js)
+  C.nav = null; if ((why === 'arrived' || why === 'mission') && C.carrier) C.carrier.park = true; // the autopilot lets go AT the place: the cruiser then settles to a stop by itself (campCarrier), as the old drag did; a trip ended by a key or by X is left drifting (card space-game-endless-drift)
+  if (N.kind === 'wp' && why === 'arrived' && typeof campWpDone === 'function') campWpDone(C); // the flag is gone at arrival (src/campwaypoint.js)
   const key = { key: 'camp.nav.tripoff', clear: 'camp.nav.cleared', arrived: 'camp.nav.arrived', lost: 'camp.nav.lost' }[why]; // key: a steering key took the wheel (the scene, src/campaignscene.js): one short line, once, with the way back
   if (key) C.events.push({ type: 'nav', key, vars: why === 'key' ? campNavResume(C, N) : { name: N.name } });
   return true;
