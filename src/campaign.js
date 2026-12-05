@@ -225,7 +225,7 @@ const CAMP = {
     fade: 600,                             // ms the details take to fade out
     title: { h: 26, chipW: 22, chipH: 18, chipGap: 3, pad: 8, gap: 8, chips: 1 }, // the title row: its height, a key-cap chip's size and the space between two, the space at the left, and between the chips, the title and the selection; chips: the chip column is this many chips wide in EVERY corner (one each since card space-game-keys4-titles: S, Q, [ and ]), so every title starts at the same x
     gap: 4, pad: 8,                        // px between the title row and its details, and inside the details' frame
-    radio: 106,                            // px from the screen's bottom to the bottom edge of the pilots' radio line (src/campchatter.js chatterSpot): the bottom left is the radio line's and the key line's now, above the key line (card space-game-keys5-corners)
+    radio: 70,                             // px from the screen's bottom to the bottom edge of the pilots' radio line (src/campchatter.js chatterSpot): the bottom left is the radio line's and the key line's now, above the key line (card space-game-keys5-corners)
     split: 114,                            // px: the row at 78 is two corners side by side (card space-game-keys6-layout): Q CRUISER in the first `split` px of the frame, and W with the pilots in the rest (less `splitGap`)
     splitGap: 4,                           // px between the two halves of that row
     stack: 6,                              // px between a title row and the one under it in the same stack (the left: Q CRUISER then W FLEET; the right: ] HOSTILES then [ FRIENDLIES); at.bl.y and at.br.y are the first row's y + its height + this

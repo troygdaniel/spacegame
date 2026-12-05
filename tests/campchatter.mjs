@@ -160,7 +160,7 @@ try {
   const hit = (a, b) => a && b && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; // two rectangles share some area
   const box = (sp, lines) => ({ x: sp.x, y: sp.bottom - 23 * lines, w: 330, h: 23 * lines }); // the line's box: 330 wide (its word wrap), 23 px a line (15 px type and the 3 px stroke), standing on its bottom edge
   const closed = spot();
-  check('H  the line stands at the bottom left: its left edge the margin less the stroke (x 16, the glyph at 18), its bottom edge CAMP.corner.radio (106: above the health bars, card space-game-hud-health-bars) px up from the screen\'s bottom', closed.x === Kc.edge - Kc.ink && closed.bottom === Hd - Kc.radio && Kc.radio === 106, JSON.stringify(closed));
+  check('H  the line stands at the bottom left: its left edge the margin less the stroke (x 16, the glyph at 18), its bottom edge CAMP.corner.radio (70) px up from the screen\'s bottom', closed.x === Kc.edge - Kc.ink && closed.bottom === Hd - Kc.radio && Kc.radio === 70, JSON.stringify(closed));
   check('H  it grows upward from there: a line of one, two or three rows stays above the key line (the keep rectangle from y 656) and under the stacks at the top', [1, 2, 3].every(n => { const b = box(closed, n); return b.y + b.h <= 656 && b.y > Kc.at.bl.y + Kc.title.h; }));
   const corners = () => ['tl', 'bl', 'tr'].map(c => J(`campCornerGeom('${c}', 0, 0).title`));
   g.run(`campCornerOpen(__R, 'fleet')`);
