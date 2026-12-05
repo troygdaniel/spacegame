@@ -254,7 +254,7 @@ const CAMP = {
   slide: {                                 // A and D slide the cruiser and the fighter he flies sideways; the back arrow brakes and then backs up (card space-game-strafe-and-reverse; Troy, 4 Dec 2026; src/campstrafe.js). Campaign only; the AI's ships never do
     side: 0.6,                             // the sideways thrust, as a share of the forward thrust; the N panel's row 'Strafe thrust' (0: A and D do nothing)
     brake: 1,                              // THE BRAKE (card space-game-down-arrow-brake; Troy, 4 Dec 2026): DOWN held fires the jets that oppose the drift, any way, until the ship stops and holds; 1 is a full-speed stop in brakeTime; the N panel's row 'Brake strength' (0: DOWN is the plain drag brake, as before)
-    brakeTime: 1.5,                        // s: a stop from the ship's own top speed at brake 1 (the fighter's, about 1.5 s: Troy's card)
+    brakeTime: 0.75,                       // s: a stop from the ship's own top speed at brake 1 (card space-game-brake-faster-launch-stop; Troy, 5 Dec 2026: "make the braking work faster": it was 1.5 s, now half; the N row 'Brake strength' still scales it)
     // (no reverse: Troy, 4 Dec 2026, via ORCH: "DOWN is the brake only. No backing up after the stop: he spins around instead"; the Reverse thrust row and its numbers are gone)
   },
   eme: { on: 1 },                          // card space-game-e1-is-me (Troy, 4 Dec 2026): 1 = E 1 is the ship he flies in every mission, the ships you protect are E 2 and up (src/camptarget.js campFriRegister); 0 = the old numbering (the ships first)
@@ -334,6 +334,8 @@ const CAMP = {
     turn: 3.6,                             // rad/s the nose turns (the Wren's 0.0036 a ms)
     drag: 0.55,                            // velocity kept after one second with no thrust (the Wren's)
     brakeDrag: 0.12,                       // the same with the brake held (the Wren's)
+    settleWithin: 10000,                   // ms: a fighter the pilot takes this soon after it left the bay does not carry the cruiser's glide (card space-game-brake-faster-launch-stop; Troy, 5 Dec 2026: "dont drift but come to a stop after launching"); 0 is off
+    settleKeep: 0.02,                      // velocity kept after one second while it settles (about a second to a stop); his own thrust, slide or brake ends the settle
     fall: 900,                             // px/s each second the top speed comes down after the boost (the Wren's BOOST.fall): a fade, not a wall
     store: { max: 100, drain: 25, pause: 1000, regen: 17, back: 0.25 }, // the boost store (the Wren's src/boost.js BOOST and its first booster tier): units, units a second while boosting, ms before it refills, units a second refilling, the share that unlocks it after it ran dry
     towerK: 3,                             // times the damage the fighter's shots deal to a TOWER (card space-game-fighter-job-33, BRIEF 8 proposal C: the fighter clears the towers on one side so the cruiser comes in there; at 1 one tower took 30 s and 150 of its hull, so it could never)
@@ -1609,7 +1611,7 @@ function campLaunch(C, again, order, squad) { // again: the kind of a fighter th
   C.nextLaunch = C.t + CAMP.bay.launchEvery;
   const kind = again || C.launchQ.shift(), c = C.carrier, side = (C.launched % 2 ? 1 : -1), m = typeof look3dOn === 'function' && look3dOn() ? look3dMouth() : CAMP.bay.mouth, cs = Math.cos(c.rot), sn = Math.sin(c.rot); // out of the mouth of a hangar pod, one side and then the other
   const u = campSpawn(C, kind, c.x + cs * m[0] - sn * side * m[1], c.y + sn * m[0] + cs * side * m[1]); C.launched++;
-  u.vx = c.vx + Math.cos(c.rot) * 140; u.vy = c.vy + Math.sin(c.rot) * 140; u.rot = c.rot;
+  u.vx = c.vx + Math.cos(c.rot) * 140; u.vy = c.vy + Math.sin(c.rot) * 140; u.rot = c.rot; u.launchAt = C.t; // (launchAt: when it left the bay; a pilot who takes it soon after settles it, src/campcockpit.js)
   if (squad && kind === 'fighter') { u.squad = squad; campPilotSet(C, u); } // a pilot mended aboard flies again as itself, in its own squad
   u.order = order || { type: 'guard', at: { kind: 'carrier' } };
   C.events.push({ type: 'launch', id: u.id, kind });
