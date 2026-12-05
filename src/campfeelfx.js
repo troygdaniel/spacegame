@@ -158,7 +158,7 @@ function campFxDraw(scene, S, u, noz, f, dw, z, t, dt, C, look, quiet) { // quie
   noz.forEach(n => { if (glow) { g.fillStyle(glow.color, glow.a); g.fillCircle(n.x, n.y, glow.r); } });
   campFxDotsAt(F, t, z).forEach(d => { g.fillStyle(d.color, d.a); g.fillCircle(d.x, d.y, d.r); });
   campFxPuffsAt(F, t).forEach(q => { p.fillStyle(q.color, q.a); p.fillCircle(q.x, q.y, q.r); });
-  if (vel) { g.lineStyle(vel.w, vel.color, vel.a); g.lineBetween(vel.x0, vel.y0, vel.x1, vel.y1); g.fillStyle(vel.color, vel.dot.a); g.fillCircle(vel.x1, vel.y1, vel.dot.r); }
+  // the velocity line and its end dot are not drawn any more (card space-game-remove-direction-line; Troy, 5 Dec 2026: "remove that line that shows what direction we are going in"): campFxVelLine stays as a pure helper, nothing draws it
   // the streaks: strength eased to its target, drawn in screen space behind the world
   const top = typeof campFeelTop === 'function' ? campFeelTop(C, u) : 0, fast = !C.cockpit && !!(C.nav && C.nav.on && C.nav.fast); // (the map's Fast burn is the cruiser's: with a fighter flown it is not his speed)
   F.k += (campFxStreakTarget(f.boost, fast, sp, top) - F.k) * (1 - Math.exp(-dt / 1000 * K.streak.rate)); if (F.k < 0.002) F.k = 0;
