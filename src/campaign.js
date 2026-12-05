@@ -560,6 +560,11 @@ const CAMP = {
       sayEvery: 8000                       // ms between two "Lost them." lines (one line for a pack that drops away together)
     }
   },
+  autoCollect: {                           // IDLE FIGHTERS FETCH WRECK ORE (card space-game-fighters-auto-collect-ore; src/campautocollect.js): a guarding fighter that is not under fire flies to ore a dead ship left, within range px of itself AND of what it guards (0: off), then goes back to its slot
+    range: 900,                            // px of the trip (the N panel's row Auto-collect range; 0 turns it off)
+    threat: 600,                           // px: a hostile this near the fighter (or the ore) is "under fire": no errand, and one that starts shooting ends it
+    calm: 3                                // s a hit on the fighter keeps it from going on errands
+  },
   pirate: {                                // the PIRATES of Level 1 (card space-game-l1-pirates-traffic; src/camppirates.js): human raiders. They are on the hostile side (team 'alien', so the turrets, the wing, the kill objectives, the map marks and the wrecks all treat them as foes) but u.faction is 'pirate', and nothing in the words calls them aliens
     kinds: {                               // the kinds a wave row's `ships` may name. base: the PIRATES row (src/enemies.js) whose way of flying and shooting it takes; hp and dmg replace its numbers (the size and the hit circle are CAMP.size); ore: what its wreck holds; color: its mark on the radar and the map (the picture is CAMP_LOOK's); name: its words are camp.nav.k.<kind>
       skiff:  { base: 'raider',  hp: 16, dmg: 5, ore: 6,  color: 0xe8d24a },   // fast and light: it goes for the haulers and the miners
@@ -1895,6 +1900,7 @@ function campMotherAI(C, u, dt) {
 
 // a ship of yours, by its order (the fighters)
 function campWingAI(C, u, dt) {
+  if (typeof campAutoCollectWatch === 'function') campAutoCollectWatch(C, u); // (when this fighter's hull last fell: src/campautocollect.js)
   const k = CAMP[u.kind], c = C.carrier, o = u.order || { type: 'guard', at: { kind: 'carrier' } }, aliens = campFoes(C);
   let foe = null, home = null, anchor = c; // anchor: what the pilot guards (the leash is measured from it): the cruiser unless the guard order says another ship, a place or a point
   const towed = campTowSet(C, u, aliens); // a burn takes the wing with it (src/campnav.js has the rule): a ship with no hostile near is towed
@@ -1935,7 +1941,7 @@ function campWingAI(C, u, dt) {
     const at = o.at || { kind: 'carrier' }, p = at.kind === 'carrier' ? c : at.kind === 'place' ? campPlaces(C.level)[at.id] : at.kind === 'point' ? at : at.kind === 'anomaly' ? (C.anoms || []).find(a => 'anom:' + a.id === at.id) || c : C.by[at.id] || c; // an anomaly: the squad flies to it (src/campanomaly.js)
     anchor = p;
     foe = campNearest(aliens, p, CAMP.flight.reach) || campNearest(aliens, u, CAMP.flight.self); if (foe) foe = campDogFoe(C, u, foe, 1000); foe = campFlightCover(C, u) || foe; // a wingman covers its leader first (src/campflight.js) // a partner within reach is the one it fights
-    if (!foe) home = campFlightSlot(C, u, p); // no threat: hold the slot beside what is guarded, at its speed and heading (src/campflight.js); it was a circle round it
+    if (!foe) home = (typeof campAutoCollect === 'function' && campAutoCollect(C, u, aliens, p)) || campFlightSlot(C, u, p); // no threat: ore a dead ship left, if it is near and no one is shooting (src/campautocollect.js), else hold the slot beside what is guarded, at its speed and heading (src/campflight.js); it was a circle round it
   }
   if (foe && CAMP.flight.leash > 0 && (o.type === 'guard' || (o.type === 'attack' && foe.running)) && campDist(u, anchor) > CAMP.flight.leash) { // THE LEASH (CAMP.flight.leash): too far from what it guards, after a runner (any order that attacks) or a foe a guarding pilot picked itself: break off and fly back to the place. A pilot ordered to attack keeps after any foe that is still fighting, named or picked, however far (it is sent at the pirates at a miner 3,000 px from the cruiser)
     foe = null; home = campFlightSlot(C, u, anchor);

@@ -664,6 +664,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.convoyspeed': 'Transport and hauler speed',
   'camp.ui.tune.row.contactdrones': 'First contact (1.3): drones',
   'camp.ui.tune.row.contactgunships': 'First contact (1.3): gunships',
+  'camp.ui.tune.row.autocollect': 'Auto-collect range',
   'camp.ui.tune.row.enemyhull': 'Enemy hull (times the mission\'s)',
   'camp.ui.tune.row.enemytough': 'Enemy toughness (fighters, times 1)',
   'camp.ui.tune.row.enemyagile': 'Enemy agility (fighters, times 1)',
