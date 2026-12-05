@@ -133,13 +133,15 @@ function campCockpitStep(C, dt) {
   const cap = S.vmax, sp = Math.hypot(u.vx, u.vy); if (sp > cap) { u.vx *= cap / sp; u.vy *= cap / sp; }
   u.x += u.vx * dt; u.y += u.vy * dt;
   if (typeof campCockpitMendTick === 'function') campCockpitMendTick(C, dt); // the cruiser slowly mends him while he is beside her (src/campcockpitmend.js)
+  if (typeof campLadderTick === 'function') campLadderTick(C); // the weapon ladder: a tier that came up says so (src/campladder.js; off: nothing)
   const A = typeof campCockpitAim === 'function' ? campCockpitAim(C, true) : null; // the hostile the guns track now, if the auto-target finds one in its cone (src/campcockpitaim.js; the cone 0: none steers)
   if (inp.fire && C.t >= S.nextShot) { // the pilot's own gun: his damage and rate (times damageK, rateK), one shot a mean delay, along the nose, or along the lead point to the hostile the auto-target tracks
     const F = CAMP.fighter, helped = !!(A && A.steer);
     const gap = (F.delay[0] + F.delay[1]) / 2 / Math.max(0.1, +K.rateK || 1);
     S.nextShot = Math.max(S.nextShot + gap, C.t); // on a schedule of one gap, so the rate does not depend on the tick (never a burst after a pause: not before now)
-    campBullet(C, u, helped ? A.shot : u.rot, helped && A.speed > 0 ? A.speed : F.bullet * C.shot, F.damage * (u.str || 1) * (+K.damageK || 1) * (helped ? (+K.aimK || 1) : 1), CAMP_COCKPIT_LIFE, 'earth', 14);
-    C.events.push({ type: 'wingshot', x: u.x, y: u.y, kind: u.kind, id: u.id });
+    const tier = typeof campLadderTier === 'function' ? campLadderTier(C) : 1; // the weapon ladder (src/campladder.js): tier 1 is today's gun, a bullet and an event exactly as they were
+    campBullet(C, u, helped ? A.shot : u.rot, helped && A.speed > 0 ? A.speed : F.bullet * C.shot, F.damage * (u.str || 1) * (+K.damageK || 1) * (helped ? (+K.aimK || 1) : 1) * (tier > 1 ? campLadderDmg(C) : 1), CAMP_COCKPIT_LIFE, 'earth', 14, tier > 1 ? { tier } : undefined);
+    C.events.push(tier > 1 ? { type: 'wingshot', x: u.x, y: u.y, kind: u.kind, id: u.id, tier } : { type: 'wingshot', x: u.x, y: u.y, kind: u.kind, id: u.id });
   }
 }
 

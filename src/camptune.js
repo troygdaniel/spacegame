@@ -65,6 +65,11 @@ const CAMP_TUNE = {
     { id: 'matchspeed', kind: 'flag', group: 'cockpit', flag: 'matchspeed', when: 'now' },   // card space-game-match-target-speed: the flown fighter eases to the targeted hostile's velocity while he flies with it
     { id: 'matchrate', group: 'cockpit', root: 'CAMP', path: 'cockpit.matchRate', min: 0, max: 6, step: 0.1, unit: '1/s', when: 'now' },
     { id: 'matchangle', group: 'cockpit', root: 'CAMP', path: 'cockpit.matchAngle', min: 10, max: 180, step: 5, unit: 'deg', when: 'now' },
+    { id: 'weapontiers', kind: 'flag', group: 'cockpit', flag: 'weapontiers', when: 'now' },   // card space-game-weapon-ladder: the gun ladder in every battle (off until Troy says yes)
+    { id: 'labtiers', kind: 'flag', group: 'cockpit', flag: 'labtiers', when: 'now' },   // the gun ladder in the Flight Lab (on)
+    { id: 'ladderstep', group: 'cockpit', root: 'CAMP', path: 'ladder.step', min: 1, max: 4, step: 0.1, unit: 'x', when: 'now' },
+    { id: 'ladderkills', group: 'cockpit', root: 'CAMP', path: 'ladder.kills', min: 1, max: 40, step: 1, unit: 'kills', when: 'now' },
+    { id: 'ladderset', group: 'cockpit', root: 'CAMP', path: 'ladder.set', min: 0, max: 5, step: 1, unit: '', when: 'now' },
     { id: 'cockpitautorange', group: 'cockpit', root: 'CAMP', path: 'cockpit.autoRange', min: 500, max: 100000, step: 1000, unit: 'px', when: 'now' },
     { id: 'cockpitaimk', group: 'cockpit', root: 'CAMP', path: 'cockpit.aimK', min: 0.05, max: 2, step: 0.01, unit: 'x', when: 'now' },     // and the damage of a shot the help sent, times the flown gun's own (0.32: it hits about three times as many of its shots)
     { id: 'cockpitturrets', group: 'cockpit', root: 'CAMP', path: 'cockpit.turrets', derive: 'cockpitturrets', min: 0, max: 1, step: 1, unit: '', when: 'now' },
