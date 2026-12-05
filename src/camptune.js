@@ -61,6 +61,9 @@ const CAMP_TUNE = {
     { id: 'cockpitauto', kind: 'flag', group: 'cockpit', flag: 'cockpitauto', when: 'now' },
     { id: 'aimspeed', group: 'cockpit', root: 'CAMP', path: 'cockpit.aimSpeed', min: 0, max: 2, step: 0.05, unit: 'x', when: 'now' },   // card space-game-fighter-turret-aim: a helped shot flies at this times the cruiser turrets' shot speed (1 = theirs; 0 = the plain shot's)
     { id: 'cockpitassist', group: 'cockpit', root: 'CAMP', path: 'cockpit.assist', min: 0, max: 1, step: 0.1, unit: 'x', when: 'now' },
+    { id: 'matchspeed', kind: 'flag', group: 'cockpit', flag: 'matchspeed', when: 'now' },   // card space-game-match-target-speed: the flown fighter eases to the targeted hostile's velocity while he flies with it
+    { id: 'matchrate', group: 'cockpit', root: 'CAMP', path: 'cockpit.matchRate', min: 0, max: 6, step: 0.1, unit: '1/s', when: 'now' },
+    { id: 'matchangle', group: 'cockpit', root: 'CAMP', path: 'cockpit.matchAngle', min: 10, max: 180, step: 5, unit: 'deg', when: 'now' },
     { id: 'cockpitautorange', group: 'cockpit', root: 'CAMP', path: 'cockpit.autoRange', min: 500, max: 100000, step: 1000, unit: 'px', when: 'now' },
     { id: 'cockpitaimk', group: 'cockpit', root: 'CAMP', path: 'cockpit.aimK', min: 0.05, max: 2, step: 0.01, unit: 'x', when: 'now' },     // and the damage of a shot the help sent, times the flown gun's own (0.32: it hits about three times as many of its shots)
     { id: 'cockpitturrets', group: 'cockpit', root: 'CAMP', path: 'cockpit.turrets', derive: 'cockpitturrets', min: 0, max: 1, step: 1, unit: '', when: 'now' },
