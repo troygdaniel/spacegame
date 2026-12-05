@@ -138,6 +138,8 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.shieldring | Shield ring (0 off, 1 on hit, 2 always) |
 | camp.ui.tune.row.aimspeed | Aimed shot speed (x) |
 | camp.ui.tune.row.brakestrength | Brake strength |
+| camp.ui.tune.row.driftdrag | Drift drag |
+| camp.ui.tune.row.topspeed | Top speed (x) |
 | camp.ui.tune.row.reticleunder | Reticle shows under (px) |
 | camp.ui.tune.row.e1isme | E 1 is me |
 | camp.ui.tune.row.rival | The rival ship |

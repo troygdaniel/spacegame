@@ -107,8 +107,8 @@ function campDogMove(C, u, m, dt) {
   const along = ax * fx + ay * fy, side = -ax * fy + ay * fx;
   const f = (along >= 0 ? along : along * K.retro) * m.thrust, s = side * K.side * m.thrust, a = u.accel;
   u.vx += (fx * f - fy * s) * a * dt; u.vy += (fy * f + fx * s) * a * dt;
-  const keep = Math.pow(K.drag, dt); u.vx *= keep; u.vy *= keep;
-  const sp = Math.hypot(u.vx, u.vy); if (sp > u.vmax) { u.vx *= u.vmax / sp; u.vy *= u.vmax / sp; }
+  const keep = campDriftKeep(dt); u.vx *= keep; u.vy *= keep; // (the drift, card space-game-endless-drift; the flip and burn is how a duelist stops)
+  const top = u.vmax * campDriftTop(), sp = Math.hypot(u.vx, u.vy); if (sp > top) { u.vx *= top / sp; u.vy *= top / sp; }
   u.rot = campRot(u.rot, m.face, u.turn * dt * (m.snap ? K.snap : 1));
   u.x += u.vx * dt; u.y += u.vy * dt;
 }

@@ -12,6 +12,7 @@ const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + n
 const g = nodeGame({ store: new Map() }); g.run('CAMP.alien.hpScale = 1'); // these numbers were set when the table factor was 1; it is 1.5 since card space-game-enemies-too-easy, so the suite pins 1 (the factor itself is pinned by camptune and measured by the bots)
 g.run('CAMP.pilotStrength = 3;'); // the duels of this suite are one lone fighter against one pirate: a pilot as strong as one fighter (card space-game-three-pilots: the game's pilots are 3, 3 and 2 times that)
 g.run('CAMP.pace.fight = 1'); // this suite pins the dogfight's own moves (how often a ship flips, breaks and jinks, how long a duel lasts) at the pace's own numbers: the fight pace of card space-game-slower-fights (0.5: every duel twice as long, so a third of these pins would move for a reason that is not the dogfight) is off here, and tests/campfightpace.mjs flies a duel with it on
+g.run('CAMP.drift.loss = 1 - CAMP.dog.drag'); // the dogfighter\'s own drag (0.62 kept a second) is what this suite pins; the Campaign\'s drift is a nearly endless glide since card space-game-endless-drift (tests/campdrift.mjs)
 g.run(`CAMP.levels.duelfix = Object.assign({}, CAMP.levels[1], { missions: [] });`); // level 1's own numbers (the earth, the pirates, the scales) with none of its missions' rows
 const J = e => JSON.parse(g.run(`(() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })()`));
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;

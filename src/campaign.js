@@ -247,6 +247,10 @@ const CAMP = {
     twice: 1000,                           // ms: a second Enter within this long of one that was taken switches the order just given to its secondary (card space-game-orders-f4-enter-twice): a ship you protect, guard then ESCORT; a rock field, mine then GUARD it; an enemy, the picked pilot attacks then THE WHOLE WING does
     row: true                              // card space-game-orders-f2-q-row (Troy, 27 Nov 2026: mock F): Q opens the cruiser's orders as ONE ROW at the top, to the right of the left panel, in place of the vertical list under it (a target sub-list still opens under the panel); false: the vertical list, as it was
   },
+  drift: {                                 // THE DRIFT (card space-game-endless-drift; Troy, 4 Dec 2026: "i want the drift to be nearly infinite like space"): once the engines are off a ship keeps gliding; only the brake (DOWN, the autopilot's, a station-keeping ship's own) slows it
+    loss: 0.01,                            // the share of its speed any ship loses each second with no thrust and no brake (was 0.45 for the cruiser and the flown fighter, 0.5 for the aliens, 0.38 for a dogfighter); the N panel's row 'Drift drag' (0.01: half the speed in about a minute; 0.45 is as it was)
+    top: 1                                 // times every ship's top speed (the cruiser's, the flown fighter's, the AI's): 1 is today's, the cap thrust cannot build past; the N panel's row 'Top speed'
+  },
   slide: {                                 // A and D slide the cruiser and the fighter he flies sideways; the back arrow brakes and then backs up (card space-game-strafe-and-reverse; Troy, 4 Dec 2026; src/campstrafe.js). Campaign only; the AI's ships never do
     side: 0.6,                             // the sideways thrust, as a share of the forward thrust; the N panel's row 'Strafe thrust' (0: A and D do nothing)
     brake: 1,                              // THE BRAKE (card space-game-down-arrow-brake; Troy, 4 Dec 2026): DOWN held fires the jets that oppose the drift, any way, until the ship stops and holds; 1 is a full-speed stop in brakeTime; the N panel's row 'Brake strength' (0: DOWN is the plain drag brake, as before)
@@ -1512,8 +1516,9 @@ function campCarrier(C, dt) {
   const fQ = C.gates && C.gates.length && campQuiet(C, c) ? 1 : f; // in a gate's ring no fast drive burns: the Fast burn and overdrive are plain thrust (src/campgate.js)
   c.vx += Math.cos(c.rot) * k.accel * fx.accel * fQ * bst.acc * th * dt; c.vy += Math.sin(c.rot) * k.accel * fx.accel * fQ * bst.acc * th * dt;
   const sr = typeof campStrafeStep === 'function' ? campStrafeStep(c, inp, k.accel * fx.accel, dt, k.speed * fx.speed) : { stop: false }; // A and D slide, the back arrow backs up once it has stopped the ship (src/campstrafe.js)
-  const keep = sr.stop ? 1 : Math.pow(inp.brake ? k.brakeDrag : k.drag, dt); c.vx *= keep; c.vy *= keep; // (sr.stop: DOWN held, the brake's jets stop the ship on their own, no drag: src/campstrafe.js)
-  const top = k.speed * fx.speed * fQ * bst.top, sp = Math.hypot(c.vx, c.vy); if (sp > top) { c.vx *= top / sp; c.vy *= top / sp; }
+  const park = !!c.park && !th && !inp.strafe && !inp.reverse; if (c.park && !park) c.park = false; // the autopilot has just let go at its place: the jets settle the ship to a stop (card space-game-endless-drift); the pilot's thrust or strafe takes it back
+  const keep = sr.stop ? 1 : (inp.brake || park ? Math.pow(k.brakeDrag, dt) : campDriftKeep(dt)); c.vx *= keep; c.vy *= keep; if (park && Math.hypot(c.vx, c.vy) < 2) { c.vx = 0; c.vy = 0; c.park = false; } // (sr.stop: DOWN held, the brake's jets stop the ship on their own, no drag: src/campstrafe.js)
+  const top = k.speed * fx.speed * fQ * bst.top * campDriftTop(), sp = Math.hypot(c.vx, c.vy); if (sp > top) { c.vx *= top / sp; c.vy *= top / sp; }
   c.x += c.vx * dt; c.y += c.vy * dt;
   if (inp.blink && campHas(C, 'blink') && !(C.gates && C.gates.length && campQuiet(C, c)) && C.t - C.blinkAt >= campBlinkCooldown(C)) { // (no blink in a gate's ring: src/campgate.js)
     C.blinkAt = C.t; c.x += Math.cos(c.rot) * CAMP.tech.blink.dist; c.y += Math.sin(c.rot) * CAMP.tech.blink.dist; C.events.push({ type: 'blink', x: c.x, y: c.y }); }
@@ -1589,6 +1594,8 @@ function campBeamState(C) {
   return ls.length ? { kind: 'laser', level: k.laserLevel, rise: Math.min(1, Math.max(0, (C.t - Math.min(...ls.map(l => l.since))) / 1000 / k.rise)) } : off;
 }
 const k_laser_turret = C => CAMP.laser.turret * (campHas(C, 'beam') ? CAMP.tech.beam.damage : 1); // what a turret shot does to a rock (the beam tech cuts faster too)
+const campDriftKeep = dt => Math.pow(1 - Math.max(0, Math.min(0.95, +CAMP.drift.loss || 0)), dt); // the share of its speed a coasting ship keeps over dt s (CAMP.drift.loss)
+const campDriftTop = () => Math.max(0.1, +CAMP.drift.top || 1); // the times every top speed is held to (CAMP.drift.top)
 const campDrift = 0.3; // a shot keeps this share of its shooter's own speed (campLead reads it too)
 function campBullet(C, from, rot, speed, dmg, lifeMs, team, ahead, extra) {
   if (C.gates && C.gates.length && campQuiet(C, from)) return { dead: true, quiet: true, x: from.x, y: from.y, vx: 0, vy: 0, dmg: 0, life: 0, team, from: from.id, rot }; // inside a gate's ring nothing fires (src/campgate.js): the shot is not made
@@ -1705,8 +1712,8 @@ function campSteer(C, u, def, dist, target, vx, vy) {
 function campMove(u, ang, face, dt, thrust) {
   const a = thrust == null ? u.accel : u.accel * thrust;
   u.vx += Math.cos(ang) * a * dt; u.vy += Math.sin(ang) * a * dt;
-  const keep = Math.pow(0.5, dt); u.vx *= keep; u.vy *= keep;
-  const sp = Math.hypot(u.vx, u.vy); if (sp > u.vmax) { u.vx *= u.vmax / sp; u.vy *= u.vmax / sp; }
+  const keep = campDriftKeep(dt); u.vx *= keep; u.vy *= keep; // (the drift: card space-game-endless-drift; a ship that means to stop does it by pushing against its speed, campSeek and campStation, or by its own station-keeping brake)
+  const top = u.vmax * campDriftTop(), sp = Math.hypot(u.vx, u.vy); if (sp > top) { u.vx *= top / sp; u.vy *= top / sp; }
   u.rot = campRot(u.rot, face, u.turn * dt * (Math.abs(campWrap(face - ang)) < 0.05 ? 1 : 2));
   u.x += u.vx * dt; u.y += u.vy * dt;
 }
