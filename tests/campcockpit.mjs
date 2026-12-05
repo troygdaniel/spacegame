@@ -80,10 +80,12 @@ console.log('C. the flight');
   check('then 17 a second, and the lock lifts when a quarter (25) is back (1.5 seconds after the pause)', near(J('C.cockpit.boost.en'), 34, 3) && J('C.cockpit.boost.locked') === false, J('[C.cockpit.boost.en, C.cockpit.boost.locked]'));
   g.run(`__still(__fly()); C.cockpit.input.thrust = 0; C.cockpit.input.turn = 1; __run(1);`);
   check('turn: 3.6 rad/s the moment the key is down (the Wren\'s classic handling), the other way too', near(J('__fly().rot'), 3.6, 0.06) && (g.run(`C.cockpit.input.turn = -1; __run(1);`), near(J('__fly().rot'), 0, 0.06)), J('__fly().rot'));
+  g.run(`window.__loss0 = CAMP.drift.loss; CAMP.drift.loss = 0.45;`); // the drift is nearly endless now (card space-game-endless-drift: tests/campdrift.mjs pins it); this pin is the drag's own rate, the Wren's 0.55 a second, set back as it was for the check
   g.run(`C.cockpit.input.turn = 0; __fly().vx = 400; __fly().vy = 0; __fly().rot = 0; __run(1);`);
   const coast = J('__sp(__fly())');
   g.run(`__fly().vx = 400; __fly().vy = 0; C.cockpit.input.brake = true; __run(1);`);
   check('no thrust: it keeps 0.55 of its speed each second (400 to 220), and 0.12 with the brake held (400 to 48)', near(coast, 220, 2) && near(J('__sp(__fly())'), 48, 1.5), JSON.stringify([coast, J('__sp(__fly())')]));
+  g.run(`CAMP.drift.loss = __loss0;`);
   g.run(`C.cockpit.input.brake = false; __still(__fly()); C.cockpit.input.thrust = 1; C.cockpit.input.boost = false; __run(0.05);`);
   const a1 = J('__sp(__fly())');
   check('thrust is the Wren\'s 720 px/s each second from rest (about 36 in the first 50 ms, less the drag), and 1500 boosting', a1 > 33 && a1 < 36.5, a1);
@@ -127,8 +129,8 @@ console.log('F. the cruiser while he is away');
 {
   g.run(`{ __mk(); campCockpitTake(C); __reset(); const c0 = [C.carrier.x, C.carrier.y]; window.__c0 = c0; campNavGo(C, campNavRows(C).find(r => r.id === 'place:earth'), false); C.cockpit.input.turn = 1; C.cockpit.input.thrust = 1; C.cockpit.input.brake = true; __run(3); }`);
   check('the autopilot goes on flying the cruiser (its last order): it has moved toward Earth while the fighter\'s keys (turn, thrust, brake) were its own', J('Math.hypot(C.carrier.x - __c0[0], C.carrier.y - __c0[1])') > 100 && J('C.nav && C.nav.on') === true, J('Math.hypot(C.carrier.x - __c0[0], C.carrier.y - __c0[1])'));
-  g.run(`__mk(); campCockpitTake(C); C.input.thrust = 0; C.input.turn = 0; C.carrier.vx = 100; C.carrier.vy = 0; C.cockpit.input.thrust = 1; __run(3);`);
-  check('no order: the cruiser coasts to a stop on its own drag (the fighter\'s thrust is not its thrust)', J('Math.hypot(C.carrier.vx, C.carrier.vy)') < 100 * Math.pow(0.55, 3) + 1, J('Math.hypot(C.carrier.vx, C.carrier.vy)'));
+  g.run(`__mk(); CAMP.drift.loss = 0.45; campCockpitTake(C); C.input.thrust = 0; C.input.turn = 0; C.carrier.vx = 100; C.carrier.vy = 0; C.cockpit.input.thrust = 1; __run(3);`);
+  check('no order: the cruiser coasts down on its own drag (the fighter\'s thrust is not its thrust; the drag set to the old 0.45 loss a second: the default now is a nearly endless drift, tests/campdrift.mjs)', J('Math.hypot(C.carrier.vx, C.carrier.vy)') < 100 * Math.pow(0.55, 3) + 1, J('Math.hypot(C.carrier.vx, C.carrier.vy)'));
   g.run(`__mk(); campCockpitTake(C); __alone(); __still(__fly()); __fly().x = C.carrier.x + 4000; __dummy(250, 0); __run(3);`);
   check('turrets auto: an alien in reach is shot by the cruiser\'s turrets with nobody holding Space (C.input.fire is false)', J('C.input.fire') === false && J('__a.hp') < 1e6, J('__a.hp'));
   g.run(`__mk(); CAMP.cockpit.turrets = 'off'; campCockpitTake(C); __alone(); __still(__fly()); __fly().x = C.carrier.x + 4000; __dummy(250, 0); __run(3); __reset();`);

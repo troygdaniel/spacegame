@@ -21,7 +21,7 @@ g.run(`{ window.__says = (key) => C.events.filter(e => e.type === 'say' && e.key
 const rows = J(`(() => { __new(); return C.L.waves.map(w => [w.along || null, w.guard || null, w.say || null]).filter(r => r[0]); })()`);
 check('1.3\'s two rear raids carry guard 500 along h3 and the two voiced keys, unchanged', JSON.stringify(rows) === JSON.stringify([['h3', 500, 'camp.say.l1p.rear'], ['h3', 500, 'camp.say.l1p.again']]), JSON.stringify(rows));
 
-const free = J(`(() => { __new(); C.waves[2].started = true; const u = __raider(2); __ai(u, 3); const once = __says('camp.say.l1p.rear'); __ai(u, 30); return { once, later: __says('camp.say.l1p.rear'), told: !!C.waves[2].told, goal: u.id && campPirateTarget(C, u).id }; })()`);
+const free = J(`(() => { __new(); C.waves[2].started = true; const u = __raider(2); __ai(u, 3); const once = __says('camp.say.l1p.rear'), goal = u.id && campPirateTarget(C, u).id; __ai(u, 30); return { once, later: __says('camp.say.l1p.rear'), told: !!C.waves[2].told, goal }; })()`);
 check('nobody guards her: a pirate of the first rear raid has picked her, and the line is said, once (not again 30 steps later)', free.once === 1 && free.later === 1 && free.told === true && free.goal === 'freighter-h3', JSON.stringify(free));
 
 const guarded = J(`(() => { __new(); C.waves[2].started = true; const f = __fighter(200, 0); const u = __raider(2); __ai(u, 30); return { says: __says('camp.say.l1p.rear'), told: !!C.waves[2].told, target: campPirateTarget(C, u).id }; })()`);

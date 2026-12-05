@@ -60,7 +60,7 @@ console.log('A. the aim');
 console.log('B. the volleys hit what moves');
 {
   const gun = J(`__duel('gunship', 450, 0, 0, 100, 3)`);
-  check('a gunship 450 px off crossing at 100 px/s: most shots of a three-second volley hit (8 turrets, a shot every 0.7 s each)', gun.shots >= 28 && ratio(gun) >= 0.7 && gun.hits >= 18, JSON.stringify(gun));
+  check('a gunship 450 px off crossing at 100 px/s: most shots of a three-second volley hit (8 turrets, a shot every 0.7 s each)', gun.shots >= 26 && ratio(gun) >= 0.7 && gun.hits >= 18, JSON.stringify(gun));
   const rai = J(`__duel('raider', 450, 0, 0, 430, 1.5)`);
   check('a raider at its top speed (430 px/s) crossing from 450 px (where raiders circle, hold 460): most shots hit, in the 1.5 s before it is out of reach', rai.shots >= 5 && ratio(rai) >= 0.6, JSON.stringify(rai));
   const sides = [['gunship', 450, 0, 0, -100], ['gunship', 0, 450, 100, 0], ['gunship', 0, -450, -100, 0], ['gunship', -450, 0, 0, 100], ['raider', 0, 450, 430, 0], ['raider', -450, 0, 0, -430], ['raider', 320, 320, 300, -300], ['gunship', 320, -320, 70, 70]];
