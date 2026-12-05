@@ -12,7 +12,7 @@ import { nodeGame } from './nodegame.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
-const g = nodeGame();
+const g = nodeGame(); g.run('CAMP.flags.circles = true');
 g.run('campSizeAll(22, 27.5, 32); CAMP.flags.healthbars = false;'); // this suite pins the 2 Dec sizes (live sizes, card space-game-ship-sizes-live-tuning; the enemies 1 and ALL SHIPS 1)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
