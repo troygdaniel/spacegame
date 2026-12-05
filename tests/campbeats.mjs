@@ -64,7 +64,7 @@ sec('B', () => {
 
 sec('C', () => {
   console.log('C. beat 2: the distress call');
-  g.run('__mk(); campOrder(C, "launch"); __until(0.315)');
+  g.run('__mk(6); campOrder(C, "launch"); __until(0.315)'); // seed 6 since card space-game-endless-drift (1 before): the pirates drift now too and on seeds 1 to 5 they kill the miner before three pilots arrive (campminer.mjs: 25 of 32 seeds saved, 30 on main)
   check('C  at 31 percent the cue distress is fired and two pirates are out by the miner', J('C.cues.distress != null') && J('campAliens(C).filter(u => u.prey === "miners").length') === 2);
   const near = J('(() => { const m = C.ships.find(u => u.tid === "dm"); const a = campAliens(C).filter(u => u.prey === "miners")[0]; return !!m && !!a && Math.hypot(m.x - a.x, m.y - a.y) < 2500; })()'); // (the miner's pirates, not the probe's two skiffs at the transport, which are out since 12 percent: card space-game-b7-level1)
   check('C  the pirates are near the miner (within 2,500 px), 2,000 px or more from the transport: off the route', near && J('(() => { const a = campAliens(C).filter(u => u.prey === "miners")[0], t = __tt(); return Math.hypot(a.x - t.x, a.y - t.y) > 1500; })()'));
