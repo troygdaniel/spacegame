@@ -91,6 +91,11 @@ function campCockpitGive(C, why) {
   return true;
 }
 
+// START AS HALE (card space-game-start-as-hale-launch-from-cruiser; Troy, 5 Dec 2026: "the cruiser is becoming less the vessel i want to fly, more a fighter. i may want to always start the game being a fighter ... Hale, Noor, Pim"): a battle begins with the stick of Red 1 (Hale, the red squad's leader), who has just left the bay: the launch settle (CAMP.cockpit.settleWithin) stops him by himself. Called by the scene when it makes the battle (never by campNew: the bots and the suites start as they always did). The Flight Lab (C.lab) keeps its own start; C still cycles to any craft, the cruiser too. Behind CAMP.flags.starthale (the N switch 'Start as Hale').
+function campCockpitStartPilot(C) {
+  if (!C || C.lab || C.cockpit || !(CAMP.flags && CAMP.flags.starthale) || typeof campCockpitOn !== 'function' || !campCockpitOn()) return false;
+  return campCockpitTake(C);
+}
 // MATCH TARGET SPEED (card space-game-match-target-speed; Troy, 5 Dec 2026: "automatically match the speed of the enemy that im targeting (unless its a tower, or fixed position)... if i accelerate i briefly close the distance and get back to the same speed as the enemy"; and, via ORCH, "speed matching alone is wrong when he flies a different direction"): with a hostile targeted (his pick C.tgt, else the auto target) that moves, and the nose within CAMP.cockpit.matchAngle of the way it is going, his velocity (speed AND direction) closes on the target's at matchRate of the gap a second. His thrust still wins for a moment (a thrust of 720 against a pull of matchRate times the gap); steering the nose away, a tower or a fixed target, the brake (DOWN, the autopilot's), the launch settle or no target: no matching. Only the fighter he flies.
 function campCockpitMatch(C, u, S, inp, dt) {
   const K = CAMP.cockpit; if (!(CAMP.flags && CAMP.flags.matchspeed) || !(+K.matchRate > 0) || S.settle || inp.brake || inp.reverse) return false;
