@@ -33,7 +33,7 @@ const topPlain = cru(20, { thrust: 1 }, 'const C0 = null;');
 check('thrust for twenty seconds builds up to the top speed and not past it: 210 (today\'s)', topPlain > 209 && topPlain < 211, topPlain);
 const top15 = cru(20, { thrust: 1 }, 'CAMP.drift.top = 1.5;'); g.run('CAMP.drift.top = 1');
 check('the Top speed row 1.5 lets it reach 315', top15 > 313 && top15 < 317, top15);
-const fly = (secs, inp, edit) => J(`(() => { ${edit || ''} CAMP.flags.cockpit = true; const C = campNew(1, [], { seed: 1 }); C.god = true; C.ships = C.ships.filter(s => s.team === 'earth'); campStep(C, 2); const u = C.ships.find(s => s.team === 'earth' && s.kind === 'fighter' && s.hp > 0); campCockpitTake(C, u.id); u.rot = 0; u.vx = 300; u.vy = 0; Object.assign(C.cockpit.input, ${JSON.stringify(inp)}); for (let i = 0; i < ${secs * 60}; i++) campStep(C, 1 / 60); return Math.hypot(u.vx, u.vy); })()`);
+const fly = (secs, inp, edit) => J(`(() => { ${edit || ''} CAMP.flags.cockpit = true; const C = campNew(1, [], { seed: 1 }); C.god = true; C.ships = C.ships.filter(s => s.team === 'earth'); campStep(C, 2); const u = C.ships.find(s => s.team === 'earth' && s.kind === 'fighter' && s.hp > 0); campCockpitTake(C, u.id); u.launchAt = -1e9; C.cockpit.settle = false; u.rot = 0; u.vx = 300; u.vy = 0; Object.assign(C.cockpit.input, ${JSON.stringify(inp)}); for (let i = 0; i < ${secs * 60}; i++) campStep(C, 1 / 60); return Math.hypot(u.vx, u.vy); })()`);
 const fg = fly(5, {});
 check('the fighter he flies, 300 px/s, no thrust: still 280 or more after five seconds', fg > 280 && fg < 300, fg);
 check('with the brake held (the autopilot-style brake) it sheds the speed as before', fly(3, { brake: true }) < 10);

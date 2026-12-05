@@ -34,6 +34,19 @@ function campMissileStep(C) {
   if (C.queued > 0) { C.queued = 0; campSay(C, 'camp.say.rackdry', { n: C.missiles }); } // the queue ran out of ore: it stops where it is, and says so
 }
 
+// a fighter is recharged (its mend is done, at the cruiser or in the hands of the pilot): the rack loads AT ONCE for the ore (card space-game-recharge-missiles-instant; Troy, 5 Dec 2026: "when recharging a fighter, if there is enough ore.. give me the missiles immediately").
+// The build under way is finished now (it was paid), the queue is built now (each missile paid as it is), and the empty slots left are filled while the ore pays, CAMP.missile.cost each as ever; short of ore it stops where the ore does and today's build/queue goes on.
+// Returns how many missiles went in. The repair time and the shield are not touched.
+function campMissileFillNow(C) {
+  if (!C || !C.magazine) return 0;
+  const cost = campMissileCost(), was = C.missiles, room = () => Math.max(0, Math.min(C.magazine, CAMP.missile.max) - C.missiles);
+  if (C.reloadAt > 0 && room() > 0) { C.reloadAt = 0; C.missiles++; } // the one under way is paid: it is done now
+  while (room() > 0 && (cost <= 0 || campMissileOre(C) >= cost)) { C.ore -= cost; C.missiles++; if ((C.queued || 0) > 0) C.queued--; } // the queued ones first, then any empty slot
+  if ((C.queued || 0) > room()) C.queued = room();
+  if (C.missiles > was) { C.events.push({ type: 'mbuilt' }); }
+  return C.missiles - was;
+}
+
 // what the status block and the Q list's row say: building (with the seconds), no ore (the rack is at zero and nothing is building), ready, or full; queued and pending: the missiles waiting, and those with the one under way
 function campMissileState(C) {
   const cost = campMissileCost(), queued = Math.max(0, C.queued || 0), pending = queued + (C.reloadAt > 0 ? 1 : 0), out = { state: 'ready', secs: 0, rack: pending > 0, cost, n: C.missiles, cap: C.magazine, queued, pending };
