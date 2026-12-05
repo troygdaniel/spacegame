@@ -1,5 +1,5 @@
 // ---------- Health on the HUD, nothing round the ships (card space-game-hud-health-bars; Troy, 4 Dec 2026: "im rethinking the circle altogether. its really getting in the way of seeing the gorgeous fighter movements. what about shield + hull info at the bottom center, so its easy to see for the current target? for the ones not selected, thinner circles perhaps?") ----------
-// Shield and hull are read from the HUD, not from rings: (1) the SELECTED TARGET (the one the target box shows: src/camptdisp.js campTdispSubject) gets two thin bars, shield above hull, with its name, at the BOTTOM CENTRE; (2) the ship he FLIES (a fighter with C, else the cruiser) gets the same two bars to its left: both blocks sit side by side just ABOVE the bottom clutter (the key strip at H-35, the tips and the prompt under H-148), either side of the centre where the crit warnings stand (src/hud.js, H-214 up, 280 wide); thick bars with the numbers, and a bar that drops flashes white (the lost part shows and shrinks);
+// Shield and hull are read from the HUD, not from rings: (1) NO bars for an enemy or any target (Troy, seeing the first lane: delete the Skiff bar; the hostile card at the top right is the target's); (2) the ship he FLIES (a fighter with C, else the cruiser) gets the same two bars to its left: the block sits just ABOVE the bottom clutter (the key strip at H-35, the tips and the prompt under H-148), either side of the centre where the crit warnings stand (src/hud.js, H-214 up, 280 wide); thick bars with the numbers, and a bar that drops flashes white (the lost part shows and shrinks);
 // (3) every other ship has no ring: a THIN ring flashes round it for about a second when it is hit or its shield breaks, then fades. The heading arrow (src/campheading.js) is not touched. While the bars are on and 'Always-on ring' is off (the default), the quiet ring and the hull arcs
 // (src/campheading.js, src/shiplookmarks.js) are not drawn; turn 'Always-on ring' on and the old rings come back as they were. Drawing only: nothing here is read by the sim; the Long Haul is untouched. The bars are in SCREEN pixels (CAMP.hud is the screen, not the zoom).
 //   N panel (src/camptune.js): 'Health bars' (CAMP.flags.healthbars, on), 'Hit flash ring' (CAMP.flags.hitflash, on), 'Health bar size' (CAMP.healthbars.size, 1; 0.5 to 2), 'Always-on ring' (CAMP.flags.alwaysring, off)
@@ -67,8 +67,6 @@ function campHealthSync(scene) {
   });
   Object.keys(V.m).forEach(id => { if (!seen[id]) delete V.m[id]; });
   if (campHealthBarsOn()) {
-    const sub = typeof campTdispSubject === 'function' ? campTdispSubject(C, scene.pn, now) : null, tu = sub && sub.u && sub.u !== mine ? sub.u : null, tr = tu ? campHealthRows(C, tu) : null;
-    if (tr) campHealthBars(V.g, V.tc, campHealthGeom(size, 'centre'), tr, campHealthDrops(V.mc, tu.id, tr, now), now); else off(V.tc);
     const mr = mine ? campHealthRows(C, mine) : null;
     if (mr) campHealthBars(V.g, V.tl, campHealthGeom(size, 'left'), mr, campHealthDrops(V.ml, mine.id, mr, now), now); else off(V.tl);
   } else hide();
