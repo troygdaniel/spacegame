@@ -91,6 +91,11 @@ function campCockpitGive(C, why) {
   return true;
 }
 
+// START AS HALE (card space-game-start-as-hale-launch-from-cruiser; Troy, 5 Dec 2026: "the cruiser is becoming less the vessel i want to fly, more a fighter. i may want to always start the game being a fighter ... Hale, Noor, Pim"): a battle begins with the stick of Red 1 (Hale, the red squad's leader), who has just left the bay: the launch settle (CAMP.cockpit.settleWithin) stops him by himself. Called by the scene when it makes the battle (never by campNew: the bots and the suites start as they always did). The Flight Lab (C.lab) keeps its own start; C still cycles to any craft, the cruiser too. Behind CAMP.flags.starthale (the N switch 'Start as Hale').
+function campCockpitStartPilot(C) {
+  if (!C || C.lab || C.cockpit || !(CAMP.flags && CAMP.flags.starthale) || typeof campCockpitOn !== 'function' || !campCockpitOn()) return false;
+  return campCockpitTake(C);
+}
 function campCockpitStep(C, dt) {
   const S = C && C.cockpit; if (!S) return;
   const u = C.by ? C.by[S.id] : null;

@@ -61,6 +61,7 @@ const CAMP_TUNE = {
     { id: 'cockpitauto', kind: 'flag', group: 'cockpit', flag: 'cockpitauto', when: 'now' },
     { id: 'aimspeed', group: 'cockpit', root: 'CAMP', path: 'cockpit.aimSpeed', min: 0, max: 2, step: 0.05, unit: 'x', when: 'now' },   // card space-game-fighter-turret-aim: a helped shot flies at this times the cruiser turrets' shot speed (1 = theirs; 0 = the plain shot's)
     { id: 'cockpitassist', group: 'cockpit', root: 'CAMP', path: 'cockpit.assist', min: 0, max: 1, step: 0.1, unit: 'x', when: 'now' },
+    { id: 'starthale', kind: 'flag', group: 'cockpit', flag: 'starthale', when: 'now' },   // card space-game-start-as-hale-launch-from-cruiser: a battle begins with Hale's stick (a battle started after the switch)
     { id: 'cockpitautorange', group: 'cockpit', root: 'CAMP', path: 'cockpit.autoRange', min: 500, max: 100000, step: 1000, unit: 'px', when: 'now' },
     { id: 'cockpitaimk', group: 'cockpit', root: 'CAMP', path: 'cockpit.aimK', min: 0.05, max: 2, step: 0.01, unit: 'x', when: 'now' },     // and the damage of a shot the help sent, times the flown gun's own (0.32: it hits about three times as many of its shots)
     { id: 'cockpitturrets', group: 'cockpit', root: 'CAMP', path: 'cockpit.turrets', derive: 'cockpitturrets', min: 0, max: 1, step: 1, unit: '', when: 'now' },
