@@ -541,6 +541,9 @@ const CAMP = {
   },
   alien: {
     hpScale: 1.5,                          // times the hit points of EVERY hostile (pirates, aliens, towers, the mothership, boats; src/enemies.js: raider 20, drone 30, gunship 80); a level or a mission row may bring its own `hpScale` and `dmgScale`, which multiply these (card space-game-wrapup-difficulty). 1.5 since card space-game-enemies-too-easy (Troy, 28 Nov 2026: enemies die too easy, with the auto-target he keeps): the N panel's `enemyhull` row. 2 broke the bots' wins (1.1 to 50-75, 2.2 plain to 33-75); 1.5 adds 10 to 20 seconds to a win and half as much again of the cruiser's damage, see docs/CAMPAIGN-TUNING.md
+    toughness: 1.25,                       // times the hull of the hostile FIGHTERS (CAMP.alien.foeKinds: the raider, drone, skiff and cutter), on top of hpScale (card space-game-enemies-tougher-nimbler; Troy, 5 Dec 2026: "a little harder to kill"); 1: as before. The N panel's row Enemy toughness (next battle)
+    agility: 1.2,                          // times how fast those same fighters turn and how much of their push goes sideways (their strafe, CAMP.dog.side), on top of the pace (card space-game-enemies-tougher-nimbler: "a little more manoeuvrable"); 1: as before. The N panel's row Enemy agility (next battle)
+    foeKinds: ['raider', 'drone', 'skiff', 'cutter'], // the hostile fighters the two rows above reach (not a gunship, a boat, a tower or the mothership; the Long Haul has its own table and is untouched)
     damageScale: 1,                        // times the PIRATES shot damage (raider 6, drone 8, gunship 10 a shot, three shots)
     earthDamage: 0.25,                     // a shot that hits Earth takes this share of its damage off Earth's shield (a big planet takes a pounding)
     distract: 4000,                        // ms an alien you hit fights the ship that hit it instead of its goal
@@ -1115,6 +1118,7 @@ function campSpawn(C, kind, x, y) {
     const d = PIRATES[kind];
     Object.assign(u, { team: 'alien', def: d, hp: d.hp * C.hpS, r: CAMP.pirateHit[kind] || d.body[0], vmax: d.max, accel: d.speed, turn: d.turn * 60 }); // (the Campaign's hit circle is its own table, CAMP.pirateHit: the PIRATES body is the Long Haul's, which keeps its size) the table's turn is a Phaser step per frame at 60 a second
   } else return null;
+  if (u.team === 'alien' && CAMP.alien.foeKinds.indexOf(kind) >= 0) { u.hp *= CAMP.alien.toughness; u.turn *= CAMP.alien.agility; u.agile = CAMP.alien.agility; } // the hostile fighters: harder to kill, quicker to turn and slide (card space-game-enemies-tougher-nimbler; before the base below, so the pace scales the new turn)
   if (campSmall(kind)) { u.base = { vmax: u.vmax, accel: u.accel, turn: u.turn, def: u.def }; campPaceShip(C, u); } // the small ships fly at the battle's pace
   u.faction = u.faction || (u.team === 'alien' ? 'alien' : u.team); // who it belongs to: 'earth', 'alien', 'pirate' or 'neutral'
   if (u.faction === 'alien') C.alienSeen = true; // the first alien of the battle: from here the ship computer's summary counts them (before it, on the rim, it does not name them: card space-game-night-hunt-l1-rim)
