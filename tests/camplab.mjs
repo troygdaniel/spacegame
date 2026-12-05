@@ -80,6 +80,8 @@ g.run('CAMPLAB.feel.dmg = 1; CAMPLAB.feel.hp = 1;');
 check('a battle of another level is not touched by the feel', (g.run('window.C1 = campNew(1, [], { seed: 1 }); CAMPLAB.feel.hp = 3; for (let i = 0; i < 30; i++) campStep(C1, 1 / 30); CAMPLAB.feel.hp = 1;'), J('C1.ships.every(u => !u.lab0)')));
 check('every feel number is an N row in the Foes group, with words', ['labhp', 'labspeed', 'labturn', 'labrate', 'labdmg', 'labshot'].every(id => J('CAMP_TUNE.rows.some(r => r.id === "' + id + '" && r.group === "foes")') && src('content/text/camptune.md').includes('camp.ui.tune.row.' + id + ' |')));
 
+check('the strip no longer hints Shift+PgUp/Dn, F2 or F3 (card space-game-lab-keys-row-keycaps); the keys still do their work (the key table)', !/Shift\+PgUp|F2 |F3 mark/.test(src('src/camplab.js').split('\n').filter(l => l.includes('want = ')).join('')) && J("CAMPLAB.keys.fly") === 'F2' && J("CAMPLAB.keys.mark") === 'F3');
+check('the bottom key row sits at the bottom right, drawn as keycaps (a raised cap with a lip, capitals)', /\.ph-first \{[^}]*right: 1\.1em/.test(src('src/camppagehud.css')) && !/\.ph-first \{[^}]*left: 50%/.test(src('src/camppagehud.css')) && /\.ph-first \.ph-k \{[^}]*border-bottom[^}]*text-transform: uppercase|\.ph-first \.ph-k \{[^}]*text-transform: uppercase[^}]*border-bottom/.test(src('src/camppagehud.css')));
 check('no errors in the game scripts', g.errors.length === 0, g.errors.join(' | '));
 console.log(failed ? `\nFLIGHT LAB FAIL: ${failed} of ${n} checks failed` : `\nFLIGHT LAB PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);
