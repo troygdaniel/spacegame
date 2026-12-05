@@ -82,11 +82,11 @@ errors = errors.concat(await run('?look3d=1', async ({ t, j, key, down, up, shot
   const roll = await j(`(() => { const s = ${S}, st = s._l3.st[s.camp.cockpit.id]; return { turn: st.turn, roll: st.roll, thrust: st.thrust }; })()`);
   check('flown with Up and Left held: a left turn rolls the wing down (the roll and the turn are negative) and the thrust is up', roll.turn < -0.5 && roll.roll < -0.3 && roll.thrust > 0.6, JSON.stringify(roll));
   await shot('look3d-3-flown-banking'); await up('ArrowLeft'); await up('ArrowUp'); await t.run(800);
-  await key('KeyC', 60); await t.run(800);
-  check('C again hands the stick back', (await j(`!!${S}.camp.cockpit`)) === false);
+  for (let i = 0; i < 6 && (await j(`!!${S}.camp.cockpit`)); i++) { await key('KeyC', 60); await t.run(800); } // (C cycles the pilots, then the cruiser)
+  check('C again (cycling on through the pilots) hands the stick back', (await j(`!!${S}.camp.cockpit`)) === false);
 
   console.log('C2 the deck: landing and launch');
-  await t.ev(`(() => { const C = ${S}.camp; C.god = true; window.__ghosts = 0; window.__first = null; const g0 = look3dGhosts; window.look3dGhosts = function (sc) { if (sc._l3 && sc._l3.ghosts && sc._l3.ghosts.length) window.__ghosts = Math.max(window.__ghosts, sc._l3.ghosts.length); return g0.apply(this, arguments); }; campWingOrder(C, 'fighters', 'recall', null, 'test'); return 1; })()`);
+  await t.ev(`(() => { const C = ${S}.camp; C.god = true; window.__ghosts = 0; window.__first = null; const g0 = look3dGhosts; window.look3dGhosts = function (sc) { if (sc._l3 && sc._l3.ghosts && sc._l3.ghosts.length) window.__ghosts = Math.max(window.__ghosts, sc._l3.ghosts.length); return g0.apply(this, arguments); }; C.carrier.vx = 0; C.carrier.vy = 0; C.carrier.spin = 0; campWingOrder(C, 'fighters', 'recall', null, 'test'); return 1; })()`); // (the cruiser glides on since Endless drift: still it before the pilots come home)
   let landed = false; for (let i = 0; i < 60 && !landed; i++) { await t.run(250); landed = (await j(`${S}.camp.bay.fighters`)) === 3; if (i === 6) await shot('look3d-4-landing'); }
   await t.run(1500);
   const dk = await j(`(() => { const s = ${S}, C = s.camp; return { bay: C.bay.fighters, ghosts: window.__ghosts, left: s._l3.ghosts.length, fighters: C.ships.filter(u => u.kind === 'fighter' && u.hp > 0).length, cv: Object.keys(s._l3.cv).filter(k => /fighter|ghost/.test(k)).length }; })()`);
@@ -95,7 +95,7 @@ errors = errors.concat(await run('?look3d=1', async ({ t, j, key, down, up, shot
   await t.ev(`(() => { const C = ${S}.camp; window.__born = []; const s = ${S}; campOrder(C, 'launch', null, 'test'); return 1; })()`);
   const lau = []; for (let i = 0; i < 14; i++) { await t.run(150); lau.push(await j(`(() => { const s = ${S}, C = s.camp, c = C.carrier, f = C.ships.filter(u => u.kind === 'fighter' && u.hp > 0).sort((a, b) => a.id < b.id ? -1 : 1)[0]; if (!f) return null; const cs = Math.cos(c.rot), sn = Math.sin(c.rot), dx = f.x - c.x, dy = f.y - c.y, sp = s.sp[f.id]; return { id: f.id, lx: Math.round(dx * cs + dy * sn), ly: Math.round(-dx * sn + dy * cs), scale: Math.round(sp.scaleX * 1e4) / 1e4, k: sp._k || 1 }; })()`)); if (i === 3) await shot('look3d-6-launching'); }
   const first = lau.find(x => x);
-  check('a launched pilot appears at the third berth, ahead of her middle on the centre line (about 3.5 px ahead, 0 to the side), and is first drawn small (about 0.38 of its flying size)', !!first && first.lx >= 2 && first.lx <= 0.4 * LEN[1] && /* (a berth is a place on the hull: it moves with the cruiser's length, 25 px of 80, was 24 of 32 allowed at 3.5) */ Math.abs(first.ly) <= 3 && first.scale < 0.25 * 0.6, JSON.stringify(first));
+  check('a launched pilot appears at the third berth, ahead of her middle on the centre line (about 3.5 px ahead, 0 to the side), and is first drawn small (about 0.38 of its flying size)', !!first && first.lx >= 2 && first.lx <= LEN[1] && /* (one cruiser length now, 0.4 of one before: 21 px of 32 at the first look after the launch is 150 ms on and the cruiser glides on since Endless drift; a berth is a place on the hull: it moves with the cruiser's length, 25 px of 80, was 24 of 32 allowed at 3.5) */ Math.abs(first.ly) <= 3 && first.scale < 0.25 * 0.6, JSON.stringify(first));
   const sc2 = lau.filter(x => x && x.id === first.id).map(x => x.scale);
   const lastK = (lau.filter(x => x).pop() || {}).k || 1;
   check('and it grows as it climbs (the sprite\'s scale rises and ends at 1/4 times the least-size factor: its own size)', sc2.length >= 5 && sc2[sc2.length - 1] > sc2[0] * 1.8 && Math.abs(sc2[sc2.length - 1] - 0.25 * lastK) < 0.01, JSON.stringify([sc2, lastK]));
