@@ -56,6 +56,7 @@ function slookPickMark(g, v, col, z, al, drawn, s) {
   const R = slookMarkR(slookMarkLen(s, v) * z), r = (R + SLOOK.ring.gap) / z;
   slookArcDraw(g, s, v, z);
   if (typeof campHeadOwns === 'function' && campHeadOwns(s, v)) return g;
+  if (!(typeof campCircles !== 'function' || campCircles())) return g; // no circle round a picked ship unless 'Circles round items' is on (card space-game-hud-health-bars)
   g.lineStyle(SLOOK.ring.w / z, slookInt(SLOOK.ring.color), al > 0 ? Math.min(1, al) : 1); campRing(g, v.x, v.y, r); // the bright ring: the HUD's outline of a picked pilot
   return g;
 }

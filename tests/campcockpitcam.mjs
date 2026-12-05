@@ -13,7 +13,7 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
-const g = nodeGame({ feel: 'table', shiplook: 'table' });
+const g = nodeGame({ feel: 'table', shiplook: 'table' }); g.run('CAMP.flags.circles = true');
 g.run('CAMPZOOM.view.startShipPx = 0; // this suite is about the six-press start (0.335): the fallback the table keeps (card space-game-start-zoomed-in made the shipped start the cruiser 80 px long)');
 const J = e => JSON.parse(g.run(`(() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })()`));
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;

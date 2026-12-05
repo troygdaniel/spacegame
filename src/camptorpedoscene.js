@@ -47,13 +47,13 @@ function campTorpedoSync(scene, ms) {
     if (!r) r = T.sp[t.id] = { body: scene.add.image(t.x, t.y, K.tex).setScale(K.scale).setDepth(5), flame: scene.add.image(t.x, t.y, 'ember').setBlendMode('ADD').setTint(col).setScale(K.flame.scale).setDepth(5), puff: 0 };
     r.body.setPosition(t.x, t.y).setRotation(t.rot); r.flame.setPosition(t.x - ux * K.flame.back, t.y - uy * K.flame.back).setTint(col); seen[t.id] = true;
     const pulse = Math.sin(now / K.ring[2] * Math.PI * 2); // the warning ring: it swells and fades
-    g.lineStyle(K.width, col, K.ringAlpha * (0.65 + 0.35 * pulse)).strokeCircle(t.x, t.y, K.ring[0] + K.ring[1] * pulse);
+    if ((typeof campCircles !== 'function' || campCircles())) g.lineStyle(K.width, col, K.ringAlpha * (0.65 + 0.35 * pulse)).strokeCircle(t.x, t.y, K.ring[0] + K.ring[1] * pulse);
     const tg = C.by[t.target];
     if (tg && tg.hp > 0 && Math.hypot(tg.x - t.x, tg.y - t.y) <= K.line.max) {
       if (look) { // the new look: a dashed line to what it is going for, and a ring on that ship that pulses (still under reduced motion)
         g.lineStyle(K.dash.w / z, col, K.dash.a); campTorpDashLine(g, t.x, t.y, tg.x, tg.y, z, K.dash);
         const side = typeof slookSideOf === 'function' ? slookSideOf(C, tg) : 'protect', tc = slookInt(side === 'protect' ? SLOOK.C.protect : SLOOK.C.friendHi), len = typeof slookMarkLen === 'function' ? slookMarkLen(scene, tg) : 2 * (tg.r || 14);
-        g.lineStyle(K.target.w / z, tc, K.target.a).strokeCircle(tg.x, tg.y, campTorpTargetR(len, z, still ? 0 : Math.sin(now / K.target.ms * Math.PI * 2)));
+        if ((typeof campCircles !== 'function' || campCircles())) g.lineStyle(K.target.w / z, tc, K.target.a).strokeCircle(tg.x, tg.y, campTorpTargetR(len, z, still ? 0 : Math.sin(now / K.target.ms * Math.PI * 2)));
       } else g.lineStyle(K.line.width, col, K.line.alpha).lineBetween(t.x, t.y, tg.x, tg.y);
     }
     r.puff -= ms;
@@ -61,13 +61,13 @@ function campTorpedoSync(scene, ms) {
   });
   Object.keys(T.sp).forEach(id => { if (!seen[id]) { T.sp[id].body.destroy(); T.sp[id].flame.destroy(); delete T.sp[id]; } });
   const run = C.runner && C.runner.id && !C.runner.called && !C.runner.off ? C.by[C.runner.id] : null; // the last guard of 2.2 running to call a group (card space-game-22-runner-tell): the torpedo's pulsing pink ring on it until it dies or its call is made (no words)
-  if (run && run.hp > 0 && play) { const pulse = Math.sin(now / K.ring[2] * Math.PI * 2); g.lineStyle(K.width, campTorpTone(K.color.alien), K.ringAlpha * (0.65 + 0.35 * pulse)).strokeCircle(run.x, run.y, (run.r || 14) + K.ring[0] + K.ring[1] * pulse); }
+  if (run && run.hp > 0 && play && (typeof campCircles !== 'function' || campCircles())) { const pulse = Math.sin(now / K.ring[2] * Math.PI * 2); g.lineStyle(K.width, campTorpTone(K.color.alien), K.ringAlpha * (0.65 + 0.35 * pulse)).strokeCircle(run.x, run.y, (run.r || 14) + K.ring[0] + K.ring[1] * pulse); }
   C.ships.forEach(u => { // a boat that arms: the glow at its tube grows with the windup and a ring pulses round it
     if (!u.boat || u.hp <= 0 || !(u.arming > 0)) return;
     const bk = CAMP.torpedo.boats[u.kind], col = campTorpTone(K.color[u.faction] || K.color.pirate), left = Math.max(0, Math.min(1, (u.arming - C.t) / bk.tube.windup)), pulse = Math.sin(now / K.arm.ring[2] * Math.PI * 2);
     const nx = u.x + Math.cos(u.rot) * (u.r + 4), ny = u.y + Math.sin(u.rot) * (u.r + 4);
     h.fillStyle(col, K.arm.alpha * (1 - left * 0.6)).fillCircle(nx, ny, 3 + K.arm.glow * (1 - left)); h.fillStyle(K.hot, 0.8 * (1 - left)).fillCircle(nx, ny, 2 + 3 * (1 - left));
-    g.lineStyle(K.width, col, 0.45 + 0.4 * (1 - left)).strokeCircle(u.x, u.y, u.r + K.arm.ring[0] + K.arm.ring[1] * pulse);
+    if ((typeof campCircles !== 'function' || campCircles())) g.lineStyle(K.width, col, 0.45 + 0.4 * (1 - left)).strokeCircle(u.x, u.y, u.r + K.arm.ring[0] + K.arm.ring[1] * pulse);
   });
 }
 

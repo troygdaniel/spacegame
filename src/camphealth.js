@@ -9,6 +9,7 @@
 //   campHealthFlash(t0, now)     PURE: 0..1, the hit ring's strength, 1 at the hit, 0 after CAMPHEALTH.flashMs
 //   campHealthSync(scene)        once a frame: the bars, the names and the flash rings
 const CAMPHEALTH = { flashMs: 1000, flashA: 0.8, flashW: 1, ringK: 0.9, ringPad: 6, w: 200, barH: 11, gap: 4, nameH: 17, bottom: 152, side: 150, dropMs: 700, back: 0.45, backA: 0.55, depth: 64.5, ringDepth: 3.5, shieldColor: 0x7fe9ff };
+const campCircles = () => typeof campFlag === 'function' ? campFlag('circles') : false; // 'Circles round items': every ring round a ship, pod, outpost or target is off unless this is on (card space-game-hud-health-bars)
 const campHealthBarsOn = () => typeof campFlag === 'function' ? campFlag('healthbars') : false;
 const campHealthRingsOff = () => campHealthBarsOn() && !(typeof campFlag === 'function' && campFlag('alwaysring'));
 const campHealthSize = () => { const H = typeof CAMP === 'object' && CAMP && CAMP.healthbars, v = H ? Number(H.size) : NaN; return v > 0 ? v : 1; };
@@ -71,8 +72,9 @@ function campHealthSync(scene) {
     const mr = mine ? campHealthRows(C, mine) : null;
     if (mr) campHealthBars(V.g, V.tl, campHealthGeom(size, 'left'), mr, campHealthDrops(V.ml, mine.id, mr, now), now); else off(V.tl);
   } else hide();
-  const on = typeof campFlag === 'function' ? campFlag('hitflash') : false;
-  if (on && campHealthBarsOn()) {
+  const tint = typeof campFlag === 'function' ? campFlag('hitflash') : false, ringOn = typeof campFlag === 'function' ? campFlag('hitring') : false;
+  if (tint) (C.ships || []).forEach(u => { const m = V.m[u.id]; if (m && m.t0 === now && typeof scene.flash === 'function') scene.flash(u.id); }); // a hit shows as a quick tint on the ship itself (the scene's flash)
+  if (ringOn && campHealthBarsOn()) {
     const z = cam.zoom > 0 ? cam.zoom : 1;
     (C.ships || []).forEach(u => {
       const m = V.m[u.id], f = m && u !== mine ? campHealthFlash(m.t0, now) : 0; if (!(f > 0)) return;

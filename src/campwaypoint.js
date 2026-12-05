@@ -44,7 +44,7 @@ function campWpDraw(s) {
   const g = s.wpG; g.clear(); g.setVisible(!s.mp);
   const w = C && C.wp && campWpOn() && !C.result ? C.wp : null; if (!w || s.mp) return;
   const z = cam.zoom > 0 ? cam.zoom : 1, k = campWpFlagPx(z) / (CAMPWP.mast * z), m = CAMPWP.mast * k, pw = CAMPWP.pennant[0] * k, ph = CAMPWP.pennant[1] * k, held = C.fsel === CAMPWP.id, a = held ? 0.95 : 0.6;
-  g.lineStyle(Math.max(1, 1.6 / z), CAMPWP.color, a * 0.7).strokeCircle(w.x, w.y, CAMPWP.ring * k); // the ring at the foot
+  if ((typeof campCircles !== 'function' || campCircles())) g.lineStyle(Math.max(1, 1.6 / z), CAMPWP.color, a * 0.7).strokeCircle(w.x, w.y, CAMPWP.ring * k); // the ring at the foot
   g.lineStyle(Math.max(1, 2 / z), CAMPWP.color, a).lineBetween(w.x, w.y, w.x, w.y - m); // the mast
   g.fillStyle(CAMPWP.color, a).fillTriangle(w.x, w.y - m, w.x + pw, w.y - m + ph / 2, w.x, w.y - m + ph); // the pennant
 }

@@ -40,7 +40,7 @@ function campShieldHitPaint(s, now) {
     if (!o.on) return;
     const al = K.alpha * (1 - (t - o.t0) / K.life), px = c.x + Math.cos(o.a) * R, py = c.y + Math.sin(o.a) * R;
     g.lineStyle(K.w / z, K.color, al); g.strokePoints(campShieldArcPoints(c.x, c.y, R, o.a, K.half), false, false);
-    g.lineStyle(K.ring.w / z, 0xffffff, Math.min(1, al * 1.15)); if (typeof campRing === 'function') campRing(g, px, py, K.ring.r / z);
+    if ((typeof campCircles !== 'function' || campCircles())) { g.lineStyle(K.ring.w / z, 0xffffff, Math.min(1, al * 1.15)); if (typeof campRing === 'function') campRing(g, px, py, K.ring.r / z); }
   });
   return live;
 }

@@ -72,7 +72,7 @@ function campCamPaint(s, X, C, cam, z, d) {
     R.t += d; const u = C.by ? C.by[R.id] : null; if (u && u.hp > 0) { R.x = u.x; R.y = u.y; }
     const r = campCamRingAt(R.kind, R.t, R.still);
     if (!r) { X.ring = null; if (X.g) X.g.clear(); }
-    else if (s.add) { const g = X.g || (X.g = s.add.graphics().setDepth(K.ring.depth)); g.clear(); g.setVisible(!map); g.lineStyle(K.ring.w / z, K.ring.color, r.a); g.strokeCircle(R.x, R.y, r.r / z); }
+    else if (s.add) { const g = X.g || (X.g = s.add.graphics().setDepth(K.ring.depth)); g.clear(); g.setVisible(!map); if ((typeof campCircles !== 'function' || campCircles())) { g.lineStyle(K.ring.w / z, K.ring.color, r.a); g.strokeCircle(R.x, R.y, r.r / z); } }
   }
   const want = !!C.cockpit && (typeof campCockpitOn !== 'function' || campCockpitOn()) && C.carrier.hp > 0 && !map && s.mode === 'play' && !(typeof campPageHudHasPill === 'function' && campPageHudHasPill(s, 'carrier')); // the pill (not while she is off the screen and the page has her edge pill, "Cruiser \u00b7 3.2 km": card space-game-b12-c2-3-pills; on the screen it stays under her, and where the page HUD is off it is pinned at the edge as before)
   X.tagA = Math.max(0, Math.min(1, X.tagA + (want ? 1 : -1) * d / K.tag.fade));

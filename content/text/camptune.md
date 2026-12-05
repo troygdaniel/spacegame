@@ -130,7 +130,9 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.headmarker | Heading arrow (0 off, 1 on) |
 | camp.ui.tune.row.headsize | Heading marker size |
 | camp.ui.tune.row.healthbars | Health bars (HUD) |
-| camp.ui.tune.row.hitflash | Hit flash ring |
+| camp.ui.tune.row.hitflash | Hit tint flash |
+| camp.ui.tune.row.hitring | Hit flash ring |
+| camp.ui.tune.row.circles | Circles round items (all) |
 | camp.ui.tune.row.healthsize | Health bar size |
 | camp.ui.tune.row.alwaysring | Always-on ring |
 | camp.ui.tune.row.shieldring | Shield ring (0 off, 1 on hit, 2 always) |
