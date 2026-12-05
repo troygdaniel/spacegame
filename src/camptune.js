@@ -147,6 +147,7 @@ const CAMP_TUNE = {
     { id: 'hitflash', kind: 'flag', group: 'view', flag: 'hitflash', when: 'now' },
     { id: 'hitring', kind: 'flag', group: 'view', flag: 'hitring', when: 'now' },
     { id: 'circles', kind: 'flag', group: 'view', flag: 'circles', when: 'now' },
+    { id: 'leadsize', group: 'cockpit', root: 'CAMP', path: 'cockpit.leadSize', min: 0.5, max: 3, step: 0.1, unit: 'x', when: 'now' },   // card space-game-bigger-lead-circle: the lead circle's size, drawn and lit angle together (1: the old size)
     { id: 'healthsize', group: 'view', root: 'CAMP', path: 'healthbars.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
     { id: 'alwaysring', kind: 'flag', group: 'view', flag: 'alwaysring', when: 'now' },
     { id: 'shieldring', group: 'view', root: 'CAMP', path: 'heading.ring', min: 0, max: 2, step: 1, when: 'now' },

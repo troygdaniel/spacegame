@@ -17,7 +17,7 @@ const g = nodeGame({ store: new Map() });
 const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
 
 g.run(`{
-  window.__reset = () => { Object.assign(CAMP.cockpit, { hpK: 2, damageK: 0.5, rateK: 3, turrets: 'auto', aimCone: 20, aimReach: 0.85, aimAhead: 1, aimK: 0.32, aimOn: 4, aimMark: 30, assist: 1 }); CAMP.flags.cockpitauto = false; };
+  window.__reset = () => { Object.assign(CAMP.cockpit, { hpK: 2, damageK: 0.5, rateK: 3, turrets: 'auto', aimCone: 20, aimReach: 0.85, aimAhead: 1, aimK: 0.32, aimOn: 4, leadSize: 1, aimMark: 30, assist: 1 }); CAMP.flags.cockpitauto = false; };
   // a flown fighter alone with the hostiles it is given: the others of the wing are put far away, the aliens of the mission removed, the cruiser's turrets off
   window.__mk = () => { __reset(); const C = window.C = campNew(1, [], { seed: 3 }); CAMP.flags.cockpit = true; CAMP.cockpit.turrets = 'off'; for (let i = 0; i < 90; i++) campStep(C, 1 / 30); C.events.length = 0; C.ships = C.ships.filter(u => u.team !== 'alien'); C.by = {}; C.ships.forEach(u => { C.by[u.id] = u; }); C.waves.forEach(w => { w.started = true; });
     const f = C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked); campCockpitTake(C, f.id); f.x = 0; f.y = 0; f.vx = 0; f.vy = 0; f.rot = 0; C.carrier.x = -9000; C.carrier.y = 0; window.__f = f; return C; };
@@ -114,6 +114,11 @@ console.log('D. the shot');
   check('no Space, no shot, though the help has found the hostile (the marker is there)', J('__shots().length') === 0 && J('C.cockpit.aim && C.cockpit.aim.id') === J('__a.id'));
   g.run(`__mk(); __sees(); window.__a = __foe(600, 0, 0, 100); __a.hold = true; __tick(1);`);
   check('the nose off the lead point (it is about 8 degrees ahead of the ship): the marker is dim; turned onto it (within 4 degrees) it is lit', J('C.cockpit.aim.on') === false && (g.run(`__f.rot = C.cockpit.aim.rot; __tick(1);`), J('C.cockpit.aim && C.cockpit.aim.on')) === true, J('C.cockpit.aim'));
+  // the lead circle's size (card space-game-bigger-lead-circle): the row scales the lit angle (and the drawn ring) together; the shipped default is 1.5
+  g.run(`__mk(); __sees(); window.__a = __foe(600, 0, 0, 100); __a.hold = true; __tick(1); __f.rot = C.cockpit.aim.rot + 5 * Math.PI / 180; __tick(1);`);
+  check('5 degrees off the lead point at size 1: dim', J('C.cockpit.aim.on') === false, J('C.cockpit.aim'));
+  g.run(`CAMP.cockpit.leadSize = 1.5; __f.rot = C.cockpit.aim.rot + 5 * Math.PI / 180; __tick(1);`);
+  check('the same 5 degrees at size 1.5 (6 degrees lit): lit; 7 degrees is dim again', J('C.cockpit.aim.on') === true && (g.run(`__f.rot = C.cockpit.aim.rot + 7 * Math.PI / 180; __tick(1);`), J('C.cockpit.aim.on')) === false);
   // the others are as they were
   g.run(`__mk(); __sees(); window.__a = __foe(300, 0, 0, 0); const p = C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && !u.cockpit && u.hp > 0); window.__p = p; p.x = 100; p.y = 100; p.rot = 0; C.cockpit.input.fire = true; __tick(30);`);
   const pb = J(`C.bullets.filter(b => b.team === 'earth' && b.from === __p.id).map(b => b.dmg)`);
