@@ -36,14 +36,15 @@ function campCockpitLead(C, f, u, fly) {
 
 function campCockpitAimPick(C, f, cone, hold, fly) {
   const reach = campCockpitAimReach(C, fly), seen = typeof campSeen === 'function', list = [];
+  const mine = typeof campTgtNow === 'function' ? campTgtNow(C) : null; // the hostile he picked ([ ] \ or a click), if any
   campAliens(C).forEach(u => {
     if (u.docked || (seen && !campSeen(C, u))) return; // a hostile the sensors have not seen is not one the guns can know
     const d = campDist(f, u); if (d - (u.r || 0) > reach) return;
-    const off = Math.abs(campAimWrap(Math.atan2(u.y - f.y, u.x - f.x) - f.rot)); if (off > cone) return;
+    const off = Math.abs(campAimWrap(Math.atan2(u.y - f.y, u.x - f.x) - f.rot)); if (off > cone && u !== mine) return; // the ship he PICKED is tracked wherever it is (card space-game-target-stays-selected: it fell outside the cone and the circle jumped to another enemy); the guns steer to it only inside the cone
     list.push({ u, d, off });
   });
   if (!list.length) return null;
-  const picked = (typeof campTgtNow === 'function' ? campTgtNow(C) : null) || (typeof campCockpitAutoUnit === 'function' ? campCockpitAutoUnit(C) : null);
+  const picked = mine || (typeof campCockpitAutoUnit === 'function' ? campCockpitAutoUnit(C) : null);
   return list.find(e => picked && e.u === picked) || list.find(e => hold && e.u.id === hold) || list.sort((p, q) => p.d - q.d)[0];
 }
 
@@ -77,7 +78,7 @@ function campCockpitAim(C, fly) {
   if (!e) { S.aim = null; return null; }
   const L = campCockpitLead(C, f, e.u, fly);
   const as = Math.max(0, Math.min(1, K.assist === undefined ? 1 : +K.assist || 0)); // the strength: the share of the correction the shot takes (card space-game-fighter-auto-target)
-  S.aim = { id: e.u.id, speed: campCockpitAimSpeed(C, fly), rot: L.rot, shot: f.rot + as * campAimWrap(L.rot - f.rot), x: L.x, y: L.y, off: e.off, steer: cone > 0 && as > 0, on: Math.abs(campAimWrap(L.rot - f.rot)) <= campAimRad(K.aimOn) * campAimLeadSize() };
+  S.aim = { id: e.u.id, speed: campCockpitAimSpeed(C, fly), rot: L.rot, shot: f.rot + as * campAimWrap(L.rot - f.rot), x: L.x, y: L.y, off: e.off, steer: cone > 0 && as > 0 && e.off <= cone, on: Math.abs(campAimWrap(L.rot - f.rot)) <= campAimRad(K.aimOn) * campAimLeadSize() };
   return S.aim;
 }
 

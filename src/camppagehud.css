@@ -171,9 +171,12 @@
 .ph-lf1.why { color: var(--ph-warn); }
 .ph-lf2 { font-size: .78em; color: var(--ph-mute); padding: 0 .3em; }
 /* the first-minute chips of mission 1.1 (card space-game-page-hud-first-minute-chips): one dim row at the bottom centre, where the canvas's bottom key line was (it is left out while the page HUD is on); the script fades it out */
-.ph-first { left: 50%; bottom: 1.1em; transform: translateX(-50%); display: flex; align-items: center; gap: 1.2em; padding: .4em 1em; border-radius: 2em; white-space: nowrap; opacity: .72; }
+.ph-first { right: 1.1em; bottom: 1.1em; display: flex; align-items: center; gap: 1.2em; padding: .4em 1em; border-radius: 2em; white-space: nowrap; opacity: .72; }
 .ph-fc { display: flex; align-items: center; gap: .45em; }
 .ph-first .ph-lab { font-size: .68em; }
+/* the keys drawn as KEYCAPS (card space-game-lab-keys-row-keycaps; Troy, 5 Dec 2026: "make the keys look like keys so they are easier to read (like SHIFT, SPACE, Z)"): the row sits at the bottom RIGHT; each key is a raised, rounded cap with its label in capitals and a darker lip under it, the action's word beside it */
+.ph-first .ph-k { min-width: 2.1em; height: 2em; padding: 0 .55em; font-size: .8em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #101b2a; background: linear-gradient(#f6f9fc, #c3d3e3); border-radius: .5em; border: 1px solid #e8f0f8; border-bottom: .22em solid #6f869d; box-shadow: 0 .12em .25em rgba(0, 0, 0, .55); }
+.ph-first .ph-lab { font-size: .72em; letter-spacing: .08em; text-transform: uppercase; }
 /* a teaching chip (card space-game-chunk12-teach-q): lit at the left end of the row while its key first matters, with its note beside it; the row's own dimming stays */
 .ph-fc.lit .ph-k { background: #fff; box-shadow: 0 0 .8em var(--ph-shield); }
 .ph-fc.lit .ph-lab { color: var(--ph-ink); font-weight: 600; }
