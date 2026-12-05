@@ -27,3 +27,13 @@ The words of taking a pilot's stick (card space-game-fly-fighter-l1; Troy, 26 No
 | camp.no.nopilot | No fighter is out to fly, pilot. |
 | scr.keys.r.cockpit | Pilot's stick: take, auto target |
 | camp.nudge.cockpit | {keycockpit} flies a pilot's fighter. {keycockpit} again hands it back. |
+| camp.ladder.t1 | Bolt gun |
+| camp.ladder.t2 | Pulse gun |
+| camp.ladder.t3 | Lance gun |
+| camp.ladder.t4 | Plasma gun |
+| camp.ladder.t5 | Nova gun |
+| camp.ladder.up | {name} unlocked |
+| camp.ladder.upsub | Gun damage x{dmg} per tier, now x{total} |
+| camp.ladder.next | Next: {name} |
+| camp.ladder.have | {have} / {need} kills |
+| camp.ladder.top | {name}: top tier |

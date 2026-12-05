@@ -46,6 +46,11 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.matchspeed | Match target speed |
 | camp.ui.tune.row.matchrate | Match strength (0 off) |
 | camp.ui.tune.row.matchangle | Match angle (deg) |
+| camp.ui.tune.row.weapontiers | Weapon tiers |
+| camp.ui.tune.row.labtiers | Weapon tiers (lab) |
+| camp.ui.tune.row.ladderstep | Tier damage (times) |
+| camp.ui.tune.row.ladderkills | Kills for tier 2 |
+| camp.ui.tune.row.ladderset | Weapon tier (0 by kills) |
 | camp.ui.tune.row.cockpitaimk | Auto-target shot damage (times) |
 | camp.ui.tune.row.cockpitmend | Cruiser mends your fighter |
 | camp.ui.tune.row.cockpitturrets | Cruiser turrets on their own |

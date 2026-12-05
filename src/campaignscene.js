@@ -472,8 +472,9 @@ class Campaign extends Phaser.Scene {
     if (!(C.t - this.blipAt < B.gap) && !campHas(C, 'beam')) { this.blipAt = C.t; sfx('turret', e.i); } // with the Beam turrets the hum is the sound (src/audio.js beamHum), not a pew a shot
   }
   cockpitShot(e) { // the gun the player flies (card space-game-fly-fighter-fire-rate; Troy, 26 Nov 2026: three times the rate, a shot every 183 ms): the wing's soft pew but always heard (not faded by the cruiser's distance), at 0.7, at most one in CAMP_SND.cockpit ms of the battle's clock so a rate dialled up on the N panel stays a stream and not a drone, and a small flash at its nose, one a shot, gone in 60 ms
-    this.battleSound('cockpit', 'wingShot', 0.7);
+    if (e.tier > 1) this.battleSound('cockpit', 'ladderShot', e.tier); else this.battleSound('cockpit', 'wingShot', 0.7); // (a weapon ladder tier has a sound and a flash of its own: src/campladderdraw.js)
     const u = this.camp.by && this.camp.by[e.id]; if (!u) return;
+    if (e.tier > 1 && typeof campLadderMuzzle === 'function') return campLadderMuzzle(this, e, u);
     const f = this.add.image(u.x + Math.cos(u.rot) * 11, u.y + Math.sin(u.rot) * 11, 'ember').setBlendMode('ADD').setTint(typeof slookGunTone === 'function' ? slookGunTone(0xffe9a0) : 0xffe9a0).setScale(0.45).setDepth(7);
     this.tweens.add({ targets: f, alpha: 0, scale: 0.2, duration: 60, onComplete: () => f.destroy() });
   }
@@ -549,6 +550,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campSightSync === 'function') campSightSync(this); // the edge arrows of the hostiles that are off the screen and the pulse of a group just seen (src/campsightscene.js) // the names of the places and the escorted ships when the view is out so far that the world's labels are specks (src/campfarscene.js)
     if (typeof campReticleSync === 'function') campReticleSync(this); // the reticle boxes of a far view (src/campreticle.js; switch: reticles)
     if (typeof campTurnJetsSync === 'function') campTurnJetsSync(this); // small side jets for a turn, the main flame steady (src/campturnjets.js)
+    if (typeof campLadderSync === 'function') campLadderSync(this); // the weapon ladder's NEXT UNLOCK bar at the bottom right and the unlock banner (src/campladderdraw.js)
     if (typeof campHealthSync === 'function') campHealthSync(this); // shield and hull bars on the HUD and the hit flash rings (src/camphealth.js)
     if (typeof campHeadSync === 'function') campHeadSync(this); // the heading triangle and the quiet ring of the ship he flies (src/campheading.js)
     if (typeof campTgtPaint === 'function') campTgtPaint(this); // the brackets round the enemy [ ] \ picked, the pilot Q W picked and the friendly O P picked (src/camptargetdraw.js)
@@ -590,6 +592,8 @@ class Campaign extends Phaser.Scene {
     else if (e.type === 'boost') { if (e.stage === 'dry' && typeof sfx === 'function') sfx('empty'); } // the store ran dry: the boost is locked until a quarter is back (the Long Haul's own dry click)
     else if (e.type === 'nav') { toast(this, uiText(e.key, e.vars), '#7fe9ff'); if (e.key === 'camp.nav.go' || e.key === 'camp.nav.arrived') beep(e.key === 'camp.nav.go' ? 520 : 660, 0.07, 'triangle', 0.04, 160); } // the autopilot's own lines (src/campnav.js)
     else if (e.type === 'wingshot') this.wingShot(e);
+    else if (e.type === 'ladderhit') { if (typeof campLadderHit === 'function') campLadderHit(this, e); } // a weapon ladder shot hit: its spark (src/campladderdraw.js)
+    else if (e.type === 'ladderup') { if (typeof campLadderUp === 'function') campLadderUp(this, e); } // a tier unlocked: the moment (flash, name, damage jump)
     else if (e.type === 'rival') campRivalEvent(this, e); // a rival's phases: the warning, the broadside, the ram (src/camprivaldraw.js)
     else if (e.type === 'turret') { this.turretFlash(e); if (e.tx !== undefined) this.beam(e, 120); } // a turret shot at an alien is the same laser: a beam flash
     else if (e.type === 'towertell') this.towerTell(e); // a tower turned on the fighter you fly: a ring closes on it until its first shot
@@ -710,7 +714,7 @@ class Campaign extends Phaser.Scene {
       const b = C.bullets[i]; if (!b) { im.setVisible(false); return; }
       const kb = typeof campZoomShotScale === 'function' && this.cameras && this.cameras.main ? campZoomShotScale(this.cameras.main.zoom) : 1; // thicker when the view is far out (src/campzoom.js)
       im.setVisible(true).setPosition(b.x, b.y).setRotation(b.rot).setTexture((typeof slookShotKey === 'function' && slookShotKey(b)) || (b.team === 'earth' ? 'shot-earth' : b.team === 'neutral' ? 'shot-neutral' : b.fac === 'pirate' ? 'shot-pirate' : 'ebullet')).setScale((b.beam ? 3 : b.pd ? 0.9 : 1) * kb, (b.beam ? 1.2 : 1) * kb);
-      if (b.beam) im.setTint(0x7fe9ff); else im.clearTint(); // the Earth side's shots (turrets and pilots) are green as they are, no tint; the beam tech's keep their cyan tint (on the green, a teal), long and go through
+      if (b.tier > 1 && typeof campLadderBullet === 'function') campLadderBullet(this, im, b, kb); else if (b.beam) im.setTint(0x7fe9ff); else im.clearTint(); // a weapon ladder shot has its own picture (src/campladderdraw.js) // the Earth side's shots (turrets and pilots) are green as they are, no tint; the beam tech's keep their cyan tint (on the green, a teal), long and go through
     });
   }
   // the bays of the cruiser: dimly lit in the picture, and bright while the wing leaves (the launch tubes, at the front of the pods) and while it comes home (the landing bays, at the back): the order to launch or recall can be seen on the ship

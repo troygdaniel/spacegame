@@ -211,7 +211,7 @@ const SOUND = {
   send: {                           // how much of each effect goes to the reverb (0: dry). A name that is not here gets SOUND.other
     boom: 0.55, hyperJump: 0.6, hyperArrive: 0.55, dock: 0.45,                       // the big events: long tails
     hyperCharge: 0.3, interdict: 0.3, cruiseOn: 0.3, cruiseOff: 0.3, shieldDown: 0.3, thrusters: 0.3, shieldUp: 0.25,
-    hit: 0.22, bounty: 0.2, siren: 0.2, dash: 0.15, laser: 0.14, chime: 0.12, tick: 0.06, turret: 0.06, missileLaunch: 0.2, missileBlast: 0.4, missileFizzle: 0.1, wingShot: 0.15, blastSmall: 0.3, blastBig: 0.4, shieldHit: 0.15, hullHit: 0.1, earthHit: 0.3,
+    hit: 0.22, bounty: 0.2, siren: 0.2, dash: 0.15, laser: 0.14, chime: 0.12, tick: 0.06, turret: 0.06, missileLaunch: 0.2, missileBlast: 0.4, missileFizzle: 0.1, wingShot: 0.15, ladderShot: 0.15, ladderUp: 0.3, blastSmall: 0.3, blastBig: 0.4, shieldHit: 0.15, hullHit: 0.1, earthHit: 0.3,
     fuelPump: 0.05, fuelLow: 0.05, beep: 0.05,
     click: 0, uiOpen: 0, uiClose: 0, type: 0, buy: 0, sell: 0, empty: 0             // the interface: short and dry
   },
@@ -219,6 +219,7 @@ const SOUND = {
   level: {                          // how loud each sound is against the rest, one line a group (card space-game-campaign-turret-sound-bug), multiplied into every tone and burst of it; 1 (a name not here) is as the sound is written. Measured at the master output in Chrome (tests/campsound-probe.mjs): the turrets were 5 dB under Long Haul's laser and 24 dB under a kill
     turret: 3.2,                    // the carrier's turrets: the loudest 46 ms of eight, -40.8 dBFS before, about -31 after
     wingShot: 3.2,                  // the fighters' and escorts' guns: a quieter, farther pew (about 6 dB under the turrets' up close; the scene scales it by the distance as well); there was no sound at all
+    ladderShot: 3.2, ladderUp: 2,   // the weapon ladder's gun as loud as the wing's (it is the flown fighter's own, so a little more than a pew should be heard), and the unlock run (card space-game-weapon-ladder)
     shieldHit: 1, hullHit: 1, earthHit: 1 // the carrier's shield, hull and Earth's shield (blasts, missiles: as written)
   },
   loop: { engine: 0.18, space: 0.3, station: 0.08, wind: 0, beam: 0.1 }   // the loops: the engine hum, each scene's pad and the Campaign's beam hum
@@ -346,6 +347,10 @@ const SFX = {
     tone(t, 'square', f, f * 0.3, 0.07, 0.03); tone(t, 'sawtooth', f * 1.9, f * 0.6, 0.035, 0.012); burst(t, 0.012, 0.012, 'highpass', 4500, 4500); },
   // wingShot: a fighter's or an escort's gun, a quieter, farther pew: a soft triangle bolt (lower than the turrets'), a thin zip and a faint tick; a = how near it is, 0 to 1 (the scene's distance)
   wingShot(t, a) { const k = Math.max(0, Math.min(1, a === undefined ? 1 : a)), f = 1000 * (0.94 + Math.random() * 0.12); tone(t, 'triangle', f, f * 0.35, 0.06, 0.02 * k); tone(t, 'sine', f * 1.6, f * 0.6, 0.03, 0.008 * k); burst(t, 0.01, 0.006 * k, 'highpass', 4000, 4000); },
+  // ladderShot: the weapon ladder's gun (card space-game-weapon-ladder, src/campladder.js); n = the tier, 2 to 5: the higher, the lower and heavier (a square bolt that falls from 1.5 kHz at tier 2 to 420 Hz at tier 5, longer and with a body under it and a noise crack from tier 4)
+  ladderShot(t, n) { n = Math.max(2, Math.min(5, n | 0 || 2)); const f = 1800 - n * 270, d = 0.05 + n * 0.025; tone(t, n < 4 ? 'square' : 'sawtooth', f, f * 0.3, d, 0.02 + n * 0.004); tone(t, 'sine', f * 0.5, f * 0.12, d * 1.3, 0.012 + n * 0.004); if (n >= 4) burst(t, 0.03 + (n - 4) * 0.03, 0.02 + (n - 4) * 0.01, 'lowpass', 2400, 400); },
+  // ladderUp: a tier unlocked: a rising run of three bell tones with a low swell under it, the run climbing higher for a higher tier
+  ladderUp(t, n) { n = Math.max(2, Math.min(5, n | 0 || 2)); const b = 330 * Math.pow(1.122, n * 2); [1, 1.26, 1.5].forEach((m, i) => tone(t + i * 0.09, 'triangle', b * m, b * m * 0.995, 0.3, 0.05)); tone(t, 'sine', b * 0.25, b * 0.5, 0.5, 0.05); },
   // missileLaunch: a whoosh that climbs for half a second (a rising noise band and a rising sawtooth), then a dull thump as the motor catches
   missileLaunch(t) { burst(t, 0.5, 0.05, 'bandpass', 250, 3200, 1, 0.3); swell(t, 'sawtooth', 110, 520, 0.5, 0.025, 0.45); tone(t + 0.3, 'sine', 90, 36, 0.24, 0.07); burst(t + 0.3, 0.1, 0.045, 'lowpass', 700, 120); },
   // missileBlast: where a missile goes off: a low thump that falls, a rumble of low noise, and a short crackle of five quick bright bursts
@@ -402,6 +407,8 @@ const SFX = {
 // The numbers are in the sound's own line above. tests/campsounds.mjs holds every name here to a sound that exists and to the level rules.
 const SFX_BUILT = {
   wingShot: { group: 'turrets', says: 'the wing\'s gun, a quieter, farther pew: a soft triangle bolt falling 1 kHz to 350 Hz in 60 ms (lower and softer than the turrets\' square one), a thin sine zip over it and a faint tick; it is scaled by how far the ship is from the carrier and played at most once in 55 ms' },
+  ladderShot: { group: 'turrets', says: 'the weapon ladder\'s gun (tiers 2 to 5 of the flown fighter): a square bolt that falls a long way, from 1.5 kHz at tier 2 to 0.7 kHz at tier 5 and gets longer and lower with the tier, a sine body under it, and from tier 4 a short noise crack; the same gap rule as the wing\'s gun' },
+  ladderUp: { group: 'turrets', says: 'a weapon tier unlocked: three triangle bell tones climbing in a rising run (a higher run for a higher tier) over a low sine swell, about half a second' },
   blastSmall: { group: 'blasts', says: 'a small ship dying (a fighter, an escort, a raider, a drone, a freighter): a sine thump falling 110 to 40 Hz, a rumble of low-passed noise falling 1.4 kHz to 90 Hz for 0.3 s, and a crackle of four 22 ms bursts of high-passed noise' },
   blastBig: { group: 'blasts', says: 'a big ship dying (the mothership, the carrier): two sine thumps, a low one falling 70 to 24 Hz for a second and a higher one 140 to 45 Hz for half a second, a rumble of low-passed noise for a second, and a crackle of eight 30 ms bursts of high-passed noise over half a second' },
   shieldHit: { group: 'blasts', says: 'a shot on the carrier\'s shield: a bright electric zap, a triangle falling 1500 to 700 Hz with a sine over it (2.3 to 1.7 kHz) and two quick bursts of high-passed crackle' },
