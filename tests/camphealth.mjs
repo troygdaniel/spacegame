@@ -12,8 +12,7 @@ check('the cruiser: both bars, the shield from C.shield', (() => { g.run('window
 check('nothing for no ship', J('campHealthRows(__C, null)') === null);
 console.log('B. the places');
 const L = J('campHealthGeom(1, "left")'), M = J('campHealthGeom(1, "centre")'), B = J('campHealthGeom(2, "centre")');
-check('the two blocks stand either side of the centre, a gap between them (the crit warnings are 280 wide in the middle)', L.x + L.w <= J('W') / 2 - 140 && M.x >= J('W') / 2 + 140);
-check('both end above the tips and prompt zone (the bottom 148) and the key strip, and do not overlap each other', M.y + M.h <= J('H') - 148 && L.y + L.h <= J('H') - 148 && L.x + L.w < M.x);
+check('the block is centred on the screen\'s width and ends above the key strip (H-35, 26 high), thick', Math.abs(L.x + L.w / 2 - J('W') / 2) <= 1 && L.y + L.h <= J('H') - 48 && L.y > J('H') / 2);
 check('the bars are thick (10 px or more) and the block has room for the name and the numbers', L.barH >= 10 && L.nameH >= 15);
 check('size 2 is twice as wide; size 0 or none falls back to 1', B.w === 2 * M.w && J('campHealthGeom(0, "left").w') === L.w);
 console.log('C. the flash');
