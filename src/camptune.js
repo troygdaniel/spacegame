@@ -109,6 +109,8 @@ const CAMP_TUNE = {
     { id: 'labrate', group: 'foes', root: 'CAMPLAB', path: 'feel.rate', min: 0.2, max: 5, step: 0.1, unit: 'x', when: 'now' },
     { id: 'labdmg', group: 'foes', root: 'CAMPLAB', path: 'feel.dmg', min: 0, max: 5, step: 0.1, unit: 'x', when: 'now' },
     { id: 'labshot', group: 'foes', root: 'CAMPLAB', path: 'feel.shot', min: 0.3, max: 3, step: 0.1, unit: 'x', when: 'now' },
+    { id: 'enemytough', group: 'foes', root: 'CAMP', path: 'alien.toughness', min: 0.5, max: 3, step: 0.05, unit: 'x', when: 'next' },   // card space-game-enemies-tougher-nimbler: times the hull of the hostile fighters (raider, drone, skiff, cutter); 1 is as before
+    { id: 'enemyagile', group: 'foes', root: 'CAMP', path: 'alien.agility', min: 0.5, max: 2.5, step: 0.05, unit: 'x', when: 'next' },   // card space-game-enemies-tougher-nimbler: times how fast those fighters turn and slide sideways; 1 is as before
     { id: 'enemydamage', group: 'foes', root: 'CAMP', path: 'alien.damageScale', min: 0.2, max: 5, step: 0.1, unit: 'x', when: 'next' },
     // time
     { id: 'pace', group: 'time', root: 'CAMP', path: 'pace.scale', min: 0.4, max: 1.6, step: 0.05, unit: 'x', when: 'next' },
@@ -150,6 +152,7 @@ const CAMP_TUNE = {
     { id: 'hitflash', kind: 'flag', group: 'view', flag: 'hitflash', when: 'now' },
     { id: 'hitring', kind: 'flag', group: 'view', flag: 'hitring', when: 'now' },
     { id: 'circles', kind: 'flag', group: 'view', flag: 'circles', when: 'now' },
+    { id: 'leadsize', group: 'cockpit', root: 'CAMP', path: 'cockpit.leadSize', min: 0.5, max: 3, step: 0.1, unit: 'x', when: 'now' },   // card space-game-bigger-lead-circle: the lead circle's size, drawn and lit angle together (1: the old size)
     { id: 'healthsize', group: 'view', root: 'CAMP', path: 'healthbars.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
     { id: 'alwaysring', kind: 'flag', group: 'view', flag: 'alwaysring', when: 'now' },
     { id: 'shieldring', group: 'view', root: 'CAMP', path: 'heading.ring', min: 0, max: 2, step: 1, when: 'now' },

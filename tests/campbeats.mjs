@@ -17,6 +17,7 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
 const g = nodeGame();
+g.run('CAMP.alien.toughness = 1; CAMP.alien.agility = 1;'); // card space-game-enemies-tougher-nimbler: the hostile fighters are 1.25 times the hull and 1.2 times the turn by default now; this suite's numbers were set before, so it pins 1 (the rows are pinned by tests/foetough.mjs and camptune)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const read = f => { try { return readFileSync(ROOT + '/' + f, 'utf8'); } catch (e) { return ''; } };
 const sec = (name, fn) => { try { fn(); } catch (e) { check(name + ' ran without an error', false, e && e.message); } };
