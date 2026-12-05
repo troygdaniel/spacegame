@@ -15,6 +15,7 @@ process.argv.length = 2; // the bot tool reads its options from the command line
 const bot = await import('../tools/campaign-bot.mjs');
 const g = typeof bot.botGame === 'function' ? bot.botGame() : bot.botGame;
 g.run('campSizeAll(22, 27.5, 32);'); // the sizes of 2 Dec 2026: the ships' sizes are live numbers now (card space-game-ship-sizes-live-tuning, 3 Dec: first cut 27, 40, 54, under tuning); this suite's numbers are the 2 Dec ones
+g.run('CAMP.alien.toughness = 1; CAMP.alien.agility = 1;'); // card space-game-enemies-tougher-nimbler: the hostile fighters are 1.25 times the hull and 1.2 times the turn by default now; this suite's numbers were set before, so it pins 1 (the rows are pinned by tests/foetough.mjs and camptune)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };

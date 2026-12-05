@@ -105,7 +105,7 @@ function campDogSteer(C, u, tgt, bs) {
 function campDogMove(C, u, m, dt) {
   const K = CAMP.dog, fx = Math.cos(u.rot), fy = Math.sin(u.rot), ax = Math.cos(m.ang), ay = Math.sin(m.ang);
   const along = ax * fx + ay * fy, side = -ax * fy + ay * fx;
-  const f = (along >= 0 ? along : along * K.retro) * m.thrust, s = side * K.side * m.thrust, a = u.accel;
+  const f = (along >= 0 ? along : along * K.retro) * m.thrust, s = side * K.side * (u.agile || 1) * m.thrust, a = u.accel; // (u.agile: the hostile fighters' share, card space-game-enemies-tougher-nimbler)
   u.vx += (fx * f - fy * s) * a * dt; u.vy += (fy * f + fx * s) * a * dt;
   const keep = campDriftKeep(dt); u.vx *= keep; u.vy *= keep; // (the drift, card space-game-endless-drift; the flip and burn is how a duelist stops)
   const top = u.vmax * campDriftTop(), sp = Math.hypot(u.vx, u.vy); if (sp > top) { u.vx *= top / sp; u.vy *= top / sp; }
