@@ -1,0 +1,76 @@
+// smoke: the main page's "Landed" pill (card space-game-main-reload-pill; Troy 5 Dec 2026): lab page only, a light poll that pauses when the tab is hidden, a pill with what landed (60 characters), tap-only, fades after 20 s, back on the next landing; the server says what landed and lets only a local page read it
+// A. who asks (?lab=1, not a lane's, local, not port 8820)   B. the words   C. the poll and the pill with a fake page   D. the server: the name of the landing (the gate's merge, a branch's own merge), the origin   E. the page loads it and nothing in it takes a key
+// Run: node tests/campmainpill.mjs
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import http from 'node:http';
+import { nodeGame, ROOT } from './nodegame.mjs';
+import { start, laneLanded } from '../tools/preview-server.mjs';
+let failed = 0, n = 0; const check = (name, ok, extra) => { n++; if (!ok) failed++; console.log((ok ? '  ok   ' : '  FAIL ') + name + (ok || extra === undefined ? '' : '  (' + String(extra).slice(0, 300) + ')')); };
+const g = nodeGame(); const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
+console.log('A. who asks');
+const on = (s, h = 'localhost', p = '8031') => J(`campMainPillOn({ search: ${JSON.stringify(s)}, hostname: ${JSON.stringify(h)}, port: ${JSON.stringify(p)} })`);
+check('the lab page on localhost:8031 asks', on('?lab=1') === true && on('?x=1&lab=1') === true && on('?lab=1', '127.0.0.1', '8031') === true);
+check('no ?lab=1: the shipped game asks nothing', on('') === false && on('?lab=0') === false && on('?lab=10') === false);
+check('a lane page (?preview=1, or the lane server\'s port) has its own pill, so this one is off', on('?lab=1&preview=1') === false && on('?lab=1', '127.0.0.1', '8820') === false);
+check('a page that is not on this machine asks nothing', on('?lab=1', 'example.com', '80') === false && on('?lab=1', '192.168.1.5', '8031') === false);
+console.log('B. the words');
+check('"Landed: <what> - tap to reload", none: "Landed: tap to reload", cut at 60', J("campMainPillText('Fighters fetch ore')") === 'Landed: Fighters fetch ore - tap to reload' && J("campMainPillText('')") === 'Landed: tap to reload' && J("campMainPillText('x'.repeat(100))").length === 'Landed: '.length + 60 + ' - tap to reload'.length);
+console.log('C. the poll and the pill');
+g.run(`window.__fake = (search, hidden, first) => { const F = { shown: [], timers: [], reloads: 0, keys: 0, hidden: !!hidden, answers: first ? [first] : [], fetches: 0 };
+  F.el = []; F.document = { hidden: !!hidden, body: { appendChild: e => { F.el.push(e); } }, createElement: () => { const e = { style: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, remove() { this.gone = true; }, textContent: '' }; return e; }, addEventListener: (t, f) => { F.vis = f; } };
+  F.location = { search, hostname: 'localhost', port: '8031', reload() { F.reloads++; } };
+  F.fetch = () => { F.fetches++; const a = F.answers.shift() || F.last; F.last = a; return Promise.resolve({ json: () => Promise.resolve(a) }); };
+  F.setInterval = (f, ms) => { F.interval = ms; return 1; }; F.clearInterval = () => {}; F.setTimeout = (f, ms) => { F.timers.push([f, ms]); return F.timers.length; }; F.clearTimeout = () => {};
+  window.__F = F; window.__S = campMainPillStart(F); return 1; };`);
+g.run("__fake('?lab=1', false, { head: 'aaa', name: 'first' });");
+await Promise.resolve(); await new Promise(r => setTimeout(r, 20));
+check('it polls every 25 s, and the first answer is only the baseline: no pill', J('__F.interval') === 25000 && J('__F.el.length') === 0 && J("__S.seen && __S.seen.head") === 'aaa');
+const ask = async (a) => { g.run(`__F.answers = [${JSON.stringify(a)}]; window.__done = 0; __S.poll().then(() => { window.__done = 1; });`); await new Promise(r => setTimeout(r, 20)); };
+await ask({ head: 'aaa', name: 'first' });
+check('the same head: no pill', J('__F.el.length') === 0);
+await ask({ head: 'bbb', name: 'Idle fighters fetch ore' });
+check('a new head: the pill says what landed and nothing is reloaded', J('__F.el.length') === 1 && J('__F.el[0].textContent') === 'Landed: Idle fighters fetch ore - tap to reload' && J('__F.reloads') === 0);
+check('the pill is top right, small, with no focus and no key (no key listener is added; the mouse down does not take focus)', /right:12px;top:8px/.test(J('__F.el[0].attrs.style')) && !/bottom/.test(J('__F.el[0].attrs.style')) && J('typeof __F.el[0].onclick') === 'function' && J('__F.keys') === 0 && J('typeof __F.addEventListener') === 'undefined');
+g.run('__F.el[0].onclick();');
+check('a tap reloads', J('__F.reloads') === 1);
+check('it fades after 20 s', J('__F.timers.some(t => t[1] === 20000)') === true);
+g.run('__F.timers.find(t => t[1] === 20000)[0]();');
+check('the fade sets the opacity to 0 and then the pill is removed', J("__F.el[0].style.opacity") === '0' && (g.run('__F.timers.filter(t => t[1] === 700).forEach(t => t[0]());'), J('__F.el[0].gone') === true));
+await ask({ head: 'ccc', name: 'Another landing' });
+check('the next landing brings it back', J('__F.el.length') === 2 && J('__F.el[1].textContent') === 'Landed: Another landing - tap to reload');
+g.run("__fake('?lab=1', true); __F.answers = [{ head: 'x1' }];"); await new Promise(r => setTimeout(r, 20));
+check('a hidden tab does not ask (it asks when shown again)', J('__F.fetches') === 0 && (g.run('__F.document.hidden = false; __F.vis();'), true));
+await new Promise(r => setTimeout(r, 20)); check('shown again: one ask', J('__F.fetches') === 1);
+g.run("__fake('?lab=1&preview=1');"); check('a lane page: no poll at all', J('__S') === null);
+g.run("__fake('');"); check('no lab: no poll at all', J('__S') === null);
+g.run("__fake('?lab=1'); __F.fetch = () => Promise.reject(new Error('down'));"); await new Promise(r => setTimeout(r, 20));
+check('a failed ask is silent and tried again at the next beat', (g.run('window.__e = 0; __S.poll().then(() => { window.__e = 1; });'), await new Promise(r => setTimeout(r, 20)), J('__e')) === 1);
+
+console.log('D. the server');
+const sh = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const root = mkdtempSync(join(tmpdir(), 'mainpill-')), main = join(root, 'main'), reg = join(root, 'lanes.json');
+mkdirSync(main); sh(main, 'init', '-q', '-b', 'main'); sh(main, 'config', 'user.email', 't@t'); sh(main, 'config', 'user.name', 't'); sh(main, 'config', 'commit.gpgsign', 'false');
+writeFileSync(join(main, 'index.html'), 'x'); sh(main, 'add', '-A'); sh(main, 'commit', '-qm', 'first');
+sh(main, 'checkout', '-q', '-b', 'feat'); writeFileSync(join(main, 'f.txt'), 'f'); sh(main, 'add', '-A'); sh(main, 'commit', '-qm', 'Idle fighters fetch ore (a feature with a long name that goes on and on and on)');
+sh(main, 'checkout', '-q', 'main'); writeFileSync(join(main, 'm.txt'), 'm'); sh(main, 'add', '-A'); sh(main, 'commit', '-qm', 'Something else on main');
+sh(main, 'checkout', '-q', 'feat'); sh(main, 'merge', '-q', '--no-edit', 'main'); // a branch's own "Merge branch 'main' into feat"
+sh(main, 'checkout', '-q', 'main'); sh(main, 'merge', '-q', '--no-ff', '-m', "Merge commit 'abc123' into gate-next", 'feat');
+check('the gate\'s merge, then the branch\'s own merge: the name is the change itself, cut at 60', laneLanded(main).length <= 60 && laneLanded(main).startsWith('Idle fighters fetch ore (a feature') && laneLanded(main).endsWith('...'), laneLanded(main));
+writeFileSync(reg, '{}');
+const get = (port, path, headers = {}) => new Promise(ok => { const r = http.request({ host: '127.0.0.1', port, path, method: 'GET', headers }, res => { let b = ''; res.on('data', d => b += d); res.on('end', () => ok({ code: res.statusCode, body: b, h: res.headers })); }); r.on('error', e => ok({ code: 0, body: String(e) })); r.end(); });
+const h = await start({ port: 0, mainPath: main, registry: reg });
+const v = await get(h.port, '/preview/version/main', { origin: 'http://localhost:8031' }), vb = JSON.parse(v.body);
+check('the main lane\'s version has the head, the file time and the name of what landed', typeof vb.head === 'string' && vb.head.length > 3 && typeof vb.mtime === 'number' && /^Idle fighters/.test(vb.name), v.body);
+check('a local page on another port may read it (the origin is echoed)', v.h['access-control-allow-origin'] === 'http://localhost:8031');
+check('another origin gets no permission', !(await get(h.port, '/preview/version/main', { origin: 'http://evil.example' })).h['access-control-allow-origin'] && !(await get(h.port, '/preview/version/main')).h['access-control-allow-origin']);
+check('a look-alike local origin (a suffix, a path) gets none', !(await get(h.port, '/preview/version/main', { origin: 'http://localhost:8031.evil.com' })).h['access-control-allow-origin'] && !(await get(h.port, '/preview/version/main', { origin: 'http://127.0.0.1.evil.com:80' })).h['access-control-allow-origin']);
+h.close && h.close();
+
+console.log('E. the page');
+const idx = readFileSync(ROOT + '/index.html', 'utf8'), srcm = readFileSync(ROOT + '/src/campmainpill.js', 'utf8');
+check('index.html loads it once, after the preview lane\'s file', (idx.match(/src\/campmainpill\.js/g) || []).length === 1 && idx.indexOf('camppreview.js') < idx.indexOf('campmainpill.js'));
+check('the file adds no key listener and no reload but the tap\'s', !/addEventListener\('key/.test(srcm) && (srcm.match(/\.reload\(\)/g) || []).length === 1);
+console.log(failed ? `\nMAIN PILL FAIL: ${failed} of ${n}` : `\nMAIN PILL PASS: ${n} checks`); process.exit(failed ? 1 : 0);

@@ -41,6 +41,16 @@ export function newestMtime(path, depth = 6) { // the newest RUNTIME file time u
   top.forEach(e => { if (RUNTIME.indexOf(e.name) < 0) return; const f = join(path, e.name); if (e.isDirectory()) walk(f, 1); else { try { const t = statSync(f).mtimeMs; if (t > m) m = t; } catch (x) {} } });
   return Math.round(m);
 }
+// the plain words of what landed (card space-game-main-reload-pill): the subject of the HEAD commit, or, for a merge commit (the gate lands with one), the subject of the change it brought in (the second parent); at most 60 characters
+export function laneLanded(path) {
+  try {
+    let ref = 'HEAD', sub = git(path, ['log', '-1', '--format=%s', ref]);
+    for (let i = 0; i < 4 && /^Merge\b/.test(sub); i++) { // the gate's "Merge commit 'hash' into gate-next" brings the change in as its second parent; a branch's own "Merge main into ..." carries the change on its first
+      ref += /^Merge commit '/.test(sub) ? '^2' : '^1'; try { sub = git(path, ['log', '-1', '--format=%s', ref]); } catch (e) { break; }
+    }
+    sub = sub.replace(/\s+/g, ' ').trim(); return sub.length > 60 ? sub.slice(0, 57).trimEnd() + '...' : sub;
+  } catch (e) { return ''; }
+}
 export function laneHead(path) { try { const [h, ts, ...s] = git(path, ['log', '-1', '--format=%h%x09%ct%x09%s']).split('\t'); return { head: h, at: +ts * 1000, subject: s.join('\t') }; } catch (e) { return { head: '', at: 0, subject: '' }; } }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function indexPage(lanes, now = Date.now()) {
@@ -57,7 +67,12 @@ export function start(opts = {}) {
     const u = (req.url || '/').split('?')[0], lanes = readLanes(opts);
     if (u === '/' || u === '/index.html') return text(200, indexPage(lanes), 'text/html; charset=utf-8');
     const v = /^\/preview\/version\/([^/]+)$/.exec(u);
-    if (v) { const l = lanes[v[1]]; if (!l || v[1] === '__bad') return text(404, 'no such lane'); return text(200, JSON.stringify({ head: laneHead(l.path).head, mtime: newestMtime(l.path) }), 'application/json'); }
+    if (v) { // the page asks for the version: the head, the newest file time, and in plain words what landed; a page on another local port (the main game's, localhost:8031) may read it: the origin is echoed only when it is a local one
+      const l = lanes[v[1]]; if (!l || v[1] === '__bad') return text(404, 'no such lane');
+      const o = String(req.headers.origin || ''), h = { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
+      if (/^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/.test(o)) { h['access-control-allow-origin'] = o; h.vary = 'Origin'; }
+      res.writeHead(200, h); return res.end(JSON.stringify({ head: laneHead(l.path).head, mtime: newestMtime(l.path), name: laneLanded(l.path) }));
+    }
     const m = /^\/([^/]+)(\/.*)?$/.exec(u); if (!m || m[1] === '__bad' || !lanes[m[1]]) return text(404, 'no such lane');
     if (m[2] === undefined) { res.writeHead(302, { location: '/' + m[1] + '/index.html?lab=1&preview=1' }); return res.end(); }
     const f = resolveFile(lanes[m[1]].path, m[2]); if (!f) return text(404, 'not found');
