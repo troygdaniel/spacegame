@@ -8,14 +8,13 @@ const g = nodeGame();
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
 
-console.log('A. the marker');
-const pk = J('campHeadPeak(100, 50, 0, 20, 2.4, 0.3)');
-check('facing east: the tip is 2.4 outside the ring on the nose line; the two feet are ON the ring, either side of it, equally far', near(pk[1][0], 122.4) && near(pk[1][1], 50) && near(Math.hypot(pk[0][0] - 100, pk[0][1] - 50), 20, 1e-9) && near(Math.hypot(pk[2][0] - 100, pk[2][1] - 50), 20, 1e-9) && near(pk[0][1] - 50, -(pk[2][1] - 50), 1e-9));
-const ps = J('campHeadPeak(0, 0, Math.PI / 2, 20, 2.4, 0.3)');
-check('facing south (y down): the tip is below', near(ps[1][0], 0, 1e-9) && near(ps[1][1], 22.4));
-const ar = J('campHeadArc(100, 50, 0, 20, 0.3, 40)');
-check('the ring with a gap at the nose: 41 corners on the circle, from the foot at +0.3 round the long way to the foot at -0.3, nothing in the gap', ar.length === 41 && ar.every(q => near(Math.hypot(q[0] - 100, q[1] - 50), 20, 1e-9)) && near(ar[0][0], pk[2][0]) && near(ar[0][1], pk[2][1]) && near(ar[40][0], pk[0][0], 1e-9) && near(ar[40][1], pk[0][1], 1e-9) && ar.every(q => Math.abs(Math.atan2(q[1] - 50, q[0] - 100)) >= 0.3 - 1e-9));
-check('the marker is small and thin: 12 percent of the ring high, 60 percent visible alone, shape 1 (the peak, B) by default', J('[CAMPHEAD.markH, CAMPHEAD.markA, CAMP.heading.marker]').join() === '0.12,0.6,1');
+console.log('A. the arrow');
+const pk = J('campHeadArrow(100, 50, 0, 20, 2.4, 1.5)');
+check('facing east: the tip is 2.4 past the base on the nose line; the two base corners are ON the circle of radius 20, either side, 1.5 apart from the line', near(pk[0][0], 122.4) && near(pk[0][1], 50) && near(Math.hypot(pk[1][0] - 100, pk[1][1] - 50), Math.hypot(20, 1.5), 1e-9) && near(pk[1][1] + pk[2][1], 100));
+const ps = J('campHeadArrow(0, 0, Math.PI / 2, 20, 2.4, 1.5)');
+check('facing south (y down): the tip is below', near(ps[0][0], 0, 1e-9) && near(ps[0][1], 22.4));
+check('the arrow is small and solid: 12 percent of the ring high, 60 percent visible alone, never under 7 px, a gap off the ring, the saved marker row on (1)', J('[CAMPHEAD.markH, CAMPHEAD.markA, CAMPHEAD.arrowMin, CAMPHEAD.arrowGap > 0, CAMP.heading.marker]').join() === '0.12,0.6,7,true,1');
+check('no peak and no gapped ring any more: the ring is whole, the arrow stands clear of it', J("typeof campHeadPeak + typeof campHeadArc") === 'undefinedundefined');
 
 console.log('B. the ring');
 const r = (m, l, s) => J(`campHeadRing(${m}, ${l}, ${s})`);
