@@ -71,7 +71,7 @@ function campHealthSync(scene) {
     if (mr) campHealthBars(V.g, V.tl, campHealthGeom(size, 'left'), mr, campHealthDrops(V.ml, mine.id, mr, now), now); else off(V.tl);
   } else hide();
   const tint = typeof campFlag === 'function' ? campFlag('hitflash') : false, ringOn = typeof campFlag === 'function' ? campFlag('hitring') : false;
-  if (tint) (C.ships || []).forEach(u => { const m = V.m[u.id]; if (m && m.t0 === now && typeof scene.flash === 'function') scene.flash(u.id); }); // a hit shows as a quick tint on the ship itself (the scene's flash)
+  if (tint) (C.ships || []).forEach(u => { const m = V.m[u.id]; if (m && m.t0 === now && typeof scene.flash === 'function' && scene.sp && scene.sp[u.id] && typeof scene.sp[u.id].setTint === 'function') scene.flash(u.id); }); // a hit shows as a quick tint on the ship itself (the scene's flash)
   if (ringOn && campHealthBarsOn()) {
     const z = cam.zoom > 0 ? cam.zoom : 1;
     (C.ships || []).forEach(u => {
