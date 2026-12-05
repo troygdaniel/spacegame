@@ -24,6 +24,9 @@ const CAMP = {
   },
   flags: {                                 // THE SWITCHES (card space-game-tuning-panel; the tuning panel's ON and OFF rows, src/camptune.js): each is a whole system, and false takes it out as if it were not in the mission. Systems read them through campFlag
     turnjets: true,                        // the main flame stays straight and a turn shows as small side jets at the nose and the tail (card space-game-steady-thrusters-side-jets, src/campturnjets.js)
+    healthbars: true,                      // shield and hull on the HUD (the target at the bottom centre, my ship at the bottom left) and no ring round the ships (card space-game-hud-health-bars, src/camphealth.js); off: the rings as before
+    hitflash: true,                        // a thin ring flashes for a second round a ship that is hit or whose shield breaks (src/camphealth.js)
+    alwaysring: false,                     // the old always-there rings (the quiet ring and the hull arcs) while the bars are on: off by default (src/camphealth.js)
     heading: true,                         // the heading triangle at the nose of the ship he flies and its quiet ring (card space-game-heading-pointer-quiet-ring, src/campheading.js): off, the old hull arc and bright ring
     reticles: true,                        // corner boxes round the ships, the goal, a station or world and the fight ring when the view is out (card space-game-reticle-boxes, src/campreticle.js): off, only the quiet chevron of src/campshipmark.js
     dockfly: true,                         // the three second fly through the slot when the carrier docks at an outpost in a mission and when it undocks (card space-game-dock-undock-short-scenes, src/dockfly.js): off, the dock and the undock are instant
@@ -222,7 +225,7 @@ const CAMP = {
     fade: 600,                             // ms the details take to fade out
     title: { h: 26, chipW: 22, chipH: 18, chipGap: 3, pad: 8, gap: 8, chips: 1 }, // the title row: its height, a key-cap chip's size and the space between two, the space at the left, and between the chips, the title and the selection; chips: the chip column is this many chips wide in EVERY corner (one each since card space-game-keys4-titles: S, Q, [ and ]), so every title starts at the same x
     gap: 4, pad: 8,                        // px between the title row and its details, and inside the details' frame
-    radio: 70,                             // px from the screen's bottom to the bottom edge of the pilots' radio line (src/campchatter.js chatterSpot): the bottom left is the radio line's and the key line's now, above the key line (card space-game-keys5-corners)
+    radio: 106,                            // px from the screen's bottom to the bottom edge of the pilots' radio line (src/campchatter.js chatterSpot): the bottom left is the radio line's and the key line's now, above the key line (card space-game-keys5-corners)
     split: 114,                            // px: the row at 78 is two corners side by side (card space-game-keys6-layout): Q CRUISER in the first `split` px of the frame, and W with the pilots in the rest (less `splitGap`)
     splitGap: 4,                           // px between the two halves of that row
     stack: 6,                              // px between a title row and the one under it in the same stack (the left: Q CRUISER then W FLEET; the right: ] HOSTILES then [ FRIENDLIES); at.bl.y and at.br.y are the first row's y + its height + this
@@ -250,6 +253,7 @@ const CAMP = {
   },
   eme: { on: 1 },                          // card space-game-e1-is-me (Troy, 4 Dec 2026): 1 = E 1 is the ship he flies in every mission, the ships you protect are E 2 and up (src/camptarget.js campFriRegister); 0 = the old numbering (the ships first)
   turnjets: { size: 1 },                   // the side jets' size, a multiple (0 hides them; card space-game-steady-thrusters-side-jets)
+  healthbars: { size: 1 },                              // the HUD health bars' size, a multiple of the base (src/camphealth.js)
   heading: { size: 1, ring: 1, marker: 1 },           // the heading triangle's size (a multiple, 0 hides it) and the shield ring: 0 off, 1 on a hit and under half (the default), 2 always (card space-game-heading-pointer-quiet-ring, src/campheading.js)
   reticle: {                               // the corner boxes round the ships (card space-game-reticles-only-when-tiny; Troy, 4 Dec 2026, with his own sizes: "the reticles.. at this zoom level its not needed": four friendly ships 20 to 30 px long, each in a box; src/campreticle.js): a ship wears a box only while it is SMALLER than this on the screen (its live length x the zoom, not the 2 Dec length)
     under: 14,                             // px: a ship this long or longer on the screen has no box; the N panel's row 'Reticle shows under (px)' (0: no ship box at all)

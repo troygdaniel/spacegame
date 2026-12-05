@@ -13,7 +13,7 @@ import { nodeGame } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
 const g = nodeGame();
-g.run('campSizeAll(22, 27.5, 32);'); // this suite pins the 2 Dec sizes (live sizes, card space-game-ship-sizes-live-tuning; the enemies 1 and ALL SHIPS 1)
+g.run('campSizeAll(22, 27.5, 32); CAMP.flags.healthbars = false;'); // this suite pins the 2 Dec sizes (live sizes, card space-game-ship-sizes-live-tuning; the enemies 1 and ALL SHIPS 1)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
@@ -104,7 +104,7 @@ g.run(`C.ships = C.ships.filter(u => u.id !== 'rock-x'); __heal(); R2.hp = 50; S
 check('under the map nothing is drawn', J('REC.strokes.length') === 0);
 g.run(`S.mp = null; CAMP.flags.shiplook = false; campTgtPaint(S);`);
 check('switch off: the hurt ship has no arc (nothing of the new look is drawn)', J('REC.strokes.length') === 0);
-g.run(`CAMP.flags.shiplook = true; __heal(); C.tgt = ''; __scene(0.1); __fade(); C.carrier.hp = C.carrier.maxHp * 0.5; CAMP.flags.heading = false; campTgtPaint(S); CAMP.flags.heading = true;`); // (with the heading pointer on, the ship he flies wears the quiet ring instead of this arc: src/campheading.js, tests/campheading.mjs)
+g.run(`CAMP.flags.shiplook = true; __heal(); C.tgt = ''; __scene(0.1); __fade(); C.carrier.hp = C.carrier.maxHp * 0.5; CAMP.flags.heading = false; CAMP.flags.healthbars = false; campTgtPaint(S); CAMP.flags.heading = true;`); // (with the heading pointer on, the ship he flies wears the quiet ring instead of this arc: src/campheading.js, tests/campheading.mjs)
 check('the cruiser too: hurt at the far zoom (0.1), its arc is the least size on the screen, in the world 10 times the px', J('REC.strokes.filter(s => !s.close).length') === 1 && J('REC.strokes.filter(s => !s.close)[0].c') === 0xffc857);
 g.run(`__heal(); C.tgt = ''; R1.hp = 50; __scene(1); __fade(); window.G1 = S.slookGen || 0; campTgtPaint(S); window.G2 = S.slookGen; campTgtPaint(S);`);
 check('every frame is a new count (so a ship is drawn once a frame, not once ever)', J('G2') === J('G1') + 1 && J('S.slookGen') === J('G1') + 2 && J('REC.strokes.length') === 2);
