@@ -57,7 +57,7 @@ console.log('C. the knob');
 
 console.log('D. aim only');
 {
-  check('the lead brings no hit points, damage, rate or speed: the break kinds\' table and the raider\'s numbers are those of before (hp 20, ram 8), and the knob is the one new key of the cockpit table', J('CAMP.cockpit.leadK') === 1 && J('Object.keys(CAMP.cockpit).filter(k => /lead/i.test(k)).join()') === 'leadK');
+  check('the lead brings no hit points, damage, rate or speed: the break kinds\' table and the raider\'s numbers are those of before (hp 20, ram 8), and the knob is the one new key of the cockpit table (leadK, and leadSize is the size of the lead circle, card space-game-bigger-lead-circle)', J('CAMP.cockpit.leadK') === 1 && J('Object.keys(CAMP.cockpit).filter(k => /lead/i.test(k)).join()') === 'leadSize,leadK');
   const run = k => J(`(() => { CAMP.cockpit.leadK = ${k}; const C = campNew(1, [], { seed: 5, mission: 0 }); C.god = true; campOrder(C, 'launch', '', 'key'); for (let i = 0; i < 30 * 70; i++) { C.input.thrust = i % 90 < 60 ? 1 : 0; campStep(C, 1 / 30); } CAMP.cockpit.leadK = 1; return { t: Math.round(C.t), kills: C.kills, rng: C.rng(), ships: C.ships.length, bullets: C.bullets.length }; })()`);
   check('with nobody flying a fighter a battle is the same to the last digit with the lead on or off (the cruiser bots do not change)', JSON.stringify(run(1)) === JSON.stringify(run(0)), JSON.stringify([run(1), run(0)]));
 }

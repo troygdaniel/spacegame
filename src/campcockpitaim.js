@@ -10,6 +10,7 @@
 //   campCockpitAim(C)              once a tick from campCockpitStep: sets C.cockpit.aim = { id, rot (the shot's angle), x, y (the lead point), off (the nose off the bearing), steer (the help sends the shot), on (the nose is on the lead point) } or null
 //   campCockpitAimSync(scene)      the scene half: the thin mint ring at the lead point, lit while the nose is on it; called by campaignscene every frame
 const campAimRad = d => Math.max(0, +d || 0) * Math.PI / 180;
+const campAimLeadSize = () => { const v = typeof CAMP === 'object' && CAMP && CAMP.cockpit ? Number(CAMP.cockpit.leadSize) : NaN; return v > 0 ? v : 1; }; // the lead circle's size row: the drawn ring and the lit angle share it
 const campAimWrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const CAMP_COCKPIT_AIMDRAW = { r: 10, line: 1.5, dim: 0.6, depth: 9 }; // the ring's radius and line on the SCREEN (px), its alpha while the nose is off the lead point, the depth over the ships (4 and 5), the wing tag (6) and the target's square (8)
 
@@ -76,7 +77,7 @@ function campCockpitAim(C, fly) {
   if (!e) { S.aim = null; return null; }
   const L = campCockpitLead(C, f, e.u, fly);
   const as = Math.max(0, Math.min(1, K.assist === undefined ? 1 : +K.assist || 0)); // the strength: the share of the correction the shot takes (card space-game-fighter-auto-target)
-  S.aim = { id: e.u.id, speed: campCockpitAimSpeed(C, fly), rot: L.rot, shot: f.rot + as * campAimWrap(L.rot - f.rot), x: L.x, y: L.y, off: e.off, steer: cone > 0 && as > 0, on: Math.abs(campAimWrap(L.rot - f.rot)) <= campAimRad(K.aimOn) };
+  S.aim = { id: e.u.id, speed: campCockpitAimSpeed(C, fly), rot: L.rot, shot: f.rot + as * campAimWrap(L.rot - f.rot), x: L.x, y: L.y, off: e.off, steer: cone > 0 && as > 0, on: Math.abs(campAimWrap(L.rot - f.rot)) <= campAimRad(K.aimOn) * campAimLeadSize() };
   return S.aim;
 }
 
@@ -88,6 +89,6 @@ function campCockpitAimSync(scene) {
   if (!g || (g.active === false && !g.scene)) g = V.aimMark = scene.add.graphics().setDepth(CAMP_COCKPIT_AIMDRAW.depth);
   const K = CAMP_COCKPIT_AIMDRAW, z = cam.zoom > 0 ? cam.zoom : 1, col = typeof campMomentsFireColor === 'function' ? campMomentsFireColor('own') : 0x7df0c0;
   g.clear(); g.setVisible(true);
-  g.lineStyle(K.line / z, col, A.on ? 1 : K.dim).strokeCircle(A.x, A.y, K.r / z);
+  g.lineStyle(K.line / z, col, A.on ? 1 : K.dim).strokeCircle(A.x, A.y, K.r * campAimLeadSize() / z);
   if (A.on) g.fillStyle(col, 1).fillCircle(A.x, A.y, 1.5 / z); // lit: the ring has a dot in it
 }
