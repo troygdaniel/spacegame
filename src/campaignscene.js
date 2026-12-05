@@ -547,6 +547,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campSightSync === 'function') campSightSync(this); // the edge arrows of the hostiles that are off the screen and the pulse of a group just seen (src/campsightscene.js) // the names of the places and the escorted ships when the view is out so far that the world's labels are specks (src/campfarscene.js)
     if (typeof campReticleSync === 'function') campReticleSync(this); // the reticle boxes of a far view (src/campreticle.js; switch: reticles)
     if (typeof campTurnJetsSync === 'function') campTurnJetsSync(this); // small side jets for a turn, the main flame steady (src/campturnjets.js)
+    if (typeof campHealthSync === 'function') campHealthSync(this); // shield and hull bars on the HUD and the hit flash rings (src/camphealth.js)
     if (typeof campHeadSync === 'function') campHeadSync(this); // the heading triangle and the quiet ring of the ship he flies (src/campheading.js)
     if (typeof campTgtPaint === 'function') campTgtPaint(this); // the brackets round the enemy [ ] \ picked, the pilot Q W picked and the friendly O P picked (src/camptargetdraw.js)
     if (typeof campKeyHintPaint === 'function') campKeyHintPaint(this); // the small key badge over the one target a key acts on (src/campkeyhint.js, src/campkeyhintdraw.js)

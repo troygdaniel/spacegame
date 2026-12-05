@@ -10,7 +10,7 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
-const g = nodeGame({ shiplook: 'table', pagehud: 'table', feel: 'table' });
+const g = nodeGame({ shiplook: 'table', pagehud: 'table', feel: 'table' }); g.run('CAMP.flags.circles = true'); // the rings are off by default (card space-game-hud-health-bars); this suite pins them
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const src = f => readFileSync(ROOT + '/' + f, 'utf8');
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;

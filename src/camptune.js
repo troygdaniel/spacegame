@@ -143,6 +143,12 @@ const CAMP_TUNE = {
     { id: 'heading', kind: 'flag', group: 'view', flag: 'heading', when: 'now' },
     { id: 'headmarker', group: 'view', root: 'CAMP', path: 'heading.marker', min: 0, max: 1, step: 1, when: 'now' },
     { id: 'headsize', group: 'view', root: 'CAMP', path: 'heading.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
+    { id: 'healthbars', kind: 'flag', group: 'view', flag: 'healthbars', when: 'now' },
+    { id: 'hitflash', kind: 'flag', group: 'view', flag: 'hitflash', when: 'now' },
+    { id: 'hitring', kind: 'flag', group: 'view', flag: 'hitring', when: 'now' },
+    { id: 'circles', kind: 'flag', group: 'view', flag: 'circles', when: 'now' },
+    { id: 'healthsize', group: 'view', root: 'CAMP', path: 'healthbars.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
+    { id: 'alwaysring', kind: 'flag', group: 'view', flag: 'alwaysring', when: 'now' },
     { id: 'shieldring', group: 'view', root: 'CAMP', path: 'heading.ring', min: 0, max: 2, step: 1, when: 'now' },
     { id: 'reticleunder', group: 'view', root: 'CAMP', path: 'reticle.under', min: 0, max: 60, step: 1, unit: 'px', when: 'now' },   // card space-game-reticles-only-when-tiny: a ship has a box only while it is shorter than this on the screen
     { id: 'tboats', kind: 'flag', group: 'systems', flag: 'tboats', when: 'next' },
