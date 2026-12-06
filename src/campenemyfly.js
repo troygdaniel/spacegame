@@ -8,7 +8,7 @@
 //   campEnemyCount(kind, n)   how many of `kind` a wave of n brings
 const campLanePage = () => typeof location === 'object' && !!location && /[?&]preview=1(?:&|$)/.test(String(location.search || ''));
 CAMP.enemyFly = { on: campLanePage() ? 1 : 0, side: 0.12, snap: 1.2 }; // side: the share of the accel the small sideways jets have (the dogfight table's 0.35 is a sliding ship); snap: the turn rate times when it turns hard for a break or a flip (the table's 1.7)
-CAMP.alien.count = campLanePage() ? 2 : 1;
+CAMP.alien.count = campLanePage() ? 1.5 : 1; // 1.5 keeps the plain bot's wins as on main (88/88/100 percent on 1.1 to 1.3, 8 seeds; at 2 the 1.1 win falls to 63 percent): the row goes to 4
 CAMP.alien.countCap = 6;                                                   // at most this many more of one kind in a wave than it has on main (frame rate, and the first levels' fairness)
 if (campLanePage()) CAMP.alien.toughness = 0.75;
 const campEnemyFlies = u => !!(u && u.team === 'alien' && +CAMP.enemyFly.on >= 1 && CAMP.alien.foeKinds.indexOf(u.kind) >= 0);
