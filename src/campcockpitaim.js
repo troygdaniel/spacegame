@@ -74,11 +74,11 @@ function campCockpitAim(C, fly) {
   const f = C.by && C.by[S.id], K = CAMP.cockpit;
   if (!f || f.hp <= 0) { S.aim = null; return null; }
   campCockpitAutoPick(C, f);
-  const cone = campAimRad(K.aimCone), e = campCockpitAimPick(C, f, cone > 0 ? cone : campAimRad(K.aimMark), S.aim && S.aim.id, fly); // with the cone 0 the marker still looks about (aimMark) but nothing steers
+  const arc = +K.turretArc > 0 ? +K.turretArc : 0, cone = arc > 0 ? campAimRad(arc / 2) : campAimRad(K.aimCone), e = campCockpitAimPick(C, f, cone > 0 ? cone : campAimRad(K.aimMark), S.aim && S.aim.id, fly); // with the cone 0 the marker still looks about (aimMark) but nothing steers
   if (!e) { S.aim = null; return null; }
   const L = campCockpitLead(C, f, e.u, fly);
-  const as = Math.max(0, Math.min(1, K.assist === undefined ? 1 : +K.assist || 0)); // the strength: the share of the correction the shot takes (card space-game-fighter-auto-target)
-  S.aim = { id: e.u.id, speed: campCockpitAimSpeed(C, fly), rot: L.rot, shot: f.rot + as * campAimWrap(L.rot - f.rot), x: L.x, y: L.y, off: e.off, steer: cone > 0 && as > 0 && e.off <= cone, on: Math.abs(campAimWrap(L.rot - f.rot)) <= campAimRad(K.aimOn) * campAimLeadSize() };
+  const as = arc > 0 ? 1 : Math.max(0, Math.min(1, K.assist === undefined ? 1 : +K.assist || 0)); // the strength: the share of the correction the shot takes (card space-game-fighter-auto-target)
+  S.aim = { id: e.u.id, speed: campCockpitAimSpeed(C, fly), rot: L.rot, shot: f.rot + as * campAimWrap(L.rot - f.rot), x: L.x, y: L.y, off: e.off, steer: cone > 0 && as > 0 && e.off <= cone, turret: arc > 0 && e.off <= cone, on: arc > 0 ? e.off <= cone : Math.abs(campAimWrap(L.rot - f.rot)) <= campAimRad(K.aimOn) * campAimLeadSize() };
   return S.aim;
 }
 

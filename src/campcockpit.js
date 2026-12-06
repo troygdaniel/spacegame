@@ -144,7 +144,7 @@ function campCockpitStep(C, dt) {
     const gap = (F.delay[0] + F.delay[1]) / 2 / Math.max(0.1, +K.rateK || 1);
     S.nextShot = Math.max(S.nextShot + gap, C.t); // on a schedule of one gap, so the rate does not depend on the tick (never a burst after a pause: not before now)
     const tier = typeof campLadderTier === 'function' ? campLadderTier(C) : 1; // the weapon ladder (src/campladder.js): tier 1 is today's gun, a bullet and an event exactly as they were
-    campBullet(C, u, helped ? A.shot : u.rot, helped && A.speed > 0 ? A.speed : F.bullet * C.shot, F.damage * (u.str || 1) * (+K.damageK || 1) * (helped ? (+K.aimK || 1) : 1) * (tier > 1 ? campLadderDmg(C) : 1), CAMP_COCKPIT_LIFE, 'earth', 14, tier > 1 ? { tier } : undefined);
+    campBullet(C, u, helped ? A.shot : u.rot, helped && A.speed > 0 ? A.speed : F.bullet * C.shot, F.damage * (u.str || 1) * (+K.damageK || 1) * (helped ? (+K.aimK || 1) : 1) * (tier > 1 ? campLadderDmg(C) : 1), CAMP_COCKPIT_LIFE, 'earth', 14, (tier > 1 || (A && A.turret)) ? Object.assign(tier > 1 ? { tier } : {}, A && A.turret ? { turretId: A.id } : {}) : undefined);
     C.events.push(tier > 1 ? { type: 'wingshot', x: u.x, y: u.y, kind: u.kind, id: u.id, tier } : { type: 'wingshot', x: u.x, y: u.y, kind: u.kind, id: u.id });
   }
 }
