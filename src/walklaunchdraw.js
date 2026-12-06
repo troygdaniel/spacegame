@@ -103,6 +103,7 @@ class WalkLaunch extends Phaser.Scene {
     const c = this.scene.get('Campaign'); if (!c || !c.sys) return; this.phase = 'run';
     try { this.scene.setVisible(true, 'Campaign'); this.scene.resume('Campaign'); } catch (e) { /* nothing to run */ }
     if (c.input && c.input.keyboard) c.input.keyboard.enabled = false;           // no key reaches the flight until the picture is over
+    c.launchUnder = true;                                                         // the flight's camera stays at the mission's zoom while the picture is over it (the closer view of a flown fighter waits for control: src/campfeel.js), so the picture's sky and the flight's are the same size when it fades
     this.hideMine();
   }
   release() { // the last frame: the flight is the player's: its HUD and its ship are shown, its keys are on, and this picture goes the same frame (the sheet and the flight's own sprite are the same picture)
@@ -110,6 +111,7 @@ class WalkLaunch extends Phaser.Scene {
     const c = this.scene.get && this.scene.get('Campaign');
     try { this.scene.setVisible(true, 'Campaign'); this.scene.resume('Campaign'); } catch (e) { /* nothing to let go */ }
     if (c && c.input && c.input.keyboard) c.input.keyboard.enabled = true;
+    if (c) c.launchUnder = false;                                                 // (the closer view of a flown fighter eases in now)
     this.hidden.forEach((o, i) => { if (o && o.active !== false && o.setVisible) { o.setVisible(this.was && this.was[i] !== undefined ? this.was[i] : true); const a = this.alpha0 && this.alpha0[i] > 0 ? this.alpha0[i] : 0; if (a > 0 && c.tweens) { o.setAlpha(0); c.tweens.add({ targets: o, alpha: a, duration: 900, ease: 'Sine.out' }); } } }); // the HUD and the labels come up over about a second after control passes, they do not snap
     if (c && c.sp) Object.keys(c.sp).forEach(id => { const o = c.sp[id]; if (o && o.active !== false && o.setVisible) o.setVisible(true); }); // (the ships are the flight's own again: the Campaign's own pass sets who is shown from the next frame)
     const R = c && c.pageHud && c.pageHud.root; if (R && R.style) { R.style.transition = 'opacity 0.9s ease-out'; R.style.opacity = '1'; if (typeof setTimeout === 'function') setTimeout(() => { if (R.style) { R.style.transition = ''; R.style.opacity = ''; } }, 1300); } // the page HUD comes up over about a second after control passes

@@ -78,7 +78,7 @@ function campNewCard(s, model, veil) {
 class Campaign extends Phaser.Scene {
   constructor() { super('Campaign'); }
   init(d) { // d: { level, techs (instead of the saved ones: the address's), via, seed, god }
-    d = d || {}; this.d0 = d; this.warped = !!d.warped; this.walkin = d.walkin === true; // the start's own data, for the warp cinematic to hand back (src/campwarp.js)
+    d = d || {}; this.d0 = d; this.warped = !!d.warped; this.walkin = d.walkin === true; this.launchUnder = false; /* (the walk-in's launch picture sets it while it is over the flight: src/walklaunchdraw.js; a scene that is started again starts without it) */ // the start's own data, for the warp cinematic to hand back (src/campwarp.js)
     this._wl = []; this.placeLabels = []; // the scene instance is reused by a Retry: the last mission's world labels and place names (destroyed Texts) do not stay on it (bug day, 1 Dec 2026)
     this.level = d.level || 1; this.via = d.via || 'menu'; this.opts = { seed: d.seed, god: !!d.god, via: this.via };
     this.P = campProgressLoad(); if (Array.isArray(d.techs)) this.P.techs = d.techs.filter(campIsTech);
@@ -609,7 +609,7 @@ class Campaign extends Phaser.Scene {
     else if (e.type === 'launch' || e.type === 'dock') { this.bayAt[e.type === 'launch' ? 'launch' : 'land'] = this.camp.t; beep(e.type === 'launch' ? 560 : 420, 0.07, 'triangle', 0.04, 160); if (typeof look3dEvent === 'function') look3dEvent(this, e); }
     else if (e.type === 'ctl') this.ctlBanner(e); // the stick changed hands: one line at the top (src/campcockpit.js, card space-game-control-changes-clear)
     else if (e.type === 'pod') this.podShow(e); // the fighter he flew was shot down (card space-game-chunk5-pod-eject)
-    else if (e.type === 'cockpit') { if (e.stage === 'take') { this.tuned = true; if (e.price) toast(this, uiText(e.price), '#9fe9ff'); } } // (e.price: the price of taking the stick in 1.2, said once as a toast on the radio panel and not voiced) // the stick of a fighter taken: the run is a tuned one (its score and rank are not kept) while the numbers are Troy's to settle (card space-game-fly-fighter-l1)
+    else if (e.type === 'cockpit') { if (e.stage === 'take') { if (typeof campCockpitTakeTunes !== 'function' || campCockpitTakeTunes(e)) this.tuned = true; if (e.price) toast(this, uiText(e.price), '#9fe9ff'); } } // (e.price: the price of taking the stick in 1.2, said once as a toast on the radio panel and not voiced) // the stick of a fighter taken: the run is a tuned one (its score and rank are not kept) while the numbers are Troy's to settle (card space-game-fly-fighter-l1)
     else if (e.type === 'alarm') { sfx('siren'); this.cameras.main.flash(300, 255, 60, 60); this.cameras.main.shake(300, 0.004); } // the ambush: out of the dark
     else if (e.type === 'blink') { this.boom.explode(30, e.x, e.y); sfx('shieldUp'); }
     else if (e.type === 'anomaly') this.anomalyEvent(e);

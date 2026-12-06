@@ -16,6 +16,14 @@ check('the scene\'s call takes the stick of Red 1 (Hale), a fighter, at the star
 const st = J(`(() => { const C = ${mk()}; campCockpitStartPilot(C); const u = C.by[C.cockpit.id]; const v0 = Math.hypot(u.vx, u.vy); for (let i = 0; i < 120; i++) campStep(C, 1 / 60); return { v0, v: Math.hypot(u.vx, u.vy), flown: C.cockpit && C.cockpit.id === u.id }; })()`);
 check('he has just launched: the launch settle brings him to a stop by himself within about two seconds, and he is still the craft flown', st.v < 5 && st.flown === true, JSON.stringify(st));
 
+console.log('A2. a plain start as Hale is a normal run, not a tuned one (card space-game-hale-start-side-effects)');
+const ev = J(`(() => { const C = ${mk()}; campCockpitStartPilot(C); const t = C.events.filter(e => e.type === 'cockpit' && e.stage === 'take'); return { n: t.length, start: t[0] && t[0].start === true, tunes: t[0] ? campCockpitTakeTunes(t[0]) : null }; })()`);
+check('the start take says it is the start, and it does not mark the run tuned (its score and rank are kept)', ev.n === 1 && ev.start === true && ev.tunes === false, JSON.stringify(ev));
+const ev2 = J(`(() => { const C = ${mk()}; campCockpitStartPilot(C); C.events.length = 0; campCockpitCycle(C, 1); const t = C.events.filter(e => e.type === 'cockpit' && e.stage === 'take'); return { n: t.length, start: t[0] && t[0].start === true, tunes: t[0] ? campCockpitTakeTunes(t[0]) : null }; })()`);
+check('a take Troy makes himself afterwards (C) is still the tuned one it always was', ev2.n === 1 && ev2.start === false && ev2.tunes === true, JSON.stringify(ev2));
+check('a take with no start flag (the Flight Lab, a bot, C from the cruiser) is the tuned one as before; a hand back or no event is not a take', J(`(() => { const C = ${mk()}; campCockpitTake(C); const t = C.events.filter(e => e.type === 'cockpit' && e.stage === 'take'); return t.length === 1 && campCockpitTakeTunes(t[0]) === true && campCockpitTakeTunes({ type: 'cockpit', stage: 'give' }) === false && campCockpitTakeTunes(null) === false; })()`) === true);
+check('the scene asks it (campaignscene.js: the cockpit take)', (await (await import('node:fs')).promises.readFile(new URL('../src/campaignscene.js', import.meta.url), 'utf8')).includes('campCockpitTakeTunes(e)'));
+
 console.log('B. what stays');
 check('C still cycles: it can hand the stick to another pilot and to the cruiser', J(`(() => { const C = ${mk()}; campCockpitStartPilot(C); const a = C.cockpit.id; let seen = [a], gotCruiser = false; for (let i = 0; i < 6; i++) { campCockpitCycle(C, 1); if (!C.cockpit) { gotCruiser = true; break; } seen.push(C.cockpit.id); } return { gotCruiser, others: new Set(seen).size }; })()`).gotCruiser === true);
 check('a second call does nothing (already flying)', J(`(() => { const C = ${mk()}; campCockpitStartPilot(C); return campCockpitStartPilot(C); })()`) === false);

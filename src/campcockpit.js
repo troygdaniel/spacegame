@@ -57,7 +57,7 @@ function campCockpitNext(C, dir) { // the stop the next press goes to: { kind, i
 function campCockpitCycle(C, dir) { // one press of C: true when the stick moved (the banner is the take's or the hand back's own)
   const to = campCockpitNext(C, dir); if (!to) return false; if (to.kind === 'cruiser') return campCockpitGive(C, 'hand'); return campCockpitTake(C, to.id);
 }
-function campCockpitTake(C, id) {
+function campCockpitTake(C, id, start) { // start: the scene's first take of a battle (campCockpitStartPilot): the event says so, and the run is not a tuned one for it (campCockpitTakeTunes)
   if (!C || !C.carrier || C.carrier.hp <= 0 || C.result || !campCockpitOn()) return false;
   if (C.podUntil && C.t < C.podUntil) return false; // his pilot is mending after a pod (campCockpitEject): C waits
   const u = id ? (C.by ? C.by[id] : null) : campCockpitPick(C);
@@ -70,7 +70,7 @@ function campCockpitTake(C, id) {
   u.cockpit = true; u.hp *= k; u.maxHp = (u.maxHp || u.hp / k) * k; // the hull is the pilot's times hpK, from where it is
   const m = u.mate && C.by[u.mate]; if (m && m.mate === u.id) m.mate = null; u.mate = null; u.run = null; // out of any duel: nobody is paired with a ship the pilot's own AI is not flying
   if (typeof campMinerPilots === 'function') campMinerPilots(C); // 1.2 only (the row's pilotsGuardMiners): the other two pilots each guard a miner, unless he has given a pilot an order (card space-game-b12-c10-12-pilots-guard-miners, src/campminerpilots.js)
-  const ev = { type: 'cockpit', stage: 'take', id: u.id, x: u.x, y: u.y };
+  const ev = { type: 'cockpit', stage: 'take', id: u.id, x: u.x, y: u.y }; if (start === true) ev.start = true;
   if (C.level === 1 && C.L && C.L.mid === 'mine' && !C.pricePaid) { C.pricePaid = true; ev.price = 'camp.price.stick'; } // 1.2 only: taking a pilot has a price here (a miner is lost when a pilot leaves the wing) and nothing said so: the first time, once a mission, the scene shows one line (card space-game-chunk11-12-price-line; BRIEF 8 decision 10); shown only, never voiced
   campCockpitBanner(C, 'take', u);
   C.events.push(ev);
@@ -94,8 +94,10 @@ function campCockpitGive(C, why) {
 // START AS HALE (card space-game-start-as-hale-launch-from-cruiser; Troy, 5 Dec 2026: "the cruiser is becoming less the vessel i want to fly, more a fighter. i may want to always start the game being a fighter ... Hale, Noor, Pim"): a battle begins with the stick of Red 1 (Hale, the red squad's leader), who has just left the bay: the launch settle (CAMP.cockpit.settleWithin) stops him by himself. Called by the scene when it makes the battle (never by campNew: the bots and the suites start as they always did). The Flight Lab (C.lab) keeps its own start; C still cycles to any craft, the cruiser too. Behind CAMP.flags.starthale (the N switch 'Start as Hale').
 function campCockpitStartPilot(C) {
   if (!C || C.lab || C.cockpit || !(CAMP.flags && CAMP.flags.starthale) || typeof campCockpitOn !== 'function' || !campCockpitOn()) return false;
-  return campCockpitTake(C);
+  return campCockpitTake(C, null, true);
 }
+// does this take make the run a tuned one (its score and rank not kept; card space-game-fly-fighter-l1)? Any take Troy makes does (C), but the one the battle starts with does not: a plain start as Hale is a normal run (card space-game-hale-start-side-effects; the N rows that are changed still mark it, as before). e: the 'cockpit' event of the take.
+function campCockpitTakeTunes(e) { return !!e && e.stage === 'take' && e.start !== true; }
 // MATCH TARGET SPEED (card space-game-match-target-speed; Troy, 5 Dec 2026: "automatically match the speed of the enemy that im targeting (unless its a tower, or fixed position)... if i accelerate i briefly close the distance and get back to the same speed as the enemy"; and, via ORCH, "speed matching alone is wrong when he flies a different direction"): with a hostile targeted (his pick C.tgt, else the auto target) that moves, and the nose within CAMP.cockpit.matchAngle of the way it is going, his velocity (speed AND direction) closes on the target's at matchRate of the gap a second. His thrust still wins for a moment (a thrust of 720 against a pull of matchRate times the gap); steering the nose away, a tower or a fixed target, the brake (DOWN, the autopilot's), the launch settle or no target: no matching. Only the fighter he flies.
 function campCockpitMatch(C, u, S, inp, dt) {
   const K = CAMP.cockpit; if (!(CAMP.flags && CAMP.flags.matchspeed) || !(+K.matchRate > 0) || S.settle || inp.brake || inp.reverse) return false;
