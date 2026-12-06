@@ -31,10 +31,12 @@ function campAimSteerBolt(b, u, rate, cone, dt) {
   const c = Math.cos(turn), sn = Math.sin(turn), vx = b.vx * c - b.vy * sn, vy = b.vx * sn + b.vy * c; b.vx = vx; b.vy = vy; b.rot = Math.atan2(vy, vx); return true;
 }
 function campAimSteer(C, b, dt) {
+  if (b.homeId && typeof campLockHome === 'function') { campLockHome(C, b, dt); return; } // a lock-on volley bolt homes on its own ship (src/camplockon.js)
   const rate = campAimAssistNum('boltSteer', 0); if (!(rate > 0)) return;
   const u = campAimAssistUnit(C, b); if (u) campAimSteerBolt(b, u, rate, campAimAssistNum('boltCone', 0), dt);
 }
 function campAimForgive(C, b, u) {
+  if (b.homeId) return b.homeId === u.id ? 1.2 * (u.r || 0) : 0; // a homing bolt hits its ship wide
   const k = campAimAssistNum('forgive', 0); if (!(k > 0) || !u || !C || !C.cockpit) return 0;
   const A = C.cockpit.aim; return A && A.id === u.id && b.from === C.cockpit.id && b.team === 'earth' ? k * (u.r || 0) : 0;
 }

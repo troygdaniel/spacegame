@@ -526,7 +526,7 @@ class Campaign extends Phaser.Scene {
       } else { inp.strafe = 0; inp.reverse = false; } // the autopilot flies: A and D and the back arrow do nothing (and no stale slide is left in the input)
       inp.fire = cp ? false : k.SPACE.isDown; // (in a fighter Space is his gun: the cruiser's turrets fire by themselves, or not, by CAMP.cockpit.turrets)
       if (this.sayR && this.sayR.wait.length) this.radioShow(campSayDue(this.sayR, this.time.now)); // the radio lines that waited for a kept line's hold are shown now (src/campsayhold.js)
-      campStep(C, Math.min(dt, 100) / 1000);
+      campStep(C, Math.min(dt, 100) / 1000 * (typeof campLockSlowK === 'function' ? campLockSlowK(C) : 1)); // (a lock-on chain's slow-motion beat: src/camplockon.js)
       if (typeof this.eyeSync === 'function') this.eyeSync();
       if (typeof campCamFrame === 'function') campCamFrame(this, dt); // the glide's step, the ring and the CRUISER AUTO pill
       if (typeof campNudge === 'function') { const nd = campNudge(C, this.shown); if (nd) toast(this, nd, '#9fe9ff'); } // the first-minute hints, once each (src/campnudge.js)
@@ -593,6 +593,7 @@ class Campaign extends Phaser.Scene {
     else if (e.type === 'boost') { if (e.stage === 'dry' && typeof sfx === 'function') sfx('empty'); } // the store ran dry: the boost is locked until a quarter is back (the Long Haul's own dry click)
     else if (e.type === 'nav') { toast(this, uiText(e.key, e.vars), '#7fe9ff'); if (e.key === 'camp.nav.go' || e.key === 'camp.nav.arrived') beep(e.key === 'camp.nav.go' ? 520 : 660, 0.07, 'triangle', 0.04, 160); } // the autopilot's own lines (src/campnav.js)
     else if (e.type === 'wingshot') this.wingShot(e);
+    else if (e.type === 'lockon' || e.type === 'lockfire' || e.type === 'lockkill') { if (typeof beep === 'function') beep(e.type === 'lockon' ? 520 + 110 * (e.n || 1) : e.type === 'lockfire' ? 780 + 60 * (e.i || 0) : 300 + 160 * Math.min(6, e.n || 1), e.type === 'lockkill' ? 0.14 : 0.06, e.type === 'lockkill' ? 'sawtooth' : 'square', 0.03); } // the lock-on volley's tones: rising with each lock, a chirp a bolt, a deeper chord a chain kill (src/camplockon.js)
     else if (e.type === 'ladderhit') { if (typeof campLadderHit === 'function') campLadderHit(this, e); } // a weapon ladder shot hit: its spark (src/campladderdraw.js)
     else if (e.type === 'ladderup') { if (typeof campLadderUp === 'function') campLadderUp(this, e); } // a tier unlocked: the moment (flash, name, damage jump)
     else if (e.type === 'rival') campRivalEvent(this, e); // a rival's phases: the warning, the broadside, the ram (src/camprivaldraw.js)
@@ -675,6 +676,7 @@ class Campaign extends Phaser.Scene {
     if (typeof look3dSweep === 'function') look3dSweep(this); // the canvases of ships that are gone (src/look3dpaint.js)
     if (typeof campShipMarksSync === 'function') campShipMarksSync(this); // the small quiet mark of a ship too small to see (src/campshipmark.js; ships are at true scale at every zoom)
     if (typeof campOrderLineTipSync === 'function') campOrderLineTipSync(this); // the tip on the picked target: "Wedge will attack" (src/camporderline.js)
+    if (typeof campLockSync === 'function') campLockSync(this); // the lock-on brackets and its How to play line (src/camplockon.js)
     if (typeof campCockpitAimSync === 'function') campCockpitAimSync(this); // the thin mint ring at the lead point of the hostile the flown fighter's guns track (src/campcockpitaim.js)
     if (typeof campCockpitMendSync === 'function') campCockpitMendSync(this); // the thin pale-blue tether from the cruiser to the fighter he flies while she mends it (src/campcockpitmend.js)
     if (typeof campWingTagSync === 'function') campWingTagSync(this); // the tag under the fighter he flies: what the other two pilots are doing (src/campwingtag.js)
