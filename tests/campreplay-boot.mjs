@@ -28,6 +28,7 @@ try {
   let scr = false;
 
   await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.ev(beltSource(1)); /* the old Level 1, the belt, as level 1 (card space-game-l1-rim-boots) */ await t.clock(); await t.run(900);
+  await t.ev('CAMP.flags.starthale = false'); // (a battle starts with Troy flying Hale since card space-game-start-as-hale-launch-from-cruiser, and taking the stick makes the run a tuned one whose score is not kept; this suite flies the replay from the cruiser and checks its kept score, so it keeps the old start: the N switch Start as Hale off, as tests/campaign.mjs pins its other N rows)
   await t.ev(`localStorage.setItem('longhaul.campaign', JSON.stringify({ level: 1, mission: 2, techs: ['shield', 'bay2'], ore: 77, bonus: { fighters: 1, escorts: 1 }, results: { '1.1': { score: 900, bonuses: ['swift', 'clean'], t: 100, hull: 500, lost: 0, tries: 2 }, '1.2': { score: 640, bonuses: [], t: 90, hull: 300, lost: 1, tries: 1 } } }))`);
   scr = await SCR();
   await key('KeyK');

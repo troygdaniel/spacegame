@@ -37,6 +37,7 @@ async function campaign() {
   try {
     const SC = `game.scene.getScene('Campaign')`, j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`));
     await t.waitFor(`!!(window.game && game.scene.isActive('Campaign'))`, 15000, 'the Campaign scene'); await t.clock(); await t.run(700);
+    await t.ev(`(() => { CAMP.flags.starthale = false; game.scene.stop('Campaign'); game.scene.start('Campaign', { level: 1, techs: [], via: 'address' }); return 1; })()`); // (a battle starts with Troy flying Hale since card space-game-start-as-hale-launch-from-cruiser; this suite flies and watches the cruiser, so it keeps the old start (the address already made its battle with Hale, so the scene starts again): the N switch Start as Hale off, as tests/campaign.mjs pins its other N rows)
     for (let i = 0; i < 4 && (await j(`${SC}.mode`)) !== 'play'; i++) { await t.ev(`(() => { ${SC}.onKey({ code: 'Enter', repeat: false }); return 1; })()`); await t.run(300); } // the intro card, and on a tree with missions a briefing after it: Enter until the flight
     // the three pilots start the mission out beside the cruiser (card space-game-keys-orders) and a fast burn needs them aboard: they are called home first (the recall order; no key gives it now), so the first half is the map's buttons alone
     await t.ev(`(() => { campOrder(${SC}.camp, 'recall', '', 'key'); return 1; })()`);

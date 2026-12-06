@@ -34,6 +34,7 @@ try {
   const cam = () => j(`(() => { const c = ${S}.cameras.main, ca = ${S}.camp.carrier; const fx = typeof fillSX === 'function' ? fillSX(c) : c.scrollX, fy = typeof fillSY === 'function' ? fillSY(c) : c.scrollY; return { sx: fx, sy: fy, z: c.zoom, follow: !!c._follow, panned: !!${S}.panned, mark: !!(${S}.dragMark && ${S}.dragMark.on), cx: ca.x, cy: ca.y, mid: { x: fx + 640, y: fy + 360 } }; })()`);
 
   await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.clock(); await t.run(900);
+  await t.ev('CAMP.flags.starthale = false'); // (a battle starts with Troy flying Hale since card space-game-start-as-hale-launch-from-cruiser; this suite flies and watches the cruiser, so it keeps the old start: the N switch Start as Hale off, as tests/campaign.mjs pins its other N rows)
   const res = { score: 2000, bonuses: ['swift'], t: 100, hull: 800, lost: 0, tries: 1 }, results = {};
   for (let l = 1; l <= LEVEL; l++) for (let m = 1; m <= 3; m++) if (l < LEVEL || m < MISSION) results[l + '.' + m] = res;
   await t.ev(`localStorage.setItem('longhaul.campaign', ${JSON.stringify(JSON.stringify({ level: LEVEL, mission: MISSION - 1, techs: LEVEL === 1 ? [] : ['shield'], ore: 60, bonus: { fighters: 0, escorts: 0 }, results }))})`);

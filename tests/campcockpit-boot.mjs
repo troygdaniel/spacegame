@@ -26,6 +26,7 @@ try {
   const view = () => j(`(() => { const c = ${S}.cameras.main, C = ${S}.camp, f = C.cockpit ? C.by[C.cockpit.id] : null, X = ${S}.camX, m = campCamMid(c); return { z: c.zoom, glide: !!(X && X.glide), ring: !!(X && X.ring), pill: X ? X.tagA : 0, toFighter: f ? Math.hypot(m.x - f.x, m.y - f.y) : null, toCruiser: Math.hypot(m.x - C.carrier.x, m.y - C.carrier.y) }; })()`);
 
   await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.clock(); await t.run(900);
+  await t.ev('CAMP.flags.starthale = false'); // (a battle starts with Troy flying Hale since card space-game-start-as-hale-launch-from-cruiser; this suite flies and watches the cruiser, so it keeps the old start: the N switch Start as Hale off, as tests/campaign.mjs pins its other N rows)
   await t.ev(`localStorage.setItem('longhaul.campaign', ${JSON.stringify(JSON.stringify({ level: 1, mission: 0, techs: [], ore: 60, bonus: { fighters: 0, escorts: 0 }, results: {} }))})`);
   await key('KeyK'); await settle(`game.scene.isActive('CampHub') && game.scene.getScene('CampHub').player`); await t.run(900);
   await key('KeyL'); await t.run(400); await key('KeyL'); // (the first L opens the briefing, the second launches)

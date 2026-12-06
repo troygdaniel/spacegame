@@ -75,6 +75,7 @@ let NUM = 0; // the digit of the row the last list walk went to, when its list i
   const listDrawn = () => j(canvasListExpr(S)); // the open list as drawn: with the page HUD (the default) a panel of the page, else the canvas's (card space-game-boots-fill-screens, after space-game-lists-panel-look)
   const listRows = async () => (await listDrawn()).rows.map(r => r.name + (r.suffix ? ' [' + r.suffix + ']' : '')); // the rows of the open list as they are drawn (src/campanelsdraw.js)
   await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.clock(); await t.run(900);
+  await t.ev('CAMP.flags.starthale = false'); // (a battle starts with Troy flying Hale since card space-game-start-as-hale-launch-from-cruiser; this suite flies and watches the cruiser, so it keeps the old start: the N switch Start as Hale off, as tests/campaign.mjs pins its other N rows)
   const res = { score: 2000, bonuses: ['swift'], t: 100, hull: 800, lost: 0, tries: 1 }, results = {};
   for (let l = 1; l <= LEVEL; l++) for (let m = 1; m <= 3; m++) if (l < LEVEL || m < MISSION) results[l + '.' + m] = res;
   const techs = LEVEL === 1 ? [] : LEVEL === 2 ? ['shield'] : ['shield', 'plating'];
