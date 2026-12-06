@@ -55,6 +55,8 @@ const CAMP_TUNE = {
     { id: 'cockpitdamage', group: 'cockpit', root: 'CAMP', path: 'cockpit.damageK', min: 0.25, max: 8, step: 0.025, unit: 'x', when: 'now' },
     // night card space-game-enemies-fly-like-me (6 Dec 2026): the hostile fighters fly like the player's (thrust along the nose), and come in numbers (src/campenemyfly.js); toughness is the row above (enemytough)
     { id: 'enemyfly', group: 'foes', root: 'CAMP', path: 'enemyFly.on', min: 0, max: 1, step: 1, unit: '', when: 'now' },
+    { id: 'piratetough', group: 'foes', root: 'CAMP', path: 'alien.pirateToughness', min: 0, max: 3, step: 0.05, unit: 'x', when: 'next' },
+    { id: 'piratecount', group: 'foes', root: 'CAMP', path: 'alien.pirateCount', min: 1, max: 4, step: 0.5, unit: 'x', when: 'next' },
     { id: 'enemycount', group: 'foes', root: 'CAMP', path: 'alien.count', min: 1, max: 4, step: 0.5, unit: 'x', when: 'next' },
     { id: 'cockpitrate', group: 'cockpit', root: 'CAMP', path: 'cockpit.rateK', min: 0.25, max: 8, step: 0.25, unit: 'x', when: 'now' },
     { id: 'cockpitturnease', group: 'cockpit', root: 'CAMP', path: 'cockpit.turnEase', min: 0, max: 400, step: 10, unit: 'ms', when: 'now' }, // card space-game-look3d-smooth-bank: how long the flown fighter's turn takes to ease out after the key is released: 0 is the old dead stop

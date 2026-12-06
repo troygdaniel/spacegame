@@ -1139,7 +1139,7 @@ function campSpawn(C, kind, x, y) {
     const d = PIRATES[kind];
     Object.assign(u, { team: 'alien', def: d, hp: d.hp * C.hpS, r: CAMP.pirateHit[kind] || d.body[0], vmax: d.max, accel: d.speed, turn: d.turn * 60 }); // (the Campaign's hit circle is its own table, CAMP.pirateHit: the PIRATES body is the Long Haul's, which keeps its size) the table's turn is a Phaser step per frame at 60 a second
   } else return null;
-  if (u.team === 'alien' && CAMP.alien.foeKinds.indexOf(kind) >= 0) { u.hp *= CAMP.alien.toughness; u.turn *= CAMP.alien.agility; u.agile = CAMP.alien.agility; } // the hostile fighters: harder to kill, quicker to turn and slide (card space-game-enemies-tougher-nimbler; before the base below, so the pace scales the new turn)
+  if (u.team === 'alien' && CAMP.alien.foeKinds.indexOf(kind) >= 0) { u.hp *= typeof campFoeToughness === 'function' ? campFoeToughness(kind) : CAMP.alien.toughness; u.turn *= CAMP.alien.agility; u.agile = CAMP.alien.agility; } // the hostile fighters: harder to kill, quicker to turn and slide (card space-game-enemies-tougher-nimbler; before the base below, so the pace scales the new turn)
   if (campSmall(kind)) { u.base = { vmax: u.vmax, accel: u.accel, turn: u.turn, def: u.def }; campPaceShip(C, u); } // the small ships fly at the battle's pace
   u.faction = u.faction || (u.team === 'alien' ? 'alien' : u.team); // who it belongs to: 'earth', 'alien', 'pirate' or 'neutral'
   if (u.faction === 'alien') C.alienSeen = true; // the first alien of the battle: from here the ship computer's summary counts them (before it, on the rim, it does not name them: card space-game-night-hunt-l1-rim)
