@@ -15,7 +15,7 @@ const g = nodeGame({ store: new Map() });
 const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
 
 g.run(`{
-  window.__mk = () => { Object.assign(CAMP.cockpit, { hpK: 2, damageK: 0.5, rateK: 3, turrets: 'off', aimCone: 20, aimReach: 0.85, aimAhead: 1, aimK: 0.32, aimOn: 4, leadSize: 1, aimMark: 30, assist: 0.6, autoRange: 100000, autoHold: 0.4 }); CAMP.flags.cockpitauto = true;
+  window.__mk = () => { Object.assign(CAMP.cockpit, { hpK: 2, damageK: 0.5, rateK: 3, turrets: 'off', aimCone: 20, boltSteer: 0, forgive: 0, aimReach: 0.85, aimAhead: 1, aimK: 0.32, aimOn: 4, leadSize: 1, aimMark: 30, assist: 0.6, autoRange: 100000, autoHold: 0.4 }); CAMP.flags.cockpitauto = true;
     const C = window.C = campNew(1, [], { seed: 3 }); CAMP.flags.cockpit = true; for (let i = 0; i < 90; i++) campStep(C, 1 / 30); C.events.length = 0; C.ships = C.ships.filter(u => u.team !== 'alien'); C.by = {}; C.ships.forEach(u => { C.by[u.id] = u; }); C.waves.forEach(w => { w.started = true; });
     const f = C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked); campCockpitTake(C, f.id); f.x = 0; f.y = 0; f.vx = 0; f.vy = 0; f.rot = 0; C.carrier.x = -9000; C.carrier.y = 0; window.__f = f; C.tgt = ''; return C; };
   window.__foe = (x, y, vx, vy) => { const u = campSpawn(C, 'raider', x, y); u.vx = vx || 0; u.vy = vy || 0; u.hp = u.maxHp = 1e6; u.hold = true; u.run = null; return u; };
