@@ -37,3 +37,4 @@ The words of taking a pilot's stick (card space-game-fly-fighter-l1; Troy, 26 No
 | camp.ladder.next | Next: {name} |
 | camp.ladder.have | {have} / {need} kills |
 | camp.ladder.top | {name}: top tier |
+| camp.tbars.none | no hull |
