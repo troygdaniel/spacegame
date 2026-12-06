@@ -26,7 +26,7 @@ function campHealthGeom(size, which) {
   return { x, y, w, h, barH, gap, nameH };
 }
 const campHealthFlash = (t0, now, ms) => { const K = CAMPHEALTH, d = now - t0, L = ms > 0 ? ms : K.flashMs; return d >= 0 && d < L ? 1 - d / L : 0; };
-function campHealthBars(g, tx, G, rows, M, now) { // one block: the name and the numbers over the shield bar over the hull bar; a bar that drops flashes bright, the lost part shows white and shrinks away
+function campHealthBars(g, tx, G, rows, M, now, hullColor) { // (hullColor: the hull bar's colour when it is not the health colour: the target's block under his own, src/camptbars.js) // one block: the name and the numbers over the shield bar over the hull bar; a bar that drops flashes bright, the lost part shows white and shrinks away
   const K = CAMPHEALTH, col = typeof slookHullColor === 'function' ? slookHullColor : () => 0x4fe0a6;
   const bar = (y, r, color, kind) => {
     const was = M && M[kind + 'w'] != null ? M[kind + 'w'] : r.share, f = M && M[kind + 't'] != null ? campHealthFlash(M[kind + 't'], now, K.dropMs) : 0;
@@ -38,7 +38,7 @@ function campHealthBars(g, tx, G, rows, M, now) { // one block: the name and the
   };
   let y = G.y + G.nameH;
   if (rows.shield) { bar(y, rows.shield, K.shieldColor, 's'); y += G.barH + G.gap; }
-  bar(y, rows.hull, col(rows.hull.share), 'h');
+  bar(y, rows.hull, hullColor != null ? hullColor : col(rows.hull.share), 'h');
   if (tx && tx.n) tx.n.setText(rows.name).setPosition(G.x, G.y + G.nameH - 2).setVisible(true);
   if (tx && tx.v) tx.v.setText((rows.shield ? 'S ' + Math.ceil(rows.shield.now) + '/' + Math.ceil(rows.shield.max) + '  ' : '') + 'H ' + Math.ceil(rows.hull.now) + '/' + Math.ceil(rows.hull.max)).setPosition(G.x + G.w, G.y + G.nameH - 2).setVisible(true);
 }
