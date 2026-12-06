@@ -16,7 +16,6 @@ const boot = async () => {
   const t = await launch('', ROOT);
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`));
   await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.clock(); await t.run(800);
-  await t.ev('CAMP.flags.starthale = false'); // (a battle starts with Troy flying Hale since card space-game-start-as-hale-launch-from-cruiser; this suite flies and watches the cruiser, so it keeps the old start: the N switch Start as Hale off, as tests/campaign.mjs pins its other N rows)
   return { t, j };
 };
 const start = (t, form) => t.ev(`game.scene.start('WalkLaunch', { form: ${JSON.stringify(form)}, go: { level: 1, mission: 0, via: 'hub' } })`);

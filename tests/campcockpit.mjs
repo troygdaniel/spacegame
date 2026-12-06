@@ -196,7 +196,7 @@ console.log('J. the price of taking the stick in 1.2 (card space-game-chunk11-12
   check('a refused take (the switch is off) says nothing and does not use the once', J('R6') === false && J('C.pricePaid') === null && J(`C.events.filter(e => e.price).length`) === 0);
   g.run(`CAMP.flags.cockpit = true;`);
   const sc = readFileSync(new URL('../src/campaignscene.js', import.meta.url), 'utf8'), vp = readFileSync(new URL('../src/voicepack.js', import.meta.url), 'utf8');
-  check('the scene shows it as a toast on the radio panel, not through the voice (campSay would speak it); the voice pack classes the key as shown only', /if \(e\.stage === 'take'\) \{ this\.tuned = true; if \(e\.price\) toast\(this, uiText\(e\.price\), '#9fe9ff'\); \}/.test(sc) && !/e\.price[^;]*\bsay\(/.test(sc) && /\^camp\\\.price\\\./.test(vp) && J(`(() => { const f = voicePackFamily('camp.price.stick'); return !!f && !!f.why && !f.spoken; })()`) === true);
+  check('the scene shows it as a toast on the radio panel, not through the voice (campSay would speak it); the voice pack classes the key as shown only', /if \(e\.stage === 'take'\) \{ if \(typeof campCockpitTakeTunes !== 'function' \|\| campCockpitTakeTunes\(e\)\) this\.tuned = true; if \(e\.price\) toast\(this, uiText\(e\.price\), '#9fe9ff'\); \}/.test(sc) && !/e\.price[^;]*\bsay\(/.test(sc) && /\^camp\\\.price\\\./.test(vp) && J(`(() => { const f = voicePackFamily('camp.price.stick'); return !!f && !!f.why && !f.spoken; })()`) === true);
 }
 
 console.log(`\n${n - failed}/${n} checks passed`);

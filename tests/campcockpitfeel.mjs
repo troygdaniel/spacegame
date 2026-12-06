@@ -102,6 +102,12 @@ console.log('C. the camera');
   check('boosting in the fighter multiplies the boost\'s slight zoom-out into the closer view (3 times 0.9), and the lerp stays 0.12 (the lead, not a lag)', near(J('cs5._cz.base'), 2.7, 0.01) && near(J('cs5.cameras.main.lerp.x'), 0.12, 0.003), J('cs5._cz.base'));
   g.run(`window.cs6 = __camScene(); cs6.camp.cockpit = { id: 'x', boost: { on: false } }; cs6._cz.base = 0.6; for (let k = 0; k < 60; k++) campFeelCamera(cs6);`);
   check('when something else has moved the base zoom the cockpit waits like the rest of the feel: it never writes over another\'s value', J('cs6._cz.base') === 0.6);
+  g.run(`window.cs7 = __camScene(); cs7.launchUnder = true; cs7.camp.cockpit = { id: 'x', boost: { on: false } }; __run(cs7, 200, false);`);
+  const held = J('cs7._cz.base') === 1 && J('cs7.feel.cz') === 0;
+  g.run(`cs7.launchUnder = false; __run(cs7, 15, false);`);
+  const part = J('cs7._cz.base');
+  g.run(`__run(cs7, 200, false);`);
+  check('while the walk-in\'s launch picture is over the flight (scene.launchUnder: Start as Hale) the closer view waits, so the camera is at the mission\'s zoom for the picture\'s fade; when control passes it eases in to exactly 3 times (card space-game-hale-start-side-effects)', held && part > 1.2 && part < 2.8 && J('cs7._cz.base') === 3 && J('cs7.feel.cz') === 1, [held, part, J('cs7._cz.base')]);
 }
 
 console.log('D. the frame: the ship he flies has the feel, the cruiser he left its own flames');
