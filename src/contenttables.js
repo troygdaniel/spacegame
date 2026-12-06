@@ -601,6 +601,8 @@ const UI_TEXT = {
   'camp.ui.tune.row.cockpithull': 'Flown hull (times the pilot\'s)',
   'camp.ui.tune.row.cockpitdamage': 'Flown guns (times the pilot\'s)',
   'camp.ui.tune.row.cockpitrate': 'Flown rate of fire (times)',
+  'camp.ui.tune.row.enemyfly': 'Enemy flight (1 like me)',
+  'camp.ui.tune.row.enemycount': 'Enemy count (times)',
   'camp.ui.tune.row.cockpitturnease': 'Turn ease-out (ms, 0 is off)',
   'camp.ui.tune.row.cockpitaim': 'Auto-target cone (degrees, 0 is off)',
   'camp.ui.tune.row.cockpitauto': 'Fighter auto target',

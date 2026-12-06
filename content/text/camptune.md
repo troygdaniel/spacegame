@@ -177,3 +177,5 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.baittboats | 1.1 bait wave: torpedo boats |
 | camp.ui.tune.row.baitskiffs | 1.1 bait wave: skiffs |
 | camp.ui.tune.row.pilotleash | Pilots' chase leash |
+| camp.ui.tune.row.enemyfly | Enemy flight (1 like me) |
+| camp.ui.tune.row.enemycount | Enemy count (times) |
