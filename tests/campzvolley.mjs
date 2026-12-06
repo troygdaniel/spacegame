@@ -58,4 +58,9 @@ check('the N rows are there with words', ['zvolley', 'facetarget', 'zvcap', 'zvt
 check('the shipped game keeps it off: zvShip 0 (the lab has it on)', /zvShip: 0,/.test(camp));
 g.run(`__mk(1, 0); C.lab = false;`);
 check('outside the lab (and zvShip 0) Z is the missile', J('campZvOn(C)') === false);
+g.run(`__mk(1, 0); CAMP.cockpit.zvCap = 10; CAMP.cockpit.zvTrickle = 4; __foe(300, 0); C.lab = true; __tick(3); C.cockpit.lock.ch = 7; C.cockpit.lock.trickle = 1;`);
+check('the top-right line says PULSES 7/10 and the seconds to the next charge (3 s)', J('campZvHudLine(C)') === 'PULSES  7/10   3 s', J('campZvHudLine(C)'));
+g.run('C.cockpit.lock.ch = 10;');
+check('a full meter shows no timer', J('campZvHudLine(C)') === 'PULSES  10/10', J('campZvHudLine(C)'));
+check('no Z volley (cruiser): no pulse line, the missiles stay', (g.run('CAMP.cockpit.zvolley = 0'), J('campZvHudLine(C)')) === '');
 console.log(failed ? `ZVOLLEY FAIL (${failed})` : 'ZVOLLEY PASS'); process.exit(failed ? 1 : 0);

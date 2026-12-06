@@ -110,7 +110,7 @@ function campLockSync(scene) { // the markers: a bracket on each lock that close
   mg.clear(); if (zv && LS) { // the charge meter, quiet, bottom right above the how-to line (never over the bottom-centre bars)
     const cap = campLockNum('zvCap', 24), fr = Math.max(0, Math.min(1, LS.ch / cap)), W = 110, x = cam.width - 14 - W, y = cam.height - 34;
     mg.fillStyle(0x0a1a14, 0.5).fillRect(x, y, W, 6); mg.fillStyle(fr > 0.2 ? col : 0xff9a6a, 0.85).fillRect(x, y, W * fr, 6);
-    mt.setText('VOLLEY ' + Math.floor(LS.ch) + '/' + cap).setPosition(cam.width - 14, y - 3).setVisible(true);
+    mt.setVisible(false); // the count and timer are the PULSES line top right (campZvHudLine)
   } else mt.setVisible(false);
   g.clear(); g.setVisible(true);
   C.bullets.forEach(b => { if (!b.pulse || b.dead) return; const n = Math.hypot(b.vx, b.vy) || 1, L = 46 / z; g.lineStyle(3 / z, 0xfff3b0, 0.9).lineBetween(b.x, b.y, b.x - b.vx / n * L, b.y - b.vy / n * L); g.lineStyle(1.5 / z, col, 0.5).lineBetween(b.x, b.y, b.x - b.vx / n * L * 1.8, b.y - b.vy / n * L * 1.8); }); // a pulse's short bright trail
@@ -121,4 +121,12 @@ function campLockSync(scene) { // the markers: a bracket on each lock that close
     g.lineStyle(2 / z, col, a);
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { const cx = x.u.x + sx * rr, cy = x.u.y + sy * rr, k = rr * 0.45; g.lineBetween(cx, cy, cx - sx * k, cy).lineBetween(cx, cy, cx, cy - sy * k); });
   });
+}
+
+// the top-right stock line while a fighter is flown with the Z volley on (card space-game-pulse-hud-on-fighter; Troy, 6 Dec 2026: he flies a fighter and saw only MISSILES): "PULSES 7/10" and, while it is not full, the seconds to the next charge; '' = show the cruiser's missiles as before
+function campZvHudLine(C) {
+  if (!C || !C.cockpit || typeof campZvOn !== 'function' || !campZvOn(C)) return '';
+  const L = C.cockpit.lock; if (!L) return '';
+  const cap = campLockNum('zvCap', 10), per = Math.max(0.2, campLockNum('zvTrickle', 4)), ch = Math.floor(L.ch);
+  return 'PULSES  ' + ch + '/' + cap + (ch < cap ? '   ' + Math.max(1, Math.ceil(per - (L.trickle || 0))) + ' s' : '');
 }
