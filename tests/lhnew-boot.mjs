@@ -74,7 +74,7 @@ let errors = [];
     console.log('E  the page HUD');
     await t.ev(`(() => { const s = ${S}; window.__p = spawnPirate(s, s.ship.x + 300, s.ship.y, 'gunship'); return 1; })()`); await t.run(300);
     const hud = await j(`(() => { const vis = q => { const e = document.querySelector(q); return !!(e && e.getClientRects().length); }, tx = q => (document.querySelector(q) || { innerText: '' }).innerText; return { ship: vis('.ph-ship'), first: tx('.ph-first'), foes: tx('.ph-foes'), stock: vis('.ph-stock'), keyLine: ${S}.keyLine.visible }; })()`);
-    check('the ship panel and the six-chip key row are on the page', hud.ship === true && ['WASD', 'Space', 'Shift', 'L', 'N', 'H'].every(k => hud.first.includes(k)) && /DOCK/i.test(hud.first), hud.first.replace(/\s+/g, ' '));
+    check('the ship panel and the six-chip key row are on the page', hud.ship === true && ['WASD', 'Space', 'Shift', 'L', 'N', 'H'].every(k => hud.first.toLowerCase().includes(k.toLowerCase())) /* (the key row is drawn as keycaps in capitals since 595e720b: innerText says SPACE, SHIFT) */ && /DOCK/i.test(hud.first), hud.first.replace(/\s+/g, ' '));
     check('Long Haul\'s key line is hidden and the Campaign\'s ore and missiles panel is not shown', hud.keyLine === false && hud.stock === false);
     check('the hostiles panel names the pirate', /1 Gunship/.test(hud.foes), hud.foes.replace(/\s+/g, ' '));
     console.log('H  Earth in the world, and the zoom keys');

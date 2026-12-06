@@ -22,7 +22,7 @@ const snap = async (t, name) => { for (let i = 0; i < 2; i++) { const r = await 
 const t = await launch('?campaign=1', ROOT);
 try {
   const SC = `game.scene.getScene('Campaign')`, j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`));
-  await t.waitFor(`!!(window.game && game.scene.isActive('Campaign'))`, 30000, 'the Campaign scene'); await belt(t); await t.clock(); await t.run(700);
+  await t.waitFor(`!!(window.game && game.scene.isActive('Campaign'))`, 30000, 'the Campaign scene'); await t.ev('CAMP.flags.starthale = false'); /* (a battle starts with Troy flying Hale since card space-game-start-as-hale-launch-from-cruiser; this suite flies and watches the cruiser, so it keeps the old start: the N switch Start as Hale off, as tests/campaign.mjs pins its other N rows) */ await belt(t); await t.clock(); await t.run(700);
   await press(t, 'Enter'); await t.run(300); await press(t, 'Enter'); await t.run(300);
   await t.ev(`(() => { const s = ${SC}; if (s.mode !== 'play') s.onKey({ code: 'Enter', repeat: false }); return 1; })()`); await t.run(500);
   // a quiet battle: the carrier cannot die, no alien but the cache's, the carrier at rest 450 px from the veil
