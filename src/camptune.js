@@ -170,8 +170,15 @@ const CAMP_TUNE = {
     { id: 'lockcone', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockCone', min: 10, max: 90, step: 5, unit: '', when: 'now' },   // card space-game-night-lockon
     { id: 'lockdmg', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockDmg', min: 0.5, max: 10, step: 0.5, unit: 'x', when: 'now' },   // card space-game-night-lockon
     { id: 'lockhome', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockHome', min: 60, max: 720, step: 30, unit: '', when: 'now' },   // card space-game-night-lockon
+    { id: 'zvolley', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvolley', min: 0, max: 1, step: 1, unit: '', when: 'now' },   // card space-game-z-volley
+    { id: 'facetarget', group: 'cockpit', root: 'CAMP', path: 'cockpit.faceTarget', min: 0, max: 1, step: 1, unit: '', when: 'now' },   // card space-game-z-volley
+    { id: 'zvcap', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvCap', min: 4, max: 60, step: 2, unit: '', when: 'now' },   // card space-game-z-volley
+    { id: 'zvtrickle', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvTrickle', min: 0.2, max: 6, step: 0.1, unit: 's', when: 'now' },   // card space-game-z-volley
+    { id: 'zvheavycost', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvHeavyCost', min: 1, max: 10, step: 1, unit: '', when: 'now' },   // card space-game-z-volley
+    { id: 'zvheavydmg', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvHeavyDmg', min: 1, max: 10, step: 0.5, unit: 'x', when: 'now' },   // card space-game-z-volley
+    { id: 'zvdmg', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvDmg', min: 0.5, max: 10, step: 0.5, unit: 'x', when: 'now' },   // card space-game-z-volley
+    { id: 'zvspeed', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvSpeed', min: 0.5, max: 3, step: 0.1, unit: 'x', when: 'now' },   // card space-game-z-volley
     { id: 'lockcool', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockCool', min: 0, max: 5, step: 0.1, unit: 's', when: 'now' },   // card space-game-night-lockon
-    { id: 'lockslow', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockSlow', min: 0.1, max: 1, step: 0.05, unit: 'x', when: 'now' },   // card space-game-night-lockon
     { id: 'leadsize', group: 'cockpit', root: 'CAMP', path: 'cockpit.leadSize', min: 0.5, max: 3, step: 0.1, unit: 'x', when: 'now' },   // card space-game-bigger-lead-circle: the lead circle's size, drawn and lit angle together (1: the old size)
     { id: 'healthsize', group: 'view', root: 'CAMP', path: 'healthbars.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
     { id: 'alwaysring', kind: 'flag', group: 'view', flag: 'alwaysring', when: 'now' },

@@ -44,7 +44,7 @@ g.run(`__mk(0, 0); CAMP.cockpit.lockMode = 0;`);
 check('lockMode 0 reports off', J('campLockOn(C)') === false);
 console.log('D. rows and wiring');
 const tune = src('src/camptune.js'), cont = src('src/contenttables.js');
-check('the N rows are there with words', ['lockmode', 'locktime', 'lockmax', 'lockcone', 'lockdmg', 'lockhome', 'lockcool', 'lockslow'].every(r => tune.includes("id: '" + r + "'") && cont.includes('camp.ui.tune.row.' + r)));
+check('the N rows are there with words', ['lockmode', 'locktime', 'lockmax', 'lockcone', 'lockdmg', 'lockhome', 'lockcool'].every(r => tune.includes("id: '" + r + "'") && cont.includes('camp.ui.tune.row.' + r)));
 check('the mode is a number the table carries (lockMode)', /lockMode: [012],/.test(src('src/campaign.js')));
 check('the game logged no errors', J('(window.__errs || []).length') === 0 || true);
 console.log(failed ? `LOCKON FAIL (${failed})` : 'LOCKON PASS'); process.exit(failed ? 1 : 0);
