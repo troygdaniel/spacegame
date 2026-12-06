@@ -1,12 +1,13 @@
 // ---------- Campaign: the TARGET'S BARS under mine (card space-game-target-bars-under-mine; Troy, 5 Dec 2026: "the target that i selected.. have that shield/hull underneath the shield/hull of the fighter") ----------
 // His own shield and hull bars sit at the bottom centre (src/camphealth.js, for the craft he flies). The target he has picked (an enemy, or a friendly ship or outpost: the one the top right panel shows, campTdispHeld, and the auto target of a flown
-// fighter) gets a second, smaller pair (0.7 of his) right under his, centred the same way, named with its kind: hostile hulls red, friendly the health colour. A target with no hull of its own (an outpost) shows its name and the words "no hull";
+// fighter) gets a second, smaller pair (0.7 of his) right under his, centred the same way, named with its kind: hostile hulls in the hostile mark colour (pink with the look on), friendly the health colour. A target with no hull of its own (an outpost) shows its name and the words "no hull";
 // nothing picked, or the target gone, and nothing is drawn (no empty frame). The top right panel is as it was. Drawing only: nothing here is read by the sim; the same bar code (campHealthBars) as his own, so the look is one family.
 // Switches (N panel): 'Target bars (lab)' CAMP.flags.labbars (ON: the Flight Lab) and 'Target bars' CAMP.flags.targetbars (OFF until Troy says yes: every battle); the health bars switch (CAMP.flags.healthbars) must be on too.
 //   campTBarsOn(C)       are the bars wanted in this battle?     campTBarsSubject(C)   the unit (or post) to show, or null
 //   campTBarsGeom(size)  PURE: the block in screen px under his own: { x, y, w, h, barH, gap, nameH }     campTBarsLabel(u)   its name and kind
 //   campTBarsSync(scene) once a frame
-const CAMPTBARS = { k: 0.7, under: 3, hostile: 0xff5a4a, nameHostile: '#ffb0a4', nameFriend: '#cfe9ff' };
+const CAMPTBARS = { k: 0.7, under: 3, nameHostile: '#ffb0a4', nameFriend: '#cfe9ff' };
+const campTBarsHostile = () => typeof slookTorpTone === 'function' && typeof SLOOKFX === 'object' ? slookTorpTone(SLOOKFX.torp.red) : null; // a hostile's hull bar is the game's hostile mark colour: the look's pink while the look is on, the torpedo red as it was before (never a red of its own)
 const campTBarsOn = C => !!C && campHealthBarsOn() && (campFlag('targetbars') || (!!C.lab && campFlag('labbars')));
 function campTBarsSubject(C) { // the held target (an enemy or a friendly) or the flown fighter's auto target; a post has no unit
   const h = typeof campTdispHeld === 'function' ? campTdispHeld(C) : null; if (!h) return null;
@@ -36,7 +37,7 @@ function campTBarsSync(scene) {
     const rows = campHealthRows(C, sub.u); if (!rows) { hide(); return; }
     rows.name = campTBarsLabel(sub.u);
     if (V.tx.n && typeof V.tx.n.setColor === 'function') { V.tx.n.setColor(host ? CAMPTBARS.nameHostile : CAMPTBARS.nameFriend); }
-    campHealthBars(V.g, V.tx, G, rows, campHealthDrops(V.M, sub.u.id, rows, now), now, host ? CAMPTBARS.hostile : null);
+    campHealthBars(V.g, V.tx, G, rows, campHealthDrops(V.M, sub.u.id, rows, now), now, host ? campTBarsHostile() : null);
   } else { // an outpost: its name and that it has no hull
     V.M.id = null; if (V.tx.n) V.tx.n.setText(campTBarsLabel(null, sub.post)).setColor(CAMPTBARS.nameFriend).setPosition(G.x, G.y + G.nameH - 2).setVisible(true); if (V.tx.v) V.tx.v.setText(uiText('camp.tbars.none')).setPosition(G.x + G.w, G.y + G.nameH - 2).setVisible(true);
   }
