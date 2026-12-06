@@ -10,7 +10,7 @@ const near = (a, b, e) => Math.abs(a - b) <= e;
 const g = nodeGame({ store: new Map() });
 const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
 g.run(`{
-  window.__mk = (steer, forgive) => { window.__cl = 0; Object.assign(CAMP.cockpit, { hpK: 1, damageK: 0.5, rateK: 3, turrets: 'off', aimCone: 0, aimK: 0.07, assist: 1, boltSteer: 0, forgive: 0, lockMode: 0, zvolley: steer, faceTarget: 0 }); CAMP.flags.cockpitauto = true; const C = window.C = campNew(1, [], { seed: 3 }); CAMP.flags.cockpit = true; for (let i = 0; i < 90; i++) campStep(C, 1 / 30); C.events.length = 0; C.ships = C.ships.filter(u => u.team !== 'alien'); C.by = {}; C.ships.forEach(u => { C.by[u.id] = u; }); C.waves.forEach(w => { w.started = true; });
+  window.__mk = (steer, forgive) => { window.__cl = 0; Object.assign(CAMP.cockpit, { zvCap: 24, zvTrickle: 1.5, hpK: 1, damageK: 0.5, rateK: 3, turrets: 'off', aimCone: 0, aimK: 0.07, assist: 1, boltSteer: 0, forgive: 0, lockMode: 0, zvolley: steer, faceTarget: 0 }); CAMP.flags.cockpitauto = true; const C = window.C = campNew(1, [], { seed: 3 }); CAMP.flags.cockpit = true; for (let i = 0; i < 90; i++) campStep(C, 1 / 30); C.events.length = 0; C.ships = C.ships.filter(u => u.team !== 'alien'); C.by = {}; C.ships.forEach(u => { C.by[u.id] = u; }); C.waves.forEach(w => { w.started = true; });
     const f = C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked); campCockpitTake(C, f.id); f.x = 0; f.y = 0; f.vx = 0; f.vy = 0; f.rot = 0; C.carrier.x = -9000; C.carrier.y = 0; window.__f = f; campSeen = () => true; return C; };
   window.__foe = (x, y, vx, vy) => { if (!window.__cl) { window.__cl = 1; C.ships = C.ships.filter(u => u.team !== 'alien'); } const u = campSpawn(C, 'raider', x, y); u.vx = vx || 0; u.vy = vy || 0; u.hp = u.maxHp = 30; u.hold = true; u.run = null; return u; };
   window.__tick = k => { for (let i = 0; i < k; i++) { C.ships.forEach(u => { if (u.team === 'alien') { u.vx = 0; u.vy = 0; } }); campStep(C, 1 / 30); } };
@@ -44,6 +44,7 @@ g.run('__tick(50);');
 check('the charge trickles back (1 per 1.5 s: about 1 in 50 ticks)', ch() >= 1 && ch() <= 2, ch());
 g.run(`campMissileFillNow(C);`);
 check('the cruiser mending him fills it at once', ch() === 24, ch());
+check('the shipped defaults are capacity 10 and one charge per 4 s', /zvCap: 10, zvTrickle: 4,/.test(src('src/campaign.js')));
 console.log('C. face target');
 g.run(`__mk(0, 0); CAMP.cockpit.faceTarget = 1; window.__a = __foe(0, 600); __tick(1); C.tgt = __a.id; window.__r0 = __f.rot; __tick(25);`);
 check('picking a target turns the nose onto it (rot 0 to 90 degrees)', J('Math.abs(Math.atan2(Math.sin(Math.PI / 2 - __f.rot), Math.cos(Math.PI / 2 - __f.rot)))') < 0.1, J('__f.rot'));
