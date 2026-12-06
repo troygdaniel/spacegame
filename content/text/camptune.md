@@ -142,6 +142,9 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.circles | Circles round items (all) |
 | camp.ui.tune.row.healthsize | Health bar size |
 | camp.ui.tune.row.leadsize | Lead circle size |
+| camp.ui.tune.row.boltsteer | Aim help strength |
+| camp.ui.tune.row.boltcone | Aim help cone |
+| camp.ui.tune.row.forgive | Hit forgiveness |
 | camp.ui.tune.row.alwaysring | Always-on ring |
 | camp.ui.tune.row.shieldring | Shield ring (0 off, 1 on hit, 2 always) |
 | camp.ui.tune.row.aimspeed | Aimed shot speed (x) |
