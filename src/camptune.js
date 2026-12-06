@@ -159,6 +159,9 @@ const CAMP_TUNE = {
     { id: 'hitflash', kind: 'flag', group: 'view', flag: 'hitflash', when: 'now' },
     { id: 'hitring', kind: 'flag', group: 'view', flag: 'hitring', when: 'now' },
     { id: 'circles', kind: 'flag', group: 'view', flag: 'circles', when: 'now' },
+    { id: 'boltsteer', group: 'cockpit', root: 'CAMP', path: 'cockpit.boltSteer', min: 0, max: 400, step: 10, unit: '', when: 'now' },   // card space-game-aim-assist-stronger: degrees a second his bolts turn toward the selected target (0: off)
+    { id: 'boltcone', group: 'cockpit', root: 'CAMP', path: 'cockpit.boltCone', min: 0, max: 90, step: 5, unit: '', when: 'now' },   // the cone, in degrees, inside which a bolt steers
+    { id: 'forgive', group: 'cockpit', root: 'CAMP', path: 'cockpit.forgive', min: 0, max: 2, step: 0.1, unit: 'x', when: 'now' },   // times the selected enemy's radius added to the radius his bolts hit at (0: off)
     { id: 'leadsize', group: 'cockpit', root: 'CAMP', path: 'cockpit.leadSize', min: 0.5, max: 3, step: 0.1, unit: 'x', when: 'now' },   // card space-game-bigger-lead-circle: the lead circle's size, drawn and lit angle together (1: the old size)
     { id: 'healthsize', group: 'view', root: 'CAMP', path: 'healthbars.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
     { id: 'alwaysring', kind: 'flag', group: 'view', flag: 'alwaysring', when: 'now' },

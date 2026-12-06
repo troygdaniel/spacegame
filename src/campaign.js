@@ -359,6 +359,9 @@ const CAMP = {
     aimAhead: 1,                            // the share of the lead point the shot is sent to (campLead's own maths, with the fighter's own speed and shot): 1 is where shot and ship meet, 0 is where the ship is now
     aimK: 0.07,                            // times the damage of a shot the auto-target sent (card space-game-fighter-turret-aim, Troy, 4 Dec 2026: "aim damage being low is good"; the cone 90, the full lead and the turrets' shot speed make the ace bot hit 70 to 90 shots in a hundred, so each hit takes less: 0.07 holds its damage a second of fire to 1.0 to 1.2 of what it was with the cone 20, 6 seeds each of missions 1.1, 2.1 and 3.1, measured on main c2d75d74, PROJECT_STATUS.md; the old price, 0.32, belonged to 36 to 40 in a hundred and held the damage the ace deals a second while Space is held to 1.01 of what it was and over its time in the cockpit to 0.97, 32 seeds of every mission, measured on main with the card: PROJECT_STATUS.md); a shot with no help (the cone 0, nothing in the cone) is the table's plain damageK
     leadSize: 1.5,                         // card space-game-bigger-lead-circle (Troy, 5 Dec 2026: "make the circle target lead bigger so its easier to hit the enemy"): times the lead circle's drawn radius AND the angle the nose may be off the lead point and still light it (aimOn); 1 is the old size; N panel row Lead circle size
+    boltSteer: 140,                        // card space-game-aim-assist-stronger (Troy, 5 Dec 2026: still too hard to hit): degrees a second his bolts may turn toward where the selected target will be (src/campaimassist.js); 0 is off. N row Aim help strength
+    boltCone: 35,                          // degrees: a bolt steers only while its heading is within this of the intercept bearing. N row Aim help cone
+    forgive: 0.6,                          // times the selected enemy's radius added to the radius his bolts hit at (0: off). N row Hit forgiveness
     aimOn: 4,                              // degrees: the lead marker is lit (bright) when the nose is within this of the lead point and the hostile is in the guns' reach
     aimMark: 30,                           // degrees: with the cone 0 the lead marker still shows the hostile it would track at this angle, so a player who aims himself has the lead point to aim at; no shot is sent anywhere
     pod: true,                             // THE POD (card space-game-chunk5-pod-eject; Troy, 26 Nov 2026): the fighter he flies, shot down, loses no pilot: a pod leaves the wreck, the view goes back to the cruiser, the pilot mends CAMP.repair.time (20 s: the rule of a hurt pilot) and C waits for him; nothing is charged (no kill, no ship lost). false: today's death (the pilot is lost for the mission)
@@ -1982,13 +1985,14 @@ function campBullets(C, dt) {
   const alive = C.ships.filter(u => u.hp > 0), el = alive.filter(u => u.team === 'earth' || u.team === 'neutral'), al = alive.filter(u => u.team === 'alien'); // el: what the hostile side's shots can hit (yours and the neutrals); a neutral's own shots, like yours, hit the hostile side
   C.bullets.forEach(b => {
     if (b.dead) return;
+    if (typeof campAimSteer === 'function') campAimSteer(C, b, dt); // his bolts curve gently to the selected target (src/campaimassist.js; off at 0)
     const px = b.x, py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt * 1000;
     if (b.life <= 0) { b.dead = true; return; }
     if (C.gates && C.gates.length && campQuietCross(C, px, py, b.x, b.y)) { b.dead = true; campGateSpark(C, b.x, b.y); return; } // a shot from outside dies at the ring (src/campgate.js)
     const targets = b.team === 'earth' || b.team === 'neutral' ? al : el;
     for (const u of targets) {
       if (u.hp <= 0) continue;
-      if (campSegHit(px, py, b.x, b.y, u.x, u.y, u.r + 2)) {
+      if (campSegHit(px, py, b.x, b.y, u.x, u.y, u.r + 2 + (typeof campAimForgive === 'function' ? campAimForgive(C, b, u) : 0))) { // (his bolts hit the selected enemy a little wide: src/campaimassist.js)
         if (b.beam) { b.hit = b.hit || {}; if (b.hit[u.id]) continue; b.hit[u.id] = true; } // a beam goes through every ship in its line, but hurts each one once (it hurt a big one every step it was inside: 21 times as much on the mothership)
         if (b.tier > 1) C.events.push({ type: 'ladderhit', x: b.x, y: b.y, tier: b.tier }); // a ladder shot's hit spark (src/campladderdraw.js)
         campHurt(C, u, u.kind === 'tower' && C.cockpit && b.from === C.cockpit.id && CAMP.cockpit.towerK ? b.dmg * CAMP.cockpit.towerK : b.dmg, b.from, Math.atan2(-b.vy, -b.vx)); if (!b.beam) { b.dead = true; return; } // (the angle: the way the shot came from, for the shield's arc) // (the fighter the player flies cuts a tower down `towerK` times as fast: card space-game-fighter-job-33)
