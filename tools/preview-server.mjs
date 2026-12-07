@@ -16,7 +16,12 @@ export const MAIN_PATH = process.env.PREVIEW_MAIN || join(homedir(), 'dev', 'spa
 export const LANE_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,39}$/;
 export const previewDir = () => process.env.PREVIEW_DIR || join(homedir(), 'dev', 'spacegame-night', 'preview');
 const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-export function isWorktree(path, mainPath = MAIN_PATH) { // a git worktree (or the checkout itself) of the main checkout: the same common git dir
+const WT_CACHE = new Map(); export const WT_TTL = 30000; // the answer for a path, kept 30 s (card space-game-preview-server-fast: readLanes ran two git spawns per lane on EVERY request, and a lane page asks for dozens of files); a path that is gone is never answered from here
+export function isWorktree(path, mainPath = MAIN_PATH, now = Date.now()) {
+  const k = mainPath + '\0' + path, c = WT_CACHE.get(k); if (c && now - c.t < WT_TTL && existsSync(path)) return c.ok; // (only a yes is kept: a lane that was refused is checked again the next time)
+  const ok = isWorktreeNow(path, mainPath); if (ok) WT_CACHE.set(k, { ok, t: now }); else WT_CACHE.delete(k); return ok;
+}
+function isWorktreeNow(path, mainPath) { // a git worktree (or the checkout itself) of the main checkout: the same common git dir
   try { if (!path || !existsSync(path) || !statSync(path).isDirectory()) return false; const a = realpathSync(resolve(path, git(path, ['rev-parse', '--git-common-dir']))), b = realpathSync(resolve(mainPath, git(mainPath, ['rev-parse', '--git-common-dir']))); return a === b; } catch (e) { return false; }
 }
 export function readLanes(opts = {}) { // the registry file, each entry checked: a bad name, a missing path or a non-worktree is left out (and said why in .bad)

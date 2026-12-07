@@ -1,5 +1,7 @@
 # Project status
 
+**An AI helper (ChatGPT) reading this? Read [`docs/FOR-CHATGPT.md`](docs/FOR-CHATGPT.md) first: one page of what is true, what is decided and how to send an idea.**
+
 **Updated: 5 Dec 2026. This file describes `main` as of the landing that last changed it: `git log -1 -- PROJECT_STATUS.md` names that commit (no hash is written here, because it is stale at the next landing).** It is the first thing to read after the README, and it says what the game is doing *now*. Whoever lands a change that alters what a player sees or does updates it in the same hand-in (rule in `CLAUDE.md`). If this file and the code disagree, the code is right and this file is stale: say so in an issue. The Campaign's controls today: `Q` who, `W` the order, `]` `[` `\` the target, `S` the one list (the cruiser list, a row for each digit), `Tab` the map, `H` every key; the fleet, ship, power, autopilot and all-squads lists are deleted (card `space-game-delete-off-lists`; the git tag `lists-before-delete` is `main` as they stood). The bullets below are cards in the order they landed; one marked superseded was replaced by a later one.
 
 ## In one minute
@@ -9,7 +11,7 @@ A browser game, plain JavaScript on Phaser 3, no build step. Two modes on one ti
 - **The Campaign** (where all current work is): a Homeworld-style *commander* game. You fly a big, slow carrier ("the cruiser") and command its small ships (three named pilots, Wedge, Kara and Apollo) with a few keys (who, the target, the order), one short list for the cruiser, a command strip and your voice. Missions are scripted like X-Wing's (a mission is a sequence of beats with objectives and bonuses); the ship's power is not managed any more (weapons, shields and engines run at the balanced values: card `space-game-power-removed`). Earth's fleet against the aliens: three levels, nine missions, a story about an outpost, not an invasion.
 - **Long Haul** (finished; a new look and feel for its flight is being built behind the address `?longhaul=new`, see Being built right now): an Elite-flavoured trader and rescue game. It shares the engine, the art and the sounds.
 
-The owner is Troy. He plays the build himself and gives feedback in chat; his feedback becomes the work. His standing goal for the Campaign (21 Nov 2026): *fights were not interactive and escorts were boring; he wants to direct the fleet more.* Feature freeze since 20 Nov: **bug fixes and the fleet-command batch only; new ideas go on the bench** (`ROADMAP.md`).
+The owner is Troy. He plays the build himself and gives feedback in chat; his feedback becomes the work. His standing goal for the Campaign (21 Nov 2026): *fights were not interactive and escorts were boring; he wants to direct the fleet more.* The feature freeze is lifted (29 Nov 2026): the game is built for fun, with no 1.0 date; **new ideas go on the bench** (`ROADMAP.md`) and are built once the owner approves them.
 
 ## Where things left off (1 Dec 2026)
 
