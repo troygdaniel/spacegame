@@ -59,6 +59,8 @@ const CAMP_TUNE = {
     { id: 'effortsize', group: 'cockpit', root: 'CAMP', path: 'effort.size', min: 0, max: 2, step: 0.1, unit: 'x', when: 'now' },
     { id: 'effortpenalty', group: 'cockpit', root: 'CAMP', path: 'effort.penalty', min: 0, max: 0.8, step: 0.05, unit: '', when: 'now' },
     { id: 'effortspool', group: 'cockpit', root: 'CAMP', path: 'effort.spool', min: 0.05, max: 1.5, step: 0.05, unit: 's', when: 'now' },
+    { id: 'sharpon', group: 'time', root: 'CAMP', path: 'sharp.on', min: 0, max: 1, step: 1, unit: '', when: 'next' },
+    { id: 'sharpwide', group: 'time', root: 'CAMP', path: 'sharp.wide', min: 0, max: 6, step: 1, unit: 'steps', when: 'next' },
     { id: 'coastkeep', group: 'cockpit', root: 'CAMP', path: 'coast.keep', min: 0.1, max: 1, step: 0.05, unit: '', when: 'now' },
     { id: 'coaston', group: 'cockpit', root: 'CAMP', path: 'coast.on', min: 0, max: 1, step: 1, unit: '', when: 'now' },
     { id: 'efforton', group: 'cockpit', root: 'CAMP', path: 'effort.on', min: 0, max: 1, step: 1, unit: '', when: 'now' },

@@ -279,6 +279,10 @@ const CAMP = {
     delay: 4,                              // s without a hit before it fills again
     rate: 5,                               // hit points a second it fills at
   },
+  sharp: {                                 // A WIDER START VIEW (card space-game-sharp-wide-view; Troy, 7 Dec 2026: "zooming out by default 2 levels would be good but I dont want to lose the detail"; src/campsharp.js): lab and preview or ?lab=1 page only
+    on: 1,                                 // 0 or 1: 1 = the flight starts `wide` zoom steps further out, ships still shrink with the zoom (0 = the old start view)
+    wide: 2                                // how many presses of - further out than the usual start (each is one step of 1.2)
+  },
   coast: {                                 // LONG HAUL'S COAST ON THE FIGHTER (card space-game-thrust-builds-speed-bar; src/handling.js classic drag 0.55): on 1 = letting go of UP, the flown fighter slows by itself (lab and preview or ?lab=1 page only); 0 = the endless drift
     on: 1,                                 // 0 or 1
     keep: 0.55                             // the share of its speed the ship keeps each second with the engine off (Long Haul classic 0.55; higher glides longer; DOWN still brakes)
