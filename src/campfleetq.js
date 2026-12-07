@@ -65,7 +65,8 @@ function campFleetQHome(C, dt) {
   const I = C.cockpit.input, now = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0));
   if (S.wrote !== '' && now !== S.wrote && CAMPFLEETQKEYS(I)) { S.home = ''; S.wrote = ''; C.events.push({ type: 'fqhome', stage: 'end' }); return false; } // a key: the stick is his again
   if (S.wrote === '' && CAMPFLEETQKEYS(I)) { S.home = ''; return false; }
-  const k = S.home === 'dock' ? null : campFleetQSlotAt(C, 'hale', 0), c = k ? { x: k.x, y: k.y, vx: k.vx, vy: k.vy, r: 0 } : C.carrier, d = campDist(f, c), stop = S.home === 'dock' ? CAMP.bay.dockAt : k ? 30 : (+CAMP.nav.stopFriend || 120) + (C.carrier.r || 0) + (f.r || 0) + 60; // (his slot in the formation of the order; the cruiser itself when there is none)
+  const nt = S.home === 'near' ? (S.near && C.by[S.near] && C.by[S.near].hp > 0 && !C.by[S.near].docked ? C.by[S.near] : C.carrier) : null; // (L: the picked target, else the cruiser)
+  const k = S.home === 'dock' || S.home === 'near' ? null : campFleetQSlotAt(C, 'hale', 0), c = nt || (k ? { x: k.x, y: k.y, vx: k.vx, vy: k.vy, r: 0 } : C.carrier), d = campDist(f, c), stop = S.home === 'dock' ? CAMP.bay.dockAt : nt ? 170 + (nt.r || 0) + (f.r || 0) : k ? 30 : (+CAMP.nav.stopFriend || 120) + (C.carrier.r || 0) + (f.r || 0) + 60; // (his slot in the formation of the order; the cruiser itself when there is none)
   if (S.home === 'dock' && d < CAMP.bay.dockAt) return campFleetQDocked(C, f);
   const rx = f.vx - (c.vx || 0), ry = f.vy - (c.vy || 0), v = Math.hypot(rx, ry); // his speed relative to the cruiser
   // the settle's turn: the wish is one and a half times the error a second, within the ship's turn rate (about 3.6 rad/s), less what it turns already
@@ -84,18 +85,22 @@ function campFleetQHome(C, dt) {
     }
     S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(x => I[x] || 0)); return true;
   }
-  const want = Math.atan2(c.y - f.y, c.x - f.x), err = campAimWrap(want - f.rot), room = Math.max(0, d - stop), vWant = Math.min(900, 0.9 * room); // the speed to have left: less and less as the room goes
+  const want = Math.atan2(c.y - f.y, c.x - f.x), err = campAimWrap(want - f.rot), room = Math.max(0, d - stop), vWant = Math.min(900, (nt ? 0.35 : 0.9) * room); // (his brake is weak: to a thing he is to hold close to he slows from further out) // the speed to have left: less and less as the room goes
   I.fire = false; I.strafe = 0; I.reverse = false;
-  if (v > vWant + 30 || (room <= 0 && v > 20)) { I.thrust = 0; I.brake = true; I.boost = false; I.turn = 0; } // too fast for the room: brake
-  else { I.brake = false; I.turn = campFleetQTurn(err, wr); I.thrust = Math.abs(err) < 0.7 && room > 0 ? 1 : 0; I.boost = d > 1800 && Math.abs(err) < 0.3 && v < 500; }
+  if (nt && room < 150 && v < 70) { I.thrust = 0; I.brake = v > 40; I.boost = false; I.turn = campFleetQTurn(err, wr); S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(x => I[x] || 0)); return true; } // close enough: he holds there, no hunting in and out
+  const cl = d > 1 ? (rx * (c.x - f.x) + ry * (c.y - f.y)) / d : 0; // how fast he closes on it (negative: it is getting away): a target that runs from him is chased, not braked for
+  if (cl > vWant + 30 || (room <= 0 && v > 20) || (nt && cl < -60 && v > 80)) { I.thrust = 0; I.brake = true; I.boost = false; I.turn = nt ? campFleetQTurn(err, wr) : 0; } // too fast for the room, or (L) flying past or away from the thing he is to hold close to: brake, and come round
+  else { I.brake = false; I.turn = Math.abs(err) > 0.6 && Math.abs(wr) < 2.5 ? Math.sign(err) : campFleetQTurn(err, wr); I.thrust = Math.abs(err) < 0.7 && room > 0 ? 1 : 0; I.boost = d > 1800 && Math.abs(err) < 0.3 && v < 500; }
   S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0)); return true;
 }
 function CAMPFLEETQKEYS(I) { return CAMPFLEETQ.keys.some(k => !!I[k]); }
 
-// L (card space-game-m1-rapid-loop note 2; Troy, 7 Dec 2026): Hale alone flies home on his own and docks; the cruiser and the pilots keep what they were doing (any flight key still takes the stick back)
-function campFleetQDockHale(C) {
+// C and X (card space-game-m1-rapid-loop note 4; Troy, 7 Dec 2026: "C = fly to the cruiser (no more swapping pilots), X = fly to the picked target; no docking"): Hale alone flies to the cruiser (C) or the target he has picked (X, a hostile or a friend) and holds close to it; the cruiser and the pilots keep what they were doing; any flight key takes the stick back
+function campFleetQHaleTo(C, what) {
   if (!campFleetQOn(C)) return false; const S = campFleetQState(C), f = campFleetQHale(C); if (!f || S.docked) return false;
-  S.home = 'dock'; S.wrote = ''; C.events.push({ type: 'fqhome', stage: 'dock' }); return true;
+  const t = what === 'target' ? ((C.tgt && C.by[C.tgt] && C.by[C.tgt].hp > 0 && !C.by[C.tgt].docked && C.by[C.tgt]) || (C.fsel && C.by[C.fsel] && C.by[C.fsel].hp > 0 && !C.by[C.fsel].docked && C.by[C.fsel]) || null) : null;
+  if (what === 'target' && !t) return false;
+  S.home = 'near'; S.near = t ? t.id : ''; S.wrote = ''; C.events.push({ type: 'fqhome', stage: 'near' }); return true;
 }
 // docking: Hale goes into the bay (the stick goes back to the cruiser, which stays on autopilot), everything refills while he is aboard
 function campFleetQDocked(C, f) {
