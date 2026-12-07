@@ -80,7 +80,6 @@ class Campaign extends Phaser.Scene {
   init(d) { // d: { level, techs (instead of the saved ones: the address's), via, seed, god }
     d = d || {}; this.d0 = d; this.warped = !!d.warped; this.walkin = d.walkin === true; this.launchUnder = false; /* (the walk-in's launch picture sets it while it is over the flight: src/walklaunchdraw.js; a scene that is started again starts without it) */ // the start's own data, for the warp cinematic to hand back (src/campwarp.js)
     this._wl = []; this.placeLabels = []; // the scene instance is reused by a Retry: the last mission's world labels and place names (destroyed Texts) do not stay on it (bug day, 1 Dec 2026)
-    this.quick = d.quick === true && typeof campQuickKey === 'function'; this.quickStrip = null; /* (a scene started again has new objects) */ if (typeof CAMPQUICK === 'object') { CAMPQUICK.noSave = this.quick; if (!this.quick || d.keepSave !== true) CAMPQUICK.saved = null; } // a quick Mission 1 (src/campquick.js): lab only, nothing is saved
     this.level = d.level || 1; this.via = d.via || 'menu'; this.opts = { seed: d.seed, god: !!d.god, via: this.via };
     this.P = campProgressLoad(); if (Array.isArray(d.techs)) this.P.techs = d.techs.filter(campIsTech);
     this.mi = d.mission != null ? d.mission | 0 : (this.P.level === this.level ? this.P.mission | 0 : 0); if (this.mi >= campMissions(this.level).length) this.mi = 0; // the mission of the level to fly: the one asked for, else the next the save has
@@ -101,7 +100,6 @@ class Campaign extends Phaser.Scene {
     this.peek = null; this.selPeek = null; // the peek at a picked ship that was off the screen, and the ships picked the frame before (src/campselzoom.js)
     this.tuned = false; // a mission flown with any override on is a tuned run: its score and rank are not kept (update sets it)
     this.camp = this.makeCamp();
-    if (this.quick) { this.tuned = true; if (typeof campQuickApply === 'function') campQuickApply(this.camp, campQuickBeatNow()); } // a quick run is a tuned run; at a beat the battle is put on that part of the road
     this.sp = {}; this.bsp = []; this.bayAt = { launch: -1e9, land: -1e9 }; // the battle clock of the last launch and the last landing: the bays of the cruiser stay lit a moment after each (campBayLight)
     const pl = campPlaces(this.level); this.farObjs = {}; this.farAt = 0; Object.keys(pl).forEach(id => { if (!pl[id].hidden && !pl[id].far) this.drawPlace(pl[id], id); }); // the far bodies of the system (Sol's planets) are made when the carrier comes near (syncFar)
     this.osp = {}; this.rsp = {}; this.beams = []; // the ore lying about (chunks and wrecks), one sprite each; the rocks of the belt, one each; the beams on this frame
@@ -288,11 +286,10 @@ class Campaign extends Phaser.Scene {
     if (!(typeof dockFlyStart === 'function' && dockFlyStart(this, 'out', back))) back(); // the fly out through the slot, ending on the flight's own frame; or at once
   }
   // a mission restarted (the lost card's Enter, the pause card's Backspace): straight back to the flight as 'retry'; with the walk-in on it goes through the launch in its short form first (src/walkin.js)
-  quickRestart() { const k = campQuickBeatNow(); CAMPQUICK.beat = k; this.scene.restart(Object.assign({}, this.d0, { quick: true, via: 'retry', level: 1, mission: 0, techs: [] })); } // P in a quick run: Mission 1 again in one go, in this same scene
-  retryMission() { if (this.quick) { this.quickRestart(); return; } const d = { level: this.level, mission: this.mi, techs: this.P.techs, via: 'retry', replay: this.replay === true }; if (typeof walkinOn === 'function' && walkinOn()) walkGo(this, 'retry', { level: d.level, mission: d.mission, techs: d.techs, replay: d.replay }); else go(this, 'Campaign', d); }
+  retryMission() { const d = { level: this.level, mission: this.mi, techs: this.P.techs, via: 'retry', replay: this.replay === true }; if (typeof walkinOn === 'function' && walkinOn()) walkGo(this, 'retry', { level: d.level, mission: d.mission, techs: d.techs, replay: d.replay }); else go(this, 'Campaign', d); }
   // a mission won, the debrief done: home. With the walk-in on: the landing, the ready room with a pilot's reaction, the next briefing, the launch (src/walkin.js); off, the ready room as it was
   homeAfterWin(brief) { if (typeof walkinOn === 'function' && walkinOn()) walkGo(this, 'won', Object.assign(walkCtxFor(this.P), { camp: this.camp, P: this.P })); else this.nextMission(brief); } // (camp and P: the battle that was won and the progress, for the landing and the pilot's reaction)
-  nextMission(brief) { if (this.quick) { this.quickRestart(); return; } go(this, 'CampHub', brief === true ? { brief: true } : {}); } // brief (the won card's Enter in the new look, card space-game-b13-a1-a2-enter-flow): the room opens on the next mission's briefing at once. After a debrief: the ready room (src/camphubscene.js), where the next mission's board, briefing and refit are and Launch flies it (no warp: only a level's first mission warps)
+  nextMission(brief) { go(this, 'CampHub', brief === true ? { brief: true } : {}); } // brief (the won card's Enter in the new look, card space-game-b13-a1-a2-enter-flow): the room opens on the next mission's briefing at once. After a debrief: the ready room (src/camphubscene.js), where the next mission's board, briefing and refit are and Launch flies it (no warp: only a level's first mission warps)
   afterIntro() { if (this.via === 'hub' || this.walkin === true || campRetryFlies(this)) { this.hideCard(); this.mode = 'play'; } else this.showBrief(); } // a mission launched from the ready room was briefed there: it goes straight to the flight
   showIntro() {
     if (this.replay === true || this.mi > 0) { this.afterIntro(); return; }
@@ -399,7 +396,6 @@ class Campaign extends Phaser.Scene {
     if (e.repeat && !(this.mode === 'play' && (c === 'ArrowUp' || c === 'ArrowDown') && this.pn && typeof campPanelOwnsArrows === 'function' && campPanelOwnsArrows(this.pn))) return; // a held key is one press, but for Up and Down in an open list that has the arrows (not the numbered Q list: it has the digits): the highlight keeps moving
     if (typeof campKeysIsOpen === 'function' && campKeysIsOpen(this)) { if (c === 'KeyH' || c === 'Escape') this.closeKeys(); return; } // the H page of every key (src/campkeys.js) has the keys while it is open
     if (this.mode === 'play' && typeof campCornerKey === 'function') campCornerKey(C, c); // a key of a corner panel opens its details (src/campcorner.js: Q W FLEET, and the keys of the corners other cards add)
-    if (this.quick && typeof campQuickKey === 'function' && campQuickKey(this, e)) return; // the quick loop's keys: P restart, U beat, G save, B back (src/campquick.js)
     if (this.mode === 'intro') { if (c === 'Enter') { this.hideCard(); this.afterIntro(); } return; }
     if (this.mode === 'brief') { if (c === 'Enter') { this.hideCard(); this.mode = 'play'; } return; }
     if (this.mode === 'debrief') { if (c === 'Enter' || (c === 'Escape' && campCardEsc(this))) { this.hideCard(); if (this.mdone) this.showWon(); else this.homeAfterWin(c === 'Enter' && campCardEsc(this)); } return; } // the new look: Enter goes to the next mission's briefing, Esc to the ready room (BRIEF 13 A2; the old look: Enter to the ready room as ever)
@@ -498,7 +494,6 @@ class Campaign extends Phaser.Scene {
     spaceBackdropTick(this);
     if (typeof campWorldBackTick === 'function') campWorldBackTick(this, time); // the stars fade as the view zooms out (src/campworldback.js, switch CAMP.flags.starsfade)
     if (typeof campLabLinkTick === 'function') campLabLinkTick(this, Date.now()); // the Flight Lab's live link: only in the lab (src/camplablink.js)
-    if (typeof campQuickStrip === 'function') campQuickStrip(this);
     if (typeof campLabStrip === 'function') campLabStrip(this); // the Flight Lab's line at the foot (src/camplab.js)
     if (typeof campWpDraw === 'function') campWpDraw(this); // the waypoint flag (src/campwaypoint.js)
     if (typeof campFocusFrame === 'function') campFocusFrame(this, dt); // the camera on the ship that is watched, the label, the cruiser's arrow (src/campfocus.js)
