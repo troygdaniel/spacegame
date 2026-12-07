@@ -66,4 +66,8 @@ check('a full meter shows no timer', J('campZvHudLine(C)') === 'PULSES  10/10', 
 check('no Z volley: the page HUD keeps the missiles word', (g.run('CAMP.cockpit.zvolley = 0'), J('campPageHudStock(C).missiles.word')) !== 'PULSES');
 g.run('CAMP.cockpit.zvolley = 1;');
 check('no Z volley (cruiser): no pulse line, the missiles stay', (g.run('CAMP.cockpit.zvolley = 0'), J('campZvHudLine(C)')) === '');
+const panel = src('src/camppanel.js'), ent = panel.slice(panel.indexOf("const ok = typeof campSelOrder === 'function' && campKeyIs('order', code)"), panel.indexOf("const pw = ['shields'")), zb = panel.slice(panel.indexOf("if (campKeyIs('missile', code)) {"), panel.indexOf("if (campKeyIs('cockpit', code)"));
+check('Enter (the order) is not swallowed by the Z volley: no campZvOn in the Enter branch; the guard that keeps the missile off a flown fighter\'s Z is in the Z branch', !/campZvOn/.test(ent) && /campZvOn/.test(zb));
+g.run(`__mk(1, 0); C.lab = true; __tick(3); C.cockpit.lock.ch = 10; window.__P = campPanelNew ? campPanelNew() : null;`);
+check('Enter with the volley on and a fighter flown gives the order (the picked pilot guards the picked friend)', (() => { try { g.run("window.__r = null; { const P = campPanelNew(); campSelPick(C, 'pilot:green', 'key'); const fr = campFriNumbered(C).find(e => e.name === 'Miner' || e.name === 'Transport'); if (fr) campFriJump(C, fr.number, 'key'); window.__r = campPanelKey(P, C, 'Enter', 1000); }"); const r = J('__r'); return !!r && r.ran === true && r.ok === true; } catch (e) { return false; } })(), J('__r'));
 console.log(failed ? `ZVOLLEY FAIL (${failed})` : 'ZVOLLEY PASS'); process.exit(failed ? 1 : 0);
