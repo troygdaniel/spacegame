@@ -611,7 +611,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.gripull': 'Turn pull (path to nose)',
   'camp.ui.tune.row.gripbleed': 'Turn speed loss',
   'camp.ui.tune.row.fshieldmax': 'Fighter shield (hit points)',
-  'camp.ui.tune.row.fshielddelay': 'Fighter shield recharge after (s)',
+  'camp.ui.tune.row.fshielddelay': 'Fighter shield refill delay (s)',
   'camp.ui.tune.row.enemyfly': 'Pirate flight (1 like me)',
   'camp.ui.tune.row.enemycount': 'Alien count (times)',
   'camp.ui.tune.row.piratecount': 'Pirate count (times)',
