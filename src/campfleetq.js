@@ -33,15 +33,45 @@ const campFleetQHale = C => (typeof campCockpitFlown === 'function' ? campCockpi
 const campFleetQPilots = C => C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && !u.cockpit);
 const campFleetQSetOrders = (C, order) => { campFleetQPilots(C).forEach(u => { const o = typeof order === 'function' ? order(u) : order; if (JSON.stringify(u.order || null) !== JSON.stringify(o)) { u.order = o; u.move = null; } }); };
 
+// THE FORMATIONS (card space-game-q-formations; Troy, 7 Dec 2026: "the wing should look like a wing, with Hale as its leader"): a slot for Hale and one for each of the two pilots, by order.
+//   1 fly to goal: a V (arrowhead) on the cruiser, Hale at the point, the pilots back on each side of him   2 with me: a tight echelon on Hale, the pilots close behind him on his right, never ahead of him
+//   3 defend: a screen round the cruiser, three places spread round it, Hale on the side of the nearest threat, the pilots a third of the way round each way, noses out
+const CAMPFLEETQFORM = { point: 260, wingBack: 100, wingSide: 100, echBack: 90, echSide: 70, echStep: 1, ring: 260, spread: 2.2, threat: 1800 };
+function campFleetQSlotAt(C, who, i) { // who: 'hale' or 'pilot' (i: 0 or 1 of the two pilots); { x, y, vx, vy, face } or null
+  if (!campFleetQOn(C) || !C.fq || C.fq.docked || !C.carrier) return null;
+  const K = CAMPFLEETQFORM, m = C.fq.mode, c = C.carrier, f = campFleetQHale(C), put = (ref, fw, rt) => { const h = Number.isFinite(ref.rot) ? ref.rot : 0, ci = Math.cos(h), si = Math.sin(h); return { x: ref.x + ci * fw - si * rt, y: ref.y + si * fw + ci * rt, vx: ref.vx || 0, vy: ref.vy || 0, face: h }; };
+  const side = i ? 1 : -1;
+  if (m === 'go') { const r = (c.r || 0) + K.point; return who === 'hale' ? put(c, r, 0) : put(c, r - K.wingBack, side * K.wingSide); }
+  if (m === 'with') { if (!f || who === 'hale') return null; return put(f, -(K.echBack * (1 + i * K.echStep)), K.echSide * (1 + i * K.echStep)); }
+  if (m === 'defend') {
+    let th = Number.isFinite(c.rot) ? c.rot : 0, bd = K.threat; C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && !u.docked) { const d = campDist(u, c); if (d < bd) { bd = d; th = Math.atan2(u.y - c.y, u.x - c.x); } } });
+    const a = who === 'hale' ? th : th + side * K.spread, R = (c.r || 0) + K.ring;
+    return { x: c.x + Math.cos(a) * R, y: c.y + Math.sin(a) * R, vx: c.vx || 0, vy: c.vy || 0, face: a };
+  }
+  return null;
+}
+// the pilots' slot (src/campflight.js asks first): only while the thing they guard is what this order forms on (the cruiser for 1 and 3, Hale for 2)
+function campFleetQSlotFor(C, u, P) {
+  if (!campFleetQOn(C) || !C.fq || !P || !u || u.kind !== 'fighter') return null;
+  const ref = C.fq.mode === 'with' ? campFleetQHale(C) : C.carrier; if (!ref || P !== ref) return null;
+  const i = Math.min(1, Math.max(0, campFleetQPilots(C).sort((a, b) => (a.id < b.id ? -1 : 1)).indexOf(u))), q = campFleetQSlotAt(C, 'pilot', i);
+  return q ? Object.assign(q, { fly: true, rank: i + 1, lead: false }) : null;
+}
+
 // Hale's way home: the stick is written for him, and ends when a key of the stick is pressed; true while it flies
 function campFleetQHome(C, dt) {
   const S = C.fq, f = campFleetQHale(C); if (!S.home || !f) return false;
   const I = C.cockpit.input, now = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0));
   if (S.wrote !== '' && now !== S.wrote && CAMPFLEETQKEYS(I)) { S.home = ''; S.wrote = ''; C.events.push({ type: 'fqhome', stage: 'end' }); return false; } // a key: the stick is his again
   if (S.wrote === '' && CAMPFLEETQKEYS(I)) { S.home = ''; return false; }
-  const c = C.carrier, d = campDist(f, c), stop = S.home === 'dock' ? CAMP.bay.dockAt : S.home === 'go' ? 260 : (+CAMP.nav.stopFriend || 120) + (c.r || 0) + (f.r || 0) + 60;
+  const k = S.home === 'dock' ? null : campFleetQSlotAt(C, 'hale', 0), c = k ? { x: k.x, y: k.y, vx: k.vx, vy: k.vy, r: 0 } : C.carrier, d = campDist(f, c), stop = S.home === 'dock' ? CAMP.bay.dockAt : k ? 30 : (+CAMP.nav.stopFriend || 120) + (C.carrier.r || 0) + (f.r || 0) + 60; // (his slot in the formation of the order; the cruiser itself when there is none)
   if (S.home === 'dock' && d < CAMP.bay.dockAt) return campFleetQDocked(C, f);
   const rx = f.vx - (c.vx || 0), ry = f.vy - (c.vy || 0), v = Math.hypot(rx, ry); // his speed relative to the cruiser
+  // the settle's turn: the wish is one and a half times the error a second, within the ship's turn rate (about 3.6 rad/s), less what it turns already
+  const wr = campAimWrap(f.rot - (S.fr == null ? f.rot : S.fr)) / Math.max(dt, 1e-3); S.fr = f.rot; // how fast his nose is turning now (rad/s): the settle brakes the turn so the nose does not swing past
+  if (k && d <= stop && v < 40) { const fe = campAimWrap(k.face - f.rot); // in his slot: the nose settles on the formation's heading, and then order 3 gives him the stick (order 1 keeps him there until a key)
+    if (Math.abs(fe) > 0.1 || Math.abs(wr) > 0.25) { I.thrust = 0; I.brake = false; I.boost = false; I.turn = Math.max(-1, Math.min(1, (Math.max(-2.5, Math.min(2.5, fe * 1.5)) - wr) / 3.6 * 0.8)); S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(x => I[x] || 0)); return true; }
+    if (S.home === 'defend') { S.home = ''; S.wrote = ''; I.turn = 0; return false; } I.turn = 0; I.thrust = 0; I.brake = false; S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(x => I[x] || 0)); return true; }
   if (d <= stop && v < 40 && S.home === 'defend') { S.home = ''; S.wrote = ''; return false; } // there: the stick is his again (order 1 keeps him with the cruiser until a key)
   const want = Math.atan2(c.y - f.y, c.x - f.x), err = campAimWrap(want - f.rot), room = Math.max(0, d - stop), vWant = Math.min(900, 0.9 * room); // the speed to have left: less and less as the room goes
   I.fire = false; I.strafe = 0; I.reverse = false;
@@ -81,6 +111,7 @@ function campFleetQRefill(C, dt) { // docked: the cruiser's shield and hull, and
 function campFleetQDo(C, mode, how, dry) {
   if (!C || C.result) return campNo('over'); if (CAMPFLEETQ.modes.indexOf(mode) < 0) return campNo('what');
   const S = campFleetQState(C), f = campFleetQHale(C), bay = !!S.docked;
+  if (!dry && f && S.wrote !== '' && C.cockpit) { const I = C.cockpit.input; if (I) { I.turn = 0; I.thrust = 0; I.brake = false; I.boost = false; } S.wrote = ''; } // a new order ends the autopilot's writing of his stick (it would hold the last keys it wrote until a new frame of keys)
   if (mode === 'go') {
     const r = campNavCheck(C, 'the objective'), f0 = campNavFind(C, 'the objective');
     if (!r.ok && f0 && f0.row && f0.row.moving && C.nav == null) { // the goal is a ship that MOVES (the freighter) and the cruiser is already beside her: Fly to the goal is to keep with her, not "you are there"

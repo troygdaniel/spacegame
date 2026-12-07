@@ -15,6 +15,7 @@ function campFlightMembers(C, u) {
 }
 function campFlightRank(C, u) { const m = campFlightMembers(C, u), i = m.indexOf(u); return i < 0 ? m.length : i; }
 function campFlightSlot(C, u, P) {
+  if (typeof campFleetQSlotFor === 'function') { const q = campFleetQSlotFor(C, u, P); if (q) return q; } // the fleet orders' own formations (src/campfleetq.js; lab only)
   const K = CAMP.flight, rank = campFlightRank(C, u), h = Number.isFinite(P.rot) ? P.rot : K.rest, ci = Math.cos(h), si = Math.sin(h);
   const A = K.anchors[Math.max(0, CAMP.wing.squads.indexOf(u.squad))] || K.anchors[K.anchors.length - 1], D = (P.r || 0) + K.beside;
   const row = Math.ceil(rank / 2), side = rank === 0 ? 0 : (rank % 2 ? 1 : -1) * row * K.gap * K.vee.side, back = rank === 0 ? 0 : -row * K.gap * K.vee.back;
