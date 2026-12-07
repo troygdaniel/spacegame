@@ -1,0 +1,121 @@
+// ---------- FLEET ORDERS: you fly only Hale; Q commands the fleet (card space-game-q-fleet-orders; Troy, 7 Dec 2026: "the cruiser is becoming less the vessel I want to fly, more a fighter") ----------
+// A lab / preview-lane mode (CAMP.cockpit.fleetq 1, on only in the lab, on a lane address with lab=1 or preview=1, or with fqShip 1; the shipped game and every node suite keep the old Q list). The Q list has FOUR orders:
+//   1  Fly to the goal          the cruiser's autopilot to the objective (the old row, unchanged); the pilots guard the cruiser
+//   2  With me                  the cruiser follows Hale; the pilots guard Hale, and attack the target he has picked
+//   3  Defend the cruiser       the pilots guard the cruiser, and HALE FLIES HOME to it on autopilot (any flight key takes the stick back)
+//   4  Dock                     every pilot is recalled and Hale flies home and docks; docked, the cruiser's shield and hull, Hale's hull and his pulses refill by themselves; a spot picked on the map
+//                               sends the cruiser there in a burn; any flight key launches Hale at once. (The old Repair hull, Emergency shields and Dock at the outpost orders are gone while this is on.)
+//   The cruiser is never hand-flown: the arrows do nothing for it (it is always on autopilot); it takes CAMP.cockpit.fqTough of every hit (very hard to kill, not unkillable) and the screen says CRUISER UNDER ATTACK.
+//   Hale moves on his own ONLY for orders 3 and 4; a key of the stick (turn, thrust, brake, boost, fire) gives it back at once.
+//   campFleetQOn(C)             is the mode on for this battle
+//   campFleetQRows()            the four rows of the Q list (the lab's address swaps them into CAMP_PANELS at load)
+//   campFleetQDo(C, mode, how, dry)   one order: { ok, say }
+//   campFleetQBefore(C, dt)     once a tick before the autopilot: the cruiser's hand-flying is switched off, a key while docked launches Hale
+//   campFleetQStep(C, dt)       once a tick before the cockpit: the orders' upkeep, Hale's way home, the dock's refill, the warning
+//   campFleetQHurt(C, dmg)      the damage the cruiser takes (campHurt asks)
+//   campFleetQBlocks(C, name)   the old orders that are gone while it is on (repair, emergency, dock)
+const CAMPFLEETQ = { modes: ['go', 'with', 'defend', 'dock'], keys: ['turn', 'thrust', 'brake', 'boost', 'fire', 'strafe', 'reverse'], gone: ['repair', 'emergency', 'dock'] };
+const campFqNum = (k, d) => { const v = typeof CAMP === 'object' && CAMP && CAMP.cockpit ? +CAMP.cockpit[k] : NaN; return Number.isFinite(v) ? v : d; };
+const campFleetQAddr = () => { try { return typeof location === 'object' && !!location && /[?&](lab|preview)=1/.test(String(location.search || '')); } catch (e) { return false; } };
+const campFleetQOn = C => !!C && campFqNum('fleetq', 0) >= 1 && !!C.carrier && (!!C.lab || campFqNum('fqShip', 0) >= 1 || campFleetQAddr());
+const campFleetQState = C => C.fq || (C.fq = { mode: 'go', home: '', wrote: '', docked: false, since: 0, warnAt: -1e9, hp: null, sh: null, nextOrders: 0 });
+const campFleetQRows = () => [
+  { id: 'fq1', fq: 'go', label: 'Fly to the goal', help: 'The cruiser flies to the objective; the pilots guard it' },
+  { id: 'fq2', fq: 'with', label: 'With me', help: 'The cruiser follows Hale; the pilots guard Hale and attack his target' },
+  { id: 'fq3', fq: 'defend', label: 'Defend the cruiser', help: 'The pilots guard the cruiser and Hale flies home to it' },
+  { id: 'fq4', fq: 'dock', label: 'Dock', help: 'Everyone comes home and docks: shields, hull and pulses refill' }
+];
+const campFleetQBlocks = (C, name) => campFleetQOn(C) && CAMPFLEETQ.gone.indexOf(name) >= 0;
+const campFleetQHale = C => (typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null);
+const campFleetQPilots = C => C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && !u.cockpit);
+const campFleetQSetOrders = (C, order) => { campFleetQPilots(C).forEach(u => { const o = typeof order === 'function' ? order(u) : order; if (JSON.stringify(u.order || null) !== JSON.stringify(o)) { u.order = o; u.move = null; } }); };
+
+// Hale's way home: the stick is written for him, and ends when a key of the stick is pressed; true while it flies
+function campFleetQHome(C, dt) {
+  const S = C.fq, f = campFleetQHale(C); if (!S.home || !f) return false;
+  const I = C.cockpit.input, now = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0));
+  if (S.wrote !== '' && now !== S.wrote && CAMPFLEETQKEYS(I)) { S.home = ''; S.wrote = ''; C.events.push({ type: 'fqhome', stage: 'end' }); return false; } // a key: the stick is his again
+  if (S.wrote === '' && CAMPFLEETQKEYS(I)) { S.home = ''; return false; }
+  const c = C.carrier, d = campDist(f, c), stop = S.home === 'dock' ? CAMP.bay.dockAt : (+CAMP.nav.stopFriend || 120) + (c.r || 0) + (f.r || 0) + 60;
+  if (S.home === 'dock' && d < CAMP.bay.dockAt) return campFleetQDocked(C, f);
+  const rx = f.vx - (c.vx || 0), ry = f.vy - (c.vy || 0), v = Math.hypot(rx, ry); // his speed relative to the cruiser
+  if (d <= stop && v < 40 && S.home === 'defend') { S.home = ''; S.wrote = ''; return false; } // there: the stick is his again
+  const want = Math.atan2(c.y - f.y, c.x - f.x), err = campAimWrap(want - f.rot), room = Math.max(0, d - stop), vWant = Math.min(900, 0.9 * room); // the speed to have left: less and less as the room goes
+  I.fire = false; I.strafe = 0; I.reverse = false;
+  if (v > vWant + 30 || (room <= 0 && v > 20)) { I.thrust = 0; I.brake = true; I.boost = false; I.turn = 0; } // too fast for the room: brake
+  else { I.brake = false; I.turn = Math.max(-1, Math.min(1, err * 3)); I.thrust = Math.abs(err) < 0.7 && room > 0 ? 1 : 0; I.boost = d > 1800 && Math.abs(err) < 0.3 && v < 500; }
+  S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0)); return true;
+}
+function CAMPFLEETQKEYS(I) { return CAMPFLEETQ.keys.some(k => !!I[k]); }
+
+// docking: Hale goes into the bay (the stick goes back to the cruiser, which stays on autopilot), everything refills while he is aboard
+function campFleetQDocked(C, f) {
+  const S = C.fq; S.docked = true; S.since = C.t; S.home = ''; S.wrote = '';
+  if (typeof campCockpitGive === 'function') campCockpitGive(C, 'hand');
+  f.hp = 0; f.docked = true; f.run = null; f.cockpit = false; C.bay.fighters++; C.events.push({ type: 'dock', id: f.id }); C.events.push({ type: 'fqdock', stage: 'in' });
+  S.haleKind = f.kind; S.haleSquad = f.squad || ''; S.haleId = f.id; S.haleOrder = null;
+  return true;
+}
+function campFleetQLaunch(C) { // any key of the stick while docked: Hale is out at once (no queue, no delay), whole, with the stick
+  const S = C.fq; S.docked = false; C.nextLaunch = 0;
+  const k = S.haleKind || 'fighter'; let u = S.haleId && C.by && C.by[S.haleId] && C.by[S.haleId].docked ? C.by[S.haleId] : null;
+  const before = new Set(C.ships.map(x => x.id));
+  const o = typeof campLaunch === 'function' ? campLaunch(C, u ? u.kind : k, { type: 'guard', at: { kind: 'carrier' } }, S.haleSquad || undefined) : null;
+  if (!o) return false; if (u) { C.ships = C.ships.filter(x => x !== u); delete C.by[u.id]; } if (C.bay.fighters > 0) C.bay.fighters--;
+  if (typeof campCockpitTake === 'function') campCockpitTake(C, o.id);
+  C.events.push({ type: 'fqdock', stage: 'out' }); return true;
+}
+function campFleetQRefill(C, dt) { // docked: the cruiser's shield and hull, and Hale's pulses, fill by themselves in fqRefill seconds
+  const c = C.carrier, secs = Math.max(0.5, campFqNum('fqRefill', 4)), k = Math.min(1, dt / secs);
+  if (c.hp < c.maxHp) c.hp = Math.min(c.maxHp, c.hp + c.maxHp * k);
+  const mx = typeof campShieldMax === 'function' ? campShieldMax(C) : C.shield; if (C.shield < mx) C.shield = Math.min(mx, C.shield + mx * k);
+  if (typeof campZvRefill === 'function' && C.cockpit == null && C.fq.pulse !== C.t) { C.fq.pulse = C.t; if (C.cockpit) campZvRefill(C); }
+}
+
+function campFleetQDo(C, mode, how, dry) {
+  if (!C || C.result) return campNo('over'); if (CAMPFLEETQ.modes.indexOf(mode) < 0) return campNo('what');
+  const S = campFleetQState(C), f = campFleetQHale(C), bay = !!S.docked;
+  if (mode === 'go') {
+    const r = campNavCheck(C, 'the objective'); if (!r.ok || !r.row) return r; if (dry) return { ok: true, say: '' };
+    const auto = campNavAuto(C, Math.hypot(r.row.x - C.carrier.x, r.row.y - C.carrier.y)), g = campNavFly(C, r.row, !!r.fast || auto, how || 'key'); if (!g.ok) return g;
+    if (C.nav) C.nav.auto = auto; S.mode = 'go'; S.home = ''; S.wrote = ''; return { ok: true, say: auto ? uiText('camp.nav.gofast', { name: r.row.name }) : g.say || r.say };
+  }
+  if (dry) return { ok: true, say: '' };
+  if (mode === 'with') { S.mode = 'with'; S.home = ''; S.wrote = ''; S.nextOrders = 0; if (f) campCockpitCome(C, how || 'key'); return { ok: true, say: 'With me: the fleet follows Hale' }; }
+  if (mode === 'defend') { S.mode = 'defend'; C.nav = null; campFleetQSetOrders(C, { type: 'guard', at: { kind: 'carrier' } }); S.home = f ? 'defend' : ''; S.wrote = ''; return { ok: true, say: 'Defend the cruiser: Hale is flying home' }; }
+  if (mode === 'dock') {
+    S.mode = 'dock'; C.nav = null; campFleetQSetOrders(C, { type: 'recall' }); S.home = f ? 'dock' : ''; S.wrote = '';
+    if (!f && !bay) return { ok: true, say: 'Dock: the pilots are coming home' }; return { ok: true, say: 'Dock: everyone is coming home' };
+  }
+  return campNo('what');
+}
+
+function campFleetQBefore(C, dt) {
+  if (!campFleetQOn(C)) return; const S = campFleetQState(C), I = C.input;
+  if (S.docked && !C.cockpit) { if (CAMPFLEETQKEYS(I) || (I.fire)) { campFleetQLaunch(C); } } // a key of the stick launches Hale: the quick way back into the action
+  CAMPFLEETQ.keys.forEach(k => { if (k !== 'fire' && (typeof I[k] === 'number' || typeof I[k] === 'boolean')) I[k] = typeof I[k] === 'boolean' ? false : 0; }); // the cruiser is never hand-flown: the autopilot (campNavDrive, next) is the only thing that writes its stick
+}
+function campFleetQStep(C, dt) {
+  if (!campFleetQOn(C)) return; const S = campFleetQState(C), f = campFleetQHale(C), c = C.carrier;
+  if (S.mode === 'with' && C.t >= S.nextOrders) { // the fleet keeps with Hale: the pilots guard him, or go for the target he has picked
+    S.nextOrders = C.t + 600; const t = f && C.tgt && C.by[C.tgt] && C.by[C.tgt].team === 'alien' && C.by[C.tgt].hp > 0 ? C.by[C.tgt] : null;
+    campFleetQSetOrders(C, t ? { type: 'attack', target: t.id } : f ? { type: 'guard', at: { kind: 'ship', id: f.id } } : { type: 'guard', at: { kind: 'carrier' } });
+    if (f && !(C.nav && C.nav.on) && campDist(f, c) > 700) campCockpitCome(C, 'key');
+  }
+  if (S.mode === 'dock' && C.t >= S.nextOrders) { S.nextOrders = C.t + 600; campFleetQSetOrders(C, { type: 'recall' }); }
+  campFleetQHome(C, dt);
+  if (S.docked) { campFleetQRefill(C, dt); if (C.nav && C.nav.on && !C.nav.fast && typeof campNavBurn === 'function') { C.nav.fast = true; C.nav.burn = campNavBurn(Math.hypot(C.nav.x - c.x, C.nav.y - c.y), true); } } // docked, a spot picked on the map is flown in a burn
+}
+function campFleetQHurt(C, dmg) { // what the cruiser takes of a hit: a fraction (fqTough); the screen says CRUISER UNDER ATTACK at the first hit and again every five seconds it goes on
+  if (!campFleetQOn(C)) return dmg; const S = campFleetQState(C);
+  if (dmg > 0 && C.t - S.warnAt > 5000) { S.warnAt = C.t; C.events.push({ type: 'fqwarn' }); }
+  return dmg * Math.max(0.02, Math.min(1, campFqNum('fqTough', 0.25)));
+}
+
+// the lab / lane address swaps the Q list's rows for the four (the node suites have no address, so they keep the old list)
+(function campFleetQInstall() {
+  try {
+    if (!campFleetQAddr() || typeof CAMP_PANELS !== 'object' || !CAMP_PANELS || !Array.isArray(CAMP_PANELS.panels)) return;
+    const p = CAMP_PANELS.panels.find(x => x.id === 'cruiser'); if (p) p.rows = campFleetQRows();
+  } catch (e) { /* the old list stays */ }
+})();

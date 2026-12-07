@@ -381,7 +381,7 @@ const CAMP = {
     leadSize: 1.5,                         // card space-game-bigger-lead-circle (Troy, 5 Dec 2026: "make the circle target lead bigger so its easier to hit the enemy"): times the lead circle's drawn radius AND the angle the nose may be off the lead point and still light it (aimOn); 1 is the old size; N panel row Lead circle size
     boltSteer: 140,                        // card space-game-aim-assist-stronger (Troy, 5 Dec 2026: still too hard to hit): degrees a second his bolts may turn toward where the selected target will be (src/campaimassist.js); 0 is off. N row Aim help strength
     boltCone: 35,                          // degrees: a bolt steers only while its heading is within this of the intercept bearing. N row Aim help cone
-    lockMode: 0, zvolley: 1, zvShip: 0, zvCap: 10, zvTrickle: 4, zvHeavyCost: 4, zvHeavyDmg: 4, zvDmg: 3, zvSpeed: 1.3, faceTarget: 1, lockTime: 0.2, lockMax: 6, lockCone: 40, lockRange: 900, lockDmg: 3, lockHome: 360, lockGap: 0.07, lockCool: 1.2, lockSlow: 0.35, lockSlowTime: 0.3, // card space-game-night-lockon: lockMode 0 Manual / 1 Lock-on volley (src/camplockon.js); the rest are its N rows
+    lockMode: 0, zvolley: 1, zvShip: 0, zvCap: 10, zvTrickle: 4, zvHeavyCost: 4, zvHeavyDmg: 4, zvDmg: 3, zvSpeed: 1.3, faceTarget: 1, fleetq: 1, fqShip: 0, fqTough: 0.25, fqRefill: 4, lockTime: 0.2, lockMax: 6, lockCone: 40, lockRange: 900, lockDmg: 3, lockHome: 360, lockGap: 0.07, lockCool: 1.2, lockSlow: 0.35, lockSlowTime: 0.3, // card space-game-night-lockon: lockMode 0 Manual / 1 Lock-on volley (src/camplockon.js); the rest are its N rows
     forgive: 0.6,                          // times the selected enemy's radius added to the radius his bolts hit at (0: off). N row Hit forgiveness
     aimOn: 4,                              // degrees: the lead marker is lit (bright) when the nose is within this of the lead point and the hostile is in the guns' reach
     aimMark: 30,                           // degrees: with the cone 0 the lead marker still shows the hostile it would track at this angle, so a player who aims himself has the lead point to aim at; no shot is sent anywhere
@@ -1203,6 +1203,7 @@ function campHurt(C, u, dmg, byId, ang) {
   if (u.kind === 'tender') return campTenderHurt(C, u, dmg); // it never dies (src/campsupply.js)
   if (u.cord === 'tuck' && typeof campConvoyCover === 'function') { const c = campConvoyCover(C, u); if (c) u = c; } // a ship tucked in under the cruiser's shield: the hit is the cruiser's (src/campconvoy.js)
   if (u.kind === 'carrier') {
+    if (typeof campFleetQHurt === 'function') dmg = campFleetQHurt(C, dmg); // fleet orders (lab): the cruiser takes a fraction of every hit
     if (campHas(C, 'shield')) dmg *= CAMP.tech.shield.taken; if (C.god) dmg = 0;
     if (C.shield > 0 && dmg > 0) { const take = Math.min(C.shield, dmg); C.shield -= take; dmg -= take; C.shieldHitAt = C.t; C.events.push({ type: 'shieldhit', x: u.x, y: u.y, a: ang !== undefined ? ang : campHitAngle(C, u, byId) }); } // the shield first
   }
@@ -1265,6 +1266,7 @@ function campOrder(C, name, arg, how) { return campDo(C, name, arg, false, how);
 function campCheck(C, name, arg) { return campDo(C, name, arg, true); }
 function campDo(C, name, arg, dry, how) {
   if (!C || C.result) return campNo('over');
+  if (typeof campFleetQBlocks === 'function' && campFleetQBlocks(C, name)) return campNo('what'); // fleet orders (lab): Repair, Emergency shields and Dock are gone; Dock is order 4 of Q
   if (name === 'emergency') return campEmergency(C, dry); // the shield filled at once for ore (src/campmend.js; card space-game-keys2-cruiser: it was a power setting that lasted ten seconds)
   if (name === 'power' || name === 'balance') return campPowerDo(C, name, arg, dry); // the ship's systems (below)
   if (arg === CAMP_TGT && (name === 'attack' || name === 'missiles')) return name === 'attack' ? campTgtAttack(C, how, dry) : campTgtMissile(C, dry); // the target A D S picked (src/camptarget.js): key 2 and Enter
@@ -1379,11 +1381,13 @@ function campTick(C, dt) {
   if (C.input.fire || (C.cockpit && C.cockpit.input && C.cockpit.input.fire)) (C.keysUsed || (C.keysUsed = {})).fire = true; // Space has been held (the cruiser's turrets or the flown fighter's gun): the key row's teaching chip for it goes quiet (src/campteach.js, card space-game-chunk13-teach-space-c)
   if (C.input.boost || (C.cockpit && C.cockpit.input && C.cockpit.input.boost)) (C.keysUsed || (C.keysUsed = {})).boost = true; // Shift has been held (the cruiser's or the flown fighter's): the key row's teaching chip for it goes quiet (src/campteach.js, card space-game-b10-c7-teach-shift)
   campSchedule(C);
+  if (typeof campFleetQBefore === 'function') campFleetQBefore(C, dt); // fleet orders (lab): the cruiser is never hand-flown; a key while docked launches Hale (src/campfleetq.js)
   if (typeof campNavTick === 'function') campNavTick(C); // a burn that began by itself ends by itself when a hostile comes near (src/campnav.js)
   if (typeof campNavDrive === 'function') campNavDrive(C, dt); // the autopilot (src/campnav.js), when it is on, sets the carrier's input
   campPowerStep(C, dt); // the ship's systems: the emergency's end, the shield's cap and its mending, the low lines
   campLaserStep(C, dt); // the turrets' charge mends at the rate of the weapons' power
   campCarrier(C, dt);
+  if (typeof campFleetQStep === 'function') campFleetQStep(C, dt); // fleet orders (lab): the four Q orders' upkeep, Hale's way home, the dock's refill, the warning (src/campfleetq.js)
   if (typeof campCockpitStep === 'function') campCockpitStep(C, dt); // the fighter the player has taken, if one (src/campcockpit.js)
   campLaunch(C);
   campRepairTick(C); // the fighters mended in the bay are whole again (src/camprepair.js)
