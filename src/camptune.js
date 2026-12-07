@@ -64,6 +64,8 @@ const CAMP_TUNE = {
     { id: 'buildstart', group: 'cockpit', root: 'CAMP', path: 'build.start', min: 0, max: 1, step: 0.05, unit: '', when: 'now' },
     { id: 'gripull', group: 'cockpit', root: 'CAMP', path: 'grip.pull', min: 0, max: 4, step: 0.1, unit: '', when: 'now' },
     { id: 'gripbleed', group: 'cockpit', root: 'CAMP', path: 'grip.bleed', min: 0, max: 2, step: 0.05, unit: '', when: 'now' },
+    { id: 'fshieldmax', group: 'cockpit', root: 'CAMP', path: 'fshield.max', min: 0, max: 60, step: 1, unit: '', when: 'now' },
+    { id: 'fshielddelay', group: 'cockpit', root: 'CAMP', path: 'fshield.delay', min: 0, max: 15, step: 0.5, unit: 's', when: 'now' },
     { id: 'enemyfly', group: 'foes', root: 'CAMP', path: 'enemyFly.on', min: 0, max: 1, step: 1, unit: '', when: 'now' },
     { id: 'piratetough', group: 'foes', root: 'CAMP', path: 'alien.pirateToughness', min: 0, max: 3, step: 0.05, unit: 'x', when: 'next' },
     { id: 'piratecount', group: 'foes', root: 'CAMP', path: 'alien.pirateCount', min: 1, max: 4, step: 0.5, unit: 'x', when: 'next' },

@@ -272,6 +272,11 @@ const CAMP = {
     time: 1.6,                             // s: UP takes this long to reach its full push (0: off)
     start: 0.2,                            // the share of the full push a tap starts at
   },
+  fshield: {                               // FIGHTER SHIELDS (Troy, 7 Dec 2026; src/campfshield.js): the wing's fighters, lab and lab or preview pages only
+    max: 15,                               // hit points the shield takes before the hull does (the fighter's hull is 36)
+    delay: 4,                              // s without a hit before it fills again
+    rate: 5,                               // hit points a second it fills at
+  },
   grip: {                                  // TURNING GRIPS THE DRIFT (Troy, 7 Dec 2026; src/campbuild.js): lab and lab or preview pages only
     pull: 1.2,                             // per second at a full turn: the share of the angle between his path and his nose that is closed
     bleed: 0.25,                           // per second at a full turn: the share of his speed that is lost
@@ -1216,6 +1221,7 @@ function campHurt(C, u, dmg, byId, ang) {
   }
   if (u.runner && !(C.cockpit && byId && byId === C.cockpit.id)) dmg = 0; // the guard that runs (campRunner) takes a hit only from the fighter the player flies: the cruiser's turrets and the pilots' guns glance off it (card space-game-b12-c6-22-runner-stake)
   if (u.rival) dmg = campRivalHurt(C, u, dmg); // a rival's shield takes the hit first, as the carrier's does; with it down every hit goes through, and harder (src/camprival.js)
+  if (typeof campFShieldHurt === 'function') dmg = campFShieldHurt(C, u, dmg); // the wing's fighters in the lab: a small shield takes it first (src/campfshield.js)
   u.hp -= dmg; u.hurtAt = C.t;
   const sh = byId && C.by ? C.by[byId] : null; // who fired, if the sim knows (the picture only: the hit's sparks are the firing side's colour, src/campmoments.js; nothing here reads it back)
   C.events.push({ type: 'hit', x: u.x, y: u.y, id: u.id, hull: dmg > 0, by: byId, side: sh ? (sh.team === 'earth' ? 'own' : 'foe') : (u.team === 'alien' ? 'own' : 'foe'), a: ang !== undefined ? ang : campHitAngle(C, u, byId) }); // hull: it got through to the hull (the carrier's shield takes the first of it); by: the shooter's id; side: 'own' or 'foe', the side that fired; a: the way the shot came from
@@ -1384,6 +1390,7 @@ function campStep(C, sec) {
 function campTick(C, dt) {
   if (C.lab && typeof campLabTick === 'function') campLabTick(C); // the Flight Lab keeps the cruiser whole and takes a fighter again (src/camplab.js)
   C.t += dt * 1000; C.dt = dt; C.laserNow.length = 0;
+  if (typeof campFShieldStep === 'function') campFShieldStep(C, dt);
   if (C.input.fire || (C.cockpit && C.cockpit.input && C.cockpit.input.fire)) (C.keysUsed || (C.keysUsed = {})).fire = true; // Space has been held (the cruiser's turrets or the flown fighter's gun): the key row's teaching chip for it goes quiet (src/campteach.js, card space-game-chunk13-teach-space-c)
   if (C.input.boost || (C.cockpit && C.cockpit.input && C.cockpit.input.boost)) (C.keysUsed || (C.keysUsed = {})).boost = true; // Shift has been held (the cruiser's or the flown fighter's): the key row's teaching chip for it goes quiet (src/campteach.js, card space-game-b10-c7-teach-shift)
   campSchedule(C);

@@ -10,3 +10,5 @@ More words of the Campaign's tuning panel (the first file, camptune.md, is at it
 | camp.ui.tune.row.buildstart | Thrust start (share) |
 | camp.ui.tune.row.gripull | Turn pull (path to nose) |
 | camp.ui.tune.row.gripbleed | Turn speed loss |
+| camp.ui.tune.row.fshieldmax | Fighter shield (hit points) |
+| camp.ui.tune.row.fshielddelay | Fighter shield recharge after (s) |
