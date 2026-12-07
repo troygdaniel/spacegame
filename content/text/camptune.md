@@ -109,7 +109,7 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.contactgunships | First contact (1.3): gunships |
 | camp.ui.tune.row.enemyhull | Enemy hull (times the mission's) |
 | camp.ui.tune.row.autocollect | Auto-collect range |
-| camp.ui.tune.row.enemytough | Enemy toughness (fighters, times 1) |
+| camp.ui.tune.row.enemytough | Alien toughness (times 1) |
 | camp.ui.tune.row.enemyagile | Enemy agility (fighters, times 1) |
 | camp.ui.tune.row.enemydamage | Enemy damage (times the mission's) |
 | camp.ui.tune.row.pace | Battle pace (1 is Normal) |
@@ -193,3 +193,12 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.baittboats | 1.1 bait wave: torpedo boats |
 | camp.ui.tune.row.baitskiffs | 1.1 bait wave: skiffs |
 | camp.ui.tune.row.pilotleash | Pilots' chase leash |
+| camp.ui.tune.row.effortbrake | Brake effort (1 as before) |
+| camp.ui.tune.row.effortsize | Brake size factor (bigger hulls) |
+| camp.ui.tune.row.effortpenalty | Turn thrust penalty |
+| camp.ui.tune.row.effortspool | Thrust spool-up (s) |
+| camp.ui.tune.row.efforton | Heavy flight (lab and lane) |
+| camp.ui.tune.row.enemyfly | Pirate flight (1 like me) |
+| camp.ui.tune.row.enemycount | Alien count (times) |
+| camp.ui.tune.row.piratecount | Pirate count (times) |
+| camp.ui.tune.row.piratetough | Pirate toughness (0 as alien) |

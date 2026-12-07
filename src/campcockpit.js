@@ -118,7 +118,7 @@ function campCockpitStep(C, dt) {
   let tin = Math.max(-1, Math.min(1, +inp.turn || 0));
   if (K.turnEase > 0) { const w = S.tw || 0; if (Math.abs(tin) >= Math.abs(w) || tin * w < 0) S.tw = tin; else S.tw = w + (tin - w) * (1 - Math.exp(-dt * 1000 / K.turnEase)); tin = S.tw; } // card space-game-look3d-smooth-bank (Troy, 28 Nov 2026: "as soon as I let go of the arrow keys it sharply goes straight"): the turn rate eases OUT over about turnEase ms after the key is released (a held key, or a turn the other way, is as quick as ever); 0 is today's stop
   u.rot += tin * K.turn * dt; // the Wren's turn: the key's whole rate the moment it is down (classic handling)
-  const th = Math.max(0, Math.min(1, +inp.thrust || 0));
+  const th = Math.max(0, Math.min(1, +inp.thrust || 0)) * (typeof campEffortThrust === 'function' ? campEffortThrust(C, u, tin, dt) : 1); // the effort of a turn-and-burn (src/campeffort.js; off in the shipped game)
   const ok = !!inp.boost && th > 0 && !B.locked && B.en > 0 && !(C.gates && C.gates.length && campQuiet(C, u)); // Shift with thrust, with energy in the store (not in a gate's ring: src/campgate.js)
   B.on = ok;
   if (ok) { B.en = Math.max(0, B.en - St.drain * dt); B.until = C.t + St.pause; if (B.en <= 0) { B.locked = true; C.events.push({ type: 'cockpit', stage: 'dry', id: u.id }); } }
@@ -129,6 +129,7 @@ function campCockpitStep(C, dt) {
   B.flare = th > 0 && B.th <= 0.02 ? 1 : Math.max(0, B.flare - dt * 3); B.th += (th - B.th) * Math.min(1, dt * 8); B.fx += ((ok ? 1 : 0) - B.fx) * Math.min(1, dt * 10); // the look's own numbers, as the cruiser's boost keeps them
   const a = K.accel * (ok ? K.boostAccel : 1) * th;
   u.vx += Math.cos(u.rot) * a * dt; u.vy += Math.sin(u.rot) * a * dt;
+  inp.brakeK = typeof campEffortBrake === 'function' ? campEffortBrake(C, u) : 1;
   const sr = typeof campStrafeStep === 'function' ? campStrafeStep(u, inp, K.accel, dt, K.speed) : { stop: false }; // A and D slide, the back arrow backs up once it has stopped him (src/campstrafe.js)
   if (S.settle && (th > 0 || inp.strafe || inp.reverse || inp.brake)) S.settle = false; // his own hand on the ship ends the settle
   const keep = sr.stop ? 1 : (S.settle ? Math.pow(K.settleKeep, dt) : inp.brake ? Math.pow(K.brakeDrag, dt) : campDriftKeep(dt)); u.vx *= keep; u.vy *= keep; if (S.settle && Math.hypot(u.vx, u.vy) < 2) { u.vx = 0; u.vy = 0; S.settle = false; } // a launched fighter he takes settles to a stop in about a second; after that it drifts only from his own thrust // (sr.stop: DOWN held, the brake's jets stop him on their own, no drag: src/campstrafe.js)
