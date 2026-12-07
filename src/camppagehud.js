@@ -502,7 +502,8 @@ function campPageHudPaint(R, M, doc) {
 function campPageHudWaveEdge(s, x, y) { // where a point of the world is seen from the middle of the page, as { edge, p } (src/campmoments.js campMomentsEdge); the page's own geometry as the pills use it: the camera's scroll and zoom over the whole page. null with no camera or at the middle
   const cam = s && s.cameras && s.cameras.main; if (!cam || typeof campMomentsEdge !== 'function') return null;
   const W_ = campPageW(), H_ = campPageH(), z = cam.zoom > 0 ? cam.zoom : 1;
-  return campMomentsEdge((x - cam.scrollX - W_ / 2) * z + W_ / 2, (y - cam.scrollY - H_ / 2) * z + H_ / 2, W_, H_);
+  const hx = typeof fillHalfX === 'function' ? fillHalfX() : 0, hy = typeof fillHalfY === 'function' ? fillHalfY() : 0;
+  return campMomentsEdge((x - cam.scrollX - hx - W_ / 2) * z + W_ / 2, (y - cam.scrollY - hy - H_ / 2) * z + H_ / 2, W_, H_);
 }
 function campPageHudWave(s, at, still) {
   const R = s && s.pageHud; if (!R || !R.root || !at || typeof R.root.ownerDocument !== 'object') return false;
@@ -553,7 +554,7 @@ function campPageHudSync(s, now) {
   const r = canvas.getBoundingClientRect(), set = campPageHudSet, cam = s.cameras && s.cameras.main, gk = r.width / campPageW(), fs = gk * W * K.em, soy = typeof fillOy === 'function' ? fillOy() : 0; // the HUD sits over the canvas, the same size; the font size is a share of 1280 game px (the canvas's width, unless the flight has taken a wider window's shape: the text does not grow with the extra view); soy: where the canvas HUD's 1280 by 720 safe area starts, game px down
   set(R.root, 'display', ''); // shown again when a card closes (set 'none' while one is up)
   set(R.root, 'left', Math.round(r.left) + 'px'); set(R.root, 'top', Math.round(r.top) + 'px'); set(R.root, 'width', Math.round(r.width) + 'px'); set(R.root, 'height', Math.round(r.height) + 'px'); set(R.root, 'fontSize', Math.round(fs * 100) / 100 + 'px');
-  const view = cam ? { x: cam.scrollX, y: cam.scrollY, zoom: cam.zoom, was: R.was || {}, pulse: s.momPulse || null, now: typeof performance !== 'undefined' ? performance.now() : 0 } : null; // was: which edge pills showed at the last look (a pill stays until its ship is well inside the screen)
+  const view = cam ? { x: cam.scrollX + (typeof fillHalfX === 'function' ? fillHalfX() : 0), y: cam.scrollY + (typeof fillHalfY === 'function' ? fillHalfY() : 0), zoom: cam.zoom, was: R.was || {}, pulse: s.momPulse || null, now: typeof performance !== 'undefined' ? performance.now() : 0 } : null; // was: which edge pills showed at the last look (a pill stays until its ship is well inside the screen)
   campPageHudPaint(R, campPageModel(C, view), document);
   const Pn = s.pn, fa = Pn && typeof campPanelFade === 'function' && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPanelFade(Pn, t) : 1, LM = Pn && fa >= 0 && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPageHudListModel(Pn, C, t) : null; // the open Q list (the fade first: a list that nothing touches closes)
   const QR = LM && LM.id === 'cruiser' && !LM.pick && CAMP.orderLine && CAMP.orderLine.row ? LM : null, LMV = QR ? null : LM, flown = !!(C.cockpit && typeof campCockpitFlown === 'function' && campCockpitFlown(C)); // the top level of the cruiser's list is a ROW beside the left panel (card space-game-orders-f2-q-row); a target sub-list is still the panel under it

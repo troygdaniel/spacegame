@@ -281,7 +281,9 @@ const CAMP = {
   },
   sharp: {                                 // A WIDER START VIEW (card space-game-sharp-wide-view; Troy, 7 Dec 2026: "zooming out by default 2 levels would be good but I dont want to lose the detail"; src/campsharp.js): lab and preview or ?lab=1 page only
     on: 1,                                 // 0 or 1: 1 = the flight starts `wide` zoom steps further out, ships still shrink with the zoom (0 = the old start view)
-    wide: 2                                // how many presses of - further out than the usual start (each is one step of 1.2)
+    wide: 2,                               // how many presses of - further out than the usual start (each is one step of 1.2)
+    hires: 1,                              // 0 or 1: 1 = the canvas is drawn at `res` times the game's size (the screen's real pixels), the picture sharp when it is zoomed out; the HUD and the menus stay where they are (src/fillwindow.js)
+    res: 2                                 // canvas px for a game px (2 on a 2x screen)
   },
   coast: {                                 // LONG HAUL'S COAST ON THE FIGHTER (card space-game-thrust-builds-speed-bar; src/handling.js classic drag 0.55): on 1 = letting go of UP, the flown fighter slows by itself (lab and preview or ?lab=1 page only); 0 = the endless drift
     on: 1,                                 // 0 or 1

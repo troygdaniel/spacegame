@@ -606,6 +606,8 @@ const UI_TEXT = {
   'camp.ui.tune.row.effortpenalty': 'Turn thrust penalty',
   'camp.ui.tune.row.effortspool': 'Thrust spool-up (s)',
   'camp.ui.tune.row.sharpon': 'Wider start view (lab and lane)',
+  'camp.ui.tune.row.sharphires': 'Sharp 2x drawing (lab and lane)',
+  'camp.ui.tune.row.sharpres': 'Drawing sharpness (times)',
   'camp.ui.tune.row.sharpwide': 'Wider start (steps out)',
   'camp.ui.tune.row.coastkeep': 'Coast: speed kept per second',
   'camp.ui.tune.row.coaston': 'Long Haul coast (lab and lane)',
