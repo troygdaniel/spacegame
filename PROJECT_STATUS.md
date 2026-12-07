@@ -1,5 +1,7 @@
 # Project status
 
+**An AI helper (ChatGPT) reading this? Read [`docs/FOR-CHATGPT.md`](docs/FOR-CHATGPT.md) first: one page of what is true, what is decided and how to send an idea.**
+
 **Updated: 5 Dec 2026. This file describes `main` as of the landing that last changed it: `git log -1 -- PROJECT_STATUS.md` names that commit (no hash is written here, because it is stale at the next landing).** It is the first thing to read after the README, and it says what the game is doing *now*. Whoever lands a change that alters what a player sees or does updates it in the same hand-in (rule in `CLAUDE.md`). If this file and the code disagree, the code is right and this file is stale: say so in an issue. The Campaign's controls today: `Q` who, `W` the order, `]` `[` `\` the target, `S` the one list (the cruiser list, a row for each digit), `Tab` the map, `H` every key; the fleet, ship, power, autopilot and all-squads lists are deleted (card `space-game-delete-off-lists`; the git tag `lists-before-delete` is `main` as they stood). The bullets below are cards in the order they landed; one marked superseded was replaced by a later one.
 
 ## In one minute
