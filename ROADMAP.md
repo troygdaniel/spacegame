@@ -2,7 +2,7 @@
 
 **Updated: 21 Nov 2026.** What comes next, what is parked, and what is out. For where things stand *now* read `PROJECT_STATUS.md`; for how it is built, `ARCHITECTURE.md`. Only Troy (the owner) moves something from one list to another.
 
-**The rule of the moment: feature freeze** (since 20 Nov 2026). No new features; bug fixes and the fleet-command batch only. New ideas land on the bench below and wait. The identity the work protects: *a Homeworld-style commander game with X-Wing's scripted mission structure, and the Earth and colony story.*
+**The rule of the moment: the feature freeze is lifted** (29 Nov 2026): the game is built for fun, with no 1.0 date. New work is what the owner approves; new ideas land on the bench below and wait for that approval. The identity the work protects: *a Homeworld-style commander game with X-Wing's scripted mission structure, and the Earth and colony story.*
 
 ## Now (near term, in this order)
 
@@ -40,7 +40,7 @@ Each says when to raise it. None starts without Troy's yes.
 
 ## Out (deliberately, today)
 
-- New features while the freeze holds (the bench above is where ideas go).
+- New features nobody has approved (the bench above is where ideas go).
 - Changes to Long Haul. It is finished; the Campaign shares its engine and must not break it.
 - A hosted deploy, accounts, multiplayer, or any network call in the game. The game runs from a folder or `node tools/serve.mjs` on one computer.
 - Image or sound files, new libraries, or a build step. Everything is drawn and synthesized in code.

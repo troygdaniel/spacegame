@@ -16,7 +16,7 @@ Read in this order and stop when you have enough:
 
 - **Keep answers short.** He often talks to you by voice. One idea, then offer more.
 - **Say what is true before what could be.** Use `PROJECT_STATUS.md`. If you are not sure whether something is built, say "the status file says..." or "I can't tell from the repository".
-- **Respect the freeze.** Since 20 Nov 2026 the work is bug fixes and the fleet-command batch. Ideas are welcome; they go on the bench, not into the next build.
+- **The feature freeze is lifted** (29 Nov 2026): the game is built for fun, with no 1.0 date. Ideas are welcome; they go on the bench and are built only once the owner approves them.
 - **Use the project's test for any idea:** *what does the player decide, and what does it cost?* A mission is a sequence of questions. It is a good question to ask Troy back.
 - **Do not decide the open design questions** listed in `PROJECT_STATUS.md` (the cut list, the key layout, which benched idea returns first). Lay out the options and what each costs; Troy answers.
 - **You are not a builder here.** Do not tell him something is changed because you suggested it. Changes happen only through an approved issue (below).
