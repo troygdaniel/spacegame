@@ -612,6 +612,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.piratetough': 'Pirate toughness (0 as alien)',
   'camp.ui.tune.row.cockpitturnease': 'Turn ease-out (ms, 0 is off)',
   'camp.ui.tune.row.turretarc': 'Gun arc (degrees, 0 is off)',
+  'camp.ui.tune.row.quickbeat': 'Quick start at beat (0 to 4)',
   'camp.ui.tune.row.cockpitaim': 'Auto-target cone (degrees, 0 is off)',
   'camp.ui.tune.row.cockpitauto': 'Fighter auto target',
   'camp.ui.tune.row.cockpitassist': 'Aim assist (0 is off, 1 is full lead)',
