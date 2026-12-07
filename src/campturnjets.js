@@ -34,7 +34,7 @@ function campTurnJetsSync(scene) {
   const V = scene.hud.jets, g = V.g; g.clear();
   if (!campTurnJetsOn() || scene.mode !== 'play' || scene.mp) { V.m = {}; return; }
   const z = cam.zoom > 0 ? cam.zoom : 1, size = campTurnJetsSize(), dt = scene.game && scene.game.loop ? Math.min(250, scene.game.loop.delta) : 16.7;
-  const list = [C.carrier].concat((C.ships || []).filter(u => u.team === 'earth' && u.kind === 'fighter')).filter(u => u && u.hp > 0 && !u.docked && !u.gone), seen = {};
+  const list = [C.carrier].concat((C.ships || []).filter(u => (u.team === 'earth' && u.kind === 'fighter') || (typeof campEnemyFlies === 'function' && campEnemyFlies(u)))).filter(u => u && u.hp > 0 && !u.docked && !u.gone), seen = {};
   list.forEach(u => {
     const m = V.m[u.id] || (V.m[u.id] = { prev: null, rate: 0 }); m.rate = campTurnJetsRate(m.prev, u.rot || 0, dt, m.rate); m.prev = u.rot || 0; seen[u.id] = 1;
     const kind = u.kind || (u === C.carrier ? 'carrier' : ''), hull = typeof campZoomHull === 'function' && kind ? campZoomHull(kind, 0) : 0, L0 = hull > 0 ? hull * (typeof campZoomShipScale === 'function' ? campZoomShipScale(z, hull) : 1) : 2 * (u.r || 14);
