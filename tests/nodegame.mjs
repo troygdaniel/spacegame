@@ -73,7 +73,7 @@ export function nodeGame({ root = ROOT, replace = {}, boot = true, store = new M
     try { vm.runInContext(text, ctx, { filename: f }); } catch (e) { throw new Error('nodeGame: ' + f + ' did not load: ' + String(e && e.message).split('\n')[0]); }
   }
   if (typeof run('ContentLib') !== 'object') throw new Error('nodeGame: src/content.js did not put ContentLib in place, so no content would be applied');
-  run("if (typeof CAMP === 'object' && CAMP && CAMP.cockpit) CAMP.cockpit.lockMode = 0, CAMP.cockpit.turretArc = 0"); // the night fighter modes (src/camplockon.js, src/campautofight.js) may ship on in a lane: the suites test the plain gun unless they set the mode
+  run("if (typeof CAMP === 'object' && CAMP && CAMP.cockpit) CAMP.cockpit.lockMode = 0, CAMP.cockpit.turretArc = 0, CAMP.cockpit.faceTarget = 0"); // the night fighter modes (src/camplockon.js, src/campautofight.js) may ship on in a lane: the suites test the plain gun unless they set the mode
   if (pagehud !== 'table') run("if (typeof CAMP === 'object' && CAMP && CAMP.flags) CAMP.flags.pagehud = false");
   if (shiplook !== 'table') run("if (typeof CAMP === 'object' && CAMP && CAMP.flags) CAMP.flags.shiplook = false");
   if (worldlook !== 'table') run("if (typeof CAMP === 'object' && CAMP && CAMP.flags) CAMP.flags.worldlook = false"); // the new world look (card space-game-world-w1-backdrop): ON in the table; a node test that has no word of it asks about today's world, which is still in the code (the node twin of ?worldlook=0); a test of the look sets the flag itself or asks for nodeGame({ worldlook: 'table' })
