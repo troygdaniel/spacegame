@@ -1,5 +1,7 @@
 # Spacegame (working title: Long Haul)
 
+**An AI helper (ChatGPT) reading this? Start with [`docs/FOR-CHATGPT.md`](docs/FOR-CHATGPT.md): one page, what is true, what is decided, how to send an idea.**
+
 A browser 2D top-down space game with two modes on one title screen, in plain JavaScript on Phaser 3. **No build step, no network, no image or sound files**: every ship, station and planet is drawn in code and every sound is synthesized.
 
 - **The Campaign** is where the work is now: a **Homeworld-style commander game** with **X-Wing's scripted missions**. You fly Earth's cruiser, a big slow carrier, and direct its small ships. Three levels, nine missions, a story about an alien outpost.
