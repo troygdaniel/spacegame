@@ -259,6 +259,20 @@ const CAMP = {
     loss: 0.01,                            // the share of its speed any ship loses each second with no thrust and no brake (was 0.45 for the cruiser and the flown fighter, 0.5 for the aliens, 0.38 for a dogfighter); the N panel's row 'Drift drag' (0.01: half the speed in about a minute; 0.45 is as it was)
     top: 1                                 // times every ship's top speed (the cruiser's, the flown fighter's, the AI's): 1 is today's, the cap thrust cannot build past; the N panel's row 'Top speed'
   },
+  effort: {                                // BRAKING AND TURN-AND-BURN TAKE EFFORT (card space-game-heavier-brake-and-turn-effort; src/campeffort.js): on 1 is the lab and a preview or ?lab=1 page only, 2 every battle (the bots' measure)
+    on: 1,
+    brake: 0.5,                            // the DOWN brake's jets, times this (0.5: a full-speed stop in 1.5 s)
+    size: 0.5,                             // bigger hulls brake even weaker: divided by 1 + this * (weight - 1)
+    penalty: 0.4,                          // the engine gives up to this share less while the nose is far from the way he goes, or he turns hard
+    spool: 0.3,                            // s: the engine's return to full push after a hard turn
+    minSpeed: 40,
+    weight: { fighter: 1, escort: 1.6, cruiser: 2.6 },
+  },
+  enemyFly: {                              // ENEMY FLIGHT (night card space-game-enemies-fly-like-me; src/campenemyfly.js): the pirates fly like the player; ON only on a lab or preview page (set there)
+    on: 0,
+    side: 0.12,
+    snap: 1.2,
+  },
   slide: {                                 // A and D slide the cruiser and the fighter he flies sideways; the back arrow brakes and then backs up (card space-game-strafe-and-reverse; Troy, 4 Dec 2026; src/campstrafe.js). Campaign only; the AI's ships never do
     side: 0.6,                             // the sideways thrust, as a share of the forward thrust; the N panel's row 'Strafe thrust' (0: A and D do nothing)
     brake: 1,                              // THE BRAKE (card space-game-down-arrow-brake; Troy, 4 Dec 2026): DOWN held fires the jets that oppose the drift, any way, until the ship stops and holds; 1 is a full-speed stop in brakeTime; the N panel's row 'Brake strength' (0: DOWN is the plain drag brake, as before)
@@ -561,6 +575,10 @@ const CAMP = {
     }
   },
   alien: {
+    count: 1,                              // times the aliens' fighters a wave brings (src/campenemyfly.js; 2 on a lab or preview page)
+    pirateCount: 1,                        // the same for the pirates
+    pirateToughness: 0,                    // the pirates' hull times; 0 is the same as the alien row (1.25 on a lab or preview page)
+    countCap: 6,                           // at most this many more of one kind than main
     hpScale: 1.5,                          // times the hit points of EVERY hostile (pirates, aliens, towers, the mothership, boats; src/enemies.js: raider 20, drone 30, gunship 80); a level or a mission row may bring its own `hpScale` and `dmgScale`, which multiply these (card space-game-wrapup-difficulty). 1.5 since card space-game-enemies-too-easy (Troy, 28 Nov 2026: enemies die too easy, with the auto-target he keeps): the N panel's `enemyhull` row. 2 broke the bots' wins (1.1 to 50-75, 2.2 plain to 33-75); 1.5 adds 10 to 20 seconds to a win and half as much again of the cruiser's damage, see docs/CAMPAIGN-TUNING.md
     toughness: 1.25,                       // times the hull of the hostile FIGHTERS (CAMP.alien.foeKinds: the raider, drone, skiff and cutter), on top of hpScale (card space-game-enemies-tougher-nimbler; Troy, 5 Dec 2026: "a little harder to kill"); 1: as before. The N panel's row Enemy toughness (next battle)
     agility: 1.2,                          // times how fast those same fighters turn and how much of their push goes sideways (their strafe, CAMP.dog.side), on top of the pace (card space-game-enemies-tougher-nimbler: "a little more manoeuvrable"); 1: as before. The N panel's row Enemy agility (next battle)
