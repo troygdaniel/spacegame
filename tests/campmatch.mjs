@@ -10,7 +10,8 @@ const g = nodeGame();
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 
 console.log('A. the table and the rows');
-check('CAMP.cockpit: matchRate 1.5, matchAngle 70, matchMin 25; the flag matchspeed is on', J('[CAMP.cockpit.matchRate, CAMP.cockpit.matchAngle, CAMP.cockpit.matchMin, CAMP.flags.matchspeed]').join() === '1.5,70,25,true');
+check('CAMP.cockpit: matchRate 1.5, matchAngle 70, matchMin 25; the flag matchspeed is OFF (Troy 6 Dec: it confused him; the row stays)', J('[CAMP.cockpit.matchRate, CAMP.cockpit.matchAngle, CAMP.cockpit.matchMin, CAMP.flags.matchspeed]').join() === '1.5,70,25,false');
+g.run('CAMP.flags.matchspeed = true;'); // the rest of the suite flies with it on
 check('the N panel has the switch, the strength and the angle rows, with words', J("['matchspeed', 'matchrate', 'matchangle'].every(id => CAMP_TUNE.rows.some(r => r.id === id && r.group === 'cockpit') && uiText('camp.ui.tune.row.' + id).indexOf('camp.ui.tune.row.') !== 0)") === true);
 
 console.log('B. the match');
