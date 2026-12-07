@@ -156,10 +156,11 @@ function look3dSync(scene, u, sp, F) {
     look3dStep(st, { rot: u.rot, turnMax: u.turn, speed, vmax: u.vmax, push: fly ? (fly.thrust > 0 ? 1 : 0) : null, steer: fly ? fly.turn : null, boost: fly ? !!fly.boost : speed > (u.vmax || 1) * 1.02 }, dt);
     st.at = now;
   }
-  let alt = 1; const o = { t: C.t, head: u.rot };
+  let alt = 1; const bp = scene.bayPlay, o = { t: bp ? bp.t * 1000 : C.t, head: u.rot }; // (the launch and the docking from the stern, src/rearbaydraw.js: its own clock for the lights and flames, and the height of each fighter as it climbs out or comes down)
   if (kind === 'fighter') {
     const c = C.carrier, recall = !!((u.order && u.order.type === 'recall') || u.repair);
     alt = look3dAlt({ age: st.born === null ? null : C.t - st.born, dist: c ? Math.hypot(u.x - c.x, u.y - c.y) : null, dock: CAMP.bay.dockAt, recall });
+    if (bp && bp.alt && bp.alt[u.id] !== undefined) alt = bp.alt[u.id];
     o.sh = look3dShadow(u.rot, alt, z.L, false); st.last = { x: u.x, y: u.y, rot: u.rot, kind: 'fighter' }; // (where it was last seen: the sim drops a docked ship before the scene hears of it)
   } else {
     const n = Math.max(0, Math.min(3, (C.bay ? C.bay.fighters | 0 : 0) + (C.launchQ ? C.launchQ.length : 0) + (C.repairs ? C.repairs.length : 0) - (S.ghosts ? S.ghosts.length : 0))); // (the ones still queued to leave are on their berths; a fighter still landing is not yet on its)

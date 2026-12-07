@@ -65,7 +65,7 @@ function walkNew(event, ctx) {
 const walkCur = w => (w && !w.done && w.i >= 0 && w.i < w.steps.length ? WALKIN.scenes[w.steps[w.i]] || null : null);
 const walkId = w => (w && !w.done && w.i >= 0 && w.i < w.steps.length ? w.steps[w.i] : '');
 // the data the Campaign scene is started with when the walk is over
-const walkTarget = w => ({ level: w.ctx.level, mission: w.ctx.mission, techs: Array.isArray(w.ctx.techs) ? w.ctx.techs.slice() : [], via: 'retry', replay: w.ctx.replay === true, walkin: true }); // walkin: true tells the Campaign scene the walk brought it here (no story card, no mission card)
+const walkTarget = w => Object.assign({ level: w.ctx.level, mission: w.ctx.mission, techs: Array.isArray(w.ctx.techs) ? w.ctx.techs.slice() : [], via: 'retry', replay: w.ctx.replay === true, walkin: true }, w.ctx.bay ? { bay: w.ctx.bay } : {}); // walkin: true tells the Campaign scene the walk brought it here (no story card, no mission card)
 function walkLeave(w, h) { const s = walkCur(w); if (s && typeof s.leave === 'function') { try { s.leave(w, h); } catch (e) { w.log.push('leave ' + walkId(w) + ' threw: ' + String(e && e.message || e).slice(0, 80)); } } }
 // go on to the next scene that is there (a scene that is not registered, or that throws as it starts, is passed over); at the end the walk is done and has its target
 function walkNext(w, h) {
@@ -114,5 +114,6 @@ function walkCtxFor(P) {
 // start the walk from a scene of the game (the title's Campaign door, the won card's way home): the scene fades out and the WalkIn scene starts
 function walkGo(scene, event, ctx) {
   const c = ctx || walkCtxFor(typeof campProgressLoad === 'function' ? campProgressLoad() : null);
+  if (event === 'won' && !c.noLanding && scene && scene.camp && typeof rbayStart === 'function') { if (typeof scene.hideCard === 'function') scene.hideCard(); if (rbayStart(scene, 'dock', () => walkGo(scene, 'won', Object.assign({}, c, { noLanding: true })))) return; } // the landing step is played by the flight's own scene (card space-game-rear-dock-topdown, src/rearbaydraw.js): the pilots dock at the cruiser's stern, then the walk goes on at the ready room
   go(scene, 'WalkIn', { event, ctx: c });
 }
