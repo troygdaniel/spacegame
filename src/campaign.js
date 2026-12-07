@@ -268,7 +268,7 @@ const CAMP = {
     minSpeed: 40,                          // px/s: under it the nose's angle to the drift counts for nothing
     weight: { fighter: 1, escort: 1.6, cruiser: 2.6 }, // how heavy a hull brakes, by kind
   },
-  build: {                                 // THRUST BUILDS WHILE UP IS HELD (card space-game-thrust-builds-speed-bar; src/campbuild.js): lab and lab or preview pages only
+  thrustBuild: {                                 // THRUST BUILDS WHILE UP IS HELD (card space-game-thrust-builds-speed-bar; src/campbuild.js): lab and lab or preview pages only
     time: 1.6,                             // s: UP takes this long to reach its full push (0: off)
     start: 0.2,                            // the share of the full push a tap starts at
   },
