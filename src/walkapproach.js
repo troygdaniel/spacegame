@@ -26,7 +26,7 @@ walkRegister({
   id: 'approach',
   enter(w, h) {
     const s = h.scene, st = w.st = { g: null, wall: null, door: null, sounded: false };
-    st.g = s.add.graphics().setDepth(3); st.wall = s.add.graphics().setDepth(20); st.door = s.add.graphics().setDepth(21); h.layer.add([st.g, st.wall, st.door]); // the station is painted by src/orbstdraw.js, the same picture the title hangs
+    const pic = typeof titleApproachBuild === 'function' ? titleApproachBuild(s) : null; st.g = pic && pic.g ? pic.g : s.add.graphics().setDepth(3); st.wall = s.add.graphics().setDepth(20); st.door = s.add.graphics().setDepth(21); h.layer.add([st.g, st.wall, st.door]); // the cruiser (src/titlecruiser.js) or the station (src/orbstdraw.js) is painted into the same picture the title hangs
     try { const T = TITLE_APPROACH; beep(T.hum[0], T.hum[1], 'sine', 0.05, T.hum[2]); beep(T.hum[0] * 2, T.hum[1], 'triangle', 0.015, T.hum[2] * 2); } catch (e) { /* silent is acceptable */ }
   },
   update(w, h, dt) {
