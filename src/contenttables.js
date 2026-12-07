@@ -605,6 +605,8 @@ const UI_TEXT = {
   'camp.ui.tune.row.effortsize': 'Brake size factor (bigger hulls)',
   'camp.ui.tune.row.effortpenalty': 'Turn thrust penalty',
   'camp.ui.tune.row.effortspool': 'Thrust spool-up (s)',
+  'camp.ui.tune.row.coastkeep': 'Coast: speed kept per second',
+  'camp.ui.tune.row.coaston': 'Long Haul coast (lab and lane)',
   'camp.ui.tune.row.efforton': 'Heavy flight (lab and lane)',
   'camp.ui.tune.row.buildtime': 'Thrust build-up (s, 0 off)',
   'camp.ui.tune.row.buildstart': 'Thrust start (share)',

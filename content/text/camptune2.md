@@ -12,3 +12,5 @@ More words of the Campaign's tuning panel (the first file, camptune.md, is at it
 | camp.ui.tune.row.gripbleed | Turn speed loss |
 | camp.ui.tune.row.fshieldmax | Fighter shield (hit points) |
 | camp.ui.tune.row.fshielddelay | Fighter shield refill delay (s) |
+| camp.ui.tune.row.coastkeep | Coast: speed kept per second |
+| camp.ui.tune.row.coaston | Long Haul coast (lab and lane) |

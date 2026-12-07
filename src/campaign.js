@@ -277,6 +277,10 @@ const CAMP = {
     delay: 4,                              // s without a hit before it fills again
     rate: 5,                               // hit points a second it fills at
   },
+  coast: {                                 // LONG HAUL'S COAST ON THE FIGHTER (card space-game-thrust-builds-speed-bar; src/handling.js classic drag 0.55): on 1 = letting go of UP, the flown fighter slows by itself (lab and preview or ?lab=1 page only); 0 = the endless drift
+    on: 1,                                 // 0 or 1
+    keep: 0.55                             // the share of its speed the ship keeps each second with the engine off (Long Haul classic 0.55; higher glides longer; DOWN still brakes)
+  },
   grip: {                                  // TURNING GRIPS THE DRIFT (Troy, 7 Dec 2026; src/campbuild.js): lab and lab or preview pages only
     pull: 1.2,                             // per second at a full turn: the share of the angle between his path and his nose that is closed
     bleed: 0.25,                           // per second at a full turn: the share of his speed that is lost

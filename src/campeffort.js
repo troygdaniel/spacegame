@@ -20,3 +20,5 @@ function campEffortThrust(C, u, turn01, dt) {
   u.efSp = q > 0.5 ? Math.max(0, up - dt * 3) : Math.min(1, up + dt / Math.max(0.05, +E.spool || 0.3)); u.efQ = q;
   return Math.max(0.2, (1 - Math.max(0, Math.min(1, +E.penalty || 0)) * q) * (0.55 + 0.45 * u.efSp));
 }
+// Long Haul's coast: the share of its speed a flown fighter keeps over dt s with the engine off, or 1 when the switch is off (CAMP.coast.on, lab and lane only)
+const campCoastKeep = (C, dt) => !(typeof CAMP === 'object' && CAMP.coast && +CAMP.coast.on >= 1 && campEffortOn(C)) ? 1 : Math.pow(Math.max(0.05, Math.min(1, +CAMP.coast.keep || 0.55)), dt);
