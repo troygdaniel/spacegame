@@ -12,5 +12,10 @@ check('lab: it builds the longer UP is held (0.5 s < 1 s < 1.6 s)', J('__hold(tr
 check('lab: held for the whole time, the full push', Math.abs(J('__hold(true, 2)') - 1) < 1e-9);
 check('lab: letting go starts it again from the start share', (g.run('window.__S = {}; window.__C = { lab: true }; for (let i = 0; i < 120; i++) campBuildThrust(__C, __S, 1, 1 / 60); campBuildThrust(__C, __S, 0, 1 / 60);'), J('campBuildThrust(__C, __S, 1, 1 / 60)') < 0.3));
 check('the row 0 turns it off in the lab', (g.run('CAMP.build.time = 0;'), J('__hold(true, 0.05)') === 1) && (g.run('CAMP.build.time = 1.6;'), true));
+g.run(`window.__grip = (lab, turn, secs) => { const C = { lab }, u = { vx: 400, vy: 0, rot: 1.0 }; for (let i = 0; i < Math.round(secs * 60); i++) campTurnGrip(C, u, turn, 1 / 60); return { sp: Math.hypot(u.vx, u.vy), ang: Math.atan2(u.vy, u.vx) }; };`);
+check('turn grip: the shipped game never changes the drift', J('__grip(false, 1, 1)').sp === 400 && J('__grip(false, 1, 1)').ang === 0);
+check('turn grip: in the lab a full turn swings the path toward the nose and bleeds speed', J('__grip(true, 1, 1)').ang > 0.3 && J('__grip(true, 1, 1)').ang < 1.0 && J('__grip(true, 1, 1)').sp < 395);
+check('turn grip: no turn, nothing changes; a half turn does half as much', J('__grip(true, 0, 1)').sp === 400 && J('__grip(true, 0.5, 1)').ang < J('__grip(true, 1, 1)').ang);
+check('turn grip rows exist, each with words', ['gripull', 'gripbleed'].every(id => J(`CAMP_TUNE.rows.some(r => r.id === '${id}')`) && !/^camp\./.test(J(`uiText('camp.ui.tune.row.${id}')`))));
 check('the rows exist, each with words', ['buildtime', 'buildstart'].every(id => J(`CAMP_TUNE.rows.some(r => r.id === '${id}')`) && !/^camp\./.test(J(`uiText('camp.ui.tune.row.${id}')`))));
 console.log(failed ? `\nFAILED ${failed}` : '\nCAMPBUILD PASS'); process.exit(failed ? 1 : 0);

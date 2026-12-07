@@ -272,6 +272,10 @@ const CAMP = {
     time: 1.6,                             // s: UP takes this long to reach its full push (0: off)
     start: 0.2,                            // the share of the full push a tap starts at
   },
+  grip: {                                  // TURNING GRIPS THE DRIFT (Troy, 7 Dec 2026; src/campbuild.js): lab and lab or preview pages only
+    pull: 1.2,                             // per second at a full turn: the share of the angle between his path and his nose that is closed
+    bleed: 0.25,                           // per second at a full turn: the share of his speed that is lost
+  },
   enemyFly: {                              // ENEMY FLIGHT (night card space-game-enemies-fly-like-me; src/campenemyfly.js): the pirates fly like the player; ON only on a lab or preview page (set there)
     on: 0,                                 // 1: the pirates fly like the player (a lab or preview page sets it)
     side: 0.12,                            // the share of the accel the small sideways jets have
