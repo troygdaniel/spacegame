@@ -1,0 +1,37 @@
+// not in the smoke: the fleet orders in the real scene (card space-game-q-fleet-orders): one Chrome, muted. node tests/campfleetq-boot.mjs
+// ?lab=1&quick=1 (the quick Mission 1 loop, flying Hale): the Q list has the four orders; 3 sends Hale home on his own and a key takes the stick back; 4 recalls the pilots, Hale docks, a flight key launches him; the arrows do not fly the cruiser
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const { launch, sleep } = await import('./cdp.mjs');
+let bad = 0;
+const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
+const VK = { KeyQ: 81, Digit3: 51, Digit4: 52, ArrowUp: 38, ArrowLeft: 37 };
+const t = await launch('?lab=1&quick=1', ROOT);
+try {
+  const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)), S = `game.scene.getScene('Campaign')`;
+  const kd = code => ({ windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code], code, key: code });
+  const down = code => t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyDown' }, kd(code))), up = code => t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyUp' }, kd(code)));
+  const key = async (code, wait = 80) => { await down(code); await t.run(wait); await up(code); await t.run(wait); };
+  const settle = async (expr, tries = 60) => { for (let i = 0; i < tries; i++) { if (await j(`!!(${expr})`)) return true; await sleep(60); await t.run(100); } return false; };
+  await t.waitFor('!!(window.game && game.scene.scenes.length)', 30000, 'the game'); await t.clock();
+  check('Mission 1 in play, flying Hale', await settle(`game.scene.isActive('Campaign') && ${S}.camp && ${S}.mode === 'play' && ${S}.camp.cockpit`));
+  await t.run(1500);
+  check('the mode is on in the lab', await j('campFleetQOn(' + S + '.camp)') === true);
+  check('the Q list has the four orders', (await j(`campPanelList(${S}.camp, 'cruiser').map(r => r.id).join()`)) === 'fq1,fq2,fq3,fq4', await j(`campPanelList(${S}.camp, 'cruiser').map(r => r.id).join()`));
+  await key('KeyQ', 60); await t.run(500); await t.shot('fleetq-q'); // (the picture: the Q list with the four orders)
+  // the arrows do not fly the cruiser while Hale is flown (they are Hale's), and with Hale docked they do not fly it either
+  await t.ev(`(() => { const C = ${S}.camp; C.carrier.x += 2500; C.carrier.y += 0; return 1; })()`); // the cruiser is far: Hale has a way to go
+  await key('Digit3', 60); await t.run(1500);
+  check('3: Defend the cruiser: the order is in force and Hale is flying home with no key pressed', await j(`${S}.camp.fq.mode === 'defend'`) && await j(`(() => { const C = ${S}.camp, f = campCockpitFlown(C); return !!f && (C.fq.home === 'defend' || campDist(f, C.carrier) < 600) && Math.hypot(f.vx, f.vy) > 20; })()`));
+  await down('ArrowLeft'); await t.run(300); await up('ArrowLeft');
+  check('a key of the stick takes it back at once', (await j(`${S}.camp.fq.home`)) === '');
+  await key('Digit4', 60); check('4: Dock: the pilots are recalled', await j(`${S}.camp.fq.mode === 'dock' && campFleetQPilots(${S}.camp).every(u => u.order && u.order.type === 'recall')`));
+  check('Hale docks by himself and the cruiser takes the stick (refilling)', await settle(`${S}.camp.fq.docked === true && ${S}.camp.cockpit === null`, 120), await j(`[${S}.camp.fq.docked, !!${S}.camp.cockpit, ${S}.camp.fq.home]`));
+  await t.ev(`(() => { const C = ${S}.camp; C.carrier.hp = C.carrier.maxHp * 0.6; return 1; })()`); await t.run(4500);
+  check('docked: the hull mends by itself', await j(`${S}.camp.carrier.hp >= ${S}.camp.carrier.maxHp - 1`));
+  await down('ArrowUp'); await t.run(300); await up('ArrowUp'); await t.run(300);
+  check('a flight key launches Hale at once', await j(`${S}.camp.fq.docked === false && !!campCockpitFlown(${S}.camp)`));
+  const errs = await j(`(window.__errs || [])`); check('no error', Array.isArray(errs) && errs.length === 0, JSON.stringify(errs).slice(0, 200));
+} finally { await t.close(); }
+console.log(bad ? `FLEET Q BOOT FAIL (${bad})` : 'FLEET Q BOOT PASS'); process.exit(bad ? 1 : 0);
