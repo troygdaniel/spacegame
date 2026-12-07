@@ -145,7 +145,7 @@ function campFleetQPick(C) { // the ship the top-left panel shows: the E pick (a
   else { const w = typeof campSelNow === 'function' ? campSelNow(C) : null; if (w && w.kind === 'pilot' && w.unit && w.unit.hp > 0) { name = w.label || (typeof campSelLabel === 'function' ? campSelLabel(w.id) : '') || w.name; u = w.unit; } }
   if (!u) return null;
   const hull = u.maxHp > 0 ? Math.max(0, Math.min(1, u.hp / u.maxHp)) : 0, mx = cruiser && typeof campShieldMax === 'function' ? campShieldMax(C) : 0;
-  return { name, doing: cruiser ? 'on autopilot' : campFleetQDoing(C, u), hull, hullN: Math.round(u.hp), shield: mx > 0 ? Math.max(0, Math.min(1, C.shield / mx)) : null };
+  return { name, doing: cruiser ? 'on autopilot' : campFleetQDoing(C, u), hull, hullN: Math.round(u.hp), shield: mx > 0 ? Math.max(0, Math.min(1, C.shield / mx)) : typeof campFShieldOn === 'function' && campFShieldOn(C, u) ? campFShieldFrac(u) : null }; // (a wing fighter's own small shield, lab and lane: src/campfshield.js)
 }
 
 // the lab / lane address swaps the Q list's rows for the four, and takes Wedge (Hale) out of the W pick (the node suites have no address, so they keep the old lists; a test passes force)

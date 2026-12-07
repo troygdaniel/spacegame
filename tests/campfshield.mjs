@@ -12,4 +12,6 @@ check('only the wing\'s fighters: an alien or an escort has none', J('campFShiel
 check('it fills again 4 s after the last hit, not before', J('(() => { const C = __mk(true), u = __fi(); C.ships = [u]; campFShieldHurt(C, u, 15); C.t = 3000; campFShieldStep(C, 1); const a = u.fsh; C.t = 5000; for (let i = 0; i < 60; i++) campFShieldStep(C, 1 / 20); return [a, u.fsh > 4.5]; })()').join() === '0,true');
 check('the HUD fraction', J('campFShieldFrac({ fsh: 7.5 })') === 0.5 && J('campFShieldFrac({})') === 1);
 check('the rows exist, each with words', ['fshieldmax', 'fshielddelay'].every(id => J(`CAMP_TUNE.rows.some(r => r.id === '${id}')`) && !/^camp\./.test(J(`uiText('camp.ui.tune.row.${id}')`))));
+check('the picked ship panel shows a wing fighter\'s shield (not only the cruiser\'s)', /campFShieldOn\(C, u\) \? campFShieldFrac\(u\)/.test(g.run('campFleetQPick.toString()')));
+check('the bottom block and target card read it: campTdispShield gives a wing fighter its shield in the lab, none in the shipped game', J('(() => { const u = __fi(); const a = campTdispShield(__mk(false), u), b = campTdispShield(__mk(true), u); return [a, b && b.now, b && b.max]; })()').join() === ',15,15');
 console.log(failed ? `\nFAILED ${failed}` : '\nCAMPFSHIELD PASS'); process.exit(failed ? 1 : 0);
