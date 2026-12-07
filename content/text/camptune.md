@@ -38,6 +38,7 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.cockpitdamage | Flown guns (times the pilot's) |
 | camp.ui.tune.row.cockpitrate | Flown rate of fire (times) |
 | camp.ui.tune.row.cockpitturnease | Turn ease-out (ms, 0 is off) |
+| camp.ui.tune.row.quickbeat | Quick start at beat (0 to 4) |
 | camp.ui.tune.row.cockpitaim | Auto-target cone (degrees, 0 is off) |
 | camp.ui.tune.row.cockpitauto | Fighter auto target |
 | camp.ui.tune.row.cockpitassist | Aim assist (0 is off, 1 is full lead) |
