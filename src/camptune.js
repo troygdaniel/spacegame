@@ -79,6 +79,8 @@ const CAMP_TUNE = {
     { id: 'matchangle', group: 'cockpit', root: 'CAMP', path: 'cockpit.matchAngle', min: 10, max: 180, step: 5, unit: 'deg', when: 'now' },
     { id: 'targetbars', kind: 'flag', group: 'cockpit', flag: 'targetbars', when: 'now' },   // card space-game-target-bars-under-mine: the target's bars under his own, in every battle (off until Troy says yes)
     { id: 'labbars', kind: 'flag', group: 'cockpit', flag: 'labbars', when: 'now' },   // the same, in the Flight Lab (off)
+    { id: 'wingtalk', kind: 'flag', group: 'cockpit', flag: 'wingtalk', when: 'now' },   // card space-game-wingmen-talk-back: Noor and Pim talk back, in every battle and the ready room (off until Troy says yes)
+    { id: 'labwings', kind: 'flag', group: 'cockpit', flag: 'labwings', when: 'now' },   // the same, in the Flight Lab (on)
     { id: 'weapontiers', kind: 'flag', group: 'cockpit', flag: 'weapontiers', when: 'now' },   // card space-game-weapon-ladder: the gun ladder in every battle (off until Troy says yes)
     { id: 'labtiers', kind: 'flag', group: 'cockpit', flag: 'labtiers', when: 'now' },   // the gun ladder in the Flight Lab (off)
     { id: 'ladderstep', group: 'cockpit', root: 'CAMP', path: 'ladder.step', min: 1, max: 4, step: 0.1, unit: 'x', when: 'now' },
