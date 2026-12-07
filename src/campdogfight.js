@@ -105,10 +105,13 @@ function campDogSteer(C, u, tgt, bs) {
 function campDogMove(C, u, m, dt) {
   const K = CAMP.dog, fx = Math.cos(u.rot), fy = Math.sin(u.rot), ax = Math.cos(m.ang), ay = Math.sin(m.ang);
   const along = ax * fx + ay * fy, side = -ax * fy + ay * fx;
-  const f = (along >= 0 ? along : along * K.retro) * m.thrust, s = side * K.side * (u.agile || 1) * m.thrust, a = u.accel; // (u.agile: the hostile fighters' share, card space-game-enemies-tougher-nimbler)
+  const fly = typeof campEnemyFlies === 'function' && campEnemyFlies(u); // Enemy flight (src/campenemyfly.js): the hostile fighters' sideways jets are small, as the player's strafe jets, and their turn is the plain rate
+  const em = fly ? campEffortThrust(C, u, Math.abs(side), dt) : 1; // the effort of a turn-and-burn for the pirates that fly like him (src/campeffort.js)
+  const f = (along >= 0 ? along : along * K.retro) * m.thrust * em, s = side * (fly ? CAMP.enemyFly.side : K.side * (u.agile || 1)) * m.thrust, a = u.accel; // (u.agile: the hostile fighters' share, card space-game-enemies-tougher-nimbler)
   u.vx += (fx * f - fy * s) * a * dt; u.vy += (fy * f + fx * s) * a * dt;
   const keep = campDriftKeep(dt); u.vx *= keep; u.vy *= keep; // (the drift, card space-game-endless-drift; the flip and burn is how a duelist stops)
   const top = u.vmax * campDriftTop(), sp = Math.hypot(u.vx, u.vy); if (sp > top) { u.vx *= top / sp; u.vy *= top / sp; }
-  u.rot = campRot(u.rot, m.face, u.turn * dt * (m.snap ? K.snap : 1));
+  const rot0 = u.rot; u.rot = campRot(u.rot, m.face, u.turn * dt * (m.snap ? (fly ? CAMP.enemyFly.snap : K.snap) : 1));
+  if (fly && typeof campTurnGrip === 'function' && u.turn > 0) { let dr = u.rot - rot0; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); campTurnGrip(C, u, dr / (u.turn * dt), dt); } // turning grips the drift for the pirates too (src/campbuild.js)
   u.x += u.vx * dt; u.y += u.vy * dt;
 }

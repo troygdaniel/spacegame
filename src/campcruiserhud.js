@@ -88,12 +88,13 @@ function campCruiserHudPaint(g, H, C) {
   });
   H.crOre.setText(campCruiserOreLine(S)).setColor(S.ore.full ? K.ink.full : K.ink.ore);
   if (H.crCash) H.crCash.setText(campCruiserCashLine(S));
-  if (H.crMis) H.crMis.setText(campCruiserMissileLine(S)).setColor(S.missiles.n > 0 ? K.ink.mis : K.ink.warn); // red at 0, as the old count was
+  const zvl = typeof campZvHudLine === 'function' ? campZvHudLine(C) : ''; // a flown fighter with the Z volley on: PULSES where MISSILES was (src/camplockon.js)
+  if (H.crMis) H.crMis.setText(zvl || campCruiserMissileLine(S)).setColor(zvl ? K.ink.mis : S.missiles.n > 0 ? K.ink.mis : K.ink.warn); // red at 0, as the old count was
   if (H.crMisKey) { // the R key cap: the same chip as the corners' (rounded, cyan, a dark bold letter), on a Graphics of its own that is drawn again only when the letter changes; no key for it, no chip and no letter
-    const key = campCruiserMissileKey(), w = (H.crMis && H.crMis.width) || campCruiserMissileLine(S).length * K.charW.caps * K.font.line, c = { x: campCruiserChipX(Z, w), y: Z.right.misKey.y }; H.crMisKey.setText(key).setPosition(c.x, c.y); // (a stand-in text has no width: the estimate of K.charW)
+    const key = zvl ? '' : campCruiserMissileKey(), w = (H.crMis && H.crMis.width) || campCruiserMissileLine(S).length * K.charW.caps * K.font.line, c = { x: campCruiserChipX(Z, w), y: Z.right.misKey.y }; H.crMisKey.setText(key).setPosition(c.x, c.y); // (a stand-in text has no width: the estimate of K.charW)
     if (H.crChipG) { const k = key ? key + '@' + c.x + ',' + c.y : ''; if (H.crChipK !== k) { H.crChipK = k; const T = CAMP.corner.title; H.crChipG.clear(); if (key) H.crChipG.fillStyle(CAMP.corner.chip, 0.95).fillRoundedRect(c.x - T.chipW / 2, c.y - T.chipH / 2, T.chipW, T.chipH, K.chip.r); } }
   }
-  if (H.crMisWhy) H.crMisWhy.setText(campCruiserMissileWhy(S)).setColor(S.missiles.state === 'noore' ? K.ink.warn : K.ink.misWhy);
+  if (H.crMisWhy) H.crMisWhy.setText(zvl ? '' : campCruiserMissileWhy(S)).setColor(S.missiles.state === 'noore' ? K.ink.warn : K.ink.misWhy);
 }
 
 // ---- the corner itself: the title row is the shared corner panel's (src/campcorner.js); its S chip is the zoom-reset key's (src/data_controls.js), which also opens the Q list; no selection and no details of its own: the list is the details (src/campanelsdraw.js) ----

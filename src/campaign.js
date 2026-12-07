@@ -39,6 +39,8 @@ const CAMP = {
     look3d: true,                          // the 3D-from-above look for Troy's own ships (src/look3d.js, src/look3dpaint.js; cards space-game-look3d-build and space-game-chatter-look3d-default-on, Troy, 29 Nov 2026: ON for everyone, no address needed): ?look3d=0 turns it off, and so does Off in Settings, Flight, 3D look. Look only: it moves the Sloop's turret places and launch mouth, no other sim number
     targetbars: false,                     // THE TARGET'S BARS under his own at the bottom centre, in every battle (card space-game-target-bars-under-mine, src/camptbars.js): off until Troy says yes; labbars is the Flight Lab's own
     labbars: true,                         // the target's shield and hull bars under his own, in the Flight Lab only
+    wingtalk: false,                       // WINGMEN WHO TALK BACK in every battle and the ready room (card space-game-wingmen-talk-back, src/campbarks.js, docs/WINGMEN.md): Noor and Pim comment on the fight, shown only; off until Troy says yes; labwings is the Flight Lab's own; ?wingtalk=1 says it in the address
+    labwings: true,                        // the same in the Flight Lab only
     weapontiers: false,                    // THE WEAPON LADDER in every battle (card space-game-weapon-ladder, src/campladder.js): off until Troy says yes; labtiers is the Flight Lab's own
     labtiers: false,                       // the weapon ladder in the Flight Lab: five gun tiers for the fighter he flies, unlocked by his own kills, each a different look and sound
     starthale: true,                       // START AS HALE (card space-game-start-as-hale-launch-from-cruiser; Troy, 5 Dec 2026): a battle begins with Troy flying Hale, just launched from the cruiser (src/campcockpit.js campCockpitStartPilot, called by the scene); off: he starts in the cruiser as before. C still takes any craft
@@ -259,6 +261,37 @@ const CAMP = {
     loss: 0.01,                            // the share of its speed any ship loses each second with no thrust and no brake (was 0.45 for the cruiser and the flown fighter, 0.5 for the aliens, 0.38 for a dogfighter); the N panel's row 'Drift drag' (0.01: half the speed in about a minute; 0.45 is as it was)
     top: 1                                 // times every ship's top speed (the cruiser's, the flown fighter's, the AI's): 1 is today's, the cap thrust cannot build past; the N panel's row 'Top speed'
   },
+  effort: {                                // BRAKING AND TURN-AND-BURN TAKE EFFORT (card space-game-heavier-brake-and-turn-effort; src/campeffort.js): on 1 is the lab and a preview or ?lab=1 page only, 2 every battle (the bots' measure)
+    on: 1,                                 // 1: the lab and a lab or preview page; 2: every battle (the bots' measure); 0: off
+    brake: 0.5,                            // the DOWN brake's jets, times this (0.5: a full-speed stop in 1.5 s)
+    size: 0.5,                             // bigger hulls brake even weaker: divided by 1 + this * (weight - 1)
+    penalty: 0.4,                          // the engine gives up to this share less while the nose is far from the way he goes, or he turns hard
+    spool: 0.3,                            // s: the engine's return to full push after a hard turn
+    minSpeed: 40,                          // px/s: under it the nose's angle to the drift counts for nothing
+    weight: { fighter: 1, escort: 1.6, cruiser: 2.6 }, // how heavy a hull brakes, by kind
+  },
+  thrustBuild: {                                 // THRUST BUILDS WHILE UP IS HELD (card space-game-thrust-builds-speed-bar; src/campbuild.js): lab and lab or preview pages only
+    time: 1.6,                             // s: UP takes this long to reach its full push (0: off)
+    start: 0.2,                            // the share of the full push a tap starts at
+  },
+  fshield: {                               // FIGHTER SHIELDS (Troy, 7 Dec 2026; src/campfshield.js): the wing's fighters, lab and lab or preview pages only
+    max: 15,                               // hit points the shield takes before the hull does (the fighter's hull is 36)
+    delay: 4,                              // s without a hit before it fills again
+    rate: 5,                               // hit points a second it fills at
+  },
+  coast: {                                 // LONG HAUL'S COAST ON THE FIGHTER (card space-game-thrust-builds-speed-bar; src/handling.js classic drag 0.55): on 1 = letting go of UP, the flown fighter slows by itself (lab and preview or ?lab=1 page only); 0 = the endless drift
+    on: 1,                                 // 0 or 1
+    keep: 0.55                             // the share of its speed the ship keeps each second with the engine off (Long Haul classic 0.55; higher glides longer; DOWN still brakes)
+  },
+  grip: {                                  // TURNING GRIPS THE DRIFT (Troy, 7 Dec 2026; src/campbuild.js): lab and lab or preview pages only
+    pull: 1.2,                             // per second at a full turn: the share of the angle between his path and his nose that is closed
+    bleed: 0.25,                           // per second at a full turn: the share of his speed that is lost
+  },
+  enemyFly: {                              // ENEMY FLIGHT (night card space-game-enemies-fly-like-me; src/campenemyfly.js): the pirates fly like the player; ON only on a lab or preview page (set there)
+    on: 0,                                 // 1: the pirates fly like the player (a lab or preview page sets it)
+    side: 0.12,                            // the share of the accel the small sideways jets have
+    snap: 1.2,                             // their turn rate, times
+  },
   slide: {                                 // A and D slide the cruiser and the fighter he flies sideways; the back arrow brakes and then backs up (card space-game-strafe-and-reverse; Troy, 4 Dec 2026; src/campstrafe.js). Campaign only; the AI's ships never do
     side: 0.6,                             // the sideways thrust, as a share of the forward thrust; the N panel's row 'Strafe thrust' (0: A and D do nothing)
     brake: 1,                              // THE BRAKE (card space-game-down-arrow-brake; Troy, 4 Dec 2026): DOWN held fires the jets that oppose the drift, any way, until the ship stops and holds; 1 is a full-speed stop in brakeTime; the N panel's row 'Brake strength' (0: DOWN is the plain drag brake, as before)
@@ -357,6 +390,8 @@ const CAMP = {
     assist: 1,                             // AIM ASSIST strength (card space-game-fighter-auto-target; Troy, 4 Dec 2026): the share of the lead correction applied to a shot sent inside the cone: 0 is straight shots (today's gun without help), 1 is the full lead (the shot and the ship meet); the N panel's 'Aim assist' row
     autoRange: 100000,                     // px: the auto target looks this far (edge of the hull) for the nearest seen hostile; 100000 is anywhere (card space-game-fighter-auto-target-2; Troy, 4 Dec 2026: "y nearest anywhere": it was 700); the N panel's 'Auto target range' row
     autoHold: 0.4,                         // s: after the auto target dies or leaves range the next pick waits this long, so the bracket never flickers between two ships
+    turretArc: 75,                         // card space-game-fighter-guns-as-turrets (Troy, 6 Dec 2026): total degrees, centred on the nose, inside which a shot at the picked/auto target is a turret shot (always lands); outside it flies straight with no help. 0: off, the older aim rows rule. N row Gun arc
+    quickBeat: 0,                          // card space-game-quick-mission-loop: the beat a quick Mission 1 (lab, ?lab=1&quick=1) restarts at: 0 launch, 1 probe, 2 distress, 3 ambush, 4 leader (src/campquick.js). N row Start at
     aimCone: 90,                           // AUTO-TARGET (card space-game-fly-fighter-aim-help; Troy, 26 Nov 2026 evening: "flying the small ship is fun, firing is tough"; src/campcockpitaim.js): degrees either side of the nose within which the flown gun finds a hostile (the one the ] key picked if it is in the cone, else the nearest) and sends each shot along the lead point to it. 0: no help, the nose is the aim as before (the N panel's slider, 0 to 30); outside the cone the shot goes straight
     aimReach: 0.85,                        // the share of a shot's flight (its speed times its 1.4 s of life: about 980 px) the guns look out to: past it a shot would not arrive
     aimSpeed: 1,                           // card space-game-fighter-turret-aim (Troy, 4 Dec 2026: "i want the SPEED AND CONNECTION to be like the cruiser"): a shot the help sent flies at this times the cruiser turrets' shot speed (CAMP.carrier.pdSpeed, 800 px/s; the plain shot keeps CAMP.fighter.bullet, 700), with the fighter's own shot upgrades; 0: the plain speed for helped shots too. The N panel's 'Aimed shot speed' row
@@ -365,6 +400,7 @@ const CAMP = {
     leadSize: 1.5,                         // card space-game-bigger-lead-circle (Troy, 5 Dec 2026: "make the circle target lead bigger so its easier to hit the enemy"): times the lead circle's drawn radius AND the angle the nose may be off the lead point and still light it (aimOn); 1 is the old size; N panel row Lead circle size
     boltSteer: 140,                        // card space-game-aim-assist-stronger (Troy, 5 Dec 2026: still too hard to hit): degrees a second his bolts may turn toward where the selected target will be (src/campaimassist.js); 0 is off. N row Aim help strength
     boltCone: 35,                          // degrees: a bolt steers only while its heading is within this of the intercept bearing. N row Aim help cone
+    lockMode: 0, zvolley: 1, zvShip: 0, zvCap: 10, zvTrickle: 4, zvHeavyCost: 4, zvHeavyDmg: 4, zvDmg: 3, zvSpeed: 1.3, faceTarget: 1, fleetq: 1, fqShip: 0, fqTough: 0.25, fqRefill: 4, lockTime: 0.2, lockMax: 6, lockCone: 40, lockRange: 900, lockDmg: 3, lockHome: 360, lockGap: 0.07, lockCool: 1.2, lockSlow: 0.35, lockSlowTime: 0.3, // card space-game-night-lockon: lockMode 0 Manual / 1 Lock-on volley (src/camplockon.js); the rest are its N rows
     forgive: 0.6,                          // times the selected enemy's radius added to the radius his bolts hit at (0: off). N row Hit forgiveness
     aimOn: 4,                              // degrees: the lead marker is lit (bright) when the nose is within this of the lead point and the hostile is in the guns' reach
     aimMark: 30,                           // degrees: with the cone 0 the lead marker still shows the hostile it would track at this angle, so a player who aims himself has the lead point to aim at; no shot is sent anywhere
@@ -558,6 +594,10 @@ const CAMP = {
     }
   },
   alien: {
+    count: 1,                              // times the aliens' fighters a wave brings (src/campenemyfly.js; 2 on a lab or preview page)
+    pirateCount: 1,                        // the same for the pirates
+    pirateToughness: 0,                    // the pirates' hull times; 0 is the same as the alien row (1.25 on a lab or preview page)
+    countCap: 6,                           // at most this many more of one kind than main
     hpScale: 1.5,                          // times the hit points of EVERY hostile (pirates, aliens, towers, the mothership, boats; src/enemies.js: raider 20, drone 30, gunship 80); a level or a mission row may bring its own `hpScale` and `dmgScale`, which multiply these (card space-game-wrapup-difficulty). 1.5 since card space-game-enemies-too-easy (Troy, 28 Nov 2026: enemies die too easy, with the auto-target he keeps): the N panel's `enemyhull` row. 2 broke the bots' wins (1.1 to 50-75, 2.2 plain to 33-75); 1.5 adds 10 to 20 seconds to a win and half as much again of the cruiser's damage, see docs/CAMPAIGN-TUNING.md
     toughness: 1.25,                       // times the hull of the hostile FIGHTERS (CAMP.alien.foeKinds: the raider, drone, skiff and cutter), on top of hpScale (card space-game-enemies-tougher-nimbler; Troy, 5 Dec 2026: "a little harder to kill"); 1: as before. The N panel's row Enemy toughness (next battle)
     agility: 1.2,                          // times how fast those same fighters turn and how much of their push goes sideways (their strafe, CAMP.dog.side), on top of the pace (card space-game-enemies-tougher-nimbler: "a little more manoeuvrable"); 1: as before. The N panel's row Enemy agility (next battle)
@@ -1141,7 +1181,7 @@ function campSpawn(C, kind, x, y) {
     const d = PIRATES[kind];
     Object.assign(u, { team: 'alien', def: d, hp: d.hp * C.hpS, r: CAMP.pirateHit[kind] || d.body[0], vmax: d.max, accel: d.speed, turn: d.turn * 60 }); // (the Campaign's hit circle is its own table, CAMP.pirateHit: the PIRATES body is the Long Haul's, which keeps its size) the table's turn is a Phaser step per frame at 60 a second
   } else return null;
-  if (u.team === 'alien' && CAMP.alien.foeKinds.indexOf(kind) >= 0) { u.hp *= CAMP.alien.toughness; u.turn *= CAMP.alien.agility; u.agile = CAMP.alien.agility; } // the hostile fighters: harder to kill, quicker to turn and slide (card space-game-enemies-tougher-nimbler; before the base below, so the pace scales the new turn)
+  if (u.team === 'alien' && CAMP.alien.foeKinds.indexOf(kind) >= 0) { u.hp *= typeof campFoeToughness === 'function' ? campFoeToughness(kind) : CAMP.alien.toughness; u.turn *= CAMP.alien.agility; u.agile = CAMP.alien.agility; } // the hostile fighters: harder to kill, quicker to turn and slide (card space-game-enemies-tougher-nimbler; before the base below, so the pace scales the new turn)
   if (campSmall(kind)) { u.base = { vmax: u.vmax, accel: u.accel, turn: u.turn, def: u.def }; campPaceShip(C, u); } // the small ships fly at the battle's pace
   u.faction = u.faction || (u.team === 'alien' ? 'alien' : u.team); // who it belongs to: 'earth', 'alien', 'pirate' or 'neutral'
   if (u.faction === 'alien') C.alienSeen = true; // the first alien of the battle: from here the ship computer's summary counts them (before it, on the rim, it does not name them: card space-game-night-hunt-l1-rim)
@@ -1182,11 +1222,13 @@ function campHurt(C, u, dmg, byId, ang) {
   if (u.kind === 'tender') return campTenderHurt(C, u, dmg); // it never dies (src/campsupply.js)
   if (u.cord === 'tuck' && typeof campConvoyCover === 'function') { const c = campConvoyCover(C, u); if (c) u = c; } // a ship tucked in under the cruiser's shield: the hit is the cruiser's (src/campconvoy.js)
   if (u.kind === 'carrier') {
+    if (typeof campFleetQHurt === 'function') dmg = campFleetQHurt(C, dmg); // fleet orders (lab): the cruiser takes a fraction of every hit
     if (campHas(C, 'shield')) dmg *= CAMP.tech.shield.taken; if (C.god) dmg = 0;
     if (C.shield > 0 && dmg > 0) { const take = Math.min(C.shield, dmg); C.shield -= take; dmg -= take; C.shieldHitAt = C.t; C.events.push({ type: 'shieldhit', x: u.x, y: u.y, a: ang !== undefined ? ang : campHitAngle(C, u, byId) }); } // the shield first
   }
   if (u.runner && !(C.cockpit && byId && byId === C.cockpit.id)) dmg = 0; // the guard that runs (campRunner) takes a hit only from the fighter the player flies: the cruiser's turrets and the pilots' guns glance off it (card space-game-b12-c6-22-runner-stake)
   if (u.rival) dmg = campRivalHurt(C, u, dmg); // a rival's shield takes the hit first, as the carrier's does; with it down every hit goes through, and harder (src/camprival.js)
+  if (typeof campFShieldHurt === 'function') dmg = campFShieldHurt(C, u, dmg); // the wing's fighters in the lab: a small shield takes it first (src/campfshield.js)
   u.hp -= dmg; u.hurtAt = C.t;
   const sh = byId && C.by ? C.by[byId] : null; // who fired, if the sim knows (the picture only: the hit's sparks are the firing side's colour, src/campmoments.js; nothing here reads it back)
   C.events.push({ type: 'hit', x: u.x, y: u.y, id: u.id, hull: dmg > 0, by: byId, side: sh ? (sh.team === 'earth' ? 'own' : 'foe') : (u.team === 'alien' ? 'own' : 'foe'), a: ang !== undefined ? ang : campHitAngle(C, u, byId) }); // hull: it got through to the hull (the carrier's shield takes the first of it); by: the shooter's id; side: 'own' or 'foe', the side that fired; a: the way the shot came from
@@ -1244,6 +1286,7 @@ function campOrder(C, name, arg, how) { return campDo(C, name, arg, false, how);
 function campCheck(C, name, arg) { return campDo(C, name, arg, true); }
 function campDo(C, name, arg, dry, how) {
   if (!C || C.result) return campNo('over');
+  if (typeof campFleetQBlocks === 'function' && campFleetQBlocks(C, name)) return campNo('what'); // fleet orders (lab): Repair, Emergency shields and Dock are gone; Dock is order 4 of Q
   if (name === 'emergency') return campEmergency(C, dry); // the shield filled at once for ore (src/campmend.js; card space-game-keys2-cruiser: it was a power setting that lasted ten seconds)
   if (name === 'power' || name === 'balance') return campPowerDo(C, name, arg, dry); // the ship's systems (below)
   if (arg === CAMP_TGT && (name === 'attack' || name === 'missiles')) return name === 'attack' ? campTgtAttack(C, how, dry) : campTgtMissile(C, dry); // the target A D S picked (src/camptarget.js): key 2 and Enter
@@ -1355,14 +1398,18 @@ function campStep(C, sec) {
 function campTick(C, dt) {
   if (C.lab && typeof campLabTick === 'function') campLabTick(C); // the Flight Lab keeps the cruiser whole and takes a fighter again (src/camplab.js)
   C.t += dt * 1000; C.dt = dt; C.laserNow.length = 0;
+  if (typeof campFShieldStep === 'function') campFShieldStep(C, dt);
   if (C.input.fire || (C.cockpit && C.cockpit.input && C.cockpit.input.fire)) (C.keysUsed || (C.keysUsed = {})).fire = true; // Space has been held (the cruiser's turrets or the flown fighter's gun): the key row's teaching chip for it goes quiet (src/campteach.js, card space-game-chunk13-teach-space-c)
   if (C.input.boost || (C.cockpit && C.cockpit.input && C.cockpit.input.boost)) (C.keysUsed || (C.keysUsed = {})).boost = true; // Shift has been held (the cruiser's or the flown fighter's): the key row's teaching chip for it goes quiet (src/campteach.js, card space-game-b10-c7-teach-shift)
   campSchedule(C);
+  if (typeof campFleetQBefore === 'function') campFleetQBefore(C, dt); // fleet orders (lab): the cruiser is never hand-flown; a key while docked launches Hale (src/campfleetq.js)
   if (typeof campNavTick === 'function') campNavTick(C); // a burn that began by itself ends by itself when a hostile comes near (src/campnav.js)
   if (typeof campNavDrive === 'function') campNavDrive(C, dt); // the autopilot (src/campnav.js), when it is on, sets the carrier's input
+  if (typeof campFleetQDrive === 'function') campFleetQDrive(C, dt); // fleet orders (lab): a trip to a ship that moves is a smooth follow (src/campfleetq.js)
   campPowerStep(C, dt); // the ship's systems: the emergency's end, the shield's cap and its mending, the low lines
   campLaserStep(C, dt); // the turrets' charge mends at the rate of the weapons' power
   campCarrier(C, dt);
+  if (typeof campFleetQStep === 'function') campFleetQStep(C, dt); // fleet orders (lab): the four Q orders' upkeep, Hale's way home, the dock's refill, the warning (src/campfleetq.js)
   if (typeof campCockpitStep === 'function') campCockpitStep(C, dt); // the fighter the player has taken, if one (src/campcockpit.js)
   campLaunch(C);
   campRepairTick(C); // the fighters mended in the bay are whole again (src/camprepair.js)
@@ -1431,7 +1478,7 @@ function campSchedule(C) {
     const goal = w.goal || 'earth', ahead = w.ahead != null ? campAhead(C, w) : null, next = w.at === 'cache' ? campNearest(C.caches.filter(k => !k.got && !k.carried), C.carrier) : null, org = ahead ? [ahead.x, ahead.y] : nc ? (a => [C.carrier.x + Math.cos(a) * w.nearCarrier, C.carrier.y + Math.sin(a) * w.nearCarrier])(Math.atan2(nc.y - C.carrier.y, nc.x - C.carrier.x)) : nt ? (a => [nt.x + Math.cos(a) * w.nearTower, nt.y + Math.sin(a) * w.nearTower])(Math.atan2(nt.y - C.carrier.y, nt.x - C.carrier.x)) : next ? [next.x, next.y] : w.around === 'carrier' && w.ring ? [C.carrier.x + w.ring[0], C.carrier.y + w.ring[1]] : w.ring && C.relic ? [C.relic.x + w.ring[0], C.relic.y + w.ring[1]] : (w.from || [C.carrier.x + 2500, C.carrier.y]); // ring: this far from the relic, wherever the relic is (mission 2.3: a wave comes out of the dark about 1,100 px from the ring and is on it in a few seconds) // ahead: the wave comes out of the dark this many px in front of a convoy (its heading), the one named (along) or the first flying
     const away = w.perAway && typeof campMinerSent === 'function' ? campMinerSent(C) : 0; // the miner's price (card space-game-11-miner-real-price): a wave row's perAway says how many more of a kind come for each pilot sent to the miner while his call was live, flown by the player or not (src/campminer.js campMinerSent; card space-game-b7-level1), so the more pilots go, the more of them come for the transport
     Object.keys(w.ships).forEach(kind => {
-      for (let k = 0; k < w.ships[kind] + Math.round(away * ((w.perAway || {})[kind] || 0)); k++) { const a = campSpawn(C, kind, org[0] + campBetween(C, -300, 300), org[1] + campBetween(C, -300, 300)); if (a) { a.goal = goal; a.wave = i; if (w.focus) a.focus = w.focus; if (next) { a.hold = true; a.post = { x: next.x, y: next.y }; } a.rot = ahead ? Math.atan2(ahead.y - a.y, ahead.x - a.x) : Math.atan2(-a.y, -a.x); if (a.faction === 'pirate' || a.boat) { a.prey = w.prey || 'any'; if (w.breakAt != null && a.faction === 'pirate') a.breakAt = w.breakAt; } } }
+      for (let k = 0; k < campEnemyCount(kind, w.ships[kind]) + Math.round(away * ((w.perAway || {})[kind] || 0)); k++) { const a = campSpawn(C, kind, org[0] + campBetween(C, -300, 300), org[1] + campBetween(C, -300, 300)); if (a) { a.goal = goal; a.wave = i; if (w.focus) a.focus = w.focus; if (next) { a.hold = true; a.post = { x: next.x, y: next.y }; } a.rot = ahead ? Math.atan2(ahead.y - a.y, ahead.x - a.x) : Math.atan2(-a.y, -a.x); if (a.faction === 'pirate' || a.boat) { a.prey = w.prey || 'any'; if (w.breakAt != null && a.faction === 'pirate') a.breakAt = w.breakAt; } } }
     });
     if (w.mother) { const m = campSpawn(C, 'mother', w.mother[0], w.mother[1]); m.goal = 'earth'; m.wave = i; const hp = campMissionPlace(C) || { x: 0, y: 0 }; m.rot = Math.atan2(hp.y - m.y, hp.x - m.x); }
     if (w.ambush) C.events.push({ type: 'alarm' }); // the surprise: the scene sounds the alarm
@@ -1808,7 +1855,7 @@ function campAlienAI(C, u, dt) {
   const dog = !isEarth && campDogOn(C, u, tgt), m = dog ? campDogSteer(C, u, tgt, def.bullet * C.shot) : campBreakSteer(C, u, campSteer(C, u, def, dist, target, u.vx - tv.x, u.vy - tv.y)); // a raider against a fighter is a dogfight (src/campdogfight.js); with the player's flown fighter on its tail it breaks (src/campbreak.js)
   const lead = !dog && !isEarth && m.fire && m.face === target ? campLeadAt(C, u, tgt, def.bullet * C.shot, target) : target; // at the fighter the player flies it aims where that fighter will be (src/campbreak.js campLeadAt); at the rest, where it is
   if (lead !== target) m.face = lead;
-  if (dog) campDogMove(C, u, m, dt); else campMove(u, m.ang, m.face, dt);
+  if (dog) campDogMove(C, u, m, dt); else if (campEnemyFlies(u)) campDogMove(C, u, { ang: m.ang, face: m.face, thrust: m.thrust == null ? 1 : m.thrust, snap: false }, dt); else campMove(u, m.ang, m.face, dt); // Enemy flight (src/campenemyfly.js): the hostile fighters fly with the engine along the nose, as the player's does
   if (m.fire && dist < def.range + (isEarth ? C.earth.r : 0) && C.t > u.nextShot && Math.abs(campWrap((dog ? m.aim : lead) - u.rot)) < def.aim) {
     u.nextShot = C.t + campFightGap(u, campBetween(C, def.shot[0], def.shot[1]));
     const n = def.spread || 1;
@@ -2102,7 +2149,7 @@ function campProgressLoad() {
   if (P.mission >= campMissions(P.level).length) P.mission = 0;
   return P;
 }
-function campProgressSave(P) { campTry(() => localStorage.setItem(CAMP.store, JSON.stringify({ level: P.level, mission: P.mission | 0, levelDone: P.levelDone | 0, techs: P.techs, found: P.found || [], ore: P.ore | 0, credits: Math.max(0, Math.floor(P.credits || 0)), bonus: P.bonus, results: P.results || {}, revealed: P.revealed === undefined ? campProgressLoad().revealed : P.revealed === true })), 0); } // revealed: the ending has been seen (SPOILER: campReveal)
+function campProgressSave(P) { if (typeof CAMPQUICK === 'object' && CAMPQUICK.noSave) return; /* a quick Mission 1 (src/campquick.js) writes nothing */ campTry(() => localStorage.setItem(CAMP.store, JSON.stringify({ level: P.level, mission: P.mission | 0, levelDone: P.levelDone | 0, techs: P.techs, found: P.found || [], ore: P.ore | 0, credits: Math.max(0, Math.floor(P.credits || 0)), bonus: P.bonus, results: P.results || {}, revealed: P.revealed === undefined ? campProgressLoad().revealed : P.revealed === true })), 0); } // revealed: the ending has been seen (SPOILER: campReveal)
 // a mission won: its result is kept (the best score, how many tries), and the mission to fly next moves on. Answers { levelDone }: true when it was the last mission of its level (the caller goes to the level's story and refit, then the next level)
 function campMissionDone(P, level, i, sc) {
   const k = campResultKey(level, i), old = P.results[k], res = { score: sc.score, bonuses: sc.bonuses.filter(b => b.ok).map(b => b.id), t: sc.t, hull: sc.hullLeft, lost: sc.shipsLost, tries: (old ? old.tries : 0) + 1 };

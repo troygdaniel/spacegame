@@ -53,5 +53,10 @@ const CHATX_EXCHANGES = [
   { id: 'ready-perfect', mission: '*', surface: 'ready', on: { ev: 'ready', last: 'perfect' }, lines: [['hale', 'camp.xc.ready-perfect.1'], ['noor', 'camp.xc.ready-perfect.2']] },   // the ready room
   { id: 'ready-lostpilot', mission: '*', surface: 'ready', on: { ev: 'ready', last: 'lostpilot' }, lines: [['hale', 'camp.xc.ready-lostpilot.1'], ['arjun', 'camp.xc.ready-lostpilot.2']] },   // the ready room
   { id: 'ready-loss', mission: '*', surface: 'ready', on: { ev: 'ready', last: 'loss' }, lines: [['hale', 'camp.xc.ready-loss.1'], ['pim', 'camp.xc.ready-loss.2']] },   // the ready room
-  { id: 'ready-win', mission: '*', surface: 'ready', on: { ev: 'ready', last: 'win' }, lines: [['noor', 'camp.xc.ready-win.1'], ['pim', 'camp.xc.ready-win.2']] }   // the ready room
+  { id: 'ready-win', mission: '*', surface: 'ready', on: { ev: 'ready', last: 'win' }, lines: [['noor', 'camp.xc.ready-win.1'], ['pim', 'camp.xc.ready-win.2']] },   // the ready room
+  // the wingmen's banter (card space-game-wingmen-talk-back, src/campbarks.js, docs/WINGMEN.md): wing: true, so each exists only while Wingman chatter is on; the briefing, each other, the last mission
+  { id: 'wing-ready-snacks', mission: '*', surface: 'ready', wing: true, on: { ev: 'ready', last: 'win' }, lines: [['pim', 'camp.bark.ready.snacks.1'], ['noor', 'camp.bark.ready.snacks.2'], ['pim', 'camp.bark.ready.snacks.3']] },
+  { id: 'wing-ready-suit', mission: '*', surface: 'ready', wing: true, on: { ev: 'ready', last: 'perfect' }, lines: [['noor', 'camp.bark.ready.suit.1'], ['pim', 'camp.bark.ready.suit.2']] },
+  { id: 'wing-ready-mostly', mission: '*', surface: 'ready', wing: true, on: { ev: 'ready', last: 'win' }, lines: [['noor', 'camp.bark.ready.mostly.1'], ['pim', 'camp.bark.ready.mostly.2'], ['noor', 'camp.bark.ready.mostly.3']] },
+  { id: 'wing-ready-again', mission: '*', surface: 'ready', wing: true, on: { ev: 'ready', last: 'loss' }, lines: [['pim', 'camp.bark.ready.again.1'], ['noor', 'camp.bark.ready.again.2']] }
 ];

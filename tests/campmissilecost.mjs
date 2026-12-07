@@ -172,7 +172,7 @@ g.run(`
   check('the HUD makes the letter\'s text (crMisKey) and the chip\'s Graphics (crChipG), and the scene\'s texts are in its HUD (hudShow hides them with the rest)', /crMisKey: sc\.add\.text\(/.test(src('src/campcruiserhud.js')) && /crChipG: sc\.add\.graphics\(\)/.test(src('src/campcruiserhud.js')));
   const scene = src('src/campaignscene.js');
   check('the scene has no bottom-left count any more: no hud.missiles text, none of the old words; the rockets\' own sprites are made on the first frame (this.msp)', !/hud\.missiles/.test(scene) && !/camp\.ui\.missiles|camp\.ui\.missilenext/.test(scene) && /if \(!this\.msp\)/.test(scene) && /this\.msp = null;/.test(scene));
-  check('the HUD makes the two texts of the line (crMis, crMisWhy) and paints them', /crMis: mk\(/.test(src('src/campcruiserhud.js')) && /crMisWhy: mk\(/.test(src('src/campcruiserhud.js')) && /H\.crMis\.setText\(campCruiserMissileLine\(S\)\)/.test(src('src/campcruiserhud.js')));
+  check('the HUD makes the two texts of the line (crMis, crMisWhy) and paints them', /crMis: mk\(/.test(src('src/campcruiserhud.js')) && /crMisWhy: mk\(/.test(src('src/campcruiserhud.js')) && /H\.crMis\.setText\(zvl \|\| campCruiserMissileLine\(S\)\)/.test(src('src/campcruiserhud.js')));
 }
 
 // ---- G. the S list and the key ----

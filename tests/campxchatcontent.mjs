@@ -23,7 +23,7 @@ g.run(`
 
 console.log('A. the table');
 {
-  const rows = J('CHATX_EXCHANGES');
+  const rows = J('CHATX_EXCHANGES.filter(r => !r.wing)'); // (the wingmen's own four ready-room rows, wing: true, are held by tests/campbarks.mjs)
   const by = sf => rows.filter(r => (r.surface || 'flight') === sf);
   check('51 rows: 26 in flight, 9 on the won card, 2 lost, 1 the ending, 9 title lines and 4 ready-room exchanges', rows.length === 51 && by('flight').length === 26 && by('won').length === 9 && by('lost').length === 2 && by('ending').length === 1 && by('title').length === 9 && by('ready').length === 4, rows.length + ' ' + ['flight', 'won', 'lost', 'ending', 'title', 'ready'].map(s => by(s).length).join());
   check('the page\'s 38 exchanges and 79 lines: the rows that are not the title\'s or the ready room\'s', rows.filter(r => r.surface !== 'title' && r.surface !== 'ready').length === 38 && rows.filter(r => r.surface !== 'title' && r.surface !== 'ready').reduce((a, r) => a + r.lines.length, 0) === 79);

@@ -35,7 +35,7 @@ function chatxSpeak(who, text) {
   return voiceSay(text, 1, c.voice, null, { kind: 'chatter', radio: who }); // meta.radio: src/radiofx.js puts the line through the radio // priority 1: the next line of an exchange waits (up to 6 s) for this one to end, not dropped
 }
 function chatxVoiceWatch(S, view) {
-  if (!S || !view) return false;
+  if (!S || !view || view.bark === true) return false; // a wingman's own line (src/campbarks.js) is shown only: text first, no recording yet
   const id = view.id + ':' + view.i; if (S.saidId === id) return false; S.saidId = id;
   return chatxSpeak(view.who, view.text);
 }
