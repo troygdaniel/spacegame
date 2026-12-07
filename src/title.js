@@ -101,6 +101,7 @@ class Title extends Phaser.Scene {
     this.settingsChip();
 
     const start = () => this.startLongHaul();
+    if (typeof campQuickAddr === 'function' && !CAMP_ADDR.used) { const q = campQuickAddr(); if (q) { CAMP_ADDR.used = true; CAMPQUICK.beat = q.beat; if (typeof CAMP === 'object' && CAMP.cockpit && !(CAMP.cockpit.quickBeat > 0)) CAMP.cockpit.quickBeat = q.beat; this.leaving = true; this.scene.start('Campaign', { level: 1, mission: 0, techs: [], via: 'retry', quick: true }); return; } } // ?lab=1&quick=1: Mission 1 at once, flown as Hale (src/campquick.js)
     if (typeof campLabAddr === 'function' && campLabAddr() && !CAMP_ADDR.used) { CAMP_ADDR.used = true; campLabEnsure(); this.leaving = true; this.scene.start('Campaign', { level: 'lab', techs: [], via: 'retry' }); return; } // ?lab=1: the Flight Lab (src/camplab.js)
     if (typeof campAddrPlanPage === 'function' && !CAMP_ADDR.used) { // the tune kit (src/campaignaddr.js): ?campaign=N[&tech=a,b] opens the Campaign at that level; a line to say, if the address was not understood, is shown and the title carries on
       const plan = campAddrPlanPage();
