@@ -111,6 +111,7 @@ function campDogMove(C, u, m, dt) {
   u.vx += (fx * f - fy * s) * a * dt; u.vy += (fy * f + fx * s) * a * dt;
   const keep = campDriftKeep(dt); u.vx *= keep; u.vy *= keep; // (the drift, card space-game-endless-drift; the flip and burn is how a duelist stops)
   const top = u.vmax * campDriftTop(), sp = Math.hypot(u.vx, u.vy); if (sp > top) { u.vx *= top / sp; u.vy *= top / sp; }
-  u.rot = campRot(u.rot, m.face, u.turn * dt * (m.snap ? (fly ? CAMP.enemyFly.snap : K.snap) : 1));
+  const rot0 = u.rot; u.rot = campRot(u.rot, m.face, u.turn * dt * (m.snap ? (fly ? CAMP.enemyFly.snap : K.snap) : 1));
+  if (fly && typeof campTurnGrip === 'function' && u.turn > 0) { let dr = u.rot - rot0; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); campTurnGrip(C, u, dr / (u.turn * dt), dt); } // turning grips the drift for the pirates too (src/campbuild.js)
   u.x += u.vx * dt; u.y += u.vy * dt;
 }

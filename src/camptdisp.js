@@ -100,6 +100,7 @@ const campTdispHull = u => { const max = Math.max(1, Math.ceil((u.maxHp || u.hp 
 function campTdispShield(C, u) { // the rival has a shield of its own; the cruiser's is C.shield; nothing else shields
   if (u.rival && u.rival.shMax > 0) return { now: Math.max(0, Math.ceil(u.rival.sh)), max: Math.round(u.rival.shMax), share: Math.max(0, Math.min(1, u.rival.sh / u.rival.shMax)) };
   if (u === C.carrier) return { now: Math.max(0, Math.ceil(C.shield)), max: CAMP.carrier.shield, share: Math.max(0, Math.min(1, C.shield / CAMP.carrier.shield)) };
+  if (typeof campFShieldOn === 'function' && campFShieldOn(C, u)) { const mx = Math.round(+CAMP.fshield.max), nw = u.fsh === undefined ? mx : u.fsh; return { now: Math.max(0, Math.ceil(nw)), max: mx, share: Math.max(0, Math.min(1, nw / mx)) }; } // a wing fighter's small shield (lab and lane: src/campfshield.js): the bottom block and the target card show it
   return null;
 }
 function campTdispInfo(C, u, side) {
