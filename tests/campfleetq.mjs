@@ -65,6 +65,9 @@ g.run('__tick(1500);');
 check('Hale flew home and docked: the stick is the cruiser\'s, his fighter is in the bay', J('C.fq.docked === true && C.cockpit === null && __f.docked === true'), J('[C.fq.docked, !!C.cockpit, __f.docked, campDist(__f, C.carrier)]'));
 g.run('C.carrier.hp = C.carrier.maxHp * 0.3; C.shield = 0; __tick(30 * 5);');
 check('docked, the cruiser\'s hull and shield refill by themselves', J('C.carrier.hp >= C.carrier.maxHp - 0.5 && C.shield >= campShieldMax(C) - 0.5'), J('[C.carrier.hp, C.carrier.maxHp, C.shield]'));
+// docked, the cruiser's guns fire by themselves, no key held (card space-game-cruiser-fires-docked; Troy, 7 Dec: "the cruiser should fire on its own when I am docked")
+g.run('__mk(true); CAMP.cockpit.turrets = "auto"; __tick(2); campFleetQDo(C, "dock", "key"); __tick(1500); window.__foe = campSpawn(C, "raider", C.carrier.x + 300, C.carrier.y + 100); __foe.hold = true; __foe.hp = __foe.maxHp = 1e9; __foe.vx = __foe.vy = 0; C.input.fire = false; __tick(90);');
+check('docked with no key held: the turrets fire at a raider in reach and hit it', J('C.fq.docked === true && C.cockpit === null && campFiring(C) === false && __foe.hp < __foe.maxHp'), J('[C.fq.docked, campFiring(C), __foe.hp, __foe.maxHp]'));
 g.run('campNavGo(C, campNavFind(C, "the objective").row, false); __tick(3);');
 check('docked, a spot picked on the map is flown in a burn', J('C.nav && C.nav.on && C.nav.fast === true && C.nav.burn > 1'), J('C.nav'));
 check('the cruiser\'s own autopilot steering is not taken for a key: Hale is still aboard while it burns', J('C.fq.docked === true'), J('[C.fq.docked, C.input]'));
