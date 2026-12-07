@@ -20,7 +20,7 @@ This repository is **public** (https://github.com/troygdaniel/spacegame). Read `
 
 ## How to change the code
 
-- **Feature freeze** (since 20 Nov 2026): bug fixes and the card you were handed only. New ideas go to `ROADMAP.md`'s bench via an issue; do not build them.
+- **The feature freeze is lifted** (29 Nov 2026): the game is built for fun, with no 1.0 date. Build the card you were handed and nothing else; new ideas still go to `ROADMAP.md`'s bench via an issue, and nobody builds one until the owner approves it.
 - **No build step, no new libraries, no image or sound files.** A new source file gets its own `<script>` tag in `index.html`. Keep one job per file.
 - **The Campaign's rules are pure** (`src/campaign.js` and its `src/camp*.js` rule files, no Phaser) and its numbers are the `CAMP` table; scenes only read keys, step the simulation and draw. Keep the simulation deterministic (seeded). See `ARCHITECTURE.md`.
 - **Words go in `content/text/*.md`** (a file holds at most 200 rows; put new keys in a new file), with the same default in `src/contenttables.js`, then `node tools/build-content.mjs --seal` and `--check`. Grep for a key before you add it: a reused key silently replaces the old text. A new key also needs a rule in `src/voicepack.js` (spoken or shown only). Ship-voice lines are curt (about 12 words).
