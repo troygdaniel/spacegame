@@ -127,6 +127,15 @@ const fde = J('(() => { const c = C.carrier, f = __f, th = Math.atan2(__a.y - c.
 console.log('      defend:', JSON.stringify(fde));
 check('order 3: Hale is on the side of the nearest threat, nose out, and the stick is his again', fde.hale < 0.3 && fde.nose < 0.35 && fde.stick === '', JSON.stringify(fde));
 check('order 3: the pilots are spread round the cruiser, each a third of the way round from Hale', fde.ps.length === 2 && fde.ps.every(a => a > 1.7 && a < 2.7) && fde.pd.every(d => d > 150 && d < 450), JSON.stringify(fde));
+console.log('L. rapid notes: L docks Hale alone; the cruiser fires its own missiles');
+g.run('__mk(true); C.carrier.x = 0; C.carrier.y = 0; __f.x = 700; __f.y = 200; __tick(2); window.__o0 = JSON.stringify(campFleetQPilots(C).map(u => u.order || null)); window.__ok = campFleetQDockHale(C); __tick(30 * 40);');
+check('L: Hale alone flies home and docks, with no other order given', J('__ok === true && C.fq.docked === true && C.cockpit === null && __f.docked === true'), J('[__ok, C.fq.docked, __f.docked, campDist(__f, C.carrier)]'));
+check('L: the pilots were not recalled (the cruiser and the wing keep their orders)', J('campFleetQPilots(C).every(u => !u.order || u.order.type !== "recall")'));
+check('L is wired: the panel key code runs it', /code === 'KeyL' && typeof campFleetQDockHale/.test(src('src/camppanel.js')));
+g.run('__mk(true); C.carrier.x = 0; C.carrier.y = 0; C.missiles = 3; C.nextRocket = 0; __tick(2); window.__g = campSpawn(C, "gunship", C.carrier.x + 500, C.carrier.y + 100); __g.hold = true; __g.hp = __g.maxHp = 1e9; __g.vx = __g.vy = 0; __tick(60);');
+check('the cruiser fires a missile by itself at a gunship in reach (Hale flown, no key)', J('C.missiles < 3 && C.rockets.length + 0 >= 0 && !!C.cockpit && C.orders.missiles >= 1'), J('[C.missiles, C.rockets.length, !!C.cockpit]'));
+g.run('__mk(true); C.carrier.x = 0; C.carrier.y = 0; C.missiles = 3; C.nextRocket = 0; __tick(2); window.__r = campSpawn(C, "raider", C.carrier.x + 300, C.carrier.y); __r.hold = true; __r.hp = __r.maxHp = 1e9; __r.vx = __r.vy = 0; __tick(60);');
+check('a plain raider is not worth a missile', J('C.missiles === 3'), J('C.missiles'));
 console.log('H. the wording and the wiring');
 check('the file is loaded by index.html after the panel', /camppanel\.js"><\/script>\s*<script src="src\/campfleetq\.js">/.test(src('index.html')));
 check('the tick calls Before and Step; the panel runs a row with fq', /campFleetQBefore\(C, dt\)/.test(src('src/campaign.js')) && /campFleetQStep\(C, dt\)/.test(src('src/campaign.js')) && /row\.fq\) return campFleetQDo/.test(src('src/camppanel.js')));

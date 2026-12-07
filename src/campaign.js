@@ -2074,7 +2074,7 @@ function campMissileTarget(C, from) { // the mothership if it is in reach, else 
   return big.find(u => u.kind === 'mother') || (typeof campTorpedoLock === 'function' && campTorpedoLock(C, p)) || campNearest(big, p) || null; // a torpedo inside torp.lock goes before the nearest big ship (src/camptorpedo.js)
 }
 function campFire(C, tg) { // one missile out of the tube: the magazine is a missile less, the launcher cycles (it leaves the ship he flies: the cruiser, or the fighter whose stick he holds, card space-game-fly-fighter-l4)
-  const k = CAMP.missile, c = campEye(C);
+  const k = CAMP.missile, c = C.fqFire ? C.carrier : campEye(C); // (C.fqFire: the fleet orders' cruiser fires its own missile, from the cruiser even while he flies Hale; src/campfleetq.js)
   if (C.gates && C.gates.length && campQuiet(C, c)) { campGateNo(C); return null; } // nothing fires in a gate's ring, a missile either (src/campgate.js)
   (C.keysUsed || (C.keysUsed = {})).missile = true; // a missile has been fired: the key row's teaching chip for Z goes quiet (src/campteach.js, card space-game-b10-c8-teach-z)
   C.missiles--; C.nextRocket = C.t + k.delay; // (the magazine does not fill itself any more: at 0 the ship builds one for ore, R builds the rack; src/campmissilebuild.js)

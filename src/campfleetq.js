@@ -92,6 +92,11 @@ function campFleetQHome(C, dt) {
 }
 function CAMPFLEETQKEYS(I) { return CAMPFLEETQ.keys.some(k => !!I[k]); }
 
+// L (card space-game-m1-rapid-loop note 2; Troy, 7 Dec 2026): Hale alone flies home on his own and docks; the cruiser and the pilots keep what they were doing (any flight key still takes the stick back)
+function campFleetQDockHale(C) {
+  if (!campFleetQOn(C)) return false; const S = campFleetQState(C), f = campFleetQHale(C); if (!f || S.docked) return false;
+  S.home = 'dock'; S.wrote = ''; C.events.push({ type: 'fqhome', stage: 'dock' }); return true;
+}
 // docking: Hale goes into the bay (the stick goes back to the cruiser, which stays on autopilot), everything refills while he is aboard
 function campFleetQDocked(C, f) {
   const S = C.fq; S.docked = true; S.since = C.t; S.home = ''; S.wrote = '';
@@ -157,6 +162,10 @@ function campFleetQStep(C, dt) {
     if (f && !(C.nav && C.nav.on) && campDist(f, c) > 700) campCockpitCome(C, 'key');
   }
   if (S.mode === 'dock' && C.t >= S.nextOrders) { S.nextOrders = C.t + 600; campFleetQSetOrders(C, { type: 'recall' }); }
+  if (C.missiles > 0 && C.t >= (C.nextRocket || 0) && C.t >= (S.mAt || 0) && c.hp > 0 && !C.result) { // THE CRUISER FIRES ITS MISSILES BY ITSELF at the big enemies in its reach (card space-game-m1-rapid-loop note 3; Troy, 7 Dec 2026), from the cruiser, whoever flies
+    S.mAt = C.t + 1000; const tg = typeof campMissileTarget === 'function' ? campMissileTarget(C, c) : null;
+    if (tg && typeof campFire === 'function') { C.fqFire = true; try { if (campFire(C, tg)) C.orders.missiles = (C.orders.missiles || 0) + 1; } finally { C.fqFire = false; } }
+  }
   campFleetQHome(C, dt);
   S.ap = JSON.stringify(CAMPFLEETQ.keys.map(k => C.input[k] || 0)); // what the autopilot has just set on the cruiser's stick (the next tick's Before knows it from a key)
   if (S.docked) { campFleetQRefill(C, dt); if (C.nav && C.nav.on && !C.nav.fast && typeof campNavBurn === 'function') { C.nav.fast = true; C.nav.burn = campNavBurn(Math.hypot(C.nav.x - c.x, C.nav.y - c.y), true); } } // docked, a spot picked on the map is flown in a burn
