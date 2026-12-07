@@ -59,6 +59,7 @@ function campFleetQSlotFor(C, u, P) {
 }
 
 // Hale's way home: the stick is written for him, and ends when a key of the stick is pressed; true while it flies
+const campFleetQTurn = (err, wr) => Math.max(-1, Math.min(1, (Math.max(-2.5, Math.min(2.5, err * 1.5)) - wr) / 3.6 * 0.8)); // the turn key for a heading error and the turn he has already (rad/s): smooth, no swinging past
 function campFleetQHome(C, dt) {
   const S = C.fq, f = campFleetQHale(C); if (!S.home || !f) return false;
   const I = C.cockpit.input, now = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0));
@@ -69,14 +70,24 @@ function campFleetQHome(C, dt) {
   const rx = f.vx - (c.vx || 0), ry = f.vy - (c.vy || 0), v = Math.hypot(rx, ry); // his speed relative to the cruiser
   // the settle's turn: the wish is one and a half times the error a second, within the ship's turn rate (about 3.6 rad/s), less what it turns already
   const wr = campAimWrap(f.rot - (S.fr == null ? f.rot : S.fr)) / Math.max(dt, 1e-3); S.fr = f.rot; // how fast his nose is turning now (rad/s): the settle brakes the turn so the nose does not swing past
-  if (k && d <= stop && v < 40) { const fe = campAimWrap(k.face - f.rot); // in his slot: the nose settles on the formation's heading, and then order 3 gives him the stick (order 1 keeps him there until a key)
-    if (Math.abs(fe) > 0.1 || Math.abs(wr) > 0.25) { I.thrust = 0; I.brake = false; I.boost = false; I.turn = Math.max(-1, Math.min(1, (Math.max(-2.5, Math.min(2.5, fe * 1.5)) - wr) / 3.6 * 0.8)); S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(x => I[x] || 0)); return true; }
+  if (k && d <= stop && v < 15) { const fe = campAimWrap(k.face - f.rot); // in his slot: the nose settles on the formation's heading, and then order 3 gives him the stick (order 1 keeps him there until a key)
+    if (Math.abs(fe) > 0.1 || Math.abs(wr) > 0.25) { I.thrust = 0; I.brake = false; I.boost = false; I.turn = campFleetQTurn(fe, wr); S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(x => I[x] || 0)); return true; }
     if (S.home === 'defend') { S.home = ''; S.wrote = ''; I.turn = 0; return false; } I.turn = 0; I.thrust = 0; I.brake = false; S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(x => I[x] || 0)); return true; }
-  if (d <= stop && v < 40 && S.home === 'defend') { S.home = ''; S.wrote = ''; return false; } // there: the stick is his again (order 1 keeps him with the cruiser until a key)
+  if (!k && d <= stop && v < 40 && S.home === 'defend') { S.home = ''; S.wrote = ''; return false; } // there: the stick is his again (order 1 keeps him with the cruiser until a key)
+  if (k && d < 420 && S.home !== 'dock') { // NEAR THE SLOT (card space-game-m1-rapid-loop, Troy: Hale wiggled left and right getting centred): the nose turns to the formation's heading, and the last of the way is STRAFED and thrust in the slot's own frame, as a pilot would
+    const fe = campAimWrap(k.face - f.rot); I.turn = campFleetQTurn(fe, wr); I.fire = false; I.reverse = false; I.boost = false; I.thrust = 0; I.brake = false; I.strafe = 0;
+    if (Math.abs(fe) < 0.5) {
+      const ca = Math.cos(f.rot), sa = Math.sin(f.rot), ex = k.x - f.x, ey = k.y - f.y, fwd = ex * ca + ey * sa, lat = -ex * sa + ey * ca, vf = rx * ca + ry * sa, vl = -rx * sa + ry * ca;
+      const wf = Math.max(0, Math.min(900, 0.9 * (fwd + 10))), wl = Math.max(-110, Math.min(110, lat * 1.5));
+      if (Math.abs(lat) > 5 || Math.abs(vl) > 15) I.strafe = Math.max(-1, Math.min(1, (wl - vl) / 70));
+      if (wf - vf > 10) I.thrust = 1; else if (vf - wf > 8) I.brake = true; // (he cannot back up: the speed he wants is never behind him, and the closing speed falls with the way left)
+    }
+    S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(x => I[x] || 0)); return true;
+  }
   const want = Math.atan2(c.y - f.y, c.x - f.x), err = campAimWrap(want - f.rot), room = Math.max(0, d - stop), vWant = Math.min(900, 0.9 * room); // the speed to have left: less and less as the room goes
   I.fire = false; I.strafe = 0; I.reverse = false;
   if (v > vWant + 30 || (room <= 0 && v > 20)) { I.thrust = 0; I.brake = true; I.boost = false; I.turn = 0; } // too fast for the room: brake
-  else { I.brake = false; I.turn = Math.max(-1, Math.min(1, err * 3)); I.thrust = Math.abs(err) < 0.7 && room > 0 ? 1 : 0; I.boost = d > 1800 && Math.abs(err) < 0.3 && v < 500; }
+  else { I.brake = false; I.turn = campFleetQTurn(err, wr); I.thrust = Math.abs(err) < 0.7 && room > 0 ? 1 : 0; I.boost = d > 1800 && Math.abs(err) < 0.3 && v < 500; }
   S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0)); return true;
 }
 function CAMPFLEETQKEYS(I) { return CAMPFLEETQ.keys.some(k => !!I[k]); }
