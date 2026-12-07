@@ -733,7 +733,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.zvolley': 'Fighter volley (Z)',
   'camp.ui.tune.row.facetarget': 'Face target',
   'camp.ui.tune.row.zvcap': 'Volley charge',
-  'camp.ui.tune.row.zvtrickle': 'Volley recharge time',
+  'camp.ui.tune.row.zvtrickle': 'Volley charge time',
   'camp.ui.tune.row.zvheavycost': 'Heavy target cost',
   'camp.ui.tune.row.zvheavydmg': 'Heavy target damage',
   'camp.ui.tune.row.zvdmg': 'Pulse damage',
