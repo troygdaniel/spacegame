@@ -13,7 +13,7 @@ function campStrafeStep(u, inp, accel, dt, top) {
   if (sd) { u.vx = (u.vx || 0) - s * sd * accel * dt; u.vy = (u.vy || 0) + c * sd * accel * dt; out.side = sd; } // to the ship's right is (-sin, cos): D is +1
   // THE BRAKE (card space-game-down-arrow-brake; Troy, 4 Dec 2026: "one key to stop his drift"): the back arrow held (inp.reverse is the KEY's brake) with no thrust fires the jets that oppose the drift, forward, backward or sideways, until the ship is stopped; it stops at zero and holds there, it never pushes into reverse. A full-speed stop (the ship's own top speed, `top`) takes CAMP.slide.brakeTime (1.5 s) at CAMP.slide.brake (1); the N row 'Brake strength' is the 1. The caller then lets the ship coast without drag, so the stop is the jets' alone.
   if (inp.reverse && inp.brake && !(+inp.thrust > 0) && +K.brake > 0 && top > 0 && +K.brakeTime > 0) {
-    const sp = Math.hypot(u.vx || 0, u.vy || 0), dec = K.brake * top / K.brakeTime * dt;
+    const sp = Math.hypot(u.vx || 0, u.vy || 0), dec = K.brake * (inp.brakeK > 0 ? inp.brakeK : 1) * top / K.brakeTime * dt; // (inp.brakeK: the effort of src/campeffort.js)
     if (sp <= dec) { u.vx = 0; u.vy = 0; } else { u.vx -= (u.vx / sp) * dec; u.vy -= (u.vy / sp) * dec; }
     out.stop = true; out.speed = sp; return out;
   }

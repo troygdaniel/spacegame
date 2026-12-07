@@ -177,6 +177,11 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.baittboats | 1.1 bait wave: torpedo boats |
 | camp.ui.tune.row.baitskiffs | 1.1 bait wave: skiffs |
 | camp.ui.tune.row.pilotleash | Pilots' chase leash |
+| camp.ui.tune.row.effortbrake | Brake effort (1 as before) |
+| camp.ui.tune.row.effortsize | Brake size factor (bigger hulls) |
+| camp.ui.tune.row.effortpenalty | Turn thrust penalty |
+| camp.ui.tune.row.effortspool | Thrust spool-up (s) |
+| camp.ui.tune.row.efforton | Heavy flight (lab and lane) |
 | camp.ui.tune.row.enemyfly | Pirate flight (1 like me) |
 | camp.ui.tune.row.enemycount | Alien count (times) |
 | camp.ui.tune.row.piratecount | Pirate count (times) |

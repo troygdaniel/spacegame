@@ -54,6 +54,12 @@ const CAMP_TUNE = {
     { id: 'cockpithull', group: 'cockpit', root: 'CAMP', path: 'cockpit.hpK', min: 0.25, max: 8, step: 0.05, unit: 'x', when: 'now' },
     { id: 'cockpitdamage', group: 'cockpit', root: 'CAMP', path: 'cockpit.damageK', min: 0.25, max: 8, step: 0.025, unit: 'x', when: 'now' },
     // night card space-game-enemies-fly-like-me (6 Dec 2026): the hostile fighters fly like the player's (thrust along the nose), and come in numbers (src/campenemyfly.js); toughness is the row above (enemytough)
+    // card space-game-heavier-brake-and-turn-effort (6 Dec 2026): braking and turn-and-burn take effort (src/campeffort.js); on in the lab and a preview lane, off in the shipped game
+    { id: 'effortbrake', group: 'cockpit', root: 'CAMP', path: 'effort.brake', min: 0, max: 1.5, step: 0.05, unit: 'x', when: 'now' },
+    { id: 'effortsize', group: 'cockpit', root: 'CAMP', path: 'effort.size', min: 0, max: 2, step: 0.1, unit: 'x', when: 'now' },
+    { id: 'effortpenalty', group: 'cockpit', root: 'CAMP', path: 'effort.penalty', min: 0, max: 0.8, step: 0.05, unit: '', when: 'now' },
+    { id: 'effortspool', group: 'cockpit', root: 'CAMP', path: 'effort.spool', min: 0.05, max: 1.5, step: 0.05, unit: 's', when: 'now' },
+    { id: 'efforton', group: 'cockpit', root: 'CAMP', path: 'effort.on', min: 0, max: 1, step: 1, unit: '', when: 'now' },
     { id: 'enemyfly', group: 'foes', root: 'CAMP', path: 'enemyFly.on', min: 0, max: 1, step: 1, unit: '', when: 'now' },
     { id: 'piratetough', group: 'foes', root: 'CAMP', path: 'alien.pirateToughness', min: 0, max: 3, step: 0.05, unit: 'x', when: 'next' },
     { id: 'piratecount', group: 'foes', root: 'CAMP', path: 'alien.pirateCount', min: 1, max: 4, step: 0.5, unit: 'x', when: 'next' },
