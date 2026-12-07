@@ -7,7 +7,7 @@ const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + n
 const g = nodeGame();
 const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
 console.log('A. defaults');
-check('off and 1x in node and on main (the lane page turns them on with ?preview=1)', J('[CAMP.enemyFly.on, CAMP.alien.count, CAMP.alien.toughness]').join() === '0,1,1.25' && /preview=1/.test(readFileSync(new URL('../src/campenemyfly.js', import.meta.url), 'utf8')));
+check('off and 1x in node and on main (a ?lab=1 or ?preview=1 page turns them on)', J('[CAMP.enemyFly.on, CAMP.alien.count, CAMP.alien.toughness]').join() === '0,1,1.25' && /preview\|lab/.test(readFileSync(new URL('../src/campenemyfly.js', import.meta.url), 'utf8')));
 check('the rows exist', J('["enemyfly","enemycount","enemytough","piratecount","piratetough"].every(id => !!campTuneRow(id))'));
 console.log('B. count');
 check('count 1: a wave of 3 raiders is 3', J('campEnemyCount("raider", 3)') === 3);
@@ -30,6 +30,6 @@ check('a push at right angles to the nose slides far less with Enemy flight on',
 g.run('CAMP.enemyFly.on = 1; CAMP.alien.count = 1;');
 J('(__mk(), 0)'); g.run("for (let i = 0; i < 900; i++) campStep(C, 1 / 30);");
 check('a battle with it on runs 30 seconds with every ships place and speed a real number', J('C.ships.every(u => Number.isFinite(u.x) && Number.isFinite(u.y) && Number.isFinite(u.vx || 0))'));
-check('the lane flag helper reads ?preview=1 only', /campLanePage/.test(readFileSync(new URL('../src/campenemyfly.js', import.meta.url), 'utf8')));
+check('the lane flag helper reads ?preview=1 and ?lab=1 only', /campLanePage/.test(readFileSync(new URL('../src/campenemyfly.js', import.meta.url), 'utf8')));
 console.log(failed ? `${failed} FAILED` : 'all passed');
 process.exit(failed ? 1 : 0);

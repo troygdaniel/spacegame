@@ -6,7 +6,7 @@
 //   Turn thrust penalty CAMP.effort.penalty  the engine gives up to this share less while the nose is far from the way the ship is going, or it is turning hard
 //   Thrust spool-up    CAMP.effort.spool   s: after a hard turn the engine takes this long to come back to full push
 // Pure rule, no Phaser: campEffortOn(C), campEffortBrake(C,u), campEffortThrust(C,u,turn01,dt). Aim help, the lead circle, target bars, speed matching and the Z volley are not touched.
-const campEffortLane = () => typeof location === 'object' && !!location && /[?&]preview=1(?:&|$)/.test(String(location.search || ''));
+const campEffortLane = () => typeof location === 'object' && !!location && /[?&](?:preview|lab)=1(?:&|$)/.test(String(location.search || ''));
 CAMP.effort = { on: 1, brake: 0.5, size: 0.5, penalty: 0.4, spool: 0.3, minSpeed: 40, weight: { fighter: 1, escort: 1.6, cruiser: 2.6 } };
 const campEffortOn = C => !!(typeof CAMP === 'object' && CAMP.effort && (+CAMP.effort.on >= 2 || (+CAMP.effort.on >= 1 && ((C && C.lab) || campEffortLane()))));
 const campEffortBrake = (C, u) => {

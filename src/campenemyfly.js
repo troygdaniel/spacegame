@@ -9,7 +9,7 @@
 //   campFoeToughness(kind)    the hull multiplier of a hostile fighter kind (alien or pirate)
 //   campEnemyCount(kind, n)   how many of `kind` a wave of n brings
 const campIsPirateKind = kind => !!(typeof CAMP === 'object' && CAMP.pirate && CAMP.pirate.kinds && CAMP.pirate.kinds[kind]);
-const campLanePage = () => typeof location === 'object' && !!location && /[?&]preview=1(?:&|$)/.test(String(location.search || ''));
+const campLanePage = () => typeof location === 'object' && !!location && /[?&](?:preview|lab)=1(?:&|$)/.test(String(location.search || ''));
 CAMP.enemyFly = { on: campLanePage() ? 1 : 0, side: 0.12, snap: 1.2 }; // side: the share of the accel the small sideways jets have (the dogfight table's 0.35 is a sliding ship); snap: the turn rate times when it turns hard for a break or a flip (the table's 1.7)
 CAMP.alien.count = campLanePage() ? 2 : 1;      // the aliens' fighters: double in the lane
 CAMP.alien.pirateCount = 1; CAMP.alien.pirateToughness = campLanePage() ? 1.25 : 0; // the pirates' fighters: as on main (the lane keeps them at 1.25 while the aliens go to 0.75; 0: the same as the alien row)
