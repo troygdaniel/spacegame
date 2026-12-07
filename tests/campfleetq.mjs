@@ -85,6 +85,29 @@ console.log('G3. order 1 flies Hale too');
 g.run('__mk(true); __tick(2); window.__hx = __f.x; campFleetQDo(C, "go", "key"); C.carrier.x = 3000; C.carrier.vx = 0; __tick(60);');
 check('order 1 puts Hale on autopilot after the cruiser (a way home, no key pressed), and a key takes it back', J('C.fq.home === "go"') && (g.run('C.cockpit.input.turn = 1; __tick(2);'), J('C.fq.home === ""')), J('C.fq.home'));
 
+console.log('I. W, E, Enter and the top-left panel');
+g.run('campFleetQInstall(true);');
+check('W has Noor and Pim only (no Hale): 1 and 2', J("campPanelList(campNew(1, [], { seed: 3 }), 'fleet').filter(r => r.who).map(r => r.who).join()") === 'pilot:green,pilot:yellow');
+g.run('__mk(true); __tick(30 * 8);');
+check('E has the transport and the miner as 1 and 2, no Me', J('campFriNumbered(C).map(e => e.number + ":" + e.name).join()') === '1:Transport,2:Miner', J('campFriNumbered(C).map(e => e.number + ":" + e.name).join()'));
+g.run('window.__P = null; { const P = campPanelNew(); window.__P = P; campFleetQPickClear = 0; }');
+check('nothing picked: the top-left panel has no ship to show', J('campFleetQPick(C)') === null);
+g.run('campSelPick(C, "pilot:green", "key");');
+check('a W pilot picked: the panel shows the pilot (Noor in the game), her hull and what she is doing (guarding the cruiser)', J('campFleetQPick(C) && campFleetQPick(C).name === campSelNow(C).name && /guarding the cruiser/.test(campFleetQPick(C).doing) && campFleetQPick(C).hull > 0.9'), JSON.stringify(J('campFleetQPick(C)')));
+g.run('campFriJump(C, 2, "key");');
+check('an E ship picked: the panel shows her (the miner) instead, with her hull', J('campFleetQPick(C) && campFleetQPick(C).name === "Miner" && campFleetQPick(C).hull > 0'), J('campFleetQPick(C)'));
+g.run('{ const P = campPanelNew(); window.__r = campPanelKey(P, C, "Enter", 2000); }');
+check('Enter with the volley on and Hale flown: Noor goes to guard the miner', J('__r.ran === true && __r.ok === true') && J('(() => { const n = C.ships.find(u => u.team === "earth" && u.pilot === "kara" || u.squad === "green"); return !!n && n.order && n.order.type === "guard" && n.order.at && n.order.at.id === "miner-4"; })()'), J('[__r, C.ships.filter(u => u.team === "earth" && u.kind === "fighter").map(u => [u.pilot, u.squad, u.order])]'));
+g.run('window.__foe = campSpawn(C, "raider", 900, 0); __foe.hp = __foe.maxHp = 9999; C.fsel = ""; C.tgt = __foe.id; { const P = campPanelNew(); window.__r2 = campPanelKey(P, C, "Enter", 4000); }');
+check('Enter with an enemy picked: the picked pilot attacks it', J('__r2.ran === true && __r2.ok === true') && J('(() => { const n = C.ships.find(u => u.team === "earth" && u.squad === "green"); return !!n && n.order && n.order.type === "attack"; })()'), J('__r2'));
+g.run('campFleetQInstall(false);');
+
+console.log('J. order 1 to the freighter settles (no spinning)');
+g.run('__mk(true); __tick(30 * 8); { const f = C.by["freighter-t1"], c = C.carrier; const ux = f.vx / (Math.hypot(f.vx, f.vy) || 1), uy = f.vy / (Math.hypot(f.vx, f.vy) || 1); c.x = f.x - ux * 700; c.y = f.y - uy * 700; c.vx = 0; c.vy = 0; c.rot = Math.atan2(uy, ux) + 2; if (C.cockpit) campCockpitGive(C, "hand"); campFleetQDo(C, "go", "key"); window.__rot0 = []; for (let i = 0; i < 30 * 90; i++) { campStep(C, 1 / 30); if (i % 30 === 0) __rot0.push(+c.rot.toFixed(2)); } }');
+check('90 s after Fly to the goal the cruiser is beside the moving freighter (a steady gap), at her speed', J('(() => { const f = C.by["freighter-t1"], c = C.carrier, d = campDist(c, f); return d > 60 && d < 260 && Math.abs(Math.hypot(c.vx, c.vy) - Math.hypot(f.vx, f.vy)) < 8; })()'), J('(() => { const f = C.by["freighter-t1"], c = C.carrier; return [campDist(c, f), Math.hypot(c.vx, c.vy), Math.hypot(f.vx, f.vy)]; })()'));
+check('and it did not spin: its nose is steady over the last 20 s (a turn of less than a third of a radian)', J('Math.abs(__rot0[__rot0.length - 1] - __rot0[__rot0.length - 20]) < 0.35'), J('__rot0.slice(-22)'));
+check('the file keeps the follow: campFleetQDrive is defined and the tick calls it', J('typeof campFleetQDrive') === 'function' && /campFleetQDrive\(C, dt\)/.test(src('src/campaign.js')));
+
 console.log('H. the wording and the wiring');
 check('the file is loaded by index.html after the panel', /camppanel\.js"><\/script>\s*<script src="src\/campfleetq\.js">/.test(src('index.html')));
 check('the tick calls Before and Step; the panel runs a row with fq', /campFleetQBefore\(C, dt\)/.test(src('src/campaign.js')) && /campFleetQStep\(C, dt\)/.test(src('src/campaign.js')) && /row\.fq\) return campFleetQDo/.test(src('src/camppanel.js')));

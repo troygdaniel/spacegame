@@ -14,6 +14,9 @@
 //   campFleetQStep(C, dt)       once a tick before the cockpit: the orders' upkeep, Hale's way home, the dock's refill, the warning
 //   campFleetQHurt(C, dmg)      the damage the cruiser takes (campHurt asks)
 //   campFleetQBlocks(C, name)   the old orders that are gone while it is on (repair, emergency, dock)
+//   W and E (lab lane): W is Noor and Pim (no Hale, he is the one you fly), E is the ships you protect (no Me: E1 the transport, E2 the miner); Enter sends the picked pilot to guard a friend or attack an enemy
+//   campFleetQPick(C)           the ship the top-left panel shows: the E pick, else the W pilot, { name, doing, hull, shield } (null: the panel hides)
+//   campFleetQDoing(C, u)       what a ship of yours is doing, in a few words
 const CAMPFLEETQ = { modes: ['go', 'with', 'defend', 'dock'], keys: ['turn', 'thrust', 'brake', 'boost', 'fire', 'strafe', 'reverse'], gone: ['repair', 'emergency', 'dock'] };
 const campFqNum = (k, d) => { const v = typeof CAMP === 'object' && CAMP && CAMP.cockpit ? +CAMP.cockpit[k] : NaN; return Number.isFinite(v) ? v : d; };
 const campFleetQAddr = () => { try { return typeof location === 'object' && !!location && /[?&](lab|preview)=1/.test(String(location.search || '')); } catch (e) { return false; } };
@@ -79,7 +82,11 @@ function campFleetQDo(C, mode, how, dry) {
   if (!C || C.result) return campNo('over'); if (CAMPFLEETQ.modes.indexOf(mode) < 0) return campNo('what');
   const S = campFleetQState(C), f = campFleetQHale(C), bay = !!S.docked;
   if (mode === 'go') {
-    const r = campNavCheck(C, 'the objective'); if (!r.ok || !r.row) return r; if (dry) return { ok: true, say: '' };
+    const r = campNavCheck(C, 'the objective'), f0 = campNavFind(C, 'the objective');
+    if (!r.ok && f0 && f0.row && f0.row.moving && C.nav == null) { // the goal is a ship that MOVES (the freighter) and the cruiser is already beside her: Fly to the goal is to keep with her, not "you are there"
+      if (dry) return { ok: true, say: '' }; campNavGo(C, f0.row, false); S.mode = 'go'; S.wrote = ''; if (S.docked) campFleetQLaunch(C); campFleetQSetOrders(C, { type: 'guard', at: { kind: 'carrier' } }); S.home = campFleetQHale(C) ? 'go' : ''; return { ok: true, say: 'Keeping with ' + f0.row.name };
+    }
+    if (!r.ok || !r.row) return r; if (dry) return { ok: true, say: '' };
     const auto = campNavAuto(C, Math.hypot(r.row.x - C.carrier.x, r.row.y - C.carrier.y)), g = campNavFly(C, r.row, !!r.fast || auto, how || 'key'); if (!g.ok) return g;
     if (C.nav) C.nav.auto = auto; S.mode = 'go'; S.home = campFleetQHale(C) ? 'go' : ''; S.wrote = ''; if (S.docked) campFleetQLaunch(C); campFleetQSetOrders(C, { type: 'guard', at: { kind: 'carrier' } }); if (campFleetQHale(C)) S.home = 'go'; return { ok: true, say: auto ? uiText('camp.nav.gofast', { name: r.row.name }) : g.say || r.say };
   }
@@ -118,28 +125,54 @@ function campFleetQHurt(C, dmg) { // what the cruiser takes of a hit: a fraction
   return dmg * Math.max(0.02, Math.min(1, campFqNum('fqTough', 0.25)));
 }
 
-// the lab / lane address swaps the Q list's rows for the four (the node suites have no address, so they keep the old list)
-(function campFleetQInstall() {
-  try {
-    if (!campFleetQAddr() || typeof CAMP_PANELS !== 'object' || !CAMP_PANELS || !Array.isArray(CAMP_PANELS.panels)) return;
-    const p = CAMP_PANELS.panels.find(x => x.id === 'cruiser'); if (p) p.rows = campFleetQRows();
-  } catch (e) { /* the old list stays */ }
-})();
+const campFleetQNoMe = () => campFleetQAddr() || CAMPFLEETQ.noMe === true; // (the E list leaves ME out on a lab lane address: camptarget.js campFriMeOn asks)
+function campFleetQDoing(C, u) { // what a ship of yours is doing
+  if (!u) return ''; const name = id => { const x = C.by && C.by[id]; return x ? (typeof campNavUnitName === 'function' ? campNavUnitName(x) : x.id) : 'a ship'; };
+  if (u.repair) return 'flying home to be mended';
+  const o = u.order; if (!o) return u.kind === 'carrier' ? 'on autopilot' : u.cord === 'hold' ? 'holding' : 'under way';
+  if (o.type === 'guard') { const at = o.at || { kind: 'carrier' }; return 'guarding ' + (at.kind === 'carrier' ? 'the cruiser' : at.kind === 'place' ? 'a place' : name(at.id)); }
+  if (o.type === 'attack') return o.target && C.by && C.by[o.target] && C.by[o.target].hp > 0 ? 'attacking ' + name(o.target) : 'attacking hostiles';
+  if (o.type === 'recall') return 'heading home';
+  if (o.type === 'escort') return 'escorting ' + name(o.target);
+  if (o.type === 'mine') return 'mining';
+  if (o.type === 'hold') return 'holding here';
+  return o.type;
+}
+function campFleetQPick(C) { // the ship the top-left panel shows: the E pick (a ship you protect, or the cruiser), else the W pilot; null when nothing is picked
+  if (!campFleetQOn(C)) return null; let name = '', u = null, cruiser = false;
+  const fr = C.fsel && typeof campFriNumbered === 'function' ? campFriNumbered(C).find(e => e.id === C.fsel && e.alive && e.unit) : null;
+  if (fr) { name = fr.name; u = fr.unit; cruiser = !!fr.cruiser || u === C.carrier; }
+  else { const w = typeof campSelNow === 'function' ? campSelNow(C) : null; if (w && w.kind === 'pilot' && w.unit && w.unit.hp > 0) { name = w.label || (typeof campSelLabel === 'function' ? campSelLabel(w.id) : '') || w.name; u = w.unit; } }
+  if (!u) return null;
+  const hull = u.maxHp > 0 ? Math.max(0, Math.min(1, u.hp / u.maxHp)) : 0, mx = cruiser && typeof campShieldMax === 'function' ? campShieldMax(C) : 0;
+  return { name, doing: cruiser ? 'on autopilot' : campFleetQDoing(C, u), hull, hullN: Math.round(u.hp), shield: mx > 0 ? Math.max(0, Math.min(1, C.shield / mx)) : null };
+}
 
-// a trip to a ship that MOVES (the freighter): near it the autopilot's station-keeping flips between chasing and holding and the cruiser spins round it; here the cruiser FOLLOWS: it flies the target's own heading and holds the gap smoothly
+// the lab / lane address swaps the Q list's rows for the four, and takes Wedge (Hale) out of the W pick (the node suites have no address, so they keep the old lists; a test passes force)
+function campFleetQInstall(force) {
+  try {
+    if (!(force === true || campFleetQAddr()) || typeof CAMP_PANELS !== 'object' || !CAMP_PANELS || !Array.isArray(CAMP_PANELS.panels)) return false;
+    const p = CAMP_PANELS.panels.find(x => x.id === 'cruiser'); if (p) p.rows = campFleetQRows();
+    const w = CAMP_PANELS.panels.find(x => x.id === 'fleet'); if (w) w.rows = w.rows.filter(r => r.id !== 'whowedge'); // W 1 is Noor, W 2 is Pim: Hale (the first pilot) is the one you fly
+    if (force === true) CAMPFLEETQ.noMe = true;
+    return true;
+  } catch (e) { return false; /* the old lists stay */ }
+}
+campFleetQInstall(false);
+
+// a trip to a ship that MOVES (the freighter): near it the autopilot's station-keeping flips between chasing and holding and the cruiser spins round it; here the cruiser FOLLOWS her: far off it is the autopilot's run, then a smooth approach on her heading, then (inside two stop distances) cruise control: her speed, her heading, the gap held
 function campFleetQDrive(C, dt) {
   if (!campFleetQOn(C)) return; const N = C.nav; if (!N || !N.on || !N.moving || C.result || typeof campNavTarget !== 'function') return;
   const c = C.carrier, t = campNavTarget(C, N); if (!t) return;
   const K = CAMP.nav, stop = campNavStop(N.kind, t), dx = t.x - c.x, dy = t.y - c.y, dist = Math.hypot(dx, dy) || 1;
   if (dist > stop * 3) return; // far off: the autopilot's own run at it
-  const tvx = t.vx || 0, tvy = t.vy || 0, inp0 = C.input;
-  if (dist <= stop * 2.2) { // arrived: the cruiser settles beside her like a ship on cruise control (her speed, her heading, the gap held), engines still
-    const g0 = Math.max(-25, Math.min(40, (dist - stop) * 0.3)), k0 = Math.min(1, 1.5 * dt), tv0 = Math.hypot(tvx, tvy), h0 = tv0 > 5 ? Math.atan2(tvy, tvx) : c.rot;
+  const tvx = t.vx || 0, tvy = t.vy || 0, inp = C.input, tv = Math.hypot(tvx, tvy), h = tv > 5 ? Math.atan2(tvy, tvx) : c.rot;
+  if (dist <= stop * 2.2) { // arrived: the cruiser settles beside her like a ship on cruise control, the engines still
+    const g0 = Math.max(-25, Math.min(40, (dist - stop) * 0.3)), k0 = Math.min(1, 1.5 * dt);
     c.vx += (tvx + dx / dist * g0 - c.vx) * k0; c.vy += (tvy + dy / dist * g0 - c.vy) * k0;
-    inp0.turn = Math.max(-1, Math.min(1, campWrap(h0 - c.rot) * K.steer * 0.6)); inp0.thrust = 0; inp0.brake = false; return;
+    inp.turn = Math.max(-1, Math.min(1, campWrap(h - c.rot) * K.steer * 0.6)); inp.thrust = 0; inp.brake = false; return;
   }
-  const g = Math.max(-40, Math.min(60, (dist - stop) * 0.35)), vdx = tvx + dx / dist * g, vdy = tvy + dy / dist * g, vd = Math.hypot(vdx, vdy);
-  const tv = Math.hypot(tvx, tvy), h = tv > 5 ? Math.atan2(tvy, tvx) : c.rot, want = vdx * Math.cos(h) + vdy * Math.sin(h); // want: the speed along the target's heading the gap asks for
-  const heading = want > 10 && vd > 8 ? Math.atan2(vdy, vdx) : h, speedWant = Math.max(0, want), diff = campWrap(heading - c.rot), along = c.vx * Math.cos(heading) + c.vy * Math.sin(heading), inp = C.input; // never turn about to chase: past it, the nose stays on its heading and the cruiser slows
+  const g = Math.max(-40, Math.min(60, (dist - stop) * 0.35)), vdx = tvx + dx / dist * g, vdy = tvy + dy / dist * g, vd = Math.hypot(vdx, vdy), want = vdx * Math.cos(h) + vdy * Math.sin(h); // want: the speed along her heading the gap asks for
+  const heading = want > 10 && vd > 8 ? Math.atan2(vdy, vdx) : h, speedWant = Math.max(0, want), diff = campWrap(heading - c.rot), along = c.vx * Math.cos(heading) + c.vy * Math.sin(heading); // never turn about to chase: past her, the nose stays on her heading and the cruiser slows
   inp.turn = Math.max(-1, Math.min(1, diff * K.steer * 0.6)); inp.thrust = Math.abs(diff) < K.align && along < speedWant - 6 ? 1 : 0; inp.brake = along > speedWant + 12;
 }

@@ -6,13 +6,14 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { launch, sleep } = await import('./cdp.mjs');
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
-const VK = { Digit1: 49, Tab: 9, Enter: 13, KeyQ: 81, Digit3: 51, Digit4: 52, ArrowUp: 38, ArrowLeft: 37 };
+const VK = { KeyW: 87, KeyE: 69, Digit2: 50, Digit1: 49, Tab: 9, Enter: 13, KeyQ: 81, Digit3: 51, Digit4: 52, ArrowUp: 38, ArrowLeft: 37 };
 const t = await launch('?lab=1&quick=1', ROOT);
 try {
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)), S = `game.scene.getScene('Campaign')`;
   const kd = code => ({ windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code], code, key: code });
   const down = code => t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyDown' }, kd(code))), up = code => t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyUp' }, kd(code)));
   const key = async (code, wait = 80) => { await down(code); await t.run(wait); await up(code); await t.run(wait); };
+  const order = async n => { await key('KeyQ', 60); await key('Digit' + n, 60); }; // Q, then the order's digit (a bare digit right after W or E would pick from that list)
   const settle = async (expr, tries = 60) => { for (let i = 0; i < tries; i++) { if (await j(`!!(${expr})`)) return true; await sleep(60); await t.run(100); } return false; };
   await t.waitFor('!!(window.game && game.scene.scenes.length)', 30000, 'the game'); await t.clock();
   check('Mission 1 in play, flying Hale', await settle(`game.scene.isActive('Campaign') && ${S}.camp && ${S}.mode === 'play' && ${S}.camp.cockpit`));
@@ -20,13 +21,24 @@ try {
   check('the mode is on in the lab', await j('campFleetQOn(' + S + '.camp)') === true);
   check('the Q list has the four orders', (await j(`campPanelList(${S}.camp, 'cruiser').map(r => r.id).join()`)) === 'fq1,fq2,fq3,fq4', await j(`campPanelList(${S}.camp, 'cruiser').map(r => r.id).join()`));
   await key('KeyQ', 60); await t.run(500); await t.shot('fleetq-q'); // (the picture: the Q list with the four orders)
+  // W and E, Enter, and the top-left panel (Troy, 7 Dec: W1 Noor, W2 Pim; E1 the transport, E2 the miner; Enter sends the pilot; the panel shows the picked ship)
+  for (let i = 0; i < 40 && !(await j(`campFriNumbered(${S}.camp).length >= 2`)); i++) await t.run(1000);
+  const lists = await j(`({ w: campPanelList(${S}.camp, 'fleet').filter(r => r.who).map(r => r.who).join(), e: campFriNumbered(${S}.camp).map(x => x.number + ':' + x.name).join() })`);
+  check('W is Noor and Pim (no Hale); E is the transport and the miner (no Me)', lists.w === 'pilot:green,pilot:yellow' && lists.e === '1:Transport,2:Miner', JSON.stringify(lists));
+  check('nothing picked: the top-left panel shows no ship (its bars are hidden)', await j(`(() => { const e = document.querySelector('.ph-pickrow'); const top = document.querySelector('.ph-ship > .ph-row'); return (!e || e.style.display === 'none') && !!top && top.style.display === 'none'; })()`));
+  await key('KeyW', 60); await key('Digit1', 60); await key('KeyE', 60); await key('Digit2', 60); await t.run(500);
+  const pick = await j(`(() => { const e = document.querySelector('.ph-pickrow'); return { text: e ? e.innerText : '', shown: !!e && e.style.display !== 'none', pick: campFleetQPick(${S}.camp) }; })()`);
+  check('E2 picked: the top-left panel shows the miner and what it is doing', pick.shown && /miner/i.test(pick.text) && pick.pick && pick.pick.name === 'Miner', JSON.stringify(pick));
+  await key('Enter', 100); await t.run(600);
+  check('Enter sends the picked pilot (Noor) alone to guard the picked friend (the miner)', await j(`(() => { const n = ${S}.camp.ships.find(u => u.team === 'earth' && u.squad === 'green'), p = ${S}.camp.ships.find(u => u.team === 'earth' && u.squad === 'yellow'); return !!n && n.order && n.order.type === 'guard' && n.order.at && /miner/.test(n.order.at.id || '') && !(p && p.order && p.order.at && /miner/.test(p.order.at.id || '')); })()`), await j(`${S}.camp.ships.filter(u => u.team === 'earth' && u.kind === 'fighter').map(u => [u.squad, u.order && u.order.type, u.order && u.order.at && u.order.at.id])`));
+  await t.shot('fleetq-pick');
   // the arrows do not fly the cruiser while Hale is flown (they are Hale's), and with Hale docked they do not fly it either
   await t.ev(`(() => { const C = ${S}.camp; C.carrier.x += 2500; C.carrier.y += 0; return 1; })()`); // the cruiser is far: Hale has a way to go
-  await key('Digit3', 60); await t.run(1500);
+  await order(3); await t.run(1500);
   check('3: Defend the cruiser: the order is in force and Hale is flying home with no key pressed', await j(`${S}.camp.fq.mode === 'defend'`) && await j(`(() => { const C = ${S}.camp, f = campCockpitFlown(C); return !!f && (C.fq.home === 'defend' || campDist(f, C.carrier) < 600) && Math.hypot(f.vx, f.vy) > 20; })()`));
   await down('ArrowLeft'); await t.run(300); await up('ArrowLeft');
   check('a key of the stick takes it back at once', (await j(`${S}.camp.fq.home`)) === '');
-  await key('Digit4', 60); check('4: Dock: the pilots are recalled', await j(`${S}.camp.fq.mode === 'dock' && campFleetQPilots(${S}.camp).every(u => u.order && u.order.type === 'recall')`));
+  await order(4); check('4: Dock: the pilots are recalled', await j(`${S}.camp.fq.mode === 'dock' && campFleetQPilots(${S}.camp).every(u => u.order && u.order.type === 'recall')`));
   check('Hale docks by himself and the cruiser takes the stick (refilling)', await settle(`${S}.camp.fq.docked === true && ${S}.camp.cockpit === null`, 120), await j(`[${S}.camp.fq.docked, !!${S}.camp.cockpit, ${S}.camp.fq.home]`));
   await key('Tab', 80); await t.run(400); await key('Enter', 80); await t.run(600); // the map, then fly there (Enter): docked, the trip is a burn
   check('docked: the map sends the cruiser, in a burn, and Hale stays aboard', await j(`(() => { const C = ${S}.camp; return !!(C.nav && C.nav.on && C.nav.fast) && C.fq.docked === true; })()`), await j(`[${S}.camp.nav, ${S}.camp.fq.docked]`));
@@ -40,7 +52,7 @@ try {
   // order 1 to the freighter: the cruiser arrives beside her and settles (no spinning), Hale follows on his own
   await t.ev(`(() => { const C = ${S}.camp; C.fq.mode = 'go'; return 1; })()`);
   for (let i = 0; i < 40 && !(await j(`!!${S}.camp.by['freighter-t1']`)); i++) await t.run(1000);
-  await key('Digit1', 60); await t.run(30000);
+  await order(1); await t.run(30000);
   const r0 = await j(`${S}.camp.carrier.rot`); await t.run(6000);
   const fz = await j(`(() => { const C = ${S}.camp, c = C.carrier, f = C.by['freighter-t1'], h = campCockpitFlown(C); return { rot: c.rot, d: f ? campDist(c, f) : -1, sp: Math.hypot(c.vx, c.vy), fsp: f ? Math.hypot(f.vx, f.vy) : -1, home: C.fq.home, hale: h ? campDist(h, c) : -1 }; })()`);
   check('order 1: the cruiser has settled beside the freighter (a steady gap, her speed, her heading, no spinning)', fz.d > 40 && fz.d < 400 && Math.abs(fz.sp - fz.fsp) < 12 && Math.abs(fz.rot - r0) < 0.3, JSON.stringify([r0, fz]));
