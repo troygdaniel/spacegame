@@ -14,6 +14,7 @@ More words of the Campaign's tuning panel (the first file, camptune.md, is at it
 | camp.ui.tune.row.fshielddelay | Fighter shield refill delay (s) |
 | camp.ui.tune.row.coastkeep | Coast: speed kept per second |
 | camp.ui.tune.row.coaston | Long Haul coast (lab and lane) |
+| camp.ui.tune.row.rearbay | Launch and dock from the stern |
 | camp.ui.tune.row.cruiserlaunch | Launch from the cruiser |
 | camp.ui.tune.row.cruisertitle | Title on the cruiser |
 | camp.ui.tune.row.sharpon | Wider start view (lab and lane) |
