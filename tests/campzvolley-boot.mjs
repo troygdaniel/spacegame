@@ -41,8 +41,8 @@ try {
   await t.ev(`(() => { const C = ${S}.camp, f = C.by[C.cockpit.id]; C.god = true; window.campSeen = () => true; for (let i = 0; i < 3; i++) { const u = campSpawn(C, 'raider', f.x + Math.cos(f.rot) * (300 + i * 80), f.y + Math.sin(f.rot) * (300 + i * 80) + (i - 1) * 40); u.vx = 0; u.vy = 0; u.hold = true; u.hp = u.maxHp = 30; } return 1; })()`);
   await t.ev(`CAMP.cockpit.zvShip = 1`);
   await keyDown('KeyZ'); await t.run(900);
-  const mid = await j(`({ locks: ${S}.camp.cockpit.lock ? ${S}.camp.cockpit.lock.list.length : -1, mark: !!${S}.hud.lockMark, how: !!${S}.hud.lockHow && ${S}.hud.lockHow.visible && /Z VOLLEY/.test(${S}.hud.lockHow.text), meter: !!${S}.hud.crMis && /PULSES +10.10/.test(${S}.hud.crMis.text) })`);
-  check('holding Z in the scene: locks taken, brackets drawn, the Z VOLLEY line and the full charge meter shown', mid.locks >= 2 && mid.mark && mid.how && mid.meter, JSON.stringify(mid));
+  const mid = await j(`({ locks: ${S}.camp.cockpit.lock ? ${S}.camp.cockpit.lock.list.length : -1, mark: !!${S}.hud.lockMark, how: !!${S}.hud.lockHow && ${S}.hud.lockHow.visible && /Z VOLLEY/.test(${S}.hud.lockHow.text), meter: !!${S}.hud.crMis && /PULSES +10.10/.test(${S}.hud.crMis.text), page: (() => { const e = document.querySelectorAll(".ph-stock .ph-mw")[1]; return !!e && e.textContent === "PULSES" && document.querySelectorAll(".ph-stock .ph-pip.on").length === 10; })() })`);
+  check('holding Z in the scene: locks taken, brackets drawn, the Z VOLLEY line, the full charge meter and the page HUD stock panel (PULSES, ten pips lit) shown', mid.locks >= 2 && mid.mark && mid.how && mid.meter && mid.page, JSON.stringify(mid));
   await keyUp('KeyZ'); await t.run(3000);
   const after = await j(`({ left: ${S}.camp.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.maxHp === 30).length, ch: ${S}.camp.cockpit.lock.ch })`);
   check('released: the pulses killed the locked ships and the charge went down', after.left <= 1 && after.ch < 10, JSON.stringify(after));

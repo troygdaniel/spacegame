@@ -130,3 +130,10 @@ function campZvHudLine(C) {
   const cap = campLockNum('zvCap', 10), per = Math.max(0.2, campLockNum('zvTrickle', 4)), ch = Math.floor(L.ch);
   return 'PULSES  ' + ch + '/' + cap + (ch < cap ? '   ' + Math.max(1, Math.ceil(per - (L.trickle || 0))) + ' s' : '');
 }
+
+// the PAGE HUD's stock panel (src/camppagehud.js; the page HUD is what a player sees, the canvas line above is hidden then; Troy, 6 Dec 2026: "the fighter HUD still says MISSILES"): the same charge as pips, null when the Z volley is not on or no fighter is flown (the missiles stay)
+function campZvStock(C) {
+  if (!C || !C.cockpit || typeof campZvOn !== 'function' || !campZvOn(C) || !C.cockpit.lock) return null;
+  const L = C.cockpit.lock, cap = Math.round(campLockNum('zvCap', 10)), per = Math.max(0.2, campLockNum('zvTrickle', 4)), n = Math.max(0, Math.min(cap, Math.floor(L.ch)));
+  return { n, cap, building: n < cap, progress: n < cap ? Math.max(0, Math.min(1, (L.trickle || 0) / per)) : 0 };
+}
