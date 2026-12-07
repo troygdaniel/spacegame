@@ -69,7 +69,7 @@ function walkLandSlot(t, o) {
   const thrust = Math.min(1, speed * 0.88 + 0.12) * (o.engine >= 0.7 ? 1 : Math.max(0, o.engine / 0.7));
   const wake = S.pad + 1.2 + t * S.lightsAt, flash = Math.max(0, 1 - Math.abs(t - (plan.slotAt + 0.55)) / 0.3) * 0.5;
   return {
-    t, form: 'landing', x, z, thrust, speed, dir: -1, clamp: 1 - o.clamp, wake, flash, lift: e,
+    t, form: 'landing', x, z, thrust, speed, dir: -1, clamp: 1 - o.clamp, wake, flash, lift: e, cjoin: e,
     cam: { T: [x - C.ahead * (1 - eD) + C.swing * Math.sin(Math.PI * eD), 0, C.up * (1 - eD) * (1 - dip)], theta: thBase + (Math.PI / 2 - thBase) * eT, phi: (Math.PI / 2) * eP, dist0: C.dist, e: eD }, slotAt: plan.slotAt
   };
 }

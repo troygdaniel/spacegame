@@ -10,6 +10,7 @@
 //   walkLaunchPlan(form)               the table of a form ('long' about 14 s, 'short' about 6 s) made ready: its times, V (the top speed, L a second) and the pad's distance
 //   walkLaunchFrame(plan, t, skippedAt)   one moment (see the list in the code)
 //   walkLaunchNew(form) / walkLaunchStep(S, dt) / walkLaunchSkip(S)   the clock: S = { plan, t, skippedAt, done }; a step is at most 0.1 s; a skip is once, after the grace, never when it is over
+//   (the frame's cjoin, 0 to 1: how far the cruiser's own hull has come down to her true size, by the moment the flight's pictures take over: src/walkcruiser.js)
 //   walkLaunchDist(plan, t)            the distance the ship has glided by the moment t (closed form: nothing is integrated, so a long frame cannot change where the slot is)
 const WALKLAUNCH = {
   grace: 0.4,                          // s: a key that began the scene may still be down: no skip in the first of it
@@ -110,7 +111,7 @@ function walkLaunchFrame(plan, t, skippedAt) {
   plan.lines.forEach((l, i) => { if (t >= l.at && t < l.at + l.hold + W.fadeWords) { line = i; lineAlpha = Math.min(walkSS(l.at, l.at + W.fadeWords, t), 1 - walkSS(l.at + l.hold, l.at + l.hold + W.fadeWords, t)); } });
   if (skipped) { line = -1; lineAlpha = 0; }
   const done = t >= plan.total || skipped;
-  return { t, form: plan.form, x, z, dist, speed, v: speed * plan.V, thrust, clamp, rise, wake, cam, lift: e, reveal, run: t >= plan.runAt, join: walkSS(plan.lift[0], plan.total - 0.5, t), flash, shake: thump, line, lineAlpha, hand: t >= plan.handAt || skipped, skipped, done, inside: x < B.slot + 1.4 };
+  return { t, form: plan.form, x, z, dist, speed, v: speed * plan.V, thrust, clamp, rise, wake, cam, lift: e, reveal, run: t >= plan.runAt, join: walkSS(plan.lift[0], plan.total - 0.5, t), cjoin: walkSS(plan.lift[0], Math.min(plan.total, plan.runAt), t), flash, shake: thump, line, lineAlpha, hand: t >= plan.handAt || skipped, skipped, done, inside: x < B.slot + 1.4 };
 }
 
 const walkLaunchNew = form => ({ plan: walkLaunchPlan(form), t: 0, skippedAt: null, done: false });

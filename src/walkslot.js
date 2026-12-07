@@ -7,7 +7,7 @@
 //   wslProject(cam, p, cx, cy)        [sx, sy, depth] for a point, or null when it is behind the eye
 //   wslClip(cam, pts)                 a polygon cut at the near plane: the points that are in front of the eye (so a floor under the camera does not blow up)
 //   wslEndDist(pxPerL)                the camera's distance that puts a ship length at pxPerL pixels at the middle
-//   wslBayFaces(), wslHullFaces(), wslShipFaces()   the faces: { p: [[x, y, z]...], n: [nx, ny, nz], c: '#rrggbb', e: edge colour or null, em: 0..1 how much it lights itself, ln: [[a, b]...] panel lines }
+//   wslBayFaces(), wslHullFaces(), wslShipFaces(kind), wslCruiserFaces(e, G)   the faces (kind 'fighter': Hale's; the cruiser's hull from outside: src/walkcruiser.js): { p: [[x, y, z]...], n: [nx, ny, nz], c: '#rrggbb', e: edge colour or null, em: 0..1 how much it lights itself, ln: [[a, b]...] panel lines }
 //   wslPadFaces(clamp), wslLights(), wslSlotRing()   the pad and its clamps (a clamp swings 0 to 1), the lane's lights, the lights round the slot
 const WSL = {
   F: 640, near: 0.04,                                      // the lens: pixels at distance 1 (a 58 degree view from top to bottom on a 720 high picture), the nearest thing drawn (L)
@@ -144,10 +144,11 @@ function wslHullFaces(B) { // the station's body as a plain block: only when 9-G
   return f;
 }
 
-let WSL_SHIP = null;
-function wslShipFaces() { // the player's own carrier (the Sloop, src/look3d.js) as solid parts: each part of its top-down design stood up to a height, so it is the SAME ship seen from behind; the nose is +x, the hull stands on z 0
-  if (WSL_SHIP) return WSL_SHIP;
-  const D = typeof L3D === 'object' && L3D.designs && L3D.designs.carrier, Cc = typeof L3D === 'object' ? L3D.C : { metal: '#9fbfe6', metalDk: '#6a8cb8', deck: '#4a6a94', glass: '#132235', glow: '#2fb4ff', mine: '#c4e0ff', stripe: '#2fb4ff', dark: '#0b1220' };
+let WSL_SHIP = null, WSL_FSHIP = null;
+function wslShipFaces(kind) { // the player's own ship as solid parts: the carrier (the Sloop, src/look3d.js) by default, or kind 'fighter' (Hale's, the cruiser launch: src/walkcruiser.js); each part of its top-down design stood up to a height, so it is the SAME ship seen from behind; the nose is +x, the hull stands on z 0
+  const fk = kind === 'fighter';
+  if (fk ? WSL_FSHIP : WSL_SHIP) return fk ? WSL_FSHIP : WSL_SHIP;
+  const D = typeof L3D === 'object' && L3D.designs && L3D.designs[fk ? 'fighter' : 'carrier'], Cc = typeof L3D === 'object' ? L3D.C : { metal: '#9fbfe6', metalDk: '#6a8cb8', deck: '#4a6a94', glass: '#132235', glow: '#2fb4ff', mine: '#c4e0ff', stripe: '#2fb4ff', dark: '#0b1220' };
   const parts = D ? D.parts : [{ p: [[.5, 0], [.3, .036], [-.25, .07], [-.5, .036], [-.5, 0]], c: Cc.metal, h: .4 }];
   const faces = [];
   parts.forEach((q, qi) => {
@@ -165,7 +166,52 @@ function wslShipFaces() { // the player's own carrier (the Sloop, src/look3d.js)
     });
   });
   if (D && D.bridge) { const b = D.bridge; faces.push(wslFace([[b[0] + b[2] * 0.6, -b[3] * 2.2, 0.2], [b[0] + b[2] * 0.6, b[3] * 2.2, 0.2], [b[0] - b[2] * 0.6, b[3] * 2.2, 0.2], [b[0] - b[2] * 0.6, -b[3] * 2.2, 0.2]], [0, 0, 1], Cc.glass, { e: '#4a6a94', part: 9 })); }
+  if (fk && D && D.canopy) { const b = D.canopy, zc = 0.05 + 0.15 * (parts[3] ? parts[3].h : 0.55) + 0.004; faces.push(wslFace([[b[0] + b[2], -b[3] * 1.6, zc], [b[0] + b[2], b[3] * 1.6, zc], [b[0] - b[2], b[3] * 1.6, zc], [b[0] - b[2], -b[3] * 1.6, zc]], [0, 0, 1], Cc.glass, { e: '#4a6a94', part: 9 })); } // (Hale's canopy: a glass pane on the hull's spine)
+  if (fk) return (WSL_FSHIP = faces);
   return (WSL_SHIP = faces);
+}
+// THE CRUISER'S HULL FROM OUTSIDE (card space-game-cruiser-from-intro; Troy, 7 Dec 2026: "fighters launch from INSIDE the cruiser (like the cruiser leaves the station), not off its top. Side bay for now"; src/walkcruiser.js): her own Sloop (the carrier's solid parts above),
+// stood up taller than the top-down game needs (WALKCRUISER.zs) so she has a flank, with rows of lit windows on her starboard side walls and her SIDE BAY in the middle of that flank: a lit door the slot of the bay (and the launch's) is. G: { S (her true length in the picture's L),
+// mx, my (L, where her side bay is at the join, from where Hale's fighter rests), big, psi (the turn, rad, she has at the start: her nose to -y, her starboard flank facing the way the ship goes out) }; e 0 to 1: 0 the big one with her side bay in the slot's outer face (x = WALKLAUNCH.bay.slot, y 0,
+// the bay's floor on z 0), 1 her true size, her nose along +x as the flight has her, her side bay where the flight has it: the camera lifting over the ship brings her down to size, round and to her place (the join the station made). The faces are made once; one map moves them each frame.
+let WSL_CR = null;
+const WSL_CRZ = () => (typeof WALKCRUISER === 'object' && WALKCRUISER.zs > 0 ? WALKCRUISER.zs : 2.2);
+function wslCruiserBay() { // her side bay on the flank in her own frame (a length is 1, her nose +x, starboard +y): { x, y (the wall at x), z0 (the bay's floor), w, h (the door's width along the wall and its height, before the stand-up) }
+  const D = typeof L3D === 'object' && L3D.designs && L3D.designs.carrier, hull = D && D.parts && D.parts[1] ? D.parts[1].p : [[0.5, 0], [0.05, 0.149], [-0.25, 0.168], [-0.5, 0]], B = typeof WALKCRUISER === 'object' ? WALKCRUISER.bay : { x: -0.1, w: 0.1, z0: 0.012, h: 0.0186 };
+  let y = 0.15; for (let i = 0; i < hull.length; i++) { const a = hull[i], c = hull[(i + 1) % hull.length]; if (a[1] > 0 && c[1] > 0 && ((a[0] >= B.x && c[0] <= B.x) || (a[0] <= B.x && c[0] >= B.x)) && a[0] !== c[0]) { y = a[1] + (c[1] - a[1]) * (B.x - a[0]) / (c[0] - a[0]); break; } }
+  return { x: B.x, y, z0: B.z0, w: B.w, h: B.h };
+}
+function wslCruiserEnv(x) { const e = typeof WALKCRUISER === 'object' ? WALKCRUISER.bow : { from: 0.16, to: 0.5, k: 0.35 }, u = Math.max(0, Math.min(1, (x - e.from) / ((e.to - e.from) || 1))); return 1 - (1 - e.k) * u * u * (3 - 2 * u); } // her profile: the hull is as tall as it is stood up to until the bow, where it slopes down to a share of it (the game sees her only from above, so the bow's slope is the picture's)
+function wslCruiserFaces(e, G) {
+  const base = wslShipFaces('carrier'), ZS = WSL_CRZ(), bay = wslCruiserBay();
+  if (!WSL_CR || WSL_CR.n !== base.length || WSL_CR.zs !== ZS) {
+    const f = [], wins = [], D = typeof L3D === 'object' && L3D.designs && L3D.designs.carrier, hull = D && D.parts && D.parts[1] ? D.parts[1] : null;
+    base.forEach(q => f.push({ src: q, n: q.n, c: q.c, e: q.e, em: q.em, ln: q.ln, part: q.part, p: null, m: q.p.map(a => [a[0], a[1], a[2] * ZS]) }));
+    if (hull) { // the windows: two rows along each long wall of the hull on her starboard side, lit warm, a few dark; the bay's door in the wall at her side bay
+      const zT = 0.05 + 0.15 * hull.h, rows = [0.42, 0.7], wh = 0.1, ww = 0.026, gap = 0.05, P = hull.p;
+      for (let i = 0; i < P.length; i++) {
+        const a = P[i], c = P[(i + 1) % P.length]; if (!(a[1] > 0 && c[1] > 0) || Math.abs(c[0] - a[0]) < 0.1) continue;
+        let nx = (c[1] - a[1]), ny = -(c[0] - a[0]); const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl; if (ny < 0) { nx = -nx; ny = -ny; }          // the wall's outward normal (starboard)
+        const lo = Math.min(a[0], c[0]) + 0.03, hi = Math.max(a[0], c[0]) - 0.03, at = x => { const t = (x - a[0]) / (c[0] - a[0]); return [x, a[1] + (c[1] - a[1]) * t]; };
+        let k = 0; for (let x = lo; x + ww <= hi; x += gap, k++) rows.forEach((r, ri) => {
+          if (Math.abs((x + ww / 2) - bay.x) < bay.w * 0.75 && ri === 0) return;                                                                    // (the bay's door is where the lower row would be)
+          const A = at(x), B = at(x + ww), z0 = zT * r, z1 = z0 + zT * wh, off = 0.0016, dark = (k * 7 + ri * 3 + i) % 5 === 0;
+          wins.push({ x: (A[0] + B[0]) / 2, y: (A[1] + B[1]) / 2 + ny * off, z: (z0 + z1) / 2 * ZS, row: ri, dark, nx, ny });
+          f.push({ src: null, n: [nx, ny, 0], c: dark ? '#26384f' : '#ffd890', e: null, em: dark ? 0 : 0.9, ln: null, part: undefined, dec: true, m: [[A[0] + nx * off, A[1] + ny * off, z0 * ZS], [B[0] + nx * off, B[1] + ny * off, z0 * ZS], [B[0] + nx * off, B[1] + ny * off, z1 * ZS], [A[0] + nx * off, A[1] + ny * off, z1 * ZS]] });
+        });
+      }
+      const hx = bay.w / 2, z0 = bay.z0 * ZS, z1 = (bay.z0 + bay.h) * ZS, off = 0.002, slope = (() => { const j = P.findIndex((a, i) => a[1] > 0 && P[(i + 1) % P.length][1] > 0 && ((a[0] >= bay.x && P[(i + 1) % P.length][0] <= bay.x) || (a[0] <= bay.x && P[(i + 1) % P.length][0] >= bay.x))); if (j < 0) return 0; const a = P[j], c = P[(j + 1) % P.length]; return (c[1] - a[1]) / (c[0] - a[0]); })();
+      const yAt = x => bay.y + slope * (x - bay.x), wn = Math.hypot(slope, 1), nx = -slope / wn, ny = 1 / wn;
+      const quad = (hw, a0, a1, col, em) => [[bay.x - hw, yAt(bay.x - hw) + off, a0], [bay.x + hw, yAt(bay.x + hw) + off, a0], [bay.x + hw, yAt(bay.x + hw) + off, a1], [bay.x - hw, yAt(bay.x - hw) + off, a1]];
+      f.push({ src: null, n: [nx, ny, 0], c: '#ffb454', e: null, em: 1, ln: null, part: undefined, dec: true, m: quad(hx * 1.12, z0 - 0.01 * ZS, z1 + 0.01 * ZS) });                       // the frame's amber lip
+      f.push({ src: null, n: [nx, ny, 0], c: '#2a1d10', e: null, em: 0, ln: null, part: undefined, dec: true, bias: -0.002, m: quad(hx, z0, z1).map(a => [a[0], a[1] + off * 1.5, a[2]]) });     // the door's opening, a warm dark
+    }
+    WSL_CR = { n: base.length, zs: ZS, f, wins };
+  }
+  const k = Math.max(0, Math.min(1, e || 0)), S = G.big + (G.S - G.big) * k, xs = WALKLAUNCH.bay.slot, mx = xs + (G.mx - xs) * k, my = (G.my || 0) * k, psi = (G.psi || 0) * (1 - k), cs = Math.cos(psi), sn = Math.sin(psi), zf = bay.z0 * ZS;
+  const T = (a) => { const dx = (a[0] - bay.x) * S, dy = (a[1] - bay.y) * S; return [mx + dx * cs - dy * sn, my + dx * sn + dy * cs, (a[2] * wslCruiserEnv(a[0]) - zf) * S]; };
+  WSL_CR.f.forEach(q => { if (q.dec) q.bias = -0.3 * S; /* (a window or the door is drawn over its wall) */ q.p = q.m ? q.m.map(T) : q.src.p.map(a => T([a[0], a[1], a[2] * ZS])); q.n = q.src ? [q.src.n[0] * cs - q.src.n[1] * sn, q.src.n[0] * sn + q.src.n[1] * cs, q.src.n[2]] : (q.n0 = q.n0 || q.n, [q.n0[0] * cs - q.n0[1] * sn, q.n0[0] * sn + q.n0[1] * cs, q.n0[2]]); });
+  return WSL_CR.f;
 }
 
 function wslPadFaces(clamp) { // the pad under the ship: a pedestal the ship stands on, a ring of lights, four clamp arms that swing out as clamp goes from 0 to 1 (x is the pad's middle, the ship's middle at rest)
@@ -188,3 +234,6 @@ function wslLights() { // the lane's lights, two rows along the deck, one every 
   const out = [], B = WALKLAUNCH.bay; for (let x = WALKLAUNCH.forms.long.pad + 1.2; x < B.slot - wslSlot().tunnel + 0.3; x += 0.8) { out.push([x, -0.3, 0]); out.push([x, 0.3, 0]); } return out;
 }
 function wslSlotRing() { const S = wslSlot(), T = S.tunnel, x = WALKLAUNCH.bay.slot - T, o = []; for (let i = 0; i <= 8; i++) { const a = -S.half + (2 * S.half) * i / 8; o.push([x, a, S.top - 0.02]); } for (let z = 0.1; z < S.top; z += 0.2) { o.push([x, -S.half + 0.02, z]); o.push([x, S.half - 0.02, z]); } return o; }
+
+// the cruiser's windows and her bay's door in her own frame (a length is 1, z stood up), for a camera that flies at one (the title's approach): { wins: [{ x, y, z, row, dark }], bay: { x, y, z } } after the faces are made once
+function wslCruiserWindows() { wslCruiserFaces(1, { S: 1, big: 1, mx: 0, my: 0, psi: 0 }); const b = wslCruiserBay(), ZS = WSL_CRZ(); return { wins: WSL_CR ? WSL_CR.wins : [], bay: { x: b.x, y: b.y, z: (b.z0 + b.h / 2) * ZS }, zf: b.z0 * ZS }; }
