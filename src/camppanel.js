@@ -109,7 +109,8 @@ function campMissionDigits(level, i) {
 }
 // the order a list just gave, remembered for Q (a row that is an order: not a pick of who or of a friend; item: the candidate it was given at)
 function campPanelKey(P, C, code, now) {
-  const res = { used: false, ran: false, ok: false, say: '', row: '', tgt: '', fleet: false, open: campPanelOpen(P) }; // fleet: an order of the left hand or a pick of the target (a label for the tests and the radio; nothing slows the battle for it: card space-game-no-command-slowdown)
+  const res = { used: false, ran: false, ok: false, say: '', row: '', tgt: '', fleet: false, open: campPanelOpen(P) };
+  if (code === 'KeyL' && typeof campFleetQDockHale === 'function' && campFleetQDockHale(C)) { res.used = true; res.ran = true; res.ok = true; res.say = 'Hale is flying home to dock'; return res; } // (L with the fleet orders on: src/campfleetq.js) // fleet: an order of the left hand or a pick of the target (a label for the tests and the radio; nothing slows the battle for it: card space-game-no-command-slowdown)
   if (typeof now === 'number' && campPanelOpen(P)) P.touch = now; // a key in an open list is a touch: the fade starts again (campPanelFade)
   const pk = code ? CAMP_PANELS.panels.find(p => p.code && p.code === code) : null;
   if (P && typeof now === 'number' && ((pk && (pk.id === 'fleet' || pk.id === 'friends')) || campPanelOpen(P) === 'fleet' || campPanelOpen(P) === 'friends')) P.weAt = now; // a key of W's or E's pick: a bare digit waits (campPanelBareDigit)
