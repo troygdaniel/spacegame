@@ -424,8 +424,8 @@ function interiorBuild(s) {
     return t;
   };
   if (V.bar) { neon(460, 394, look.home ? look.barName + '  BAR' : 'BAR', AMBER, 18); neon(460, 464, look.barName, PK, 22, { a: 0.55 }); } // THE DRIFT BAR over THE DRIFT at Halcyon; BAR over ROOST BAR (the first word of the name) elsewhere
-  neon(944, 66, 'HANGAR 1', AMBER, 14, { a: 0.35 });
-  neon(1090, 66, look.name.toUpperCase(), ACC, 14, { a: 0.4 }); // the name of the station, over the hangar
+  neon(944, 66, look.id === 'camp-hub' && !(look.dock === true) ? 'BAY 1' : 'HANGAR 1', AMBER, 14, { a: 0.35 }); // (the campaign's ready room is the cruiser's: a bay, not a station's hangar; a dock keeps its own word)
+  neon(1090, 66, String(look.shown || look.name).toUpperCase(), ACC, 14, { a: 0.4 }); // the name of the station, over the hangar (the campaign's ready room: the cruiser's, look.shown)
   const bayText = s.add.text(1090, 478, 'BAY 01', { fontFamily: 'monospace', fontSize: '26px', fontStyle: 'bold', color: '#ffb454' }).setOrigin(0.5).setAlpha(0.45).setDepth(-45);
 
   // hologram terminals: a wireframe that turns above each desk, with a light cone

@@ -612,6 +612,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.matchangle': 'Match angle (deg)',
   'camp.ui.tune.row.targetbars': 'Target bars',
   'camp.ui.tune.row.labbars': 'Target bars (lab)',
+  'camp.ui.tune.row.cruiserlaunch': 'Launch from the cruiser',
   'camp.ui.tune.row.cruisertitle': 'Title on the cruiser',
   'camp.ui.tune.row.weapontiers': 'Weapon tiers',
   'camp.ui.tune.row.labtiers': 'Weapon tiers (lab)',

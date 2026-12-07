@@ -10,7 +10,7 @@ const wlUnder = go => !!go && !(typeof CAMP !== 'undefined' && CAMP.levels && CA
 
 class WalkLaunch extends Phaser.Scene {
   constructor(key) { super(key || 'WalkLaunch'); }
-  init(d) { this.d = d || {}; this.S = walkLaunchNew(this.d.form); this.under = wlUnder(this.d.go); this.handed = false; this.went = false; this.said = {}; this.cued = {}; this.hum = null; this.humOn = false; this.layers = null; this.phase = 'none'; this.hidden = []; this.bodies = null; this.join = null; this.stSprite = null; this.k = 0; this.prepared = false; }
+  init(d) { this.d = d || {}; this.S = walkLaunchNew(this.d.form); this.crOn = typeof walkCruiserOn === 'function' && walkCruiserOn(this.d.form); this.hf = 1; this.geo = null; this.cr = null; this.under = wlUnder(this.d.go); this.handed = false; this.went = false; this.said = {}; this.cued = {}; this.hum = null; this.humOn = false; this.layers = null; this.phase = 'none'; this.hidden = []; this.bodies = null; this.join = null; this.stSprite = null; this.k = 0; this.prepared = false; }
   create() {
     const plan = this.S.plan;
     if (typeof fillSync === 'function') fillSync(this);
@@ -19,6 +19,7 @@ class WalkLaunch extends Phaser.Scene {
     this.cv = this.textures.createCanvas('walkslot', W, H); this.ctx = this.cv.getContext('2d');
     this.pic = this.add.image(0, 0, 'walkslot').setOrigin(0).setDepth(4);
     this.endPx = typeof walkBayShipLen === 'function' && typeof walkBayZc === 'function' ? walkBayShipLen(walkBayZc(1)) : 110;      // the pixels a ship length is at the flight's start zoom: where the lift ends
+    if (this.crOn && typeof walkCruiserGeo === 'function') { this.geo = walkCruiserGeo(typeof campZoomStart === 'function' ? campZoomStart() : 0.8); this.hf = this.geo.hf > 0 ? this.geo.hf : 0.54; this.endPx *= this.hf; this.cr = walkCruiserBody(this.geo); } // the cruiser's launch: the ship is Hale's fighter, so a ship length is HIS drawn length
     this.band = this.add.rectangle(W / 2, H * 0.14, 760, 64, 0x02060d, 1).setDepth(59).setAlpha(0);
     this.tower = this.add.text(W / 2, H * 0.14 - 22, '', uiFont(12, '#ffb454', { stroke: '#02060d', strokeThickness: 3 })).setOrigin(0.5).setDepth(60).setAlpha(0);
     this.words = this.add.text(W / 2, H * 0.14 + 6, '', uiFont(22, '#e8f6ff', { align: 'center', wordWrap: { width: 720 }, stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5).setDepth(60).setAlpha(0);
@@ -64,11 +65,13 @@ class WalkLaunch extends Phaser.Scene {
   prepare(c) { // the flight is made: what the picture needs of it is read once (its zoom, its bodies and where they stand, its ship's picture), and what is the player's (the HUD, the labels, his ship's own sprite) is put out of sight until control passes
     this.prepared = true; const cam = c.cameras.main, cc = c.camp.carrier; const z0 = this.zStart(c); this.k = z0 / this.endPx; // L per world px: the flight's START zoom (not the zoom of the scene this moment: it is set on its first frame) over the pixels a ship length is at it
     try { if (typeof c.syncFar === 'function') c.syncFar(1e12); } catch (e) { /* the far bodies (Earth) are made now, not on the flight's first frame: nothing pops in at the hand-over */ }
-    this.bodies = (c.placeSets || []).filter(e => e.im && e.im.texture && e.im.frame).map(e => { const im = e.im, f = im.frame; return { img: im.texture.getSourceImage(), sx: f.cutX, sy: f.cutY, sw: f.cutWidth, sh: f.cutHeight, x: (e.p.x - cc.x) * this.k, y: (e.p.y - cc.y) * this.k, r: im.width * (e.base > 0 ? e.base : im.scaleX) * (typeof campZoomWorldScale === 'function' ? campZoomWorldScale(z0, e.r) : 1) / 2 * this.k }; }).filter(b => Math.abs(b.x) < 16 && Math.abs(b.y) < 16 && b.r > 0.02);
+    const xc = this.geo ? this.geo.centre : 0, reach = this.geo ? 16 / this.hf : 16;           // (the cruiser's launch lays everything out from the cruiser's middle, which is xc L from where Hale's fighter rests)
+    this.bodies = (c.placeSets || []).filter(e => e.im && e.im.texture && e.im.frame).map(e => { const im = e.im, f = im.frame; return { img: im.texture.getSourceImage(), sx: f.cutX, sy: f.cutY, sw: f.cutWidth, sh: f.cutHeight, x: xc + (e.p.x - cc.x) * this.k, y: (e.p.y - cc.y) * this.k, r: im.width * (e.base > 0 ? e.base : im.scaleX) * (typeof campZoomWorldScale === 'function' ? campZoomWorldScale(z0, e.r) : 1) / 2 * this.k }; }).filter(b => Math.abs(b.x - xc) < reach && Math.abs(b.y) < reach && b.r > 0.02);
     this.join = null; this.stSprite = null;
     try { // the flight's own station (a baked picture of the same model, beside the cruiser's start): where its slot is and which way it faces, in L from where the cruiser rests, and how big it is against the model's true size: what the big station joins
       const imgs = (c.stationImgs || []).filter(im => im && im.texture && im.frame).sort((a, b) => Math.hypot(a.x - cc.x, a.y - cc.y) - Math.hypot(b.x - cc.x, b.y - cc.y)), im = imgs[0];
-      if (im && typeof ORBSTBAKE === 'object' && typeof orbStBasis === 'function' && typeof orbStAnchors === 'function' && Math.hypot(im.x - cc.x, im.y - cc.y) * this.k < 16) {
+      if (this.crOn) { if (im && Math.hypot(im.x - cc.x, im.y - cc.y) * this.k < reach) this.stSprite = im; } // (a real station of the mission, beside her: a place in the sky, a flat picture, no join)
+      else if (im && typeof ORBSTBAKE === 'object' && typeof orbStBasis === 'function' && typeof orbStAnchors === 'function' && Math.hypot(im.x - cc.x, im.y - cc.y) * this.k < 16) {
         const K = ORBSTBAKE, Sz = K.size, cen = K.centre, cy = Math.cos(K.yaw), sy = Math.sin(K.yaw), ce = Math.cos(K.elev), se = Math.sin(K.elev), A = orbStAnchors();
         const B = orbStBasis({ pos: [cen[0] + K.dist * sy * ce, cen[1] + K.dist * se, cen[2] + K.dist * cy * ce], target: cen.slice(), focal: K.dist * K.ppu }), o = { cx: Sz / 2, cy: Sz / 2 };
         const m = A.slotMouth.p, pm = orbStProject(B, m, o), pn = orbStProject(B, [m[0] + A.exit[0] * 100, m[1] + A.exit[1] * 100, m[2] + A.exit[2] * 100], o);
@@ -84,18 +87,20 @@ class WalkLaunch extends Phaser.Scene {
   sheets() { // every ship the flight shows, as its own picture this frame (each texture is repainted every frame by the flight's own pass): what the picture lays flat; none until the flight has settled on its own zoom (its first frame is at the zoom of the scene, not the mission's)
     const c = this.scene.get && this.scene.get('Campaign'); if (!c || !c.sp || !c.camp || !this.k || !c.cameras || !c.cameras.main) return [];
     const z0 = this.zStart(c), settled = Math.abs(c.cameras.main.zoom - z0) <= 0.02; // (the flight's camera takes about a second to settle on its zoom after it runs: a picture of the 3D look is sized from the start zoom, not from the camera, so it does not wait; a flat sprite's size is the camera's, so it does)
-    const cc = c.camp.carrier, out = [], has3d = typeof look3dLeastK === 'function' && typeof look3dBakeL === 'function';
+    const cc = c.camp.carrier, out = [], has3d = typeof look3dLeastK === 'function' && typeof look3dBakeL === 'function', geo = this.geo, hid = geo && c.camp.cockpit ? c.camp.cockpit.id : null, xc = geo ? geo.centre : 0; // the cruiser's launch: the picture's ship is the flown fighter (laid at the picture's own place), and the cruiser and the rest are laid out from her middle
     Object.keys(c.sp).forEach(id => {
       const sp = c.sp[id]; if (!sp || sp.active === false || !sp.texture || !sp.frame || sp.alpha <= 0.01) return;  // (a ship the flight shows: its own visible flag is ours to keep false under the picture, so it is not asked)
-      const me = id === cc.id, u = c.camp.by && c.camp.by[id], kind = me ? 'carrier' : (u && u.kind) || 'fighter', look = sp._l3 === true && has3d;
+      const me = geo ? id === hid : id === cc.id, u = c.camp.by && c.camp.by[id], kind = id === cc.id ? 'carrier' : (u && u.kind) || 'fighter', look = sp._l3 === true && has3d;
       let wL, hL;
       if (look) { // the 3D look's picture is painted with the hull this many px long: the hull is a ship length for the cruiser, and the wing's hull is its share of it at the least sizes the flight draws them at
         const hull = (kind === 'carrier' ? 1 : (typeof CAMP === 'object' && CAMP.size && CAMP.size[kind] && CAMP.size.carrier ? CAMP.size[kind].len / CAMP.size.carrier.len : 0.22) * look3dLeastK(kind, z0) / look3dLeastK('carrier', z0)), bake = look3dBakeL(kind);
-        wL = sp.frame.cutWidth / bake * hull; hL = sp.frame.cutHeight / bake * hull;
+        wL = sp.frame.cutWidth / bake * hull / this.hf; hL = sp.frame.cutHeight / bake * hull / this.hf;
       } else { if (!settled) return; wL = sp.displayWidth * this.k; hL = sp.displayHeight * this.k; }
-      out.push({ img: sp.texture.getSourceImage(), sx: sp.frame.cutX, sy: sp.frame.cutY, sw: sp.frame.cutWidth, sh: sp.frame.cutHeight, wL, hL, ox: sp.originX, oy: sp.originY, dx: (sp.x - cc.x) * this.k, dy: (sp.y - cc.y) * this.k, rot: sp.rotation || 0, alpha: sp.alpha, me });
+      const e1 = { img: sp.texture.getSourceImage(), sx: sp.frame.cutX, sy: sp.frame.cutY, sw: sp.frame.cutWidth, sh: sp.frame.cutHeight, wL, hL, ox: sp.originX, oy: sp.originY, dx: (sp.x - cc.x) * this.k, dy: (sp.y - cc.y) * this.k, rot: sp.rotation || 0, alpha: sp.alpha, me };
+      if (geo && !me) { e1.abs = true; e1.ax = xc + e1.dx; e1.ay = e1.dy; }
+      out.push(e1);
     });
-    const st = this.stSprite; if (st && st.active !== false && st.texture && st.frame && this.join) out.push({ station: true, img: st.texture.getSourceImage(), sx: st.frame.cutX, sy: st.frame.cutY, sw: st.frame.cutWidth, sh: st.frame.cutHeight, wL: st.displayWidth * this.k, hL: st.displayHeight * this.k, ox: st.originX, oy: st.originY, dx: (st.x - cc.x) * this.k, dy: (st.y - cc.y) * this.k, rot: 0, alpha: 1, me: false }); // the flight's station: drawn flat from the moment the big one has joined it
+    const st = this.stSprite; if (st && st.active !== false && st.texture && st.frame && (this.join || geo)) out.push(Object.assign({ station: true, img: st.texture.getSourceImage(), sx: st.frame.cutX, sy: st.frame.cutY, sw: st.frame.cutWidth, sh: st.frame.cutHeight, wL: st.displayWidth * this.k, hL: st.displayHeight * this.k, ox: st.originX, oy: st.originY, dx: (st.x - cc.x) * this.k, dy: (st.y - cc.y) * this.k, rot: 0, alpha: 1, me: false }, geo ? { abs: true, ax: xc + (st.x - cc.x) * this.k, ay: (st.y - cc.y) * this.k } : {})); // the flight's station: drawn flat from the moment the big one has joined it (the cruiser's launch: a place of the mission, always)
     out.sort((a, b) => (a.me ? 1 : 0) - (b.me ? 1 : 0) || (b.station ? 1 : 0) - (a.station ? 1 : 0));                         // the cruiser last: it lies over the wing it carries
     return out;
   }
@@ -138,7 +143,7 @@ class WalkLaunch extends Phaser.Scene {
     if (f.run && this.phase === 'held' && this.prepared) this.startRun();
     const sheets = this.phase === 'run' ? this.sheets() : null;                       // (read before the ships are put out of sight)
     if (this.phase === 'run') this.hideMine();
-    walkSlotPaint(this.ctx, f, { plan, w: W, h: H, endPx: this.endPx, bodies: this.bodies, join: this.join, sheets: this.phase === 'run' ? sheets : null });
+    walkSlotPaint(this.ctx, f, { plan, w: W, h: H, endPx: this.endPx, bodies: this.bodies, join: this.crOn ? null : this.join, cr: this.cr, sheets: this.phase === 'run' ? sheets : null });
     this.cv.refresh();
   }
 }
