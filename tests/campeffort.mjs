@@ -4,7 +4,7 @@ import { nodeGame } from './nodegame.mjs';
 let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 300) + ')' : ''}`); } };
 const g = nodeGame(), J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
-g.run(`window.__stop = (lab, kind) => { const C = { lab }, u = { kind: kind || 'fighter', vx: 600, vy: 0, rot: 0 }; const top = 600, inp = { reverse: true, brake: true, thrust: 0, brakeK: campEffortBrake(C, u) }; let t = 0; while (t < 10 && (u.vx || u.vy)) { campStrafeStep(u, inp, 720, 1 / 60, top); t += 1 / 60; } return t; };
+g.run(`window.__stop = (lab, kind) => { const C = { lab }, u = { kind: kind || 'fighter', vx: 600, vy: 0, rot: 0 }; const top = 600, inp = { reverse: true, brake: true, thrust: 0 }; u.efBrake = campEffortBrake(C, u); let t = 0; while (t < 10 && (u.vx || u.vy)) { campStrafeStep(u, inp, 720, 1 / 60, top); t += 1 / 60; } return t; };
 window.__burn = (lab, off, turn) => { const C = { lab }, u = { kind: 'fighter', vx: 400 * Math.cos(off), vy: 400 * Math.sin(off), rot: 0 }; let m = 1; for (let i = 0; i < 40; i++) m = campEffortThrust(C, u, turn, 1 / 60); return m; };`);
 console.log('A. the brake');
 const shipped = J('__stop(false)'), lab = J('__stop(true)');

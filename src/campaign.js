@@ -260,18 +260,18 @@ const CAMP = {
     top: 1                                 // times every ship's top speed (the cruiser's, the flown fighter's, the AI's): 1 is today's, the cap thrust cannot build past; the N panel's row 'Top speed'
   },
   effort: {                                // BRAKING AND TURN-AND-BURN TAKE EFFORT (card space-game-heavier-brake-and-turn-effort; src/campeffort.js): on 1 is the lab and a preview or ?lab=1 page only, 2 every battle (the bots' measure)
-    on: 1,
+    on: 1,                                 // 1: the lab and a lab or preview page; 2: every battle (the bots' measure); 0: off
     brake: 0.5,                            // the DOWN brake's jets, times this (0.5: a full-speed stop in 1.5 s)
     size: 0.5,                             // bigger hulls brake even weaker: divided by 1 + this * (weight - 1)
     penalty: 0.4,                          // the engine gives up to this share less while the nose is far from the way he goes, or he turns hard
     spool: 0.3,                            // s: the engine's return to full push after a hard turn
-    minSpeed: 40,
-    weight: { fighter: 1, escort: 1.6, cruiser: 2.6 },
+    minSpeed: 40,                          // px/s: under it the nose's angle to the drift counts for nothing
+    weight: { fighter: 1, escort: 1.6, cruiser: 2.6 }, // how heavy a hull brakes, by kind
   },
   enemyFly: {                              // ENEMY FLIGHT (night card space-game-enemies-fly-like-me; src/campenemyfly.js): the pirates fly like the player; ON only on a lab or preview page (set there)
-    on: 0,
-    side: 0.12,
-    snap: 1.2,
+    on: 0,                                 // 1: the pirates fly like the player (a lab or preview page sets it)
+    side: 0.12,                            // the share of the accel the small sideways jets have
+    snap: 1.2,                             // their turn rate, times
   },
   slide: {                                 // A and D slide the cruiser and the fighter he flies sideways; the back arrow brakes and then backs up (card space-game-strafe-and-reverse; Troy, 4 Dec 2026; src/campstrafe.js). Campaign only; the AI's ships never do
     side: 0.6,                             // the sideways thrust, as a share of the forward thrust; the N panel's row 'Strafe thrust' (0: A and D do nothing)

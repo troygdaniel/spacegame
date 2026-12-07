@@ -129,7 +129,7 @@ function campCockpitStep(C, dt) {
   B.flare = th > 0 && B.th <= 0.02 ? 1 : Math.max(0, B.flare - dt * 3); B.th += (th - B.th) * Math.min(1, dt * 8); B.fx += ((ok ? 1 : 0) - B.fx) * Math.min(1, dt * 10); // the look's own numbers, as the cruiser's boost keeps them
   const a = K.accel * (ok ? K.boostAccel : 1) * th;
   u.vx += Math.cos(u.rot) * a * dt; u.vy += Math.sin(u.rot) * a * dt;
-  inp.brakeK = typeof campEffortBrake === 'function' ? campEffortBrake(C, u) : 1;
+  u.efBrake = typeof campEffortBrake === 'function' ? campEffortBrake(C, u) : 1; // (read by the brake in src/campstrafe.js; not on the input, which is his hand's alone)
   const sr = typeof campStrafeStep === 'function' ? campStrafeStep(u, inp, K.accel, dt, K.speed) : { stop: false }; // A and D slide, the back arrow backs up once it has stopped him (src/campstrafe.js)
   if (S.settle && (th > 0 || inp.strafe || inp.reverse || inp.brake)) S.settle = false; // his own hand on the ship ends the settle
   const keep = sr.stop ? 1 : (S.settle ? Math.pow(K.settleKeep, dt) : inp.brake ? Math.pow(K.brakeDrag, dt) : campDriftKeep(dt)); u.vx *= keep; u.vy *= keep; if (S.settle && Math.hypot(u.vx, u.vy) < 2) { u.vx = 0; u.vy = 0; S.settle = false; } // a launched fighter he takes settles to a stop in about a second; after that it drifts only from his own thrust // (sr.stop: DOWN held, the brake's jets stop him on their own, no drag: src/campstrafe.js)
