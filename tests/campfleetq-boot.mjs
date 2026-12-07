@@ -6,7 +6,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { launch, sleep } = await import('./cdp.mjs');
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
-const VK = { Tab: 9, Enter: 13, KeyQ: 81, Digit3: 51, Digit4: 52, ArrowUp: 38, ArrowLeft: 37 };
+const VK = { Digit1: 49, Tab: 9, Enter: 13, KeyQ: 81, Digit3: 51, Digit4: 52, ArrowUp: 38, ArrowLeft: 37 };
 const t = await launch('?lab=1&quick=1', ROOT);
 try {
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)), S = `game.scene.getScene('Campaign')`;
@@ -35,6 +35,16 @@ try {
   check('docked: the hull mends by itself', await j(`${S}.camp.carrier.hp >= ${S}.camp.carrier.maxHp - 1`));
   await down('ArrowUp'); await t.run(300); await up('ArrowUp'); await t.run(300);
   check('a flight key launches Hale at once', await j(`${S}.camp.fq.docked === false && !!campCockpitFlown(${S}.camp)`));
+  await t.run(4000);
+  check('the pilots are out with him and stay out (the dock order does not call them in again)', await j(`campFleetQPilots(${S}.camp).length >= 2 && campFleetQPilots(${S}.camp).every(u => u.order && u.order.type !== 'recall')`), await j(`campFleetQPilots(${S}.camp).map(u => u.order && u.order.type)`));
+  // order 1 to the freighter: the cruiser arrives beside her and settles (no spinning), Hale follows on his own
+  await t.ev(`(() => { const C = ${S}.camp; C.fq.mode = 'go'; return 1; })()`);
+  for (let i = 0; i < 40 && !(await j(`!!${S}.camp.by['freighter-t1']`)); i++) await t.run(1000);
+  await key('Digit1', 60); await t.run(30000);
+  const r0 = await j(`${S}.camp.carrier.rot`); await t.run(6000);
+  const fz = await j(`(() => { const C = ${S}.camp, c = C.carrier, f = C.by['freighter-t1'], h = campCockpitFlown(C); return { rot: c.rot, d: f ? campDist(c, f) : -1, sp: Math.hypot(c.vx, c.vy), fsp: f ? Math.hypot(f.vx, f.vy) : -1, home: C.fq.home, hale: h ? campDist(h, c) : -1 }; })()`);
+  check('order 1: the cruiser has settled beside the freighter (a steady gap, her speed, her heading, no spinning)', fz.d > 40 && fz.d < 400 && Math.abs(fz.sp - fz.fsp) < 12 && Math.abs(fz.rot - r0) < 0.3, JSON.stringify([r0, fz]));
+  check('and Hale is flying with the cruiser on autopilot (order 1 flies him too)', fz.home === 'go' && fz.hale > 0 && fz.hale < 1200, JSON.stringify(fz));
   const errs = await j(`(window.__errs || [])`); check('no error', Array.isArray(errs) && errs.length === 0, JSON.stringify(errs).slice(0, 200));
 } finally { await t.close(); }
 console.log(bad ? `FLEET Q BOOT FAIL (${bad})` : 'FLEET Q BOOT PASS'); process.exit(bad ? 1 : 0);

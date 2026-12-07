@@ -71,6 +71,20 @@ check('the cruiser\'s own autopilot steering is not taken for a key: Hale is sti
 g.run('C.input.thrust = 1; __tick(3);');
 check('a flight key launches Hale at once, whole, and he has the stick', J('C.fq.docked === false && C.cockpit !== null && !!campCockpitFlown(C)'), J('[C.fq.docked, !!C.cockpit]'));
 
+console.log('G2. everyone comes back out of the bay');
+g.run('window.__n0 = C.ships.filter(u => u.team === "earth" && u.kind === "fighter" && u.hp > 0).length; __mk(true); __tick(2); window.__n0 = C.ships.filter(u => u.team === "earth" && u.kind === "fighter" && u.hp > 0).length; campFleetQDo(C, "dock", "key"); __tick(30 * 60);');
+check('everyone docked: the pilots and Hale are all in the bay', J('C.ships.filter(u => u.team === "earth" && u.kind === "fighter" && u.hp > 0 && !u.docked).length') === 0 && J('C.fq.docked') === true, J('[C.bay.fighters, C.fq.docked]'));
+g.run('C.input.thrust = 1; __tick(3); C.input.thrust = 0; __tick(30 * 6);');
+check('a flight key launches Hale AND the wing, and the dock order\'s upkeep does not call them in again', J('C.ships.filter(u => u.team === "earth" && u.kind === "fighter" && u.hp > 0 && !u.docked).length') === J('__n0') && J('C.fq.mode') !== 'dock', J('[C.ships.filter(u => u.team === "earth" && u.kind === "fighter" && u.hp > 0 && !u.docked).length, __n0, C.fq.mode]'));
+g.run('__mk(true); __tick(2); campFleetQDo(C, "dock", "key"); __tick(30 * 60); campFleetQDo(C, "with", "key"); __tick(30 * 6);');
+check('order 2 from the bay launches everyone too (Hale has the stick, the pilots guard him)', J('!!campCockpitFlown(C) && C.ships.filter(u => u.team === "earth" && u.kind === "fighter" && u.hp > 0 && !u.docked).length') === J('__n0') && J('C.fq.docked') === false);
+g.run('__mk(true); __tick(2); campFleetQDo(C, "dock", "key"); __tick(30 * 60); campFleetQDo(C, "defend", "key"); __tick(30 * 6);');
+check('order 3 from the bay launches everyone and Hale flies home', J('!!campCockpitFlown(C) && C.fq.docked === false'));
+
+console.log('G3. order 1 flies Hale too');
+g.run('__mk(true); __tick(2); window.__hx = __f.x; campFleetQDo(C, "go", "key"); C.carrier.x = 3000; C.carrier.vx = 0; __tick(60);');
+check('order 1 puts Hale on autopilot after the cruiser (a way home, no key pressed), and a key takes it back', J('C.fq.home === "go"') && (g.run('C.cockpit.input.turn = 1; __tick(2);'), J('C.fq.home === ""')), J('C.fq.home'));
+
 console.log('H. the wording and the wiring');
 check('the file is loaded by index.html after the panel', /camppanel\.js"><\/script>\s*<script src="src\/campfleetq\.js">/.test(src('index.html')));
 check('the tick calls Before and Step; the panel runs a row with fq', /campFleetQBefore\(C, dt\)/.test(src('src/campaign.js')) && /campFleetQStep\(C, dt\)/.test(src('src/campaign.js')) && /row\.fq\) return campFleetQDo/.test(src('src/camppanel.js')));

@@ -36,10 +36,10 @@ function campFleetQHome(C, dt) {
   const I = C.cockpit.input, now = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0));
   if (S.wrote !== '' && now !== S.wrote && CAMPFLEETQKEYS(I)) { S.home = ''; S.wrote = ''; C.events.push({ type: 'fqhome', stage: 'end' }); return false; } // a key: the stick is his again
   if (S.wrote === '' && CAMPFLEETQKEYS(I)) { S.home = ''; return false; }
-  const c = C.carrier, d = campDist(f, c), stop = S.home === 'dock' ? CAMP.bay.dockAt : (+CAMP.nav.stopFriend || 120) + (c.r || 0) + (f.r || 0) + 60;
+  const c = C.carrier, d = campDist(f, c), stop = S.home === 'dock' ? CAMP.bay.dockAt : S.home === 'go' ? 260 : (+CAMP.nav.stopFriend || 120) + (c.r || 0) + (f.r || 0) + 60;
   if (S.home === 'dock' && d < CAMP.bay.dockAt) return campFleetQDocked(C, f);
   const rx = f.vx - (c.vx || 0), ry = f.vy - (c.vy || 0), v = Math.hypot(rx, ry); // his speed relative to the cruiser
-  if (d <= stop && v < 40 && S.home === 'defend') { S.home = ''; S.wrote = ''; return false; } // there: the stick is his again
+  if (d <= stop && v < 40 && S.home === 'defend') { S.home = ''; S.wrote = ''; return false; } // there: the stick is his again (order 1 keeps him with the cruiser until a key)
   const want = Math.atan2(c.y - f.y, c.x - f.x), err = campAimWrap(want - f.rot), room = Math.max(0, d - stop), vWant = Math.min(900, 0.9 * room); // the speed to have left: less and less as the room goes
   I.fire = false; I.strafe = 0; I.reverse = false;
   if (v > vWant + 30 || (room <= 0 && v > 20)) { I.thrust = 0; I.brake = true; I.boost = false; I.turn = 0; } // too fast for the room: brake
@@ -63,7 +63,10 @@ function campFleetQLaunch(C) { // any key of the stick while docked: Hale is out
   const o = typeof campLaunch === 'function' ? campLaunch(C, u ? u.kind : k, { type: 'guard', at: { kind: 'carrier' } }, S.haleSquad || undefined) : null;
   if (!o) return false; if (u) { C.ships = C.ships.filter(x => x !== u); delete C.by[u.id]; } if (C.bay.fighters > 0) C.bay.fighters--;
   if (typeof campCockpitTake === 'function') campCockpitTake(C, o.id);
-  C.events.push({ type: 'fqdock', stage: 'out' }); return true;
+  C.events.push({ type: 'fqdock', stage: 'out' });
+  if (S.mode === 'dock') { S.mode = 'go'; S.nextOrders = 0; } // the dock order is over: its upkeep (recall) must not call them in again
+  if (typeof campWingOrder === 'function' && (C.bay.fighters | 0) > 0) campWingOrder(C, 'all', 'guard', null, 'key'); // the rest of the wing leaves the bay too, guarding the cruiser
+  return true;
 }
 function campFleetQRefill(C, dt) { // docked: the cruiser's shield and hull, and Hale's pulses, fill by themselves in fqRefill seconds
   const c = C.carrier, secs = Math.max(0.5, campFqNum('fqRefill', 4)), k = Math.min(1, dt / secs);
@@ -78,9 +81,10 @@ function campFleetQDo(C, mode, how, dry) {
   if (mode === 'go') {
     const r = campNavCheck(C, 'the objective'); if (!r.ok || !r.row) return r; if (dry) return { ok: true, say: '' };
     const auto = campNavAuto(C, Math.hypot(r.row.x - C.carrier.x, r.row.y - C.carrier.y)), g = campNavFly(C, r.row, !!r.fast || auto, how || 'key'); if (!g.ok) return g;
-    if (C.nav) C.nav.auto = auto; S.mode = 'go'; S.home = ''; S.wrote = ''; return { ok: true, say: auto ? uiText('camp.nav.gofast', { name: r.row.name }) : g.say || r.say };
+    if (C.nav) C.nav.auto = auto; S.mode = 'go'; S.home = campFleetQHale(C) ? 'go' : ''; S.wrote = ''; if (S.docked) campFleetQLaunch(C); campFleetQSetOrders(C, { type: 'guard', at: { kind: 'carrier' } }); if (campFleetQHale(C)) S.home = 'go'; return { ok: true, say: auto ? uiText('camp.nav.gofast', { name: r.row.name }) : g.say || r.say };
   }
   if (dry) return { ok: true, say: '' };
+  if (S.docked && mode !== 'dock') campFleetQLaunch(C); // an order out of the bay launches everyone, Hale first
   if (mode === 'with') { S.mode = 'with'; S.home = ''; S.wrote = ''; S.nextOrders = 0; if (f) campCockpitCome(C, how || 'key'); return { ok: true, say: 'With me: the fleet follows Hale' }; }
   if (mode === 'defend') { S.mode = 'defend'; C.nav = null; campFleetQSetOrders(C, { type: 'guard', at: { kind: 'carrier' } }); S.home = f ? 'defend' : ''; S.wrote = ''; return { ok: true, say: 'Defend the cruiser: Hale is flying home' }; }
   if (mode === 'dock') {
@@ -121,3 +125,21 @@ function campFleetQHurt(C, dmg) { // what the cruiser takes of a hit: a fraction
     const p = CAMP_PANELS.panels.find(x => x.id === 'cruiser'); if (p) p.rows = campFleetQRows();
   } catch (e) { /* the old list stays */ }
 })();
+
+// a trip to a ship that MOVES (the freighter): near it the autopilot's station-keeping flips between chasing and holding and the cruiser spins round it; here the cruiser FOLLOWS: it flies the target's own heading and holds the gap smoothly
+function campFleetQDrive(C, dt) {
+  if (!campFleetQOn(C)) return; const N = C.nav; if (!N || !N.on || !N.moving || C.result || typeof campNavTarget !== 'function') return;
+  const c = C.carrier, t = campNavTarget(C, N); if (!t) return;
+  const K = CAMP.nav, stop = campNavStop(N.kind, t), dx = t.x - c.x, dy = t.y - c.y, dist = Math.hypot(dx, dy) || 1;
+  if (dist > stop * 3) return; // far off: the autopilot's own run at it
+  const tvx = t.vx || 0, tvy = t.vy || 0, inp0 = C.input;
+  if (dist <= stop * 2.2) { // arrived: the cruiser settles beside her like a ship on cruise control (her speed, her heading, the gap held), engines still
+    const g0 = Math.max(-25, Math.min(40, (dist - stop) * 0.3)), k0 = Math.min(1, 1.5 * dt), tv0 = Math.hypot(tvx, tvy), h0 = tv0 > 5 ? Math.atan2(tvy, tvx) : c.rot;
+    c.vx += (tvx + dx / dist * g0 - c.vx) * k0; c.vy += (tvy + dy / dist * g0 - c.vy) * k0;
+    inp0.turn = Math.max(-1, Math.min(1, campWrap(h0 - c.rot) * K.steer * 0.6)); inp0.thrust = 0; inp0.brake = false; return;
+  }
+  const g = Math.max(-40, Math.min(60, (dist - stop) * 0.35)), vdx = tvx + dx / dist * g, vdy = tvy + dy / dist * g, vd = Math.hypot(vdx, vdy);
+  const tv = Math.hypot(tvx, tvy), h = tv > 5 ? Math.atan2(tvy, tvx) : c.rot, want = vdx * Math.cos(h) + vdy * Math.sin(h); // want: the speed along the target's heading the gap asks for
+  const heading = want > 10 && vd > 8 ? Math.atan2(vdy, vdx) : h, speedWant = Math.max(0, want), diff = campWrap(heading - c.rot), along = c.vx * Math.cos(heading) + c.vy * Math.sin(heading), inp = C.input; // never turn about to chase: past it, the nose stays on its heading and the cruiser slows
+  inp.turn = Math.max(-1, Math.min(1, diff * K.steer * 0.6)); inp.thrust = Math.abs(diff) < K.align && along < speedWant - 6 ? 1 : 0; inp.brake = along > speedWant + 12;
+}

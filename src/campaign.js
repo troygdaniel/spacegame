@@ -1384,6 +1384,7 @@ function campTick(C, dt) {
   if (typeof campFleetQBefore === 'function') campFleetQBefore(C, dt); // fleet orders (lab): the cruiser is never hand-flown; a key while docked launches Hale (src/campfleetq.js)
   if (typeof campNavTick === 'function') campNavTick(C); // a burn that began by itself ends by itself when a hostile comes near (src/campnav.js)
   if (typeof campNavDrive === 'function') campNavDrive(C, dt); // the autopilot (src/campnav.js), when it is on, sets the carrier's input
+  if (typeof campFleetQDrive === 'function') campFleetQDrive(C, dt); // fleet orders (lab): a trip to a ship that moves is a smooth follow (src/campfleetq.js)
   campPowerStep(C, dt); // the ship's systems: the emergency's end, the shield's cap and its mending, the low lines
   campLaserStep(C, dt); // the turrets' charge mends at the rate of the weapons' power
   campCarrier(C, dt);
