@@ -613,6 +613,8 @@ class Campaign extends Phaser.Scene {
     else if (e.type === 'docked') this.openDock(e.id); // the carrier is in an outpost's bay: the ready room opens over the paused battle (src/campdock.js)
     else if (e.type === 'mend') { beep(660, 0.1, 'triangle', 0.04, 220); }
     else if (e.type === 'launch' || e.type === 'dock') { this.bayAt[e.type === 'launch' ? 'launch' : 'land'] = this.camp.t; beep(e.type === 'launch' ? 560 : 420, 0.07, 'triangle', 0.04, 160); if (typeof look3dEvent === 'function') look3dEvent(this, e); }
+    else if (e.type === 'fqwarn') { toast(this, 'CRUISER UNDER ATTACK', '#ff4d6d'); if (typeof sfx === 'function') sfx('empty'); } // fleet orders (lab, src/campfleetq.js): the cruiser is hit
+    else if (e.type === 'fqdock') toast(this, e.stage === 'in' ? 'Docked: shields, hull and pulses refill. Pick a spot on the map, or press a flight key to launch' : 'Launched', '#9fe9ff');
     else if (e.type === 'ctl') this.ctlBanner(e); // the stick changed hands: one line at the top (src/campcockpit.js, card space-game-control-changes-clear)
     else if (e.type === 'pod') this.podShow(e); // the fighter he flew was shot down (card space-game-chunk5-pod-eject)
     else if (e.type === 'cockpit') { if (e.stage === 'take') { if (typeof campCockpitTakeTunes !== 'function' || campCockpitTakeTunes(e)) this.tuned = true; if (e.price) toast(this, uiText(e.price), '#9fe9ff'); } } // (e.price: the price of taking the stick in 1.2, said once as a toast on the radio panel and not voiced) // the stick of a fighter taken: the run is a tuned one (its score and rank are not kept) while the numbers are Troy's to settle (card space-game-fly-fighter-l1)
