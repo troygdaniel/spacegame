@@ -48,6 +48,8 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.matchangle | Match angle (deg) |
 | camp.ui.tune.row.targetbars | Target bars |
 | camp.ui.tune.row.labbars | Target bars (lab) |
+| camp.ui.tune.row.wingtalk | Wingman chatter |
+| camp.ui.tune.row.labwings | Wingman chatter (lab) |
 | camp.ui.tune.row.weapontiers | Weapon tiers |
 | camp.ui.tune.row.labtiers | Weapon tiers (lab) |
 | camp.ui.tune.row.ladderstep | Tier damage (times) |

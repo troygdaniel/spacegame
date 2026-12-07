@@ -66,7 +66,7 @@ const chatxNameOf = squad => { if (!chatxOn()) return ''; const r = chatxRoleOf(
 const chatxMission = C => C && C.level ? C.level + '.' + ((C.mission | 0) + 1) : '';
 
 // ---- the rows ----
-const chatxRows = () => (typeof CHATX_EXCHANGES !== 'undefined' && Array.isArray(CHATX_EXCHANGES) ? CHATX_EXCHANGES : []);
+const chatxRows = () => (typeof CHATX_EXCHANGES !== 'undefined' && Array.isArray(CHATX_EXCHANGES) ? CHATX_EXCHANGES.filter(r => r.wing !== true || (typeof campBarkOn === 'function' && campBarkOn())) : []); // (a row of the wingmen's own, wing: true, exists only while their switch is on: src/campbarks.js)
 const chatxWords = t => String(t || '').trim().split(/\s+/).filter(Boolean).length;
 const CHATX_SURFACES = ['flight', 'won', 'lost', 'ending', 'ready', 'title'];
 const chatxSurface = r => (r && r.surface) || 'flight';
@@ -95,7 +95,7 @@ function chatxCheck(rows, text) {
 
 // ---- the state: once a mission ----
 function chatxNew() {
-  return { used: {}, q: null, cur: null, view: null, lastEnd: -1e9, hold: -1e9, waveAt: -1e9, startAt: null, hostileAt: -1e9, quietAt: -1e9, drawn: 0, dropped: 0, shown: 0, count: { kill: {}, hit: {}, take: {}, give: {} }, hull: [], hullSeen: {}, C: null, now: 0 };
+  return { bark: typeof campBarkNew === 'function' ? campBarkNew() : null, used: {}, q: null, cur: null, view: null, lastEnd: -1e9, hold: -1e9, waveAt: -1e9, startAt: null, hostileAt: -1e9, quietAt: -1e9, drawn: 0, dropped: 0, shown: 0, count: { kill: {}, hit: {}, take: {}, give: {} }, hull: [], hullSeen: {}, C: null, now: 0 };
 }
 const chatxUp = S => !!(S && S.cur);
 const chatxSpeaking = () => (chatxOn() && CHATX.view ? CHATX.view.squad : ''); // the squad whose fighter speaks now ('' for the cruiser's voice or nobody): the W row and the page HUD's ring light for it (src/campcorner.js, src/camppagehud.js)
@@ -137,6 +137,7 @@ function chatxFire(S, name, ctx, delay) {
 // one sim event -> the moments the game fires: a kill by a pilot's fighter, a hit on one, the stick taken or given back, a wave, a line of the computer's (which also holds the radio)
 function chatxHear(S, C, e) {
   if (!S || !C || !e || !chatxOn()) return;
+  if (S.bark && typeof campBarkHear === 'function') campBarkHear(S.bark, C, e); // the wingmen's own moments (src/campbarks.js): off unless their switch is on
   S.C = C; S.now = C.t;
   const squadOf = id => { const u = id && C.by ? C.by[id] : null; return u && u.team === 'earth' && u.kind === 'fighter' && u.squad ? chatxRoleOf(u.squad) : ''; };
   const bump = (k, who) => { S.count[k][who] = (S.count[k][who] | 0) + 1; return S.count[k][who]; };
@@ -177,8 +178,11 @@ function chatxHullFast(S, t) {
 const chatxLines = ex => ex.lines.map(l => ({ who: l[0], name: chatxName(l[0]), squad: CHATX.cast[l[0]] ? CHATX.cast[l[0]].squad : '', ship: l[0] === 'arjun', text: typeof uiText === 'function' ? uiText(l[1]) : l[1] }));
 
 // once a frame: the exchange up now, or null. It also keeps the watches the moments need (the cruiser's hull, a hostile seen, a quiet stretch) and starts the exchange that waits when the budget allows
-function chatxTick(S, C, busy) {
-  const v = chatxTick0(S, C, busy); CHATX.view = v; return v;
+function chatxTick(S, C, busy) { // an exchange first; when none is up, a wingman's own line (src/campbarks.js), which waits while an exchange is up or waiting and keeps an exchange waiting while it is up
+  const bk = S && S.bark && typeof campBarkTick === 'function' ? S.bark : null;
+  let v = chatxTick0(S, C, busy || (!!bk && campBarkUp(bk)));
+  if (!v && bk) v = campBarkTick(bk, C, busy || chatxUp(S) || !!S.q);
+  CHATX.view = v; return v;
 }
 function chatxTick0(S, C, busy) {
   if (!S || !C || !chatxOn()) { if (S) S.view = null; return null; }
