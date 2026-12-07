@@ -121,7 +121,8 @@ g.run('campFleetQDo(C, "with", "key"); C.cockpit.input.thrust = 0; __f.vx = 0; _
 const fwi = J('(() => { const f = __f, h = f.rot, ps = campFleetQPilots(C).sort((a, b) => a.id < b.id ? -1 : 1); return ps.map(u => { const dx = u.x - f.x, dy = u.y - f.y; return [Math.round(dx * Math.cos(h) + dy * Math.sin(h)), Math.round(-dx * Math.sin(h) + dy * Math.cos(h))]; }); })()');
 console.log('      with me (behind, right of Hale):', JSON.stringify(fwi));
 check('order 2: both pilots tight behind Hale (never ahead of or on top of him), in an echelon on one side', fwi.length === 2 && fwi.every(p => p[0] < -40 && p[0] > -260) && fwi[0][0] > fwi[1][0] && fwi[0][1] * fwi[1][1] > 0 && Math.abs(fwi[0][1]) > 30, JSON.stringify(fwi));
-g.run('C.cockpit.input.thrust = 0; __a = campSpawn(C, "raider", C.carrier.x + 1200, C.carrier.y - 700); __a.hold = true; __a.hp = __a.maxHp = 1e9; __a.vx = __a.vy = 0; campFleetQDo(C, "defend", "key"); __tick(30 * 16);');
+g.run('C.cockpit.input.thrust = 0; __a = campSpawn(C, "raider", C.carrier.x + 1200, C.carrier.y - 700); __a.hold = true; __a.hp = __a.maxHp = 1e9; __a.vx = __a.vy = 0; campFleetQDo(C, "defend", "key");');
+g.run('__tick(30 * 16);');
 const fde = J('(() => { const c = C.carrier, f = __f, th = Math.atan2(__a.y - c.y, __a.x - c.x), ang = u => Math.abs(campAimWrap(Math.atan2(u.y - c.y, u.x - c.x) - th)), ps = campFleetQPilots(C); return { hale: +ang(f).toFixed(2), halDist: Math.round(campDist(f, c)), ps: ps.map(u => +ang(u).toFixed(2)), pd: ps.map(u => Math.round(campDist(u, c))), nose: +Math.abs(campAimWrap(th - f.rot)).toFixed(2), stick: C.fq.home }; })()');
 console.log('      defend:', JSON.stringify(fde));
 check('order 3: Hale is on the side of the nearest threat, nose out, and the stick is his again', fde.hale < 0.3 && fde.nose < 0.35 && fde.stick === '', JSON.stringify(fde));
