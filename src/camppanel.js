@@ -162,7 +162,6 @@ function campPanelKey(P, C, code, now) {
   const ok = typeof campSelOrder === 'function' && campKeyIs('order', code) ? 'engage' : '';
   if (ok && open && !nums) return res; // an open list that takes Enter (not a numbered one) has had it above: the order is not given through it
   if (ok) { // Enter: the pilots attack the enemy, guard the friend, or form up on the cruiser, by what is picked; a selected pilot takes the order alone (src/camptarget.js campSelOrder; cards space-game-keys2-orders and space-game-keys6-enter)
-    if (C && typeof campZvOn === 'function' && campZvOn(C) && typeof campCockpitFlown === 'function' && campCockpitFlown(C)) { res.used = true; return res; } // a fighter's Z is the pulse volley (src/camplockon.js: tap, or hold to lock, read from the key's state each tick); the cruiser's Z is the missile
     res.used = true; if (!C || campPanelHeld(P, now)) return res; // a card has just closed (campPanelHold): the Enter that closed it gives no order
     const f = campSelNow(C), r = campSelOrder(C, ok, 'key');
     if (typeof campKeyHintUse === 'function') campKeyHintUse('order'); // the badge of Enter fades with its presses
@@ -182,6 +181,7 @@ function campPanelKey(P, C, code, now) {
     res.ran = true; res.ok = !!(r && r.ok); res.say = (r && r.say) || ''; res.row = 'sreload'; if (typeof now === 'number' && P && P.lit) P.lit.sreload = now; return res;
   }
   if (campKeyIs('missile', code)) { // Z: a homing missile at the target (card space-game-keys6-enter: it was Enter; a letter takes no list's key, so it fires with a list open too)
+    if (C && typeof campZvOn === 'function' && campZvOn(C) && typeof campCockpitFlown === 'function' && campCockpitFlown(C)) { res.used = true; return res; } // a fighter's Z is the pulse volley (src/camplockon.js: tap, or hold to lock, read from the key's state each tick): no missile here; the cruiser's Z is the missile. (It stood in the Enter branch by mistake, and Enter did nothing while a fighter was flown with the volley on: fixed 7 Dec.)
     res.used = true; if (!C || campPanelHeld(P, now)) return res; // a card has just closed (campPanelHold): the press that closed it, or a second one at once, fires nothing and says nothing
     if (typeof campTgtNow === 'function' && !campTgtNow(C) && typeof campTgtNearest === 'function') campTgtNearest(C, CAMP.missile.lock); // no enemy picked (card space-game-keys7-trim): the nearest enemy IN missile range is picked now (card space-game-missiles-miss: not one out of range) and the missile goes at it (it becomes the target; a friendly held is let go: one target at a time); none in range: the old way, the nearest big ship in reach or the short no-line
     const r = campOrder(C, 'missiles', campPanelTargetArg(C, { order: 'missiles' }), 'key');
