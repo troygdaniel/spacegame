@@ -114,10 +114,11 @@ function campCockpitStep(C, dt) {
   if (!u || u.hp <= 0) { if (u) u.cockpit = false; C.cockpit = null; C.events.push({ type: 'cockpit', stage: 'give', id: S.id, why: 'dead' }); campCockpitBanner(C, 'lost', u); return; } // lost: the camera goes back to the cruiser (the pilot is lost as always: campKill)
   if (C.result || !C.carrier || C.carrier.hp <= 0) { campCockpitGive(C, 'result'); return; }
   const K = CAMP.cockpit, St = K.store, inp = S.input, B = S.boost;
+  if (typeof campFaceStep === 'function') campFaceStep(C, u, S, inp, dt); // the ship turns once onto a target he just picked (src/camplockon.js; card space-game-z-volley)
   let tin = Math.max(-1, Math.min(1, +inp.turn || 0));
   if (K.turnEase > 0) { const w = S.tw || 0; if (Math.abs(tin) >= Math.abs(w) || tin * w < 0) S.tw = tin; else S.tw = w + (tin - w) * (1 - Math.exp(-dt * 1000 / K.turnEase)); tin = S.tw; } // card space-game-look3d-smooth-bank (Troy, 28 Nov 2026: "as soon as I let go of the arrow keys it sharply goes straight"): the turn rate eases OUT over about turnEase ms after the key is released (a held key, or a turn the other way, is as quick as ever); 0 is today's stop
   u.rot += tin * K.turn * dt; // the Wren's turn: the key's whole rate the moment it is down (classic handling)
-  const th = Math.max(0, Math.min(1, +inp.thrust || 0));
+  const th = Math.max(0, Math.min(1, +inp.thrust || 0)) * (typeof campEffortThrust === 'function' ? campEffortThrust(C, u, tin, dt) : 1); // the effort of a turn-and-burn (src/campeffort.js; off in the shipped game)
   const ok = !!inp.boost && th > 0 && !B.locked && B.en > 0 && !(C.gates && C.gates.length && campQuiet(C, u)); // Shift with thrust, with energy in the store (not in a gate's ring: src/campgate.js)
   B.on = ok;
   if (ok) { B.en = Math.max(0, B.en - St.drain * dt); B.until = C.t + St.pause; if (B.en <= 0) { B.locked = true; C.events.push({ type: 'cockpit', stage: 'dry', id: u.id }); } }
@@ -128,6 +129,7 @@ function campCockpitStep(C, dt) {
   B.flare = th > 0 && B.th <= 0.02 ? 1 : Math.max(0, B.flare - dt * 3); B.th += (th - B.th) * Math.min(1, dt * 8); B.fx += ((ok ? 1 : 0) - B.fx) * Math.min(1, dt * 10); // the look's own numbers, as the cruiser's boost keeps them
   const a = K.accel * (ok ? K.boostAccel : 1) * th;
   u.vx += Math.cos(u.rot) * a * dt; u.vy += Math.sin(u.rot) * a * dt;
+  u.efBrake = typeof campEffortBrake === 'function' ? campEffortBrake(C, u) : 1; // (read by the brake in src/campstrafe.js; not on the input, which is his hand's alone)
   const sr = typeof campStrafeStep === 'function' ? campStrafeStep(u, inp, K.accel, dt, K.speed) : { stop: false }; // A and D slide, the back arrow backs up once it has stopped him (src/campstrafe.js)
   if (S.settle && (th > 0 || inp.strafe || inp.reverse || inp.brake)) S.settle = false; // his own hand on the ship ends the settle
   const keep = sr.stop ? 1 : (S.settle ? Math.pow(K.settleKeep, dt) : inp.brake ? Math.pow(K.brakeDrag, dt) : campDriftKeep(dt)); u.vx *= keep; u.vy *= keep; if (S.settle && Math.hypot(u.vx, u.vy) < 2) { u.vx = 0; u.vy = 0; S.settle = false; } // a launched fighter he takes settles to a stop in about a second; after that it drifts only from his own thrust // (sr.stop: DOWN held, the brake's jets stop him on their own, no drag: src/campstrafe.js)
@@ -137,12 +139,13 @@ function campCockpitStep(C, dt) {
   if (typeof campCockpitMendTick === 'function') campCockpitMendTick(C, dt); // the cruiser slowly mends him while he is beside her (src/campcockpitmend.js)
   if (typeof campLadderTick === 'function') campLadderTick(C); // the weapon ladder: a tier that came up says so (src/campladder.js; off: nothing)
   const A = typeof campCockpitAim === 'function' ? campCockpitAim(C, true) : null; // the hostile the guns track now, if the auto-target finds one in its cone (src/campcockpitaim.js; the cone 0: none steers)
-  if (inp.fire && C.t >= S.nextShot) { // the pilot's own gun: his damage and rate (times damageK, rateK), one shot a mean delay, along the nose, or along the lead point to the hostile the auto-target tracks
+  const lk = typeof campLockTick === 'function' ? campLockTick(C, u, inp, dt) : 0; // the lock-on volley mode (src/camplockon.js; off: 0): 1 = Space is locking, no plain shot; 2 = a tap, one plain shot
+  if ((lk === 2 || (inp.fire && !lk)) && C.t >= S.nextShot) { // the pilot's own gun: his damage and rate (times damageK, rateK), one shot a mean delay, along the nose, or along the lead point to the hostile the auto-target tracks
     const F = CAMP.fighter, helped = !!(A && A.steer);
     const gap = (F.delay[0] + F.delay[1]) / 2 / Math.max(0.1, +K.rateK || 1);
     S.nextShot = Math.max(S.nextShot + gap, C.t); // on a schedule of one gap, so the rate does not depend on the tick (never a burst after a pause: not before now)
     const tier = typeof campLadderTier === 'function' ? campLadderTier(C) : 1; // the weapon ladder (src/campladder.js): tier 1 is today's gun, a bullet and an event exactly as they were
-    campBullet(C, u, helped ? A.shot : u.rot, helped && A.speed > 0 ? A.speed : F.bullet * C.shot, F.damage * (u.str || 1) * (+K.damageK || 1) * (helped ? (+K.aimK || 1) : 1) * (tier > 1 ? campLadderDmg(C) : 1), CAMP_COCKPIT_LIFE, 'earth', 14, tier > 1 ? { tier } : undefined);
+    campBullet(C, u, helped ? A.shot : u.rot, helped && A.speed > 0 ? A.speed : F.bullet * C.shot, F.damage * (u.str || 1) * (+K.damageK || 1) * (helped ? (+K.aimK || 1) : 1) * (tier > 1 ? campLadderDmg(C) : 1), CAMP_COCKPIT_LIFE, 'earth', 14, (tier > 1 || (A && A.turret)) ? Object.assign(tier > 1 ? { tier } : {}, A && A.turret ? { turretId: A.id } : {}) : undefined);
     C.events.push(tier > 1 ? { type: 'wingshot', x: u.x, y: u.y, kind: u.kind, id: u.id, tier } : { type: 'wingshot', x: u.x, y: u.y, kind: u.kind, id: u.id });
   }
 }

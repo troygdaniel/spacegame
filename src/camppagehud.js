@@ -101,7 +101,7 @@ function campPageHudEnterNow(C) {
 function campPageHudFirst(C) {
   const F = CAMP_PAGEHUD.first;
   if (!C || C.result || (typeof campFlag === 'function' && !campFlag('hints'))) return null;
-  const items = (typeof campTeachChips === 'function' ? campTeachChips(C) : []).concat(F.ids.map(id => ({ id, key: campCornerCap(id), word: uiText('camp.corner.chip.' + id) })).filter(x => x.key)), en = campPageHudEnterNow(C); // a teaching chip is lit at the left end while its moment lasts (src/campteach.js, card space-game-chunk12-teach-q)
+  const items = (typeof campTeachChips === 'function' ? campTeachChips(C) : []).concat(F.ids.map(id => ({ id, key: campCornerCap(id), word: uiText('camp.corner.chip.' + (id === 'missile' && typeof campZvOn === 'function' && campZvOn(C) && typeof campCockpitFlown === 'function' && campCockpitFlown(C) ? 'volley' : id)) })).filter(x => x.key)), en = campPageHudEnterNow(C); // a teaching chip is lit at the left end while its moment lasts (src/campteach.js, card space-game-chunk12-teach-q)
   if (en) items.push({ id: 'enter', key: en.key, word: uiText('camp.corner.enter.doit'), verb: en.verb }); // (card space-game-orders-f3-enter-fits, mock F: the bottom row's Enter says DO IT; the verb it will do is in the sentence line and the tip, src/camporderline.js, and in the left panel's own Enter chip) // a fourth chip, Enter and its verb, only while an Enter action is available; it follows the pick (card space-game-bottom-row-enter-chip)
   if (typeof campCockpitOn === 'function' && campCockpitOn() && (C.cockpit || C.ships.some(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked))) items.push({ id: 'cockpit', key: campCornerCap('cockpit'), word: (() => { const nx = typeof campCockpitNext === 'function' ? campCockpitNext(C, 1) : null; return nx && nx.kind === 'fighter' ? uiText(C.cockpit ? 'camp.corner.chip.cockpitnext' : 'camp.corner.chip.cockpittake', { name: nx.name }) : uiText(C.cockpit ? 'camp.corner.chip.cockpitback' : 'camp.corner.chip.cockpit'); })() }); // (the chip names where the next C press goes: Take Wedge from the cruiser, Next Biggs while he flies, Hand back before the cruiser; card space-game-control-changes-clear) // C takes the stick of a pilot's fighter, and hands it back (card space-game-fly-fighter-l1), while the switch is on and a pilot is out
   const lights = typeof campTeachLights === 'function' ? campTeachLights(C) : {}; items.forEach(x => { if (lights[x.id]) { x.lit = true; x.note = lights[x.id]; } }); // a chip of the row lit where it stands, with its note (src/campteach.js)
@@ -125,7 +125,8 @@ function campPageHudReloadFrac(C) {
   return total > 0 ? Math.max(0, Math.min(1, 1 - (C.reloadAt - C.t) / total)) : 1;
 }
 function campPageHudStock(C) {
-  const S = campCruiserStatus(C), M = S.missiles;
+  const S = campCruiserStatus(C), M = S.missiles, zv = typeof campZvStock === 'function' ? campZvStock(C) : null; // a flown fighter with the Z volley on: the pulse charge where the missiles were (src/camplockon.js)
+  if (zv) return { ore: { frac: S.ore.cap > 0 ? Math.max(0, Math.min(1, S.ore.n / S.ore.cap)) : 0, full: !!S.ore.full, word: uiText('camp.corner.m.ore') }, missiles: { n: zv.n, cap: zv.cap, building: zv.building, loading: false, progress: zv.progress, queued: 0, key: '', word: 'PULSES' } };
   return { ore: { frac: S.ore.cap > 0 ? Math.max(0, Math.min(1, S.ore.n / S.ore.cap)) : 0, full: !!S.ore.full, word: uiText('camp.corner.m.ore') }, missiles: { n: M.n, cap: M.cap, building: M.state === 'building', loading: M.state === 'building' || Math.floor(C.queued || 0) > 0, progress: campPageHudReloadFrac(C), queued: Math.max(0, Math.floor(C.queued || 0)), key: campCruiserMissileKey(), word: uiText('camp.corner.m.missiles') } };
 }
 

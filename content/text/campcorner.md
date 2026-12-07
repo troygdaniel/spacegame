@@ -24,6 +24,7 @@ The words of the four corner panels (card space-game-layout-fleet; Troy, 24 Nov 
 | camp.corner.chip.fire | Fire |
 | camp.corner.chip.boost | Boost |
 | camp.corner.chip.missile | Missile |
+| camp.corner.chip.volley | Volley |
 | camp.corner.lost | lost |
 | camp.corner.allshort | All |
 | camp.corner.attack | Attack {name} |
