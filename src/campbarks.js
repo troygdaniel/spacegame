@@ -10,7 +10,7 @@
 //     hurt (a wingman's fighter is hit in the hull), cmdhurt (the fighter he flies is hit under half hull), shield (the computer says the cruiser's shields are low), dry (his fighter's pulse charge is empty), help (a wingman's hull is under 30
 //     percent: a call for help, first in line), helpreply (Hale answers it), recall (the wing is called home), take / give (he takes another stick / hands it back: Hale), won / lost (the end of the mission)
 //   THE BUDGET: one line at a time and at most one every 6 s (CAMPBARK.gap; Quiet 12 s), never over an exchange, a voiced line or one of today's short calls (busy); nothing in the first 8 s of a battle (the launch) or in heavy fire (five hull hits
-//     on our ships within 3 s) except a call for help; a moment that cannot start within 3 s (help: 6 s) is DROPPED, not queued; a higher moment replaces a waiting lower one, a lower one never replaces; a line never repeats back to back;
+//     on our ships within 3 s) except a call for help; a moment that cannot start within 5 s (help: 8 s) is DROPPED, not queued; a higher moment replaces a waiting lower one, a lower one never replaces; a line never repeats back to back;
 //     nobody speaks for the ship he flies, or for a squad with nothing out and nothing in the bay.
 //   THE CALLS: campBarkOn(C) the switch (C: the battle, for the lab's own; none: the ready room's)   campBarkNew() a fresh state, once a mission   campBarkHear(B, C, e) one sim event   campBarkTick(B, C, busy) once a frame: the line up now, or null
 //     { id, i, n, who, name, squad, ship, text, t0, bark: true } (the shape of an exchange's view)   campBarkUp(B)   campBarkPool(who, moment) the lines of a moment   campBarkCheck(text) the problems of the words (the test uses it)
@@ -19,7 +19,7 @@ const CAMPBARK = {
   memo: { s: null, v: null }, forced: null,           // the address read once per change; forced: a test's or a tool's true or false (null: the address, then the table)
   gap: 6000, quietK: 2,                               // ms between the starts of two lines; Quiet doubles it (Off says nothing)
   first: 8000,                                        // ms from the start of a battle in which only a call for help is said (the launch)
-  wait: 3000, waitHelp: 6000,                         // ms a moment may wait for a clear radio before it is dropped (a call for help: longer)
+  wait: 5000, waitHelp: 8000,                         // ms a moment may wait for a clear radio before it is dropped (a call for help: longer); today's short calls hold the radio much of a fight, so it is patient
   fire: { n: 5, ms: 3000 },                           // heavy fire: this many hull hits on our ships within this many ms
   low: { help: 0.3, helpAgain: 20000, cmd: 0.5, cmdAgain: 15000, own: 8000 }, // the hull share a wingman calls for help under, and ms before he calls again; the share the flown fighter is told of, and ms before again; ms before a wingman says 'hurt' again
   multi: { n: 2, ms: 1200, again: 4000 },             // kills within ms that make a multi-kill, and ms before the next
@@ -82,7 +82,7 @@ function campBarkCheck(text) {
 // ---- the state: once a mission ----
 function campBarkNew() {
   return { q: null, cur: null, view: null, now: 0, startAt: null, lastStart: -1e9, lastKey: '', spoke: { noor: -1e9, pim: -1e9, hale: -1e9 }, last: {}, n: 0, shown: 0, dropped: 0, said: [],
-    hits: [], kills: [], multiAt: -1e9, helpAt: {}, hurtAt: {}, cmdAt: -1e9, replyAt: 0, orders: null, count: {} };
+    hits: [], kills: [], why: {}, multiAt: -1e9, helpAt: {}, hurtAt: {}, cmdAt: -1e9, replyAt: 0, orders: null, count: {} };
 }
 const campBarkUp = B => !!(B && B.cur);
 const campBarkHash = s => { let h = 2166136261; String(s).split('').forEach(ch => { h = Math.imul(h ^ ch.charCodeAt(0), 16777619); }); return h >>> 0; }; // for the draw: the same mission and count give the same pick, never the sim's random numbers
@@ -146,15 +146,16 @@ function campBarkOrders(B, C) {
 // heavy fire: this many hull hits on our ships within the window
 const campBarkHeavy = (B, t) => B.hits.filter(h => t - h <= CAMPBARK.fire.ms).length >= CAMPBARK.fire.n;
 
-// may the waiting moment start now, by the budget
-function campBarkCanStart(B, C, t, busy, q) {
+// what keeps the waiting moment from starting now, by the budget: '' when nothing does, else 'off' (Chatter Off), 'busy' (a voiced line, a short call or an exchange), 'over' (the battle is over), 'gap', 'launch' or 'fire'
+function campBarkBlock(B, C, t, busy, q) {
   const mode = typeof chatterMode === 'function' ? chatterMode() : 'on', help = q.moment === 'help';
-  if (mode === 'off' || busy) return false;
-  if (C.result && q.moment !== 'won' && q.moment !== 'lost') return false;
-  if (t - B.lastStart < CAMPBARK.gap * (mode === 'quiet' ? CAMPBARK.quietK : 1)) return false;
-  if (!help && B.startAt !== null && t - B.startAt < CAMPBARK.first) return false;
-  if (!help && campBarkHeavy(B, t)) return false;
-  return true;
+  if (mode === 'off') return 'off';
+  if (busy) return 'busy';
+  if (C.result && q.moment !== 'won' && q.moment !== 'lost') return 'over';
+  if (t - B.lastStart < CAMPBARK.gap * (mode === 'quiet' ? CAMPBARK.quietK : 1)) return 'gap';
+  if (!help && B.startAt !== null && t - B.startAt < CAMPBARK.first) return 'launch';
+  if (!help && campBarkHeavy(B, t)) return 'fire';
+  return '';
 }
 
 // the one who says it and the line: the candidates (the moment's own wingman, or those who may), the one quiet longest first; a variant that is not the last he said of it, and never the line that was said last
@@ -178,8 +179,9 @@ function campBarkTick(B, C, busy) {
   if (B.cur) { if (t - B.cur.t0 >= (typeof CHATX === 'object' ? CHATX.lineMs : 2500)) { B.cur = null; B.view = null; } else return B.view; } // the line is up for the radio strip's own time
   if (B.replyAt && t >= B.replyAt) { if (!B.q && t - B.replyAt < CAMPBARK.waitHelp) campBarkFire(B, C, 'helpreply'); B.replyAt = 0; } // Hale answers a call for help once the call is out
   const q = B.q; if (!q) return null;
-  if (t > q.until) { B.q = null; B.dropped++; return null; }                  // it could not start in time: dropped, not queued
-  if (t < q.from || !campBarkCanStart(B, C, t, busy, q)) return null;
+  if (t > q.until) { B.q = null; B.dropped++; B.why[q.block || 'wait'] = (B.why[q.block || 'wait'] | 0) + 1; return null; } // it could not start in time: dropped, not queued (why: the last thing in its way, for the lane's notes)
+  if (t < q.from) return null;
+  const block = campBarkBlock(B, C, t, busy, q); if (block) { q.block = block; return null; }
   const pick = campBarkPick(B, C, q); B.q = null;
   if (!pick) { B.dropped++; return null; }                                       // nobody can say it (the speaker was lost, he is the ship flown): dropped
   const text = typeof uiText === 'function' ? uiText(pick.key) : pick.key, c = typeof CHATX === 'object' ? CHATX.cast[pick.who] : null;

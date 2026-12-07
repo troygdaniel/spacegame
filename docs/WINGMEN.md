@@ -32,7 +32,7 @@ One line at a time, **at most one every 6 seconds** (Quiet in Settings doubles t
 | `won` / `lost`: the mission ends | Noor, Pim (Hale on a win) | high |
 | the ready room: four short exchanges before the launch (about the briefing, each other, the last mission) | Noor, Pim | once a visit |
 
-Quiet: the first 8 s of a battle (the launch), and heavy fire (five hull hits on our ships within 3 s): only a call for help gets through those, and then only after the 6 s gap. A line that cannot start within 3 s of its moment (6 s for help) is dropped, not queued.
+Quiet: the first 8 s of a battle (the launch), and heavy fire (five hull hits on our ships within 3 s): only a call for help gets through those, and then only after the 6 s gap. A line that cannot start within 5 s of its moment (8 s for help) is dropped, not queued. Today's short spoken calls ("Splash one", "I'm hit") hold the radio much of a fight and win it: a wingman line waits for them.
 
 ## The switch and the options
 
