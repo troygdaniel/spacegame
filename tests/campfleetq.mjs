@@ -67,6 +67,7 @@ g.run('C.carrier.hp = C.carrier.maxHp * 0.3; C.shield = 0; __tick(30 * 5);');
 check('docked, the cruiser\'s hull and shield refill by themselves', J('C.carrier.hp >= C.carrier.maxHp - 0.5 && C.shield >= campShieldMax(C) - 0.5'), J('[C.carrier.hp, C.carrier.maxHp, C.shield]'));
 g.run('campNavGo(C, campNavFind(C, "the objective").row, false); __tick(3);');
 check('docked, a spot picked on the map is flown in a burn', J('C.nav && C.nav.on && C.nav.fast === true && C.nav.burn > 1'), J('C.nav'));
+check('the cruiser\'s own autopilot steering is not taken for a key: Hale is still aboard while it burns', J('C.fq.docked === true'), J('[C.fq.docked, C.input]'));
 g.run('C.input.thrust = 1; __tick(3);');
 check('a flight key launches Hale at once, whole, and he has the stick', J('C.fq.docked === false && C.cockpit !== null && !!campCockpitFlown(C)'), J('[C.fq.docked, !!C.cockpit]'));
 

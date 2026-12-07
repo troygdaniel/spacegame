@@ -6,7 +6,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { launch, sleep } = await import('./cdp.mjs');
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
-const VK = { KeyQ: 81, Digit3: 51, Digit4: 52, ArrowUp: 38, ArrowLeft: 37 };
+const VK = { Tab: 9, Enter: 13, KeyQ: 81, Digit3: 51, Digit4: 52, ArrowUp: 38, ArrowLeft: 37 };
 const t = await launch('?lab=1&quick=1', ROOT);
 try {
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)), S = `game.scene.getScene('Campaign')`;
@@ -28,6 +28,9 @@ try {
   check('a key of the stick takes it back at once', (await j(`${S}.camp.fq.home`)) === '');
   await key('Digit4', 60); check('4: Dock: the pilots are recalled', await j(`${S}.camp.fq.mode === 'dock' && campFleetQPilots(${S}.camp).every(u => u.order && u.order.type === 'recall')`));
   check('Hale docks by himself and the cruiser takes the stick (refilling)', await settle(`${S}.camp.fq.docked === true && ${S}.camp.cockpit === null`, 120), await j(`[${S}.camp.fq.docked, !!${S}.camp.cockpit, ${S}.camp.fq.home]`));
+  await key('Tab', 80); await t.run(400); await key('Enter', 80); await t.run(600); // the map, then fly there (Enter): docked, the trip is a burn
+  check('docked: the map sends the cruiser, in a burn, and Hale stays aboard', await j(`(() => { const C = ${S}.camp; return !!(C.nav && C.nav.on && C.nav.fast) && C.fq.docked === true; })()`), await j(`[${S}.camp.nav, ${S}.camp.fq.docked]`));
+  await key('Tab', 80); await t.run(300);
   await t.ev(`(() => { const C = ${S}.camp; C.carrier.hp = C.carrier.maxHp * 0.6; return 1; })()`); await t.run(4500);
   check('docked: the hull mends by itself', await j(`${S}.camp.carrier.hp >= ${S}.camp.carrier.maxHp - 1`));
   await down('ArrowUp'); await t.run(300); await up('ArrowUp'); await t.run(300);

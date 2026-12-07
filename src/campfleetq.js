@@ -18,7 +18,7 @@ const CAMPFLEETQ = { modes: ['go', 'with', 'defend', 'dock'], keys: ['turn', 'th
 const campFqNum = (k, d) => { const v = typeof CAMP === 'object' && CAMP && CAMP.cockpit ? +CAMP.cockpit[k] : NaN; return Number.isFinite(v) ? v : d; };
 const campFleetQAddr = () => { try { return typeof location === 'object' && !!location && /[?&](lab|preview)=1/.test(String(location.search || '')); } catch (e) { return false; } };
 const campFleetQOn = C => !!C && campFqNum('fleetq', 0) >= 1 && !!C.carrier && (!!C.lab || campFqNum('fqShip', 0) >= 1 || campFleetQAddr());
-const campFleetQState = C => C.fq || (C.fq = { mode: 'go', home: '', wrote: '', docked: false, since: 0, warnAt: -1e9, hp: null, sh: null, nextOrders: 0 });
+const campFleetQState = C => C.fq || (C.fq = { ap: '', mode: 'go', home: '', wrote: '', docked: false, since: 0, warnAt: -1e9, hp: null, sh: null, nextOrders: 0 });
 const campFleetQRows = () => [
   { id: 'fq1', fq: 'go', label: 'Fly to the goal', help: 'The cruiser flies to the objective; the pilots guard it' },
   { id: 'fq2', fq: 'with', label: 'With me', help: 'The cruiser follows Hale; the pilots guard Hale and attack his target' },
@@ -92,7 +92,8 @@ function campFleetQDo(C, mode, how, dry) {
 
 function campFleetQBefore(C, dt) {
   if (!campFleetQOn(C)) return; const S = campFleetQState(C), I = C.input;
-  if (S.docked && !C.cockpit) { if (CAMPFLEETQKEYS(I) || (I.fire)) { campFleetQLaunch(C); } } // a key of the stick launches Hale: the quick way back into the action
+  const now = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0));
+  if (S.docked && !C.cockpit && (I.fire || (CAMPFLEETQKEYS(I) && now !== S.ap))) campFleetQLaunch(C); // a key of the stick launches Hale: the quick way back into the action (what the AUTOPILOT left in the stick last tick, S.ap, is not a key)
   CAMPFLEETQ.keys.forEach(k => { if (k !== 'fire' && (typeof I[k] === 'number' || typeof I[k] === 'boolean')) I[k] = typeof I[k] === 'boolean' ? false : 0; }); // the cruiser is never hand-flown: the autopilot (campNavDrive, next) is the only thing that writes its stick
 }
 function campFleetQStep(C, dt) {
@@ -104,6 +105,7 @@ function campFleetQStep(C, dt) {
   }
   if (S.mode === 'dock' && C.t >= S.nextOrders) { S.nextOrders = C.t + 600; campFleetQSetOrders(C, { type: 'recall' }); }
   campFleetQHome(C, dt);
+  S.ap = JSON.stringify(CAMPFLEETQ.keys.map(k => C.input[k] || 0)); // what the autopilot has just set on the cruiser's stick (the next tick's Before knows it from a key)
   if (S.docked) { campFleetQRefill(C, dt); if (C.nav && C.nav.on && !C.nav.fast && typeof campNavBurn === 'function') { C.nav.fast = true; C.nav.burn = campNavBurn(Math.hypot(C.nav.x - c.x, C.nav.y - c.y), true); } } // docked, a spot picked on the map is flown in a burn
 }
 function campFleetQHurt(C, dmg) { // what the cruiser takes of a hit: a fraction (fqTough); the screen says CRUISER UNDER ATTACK at the first hit and again every five seconds it goes on
