@@ -17,7 +17,7 @@ const campLockNum = (k, d) => { const K = typeof CAMP === 'object' && CAMP && CA
 const campZvOn = C => !!(C && C.cockpit && campLockNum('zvolley', 0) >= 1 && (C.lab || campLockNum('zvShip', 0) >= 1 || (typeof location === 'object' && location && /[?&](lab|preview)=1/.test(String(location.search || '')))));  // (the lab, or a lane address with lab=1 or preview=1; the shipped game, zvShip 0, keeps Z as the missile until Troy says yes)
 const campLockOn = C => !!(C && C.cockpit && (campLockNum('lockMode', 0) >= 1 || campZvOn(C)));
 const campZvHeavy = u => !!u && typeof campBig === 'function' && campBig(u);
-function campLockState(C) { const S = C.cockpit; return S.lock || (S.lock = { list: [], held: 0, next: 0, prev: false, queue: [], vol: null, coolUntil: 0, slowUntil: 0, ch: campLockNum('zvCap', 24), trickle: 0 }); }
+function campLockState(C) { const S = C.cockpit; return S.lock || (S.lock = { list: [], held: 0, next: 0, prev: false, queue: [], vol: null, coolUntil: 0, ch: campLockNum('zvCap', 24), trickle: 0 }); }
 function campZvRefill(C) { const S = C && C.cockpit; if (S && S.lock) S.lock.ch = campLockNum('zvCap', 24); else if (S) campLockState(C); } // the cruiser mended him whole: the charge is full at once
 function campLockPick(C, u, L, cone, range) { // the unlocked hostile nearest the nose within the cone and range, or null
   let best = null, bo = 1e9; const have = {}; L.list.forEach(x => { have[x.u.id] = 1; });
