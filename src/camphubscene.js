@@ -51,7 +51,7 @@ function campHubNewLook(sc) {
   const on = typeof scrOn === 'function' && scrOn() && !(sc.d && sc.d.dock) && typeof scrHubPaint === 'function';
   if (!on) { if (sc.scrHubOn === true) campHubOldLook(sc); return false; }
   const msg = sc.msg && sc.time && sc.msg.until > sc.time.now && sc.msg.over === (sc.hub.open || '') ? { text: sc.msg.text, ok: sc.msg.ok, key: sc.msg.key || '' } : null;
-  if (!scrHubPaint(sc, scrHubModel(sc.P, sc.hub, { station: String(sc.look && sc.look.name || ''), msg, oldNote: !!sc.oldNote && campHubOldSave(sc.P), chat: typeof wroomOf === 'function' && wroomOf(sc) ? null : typeof chatxhReady === 'function' ? chatxhReady(sc.P) : null, room: typeof wroomOf === 'function' && !!wroomOf(sc) }))) { if (sc.scrHubOn === true) campHubOldLook(sc); return false; }
+  if (!scrHubPaint(sc, scrHubModel(sc.P, sc.hub, { station: sc.d && sc.d.station && typeof sc.d.station === 'object' ? String(sc.look && sc.look.name || '') : uiText('scr.hub.cruiser') /* the mission's ready room is on the cruiser (card space-game-briefing-title-on-cruiser); a dock at an outpost keeps its own name */, msg, oldNote: !!sc.oldNote && campHubOldSave(sc.P), chat: typeof wroomOf === 'function' && wroomOf(sc) ? null : typeof chatxhReady === 'function' ? chatxhReady(sc.P) : null, room: typeof wroomOf === 'function' && !!wroomOf(sc) }))) { if (sc.scrHubOn === true) campHubOldLook(sc); return false; }
   if (sc.scrHubOn !== true) {
     sc.scrHubOn = true;
     (sc.children && sc.children.list ? sc.children.list : []).forEach(o => { if (o.depth >= 80 && o.depth <= 90 && typeof o.setVisible === 'function') o.setVisible(false); }); // the glass, the rows, the pages, the overlay and its click zones, the key line
@@ -81,7 +81,7 @@ class CampHub extends Phaser.Scene {
     this.P = this.d.P || campProgressLoad(); if (typeof campReveal === 'function') campReveal(!!this.P.revealed); // after the ending has been seen, level 3 is the outpost on the board too (the Campaign scene did this only when it began: a page loaded after the ending showed the old name)
     this.hub = campHubNew(this.P, { rows: this.d.rows, at: campHubOpenRow(this.d) }); this.openBrief = this.d.brief === true; this.oldNote = !this.d.dock && campHubOldNote(this.P); this.msg = null; this.walls = []; // a dock hands in the Campaign scene's own progress, so what is bought there is not overwritten at the debrief
     const nx = campHubNext(this.P), st = Object.assign({}, campHubStation(nx.level, nx.i), this.d.station && typeof this.d.station === 'object' ? this.d.station : {}), css = /^#[0-9a-f]{6}$/i.test(st.accent) ? st.accent : campHubStation(nx.level).accent;
-    this.look = { id: 'camp-hub', name: String(st.name), art: st.art, home: false, accent: parseInt(css.slice(1), 16), accentCss: css, pirate: false, // what src/stationlook.js answers for a dock: the hall's colour, and the desks in it (a mission desk and a repair bay, no bar, shop or pump)
+    this.look = { id: 'camp-hub', name: String(st.name), shown: this.d.station && typeof this.d.station === 'object' ? String(st.name) : (typeof uiText === 'function' ? uiText('scr.hub.cruiser') : String(st.name)) /* the mission's ready room is the cruiser's (card space-game-cruiser-from-intro): the name SHOWN over the hangar and on the glass is hers; the level's own station is still its colour and art; a dock at an outpost keeps its own */, art: st.art, home: false, dock: !!(this.d.station && typeof this.d.station === 'object'), accent: parseInt(css.slice(1), 16), accentCss: css, pirate: false, // what src/stationlook.js answers for a dock: the hall's colour, and the desks in it (a mission desk and a repair bay, no bar, shop or pump)
       terminals: { missions: true, repair: true, shop: false, pump: false, bar: false }, barName: '', barLines: [], welcome: '' };
     this.accent = css;
     this.cameras.main.fadeIn(300, 0, 0, 0);
@@ -171,7 +171,7 @@ class CampHub extends Phaser.Scene {
   paint() {
     if (campHubNewLook(this)) return; // the new look draws the room as page panels (above)
     const P = this.P, H = this.hub, Li = CAMP_HUBS.list, rows = campHubRows(P, H.rows, Object.assign({}, this.d, { hub: H })), id = H.rows[H.row], nx = campHubNext(P);
-    this.titleT.setText(uiText('camp.hub.title', { name: this.look.name.toUpperCase() })); this.lvT.setText(uiText('camp.hub.level', { n: nx.level, name: CAMP.levels[nx.level].name }));
+    this.titleT.setText(uiText('camp.hub.title', { name: String(this.look.shown || this.look.name).toUpperCase() })); this.lvT.setText(uiText('camp.hub.level', { n: nx.level, name: CAMP.levels[nx.level].name }));
     rows.forEach((r, k) => { const o = this.rowT[k]; o.name.setText(r.name).setColor(k === H.row ? '#ffffff' : '#cfefff'); o.note.setText(r.note).setColor(k === H.row ? '#ffd37a' : '#8fb4c9'); o.cap.setBackgroundColor(k === H.row ? '#ffb454' : '#9fe9ff'); });
     this.bar.setY(Li.y + H.row * this.rowH + this.rowH / 2); this.barEdge.setY(this.bar.y);
     const open = !this.d.dock && H.open && CAMP_HUBS.overlay[H.open] ? H.open : '';

@@ -13,7 +13,7 @@ The words of the walk-in briefing (card space-game-walkin-briefing-map; src/walk
 | walkin.brief.hint.next | Enter: next beat |
 | walkin.brief.hint.last | Enter: launch |
 | walkin.brief.hint.skip | Esc: skip to the mission |
-| walkin.brief.1.1.b1 | You launch from {from}, with the transport and her patrol. |
+| walkin.brief.1.1.b1 | You launch from the cruiser at {from}, with the transport and her patrol. |
 | walkin.brief.1.1.b2 | Her road to {to} is {km} km, about {mins} minutes. The patrol turns back early. |
 | walkin.brief.1.1.b3 | Off the road, a miner may call for help. If she does, send the pilots. |
 | walkin.brief.1.1.b4 | Pirates are likely to lie in wait along the middle of the road. Torpedo boats first. |

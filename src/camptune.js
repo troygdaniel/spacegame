@@ -216,6 +216,8 @@ const CAMP_TUNE = {
     { id: 'hints', kind: 'flag', group: 'systems', flag: 'hints', when: 'now' },
     { id: 'supply', kind: 'flag', group: 'systems', flag: 'supply', when: 'now' },     // card space-game-campaign-supply-ship: the call-in supply ship in other systems, OFF by default
     { id: 'pagedigit', kind: 'flag', group: 'systems', flag: 'pagedigit', when: 'now' }, // card space-game-page-hud-3: the digit instead of the initial inside the page HUD's rings
+    { id: 'cruiserlaunch', kind: 'flag', group: 'systems', flag: 'cruiserlaunch', when: 'next' },   // card space-game-cruiser-from-intro: the launch and the landing are Hale's fighter and the cruiser's own side bay (src/walkcruiser.js); off, the station's picture
+    { id: 'cruisertitle', kind: 'flag', group: 'systems', flag: 'cruisertitle', when: 'next' },   // card space-game-briefing-title-on-cruiser: the title and the approach show the cruiser, not the orbital station (src/titlecruiser.js; the walk-in must be on)
     { id: 'walkin', kind: 'flag', group: 'systems', flag: 'walkin', when: 'next' }       // card space-game-walkin-spine: the walk-in scenes between the title and the cockpit (src/walkin.js); felt at the next start, win or loss
   ],
   state: { over: {}, snap: null, loaded: false }

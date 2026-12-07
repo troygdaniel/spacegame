@@ -16,6 +16,7 @@ The words of the ready room and its screens in the new look (card space-game-scr
 | scr.hub.refit | Refit |
 | scr.hub.rank | Rank |
 | scr.hub.level | Level {n}, {name} |
+| scr.hub.cruiser | The cruiser |
 | scr.hub.notemissions | {done} of {all} |
 | scr.hub.notecredits | {credits} credits |
 | scr.hub.pilots | Pilots ready |

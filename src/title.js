@@ -63,7 +63,7 @@ class Title extends Phaser.Scene {
     this.s2 = this.add.tileSprite(0, 0, W, H, 'stars2').setOrigin(0);
     const pl = this.add.image(1030, 790, 'planet').setScale(1.15);
     const st = this.add.image(230, 210, 'station').setScale(0.5).setAlpha(0.9);
-    if (typeof titleApproachMount === 'function') { titleApproachMount(this); if (this.carrier) { pl.setVisible(false); st.setVisible(false); } } // with the walk-in on the title is the carrier in space: stars and her (src/titleapproach.js; ?walkin=0 leaves the planet and the station)
+    if (typeof titleApproachMount === 'function') { titleApproachMount(this); if (this.carrier) { pl.setVisible(!!this.carrier.cruiser); st.setVisible(false); } } // with the walk-in on the title is the cruiser in space over the planet (src/titlecruiser.js; the orbital station when Title on the cruiser is off; ?walkin=0 leaves the planet and the station)
     this.fillBack = [this.s1, this.s2, pl, st]; // the sky: on the whole window when the title has taken its shape (src/fillwindow.js)
     if (typeof fillSync === 'function') fillSync(this); // from its first frame (no frame at the old fit)
     this.tweens.add({ targets: st, angle: 360, duration: 160000, repeat: -1 });

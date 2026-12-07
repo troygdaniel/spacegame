@@ -18,7 +18,7 @@ function walkLandDoor(ctx, f, door, o) { // door 0 (shut) to 1 (open)
   if (door > 0) wslGlow(ctx, cam, [xm, y + 0.05, 0.05], 0.55, '255,226,168', 0.5 * door, { w, h }, { faces: 0, glows: 0 }, 0.6); // the light on the deck
 }
 function walkLandDraw(ctx, st, o) { // one frame of the landing into the canvas context (transparent where nothing is drawn); st is walkLandAt(ms)
-  walkSlotPaint(ctx, st.fr, { plan: { clamp: null }, w: o.w, h: o.h, endPx: o.endPx });
+  walkSlotPaint(ctx, st.fr, { plan: { clamp: null }, w: o.w, h: o.h, endPx: o.endPx, cr: o.cr || null });
   walkLandDoor(ctx, st.fr, st.door, o);
 }
 
@@ -35,6 +35,7 @@ walkRegister({
     if (sc.textures.exists('walkslotland')) sc.textures.remove('walkslotland'); // a landing played again makes its canvas anew
     L.cv = sc.textures.createCanvas('walkslotland', W, H); L.ctx = L.cv.getContext('2d'); L.pic = sc.add.image(0, 0, 'walkslotland').setOrigin(0);
     L.endPx = typeof walkBayShipLen === 'function' && typeof walkBayZc === 'function' ? walkBayShipLen(walkBayZc(1)) : 110; // the pixels a ship length is at the flight's start zoom: where the landing starts (and the launch ends)
+    L.cr = null; if (typeof walkCruiserOn === 'function' && walkCruiserOn('landing') && typeof walkCruiserGeo === 'function') { const g = walkCruiserGeo(typeof campZoomStart === 'function' ? campZoomStart() : 0.8); L.endPx *= g.hf > 0 ? g.hf : 0.54; L.cr = walkCruiserBody(g); } // (the cruiser's landing, card space-game-cruiser-from-intro: the flown fighter comes home into the cruiser's side bay: a ship length is its)
     L.black = sc.add.rectangle(W / 2, H / 2, W + 40, H + 40, 0x000000, 1).setAlpha(0);
     [stars, L.pic, L.black].forEach(o => h.layer.add(o));
     sc.cameras.main.setBackgroundColor('#02040a');
@@ -42,7 +43,7 @@ walkRegister({
   update(w, h, dt) {
     const L = w.land; if (!L || L.plain || !L.ctx) return;
     const st = walkLandAt(w.t); L.at = st;
-    walkLandDraw(L.ctx, st, { w: W, h: H, endPx: L.endPx }); L.cv.refresh(); L.black.setAlpha(st.fade);
+    walkLandDraw(L.ctx, st, { w: W, h: H, endPx: L.endPx, cr: L.cr }); L.cv.refresh(); L.black.setAlpha(st.fade);
     L.calls.forEach((c, i) => { if (w.t >= c.at && !L.said[i]) { L.said[i] = true; if (h.say) h.say(c.text); if (typeof shipcompSay === 'function') shipcompSay(c.text, null, { traffic: true }); } });
     const once = (k, fn) => { if (!L.seen[k]) { L.seen[k] = true; fn(); } }; // the landing's sounds (the game's own): thrusters, a chime on guidance, the pad's tick, the clamps' heavy latch, the engines winding down, the canopy's hiss, the door
     if (st.id === 'approach') once('a', () => sfx('thrusters'));
