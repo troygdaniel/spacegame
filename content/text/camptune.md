@@ -38,6 +38,7 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.cockpitdamage | Flown guns (times the pilot's) |
 | camp.ui.tune.row.cockpitrate | Flown rate of fire (times) |
 | camp.ui.tune.row.cockpitturnease | Turn ease-out (ms, 0 is off) |
+| camp.ui.tune.row.turretarc | Gun arc (degrees, 0 is off) |
 | camp.ui.tune.row.cockpitaim | Auto-target cone (degrees, 0 is off) |
 | camp.ui.tune.row.cockpitauto | Fighter auto target |
 | camp.ui.tune.row.cockpitassist | Aim assist (0 is off, 1 is full lead) |
@@ -152,6 +153,21 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.boltsteer | Aim help strength |
 | camp.ui.tune.row.boltcone | Aim help cone |
 | camp.ui.tune.row.forgive | Hit forgiveness |
+| camp.ui.tune.row.lockmode | Fighter mode (0 Manual, 1 Lock-on on Space) |
+| camp.ui.tune.row.locktime | Lock time |
+| camp.ui.tune.row.lockmax | Max locks |
+| camp.ui.tune.row.lockcone | Lock cone |
+| camp.ui.tune.row.lockdmg | Volley damage |
+| camp.ui.tune.row.lockhome | Homing strength |
+| camp.ui.tune.row.zvolley | Fighter volley (Z) |
+| camp.ui.tune.row.facetarget | Face target |
+| camp.ui.tune.row.zvcap | Volley charge |
+| camp.ui.tune.row.zvtrickle | Volley recharge time |
+| camp.ui.tune.row.zvheavycost | Heavy target cost |
+| camp.ui.tune.row.zvheavydmg | Heavy target damage |
+| camp.ui.tune.row.zvdmg | Pulse damage |
+| camp.ui.tune.row.zvspeed | Pulse speed |
+| camp.ui.tune.row.lockcool | Volley cooldown |
 | camp.ui.tune.row.alwaysring | Always-on ring |
 | camp.ui.tune.row.shieldring | Shield ring (0 off, 1 on hit, 2 always) |
 | camp.ui.tune.row.aimspeed | Aimed shot speed (x) |

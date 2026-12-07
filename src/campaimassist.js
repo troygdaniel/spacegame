@@ -30,11 +30,20 @@ function campAimSteerBolt(b, u, rate, cone, dt) {
   const turn = Math.max(-rate * Math.PI / 180 * dt, Math.min(rate * Math.PI / 180 * dt, diff)); if (Math.abs(turn) < 1e-9) return false;
   const c = Math.cos(turn), sn = Math.sin(turn), vx = b.vx * c - b.vy * sn, vy = b.vx * sn + b.vy * c; b.vx = vx; b.vy = vy; b.rot = Math.atan2(vy, vx); return true;
 }
+// TURRET GUNS (card space-game-fighter-guns-as-turrets; Troy, 6 Dec 2026: "fighter guns act like turrets: 100 percent inside a 75 degree arc, straight outside it"): with CAMP.cockpit.turretArc above 0 a shot fired while the picked/auto target is inside that arc (total degrees, centred on the nose) is a TURRET shot: it carries turretId, turns without limit onto the intercept and hits its ship wide, so it lands. A shot outside the arc flies straight and gets no bolt help at all (the older boltSteer and forgive rows stand aside).
+const campTurretArc = () => campAimAssistNum('turretArc', 0);
+function campTurretUnit(C, b) { const u = b.turretId && C && C.by ? C.by[b.turretId] : null; return u && u.hp > 0 && !u.docked ? u : null; }
 function campAimSteer(C, b, dt) {
+  if (b.turretId) { const u = campTurretUnit(C, b); if (u) campAimSteerBolt(b, u, 100000, 180, dt); return; }
+  if (campTurretArc() > 0) return; // turret mode: bolts that were not sent by the arc fly straight
+  if (b.homeId && typeof campLockHome === 'function') { campLockHome(C, b, dt); return; } // a lock-on volley bolt homes on its own ship (src/camplockon.js)
   const rate = campAimAssistNum('boltSteer', 0); if (!(rate > 0)) return;
   const u = campAimAssistUnit(C, b); if (u) campAimSteerBolt(b, u, rate, campAimAssistNum('boltCone', 0), dt);
 }
 function campAimForgive(C, b, u) {
+  if (b.turretId) return b.turretId === u.id ? 1.2 * (u.r || 0) : 0;
+  if (campTurretArc() > 0) return 0;
+  if (b.homeId) return b.homeId === u.id ? 1.2 * (u.r || 0) : 0; // a homing bolt hits its ship wide
   const k = campAimAssistNum('forgive', 0); if (!(k > 0) || !u || !C || !C.cockpit) return 0;
   const A = C.cockpit.aim; return A && A.id === u.id && b.from === C.cockpit.id && b.team === 'earth' ? k * (u.r || 0) : 0;
 }

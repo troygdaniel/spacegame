@@ -43,6 +43,7 @@ function campMissileFillNow(C) {
   if (C.reloadAt > 0 && room() > 0) { C.reloadAt = 0; C.missiles++; } // the one under way is paid: it is done now
   while (room() > 0 && (cost <= 0 || campMissileOre(C) >= cost)) { C.ore -= cost; C.missiles++; if ((C.queued || 0) > 0) C.queued--; } // the queued ones first, then any empty slot
   if ((C.queued || 0) > room()) C.queued = room();
+  if (typeof campZvRefill === 'function') campZvRefill(C); // the fighter's pulse charge is full too (src/camplockon.js, card space-game-z-volley)
   if (C.missiles > was) { C.events.push({ type: 'mbuilt' }); }
   return C.missiles - was;
 }

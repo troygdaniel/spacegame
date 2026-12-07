@@ -162,6 +162,7 @@ function campPanelKey(P, C, code, now) {
   const ok = typeof campSelOrder === 'function' && campKeyIs('order', code) ? 'engage' : '';
   if (ok && open && !nums) return res; // an open list that takes Enter (not a numbered one) has had it above: the order is not given through it
   if (ok) { // Enter: the pilots attack the enemy, guard the friend, or form up on the cruiser, by what is picked; a selected pilot takes the order alone (src/camptarget.js campSelOrder; cards space-game-keys2-orders and space-game-keys6-enter)
+    if (C && typeof campZvOn === 'function' && campZvOn(C) && typeof campCockpitFlown === 'function' && campCockpitFlown(C)) { res.used = true; return res; } // a fighter's Z is the pulse volley (src/camplockon.js: tap, or hold to lock, read from the key's state each tick); the cruiser's Z is the missile
     res.used = true; if (!C || campPanelHeld(P, now)) return res; // a card has just closed (campPanelHold): the Enter that closed it gives no order
     const f = campSelNow(C), r = campSelOrder(C, ok, 'key');
     if (typeof campKeyHintUse === 'function') campKeyHintUse('order'); // the badge of Enter fades with its presses

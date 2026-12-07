@@ -55,6 +55,7 @@ const CAMP_TUNE = {
     { id: 'cockpitdamage', group: 'cockpit', root: 'CAMP', path: 'cockpit.damageK', min: 0.25, max: 8, step: 0.025, unit: 'x', when: 'now' },
     { id: 'cockpitrate', group: 'cockpit', root: 'CAMP', path: 'cockpit.rateK', min: 0.25, max: 8, step: 0.25, unit: 'x', when: 'now' },
     { id: 'cockpitturnease', group: 'cockpit', root: 'CAMP', path: 'cockpit.turnEase', min: 0, max: 400, step: 10, unit: 'ms', when: 'now' }, // card space-game-look3d-smooth-bank: how long the flown fighter's turn takes to ease out after the key is released: 0 is the old dead stop
+    { id: 'turretarc', group: 'cockpit', root: 'CAMP', path: 'cockpit.turretArc', min: 0, max: 360, step: 5, unit: 'deg', when: 'now' }, // card space-game-fighter-guns-as-turrets: the gun arc, 0 is off
     { id: 'cockpitaim', group: 'cockpit', root: 'CAMP', path: 'cockpit.aimCone', min: 0, max: 180, step: 1, unit: 'deg', when: 'now' },       // card space-game-fly-fighter-aim-help: the auto-target's cone, the slider: 0 is no help (the nose is the aim), 20 is the default, 30 the widest (src/campcockpitaim.js)
     { id: 'cockpitmend', group: 'cockpit', root: 'CAMP', path: 'cockpit.mend', min: 0, max: 10, step: 0.5, unit: '%/s', when: 'now' },     // card space-game-b12-c8-cruiser-mends-slow: percent of the flown hull the cruiser mends a second while he is within 700 px of her; 0 is off (src/campcockpitmend.js)
     // card space-game-fighter-auto-target (Troy, 4 Dec 2026): the flown fighter picks a target for him (the bracket), and Space shots lean toward the lead point inside the cone by the strength; three rows, each at once
@@ -164,6 +165,21 @@ const CAMP_TUNE = {
     { id: 'boltsteer', group: 'cockpit', root: 'CAMP', path: 'cockpit.boltSteer', min: 0, max: 400, step: 10, unit: '', when: 'now' },   // card space-game-aim-assist-stronger: degrees a second his bolts turn toward the selected target (0: off)
     { id: 'boltcone', group: 'cockpit', root: 'CAMP', path: 'cockpit.boltCone', min: 0, max: 90, step: 5, unit: '', when: 'now' },   // the cone, in degrees, inside which a bolt steers
     { id: 'forgive', group: 'cockpit', root: 'CAMP', path: 'cockpit.forgive', min: 0, max: 2, step: 0.1, unit: 'x', when: 'now' },   // times the selected enemy's radius added to the radius his bolts hit at (0: off)
+    { id: 'lockmode', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockMode', min: 0, max: 1, step: 1, unit: '', when: 'now' },   // card space-game-night-lockon
+    { id: 'locktime', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockTime', min: 0.05, max: 1, step: 0.05, unit: 's', when: 'now' },   // card space-game-night-lockon
+    { id: 'lockmax', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockMax', min: 1, max: 12, step: 1, unit: '', when: 'now' },   // card space-game-night-lockon
+    { id: 'lockcone', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockCone', min: 10, max: 90, step: 5, unit: '', when: 'now' },   // card space-game-night-lockon
+    { id: 'lockdmg', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockDmg', min: 0.5, max: 10, step: 0.5, unit: 'x', when: 'now' },   // card space-game-night-lockon
+    { id: 'lockhome', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockHome', min: 60, max: 720, step: 30, unit: '', when: 'now' },   // card space-game-night-lockon
+    { id: 'zvolley', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvolley', min: 0, max: 1, step: 1, unit: '', when: 'now' },   // card space-game-z-volley
+    { id: 'facetarget', group: 'cockpit', root: 'CAMP', path: 'cockpit.faceTarget', min: 0, max: 1, step: 1, unit: '', when: 'now' },   // card space-game-z-volley
+    { id: 'zvcap', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvCap', min: 4, max: 60, step: 2, unit: '', when: 'now' },   // card space-game-z-volley
+    { id: 'zvtrickle', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvTrickle', min: 0.2, max: 6, step: 0.1, unit: 's', when: 'now' },   // card space-game-z-volley
+    { id: 'zvheavycost', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvHeavyCost', min: 1, max: 10, step: 1, unit: '', when: 'now' },   // card space-game-z-volley
+    { id: 'zvheavydmg', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvHeavyDmg', min: 1, max: 10, step: 0.5, unit: 'x', when: 'now' },   // card space-game-z-volley
+    { id: 'zvdmg', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvDmg', min: 0.5, max: 10, step: 0.5, unit: 'x', when: 'now' },   // card space-game-z-volley
+    { id: 'zvspeed', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvSpeed', min: 0.5, max: 3, step: 0.1, unit: 'x', when: 'now' },   // card space-game-z-volley
+    { id: 'lockcool', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockCool', min: 0, max: 5, step: 0.1, unit: 's', when: 'now' },   // card space-game-night-lockon
     { id: 'leadsize', group: 'cockpit', root: 'CAMP', path: 'cockpit.leadSize', min: 0.5, max: 3, step: 0.1, unit: 'x', when: 'now' },   // card space-game-bigger-lead-circle: the lead circle's size, drawn and lit angle together (1: the old size)
     { id: 'healthsize', group: 'view', root: 'CAMP', path: 'healthbars.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
     { id: 'alwaysring', kind: 'flag', group: 'view', flag: 'alwaysring', when: 'now' },
