@@ -86,7 +86,7 @@ check('the old one-line radio events the scenes replace are kept quiet (under wa
 if (TABLE) {
   const w = r => r.w || '';
   console.log('\n| time (s) | line / event | waves (miner, ambush) | hostiles | where Pim is |\n|---|---|---|---|---|');
-  const pimWhere = r => { const st = r.pim != null ? r.pim : r.st; return !st || st === 'idle' ? 'with the wing' : st === 'away' ? (r.pimM >= 0 && r.pimM < 700 ? 'at the miner, ' + r.pimM + ' px off' : 'flying to the miner, ' + r.pimF + ' px from the transport') : st === 'escort' ? 'walking the miner home, ' + r.pimF + ' px from the transport' : st === 'back' ? 'flying back, ' + r.pimF + ' px from the transport' : st; };
+  const pimWhere = r => { const st = r.pim != null ? r.pim : r.st; return !st || st === 'idle' ? 'with the wing' : st === 'away' ? (r.pimM >= 0 && r.pimM < 700 ? 'at the miner, ' + r.pimM + ' px off' : 'flying to the miner, ' + r.pimF + ' px from the transport') : st === 'escort' ? 'walking the miner home, ' + r.pimF + ' px from the transport' : st === 'back' ? (r.pimF < 0 ? 'back with the wing' : r.pimF < 500 ? 'back with the wing, ' + r.pimF + ' px from the transport' : 'flying back, ' + r.pimF + ' px from the transport') : st; };
   L.filter(r => r.k !== 'line' || r.who).forEach(r => {
     if (r.k === 'line') console.log(`| ${r.t.toFixed(1)} | ${r.scene}: **${r.who}** ${r.text} | ${w(r).replace(/./g, (c, i) => (i ? ' ' : '') + (c === '1' ? 'started' : 'no')).trim().replace(/ /, ' / ')} | ${r.foes} | ${pimWhere(r)} |`);
     else if (r.k === 'wave') console.log(`| ${r.t.toFixed(1)} | WAVE: ${r.w === '10' ? 'the miner\'s pirates come out' : r.w === '11' ? 'the ambush comes out of the rocks' : r.w} | ${r.w} | ${r.foes} | |`);
