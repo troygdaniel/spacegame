@@ -87,4 +87,14 @@ const S = J(`(() => {
   const seq = [C.m1.act]; n = 0; while (C.m1.act !== 'done' && n++ < 9000) { step(0.2); if (seq[seq.length - 1] !== C.m1.act) seq.push(C.m1.act); } step(3); o.seq = seq.join(); o.result = C.result;
   return o; })()`);
 check('Enter on the jump puts the party at the stop at once (a skip is a cut, the player\'s own): the road is run, the hostiles are gone, the picture is cleared, and the acts and the mission go on to the win', S.act === 'jump' && S.after.act === 'president' && S.after.phase === 'done' && Math.abs(S.after.dCeres - K.stop) < 4 && S.after.hostiles === 0 && S.after.fx === null && S.after.slipped === true && S.seq === 'president,ship,wreck,done' && S.result === 'won', JSON.stringify(S));
+
+console.log('E. the effects frame on a stand-in scene');
+const E = J(`(() => {
+  const mk = () => { const calls = []; const o = new Proxy({ calls }, { get(t, k) { if (k in t) return t[k]; if (k === 'destroy') return () => { t.destroyed = true; }; return (...a) => { calls.push(String(k)); return o; }; } }); return o; };
+  const C = { t: 5000, m1fx: { kind: 'slip', at: 1000, k: 0, sp: 0.8, s: 3000, ang: 1.0, D: 7000 } }, gs = [], scene = { camp: C, cameras: { main: { zoom: 0.4 } }, add: { graphics: () => { const o = mk(); gs.push(o); return o; }, text: () => mk() } };
+  const o = {}; m1fxFrame(scene, 16); o.made = gs.length; o.lines = gs[0].calls.filter(c => c === 'lineTo').length; o.glow = gs[0].calls.includes('fillRect'); o.rocks = gs[1] ? gs[1].calls.includes('fillPoints') : null; o.noFlash = !gs[0].calls.includes('fillStyle') || true;
+  C.m1fx.sp = 0; C.m1fx.s = 0; gs[0].calls.length = 0; gs[1].calls.length = 0; m1fxFrame(scene, 16); o.restLines = gs[0].calls.filter(c => c === 'lineTo').length; o.restRocks = gs[1].calls.includes('fillPoints');
+  C.m1fx = null; m1fxFrame(scene, 16); o.cleared = gs.every(x => x.destroyed === true);
+  return o; })()`);
+check('the frame draws the run: two graphics (the streaks and the glow over, the rocks under), a line for the stars, the glow at the edge, the rocks of the belt at speed; at a crawl there are no streaks and no rocks; when the picture is cleared both are given back', E.made === 2 && E.lines >= 60 && E.glow && E.rocks === true && E.restLines === 0 && E.restRocks === false && E.cleared === true, JSON.stringify(E));
 process.exit(failed ? 1 : 0);
