@@ -26,9 +26,11 @@ try {
   check('the mission-complete card is up after a win', (await camp()).mode === 'debrief', JSON.stringify(await camp()));
   await snap('1-win-card');
   await t.key('ENTER'); await t.run(1500);
+  await snap('2-landing-glide'); // (the landing is the cruiser's rear dock, top-down, played by the Campaign scene itself: card space-game-rear-dock-topdown)
+  const inBay = (await camp()).mode === 'bay';
+  for (let k = 0; k < 30 && !(await j(`!!(game.scene.getScene('WalkIn') && game.scene.isActive('WalkIn') && game.scene.getScene('WalkIn').w)`)); k++) await t.run(1000);
   const walk = await j(`(() => { const s = game.scene.getScene('WalkIn'); return s && s.w ? { id: walkId(s.w), mood: s.w.ctx.reaction && s.w.ctx.reaction.mood } : null; })()`);
-  check('Enter on the card goes to the landing, told the win had losses', !!walk && walk.id === 'landing' && walk.mood === 'losses', JSON.stringify(walk));
-  await t.run(4000); await snap('2-landing-glide');
+  check('Enter on the card goes to the landing (the rear dock), then the ready room, told the win had losses', inBay && !!walk && walk.id === 'readyroom' && walk.mood === 'losses', JSON.stringify({ inBay, walk }));
   // LOSS
   await startMission();
   await t.ev(`(() => { const s = game.scene.getScene('Campaign'); campEnd(s.camp, 'lost', 'carrier'); return 1; })()`); await t.run(3500);
@@ -36,7 +38,7 @@ try {
   await snap('3-lose-card');
   await t.key('ENTER'); await t.run(800);
   await snap('4-retry-launch');
-  for (let k = 0; k < 14 && !(await j(`game.scene.isActive('Campaign') && !game.scene.isActive('WalkIn') && !game.scene.isActive('WalkLaunch')`)); k++) await t.run(1000);
+  for (let k = 0; k < 40 && !(await j(`game.scene.isActive('Campaign') && !game.scene.isActive('WalkIn') && !game.scene.isActive('WalkLaunch') && game.scene.getScene('Campaign').mode === 'play'`)); k++) await t.run(1000); // (the launch is the rear dock's too, played in the Campaign scene as its 'bay' mode)
   await t.run(1500);
   const fl = await camp(); check('Retry goes through the walk to the flight: the mission is flying again, no card up', !!fl && fl.mode === 'play' && !fl.result, JSON.stringify(fl));
   check('no errors in the game', t.errors.length === 0, t.errors.join(' | '));
