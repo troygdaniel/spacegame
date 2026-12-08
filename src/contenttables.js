@@ -2258,6 +2258,7 @@ const UI_TEXT = {
   'camp.hub.repair.ore': 'Credits: {credits}     Ore in the store: {ore}',
   'camp.ui.tune.row.repairprice': 'Repair the hull',
   'camp.ui.tune.row.wardprice': 'Repair a ship we protect',
+  'camp.ui.tune.row.zvore': 'Ore per pulse recharged (0 free)',
   'camp.ui.tune.row.zvm1': 'Z pulses in Mission 1 (0 guns only)',
   'camp.ui.tune.row.fightermend': 'A fighter\'s mend: ore each',
   'camp.hud.focuswatch': 'WATCHING {name}  {keyzoomreset} back',
