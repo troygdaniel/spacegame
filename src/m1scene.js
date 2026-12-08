@@ -95,7 +95,7 @@ function m1sceneWait(S, nx) { // a recording that is still on its way is waited 
 }
 function m1sceneFrame(scene, ms) {
   const C = scene && scene.camp; if (!C) return;
-  m1camFrame(scene, ms); m1cineFrame(scene, ms);
+  m1camFrame(scene, ms); m1cineFrame(scene, ms); if (typeof m1fxFrame === 'function') m1fxFrame(scene, ms); // (the slip's flash and the wreck's still: src/m1fx.js)
   if (C.m1scene && !C.m1scene.done && !scene.m1s) m1sceneStart(scene, C.m1scene);
   const S = scene.m1s; if (!S || S.over) return;
   const dt = Math.max(0, Math.min(100, +ms || 0)) / 1000;

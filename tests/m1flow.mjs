@@ -11,10 +11,12 @@ const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 
 console.log('A. the scenes are data');
 const SC = J('M1FLOW.scenes');
-check('the road has four radio scenes in order: the launch, the road, the miner and the ambush', SC.map(s => s.id).join() === 'launch,road,miner,ambush', SC.map(s => s.id).join());
-check('every line has a speaker and words, and a gap (when it has one) is a number of seconds; the speakers are the cast of the script', SC.every(s => s.lines.length >= 3 && s.lines.every(l => typeof l.who === 'string' && typeof l.text === 'string' && l.text.length > 3 && (l.gap == null || typeof l.gap === 'number'))) && SC.every(s => s.lines.every(l => ['Arjun', 'Hale', 'Noor', 'Pim', 'Vance', 'Blake', 'Miner', 'Mercs', 'President'].indexOf(l.who) >= 0)));
+check('the radio scenes are the launch, the road, the miner, the ambush and the three of the fight, in order', SC.map(s => s.id).join() === 'launch,road,miner,ambush,fight1,fight2,fight3', SC.map(s => s.id).join());
+check('every line has a speaker and words, and a gap (when it has one) is a number of seconds; the speakers are the cast of the script', SC.every(s => s.lines.length >= 1 && s.lines.every(l => typeof l.who === 'string' && typeof l.text === 'string' && l.text.length > 3 && (l.gap == null || typeof l.gap === 'number'))) && SC.every(s => s.lines.every(l => ['Arjun', 'Hale', 'Noor', 'Pim', 'Vance', 'Blake', 'Miner', 'Mercs', 'President'].indexOf(l.who) >= 0)));
 const voices = new URL('../m1voices/index.js', import.meta.url).pathname;
 check('every line has a recording in the index when the folder is there (it is untracked: absent on a clean checkout, and then the lines are read)', !existsSync(voices) || (() => { const A = JSON.parse(readFileSync(voices, 'utf8').slice('window.M1AUDIO='.length).replace(/;\s*$/, '')); return SC.every(s => s.lines.every(l => A[l.who + '|' + l.text])); })());
+const cold = SC.filter(s => s.cold).flatMap(s => s.cold.map(l => l.who + ': ' + l.text));
+console.log('  note the cooler lines have no recording yet (text only): ' + JSON.stringify(cold));
 check('no line of the scenes is in the game\'s own text files (the words are the scenes\' own; a reused key would silence an old line)', (() => { const tx = readFileSync(new URL('../src/contenttables.js', import.meta.url), 'utf8'); return SC.every(s => s.lines.every(l => tx.indexOf(l.text) < 0)); })());
 
 console.log('B. the flow on a real battle');
@@ -44,7 +46,7 @@ const C2 = J(`(() => {
 check('a game begun late (the quick loop\'s hail beat) speaks none of the scenes that are already past', C2.late !== 'launch' && C2.late !== 'road' && C2.late !== 'miner' && C2.late !== 'ambush' && C2.done.indexOf('ambush') >= 0, JSON.stringify(C2));
 check('the hail\'s quiet waits for a scene that is on stage and goes on when it has ended', C2.waits === 'quiet' && C2.goes === 'scene', JSON.stringify([C2.waits, C2.goes]));
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-check('the flow file has its own script tag, before the scene engine', /m1flow\.js"><\/script>\s*<script src="src\/m1scene\.js">/.test(src('index.html')));
+check('the flow file has its own script tag, before the scene engine', /m1flow\.js"><\/script>\s*<script src="src\/m1fx\.js"><\/script>\s*<script src="src\/m1scene\.js">/.test(src('index.html')));
 
 if (failed) { console.log(`\n${failed} check(s) FAILED`); process.exit(1); }
 console.log('\nall checks passed');

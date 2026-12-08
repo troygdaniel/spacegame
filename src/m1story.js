@@ -49,7 +49,7 @@ function m1storyApply(C) {
 function m1storyDo(C) {
   if (!m1storyOn() || !C || !C.L || C.level !== 1 || C.L.id !== 'escort' || !(C.L.traffic || []).some(t => t.kind === 'patrol')) return false;
   const B = M1STORY.bodyguards, rows = (C.L.traffic || []).filter(t => t.kind !== 'patrol');
-  C.L = Object.assign({}, C.L, { traffic: [Object.assign({ names: B.names.slice() }, B.row)].concat(rows) });
+  C.L = Object.assign({}, C.L, { traffic: [Object.assign({ names: B.names.slice() }, B.row)].concat(rows), rivals: [], bonus: (C.L.bonus || []).filter(b => b.type !== 'rival') }); // (the pirate leader of the old road is not in the script, and the mercenaries are the fight: no rival, and no bonus for killing one)
   m1storyKind();
   const wi = (C.L.waves || []).findIndex(w => w.ambush && w.on && w.on.lane != null);
   C.m1 = { hail: wi >= 0 ? 'wait' : 'off', amb: wi, t: 0, contact: '' };
@@ -108,10 +108,12 @@ function m1storyAt(C, at) { // where a shot looks: a ship or a point (both sides
   if (at === 'guards') return m1storyCenter(m1storyGuards(C));
   if (at === 'freighter') return f;
   if (at === 'carrier') return C.carrier;
-  return m1storyUnit(C, at === 'hale' ? 'Hale' : at === 'noor' ? 'Noor' : at === 'pim' ? 'Pim' : '');
+  if (at === 'torp') { const t = C.by[C.m1.torp]; return t && !t.dead ? t : C.m1.blast || C.by[C.m1.blastOf] || null; }  // (the torpedo that comes, then where it went off)
+  if (at === 'blast') return C.m1.blast || m1storyUnit(C, 'Blake') || null;
+  return m1storyUnit(C, at === 'hale' ? 'Hale' : at === 'noor' ? 'Noor' : at === 'pim' ? 'Pim' : at === 'vance' ? 'Vance' : at === 'blake' ? 'Blake' : '');
 }
 function m1storyShotView(C) { // the view the shot wants now: where, how near (the zoom runs from the shot's first number to its second over its time), how fast the camera follows
-  const M = C.m1, H = M1STORY.hail, sh = H.shots[M.shot]; if (!sh) return null;
+  const M = C.m1, H = M1STORY.hail, sh = H.shots[M.shot] || (typeof M1ACTS === 'object' ? M1ACTS.shots[M.shot] : null); if (!sh) return null;
   const p = m1storyAt(C, sh.at) || C.by['freighter-t1'] || C.carrier; if (!p) return null;
   const k = Math.min(1, Math.max(0, (C.t - M.shotAt) / 1000 / sh.t)), e = k * k * (3 - 2 * k), wd = H.wider > 0 ? H.wider : 1; let z = (sh.z[0] + (sh.z[1] - sh.z[0]) * e) * wd;
   if (sh.at === 'two' && p.d > 0) z = Math.min(z, H.fit * wd * (typeof W === 'number' ? W : 1280) / p.d);
@@ -119,12 +121,12 @@ function m1storyShotView(C) { // the view the shot wants now: where, how near (t
 }
 function m1storyJump(C, line, shot) { // the scene's pause keys (src/m1scene.js: Space, the arrows, R) put it on a line while the world is held: that line's shot starts over now (the camera glides to it), and its order is given (the escorts closing up)
   const M = C && C.m1; if (!M || M.hail !== 'scene') return false;
-  if (shot && M1STORY.hail.shots[shot]) { M.shot = shot; M.shotAt = C.t; }
+  if (shot && (M1STORY.hail.shots[shot] || (typeof M1ACTS === 'object' && M1ACTS.shots[shot]))) { M.shot = shot; M.shotAt = C.t; }
   M.nowSeen = line || null; if (line && line.do === 'close') m1storyClose(C);
   const v = m1storyShotView(C); if (v) C.m1cam = v; return true;
 }
 function m1storyShotInfo(C) { // what the pause's label says of the shot that is up: its name, what it looks at, the zoom it runs from and to, over how long, and where the zoom is now
-  const M = C && C.m1, sh = M && M1STORY.hail.shots[M.shot]; if (!sh) return null;
+  const M = C && C.m1, sh = M && (M1STORY.hail.shots[M.shot] || (typeof M1ACTS === 'object' ? M1ACTS.shots[M.shot] : null)); if (!sh) return null;
   const v = m1storyShotView(C); const wd = M1STORY.hail.wider > 0 ? M1STORY.hail.wider : 1; return { name: M.shot, at: sh.at, z0: sh.z[0] * wd, z1: sh.z[1] * wd, t: sh.t, pan: sh.pan, z: v ? v.z : sh.z[0] };
 }
 function m1storyMerc(C, slot) { // where the mercenary of this slot is now: the leader (slot 0) on an arc round the transport that sweeps across her bow, the rest in a wedge behind him, all facing her
@@ -136,6 +138,7 @@ function m1storyMerc(C, slot) { // where the mercenary of this slot is now: the 
 function m1storyHold(C, u, dt) {
   const h = u.m1hold, f = C.by['freighter-t1'];
   if (!h || !C.m1 || !f || f.hp <= 0) { u.m1hold = null; return false; }
+  if (h.kind === 'block') { const q = typeof m1actBlockPoint === 'function' ? m1actBlockPoint(C) : null; if (!q) { u.m1hold = null; return false; } campSeek(u, q.x, q.y, dt, q.face); return true; } // (Blake stands in the torpedo's way: src/m1acts.js)
   if (h.kind === 'merc') { const p = m1storyMerc(C, h.slot); campSeek(u, p.x, p.y, dt, p.face); return true; }
   const g = f.rot || 0, t = C.t / 1000, a = h.weave || 0, ox = h.ox + a * 0.6 * Math.cos(t * h.w * 0.7 + h.ph), oy = h.oy + a * Math.sin(t * h.w + h.ph);
   campSeek(u, f.x + Math.cos(g) * ox - Math.sin(g) * oy, f.y + Math.sin(g) * ox + Math.cos(g) * oy, dt, a ? undefined : g); return true; // (a weaving fighter turns to where it is going; the escorts face the way she goes)
@@ -161,13 +164,14 @@ function m1storyRelease(C) { // the scene is over: the mercenaries are hostile s
   M.hail = 'charge'; M.t = 0; M.shot = 'wide'; M.shotAt = C.t;
 }
 function m1storyEnd(C) { // the bars lift, the HUD returns, the camera goes home and the stick comes back
-  const M = C.m1; C.m1cam = null; C.m1cine = { on: false }; M.hail = 'fight'; M.fightAt = typeof m1flowClock === 'function' ? m1flowClock(C) : C.t / 1000;
+  const M = C.m1; C.m1cam = null; C.m1cine = { on: false }; M.hail = 'fight'; M.fightAt = typeof m1flowClock === 'function' ? m1flowClock(C) : C.t / 1000; M.kills0 = C.kills || 0;
   if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);
 }
 function m1storyStep(C, dt) {
   const M = C && C.m1; if (!M || C.result) return;
   if (typeof m1flowStep === 'function') m1flowStep(C, dt); // the radio scenes of the road (src/m1flow.js)
-  if (M.hail === 'off' || M.hail === 'fight') return;
+  if (M.hail === 'fight') { if (typeof m1actsStep === 'function') m1actsStep(C, dt); return; } // (the cost, the jump and the rest: src/m1acts.js)
+  if (M.hail === 'off') return;
   const f = C.by['freighter-t1'], hostiles = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && !u.farContact), H = M1STORY.hail;
   if (M.hail === 'wait') { const st = C.waves[M.amb]; if (st && st.started && !hostiles.length && f && f.hp > 0) { M.hail = 'quiet'; M.t = 0; if (typeof m1scenePrep === 'function') m1scenePrep(H.lines); } return; } // (the recordings are asked for while it is quiet)
   if (M.hail === 'quiet') {
