@@ -225,7 +225,7 @@ function m1storyStep(C, dt) {
 }
 // ---- THE COST (script section 8; night of 8 Dec): the torpedo only Blake can stop ----
 // In the fight a torpedo is launched at the transport from beyond reach (an unstoppable one: no shot or missile can kill it, it homes on her) and the only ship that can get to it in time is Blake: he breaks off, flies at it at twice his speed and
-// is destroyed with it, far from her. Then, after a breath, the slip drive: a countdown, the transport is gone (delivered: the mission is won) and the mercenaries are out of the battle ("they did not follow"). The scene's lines are 7-GEN's; the hooks:
+// is destroyed with it, far from her. Then, after a breath, the slip drive: a countdown, and the party runs the rest of the road to Ceres in one hard smooth push (a FAST TRIP, not a jump: src/m1acts.js m1actSlipGo; the mercenaries fall behind and are out of the battle, "they did not follow"), and at the stop the transport is delivered (the mission is won). The scene's lines are 7-GEN's; the hooks:
 //   m1storyBlakeLaunch(C)  the torpedo is launched (C.cues.blaketorp)     m1storyBlakeRam(C)  Blake goes for it (C.cues.blakeram)     C.cues.blakedead  he is gone      m1storySlip(C)  the slip (C.cues.slip at the start of the count, C.cues.slipped when she is gone)
 // With nothing calling them the story does it by itself, in time: the torpedo `blakeAt` s into the fight (or with three mercenaries left), Blake `ramDelay` s after it, the slip `costWait` s after his end, `capT` s into the fight at the latest: the mission always reaches its ending.
 function m1storyBlakeUnit(C) { return m1storyGuards(C).find(u => u.cname === 'Blake') || null; }
@@ -255,7 +255,8 @@ function m1storyRam(C, u, dt) {
 }
 function m1storySlip(C) {
   const M = C.m1, B = M && M.blake; if (!B || B.st === 'slip' || B.st === 'done') return false;
-  B.st = 'slip'; B.t = C.t; C.cues.slip = C.t; return true;
+  B.st = 'slip'; B.t = C.t; C.cues.slip = C.t; if (typeof m1actSlipGo === 'function') m1actSlipGo(C); // (the way out has the same run as the acts' slip: the party goes along the road to Ceres, it does not vanish)
+  return true;
 }
 function m1storySlipped(C) { // she is gone through the slip: delivered (the mission is won), and what is left of the mercenaries is out of the battle
   const M = C.m1, B = M.blake, f = C.by['freighter-t1'];
@@ -274,7 +275,7 @@ function m1storyEndgame(C, dt) {
   else if (B.st === 'torp') { if (sec >= N.ramDelay) m1storyBlakeRam(C); }
   else if (B.st === 'ram') { if (sec > 12) m1storySlip(C); }   // (he never reached it: the story goes on)
   else if (B.st === 'dead') { if (sec >= N.costWait) m1storySlip(C); }
-  else if (B.st === 'slip') { if (sec >= N.slipT) m1storySlipped(C); }
+  else if (B.st === 'slip') { if (sec >= N.slipT && (!M.slip || M.slip.phase === 'done')) m1storySlipped(C); }   // (delivered once the run has stopped short of Ceres)
   if (M.fightT >= N.capT && B.st !== 'slip' && B.st !== 'done') m1storySlip(C);   // the latest it can come
 }
 // ---- THE NIGHT OF 8 DEC (card space-game-night-8dec): the gameplay of the script's sections 4, 5 and 6, in the play lane only ----
