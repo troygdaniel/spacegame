@@ -32,7 +32,7 @@ function campCue(C, name) {
 function campPreyKind(u) {
   if (u.kind === 'freighter') return 'freighter';
   if (u.kind === 'miner') return 'miner';
-  if (u.kind === 'patrol' || u.kind === 'bodyguard') return 'patrol';
+  if (u.kind === 'patrol' || u.kind === 'bodyguard' || u.kind === 'guardfighter') return 'patrol';
   if (u.kind === 'carrier') return 'carrier';
   if (u.team === 'earth' && u.order && u.order.type === 'mine') return 'miner'; // your own ships on a Mine order are mining ships to a pirate
   return 'fighter';
@@ -155,7 +155,7 @@ function campTrafficNew(C) {
     if (t.place) { const p = pl[t.place]; if (!p) return; x = p.x + (t.off ? t.off[0] : 0); y = p.y + (t.off ? t.off[1] : 0); } else if (Array.isArray(t.at)) { x = t.at[0]; y = t.at[1]; } else return;
     const n = Math.max(1, t.n | 0), home = t.home && pl[t.home] ? pl[t.home] : t.place && pl[t.place] ? pl[t.place] : null;
     for (let i = 0; i < n; i++) {
-      const a = i / n * 2 * Math.PI + ti, d = n > 1 ? 60 : 0, u = campSpawn(C, t.kind, x + Math.cos(a) * d, y + Math.sin(a) * d);
+      const a = i / n * 2 * Math.PI + ti, d = n > 1 ? 60 : 0, u = campSpawn(C, Array.isArray(t.kinds) && t.kinds[i] && K.kinds[t.kinds[i]] ? t.kinds[i] : t.kind, x + Math.cos(a) * d, y + Math.sin(a) * d);
       if (!u) continue;
       if (t.escort) u.escort = Object.assign({}, t.escort); // a patrol that flies with a convoy up to a share of its road, then turns back to its post (card space-game-l1-1-beats)
       u.tid = t.id || ('t' + ti); u.cname = Array.isArray(t.names) && t.names[i] ? String(t.names[i]) : (t.name || kd.name) + (n > 1 ? ' ' + (i + 1) : ''); u.post = { x, y }; u.range = t.r || kd.r; u.rot = a; u.slot = i;
@@ -177,7 +177,7 @@ const campHostiles = C => C.ships.filter(s => s.hp > 0 && s.team === 'alien');
 
 function campTrafficAI(C, u, dt) {
   if (u.kind === 'patrol') return campPatrolAI(C, u, dt);
-  if (u.kind === 'bodyguard') return campBodyguardAI(C, u, dt);
+  if (u.kind === 'bodyguard' || u.kind === 'guardfighter') return campBodyguardAI(C, u, dt); // (guardfighter: the escort of the story that is a fighter, src/m1story.js)
   if (u.kind === 'miner') return campMinerAI(C, u, dt);
 }
 // a BODYGUARD (story step 1, src/m1story.js): it rides beside the transport, ahead of her nose, on its own side, the whole mission (no turning back); a hostile within its range, or within `help` of her, it goes for and shoots, but never farther than `leash` from her; before she leaves it waits at its post, and with her gone it keeps to the cruiser

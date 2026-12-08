@@ -51,7 +51,7 @@ function campMapRouteBeside(a, b, w, h, F) {
 function campDotColor(u) {
   const c = CAMPMAP.color;
   if (u.faction === 'pirate') return c.pirate; // pirates are yellow, neutrals teal (a patrol) and pale (a miner): not the aliens' red, not your green (card space-game-l1-pirates-traffic)
-  if (u.team === 'neutral') return u.kind === 'patrol' || u.kind === 'bodyguard' ? c.patrol : c.miner;
+  if (u.team === 'neutral') return u.kind === 'patrol' || u.kind === 'bodyguard' || u.kind === 'guardfighter' ? c.patrol : c.miner;
   return u.team === 'alien' ? (u.kind === 'mother' ? c.mother : u.kind === 'tower' ? c.tower : c.alien) : u.kind === 'freighter' ? c.convoy : u.kind === 'carrier' ? c.carrier : c.wing;
 }
 
