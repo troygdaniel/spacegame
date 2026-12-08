@@ -96,6 +96,7 @@ function campNavRows(C) {
 function campNavTarget(C, N) {
   const id = N.of || N.id, kind = N.kind;
   if (kind === 'place') { const p = campPlaces(C.level)[String(id).slice(6)]; return p ? { x: p.x, y: p.y, r: p.r || 60 } : null; }
+  if (kind === 'm1' && typeof m1storyStation === 'function') return m1storyStation(C); // the story's station behind the transport (src/m1story.js, play lane only)
   if (kind === 'wp') return C.wp && typeof campWpOn === 'function' && campWpOn() ? { x: C.wp.x, y: C.wp.y, r: 0 } : null; // the flag: a new click moves it, and a trip to it follows
   if (kind === 'lane') { const l = C.route && C.route.geo.lanes[String(id).slice(5)]; return l ? { x: l.mid.x, y: l.mid.y, r: 0 } : null; } // the middle of a lane (src/camproute.js)
   if (kind === 'cache') { const k = C.caches[+String(id).slice(6)]; return k && !k.got ? { x: k.x, y: k.y, r: 0 } : null; }
