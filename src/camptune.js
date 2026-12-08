@@ -198,6 +198,7 @@ const CAMP_TUNE = {
     { id: 'lockdmg', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockDmg', min: 0.5, max: 10, step: 0.5, unit: 'x', when: 'now' },   // card space-game-night-lockon
     { id: 'lockhome', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockHome', min: 60, max: 720, step: 30, unit: '', when: 'now' },   // card space-game-night-lockon
     { id: 'zvolley', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvolley', min: 0, max: 1, step: 1, unit: '', when: 'now' },   // card space-game-z-volley
+    { id: 'zvm1', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvM1', min: 0, max: 1, step: 1, unit: '', when: 'now' },   // card space-game-m1-rapid-loop note 7: 0 = Mission 1 is guns only while the story is on (no Z pulses, no PULSES line)
     { id: 'facetarget', group: 'cockpit', root: 'CAMP', path: 'cockpit.faceTarget', min: 0, max: 1, step: 1, unit: '', when: 'now' },   // card space-game-z-volley
     { id: 'zvcap', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvCap', min: 4, max: 60, step: 2, unit: '', when: 'now' },   // card space-game-z-volley
     { id: 'zvtrickle', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvTrickle', min: 0.2, max: 6, step: 0.1, unit: 's', when: 'now' },   // card space-game-z-volley
