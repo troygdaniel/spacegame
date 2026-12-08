@@ -148,7 +148,7 @@ function look3dSync(scene, u, sp, F) {
     }
     return;
   }
-  const C = scene.camp, S = scene._l3, kind = u.kind, dk = look3dDKind(kind), key = 'l3d-' + u.id, z = look3dSize(dk), cv = look3dCanvas(scene, key, z), st = S.st[u.id];
+  const C = scene.camp, S = scene._l3, kind = u.kind, dk = look3dDKind(kind, u, C), key = 'l3d-' + u.id, z = look3dSize(dk), cv = look3dCanvas(scene, key, z), st = S.st[u.id];
   if (!cv) return;
   const now = scene.time && scene.time.now !== undefined ? scene.time.now : (typeof performance !== 'undefined' ? performance.now() : 0);
   if (st.at !== now) { // one step a frame, however many times the scene asks
@@ -175,7 +175,7 @@ function look3dSync(scene, u, sp, F) {
   // THE LEAST SIZE (card space-game-look3d-min-size): zoomed out his ship is drawn up so its hull is at least look3d's 40 px (a pilot) or 110 px (the cruiser) long; the Campaign's own least-size rule is overridden for his ships only (the picture only: the hit circles, the sim and the turrets' places are the sim's)
   const cam = scene.cameras && scene.cameras.main, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, k = look3dLeastK(dk, zoom), kc = kind === 'carrier' ? k : look3dLeastK('carrier', zoom); sp._k = k;
   const bk = look3dBerthK(kc, k), up = kind === 'fighter' ? bk + (1 - bk) * alt : 1; // a fighter on the deck is drawn at the berth's size (the mock's parked fighters: 0.085 of the cruiser, drawn up with her) and grows to its own as it climbs; a landing one shrinks back. Only the picture
-  sp._ls = look3dLiveK(kind) / (L3D.bake[dk] || 3); // the hull is the table's length (CAMP.size), the picture baked at the 2 Dec one
+  sp._ls = look3dLiveK(kind) * (dk === 'guard' && kind === 'fighter' ? M1STORY.hale.k : 1) / (L3D.bake[dk] || 3); // the hull is the table's length (CAMP.size), the picture baked at the 2 Dec one
   sp.setScale(sp._ls * k * up);
   if (kind === 'fighter' && st.born !== null && C.carrier && kc > 1) { // a pilot leaving: the cruiser is drawn up, so her third berth is farther from her middle than the sim's mouth; he starts on the drawn berth and comes onto his true place as he climbs
     const age = look3dClamp((C.t - st.born) / L3D.alt.climb, 0, 1), m = look3dMouth(), cs = Math.cos(C.carrier.rot), sn = Math.sin(C.carrier.rot), f = (kc - 1) * (1 - age * age * (3 - 2 * age));

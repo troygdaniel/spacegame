@@ -27,6 +27,9 @@ M1STORY.design = { name: 'Escort', seed: 21, w: 0.31, big: 0,
   ],
   canopy: [.2, 0, .06, .024], engines: [[-.5, .1, .03]], flaps: [[-.34, .17, -.3, .31]],
   lines: [[.3, 0, .1, .06], [-.1, 0, -.1, .1], [-.2, .1, -.2, .17]] };
+M1STORY.hale = { k: 1.45 };   // Hale's own ship from mission 1.2 on (Vance gave it to him at the end of 1.1; Troy 8 Dec 2026: "make it look like the escort"): his fighter wears the escort's 3D picture, drawn k times the fighter's length (50 px to about 72: between his old fighter and the escort's 104); the picture only, the hit circle and the handling are the fighter's
+// is this fighter Hale's new ship (the wing's lead, the one Troy flies) in a battle that is not mission 1.1 (or in the lab)? Noor and Pim keep their own; 1.1 keeps his old fighter
+function m1storyHaleShip(C, u) { return m1storyOn() && !!u && u.kind === 'fighter' && u.pilot === 'wedge' && !!C && !(C.level === 1 && C.L && C.L.id === 'escort' && !C.lab); }
 M1STORY.big = { escort: 104, cruiser: 180, stopFriend: 300 }; M1STORY.was = null;   // the transport 76 to 104, the cruiser 92 to 120, then 180 on 8 Dec: Troy "the cruiser is too small", about 1.5x (the size panel's rows)
 const m1storyOn = () => typeof campFlag === 'function' && !!campFlag('m1story');
 // both escorts are the one bodyguard kind (note 8, Troy via ORCH 7 Dec: the original grey-blue design, drawn in the fighters' 3D look when it is on: src/look3d.js look3dOwn). The bodyguard KIND is put in the tables when the story starts, so the shipped tables (and the tests that pin them) have none: its size, its traffic row, its flat-cut picture and the old look's
