@@ -185,6 +185,17 @@ check('over the flight with its HUD (a radio scene, no bars) the words stay unde
 check('the wheel and - / = zoom during the scene: what he changes is kept as a share of every shot\'s zoom (a step out of a quarter stays a quarter on the next shot), within the camera\'s range, and the player\'s own zoom comes back when the shot is cleared', F.z0 === 1 && Math.abs(F.afterWheel - 1.25) < 0.01 && Math.abs(F.shotChanged - 0.5 * 1.25) < 0.01 && Math.abs(F.afterKey - 0.5 * 1.25 / 1.2) < 0.01 && F.floor === 0.2 && F.ceil === 4 && F.home.want === 1 && F.home.k === 1, JSON.stringify(F));
 check('it goes on while the scene is held (paused): the zoom he changes is taken then too', F.pausedHeld === true && Math.abs(F.pausedZoom - 1.5) < 0.02, JSON.stringify([F.pausedHeld, F.pausedZoom]));
 
+const AB = J(`(() => {
+  window.M1AUDIO = {}; const L = [{ who: 'Hale', text: 'a' }, { who: 'Pim', text: 'b' }]; L.forEach((l, i) => { window.M1AUDIO[l.who + '|' + l.text] = 'g' + i + '.mp3'; }); const stops = [];
+  M1SCENE.io = { ready: () => true, loading: () => false, lead: () => 0.4, play: (file, line) => { const h = { lead: 0.4, dur: 2, stop() { stops.push(file); } }; return h; } };
+  const C = { m1scene: { id: 'radio', lines: L, done: false } }, scene = { camp: C, add: { rectangle: __stub, text: __stub, graphics: __stub } };
+  for (let i = 0; i < 40; i++) m1sceneFrame(scene, 33); const first = scene.m1s, o = { on: !!first, speaking: first.cur && !!first.cur.h };
+  const hail = { id: 'hail', lines: L, done: false }; C.m1scene = hail; m1sceneFrame(scene, 33);
+  o.aborted = first.over === true && stops.length >= 1; o.hailNotDone = hail.done === false; o.gone = scene.m1s === null;
+  for (let i = 0; i < 5; i++) m1sceneFrame(scene, 33); o.second = !!scene.m1s && scene.m1s.def === hail;
+  return o; })()`);
+check('when the battle puts another scene on (the hail begins over a radio scene) the one on stage is let go quietly (its voice stopped, its words gone, nothing said to the battle) and the new one starts', AB.on && AB.speaking && AB.aborted && AB.hailNotDone && AB.gone && AB.second, JSON.stringify(AB));
+
 console.log('D. nothing private is tracked');
 const tracked = execFileSync('git', ['ls-files'], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' }).split('\n');
 check('no file of the story\'s recordings is tracked (m1voices/ is untracked and excluded), and the scene file reads its words from the index, never from a file of its own', !tracked.some(f => /^m1voices\//.test(f)) && /m1scene\.js"><\/script>/.test(src('index.html')) && !/Pim, we are clear/.test(src('src/m1scene.js')));

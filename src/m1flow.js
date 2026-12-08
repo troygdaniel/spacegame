@@ -1,7 +1,7 @@
 // ---------- THE FLOW of Mission 1's new story: which radio scene is spoken when (cards space-game-night-8dec, 7-GEN; Troy, 8 Dec 2026). PRIVATE: PLAY LANE ONLY, NOT FOR MAIN ----------
 // The script (the story notes, mission-1-script.md) is cut into scenes; a scene is a list of lines as DATA (who, text, gap, shot, do: the engine of src/m1scene.js plays them with the recorded voices through the radio) and a `when`: the moment it is due. A radio scene
 // is spoken over the flight: nothing is held, he keeps the stick, Enter skips it. The cinematic ones (the hail, src/m1story.js; Blake's torpedo, the jump, the President, the ship, the wreck) take the stick and have bars. Scenes are spoken ONE AT A TIME, in the order they came due; one
-// that comes due while another is on stage waits its turn (a queue), and none is begun while the hail's quiet or its cinematic is running. A game begun late (the quick loop's beats, a save) skips what is already past: the first look marks every scene that is due then as done, unspoken.
+// that comes due while another is on stage waits its turn (a queue), and none is begun while the hail's quiet or its cinematic is running, and one on stage when the hail begins is let go (the hail takes the screen). A game begun late (the quick loop's beats, a save) skips what is already past: the first look marks every scene that is due then as done, unspoken.
 //   when: { t: s }  the battle's clock     { lane: x }  the share of the road the transport has flown     { beat: 'distress' } / { ambush: true }  a wave of the level's row has started     { after: 'id' }  the scene named has ended     { fight: true }  the hail is over
 //   a scene with `trust: 'kills'` has a cooler version (`cold`, lines with no recording yet) for a game in which no hostile has been destroyed since the fight began: the escorts' warmth is what the pilots have done for them
 //   plus  secs: s   that long after it (the wave's start, the scene's end, the fight's start; the clock for t)
@@ -52,7 +52,7 @@ function m1flowStep(C, dt) {
   const F = M.flow || (M.flow = { done: {}, endAt: {}, q: [], cur: '', last: 0 }), sec = m1flowClock(C);
   if (sec - F.last > 2) M1FLOW.scenes.forEach(sc => { if (!F.done[sc.id] && (m1flowDue(C, F, sc) || (sc.pos != null && m1flowLane(C) >= sc.pos) || m1flowStarted(C, sc))) { F.done[sc.id] = true; F.endAt[sc.id] = sec; } }); // (a game begun late, or put somewhere (the quick loop's beats), does not speak what is past: the clock jumped between two looks; a scene whose place on the road is behind is past too)
   F.last = sec;
-  if (F.cur && C.m1scene && C.m1scene.id === F.cur && C.m1scene.done) { F.endAt[F.cur] = sec; F.cur = ''; }
+  if (F.cur && (!C.m1scene || C.m1scene.id !== F.cur || C.m1scene.done)) { F.endAt[F.cur] = sec; F.cur = ''; } // (ended, or taken over by the hail)
   M1FLOW.scenes.forEach(sc => { if (!F.done[sc.id] && m1flowDue(C, F, sc)) { F.done[sc.id] = true; F.q.push(sc.id); } });
   if (typeof m1scenePrep === 'function' && sec - (F.prepAt || -9) >= 1) { F.prepAt = sec; M1FLOW.scenes.filter(sc => !F.done[sc.id]).slice(0, 2).forEach(sc => m1scenePrep(sc.lines)); } // (the recordings of the next two scenes are fetched and decoded ahead, once each: the first line of a scene is not waited for)
   if (F.cur || !F.q.length || m1flowBusy(C) || M.hail === 'quiet') return;

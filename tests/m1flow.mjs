@@ -40,11 +40,11 @@ const C2 = J(`(() => {
   campQuickAddr('?lab=1&quick=1&beat=hail'); const C = campNew(1, [], { seed: 1 }), o = {}; campQuickApply(C, 5); o.t0 = Math.round(C.t); o.amb = C.waves[C.m1.amb].started;
   for (let i = 0; i < 30 * 3; i++) { campStep(C, 1 / 30); } o.late = C.m1scene ? C.m1scene.id : '';   // (a game begun late does not speak what is past)
   o.done = Object.keys(C.m1.flow.done).sort().join();
-  // the hail's quiet waits for a scene that is on stage
-  const D = campNew(1, [], { seed: 1 }); campQuickApply(D, 5); D.m1.hail = 'quiet'; D.m1.t = 0; D.m1scene = { id: 'x', lines: [], done: false }; for (let i = 0; i < 30 * 8; i++) campStep(D, 1 / 30); o.waits = D.m1.hail; D.m1scene.done = true; for (let i = 0; i < 30 * 5; i++) campStep(D, 1 / 30); o.goes = D.m1.hail;
+  // the hail begins when its quiet is over, whatever scene is on stage: the radio scene is let go (the engine does that when its def is no longer the battle's)
+  const D = campNew(1, [], { seed: 1 }); campQuickApply(D, 5); D.m1.hail = 'quiet'; D.m1.t = 0; D.m1scene = { id: 'x', lines: [], done: false }; for (let i = 0; i < 30 * 8; i++) campStep(D, 1 / 30); o.takes = D.m1.hail; o.defNow = D.m1scene.id;
   return o; })()`);
 check('a game begun late (the quick loop\'s hail beat) speaks none of the scenes that are already past', C2.late !== 'launch' && C2.late !== 'road' && C2.late !== 'miner' && C2.late !== 'ambush' && C2.done.indexOf('ambush') >= 0, JSON.stringify(C2));
-check('the hail\'s quiet waits for a scene that is on stage and goes on when it has ended', C2.waits === 'quiet' && C2.goes === 'scene', JSON.stringify([C2.waits, C2.goes]));
+check('the hail begins when its quiet is over, whatever radio scene is on stage: it takes the screen (the scene on stage is let go by the engine)', C2.takes === 'scene' && C2.defNow === 'hail', JSON.stringify([C2.takes, C2.defNow]));
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 check('the flow file has its own script tag, before the scene engine', /m1flow\.js"><\/script>\s*<script src="src\/m1fx\.js"><\/script>\s*<script src="src\/m1scene\.js">/.test(src('index.html')));
 

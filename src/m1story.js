@@ -181,7 +181,7 @@ function m1storyStep(C, dt) {
   if (M.hail === 'wait') { const st = C.waves[M.amb]; if (st && st.started && !hostiles.length && f && f.hp > 0) { M.hail = 'quiet'; M.t = 0; if (typeof m1scenePrep === 'function') m1scenePrep(H.lines); } return; } // (the recordings are asked for while it is quiet)
   if (M.hail === 'quiet') {
     if (hostiles.length || !f || f.hp <= 0) { M.hail = 'wait'; return; }
-    M.t += dt; if (M.t >= H.quiet && !(C.m1scene && !C.m1scene.done)) m1storyBegin(C, f); return; // (a radio scene that is on stage is let finish first)
+    M.t += dt; if (M.t >= H.quiet) m1storyBegin(C, f); return; // (a radio scene that is still on stage is cut off by it: the engine lets it go when the scene it has is no longer the battle's)
   }
   if (!f || f.hp <= 0) { if (M.hail === 'scene') { if (C.m1scene) C.m1scene.skipped = true; m1storyRelease(C); } m1storyEnd(C); return; } // the transport is lost: no scene is played for her
   if (M.hail === 'scene') {

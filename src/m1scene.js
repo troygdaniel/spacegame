@@ -97,7 +97,8 @@ function m1sceneFrame(scene, ms) {
   const C = scene && scene.camp; if (!C) return;
   m1camFrame(scene, ms); m1cineFrame(scene, ms); if (typeof m1fxFrame === 'function') m1fxFrame(scene, ms); // (the slip's flash and the wreck's still: src/m1fx.js)
   if (C.m1scene && !C.m1scene.done && !scene.m1s) m1sceneStart(scene, C.m1scene);
-  const S = scene.m1s; if (!S || S.over) return;
+  let S = scene.m1s; if (S && !S.over && C.m1scene && S.def !== C.m1scene) { m1sceneAbort(scene); S = null; } // (the battle has put another scene on: the one that was on stage is let go, quietly, and the new one starts on the next frame)
+  if (!S || S.over) return;
   const dt = Math.max(0, Math.min(100, +ms || 0)) / 1000;
   if (!S.loaded) S.loaded = m1scenePrep(S.def.lines); // (the index may come after the scene starts)
   m1sceneSettle(scene, S);
@@ -217,6 +218,11 @@ function m1sceneEnd(scene) {
   [S.band, S.name, S.txt, S.hint, S.mark, S.pband, S.pl1, S.pl2].forEach(o => { if (o && o.destroy) o.destroy(); });
   if (scene.camp && scene.camp.m1scene) scene.camp.m1scene.done = true;
   scene.m1s = null;
+}
+function m1sceneAbort(scene) { // the scene on stage is taken away without a word to the battle (its def is no longer the battle's)
+  const S = scene && scene.m1s; if (!S) return;
+  S.over = true; [S.cur && S.cur.h, S.cutting && S.cutting.h].forEach(h => { if (h) { try { h.stop(); } catch (e) { /* gone */ } } });
+  [S.band, S.name, S.txt, S.hint, S.mark, S.pband, S.pl1, S.pl2].forEach(o => { if (o && o.destroy) o.destroy(); }); scene.m1s = null;
 }
 const m1sceneSkip = scene => { if (!scene || !scene.m1s) return false; if (scene.camp && scene.camp.m1scene) scene.camp.m1scene.skipped = true; m1sceneEnd(scene); return true; };
 function m1sceneKey(scene, e) {
