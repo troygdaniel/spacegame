@@ -3,7 +3,7 @@
 // talking (a ring and the radio icon over it, kept on the screen's edge when the ship is out of the picture), plays the line's recording THROUGH THE GAME'S RADIO (src/radiofx.js: the snap and clicks that open a transmission, the
 // band and a little grit and hiss on the voice, the click and tone that close it; the merc channel is rougher) and goes on when the line is over: a line's own `gap` (seconds of silence after the one before it ends; NEGATIVE: it breaks in
 // over that one, which is stopped dead at the moment the new voice starts, mid-word) or the default; a line with no recording is held as long as it takes to read. The silence at the start and end of every recording is trimmed when it is
-// decoded, so a gap is a gap and a cut-in lands in the word, not in a tail of quiet. The flight does not stop. Enter skips the whole scene. The voices are Troy's recordings in an untracked folder, m1voices/ (never committed): m1voices/index.js says
+// decoded, so a gap is a gap and a cut-in lands in the word, not in a tail of quiet. The flight does not stop. Enter skips the whole scene of a cinematic (over the flight Enter is the order key: a radio scene is only heard). The voices are Troy's recordings in an untracked folder, m1voices/ (never committed): m1voices/index.js says
 // window.M1AUDIO = { 'Speaker|line': 'file.mp3' }; they are fetched and decoded in the browser (no new audio file, none generated, nothing sent anywhere); a missing folder, file or a context that is not running yet is never a stall: the line is held
 // as long as it takes to read. THE CAMERA (m1camFrame; the wheel and - / = zoom during the scene, paused too: what they change is kept as a share of every shot's zoom): the story (src/m1story.js) sets C.m1cam { on, x, y, z, pan } (the shot of the line that is up) and the camera leaves the ship he flies, glides there at that speed and zooms, then glides home when it is cleared. THE BARS (m1cineFrame): while C.m1cine.on the letterbox bars slide in and the page's HUD fades (the scene's own HUD is hidden by hudHides).
 //   m1sceneStart(scene, def)   begins a scene on the flight scene: def { id, lines }; false when one is already playing          m1sceneFrame(scene, ms)   once a frame: the camera, the clock, the lines, the voices, the words, the marks
@@ -69,7 +69,7 @@ function m1sceneStart(scene, def) {
   S.band = scene.add.rectangle(W / 2, sy, 820, 96, 0x02060d, 1).setScrollFactor(0).setDepth(59).setAlpha(0);
   S.name = scene.add.text(W / 2, sy - 36, '', uiFont(13, '#ffffff', { stroke: '#02060d', strokeThickness: 3, fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(60).setAlpha(0);
   S.txt = scene.add.text(W / 2, sy - 22, '', uiFont(21, '#e8f6ff', { align: 'center', wordWrap: { width: 780 }, stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5, 0).setScrollFactor(0).setDepth(60).setAlpha(0);
-  S.hint = scene.add.text(W / 2 + 400, low ? sy - 70 : sy + 50, scene.camp && scene.camp.m1cine && scene.camp.m1cine.on ? 'Space pauses   Enter skips' : 'Enter skips', uiFont(13, '#5b7a92')).setOrigin(1, 0).setScrollFactor(0).setDepth(60);
+  S.hint = scene.add.text(W / 2 + 400, low ? sy - 70 : sy + 50, low ? 'Space pauses   Enter skips' : '', uiFont(13, '#5b7a92')).setOrigin(1, 0).setScrollFactor(0).setDepth(60);
   S.pband = scene.add.rectangle(W / 2, H - 56, 980, 64, 0x000000, 0.82).setScrollFactor(0).setDepth(151).setAlpha(0); // the pause's label (inside the lower bar): what keys there are, which line, which shot
   S.pl1 = scene.add.text(W / 2, H - 72, '', uiFont(14, '#ffd166', { fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(152).setAlpha(0);
   S.pl2 = scene.add.text(W / 2, H - 46, '', uiFont(14, '#e8f6ff')).setOrigin(0.5).setScrollFactor(0).setDepth(152).setAlpha(0);
@@ -232,7 +232,6 @@ function m1sceneKey(scene, e) {
     if (!e.repeat) { if (code === 'Space') m1scenePause(scene, !S.paused); else if (code === 'KeyR') m1sceneReplay(scene); else m1sceneStep(scene, code === 'ArrowRight' ? 1 : -1); }
     return true;
   }
-  const listOpen = !!(C && !(C.m1cine && C.m1cine.on) && scene.pn && typeof campPanelOpen === 'function' && campPanelOpen(scene.pn)); // (a list of the Q W E keys open over a radio scene has Enter: it picks, it does not skip)
-  if (S && e && !e.repeat && M1SCENE.keys.indexOf(code) >= 0 && S.t > 0.3 && !listOpen) { m1sceneSkip(scene); return true; }
+  if (S && e && !e.repeat && M1SCENE.keys.indexOf(code) >= 0 && S.t > 0.3 && C && C.m1cine && C.m1cine.on) { m1sceneSkip(scene); return true; } // (Enter skips a CINEMATIC; over the flight Enter is the order key and is never taken: a radio scene is not skipped, it is only heard)
   return !!(C && C.m1cine && C.m1cine.on && e && M1SCENE.swallow.indexOf(code) >= 0); // he does not have the stick while the cinematic is on: the keys that take it, or give orders, do nothing
 }
