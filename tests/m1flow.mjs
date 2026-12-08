@@ -11,7 +11,7 @@ const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 
 console.log('A. the scenes are data');
 const SC = J('M1FLOW.scenes');
-check('the radio scenes are the launch, the road, the miner, the ambush and the three of the fight, in order', SC.map(s => s.id).join() === 'launch,road,miner,ambush,fight1,fight2,fight3', SC.map(s => s.id).join());
+check('the radio scenes are the launch, the road, the miner, the ambush, the report of Pim and the three of the fight, in order', SC.map(s => s.id).join() === 'launch,road,miner,ambush,safe,fight1,fight2,fight3', SC.map(s => s.id).join());
 check('every line has a speaker and words, and a gap (when it has one) is a number of seconds; the speakers are the cast of the script', SC.every(s => s.lines.length >= 1 && s.lines.every(l => typeof l.who === 'string' && typeof l.text === 'string' && l.text.length > 3 && (l.gap == null || typeof l.gap === 'number'))) && SC.every(s => s.lines.every(l => ['Arjun', 'Hale', 'Noor', 'Pim', 'Vance', 'Blake', 'Miner', 'Mercs', 'President'].indexOf(l.who) >= 0)));
 const voices = new URL('../m1voices/index.js', import.meta.url).pathname;
 check('every line has a recording in the index when the folder is there (it is untracked: absent on a clean checkout, and then the lines are read)', !existsSync(voices) || (() => { const A = JSON.parse(readFileSync(voices, 'utf8').slice('window.M1AUDIO='.length).replace(/;\s*$/, '')); return SC.every(s => s.lines.every(l => A[l.who + '|' + l.text])); })());
@@ -27,13 +27,13 @@ const B = J(`(() => {
   step(30 * 2, 5); o.at4 = C.m1scene ? C.m1scene.id : ''; o.lines = C.m1scene ? C.m1scene.lines.length : 0;
   step(30 * 30, 5); o.road = log.filter(x => x[0] === 'road')[0];
   o.launchDone = !!C.m1.flow.endAt.launch;
-  const before = log.length; C.lane.t1 = 0.33; step(30 * 6, 12); o.miner = log.filter(x => x[0] === 'miner')[0]; o.sayDistress = C.events.some(e => e.type === 'say' && e.key === 'camp.say.distress');
+  const before = log.length; o.waveBefore = C.waves[0].started; for (let k = 0; k < 60 && !log.some(x => x[0] === 'miner'); k++) step(30, 12); o.waveAtMiner = C.waves[0].started && C.cues.m1distress != null; o.miner = log.filter(x => x[0] === 'miner')[0]; o.sayDistress = C.events.some(e => e.type === 'say' && e.key === 'camp.say.distress');
   o.sayOther = (() => { C.events.length = 0; campSay(C, 'camp.say.transport', { name: 'x' }); return C.events.length; })(); o.sayPatrol = (() => { C.events.length = 0; campSay(C, 'camp.say.patrolleave'); campSay(C, 'camp.say.distress'); campSay(C, 'camp.say.rimambush'); return C.events.length; })();
   o.order = log.map(x => x[0]).join();
   return o; })()`);
 check('nothing is spoken before three seconds; the launch scene (three lines) is on stage after them', B.at2 === '' && B.at4 === 'launch' && B.lines === 3, JSON.stringify([B.at2, B.at4, B.lines]));
 check('the road scene follows the launch by about twelve seconds (after it has ended, not on the clock alone)', B.launchDone && B.road && B.road[1] > 3 + 5 + 11 && B.road[1] < 3 + 5 + 16, JSON.stringify(B.road));
-check('the miner\'s call is spoken when its wave starts (the road at about a third), and the old one-line events it replaces (the patrol turning back, the distress, the ambush) are not said, while the others are', B.miner && B.sayPatrol === 0 && B.sayOther === 1 && !B.sayDistress, JSON.stringify([B.miner, B.sayPatrol, B.sayOther, B.sayDistress]));
+check('the miner\'s call is spoken after the road scene (about six seconds after the road scene is over: not by the road), its wave starts on the scene\'s first line, and the old one-line events it replaces (the patrol turning back, the distress, the ambush, and "under way") are not said', B.miner && B.waveAtMiner && B.miner[1] > B.road[1] + 10 && B.sayPatrol === 0 && B.sayOther === 0 && !B.sayDistress, JSON.stringify([B.miner, B.waveBefore, B.waveAtMiner, B.sayPatrol, B.sayOther, B.sayDistress]));
 check('the scenes came in order, one at a time', B.order === 'launch,road,miner', B.order);
 
 const C2 = J(`(() => {

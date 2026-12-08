@@ -179,6 +179,7 @@ const chatxLines = ex => ex.lines.map(l => ({ who: l[0], name: chatxName(l[0]), 
 
 // once a frame: the exchange up now, or null. It also keeps the watches the moments need (the cruiser's hull, a hostile seen, a quiet stretch) and starts the exchange that waits when the budget allows
 function chatxTick(S, C, busy) { // an exchange first; when none is up, a wingman's own line (src/campbarks.js), which waits while an exchange is up or waiting and keeps an exchange waiting while it is up
+  if (C && C.m1) { if (S) { S.view = null; S.q = null; } CHATX.view = null; return null; } // Mission 1's new story (play lane, C.m1) has its own talk, on its own timeline (src/m1flow.js, card space-game-m1-timing): no cross-chat and no wingman's bark comes in it
   const bk = S && S.bark && typeof campBarkTick === 'function' ? S.bark : null;
   let v = chatxTick0(S, C, busy || (!!bk && campBarkUp(bk)));
   if (!v && bk) v = campBarkTick(bk, C, busy || chatxUp(S) || !!S.q);

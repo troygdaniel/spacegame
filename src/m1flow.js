@@ -2,19 +2,24 @@
 // The script (the story notes, mission-1-script.md) is cut into scenes; a scene is a list of lines as DATA (who, text, gap, shot, do: the engine of src/m1scene.js plays them with the recorded voices through the radio) and a `when`: the moment it is due. A radio scene
 // is spoken over the flight: nothing is held, he keeps the stick, Enter skips it. The cinematic ones (the hail, src/m1story.js; Blake's torpedo, the jump, the President, the ship, the wreck) take the stick and have bars. Scenes are spoken ONE AT A TIME, in the order they came due; one
 // that comes due while another is on stage waits its turn (a queue), and none is begun while the hail's quiet or its cinematic is running, and one on stage when the hail begins is let go (the hail takes the screen). A game begun late (the quick loop's beats, a save) skips what is already past: the first look marks every scene that is due then as done, unspoken.
+// THE TIMELINE (card space-game-m1-timing; Troy, 8 Dec 2026): nothing hostile comes by the road or the clock. The two waves of the mission (the miner's pirates, the ambush) start on CUES that this file fires (`go` on a scene: at its first line; `fires`: between scenes), so every fight begins on a line or on the end of one, and none begins
+// while a scene is on stage or on top of a fight that is not over. A line may give an ORDER (`do`: pim, bite, escort: the miner's errand, src/m1story.js); an order whose line was never reached (a scene cut short) is given when the scene ends.
 //   when: { t: s }  the battle's clock     { lane: x }  the share of the road the transport has flown     { beat: 'distress' } / { ambush: true }  a wave of the level's row has started     { after: 'id' }  the scene named has ended     { fight: true }  the hail is over
 //   a scene with `trust: 'kills'` has a cooler version (`cold`, lines with no recording yet) for a game in which no hostile has been destroyed since the fight began: the escorts' warmth is what the pilots have done for them
+//        { pimFar: px, pimWait: s } Pim is that far from the transport (or that many seconds have passed)    { clear: true } no hostile is alive    a scene's `needs: 'pim'` is spoken only while Pim is on his errand, `gate: 'hail'` holds the hail till it is said
 //   plus  secs: s   that long after it (the wave's start, the scene's end, the fight's start; the clock for t)
 //   m1flowStep(C, dt)        each tick, from m1storyStep (only in a battle the overlay marked, C.m1)       m1flowBusy(C)       a scene is on stage or the hail has the radio           m1flowSilence(C, key)    true for the one-line radio events the scenes replace (campSay asks)
 //   m1flowDue(C, F, sc)      PURE: is this scene due                                                      m1flowRow(C, w)     the index of the wave of the level's row a `when` names (-1 when there is none)
 const M1FLOW = {
-  silence: ['camp.say.patrolleave', 'camp.say.distress', 'camp.say.rimambush'],   // the old one-line events the script's scenes replace (the new escorts never turn back; the miner's call and the ambush are spoken)
+  silence: ['camp.say.patrolleave', 'camp.say.distress', 'camp.say.rimambush', 'camp.say.transport', 'camp.say.miner.short', 'camp.say.miner.all', 'camp.say.miner.bait', 'camp.say.thanks', 'camp.say.sight', 'camp.say.pirate.run'],   // the old one-line events the script's scenes replace (the new escorts never turn back; the miner's call, the ambush and the miner's thanks are spoken; the old "under way", "away at the miner", "the call was bait", contact-call and "a pirate is running" lines are out of place or say what the scenes say)
+  fires: [ { id: 'ambush', cue: 'm1ambush', wave: { ambush: true }, when: { after: 'miner', secs: 5, pimFar: 1500, pimWait: 25 } } ],   // the ambush comes out of the rocks when the miner's scene is over and Pim is well away (or, at the latest, 25 s on): never while a scene is on stage
   scenes: [
     { id: 'launch', pos: 0, when: { t: 3 }, lines: [{ who: 'Noor', text: 'Wing is clear.' }, { who: 'Pim', text: 'Clear and beautiful. You see that exit?', gap: 0.15 }, { who: 'Hale', text: 'You nearly clipped the clamp.', gap: 0.3 }] },
     { id: 'road', pos: 0.05, when: { after: 'launch', secs: 12 }, lines: [{ who: 'Pim', text: 'Look at the drives on those escorts.' }, { who: 'Noor', text: 'Military plating. Repainted. Badly.', gap: 0.3 }, { who: 'Vance', text: 'Escort lead to cruiser. Keep your fighters off our flank.', gap: 0.9 }, { who: 'Pim', text: 'Friendly.', gap: 0.3 }, { who: 'Hale', text: 'He is paid to be careful. Give him room.', gap: 0.5 }] },
-    { id: 'miner', pos: 0.31, when: { beat: 'distress' }, lines: [{ who: 'Arjun', text: 'Distress call. Pirates all over a miner nearby.' }, { who: 'Vance', text: "Not my problem. We're staying with the freighter.", gap: 0.7 }, { who: 'Hale', text: 'Fine. Stay with the freighter. Pim, think you can handle this alone? Noor is still waking up.', gap: 0.6 }, { who: 'Pim', text: 'Alone? Finally.', gap: 0.3 }, { who: 'Miner', text: 'They are cutting into my hull! Hurry!', gap: 0.9 }, { who: 'Pim', text: 'Hold on, miner. I have got you.', gap: 0.4 }] },
-    { id: 'ambush', pos: 0.52, when: { ambush: true, secs: 1 }, lines: [{ who: 'Arjun', text: 'Contacts in the rocks. Torpedo boats among them.' }, { who: 'Hale', text: 'Boats first. Noor, stay on me.', gap: 0.4 }, { who: 'Vance', text: 'Stay out of our line, contractor.', gap: 0.5 }, { who: 'Noor', text: 'Odd. The pirates are holding formation.', gap: 0.9 }] }
+    { id: 'miner', pos: 0.31, when: { after: 'road', secs: 6 }, wave: { beat: 'distress' }, go: 'distress', lines: [{ who: 'Arjun', text: 'Distress call. Pirates closing on a miner nearby.' }, { who: 'Vance', text: "Not my problem. We're staying with the freighter.", gap: 0.7 }, { who: 'Hale', text: 'Fine. Stay with the freighter. Pim, think you can handle this alone? Noor is still waking up.', gap: 0.6, do: 'pim' }, { who: 'Pim', text: 'Alone? Finally.', gap: 0.3 }, { who: 'Miner', text: 'They are cutting into my hull! Hurry!', gap: 0.5, do: 'bite' }, { who: 'Pim', text: 'Hold on, miner. I have got you.', gap: 0.3 }] },
+    { id: 'ambush', pos: 0.52, when: { ambush: true, secs: 1 }, wave: { ambush: true }, lines: [{ who: 'Arjun', text: 'Contacts in the rocks. Torpedo boats among them.' }, { who: 'Hale', text: 'Boats first. Noor, stay on me.', gap: 0.4 }, { who: 'Vance', text: 'Stay out of our line, contractor.', gap: 0.5 }, { who: 'Noor', text: 'Odd. The pirates are holding formation.', gap: 0.9 }] }
     ,
+    { id: 'safe', pos: 0.5, when: { after: 'ambush', clear: true, secs: 1.5 }, needs: 'pim', gate: 'hail', lines: [{ who: 'Pim', text: "Miner's safe. I'm walking him back toward Earth.", do: 'escort' }, { who: 'Hale', text: 'Good. Take your time.', gap: 0.5 }] },   // (the last pirate is down, Pim's too: he walks the miner home, and stays with him until Hale calls him in the hail)
     { id: 'fight1', when: { fight: true, secs: 5 }, lines: [{ who: 'Blake', text: 'Escort two, I have a boat on me!' }, { who: 'Hale', text: 'Pim, go. Get that boat off Blake.', gap: 0.5 }] },
     { id: 'fight2', when: { after: 'fight1', secs: 10 }, trust: 'kills', lines: [{ who: 'Blake', text: 'Nice shot. I owe you.' }],   // (the thanks are for a pilot who has helped; one who has not been seen to fire gets a cooler word, which has no recording yet)
       cold: [{ who: 'Blake', text: 'Thanks, contractor. Stay close.' }] },
@@ -32,7 +37,7 @@ function m1flowRow(C, w) { // the wave of the level's row that a `when` names: t
   const ws = (C && C.L && C.L.waves) || [];
   return w.beat ? ws.findIndex(x => x.beat === w.beat) : w.ambush ? ws.findIndex(x => x.ambush) : -1;
 }
-function m1flowStarted(C, sc) { const w = sc.when || {}, i = w.beat || w.ambush ? m1flowRow(C, w) : -1, st = i >= 0 && C.waves ? C.waves[i] : null; return !!(st && st.started); } // the wave a scene is for has already come out when the game is put there
+function m1flowStarted(C, sc) { const w = sc.wave || sc.when || {}, i = w.beat || w.ambush ? m1flowRow(C, w) : -1, st = i >= 0 && C.waves ? C.waves[i] : null; return !!(st && st.started); } // the wave a scene is for has already come out when the game is put there
 function m1flowDue(C, F, sc) {
   const w = sc.when || {}, sec = m1flowClock(C), M = C.m1; let from = 0;
   if (w.after != null) { if (F.endAt[w.after] == null) return false; from = F.endAt[w.after]; }
@@ -40,8 +45,25 @@ function m1flowDue(C, F, sc) {
   if (w.lane != null && m1flowLane(C) < w.lane) return false;
   if (w.fight) { if (!M || M.hail !== 'fight' || M.fightAt == null) return false; from = M.fightAt; }
   if (w.t != null && sec < w.t) return false;
+  if (w.clear && m1flowHostiles(C)) return false;
+  if (w.pimFar != null && sec < from + (w.secs || 0) + (w.pimWait || 0) && !(typeof m1storyPimFar === 'function' && m1storyPimFar(C, w.pimFar))) return false; // (Pim is far, or the wait is over)
   return sec >= from + (w.secs || 0);
 }
+const m1flowHostiles = C => C.ships.some(u => u.team === 'alien' && u.hp > 0 && !u.farContact); // a hostile ship is alive (the mercenaries far off the hail's stage do not count)
+function m1flowReady(C) { // the scenes that gate the hail ('safe': Pim's report) have been said (or skipped), and none is on stage or waiting
+  const F = C && C.m1 && C.m1.flow; if (!F) return true;
+  return M1FLOW.scenes.every(sc => !sc.gate || (F.done[sc.id] && F.cur !== sc.id && F.q.indexOf(sc.id) < 0));
+}
+// the orders a line gives (its `do`): the miner's errand, in src/m1story.js
+function m1flowDo(C, line) {
+  if (!line || !line.do) return;
+  if (line.do === 'pim' && typeof m1storyPimGo === 'function') m1storyPimGo(C); else if (line.do === 'bite' && typeof m1storyBite === 'function') m1storyBite(C); else if (line.do === 'escort' && typeof m1storyPimEscort === 'function') m1storyPimEscort(C);
+}
+function m1flowGive(C, d) { // the orders of the line that is up now, once each; with `all`, those of lines not yet reached (the scene is over, cut short or not)
+  if (!d) return; const did = d.did || (d.did = {});
+  if (d.now && !did[d.now.text || d.i]) { did[d.now.text || d.i] = true; m1flowDo(C, d.now); }
+}
+function m1flowFlush(C, d) { if (!d) return; const did = d.did || (d.did = {}); (d.lines || []).forEach((l, k) => { if (l.do && !did[l.text || k]) { did[l.text || k] = true; m1flowDo(C, l); } }); }
 const m1flowWarm = C => !!C.m1 && (C.kills || 0) - (C.m1.kills0 || 0) >= 1; // the escorts are warm to a pilot who has shot down a hostile since the fight began
 function m1flowBusy(C) { // a scene is on stage, or the hail has the radio (its quiet before, its cinematic)
   const M = C && C.m1; if (!M) return false;
@@ -64,15 +86,23 @@ function m1flowSim(C, dt) { // no engine in the page (a headless run: the bots, 
 function m1flowStep(C, dt) {
   const M = C && C.m1; if (!M) return;
   m1flowSim(C, dt); m1flowWatch(C);
-  const F = M.flow || (M.flow = { done: {}, endAt: {}, q: [], cur: '', last: 0 }), sec = m1flowClock(C);
+  const F = M.flow || (M.flow = { done: {}, endAt: {}, fired: {}, q: [], cur: '', def: null, last: 0 }), sec = m1flowClock(C);
   if (sec - F.last > 2) M1FLOW.scenes.forEach(sc => { if (!F.done[sc.id] && (m1flowDue(C, F, sc) || (sc.pos != null && m1flowLane(C) >= sc.pos) || m1flowStarted(C, sc))) { F.done[sc.id] = true; F.endAt[sc.id] = sec; } }); // (a game begun late, or put somewhere (the quick loop's beats), does not speak what is past: the clock jumped between two looks; a scene whose place on the road is behind is past too)
   F.last = sec;
-  if (F.cur && (!C.m1scene || C.m1scene.id !== F.cur || C.m1scene.done)) { F.endAt[F.cur] = sec; F.cur = ''; } // (ended, or taken over by the hail)
+  if (F.cur && C.m1scene && C.m1scene.id === F.cur) m1flowGive(C, C.m1scene); // (the order of the line that is up, once)
+  if (F.cur && (!C.m1scene || C.m1scene.id !== F.cur || C.m1scene.done)) { m1flowFlush(C, F.def); F.endAt[F.cur] = sec; F.cur = ''; F.def = null; } // (ended, or taken over by the hail: the orders of the lines not reached are given now)
+  M1FLOW.fires.forEach(fr => { // a wave comes on a cue the story fires between its scenes: never while a scene is on stage or waits, never while the hail has the radio
+    if (F.fired[fr.id]) return; const wi = m1flowRow(C, fr.wave); if (wi >= 0 && C.waves[wi] && C.waves[wi].started) { F.fired[fr.id] = true; return; } // (it has come: a game put on past it)
+    if (F.cur || F.q.length || m1flowBusy(C) || M.hail === 'quiet') return;
+    if (m1flowDue(C, F, fr)) { F.fired[fr.id] = true; if (typeof campCue === 'function') campCue(C, fr.cue); }
+  });
   M1FLOW.scenes.forEach(sc => { if (!F.done[sc.id] && m1flowDue(C, F, sc)) { F.done[sc.id] = true; F.q.push(sc.id); } });
   if (typeof m1scenePrep === 'function' && sec - (F.prepAt || -9) >= 1) { F.prepAt = sec; M1FLOW.scenes.filter(sc => !F.done[sc.id]).slice(0, 2).forEach(sc => m1scenePrep(sc.lines)); } // (the recordings of the next two scenes are fetched and decoded ahead, once each: the first line of a scene is not waited for)
   if (F.cur || !F.q.length || m1flowBusy(C) || M.hail === 'quiet') return;
-  const id = F.q.shift(), sc = M1FLOW.scenes.find(x => x.id === id); if (!sc) return;
+  let sc = null; while (F.q.length && !sc) { const qid = F.q.shift(), x = M1FLOW.scenes.find(v => v.id === qid); if (!x) continue; if (x.needs === 'pim' && !(M.pim && M.pim.st === 'away')) { F.endAt[x.id] = sec; continue; } sc = x; } // (a scene about Pim's errand is not said when he is not on it)
+  if (!sc) return;
   const lines = sc.trust === 'kills' && sc.cold && !m1flowWarm(C) ? sc.cold : sc.lines;
-  C.m1scene = { id: sc.id, lines: lines.slice(), done: false, cold: lines === sc.cold }; F.cur = sc.id;
+  C.m1scene = { id: sc.id, lines: lines.slice(), done: false, cold: lines === sc.cold }; F.cur = sc.id; F.def = C.m1scene;
+  if (sc.go === 'distress' && typeof campCue === 'function' && typeof M1STORY === 'object') campCue(C, M1STORY.timing.distressCue); // the miner's call: his pirates come out of the dark with the first line
   if (typeof m1scenePrep === 'function') m1scenePrep(lines);
 }

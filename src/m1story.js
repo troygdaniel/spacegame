@@ -5,7 +5,7 @@
 //   m1storyOn()        the switch
 //   m1storyApply(C)    at campNew, before the traffic is made: the mission's `patrol` rows become the bodyguards' row; true when it changed the mission
 const M1STORY = {
-  hail: { quiet: 4, contactAt: 2300, back: 150, wide: 90, sweep: { from: 0.6, rate: -0.03 }, chargeS: 2.4, pace: 0.5, fightPace: 0.4, lines: [{"pause": 1, "shot": "hold"}, {"who": "Hale", "text": "Pim, we're clear. Get back."}, {"who": "Pim", "text": "On my way back.", "gap": 0.12}, {"who": "Pim", "text": "The hold's empty. It was a decoy.", "gap": 0.15}, {"pause": 1.4, "shot": "pullout"}, {"who": "Mercs", "text": "Cruiser. Hand over the freighter and you all go home. Refuse, and none of you do."}, {"who": "Arjun", "text": "Too far to touch. Eight more behind him.", "gap": 1.1}, {"who": "Noor", "text": "Hale?", "gap": 0.5, "shot": "noor"}, {"who": "Pim", "text": "We're not thinking about it... are we?", "gap": 0.2, "shot": "pim"}, {"who": "Hale", "text": "It's just cargo, Pim. Not worth losing anyone over.", "gap": 0.7, "shot": "push"}, {"who": "Hale", "text": "Unknown ship, this is the cruiser. If we stand down, I want your word that my pilots...", "gap": 1.1}, {"who": "Vance", "text": "Negative. Nobody boards her. We hold this ship with our lives.", "gap": -0.4, "cut": true, "shot": "whip", "do": "close"}, {"who": "Noor", "text": "With our lives? No cargo is worth that much.", "gap": 0.35}, {"who": "Hale", "text": "No. It is not. Vance, what's the cargo?", "gap": 1.2, "shot": "freighter"}, {"who": "Vance", "text": "Let's get through this first.", "gap": 0.6}],   // THE HAIL (step 2; the shorter script of 7 Dec, v4), as DATA so a cut is a quick swap: each line has its speaker, its text and the camera's SHOT (a name in `shots`, kept until the next line names another); `gap` is the silence before it (a beat before the heavy lines; negative: it breaks in over the one before, which is stopped dead mid-word) and `do` is an order to the ships ('close': the escorts close up round the transport). Every line has its recording in m1voices/index.js (the generator checked it)
+  hail: { quiet: 4, contactAt: 2300, back: 150, wide: 90, sweep: { from: 0.6, rate: -0.03 }, chargeS: 2.4, pace: 0.5, fightPace: 0.4, lines: [{"pause": 1, "shot": "hold"}, {"pause": 1.4, "shot": "pullout"}, {"who": "Mercs", "text": "Cruiser. Hand over the freighter and you all go home. Refuse, and none of you do."}, {"who": "Arjun", "text": "Too far to touch. Eight more behind him.", "gap": 1.1}, {"who": "Noor", "text": "Hale?", "gap": 0.5, "shot": "noor"}, {"who": "Hale", "text": "Pim. Drop it and get back here.", "gap": 0.5, "shot": "pim", "do": "pimback"}, {"who": "Pim", "text": "On my way back.", "gap": 0.12}, {"who": "Pim", "text": "The hold's empty. It was a decoy.", "gap": 0.15}, {"who": "Pim", "text": "We're not thinking about it... are we?", "gap": 0.9}, {"who": "Hale", "text": "It's just cargo, Pim. Not worth losing anyone over.", "gap": 0.7, "shot": "push"}, {"who": "Hale", "text": "Unknown ship, this is the cruiser. If we stand down, I want your word that my pilots...", "gap": 1.1}, {"who": "Vance", "text": "Negative. Nobody boards her. We hold this ship with our lives.", "gap": -0.4, "cut": true, "shot": "whip", "do": "close"}, {"who": "Noor", "text": "With our lives? No cargo is worth that much.", "gap": 0.35}, {"who": "Hale", "text": "No. It is not. Vance, what's the cargo?", "gap": 1.2, "shot": "freighter"}, {"who": "Vance", "text": "Let's get through this first.", "gap": 0.6}],   // THE HAIL (step 2; the shorter script of 7 Dec, v4), as DATA so a cut is a quick swap: each line has its speaker, its text and the camera's SHOT (a name in `shots`, kept until the next line names another); `gap` is the silence before it (a beat before the heavy lines; negative: it breaks in over the one before, which is stopped dead mid-word) and `do` is an order to the ships ('close': the escorts close up round the transport). Every line has its recording in m1voices/index.js (the generator checked it)
     fleet: ['brute', 'skiff', 'skiff', 'skiff', 'cutter', 'cutter', 'cutter', 'brute', 'brute'], goal: 'convoy:t1',   // the mercenaries (stand-ins of step 3: the pirates' kinds): the leader and eight behind him in a wedge, far ahead of the transport, sweeping across her bow while they talk, facing her; then they CHARGE her
     shots: {   // THE SHOTS: `at` what the camera looks at (fleet, two = both sides, guards, freighter, hale, noor, pim, carrier), `z` the zoom at the start and at the end of the shot, `t` the seconds it takes, `pan` how fast the camera follows (per second: 1 slow, 7 a whip)
       hold: { at: 'hale', z: [1, 1], t: 1, pan: 3 }, pullout: { at: 'fleet', z: [1.0, 0.65], t: 11, pan: 1.1 }, noor: { at: 'noor', z: [1.1, 1.25], t: 4, pan: 2.4 }, pim: { at: 'pim', z: [1.25, 1.15], t: 4, pan: 2.4 },
@@ -48,10 +48,15 @@ function m1storyApply(C) {
 }
 function m1storyDo(C) {
   if (!m1storyOn() || !C || !C.L || C.level !== 1 || C.L.id !== 'escort' || !(C.L.traffic || []).some(t => t.kind === 'patrol')) return false;
-  const B = M1STORY.bodyguards, rows = (C.L.traffic || []).filter(t => t.kind !== 'patrol');
-  C.L = Object.assign({}, C.L, { traffic: [Object.assign({ names: B.names.slice() }, B.row)].concat(rows), rivals: [], bonus: (C.L.bonus || []).filter(b => b.type !== 'rival') }); // (the pirate leader of the old road is not in the script, and the mercenaries are the fight: no rival, and no bonus for killing one)
+  const B = M1STORY.bodyguards, T = M1STORY.timing, rows = (C.L.traffic || []).filter(t => t.kind !== 'patrol').map(t => t.id === 'dm' && T.minerHp > 0 ? Object.assign({}, t, { hp: Math.round((t.hp || 24) * T.minerHp) }) : t);
+  // THE TIMELINE (card space-game-m1-timing; Troy, 8 Dec 2026: "the fights and the talk do not line up"): the old probe (two skiffs when the patrol turned back) and the price (boats after the miner's call) are not in this mission, and the two waves that stay (the miner's pirates and the ambush) do not come by the road or the clock: they start on a CUE that
+  // the story's own lines fire (src/m1flow.js: the miner's call, and the ambush once Pim is far away), so nothing hostile comes while anyone is talking and the next fight never begins on top of the last
+  const dm = rows.find(t => t.id === 'dm'), far = w => !w.ambush && dm && dm.at && w.from ? { from: [dm.at[0] + (w.from[0] - dm.at[0]) * T.farK, dm.at[1] + (w.from[1] - dm.at[1]) * T.farK] } : {};   // (the miner's pirates are seen closing for some seconds)
+  const waves = (C.L.waves || []).filter(w => w.beat === 'distress' || w.ambush).map(w => Object.assign({}, w, far(w), { on: { cue: w.ambush ? T.ambushCue : T.distressCue } })), cues = (C.L.cues || []).map(c => c && c.name === 'distress' ? Object.assign({}, c, { on: { cue: T.distressCue } }) : c);
+  C.L = Object.assign({}, C.L, { traffic: [Object.assign({ names: B.names.slice() }, B.row)].concat(rows), waves, cues, rivals: [], bonus: (C.L.bonus || []).filter(b => b.type !== 'rival') }); // (the pirate leader of the old road is not in the script, and the mercenaries are the fight: no rival, and no bonus for killing one)
+  C.waves = waves.map(() => ({ started: false, at: 0 }));
   m1storyKind();
-  const wi = (C.L.waves || []).findIndex(w => w.ambush && w.on && w.on.lane != null);
+  const wi = waves.findIndex(w => w.ambush);
   C.m1 = { hail: wi >= 0 ? 'wait' : 'off', amb: wi, t: 0, contact: '' };
   if (C.carrier && !(C.carrier.rot > 0 || C.carrier.rot < 0)) { const pl = typeof campPlaces === 'function' ? campPlaces(C.level) : null, cv = (C.L.convoys || [])[0], a = pl && cv ? pl[cv.from] : null, b = pl && cv ? pl[cv.to] : null; if (a && b) C.carrier.rot = Math.atan2(b.y - a.y, b.x - a.x); }   // the cruiser starts pointed along the transport's road (note 11)
   return true;
@@ -124,7 +129,7 @@ function m1storyShotView(C) { // the view the shot wants now: where, how near (t
 function m1storyJump(C, line, shot) { // the scene's pause keys (src/m1scene.js: Space, the arrows, R) put it on a line while the world is held: that line's shot starts over now (the camera glides to it), and its order is given (the escorts closing up)
   const M = C && C.m1; if (!M || M.hail !== 'scene') return false;
   if (shot && (M1STORY.hail.shots[shot] || (typeof M1ACTS === 'object' && M1ACTS.shots[shot]))) { M.shot = shot; M.shotAt = C.t; }
-  M.nowSeen = line || null; if (line && line.do === 'close') m1storyClose(C);
+  M.nowSeen = line || null; if (line && line.do === 'close') m1storyClose(C); if (line && line.do === 'pimback') m1storyPimBack(C);
   const v = m1storyShotView(C); if (v) C.m1cam = v; return true;
 }
 function m1storyShotInfo(C) { // what the pause's label says of the shot that is up: its name, what it looks at, the zoom it runs from and to, over how long, and where the zoom is now
@@ -141,11 +146,32 @@ function m1storyHold(C, u, dt) {
   const h = u.m1hold, f = C.by['freighter-t1'];
   if (!h || !C.m1 || !f || f.hp <= 0) { u.m1hold = null; return false; }
   if (h.kind === 'block') { const q = typeof m1actBlockPoint === 'function' ? m1actBlockPoint(C) : null; if (!q) { u.m1hold = null; return false; } campSeek(u, q.x, q.y, dt, q.face); return true; } // (Blake stands in the torpedo's way: src/m1acts.js)
+  if (h.kind === 'stand' || h.kind === 'home' || h.kind === 'beside' || h.kind === 'return') return m1storyErrandHold(C, u, h, dt);
   if (h.kind === 'form') return m1storyForm(C, u, dt);
   if (h.kind === 'ram') return m1storyRam(C, u, dt);
   if (h.kind === 'merc') { const p = m1storyMerc(C, h.slot); campSeek(u, p.x, p.y, dt, p.face); return true; }
   const g = f.rot || 0, t = C.t / 1000, a = h.weave || 0, ox = h.ox + a * 0.6 * Math.cos(t * h.w * 0.7 + h.ph), oy = h.oy + a * Math.sin(t * h.w + h.ph);
   campSeek(u, f.x + Math.cos(g) * ox - Math.sin(g) * oy, f.y + Math.sin(g) * ox + Math.cos(g) * oy, dt, a ? undefined : g); return true; // (a weaving fighter turns to where it is going; the escorts face the way she goes)
+}
+function m1storyErrandHold(C, u, h, dt) { // the miner's errand (section 4 to 6): the pirates stand off the miner, he flies home, Pim flies beside him
+  const T = M1STORY.timing, P = C.m1 && C.m1.pim, t = h.tid ? C.by[h.tid] : null;
+  if (h.kind === 'stand') {
+    if (!t || t.hp <= 0 || !P || P.bit) { u.m1hold = null; u.untargetable = false; return false; }
+    const d = campDist(u, t), a = Math.atan2(t.y - u.y, t.x - u.x); if (d > T.standDist) campSeek(u, t.x - Math.cos(a) * T.standDist, t.y - Math.sin(a) * T.standDist, dt, a); else campSeek(u, u.x, u.y, dt, a);
+    return true;
+  }
+  if (h.kind === 'home') {
+    const hm = u.home; if (!hm) { u.m1hold = null; return false; }
+    if (campDist(u, hm) <= (hm.r || 0) + T.homeStop) { u.m1hold = null; return false; }   // (home: the miner's own ways go on, and he is no longer crippled)
+    campSeek(u, hm.x, hm.y, dt); return true;
+  }
+  if (h.kind === 'return') {   // Pim, called in: flat out to the transport; there, in the hail he joins the wing's station round her, else he flies his own flight again
+    const f = C.by['freighter-t1']; if (!f || f.hp <= 0) { u.m1hold = null; return false; }
+    if (campDist(u, f) <= T.joinDist) { const w = m1storyWing(C); u.m1hold = C.m1.hail === 'scene' ? m1storyStationHold(C, u, Math.max(0, w.indexOf(u)), w.length) : null; return !!u.m1hold; }
+    campSeek(u, f.x, f.y, dt); return true;
+  }
+  if (!t || t.hp <= 0) { u.m1hold = null; return false; }   // 'beside': the miner is gone
+  const a = (t.rot || 0) + Math.PI / 2; campSeek(u, t.x + Math.cos(a) * T.escortSide, t.y + Math.sin(a) * T.escortSide, dt, t.rot || 0); return true;
 }
 function m1storyCarrier(C, f) { // the cruiser takes station behind the transport (the stick is not his): the same input a hand would give
   const c = C.carrier, inp = C.input; if (!c || c.hp <= 0 || !inp || (C.nav && C.nav.on)) return;
@@ -156,8 +182,7 @@ function m1storyBegin(C, f) { // the quiet is over: the cinematic starts
   const M = C.m1, H = M1STORY.hail; M.cineT = 0; M.shot = 'hold'; M.shotAt = C.t; M.nowSeen = null; M.fleet = []; M.stick = C.cockpit ? C.cockpit.id : '';
   if (C.cockpit && typeof campCockpitGive === 'function') campCockpitGive(C, 'cine'); // the stick is taken: his fighter flies on by itself, with the wing
   H.fleet.forEach((kind, i) => { const p = m1storyMerc(C, i), u = p ? campSpawn(C, kind, p.x, p.y) : null; if (!u) return; u.rot = p.face; u.hp = u.maxHp = (u.maxHp || u.hp) * M1STORY.night.tough; u.farContact = true; u.untargetable = true; u.goal = H.goal; u.m1hold = { kind: 'merc', slot: i }; M.fleet.push(u.id); if (i === 0) M.contact = u.id; });
-  const w = m1storyWing(C); w.forEach((u, i) => { const an = i / Math.max(1, w.length) * 2 * Math.PI + 0.6; u.m1hold = { kind: 'station', ox: Math.cos(an) * H.station.ring, oy: Math.sin(an) * H.station.ring, weave: H.station.weave, w: 0.8 + 0.17 * i, ph: i * 2.1 }; });
-  if (M.pim && M.pim.st === 'away') { M.pim.st = 'back'; const pu = C.by[M.pim.id]; if (pu) { pu.order = null; pu.move = null; } C.cues.pimback = C.t; }   // Hale calls Pim back: he flies in to the wing's station with the others
+  const w = m1storyWing(C), away = M.pim && (M.pim.st === 'away' || M.pim.st === 'escort') ? M.pim.id : ''; w.forEach((u, i) => { if (u.id !== away) u.m1hold = m1storyStationHold(C, u, i, w.length); });   // (Pim, if he is still with the miner, is called in by Hale's line: m1storyPimBack)
   M.fv0 = f.vmax; f.vmax = f.vmax * H.pace; // the transport cruises on at half her speed while they talk
   C.ceasefire = true; C.m1scene = { id: 'hail', lines: H.lines.slice(), done: false }; C.m1cine = { on: true }; M.hail = 'scene';
 }
@@ -166,7 +191,8 @@ function m1storyRelease(C) { // the scene is over: the mercenaries are hostile s
   const M = C.m1, f = C.by['freighter-t1']; C.ceasefire = false; C.cues.hailfight = C.t; if (f && M.fv0) { f.vmax = M.fv0; M.fv0 = 0; } // (she goes on at her own speed)
   m1storyFleet(C).forEach(u => { u.m1hold = null; u.farContact = false; u.untargetable = false; });
   m1storyFormSet(C, m1storyFleet(C), M1STORY.night.mercBreak, 'freighter-t1');   // they charge her as one wedge, and break up when they are near her or one is hit (night of 8 Dec)
-  m1storyGuards(C).concat(m1storyWing(C)).forEach(u => { u.m1hold = null; });
+  m1storyPimBack(C);   // (if the line that calls him in was cut, he is called now)
+  m1storyGuards(C).concat(m1storyWing(C)).forEach(u => { if (!(u.m1hold && u.m1hold.kind === 'return')) u.m1hold = null; });   // (Pim, still flying in from the miner, keeps his course until he is at the wing)
   M.hail = 'charge'; M.t = 0; M.shot = 'wide'; M.shotAt = C.t;
 }
 function m1storyEnd(C) { // the bars lift, the HUD returns, the camera goes home and the stick comes back
@@ -181,7 +207,7 @@ function m1storyStep(C, dt) {
   if (M.hail === 'fight') { if (typeof m1actsStep === 'function') m1actsStep(C, dt); return; } // (the cost, the jump and the rest: src/m1acts.js)
   if (M.hail === 'off') return;
   const f = C.by['freighter-t1'], hostiles = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && !u.farContact), H = M1STORY.hail;
-  if (M.hail === 'wait') { const st = C.waves[M.amb]; if (st && st.started && !hostiles.length && f && f.hp > 0) { M.hail = 'quiet'; M.t = 0; if (typeof m1scenePrep === 'function') m1scenePrep(H.lines); } return; } // (the recordings are asked for while it is quiet)
+  if (M.hail === 'wait') { const st = C.waves[M.amb]; if (st && st.started && !hostiles.length && f && f.hp > 0 && (typeof m1flowReady !== 'function' || m1flowReady(C))) { M.hail = 'quiet'; M.t = 0; if (typeof m1scenePrep === 'function') m1scenePrep(H.lines); } return; } // (the recordings are asked for while it is quiet)
   if (M.hail === 'quiet') {
     if (hostiles.length || !f || f.hp <= 0) { M.hail = 'wait'; return; }
     M.t += dt; if (M.t >= H.quiet) m1storyBegin(C, f); return; // (a radio scene that is still on stage is cut off by it: the engine lets it go when the scene it has is no longer the battle's)
@@ -190,7 +216,7 @@ function m1storyStep(C, dt) {
   if (M.hail === 'scene') {
     M.cineT += dt; m1storyCarrier(C, f);
     const now = C.m1scene && C.m1scene.now;
-    if (now && now !== M.nowSeen) { M.nowSeen = now; if (now.shot) { M.shot = now.shot; M.shotAt = C.t; } if (now.do === 'close') m1storyClose(C); }
+    if (now && now !== M.nowSeen) { M.nowSeen = now; if (now.shot) { M.shot = now.shot; M.shotAt = C.t; } if (now.do === 'close') m1storyClose(C); if (now.do === 'pimback') m1storyPimBack(C); }
     C.m1cam = m1storyShotView(C);
     if (C.m1scene && C.m1scene.done) { m1storyRelease(C); if (C.m1scene.skipped) m1storyEnd(C); }
     return;
@@ -254,6 +280,7 @@ function m1storyEndgame(C, dt) {
 // ---- THE NIGHT OF 8 DEC (card space-game-night-8dec): the gameplay of the script's sections 4, 5 and 6, in the play lane only ----
 // PIM'S ERRAND: when the miner's call comes (the distress wave starts) Pim goes to the miner ALONE, by himself (the player never sends him: the wing is one ship short for the ambush), fights the pirates there and stays with the miner (guards him) until Hale calls him back in the hail (C.cues.pimaway / C.cues.pimback are the moments for the radio lines)
 // FORMATIONS (ambush and mercenaries): the ships of the group fly as one wedge behind a leader toward the transport, the leader slowed to the slowest, and break up into their own AI when the leader is within `breakAt` px of her, or one of them is hit, or the leader is lost
+M1STORY.timing = { distressCue: 'm1distress', ambushCue: 'm1ambush', minerHp: 4, standDist: 800, farK: 2.4, biteMax: 30, pimFar: 1500, ambushWait: 25, escortSide: 90, joinDist: 450, homeStop: 80, lostGone: 6, bitCap: 140 };   // the story's own cues for the two waves; the miner's hull times minerHp (he lasts till Pim is there); the miner's pirates come out `farK` times as far from him as the row had them and stand off `standDist` px (past the 700 px in which they wear him down) until the bite; at the latest `biteMax` s after Hale sends Pim they bite whatever the lines did; the ambush comes when Pim is `pimFar` px from the transport (or `ambushWait` s after the miner's scene); Pim flies `escortSide` px beside the miner; a lost Pim: the miner's pirates leave `lostGone` s later; `bitCap` s after the bite what is left of them is gone
 M1STORY.night = { tough: 2.2, ambBreak: 450, mercBreak: 700, lead: 0.65, pim: 1, fhp: 1, blakeAt: 20, ramDelay: 1.8, costWait: 5, slipT: 4, capT: 150, torpDist: 1900, ramSpeed: 2, form: { back: 105, wide: 85 }, pimCheck: 0.5 };   // lead: the leader's speed as a share of the slowest of them (so the wedge is seen for some seconds before it breaks)
 function m1storyFormSet(C, list, breakAt, goal) {
   const L = (list || []).filter(u => u && u.hp > 0); if (L.length < 2) return false;
@@ -278,25 +305,65 @@ function m1storyNight(C, dt) {
   m1storyEndgame(C, dt);
   const M = C.m1, L = C.L, tf = C.by['freighter-t1'];
   if (tf && !M.fhp) { M.fhp = 1; if (M1STORY.night.fhp > 0 && M1STORY.night.fhp !== 1) { tf.maxHp = (tf.maxHp || tf.hp) * M1STORY.night.fhp; tf.hp = tf.maxHp; } }   // the transport is armoured (the President is aboard): her hit points times fhp
-  wi = (L.waves || []).findIndex(w => w.beat === 'distress'), P = M.pim || (M.pim = { st: 'idle', id: '', next: 0 });
+  const wi = (L.waves || []).findIndex(w => w.beat === 'distress'), P = M.pim || (M.pim = { st: 'idle', id: '', next: 0 }), T = M1STORY.timing;
   if (M.amb >= 0 && C.waves[M.amb] && C.waves[M.amb].started && !M.ambForm) {   // the ambush comes in formation: a torpedo boat leads, the rest behind it
     const g = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === M.amb).sort((a, b) => (b.kind === 'tboat') - (a.kind === 'tboat'));
     M.ambForm = true; m1storyFormSet(C, g, M1STORY.night.ambBreak, 'freighter-t1');
   }
   if (wi < 0 || !C.waves[wi]) return;
-  if (P.st === 'idle') {
-    if (!(M1STORY.night.pim > 0)) return;
-    if (!C.waves[wi].started || (C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === wi).length === 0)) return;
-    const w = m1storyWing(C), hale = (C.cockpit && C.by[C.cockpit.id] && C.by[C.cockpit.id].kind === 'fighter' ? C.by[C.cockpit.id] : w[0]), rest = w.filter(u => u !== hale), pim = rest[1] || rest[0];
-    if (!pim || pim.docked) return;
-    const mn = C.ships.find(u => u.team === 'neutral' && u.hp > 0 && u.tid === (L.waves[wi].victim || 'dm')); P.st = 'away'; P.id = pim.id; P.at = mn ? { x: mn.x, y: mn.y } : { x: pim.x, y: pim.y }; C.cues.pimaway = C.t; return;
+  m1storyErrand(C, dt, wi, P, T);
+}
+// PIM'S ERRAND (script sections 4 to 6; card space-game-m1-timing): the miner's call is a scene (src/m1flow.js) and its lines give the orders: the pirates close on the miner and STAND OFF him (no shot, not to be targeted) until Hale sends Pim (m1storyPimGo, on Hale's line); Pim flies off and the pirates bite (m1storyBite, on the miner's line);
+// Pim saves him; when the ambush is over he walks the miner home toward Earth, flying beside him (m1storyPimEscort), and stays away until Hale calls him in the hail (m1storyPimBack) and he flies back to the wing. State P.st: idle, away, escort, back, lost
+function m1storyMinerOf(C) { const w = (C.L.waves || []).find(x => x.beat === 'distress'); return w ? C.ships.find(u => u.team === 'neutral' && u.hp > 0 && u.tid === (w.victim || 'dm')) || null : null; }
+function m1storyMinerFoes(C) { const wi = (C.L.waves || []).findIndex(w => w.beat === 'distress'); return wi < 0 ? [] : C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === wi); }
+function m1storyPimGo(C) { // Hale sends Pim: he is the second of the wing that is not the pilot's
+  const M = C.m1, P = M && M.pim; if (!P || P.st !== 'idle') return false;
+  const w = m1storyWing(C), hale = (C.cockpit && C.by[C.cockpit.id] && C.by[C.cockpit.id].kind === 'fighter' ? C.by[C.cockpit.id] : w[0]), rest = w.filter(u => u !== hale), pim = rest[1] || rest[0];
+  if (!pim || pim.docked) return false;
+  const mn = m1storyMinerOf(C); P.st = 'away'; P.id = pim.id; P.at = mn ? { x: mn.x, y: mn.y } : { x: pim.x, y: pim.y }; P.t = C.t; P.next = 0; C.cues.pimaway = C.t; return true;
+}
+function m1storyBite(C) { // the pirates let go of their stand-off: they bite the miner
+  const M = C.m1, P = M && M.pim; if (!P || P.bit) return false;
+  P.bit = true; P.bitAt = C.t; C.cues.bite = C.t; m1storyMinerFoes(C).forEach(u => { if (u.m1hold && u.m1hold.kind === 'stand') u.m1hold = null; u.untargetable = false; }); return true;
+}
+function m1storyPimEscort(C) { // the miner is safe: Pim flies him home, beside him, toward Earth (the miner's own home, the Lunar Base)
+  const M = C.m1, P = M && M.pim, pim = P && C.by[P.id], mn = m1storyMinerOf(C); if (!P || P.st !== 'away' || !pim || pim.hp <= 0 || !mn) return false;
+  P.st = 'escort'; P.t = C.t; pim.order = null; pim.move = null; pim.m1hold = { kind: 'beside', tid: mn.id }; mn.m1hold = { kind: 'home' }; C.cues.pimescort = C.t; return true;
+}
+function m1storyStationHold(C, u, i, n) { const H = M1STORY.hail, an = i / Math.max(1, n) * 2 * Math.PI + 0.6; return { kind: 'station', ox: Math.cos(an) * H.station.ring, oy: Math.sin(an) * H.station.ring, weave: H.station.weave, w: 0.8 + 0.17 * i, ph: i * 2.1 }; } // a wing fighter's place round the transport
+function m1storyPimBack(C) { // Hale calls him in: he drops what he is doing and flies to the wing's station round the transport
+  const M = C.m1, P = M && M.pim; if (!P || (P.st !== 'away' && P.st !== 'escort')) return false;
+  const pu = C.by[P.id]; P.st = 'back'; P.t = C.t; C.cues.pimback = C.t;
+  if (pu && pu.hp > 0) { pu.order = null; pu.move = null; pu.m1hold = { kind: 'return' }; }
+  return true;
+}
+function m1storyPimFar(C, d) { // is Pim far from the transport (the ambush comes only when he is well away), or gone
+  const P = C.m1 && C.m1.pim, pim = P && C.by[P.id], f = C.by['freighter-t1']; if (!P || P.st === 'idle') return false; if (!pim || pim.hp <= 0 || !f) return true;
+  return Math.hypot(pim.x - f.x, pim.y - f.y) >= d;
+}
+function m1storyErrand(C, dt, wi, P, T) {
+  const L = C.L, miner = m1storyMinerOf(C), foes = m1storyMinerFoes(C);
+  if (!P.bit) foes.forEach(u => { if (!u.m1hold && miner) { u.m1hold = { kind: 'stand', tid: miner.id }; u.untargetable = true; } });   // the pirates close on the miner and stand off him: seen, not shot at, not shooting
+  if (P.st === 'away' && !P.bit && (C.t - P.t) / 1000 >= T.biteMax) m1storyBite(C);   // (the lines never got to it: the call is not left open for ever)
+  const F = C.m1.flow; if (!P.bit && foes.length && P.st !== 'away' && F && F.endAt && F.endAt.miner != null && typeof m1flowClock === 'function' && m1flowClock(C) - F.endAt.miner > 8) m1storyBite(C);   // (the call was told and Pim was never sent (he was not there to send): they bite)
+  const pim = P.id ? C.by[P.id] : null;
+  if ((P.st === 'away' || P.st === 'escort') && (!pim || pim.hp <= 0)) P.st = 'lost';
+  if (P.bit && foes.length) {   // nothing that can finish them off (Pim lost, the miner gone) or a stand that never ends: they are gone, and the fight is over
+    const stuck = P.st === 'lost' || !miner; P.stuck = stuck ? (P.stuck || 0) + dt : 0;
+    if (P.stuck > T.lostGone || (C.t - P.bitAt) / 1000 > T.bitCap) foes.forEach(u => { if (typeof campPirateGone === 'function') campPirateGone(C, u); });
   }
+  if (P.st === 'escort' && !miner) { if (pim) pim.m1hold = null; P.st = 'away'; }   // (the miner is lost on the way: Pim is on his own)
   if (P.st !== 'away') return;
-  const pim = C.by[P.id]; if (!pim || pim.hp <= 0) { P.st = 'lost'; return; }
   P.next -= dt; if (P.next > 0) return; P.next = M1STORY.night.pimCheck;
-  const foe = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === wi).sort((a, b) => campDist(a, pim) - campDist(b, pim))[0], miner = C.ships.find(u => u.team === 'neutral' && u.hp > 0 && u.tid === (L.waves[wi].victim || 'dm'));
+  const foe = foes.sort((a, b) => campDist(a, pim) - campDist(b, pim))[0];
   if (foe && typeof CAMPWING_ORDER === 'object' && typeof campWingById === 'function') { const tg = campWingById(C, foe.id); if (tg) { pim.order = CAMPWING_ORDER.attack(C, pim, tg, 0); pim.order.tg = { kind: tg.kind, id: tg.id, ref: tg.ref, name: tg.name, x: tg.x, y: tg.y }; pim.move = null; return; } }
-  if (miner) { pim.order = { type: 'guard', at: { kind: 'ship', id: miner.id } }; pim.move = null; }   // the pirates are done: he stays with the miner until he is called back
+  if (miner) { pim.order = { type: 'guard', at: { kind: 'ship', id: miner.id } }; pim.move = null; }   // the pirates are done: he stays with the miner until he is told
   else if (P.at && typeof campWingTarget === 'function' && typeof CAMPWING_ORDER === 'object') { const tg = campWingTarget(C, { x: P.at.x, y: P.at.y }); if (tg) { pim.order = CAMPWING_ORDER.guard(C, pim, tg, 0); pim.move = null; } }   // the miner is gone: he holds where he was
+}
+function m1storyQuick(C, s, sec) { // the quick loop put the game at a place on the road (lane s): the story's waves behind it are passed (the miner's pirates, the ambush), as the row's own waves are
+  if (!C.m1) return; const T = M1STORY.timing, at = {}; at[T.distressCue] = 0.31; at[T.ambushCue] = 0.52;
+  (C.L.waves || []).forEach((w, i) => { const k = w.on && w.on.cue != null ? at[w.on.cue] : null; if (k != null && k <= s + 0.02 && C.waves[i]) { C.waves[i].started = true; C.waves[i].at = sec; C.waves[i].said2 = true; } });
+  if (at[T.distressCue] <= s + 0.02 && C.cues.distress == null) C.cues.distress = C.t;
 }
 function m1storyBeats() { if (typeof CAMPQUICK === 'object' && m1storyOn() && !CAMPQUICK.beats.some(b => b.id === 'hail')) CAMPQUICK.beats.push({ id: 'hail', name: 'The hail (story)', lane: 0.5 }); }
