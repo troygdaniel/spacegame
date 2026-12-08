@@ -99,12 +99,12 @@ const Cm = J(`(() => {
   const scene = { camp: C, cameras: { main: stubCam }, add: { rectangle: (x, y) => { const o = __stub(); o.x = x; o.y = y; o.setPosition = (a, b) => { o.x = a; o.y = b; return o; }; return o; }, text: __stub, graphics: __stub }, sp: { [e.id]: { x: 100, y: 100 } }, eyeId: 'old' };
   CAMZOOM.want = 1; C.m1cam = { on: true, x: 3000, y: 200, z: 0.5, pan: 7 };
   for (let i = 0; i < 60; i++) m1camFrame(scene, 1000 / 30);
-  out.fast = { x: Math.round(scene.m1co.x), z: +CAMZOOM.want.toFixed(2), follow: stubCam._follow === scene.m1co.obj, eye: scene.eyeId === e.id };
-  const c2 = { startFollow(o) { this._follow = o; }, midPoint: { x: 500, y: 400 } }; scene.cameras.main = c2; CAMZOOM.want = 1; scene.m1co = null; C.m1cam = { on: true, x: 3000, y: 200, z: 0.5, pan: 1 }; for (let i = 0; i < 30; i++) m1camFrame(scene, 1000 / 30); out.slow = Math.round(scene.m1co.x);
-  C.m1cam = null; for (let i = 0; i < 120; i++) m1camFrame(scene, 1000 / 30); out.home = { gone: scene.m1co === null, follow: c2._follow === scene.sp[e.id], want: +CAMZOOM.want.toFixed(2) };
+  out.fast = { x: Math.round(m1sceneState(scene).co.x), z: +CAMZOOM.want.toFixed(2), follow: stubCam._follow === m1sceneState(scene).co.obj, eye: scene.eyeId === e.id };
+  const c2 = { startFollow(o) { this._follow = o; }, midPoint: { x: 500, y: 400 } }; scene.cameras.main = c2; CAMZOOM.want = 1; m1sceneState(scene).co = null; C.m1cam = { on: true, x: 3000, y: 200, z: 0.5, pan: 1 }; for (let i = 0; i < 30; i++) m1camFrame(scene, 1000 / 30); out.slow = Math.round(m1sceneState(scene).co.x);
+  C.m1cam = null; for (let i = 0; i < 120; i++) m1camFrame(scene, 1000 / 30); out.home = { gone: m1sceneState(scene).co === null, follow: c2._follow === scene.sp[e.id], want: +CAMZOOM.want.toFixed(2) };
   // the bars
-  C.m1cine = { on: true }; for (let i = 0; i < 10; i++) m1cineFrame(scene, 1000 / 30); const b = scene.m1bars; out.barsMid = b ? +b.k.toFixed(2) : null; for (let i = 0; i < 40; i++) m1cineFrame(scene, 1000 / 30); out.barsIn = { k: scene.m1bars.k, top: scene.m1bars.top.y, bot: scene.m1bars.bot.y };
-  C.m1cine = { on: false }; for (let i = 0; i < 40; i++) m1cineFrame(scene, 1000 / 30); out.barsOut = scene.m1bars === null;
+  C.m1cine = { on: true }; for (let i = 0; i < 10; i++) m1cineFrame(scene, 1000 / 30); const b = m1sceneState(scene).bars; out.barsMid = b ? +b.k.toFixed(2) : null; for (let i = 0; i < 40; i++) m1cineFrame(scene, 1000 / 30); out.barsIn = { k: m1sceneState(scene).bars.k, top: m1sceneState(scene).bars.top.y, bot: m1sceneState(scene).bars.bot.y };
+  C.m1cine = { on: false }; for (let i = 0; i < 40; i++) m1cineFrame(scene, 1000 / 30); out.barsOut = m1sceneState(scene).bars === null;
   return out; })()`);
 check('the camera glides to the shot at the shot\'s own speed (a whip is there in two seconds, a slow pan is not), the zoom goes with it, the scene\'s own eye sync is kept out of it, and cleared it glides home, takes the ship\'s follow again and gives the player\'s zoom back', Cm.fast.x > 2900 && Cm.fast.z === 0.5 && Cm.fast.follow && Cm.fast.eye && Cm.slow < 2300 && Cm.home.gone && Cm.home.follow && Cm.home.want === 1, JSON.stringify(Cm));
 check('the letterbox bars slide in from the top and the bottom while the cinematic is on, to their full height, and out and away when it is over', Cm.barsMid > 0.2 && Cm.barsMid < 0.9 && Math.abs(Cm.barsIn.top - 92) < 1 && Math.abs(Cm.barsIn.bot - (720 - 92)) < 1 && Cm.barsOut === true, JSON.stringify([Cm.barsMid, Cm.barsIn, Cm.barsOut]));

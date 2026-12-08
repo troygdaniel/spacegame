@@ -125,34 +125,36 @@ function m1sceneMarks(scene, S) {
     g.lineStyle(2, col, 0.85).strokeCircle(p.x, p.y, r); m1sceneIcon(g, p.x - 9, p.y - r - 18, col, t, 1.25);
   } else { const x = Math.max(44, Math.min(W - 44, p.x)), y = Math.max(230, Math.min(H - 80, p.y)); m1sceneIcon(g, x, y, col, t, 1.5); }
 }
+// the camera's and the bars' own things, kept apart from the scene object (a stand-in scene in a test answers any property of itself, and a camp is saved as data: neither can hold them)
+function m1sceneState(scene) { let w = M1SCENE.st; if (!w) w = M1SCENE.st = new WeakMap(); let S = w.get(scene); if (!S) { S = { co: null, bars: null }; w.set(scene, S); } return S; }
 // THE CAMERA: the story's C.m1cam { on, x, y, z, pan } (the shot it wants now); the camera is made to follow a point that glides there (pan: how fast, per second) while the zoom eases to z, and glides back to the ship he flies when it is cleared
 function m1camFrame(scene, ms) {
   const C = scene && scene.camp, cam = scene && scene.cameras && scene.cameras.main; if (!C || !cam || typeof cam.startFollow !== 'function' || !scene.add || !scene.add.rectangle) return;
-  const V = C.m1cam, dt = Math.max(0, Math.min(100, +ms || 0)) / 1000, zk = typeof CAMZOOM === 'object' ? CAMZOOM : null;
+  const St = m1sceneState(scene), V = C.m1cam, dt = Math.max(0, Math.min(100, +ms || 0)) / 1000, zk = typeof CAMZOOM === 'object' ? CAMZOOM : null;
   const e = typeof campEye === 'function' ? campEye(C) : null, sp = e && scene.sp ? scene.sp[e.id] : null;
-  if (scene.m1co && e) scene.eyeId = e.id; // (the scene's own eye sync stays out of it while the camera is flown by the story)
+  if (St.co && e) scene.eyeId = e.id; // (the scene's own eye sync stays out of it while the camera is flown by the story)
   if (V && V.on && V.x != null && sp) {
-    let O = scene.m1co;
-    if (!O) { const mid = cam.midPoint && Number.isFinite(cam.midPoint.x) ? cam.midPoint : sp; O = scene.m1co = { obj: scene.add.rectangle(mid.x, mid.y, 2, 2, 0x000000, 0), x: mid.x, y: mid.y, z: zk ? zk.want : 1, z0: zk ? zk.want : 1, back: 0 }; cam.startFollow(O.obj, true, 0.2, 0.2); }
+    let O = St.co;
+    if (!O) { const mid = cam.midPoint && Number.isFinite(cam.midPoint.x) ? cam.midPoint : sp; O = St.co = { obj: scene.add.rectangle(mid.x, mid.y, 2, 2, 0x000000, 0), x: mid.x, y: mid.y, z: zk ? zk.want : 1, z0: zk ? zk.want : 1, back: 0 }; cam.startFollow(O.obj, true, 0.2, 0.2); }
     if (cam._follow !== O.obj) cam.startFollow(O.obj, true, 0.2, 0.2);
     const k = 1 - Math.exp(-dt * (V.pan > 0 ? V.pan : M1SCENE.pan.out)); O.x += (V.x - O.x) * k; O.y += (V.y - O.y) * k; O.z += (V.z - O.z) * k; O.back = 0; O.obj.setPosition(O.x, O.y); if (zk) zk.want = O.z;
-  } else if (scene.m1co) {
-    const O = scene.m1co;
-    if (!sp) { try { O.obj.destroy(); } catch (e2) { /* gone */ } scene.m1co = null; if (zk) zk.want = O.z0; return; }
+  } else if (St.co) {
+    const O = St.co;
+    if (!sp) { try { O.obj.destroy(); } catch (e2) { /* gone */ } St.co = null; if (zk) zk.want = O.z0; return; }
     O.back += dt; const k = 1 - Math.exp(-dt * M1SCENE.pan.back); O.x += (sp.x - O.x) * k; O.y += (sp.y - O.y) * k; O.z += (O.z0 - O.z) * k; O.obj.setPosition(O.x, O.y); if (zk) zk.want = O.z;
-    if (Math.hypot(sp.x - O.x, sp.y - O.y) < 140 || O.back > 1.5) { cam.startFollow(sp, true, 0.12, 0.12); if (zk) zk.want = O.z0; try { O.obj.destroy(); } catch (e2) { /* gone */ } scene.m1co = null; }
+    if (Math.hypot(sp.x - O.x, sp.y - O.y) < 140 || O.back > 1.5) { cam.startFollow(sp, true, 0.12, 0.12); if (zk) zk.want = O.z0; try { O.obj.destroy(); } catch (e2) { /* gone */ } St.co = null; }
   }
 }
 // THE BARS: two black bars slide in from the top and the bottom while the cinematic is on (C.m1cine.on), over everything, and slide out when it is over; the page's HUD (the DOM panels) fades with them
 function m1cineFrame(scene, ms) {
   const C = scene && scene.camp; if (!C || !scene.add || !scene.add.rectangle) return;
-  const on = !!(C.m1cine && C.m1cine.on), dt = Math.max(0, Math.min(100, +ms || 0)) / 1000; let B = scene.m1bars;
+  const St = m1sceneState(scene), on = !!(C.m1cine && C.m1cine.on), dt = Math.max(0, Math.min(100, +ms || 0)) / 1000; let B = St.bars;
   const fw = typeof fillW === 'function' ? fillW() : W, oy = typeof fillOy === 'function' ? fillOy() : 0; // (a window of another shape: the safe area is in the middle and the bars cover the whole of it, to the glass)
-  if (!B) { if (!on) return; B = scene.m1bars = { k: 0, oy, top: scene.add.rectangle(W / 2, 0, fw + 8, M1SCENE.bar + 2 * oy + 8, 0x000000, 1).setOrigin(0.5, 1).setScrollFactor(0).setDepth(150), bot: scene.add.rectangle(W / 2, H, fw + 8, M1SCENE.bar + 2 * oy + 8, 0x000000, 1).setOrigin(0.5, 0).setScrollFactor(0).setDepth(150), dom: null }; }
+  if (!B) { if (!on) return; B = St.bars = { k: 0, oy, top: scene.add.rectangle(W / 2, 0, fw + 8, M1SCENE.bar + 2 * oy + 8, 0x000000, 1).setOrigin(0.5, 1).setScrollFactor(0).setDepth(150), bot: scene.add.rectangle(W / 2, H, fw + 8, M1SCENE.bar + 2 * oy + 8, 0x000000, 1).setOrigin(0.5, 0).setScrollFactor(0).setDepth(150), dom: null }; }
   if (B.dom !== on) { B.dom = on; if (typeof document !== 'undefined' && document.querySelectorAll) document.querySelectorAll('.ph-root').forEach(el => { el.style.transition = 'opacity 0.7s'; el.style.opacity = on ? '0' : ''; }); } // (the page HUD's panels: faded by the page's own CSS)
   B.k = Math.max(0, Math.min(1, B.k + dt / 0.7 * (on ? 1 : -1))); const e = B.k * B.k * (3 - 2 * B.k);
   B.top.setY(M1SCENE.bar * e - B.oy); B.bot.setY(H + B.oy - M1SCENE.bar * e);
-  if (!on && B.k <= 0) { [B.top, B.bot].forEach(o => { try { o.destroy(); } catch (e2) { /* gone */ } }); scene.m1bars = null; }
+  if (!on && B.k <= 0) { [B.top, B.bot].forEach(o => { try { o.destroy(); } catch (e2) { /* gone */ } }); St.bars = null; }
 }
 function m1sceneEnd(scene) {
   const S = scene && scene.m1s; if (!S) return;
