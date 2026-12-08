@@ -34,7 +34,7 @@ const campCockpitHull = () => Math.max(0.1, +CAMP.cockpit.hpK || 1); // the hull
 function campEye(C) { const S = C && C.cockpit, u = S && C.by ? C.by[S.id] : null; return u && u.hp > 0 ? u : (C ? C.carrier : null); }
 const campEyeSprite = s => { const C = s && s.camp, e = C && C.carrier ? campEye(C) : null; return s && s.sp && e ? s.sp[e.id] || null : null; }; // the sprite of the ship the camera is on (the cruiser's, or the fighter's while he holds its stick): where a camera that comes home (a drag, F, a peek) goes back to
 const campCockpitFlown = C => { const S = C && C.cockpit, u = S && C.by ? C.by[S.id] : null; return u && u.hp > 0 ? u : null; }; // the fighter he flies, or null
-const campCockpitAuto = C => !!C && !!C.cockpit && CAMP.cockpit.turrets === 'auto';
+const campCockpitAuto = C => !!C && (!!C.cockpit || (typeof campFleetQOn === 'function' && campFleetQOn(C))) && CAMP.cockpit.turrets === 'auto'; // (with the fleet orders on the cruiser is always on its own: docked, with Hale in the bay, C.cockpit is null and its guns still fire by themselves: card space-game-cruiser-fires-docked)
 
 // the fighter a take with no id names: the pilot the W pick holds (his squad's first ship out), else Red 1 (Wedge), else the first fighter that is out
 function campCockpitPick(C) {

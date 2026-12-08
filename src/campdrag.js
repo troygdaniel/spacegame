@@ -47,7 +47,7 @@ function campViewPan(s, dx, dy) {
   const cam = s.cameras.main, z = cam.zoom > 0 ? cam.zoom : 1;
   if (typeof campFocusBreak === 'function') campFocusBreak(s); // the hand has the view: a focus (src/campfocus.js) is let go, and F picks it up again
   if (!s.panned) { cam.stopFollow(); s.panned = true; }
-  cam.scrollX -= dx / z; cam.scrollY -= dy / z;
+  const R = typeof fillR === 'function' ? fillR() : 1; cam.scrollX -= dx / (z * R); cam.scrollY -= dy / (z * R); // (R: a sharp 2x canvas has R pointer px for a game px, src/fillwindow.js)
   if (s._cz) s._cz.anchor = null; // the hand has the view: a zoom's anchor is the wheel's, made after
   return true;
 }

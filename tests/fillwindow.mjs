@@ -24,6 +24,7 @@ const code = f => src(f).split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n')
 console.log('A. the switch');
 check('the table\'s flag is TRUE: the flight takes the window for every player (the node harness makes this game with it off, the twin of ?fill=0, so the rest of the file is about the maths)', J('CAMP.flags.fill') === false && J('fillOn()') === false && (() => { const t = nodeGame({ fill: 'table' }); return JSON.parse(t.run('JSON.stringify([CAMP.flags.fill, fillOn()])')).join() === 'true,true'; })());
 check('?fill=1, a bare ?fill, =on and =true turn it on; ?fill=0, =off and =false are off; another name is not mine', ['?fill=1', '?x=1&fill', '?fill=on', '?FILL=TRUE'].every(a => J(`fillAddrOn(${JSON.stringify(a)})`) === true) && ['?fill=0', '?fill=off', '?a=b&fill=false'].every(a => J(`fillAddrOff(${JSON.stringify(a)})`) === true) && J(`fillAddrVal('?fillx=1&refill=1')`) === null);
+g.run(`CAMP.flags.laneall = false; CAMP.sharp.hires = 0;`);   // (the night build's every-lab-feature-on: this file is about the fixed scale, the 2x canvas has its own suite campsharp)
 g.run(`CAMP.flags.fill = true; window.location = { search: '?fill=0' }; FILL.memo.s = null;`);
 check('?fill=0 in the page\'s address wins over the flag (the tests\' way back)', J('fillOn()') === false);
 g.run(`CAMP.flags.fill = false; window.location = { search: '?fill=1' }; FILL.memo.s = null;`);

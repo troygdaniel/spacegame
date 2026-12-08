@@ -48,16 +48,24 @@ function fillSize(winW, winH) {
   const even = v => 2 * Math.round(v / 2), w = Math.max(W0, even(ww / k)), h = Math.max(H0, even(wh / k)); // to an even number of px: the safe area then starts on a whole pixel and the middle of the view is the middle of the safe area exactly
   return { w, h, ox: (w - W0) / 2, oy: (h - H0) / 2, k };
 }
+// SHARP 2x DRAWING (card space-game-sharp-wide-view; src/campsharp.js campSharpRes): the game's canvas is R times the window's size in game px (R = 1 in the shipped game) and every camera shows the same view at R times the zoom, so the picture is drawn at the screen's real resolution while every number of the 1280 by 720 maths stays as it was. A camera's viewport is R*w by R*h, its zoom is R times the one the game sets (only while it draws: fillHiCam), so its scroll is moved by half the extra size: fillHalfX / fillHalfY. A pointer's canvas px are R times the game px: fillPX divides.
+const fillR = () => FILL.now.r > 1 ? FILL.now.r : 1, fillHalfX = () => (fillR() - 1) * FILL.now.w / 2, fillHalfY = () => (fillR() - 1) * FILL.now.h / 2;
+function fillHiCam(cam, R) { // a camera that draws at R times the zoom the game gives it: for the length of its own drawing and of a world-point question (getWorldPoint) its zoomX and zoomY are R times the game's, so Phaser's matrices, culling and picking are right, while cam.zoom and setZoom everywhere else speak in the game's numbers
+  if (!cam) return; cam.fillR = R;
+  if (cam.fillWrap) return; cam.fillWrap = true;
+  ['preRender', 'getWorldPoint'].forEach(name => { const orig = cam[name]; if (typeof orig !== 'function') return;
+    cam[name] = function () { const k = this.fillR > 1 ? this.fillR : 1; if (k === 1) return orig.apply(this, arguments); const zx = this.zoomX, zy = this.zoomY; this.zoomX = zx * k; this.zoomY = zy * k; try { return orig.apply(this, arguments); } finally { this.zoomX = zx; this.zoomY = zy; } }; });
+}
 const fillW = () => FILL.now.w, fillH = () => FILL.now.h, fillOx = () => FILL.now.ox, fillOy = () => FILL.now.oy;
-const fillSX = cam => ((cam && cam.scrollX) || 0) + FILL.now.ox, fillSY = cam => ((cam && cam.scrollY) || 0) + FILL.now.oy;
-const fillPX = p => ((p && p.x) || 0) - FILL.now.ox, fillPY = p => ((p && p.y) || 0) - FILL.now.oy;
-const fillPutX = x => x - FILL.now.ox, fillPutY = y => y - FILL.now.oy;
+const fillSX = cam => ((cam && cam.scrollX) || 0) + FILL.now.ox + fillHalfX(), fillSY = cam => ((cam && cam.scrollY) || 0) + FILL.now.oy + fillHalfY();
+const fillPX = p => ((p && p.x) || 0) / fillR() - FILL.now.ox, fillPY = p => ((p && p.y) || 0) / fillR() - FILL.now.oy;
+const fillPutX = x => x - FILL.now.ox - fillHalfX(), fillPutY = y => y - FILL.now.oy - fillHalfY();
 // the whole view in the safe area's numbers: it reaches from fillX0 to fillX1 across and fillY0 to fillY1 down (0 to 1280 and 0 to 720 unless a scene has taken the window)
 const fillX0 = () => -FILL.now.ox, fillX1 = () => FILL.W + FILL.now.ox, fillY0 = () => -FILL.now.oy, fillY1 = () => FILL.H + FILL.now.oy;
 // A rule written for a w by h screen (campNavArrow, campSightArrows, campSightFriends: fn(C, view, w, h, ...)) asked for the WHOLE view: it is given the camera's own scroll and the game's size, and what it
 // answers (a point, or a list of points; each may carry the point it aims at, tx and ty) is moved back into the safe area's numbers. With nothing taken it is fn(C, view, 1280, 720, ...) as it was.
 function fillAsk(fn, C, cam, ...rest) {
-  const N = FILL.now, r = fn(C, { x: (cam && cam.scrollX) || 0, y: (cam && cam.scrollY) || 0 }, N.w, N.h, ...rest);
+  const N = FILL.now, r = fn(C, { x: ((cam && cam.scrollX) || 0) + fillHalfX(), y: ((cam && cam.scrollY) || 0) + fillHalfY() }, N.w, N.h, ...rest);
   if (!r || (!N.ox && !N.oy)) return r;
   const mv = a => { if (!a || typeof a !== 'object') return a; const b = Object.assign({}, a, { x: a.x - N.ox, y: a.y - N.oy }); if (a.tx != null) b.tx = a.tx - N.ox; if (a.ty != null) b.ty = a.ty - N.oy; return b; };
   return Array.isArray(r) ? r.map(mv) : mv(r);
@@ -72,9 +80,9 @@ function fillSpread(items, o) {
 }
 function fillCams(s) { // the three cameras of a flight scene (src/camzoom.js) and the star layers, for the size the game has now
   const N = FILL.now, cz = s && s._cz; if (!cz) return false;
-  cz.main.setViewport(0, 0, N.w, N.h); cz.bg.setViewport(0, 0, N.w, N.h); // the world and the stars: the whole window
-  cz.ui.setViewport(0, 0, N.w, N.h); if (typeof cz.ui.setScroll === 'function') cz.ui.setScroll(-N.ox, -N.oy); // the canvas HUD: the whole window too, its 1280 by 720 numbers moved to the safe area by the camera's SCROLL (src/camzoom.js gives a HUD object of a filling scene a scroll factor of 1 for this). Nothing of it is cut at the safe area's border: a list that opens under a page panel in the window's corner, a ring on a ship out in the extra room, are drawn (card space-game-fill-window-clipping: Troy's Q list showed its last row only)
-  (s.bgLayers || []).forEach(t => { if (t && t.setSize && (t.width !== N.w || t.height !== N.h)) t.setSize(N.w, N.h); });
+  const R = fillR(); [cz.main, cz.bg, cz.ui].forEach(c => fillHiCam(c, R)); cz.main.setViewport(0, 0, N.w * R, N.h * R); cz.bg.setViewport(0, 0, N.w * R, N.h * R); // the world and the stars: the whole window
+  cz.ui.setViewport(0, 0, N.w * R, N.h * R); if (typeof cz.ui.setScroll === 'function') cz.ui.setScroll(-N.ox - fillHalfX(), -N.oy - fillHalfY()); // the canvas HUD: the whole window too, its 1280 by 720 numbers moved to the safe area by the camera's SCROLL (src/camzoom.js gives a HUD object of a filling scene a scroll factor of 1 for this). Nothing of it is cut at the safe area's border: a list that opens under a page panel in the window's corner, a ring on a ship out in the extra room, are drawn (card space-game-fill-window-clipping: Troy's Q list showed its last row only)
+  (s.bgLayers || []).forEach(t => { if (t && t.setSize && (t.width !== N.w || t.height !== N.h)) t.setSize(N.w, N.h); if (t && t.setPosition && R > 1) t.setPosition(fillHalfX(), fillHalfY()); else if (t && t.setPosition && t.fillMoved) t.setPosition(0, 0); t.fillMoved = R > 1; }); // (a layer that does not scroll is drawn about the middle of a camera that zooms: at R times the zoom it starts half the extra size in)
   fillVeils(s);
   return true;
 }
@@ -95,18 +103,18 @@ function fillSeen(s) { // every object of a filling scene, looked at once, the f
 // under it that covers the whole window: a tile layer is made the window's size, anything else moves with the safe area, so the room round the safe area is sky, not a dark band.
 function fillMenuCams(s) {
   const N = FILL.now, main = s && s.cameras && s.cameras.main; if (!main || typeof main.setViewport !== 'function') return false;
-  main.setViewport(0, 0, N.w, N.h); if (typeof main.setScroll === 'function') main.setScroll(-N.ox, -N.oy); // the whole window, its 1280 by 720 numbers moved to the safe area by the camera's scroll (no screen of these moves its camera itself): nothing is cut at the safe area's border
+  const R = fillR(); fillHiCam(main, R); main.setViewport(0, 0, N.w * R, N.h * R); if (typeof main.setScroll === 'function') main.setScroll(-N.ox - fillHalfX(), -N.oy - fillHalfY()); // the whole window, its 1280 by 720 numbers moved to the safe area by the camera's scroll (no screen of these moves its camera itself): nothing is cut at the safe area's border
   fillVeils(s);
   const back = s.fillBack;
   if (back && back.length && typeof s.cameras.add === 'function') {
     let bg = s.fillBg;
     if (!bg) {
-      bg = s.fillBg = s.cameras.add(0, 0, N.w, N.h).setName('fill-bg'); bg.inputEnabled = false;
+      bg = s.fillBg = s.cameras.add(0, 0, N.w * fillR(), N.h * fillR()).setName('fill-bg'); bg.inputEnabled = false;
       const list = s.cameras.cameras; if (list && list.indexOf(bg) > 0) { list.splice(list.indexOf(bg), 1); list.unshift(bg); } // drawn first: under everything else
       back.forEach(o => { o.cameraFilter = main.id; o.fillOn = 1; if (o.tilePositionX === undefined) o.fill0 = { x: o.x, y: o.y }; }); // the backdrop is the back camera's alone
       if (s.events && s.events.once) s.events.once('shutdown', () => { s.fillBg = null; s.fillSig = null; }); // the scene object is used again on the next start
     }
-    bg.setViewport(0, 0, N.w, N.h);
+    fillHiCam(bg, R); bg.setViewport(0, 0, N.w * R, N.h * R); if (typeof bg.setScroll === 'function') bg.setScroll(-fillHalfX(), -fillHalfY());
     back.forEach(o => { if (o.fill0) o.setPosition(o.fill0.x + N.ox, o.fill0.y + N.oy); else if (o.setSize && (o.width !== N.w || o.height !== N.h)) o.setSize(N.w, N.h); });
   }
   return true;
@@ -133,7 +141,7 @@ function fillStamp(s) {
 function fillTick(g) { FILL.tick++; if (!FILL.now.on) return false; if (FILL.tick - FILL.stamp <= FILL.idle) return false; return fillDrop(g); } // (its own count of the game's steps: the loop's frame number does not move when a test steps the game by hand)
 function fillDrop(game) { // the game is 1280 by 720 again, and every scene that had taken the window has its cameras back as they were
   if (!FILL.now.on && FILL.now.w === FILL.W && FILL.now.h === FILL.H && !FILL.live.length) return false;
-  FILL.now = { on: false, w: FILL.W, h: FILL.H, ox: 0, oy: 0 };
+  FILL.now = { on: false, w: FILL.W, h: FILL.H, ox: 0, oy: 0, r: 1 };
   fillGame(game, FILL.W, FILL.H);
   FILL.live.forEach(s => { s.fillSig = null; fillCamsOf(s); }); FILL.live.length = 0;
   return true;
@@ -145,8 +153,8 @@ function fillSync(s, o) {
   if (!want) { if (!keep && (FILL.now.on || s.fillSig)) fillDrop(s.game); if (s.fillSig) { s.fillSig = null; fillCamsOf(s); } return false; }
   fillStamp(s);
   const cam0 = s._cz ? s._cz.main : s.cameras && s.cameras.main; if (s.fillCam !== cam0) { s.fillCam = cam0; s.fillSig = null; s.fillBg = null; } // the scene has started again (its cameras are new ones): what was set on the old ones is forgotten
-  const P = fillParent(s.game), ww = P.w, wh = P.h, z = fillSize(ww, wh), sig = z.w + 'x' + z.h + (s._cz ? 'f' : s.fillBack && s.fillBack.length ? 'b' : 'm'); // (the scene's kind is in it: a scene asks once before its flight cameras or its backdrop are made, and again after)
-  if (FILL.now.w !== z.w || FILL.now.h !== z.h || !FILL.now.on) { FILL.now = { on: true, w: z.w, h: z.h, ox: z.ox, oy: z.oy }; fillGame(s.game, z.w, z.h); }
+  const P = fillParent(s.game), ww = P.w, wh = P.h, z = fillSize(ww, wh), R = typeof campSharpRes === 'function' ? campSharpRes() : 1, sig = z.w + 'x' + z.h + (R > 1 ? 'r' + R : '') + (s._cz ? 'f' : s.fillBack && s.fillBack.length ? 'b' : 'm'); // (the scene's kind is in it: a scene asks once before its flight cameras or its backdrop are made, and again after)
+  if (FILL.now.w !== z.w || FILL.now.h !== z.h || !FILL.now.on || fillR() !== R) { FILL.now = { on: true, w: z.w, h: z.h, ox: z.ox, oy: z.oy, r: R }; fillGame(s.game, z.w * R, z.h * R); }
   if (s.fillSig !== sig) { s.fillSig = sig; fillCamsOf(s); }
   fillSeen(s);
   return true;

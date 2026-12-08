@@ -147,6 +147,10 @@ const CAMP_TUNE = {
     // time
     { id: 'pace', group: 'time', root: 'CAMP', path: 'pace.scale', min: 0.4, max: 1.6, step: 0.05, unit: 'x', when: 'next' },
     { id: 'fightpace', group: 'time', root: 'CAMP', path: 'pace.fight', min: 0.25, max: 1, step: 0.05, unit: 'x', when: 'now' },     // how fast the small ships fly and fire while a foe is near (card space-game-slower-fights); 1 is as fast as they travel
+    { id: 'sharpon', group: 'time', root: 'CAMP', path: 'sharp.on', min: 0, max: 1, step: 1, unit: '', when: 'next' },
+    { id: 'sharphires', group: 'time', root: 'CAMP', path: 'sharp.hires', min: 0, max: 1, step: 1, unit: '', when: 'now' },
+    { id: 'sharpres', group: 'time', root: 'CAMP', path: 'sharp.res', min: 1, max: 3, step: 1, unit: 'x', when: 'now' },
+    { id: 'sharpwide', group: 'time', root: 'CAMP', path: 'sharp.wide', min: 0, max: 6, step: 1, unit: 'steps', when: 'next' },
     { id: 'targetrestart', group: 'foes', root: 'CAMP', path: 'target.restart', min: 500, max: 10000, step: 500, unit: 'ms', when: 'now' }, // how long a pause with no press of ] is before the next press starts again from the nearest hostile (card space-game-keys4-onekey)
     { id: 'marktime', group: 'time', root: 'CAMP', path: 'mark.show', min: 500, max: 10000, step: 500, unit: 'ms', when: 'now' },   // how long the squares on the pilots and on the target held stay before they fade (card space-game-pilot-squares-fade)
     { id: 'peekhold', group: 'time', root: 'CAMP', path: 'peek.hold', min: 0, max: 10000, step: 250, unit: 'ms', when: 'now' },       // card space-game-pick-peek: how long the camera stays on a picked ship that was off the screen
@@ -194,6 +198,8 @@ const CAMP_TUNE = {
     { id: 'lockdmg', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockDmg', min: 0.5, max: 10, step: 0.5, unit: 'x', when: 'now' },   // card space-game-night-lockon
     { id: 'lockhome', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockHome', min: 60, max: 720, step: 30, unit: '', when: 'now' },   // card space-game-night-lockon
     { id: 'zvolley', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvolley', min: 0, max: 1, step: 1, unit: '', when: 'now' },   // card space-game-z-volley
+    { id: 'zvm1', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvM1', min: 0, max: 1, step: 1, unit: '', when: 'now' },   // card space-game-m1-rapid-loop note 7: 0 = Mission 1 is guns only while the story is on (no Z pulses, no PULSES line)
+    { id: 'zvore', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvOre', min: 0, max: 10, step: 0.5, unit: 'ore', when: 'now' },   // card space-game-m1-rapid-loop note 9: the ore a pulse costs to recharge, by the trickle and at the dock (0 = free)
     { id: 'facetarget', group: 'cockpit', root: 'CAMP', path: 'cockpit.faceTarget', min: 0, max: 1, step: 1, unit: '', when: 'now' },   // card space-game-z-volley
     { id: 'zvcap', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvCap', min: 4, max: 60, step: 2, unit: '', when: 'now' },   // card space-game-z-volley
     { id: 'zvtrickle', group: 'cockpit', root: 'CAMP', path: 'cockpit.zvTrickle', min: 0.2, max: 6, step: 0.1, unit: 's', when: 'now' },   // card space-game-z-volley
@@ -216,6 +222,7 @@ const CAMP_TUNE = {
     { id: 'hints', kind: 'flag', group: 'systems', flag: 'hints', when: 'now' },
     { id: 'supply', kind: 'flag', group: 'systems', flag: 'supply', when: 'now' },     // card space-game-campaign-supply-ship: the call-in supply ship in other systems, OFF by default
     { id: 'pagedigit', kind: 'flag', group: 'systems', flag: 'pagedigit', when: 'now' }, // card space-game-page-hud-3: the digit instead of the initial inside the page HUD's rings
+    { id: 'rearbay', kind: 'flag', group: 'systems', flag: 'rearbay', when: 'next' },   // card space-game-rear-dock-topdown: the launch and the docking from the cruiser's stern, in the flight's own view
     { id: 'cruiserlaunch', kind: 'flag', group: 'systems', flag: 'cruiserlaunch', when: 'next' },   // card space-game-cruiser-from-intro: the launch and the landing are Hale's fighter and the cruiser's own side bay (src/walkcruiser.js); off, the station's picture
     { id: 'cruisertitle', kind: 'flag', group: 'systems', flag: 'cruisertitle', when: 'next' },   // card space-game-briefing-title-on-cruiser: the title and the approach show the cruiser, not the orbital station (src/titlecruiser.js; the walk-in must be on)
     { id: 'walkin', kind: 'flag', group: 'systems', flag: 'walkin', when: 'next' }       // card space-game-walkin-spine: the walk-in scenes between the title and the cockpit (src/walkin.js); felt at the next start, win or loss

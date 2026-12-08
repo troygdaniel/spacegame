@@ -91,7 +91,8 @@ function look3dOn() { // a test's look3dSet, then the address (?look3d=1 or =0),
   return typeof campFlag === 'function' && !!campFlag('look3d');
 }
 const look3dDesign = kind => L3D.designs[kind] || null;
-const look3dOwn = u => !!u && u.team === 'earth' && (u.kind === 'carrier' || u.kind === 'fighter');
+const look3dOwn = u => !!u && ((u.team === 'earth' && (u.kind === 'carrier' || u.kind === 'fighter')) || (u.kind === 'bodyguard' && typeof m1storyOn === 'function' && m1storyOn())); // (the story's two escorts wear the fighter's 3D picture, src/m1story.js)
+const look3dDKind = kind => kind === 'bodyguard' ? 'guard' : kind; // the design a kind is painted from
 // how long a ship's picture is, for the rings, arcs, bars and tags the Campaign sizes by its sprite: the hull's own length with the flat look's margin (L + 6) times the far view's factor for a sprite that wears the look (its canvas holds the exhaust and the shadow, so its width is not the hull's); else the sprite's own
 const look3dSpriteLen = (sp, u) => { if (sp && sp._l3 === true && u) { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[u.kind] : null; return ((t && t.len > 0 ? t.len : 22) + 6) * (sp._k > 1 ? sp._k : 1); } return sp && sp.displayWidth > 0 ? Math.max(sp.displayWidth, sp.displayHeight || 0) : 0; };
 const look3dQuiet = (u, sp) => look3dOn() && look3dOwn(u) && !!sp && sp._l3 === true; // the Campaign's own engine pictures (the flames, the trails, the ribbons, the sparks and puffs, the glow) are quiet for a ship that wears the look: the look draws the exhaust (the line ahead and the streaks, which say speed, stay)
@@ -122,7 +123,7 @@ function look3dBox(kind) {
 function look3dBakeL(kind) { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[kind] : null; const len = t && t.len > 0 ? t.len : kind === 'carrier' ? 98 : 22; return Math.round((typeof campSizeBaseLen === 'function' ? campSizeBaseLen(kind, len) : len) * (L3D.bake[kind] || 3)); } // (a bake keeps the length of 2 Dec: the live sizes, src/campsizes.js, draw the same texture larger)
 // the share a kind's picture is drawn larger than its bake: the live length (CAMP.size, src/campsizes.js) over the 2 Dec length it was baked from. 1 when the sizes are the 2 Dec ones
 // (card space-game-fighters-as-big-as-enemies: the 3D picture was always drawn at the 2 Dec hull, 22 and 32 px, whatever the live size: Troy's fighters stayed small against the enemies)
-function look3dLiveK(kind) { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[kind] : null; if (!(t && t.len > 0)) return 1; const b = typeof campSizeBaseLen === 'function' ? campSizeBaseLen(kind, t.len) : t.len; return b > 0 ? t.len / b : 1; }
+function look3dLiveK(kind) { if (kind === 'bodyguard') { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size.bodyguard : null, f = CAMP.size.fighter, b = typeof campSizeBaseLen === 'function' ? campSizeBaseLen('fighter', f.len) : f.len; return t && t.len > 0 && b > 0 ? t.len / b : 1; } /* (the story's escort: its own length over the fighter's base, the fighter's picture) */ const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[kind] : null; if (!(t && t.len > 0)) return 1; const b = typeof campSizeBaseLen === 'function' ? campSizeBaseLen(kind, t.len) : t.len; return b > 0 ? t.len / b : 1; }
 function look3dSize(kind, bakeL) {
   const L = bakeL > 0 ? bakeL : look3dBakeL(kind), b = look3dBox(kind);
   return { w: Math.ceil((b.x1 - b.x0) * L), h: Math.ceil((b.y1 - b.y0) * L), px: -b.x0 * L, py: -b.y0 * L, L };

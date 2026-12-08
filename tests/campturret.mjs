@@ -23,6 +23,14 @@ g.run('__mk(75); window.__a = __foe(500, 100, 0, 0); __tick(2);');
 check('the lead ring is lit (aim.on) inside the arc', J('C.cockpit.aim && C.cockpit.aim.turret === true && C.cockpit.aim.on === true'));
 g.run('__mk(75); window.__a = __foe(300, 400, 0, 0); C.tgt = __a.id; __tick(2);');
 check('a picked target outside the arc is tracked but the ring is dim and no turret shot', J('C.cockpit.aim === null || (C.cockpit.aim.turret === false && C.cockpit.aim.on === false)'));
+g.run('__mk(315); window.__a = __foe(-433, 250, 0, 0); __tick(2);'); // 150 deg off the nose: nearly behind, still covered
+check('wide arc: a target 150 deg off the nose is a lit turret target', J('C.cockpit.aim && C.cockpit.aim.turret === true && C.cockpit.aim.on === true'));
+g.run('__mk(315); window.__a = __foe(-492, 87, 0, 0); __tick(2);'); // 170 deg off: inside the 45 deg blind wedge
+check('wide arc: a target 170 deg off (the blind wedge) is dim, no turret shot', J('C.cockpit.aim === null || (C.cockpit.aim.turret === false && C.cockpit.aim.on === false)'));
+check('the shipped default leaves a 45 degree blind wedge behind (arc 315)', /turretArc: 315,/.test(readFileSync(new URL('../src/campaign.js', import.meta.url), 'utf8')));
+// the pulses of the Z volley still home with the arc on (card space-game-z-pulses-miss): turret mode returned before the pulse homing, so pulses flew straight and missed a moving fighter
+g.run('__mk(315); Object.assign(CAMP.cockpit, { zvolley: 1, zvCap: 24, zvTrickle: 1.5, lockMode: 0 }); C.lab = true; window.__a = __foe(450, 0, 0, 260); __a.hp = __a.maxHp = 1000; C.tgt = __a.id; C.cockpit.input.zv = true; __tick(3); C.cockpit.input.zv = false; __tick(60);');
+check('a Z pulse homes with the turret arc on: it hits a fighter crossing at 260 px/s', J('__a.hp < __a.maxHp'), J('[__a.hp, C.bullets.filter(b => b.pulse).length]'));
 check('arc 0 is the older gun (no turretId on a shot)', (g.run('__mk(0); __foe(500, 50, 0, 0); C.cockpit.input.fire = true; __tick(4);'), J('C.bullets.filter(b => b.from === __f.id).every(b => !b.turretId)')));
 check('the N row and the bot pin exist', /turretarc/.test(readFileSync(new URL('../src/camptune.js', import.meta.url), 'utf8')) && /turretArc = 0/.test(readFileSync(new URL('../tools/campaign-bot.mjs', import.meta.url), 'utf8')));
 console.log(failed ? `${failed} FAILED` : 'all ok'); process.exit(failed ? 1 : 0);

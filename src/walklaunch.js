@@ -4,9 +4,9 @@
 // Words are content (content/text/walklaunch.md: walkin.launch.*; walk.launch.name is the spine's).
 walkRegister({
   id: 'launch',
-  enter(w, h) { h.handOff('WalkLaunch', { form: w.ctx && w.ctx.short ? 'short' : 'long', go: walkTarget(w) }); },
+  enter(w, h) { const form = w.ctx && w.ctx.short ? 'short' : 'long'; if (typeof rearBayOn === 'function' && rearBayOn()) { w.ctx.bay = form; w.launchBay = true; return; } h.handOff('WalkLaunch', { form, go: walkTarget(w) }); }, // (card space-game-rear-dock-topdown: with the rear bay on, the launch is the flight's own start (the mission's data carries bay: the form): the walk ends here and the Campaign plays it)
   update() { },
   skip() { },
-  done() { return false; }, // the scene takes the screen: the walk is over when it hands off (w.handedOff)
+  done(w) { return w && w.launchBay === true; }, // the old picture takes the screen (the walk is over when it hands off, w.handedOff); the rear bay's launch ends the walk at once, the flight plays it
   leave() { }
 });

@@ -32,7 +32,7 @@ function campCue(C, name) {
 function campPreyKind(u) {
   if (u.kind === 'freighter') return 'freighter';
   if (u.kind === 'miner') return 'miner';
-  if (u.kind === 'patrol') return 'patrol';
+  if (u.kind === 'patrol' || u.kind === 'bodyguard' || u.kind === 'guardfighter') return 'patrol';
   if (u.kind === 'carrier') return 'carrier';
   if (u.team === 'earth' && u.order && u.order.type === 'mine') return 'miner'; // your own ships on a Mine order are mining ships to a pirate
   return 'fighter';
@@ -155,10 +155,11 @@ function campTrafficNew(C) {
     if (t.place) { const p = pl[t.place]; if (!p) return; x = p.x + (t.off ? t.off[0] : 0); y = p.y + (t.off ? t.off[1] : 0); } else if (Array.isArray(t.at)) { x = t.at[0]; y = t.at[1]; } else return;
     const n = Math.max(1, t.n | 0), home = t.home && pl[t.home] ? pl[t.home] : t.place && pl[t.place] ? pl[t.place] : null;
     for (let i = 0; i < n; i++) {
-      const a = i / n * 2 * Math.PI + ti, d = n > 1 ? 60 : 0, u = campSpawn(C, t.kind, x + Math.cos(a) * d, y + Math.sin(a) * d);
+      const a = i / n * 2 * Math.PI + ti, d = n > 1 ? 60 : 0, u = campSpawn(C, Array.isArray(t.kinds) && t.kinds[i] && K.kinds[t.kinds[i]] ? t.kinds[i] : t.kind, x + Math.cos(a) * d, y + Math.sin(a) * d);
       if (!u) continue;
       if (t.escort) u.escort = Object.assign({}, t.escort); // a patrol that flies with a convoy up to a share of its road, then turns back to its post (card space-game-l1-1-beats)
-      u.tid = t.id || ('t' + ti); u.cname = (t.name || kd.name) + (n > 1 ? ' ' + (i + 1) : ''); u.post = { x, y }; u.range = t.r || kd.r; u.rot = a; u.slot = i;
+      u.tid = t.id || ('t' + ti); u.cname = Array.isArray(t.names) && t.names[i] ? String(t.names[i]) : (t.name || kd.name) + (n > 1 ? ' ' + (i + 1) : ''); u.post = { x, y }; u.range = t.r || kd.r; u.rot = a; u.slot = i;
+      if (t.deathless) u.deathless = true; // a ship that cannot die yet (campHurt keeps it at its last hit point)
       if (t.hp) u.hp = u.maxHp = t.hp; // a row may say how tough the ship is (the crippled miner of 1.1 is not 70)
       if (t.joins) u.joins = String(t.joins); // a ship that JOINS the numbered friendly list (E then a digit, src/camptarget.js campFriNumbered) only when the named cue has fired: the miner of 1.1 calls for help at the cue 'distress' (card space-game-11-e-reaches-miner); before it he is no friend of the list
       if (t.stay) u.stay = true; // a miner that works where it is and never goes home (until it is frightened): the distress call of 1.1 (card space-game-l1-1-beats)
@@ -176,7 +177,23 @@ const campHostiles = C => C.ships.filter(s => s.hp > 0 && s.team === 'alien');
 
 function campTrafficAI(C, u, dt) {
   if (u.kind === 'patrol') return campPatrolAI(C, u, dt);
+  if (u.kind === 'bodyguard' || u.kind === 'guardfighter') return campBodyguardAI(C, u, dt); // (guardfighter: the escort of the story that is a fighter, src/m1story.js)
   if (u.kind === 'miner') return campMinerAI(C, u, dt);
+}
+// a BODYGUARD (story step 1, src/m1story.js): it rides beside the transport, ahead of her nose, on its own side, the whole mission (no turning back); a hostile within its range, or within `help` of her, it goes for and shoots, but never farther than `leash` from her; before she leaves it waits at its post, and with her gone it keeps to the cruiser
+function campBodyguardAI(C, u, dt) {
+  const k = CAMP.traffic.kinds.bodyguard, hs = campHostiles(C), E = u.escort, f = E ? C.by['freighter-' + E.convoy] : null, started = E && C.convoys.some(c => c.started);
+  const side = (u.slot | 0) % 2 ? 1 : -1, anchor = f && f.hp > 0 ? f : (started ? C.carrier : null), h = anchor ? (anchor.rot || 0) : 0;
+  const sx = anchor ? anchor.x + Math.cos(h) * k.ahead - Math.sin(h) * k.beam * side : u.post.x, sy = anchor ? anchor.y + Math.sin(h) * k.ahead + Math.cos(h) * k.beam * side : u.post.y; // her side and a little ahead
+  let foe = campNearest(hs, u, k.range);
+  if (!foe && anchor) foe = campNearest(hs.filter(e => campDist(e, anchor) <= k.help), u);
+  if (foe && (!anchor || campDist(u, anchor) <= k.leash)) {
+    const dx = foe.x - u.x, dy = foe.y - u.y, dist = Math.hypot(dx, dy), aim = Math.atan2(dy, dx), want = k.range * 0.55;
+    if (dist > want) campSeek(u, foe.x - Math.cos(aim) * want, foe.y - Math.sin(aim) * want, dt, aim); else campSeek(u, u.x, u.y, dt, aim);
+    if (dist < k.range && C.t > u.nextShot && Math.abs(campWrap(aim - u.rot)) < 0.3) { u.nextShot = C.t + campBetween(C, k.shot[0], k.shot[1]); campBullet(C, u, u.rot, k.bullet, k.dmg, 1500, 'neutral', u.r); }
+    return;
+  }
+  campSeek(u, sx, sy, dt, anchor ? h : undefined);
 }
 function campPatrolAI(C, u, dt) {
   const k = CAMP.traffic.kinds.patrol, hs = campHostiles(C);

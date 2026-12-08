@@ -35,8 +35,8 @@ const campTurretArc = () => campAimAssistNum('turretArc', 0);
 function campTurretUnit(C, b) { const u = b.turretId && C && C.by ? C.by[b.turretId] : null; return u && u.hp > 0 && !u.docked ? u : null; }
 function campAimSteer(C, b, dt) {
   if (b.turretId) { const u = campTurretUnit(C, b); if (u) campAimSteerBolt(b, u, 100000, 180, dt); return; }
+  if (b.homeId && typeof campLockHome === 'function') { campLockHome(C, b, dt); return; } // a lock-on volley bolt homes on its own ship (src/camplockon.js); BEFORE the turret line: with the arc on (the lab and the lane) the pulses used to fly straight and missed about 9 in 10 (card space-game-z-pulses-miss)
   if (campTurretArc() > 0) return; // turret mode: bolts that were not sent by the arc fly straight
-  if (b.homeId && typeof campLockHome === 'function') { campLockHome(C, b, dt); return; } // a lock-on volley bolt homes on its own ship (src/camplockon.js)
   const rate = campAimAssistNum('boltSteer', 0); if (!(rate > 0)) return;
   const u = campAimAssistUnit(C, b); if (u) campAimSteerBolt(b, u, rate, campAimAssistNum('boltCone', 0), dt);
 }

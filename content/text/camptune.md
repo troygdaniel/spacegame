@@ -38,7 +38,7 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.cockpitdamage | Flown guns (times the pilot's) |
 | camp.ui.tune.row.cockpitrate | Flown rate of fire (times) |
 | camp.ui.tune.row.cockpitturnease | Turn ease-out (ms, 0 is off) |
-| camp.ui.tune.row.turretarc | Gun arc (degrees, 0 is off) |
+| camp.ui.tune.row.turretarc | Gun arc (315 = 45 blind, 0 off) |
 | camp.ui.tune.row.quickbeat | Quick start at beat (0 to 4) |
 | camp.ui.tune.row.cockpitaim | Auto-target cone (degrees, 0 is off) |
 | camp.ui.tune.row.cockpitauto | Fighter auto target |
@@ -52,6 +52,7 @@ The words of the Campaign's tuning panel (card space-game-tuning-panel; Troy, 22
 | camp.ui.tune.row.labbars | Target bars (lab) |
 | camp.ui.tune.row.wingtalk | Wingman chatter |
 | camp.ui.tune.row.labwings | Wingman chatter (lab) |
+| camp.ui.tune.row.cruisertitle | Title on the cruiser |
 | camp.ui.tune.row.weapontiers | Weapon tiers |
 | camp.ui.tune.row.labtiers | Weapon tiers (lab) |
 | camp.ui.tune.row.ladderstep | Tier damage (times) |

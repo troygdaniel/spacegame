@@ -78,7 +78,7 @@ function campZoomShipPx(px) {
   for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (walkBayShipLen(m) >= px) hi = m; else lo = m; }
   return hi;
 }
-function campZoomDefault() { const V = CAMPZOOM.view, o = V.startOver; if (o > 0) return o; const z = V.startShipPx > 0 ? campZoomShipPx(V.startShipPx) : 0; return z > 0 ? z : campZoomPresses(); } // (startOver: a zoom to start at instead, 0 for none: the tuning panel's start zoom row, card space-game-cruiser-feel-sliders)
+function campZoomDefault() { const V = CAMPZOOM.view, o = V.startOver; if (o > 0) return o; const z = V.startShipPx > 0 ? campZoomShipPx(V.startShipPx) : 0; let d = z > 0 ? z : campZoomPresses(); for (let i = typeof campSharpWide === 'function' ? campSharpWide() : 0; i > 0; i--) d = campViewStep(d, -1); return d; } // (startOver: a zoom to start at instead, 0 for none: the tuning panel's start zoom row, card space-game-cruiser-feel-sliders)
 const campZoomStart = campZoomDefault; // where the game camera starts: the same on every mission, a retry and a replay
 
 // what the map zooms about: the place you set by a click or chose in the list, else nothing (the middle of the frame): { x, y } in the world, or null

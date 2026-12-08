@@ -33,6 +33,7 @@ const CAMP = {
     reticles: true,                        // corner boxes round the ships, the goal, a station or world and the fight ring when the view is out (card space-game-reticle-boxes, src/campreticle.js): off, only the quiet chevron of src/campshipmark.js
     dockfly: true,                         // the three second fly through the slot when the carrier docks at an outpost in a mission and when it undocks (card space-game-dock-undock-short-scenes, src/dockfly.js): off, the dock and the undock are instant
     walkin: true,                          // the walk-in: the scenes between the title and the cockpit (card space-game-walkin-spine; Troy, 1 Dec 2026: "just like X-Wing"; src/walkin.js, docs/WALKIN.md): ON for a player; ?walkin=0 and this row of the N panel turn it off, and the ready room and the briefing are what they were
+    rearbay: true,                         // LAUNCH AND DOCKING FROM THE REAR, TOP-DOWN (card space-game-rear-dock-topdown, src/rearbay.js and src/rearbaydraw.js; Troy, 7 Dec 2026): with the walk-in on, a mission starts and ends in the flight's own view: the camera eases in on the cruiser's stern, her top goes see-through, the three pilots leave together out of the stern door and break away round her flanks; coming home is the same the other way, lined up astern with guide lights, a glide in and the clamps. Off (or the 3D look off): the walk-in's old pictures
     cruiserlaunch: true,                   // THE LAUNCH AND THE LANDING ARE THE CRUISER'S (card space-game-cruiser-from-intro, src/walkcruiser.js; Troy, 7 Dec 2026): the walk-in's launch and landing show Hale's fighter leaving, and coming home into, the cruiser's own side bay, the cruiser's hull where the station's was; off (or the battle not starting as Hale), the station's picture as before. Pictures only
     cruisertitle: true,                    // THE TITLE IS THE CRUISER (card space-game-briefing-title-on-cruiser, src/titlecruiser.js; Troy, 6 Dec 2026): with the walk-in on, the title shows the cruiser over the planet and the approach pushes in to her bay, as the orbital station was; off puts the station back
     chatter: true,                         // the characters' exchanges, with the radio sound on their voices (src/campxchat.js, src/radiofx.js; cards space-game-chatter-engine and space-game-chatter-look3d-default-on, Troy, 29 Nov 2026: ON for everyone, no address needed): ?chatter=0 turns it off, and so does Off in the Settings row Chatter. Lines with no recording stay shown-only text, silent without a voice key
@@ -60,6 +61,8 @@ const CAMP = {
     hints: true,                           // the first-minute hints and the beats' tips (src/campnudge.js, src/campbeats.js): off, none shows
     pagehud: true,                         // the page HUD (card space-game-page-hud, src/camppagehud.js): the flight HUD as page elements over the canvas, in the look of the agent board. ON for every player since card space-game-page-hud-default-on (Troy, 25 Nov 2026: "no need to switch back"): no row of the N panel, nothing remembered. The canvas HUD is still in the code, for the tests and a comparison only: the address ?pagehud=0 (or this flag set false by a test) draws it; undo point: the tag pagehud-default-before
     pagedigit: true,                       // the page HUD's rings (card space-game-page-hud-3; Troy, 25 Nov 2026: the DIGIT inside the ring, for the pilots and the ships you protect, and the name under the ring only while its list is open): true; false puts the initial inside the ring and "1 Wedge" under it (a row of the N panel)
+    laneall: true,                         // THE NIGHT BUILD (ORCH 8 Dec 2026): every feature that is on only in the lab or on a lane address (?lab=1, ?preview=1) is on in the normal page too: the campEffortLane / campLanePage / campFleetQAddr gates read it. Browser only (no location in a node suite: the suites are unchanged)
+    m1story: true,                         // MISSION 1'S NEW STORY, STEP 1 (card space-game-m1-bodyguards; Troy, 7 Dec 2026): the transport of 1.1 is escorted all the way by two big military bodyguards that cannot die yet, in place of the patrol that turns back (src/m1story.js). PLAY LANE ONLY: not for main (main is pushed to the public repository and the story is private); off, the mission is as shipped
     shiplook: true,                        // the new ship look, the flat cut (card space-game-ship-look-default-on; Troy played it on 25 Nov 2026: "no switch back"; the mock is docs/ship-look-mock.html, the table src/shiplook.js). ON for every player: no row of the N panel, nothing is remembered. ?shiplook=0 draws today's pictures (the tests' and the comparison's way, not shown to a player; the old drawing code stays for now)
     station3d: true,                       // every station of the Campaign is drawn from the 3D station model (src/orbstbake.js; card space-game-stations-are-the-3d-model, Troy, 2 Dec 2026: "make it look like the 3d model", for every station): needs the world look; ?station3d=0 gives the flat-cut steel ring or hexagon
     worldlook: true,                       // the new world look, direction 1, flat discs (card space-game-world-w1-backdrop, the first of its pieces; Troy approved it on 25 Nov 2026; the mock is docs/world-look-mock.html, the switch src/campworldlook.js): the backdrop (W1), then the planets, stations, mission objects and the shield hit as each piece lands. ON for every player: no row of the N panel, nothing is remembered. ?worldlook=0 draws today's world (the tests' and the comparison's way). The Campaign only: the Long Haul's pictures are never changed
@@ -279,6 +282,12 @@ const CAMP = {
     delay: 4,                              // s without a hit before it fills again
     rate: 5,                               // hit points a second it fills at
   },
+  sharp: {                                 // A WIDER START VIEW (card space-game-sharp-wide-view; Troy, 7 Dec 2026: "zooming out by default 2 levels would be good but I dont want to lose the detail"; src/campsharp.js): lab and preview or ?lab=1 page only
+    on: 1,                                 // 0 or 1: 1 = the flight starts `wide` zoom steps further out, ships still shrink with the zoom (0 = the old start view)
+    wide: 2,                               // how many presses of - further out than the usual start (each is one step of 1.2)
+    hires: 1,                              // 0 or 1: 1 = the canvas is drawn at `res` times the game's size (the screen's real pixels), the picture sharp when it is zoomed out; the HUD and the menus stay where they are (src/fillwindow.js)
+    res: 2                                 // canvas px for a game px (2 on a 2x screen)
+  },
   coast: {                                 // LONG HAUL'S COAST ON THE FIGHTER (card space-game-thrust-builds-speed-bar; src/handling.js classic drag 0.55): on 1 = letting go of UP, the flown fighter slows by itself (lab and preview or ?lab=1 page only); 0 = the endless drift
     on: 1,                                 // 0 or 1
     keep: 0.55                             // the share of its speed the ship keeps each second with the engine off (Long Haul classic 0.55; higher glides longer; DOWN still brakes)
@@ -390,7 +399,7 @@ const CAMP = {
     assist: 1,                             // AIM ASSIST strength (card space-game-fighter-auto-target; Troy, 4 Dec 2026): the share of the lead correction applied to a shot sent inside the cone: 0 is straight shots (today's gun without help), 1 is the full lead (the shot and the ship meet); the N panel's 'Aim assist' row
     autoRange: 100000,                     // px: the auto target looks this far (edge of the hull) for the nearest seen hostile; 100000 is anywhere (card space-game-fighter-auto-target-2; Troy, 4 Dec 2026: "y nearest anywhere": it was 700); the N panel's 'Auto target range' row
     autoHold: 0.4,                         // s: after the auto target dies or leaves range the next pick waits this long, so the bracket never flickers between two ships
-    turretArc: 75,                         // card space-game-fighter-guns-as-turrets (Troy, 6 Dec 2026): total degrees, centred on the nose, inside which a shot at the picked/auto target is a turret shot (always lands); outside it flies straight with no help. 0: off, the older aim rows rule. N row Gun arc
+    turretArc: 315,                        // card space-game-fighter-guns-as-turrets (Troy, 6 Dec 2026): total degrees, centred on the nose, inside which a shot at the picked/auto target is a turret shot (always lands); outside it flies straight with no help. 0: off, the older aim rows rule. N row Gun arc
     quickBeat: 0,                          // card space-game-quick-mission-loop: the beat a quick Mission 1 (lab, ?lab=1&quick=1) restarts at: 0 launch, 1 probe, 2 distress, 3 ambush, 4 leader (src/campquick.js). N row Start at
     aimCone: 90,                           // AUTO-TARGET (card space-game-fly-fighter-aim-help; Troy, 26 Nov 2026 evening: "flying the small ship is fun, firing is tough"; src/campcockpitaim.js): degrees either side of the nose within which the flown gun finds a hostile (the one the ] key picked if it is in the cone, else the nearest) and sends each shot along the lead point to it. 0: no help, the nose is the aim as before (the N panel's slider, 0 to 30); outside the cone the shot goes straight
     aimReach: 0.85,                        // the share of a shot's flight (its speed times its 1.4 s of life: about 980 px) the guns look out to: past it a shot would not arrive
@@ -400,7 +409,7 @@ const CAMP = {
     leadSize: 1.5,                         // card space-game-bigger-lead-circle (Troy, 5 Dec 2026: "make the circle target lead bigger so its easier to hit the enemy"): times the lead circle's drawn radius AND the angle the nose may be off the lead point and still light it (aimOn); 1 is the old size; N panel row Lead circle size
     boltSteer: 140,                        // card space-game-aim-assist-stronger (Troy, 5 Dec 2026: still too hard to hit): degrees a second his bolts may turn toward where the selected target will be (src/campaimassist.js); 0 is off. N row Aim help strength
     boltCone: 35,                          // degrees: a bolt steers only while its heading is within this of the intercept bearing. N row Aim help cone
-    lockMode: 0, zvolley: 1, zvShip: 0, zvCap: 10, zvTrickle: 4, zvHeavyCost: 4, zvHeavyDmg: 4, zvDmg: 3, zvSpeed: 1.3, faceTarget: 1, fleetq: 1, fqShip: 0, fqTough: 0.25, fqRefill: 4, lockTime: 0.2, lockMax: 6, lockCone: 40, lockRange: 900, lockDmg: 3, lockHome: 360, lockGap: 0.07, lockCool: 1.2, lockSlow: 0.35, lockSlowTime: 0.3, // card space-game-night-lockon: lockMode 0 Manual / 1 Lock-on volley (src/camplockon.js); the rest are its N rows
+    lockMode: 0, zvolley: 1, zvM1: 0, zvOre: 5, zvShip: 0, zvCap: 10, zvTrickle: 4, zvHeavyCost: 4, zvHeavyDmg: 4, zvDmg: 3, zvSpeed: 1.3, faceTarget: 1, fleetq: 1, fqShip: 0, fqTough: 0.25, fqRefill: 4, lockTime: 0.2, lockMax: 6, lockCone: 40, lockRange: 900, lockDmg: 3, lockHome: 360, lockGap: 0.07, lockCool: 1.2, lockSlow: 0.35, lockSlowTime: 0.3, // card space-game-night-lockon: lockMode 0 Manual / 1 Lock-on volley (src/camplockon.js); the rest are its N rows
     forgive: 0.6,                          // times the selected enemy's radius added to the radius his bolts hit at (0: off). N row Hit forgiveness
     aimOn: 4,                              // degrees: the lead marker is lit (bright) when the nose is within this of the lead point and the hostile is in the guns' reach
     aimMark: 30,                           // degrees: with the cone 0 the lead marker still shows the hostile it would track at this angle, so a player who aims himself has the lead point to aim at; no shot is sent anywhere
@@ -1005,7 +1014,7 @@ function campSegHit(px, py, qx, qy, cx, cy, r) { // does the step (p to q) of a 
   const dx = qx - px, dy = qy - py, l2 = dx * dx + dy * dy, t = l2 > 0 ? Math.max(0, Math.min(1, ((cx - px) * dx + (cy - py) * dy) / l2)) : 0;
   return Math.hypot(px + dx * t - cx, py + dy * t - cy) <= r;
 }
-const campSay = (C, key, vars) => C.events.push({ type: 'say', key, vars: vars || {} });
+const campSay = (C, key, vars) => { if (C.m1 && typeof m1flowSilence === 'function' && m1flowSilence(C, key)) return 0; return C.events.push({ type: 'say', key, vars: vars || {} }); }; // (a one-line event the new story's scene replaces is not said: src/m1flow.js, play lane only)
 
 // ---------- a new game ----------
 // A level is a run of missions (docs/CAMPAIGN.md, Missions). CAMP.levels[n].missions is a list of rows; a row names its kind (recon, escort, attack, defend, waves), its objectives and bonus
@@ -1134,6 +1143,7 @@ function campNew(level, techs, opts) {
   C.rocks = []; C.lasers = []; C.laserNow = []; C.laserLog = {}; // C.lasers: the beams firing now, [{ from: the ship's id, to: the rock's or the alien's id, kind: 'rock' | 'alien', since: C.t when this beam began without a break }] (data for the beam hum, src/campaign.js campBeamState of card space-game-campaign-sounds)
   (L.rocks || []).forEach((f, fi) => { for (let i = 0; i < f.n; i++) { const a = rr() * 2 * Math.PI, d = Math.sqrt(rr()) * f.spread; C.rocks.push({ id: 'rock-' + (C.nextId++), x: f.at[0] + Math.cos(a) * d, y: f.at[1] + Math.sin(a) * d, hp: f.hp || CAMP.ore.rockHp, maxHp: f.hp || CAMP.ore.rockHp, r: CAMP.ore.rockR, ore: CAMP.ore.rock, cutAt: -1e9, field: fi }); } }); // asteroids: a laser cuts one, and it breaks into a chunk of ore (a field row may say `hp`: harder rock, so the same wing takes longer to cut it: card space-game-tune-l1-notes)
   (L.guards || []).forEach(g => { const a = campSpawn(C, g.kind, g.at[0], g.at[1]); if (a) { a.hold = true; a.guard = true; a.goal = 'carrier'; a.post = { x: g.at[0], y: g.at[1] }; } }); // guard: a kill objective 'guards' counts them; a guard's post: where it goes back to when it loses you
+  if (typeof m1storyApply === 'function') m1storyApply(C); // the new story's overlay (src/m1story.js, play lane only, behind CAMP.flags.m1story): Mission 1.1's patrol becomes two bodyguards
   if (typeof campTrafficNew === 'function') campTrafficNew(C); // the neutral ships of the level: patrols and other miners (src/camppirates.js)
   if (typeof campTorpedoNew === 'function') campTorpedoNew(C); // the torpedoes in flight and their counts (src/camptorpedo.js)
   if (typeof campGateNew === 'function') campGateNew(C); // the ancient gates and their quiet rings (src/campgate.js), behind CAMP.flags.gates
@@ -1229,7 +1239,7 @@ function campHurt(C, u, dmg, byId, ang) {
   if (u.runner && !(C.cockpit && byId && byId === C.cockpit.id)) dmg = 0; // the guard that runs (campRunner) takes a hit only from the fighter the player flies: the cruiser's turrets and the pilots' guns glance off it (card space-game-b12-c6-22-runner-stake)
   if (u.rival) dmg = campRivalHurt(C, u, dmg); // a rival's shield takes the hit first, as the carrier's does; with it down every hit goes through, and harder (src/camprival.js)
   if (typeof campFShieldHurt === 'function') dmg = campFShieldHurt(C, u, dmg); // the wing's fighters in the lab: a small shield takes it first (src/campfshield.js)
-  u.hp -= dmg; u.hurtAt = C.t;
+  u.hp -= dmg; u.hurtAt = C.t; if (u.deathless && u.hp < 1) u.hp = 1; // a ship the story is not ready to lose (a bodyguard, src/m1story.js): it takes the hits, shows them, and stays at the last hit point
   const sh = byId && C.by ? C.by[byId] : null; // who fired, if the sim knows (the picture only: the hit's sparks are the firing side's colour, src/campmoments.js; nothing here reads it back)
   C.events.push({ type: 'hit', x: u.x, y: u.y, id: u.id, hull: dmg > 0, by: byId, side: sh ? (sh.team === 'earth' ? 'own' : 'foe') : (u.team === 'alien' ? 'own' : 'foe'), a: ang !== undefined ? ang : campHitAngle(C, u, byId) }); // hull: it got through to the hull (the carrier's shield takes the first of it); by: the shooter's id; side: 'own' or 'foe', the side that fired; a: the way the shot came from
   if (u.team === 'alien' && byId) { u.hitBy = byId; u.distractedUntil = C.t + CAMP.alien.distract; }
@@ -1396,6 +1406,7 @@ function campStep(C, sec) {
   while (sec > 1e-9 && !C.result) { const d = Math.min(sec, CAMP.step); campTick(C, d); sec -= d; }
 }
 function campTick(C, dt) {
+  if (C.m1 && typeof m1storyStep === 'function') m1storyStep(C, dt); // the new story's hail (src/m1story.js, play lane only: C.m1 is set only when the overlay is on)
   if (C.lab && typeof campLabTick === 'function') campLabTick(C); // the Flight Lab keeps the cruiser whole and takes a fighter again (src/camplab.js)
   C.t += dt * 1000; C.dt = dt; C.laserNow.length = 0;
   if (typeof campFShieldStep === 'function') campFShieldStep(C, dt);
@@ -1404,6 +1415,7 @@ function campTick(C, dt) {
   campSchedule(C);
   if (typeof campFleetQBefore === 'function') campFleetQBefore(C, dt); // fleet orders (lab): the cruiser is never hand-flown; a key while docked launches Hale (src/campfleetq.js)
   if (typeof campNavTick === 'function') campNavTick(C); // a burn that began by itself ends by itself when a hostile comes near (src/campnav.js)
+  if (typeof m1storyKeep === 'function') m1storyKeep(C); // the story's station keeping (src/m1story.js, play lane only): the cruiser flies itself behind the transport
   if (typeof campNavDrive === 'function') campNavDrive(C, dt); // the autopilot (src/campnav.js), when it is on, sets the carrier's input
   if (typeof campFleetQDrive === 'function') campFleetQDrive(C, dt); // fleet orders (lab): a trip to a ship that moves is a smooth follow (src/campfleetq.js)
   campPowerStep(C, dt); // the ship's systems: the emergency's end, the shield's cap and its mending, the low lines
@@ -1672,6 +1684,7 @@ const campDriftKeep = dt => Math.pow(1 - Math.max(0, Math.min(0.95, +CAMP.drift.
 const campDriftTop = () => Math.max(0.1, +CAMP.drift.top || 1); // the times every top speed is held to (CAMP.drift.top)
 const campDrift = 0.3; // a shot keeps this share of its shooter's own speed (campLead reads it too)
 function campBullet(C, from, rot, speed, dmg, lifeMs, team, ahead, extra) {
+  if (C.ceasefire) return { dead: true, quiet: true, x: from.x, y: from.y, vx: 0, vy: 0, dmg: 0, life: 0, team, from: from.id, rot }; // fire is held on all sides (the new story's hail, src/m1story.js): no shot is made by anyone
   if (C.gates && C.gates.length && campQuiet(C, from)) return { dead: true, quiet: true, x: from.x, y: from.y, vx: 0, vy: 0, dmg: 0, life: 0, team, from: from.id, rot }; // inside a gate's ring nothing fires (src/campgate.js): the shot is not made
   const b = Object.assign({ x: from.x + Math.cos(rot) * (ahead || 0), y: from.y + Math.sin(rot) * (ahead || 0), vx: Math.cos(rot) * speed + (from.vx || 0) * campDrift, vy: Math.sin(rot) * speed + (from.vy || 0) * campDrift, dmg, life: lifeMs, team, from: from.id, rot }, extra || {});
   C.bullets.push(b); return b;
@@ -1798,6 +1811,7 @@ function campSeek(u, px, py, dt, face) {
   campMove(u, Math.atan2(ey, ex), face == null ? (d > 40 ? ang : u.rot) : face, dt, Math.min(1, Math.hypot(ex, ey) / 120));
 }
 function campAI(C, u, dt) {
+  if (u.m1hold && typeof m1storyHold === 'function' && m1storyHold(C, u, dt)) return; // a ship that flies to the place the new story's hail gave it (src/m1story.js, play lane only)
   if (u.kind === 'tower') return campTowerAI(C, u, dt);
   if (u.kind === 'tender') return; // it holds still; its guns are campSupplyStep's
   if (u.kind === 'guard') return campGuardAI(C, u, dt);
@@ -2068,7 +2082,7 @@ function campMissileTarget(C, from) { // the mothership if it is in reach, else 
   return big.find(u => u.kind === 'mother') || (typeof campTorpedoLock === 'function' && campTorpedoLock(C, p)) || campNearest(big, p) || null; // a torpedo inside torp.lock goes before the nearest big ship (src/camptorpedo.js)
 }
 function campFire(C, tg) { // one missile out of the tube: the magazine is a missile less, the launcher cycles (it leaves the ship he flies: the cruiser, or the fighter whose stick he holds, card space-game-fly-fighter-l4)
-  const k = CAMP.missile, c = campEye(C);
+  const k = CAMP.missile, c = C.fqFire ? C.carrier : campEye(C); // (C.fqFire: the fleet orders' cruiser fires its own missile, from the cruiser even while he flies Hale; src/campfleetq.js)
   if (C.gates && C.gates.length && campQuiet(C, c)) { campGateNo(C); return null; } // nothing fires in a gate's ring, a missile either (src/campgate.js)
   (C.keysUsed || (C.keysUsed = {})).missile = true; // a missile has been fired: the key row's teaching chip for Z goes quiet (src/campteach.js, card space-game-b10-c8-teach-z)
   C.missiles--; C.nextRocket = C.t + k.delay; // (the magazine does not fill itself any more: at 0 the ship builds one for ore, R builds the rack; src/campmissilebuild.js)

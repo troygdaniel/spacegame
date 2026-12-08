@@ -293,7 +293,7 @@ class Campaign extends Phaser.Scene {
   // a mission won, the debrief done: home. With the walk-in on: the landing, the ready room with a pilot's reaction, the next briefing, the launch (src/walkin.js); off, the ready room as it was
   homeAfterWin(brief) { if (typeof walkinOn === 'function' && walkinOn()) walkGo(this, 'won', Object.assign(walkCtxFor(this.P), { camp: this.camp, P: this.P })); else this.nextMission(brief); } // (camp and P: the battle that was won and the progress, for the landing and the pilot's reaction)
   nextMission(brief) { go(this, 'CampHub', brief === true ? { brief: true } : {}); } // brief (the won card's Enter in the new look, card space-game-b13-a1-a2-enter-flow): the room opens on the next mission's briefing at once. After a debrief: the ready room (src/camphubscene.js), where the next mission's board, briefing and refit are and Launch flies it (no warp: only a level's first mission warps)
-  afterIntro() { if (this.via === 'hub' || this.walkin === true || campRetryFlies(this)) { this.hideCard(); this.mode = 'play'; } else this.showBrief(); } // a mission launched from the ready room was briefed there: it goes straight to the flight
+  afterIntro() { if (this.via === 'hub' || this.walkin === true || campRetryFlies(this)) { this.hideCard(); this.mode = 'play'; if (this.walkin === true && this.d0 && this.d0.bay && typeof rbayStart === 'function') rbayStart(this, this.d0.bay); } else this.showBrief(); } // (the walk-in's launch from the cruiser's stern, src/rearbaydraw.js: it takes the mode to 'bay' for a few seconds, then the flight goes on from where the pilots are) // a mission launched from the ready room was briefed there: it goes straight to the flight
   showIntro() {
     if (this.replay === true || this.mi > 0) { this.afterIntro(); return; }
     if (this.walkin === true) { this.afterIntro(); return; } // the walk-in's launch (src/walklaunchdraw.js) was the story and the briefing: the flight begins under the picture, no card
@@ -391,6 +391,8 @@ class Campaign extends Phaser.Scene {
 
   // ----- keys -----
   onKey(e) {
+    if (this.mode === 'bay' && typeof rbayKey === 'function' && rbayKey(this, e)) return; // Enter, Space or Escape skips the launch or the docking
+    if (typeof m1sceneKey === 'function' && m1sceneKey(this, e)) return; // Enter skips the scene
     const zk = typeof campZoomKey === 'function' ? campZoomKey(e.code) : null;
     if (zk && !this.leaving && this.mode === 'play') { campZoomPress(this, zk, e.repeat); if (!zk.reset || e.repeat || this.mp) return; } // S (the reset) puts the view back on the cruiser and goes ON to open the cruiser list (card space-game-keys2-cruiser); the other zoom keys are done here // + - = 0: the zoom of the view, or of the map when it is open (src/campzoom.js); a held key repeats, so this is read before the repeat guard
     if (this.leaving) return;
@@ -506,6 +508,8 @@ class Campaign extends Phaser.Scene {
     if (typeof campTuneMark === 'function') campTuneMark(this); // the TUNED mark, while any override is on (src/camptunedraw.js)
     if (this.mode === 'play' && this.tuned === false && typeof campTuneActive === 'function' && campTuneActive()) this.tuned = true; // a frame of battle with an override on makes the whole run a tuned one: its score and rank are not kept
     if (typeof campPanelsPaint === 'function') campPanelsPaint(this, this.time.now); // the open list, if one is, and the target's line (src/campanelsdraw.js)
+    if (this.mode === 'bay' && typeof rbayFrame === 'function') rbayFrame(this, dt); // the launch or the docking from the stern: the sim is not stepped, the pilots are put where the timeline says (src/rearbaydraw.js)
+    if (typeof m1sceneFrame === 'function') m1sceneFrame(this, dt); // a radio scene of the new story (src/m1scene.js, play lane only): its words and voices, over the flight
     const C = this.camp;
     if (this.mode === 'play' && !C.result) {
       const k = this.k, inp = C.input, cp = C.cockpit && typeof campCockpitOn === 'function' && campCockpitOn() ? C.cockpit : null; // cp: the stick of a pilot's fighter, when he holds one (card space-game-fly-fighter-l1, src/campcockpit.js)
@@ -531,7 +535,8 @@ class Campaign extends Phaser.Scene {
       } else { inp.strafe = 0; inp.reverse = false; } // the autopilot flies: A and D and the back arrow do nothing (and no stale slide is left in the input)
       inp.fire = cp ? false : k.SPACE.isDown; // (in a fighter Space is his gun: the cruiser's turrets fire by themselves, or not, by CAMP.cockpit.turrets)
       if (this.sayR && this.sayR.wait.length) this.radioShow(campSayDue(this.sayR, this.time.now)); // the radio lines that waited for a kept line's hold are shown now (src/campsayhold.js)
-      campStep(C, Math.min(dt, 100) / 1000 * (typeof campLockSlowK === 'function' ? campLockSlowK(C) : 1)); // (a lock-on chain's slow-motion beat: src/camplockon.js)
+      if (!(typeof m1scenePaused === 'function' && m1scenePaused(this))) campStep(C, Math.min(dt, 100) / 1000 * (typeof campLockSlowK === 'function' ? campLockSlowK(C) : 1)); // (the new story's hail held by Space: the world and its clock stand still; src/m1scene.js, play lane only)
+      // // (a lock-on chain's slow-motion beat: src/camplockon.js)
       if (typeof this.eyeSync === 'function') this.eyeSync();
       if (typeof campCamFrame === 'function') campCamFrame(this, dt); // the glide's step, the ring and the CRUISER AUTO pill
       if (typeof campNudge === 'function') { const nd = campNudge(C, this.shown); if (nd) toast(this, nd, '#9fe9ff'); } // the first-minute hints, once each (src/campnudge.js)
@@ -539,7 +544,7 @@ class Campaign extends Phaser.Scene {
       const now = performance.now(); // the wing's radio: the orders carried out since the last look make a call; the call that is due is said when nothing else is (src/campchatter.js)
       chatterOrderDiff(this.orderSeen, C.orders).forEach(ev => chatterPush(this.radio, ev, now, chatterOrderWho(C))); this.orderSeen = Object.assign({}, C.orders); // the answer is the voice of the pilot who was ordered (the leader's for All pilots)
       const out = typeof campSelList === 'function' ? campSelList(C).filter(e => e.kind === 'pilot' && e.unit).map(e => e.squad) : null; // the pilots with a ship out: the radio's turns skip the others
-      const spoken = typeof voiceSpeaking === 'function' && voiceSpeaking();
+      const spoken = (typeof voiceSpeaking === 'function' && voiceSpeaking()) || !!this.m1s; // (a radio scene of the new story is a voiced line to the wing's radio and the exchanges: src/m1scene.js)
       if (this.chx && typeof campXchatWatch === 'function') campXchatWatch(this.chx, C); // the moments the content card watches for (src/campxchathooks.js): a guard seen, the runner, a scout, a tower's lock, a near miss
       if (this.chx && typeof chatxTick === 'function') { const xv = chatxTick(this.chx, C, spoken || this.chatUntil > now); if (xv && typeof chatxVoiceWatch === 'function') chatxVoiceWatch(this.chx, xv); } // an exchange starts only when no voiced line and none of today's calls is up (src/campxchat.js: the budget)
       const line = chatterTick(this.radio, now, spoken || (this.chx && typeof chatxUp === 'function' && chatxUp(this.chx)), out); if (line) this.chatShow(line, now); // today's short calls never start while an exchange is up
@@ -578,7 +583,7 @@ class Campaign extends Phaser.Scene {
     if (this.mp) campMapPaint(this, time);
   }
   arrowKeep() { return CAMP.nav.arrow.keep; } // the places the edge arrow's label keeps out of: the table's (the target display's corner is one of them: its box, campTdispBox, is inside it)
-  hudHides() { return ['won', 'lost', 'debrief', 'refit', 'pick', 'end'].indexOf(this.mode) >= 0; } // the modes of a result card
+  hudHides() { return ['won', 'lost', 'debrief', 'refit', 'pick', 'end', 'bay'].indexOf(this.mode) >= 0 || !!(this.camp && this.camp.m1cine && this.camp.m1cine.on); } // the modes of a result card, and the story's cinematic (src/m1story.js, play lane only)
   hudShow(on) { // the HUD's texts: off behind a result card, back when it goes; the arrow's own label is set by paintHud, so it is only hidden here
     if (this.hudOn === on) return; this.hudOn = on;
     if (!on && this.hudG) this.hudG.clear();
@@ -657,6 +662,7 @@ class Campaign extends Phaser.Scene {
     cam.startFollow(sp, true, 0.12, 0.12);
   }
   ctlBanner(e) { // the stick changed hands: one line at the top for the toast's time (about 2.5 s), with the pilot's name; the N row 'ctlbanner' turns it off
+    if (this.mode === 'bay') { this.bayCtl = e; return; } // (the launch from the stern is on: the line comes up when the flight is his, src/rearbaydraw.js)
     if (typeof campFlag === 'function' && !campFlag('ctlbanner')) return;
     toast(this, uiText(campCockpitBannerKey(e), { name: e.name || '', s: e.s || 0 }), '#9fe9ff');
   }

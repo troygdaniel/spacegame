@@ -45,12 +45,12 @@ function campTgtScore(C, u, eye, flown) {
 function campTgtList(C) {
   if (!C || !C.carrier) return [];
   const eye = campEye(C), flown = typeof campCockpitFlown === 'function' && !!campCockpitFlown(C), sc = new Map();
-  return campAliens(C).filter(u => typeof campSeen !== 'function' || campSeen(C, u)).slice().sort((a, b) => { const sa = sc.has(a) ? sc.get(a) : (sc.set(a, campTgtScore(C, a, eye, flown)), sc.get(a)), sb = sc.has(b) ? sc.get(b) : (sc.set(b, campTgtScore(C, b, eye, flown)), sc.get(b)); return sa - sb || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
+  return campAliens(C).filter(u => !u.untargetable && (typeof campSeen !== 'function' || campSeen(C, u))).slice().sort((a, b) => { const sa = sc.has(a) ? sc.get(a) : (sc.set(a, campTgtScore(C, a, eye, flown)), sc.get(a)), sb = sc.has(b) ? sc.get(b) : (sc.set(b, campTgtScore(C, b, eye, flown)), sc.get(b)); return sa - sb || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
 }
 function campTgtNow(C) {
   if (!C || !C.tgt) return null;
   const u = C.by && C.by[C.tgt];
-  if (!u || u.hp <= 0 || u.team !== 'alien') { C.tgt = ''; return null; }
+  if (!u || u.hp <= 0 || u.team !== 'alien' || u.untargetable) { C.tgt = ''; return null; }
   return u;
 }
 function campTgtStep(C, dir) {

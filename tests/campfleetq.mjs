@@ -65,6 +65,9 @@ g.run('__tick(1500);');
 check('Hale flew home and docked: the stick is the cruiser\'s, his fighter is in the bay', J('C.fq.docked === true && C.cockpit === null && __f.docked === true'), J('[C.fq.docked, !!C.cockpit, __f.docked, campDist(__f, C.carrier)]'));
 g.run('C.carrier.hp = C.carrier.maxHp * 0.3; C.shield = 0; __tick(30 * 5);');
 check('docked, the cruiser\'s hull and shield refill by themselves', J('C.carrier.hp >= C.carrier.maxHp - 0.5 && C.shield >= campShieldMax(C) - 0.5'), J('[C.carrier.hp, C.carrier.maxHp, C.shield]'));
+// docked, the cruiser's guns fire by themselves, no key held (card space-game-cruiser-fires-docked; Troy, 7 Dec: "the cruiser should fire on its own when I am docked")
+g.run('__mk(true); CAMP.cockpit.turrets = "auto"; __tick(2); campFleetQDo(C, "dock", "key"); __tick(1500); window.__foe = campSpawn(C, "raider", C.carrier.x + 300, C.carrier.y + 100); __foe.hold = true; __foe.hp = __foe.maxHp = 1e9; __foe.vx = __foe.vy = 0; C.input.fire = false; __tick(90);');
+check('docked with no key held: the turrets fire at a raider in reach and hit it', J('C.fq.docked === true && C.cockpit === null && campFiring(C) === false && __foe.hp < __foe.maxHp'), J('[C.fq.docked, campFiring(C), __foe.hp, __foe.maxHp]'));
 g.run('campNavGo(C, campNavFind(C, "the objective").row, false); __tick(3);');
 check('docked, a spot picked on the map is flown in a burn', J('C.nav && C.nav.on && C.nav.fast === true && C.nav.burn > 1'), J('C.nav'));
 check('the cruiser\'s own autopilot steering is not taken for a key: Hale is still aboard while it burns', J('C.fq.docked === true'), J('[C.fq.docked, C.input]'));
@@ -108,6 +111,34 @@ check('90 s after Fly to the goal the cruiser is beside the moving freighter (a 
 check('and it did not spin: its nose is steady over the last 20 s (a turn of less than a third of a radian)', J('Math.abs(__rot0[__rot0.length - 1] - __rot0[__rot0.length - 20]) < 0.35'), J('__rot0.slice(-22)'));
 check('the file keeps the follow: campFleetQDrive is defined and the tick calls it', J('typeof campFleetQDrive') === 'function' && /campFleetQDrive\(C, dt\)/.test(src('src/campaign.js')));
 
+console.log('K. formations (card space-game-q-formations)');
+g.run('__mk(true); C.carrier.x = 0; C.carrier.y = 0; C.carrier.rot = 0; __f.x = -600; __f.y = 300; campFleetQPilots(C).forEach((u, i) => { u.x = -400 - i * 80; u.y = 200 + i * 90; u.vx = 0; u.vy = 0; }); campFleetQDo(C, "go", "key"); C.nav = null; C.carrier.vx = 0; C.carrier.vy = 0; __tick(30 * 14);');
+const fm = () => J('(() => { const c = C.carrier, f = __f, ps = campFleetQPilots(C).sort((a, b) => a.id < b.id ? -1 : 1), loc = u => { const dx = u.x - c.x, dy = u.y - c.y, h = c.rot || 0; return [Math.round(dx * Math.cos(h) + dy * Math.sin(h)), Math.round(-dx * Math.sin(h) + dy * Math.cos(h))]; }; const sl = campFleetQSlotAt(C, "hale", 0), p0 = campFleetQSlotAt(C, "pilot", 0), p1 = campFleetQSlotAt(C, "pilot", 1); return { hale: loc(f), hd: Math.round(campDist(f, sl)), hface: Math.abs(campAimWrap(sl.face - f.rot)).toFixed(2), n: ps.length, p: ps.map(loc), pd: ps.map((u, i) => Math.round(campDist(u, i ? p1 : p0))), slots: [sl, p0, p1].map(q => [Math.round(q.x - c.x), Math.round(q.y - c.y)]), spin: Math.abs(f.rot - (window.__r0 = window.__r0 || f.rot)) }; })()');
+const fgo = fm(); console.log('      go:', JSON.stringify(fgo));
+check('order 1: Hale settles in the point of the V (ahead of the cruiser, on its line), nose with it', fgo.hd < 45 && fgo.hale[0] > 150 && Math.abs(fgo.hale[1]) < 45 && +fgo.hface < 0.25, JSON.stringify(fgo));
+check('order 1: Noor and Pim hold the two back corners of the V, one each side, behind Hale', fgo.n === 2 && fgo.pd.every(d => d < 90) && fgo.p[0][0] < fgo.hale[0] && fgo.p[1][0] < fgo.hale[0] && fgo.p[0][1] * fgo.p[1][1] < 0, JSON.stringify(fgo));
+g.run('campFleetQDo(C, "with", "key"); C.cockpit.input.thrust = 0; __f.vx = 0; __f.vy = 0; __tick(30 * 12);');
+const fwi = J('(() => { const f = __f, h = f.rot, ps = campFleetQPilots(C).sort((a, b) => a.id < b.id ? -1 : 1); return ps.map(u => { const dx = u.x - f.x, dy = u.y - f.y; return [Math.round(dx * Math.cos(h) + dy * Math.sin(h)), Math.round(-dx * Math.sin(h) + dy * Math.cos(h))]; }); })()');
+console.log('      with me (behind, right of Hale):', JSON.stringify(fwi));
+check('order 2: both pilots tight behind Hale (never ahead of or on top of him), in an echelon on one side', fwi.length === 2 && fwi.every(p => p[0] < -40 && p[0] > -260) && fwi[0][0] > fwi[1][0] && fwi[0][1] * fwi[1][1] > 0 && Math.abs(fwi[0][1]) > 30, JSON.stringify(fwi));
+g.run('C.cockpit.input.thrust = 0; __a = campSpawn(C, "raider", C.carrier.x + 1200, C.carrier.y - 700); __a.hold = true; __a.hp = __a.maxHp = 1e9; __a.vx = __a.vy = 0; campFleetQDo(C, "defend", "key");');
+g.run('__tick(30 * 16);');
+const fde = J('(() => { const c = C.carrier, f = __f, th = Math.atan2(__a.y - c.y, __a.x - c.x), ang = u => Math.abs(campAimWrap(Math.atan2(u.y - c.y, u.x - c.x) - th)), ps = campFleetQPilots(C); return { hale: +ang(f).toFixed(2), halDist: Math.round(campDist(f, c)), ps: ps.map(u => +ang(u).toFixed(2)), pd: ps.map(u => Math.round(campDist(u, c))), nose: +Math.abs(campAimWrap(th - f.rot)).toFixed(2), stick: C.fq.home }; })()');
+console.log('      defend:', JSON.stringify(fde));
+check('order 3: Hale is on the side of the nearest threat, nose out, and the stick is his again', fde.hale < 0.3 && fde.nose < 0.35 && fde.stick === '', JSON.stringify(fde));
+check('order 3: the pilots are spread round the cruiser, each a third of the way round from Hale', fde.ps.length === 2 && fde.ps.every(a => a > 1.7 && a < 2.7) && fde.pd.every(d => d > 150 && d < 450), JSON.stringify(fde));
+console.log('L. rapid notes: C and X fly Hale alone to the picked target (or the cruiser) and holds close; the cruiser fires its own missiles');
+g.run('__mk(true); C.carrier.x = 0; C.carrier.y = 0; __f.x = 700; __f.y = 200; __tick(2); window.__ok = campFleetQHaleTo(C, "cruiser"); __tick(30 * 40);');
+check('C: Hale flies to the cruiser and holds close (not docked)', J('__ok === true && C.fq.docked === false && !!C.cockpit && campDist(__f, C.carrier) < 330'), J('[__ok, C.fq.docked, campDist(__f, C.carrier)]'));
+check('C: the pilots were not recalled (the cruiser and the wing keep their orders)', J('campFleetQPilots(C).every(u => !u.order || u.order.type !== "recall")'));
+g.run('__mk(true); C.carrier.x = 0; C.carrier.y = 0; __f.x = 100; __f.y = 100; window.__t = campSpawn(C, "raider", 2200, -900); __t.hold = true; __t.vmax = 0; __t.accel = 0; __t.hp = __t.maxHp = 1e9; __t.vx = __t.vy = 0; C.tgt = __t.id; __tick(2); window.__ok = campFleetQHaleTo(C, "target");');
+let near = 1e9; for (let i = 0; i < 100; i++) { near = Math.min(near, J('campDist(__f, __t)')); if (process.env.DBGK && i % 4 === 0) console.log('DBG', JSON.stringify(J(`[Math.round(campDist(__f, __t)), Math.round(Math.hypot(__f.vx, __f.vy)), +C.cockpit.input.turn.toFixed(2), C.cockpit.input.thrust, C.cockpit.input.brake, C.cockpit.input.boost, +__f.rot.toFixed(2), +Math.atan2(__t.y - __f.y, __t.x - __f.x).toFixed(2)]`))); g.run('__t.vx = 0; __t.vy = 0; __tick(15);'); } // (the target is held still: a raider on its own wanders off faster than he flies)
+check('X with a target picked: Hale flies 2 km to it, gets close and stays with it', near < 330 && J('campDist(__f, __t) < 450 && C.fq.docked === false && C.fq.home === "near"'), near + ' / ' + J('[campDist(__f, __t), C.fq.home]'));
+check('C and X are wired: the panel key code runs them', /code === 'KeyC' \|\| code === 'KeyX'\) && typeof campFleetQHaleTo/.test(src('src/camppanel.js')));
+g.run('__mk(true); C.carrier.x = 0; C.carrier.y = 0; C.missiles = 3; C.nextRocket = 0; __tick(2); window.__g = campSpawn(C, "gunship", C.carrier.x + 500, C.carrier.y + 100); __g.hold = true; __g.hp = __g.maxHp = 1e9; __g.vx = __g.vy = 0; __tick(60);');
+check('the cruiser fires a missile by itself at a gunship in reach (Hale flown, no key)', J('C.missiles < 3 && C.rockets.length + 0 >= 0 && !!C.cockpit && C.orders.missiles >= 1'), J('[C.missiles, C.rockets.length, !!C.cockpit]'));
+g.run('__mk(true); C.carrier.x = 0; C.carrier.y = 0; C.missiles = 3; C.nextRocket = 0; __tick(2); window.__r = campSpawn(C, "raider", C.carrier.x + 300, C.carrier.y); __r.hold = true; __r.hp = __r.maxHp = 1e9; __r.vx = __r.vy = 0; __tick(60);');
+check('a plain raider is not worth a missile', J('C.missiles === 3'), J('C.missiles'));
 console.log('H. the wording and the wiring');
 check('the file is loaded by index.html after the panel', /camppanel\.js"><\/script>\s*<script src="src\/campfleetq\.js">/.test(src('index.html')));
 check('the tick calls Before and Step; the panel runs a row with fq', /campFleetQBefore\(C, dt\)/.test(src('src/campaign.js')) && /campFleetQStep\(C, dt\)/.test(src('src/campaign.js')) && /row\.fq\) return campFleetQDo/.test(src('src/camppanel.js')));

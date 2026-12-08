@@ -27,7 +27,7 @@ g.run(`__mk(1, 0); window.__a = __foe(300, 0); C.lab = true; __tick(2);`);
 check('the charge starts full (24)', ch() === 24, ch());
 zkey(true); g.run('__tick(3);'); zkey(false); g.run('__tick(3);');
 check('a TAP of Z fires one homing pulse at the target near the nose and costs one charge', pulses() === 1 && ch() === 23, pulses() + ' pulses, ' + ch());
-g.run(`__mk(1, 0); C.lab = true; window.__a = __foe(300, 0); window.__b = __foe(400, 60); window.__c = __foe(500, -80); __tick(2);`);
+g.run(`__mk(1, 0); C.lab = true; C.ore = 1000; window.__a = __foe(300, 0); window.__b = __foe(400, 60); window.__c = __foe(500, -80); __tick(2);`);
 zkey(true); g.run('__tick(45);');
 check('HOLDING Z fires nothing and locks the three ships near the nose', own() === 0 && J('C.cockpit.lock.list.length') === 3, own() + ' bolts, ' + J('C.cockpit.lock.list.length') + ' locks');
 zkey(false); g.run('__tick(12);');
@@ -40,7 +40,7 @@ zkey(true); g.run('__tick(3);'); zkey(false); g.run('__tick(3);');
 check('a heavy target (gunship) costs 4 charge and the pulse hits 4 times as hard', ch() === 20 && J('C.bullets.find(b => b.pulse).dmg') === J('CAMP.fighter.damage * CAMP.cockpit.damageK * CAMP.cockpit.zvDmg * CAMP.cockpit.zvHeavyDmg * (__f.str || 1)'), ch() + ' ' + J('C.bullets.find(b => b.pulse).dmg'));
 g.run(`C.cockpit.lock.ch = 0; C.bullets.length = 0;`); zkey(true); g.run('__tick(3);'); zkey(false); g.run('__tick(3);');
 check('with no charge nothing is fired', pulses() === 0 && J('C.events.some(e => e.type === "zvdry")'));
-g.run('__tick(50);');
+g.run('C.ore = 1000; __tick(50);');   // (the trickle now costs ore, note 9)
 check('the charge trickles back (1 per 1.5 s: about 1 in 50 ticks)', ch() >= 1 && ch() <= 2, ch());
 g.run(`campMissileFillNow(C);`);
 check('the cruiser mending him fills it at once', ch() === 24, ch());

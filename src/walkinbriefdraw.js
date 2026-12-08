@@ -33,7 +33,7 @@ function walkinBriefOpen(s, level, i, onDone) {
 }
 const walkinBriefIsOpen = s => !!(s && s.wbm && !s.wbm.over);
 function walkinBriefClose(s) {
-  const w = s && s.wbm; if (!w) return; w.over = true; w.objs.forEach(o => { try { o.destroy(); } catch (e) { /* already gone */ } }); s.wbm = null;
+  const w = s && s.wbm; if (!w) return; if (typeof m1briefStop === 'function') m1briefStop(s); w.over = true; w.objs.forEach(o => { try { o.destroy(); } catch (e) { /* already gone */ } }); s.wbm = null;
 }
 function walkinBriefFinish(s, how) { const w = s.wbm, cb = w && w.onDone; walkinBriefClose(s); if (typeof cb === 'function') cb(how); }
 function walkinBriefKeyDown(s, code) {
@@ -51,7 +51,7 @@ function walkinBriefUpdate(s, time, dt) {
   const L = WALKINBRIEFLOOK, K = WALKINBRIEF, F = K.frame, plan = w.plan, st = w.st; w.clock += Math.max(0, dt || 0);
   walkinBriefTick(plan, st, dt);
   const n = walkinBriefNow(plan, st), v = n.view, g = w.g, ui = w.ui, pt = (x, y) => ({ x: F.x + F.w / 2 + (x - v.cx) * v.s, y: F.y + F.h / 2 + (y - v.cy) * v.s });
-  if (w.lastBeat !== st.i) { w.lastBeat = st.i; if (typeof beep === 'function') beep(480 + 70 * st.i, 0.05, 'sine', 0.025, 0); w.who.setText(uiText('walkin.brief.who').toUpperCase()); }
+  if (w.lastBeat !== st.i) { w.lastBeat = st.i; if (typeof beep === 'function') beep(480 + 70 * st.i, 0.05, 'sine', 0.025, 0); w.who.setText((String(n.beat.who || uiText('walkin.brief.who')).toUpperCase() + (n.beat.note ? '   (' + n.beat.note + ')' : ''))).setColor(n.beat.color || '#e9b872'); if (typeof m1briefBeat === 'function') m1briefBeat(s, w, n.beat); }
   g.clear(); ui.clear();
   g.fillStyle(L.bg, 1).fillRect(0, 0, 1280, 720);
   g.fillStyle(L.panel, 1).fillRect(F.x, F.y, F.w, F.h);

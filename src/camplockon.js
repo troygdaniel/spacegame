@@ -14,11 +14,13 @@
 //   campLockSlowK(C)                 the time scale for the scene's step (1, or lockSlow in a chain's beat)
 //   campLockSync(scene)              the scene half: lock brackets, the sweep wedge, a one-line How to play at the bottom right
 const campLockNum = (k, d) => { const K = typeof CAMP === 'object' && CAMP && CAMP.cockpit; const v = K ? Number(K[k]) : NaN; return v >= 0 ? v : d; };
-const campZvOn = C => !!(C && C.cockpit && campLockNum('zvolley', 0) >= 1 && (C.lab || campLockNum('zvShip', 0) >= 1 || (typeof location === 'object' && location && /[?&](lab|preview)=1/.test(String(location.search || '')))));  // (the lab, or a lane address with lab=1 or preview=1; the shipped game, zvShip 0, keeps Z as the missile until Troy says yes)
+const campZvOn = C => !!(C && C.cockpit && campLockNum('zvolley', 0) >= 1 && !(C.level === 1 && typeof m1storyOn === 'function' && m1storyOn() && campLockNum('zvM1', 0) < 1) && (C.lab || campLockNum('zvShip', 0) >= 1 || (typeof location === 'object' && location && (/[?&](lab|preview)=1/.test(String(location.search || '')) || (typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && !!CAMP.flags.laneall)))));  // (the lab, or a lane address with lab=1 or preview=1; the shipped game, zvShip 0, keeps Z as the missile until Troy says yes)
 const campLockOn = C => !!(C && C.cockpit && (campLockNum('lockMode', 0) >= 1 || campZvOn(C)));
 const campZvHeavy = u => !!u && typeof campBig === 'function' && campBig(u);
 function campLockState(C) { const S = C.cockpit; return S.lock || (S.lock = { list: [], held: 0, next: 0, prev: false, queue: [], vol: null, coolUntil: 0, ch: campLockNum('zvCap', 24), trickle: 0 }); }
-function campZvRefill(C) { const S = C && C.cockpit; if (S && S.lock) S.lock.ch = campLockNum('zvCap', 24); else if (S) campLockState(C); } // the cruiser mended him whole: the charge is full at once
+// a charge costs ORE (note 9, Troy via ORCH: recharging pulses is not free, by the trickle or at the dock): CAMP.cockpit.zvOre ore a pulse (the tuning panel's row; 0 = free as before). campZvPay takes it from the cruiser's ore (C.ore) or says no (L.noOre: the line shows NO ORE)
+function campZvPay(C, L) { const price = campLockNum('zvOre', 0); if (!(price > 0)) { L.noOre = false; return true; } if ((C.ore || 0) + 1e-9 < price) { L.noOre = true; return false; } C.ore -= price; L.noOre = false; return true; }
+function campZvRefill(C) { const S = C && C.cockpit; if (!S) return; if (!S.lock) { campLockState(C); return; } const L = S.lock, cap = campLockNum('zvCap', 24); while (L.ch < cap - 1e-9) { if (!campZvPay(C, L)) break; L.ch = Math.min(cap, Math.floor(L.ch) + 1); } if (L.ch >= cap) L.noOre = false; } // the cruiser mended him whole: the charge is full at once
 function campLockPick(C, u, L, cone, range) { // the unlocked hostile nearest the nose within the cone and range, or null
   let best = null, bo = 1e9; const have = {}; L.list.forEach(x => { have[x.u.id] = 1; });
   C.ships.forEach(e => {
@@ -34,7 +36,7 @@ function campLockTick(C, u, inp, dt) {
   const zv = campZvOn(C), L = campLockState(C), K = CAMP.cockpit, F = CAMP.fighter, now = C.t;
   const cone = campLockNum('lockCone', 40) * Math.PI / 180, range = campLockNum('lockRange', 900), max = Math.max(1, Math.round(campLockNum('lockMax', 6))), every = Math.max(0.04, campLockNum('lockTime', 0.2));
   const cap = campLockNum('zvCap', 24), heavy = Math.max(1, campLockNum('zvHeavyCost', 4)), cost = e => (zv && campZvHeavy(e) ? heavy : 1);
-  if (zv) { L.trickle += dt; const per = Math.max(0.2, campLockNum('zvTrickle', 1.5)); while (L.trickle >= per) { L.trickle -= per; L.ch = Math.min(cap, L.ch + 1); } if (L.ch > cap) L.ch = cap; } // the charge comes back slowly while he flies
+  if (zv) { L.trickle += dt; const per = Math.max(0.2, campLockNum('zvTrickle', 1.5)); while (L.trickle >= per) { if (L.ch >= cap) { L.trickle -= per; continue; } if (!campZvPay(C, L)) { L.trickle = per; break; } L.trickle -= per; L.ch = Math.min(cap, L.ch + 1); } if (L.ch > cap) L.ch = cap; if (L.ch >= cap) L.noOre = false; } // the charge comes back slowly while he flies
   const cool = !zv && now < L.coolUntil, key = zv ? !!inp.zv : !!inp.fire;
   // the queued volley: one pulse due every lockGap; a pulse is paid for when it leaves (the charge may run dry in a volley: the rest wait)
   while (L.queue.length && L.queue[0].at <= now) {
@@ -128,12 +130,12 @@ function campZvHudLine(C) {
   if (!C || !C.cockpit || typeof campZvOn !== 'function' || !campZvOn(C)) return '';
   const L = C.cockpit.lock; if (!L) return '';
   const cap = campLockNum('zvCap', 10), per = Math.max(0.2, campLockNum('zvTrickle', 4)), ch = Math.floor(L.ch);
-  return 'PULSES  ' + ch + '/' + cap + (ch < cap ? '   ' + Math.max(1, Math.ceil(per - (L.trickle || 0))) + ' s' : '');
+  return 'PULSES  ' + ch + '/' + cap + (ch < cap ? (L.noOre ? '   NO ORE' : '   ' + Math.max(1, Math.ceil(per - (L.trickle || 0))) + ' s') : '');
 }
 
 // the PAGE HUD's stock panel (src/camppagehud.js; the page HUD is what a player sees, the canvas line above is hidden then; Troy, 6 Dec 2026: "the fighter HUD still says MISSILES"): the same charge as pips, null when the Z volley is not on or no fighter is flown (the missiles stay)
 function campZvStock(C) {
   if (!C || !C.cockpit || typeof campZvOn !== 'function' || !campZvOn(C) || !C.cockpit.lock) return null;
   const L = C.cockpit.lock, cap = Math.round(campLockNum('zvCap', 10)), per = Math.max(0.2, campLockNum('zvTrickle', 4)), n = Math.max(0, Math.min(cap, Math.floor(L.ch)));
-  return { n, cap, building: n < cap, progress: n < cap ? Math.max(0, Math.min(1, (L.trickle || 0) / per)) : 0 };
+  return { n, cap, building: n < cap && !L.noOre, noOre: !!L.noOre && n < cap, progress: n < cap && !L.noOre ? Math.max(0, Math.min(1, (L.trickle || 0) / per)) : 0 };
 }
