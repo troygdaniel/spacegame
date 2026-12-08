@@ -105,6 +105,8 @@ function rbayDraw(scene, B, f) { // the hangar under the fighters: floor, pads, 
     const fadeIn = rbSmooth(1.4, 2.6, t) * (1 - rbSmooth(8.0, 9.0, t));
     line(G.from, -0.085, G.from - G.n * G.gap, -0.085, 0.003, K.rim, 0.3 * fadeIn); line(G.from, 0.085, G.from - G.n * G.gap, 0.085, 0.003, K.rim, 0.3 * fadeIn);
     for (let i = 0; i < G.n; i++) { const x = G.from - i * G.gap, pulse = Math.max(0, 1 - Math.abs(i / G.n - (1 - ph)) * 3.2); dot(x, -0.085, 0.012, K.ok, (0.3 + 0.7 * pulse) * fadeIn); dot(x, 0.085, 0.012, K.ok, (0.3 + 0.7 * pulse) * fadeIn); dot(x, 0, 0.008, K.ring, (0.2 + 0.8 * pulse) * fadeIn); } }
+  const pt = f.te != null ? f.te : t;                                                                                         // the small thruster puffs of each ship (src/rearbay.js rbPuffs): gathering, braking, turning, touching down; steering puffs in the lights' colour
+  (f.units || []).forEach(u => rbPuffs(u, pt).forEach(q => { if (q.a > 0.01) dot(q.x, q.y, q.r, q.rcs ? K.rim : K.ring, Math.min(0.8, q.a)); }));
 }
 function rbayEnd(scene) {
   const B = scene && scene.bay; if (!B) return;

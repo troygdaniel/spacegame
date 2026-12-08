@@ -12,6 +12,8 @@
 //   rbDock(t, starts, o)          the docking at t seconds from where the pilots are now (starts: [{ slot, x, y, rot, vx, vy }] in L and L a second, the cruiser's frame, her nose +x): the same shape of frame
 //   rbCamBlend(a, b, w)           a camera between two (the flight's own and the scene's)
 const REARBAY = {
+  drift: { x: 0.02, y: 0.018, th: 0.045, rise: [2.0, 3.0] },   // THE LIFE OF A HAND ON THE STICK (card space-game-slip-transit-soft-dock; Troy, 8 Dec 2026: "the motion is stick-like"): a ship wanders a little off its path and its heading as it flies (L, rad), each its own way (no two share a phase); it is none on the pad, rises once the clamps are let go, and is none again where the path ends, so every end point is still exact
+  puff: { life: 0.55, n: 3, cycle: 2.2, rate: 7, tail: 0.045, nose: 0.045, spread: 0.3, r0: 0.007, r1: 0.022, a: 0.5, accFull: 1.2, min: 0.12, yaw: 0.3, touch: 0.7 },   // the small thruster puffs: how long one lives (s of the plan), how many trail a ship, how often they come (a gust every so often, not a steady line), where they leave, how big they grow and how bright (L; an alpha), the push that makes them full, the least push or turn that makes any, how long a touchdown's last
   zoom: { near: 6.0, wide: 1.5 },              // the camera's zoom close on the stern, and the one behind her when docking (the flight's own is 0.8 to 1)
   focus: { stern: [-0.3, 0], bay: [-0.12, 0], group: [-0.55, -0.1] }, // where the camera looks, in L from her middle
   launch: {
@@ -21,14 +23,15 @@ const REARBAY = {
     turn: [1.15, 2.3],                         // the three turn about on their pads, nose to the door
     clamp: [2.0, 2.45],                        // the clamps let go
     go: 2.6,                                   // s: the first leaves (each lane has its own wait on top: lanes[].wait)
-    accel: 1.4,                                // s: a ship gathers to its speed (a smooth push, the speed's own ease)
+    accel: 1.4,                                // s: a ship gathers to its speed (a smooth push, the speed's own ease); a lane may have its own (lanes[].accel): the three do not push alike
+    settle: 1.5, exit: 0.4,                    // the SOFT SETTLE (card space-game-slip-transit-soft-dock): in the last `settle` seconds each ship eases down to `exit` of its speed (it was held to the end and the flight took it at the full, like a stick let go)
     shut: [6.5, 7.7],                          // the top comes back (every ship is out by then)
     close: [6.8, 7.7],                         // and the door
     hold: 3.4,                                 // s: the camera stays close until this, then eases out
     lit: [0.8, 6.2],                           // the bay's lights (rise, fall)
     // the three lanes (slot 0 is the flown fighter: the rear berth, first out). A ship runs aft down her middle (b to xb), breaks away round half a circle of radius r (side -1 her left, +1 her right) and runs forward
     // along its lane (y = side * 2r) to xf. Units L. wait: s after the first. alt: the ship climbs out of the bay as it passes her stern (x from altFrom to altTo, all astern of her middle)
-    lanes: [{ b: -0.19, side: -1, r: 1.05, xb: -2.3, xf: 1.0, wait: 0.0 }, { b: -0.04, side: 1, r: 0.85, xb: -1.8, xf: 0.7, wait: 0.85 }, { b: 0.11, side: 1, r: 0.45, xb: -1.2, xf: 0.6, wait: 1.7 }],   // (the first out has the longest lane and so the highest speed: it only gets farther ahead of the ones behind it)
+    lanes: [{ b: -0.19, side: -1, r: 1.05, xb: -2.3, xf: 1.0, wait: 0.0, accel: 1.4 }, { b: -0.04, side: 1, r: 0.85, xb: -1.8, xf: 0.7, wait: 0.85, accel: 1.75 }, { b: 0.11, side: 1, r: 0.45, xb: -1.2, xf: 0.6, wait: 1.7, accel: 1.15 }],   // (the first out has the longest lane and so the highest speed: it only gets farther ahead of the ones behind it)
     stern: -0.5, altFrom: -0.45, altTo: -1.7,
     lines: [{ at: 0.7, key: 'walkin.launch.l1' }]
   },
@@ -62,12 +65,16 @@ function rbPlan(form, starts) {
   if (form === 'dock') return { total: starts ? rbDockPlan(starts).total : REARBAY.dock.total, k: 1 };
   const k = form === 'short' ? REARBAY.short.k : 1; return { total: REARBAY.launch.total * k, k };
 }
-// how far a ship has gone at tau seconds after it began to move: the speed rises smoothly to V over `acc` seconds, then holds; V is chosen so that len has been gone exactly at `run` seconds (so every lane ends on its end point at the end of the clock)
-function rbRun(tau, acc, run, len) {
-  const V = len / Math.max(0.1, run - acc / 2);
+// how far a ship has gone at tau seconds after it began to move: the speed rises smoothly to V over `acc` seconds, holds, and (when `settle` > 0) eases down over the last `settle` seconds to `exit` of V; V is chosen so that len has been gone exactly at `run` seconds (so every lane ends on its end point at the end of the clock). settle 0: the old run
+function rbRun(tau, acc, run, len, settle, exit) {
+  const se = settle > 0 ? Math.min(settle, Math.max(0, run - acc)) : 0, ex = exit >= 0 && exit <= 1 ? exit : 1, d0 = run - se;
+  const up = u => acc * (u * u * u - u * u * u * u / 2);                                               // (the integral of the smoothstep over the gathering, in units of V)
+  const down = u => se * (u - (1 - ex) * (u * u * u - u * u * u * u / 2));                              // (the integral of the speed's fall over the settle, in units of V)
+  const total = acc / 2 + (d0 - acc) + (se > 0 ? down(1) : 0), V = len / Math.max(0.1, total);
   if (tau <= 0) return { s: 0, v: 0, V };
-  if (tau < acc) { const u = tau / acc; return { s: V * acc * (u * u * u - u * u * u * u / 2), v: V * u * u * (3 - 2 * u), V }; }
-  return { s: V * (tau - acc / 2), v: V, V };
+  if (tau < acc) { const u = tau / acc; return { s: V * up(u), v: V * u * u * (3 - 2 * u), V }; }
+  if (tau <= d0 || se <= 0) return { s: V * (acc / 2 + (tau - acc)), v: V, V };
+  const u = rbClamp((tau - d0) / se, 0, 1); return { s: V * (acc / 2 + (d0 - acc) + down(u)), v: V * (1 - (1 - ex) * u * u * (3 - 2 * u)), V };
 }
 // where a lane's ship is after it has gone s (L): the run aft, the half circle, the run forward; x, y in L, th the heading (rad, her nose is 0)
 function rbLane(ln, s) {
@@ -77,18 +84,40 @@ function rbLane(ln, s) {
   return { x: ln.xb + Math.min(s - d1 - arc, d3), y: ln.side * 2 * ln.r, th: 0 };
 }
 const rbLaneLen = ln => (ln.b - ln.xb) + Math.PI * ln.r + (ln.xf - ln.xb);
+// a little life on the path: a ship wanders off its line and its heading by a few hundredths of a ship's length and a few degrees, each ship its own way; `env` (0 to 1) is how much of it there is now
+function rbDrift(slot, t, env) {
+  const D = REARBAY.drift, p = slot * 2.1 + 0.6, e = env > 0 ? env : 0;
+  return { x: e * D.x * (Math.sin(t * 1.7 + p) + 0.5 * Math.sin(t * 3.1 + p * 1.7)) / 1.5, y: e * D.y * (Math.sin(t * 1.3 + p * 1.3) + 0.5 * Math.sin(t * 2.6 + p)) / 1.5, th: e * D.th * Math.sin(t * 2.2 + p * 0.9) };
+}
+// the small thruster puffs of one ship at plan time t, in L, her frame: u = { x, y, rot, v, acc, yaw, slot, touch? }. A ship that gathers speed trails puffs from its tail, one that brakes puffs from its nose, one that turns puffs from the nose and tail on the outside of the turn, and one that has touched down a ring of small ones;
+// they come in gusts (not a steady line) and grow and fade. PURE and without a random number: the same puffs every time. Each is { x, y, r, a, rcs } (rcs: a small steering puff, drawn in the lights' colour)
+function rbPuffs(u, t) {
+  const P = REARBAY.puff, out = [], c = Math.cos(u.rot), s = Math.sin(u.rot), gust = Math.floor(t * P.rate + u.slot * 1.7) % 3 === 2 ? 0.3 : 1, push = rbClamp((u.acc || 0) / P.accFull, -1, 1), yaw = u.yaw || 0;
+  const ph = i => ((t * P.cycle + i / P.n + u.slot * 0.31) % 1 + 1) % 1;
+  for (let i = 0; i < P.n; i++) {
+    const f = ph(i), age = f * P.life, r = P.r0 + P.r1 * f, wob = 0.01 * Math.sin(i * 5.3 + u.slot * 2.9);
+    if (push > P.min) out.push({ x: u.x - c * (P.tail + Math.max(0, u.v) * age + P.spread * age) - s * wob, y: u.y - s * (P.tail + Math.max(0, u.v) * age + P.spread * age) + c * wob, r, a: push * P.a * (1 - f) * gust, rcs: false });
+    else if (push < -P.min) out.push({ x: u.x + c * (P.nose + P.spread * age) - s * wob, y: u.y + s * (P.nose + P.spread * age) + c * wob, r, a: -push * P.a * (1 - f) * gust, rcs: false });
+    if (Math.abs(yaw) > P.yaw && i < 2) { const sg = yaw > 0 ? 1 : -1, k = rbClamp((Math.abs(yaw) - P.yaw) / 0.6, 0, 1), side = 0.022 + 0.1 * age; // (the nose thruster pushes it round and the tail's holds it: one on each side)
+      out.push({ x: u.x + c * P.nose + s * sg * side, y: u.y + s * P.nose - c * sg * side, r: r * 0.7, a: k * P.a * 0.8 * (1 - f) * gust, rcs: true });
+      out.push({ x: u.x - c * P.tail - s * sg * side, y: u.y - s * P.tail + c * sg * side, r: r * 0.7, a: k * P.a * 0.8 * (1 - f) * gust, rcs: true }); }
+  }
+  if (u.touch >= 0 && u.touch < P.touch) { const f = u.touch / P.touch; for (let j = 0; j < 4; j++) { const a = j * Math.PI / 2 + Math.PI / 4 + u.rot; out.push({ x: u.x + Math.cos(a) * (0.03 + 0.09 * f), y: u.y + Math.sin(a) * (0.03 + 0.09 * f), r: P.r0 + P.r1 * f * 0.8, a: P.a * 0.8 * (1 - f) * (1 - f), rcs: true }); } }
+  return out;
+}
 function rbLaunch(t, form, o) {
   const K = REARBAY, A = K.launch, pl = rbPlan(form), k = pl.k, te = rbClamp(t, 0, pl.total) / k, T = A.total, Z = o && o.zEnd > 0 ? o.zEnd : 0.8;
   const lines = form === 'short' ? K.short.lines : A.lines;
   const open = rbSS(A.open[0], A.open[1], te) * (1 - rbSS(A.shut[0], A.shut[1], te)), door = rbSS(A.door[0], A.door[1], te) * (1 - rbSS(A.close[0], A.close[1], te));
-  const units = A.lanes.map((ln, slot) => {
-    const t0 = A.go + ln.wait, len = rbLaneLen(ln), r = rbRun(te - t0, A.accel, T - t0, len), q = rbLane(ln, r.s), moved = te >= t0;
-    const turn = rbSS(A.turn[0], A.turn[1], te + slot * 0.08);
-    const rot = moved ? q.th : Math.PI * turn;                                    // on its pad it turns about (nose to the door), then it flies its path's own heading
-    const alt = moved ? rbSS(ln.b - A.altFrom, ln.b - A.altTo, r.s) : 0;                                    // (by the way gone, not by where it is: it stays up when it comes forward again)
+  const unit = (tt, slot) => {
+    const ln = A.lanes[slot], t0 = A.go + ln.wait, len = rbLaneLen(ln), r = rbRun(tt - t0, ln.accel || A.accel, T - t0, len, A.settle, A.exit), q = rbLane(ln, r.s), moved = tt >= t0;
+    const turn = rbSS(A.turn[0], A.turn[1], tt + slot * 0.08), env = rbSS(A.clamp[1], A.clamp[1] + 0.8, tt) * (moved ? 1 - rbSS(T - 1.8, T - 0.1, tt) : 0.5) * (1 - rbSS(T - 1.8, T - 0.1, tt)), d = rbDrift(slot, tt, env);
+    const rot = (moved ? q.th : Math.PI * turn) + d.th;                                  // on its pad it turns about (nose to the door), then it flies its path's own heading (and wanders a few degrees off it)
+    const alt = moved ? rbSS(ln.b - A.altFrom, ln.b - A.altTo, r.s) : 0;                 // (by the way gone, not by where it is: it stays up when it comes forward again)
     const pos = moved ? q : { x: ln.b, y: 0 };
-    return { slot, x: pos.x, y: pos.y, rot, alt, v: r.v / k, sit: !moved, clamp: 1 - rbSS(A.clamp[0], A.clamp[1], te) };
-  });
+    return { slot, x: pos.x + d.x, y: pos.y + d.y, rot, alt, v: r.v, sit: !moved, clamp: 1 - rbSS(A.clamp[0], A.clamp[1], tt) };
+  };
+  const units = A.lanes.map((ln, slot) => { const u = unit(te, slot), p = unit(Math.max(0, te - 0.06), slot); u.acc = (u.v - p.v) / 0.06; u.yaw = rbWrap(u.rot - p.rot) / 0.06; u.v = u.v / k; u.touch = -1; return u; });
   const out = rbSS(A.hold, T - 0.4, te), g = A.lanes.length;
   const gx = units.reduce((s, u) => s + u.x, 0) / g, gy = units.reduce((s, u) => s + u.y, 0) / g;
   const w = rbSS(A.go + 0.8, A.go + 3.6, te);                                      // the camera follows the three once they are out
@@ -134,20 +163,24 @@ function rbDockPlan(starts) { // who lands where and when: { total, shift, arr, 
 }
 function rbDock(t, starts, o) {
   const K = REARBAY, D = K.dock, Z = o && o.zEnd > 0 ? o.zEnd : 0.8, plan = rbDockPlan(starts), T = plan.total, tt = rbClamp(t, 0, T), u = tt < D.drop[1] ? tt : Math.max(D.drop[1], tt - plan.shift); // u: the environment's clock; it waits at the end of the camera's drop while a far pilot flies in
-  const units = (starts || []).map(st => {
+  const unit = (st, tt) => {
     const slot = st.slot, P = plan.path[slot], arr = plan.arr[slot], t2 = plan.t1[slot], pad = plan.pad[slot], xs = plan.stage[slot], g = arr - t2;
-    let x, y, rot, v, alt;
+    let x, y, rot, v, alt, env;
     if (tt < t2) {                                                                  // from where it is to the stage point: a smooth path, its speed eased from where it is to the approach speed at the end
       const m0 = rbClamp(plan.v0[slot] * t2 / Math.max(P.len, 1e-6), 0, 2.8), m1 = rbClamp(plan.v2[slot] * t2 / Math.max(P.len, 1e-6), 0, 2.8), e = rbClamp(tt / t2, 0, 1);
       const E = m0 * (e ** 3 - 2 * e ** 2 + e) + (-2 * e ** 3 + 3 * e ** 2) + m1 * (e ** 3 - e ** 2), dE = (m0 * (3 * e ** 2 - 4 * e + 1) + (-6 * e ** 2 + 6 * e) + m1 * (3 * e ** 2 - 2 * e)) / t2;
       const q = rbDubinsAt(P, P.len * E); x = q.x; y = q.y; rot = q.th; v = Math.max(0, P.len * dE); alt = 1;
-    } else {                                                                        // the run in along her middle: the speed falls to rest on the pad
+      env = tt < 0.6 ? 0 : Math.pow(Math.sin(Math.PI * e), 2) * 0.8;               // (a hand's own wander on the way: none at the stage point, where the run in begins)
+    } else {                                                                        // the run in along her middle: the speed falls to rest on the pad, and its fall itself eases to nothing at the touchdown (a quartic: no stop, a settle)
       const w = rbClamp((tt - t2) / g, 0, 1), dist = pad - xs;
-      x = xs + dist * (1 - (1 - w) * (1 - w)); y = 0; v = (2 * dist / g) * (1 - w); rot = 0;
+      x = xs + dist * (2 * w - 2 * w * w * w + w * w * w * w); y = 0; v = (dist / g) * 2 * (1 - w) * (1 - w) * (1 + 2 * w); rot = 0;
       alt = 1 - rbSS(-0.95, -0.42, x);                                              // it comes down as it goes in through her stern
+      env = Math.pow(Math.sin(Math.PI * w), 2);                                      // (a few small corrections on the way in, none at the stage point nor at the pad)
     }
-    return { slot, x, y, rot, alt, v, sit: tt >= arr, clamp: rbSS(arr + D.touch[0], arr + D.touch[0] + D.touch[1], tt), arr };
-  });
+    const d = rbDrift(slot, tt, env); x += d.x; y += d.y; rot += d.th;
+    return { slot, x, y, rot, alt, v, sit: tt >= arr, clamp: rbSS(arr + D.touch[0], arr + D.touch[0] + D.touch[1], tt), arr, touch: tt >= arr && tt < arr + K.puff.touch ? tt - arr : -1 };
+  };
+  const units = (starts || []).map(st => { const q = unit(st, tt), p = unit(st, Math.max(0, tt - 0.06)); q.acc = (q.v - p.v) / 0.06; q.yaw = rbWrap(q.rot - p.rot) / 0.06; return q; });
   const open = rbSS(D.open[0], D.open[1], u) * (1 - rbSS(D.shut[0], D.shut[1], u)), door = rbSS(D.door[0], D.door[1], u) * (1 - rbSS(D.close[0], D.close[1], u));
   const lit = rbSS(D.lit[0], D.lit[0] + 1.2, u) * (1 - 0.7 * rbSS(D.lit[1] - 1, D.lit[1], u));
   const drop = rbSS(D.drop[0], D.drop[1], tt), zoomIn = rbSS(D.open[0] - 0.8, D.open[0] + 2.4, u) * (1 - 0.45 * rbSS(D.shut[0] - 0.4, D.shut[0] + 2.0, u));

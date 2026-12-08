@@ -3,17 +3,25 @@
 // the cinematic's own keys). An act is a list of lines as DATA (who, text, gap, shot, do, fx: the same as every scene) and what the battle does while it is spoken:
 //   cost       (about a minute into the fight, when the radio scenes of the fight are done) a torpedo comes at the transport from out of reach; Blake leaves his post and puts himself in its path; he dies. The torpedo is held off until his last
 //              line so that the blast comes with the silence. The fire is held on all sides for the length of it (a ceasefire), as in the hail.
-//   jump       the slip drive: the count, the streaks and the flash; in the flash the mercenaries are gone ("they did not follow")
+//   jump       the slip drive is a FAST TRIP, not a jump (card space-game-slip-transit-soft-dock; Troy, 8 Dec 2026): the count, the engines spool, the cruiser, the transport and the wing gather speed hard along the road to Ceres, the stars streak and the belt rushes by, the
+//              mercenaries fall behind and are gone ("they did not follow"), and the whole party slows and stops short of Ceres; the President's call and the ship's scene play on the way in and on arrival
 //   president  the radio: a voice no one expected; a long silence; the crew       ship   Vance's ship is Hale's       wreck   the last word, over a still of what Arjun scanned: no cockpit, no seat, no air
 // After the last act the bars lift, the stick comes back, and the mission is won the way a delivery is (the transport is delivered): the won card, the debrief, and the chain to Mission 1.2.
 //   m1actsStep(C, dt)   each tick the fight is on (from m1storyStep)      m1actBegin(C, id)   an act starts      m1actDo(C, line)   a line's order (do) and effect (fx)      m1actBlock(C)   where Blake stands      m1actFinish(C)   the end
 const M1ACTS = {
   costAt: 55,                                                                   // seconds into the fight (the mission's clock) when the torpedo comes, once the fight's own scenes have been said
   torp: { dist: 3000, side: 0.9, hold: 780, block: 240, life: 40000, force: 7 }, // where it comes from (px from the transport, radians off her heading), how far from Blake it is held until his last line, how far in front of her he stands, its fuel (ms), and how many seconds after its release the blast comes whatever happens
-  flash: { peak: 1.5, end: 3.2 },                                               // the slip's flash: seconds after the call to its brightest (the mercenaries are taken away then) and to its end
+  slip: {                                                                       // THE SLIP TRANSIT: the party flies the rest of the road to Ceres in one smooth hard run (seconds from the go, which is the end of the count; every number here is a tune)
+    spool: 3.4, spoolSp: 0.16,                                                  // the engines spool during the count: the streaks and the glow come up to this share of the full run's (seconds, share)
+    up: 4.0, down: 4.6, hold: 4.0, holdMin: 0.5, vTop: [450, 1500],             // the speed gathers over `up` s (a smooth push), is held, and falls to rest over `down` s; the run aims at `hold` s at speed (the speed is the road left over that, between the two in px/s), and never less than holdMin
+    stop: 520,                                                                  // px: the transport stops this far short of the place she is going to (Ceres), nose to it, the rest of the party round her
+    carry: 900,                                                                 // px: the party draws in to within this of the transport while it goes (a ship that was left far behind is not left at the base)
+    clear: 2600, clearAt: 6.5, brake: 0.2                                       // px: a hostile left this far behind is gone (it is off the picture); seconds after the go: every one that is left is gone; the share of its own moving a hostile keeps once she is going (it cannot keep up: "they did not follow")
+  },
   shots: {                                                                      // the acts' shots (like the hail's: at, z from and to, t seconds, pan); every zoom is also the hail table's `wider` share
     torp: { at: 'torp', z: [0.8, 0.8], t: 6, pan: 3 }, blake: { at: 'blake', z: [1.0, 1.3], t: 5, pan: 4 }, blake2: { at: 'blake', z: [1.3, 1.6], t: 4, pan: 4 }, blake3: { at: 'blake', z: [1.6, 1.1], t: 6, pan: 3 },
     vance: { at: 'vance', z: [1.0, 1.25], t: 6, pan: 3 }, blast: { at: 'blast', z: [0.9, 0.6], t: 8, pan: 1.5 }, sky: { at: 'carrier', z: [0.7, 0.5], t: 16, pan: 0.7 }, hale: { at: 'hale', z: [0.9, 1.15], t: 8, pan: 1.6 },
+    spool: { at: 'carrier', z: [0.7, 0.6], t: 5, pan: 1.6 }, rush: { at: 'carrier', z: [0.55, 0.36], t: 6, pan: 3.2 }, arrive: { at: 'carrier', z: [0.38, 0.6], t: 8, pan: 2.6 }, noorgo: { at: 'noor', z: [0.8, 0.9], t: 6, pan: 4.5 },   // (the slip transit's: the camera is held close on a party that goes at hundreds of px a second, so its pan is the quick one)
     vship: { at: 'vance', z: [1.1, 0.95], t: 12, pan: 1.2 }, window: { at: 'carrier', z: [1.2, 0.7], t: 7, pan: 0.8 }, pim: { at: 'pim', z: [1.1, 1.0], t: 5, pan: 2.4 }, noor: { at: 'noor', z: [1.1, 1.25], t: 5, pan: 2.4 }
   },
   acts: {
@@ -26,13 +34,14 @@ const M1ACTS = {
       { pause: 3.2, shot: 'blast' },
       { who: 'Vance', text: '...Get her out of here. Please.', shot: 'vance' },
       { who: 'Hale', text: 'All wing, on me. We are not wasting that.', gap: 0.8, shot: 'hale' }] },
-    jump: { shot: 'sky', next: 'president', lines: [
-      { who: 'Arjun', text: 'Slip drive is hot. Three. Two. One.', shot: 'sky' },
-      { pause: 0.3, do: 'slip' },
-      { pause: 3.4 },
-      { who: 'Noor', text: 'Clear. They did not follow.', shot: 'noor' }] },
-    president: { shot: 'sky', next: 'ship', lines: [
-      { who: 'President', text: 'This is President Reyes. One of mine died for me today. I will not forget it.', shot: 'sky' },
+    jump: { shot: 'spool', next: 'president', lines: [
+      { who: 'Arjun', text: 'Slip drive is hot. Three. Two. One.', shot: 'spool', do: 'spool' },
+      { pause: 0.3, do: 'slip', shot: 'rush' },
+      { pause: 4.4, shot: 'rush' },
+      { who: 'Noor', text: 'Clear. They did not follow.', shot: 'noorgo' },
+      { pause: 2.6, shot: 'arrive' }] },
+    president: { shot: 'arrive', next: 'ship', lines: [
+      { who: 'President', text: 'This is President Reyes. One of mine died for me today. I will not forget it.', shot: 'arrive' },
       { who: 'President', text: 'And I know that voice. Admiral Stenton. It has been a long time, Hale.', gap: 0.9, shot: 'hale' },
       { pause: 3.5, shot: 'hale' },
       { who: 'Pim', text: 'You are a what now, Hale?', shot: 'pim' },
@@ -86,7 +95,8 @@ function m1actDo(C, line) { // a line's order (do) and effect (fx), when it begi
   if (line.do === 'torp') m1actTorp(C);
   else if (line.do === 'block') { if (blake) blake.m1hold = { kind: 'block' }; C.cues.blakeram = C.t; }
   else if (line.do === 'go') { M.torpGo = true; M.goT = 0; if (blake) { blake.deathless = false; blake.hp = Math.min(blake.hp, 1); } }
-  else if (line.do === 'slip') { C.m1fx = { kind: 'slip', at: C.t, k: 0 }; M.slipped = false; C.cues.slip = C.t; }
+  else if (line.do === 'spool') m1actSlipSpool(C);
+  else if (line.do === 'slip') m1actSlipGo(C);
   else if (line.do === 'still') { C.m1fx = { kind: 'still', at: C.t, k: line.fx || 0 }; }
 }
 function m1actTick(C, dt, id) { // what the battle does while an act is spoken
@@ -97,19 +107,88 @@ function m1actTick(C, dt, id) { // what the battle does while an act is spoken
     if (!t) return;
     if (!M.torpGo) { const p = m1actBlockPoint(C); if (p && Math.hypot(t.x - p.x, t.y - p.y) < K.hold) t.sp = 0; } // (held off: it drifts, the blast waits for his last line)
     else { M.goT += dt; if (blake && Math.hypot(t.x - blake.x, t.y - blake.y) < blake.r + T.fuze + 30) m1actBlow(C, blake); else if (M.goT > K.force) m1actBlow(C, blake); }
-  } else if (id === 'jump') {
-    const fx = C.m1fx; if (fx && fx.kind === 'slip' && !M.slipped && (C.t - fx.at) / 1000 >= M1ACTS.flash.peak) { M.slipped = true; m1actClear(C); }
-    if (fx && fx.kind === 'slip' && (C.t - fx.at) / 1000 > M1ACTS.flash.end + 0.3) C.m1fx = null; // (the flash is over)
   }
 }
-function m1actClear(C) { // in the flash: every hostile ship and torpedo is gone, and the fire is let go
-  C.ships.filter(u => u.team === 'alien' || (u.kind === 'torpedo')).forEach(u => { u.hp = 0; u.m1gone = true; delete C.by[u.id]; });
-  C.ships = C.ships.filter(u => !u.m1gone); C.torpedoes.forEach(t => { t.dead = true; }); C.bullets.length = 0; C.cues.slipped = C.t;
+function m1actClear(C, only) { // hostile ships and torpedoes are gone (only: a test of which; none: every one), and with the last the fire is let go: the ones left behind by the slip's run
+  const gone = u => !only || only(u);
+  C.ships.filter(u => (u.team === 'alien' || u.kind === 'torpedo') && gone(u)).forEach(u => { u.hp = 0; u.m1gone = true; delete C.by[u.id]; });
+  C.ships = C.ships.filter(u => !u.m1gone); C.torpedoes.forEach(t => { if (!t.dead && gone(t)) t.dead = true; });
+  const left = C.ships.some(u => u.team === 'alien' && u.hp > 0) || C.torpedoes.some(t => !t.dead);
+  if (!left) { C.bullets.length = 0; if (C.cues.slipped == null) C.cues.slipped = C.t; }
+  return left;
+}
+// ---------- THE SLIP: a fast trip to Ceres, not a jump (card space-game-slip-transit-soft-dock; Troy, 8 Dec 2026) ----------
+// The party (the cruiser, the transport and every friendly ship near them) is carried along the road as ONE body: its place is the place it began plus the road's direction times the distance the run has made (a pure curve, m1actTransitAt: a smooth push to the top speed, held, a smooth stop), and the ships
+// that were off their places are drawn in toward the transport while it goes. It is set at the END of each tick (m1actsAfter, called from campTick), after the ships' own moving, so nothing the sim does to them in that tick shows. The effects (src/m1fx.js) read the speed off C.m1fx.sp.
+//   m1actTransitPlan(D)   PURE: the run for a road of D px: { D, up, down, hold, V, total }      m1actTransitAt(plan, age)   PURE: { s (px gone), v (px/s), sp (v over the top speed), done } at age seconds from the go
+//   m1actSlipSpool(C)     the count begins: the engines spool (C.m1fx, nothing moves)            m1actSlipGo(C)   the go: the run is planned and begins (C.cues.slip)            m1actSlipSnap(C)   the run is over at once (a skip, the end of the acts)
+const m1actSS = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / ((b - a) || 1))); return u * u * (3 - 2 * u); };
+function m1actTransitPlan(D) {
+  const K = M1ACTS.slip, up = K.up, down = K.down, v0 = Math.max(K.vTop[0], Math.min(K.vTop[1], D / ((up + down) / 2 + K.hold)));
+  const hold = Math.max(K.holdMin, D / v0 - (up + down) / 2), V = D > 0 ? D / ((up + down) / 2 + hold) : 0;
+  return { D, up, down, hold, V, total: up + hold + down };
+}
+function m1actTransitAt(P, age) {
+  if (age >= P.total) return { s: P.D, v: 0, sp: 0, done: true };
+  const t = Math.max(0, age), d0 = P.total - P.down; let s, v;
+  if (t <= P.up) { const u = t / P.up; s = P.V * P.up * (u * u * u - u * u * u * u / 2); v = P.V * u * u * (3 - 2 * u); }                                           // gathering: the speed is a smoothstep, the way gone its integral
+  else if (t <= d0) { s = P.V * (P.up / 2 + (t - P.up)); v = P.V; }                                                                                                    // held
+  else { const w = (t - d0) / P.down; s = P.V * (P.up / 2 + P.hold + P.down * (w - w * w * w + w * w * w * w / 2)); v = P.V * (1 - w * w * (3 - 2 * w)); }              // slowing to rest
+  return { s, v, sp: P.V > 0 ? v / P.V : 0, done: false };
+}
+function m1actSlipSpool(C) { // "Three. Two. One.": the engines spool: the streaks and the glow come up; nothing moves yet
+  const M = C.m1, f = C.by['freighter-t1']; if (!M || M.slip) return M && M.slip;
+  const d = f && f.dest, ang = f && d ? Math.atan2(d.y - f.y, d.x - f.x) : 0;
+  M.slip = { phase: 'spool', at: C.t, go: null, plan: null, ang, ids: [], o0: {}, c: {}, A: null };
+  C.m1fx = { kind: 'slip', at: C.t, k: 0, sp: 0, s: 0, ang, D: 0 };
+  return M.slip;
+}
+function m1actSlipGo(C) { // the go: the road to Ceres is the run; the party that goes is the cruiser, the transport and every friendly ship that flies
+  const M = C.m1, S = M.slip || m1actSlipSpool(C), K = M1ACTS.slip, f = C.by['freighter-t1']; if (S.go != null) return;
+  S.go = C.t; M.slipped = false; C.cues.slip = C.t;
+  const d = f && f.hp > 0 && f.dest;
+  if (!d) { S.phase = 'done'; m1actClear(C); M.slipped = true; C.m1fx = null; return; } // (no transport, no road: nothing to travel; the hostiles are gone all the same)
+  const dist = Math.hypot(d.x - f.x, d.y - f.y), ang = Math.atan2(d.y - f.y, d.x - f.x), D = Math.max(0, dist - K.stop);
+  S.ang = ang; S.dir = { x: Math.cos(ang), y: Math.sin(ang) }; S.A = { x: f.x, y: f.y }; S.plan = m1actTransitPlan(D); S.phase = 'run';
+  const seen = {}, party = [f, C.carrier].concat(C.ships.filter(u => u.team === 'earth' && u.hp > 0 && !u.docked)).filter(u => u && u.hp > 0 && !seen[u.id] && (seen[u.id] = true));
+  S.ids = party.map(u => u.id); party.forEach(u => { const ox = u.x - S.A.x, oy = u.y - S.A.y, r = Math.hypot(ox, oy); S.o0[u.id] = { x: ox, y: oy }; S.c[u.id] = r > K.carry ? K.carry / r : 1; });
+  if (C.m1fx && C.m1fx.kind === 'slip') { C.m1fx.ang = ang; C.m1fx.D = D; }
+}
+function m1actSlipPlace(C, S, age, dt) { // the party at `age` seconds into the run; returns the run's state there
+  const K = M1ACTS.slip, at = m1actTransitAt(S.plan, age), turn = dt > 0 ? 1 - Math.exp(-dt * 4) : 1, pull = m1actSS(0, S.plan.up, age);
+  S.ids.forEach(id => {
+    const u = id === (C.carrier && C.carrier.id) ? C.carrier : C.by[id]; if (!u || !(u.hp > 0)) return;
+    const o = S.o0[id], k = 1 - (1 - S.c[id]) * pull;
+    u.x = S.A.x + S.dir.x * at.s + o.x * k; u.y = S.A.y + S.dir.y * at.s + o.y * k;
+    u.vx = S.dir.x * at.v; u.vy = S.dir.y * at.v;
+    const dr = Math.atan2(Math.sin(S.ang - u.rot), Math.cos(S.ang - u.rot)); u.rot += dr * turn;                           // (they come round to the road's heading as they gather speed)
+  });
+  return at;
+}
+function m1actsAfter(C, dt) { // the end of each tick (src/campaign.js campTick): the spool's glow, the party on its run, the hostiles left behind, the arrival
+  const M = C.m1, S = M && M.slip; if (!S || S.phase === 'done') return;
+  const K = M1ACTS.slip, fx = C.m1fx && C.m1fx.kind === 'slip' ? C.m1fx : null, f = C.by['freighter-t1'];
+  if (S.go == null) { if (fx) fx.sp = K.spoolSp * m1actSS(0, K.spool, (C.t - S.at) / 1000); return; }
+  const age = (C.t - S.go) / 1000, at = m1actSlipPlace(C, S, age, dt);
+  if (fx) { fx.sp = at.sp; fx.s = at.s; }
+  if (!M.slipped && f) { // the hostiles fall behind (they keep a fifth of what they would move: they cannot keep up): each is gone once it is off the picture, and every one that is left at `clearAt`
+    C.ships.forEach(u => { if (u.team !== 'alien' || !(u.hp > 0)) return; if (u.m1px != null) { u.x = u.m1px + (u.x - u.m1px) * K.brake; u.y = u.m1py + (u.y - u.m1py) * K.brake; u.vx = (u.vx || 0) * K.brake; u.vy = (u.vy || 0) * K.brake; } u.m1px = u.x; u.m1py = u.y; });
+    const left = m1actClear(C, age >= K.clearAt ? null : (u => Math.hypot(u.x - f.x, u.y - f.y) > K.clear));
+    if (!left) M.slipped = true;
+  }
+  if (at.done) { S.phase = 'done'; C.cues.slipend = C.t; if (!M.slipped) { m1actClear(C); M.slipped = true; } C.m1fx = null; S.ids.forEach(id => { const u = C.by[id] || (C.carrier && C.carrier.id === id ? C.carrier : null); if (u) { u.vx = 0; u.vy = 0; } }); }
+}
+function m1actSlipSnap(C) { // the run is over at once (Enter skipped the act, or the acts are over): the party is where it would have stopped, the hostiles are gone
+  const M = C.m1; if (!M) return; if (!M.slip || M.slip.go == null) m1actSlipGo(C);
+  const S = M.slip; if (!S || S.phase === 'done') return;
+  if (S.plan) m1actSlipPlace(C, S, S.plan.total + 1, 0);
+  if (!M.slipped) { m1actClear(C); M.slipped = true; }
+  S.phase = 'done'; C.cues.slipend = C.t; C.m1fx = null; S.ids.forEach(id => { const u = C.by[id] || (C.carrier && C.carrier.id === id ? C.carrier : null); if (u) { u.vx = 0; u.vy = 0; } });
 }
 function m1actResolve(C, id) { // an act that was skipped: what it was for is done at once
   const M = C.m1;
   if (id === 'cost') { if (!M.torp) m1actTorp(C); m1actBlow(C, m1actUnit(C, 'Blake')); }
-  else if (id === 'jump') { if (!M.slipped) { M.slipped = true; m1actClear(C); } C.m1fx = null; }
+  else if (id === 'jump') m1actSlipSnap(C);
   else if (id === 'wreck') C.m1fx = null;
 }
 function m1actBegin(C, id) {
@@ -128,7 +207,7 @@ function m1actBegin(C, id) {
   return true;
 }
 function m1actFinish(C) { // the last act is over: the bars lift, the stick comes back, and the transport is delivered (the mission is won as a delivery is)
-  const M = C.m1; C.m1cam = null; C.m1cine = { on: false }; C.ceasefire = false; C.m1fx = null; M.act = 'done';
+  const M = C.m1; if (M.slip && M.slip.phase !== 'done') m1actSlipSnap(C); C.m1cam = null; C.m1cine = { on: false }; C.ceasefire = false; C.m1fx = null; M.act = 'done';
   if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);
   const f = C.by['freighter-t1'];
   if (f && f.hp > 0) { f.hp = 0; f.arrived = true; if (f.cid != null) C.lane[f.cid] = 1; C.delivered = Math.max(C.delivered || 0, 1); } // (not through the arrival: its radio line and picture are for a landing at Ceres)
