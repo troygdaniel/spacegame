@@ -38,7 +38,7 @@ g.run('CAMP.flags.m1story = true;');
 console.log('B. the scene');
 const LINES = J('M1STORY.hail.lines');
 check('the lines are the script\'s: a pause, the end of the miner\'s scene (Hale, Pim, Pim, Noor), a pause for the radio, the hail (the mercenary, Arjun, Noor, Pim, Hale, Hale, Vance, Noor, Hale, Vance), each line with its speaker, and Vance comes in over the end of Hale\'s sentence (a negative gap, cut)', LINES.map(l => l.who || 'pause').join() === 'pause,Hale,Pim,Pim,Noor,pause,Mercs,Arjun,Noor,Pim,Hale,Hale,Vance,Noor,Hale,Vance' && LINES.find(l => l.who === 'Vance').cut === true && LINES.find(l => l.who === 'Vance').gap < 0 && /pilots\.\.\.$/.test(LINES[LINES.findIndex(l => l.who === 'Vance') - 1].text), LINES.map(l => l.who || 'pause').join());
-const voices = '/Users/troydaniel/dev/spacegame-7-GEN-cruiser/m1voices/index.js';
+const voices = new URL('../m1voices/index.js', import.meta.url).pathname;
 check('every line has a recording in the index when the folder is there (it is untracked: absent on a clean checkout, and then the lines are read)', !existsSync(voices) || (() => { const A = JSON.parse(readFileSync(voices, 'utf8').slice('window.M1AUDIO='.length).replace(/;\s*$/, '')); return LINES.every(l => l.pause != null || (l.who + '|' + l.text) in A); })());
 const run = scene => J(`(() => {
   const log = { starts: [], pauses: [], ended: [], texts: [] }, now = { t: 0 };
