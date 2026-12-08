@@ -391,6 +391,7 @@ class Campaign extends Phaser.Scene {
 
   // ----- keys -----
   onKey(e) {
+    if (typeof m1sceneKey === 'function' && m1sceneKey(this, e)) return; // Enter skips the scene
     const zk = typeof campZoomKey === 'function' ? campZoomKey(e.code) : null;
     if (zk && !this.leaving && this.mode === 'play') { campZoomPress(this, zk, e.repeat); if (!zk.reset || e.repeat || this.mp) return; } // S (the reset) puts the view back on the cruiser and goes ON to open the cruiser list (card space-game-keys2-cruiser); the other zoom keys are done here // + - = 0: the zoom of the view, or of the map when it is open (src/campzoom.js); a held key repeats, so this is read before the repeat guard
     if (this.leaving) return;
@@ -506,6 +507,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campTuneMark === 'function') campTuneMark(this); // the TUNED mark, while any override is on (src/camptunedraw.js)
     if (this.mode === 'play' && this.tuned === false && typeof campTuneActive === 'function' && campTuneActive()) this.tuned = true; // a frame of battle with an override on makes the whole run a tuned one: its score and rank are not kept
     if (typeof campPanelsPaint === 'function') campPanelsPaint(this, this.time.now); // the open list, if one is, and the target's line (src/campanelsdraw.js)
+    if (typeof m1sceneFrame === 'function') m1sceneFrame(this, dt); // a radio scene of the new story (src/m1scene.js, play lane only): its words and voices, over the flight
     const C = this.camp;
     if (this.mode === 'play' && !C.result) {
       const k = this.k, inp = C.input, cp = C.cockpit && typeof campCockpitOn === 'function' && campCockpitOn() ? C.cockpit : null; // cp: the stick of a pilot's fighter, when he holds one (card space-game-fly-fighter-l1, src/campcockpit.js)
@@ -541,8 +543,8 @@ class Campaign extends Phaser.Scene {
       const out = typeof campSelList === 'function' ? campSelList(C).filter(e => e.kind === 'pilot' && e.unit).map(e => e.squad) : null; // the pilots with a ship out: the radio's turns skip the others
       const spoken = typeof voiceSpeaking === 'function' && voiceSpeaking();
       if (this.chx && typeof campXchatWatch === 'function') campXchatWatch(this.chx, C); // the moments the content card watches for (src/campxchathooks.js): a guard seen, the runner, a scout, a tower's lock, a near miss
-      if (this.chx && typeof chatxTick === 'function') { const xv = chatxTick(this.chx, C, spoken || this.chatUntil > now); if (xv && typeof chatxVoiceWatch === 'function') chatxVoiceWatch(this.chx, xv); } // an exchange starts only when no voiced line and none of today's calls is up (src/campxchat.js: the budget)
-      const line = chatterTick(this.radio, now, spoken || (this.chx && typeof chatxUp === 'function' && chatxUp(this.chx)), out); if (line) this.chatShow(line, now); // today's short calls never start while an exchange is up
+      if (this.chx && typeof chatxTick === 'function') { const xv = chatxTick(this.chx, C, spoken || this.chatUntil > now || !!this.m1s); if (xv && typeof chatxVoiceWatch === 'function') chatxVoiceWatch(this.chx, xv); } // an exchange starts only when no voiced line and none of today's calls is up (src/campxchat.js: the budget)
+      const line = chatterTick(this.radio, now, spoken || !!this.m1s || (this.chx && typeof chatxUp === 'function' && chatxUp(this.chx)), out); if (line) this.chatShow(line, now); // today's short calls never start while an exchange is up
     }
     const bs = this.mode === 'play' ? campBeamState(C) : null; beamHum(bs ? bs.level : 0, bs ? bs.rise : 0); // the beam hum (src/audio.js): the Beam turrets firing, or a laser on a rock
     if (typeof campxchatSync === 'function') campxchatSync(this); // the radio mark over the speaker and the words in the radio strip (src/campxchatdraw.js)

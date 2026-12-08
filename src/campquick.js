@@ -24,6 +24,7 @@ const CAMPQUICK = {
 };
 function campQuickAddr(search) {
   try {
+    if (typeof m1storyBeats === 'function') m1storyBeats(); // the new story's beat (src/m1story.js, play lane only)
     const s = typeof search === 'string' ? search : (typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '');
     const q = {}; s.replace(/^[?#]/, '').split('&').forEach(p => { const eq = p.indexOf('='), k = (eq < 0 ? p : p.slice(0, eq)).trim().toLowerCase(); if (k) q[k] = eq < 0 ? '' : decodeURIComponent(p.slice(eq + 1)).trim().toLowerCase(); });
     if (!('lab' in q) || /^(0|off|false|no)$/.test(q.lab) || !('quick' in q) || /^(0|off|false|no)$/.test(q.quick)) return null;
@@ -46,7 +47,7 @@ function campQuickApply(C, beat) {
   wing.forEach((u, i) => { const a = f.rot + (i + 1) * 2.1; u.x = c.x + Math.cos(a) * CAMPQUICK.spread; u.y = c.y + Math.sin(a) * CAMPQUICK.spread; u.vx = c.vx; u.vy = c.vy; u.rot = f.rot; });
   (C.L.waves || []).forEach((w, i) => { if (w.on && w.on.lane != null && w.on.lane <= s + 0.02 && C.waves[i]) { C.waves[i].started = true; C.waves[i].at = sec; C.waves[i].said2 = true; } }); // the waves of the road behind the beat are passed (no pirate comes from them)
   (C.L.cues || []).forEach(q => { if (q.on && q.on.lane != null && q.on.lane <= s + 0.02 && C.cues[q.name] == null) C.cues[q.name] = C.t; });
-  if (s >= 0.12) { C.ships.filter(u => u.escort && u.escort.convoy === 't1').forEach(u => { C.ships = C.ships.filter(x => x !== u); delete C.by[u.id]; }); if (C.beats) C.beats.patrolSaid = true; } // the patrol has turned back and gone home
+  if (s >= 0.12) { C.ships.filter(u => u.escort && u.escort.convoy === 't1' && u.kind !== 'bodyguard').forEach(u => { C.ships = C.ships.filter(x => x !== u); delete C.by[u.id]; }); if (C.beats) C.beats.patrolSaid = true; } // the patrol has turned back and gone home
   C.events.length = 0; C.bullets.length = 0;
   return true;
 }
