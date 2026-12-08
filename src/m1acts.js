@@ -69,30 +69,32 @@ function m1actBlockPoint(C) { // where Blake stands: on the line from the transp
 function m1actTorp(C) { // the torpedo: from out of reach, at the transport (the game's own torpedo, its fuel made long; no boat fired it)
   const M = C.m1, f = C.by['freighter-t1'], T = CAMP.torpedo.torp, K = M1ACTS.torp; if (!f) return false;
   const a = (f.rot || 0) + K.side, x = f.x + Math.cos(a) * K.dist, y = f.y + Math.sin(a) * K.dist, rot = Math.atan2(f.y - y, f.x - x), id = 'torpedo-' + (++C.torpId);
-  const t = { id, kind: 'torpedo', x, y, rot, sp: 0, vx: 0, vy: 0, hp: T.hp, maxHp: T.hp, r: T.r, target: f.id, from: 'm1', fac: 'alien', life: K.life, dmg: T.dmg * C.dmgS };
+  const t = { id, kind: 'torpedo', x, y, rot, sp: 0, vx: 0, vy: 0, hp: 1e6, maxHp: 1e6, r: T.r, target: f.id, from: 'm1', fac: 'alien', life: K.life, dmg: T.dmg * C.dmgS, m1: true }; // (nothing can shoot it: it is Blake's)
   C.torpedoes.push(t); C.by[id] = t; C.torpStat.launched++; C.events.push({ type: 'torpedo', stage: 'launch', id, from: 'm1', target: f.id, x, y });
-  M.torp = id; M.torpGo = false; M.goT = 0; return true;
+  M.torp = id; M.torpGo = false; M.goT = 0; C.cues.blaketorp = C.t; return true;
 }
 function m1actBlow(C, blake) { // the blast: Blake takes it (he is let die now) and the torpedo is gone
   const M = C.m1, t = C.by[M.torp];
   if (blake) { blake.deathless = false; blake.hp = Math.min(blake.hp, 1); blake.m1hold = null; }
   if (t && !t.dead) { M.blast = { x: blake ? blake.x : t.x, y: blake ? blake.y : t.y }; campTorpedoBoom(C, t, blake || null); }
   else if (blake && blake.hp > 0) { M.blast = { x: blake.x, y: blake.y }; blake.deathless = false; campHurt(C, blake, 9999); }
-  M.torpDone = true;
+  M.torpDone = true; C.cues.blakedead = C.t;
 }
 function m1actDo(C, line) { // a line's order (do) and effect (fx), when it begins
   const M = C.m1, blake = m1actUnit(C, 'Blake');
   if (line.fx != null && C.m1fx) C.m1fx.k = line.fx;
   if (line.do === 'torp') m1actTorp(C);
-  else if (line.do === 'block') { if (blake) blake.m1hold = { kind: 'block' }; }
+  else if (line.do === 'block') { if (blake) blake.m1hold = { kind: 'block' }; C.cues.blakeram = C.t; }
   else if (line.do === 'go') { M.torpGo = true; M.goT = 0; if (blake) { blake.deathless = false; blake.hp = Math.min(blake.hp, 1); } }
-  else if (line.do === 'slip') { C.m1fx = { kind: 'slip', at: C.t, k: 0 }; M.slipped = false; }
+  else if (line.do === 'slip') { C.m1fx = { kind: 'slip', at: C.t, k: 0 }; M.slipped = false; C.cues.slip = C.t; }
   else if (line.do === 'still') { C.m1fx = { kind: 'still', at: C.t, k: line.fx || 0 }; }
 }
 function m1actTick(C, dt, id) { // what the battle does while an act is spoken
   const M = C.m1, K = M1ACTS.torp;
   if (id === 'cost') {
-    const t = C.by[M.torp], blake = m1actUnit(C, 'Blake'), T = CAMP.torpedo.torp; if (!t || t.dead || M.torpDone) return;
+    const t = C.by[M.torp], blake = m1actUnit(C, 'Blake'), T = CAMP.torpedo.torp; if (M.torpDone) return;
+    if (M.torp && (!t || t.dead)) { if (M.torpGo) m1actBlow(C, blake); return; } // (the torpedo is gone some other way: the blast comes with his last line all the same)
+    if (!t) return;
     if (!M.torpGo) { const p = m1actBlockPoint(C); if (p && Math.hypot(t.x - p.x, t.y - p.y) < K.hold) t.sp = 0; } // (held off: it drifts, the blast waits for his last line)
     else { M.goT += dt; if (blake && Math.hypot(t.x - blake.x, t.y - blake.y) < blake.r + T.fuze + 30) m1actBlow(C, blake); else if (M.goT > K.force) m1actBlow(C, blake); }
   } else if (id === 'jump') {
@@ -102,7 +104,7 @@ function m1actTick(C, dt, id) { // what the battle does while an act is spoken
 }
 function m1actClear(C) { // in the flash: every hostile ship and torpedo is gone, and the fire is let go
   C.ships.filter(u => u.team === 'alien' || (u.kind === 'torpedo')).forEach(u => { u.hp = 0; u.m1gone = true; delete C.by[u.id]; });
-  C.ships = C.ships.filter(u => !u.m1gone); C.torpedoes.forEach(t => { t.dead = true; }); C.bullets.length = 0;
+  C.ships = C.ships.filter(u => !u.m1gone); C.torpedoes.forEach(t => { t.dead = true; }); C.bullets.length = 0; C.cues.slipped = C.t;
 }
 function m1actResolve(C, id) { // an act that was skipped: what it was for is done at once
   const M = C.m1;

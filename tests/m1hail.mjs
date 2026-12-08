@@ -16,7 +16,7 @@ g.run(`globalThis.__stub = () => { const o = { alpha: 1, text: '', width: 80, x:
 console.log('A. the jump and the cinematic');
 check('as shipped (the switch off) the quick loop has its five beats and no hail; the story adds the beat, and the address ?lab=1&quick=1&beat=hail names it', J("campQuickBeats().length") === 5 && J("(() => { CAMP.flags.m1story = true; const a = campQuickAddr('?lab=1&quick=1&beat=hail'); return [a.beat, campQuickBeats()[a.beat].id].join(); })()") === '5,hail');
 const A = J(`(() => {
-  const C = campNew(1, [], { seed: 1 }), out = {}; campQuickApply(C, 5); out.state0 = C.m1.hail; out.amb = C.waves[C.m1.amb].started;
+  const C = campNew(1, [], { seed: 1 }), out = {}; campQuickApply(C, 5); C.m1engine = true; out.state0 = C.m1.hail; out.amb = C.waves[C.m1.amb].started;
   const fr = () => C.by['freighter-t1'], dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const fg = C.ships.find(u => u.kind === 'fighter' && u.team === 'earth'); if (!C.cockpit && typeof campCockpitTake === 'function') campCockpitTake(C, fg.id, true); out.stick0 = C.cockpit ? C.cockpit.id : '';
   out.v0 = fr().vmax; let t = 0; while (C.m1.hail !== 'scene' && t < 12) { campStep(C, 1 / 30); t += 1 / 30; } out.vScene = fr().vmax; out.quietS = +t.toFixed(1); out.state1 = C.m1.hail;
@@ -55,7 +55,7 @@ check('Vance cutting in sends the escorts to close up round the transport\'s nos
 check('when the scene is over the mercenaries CHARGE: the fire is let go, they are free, targetable ships, the cue is fired, the camera pulls wide (two sides fit) for a moment with the bars still in', A.state2 === 'charge' && A.ceasefire2 === false && A.cue === true && A.fleetFree === true && A.listedNow === true && A.cine2 === true && A.wideShot === 'wide' && A.stillCharge === 'charge' && A.zWide > 0.3 && A.zWide < 0.5, JSON.stringify([A.state2, A.ceasefire2, A.cue, A.fleetFree, A.listedNow, A.cine2, A.zWide]));
 check('then the bars lift, the HUD returns, the camera is let go and he has the stick again; and the fight really follows: they close on the transport, and shots are made', A.state3 === 'fight' && A.cine3 === false && A.cam3 === null && A.stickBack !== false && A.dClose > 600 && A.shotsAfter > 0, JSON.stringify([A.state3, A.cine3, A.cam3, A.stickBack, A.dClose, A.shotsAfter, A.alive]));
 const B = J(`(() => {
-  const C = campNew(1, [], { seed: 1 }); campQuickApply(C, 5); let t = 0; while (C.m1.hail !== 'scene' && t < 12) { campStep(C, 1 / 30); t += 1 / 30; }
+  const C = campNew(1, [], { seed: 1 }); campQuickApply(C, 5); C.m1engine = true; let t = 0; while (C.m1.hail !== 'scene' && t < 12) { campStep(C, 1 / 30); t += 1 / 30; }
   C.m1scene.skipped = true; C.m1scene.done = true; campStep(C, 1 / 30); const o = { state: C.m1.hail, ceasefire: C.ceasefire, cine: C.m1cine.on, cam: C.m1cam };
   const D = campNew(1, [], { seed: 1 }); campQuickApply(D, 5); t = 0; while (D.m1.hail !== 'scene' && t < 12) { campStep(D, 1 / 30); t += 1 / 30; }
   D.by['freighter-t1'].hp = 0; campStep(D, 1 / 30); o.lost = { state: D.m1.hail, ceasefire: D.ceasefire, cine: D.m1cine.on };
@@ -110,7 +110,7 @@ const Cm = J(`(() => {
 check('the camera glides to the shot at the shot\'s own speed (a whip is there in two seconds, a slow pan is not), the zoom goes with it, the scene\'s own eye sync is kept out of it, and cleared it glides home, takes the ship\'s follow again and gives the player\'s zoom back', Cm.fast.x > 2900 && Cm.fast.z === 0.5 && Cm.fast.follow && Cm.fast.eye && Cm.slow < 2300 && Cm.home.gone && Cm.home.follow && Cm.home.want === 1, JSON.stringify(Cm));
 check('the letterbox bars slide in from the top and the bottom while the cinematic is on, to their full height, and out and away when it is over', Cm.barsMid > 0.2 && Cm.barsMid < 0.9 && Math.abs(Cm.barsIn.top - 92) < 1 && Math.abs(Cm.barsIn.bot - (720 - 92)) < 1 && Cm.barsOut === true, JSON.stringify([Cm.barsMid, Cm.barsIn, Cm.barsOut]));
 const K = J(`(() => {
-  const C = campNew(1, [], { seed: 1 }); campQuickApply(C, 5); let t = 0; while (C.m1.hail !== 'scene' && t < 12) { campStep(C, 1 / 30); t += 1 / 30; }
+  const C = campNew(1, [], { seed: 1 }); campQuickApply(C, 5); C.m1engine = true; let t = 0; while (C.m1.hail !== 'scene' && t < 12) { campStep(C, 1 / 30); t += 1 / 30; }
   const o = {}; const lead = m1storyUnit(C, 'Mercs'), van = m1storyUnit(C, 'Vance'), hale = m1storyUnit(C, 'Hale'), noor = m1storyUnit(C, 'Noor'), pim = m1storyUnit(C, 'Pim'), arj = m1storyUnit(C, 'Arjun');
   o.units = { lead: lead && lead.kind, van: van && van.cname, hale: hale && hale.kind, noor: noor && noor.kind, pim: pim && pim.kind, arj: arj && arj.kind, distinct: new Set([hale && hale.id, noor && noor.id, pim && pim.id]).size };
   const mk = (who, sx, sy) => { const g = __stub(); const S = { mark: g, name: { width: 60 }, cur: { line: { who } }, t: 0.3 }; const scene = { camp: C, cameras: { main: { scrollX: sx, scrollY: sy, zoom: 1 } } }; m1sceneMarks(scene, S); return g.calls; };
@@ -125,7 +125,7 @@ check('while he has no stick the keys that take it or give orders do nothing (C,
 
 console.log('E. the pause (Space), the steps (Left, Right) and the replay (R), to stop on a shot and explain its zoom');
 const E = J(`(() => {
-  const C = campNew(1, [], { seed: 1 }); campQuickApply(C, 5); let t0 = 0; while (C.m1.hail !== 'scene' && t0 < 12) { campStep(C, 1 / 30); t0 += 1 / 30; }
+  const C = campNew(1, [], { seed: 1 }); campQuickApply(C, 5); C.m1engine = true; let t0 = 0; while (C.m1.hail !== 'scene' && t0 < 12) { campStep(C, 1 / 30); t0 += 1 / 30; }
   const L = C.m1scene.lines, log = { plays: [], stops: [] }, now = { t: 0 }; globalThis.window = globalThis.window || globalThis; window.M1AUDIO = {}; L.forEach((l, i) => { if (l.who) window.M1AUDIO[l.who + '|' + l.text] = 'f' + i + '.mp3'; });
   M1SCENE.io = { ready: () => true, loading: () => false, lead: (line, cut) => cut ? 0.2 : 0.4, play: (file, line, cut) => { const h = { file, who: line.who, at: +now.t.toFixed(3), lead: cut ? 0.2 : 0.4, dur: 2.0, stopped: false, stop() { h.stopped = true; log.stops.push(file); } }; log.plays.push(h); return h; } };
   const scene = { camp: C, add: { rectangle: __stub, text: __stub, graphics: __stub }, cameras: { main: { scrollX: 0, scrollY: 0, zoom: 1 } } }, key = (code, rep) => m1sceneKey(scene, { code, repeat: !!rep }), o = {};

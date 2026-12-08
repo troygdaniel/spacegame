@@ -47,8 +47,23 @@ function m1flowBusy(C) { // a scene is on stage, or the hail has the radio (its 
   const M = C && C.m1; if (!M) return false;
   return (!!C.m1scene && !C.m1scene.done) || M.hail === 'scene' || M.hail === 'charge';
 }
+function m1flowEst(lines) { return (lines || []).reduce((a, l) => a + (l.pause != null ? l.pause : (typeof m1sceneRead === 'function' ? m1sceneRead(l) : 3) + (l.gap != null && l.gap > 0 ? l.gap : 0.15) + 0.6), 0); } // about how long a scene takes, read
+function m1flowWatch(C) { // a scene the engine never ends (no engine in a headless run, a recording that never loaded) is ended by the battle after twice its time and ten seconds: the story is never stuck
+  const d = C.m1scene; if (!d || d.done) return;
+  if (d.born == null) { d.born = C.t; d.est = m1flowEst(d.lines); }
+  const k = C.m1engine ? [2, 10] : [1, 0.5]; // (with the engine in the page it has its own time, which a slow recording can stretch; with none, in a headless run, the scene takes the time it reads in)
+  if ((C.t - d.born) / 1000 > d.est * k[0] + k[1]) d.done = true;
+}
+function m1flowSim(C, dt) { // no engine in the page (a headless run: the bots, the node tests): the battle tells the scene line by line itself, each line for the time it reads in, so every order a line gives (the torpedo, Blake, the slip) is given
+  const d = C.m1scene; if (!d || d.done || C.m1engine) return;
+  if (d.simT == null) { d.simT = 0; d.simI = -1; d.simAt = 0.2; }
+  d.simT += dt; if (d.simT < d.simAt) return;
+  d.simI++; if (d.simI >= d.lines.length) { d.done = true; return; }
+  const l = d.lines[d.simI]; d.now = l; d.i = d.simI; d.simAt = d.simT + (l.pause != null ? l.pause + 0.3 : (typeof m1sceneRead === 'function' ? m1sceneRead(l) : 3) + (l.gap != null && l.gap > 0 ? l.gap : 0.15) + 0.4);
+}
 function m1flowStep(C, dt) {
   const M = C && C.m1; if (!M) return;
+  m1flowSim(C, dt); m1flowWatch(C);
   const F = M.flow || (M.flow = { done: {}, endAt: {}, q: [], cur: '', last: 0 }), sec = m1flowClock(C);
   if (sec - F.last > 2) M1FLOW.scenes.forEach(sc => { if (!F.done[sc.id] && (m1flowDue(C, F, sc) || (sc.pos != null && m1flowLane(C) >= sc.pos) || m1flowStarted(C, sc))) { F.done[sc.id] = true; F.endAt[sc.id] = sec; } }); // (a game begun late, or put somewhere (the quick loop's beats), does not speak what is past: the clock jumped between two looks; a scene whose place on the road is behind is past too)
   F.last = sec;

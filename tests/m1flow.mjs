@@ -21,7 +21,7 @@ check('no line of the scenes is in the game\'s own text files (the words are the
 
 console.log('B. the flow on a real battle');
 const B = J(`(() => {
-  const C = campNew(1, [], { seed: 1 }), o = {}; const fakeEngine = (secs) => { const def = C.m1scene; if (def && !def.done) { def.age = (def.age || 0) + 1 / 30; if (def.age >= secs) def.done = true; } };
+  const C = campNew(1, [], { seed: 1 }), o = {}; C.m1engine = true; const fakeEngine = (secs) => { const def = C.m1scene; if (def && !def.done) { def.age = (def.age || 0) + 1 / 30; if (def.age >= secs) def.done = true; } };
   const log = []; let lastId = ''; const step = (n, secs) => { for (let i = 0; i < n; i++) { campStep(C, 1 / 30); fakeEngine(secs || 5); const id = C.m1scene ? C.m1scene.id : ''; if (id !== lastId && C.m1scene && !C.m1scene.done) log.push([id, +(C.t / 1000).toFixed(1)]); lastId = id; } };
   o.first = !!C.m1 && C.m1.hail; step(30 * 2, 5); o.at2 = C.m1scene ? C.m1scene.id : '';   // (nothing before 3 s)
   step(30 * 2, 5); o.at4 = C.m1scene ? C.m1scene.id : ''; o.lines = C.m1scene ? C.m1scene.lines.length : 0;
@@ -37,11 +37,11 @@ check('the miner\'s call is spoken when its wave starts (the road at about a thi
 check('the scenes came in order, one at a time', B.order === 'launch,road,miner', B.order);
 
 const C2 = J(`(() => {
-  campQuickAddr('?lab=1&quick=1&beat=hail'); const C = campNew(1, [], { seed: 1 }), o = {}; campQuickApply(C, 5); o.t0 = Math.round(C.t); o.amb = C.waves[C.m1.amb].started;
+  campQuickAddr('?lab=1&quick=1&beat=hail'); const C = campNew(1, [], { seed: 1 }), o = {}; campQuickApply(C, 5); C.m1engine = true; o.t0 = Math.round(C.t); o.amb = C.waves[C.m1.amb].started;
   for (let i = 0; i < 30 * 3; i++) { campStep(C, 1 / 30); } o.late = C.m1scene ? C.m1scene.id : '';   // (a game begun late does not speak what is past)
   o.done = Object.keys(C.m1.flow.done).sort().join();
   // the hail begins when its quiet is over, whatever scene is on stage: the radio scene is let go (the engine does that when its def is no longer the battle's)
-  const D = campNew(1, [], { seed: 1 }); campQuickApply(D, 5); D.m1.hail = 'quiet'; D.m1.t = 0; D.m1scene = { id: 'x', lines: [], done: false }; for (let i = 0; i < 30 * 8; i++) campStep(D, 1 / 30); o.takes = D.m1.hail; o.defNow = D.m1scene.id;
+  const D = campNew(1, [], { seed: 1 }); campQuickApply(D, 5); D.m1engine = true; D.m1.hail = 'quiet'; D.m1.t = 0; D.m1scene = { id: 'x', lines: [], done: false }; for (let i = 0; i < 30 * 8; i++) campStep(D, 1 / 30); o.takes = D.m1.hail; o.defNow = D.m1scene.id;
   return o; })()`);
 check('a game begun late (the quick loop\'s hail beat) speaks none of the scenes that are already past', C2.late !== 'launch' && C2.late !== 'road' && C2.late !== 'miner' && C2.late !== 'ambush' && C2.done.indexOf('ambush') >= 0, JSON.stringify(C2));
 check('the hail begins when its quiet is over, whatever radio scene is on stage: it takes the screen (the scene on stage is let go by the engine)', C2.takes === 'scene' && C2.defNow === 'hail', JSON.stringify([C2.takes, C2.defNow]));

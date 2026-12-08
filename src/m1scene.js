@@ -62,6 +62,7 @@ M1SCENE.io = {
 const m1sceneSubY = low => low ? H - M1SCENE.bar - 8 - 48 : 134; // the middle of the words' band: low, its foot is a little over the lower bar; high (a radio scene over the flight and its HUD), under the goal panel
 function m1sceneStart(scene, def) {
   if (!scene || !def || !scene.add || scene.m1s) return false;
+  if (scene.camp) scene.camp.m1engine = true; // (the story's watchdog gives a scene that has an engine its own time)
   const S = scene.m1s = { def, lines: def.lines.slice(), i: -1, t: 0, cur: null, cutting: null, nextAt: 0.2, over: false, loaded: false, paused: false, held: false, again: false };
   m1scenePrep(def.lines);
   const low = S.low = !!(scene.camp && scene.camp.m1cine && scene.camp.m1cine.on), sy = S.sy = m1sceneSubY(low); // in a cinematic the words sit low, just over the lower bar (Troy, 7 Dec 2026: off the ships); over the flight, with its HUD, they sit under the goal panel at the top
