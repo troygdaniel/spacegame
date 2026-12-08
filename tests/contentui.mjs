@@ -13,6 +13,7 @@ import { copyGame, ROOT } from './gamecopy.mjs';
 import { newScreens, lines, screenPoint, pageText, has } from './settingsview.mjs'; // what a player reads on Settings and the Title, in the new look or the old
 
 let failed = 0, n = 0;
+const fixed = dir => { const f = join(dir, 'src/campaign.js'); writeFileSync(f, readFileSync(f, 'utf8').replace('laneall: true,', 'laneall: false,')); }; // (the night build draws the 2x canvas on every page; this suite clicks by the 1x helper screenPoint, so its copy keeps the plain page)
 const pool = chromePool(); // every case shares one Chrome (one turn at the test lock), each starting on a clean profile (tests/cdp.mjs goto)
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok  ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + detail + ')' : ''}`); } };
 const REAL_CORE = shippedCore(); // the shipped pack's hash: the entries of the committed content.generated.js (its header says "sealed", docs/SMOKE.md 2)
@@ -77,7 +78,7 @@ try {
 
   // 2. a bad pack that also differs from the shipped one: chip, tag, panel
   {
-    const dir = copyGame('contentui'); tmp.push(dir);
+    const dir = copyGame('contentui'); tmp.push(dir); fixed(dir);
     const made = build({ dir: join(ROOT, 'tests/fixtures/content-bad'), prefix: 'content/', out: join(dir, 'content.generated.js'), write: true, core: REAL_CORE });
     check('the bad pack is modded against the real core and has problems', made.modded && made.result.errors.length === 12);
     const t = await open('a bad, modded pack', dir);
@@ -120,7 +121,7 @@ try {
 
   // 3. modded with nothing wrong: only the tag
   {
-    const dir = copyGame('contentui'); tmp.push(dir);
+    const dir = copyGame('contentui'); tmp.push(dir); fixed(dir);
     const h = (await import('node:module')).createRequire(import.meta.url)('../src/content.js').hashOf('[]');
     writeFileSync(join(dir, 'content.generated.js'), `var CONTENT = { version: 1, hash: "${h}", core: "${REAL_CORE === h ? 'deadbeef' : REAL_CORE}", files: 0,\n  entries: [],\n  errors: []\n};\n`);
     const t = await open('modded, with no problems', dir);
