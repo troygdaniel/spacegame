@@ -41,8 +41,8 @@ const errors = [];
     check('at 13.4 s the flight\'s world is coming up under the picture (drawn, running, the sky of the picture fading off the flight\'s own), its keys are off, your ship\'s own sprite is out of sight (the sheet of the picture is it) and the wing is out', up.visible && !up.paused && up.sky !== null && up.sky < 1 && up.me === false && up.keys === false && up.wl && up.t > 100, JSON.stringify(up));
     await t.run(800); // 14.2 s... the picture is over
     await t.run(1000); // 15 s
-    const end = await j(`({ wl: game.scene.isActive('WalkLaunch'), camp: game.scene.isActive('Campaign'), visible: ${CA}.sys.isVisible(), mode: ${CA}.mode, car: { vx: ${CA}.camp.carrier.vx, vy: ${CA}.camp.carrier.vy, rot: ${CA}.camp.carrier.rot }, t: ${CA}.camp.t })`);
-    check('at the end the scene is gone, the flight is drawn and in play, its keys are on and the cruiser is at rest where mission 1.1 starts it (heading 0), the battle clock only a couple of seconds on', !end.wl && end.camp && end.visible && end.mode === 'play' && end.car.vx === 0 && end.car.vy === 0 && end.car.rot === 0 && end.t < 4000, JSON.stringify(end));
+    const end = await j(`({ wl: game.scene.isActive('WalkLaunch'), camp: game.scene.isActive('Campaign'), visible: ${CA}.sys.isVisible(), mode: ${CA}.mode, car: { vx: ${CA}.camp.carrier.vx, vy: ${CA}.camp.carrier.vy, rot: ${CA}.camp.carrier.rot }, road: (() => { const C = ${CA}.camp, pl = campPlaces(C.level), cv = (C.L.convoys || [])[0], a = pl && cv ? pl[cv.from] : null, b = pl && cv ? pl[cv.to] : null; return a && b ? Math.atan2(b.y - a.y, b.x - a.x) : null; })(), story: !!CAMP.flags.m1story, t: ${CA}.camp.t })`);
+    check('at the end the scene is gone, the flight is drawn and in play, its keys are on and the cruiser is at rest where mission 1.1 starts it (heading 0; with the story on, along the transport road), the battle clock only a couple of seconds on', !end.wl && end.camp && end.visible && end.mode === 'play' && end.car.vx === 0 && end.car.vy === 0 && (end.car.rot === 0 || (end.story && end.road !== null && Math.abs(end.car.rot - end.road) < 1e-6)) && end.t < 4000, JSON.stringify(end));
     errors.push(...t.errors);
   } finally { await t.close(); }
 }
@@ -68,6 +68,7 @@ const errors = [];
   const { t, j } = await (async () => { const t = await launch('?walkin=1', ROOT); const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)); await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.clock(); await t.run(800); return { t, j }; })();
   try {
     console.log('E  through the walk-in: a retry plays the launch in its short form, then the flight');
+    await t.ev(`CAMP.flags.rearbay = false`); // (this section is the old launch scene's hand-off from the walk: with the rear bay on, the walk's launch step ends at once and the flight plays the launch from the stern: tests/walkretry-boot.mjs and tests/rearbay.mjs)
     await t.ev(`walkGo(game.scene.getScene('Title'), 'retry', { level: 1, mission: 0, techs: [] })`); await t.run(600);
     check('the walk-in hands the screen to the launch scene (short form)', await j(`game.scene.isActive('WalkLaunch') && ${WL}.S.plan.form === 'short'`));
     await t.run(3500);
@@ -81,6 +82,7 @@ const errors = [];
   const { t, j } = await (async () => { const t = await launch('?walkin=1', ROOT); const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)); await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.clock(); await t.run(800); return { t, j }; })();
   try {
     console.log('F  the real flow: walkGo from the title, the walk jumped to its launch step');
+    await t.ev(`CAMP.flags.rearbay = false`); // (the old launch scene's hand-off, as in E)
     await t.ev(`walkGo(game.scene.getScene('Title'), 'start', { level: 1, mission: 0, techs: [] })`); await t.run(1500);
     await t.ev(`(() => { const s = game.scene.getScene('WalkIn'); s.w.i = s.w.steps.indexOf('launch') - 1; walkNext(s.w, s.host); })()`); await t.run(600);
     check('the walk hands the screen to the launch (long form), the title is not under it', await j(`game.scene.isActive('WalkLaunch') && ${WL}.S.plan.form === 'long' && !game.scene.isActive('Title')`));

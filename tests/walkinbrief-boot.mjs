@@ -25,9 +25,10 @@ try {
   await t.run(2600); await snap('1-launch');
   const beats = []; for (let i = 0; i < 5; i++) { await t.run(1200); await key('Space'); await t.run(2600); await snap('b' + (i + 2)); beats.push(await j(`game.scene.getScene('WalkIn').wbm.st.i`)); }
   check('Enter and Space go beat by beat (the walk stays on the briefing): 2 to 6', beats.join() === '1,2,3,4,5' && await j(`game.scene.getScene('WalkIn').w.steps[game.scene.getScene('WalkIn').w.i]`) === 'briefing', beats.join());
+  for (let k = 0; k < 20 && (await j(`game.scene.getScene('WalkIn').wbm.st.i`)) < (await j(`game.scene.getScene('WalkIn').wbm.plan.beats.length - 1`)); k++) { await t.run(600); await key('Space'); await t.run(900); } // (mission 1.1 with the story on is the script's talk, eleven beats, not the walk-in's six: on to the last beat, whatever its number)
   await t.run(2400); await snap('b6-end');
   await key('Enter'); await t.run(700);
-  check('Enter on the last beat leaves the briefing: the walk is on the launch, the briefing is gone', await j(`game.scene.getScene('WalkIn').w.steps[game.scene.getScene('WalkIn').w.i]`) === 'launch' && await j(`!game.scene.getScene('WalkIn').wbm`));
+  check('Enter on the last beat leaves the briefing: the walk is on the launch (or, with the rear bay on, the flight has it: the walk is over, the Campaign in its launch), the briefing is gone', await j(`(() => { const s = game.scene.getScene('WalkIn'), w = s && s.w; if (s && s.wbm) return false; if (w && w.steps[w.i] === 'launch') return true; const c = game.scene.getScene('Campaign'); return !!(c && game.scene.isActive('Campaign') && typeof rearBayOn === 'function' && rearBayOn() && (c.mode === 'bay' || c.mode === 'play')); })()`));
   await t.run(1500); await key('Enter'); await t.run(3000); // the launch scene plays on; its own skip key (after its grace) hands off to the mission
   check('the walk ends in the mission (the Campaign scene on 1.1)', await j(`game.scene.isActive('Campaign')`));
   } finally { await t.close(); }

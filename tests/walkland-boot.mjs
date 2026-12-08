@@ -36,9 +36,11 @@ try {
   await stopAll();
   await t.ev(`(() => { game.scene.start('Campaign', { level: 1, mission: 0, via: 'hub', seed: 3 }); return 1; })()`); await t.run(1500);
   await t.ev(`(() => { const s = game.scene.getScene('Campaign'); s.camp.carrier.hp = s.camp.carrier.maxHp * 0.3; s.camp.lostShips = 0; campEnd(s.camp, 'won', 'transport'); return 1; })()`); await t.run(3500);
-  for (let i = 0; i < 6 && !(await j(`game.scene.isActive('WalkIn')`)); i++) { await t.key('ENTER'); await t.run(1200); }
+  await t.key('ENTER'); await t.run(1500); // (the card's Enter: the landing is now the cruiser's rear dock, top-down, played by the Campaign scene as its 'bay' mode, card space-game-rear-dock-topdown; the walk goes on at the ready room)
+  const inBay = await j(`game.scene.getScene('Campaign').mode === 'bay'`);
+  for (let i = 0; i < 30 && !(await j(`game.scene.isActive('WalkIn')`)); i++) await t.run(1000);
   const way = await cur();
-  check('a won mission goes home through the landing, told the cruiser was nearly lost (close)', !!way && way.id === 'landing' && way.mood === 'close', JSON.stringify(way));
+  check('a won mission goes home through the landing (the rear dock) to the ready room, told the cruiser was nearly lost (close)', inBay && !!way && way.id === 'readyroom' && way.mood === 'close', JSON.stringify({ inBay, way }));
   check('no errors in the game', t.errors.length === 0, t.errors.join(' | '));
 } finally { await t.close(); }
 console.log(bad ? `WALKLAND BOOT FAIL (${bad})` : 'WALKLAND BOOT PASS');

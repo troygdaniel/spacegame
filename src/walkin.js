@@ -114,6 +114,7 @@ function walkCtxFor(P) {
 // start the walk from a scene of the game (the title's Campaign door, the won card's way home): the scene fades out and the WalkIn scene starts
 function walkGo(scene, event, ctx) {
   const c = ctx || walkCtxFor(typeof campProgressLoad === 'function' ? campProgressLoad() : null);
+  if (event === 'won' && !c.reaction && c.camp && typeof walkLandReaction === 'function') c.reaction = walkLandReaction(c.camp); // how the win went, for the ready room's pilot: the landing scene told it on entering, and the rear dock now plays that step (noLanding), so it is told here, before the walk starts
   if (event === 'won' && !c.noLanding && scene && scene.camp && typeof rbayStart === 'function') { if (typeof scene.hideCard === 'function') scene.hideCard(); if (rbayStart(scene, 'dock', () => walkGo(scene, 'won', Object.assign({}, c, { noLanding: true })))) return; } // the landing step is played by the flight's own scene (card space-game-rear-dock-topdown, src/rearbaydraw.js): the pilots dock at the cruiser's stern, then the walk goes on at the ready room
   go(scene, 'WalkIn', { event, ctx: c });
 }
