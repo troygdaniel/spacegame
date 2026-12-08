@@ -580,7 +580,7 @@ class Campaign extends Phaser.Scene {
     if (this.mp) campMapPaint(this, time);
   }
   arrowKeep() { return CAMP.nav.arrow.keep; } // the places the edge arrow's label keeps out of: the table's (the target display's corner is one of them: its box, campTdispBox, is inside it)
-  hudHides() { return ['won', 'lost', 'debrief', 'refit', 'pick', 'end'].indexOf(this.mode) >= 0; } // the modes of a result card
+  hudHides() { return ['won', 'lost', 'debrief', 'refit', 'pick', 'end'].indexOf(this.mode) >= 0 || !!(this.camp && this.camp.m1cine && this.camp.m1cine.on); } // the modes of a result card, and the new story's cinematic (src/m1story.js, play lane only: he does not have the stick, the bars are in)
   hudShow(on) { // the HUD's texts: off behind a result card, back when it goes; the arrow's own label is set by paintHud, so it is only hidden here
     if (this.hudOn === on) return; this.hudOn = on;
     if (!on && this.hudG) this.hudG.clear();

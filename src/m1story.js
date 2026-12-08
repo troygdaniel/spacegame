@@ -5,8 +5,12 @@
 //   m1storyOn()        the switch
 //   m1storyApply(C)    at campNew, before the traffic is made: the mission's `patrol` rows become the bodyguards' row; true when it changed the mission
 const M1STORY = {
-  hail: { quiet: 4, contactAt: 4300, lines: [{"pause": 1}, {"who": "Hale", "text": "Pim, we are clear. Get back here."}, {"who": "Pim", "text": "Hale, mine just broke off, the second yours died. They never wanted the miner."}, {"who": "Pim", "text": "The hold is empty. He says someone paid him to call us. It was a distraction."}, {"who": "Noor", "text": "A distraction from what?"}, {"pause": 1.4}, {"who": "Mercs", "text": "Cruiser. Hand over the freighter and you all go home. Refuse, and none of you do."}, {"who": "Arjun", "text": "Too far to touch. Eight more behind him."}, {"who": "Noor", "text": "Hale?"}, {"who": "Pim", "text": "We are not actually thinking about it. Are we?"}, {"who": "Hale", "text": "It is cargo, Pim. Not worth losing anyone over. Not even you two yahoos."}, {"who": "Hale", "text": "Unknown ship, this is the cruiser. If we stand down, I want your word that my pilots..."}, {"who": "Vance", "text": "Negative. Nobody boards her. We hold this ship with our lives.", "gap": -0.25, "cut": true}, {"who": "Noor", "text": "With our lives? No cargo is worth that much."}, {"who": "Hale", "text": "No. It is not. Vance, what are you carrying?"}, {"who": "Vance", "text": "Let us just get through this. Then we will talk."}],   // THE HAIL (step 2): the end of the miner's scene (the Pim call-back) and the hail, as the script has them; every line has its recording in m1voices/index.js (the generator checked it); Vance's line comes in over the end of Hale's (gap < 0: Hale is cut off)
-    fight: { on: { cue: 'hailfight' }, ahead: 2400, ships: { skiff: 3, cutter: 3, brute: 2 }, goal: 'convoy:t1' } },  // when the scene is over the fight goes on: eight hostiles (stand-ins for the mercenaries of step 3) come in on the transport, as a wave row that waits for this cue
+  hail: { quiet: 4, contactAt: 2300, back: 150, wide: 90, sweep: { from: 0.6, rate: -0.03 }, chargeS: 2.4, lines: [{"pause": 1, "shot": "hold"}, {"who": "Hale", "text": "Pim, we are clear. Get back here."}, {"who": "Pim", "text": "Hale, mine just broke off, the second yours died. They never wanted the miner.", "gap": 0.12}, {"who": "Pim", "text": "The hold is empty. He says someone paid him to call us. It was a distraction.", "gap": 0.1}, {"who": "Noor", "text": "A distraction from what?", "gap": 0.2}, {"pause": 1.4, "shot": "pullout"}, {"who": "Mercs", "text": "Cruiser. Hand over the freighter and you all go home. Refuse, and none of you do."}, {"who": "Arjun", "text": "Too far to touch. Eight more behind him.", "gap": 1.1}, {"who": "Noor", "text": "Hale?", "gap": 0.5, "shot": "noor"}, {"who": "Pim", "text": "We are not actually thinking about it. Are we?", "gap": 0.2, "shot": "pim"}, {"who": "Hale", "text": "It is cargo, Pim. Not worth losing anyone over. Not even you two yahoos.", "gap": 0.7, "shot": "push"}, {"who": "Hale", "text": "Unknown ship, this is the cruiser. If we stand down, I want your word that my pilots...", "gap": 1.1}, {"who": "Vance", "text": "Negative. Nobody boards her. We hold this ship with our lives.", "gap": -0.4, "cut": true, "shot": "whip", "do": "close"}, {"who": "Noor", "text": "With our lives? No cargo is worth that much.", "gap": 0.35}, {"who": "Hale", "text": "No. It is not. Vance, what are you carrying?", "gap": 1.2, "shot": "freighter"}, {"who": "Vance", "text": "Let us just get through this. Then we will talk.", "gap": 0.6}],   // THE HAIL (step 2), as DATA so a cut is a quick swap: each line has its speaker, its text and the camera's SHOT (a name in `shots`, kept until the next line names another); `gap` is the silence before it (a beat before the heavy lines; negative: it breaks in over the one before, which is stopped dead mid-word) and `do` is an order to the ships ('close': the escorts close up round the transport). Every line has its recording in m1voices/index.js (the generator checked it)
+    fleet: ['brute', 'skiff', 'skiff', 'skiff', 'cutter', 'cutter', 'cutter', 'brute', 'brute'], goal: 'convoy:t1',   // the mercenaries (stand-ins of step 3: the pirates' kinds): the leader and eight behind him in a wedge, far ahead of the transport, sweeping across her bow while they talk, facing her; then they CHARGE her
+    shots: {   // THE SHOTS: `at` what the camera looks at (fleet, two = both sides, guards, freighter, hale, noor, pim, carrier), `z` the zoom at the start and at the end of the shot, `t` the seconds it takes, `pan` how fast the camera follows (per second: 1 slow, 7 a whip)
+      hold: { at: 'hale', z: [1, 1], t: 1, pan: 3 }, pullout: { at: 'fleet', z: [0.95, 0.5], t: 8, pan: 1.1 }, noor: { at: 'noor', z: [1.1, 1.25], t: 4, pan: 2.4 }, pim: { at: 'pim', z: [1.25, 1.15], t: 4, pan: 2.4 },
+      push: { at: 'hale', z: [0.9, 1.5], t: 9, pan: 1.6 }, whip: { at: 'guards', z: [0.8, 0.95], t: 4, pan: 7 }, freighter: { at: 'freighter', z: [0.85, 1.35], t: 9, pan: 2 }, wide: { at: 'two', z: [0.6, 0.38], t: 2.4, pan: 1.6 } },
+    fit: 0.8, station: { ring: 170, weave: 45 }, close: { ox: 70, oy: 95 } },   // fit: both sides fit in this much of the screen's width; the wing's station round the transport and its weave; the escorts' close-up beside her nose
  size: { len: 84, hit: 24 },   // 84 px long, a big ship against a pilot's 50 and the transport's 76 (set at its live length, in no size group of campsizes.js: the N panel's sizes do not move it)
   kind: { name: 'Escort', hp: 480, speed: 300, accel: 340, turn: 1.9, color: 0x9fb3c8, range: 820, dmg: 8, shot: [420, 640], bullet: 600, help: 3400, r: 600, ahead: 150, beam: 190, leash: 900 },   // the traffic table's row: a big military escort that rides beside the transport the whole mission, shoots a hostile within `range` of itself and goes for one within `help` of the transport, never farther than `leash` from her (campBodyguardAI, src/camppirates.js)
   look: { name: 'Escort', side: 'neutral', px: 22, p: [[.5, 0], [.34, .06], [.18, .09], [.12, .19], [-.04, .2], [-.08, .31], [-.3, .31], [-.34, .17], [-.5, .15], [-.5, .05], [-.43, 0], [-.5, -.05], [-.5, -.15], [-.34, -.17], [-.3, -.31], [-.08, -.31], [-.04, -.2], [.12, -.19], [.18, -.09], [.34, -.06]], d: [[.34, 0], [.1, .08], [-.3, .1], [-.4, 0], [-.3, -.1], [.1, -.08]], e: [[[.1, .12], [.02, .2], [-.1, .2], [-.04, .1]], [[-.12, -.2], [-.3, -.3], [-.3, -.2]]], g: 'tribar' },   // the bodyguard's flat-cut picture (a military escort, big and plated, with two panels of another paint: a repaint that was not finished): put in the look's table when the story is on, so the shipped table (and its pins) is not changed
@@ -25,29 +29,98 @@ function m1storyApply(C) {
   C.L = Object.assign({}, C.L, { traffic: [Object.assign({ names: B.names.slice() }, B.row)].concat(rows) });
   m1storyKind();
   const wi = (C.L.waves || []).findIndex(w => w.ambush && w.on && w.on.lane != null);
-  C.L = Object.assign({}, C.L, { waves: (C.L.waves || []).concat([Object.assign({}, M1STORY.hail.fight)]) }); C.waves.push({ started: false, at: 0 });
   C.m1 = { hail: wi >= 0 ? 'wait' : 'off', amb: wi, t: 0, contact: '' };
   return true;
 }
-// THE HAIL, in the battle (pure: the scene itself, its words and voices, is src/m1scene.js on the flight scene). Once the ambush of the road has come and every hostile is dead and four seconds have passed in quiet, a far contact
-// shows on the radar that cannot be targeted, FIRE IS HELD ON ALL SIDES (C.ceasefire: no shot is made by anyone while it lasts; the player keeps his stick) and the scene is asked for (C.m1scene); when the scene is over (done: it ran
-// out, or Enter) the contact goes, the fire is let go and the wave row that waits for the cue 'hailfight' comes in.
-//   m1storyStep(C, dt)   each tick (campTick), only in a battle the overlay has marked (C.m1)       m1storyBeats()   puts the beat 'hail' in the quick loop's list (?lab=1&quick=1&beat=hail jumps straight to it)
+// THE HAIL, as a CINEMATIC, in the battle (pure: the scene itself, its words, voices, bars and camera, is src/m1scene.js on the flight scene; Troy, 7 Dec 2026: he loses the stick, everyone keeps flying, the camera has a shot per line).
+// Once the ambush of the road has come, every hostile is dead and four seconds have passed in quiet: the stick of his fighter is taken (the fighter flies on by itself, with the wing), the bars come in and the HUD goes (C.m1cine), FIRE IS HELD ON ALL
+// SIDES (C.ceasefire), the cruiser takes station behind the transport and the transport goes on cruising, the wing weaves into station round her, and the mercenaries (the leader and eight behind him, far ahead, never in the target list) sweep across her bow
+// while they talk. The scene is asked for (C.m1scene) and its lines say, as data, the SHOT the camera takes (C.m1cam, a view the scene's camera flies to) and the order to the ships. When the scene is over (it ran out, or Enter) the mercenaries CHARGE, the fire is let go, the camera
+// pulls wide for a moment, and then the bars lift, the HUD comes back, the camera goes home and he has the stick again (C.m1.hail 'fight'). State: wait, quiet, scene, charge, fight.
+//   m1storyStep(C, dt)   each tick (campTick), only in a battle the overlay has marked (C.m1)       m1storyHold(C, u, dt)   a ship with u.m1hold flies to its place instead of its own AI (campAI asks it first): true when it flew it
+//   m1storyUnit(C, who)  the ship that speaks as `who` (the leader of the mercs, Vance, Hale's fighter, Noor's, Pim's, the cruiser for Arjun), or null       m1storyBeats()   puts the beat 'hail' in the quick loop's list (?lab=1&quick=1&beat=hail jumps straight to it)
+const m1storyWing = C => C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked).sort((a, b) => (parseInt(String(a.id).split('-').pop(), 10) || 0) - (parseInt(String(b.id).split('-').pop(), 10) || 0));
+const m1storyGuards = C => C.ships.filter(u => u.kind === 'bodyguard' && u.hp > 0);
+const m1storyFleet = C => ((C.m1 && C.m1.fleet) || []).map(id => C.by[id]).filter(u => u && u.hp > 0);
+const m1storyCenter = list => list.length ? { x: list.reduce((a, u) => a + u.x, 0) / list.length, y: list.reduce((a, u) => a + u.y, 0) / list.length } : null;
+function m1storyUnit(C, who) {
+  const M = C && C.m1; if (!M) return null;
+  if (who === 'Mercs') { const l = C.by[M.contact]; return l && l.hp > 0 ? l : m1storyFleet(C)[0] || null; }
+  if (who === 'Vance' || who === 'Blake') return m1storyGuards(C).find(u => u.cname === who) || null;
+  if (who === 'Arjun') return C.carrier || null;
+  const w = m1storyWing(C), named = w.find(u => typeof campPilotName === 'function' && campPilotName(u) === who); if (named) return named;
+  const hale = (M.stick && C.by[M.stick] && C.by[M.stick].hp > 0 ? C.by[M.stick] : w[0]) || null, rest = w.filter(u => u !== hale);
+  return who === 'Hale' ? hale : who === 'Noor' ? rest[0] || null : who === 'Pim' ? rest[1] || rest[0] || null : null;
+}
+function m1storyAt(C, at) { // where a shot looks: a ship or a point (both sides: the middle of the two, and how far apart they are)
+  const f = C.by['freighter-t1'], fl = m1storyCenter(m1storyFleet(C));
+  if (at === 'fleet') return fl;
+  if (at === 'two') return fl && f ? { x: (fl.x + f.x) / 2, y: (fl.y + f.y) / 2, d: Math.hypot(fl.x - f.x, fl.y - f.y) } : null;
+  if (at === 'guards') return m1storyCenter(m1storyGuards(C));
+  if (at === 'freighter') return f;
+  if (at === 'carrier') return C.carrier;
+  return m1storyUnit(C, at === 'hale' ? 'Hale' : at === 'noor' ? 'Noor' : at === 'pim' ? 'Pim' : '');
+}
+function m1storyShotView(C) { // the view the shot wants now: where, how near (the zoom runs from the shot's first number to its second over its time), how fast the camera follows
+  const M = C.m1, H = M1STORY.hail, sh = H.shots[M.shot]; if (!sh) return null;
+  const p = m1storyAt(C, sh.at) || C.by['freighter-t1'] || C.carrier; if (!p) return null;
+  const k = Math.min(1, Math.max(0, (C.t - M.shotAt) / 1000 / sh.t)), e = k * k * (3 - 2 * k); let z = sh.z[0] + (sh.z[1] - sh.z[0]) * e;
+  if (sh.at === 'two' && p.d > 0) z = Math.min(z, H.fit * (typeof W === 'number' ? W : 1280) / p.d);
+  return { on: true, x: p.x, y: p.y, z: Math.max(0.2, z), pan: sh.pan };
+}
+function m1storyMerc(C, slot) { // where the mercenary of this slot is now: the leader (slot 0) on an arc round the transport that sweeps across her bow, the rest in a wedge behind him, all facing her
+  const M = C.m1, H = M1STORY.hail, f = C.by['freighter-t1']; if (!f) return null;
+  const g = f.rot || 0, th = H.sweep.from + H.sweep.rate * (M.cineT || 0), lx = f.x + Math.cos(g + th) * H.contactAt, ly = f.y + Math.sin(g + th) * H.contactAt;
+  const face = Math.atan2(f.y - ly, f.x - lx), b = face + Math.PI, row = slot ? 1 + Math.floor((slot - 1) / 2) : 0, side = slot ? ((slot - 1) % 2 ? 1 : -1) : 0;
+  return { x: lx + Math.cos(b) * H.back * row - Math.sin(b) * H.wide * row * side, y: ly + Math.sin(b) * H.back * row + Math.cos(b) * H.wide * row * side, face };
+}
+function m1storyHold(C, u, dt) {
+  const h = u.m1hold, f = C.by['freighter-t1'];
+  if (!h || !C.m1 || !f || f.hp <= 0) { u.m1hold = null; return false; }
+  if (h.kind === 'merc') { const p = m1storyMerc(C, h.slot); campSeek(u, p.x, p.y, dt, p.face); return true; }
+  const g = f.rot || 0, t = C.t / 1000, a = h.weave || 0, ox = h.ox + a * 0.6 * Math.cos(t * h.w * 0.7 + h.ph), oy = h.oy + a * Math.sin(t * h.w + h.ph);
+  campSeek(u, f.x + Math.cos(g) * ox - Math.sin(g) * oy, f.y + Math.sin(g) * ox + Math.cos(g) * oy, dt, a ? undefined : g); return true; // (a weaving fighter turns to where it is going; the escorts face the way she goes)
+}
+function m1storyCarrier(C, f) { // the cruiser takes station behind the transport (the stick is not his): the same input a hand would give
+  const c = C.carrier, inp = C.input; if (!c || c.hp <= 0 || !inp || (C.nav && C.nav.on)) return;
+  const g = f.rot || 0, dx = f.x - Math.cos(g) * 320 - c.x, dy = f.y - Math.sin(g) * 320 - c.y, d = Math.hypot(dx, dy), diff = campWrap(Math.atan2(dy, dx) - c.rot);
+  inp.turn = Math.max(-1, Math.min(1, diff * 2)); inp.thrust = d > 160 && Math.abs(diff) < 1.1 ? 1 : 0; inp.brake = d < 70; inp.boost = false; inp.fire = false; inp.strafe = 0; inp.reverse = false;
+}
+function m1storyBegin(C, f) { // the quiet is over: the cinematic starts
+  const M = C.m1, H = M1STORY.hail; M.cineT = 0; M.shot = 'hold'; M.shotAt = C.t; M.nowSeen = null; M.fleet = []; M.stick = C.cockpit ? C.cockpit.id : '';
+  if (C.cockpit && typeof campCockpitGive === 'function') campCockpitGive(C, 'cine'); // the stick is taken: his fighter flies on by itself, with the wing
+  H.fleet.forEach((kind, i) => { const p = m1storyMerc(C, i), u = p ? campSpawn(C, kind, p.x, p.y) : null; if (!u) return; u.rot = p.face; u.farContact = true; u.untargetable = true; u.goal = H.goal; u.m1hold = { kind: 'merc', slot: i }; M.fleet.push(u.id); if (i === 0) M.contact = u.id; });
+  const w = m1storyWing(C); w.forEach((u, i) => { const an = i / Math.max(1, w.length) * 2 * Math.PI + 0.6; u.m1hold = { kind: 'station', ox: Math.cos(an) * H.station.ring, oy: Math.sin(an) * H.station.ring, weave: H.station.weave, w: 0.8 + 0.17 * i, ph: i * 2.1 }; });
+  C.ceasefire = true; C.m1scene = { id: 'hail', lines: H.lines.slice(), done: false }; C.m1cine = { on: true }; M.hail = 'scene';
+}
+function m1storyClose(C) { m1storyGuards(C).forEach(u => { u.m1hold = { kind: 'station', ox: M1STORY.hail.close.ox, oy: ((u.slot | 0) % 2 ? 1 : -1) * M1STORY.hail.close.oy, weave: 0, w: 1, ph: 0 }; }); } // the escorts close up round the transport's nose
+function m1storyRelease(C) { // the scene is over: the mercenaries are hostile ships that can be shot, everyone's fire is let go, and every ship flies its own flight again
+  const M = C.m1; C.ceasefire = false; C.cues.hailfight = C.t;
+  m1storyFleet(C).forEach(u => { u.m1hold = null; u.farContact = false; u.untargetable = false; });
+  m1storyGuards(C).concat(m1storyWing(C)).forEach(u => { u.m1hold = null; });
+  M.hail = 'charge'; M.t = 0; M.shot = 'wide'; M.shotAt = C.t;
+}
+function m1storyEnd(C) { // the bars lift, the HUD returns, the camera goes home and the stick comes back
+  const M = C.m1; C.m1cam = null; C.m1cine = { on: false }; M.hail = 'fight';
+  if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);
+}
 function m1storyStep(C, dt) {
   const M = C && C.m1; if (!M || C.result || M.hail === 'off' || M.hail === 'fight') return;
-  const f = C.by['freighter-t1'], hostiles = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && !u.farContact);
-  if (M.hail === 'wait') { const st = C.waves[M.amb]; if (st && st.started && !hostiles.length && f && f.hp > 0) { M.hail = 'quiet'; M.t = 0; } return; }
+  const f = C.by['freighter-t1'], hostiles = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && !u.farContact), H = M1STORY.hail;
+  if (M.hail === 'wait') { const st = C.waves[M.amb]; if (st && st.started && !hostiles.length && f && f.hp > 0) { M.hail = 'quiet'; M.t = 0; if (typeof m1scenePrep === 'function') m1scenePrep(H.lines); } return; } // (the recordings are asked for while it is quiet)
   if (M.hail === 'quiet') {
     if (hostiles.length || !f || f.hp <= 0) { M.hail = 'wait'; return; }
-    M.t += dt; if (M.t < M1STORY.hail.quiet) return;
-    const h = f.rot || 0, u = campSpawn(C, 'brute', f.x + Math.cos(h) * M1STORY.hail.contactAt, f.y + Math.sin(h) * M1STORY.hail.contactAt);
-    if (u) { u.hold = true; u.farContact = true; u.untargetable = true; u.rot = h + Math.PI; M.contact = u.id; }
-    M.cord0 = f.cord; f.cord = 'hold'; // the transport stops while the stranger talks (the convoy's own Hold order)
-    C.ceasefire = true; C.m1scene = { id: 'hail', lines: M1STORY.hail.lines.slice(), done: false }; M.hail = 'scene'; return;
+    M.t += dt; if (M.t >= H.quiet) m1storyBegin(C, f); return;
   }
-  if (M.hail === 'scene' && C.m1scene && C.m1scene.done) {
-    const u = C.by[M.contact]; if (u) { C.ships = C.ships.filter(x => x !== u); delete C.by[u.id]; }
-    if (f) { if (M.cord0) f.cord = M.cord0; else delete f.cord; } C.ceasefire = false; C.cues.hailfight = C.t; M.hail = 'fight';
+  if (!f || f.hp <= 0) { if (M.hail === 'scene') { if (C.m1scene) C.m1scene.skipped = true; m1storyRelease(C); } m1storyEnd(C); return; } // the transport is lost: no scene is played for her
+  if (M.hail === 'scene') {
+    M.cineT += dt; m1storyCarrier(C, f);
+    const now = C.m1scene && C.m1scene.now;
+    if (now && now !== M.nowSeen) { M.nowSeen = now; if (now.shot) { M.shot = now.shot; M.shotAt = C.t; } if (now.do === 'close') m1storyClose(C); }
+    C.m1cam = m1storyShotView(C);
+    if (C.m1scene && C.m1scene.done) { m1storyRelease(C); if (C.m1scene.skipped) m1storyEnd(C); }
+    return;
   }
+  if (M.hail === 'charge') { M.t += dt; M.cineT += dt; C.m1cam = m1storyShotView(C); if (M.t >= H.chargeS) m1storyEnd(C); }
 }
 function m1storyBeats() { if (typeof CAMPQUICK === 'object' && m1storyOn() && !CAMPQUICK.beats.some(b => b.id === 'hail')) CAMPQUICK.beats.push({ id: 'hail', name: 'The hail (story)', lane: 0.5 }); }
