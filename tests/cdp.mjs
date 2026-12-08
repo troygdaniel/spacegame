@@ -6,7 +6,9 @@ import { tmpdir, loadavg, cpus } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { acquire, release, cleanupOrphans, removeDir, stopProfileProcesses } from './lock.mjs';
-import { canvasHudAddr } from './canvashud.mjs';
+import { canvasHudAddr as hudAddr } from './canvashud.mjs';
+// THE NIGHT BUILD (CAMP.flags.laneall: every lab and lane feature on the normal page) IS OFF FOR A TEST THAT HAS NO WORD OF IT: these suites pin the shipped page, and the lab features have their own suites. CAMP_LOOKS=night turns it on.
+const canvasHudAddr = h => { const a = hudAddr(h); if (/(^|,)night(,|$)/.test(String((typeof process !== 'undefined' && process.env && process.env.CAMP_LOOKS) || '')) || /[?&]laneall=/.test(a.split('#')[0])) return a; const i = a.indexOf('#'), q = i < 0 ? a : a.slice(0, i), f = i < 0 ? '' : a.slice(i); return (q === '' ? '?' : q.charAt(0) === '?' ? q + '&' : q) + (q.charAt(0) === '?' || q === '' ? 'laneall=0' : '') + f; };
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = join(ROOT, 'tests', 'out');

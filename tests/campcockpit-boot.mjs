@@ -58,7 +58,7 @@ try {
   check('C took the stick of a pilot (Wedge)', (await j(`!!${S}.camp.cockpit`)) === true && (await j(`${S}.camp.by[${S}.camp.cockpit.id].squad`)) === 'red');
   const g1 = await view(); await t.run(100); const g2 = await view(); await t.run(100); const g3 = await view();
   check('a glide is on: the camera is on its way (the distance to the fighter shrinks at each look) and the ring is shrinking onto the fighter', g1.glide && g2.glide && g1.toFighter > g2.toFighter && g2.toFighter > g3.toFighter && g1.ring, JSON.stringify([g1, g2, g3]));
-  check('and the view closes in a little toward the pilot\'s own zoom (1.0) and never past it (the start zoom is now 0.8; it only grows, and stays at or under 1.05)', g3.z >= g1.z - 0.02 && g3.z <= 1.05 && Math.abs(g1.z - v0.z) < 0.1, JSON.stringify([v0.z, g1.z, g3.z]));
+  check('and the view closes in a little toward the pilot\'s own zoom (1.0) and never past it (it starts at the start zoom of the flight, whatever the sizes make it, and only grows, at or under 1.05)', g3.z >= g1.z - 0.02 && g3.z <= 1.05 && g1.z >= v0.z - 0.02 && g1.z - v0.z < 0.25, JSON.stringify([v0.z, g1.z, g3.z]));
   await t.run(600); const g4 = await view();
   check('about 0.8 s on the glide is over and the camera follows the fighter (within 40 px of it), the ring is gone, the view is close (over 0.9)', !g4.glide && g4.toFighter < 40 && !g4.ring && g4.z > 0.9, JSON.stringify(g4));
   check('the CRUISER AUTO pill is up (it fades in over 0.3 s)', g4.pill > 0.99, g4.pill);

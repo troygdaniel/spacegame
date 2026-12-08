@@ -39,7 +39,7 @@ async function flight() {
     check('the battle waits while it is open: its clock has not moved', (await j(`${SC}.camp.t`)) === t0, `${t0} -> ${await j(`${SC}.camp.t`)}`);
     await snap(t, '1-open');
     const rows = () => j(`${SC}.tp.lines.filter(l => l.name.text).map(l => [l.name.text, l.val.text, l.def.text, l.when.text, l.val.style.color])`);
-    const goto = async id => { for (let i = 0; i < 80 && (await j(`(() => { const it = campTuneItems(${SC}.tp.model)[${SC}.tp.model.cur]; return it.kind === 'row' ? it.row.id : it.kind; })()`)) !== id; i++) await key(t, 'ArrowDown'); return (await j(`campTuneItems(${SC}.tp.model)[${SC}.tp.model.cur].row && campTuneItems(${SC}.tp.model)[${SC}.tp.model.cur].row.id`)) === id; }; // down to a row by its id (the list is longer than the screen: it scrolls)
+    const goto = async id => { for (let i = 0; i < 400 && (await j(`(() => { const it = campTuneItems(${SC}.tp.model)[${SC}.tp.model.cur]; return it.kind === 'row' ? it.row.id : it.kind; })()`)) !== id; i++) await key(t, 'ArrowDown'); return (await j(`campTuneItems(${SC}.tp.model)[${SC}.tp.model.cur].row && campTuneItems(${SC}.tp.model)[${SC}.tp.model.cur].row.id`)) === id; }; // down to a row by its id (the list is longer than the screen: it scrolls)
     check('the list is longer than the window: the panel shows 15 lines and a down arrow says there is more below', (await j(`campTuneItems(${SC}.tp.model).length`)) > (await j('CAMP_TUNE_VIEW.show')));
     await goto('cruiserspeed'); // past the three top rows (Copy, Reset, Live sliders) and the heading: the cruiser's top speed
     await key(t, 'ArrowRight'); await key(t, 'ArrowRight', { modifiers: 8 }); // one step and ten (Shift)
