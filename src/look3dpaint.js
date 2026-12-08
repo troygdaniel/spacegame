@@ -88,7 +88,7 @@ function look3dPaint(ctx, S, o) {
   const G = S.canopy || S.bridge; if (G) { ctx.save(); ctx.translate(0, (S.canopy ? 0.7 : 1) * Math.sin(roll) * 0.1); ctx.fillStyle = C.glass; ctx.beginPath(); ctx.ellipse(G[0], G[1], G[2], G[3], 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(190,230,255,.75)'; ctx.beginPath(); ctx.ellipse(G[0] + G[2] * 0.25, G[1] - G[3] * (0.25 + 0.5 * Math.sin(roll)), G[2] * 0.45, G[3] * 0.28, 0, 0, 7); ctx.fill(); ctx.restore(); }
   ctx.restore();
   // the fighters parked on the deck (drawn after the hull, in the hull's frame)
-  if (S.deck && o.parked) { const D2 = S.deck; D2.spots.forEach((sp, i) => { if (o.parked[i]) { const c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0), px = sp[0] * L, py = (sp[1] + 0.45 * Math.sin(roll) * 0.1) * L * k; look3dPaint(ctx, o.parked[i], { x: o.x + px * c - py * s, y: o.y + px * s + py * c, rot: (o.rot || 0) + (D2.rot || 0), L: L * L3D_FIGHTER_BERTH, roll, thrust: 0, t, alt: 0, sh: look3dShadow(o.head || 0, 0, L * L3D_FIGHTER_BERTH, false) }); } }); }
+  if (S.deck && o.parked) { const D2 = S.deck; D2.spots.forEach((sp, i) => { if (o.parked[i]) { const c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0), px = sp[0] * L, py = (sp[1] + 0.45 * Math.sin(roll) * 0.1) * L * k; look3dPaint(ctx, o.parked[i], { x: o.x + px * c - py * s, y: o.y + px * s + py * c, rot: (o.rot || 0) + (D2.rot || 0) + (D2.park || 0), L: L * L3D_FIGHTER_BERTH, roll, thrust: 0, t, alt: 0, sh: look3dShadow(o.head || 0, 0, L * L3D_FIGHTER_BERTH, false) }); } }); }
 }
 function look3dFrame(ctx, kind, st, o) { // a ship's canvas, cleared and painted: o { t, alt, sh, parked, lit }, st the ship's state (look3dStep)
   const S = L3D.designs[kind], z = look3dSize(kind);
