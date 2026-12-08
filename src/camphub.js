@@ -187,6 +187,7 @@ function campHubClickMission(H, P, cur) {
   const res = { used: false, moved: false, action: '', changed: false, ok: true, say: null }, sel = campHubSelectable(P), rows = H.rows && H.rows.length ? H.rows : CAMP_HUB.rows;
   if (H.open !== 'board' || rows[H.row] !== 'board' || !Number.isInteger(cur) || cur < 0 || cur >= sel.length) return res; // (another overlay, a place with no mission: nothing)
   H.ask = false; // the Start over question is taken back by anything but its Enter, a click too
+  if (H.lit === false) { H.lit = true; H.cur = cur; res.used = res.moved = true; return res; } // the first click chooses (nothing was lit)
   if ((H.cur | 0) === cur) return campHubKey(H, P, 'Enter', {}); // the chosen mission again: Enter
   H.cur = cur; res.used = res.moved = true; return res;
 }
@@ -315,8 +316,10 @@ function campHubKey(H, P, code, ctx) {
   const enter = code === 'Enter' || code === 'NumpadEnter', d = campHubDigit(code);
   if (!enter) H.ask = false; // the Start over row's question stands until a key other than Enter
   if (d != null) { if (d >= 1 && d <= n) { H.row = d - 1; H.open = ''; res.used = res.moved = true; } return res; }
+  if (ov && H.open === 'board' && H.lit === false && (enter || code === 'KeyR' || campHubUp(code) || campHubDown(code))) { H.lit = true; res.used = res.moved = true; return res; } // NOTHING PRESELECTED (card space-game-m1-polish, Troy 8 Dec 2026): the missions list opens with no mission lit; the first arrow or Enter lights the one the cursor is on (it does nothing else), then the keys work as ever
   if (ov && H.open === 'board' && typeof scrOn === 'function' && scrOn()) { // the new look's mission pick: a grid, all four arrows move round it (Left no longer closes it and Right no longer opens a briefing: Esc is Back, Enter selects)
     const dir = campHubLeft(code) ? 'left' : campHubRight(code) ? 'right' : campHubUp(code) ? 'up' : campHubDown(code) ? 'down' : '';
+    if (dir && H.lit === false) { H.lit = true; res.used = res.moved = true; return res; } // (the first arrow only lights the mission the cursor is on)
     if (dir) { res.used = true; res.moved = campHubGridMove(P, H, dir); if (!res.moved) { const lk = campHubGridLocked(P, H, dir); if (lk) { res.ok = false; res.say = { key: 'camp.hub.locked', vars: { title: lk.title } }; } } return res; } // (a locked tile in that direction: a line says why, card space-game-b13-a4-a6-grid-refit)
   }
   const sel = !dock && typeof scrOn === 'function' && scrOn(); // THE NEW SCREENS (card space-game-ready-room-arrows-select; Troy, 26 Nov 2026: "do not use arrow keys to move forward; Enter only. Arrow keys select items on the screen"): every arrow key only moves the highlight, Enter opens, does or goes on, Esc goes back
@@ -333,7 +336,7 @@ function campHubKey(H, P, code, ctx) {
   } else {
     if (campHubUp(code)) { H.row = (H.row + n - 1) % n; res.used = res.moved = true; return res; }
     if (campHubDown(code)) { H.row = (H.row + 1) % n; res.used = res.moved = true; return res; }
-    if (!dock && CAMP_HUB.over[id] && (enter || (!sel && campHubRight(code)))) { H.open = id; res.used = res.moved = true; return res; } // Enter (the glass look: or Right) opens the row as an overlay
+    if (!dock && CAMP_HUB.over[id] && (enter || (!sel && campHubRight(code)))) { H.open = id; if (id === 'board') H.lit = false; res.used = res.moved = true; return res; } // (the missions list opens with nothing chosen: H.lit) Enter (the glass look: or Right) opens the row as an overlay
     if (enter) {
       res.used = true;
       const act = dock && id === 'board' ? '' : CAMP_HUB.act[id], hall = !(ctx && (ctx.dock || typeof ctx.onLaunch === 'function')); // (a dock's room has no mission board to open)

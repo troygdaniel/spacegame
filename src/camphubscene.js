@@ -189,7 +189,7 @@ class CampHub extends Phaser.Scene {
   pageBoard() {
     const H = this.hub, sel = campHubSelectable(this.P), legend = sel.length > 0 && !(this.d && this.d.dock), pk = H.pick;
     if (sel.length) H.cur = Math.max(0, Math.min(sel.length - 1, H.cur | 0));
-    const cur = legend ? sel[H.cur] : null, view = campHubBoardView(campHubBoard(this.P), CAMP_HUBS.pane.lines - (legend ? 1 : 0));
+    const cur = legend && H.lit !== false ? sel[H.cur] : null, view = campHubBoardView(campHubBoard(this.P), CAMP_HUBS.pane.lines - (legend ? 1 : 0));
     view.forEach((r, i) => {
       if (r.head) { this.line(i, 0, uiText('camp.hub.level', { n: r.level, name: r.name }), '#38e1ff'); return; }
       const isCur = !!(cur && r.level === cur.level && r.i === cur.i), isPick = !!(pk && r.level === pk.level && r.i === pk.i);
@@ -205,7 +205,7 @@ class CampHub extends Phaser.Scene {
   overBoard() { // the missions on the left, the chosen one's briefing beside them; under them the last row, Start the campaign over, and what the marks mean
     const P = this.P, H = this.hub, O = CAMP_HUBS.over, sel = campHubSelectable(P), pk = H.pick, over = campHubOverRow(P);
     H.cur = Math.max(0, Math.min(over, H.cur | 0)); // (the cursor may stand on the Start over row, one past the missions)
-    const cur = sel[H.cur] || null, view = campHubBoardView(campHubBoard(P), O.lines), at = view.length + 1;
+    const cur = H.lit === false ? null : sel[H.cur] || null, view = campHubBoardView(campHubBoard(P), O.lines), at = view.length + 1;
     view.forEach((r, i) => {
       if (r.head) { this.ovLine(i, 0, uiText('camp.hub.level', { n: r.level, name: r.name }), '#38e1ff'); return; }
       const isCur = !!(cur && r.level === cur.level && r.i === cur.i), isPick = !!(pk && r.level === pk.level && r.i === pk.i);
