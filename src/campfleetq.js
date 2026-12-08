@@ -31,7 +31,8 @@ const campFleetQRows = () => [
 const campFleetQBlocks = (C, name) => campFleetQOn(C) && CAMPFLEETQ.gone.indexOf(name) >= 0;
 const campFleetQHale = C => (typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null);
 const campFleetQPilots = C => C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && !u.cockpit);
-const campFleetQSetOrders = (C, order) => { campFleetQPilots(C).forEach(u => { const o = typeof order === 'function' ? order(u) : order; if (JSON.stringify(u.order || null) !== JSON.stringify(o)) { u.order = o; u.move = null; } }); };
+// `soft` is the upkeep of With me and Dock (every 600 ms): it never takes a pilot off an order someone ELSE gave him that is still going (card space-game-mining-stuck-formup, Troy 8 Dec 2026: "mining ... gets stuck when they form up": the upkeep put the Mine order back to guard Hale within a second, so Mine after With me never held). An order a key press gives (not soft) always replaces the old one. u.fqWrote: the order the upkeep itself wrote last.
+const campFleetQSetOrders = (C, order, soft) => { campFleetQPilots(C).forEach(u => { const o = typeof order === 'function' ? order(u) : order, was = JSON.stringify(u.order || null), now = JSON.stringify(o); if (soft && u.order && was !== u.fqWrote && was !== now && typeof campWingBusy === 'function' && campWingBusy(C, u.order)) return; if (was !== now) { u.order = o; u.move = null; } u.fqWrote = now; }); };
 
 // THE FORMATIONS (card space-game-q-formations; Troy, 7 Dec 2026: "the wing should look like a wing, with Hale as its leader"): a slot for Hale and one for each of the two pilots, by order.
 //   1 fly to goal: a V (arrowhead) on the cruiser, Hale at the point, the pilots back on each side of him   2 with me: a tight echelon on Hale, the pilots close behind him on his right, never ahead of him
@@ -144,10 +145,10 @@ function campFleetQDo(C, mode, how, dry) {
   }
   if (dry) return { ok: true, say: '' };
   if (S.docked && mode !== 'dock') campFleetQLaunch(C); // an order out of the bay launches everyone, Hale first
-  if (mode === 'with') { S.mode = 'with'; S.home = ''; S.wrote = ''; S.nextOrders = 0; if (f) campCockpitCome(C, how || 'key'); return { ok: true, say: 'With me: the fleet follows Hale' }; }
+  if (mode === 'with') { S.mode = 'with'; S.home = ''; S.wrote = ''; S.nextOrders = 0; S.force = true; if (f) campCockpitCome(C, how || 'key'); return { ok: true, say: 'With me: the fleet follows Hale' }; }
   if (mode === 'defend') { S.mode = 'defend'; C.nav = null; campFleetQSetOrders(C, { type: 'guard', at: { kind: 'carrier' } }); S.home = f ? 'defend' : ''; S.wrote = ''; return { ok: true, say: 'Defend the cruiser: Hale is flying home' }; }
   if (mode === 'dock') {
-    S.mode = 'dock'; C.nav = null; campFleetQSetOrders(C, { type: 'recall' }); S.home = f ? 'dock' : ''; S.wrote = '';
+    S.mode = 'dock'; S.force = true; C.nav = null; campFleetQSetOrders(C, { type: 'recall' }); S.home = f ? 'dock' : ''; S.wrote = '';
     if (!f && !bay) return { ok: true, say: 'Dock: the pilots are coming home' }; return { ok: true, say: 'Dock: everyone is coming home' };
   }
   return campNo('what');
@@ -163,10 +164,10 @@ function campFleetQStep(C, dt) {
   if (!campFleetQOn(C)) return; const S = campFleetQState(C), f = campFleetQHale(C), c = C.carrier;
   if (S.mode === 'with' && C.t >= S.nextOrders) { // the fleet keeps with Hale: the pilots guard him, or go for the target he has picked
     S.nextOrders = C.t + 600; const t = f && C.tgt && C.by[C.tgt] && C.by[C.tgt].team === 'alien' && C.by[C.tgt].hp > 0 ? C.by[C.tgt] : null;
-    campFleetQSetOrders(C, t ? { type: 'attack', target: t.id } : f ? { type: 'guard', at: { kind: 'ship', id: f.id } } : { type: 'guard', at: { kind: 'carrier' } });
+    campFleetQSetOrders(C, t ? { type: 'attack', target: t.id } : f ? { type: 'guard', at: { kind: 'ship', id: f.id } } : { type: 'guard', at: { kind: 'carrier' } }, !S.force); S.force = false;
     if (f && !(C.nav && C.nav.on) && campDist(f, c) > 700) campCockpitCome(C, 'key');
   }
-  if (S.mode === 'dock' && C.t >= S.nextOrders) { S.nextOrders = C.t + 600; campFleetQSetOrders(C, { type: 'recall' }); }
+  if (S.mode === 'dock' && C.t >= S.nextOrders) { S.nextOrders = C.t + 600; campFleetQSetOrders(C, { type: 'recall' }, !S.force); S.force = false; }
   if (C.missiles > 0 && C.t >= (C.nextRocket || 0) && C.t >= (S.mAt || 0) && c.hp > 0 && !C.result) { // THE CRUISER FIRES ITS MISSILES BY ITSELF at the big enemies in its reach (card space-game-m1-rapid-loop note 3; Troy, 7 Dec 2026), from the cruiser, whoever flies
     S.mAt = C.t + 1000; const tg = typeof campMissileTarget === 'function' ? campMissileTarget(C, c) : null;
     if (tg && typeof campFire === 'function') { C.fqFire = true; try { if (campFire(C, tg)) C.orders.missiles = (C.orders.missiles || 0) + 1; } finally { C.fqFire = false; } }
