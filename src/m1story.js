@@ -34,20 +34,23 @@ function m1storyDo(C) {
   return true;
 }
 
-// the cruiser KEEPS STATION behind the transport by itself (note 5; Troy: the cruiser protects the goal), through the map autopilot's own follow (campNavDrive, a ship that moves): from the moment she leaves until she is gone, a point `behind` px astern of her nose that moves with her.
-// A steering key (or any trip the player sets) takes it over and it stays off for `rest` ms after, so it never fights the stick; with no trip of the player's and no key it takes the cruiser back.
-M1STORY.station = { behind: 380, rest: 8000 };
+// the cruiser KEEPS STATION behind the transport by itself (note 5; Troy: the cruiser protects the goal, and he never hand-flies it): from the moment she leaves until she is lost, a point `behind` px astern of her nose that moves with her.
+// It is not a trip of the map autopilot (a key could cancel that): it sets the cruiser's stick every tick, matches her speed and closes the gap by a smooth rule (the speed it wants is hers plus a share of the gap), so the distance stays near-constant. Only a trip the player has set on the map is left alone.
+M1STORY.station = { behind: 380, gain: 0.5, near: 160 };
 function m1storyStation(C) {
   const f = C && C.by ? C.by['freighter-t1'] : null; if (!f || f.hp <= 0) return null;
   const h = f.rot || 0, b = M1STORY.station.behind;
-  return { x: f.x - Math.cos(h) * b, y: f.y - Math.sin(h) * b, r: 0, vx: f.vx || 0, vy: f.vy || 0 };
+  return { x: f.x - Math.cos(h) * b, y: f.y - Math.sin(h) * b, h, vx: f.vx || 0, vy: f.vy || 0 };
 }
 function m1storyKeep(C) {
-  if (!m1storyOn() || !C || C.level !== 1 || !C.L || C.L.id !== 'escort' || C.result || !C.carrier || C.carrier.hp <= 0) return;
-  const mine = !!(C.nav && C.nav.id === 'm1station');
-  if (C.m1mine && !mine) { C.m1off = C.t + M1STORY.station.rest; C.m1mine = false; return; } // it was ours and is gone: a key took the wheel (or the transport is lost)
-  if (mine) return;
-  if (C.nav || C.t < (C.m1off || 0) || !(C.convoys || []).some(c => c.started) || !m1storyStation(C)) return;
-  const t = m1storyStation(C);
-  C.nav = { on: true, id: 'm1station', of: 'm1station', kind: 'm1', name: 'the transport', ref: '', moving: true, x: t.x, y: t.y, since: C.t, fast: false, burn: 1 }; C.m1mine = true;
+  if (!m1storyOn() || !C || C.level !== 1 || !C.L || C.L.id !== 'escort' || C.result || !C.carrier || C.carrier.hp <= 0 || C.nav) return;
+  if (!(C.convoys || []).some(c => c.started)) return;
+  const t = m1storyStation(C); if (!t) return;
+  const c = C.carrier, K = M1STORY.station, inp = C.input, maxSp = CAMP.carrier.speed * (typeof campPowerFx === 'function' ? campPowerFx(C).speed : 1);
+  const ex = t.x - c.x, ey = t.y - c.y, dist = Math.hypot(ex, ey);
+  let wx = t.vx + K.gain * ex, wy = t.vy + K.gain * ey; const wl = Math.hypot(wx, wy); if (wl > maxSp) { wx *= maxSp / wl; wy *= maxSp / wl; }   // the velocity it wants: hers plus half the gap, as a vector
+  const rx = wx - c.vx, ry = wy - c.vy, rl = Math.hypot(rx, ry), aim = rl > 12 ? Math.atan2(ry, rx) : t.h, diff = campWrap(aim - c.rot);   // turn to the change of velocity it needs; with none to make, lie along her heading
+  inp.turn = Math.max(-1, Math.min(1, diff * CAMP.nav.steer));
+  inp.thrust = Math.abs(diff) < CAMP.nav.align && rl > 6 ? 1 : 0;
+  inp.brake = Math.abs(diff) > Math.PI * 0.75 && rl > 20 && Math.hypot(c.vx, c.vy) > 20;
 }
