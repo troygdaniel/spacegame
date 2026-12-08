@@ -14,7 +14,7 @@
 const TITLECRUISER = {
   key: 'title-cruiser',
   W: 1280, H: 720,
-  wide: { s: 600, x: 640, y: 456, at: [0, 0] },          // the title's wide shot: her length in px (the bigger size), and where her middle (at, in her units) is on the 1280 by 720 frame: low, under the title and the cards, bow to the right
+  wide: { s: 600, x: 640, y: 492, at: [0, 0] },          // the title's wide shot: her length in px (the bigger size), and where her middle (at, in her units) is on the 1280 by 720 frame: low, under the title and the cards, bow to the right
   drift: { x: 12, y: 5, period: 46000 },                 // a slow sway behind the panels (px, ms for a round); it settles as the dolly begins
   near: 10000,                                            // her length in px at the end of the dolly: the ready room (0.15 of her) is then wider than the frame
   room: { x0: -0.45, x1: -0.30, y0: -0.07, y1: 0.07 },   // the ready room: under the bridge block aft of the deck (the berths and their fighters are forward of it), under the roof the dolly opens

@@ -127,7 +127,7 @@ class Title extends Phaser.Scene {
   // The words are in content/text/title.md; where they go is TITLE_CHOICES (the key shown, the colour, the left edge of the panel, what it does).
   modeChoices() {
     if (this.scr === true) { this.titleScr(); return; } // the new title: two cards in page panels
-    const w = 380, h = 92, y = 598, mono = c => ({ fontFamily: 'monospace', fontSize: '28px', color: c, fontStyle: 'bold' });
+    const w = 380, h = 92, y = 606, mono = c => ({ fontFamily: 'monospace', fontSize: '28px', color: c, fontStyle: 'bold' });
     this.choiceBox = []; this.pick = this.add.graphics().setDepth(24); // the highlight: a thin frame round the choice Enter would do (the arrows move it)
     TITLE_CHOICES.forEach((c, i) => {
       const left = W / 2 + (i === 0 ? -w - 18 : 18), g = this.add.graphics(), cap = keyCap(this, uiText(c.key), c.color);
