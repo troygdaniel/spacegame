@@ -60,6 +60,7 @@ const BOTS = {
   // do; a firing cone; boost only on a long chase; the sharp, steady and rough skills are its aim); `sit` takes the stick and does nothing (the fighter hangs where it was taken): what the cruiser and the other five pilots do alone. ace1 and sit's other
   // column change one number each: hpK 1 (the fighter's own hull, not double), turrets 'off' (the cruiser's turrets silent while he is away). All of them need CAMP.flags.cockpit, which the run turns on and puts back (the other bots never see it).
   ace: { name: 'ace', launchAt: 1, escort: [9], attackFrom: 12, attackEvery: 5, cockpit: 'ace' },
+  m1ace: { name: 'm1ace', launchAt: 1, escort: [9], attackFrom: 12, attackEvery: 5, cockpit: 'ace' },   // the ace for Mission 1's story (play lane, src/m1story.js): Hale goes for what threatens the TRANSPORT (torpedo boats first), not what is nearest, and the hail scene is let run its time (the bot has no scene engine)
   ace1: { name: 'ace1', launchAt: 1, escort: [9], attackFrom: 12, attackEvery: 5, cockpit: 'ace', hpK: 1 },
   sit: { name: 'sit', launchAt: 1, escort: [9], attackFrom: 12, attackEvery: 5, cockpit: 'sit' },
   sitoff: { name: 'sitoff', launchAt: 1, escort: [9], attackFrom: 12, attackEvery: 5, cockpit: 'sit', turrets: 'off' },
@@ -208,6 +209,7 @@ g.run(`(() => {
   // a human's keys write, and nothing else of the fighter. 'ace' decides every tick but its hands do what it decided cockReact ticks ago (200 ms: a human's reaction), so it never turns before it has seen the foe turn.
   const COCK = { react: 6, takeAt: 1, wait: 10, lowHull: 0.3, back: 0.8, home: 320, chase: 800, fire: 1.5, lead: { sharp: 1, steady: 0.6, rough: 0.3 } }; // react: ticks (30 a second); wait: seconds after a lost fighter before another is taken; lowHull: hand it back under this share of the hull; back: take one again over this share; home: the px from the cruiser it waits at; chase: boost only past this many px; fire: the gun's reach in multiples of the pilots' (CAMP.fighter.range)
   window.__cockpit = (C, B, sk, st, M) => {
+    if (B.name === 'm1ace' && C.m1 && C.m1.hail === 'scene' && C.m1scene && !C.m1scene.done) { const H = typeof M1STORY === 'object' ? M1STORY.hail : null; if (H) { C.m1.sceneNeed = C.m1.sceneNeed || H.lines.reduce((a, l) => a + (l.pause != null ? l.pause : (typeof m1sceneRead === 'function' ? m1sceneRead(l) : 3) + (l.gap != null && l.gap > 0 ? l.gap : 0.15)), 0); if (C.m1.cineT >= C.m1.sceneNeed) C.m1scene.done = true; } }   // the scene runs its time
     if (!B.cockpit || typeof campCockpitTake !== 'function' || C.result) return;
     const s = C.t / 1000, K = st.ck = st.ck || { q: [], err: 0, hold: 0 };
     if (C.cockpit) {
@@ -222,6 +224,7 @@ g.run(`(() => {
       if (u.hp < u.maxHp * COCK.lowHull) { M.cockBacks++; campCockpitGive(C, 'hand'); K.hold = s + COCK.wait; K.q.length = 0; return; } // a human hands a hurt one back
       const F = CAMP.fighter, c = C.carrier, foes = campAliens(C).filter(a => !a.hold && a.hp > 0 && !a.docked), reach = F.range * COCK.fire;
       let a = null, best = 1e9; foes.forEach(x => { const d = campDist(x, u); if (d < best) { best = d; a = x; } });
+      if (B.name === 'm1ace') { const tr = C.by['freighter-t1'] || c; a = null; best = 1e9; foes.forEach(x => { if (x.farContact || x.untargetable) return; const d = campDist(x, tr) - (x.kind === 'tboat' ? 900 : 0); if (d < best && campDist(x, tr) < 3500) { best = d; a = x; } }); } else
       if (a && campDist(a, c) > 3200) a = null; // not far out past the cruiser
       { const R = C.runner, rn = R && R.id && !R.called && !R.off ? C.by[R.id] : null; if (rn && rn.hp > 0 && campDist(rn, c) <= 3200) a = rn; } // the guard that runs (2.2, card space-game-b12-c6-22-runner-stake): a player sees its pink ring and the edge pill and goes for it first; only the fighter he flies can stop it
       let goal = a, lead = 0;
@@ -280,6 +283,8 @@ g.run(`(() => {
   };
 })()`);
 
+const M1SETS = process.argv.map((a, i) => a === '--m1' ? process.argv[i + 1] : null).filter(Boolean); // --m1 big.escort=76: change a number of the Mission 1 story (src/m1story.js M1STORY, play lane) for this run only
+M1SETS.forEach(kv => { const [k, v] = kv.split('='); if (!/^[A-Za-z0-9_.\[\]]+$/.test(k) || isNaN(Number(v))) throw new Error('--m1 path=number: ' + kv); g.run(`M1STORY.${k} = ${Number(v)}`); });
 SETS.forEach(kv => { const [k, v] = kv.split('='); if (!/^[A-Za-z0-9_.\[\]]+$/.test(k) || isNaN(Number(v))) throw new Error('--set path=number: ' + kv); g.run(`CAMP.${k} = ${Number(v)}`); });
 
 export function techsFor(level, override) {
