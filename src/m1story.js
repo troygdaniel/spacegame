@@ -27,7 +27,7 @@ M1STORY.design = { name: 'Escort', seed: 21, w: 0.31, big: 0,
   ],
   canopy: [.2, 0, .06, .024], engines: [[-.5, .1, .03]], flaps: [[-.34, .17, -.3, .31]],
   lines: [[.3, 0, .1, .06], [-.1, 0, -.1, .1], [-.2, .1, -.2, .17]] };
-M1STORY.big = { escort: 104, cruiser: 120, stopFriend: 300 }; M1STORY.was = null;   // the transport 76 to 104, the cruiser 92 to 120 (the size panel's rows)
+M1STORY.big = { escort: 104, cruiser: 180, stopFriend: 300 }; M1STORY.was = null;   // the transport 76 to 104, the cruiser 92 to 120, then 180 on 8 Dec: Troy "the cruiser is too small", about 1.5x (the size panel's rows)
 const m1storyOn = () => typeof campFlag === 'function' && !!campFlag('m1story');
 // both escorts are the one bodyguard kind (note 8, Troy via ORCH 7 Dec: the original grey-blue design, drawn in the fighters' 3D look when it is on: src/look3d.js look3dOwn). The bodyguard KIND is put in the tables when the story starts, so the shipped tables (and the tests that pin them) have none: its size, its traffic row, its flat-cut picture and the old look's
 function m1storyKind() {
@@ -59,7 +59,7 @@ function m1storyDo(C) {
 
 // the cruiser KEEPS STATION behind the transport by itself (note 5; Troy: the cruiser protects the goal, and he never hand-flies it): from the moment she leaves until she is lost, a point `behind` px astern of her nose that moves with her.
 // It is not a trip of the map autopilot (a key could cancel that): it sets the cruiser's stick every tick, matches her speed and closes the gap by a smooth rule (the speed it wants is hers plus a share of the gap), so the distance stays near-constant. Only a trip the player has set on the map is left alone.
-M1STORY.station = { behind: 380, gain: 0.5, near: 160, on: 1, guard: 350, react: 2400 };   // guard: when a hostile (torpedo boats first) is within `react` px of her the cruiser moves out to this many px from her on the side of the threat and shoots, then drops back (0: it keeps its place behind her whatever comes)
+M1STORY.station = { behind: 410, gain: 0.5, near: 160, on: 1, guard: 350, react: 2400 };   // guard: when a hostile (torpedo boats first) is within `react` px of her the cruiser moves out to this many px from her on the side of the threat and shoots, then drops back (0: it keeps its place behind her whatever comes)
 function m1storyStation(C) {
   const f = C && C.by ? C.by['freighter-t1'] : null; if (!f || f.hp <= 0) return null;
   const h = f.rot || 0, K = M1STORY.station, b = K.behind;
