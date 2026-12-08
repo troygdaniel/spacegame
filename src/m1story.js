@@ -27,7 +27,7 @@ M1STORY.design = { name: 'Escort', seed: 21, w: 0.31, big: 0,
   ],
   canopy: [.2, 0, .06, .024], engines: [[-.5, .1, .03]], flaps: [[-.34, .17, -.3, .31]],
   lines: [[.3, 0, .1, .06], [-.1, 0, -.1, .1], [-.2, .1, -.2, .17]] };
-M1STORY.big = { escort: 104, cruiser: 120 }; M1STORY.was = null;   // the transport 76 to 104, the cruiser 92 to 120 (the size panel's rows)
+M1STORY.big = { escort: 104, cruiser: 120, stopFriend: 300 }; M1STORY.was = null;   // the transport 76 to 104, the cruiser 92 to 120 (the size panel's rows)
 const m1storyOn = () => typeof campFlag === 'function' && !!campFlag('m1story');
 // both escorts are the one bodyguard kind (note 8, Troy via ORCH 7 Dec: the original grey-blue design, drawn in the fighters' 3D look when it is on: src/look3d.js look3dOwn). The bodyguard KIND is put in the tables when the story starts, so the shipped tables (and the tests that pin them) have none: its size, its traffic row, its flat-cut picture and the old look's
 function m1storyKind() {
@@ -40,8 +40,8 @@ function m1storyKind() {
 // the bigger ships of the story (note 5): the transport (the escort size, which the friendly miners share) and the cruiser are made bigger through the size panel's own numbers while 1.1 runs, and given back when any other mission starts
 function m1storySizes(on) {
   if (typeof CAMPSIZE !== 'object' || typeof campSizeSet !== 'function') return;
-  if (on && !M1STORY.was) { M1STORY.was = { escort: CAMPSIZE.live.escort, cruiser: CAMPSIZE.live.cruiser }; campSizeSet('escort', M1STORY.big.escort); campSizeSet('cruiser', M1STORY.big.cruiser); }
-  else if (!on && M1STORY.was) { campSizeSet('escort', M1STORY.was.escort); campSizeSet('cruiser', M1STORY.was.cruiser); M1STORY.was = null; }
+  if (on && !M1STORY.was) { M1STORY.was = { escort: CAMPSIZE.live.escort, cruiser: CAMPSIZE.live.cruiser }; campSizeSet('escort', M1STORY.big.escort); campSizeSet('cruiser', M1STORY.big.cruiser); M1STORY.was.stopFriend = CAMP.nav.stopFriend; CAMP.nav.stopFriend = M1STORY.big.stopFriend; }   // (stopFriend: how near a trip to a friend ends: the bigger hulls would touch at the old 130)
+  else if (!on && M1STORY.was) { campSizeSet('escort', M1STORY.was.escort); campSizeSet('cruiser', M1STORY.was.cruiser); CAMP.nav.stopFriend = M1STORY.was.stopFriend; M1STORY.was = null; }
 }
 function m1storyApply(C) {
   const r = m1storyDo(C); m1storySizes(r); return r;
@@ -53,6 +53,7 @@ function m1storyDo(C) {
   m1storyKind();
   const wi = (C.L.waves || []).findIndex(w => w.ambush && w.on && w.on.lane != null);
   C.m1 = { hail: wi >= 0 ? 'wait' : 'off', amb: wi, t: 0, contact: '' };
+  if (C.carrier && !(C.carrier.rot > 0 || C.carrier.rot < 0)) { const pl = typeof campPlaces === 'function' ? campPlaces(C.level) : null, cv = (C.L.convoys || [])[0], a = pl && cv ? pl[cv.from] : null, b = pl && cv ? pl[cv.to] : null; if (a && b) C.carrier.rot = Math.atan2(b.y - a.y, b.x - a.x); }   // the cruiser starts pointed along the transport's road (note 11)
   return true;
 }
 
@@ -69,12 +70,15 @@ function m1storyKeep(C) {
   if (!(C.convoys || []).some(c => c.started)) return;
   const t = m1storyStation(C); if (!t) return;
   const c = C.carrier, K = M1STORY.station, inp = C.input, maxSp = CAMP.carrier.speed * (typeof campPowerFx === 'function' ? campPowerFx(C).speed : 1);
-  const ex = t.x - c.x, ey = t.y - c.y, dist = Math.hypot(ex, ey);
-  let wx = t.vx + K.gain * ex, wy = t.vy + K.gain * ey; const wl = Math.hypot(wx, wy); if (wl > maxSp) { wx *= maxSp / wl; wy *= maxSp / wl; }   // the velocity it wants: hers plus half the gap, as a vector
-  const rx = wx - c.vx, ry = wy - c.vy, rl = Math.hypot(rx, ry), aim = rl > 12 ? Math.atan2(ry, rx) : t.h, diff = campWrap(aim - c.rot);   // turn to the change of velocity it needs; with none to make, lie along her heading
-  inp.turn = Math.max(-1, Math.min(1, diff * CAMP.nav.steer));
-  inp.thrust = Math.abs(diff) < CAMP.nav.align && rl > 6 ? 1 : 0;
-  inp.brake = Math.abs(diff) > Math.PI * 0.75 && rl > 20 && Math.hypot(c.vx, c.vy) > 20;
+  const ux = Math.cos(t.h), uy = Math.sin(t.h), nx = -uy, ny = ux, ex = t.x - c.x, ey = t.y - c.y;
+  const eL = ex * ux + ey * uy, eT = ex * nx + ey * ny, vf = t.vx * ux + t.vy * uy, vL = c.vx * ux + c.vy * uy - vf, vT = c.vx * nx + c.vy * ny;   // her frame: along her road and across it; the speeds are the cruiser's relative to her
+  const diff = campWrap(t.h - c.rot);                                                      // the nose always lies along her road: steady, never swinging round to chase the gap (note 11)
+  inp.turn = Math.max(-1, Math.min(1, diff * 1.2));
+  const wantL = Math.max(-60, Math.min(maxSp - vf, K.gain * eL));                           // along: her speed plus a share of the gap
+  inp.thrust = Math.abs(diff) < 0.6 && vL < wantL - 3 ? 1 : 0;
+  inp.brake = vL > wantL + 8 && Math.abs(diff) < 0.6;
+  const wantT = Math.max(-40, Math.min(40, K.gain * eT));                                   // across: slide sideways with the jets (A and D), so the nose stays put
+  inp.strafe = Math.abs(wantT - vT) > 3 ? Math.max(-1, Math.min(1, (wantT - vT) * 0.2)) : 0;
 }
 // THE HAIL, as a CINEMATIC, in the battle (pure: the scene itself, its words, voices, bars and camera, is src/m1scene.js on the flight scene; Troy, 7 Dec 2026: he loses the stick, everyone keeps flying, the camera has a shot per line).
 // Once the ambush of the road has come, every hostile is dead and four seconds have passed in quiet: the stick of his fighter is taken (the fighter flies on by itself, with the wing), the bars come in and the HUD goes (C.m1cine), FIRE IS HELD ON ALL
