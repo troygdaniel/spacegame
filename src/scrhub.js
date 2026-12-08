@@ -62,7 +62,7 @@ function scrHubRankModel(P) {
 
 // ---- the mission pick ----
 function scrHubPickModel(P, H, o) { // o: { msg }
-  o = o || {}; const sel = campHubSelectable(P), cur = sel[Math.max(0, Math.min(sel.length - 1, H.cur | 0))] || null, pk = H.pick, board = campHubBoard(P);
+  o = o || {}; const sel = campHubSelectable(P), cur = H.lit === false ? null : sel[Math.max(0, Math.min(sel.length - 1, H.cur | 0))] || null, pk = H.pick, board = campHubBoard(P);
   const levels = campHubLevels().map(level => {
     const L = board.filter(r => !r.head && r.level === level);
     return scrRowN([Object.assign(scrTextN('lab', uiText('scr.hub.levelrow', { n: level, name: CAMP.levels[level].name })), { w: 11 })].concat(L.map(r => {
