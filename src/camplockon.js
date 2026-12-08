@@ -14,7 +14,7 @@
 //   campLockSlowK(C)                 the time scale for the scene's step (1, or lockSlow in a chain's beat)
 //   campLockSync(scene)              the scene half: lock brackets, the sweep wedge, a one-line How to play at the bottom right
 const campLockNum = (k, d) => { const K = typeof CAMP === 'object' && CAMP && CAMP.cockpit; const v = K ? Number(K[k]) : NaN; return v >= 0 ? v : d; };
-const campZvOn = C => !!(C && C.cockpit && campLockNum('zvolley', 0) >= 1 && !(C.level === 1 && typeof m1storyOn === 'function' && m1storyOn() && campLockNum('zvM1', 0) < 1) && (C.lab || campLockNum('zvShip', 0) >= 1 || (typeof location === 'object' && location && /[?&](lab|preview)=1/.test(String(location.search || '')))));  // (the lab, or a lane address with lab=1 or preview=1; the shipped game, zvShip 0, keeps Z as the missile until Troy says yes)
+const campZvOn = C => !!(C && C.cockpit && campLockNum('zvolley', 0) >= 1 && !(C.level === 1 && typeof m1storyOn === 'function' && m1storyOn() && campLockNum('zvM1', 0) < 1) && (C.lab || campLockNum('zvShip', 0) >= 1 || (typeof location === 'object' && location && (/[?&](lab|preview)=1/.test(String(location.search || '')) || (typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && !!CAMP.flags.laneall)))));  // (the lab, or a lane address with lab=1 or preview=1; the shipped game, zvShip 0, keeps Z as the missile until Troy says yes)
 const campLockOn = C => !!(C && C.cockpit && (campLockNum('lockMode', 0) >= 1 || campZvOn(C)));
 const campZvHeavy = u => !!u && typeof campBig === 'function' && campBig(u);
 function campLockState(C) { const S = C.cockpit; return S.lock || (S.lock = { list: [], held: 0, next: 0, prev: false, queue: [], vol: null, coolUntil: 0, ch: campLockNum('zvCap', 24), trickle: 0 }); }
