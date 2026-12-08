@@ -24,6 +24,7 @@ const VK = { Tab: 9, Enter: 13, Escape: 27, Space: 32, ArrowLeft: 37, ArrowUp: 3
 for (let i = 0; i < 26; i++) VK['Key' + String.fromCharCode(65 + i)] = 65 + i;
 for (let i = 1; i <= 9; i++) VK['Digit' + i] = 48 + i;
 const t = await launch('', ROOT);
+await t.waitFor(`!!(window.game && typeof CAMP === 'object')`, 30000, 'the game'); await t.ev('CAMP.flags.m1story = false'); // (the new Mission 1 story keeps the mission going after the ambush: this walk is of the shipped mission)
 try {
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)), HUB = `game.scene.getScene('CampHub')`, S = `game.scene.getScene('Campaign')`;
   const kd = (code, mods = 0) => ({ windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code], code, key: code === 'Space' ? ' ' : /^(Key|Digit)/.test(code) ? code.replace(/^(Key|Digit)/, '').toLowerCase() : code, modifiers: mods });

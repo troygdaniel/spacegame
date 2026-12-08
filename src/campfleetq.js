@@ -19,7 +19,7 @@
 //   campFleetQDoing(C, u)       what a ship of yours is doing, in a few words
 const CAMPFLEETQ = { modes: ['go', 'with', 'defend', 'dock'], keys: ['turn', 'thrust', 'brake', 'boost', 'fire', 'strafe', 'reverse'], gone: ['repair', 'emergency', 'dock'] };
 const campFqNum = (k, d) => { const v = typeof CAMP === 'object' && CAMP && CAMP.cockpit ? +CAMP.cockpit[k] : NaN; return Number.isFinite(v) ? v : d; };
-const campFleetQAddr = () => { try { return typeof location === 'object' && !!location && (/[?&](lab|preview)=1/.test(String(location.search || '')) || (typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && !!CAMP.flags.laneall)); } catch (e) { return false; } };
+const campFleetQAddr = () => { try { return typeof location === 'object' && !!location && (/[?&](lab|preview)=1/.test(String(location.search || '')) || (typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && !!CAMP.flags.laneall && !/[?&]laneall=0(?:&|$)/.test(String(location.search || '')))); } catch (e) { return false; } };
 const campFleetQOn = C => !!C && campFqNum('fleetq', 0) >= 1 && !!C.carrier && (!!C.lab || campFqNum('fqShip', 0) >= 1 || campFleetQAddr());
 const campFleetQState = C => C.fq || (C.fq = { ap: '', mode: 'go', home: '', wrote: '', docked: false, since: 0, warnAt: -1e9, hp: null, sh: null, nextOrders: 0 });
 const campFleetQRows = () => [
