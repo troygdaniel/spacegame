@@ -103,6 +103,7 @@ const m1storyFleet = C => ((C.m1 && C.m1.fleet) || []).map(id => C.by[id]).filte
 const m1storyCenter = list => list.length ? { x: list.reduce((a, u) => a + u.x, 0) / list.length, y: list.reduce((a, u) => a + u.y, 0) / list.length } : null;
 function m1storyUnit(C, who) {
   const M = C && C.m1; if (!M) return null;
+  if (M.m2 && typeof m2storyUnit === 'function') { const u = m2storyUnit(C, who); if (u !== undefined) return u; }   // (Mission 2's cast: the President, Vance and Sato; the voices with no ship)
   if (who === 'Mercs') { const l = C.by[M.contact]; return l && l.hp > 0 ? l : m1storyFleet(C)[0] || null; }
   if (who === 'Pim' && M.pim && M.pim.id && C.by[M.pim.id] && C.by[M.pim.id].hp > 0) return C.by[M.pim.id];   // the pilot that went to the miner stays Pim
   if (who === 'Vance' || who === 'Blake') return m1storyGuards(C).find(u => u.cname === who) || null;
@@ -205,6 +206,7 @@ function m1storyEnd(C) { // the bars lift, the HUD returns, the camera goes home
 }
 function m1storyStep(C, dt) {
   const M = C && C.m1; if (!M || C.result) return;
+  if (M.m2) { if (typeof m2storyStep === 'function') m2storyStep(C, dt); return; }   // (Mission 2 has its own story: src/m2story.js)
   m1storyNight(C, dt);   // Pim's errand and the formations (night of 8 Dec), in every phase
   if (typeof m1flowStep === 'function') m1flowStep(C, dt); // the radio scenes of the road (src/m1flow.js)
   if (M.hail === 'fight') { if (typeof m1actsStep === 'function') m1actsStep(C, dt); return; } // (the cost, the jump and the rest: src/m1acts.js)

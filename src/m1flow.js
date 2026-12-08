@@ -27,12 +27,13 @@ const M1FLOW = {
       cold: [{ who: 'Vance', text: 'Contractor, hold our left.' }, { who: 'Pim', text: 'He did not even say please.', gap: 0.4 }, { who: 'Hale', text: 'Left is ours. Tighten up.', gap: 0.4 }] }
   ]
 };
+const m1flowT = C => (C && C.m1 && C.m1.table) || M1FLOW;   // the scene table of the mission that is on: Mission 1's, or the one a mission of the story hands the flow (Mission 2: src/m2story.js)
 const m1flowClock = C => typeof campMissionClock === 'function' ? campMissionClock(C) : C.t / 1000; // seconds on the mission's clock (from the cruiser's arrival at the place, which a quick beat moves back: a jump is seen as one)
 function m1flowLane(C) { // how far the transport has flown (a quick beat puts her down the road before the lane has been worked out)
   const f = C.by && C.by['freighter-t1'], k = typeof campLane === 'function' ? campLane(C, 't1') : 0; if (!f || !f.dest || !(f.lane > 0)) return k;
   return Math.max(k, Math.max(0, Math.min(1, 1 - (Math.hypot(f.dest.x - f.x, f.dest.y - f.y) - 90) / f.lane)));
 }
-const m1flowSilence = (C, key) => !!(C && C.m1 && M1FLOW.silence.indexOf(key) >= 0);
+const m1flowSilence = (C, key) => !!(C && C.m1 && m1flowT(C).silence.indexOf(key) >= 0);
 function m1flowRow(C, w) { // the wave of the level's row that a `when` names: the miner's call (beat: 'distress') or the ambush (ambush: true)
   const ws = (C && C.L && C.L.waves) || [];
   return w.beat ? ws.findIndex(x => x.beat === w.beat) : w.ambush ? ws.findIndex(x => x.ambush) : -1;
@@ -42,21 +43,25 @@ function m1flowDue(C, F, sc) {
   const w = sc.when || {}, sec = m1flowClock(C), M = C.m1; let from = 0;
   if (w.after != null) { if (F.endAt[w.after] == null) return false; from = F.endAt[w.after]; }
   if (w.beat || w.ambush) { const i = m1flowRow(C, w), st = i >= 0 && C.waves ? C.waves[i] : null; if (!st || !st.started) return false; from = st.at; } // (a wave's own clock is the mission's)
-  if (w.lane != null && m1flowLane(C) < w.lane) return false;
+  if (w.lane != null && (w.of ? (typeof campLane === 'function' ? campLane(C, w.of) : 0) : m1flowLane(C)) < w.lane) return false;   // (of: the convoy whose road it is; the transport's by default)
+  if (w.cue) { const at = C.cues && C.cues[w.cue]; if (at == null) return false; from = Math.max(from, (at - (C.arrivedAt || 0)) / 1000); }   // a cue the story or the level has fired
+  if (w.kills != null && (C.kills || 0) < w.kills) return false;
+  if (w.test) { const T = m1flowT(C).tests, fn = T && T[w.test]; if (!fn || !fn(C)) return false; }   // a condition of the mission's own, by name (Mission 2's: src/m2story.js)
   if (w.fight) { if (!M || M.hail !== 'fight' || M.fightAt == null) return false; from = M.fightAt; }
   if (w.t != null && sec < w.t) return false;
-  if (w.clear && m1flowHostiles(C)) return false;
+  if (w.clear && (m1flowT(C).hostiles || m1flowHostiles)(C)) return false;
   if (w.pimFar != null && sec < from + (w.secs || 0) + (w.pimWait || 0) && !(typeof m1storyPimFar === 'function' && m1storyPimFar(C, w.pimFar))) return false; // (Pim is far, or the wait is over)
   return sec >= from + (w.secs || 0);
 }
 const m1flowHostiles = C => C.ships.some(u => u.team === 'alien' && u.hp > 0 && !u.farContact); // a hostile ship is alive (the mercenaries far off the hail's stage do not count)
 function m1flowReady(C) { // the scenes that gate the hail ('safe': Pim's report) have been said (or skipped), and none is on stage or waiting
   const F = C && C.m1 && C.m1.flow; if (!F) return true;
-  return M1FLOW.scenes.every(sc => !sc.gate || (F.done[sc.id] && F.cur !== sc.id && F.q.indexOf(sc.id) < 0));
+  return m1flowT(C).scenes.every(sc => !sc.gate || (F.done[sc.id] && F.cur !== sc.id && F.q.indexOf(sc.id) < 0));
 }
 // the orders a line gives (its `do`): the miner's errand, in src/m1story.js
 function m1flowDo(C, line) {
   if (!line || !line.do) return;
+  if (C.m1 && C.m1.m2) { if (typeof m2storyDo === 'function') m2storyDo(C, line); return; }   // (Mission 2's orders are its own)
   if (line.do === 'pim' && typeof m1storyPimGo === 'function') m1storyPimGo(C); else if (line.do === 'bite' && typeof m1storyBite === 'function') m1storyBite(C); else if (line.do === 'escort' && typeof m1storyPimEscort === 'function') m1storyPimEscort(C);
 }
 function m1flowGive(C, d) { // the orders of the line that is up now, once each; with `all`, those of lines not yet reached (the scene is over, cut short or not)
@@ -87,22 +92,24 @@ function m1flowStep(C, dt) {
   const M = C && C.m1; if (!M) return;
   m1flowSim(C, dt); m1flowWatch(C);
   const F = M.flow || (M.flow = { done: {}, endAt: {}, fired: {}, q: [], cur: '', def: null, last: 0 }), sec = m1flowClock(C);
-  if (sec - F.last > 2) M1FLOW.scenes.forEach(sc => { if (!F.done[sc.id] && (m1flowDue(C, F, sc) || (sc.pos != null && m1flowLane(C) >= sc.pos) || m1flowStarted(C, sc))) { F.done[sc.id] = true; F.endAt[sc.id] = sec; } }); // (a game begun late, or put somewhere (the quick loop's beats), does not speak what is past: the clock jumped between two looks; a scene whose place on the road is behind is past too)
+  const T = m1flowT(C);
+  if (sec - F.last > 2) T.scenes.forEach(sc => { if (!F.done[sc.id] && (m1flowDue(C, F, sc) || (sc.pos != null && m1flowLane(C) >= sc.pos) || m1flowStarted(C, sc))) { F.done[sc.id] = true; F.endAt[sc.id] = sec; } }); // (a game begun late, or put somewhere (the quick loop's beats), does not speak what is past: the clock jumped between two looks; a scene whose place on the road is behind is past too)
   F.last = sec;
   if (F.cur && C.m1scene && C.m1scene.id === F.cur) m1flowGive(C, C.m1scene); // (the order of the line that is up, once)
   if (F.cur && (!C.m1scene || C.m1scene.id !== F.cur || C.m1scene.done)) { m1flowFlush(C, F.def); F.endAt[F.cur] = sec; F.cur = ''; F.def = null; } // (ended, or taken over by the hail: the orders of the lines not reached are given now)
-  M1FLOW.fires.forEach(fr => { // a wave comes on a cue the story fires between its scenes: never while a scene is on stage or waits, never while the hail has the radio
+  T.fires.forEach(fr => { // a wave comes on a cue the story fires between its scenes: never while a scene is on stage or waits, never while the hail has the radio
     if (F.fired[fr.id]) return; const wi = m1flowRow(C, fr.wave); if (wi >= 0 && C.waves[wi] && C.waves[wi].started) { F.fired[fr.id] = true; return; } // (it has come: a game put on past it)
     if (F.cur || F.q.length || m1flowBusy(C) || M.hail === 'quiet') return;
     if (m1flowDue(C, F, fr)) { F.fired[fr.id] = true; if (typeof campCue === 'function') campCue(C, fr.cue); }
   });
-  M1FLOW.scenes.forEach(sc => { if (!F.done[sc.id] && m1flowDue(C, F, sc)) { F.done[sc.id] = true; F.q.push(sc.id); } });
-  if (typeof m1scenePrep === 'function' && sec - (F.prepAt || -9) >= 1) { F.prepAt = sec; M1FLOW.scenes.filter(sc => !F.done[sc.id]).slice(0, 2).forEach(sc => m1scenePrep(sc.lines)); } // (the recordings of the next two scenes are fetched and decoded ahead, once each: the first line of a scene is not waited for)
+  T.scenes.forEach(sc => { if (!F.done[sc.id] && m1flowDue(C, F, sc)) { F.done[sc.id] = true; F.q.push(sc.id); } });
+  if (typeof m1scenePrep === 'function' && sec - (F.prepAt || -9) >= 1) { F.prepAt = sec; T.scenes.filter(sc => !F.done[sc.id]).slice(0, 2).forEach(sc => m1scenePrep(sc.lines)); } // (the recordings of the next two scenes are fetched and decoded ahead, once each: the first line of a scene is not waited for)
   if (F.cur || !F.q.length || m1flowBusy(C) || M.hail === 'quiet') return;
-  let sc = null; while (F.q.length && !sc) { const qid = F.q.shift(), x = M1FLOW.scenes.find(v => v.id === qid); if (!x) continue; if (x.needs === 'pim' && !(M.pim && M.pim.st === 'away')) { F.endAt[x.id] = sec; continue; } sc = x; } // (a scene about Pim's errand is not said when he is not on it)
+  let sc = null; while (F.q.length && !sc) { const qid = F.q.shift(), x = T.scenes.find(v => v.id === qid); if (!x) continue; if (x.needs === 'pim' && !(M.pim && M.pim.st === 'away')) { F.endAt[x.id] = sec; continue; } sc = x; } // (a scene about Pim's errand is not said when he is not on it)
   if (!sc) return;
   const lines = sc.trust === 'kills' && sc.cold && !m1flowWarm(C) ? sc.cold : sc.lines;
   C.m1scene = { id: sc.id, lines: lines.slice(), done: false, cold: lines === sc.cold }; F.cur = sc.id; F.def = C.m1scene;
   if (sc.go === 'distress' && typeof campCue === 'function' && typeof M1STORY === 'object') campCue(C, M1STORY.timing.distressCue); // the miner's call: his pirates come out of the dark with the first line
+  else if (sc.go && typeof campCue === 'function') campCue(C, sc.go); // (a mission of its own: the cue is named by the scene, Mission 2's raid and ambush)
   if (typeof m1scenePrep === 'function') m1scenePrep(lines);
 }

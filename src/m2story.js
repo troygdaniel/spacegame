@@ -1,0 +1,177 @@
+// ---------- MISSION 2 OF THE NEW STORY: The Envoy (card space-game-m2-envoy, 7-GEN; Troy, 8 Dec 2026; the script is mission-2-script.md in the story notes). PRIVATE: PLAY LANE ONLY, NOT FOR MAIN ----------
+// It REPLACES mission 1.2 "Mine and defend" (behind CAMP.flags.m2story): the cruiser starts at Ceres, Hale flies the ship Vance gave him (the escort-looking fighter, with the Z volley that costs ore), and the whole mission is a timeline of eight beats that I own: every wave and every move is
+// started by a LINE of the story or the END of one (a cue the scene table fires), and nothing begins while a scene is on stage or a fight is not over (learned on Mission 1, src/m1flow.js). The scene engine, its pause, its skip, its recordings (none yet: the lines are shown as text) and its bars are Mission 1's
+// (src/m1scene.js, src/m1flow.js, src/m1acts.js); this file is the mission's data, its scene table, its raiders and its ambushers, and the slip burn to the President.
+//   1 CERES       the cruiser at the docks, the wing out; the first scene (radio)
+//   2 THE RAID    raiders from the east hit the miners' claim: they do not shoot the miners, they LOAD ORE and RUN; the new guns' warm-up (the first Z volley is answered by Pim)
+//   3 THE CLUE    one raider has no cockpit ("like the wreck")
+//   4 SHE LEAVES  the President's ship pulls out of Ceres with two escorts (Vance and Sato: the convoy `p1`, the bodyguards' kind)
+//   5 THE MAYDAY  at 62 percent of her road the ambush falls on her; Hale asks Ceres for a guard on the claim and spools the slip drive
+//   6 THE SWOOP   the burn: a fast visible run across the belt to her (src/m1acts.js: the same run as Mission 1's slip, here to a ship and with the fight kept where it is), then the fight on the stick; Sato is hit, Pim covers her
+//   7 SAFE        the last of them breaks; the President speaks
+//   8 THE RUNNER  one ship with no cockpit runs deep into the belt; the mission ends (the envoy is delivered the way Mission 1's transport is: by the story)
+//   m2storyOn()   the switch      m2storyMissions(level, ms)   the level's missions with 1.2 replaced      m2storyApply(C)   at campNew: the overlay      m2storyStep(C, dt)   each tick (campTick, through m1storyStep)      m2storyHold(C, u, dt)   a ship the story flies
+//   m2storyDo(C, line)   a line's order      m2storyUnit(C, who)   the ship that speaks as `who`      m2storyBeats()   the beats of the quick loop (?lab=1&quick=1&beat=m2raid ...)      m2storyQuick(C, beat)   the game put at a beat
+const m2storyOn = () => typeof campFlag === 'function' && !!campFlag('m2story');
+const M2STORY = {
+  claim: [3300, -300],                                   // the east claim, px from Ceres: the miners work it, the raiders come for its ore
+  rdv: { x: 9800, y: -2000, name: 'Rendezvous', hidden: true, kind: 'rock', seed: 17, r: 24 },   // where her friends wait (a place the level has only while this mission runs): the road is about 10,000 px; she flies it at 105 px a second
+  road: { speed: 105, ambushLane: 0.62, ambushAhead: 1400 },
+  raid: { from: [6100, 500], near: 230, load: 11, stagger: 2.2, timeout: 30, flee: [12500, 5200], gone: 7500, ore: 20 },   // where they come from (px from Ceres), how near a miner they hover, the seconds they load (each a little longer than the one before), how long the way in may take, where they run to, how far from the claim they are gone, the ore they take each
+  burn: { stop: 700, ore: 120 },                          // the burn stops this far from the President's ship; the cruiser's ore at the start (a Z volley recharges for ore)
+  sato: 0.22,                                             // Sato's hull as a share when she is hit
+  runner: { speed: 1.3, gone: 6500, flee: [4800, 9000] }, // the runner's speed over its own top, how far from the wing it is gone, where it runs (deep into the belt: away from everything)
+  names: ['Vance', 'Sato']
+};
+// the row: the mission that stands where 1.2 stood. The raid and the ambush are waves that start on CUES the scene table fires; nothing here comes by the road or by the clock.
+M2STORY.row = {
+  id: 'envoy', kind: 'escort', par: 420, hpScale: 1, dmgScale: 1, place: 'ceres', dock: 'ceres', start: 'ceres', startAt: [130, 30], m2: true,
+  rocks: [{ at: [3000, -150], n: 8, spread: 300, hp: 200 }, { at: [3600, -520], n: 7, spread: 260, hp: 200 }, { at: [900, 700], n: 10, spread: 330, hp: 200 }],
+  convoys: [{ id: 'p1', name: 'Envoy', say: 'camp.say.transport', at: 1e9, from: 'ceres', to: 'rdv', speed: M2STORY.road.speed }],   // (she leaves when the story says: the scene's first line sets her `at`)
+  objectives: [{ type: 'deliver', n: 1, word: 'envoy' }],
+  bonus: [{ id: 'hull', type: 'hull', pct: 60 }, { id: 'miners', type: 'neutrals', n: 0 }, { id: 'swift', type: 'time', secs: 420 }],
+  traffic: [{ id: 'cm', kind: 'miner', at: [M2STORY.claim[0] - 140, M2STORY.claim[1] + 90], n: 3, name: 'Miner', home: 'ceres', field: [M2STORY.claim[0], M2STORY.claim[1]] },
+            { id: 'eg', kind: 'bodyguard', place: 'ceres', off: [170, -130], n: 2, names: M2STORY.names.slice(), deathless: true, escort: { convoy: 'p1' } }],
+  cues: [],
+  waves: [{ on: { cue: 'm2raid' }, from: M2STORY.raid.from.slice(), ships: { skiff: 3, cutter: 1 }, prey: 'miners' },   // THE RAID (held by the story: they load and run)
+          { on: { cue: 'm2ambush' }, ahead: M2STORY.road.ambushAhead, along: 'p1', ships: { skiff: 3, cutter: 2, brute: 1 }, goal: 'convoy:p1' }]   // THE AMBUSH on the President's road
+};
+// ---------- the scene table: the script's scenes as data (who, text, gap, shot, do), and WHEN each is due (the flow's conditions, src/m1flow.js: after, secs, cue, kills, clear, lane + of, test). A line's `do` is an order (m2storyDo). No recordings yet: the lines show as text ----------
+M2STORY.flow = {
+  silence: ['camp.say.transport', 'camp.say.convoy', 'camp.say.thanks', 'camp.say.sight', 'camp.say.pirate.run', 'camp.say.shiparrived', 'camp.say.delivered'],   // the one-line radio events the scenes replace
+  fires: [],
+  hostiles: C => C.ships.some(u => u.team === 'alien' && u.hp > 0 && !u.farContact && !(u.m2 && u.m2.runner)),   // "no hostile" for the scenes: the runner is the story's own
+  tests: {
+    volley: C => (C.kills || 0) >= 1 || !!(C.cockpit && C.cockpit.lock && C.cockpit.lock.vol) || m2storyClock(C) - (C.m1.m2t.raid || 0) >= 16,   // the first kill, a volley in the air, or sixteen seconds of the raid
+    loading: C => C.ships.some(u => u.m2hold && u.m2hold.kind === 'loot' && u.m2hold.st === 'load') || m2storyClock(C) - (C.m1.m2t.raid || 0) >= 24,   // a raider is loading (or the raid has gone on too long)
+    arrived: C => C.m1.burn === 'done'
+  },
+  scenes: [
+    { id: 'ceres', when: { t: 3 }, lines: [{ who: 'Pim', text: 'So? Does she rattle?' }, { who: 'Hale', text: 'Give her time.', gap: 0.3 }, { who: 'Vance', text: 'Hold the trigger and she locks six. Every shot you reload costs ore.', gap: 0.3 }, { who: 'Noor', text: "So we're looking after the miners now.", gap: 0.4 }, { who: 'Hale', text: 'We were always looking after the miners.', gap: 0.3 }, { who: 'Hale', text: "You're not flying with us?", gap: 0.8 }, { who: 'Vance', text: 'I stay with her. She moves when her friends are ready.', gap: 0.4 }] },
+    { id: 'raid', when: { after: 'ceres', secs: 14 }, go: 'm2raid', lines: [{ who: 'Foreman', text: "Raiders on the east claim! They're all over us!" }, { who: 'Hale', text: 'Noor, left. Pim, with me.', gap: 0.5 }, { who: 'Pim', text: 'Show us the six, old man.', gap: 0.4 }] },
+    { id: 'volley', when: { after: 'raid', test: 'volley', secs: 1 }, lines: [{ who: 'Pim', text: 'Okay. That was rude.' }] },
+    { id: 'clue1', when: { after: 'volley', test: 'loading', secs: 1 }, lines: [{ who: 'Noor', text: "They're not shooting at the miners. They're loading up." }] },
+    { id: 'clue2', when: { after: 'clue1', clear: true, secs: 1.5 }, lines: [{ who: 'Foreman', text: 'Took the whole haul and never touched a soul.' }, { who: 'Noor', text: 'Hale, that last one had no cockpit.', gap: 0.6 }, { who: 'Arjun', text: "Like the wreck. I'm logging it.", gap: 0.5 }] },
+    { id: 'leaves', when: { after: 'clue2', secs: 5 }, lines: [{ who: 'President', text: 'Admiral. My friends are waiting for me. Thank you for getting me this far.', do: 'leave' }, { who: 'Hale', text: 'Take more than two escorts.', gap: 0.6 }, { who: 'President', text: 'More than two looks like an army.', gap: 0.5 }, { who: 'Vance', text: 'Look after my ship.', gap: 0.5 }, { who: 'Pim', text: 'What are you flying now?', gap: 0.4 }, { who: 'Vance', text: 'Something that rattles.', gap: 0.4 }] },
+    { id: 'mayday', when: { after: 'leaves', lane: M2STORY.road.ambushLane, of: 'p1', secs: 2 }, go: 'm2ambush', lines: [{ who: 'Vance', text: 'Admiral! Ambush! They were waiting for us!', do: 'ambush' }, { who: 'Hale', text: 'Ceres, I need a guard on the east claim. Now.', gap: 0.5 }, { who: 'Ceres', text: 'Twelve minutes out.', gap: 0.5 }, { who: 'Foreman', text: "You're leaving us?", gap: 0.5 }, { who: 'Hale', text: "I'm leaving you Ceres. Hold tight.", gap: 0.5 }, { who: 'Arjun', text: 'Slip drive hot. We can be on her in twenty seconds.', gap: 0.6, do: 'burn' }] },
+    { id: 'swoop1', when: { test: 'arrived', secs: 0.4 }, lines: [{ who: 'Vance', text: 'About time.' }, { who: 'Raider', text: 'For the free moons!', gap: 0.5 }, { who: 'Noor', text: 'Nobody from the moons talks like that.', gap: 0.5 }, { who: 'Vance', text: 'Your people, and you know their accent?', gap: 0.5 }, { who: 'Hale', text: "She's with me. Shoot the ones shooting.", gap: 0.5 }] },
+    { id: 'swoop2', when: { after: 'swoop1', secs: 6 }, lines: [{ who: 'Pim', text: "Sato's hit! I've got the escort, cover her!", do: 'sato' }] },
+    { id: 'safe', when: { after: 'swoop2', clear: true, secs: 2 }, lines: [{ who: 'President', text: 'They wanted me to believe the moons did that.' }, { who: 'Noor', text: 'Did you?', gap: 0.5 }, { who: 'President', text: 'For about a minute.', gap: 0.6 }, { who: 'Hale', text: 'Somebody wants this war, Madam President.', gap: 0.6 }, { who: 'Vance', text: 'Noor. I spoke out of turn.', gap: 0.5 }, { who: 'Noor', text: 'Yes, you did.', gap: 0.5 }] },
+    { id: 'runner', when: { after: 'safe', secs: 3 }, lines: [{ who: 'Arjun', text: 'One still running. No cockpit. Heading deep into the belt.', do: 'runner' }, { who: 'Hale', text: "What's out there?", gap: 0.6 }, { who: 'Arjun', text: 'Nothing. There is nothing out there.', gap: 0.6 }, { who: 'Hale', text: 'Then why is it in such a hurry?', gap: 0.8, do: 'end' }] }
+  ]
+};
+// the burn: the cinematic act (bars, the stick given away, fire held) that carries the cruiser and the wing to the President in a fast visible run; its length is the run's (the long pause ends when she has stopped)
+M2STORY.act = { shot: 'spool', lines: [{ pause: 2.6, do: 'spool', shot: 'spool' }, { pause: 0.3, do: 'slip', shot: 'rush' }, { pause: 60, shot: 'arrive' }] };
+const m2storyClock = C => typeof campMissionClock === 'function' ? campMissionClock(C) : C.t / 1000;
+// ---------- the level's missions with 1.2 replaced; the hidden place the road ends at; the overlay at campNew ----------
+function m2storyMissions(level, ms) { if (level !== 1 || !m2storyOn() || !ms || !ms[1] || ms[1].m2) return ms; const out = ms.slice(); out[1] = M2STORY.row; return out; }
+function m2storyKind() {
+  if (typeof CAMP !== 'object' || !CAMP.levels[1]) return;
+  const pl = CAMP.levels[1].places; if (pl && !pl.rdv) pl.rdv = Object.assign({}, M2STORY.rdv);
+  if (typeof m1storyKind === 'function') m1storyKind();   // (the bodyguard kind: Vance and Sato are the escort ships of Mission 1)
+  if (M2STORY.flow && typeof M1ACTS === 'object' && !M1ACTS.acts.m2burn) { M1ACTS.acts.m2burn = M2STORY.act; }   // (the burn is an act of the engine of src/m1acts.js)
+}
+function m2storyApply(C) {
+  if (!m2storyOn() || !C || !C.L || !C.L.m2) return false;
+  m2storyKind();
+  C.L = Object.assign({}, C.L, { convoys: C.L.convoys.map(c => Object.assign({}, c)), waves: C.L.waves.slice() }); C.waves = C.L.waves.map(() => ({ started: false, at: 0 }));   // (a copy: the story starts her road by changing her `at`)
+  C.m1 = { m2: true, table: M2STORY.flow, hail: 'off', t: 0, m2t: {}, burn: '', raiders: 0, loaded: 0, act: '' };
+  if (typeof m1storySizes === 'function') m1storySizes(true);   // (the bigger cruiser and escorts of the story hold in this mission, as they did in 1.1)
+  C.ore = Math.max(C.ore || 0, M2STORY.burn.ore);
+  return true;
+}
+// ---------- the units ----------
+const m2storyPresident = C => C.by['freighter-p1'] && C.by['freighter-p1'].hp > 0 ? C.by['freighter-p1'] : null;
+const m2storyEscort = (C, who) => C.ships.find(u => u.kind === 'bodyguard' && u.cname === who && u.hp > 0) || null;
+function m2storyUnit(C, who) { // the ship that speaks as `who`; null: a voice with no ship on the screen (the Foreman, Ceres, the raider); undefined: the engine's own rule (Hale, Noor, Pim, the cruiser for Arjun)
+  if (who === 'President') return m2storyPresident(C);
+  if (who === 'Vance' || who === 'Sato') return m2storyEscort(C, who);
+  if (who === 'Foreman' || who === 'Ceres') return null;
+  if (who === 'Raider') return C.ships.find(u => u.team === 'alien' && u.hp > 0 && u.m2) || null;
+  return undefined;
+}
+// ---------- the orders a line gives ----------
+function m2storyDo(C, line) {
+  const M = C.m1, d = line && line.do; if (!M || !d) return;
+  if (d === 'leave') { const cv = C.L.convoys.find(c => c.id === 'p1'); if (cv) cv.at = 0; M.m2t.leave = m2storyClock(C); }                 // the President pulls out: her convoy starts at once
+  else if (d === 'ambush') m2storyAmbushHold(C);
+  else if (d === 'burn') { M.burn = 'queued'; }                                                                                          // the act begins when the scene is over
+  else if (d === 'sato') m2storySato(C);
+  else if (d === 'runner') m2storyRunner(C);
+  else if (d === 'end') { M.endAt = C.t; }
+}
+function m2storyAmbushHold(C) { // the ambush has come: her ship stops (it does not fly on down the road into the fight, nor out of it)
+  const f = m2storyPresident(C); if (f) { if (f.m2v == null) f.m2v = f.vmax; f.vmax = 0.5; }
+}
+function m2storySato(C) { // Sato is hit; Pim covers her
+  const s = m2storyEscort(C, 'Sato'), M = C.m1; if (s) { s.hp = Math.max(1, s.maxHp * M2STORY.sato); s.hurtAt = C.t; }
+  const pim = m2storyPim(C); if (pim && s) { pim.order = { type: 'escort', target: s.id, slot: 0 }; pim.move = null; }
+}
+function m2storyPim(C) { return typeof m1storyUnit === 'function' ? m1storyUnit(C, 'Pim') : null; }
+function m2storyRunner(C) { const r = C.ships.find(u => u.m2 && u.m2.runner && u.hp > 0); if (r) { r.m2hold = { kind: 'flee', slot: 0 }; r.deathless = true; } }
+// ---------- the raiders and the ambushers: ships of the waves the story marks as its own ----------
+function m2storyMark(C) {
+  const M = C.m1, ri = C.L.waves.findIndex(w => w.on && w.on.cue === 'm2raid'), ai = C.L.waves.findIndex(w => w.on && w.on.cue === 'm2ambush');
+  C.ships.forEach(u => {
+    if (u.team !== 'alien' || u.hp <= 0 || u.m2) return;
+    if (u.wave === ri && ri >= 0) { u.m2 = { raider: true, slot: M.raiders++ }; u.m2hold = { kind: 'loot', st: 'in', t: 0, slot: u.m2.slot }; if (u.m2.slot === 3) u.m2.nocockpit = true; }   // (the last of them, which loads longest and runs last, is the one with no cockpit: Noor sees it go)
+    else if (u.wave === ai && ai >= 0) { u.m2 = { ambusher: true, slot: M.amb = (M.amb || 0) + 1 }; if (u.m2.slot === 1) { u.m2.runner = true; u.m2.nocockpit = true; } }   // (the first of them is the runner)
+  });
+}
+function m2storyClaimPoint(C, u) { const ms = C.ships.filter(x => x.kind === 'miner' && x.hp > 0), m = ms.length ? campNearest(ms, u) : null; return m ? { x: m.x, y: m.y } : { x: M2STORY.claim[0], y: M2STORY.claim[1] }; }
+function m2storyHold(C, u, dt) {
+  const h = u.m2hold, M = C.m1; if (!h || !M || !M.m2 || u.hp <= 0) { u.m2hold = null; return false; }
+  const R = M2STORY.raid;
+  if (h.kind === 'loot') {
+    h.t += dt;
+    if (h.st === 'in') { const t = m2storyClaimPoint(C, u), a = h.slot * 2.1; campSeek(u, t.x + Math.cos(a) * R.near, t.y + Math.sin(a) * R.near, dt); if (Math.hypot(t.x - u.x, t.y - u.y) < R.near * 1.5 || h.t > R.timeout) { h.st = 'load'; h.t = 0; M.m2t.loading = M.m2t.loading || C.t; } }
+    else if (h.st === 'load') { campSeek(u, u.x, u.y, dt); if (h.t >= R.load + h.slot * R.stagger) { h.st = 'run'; h.t = 0; u.m2.loaded = true; M.loaded++; C.cues.m2loaded = C.cues.m2loaded || C.t; } }
+    else { campSeek(u, R.flee[0], R.flee[1], dt); if (Math.hypot(u.x - M2STORY.claim[0], u.y - M2STORY.claim[1]) > R.gone && typeof campPirateGone === 'function') campPirateGone(C, u); }
+    return true;
+  }
+  if (h.kind === 'flee') {
+    const w = typeof m1storyWing === 'function' ? m1storyWing(C)[0] : null, K = M2STORY.runner; campSeek(u, K.flee[0], K.flee[1], dt);
+    if (w && Math.hypot(u.x - w.x, u.y - w.y) > K.gone && typeof campPirateGone === 'function') { u.deathless = false; campPirateGone(C, u); }
+    return true;
+  }
+  return false;
+}
+// ---------- the burn: a cinematic act that carries the cruiser and the wing to the President ----------
+function m2storyBurnBegin(C) {
+  const M = C.m1, f = m2storyPresident(C); if (!f) { M.burn = 'done'; return; }
+  M.slipOpts = { anchor: C => C.carrier, dest: C => m2storyPresident(C) || C.carrier, stop: M2STORY.burn.stop, keep: true, party: C => [C.carrier].concat(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked)) };
+  M.act = 'm2burn'; M.burn = 'run'; M.hail = 'scene'; m1actBegin(C, 'm2burn');
+}
+function m2storyBurnStep(C, dt) {
+  const M = C.m1, now = C.m1scene && C.m1scene.now;
+  if (now && now !== M.nowSeen) { M.nowSeen = now; if (now.shot) { M.shot = now.shot; M.shotAt = C.t; } m1actDo(C, now); }
+  if (typeof m1storyShotView === 'function') { const v = m1storyShotView(C); if (v) C.m1cam = v; }
+  const S = M.slip, d = C.m1scene;
+  if (S && S.phase === 'done' && d && !d.done) d.done = true;                      // (she has stopped: the long pause of the act is over)
+  if (d && d.done) { if (d.skipped) m1actSlipSnap(C); m2storyBurnEnd(C); }
+}
+function m2storyBurnEnd(C) { // the bars lift, the stick comes back, the fight is the player's again
+  const M = C.m1; M.act = ''; M.burn = 'done'; M.hail = 'off'; M.m2t.arrived = m2storyClock(C);
+  C.m1cam = null; C.m1cine = { on: false }; C.ceasefire = false; C.m1fx = null;
+  if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);
+  const f = m2storyPresident(C); if (f && f.m2v != null) f.vmax = 0.5;          // (she stays where she is until it is over)
+}
+// ---------- the step ----------
+function m2storyStep(C, dt) {
+  const M = C.m1; if (!M || !M.m2 || C.result) return;
+  if (C.arrivedAt == null) return;
+  m2storyMark(C);
+  if (M.m2t.raid == null && C.cues.m2raid != null) M.m2t.raid = m2storyClock(C);
+  if (typeof m1flowStep === 'function') m1flowStep(C, dt);
+  if (M.burn === 'queued' && !(C.m1scene && !C.m1scene.done)) m2storyBurnBegin(C);   // (the scene's last line is said: now the burn)
+  if (M.act === 'm2burn') m2storyBurnStep(C, dt);
+  if (M.endAt != null && !M.over && (C.t - M.endAt) / 1000 >= 3 && !(C.m1scene && !C.m1scene.done)) m2storyWin(C);
+}
+function m2storyWin(C) { // the envoy is delivered the way Mission 1's transport is: by the story (her ship is taken off the screen, the mission is won)
+  const M = C.m1, f = m2storyPresident(C); M.over = true;
+  if (f) { f.hp = 0; f.arrived = true; if (f.cid != null) C.lane[f.cid] = 1; }
+  C.delivered = Math.max(C.delivered || 0, 1);
+}
+// the beats of the quick loop: a game put at the beat (the lab's ?lab=1&quick=1&beat=m2raid, jump with the U key): later
+function m2storyBeats() { }
+function m2storyQuick() { return false; }
