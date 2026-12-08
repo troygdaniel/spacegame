@@ -21,7 +21,7 @@ check('no word of the acts is in the game\'s own text tables', (() => { const tx
 
 console.log('B. the acts on a real battle');
 const B = J(`(() => {
-  CAMP.flags.m1story = true; campQuickAddr('?lab=1&quick=1&beat=hail'); const C = campNew(1, [], { seed: 1 }), o = {}; campQuickApply(C, 5); C.m1engine = true;
+  CAMP.flags.m1story = true; campQuickAddr('?lab=1&quick=1&beat=hail'); const C = campNew(1, [], { seed: 1 }), o = {}; campQuickApply(C, campQuickBeats().findIndex(b => b.id === 'hail')); C.m1engine = true;
   const fg = C.ships.find(u => u.kind === 'fighter' && u.team === 'earth'); if (!C.cockpit && typeof campCockpitTake === 'function') campCockpitTake(C, fg.id, true);
   const eng = { id: '', i: -1, t: 0 };
   const engine = (dt, per) => { const d = C.m1scene; if (!d || d.done) return; if (eng.id !== d.id) { eng.id = d.id; eng.i = -1; eng.t = 1e9; } eng.t += dt; const cur = d.lines[eng.i], need = eng.i < 0 ? 0.2 : cur.pause != null ? cur.pause : per; if (eng.t >= need) { eng.i++; eng.t = 0; if (eng.i >= d.lines.length) { d.done = true; return; } d.now = d.lines[eng.i]; d.i = eng.i; } };
@@ -64,7 +64,7 @@ check('then the President, the ship and the last word, in order', B.afterJump ==
 check('at the end the bars lift, the fire is let go, the stick is his again (or the mission is already won and the card has the screen), the camera is home, and the mission is won as a delivery is', B.end.act === 'done' && B.end.cine === false && B.end.ceasefire === false && (B.end.stick || B.end.result === 'won') && B.end.cam === null && B.end.delivered === 1 && B.result === 'won', JSON.stringify([B.end, B.result, B.why]));
 
 const S = J(`(() => {
-  CAMP.flags.m1story = true; campQuickAddr('?lab=1&quick=1&beat=hail'); const C = campNew(1, [], { seed: 1 }), o = {}; campQuickApply(C, 5); C.m1engine = true;
+  CAMP.flags.m1story = true; campQuickAddr('?lab=1&quick=1&beat=hail'); const C = campNew(1, [], { seed: 1 }), o = {}; campQuickApply(C, campQuickBeats().findIndex(b => b.id === 'hail')); C.m1engine = true;
   const fg = C.ships.find(u => u.kind === 'fighter' && u.team === 'earth'); if (!C.cockpit && typeof campCockpitTake === 'function') campCockpitTake(C, fg.id, true);
   let guard = 0; while (C.m1.hail !== 'scene' && guard++ < 600) campStep(C, 1 / 30); C.m1scene.done = true; C.m1scene.skipped = true; for (let i = 0; i < 120; i++) campStep(C, 1 / 30);
   C.m1.flow.q.length = 0; C.m1.flow.cur = ''; C.m1scene = { id: 'x', lines: [], done: true }; ['fight1', 'fight2', 'fight3'].forEach(k => { C.m1.flow.done[k] = true; }); C.m1.fightAt = m1flowClock(C) - 56; for (let i = 0; i < 20; i++) campStep(C, 1 / 30); o.act = C.m1.act;
@@ -76,7 +76,7 @@ const S = J(`(() => {
   return o; })()`);
 check('Enter skips an act and what it was for is done at once: the skipped cost has Blake dead and the torpedo gone, the skipped jump has no mercenary left, and the others pass; the mission is still won', S.act === 'cost' && S.afterSkip.act === 'jump' && !S.afterSkip.blake && S.afterSkip.torp === 0 && S.afterSkip.blast && S.afterJumpSkip.act === 'president' && S.afterJumpSkip.hostiles === 0 && S.end === 'done' && S.result === 'won', JSON.stringify(S));
 const H = J(`(() => {
-  CAMP.flags.m1story = true; campQuickAddr('?lab=1&quick=1&beat=hail'); const C = campNew(1, [], { seed: 1 }), o = {}; campQuickApply(C, 5); // (no engine in the page: C.m1engine is not set)
+  CAMP.flags.m1story = true; campQuickAddr('?lab=1&quick=1&beat=hail'); const C = campNew(1, [], { seed: 1 }), o = {}; campQuickApply(C, campQuickBeats().findIndex(b => b.id === 'hail')); // (no engine in the page: C.m1engine is not set)
   for (let i = 0; i < 30 * 400 && !C.result; i++) { const f = C.by['freighter-t1']; if (f && !C.m1.act) f.hp = Math.max(f.hp, 1e5); /* (nobody flies: the mercenaries would have her) */ campStep(C, 1 / 30); const M = C.m1; if (M.hail === 'scene' && C.m1scene && !C.m1scene.done && M.cineT > 12) C.m1scene.done = true; }
   o.result = C.result; o.why = C.why; o.blake = C.ships.some(u => u.cname === 'Blake' && u.hp > 0); o.cues = ['blaketorp', 'blakeram', 'blakedead', 'slip', 'slipped'].every(k => C.cues[k] != null); o.act = C.m1.act; o.hostiles = C.ships.filter(u => u.team === 'alien' && u.hp > 0).length; o.t = Math.round(C.t / 1000); return o; })()`);
 check('with no engine in the page (a headless run: the bots, the node tests) the battle tells the scenes line by line itself, so every order is still given: Blake is lost to the torpedo, the slip takes the mercenaries, the cues of the cost are set in order, and the mission is won', H.result === 'won' && !H.blake && H.cues && H.act === 'done' && H.hostiles === 0, JSON.stringify(H));

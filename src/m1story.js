@@ -370,4 +370,17 @@ function m1storyQuick(C, s, sec) { // the quick loop put the game at a place on 
   (C.L.waves || []).forEach((w, i) => { const k = w.on && w.on.cue != null ? at[w.on.cue] : null; if (k != null && k <= s + 0.02 && C.waves[i]) { C.waves[i].started = true; C.waves[i].at = sec; C.waves[i].said2 = true; } });
   if (at[T.distressCue] <= s + 0.02 && C.cues.distress == null) C.cues.distress = C.t;
 }
-function m1storyBeats() { if (typeof CAMPQUICK === 'object' && m1storyOn() && !CAMPQUICK.beats.some(b => b.id === 'hail')) CAMPQUICK.beats.push({ id: 'hail', name: 'The hail (story)', lane: 0.5 }); }
+// THE JUMPS (card space-game-m1-polish; Troy, 8 Dec 2026: "jump to any part of the NEW Mission 1"): with the story on the quick loop's list of beats is the story's own parts (the old probe and leader are gone): launch, road, miner, ambush, hail, fight, Blake, slip, President, ship, wreck. The first four are places on the road (the lane is where the transport is); the hail is the lull after the ambush; the rest are the fight and the acts that follow it (m1storyGoTo puts the battle there). The briefing is not a beat (it is the walk-in's room, before the battle): its link is the way in. ?lab=1&quick=1&beat=<id> jumps; P restarts at the beat the N row names, U goes to the next; the links page: m1jump.html
+M1STORY.jumps = [
+  { id: 'launch', name: 'Launch', lane: 0 }, { id: 'road', name: 'The road', lane: 0.06 }, { id: 'miner', name: "The miner's call", lane: 0.27 }, { id: 'ambush', name: 'The ambush', lane: 0.48 },
+  { id: 'hail', name: 'The hail', lane: 0.5 }, { id: 'fight', name: 'The fight', lane: 0.5, m1: 'fight' }, { id: 'blake', name: 'Blake', lane: 0.5, m1: 'cost' }, { id: 'slip', name: 'The slip', lane: 0.5, m1: 'jump' },
+  { id: 'president', name: 'The President', lane: 0.5, m1: 'president' }, { id: 'ship', name: 'The ship', lane: 0.5, m1: 'ship' }, { id: 'wreck', name: 'The wreck', lane: 0.5, m1: 'wreck' }];
+function m1storyBeats() { if (typeof CAMPQUICK === 'object' && m1storyOn() && !CAMPQUICK.beats.some(b => b.id === 'hail')) CAMPQUICK.beats.splice(0, CAMPQUICK.beats.length, ...M1STORY.jumps); }
+function m1storyGoTo(C, id) { // the battle was put at lane 0.5 with the road's waves passed: now to the fight (the hail's scene done, the mercenaries charging) and, for an act, into that act
+  const M = C && C.m1, f = C && C.by['freighter-t1']; if (!M || !f || !id) return false;
+  m1storyBegin(C, f); C.m1scene = null; m1storyRelease(C); m1storyEnd(C); // (the hail's whole scene is skipped: the mercenaries are in the fight, the stick is his)
+  if (id === 'fight' || typeof m1actBegin !== 'function') return true;
+  M.fv1 = f.vmax; f.vmax = 0.5; // (the transport holds where she is for the acts, as the cost holds her)
+  if (id === 'president' || id === 'ship' || id === 'wreck') { M.slipped = true; if (typeof m1actClear === 'function') m1actClear(C); } // (the slip is behind: the mercenaries are gone)
+  return m1actBegin(C, id);
+}
