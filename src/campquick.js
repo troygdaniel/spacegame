@@ -49,6 +49,7 @@ function campQuickApply(C, beat) {
   (C.L.cues || []).forEach(q => { if (q.on && q.on.lane != null && q.on.lane <= s + 0.02 && C.cues[q.name] == null) C.cues[q.name] = C.t; });
   if (typeof m1storyQuick === 'function') m1storyQuick(C, s, sec); // the new story's waves come on the story's own cues, not by the road: the ones behind the beat are passed too (src/m1story.js, play lane only)
   if (s >= 0.12) { C.ships.filter(u => u.escort && u.escort.convoy === 't1' && u.kind !== 'bodyguard').forEach(u => { C.ships = C.ships.filter(x => x !== u); delete C.by[u.id]; }); if (C.beats) C.beats.patrolSaid = true; } // the patrol has turned back and gone home
+  if (B.m1 && typeof m1storyGoTo === 'function') m1storyGoTo(C, B.m1); // a beat past the ambush: the fight, or an act of the ending (src/m1story.js, play lane only)
   C.events.length = 0; C.bullets.length = 0;
   return true;
 }
