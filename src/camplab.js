@@ -107,7 +107,7 @@ function campLabKey(s, e) {
   if (c === K.clear) { const m = campLabClear(C); return say('Lab: ' + m + ' removed'); }
   if (c === K.heal) { if (e.shiftKey) { campLabReset(C); return say('Lab: the field is back as it began'); } campLabHeal(C); return say('Lab: mended'); }
   if (c === K.mark) { if (typeof campLabMarkOpen === 'function') campLabMarkOpen(s); return true; }
-  if (c === 'KeyP' && !e.shiftKey && typeof CAMPQUICK === 'object') { CAMPQUICK.beat = typeof campQuickBeatNow === 'function' ? campQuickBeatNow() : 0; s.scene.start('Campaign', { level: 1, mission: 0, techs: [], via: 'retry', quick: true }); return true; } // P: Mission 1 quick (src/campquick.js)
+  if (c === 'KeyP' && !e.shiftKey && typeof CAMPQUICK === 'object') { CAMPQUICK.beat = typeof campQuickBeatNow === 'function' ? campQuickBeatNow() : 0; s.scene.start('Campaign', { level: 1, mission: ((CAMPQUICK.beats[CAMPQUICK.beat] || {}).mission | 0), techs: [], via: 'retry', quick: true }); return true; } // P: Mission 1 quick (src/campquick.js)
   if (c === K.fly) { campLabFly(C, L.fly === 'fighter' ? 'cruiser' : 'fighter'); return say('Lab: flying the ' + L.fly); }
   return false;
 }

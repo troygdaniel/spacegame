@@ -73,6 +73,7 @@ const KEYLEASH = Number(arg('leash', 3000));                  // --leash N: with
 const OLD = process.argv.includes('--old');
 const SETS = process.argv.map((a, i) => a === '--set' ? process.argv[i + 1] : null).filter(Boolean); // --set alien.hpScale=2 --set alien.damageScale=2: change the table before the run (what-if)
 const g = nodeGame();
+if (process.argv.includes('--m2')) g.run('CAMP.flags.m1story = true; CAMP.flags.m2story = true;'); // --m2: Mission 2 of the new story (src/m2story.js, play lane) stands where 1.2 stood; fly it with --level 1 --mission 2
 if (!process.argv.includes('--live-sizes')) g.run('campSizeAll(22, 27.5, 32);'); // the bots fly the 2 Dec sizes (the tables of the balance were made at them); --live-sizes flies the sizes in src/campsizes.js (card space-game-ship-sizes-second-cut: the balance there is not measured)
 if (process.argv.includes('--look3d')) g.run('look3dSet(true)'); // --look3d: the sim as ?look3d=1 plays it (the Sloop's turret places and the launch mouth, src/look3d.js; every other number is the table's): the proof that the look only draws
 g.run(`window.__KEYS = ${process.argv.includes('--keys')}`); g.run(`window.KEYLEASH = ${KEYLEASH}`); // --keys: the orders are given with the keys a player has (see ord below)

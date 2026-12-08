@@ -161,6 +161,7 @@ function m2storyStep(C, dt) {
   const M = C.m1; if (!M || !M.m2 || C.result) return;
   if (C.arrivedAt == null) return;
   m2storyMark(C);
+  { const P = m2storyPresident(C); if (P && !P.deathless) P.deathless = true; }   // (the envoy cannot be lost: she is hit and shown hit, and the scenes and the fight go on round her)
   if (M.m2t.raid == null && C.cues.m2raid != null) M.m2t.raid = m2storyClock(C);
   if (typeof m1flowStep === 'function') m1flowStep(C, dt);
   if (M.burn === 'queued' && !(C.m1scene && !C.m1scene.done)) m2storyBurnBegin(C);   // (the scene's last line is said: now the burn)
@@ -172,6 +173,44 @@ function m2storyWin(C) { // the envoy is delivered the way Mission 1's transport
   if (f) { f.hp = 0; f.arrived = true; if (f.cid != null) C.lane[f.cid] = 1; }
   C.delivered = Math.max(C.delivered || 0, 1);
 }
-// the beats of the quick loop: a game put at the beat (the lab's ?lab=1&quick=1&beat=m2raid, jump with the U key): later
-function m2storyBeats() { }
-function m2storyQuick() { return false; }
+// ---------- the beats: a game put at a part of the mission (for the quick loop's links, ?lab=1&quick=1, and the tests): the scenes before it are marked said, the waves behind it are passed, the ships are where they would be ----------
+M2STORY.beats = [
+  { id: 'm2raid', name: 'Mission 2, the raid on the east claim', mission: 1, scenes: ['ceres'] },
+  { id: 'm2leaves', name: 'Mission 2, the President leaves Ceres', mission: 1, scenes: ['ceres', 'raid', 'volley', 'clue1', 'clue2'] },
+  { id: 'm2mayday', name: 'Mission 2, the mayday (on her road)', mission: 1, scenes: ['ceres', 'raid', 'volley', 'clue1', 'clue2', 'leaves'] },
+  { id: 'm2swoop', name: 'Mission 2, the swoop (the burn is done, the fight is on)', mission: 1, scenes: ['ceres', 'raid', 'volley', 'clue1', 'clue2', 'leaves', 'mayday'] },
+  { id: 'm2safe', name: 'Mission 2, safe (the last of them breaks)', mission: 1, scenes: ['ceres', 'raid', 'volley', 'clue1', 'clue2', 'leaves', 'mayday', 'swoop1', 'swoop2'] },
+  { id: 'm2runner', name: 'Mission 2, the runner', mission: 1, scenes: ['ceres', 'raid', 'volley', 'clue1', 'clue2', 'leaves', 'mayday', 'swoop1', 'swoop2', 'safe'] }
+];
+function m2storyBeats() { if (typeof CAMPQUICK === 'object' && m2storyOn()) M2STORY.beats.forEach(b => { if (!CAMPQUICK.beats.some(x => x.id === b.id)) CAMPQUICK.beats.push(Object.assign({ lane: 0 }, b)); }); }
+function m2storyJump(C, id) { // the game put at the beat: false when the game is not Mission 2 or the beat is not one of ours
+  const M = C && C.m1, B = M2STORY.beats.find(b => b.id === id); if (!M || !M.m2 || !B) return false;
+  const clock = () => m2storyClock(C), step = n => { for (let i = 0; i < n; i++) campStep(C, 1 / 30); };
+  if (C.arrivedAt == null) C.arrivedAt = C.t; C.arrivedAt = Math.min(C.arrivedAt, C.t - 40000);   // (the mission has been on for forty seconds: the first scene is past)
+  const F = M.flow || (M.flow = { done: {}, endAt: {}, fired: {}, q: [], cur: '', def: null, last: 0 }), sec = clock();
+  B.scenes.forEach(sc => { F.done[sc] = true; F.endAt[sc] = sec - 30; }); F.last = sec; F.q.length = 0; F.cur = ''; C.m1scene = { id: 'x', lines: [], done: true };
+  const last = B.scenes[B.scenes.length - 1];
+  if (id === 'm2raid') { F.endAt.ceres = sec - M2STORY.flow.scenes[1].when.secs - 1; return true; }   // (the raid is due at once)
+  if (B.scenes.indexOf('raid') >= 0) { C.cues.m2raid = C.t; if (C.waves[0]) { C.waves[0].started = true; C.waves[0].at = sec; } M.m2t.raid = sec - 40; M.raiders = 4; M.loaded = 4; }   // (the raid is behind: no raider is left)
+  F.endAt[last] = sec - (id === 'm2leaves' ? M2STORY.flow.scenes.find(s => s.id === 'leaves').when.secs + 1 : 30);
+  if (id === 'm2leaves') return true;
+  const cv = C.L.convoys.find(c => c.id === 'p1'); cv.at = 0; M.m2t.leave = sec - 30; step(2);   // (her road has begun: the convoy is made at the dock)
+  const P = m2storyPresident(C), pl = campPlaces(C.level), a = pl.ceres, b = pl.rdv; if (!P) return false;
+  const lane = id === 'm2mayday' ? M2STORY.road.ambushLane - 0.012 : M2STORY.road.ambushLane + 0.002, ux = b.x - a.x, uy = b.y - a.y, d = Math.hypot(ux, uy), nx = ux / d, ny = uy / d, from = P.from || { x: a.x, y: a.y }, len = P.lane || d;
+  P.x = from.x + nx * len * lane; P.y = from.y + ny * len * lane; P.vx = nx * P.vmax; P.vy = ny * P.vmax; P.rot = Math.atan2(uy, ux);
+  m2storyEscort(C, 'Vance') && [['Vance', 1], ['Sato', -1]].forEach(([who, side]) => { const u = m2storyEscort(C, who); if (u) { u.x = P.x - nx * 120 - ny * 150 * side; u.y = P.y - ny * 120 + nx * 150 * side; u.vx = P.vx; u.vy = P.vy; u.rot = P.rot; } });
+  C.lane[P.cid] = Math.max(C.lane[P.cid] || 0, lane);
+  if (id === 'm2mayday') return true;
+  // the ambush has come and the burn is done: the party is where the burn leaves it
+  C.cues.m2ambush = C.t; if (C.waves[1]) { C.waves[1].started = false; } m2storyAmbushHold(C); step(3); if (C.waves[1]) C.waves[1].at = clock();
+  const c = C.carrier, ang = Math.atan2(c.y - P.y, c.x - P.x) || Math.PI; c.x = P.x + Math.cos(ang) * M2STORY.burn.stop; c.y = P.y + Math.sin(ang) * M2STORY.burn.stop; c.vx = 0; c.vy = 0; c.rot = ang + Math.PI; C.nav = null;
+  m1storyWing(C).forEach((u, i) => { const a2 = ang + (i - 1) * 0.5; u.x = c.x + Math.cos(a2) * 150; u.y = c.y + Math.sin(a2) * 150; u.vx = 0; u.vy = 0; });
+  M.burn = 'done'; M.m2t.arrived = clock(); M.hail = 'off'; M.act = '';
+  if (id === 'm2swoop') { F.done.swoop1 = false; delete F.endAt.swoop1; return true; }
+  m2storySato(C);   // (Sato is hit, Pim covers her) and the fight is nearly over: all but the runner are dead
+  C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && u.m2 && !u.m2.runner) { u.hp = 0; } });
+  F.done.swoop1 = true; F.done.swoop2 = true; F.endAt.swoop1 = F.endAt.swoop2 = sec - 30; step(1);
+  if (id === 'm2runner') { F.done.safe = true; F.endAt.safe = sec - 30; }
+  return true;
+}
+function m2storyQuick(C, beat) { const B = typeof CAMPQUICK === 'object' ? CAMPQUICK.beats[beat | 0] : null; return !!B && !!C && !!C.m1 && C.m1.m2 && m2storyJump(C, B.id); }

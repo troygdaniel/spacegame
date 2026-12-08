@@ -25,6 +25,7 @@ const CAMPQUICK = {
 function campQuickAddr(search) {
   try {
     if (typeof m1storyBeats === 'function') m1storyBeats(); // the new story's beat (src/m1story.js, play lane only)
+    if (typeof m2storyBeats === 'function') m2storyBeats(); // Mission 2's beats (src/m2story.js, play lane only): each carries the mission it is of
     const s = typeof search === 'string' ? search : (typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '');
     const q = {}; s.replace(/^[?#]/, '').split('&').forEach(p => { const eq = p.indexOf('='), k = (eq < 0 ? p : p.slice(0, eq)).trim().toLowerCase(); if (k) q[k] = eq < 0 ? '' : decodeURIComponent(p.slice(eq + 1)).trim().toLowerCase(); });
     if (!('lab' in q) || /^(0|off|false|no)$/.test(q.lab) || !('quick' in q) || /^(0|off|false|no)$/.test(q.quick)) return null;
@@ -36,6 +37,7 @@ const campQuickBeats = () => CAMPQUICK.beats;
 const campQuickBeatNow = () => { const k = typeof CAMP === 'object' && CAMP && CAMP.cockpit ? Math.round(+CAMP.cockpit.quickBeat) : NaN; return k >= 0 && k < CAMPQUICK.beats.length ? k : CAMPQUICK.beat; };
 
 function campQuickApply(C, beat) {
+  if (C && C.m1 && C.m1.m2 && typeof m2storyQuick === 'function') return m2storyQuick(C, beat); // a beat of Mission 2 (src/m2story.js, play lane only)
   const B = CAMPQUICK.beats[beat | 0]; if (!C || !B || !(B.lane > 0) || !C.L || C.L.id !== 'escort') return false;
   C.arrivedAt = C.t - CAMPQUICK.clock * 1000; campStep(C, 1 / 30); // the convoy leaves at 4 s after the cruiser is at the place: one tick makes the transport (the tick is the battle's own, nothing flown yet)
   const f = C.by['freighter-t1']; if (!f || !f.from || !f.dest) return false;

@@ -288,7 +288,7 @@ class Campaign extends Phaser.Scene {
     if (!(typeof dockFlyStart === 'function' && dockFlyStart(this, 'out', back))) back(); // the fly out through the slot, ending on the flight's own frame; or at once
   }
   // a mission restarted (the lost card's Enter, the pause card's Backspace): straight back to the flight as 'retry'; with the walk-in on it goes through the launch in its short form first (src/walkin.js)
-  quickRestart() { const k = campQuickBeatNow(); CAMPQUICK.beat = k; this.scene.restart(Object.assign({}, this.d0, { quick: true, via: 'retry', level: 1, mission: 0, techs: [] })); } // P in a quick run: Mission 1 again in one go, in this same scene
+  quickRestart() { const k = campQuickBeatNow(); CAMPQUICK.beat = k; this.scene.restart(Object.assign({}, this.d0, { quick: true, via: 'retry', level: 1, mission: ((CAMPQUICK.beats[k] || {}).mission | 0), techs: [] })); } // P in a quick run: Mission 1 again in one go, in this same scene
   retryMission() { const d = { level: this.level, mission: this.mi, techs: this.P.techs, via: 'retry', replay: this.replay === true }; if (typeof walkinOn === 'function' && walkinOn()) walkGo(this, 'retry', { level: d.level, mission: d.mission, techs: d.techs, replay: d.replay }); else go(this, 'Campaign', d); }
   // a mission won, the debrief done: home. With the walk-in on: the landing, the ready room with a pilot's reaction, the next briefing, the launch (src/walkin.js); off, the ready room as it was
   homeAfterWin(brief) { if (typeof walkinOn === 'function' && walkinOn()) walkGo(this, 'won', Object.assign(walkCtxFor(this.P), { camp: this.camp, P: this.P })); else this.nextMission(brief); } // (camp and P: the battle that was won and the progress, for the landing and the pilot's reaction)
