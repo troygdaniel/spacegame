@@ -106,4 +106,5 @@ const S = J(`(() => {
   for (let i = 0; i < 30 * 400 && !C.result; i++) campStep(C, 1 / 30);
   o.result = C.result; o.why = C.why; return o; })()`);
 check('a skip is a cut: the party is at the stop at once (about the stop\'s distance from her), the bars are gone, the stick is back, the fight is still there, and the mission goes on to the win', S.act === 'm2burn' && S.d0 > 900 && S.act1 === '' && S.burn === 'done' && S.d1 > 600 && S.d1 < 900 && !S.cine && S.stick && S.hostiles >= 4 && S.result === 'won', JSON.stringify(S));
+check('m2jump.html is one small page with a link for each of the six parts, and the Mission 1 page no longer says the slip is a flash', existsSync(new URL('../m2jump.html', import.meta.url)) && ['m2raid', 'm2leaves', 'm2mayday', 'm2swoop', 'm2safe', 'm2runner'].every(id => src('m2jump.html').includes('beat=' + id)) && !/flash/.test(src('m1jump.html')));
 process.exit(failed ? 1 : 0);
