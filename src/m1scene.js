@@ -59,16 +59,16 @@ M1SCENE.io = {
     try { const fx = radiofxPlay(AC, (typeof AUD === 'object' && AUD.master) || AC.destination, b, m1sceneWho(line, cut), m1sceneStrength(line)); return { stop: () => fx.stop(), lead: fx.plan && !fx.plan.off ? fx.plan.lead : 0, dur: b.duration }; } catch (e) { return null; }
   }
 };
-const m1sceneSubY = () => H - M1SCENE.bar - 8 - 48; // the middle of the words' band: its foot is a little over the lower bar
+const m1sceneSubY = low => low ? H - M1SCENE.bar - 8 - 48 : 134; // the middle of the words' band: low, its foot is a little over the lower bar; high (a radio scene over the flight and its HUD), under the goal panel
 function m1sceneStart(scene, def) {
   if (!scene || !def || !scene.add || scene.m1s) return false;
   const S = scene.m1s = { def, lines: def.lines.slice(), i: -1, t: 0, cur: null, cutting: null, nextAt: 0.2, over: false, loaded: false, paused: false, held: false, again: false };
   m1scenePrep(def.lines);
-  const sy = S.sy = m1sceneSubY(); // the words sit low, just over the lower bar (Troy, 7 Dec 2026: off the ships)
+  const low = S.low = !!(scene.camp && scene.camp.m1cine && scene.camp.m1cine.on), sy = S.sy = m1sceneSubY(low); // in a cinematic the words sit low, just over the lower bar (Troy, 7 Dec 2026: off the ships); over the flight, with its HUD, they sit under the goal panel at the top
   S.band = scene.add.rectangle(W / 2, sy, 820, 96, 0x02060d, 1).setScrollFactor(0).setDepth(59).setAlpha(0);
   S.name = scene.add.text(W / 2, sy - 36, '', uiFont(13, '#ffffff', { stroke: '#02060d', strokeThickness: 3, fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(60).setAlpha(0);
   S.txt = scene.add.text(W / 2, sy - 22, '', uiFont(21, '#e8f6ff', { align: 'center', wordWrap: { width: 780 }, stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5, 0).setScrollFactor(0).setDepth(60).setAlpha(0);
-  S.hint = scene.add.text(W / 2 + 400, sy - 70, 'Space pauses   Enter skips', uiFont(13, '#5b7a92')).setOrigin(1, 0).setScrollFactor(0).setDepth(60);
+  S.hint = scene.add.text(W / 2 + 400, low ? sy - 70 : sy + 50, scene.camp && scene.camp.m1cine && scene.camp.m1cine.on ? 'Space pauses   Enter skips' : 'Enter skips', uiFont(13, '#5b7a92')).setOrigin(1, 0).setScrollFactor(0).setDepth(60);
   S.pband = scene.add.rectangle(W / 2, H - 56, 980, 64, 0x000000, 0.82).setScrollFactor(0).setDepth(151).setAlpha(0); // the pause's label (inside the lower bar): what keys there are, which line, which shot
   S.pl1 = scene.add.text(W / 2, H - 72, '', uiFont(14, '#ffd166', { fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(152).setAlpha(0);
   S.pl2 = scene.add.text(W / 2, H - 46, '', uiFont(14, '#e8f6ff')).setOrigin(0.5).setScrollFactor(0).setDepth(152).setAlpha(0);
@@ -167,7 +167,7 @@ function m1sceneMarks(scene, S) {
   const g = S.mark; if (!g) return; g.clear();
   const cur = S.cur, line = cur && cur.line; if (!line) return;
   const col = parseInt(String(M1SCENE.color[line.who] || '#ffffff').slice(1), 16), t = S.t, C = scene.camp;
-  const sy = S.sy || m1sceneSubY(), top = M1SCENE.bar + 24, foot = sy - 60; // (the picture's room: under the upper bar, over the words)
+  const sy = S.sy || m1sceneSubY(true), top = S.low === false ? sy + 90 : M1SCENE.bar + 24, foot = S.low === false ? H - 70 : sy - 60; // (the picture's room: under the upper bar, over the words)
   if (S.name && S.name.width) m1sceneIcon(g, W / 2 - S.name.width / 2 - 20, sy - 36, col, t, 1); // by the name in the strip
   const u = typeof m1storyUnit === 'function' ? m1storyUnit(C, line.who) : null; if (!u) return;
   let p = typeof camzoomScreen === 'function' && scene._cz ? camzoomScreen(scene, u.x, u.y) : { x: u.x - scene.cameras.main.scrollX, y: u.y - scene.cameras.main.scrollY };
@@ -221,10 +221,11 @@ function m1sceneEnd(scene) {
 const m1sceneSkip = scene => { if (!scene || !scene.m1s) return false; if (scene.camp && scene.camp.m1scene) scene.camp.m1scene.skipped = true; m1sceneEnd(scene); return true; };
 function m1sceneKey(scene, e) {
   const C = scene && scene.camp, S = scene && scene.m1s, code = e && e.code;
-  if (S && !S.over && code && M1SCENE.own.indexOf(code) >= 0 && scene.mode !== 'pause') { // Space pauses, Left and Right step, R replays (a held key does it once; the game's own pause card has the keys while it is up)
+  if (S && !S.over && code && M1SCENE.own.indexOf(code) >= 0 && scene.mode !== 'pause' && C && C.m1cine && C.m1cine.on) { // (only in a cinematic: in a radio scene over the flight Space is the gun and the arrows are the wheel) // Space pauses, Left and Right step, R replays (a held key does it once; the game's own pause card has the keys while it is up)
     if (!e.repeat) { if (code === 'Space') m1scenePause(scene, !S.paused); else if (code === 'KeyR') m1sceneReplay(scene); else m1sceneStep(scene, code === 'ArrowRight' ? 1 : -1); }
     return true;
   }
-  if (S && e && !e.repeat && M1SCENE.keys.indexOf(code) >= 0 && S.t > 0.3) { m1sceneSkip(scene); return true; }
+  const listOpen = !!(C && !(C.m1cine && C.m1cine.on) && scene.pn && typeof campPanelOpen === 'function' && campPanelOpen(scene.pn)); // (a list of the Q W E keys open over a radio scene has Enter: it picks, it does not skip)
+  if (S && e && !e.repeat && M1SCENE.keys.indexOf(code) >= 0 && S.t > 0.3 && !listOpen) { m1sceneSkip(scene); return true; }
   return !!(C && C.m1cine && C.m1cine.on && e && M1SCENE.swallow.indexOf(code) >= 0); // he does not have the stick while the cinematic is on: the keys that take it, or give orders, do nothing
 }

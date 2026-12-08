@@ -1013,7 +1013,7 @@ function campSegHit(px, py, qx, qy, cx, cy, r) { // does the step (p to q) of a 
   const dx = qx - px, dy = qy - py, l2 = dx * dx + dy * dy, t = l2 > 0 ? Math.max(0, Math.min(1, ((cx - px) * dx + (cy - py) * dy) / l2)) : 0;
   return Math.hypot(px + dx * t - cx, py + dy * t - cy) <= r;
 }
-const campSay = (C, key, vars) => C.events.push({ type: 'say', key, vars: vars || {} });
+const campSay = (C, key, vars) => { if (C.m1 && typeof m1flowSilence === 'function' && m1flowSilence(C, key)) return 0; return C.events.push({ type: 'say', key, vars: vars || {} }); }; // (a one-line event the new story's scene replaces is not said: src/m1flow.js, play lane only)
 
 // ---------- a new game ----------
 // A level is a run of missions (docs/CAMPAIGN.md, Missions). CAMP.levels[n].missions is a list of rows; a row names its kind (recon, escort, attack, defend, waves), its objectives and bonus

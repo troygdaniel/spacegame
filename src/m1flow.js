@@ -1,0 +1,53 @@
+// ---------- THE FLOW of Mission 1's new story: which radio scene is spoken when (cards space-game-night-8dec, 7-GEN; Troy, 8 Dec 2026). PRIVATE: PLAY LANE ONLY, NOT FOR MAIN ----------
+// The script (the story notes, mission-1-script.md) is cut into scenes; a scene is a list of lines as DATA (who, text, gap, shot, do: the engine of src/m1scene.js plays them with the recorded voices through the radio) and a `when`: the moment it is due. A radio scene
+// is spoken over the flight: nothing is held, he keeps the stick, Enter skips it. The cinematic ones (the hail, src/m1story.js; Blake's torpedo, the jump, the President, the ship, the wreck) take the stick and have bars. Scenes are spoken ONE AT A TIME, in the order they came due; one
+// that comes due while another is on stage waits its turn (a queue), and none is begun while the hail's quiet or its cinematic is running. A game begun late (the quick loop's beats, a save) skips what is already past: the first look marks every scene that is due then as done, unspoken.
+//   when: { t: s }  the battle's clock     { lane: x }  the share of the road the transport has flown     { beat: 'distress' } / { ambush: true }  a wave of the level's row has started     { after: 'id' }  the scene named has ended     { fight: true }  the hail is over
+//   plus  secs: s   that long after it (the wave's start, the scene's end, the fight's start; the clock for t)
+//   m1flowStep(C, dt)        each tick, from m1storyStep (only in a battle the overlay marked, C.m1)       m1flowBusy(C)       a scene is on stage or the hail has the radio           m1flowSilence(C, key)    true for the one-line radio events the scenes replace (campSay asks)
+//   m1flowDue(C, F, sc)      PURE: is this scene due                                                      m1flowRow(C, w)     the index of the wave of the level's row a `when` names (-1 when there is none)
+const M1FLOW = {
+  silence: ['camp.say.patrolleave', 'camp.say.distress', 'camp.say.rimambush'],   // the old one-line events the script's scenes replace (the new escorts never turn back; the miner's call and the ambush are spoken)
+  scenes: [
+    { id: 'launch', pos: 0, when: { t: 3 }, lines: [{ who: 'Noor', text: 'Wing is clear.' }, { who: 'Pim', text: 'Clear and beautiful. You see that exit?', gap: 0.15 }, { who: 'Hale', text: 'You nearly clipped the clamp.', gap: 0.3 }] },
+    { id: 'road', pos: 0.05, when: { after: 'launch', secs: 12 }, lines: [{ who: 'Pim', text: 'Look at the drives on those escorts.' }, { who: 'Noor', text: 'Military plating. Repainted. Badly.', gap: 0.3 }, { who: 'Vance', text: 'Escort lead to cruiser. Keep your fighters off our flank.', gap: 0.9 }, { who: 'Pim', text: 'Friendly.', gap: 0.3 }, { who: 'Hale', text: 'He is paid to be careful. Give him room.', gap: 0.5 }] },
+    { id: 'miner', pos: 0.31, when: { beat: 'distress' }, lines: [{ who: 'Arjun', text: 'Distress call. Pirates all over a miner nearby.' }, { who: 'Vance', text: "Not my problem. We're staying with the freighter.", gap: 0.7 }, { who: 'Hale', text: 'Fine. Stay with the freighter. Pim, think you can handle this alone? Noor is still waking up.', gap: 0.6 }, { who: 'Pim', text: 'Alone? Finally.', gap: 0.3 }, { who: 'Miner', text: 'They are cutting into my hull! Hurry!', gap: 0.9 }, { who: 'Pim', text: 'Hold on, miner. I have got you.', gap: 0.4 }] },
+    { id: 'ambush', pos: 0.52, when: { ambush: true, secs: 1 }, lines: [{ who: 'Arjun', text: 'Contacts in the rocks. Torpedo boats among them.' }, { who: 'Hale', text: 'Boats first. Noor, stay on me.', gap: 0.4 }, { who: 'Vance', text: 'Stay out of our line, contractor.', gap: 0.5 }, { who: 'Noor', text: 'Odd. The pirates are holding formation.', gap: 0.9 }] }
+  ]
+};
+const m1flowClock = C => typeof campMissionClock === 'function' ? campMissionClock(C) : C.t / 1000; // seconds on the mission's clock (from the cruiser's arrival at the place, which a quick beat moves back: a jump is seen as one)
+function m1flowLane(C) { // how far the transport has flown (a quick beat puts her down the road before the lane has been worked out)
+  const f = C.by && C.by['freighter-t1'], k = typeof campLane === 'function' ? campLane(C, 't1') : 0; if (!f || !f.dest || !(f.lane > 0)) return k;
+  return Math.max(k, Math.max(0, Math.min(1, 1 - (Math.hypot(f.dest.x - f.x, f.dest.y - f.y) - 90) / f.lane)));
+}
+const m1flowSilence = (C, key) => !!(C && C.m1 && M1FLOW.silence.indexOf(key) >= 0);
+function m1flowRow(C, w) { // the wave of the level's row that a `when` names: the miner's call (beat: 'distress') or the ambush (ambush: true)
+  const ws = (C && C.L && C.L.waves) || [];
+  return w.beat ? ws.findIndex(x => x.beat === w.beat) : w.ambush ? ws.findIndex(x => x.ambush) : -1;
+}
+function m1flowDue(C, F, sc) {
+  const w = sc.when || {}, sec = m1flowClock(C), M = C.m1; let from = 0;
+  if (w.after != null) { if (F.endAt[w.after] == null) return false; from = F.endAt[w.after]; }
+  if (w.beat || w.ambush) { const i = m1flowRow(C, w), st = i >= 0 && C.waves ? C.waves[i] : null; if (!st || !st.started) return false; from = st.at; } // (a wave's own clock is the mission's)
+  if (w.lane != null && m1flowLane(C) < w.lane) return false;
+  if (w.fight) { if (!M || M.hail !== 'fight' || M.fightAt == null) return false; from = M.fightAt; }
+  if (w.t != null && sec < w.t) return false;
+  return sec >= from + (w.secs || 0);
+}
+function m1flowBusy(C) { // a scene is on stage, or the hail has the radio (its quiet before, its cinematic)
+  const M = C && C.m1; if (!M) return false;
+  return (!!C.m1scene && !C.m1scene.done) || M.hail === 'scene' || M.hail === 'charge';
+}
+function m1flowStep(C, dt) {
+  const M = C && C.m1; if (!M) return;
+  const F = M.flow || (M.flow = { done: {}, endAt: {}, q: [], cur: '', last: 0 }), sec = m1flowClock(C);
+  if (sec - F.last > 2) M1FLOW.scenes.forEach(sc => { if (!F.done[sc.id] && (m1flowDue(C, F, sc) || (sc.pos != null && m1flowLane(C) >= sc.pos))) { F.done[sc.id] = true; F.endAt[sc.id] = sec; } }); // (a game begun late, or put somewhere (the quick loop's beats), does not speak what is past: the clock jumped between two looks; a scene whose place on the road is behind is past too)
+  F.last = sec;
+  if (F.cur && C.m1scene && C.m1scene.id === F.cur && C.m1scene.done) { F.endAt[F.cur] = sec; F.cur = ''; }
+  M1FLOW.scenes.forEach(sc => { if (!F.done[sc.id] && m1flowDue(C, F, sc)) { F.done[sc.id] = true; F.q.push(sc.id); } });
+  if (typeof m1scenePrep === 'function' && sec - (F.prepAt || -9) >= 1) { F.prepAt = sec; M1FLOW.scenes.filter(sc => !F.done[sc.id]).slice(0, 2).forEach(sc => m1scenePrep(sc.lines)); } // (the recordings of the next two scenes are fetched and decoded ahead, once each: the first line of a scene is not waited for)
+  if (F.cur || !F.q.length || m1flowBusy(C) || M.hail === 'quiet') return;
+  const id = F.q.shift(), sc = M1FLOW.scenes.find(x => x.id === id); if (!sc) return;
+  C.m1scene = { id: sc.id, lines: sc.lines.slice(), done: false }; F.cur = sc.id;
+  if (typeof m1scenePrep === 'function') m1scenePrep(sc.lines);
+}

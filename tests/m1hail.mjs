@@ -163,11 +163,11 @@ console.log('F. the words are low, and the wheel and - / = zoom in the scene');
 const F = J(`(() => {
   const C = campNew(1, [], { seed: 1 }), out = {}, e = campEye(C), mk = (x, y) => { const o = __stub(); o.x = x; o.y = y; o.setPosition = (a, b) => { o.x = a; o.y = b; return o; }; o.setY = v => { o.y = v; return o; }; return o; };
   const stubCam = { startFollow(o) { this._follow = o; }, midPoint: { x: 500, y: 400 }, scrollX: 0, scrollY: 0, zoom: 1 };
-  const scene = { camp: C, cameras: { main: stubCam }, add: { rectangle: mk, text: (x, y) => { const o = mk(x, y); o.width = 120; return o; }, graphics: __stub }, sp: { [e.id]: { x: 100, y: 100 } }, eyeId: 'old' };
+  const scene = { camp: C, cameras: { main: stubCam }, add: { rectangle: mk, text: (x, y, t) => { const o = mk(x, y); o.width = 120; o.text = t; return o; }, graphics: __stub }, sp: { [e.id]: { x: 100, y: 100 } }, eyeId: 'old' };
   window.M1AUDIO = null; M1SCENE.io = { ready: () => false, loading: () => false, lead: () => 0, play: () => null };
-  C.m1scene = { id: 'x', lines: [{ who: 'Hale', text: 'a' }], done: false };
+  C.m1cine = { on: true }; C.m1scene = { id: 'x', lines: [{ who: 'Hale', text: 'a' }], done: false };
   m1sceneFrame(scene, 33); const S = scene.m1s; out.words = { band: S.band.y, name: S.name.y, txt: S.txt.y, hint: S.hint.y, foot: S.band.y + 48, bar: H - M1SCENE.bar, h: H, label: S.pband.y };
-  m1sceneEnd(scene);
+  m1sceneEnd(scene); C.m1cine = { on: false }; C.m1scene = { id: 'y', lines: [{ who: 'Hale', text: 'a' }], done: false }; m1sceneFrame(scene, 33); out.radio = { band: scene.m1s.band.y, name: scene.m1s.name.y, hint: scene.m1s.hint.y, text: scene.m1s.hint.text }; m1sceneEnd(scene); C.m1cine = { on: true };
   // the zoom: a shot that runs from 1.0 to 0.5; his wheel (a step of 1.25 more) is kept as a share of it, held or not
   const sc2 = { camp: C, cameras: { main: stubCam }, add: scene.add, sp: scene.sp, eyeId: 'old' }; CAMZOOM.want = 1; CAMZOOM.min = 0.2; CAMZOOM.max = 4;
   C.m1cam = { on: true, x: 100, y: 100, z: 1.0, pan: 20 }; for (let i = 0; i < 20; i++) m1camFrame(sc2, 1000 / 30); out.z0 = +CAMZOOM.want.toFixed(3);
@@ -181,6 +181,7 @@ const F = J(`(() => {
   for (let i = 0; i < 10; i++) m1sceneFrame(sc3, 33); m1scenePause(sc3, true); CAMZOOM.want = CAMZOOM.want * 1.5; for (let i = 0; i < 5; i++) m1sceneFrame(sc3, 33); out.pausedZoom = +CAMZOOM.want.toFixed(3); out.pausedHeld = sc3.m1s.held; m1sceneEnd(sc3);
   return out; })()`);
 check('the words are low: the band stands just over the lower bar (its foot a little above it), the name and the line and the hint are inside it or just over it, and the pause\'s label is in the bar', F.words.band > F.words.h / 2 + 100 && F.words.foot <= F.words.bar && F.words.foot > F.words.bar - 20 && F.words.name > F.words.band - 50 && F.words.txt > F.words.band - 30 && F.words.hint < F.words.band - 48 && F.words.label > F.words.bar, JSON.stringify(F.words));
+check('over the flight with its HUD (a radio scene, no bars) the words stay under the goal panel at the top, and the hint says only Enter skips (Space is the gun there)', F.radio.band === 134 && F.radio.name < 110 && F.radio.hint > 160 && F.radio.hint < 200 && F.radio.text === 'Enter skips', JSON.stringify(F.radio));
 check('the wheel and - / = zoom during the scene: what he changes is kept as a share of every shot\'s zoom (a step out of a quarter stays a quarter on the next shot), within the camera\'s range, and the player\'s own zoom comes back when the shot is cleared', F.z0 === 1 && Math.abs(F.afterWheel - 1.25) < 0.01 && Math.abs(F.shotChanged - 0.5 * 1.25) < 0.01 && Math.abs(F.afterKey - 0.5 * 1.25 / 1.2) < 0.01 && F.floor === 0.2 && F.ceil === 4 && F.home.want === 1 && F.home.k === 1, JSON.stringify(F));
 check('it goes on while the scene is held (paused): the zoom he changes is taken then too', F.pausedHeld === true && Math.abs(F.pausedZoom - 1.5) < 0.02, JSON.stringify([F.pausedHeld, F.pausedZoom]));
 

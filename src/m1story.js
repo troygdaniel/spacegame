@@ -161,16 +161,18 @@ function m1storyRelease(C) { // the scene is over: the mercenaries are hostile s
   M.hail = 'charge'; M.t = 0; M.shot = 'wide'; M.shotAt = C.t;
 }
 function m1storyEnd(C) { // the bars lift, the HUD returns, the camera goes home and the stick comes back
-  const M = C.m1; C.m1cam = null; C.m1cine = { on: false }; M.hail = 'fight';
+  const M = C.m1; C.m1cam = null; C.m1cine = { on: false }; M.hail = 'fight'; M.fightAt = typeof m1flowClock === 'function' ? m1flowClock(C) : C.t / 1000;
   if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);
 }
 function m1storyStep(C, dt) {
-  const M = C && C.m1; if (!M || C.result || M.hail === 'off' || M.hail === 'fight') return;
+  const M = C && C.m1; if (!M || C.result) return;
+  if (typeof m1flowStep === 'function') m1flowStep(C, dt); // the radio scenes of the road (src/m1flow.js)
+  if (M.hail === 'off' || M.hail === 'fight') return;
   const f = C.by['freighter-t1'], hostiles = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && !u.farContact), H = M1STORY.hail;
   if (M.hail === 'wait') { const st = C.waves[M.amb]; if (st && st.started && !hostiles.length && f && f.hp > 0) { M.hail = 'quiet'; M.t = 0; if (typeof m1scenePrep === 'function') m1scenePrep(H.lines); } return; } // (the recordings are asked for while it is quiet)
   if (M.hail === 'quiet') {
     if (hostiles.length || !f || f.hp <= 0) { M.hail = 'wait'; return; }
-    M.t += dt; if (M.t >= H.quiet) m1storyBegin(C, f); return;
+    M.t += dt; if (M.t >= H.quiet && !(C.m1scene && !C.m1scene.done)) m1storyBegin(C, f); return; // (a radio scene that is on stage is let finish first)
   }
   if (!f || f.hp <= 0) { if (M.hail === 'scene') { if (C.m1scene) C.m1scene.skipped = true; m1storyRelease(C); } m1storyEnd(C); return; } // the transport is lost: no scene is played for her
   if (M.hail === 'scene') {
