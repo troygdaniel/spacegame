@@ -6,6 +6,7 @@ More words of the Campaign's tuning panel (the first file, camptune.md, is at it
 ## Strings
 | key | text |
 |---|---|
+| camp.ui.tune.row.zvore | Ore per pulse recharged (0 free) |
 | camp.ui.tune.row.zvm1 | Z pulses in Mission 1 (0 guns only) |
 | camp.ui.tune.row.buildtime | Thrust build-up (s, 0 off) |
 | camp.ui.tune.row.buildstart | Thrust start (share) |

@@ -128,7 +128,7 @@ function campPageHudReloadFrac(C) {
 }
 function campPageHudStock(C) {
   const S = campCruiserStatus(C), M = S.missiles, zv = typeof campZvStock === 'function' ? campZvStock(C) : null; // a flown fighter with the Z volley on: the pulse charge where the missiles were (src/camplockon.js)
-  if (zv) return { ore: { frac: S.ore.cap > 0 ? Math.max(0, Math.min(1, S.ore.n / S.ore.cap)) : 0, full: !!S.ore.full, word: uiText('camp.corner.m.ore') }, missiles: { n: zv.n, cap: zv.cap, building: zv.building, loading: false, progress: zv.progress, queued: 0, key: '', word: 'PULSES' } };
+  if (zv) return { ore: { frac: S.ore.cap > 0 ? Math.max(0, Math.min(1, S.ore.n / S.ore.cap)) : 0, full: !!S.ore.full, word: uiText('camp.corner.m.ore') }, missiles: { n: zv.n, cap: zv.cap, building: zv.building, loading: false, progress: zv.progress, queued: 0, key: '', word: zv.noOre ? 'NO ORE' : 'PULSES' } };
   return { ore: { frac: S.ore.cap > 0 ? Math.max(0, Math.min(1, S.ore.n / S.ore.cap)) : 0, full: !!S.ore.full, word: uiText('camp.corner.m.ore') }, missiles: { n: M.n, cap: M.cap, building: M.state === 'building', loading: M.state === 'building' || Math.floor(C.queued || 0) > 0, progress: campPageHudReloadFrac(C), queued: Math.max(0, Math.floor(C.queued || 0)), key: campCruiserMissileKey(), word: uiText('camp.corner.m.missiles') } };
 }
 
