@@ -59,10 +59,6 @@ const CAMP_TUNE = {
     { id: 'effortsize', group: 'cockpit', root: 'CAMP', path: 'effort.size', min: 0, max: 2, step: 0.1, unit: 'x', when: 'now' },
     { id: 'effortpenalty', group: 'cockpit', root: 'CAMP', path: 'effort.penalty', min: 0, max: 0.8, step: 0.05, unit: '', when: 'now' },
     { id: 'effortspool', group: 'cockpit', root: 'CAMP', path: 'effort.spool', min: 0.05, max: 1.5, step: 0.05, unit: 's', when: 'now' },
-    { id: 'sharpon', group: 'time', root: 'CAMP', path: 'sharp.on', min: 0, max: 1, step: 1, unit: '', when: 'next' },
-    { id: 'sharphires', group: 'time', root: 'CAMP', path: 'sharp.hires', min: 0, max: 1, step: 1, unit: '', when: 'now' },
-    { id: 'sharpres', group: 'time', root: 'CAMP', path: 'sharp.res', min: 1, max: 3, step: 1, unit: 'x', when: 'now' },
-    { id: 'sharpwide', group: 'time', root: 'CAMP', path: 'sharp.wide', min: 0, max: 6, step: 1, unit: 'steps', when: 'next' },
     { id: 'coastkeep', group: 'cockpit', root: 'CAMP', path: 'coast.keep', min: 0.1, max: 1, step: 0.05, unit: '', when: 'now' },
     { id: 'coaston', group: 'cockpit', root: 'CAMP', path: 'coast.on', min: 0, max: 1, step: 1, unit: '', when: 'now' },
     { id: 'efforton', group: 'cockpit', root: 'CAMP', path: 'effort.on', min: 0, max: 1, step: 1, unit: '', when: 'now' },
@@ -151,6 +147,10 @@ const CAMP_TUNE = {
     // time
     { id: 'pace', group: 'time', root: 'CAMP', path: 'pace.scale', min: 0.4, max: 1.6, step: 0.05, unit: 'x', when: 'next' },
     { id: 'fightpace', group: 'time', root: 'CAMP', path: 'pace.fight', min: 0.25, max: 1, step: 0.05, unit: 'x', when: 'now' },     // how fast the small ships fly and fire while a foe is near (card space-game-slower-fights); 1 is as fast as they travel
+    { id: 'sharpon', group: 'time', root: 'CAMP', path: 'sharp.on', min: 0, max: 1, step: 1, unit: '', when: 'next' },
+    { id: 'sharphires', group: 'time', root: 'CAMP', path: 'sharp.hires', min: 0, max: 1, step: 1, unit: '', when: 'now' },
+    { id: 'sharpres', group: 'time', root: 'CAMP', path: 'sharp.res', min: 1, max: 3, step: 1, unit: 'x', when: 'now' },
+    { id: 'sharpwide', group: 'time', root: 'CAMP', path: 'sharp.wide', min: 0, max: 6, step: 1, unit: 'steps', when: 'next' },
     { id: 'targetrestart', group: 'foes', root: 'CAMP', path: 'target.restart', min: 500, max: 10000, step: 500, unit: 'ms', when: 'now' }, // how long a pause with no press of ] is before the next press starts again from the nearest hostile (card space-game-keys4-onekey)
     { id: 'marktime', group: 'time', root: 'CAMP', path: 'mark.show', min: 500, max: 10000, step: 500, unit: 'ms', when: 'now' },   // how long the squares on the pilots and on the target held stay before they fade (card space-game-pilot-squares-fade)
     { id: 'peekhold', group: 'time', root: 'CAMP', path: 'peek.hold', min: 0, max: 10000, step: 250, unit: 'ms', when: 'now' },       // card space-game-pick-peek: how long the camera stays on a picked ship that was off the screen

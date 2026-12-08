@@ -95,6 +95,7 @@ const m1storyCenter = list => list.length ? { x: list.reduce((a, u) => a + u.x, 
 function m1storyUnit(C, who) {
   const M = C && C.m1; if (!M) return null;
   if (who === 'Mercs') { const l = C.by[M.contact]; return l && l.hp > 0 ? l : m1storyFleet(C)[0] || null; }
+  if (who === 'Pim' && M.pim && M.pim.id && C.by[M.pim.id] && C.by[M.pim.id].hp > 0) return C.by[M.pim.id];   // the pilot that went to the miner stays Pim
   if (who === 'Vance' || who === 'Blake') return m1storyGuards(C).find(u => u.cname === who) || null;
   if (who === 'Arjun') return C.carrier || null;
   const w = m1storyWing(C), named = w.find(u => typeof campPilotName === 'function' && campPilotName(u) === who); if (named) return named;
@@ -139,6 +140,7 @@ function m1storyHold(C, u, dt) {
   const h = u.m1hold, f = C.by['freighter-t1'];
   if (!h || !C.m1 || !f || f.hp <= 0) { u.m1hold = null; return false; }
   if (h.kind === 'block') { const q = typeof m1actBlockPoint === 'function' ? m1actBlockPoint(C) : null; if (!q) { u.m1hold = null; return false; } campSeek(u, q.x, q.y, dt, q.face); return true; } // (Blake stands in the torpedo's way: src/m1acts.js)
+  if (h.kind === 'form') return m1storyForm(C, u, dt);
   if (h.kind === 'merc') { const p = m1storyMerc(C, h.slot); campSeek(u, p.x, p.y, dt, p.face); return true; }
   const g = f.rot || 0, t = C.t / 1000, a = h.weave || 0, ox = h.ox + a * 0.6 * Math.cos(t * h.w * 0.7 + h.ph), oy = h.oy + a * Math.sin(t * h.w + h.ph);
   campSeek(u, f.x + Math.cos(g) * ox - Math.sin(g) * oy, f.y + Math.sin(g) * ox + Math.cos(g) * oy, dt, a ? undefined : g); return true; // (a weaving fighter turns to where it is going; the escorts face the way she goes)
@@ -151,8 +153,9 @@ function m1storyCarrier(C, f) { // the cruiser takes station behind the transpor
 function m1storyBegin(C, f) { // the quiet is over: the cinematic starts
   const M = C.m1, H = M1STORY.hail; M.cineT = 0; M.shot = 'hold'; M.shotAt = C.t; M.nowSeen = null; M.fleet = []; M.stick = C.cockpit ? C.cockpit.id : '';
   if (C.cockpit && typeof campCockpitGive === 'function') campCockpitGive(C, 'cine'); // the stick is taken: his fighter flies on by itself, with the wing
-  H.fleet.forEach((kind, i) => { const p = m1storyMerc(C, i), u = p ? campSpawn(C, kind, p.x, p.y) : null; if (!u) return; u.rot = p.face; u.farContact = true; u.untargetable = true; u.goal = H.goal; u.m1hold = { kind: 'merc', slot: i }; M.fleet.push(u.id); if (i === 0) M.contact = u.id; });
+  H.fleet.forEach((kind, i) => { const p = m1storyMerc(C, i), u = p ? campSpawn(C, kind, p.x, p.y) : null; if (!u) return; u.rot = p.face; u.hp = u.maxHp = (u.maxHp || u.hp) * M1STORY.night.tough; u.farContact = true; u.untargetable = true; u.goal = H.goal; u.m1hold = { kind: 'merc', slot: i }; M.fleet.push(u.id); if (i === 0) M.contact = u.id; });
   const w = m1storyWing(C); w.forEach((u, i) => { const an = i / Math.max(1, w.length) * 2 * Math.PI + 0.6; u.m1hold = { kind: 'station', ox: Math.cos(an) * H.station.ring, oy: Math.sin(an) * H.station.ring, weave: H.station.weave, w: 0.8 + 0.17 * i, ph: i * 2.1 }; });
+  if (M.pim && M.pim.st === 'away') { M.pim.st = 'back'; const pu = C.by[M.pim.id]; if (pu) { pu.order = null; pu.move = null; } C.cues.pimback = C.t; }   // Hale calls Pim back: he flies in to the wing's station with the others
   M.fv0 = f.vmax; f.vmax = f.vmax * H.pace; // the transport cruises on at half her speed while they talk
   C.ceasefire = true; C.m1scene = { id: 'hail', lines: H.lines.slice(), done: false }; C.m1cine = { on: true }; M.hail = 'scene';
 }
@@ -160,6 +163,7 @@ function m1storyClose(C) { m1storyGuards(C).forEach(u => { u.m1hold = { kind: 's
 function m1storyRelease(C) { // the scene is over: the mercenaries are hostile ships that can be shot, everyone's fire is let go, and every ship flies its own flight again
   const M = C.m1, f = C.by['freighter-t1']; C.ceasefire = false; C.cues.hailfight = C.t; if (f && M.fv0) { f.vmax = M.fv0; M.fv0 = 0; } // (she goes on at her own speed)
   m1storyFleet(C).forEach(u => { u.m1hold = null; u.farContact = false; u.untargetable = false; });
+  m1storyFormSet(C, m1storyFleet(C), M1STORY.night.mercBreak, 'freighter-t1');   // they charge her as one wedge, and break up when they are near her or one is hit (night of 8 Dec)
   m1storyGuards(C).concat(m1storyWing(C)).forEach(u => { u.m1hold = null; });
   M.hail = 'charge'; M.t = 0; M.shot = 'wide'; M.shotAt = C.t;
 }
@@ -169,6 +173,7 @@ function m1storyEnd(C) { // the bars lift, the HUD returns, the camera goes home
 }
 function m1storyStep(C, dt) {
   const M = C && C.m1; if (!M || C.result) return;
+  m1storyNight(C, dt);   // Pim's errand and the formations (night of 8 Dec), in every phase
   if (typeof m1flowStep === 'function') m1flowStep(C, dt); // the radio scenes of the road (src/m1flow.js)
   if (M.hail === 'fight') { if (typeof m1actsStep === 'function') m1actsStep(C, dt); return; } // (the cost, the jump and the rest: src/m1acts.js)
   if (M.hail === 'off') return;
@@ -188,5 +193,49 @@ function m1storyStep(C, dt) {
     return;
   }
   if (M.hail === 'charge') { M.t += dt; M.cineT += dt; C.m1cam = m1storyShotView(C); if (M.t >= H.chargeS) m1storyEnd(C); }
+}
+// ---- THE NIGHT OF 8 DEC (card space-game-night-8dec): the gameplay of the script's sections 4, 5 and 6, in the play lane only ----
+// PIM'S ERRAND: when the miner's call comes (the distress wave starts) Pim goes to the miner ALONE, by himself (the player never sends him: the wing is one ship short for the ambush), fights the pirates there and stays with the miner (guards him) until Hale calls him back in the hail (C.cues.pimaway / C.cues.pimback are the moments for the radio lines)
+// FORMATIONS (ambush and mercenaries): the ships of the group fly as one wedge behind a leader toward the transport, the leader slowed to the slowest, and break up into their own AI when the leader is within `breakAt` px of her, or one of them is hit, or the leader is lost
+M1STORY.night = { tough: 2.2, ambBreak: 450, mercBreak: 700, lead: 0.65, form: { back: 105, wide: 85 }, pimCheck: 0.5 };   // lead: the leader's speed as a share of the slowest of them (so the wedge is seen for some seconds before it breaks)
+function m1storyFormSet(C, list, breakAt, goal) {
+  const L = (list || []).filter(u => u && u.hp > 0); if (L.length < 2) return false;
+  const lead = L[0], v = Math.min.apply(null, L.map(u => u.vmax || 300));
+  L.forEach((u, i) => { u.m1hold = { kind: 'form', lead: lead.id, slot: i, breakAt, goal, t0: C.t, v0: u.vmax }; });
+  lead.vmax = v * M1STORY.night.lead;   // the leader goes no faster than the slowest of them, so the wedge holds
+  return true;
+}
+function m1storyFormBreak(C, h) { C.ships.forEach(u => { if (u.m1hold && u.m1hold.kind === 'form' && u.m1hold.lead === h.lead) { if (u.m1hold.v0) u.vmax = u.m1hold.v0; u.m1hold = null; } }); }
+function m1storyForm(C, u, dt) {
+  const h = u.m1hold, lead = C.by[h.lead], tg = C.by[h.goal];
+  if (!lead || lead.hp <= 0 || !tg || tg.hp <= 0) { m1storyFormBreak(C, h); if (u.m1hold) u.m1hold = null; return false; }
+  const hit = C.ships.filter(s => s.m1hold && s.m1hold.kind === 'form' && s.m1hold.lead === h.lead && s.hurtAt !== undefined && s.hurtAt >= h.t0), hurt = hit.length >= 3 || lead.hp < (lead.maxHp || lead.hp) * 0.6;   // the wedge holds through stray hits; it breaks when the leader is badly hurt or three of them are hit
+  if (hurt || campDist(lead, tg) <= h.breakAt) { m1storyFormBreak(C, h); u.m1hold = null; return false; }
+  const F = M1STORY.night.form;
+  if (!h.slot) { campSeek(u, tg.x, tg.y, dt, Math.atan2(tg.y - u.y, tg.x - u.x)); return true; }
+  const row = 1 + Math.floor((h.slot - 1) / 2), side = (h.slot - 1) % 2 ? 1 : -1, b = lead.rot + Math.PI, nx = -Math.sin(b), ny = Math.cos(b);
+  campSeek(u, lead.x + Math.cos(b) * F.back * row + nx * F.wide * row * side, lead.y + Math.sin(b) * F.back * row + ny * F.wide * row * side, dt, lead.rot);
+  return true;
+}
+function m1storyNight(C, dt) {
+  const M = C.m1, L = C.L, wi = (L.waves || []).findIndex(w => w.beat === 'distress'), P = M.pim || (M.pim = { st: 'idle', id: '', next: 0 });
+  if (M.amb >= 0 && C.waves[M.amb] && C.waves[M.amb].started && !M.ambForm) {   // the ambush comes in formation: a torpedo boat leads, the rest behind it
+    const g = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === M.amb).sort((a, b) => (b.kind === 'tboat') - (a.kind === 'tboat'));
+    M.ambForm = true; m1storyFormSet(C, g, M1STORY.night.ambBreak, 'freighter-t1');
+  }
+  if (wi < 0 || !C.waves[wi]) return;
+  if (P.st === 'idle') {
+    if (!C.waves[wi].started || (C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === wi).length === 0)) return;
+    const w = m1storyWing(C), hale = (C.cockpit && C.by[C.cockpit.id] && C.by[C.cockpit.id].kind === 'fighter' ? C.by[C.cockpit.id] : w[0]), rest = w.filter(u => u !== hale), pim = rest[1] || rest[0];
+    if (!pim || pim.docked) return;
+    const mn = C.ships.find(u => u.team === 'neutral' && u.hp > 0 && u.tid === (L.waves[wi].victim || 'dm')); P.st = 'away'; P.id = pim.id; P.at = mn ? { x: mn.x, y: mn.y } : { x: pim.x, y: pim.y }; C.cues.pimaway = C.t; return;
+  }
+  if (P.st !== 'away') return;
+  const pim = C.by[P.id]; if (!pim || pim.hp <= 0) { P.st = 'lost'; return; }
+  P.next -= dt; if (P.next > 0) return; P.next = M1STORY.night.pimCheck;
+  const foe = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === wi).sort((a, b) => campDist(a, pim) - campDist(b, pim))[0], miner = C.ships.find(u => u.team === 'neutral' && u.hp > 0 && u.tid === (L.waves[wi].victim || 'dm'));
+  if (foe && typeof CAMPWING_ORDER === 'object' && typeof campWingById === 'function') { const tg = campWingById(C, foe.id); if (tg) { pim.order = CAMPWING_ORDER.attack(C, pim, tg, 0); pim.order.tg = { kind: tg.kind, id: tg.id, ref: tg.ref, name: tg.name, x: tg.x, y: tg.y }; pim.move = null; return; } }
+  if (miner) { pim.order = { type: 'guard', at: { kind: 'ship', id: miner.id } }; pim.move = null; }   // the pirates are done: he stays with the miner until he is called back
+  else if (P.at && typeof campWingTarget === 'function' && typeof CAMPWING_ORDER === 'object') { const tg = campWingTarget(C, { x: P.at.x, y: P.at.y }); if (tg) { pim.order = CAMPWING_ORDER.guard(C, pim, tg, 0); pim.move = null; } }   // the miner is gone: he holds where he was
 }
 function m1storyBeats() { if (typeof CAMPQUICK === 'object' && m1storyOn() && !CAMPQUICK.beats.some(b => b.id === 'hail')) CAMPQUICK.beats.push({ id: 'hail', name: 'The hail (story)', lane: 0.5 }); }
