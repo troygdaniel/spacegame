@@ -75,7 +75,7 @@ function campTdispDoing(C, u) {
   }
   if (u.team === 'neutral') {
     if (u.cord) return t(u.cord === 'run' ? 'run.c' : u.cord === 'hold' ? 'hold.c' : u.cord);
-    if (u.kind === 'patrol' || u.kind === 'bodyguard') return t('patrol');
+    if (u.kind === 'patrol' || u.kind === 'bodyguard' || u.kind === 'guardfighter') return t('patrol');
     if (u.kind === 'miner') return u.phase === 'run' ? t('flee') : u.phase === 'work' ? t('work') : u.phase === 'home' ? t('home') : u.phase === 'dock' ? t('dock') : u.stay ? t('stay') : t('out');
     return t('idle');
   }
