@@ -1,0 +1,33 @@
+// smoke: Mission 1's new story, the briefing as a talk in the ready room (play lane only, src/m1brief.js): the walk-in's moving map keeps its road and its launch, and its beats are the script's eleven lines said by four people, each with its recording; nothing of the trouble ahead is drawn
+// Card space-game-night-8dec (7-GEN, 8 Dec 2026). The recordings are Troy's, in an untracked folder (m1voices/): nothing here plays a sound (a stand-in for the radio's player) and nothing is generated.
+// Run: node tests/m1brief.mjs   (exit code 1 on a failed check)
+import { readFileSync, existsSync } from 'node:fs';
+import { nodeGame } from './nodegame.mjs';
+let failed = 0;
+const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 700) + ')' : ''}`); } };
+const g = nodeGame();
+const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
+const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+
+const off = J(`(() => { CAMP.flags.m1story = false; const p = walkinBriefPlan(1, 0); return { n: p.beats.length, m1: !!p.m1 }; })()`);
+check('with the story off (as shipped) the briefing is the walk-in\'s own: six beats of the commander\'s', off.n === 6 && !off.m1, JSON.stringify(off));
+const P = J(`(() => { CAMP.flags.m1story = true; const p = walkinBriefPlan(1, 0); return { m1: !!p.m1, beats: p.beats.map(b => ({ who: b.who, text: b.text, note: b.note, hold: +b.hold.toFixed(1), marks: b.marks.map(m => m.kind), n: b.n })), secs: Math.round(p.secs), road: !!p.road, other: [walkinBriefPlan(1, 1) && walkinBriefPlan(1, 1).beats.length, walkinBriefPlan(2, 0) && !!walkinBriefPlan(2, 0).m1] }; })()`);
+check('with the story on Mission 1.1 is briefed by the script: eleven lines, said by Arjun, Pim, Noor and Hale, in order, the last two on the private channel', P.m1 && P.beats.length === 11 && P.beats.map(b => b.who).join() === 'Arjun,Arjun,Pim,Noor,Hale,Pim,Hale,Hale,Noor,Arjun,Hale' && P.beats[0].text.startsWith('Today is simple.') && P.beats[9].note === 'private channel' && P.beats[10].note === 'private channel' && P.beats[2].note === '', JSON.stringify(P.beats.map(b => b.who)));
+check('the map keeps its road and where they launch from, and shows nothing of the trouble ahead (no threat, no call for help, no goal ring): the cover story is two escorts', P.road && P.beats.every(b => b.marks.every(m => ['start', 'route'].indexOf(m) >= 0)) && P.beats.some(b => b.marks.indexOf('route') >= 0), JSON.stringify(P.beats.map(b => b.marks)));
+check('each line is held long enough to be said and read, and the talk takes about a minute', P.beats.every(b => b.hold > 3) && P.secs > 40 && P.secs < 110, JSON.stringify([P.secs, P.beats.map(b => b.hold)]));
+check('no other mission is touched (1.2 has its own beats, level 2 has none of the story\'s)', P.other[0] > 0 && P.other[1] === false || P.other[1] === null, JSON.stringify(P.other));
+const voices = new URL('../m1voices/index.js', import.meta.url).pathname;
+check('every line has a recording in the index when the folder is there (it is untracked: absent on a clean checkout, and then the lines are read)', !existsSync(voices) || (() => { const A = JSON.parse(readFileSync(voices, 'utf8').slice('window.M1AUDIO='.length).replace(/;\s*$/, '')); return P.beats.every(b => A[b.who + '|' + b.text]); })());
+check('no word of the talk is in the game\'s own text tables', (() => { const tx = src('src/contenttables.js'); return P.beats.every(b => tx.indexOf(b.text) < 0); })());
+const V = J(`(() => {
+  globalThis.window = globalThis.window || globalThis; const plan = walkinBriefPlan(1, 0), played = [], stopped = []; window.M1AUDIO = {}; plan.beats.forEach((b, i) => { window.M1AUDIO[b.who + '|' + b.text] = 'b' + i + '.mp3'; M1SCENE.bufs['b' + i + '.mp3'] = { duration: 2 }; });
+  AC = { state: 'running', destination: {} }; radiofxPlay = (ac, dest, buf, who, k) => { const h = { who, k, n: played.length, stop() { stopped.push(h.n); } }; played.push(h); return { stop: () => h.stop() }; };
+  const s = { wbm: { plan } }, w = s.wbm; m1briefBeat(s, w, plan.beats[0]); m1briefBeat(s, w, plan.beats[1]); const o = { n: played.length, firstStopped: stopped.slice(), plain: played.every(p => p.k === 0), who: played[0].who + ',' + played[1].who };
+  m1briefStop(s); o.afterStop = stopped.slice(); o.voice = w.m1voice; AC.state = 'suspended'; m1briefBeat(s, w, plan.beats[2]); o.suspended = played.length;
+  const plain = walkinBriefPlan(1, 1); o.otherPlan = plain && !plain.m1;
+  return o; })()`);
+check('a beat\'s voice is played PLAIN (they are in the room: no radio) and the voice of the line before is stopped; Stop stops the voice; with no sound yet the line is only read', V.n === 2 && V.firstStopped.join() === '0' && V.plain && V.afterStop.join() === '0,1' && V.voice === null && V.suspended === 2 && V.who === 'arjun,arjun', JSON.stringify(V));
+check('the drawing asks for the speaker\'s name, colour and voice at each beat and stops the voice when it closes (a line of the existing draw, each)', /m1briefBeat\(s, w, n\.beat\)/.test(src('src/walkinbriefdraw.js')) && /m1briefStop\(s\)/.test(src('src/walkinbriefdraw.js')) && /n\.beat\.who/.test(src('src/walkinbriefdraw.js')) && /m1brief\.js"><\/script>/.test(src('index.html')));
+
+if (failed) { console.log(`\n${failed} check(s) FAILED`); process.exit(1); }
+console.log('\nall checks passed');

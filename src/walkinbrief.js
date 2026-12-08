@@ -61,7 +61,8 @@ function walkinBriefPlan(level, i) {
   }
   beats.forEach(b => { b.hold = WALKINBRIEF.move + WALKINBRIEF.lead + b.text.length / WALKINBRIEF.type + Math.max(WALKINBRIEF.dwell.min, WALKINBRIEF.dwell.perChar * b.text.length); });
   const secs = beats.reduce((a, b) => a + b.hold, 0);
-  return { level, i, road, vars, places: ctx.pl, beats, secs };
+  const plan = { level, i, road, vars, places: ctx.pl, beats, secs };
+  return (typeof m1briefPlan === 'function' && m1briefPlan(plan, level, i)) || plan; // (Mission 1.1 of the new story is briefed as a talk: src/m1brief.js, play lane only)
 }
 
 const walkinBriefEase = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
