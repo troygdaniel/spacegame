@@ -75,7 +75,7 @@ const run = mode => J(`(() => {
   const L = ${JSON.stringify(LINES)}, log = { plays: [], stops: [] }, now = { t: 0 };
   globalThis.window = globalThis.window || globalThis; window.M1AUDIO = {}; L.forEach((l, i) => { if (l.who) window.M1AUDIO[l.who + '|' + l.text] = 'f' + i + '.mp3'; });
   M1SCENE.io = { ready: () => true, loading: () => false, lead: (line, cut) => cut ? 0.2 : 0.4, play: (file, line, cut) => { const h = { file, who: line.who, at: +now.t.toFixed(3), cut: !!cut, lead: cut ? 0.2 : 0.4, dur: 2.0, stop() { log.stops.push([file, +now.t.toFixed(3)]); } }; log.plays.push(h); return h; } };
-  const C = { m1scene: { id: 'hail', lines: L, done: false } }, scene = { camp: C, add: { rectangle: __stub, text: __stub, graphics: __stub } }, texts = [];
+  const C = { m1scene: { id: 'hail', lines: L, done: false }, m1cine: { on: ${mode} === 2 } }, scene = { camp: C, add: { rectangle: __stub, text: __stub, graphics: __stub } }, texts = [];
   for (let i = 0; i < 4000 && !C.m1scene.done; i++) { now.t += 1 / 30; m1sceneFrame(scene, 1000 / 30); if (${mode} === 2 && i === 60) m1sceneKey(scene, { code: 'Enter', repeat: false }); }
   return { done: C.m1scene.done, skipped: C.m1scene.skipped === true, t: +now.t.toFixed(1), plays: log.plays.map(p => [p.file, p.who, p.at, p.lead, p.dur, p.cut]), stops: log.stops, gone: scene.m1s === null, now: C.m1scene.now && (C.m1scene.now.who || 'pause') };
 })()`);
@@ -181,7 +181,7 @@ const F = J(`(() => {
   for (let i = 0; i < 10; i++) m1sceneFrame(sc3, 33); m1scenePause(sc3, true); CAMZOOM.want = CAMZOOM.want * 1.5; for (let i = 0; i < 5; i++) m1sceneFrame(sc3, 33); out.pausedZoom = +CAMZOOM.want.toFixed(3); out.pausedHeld = sc3.m1s.held; m1sceneEnd(sc3);
   return out; })()`);
 check('the words are low: the band stands just over the lower bar (its foot a little above it), the name and the line and the hint are inside it or just over it, and the pause\'s label is in the bar', F.words.band > F.words.h / 2 + 100 && F.words.foot <= F.words.bar && F.words.foot > F.words.bar - 20 && F.words.name > F.words.band - 50 && F.words.txt > F.words.band - 30 && F.words.hint < F.words.band - 48 && F.words.label > F.words.bar, JSON.stringify(F.words));
-check('over the flight with its HUD (a radio scene, no bars) the words stay under the goal panel at the top, and the hint says only Enter skips (Space is the gun there)', F.radio.band === 134 && F.radio.name < 110 && F.radio.hint > 160 && F.radio.hint < 200 && F.radio.text === 'Enter skips', JSON.stringify(F.radio));
+check('over the flight with its HUD (a radio scene, no bars) the words stay under the goal panel at the top, and there is no hint of keys (Enter is the order key and Space the gun there: a radio scene is only heard)', F.radio.band === 134 && F.radio.name < 110 && F.radio.hint > 160 && F.radio.hint < 200 && F.radio.text === '', JSON.stringify(F.radio));
 check('the wheel and - / = zoom during the scene: what he changes is kept as a share of every shot\'s zoom (a step out of a quarter stays a quarter on the next shot), within the camera\'s range, and the player\'s own zoom comes back when the shot is cleared', F.z0 === 1 && Math.abs(F.afterWheel - 1.25) < 0.01 && Math.abs(F.shotChanged - 0.5 * 1.25) < 0.01 && Math.abs(F.afterKey - 0.5 * 1.25 / 1.2) < 0.01 && F.floor === 0.2 && F.ceil === 4 && F.home.want === 1 && F.home.k === 1, JSON.stringify(F));
 check('it goes on while the scene is held (paused): the zoom he changes is taken then too', F.pausedHeld === true && Math.abs(F.pausedZoom - 1.5) < 0.02, JSON.stringify([F.pausedHeld, F.pausedZoom]));
 
@@ -195,6 +195,9 @@ const AB = J(`(() => {
   for (let i = 0; i < 5; i++) m1sceneFrame(scene, 33); o.second = !!scene.m1s && scene.m1s.def === hail;
   return o; })()`);
 check('when the battle puts another scene on (the hail begins over a radio scene) the one on stage is let go quietly (its voice stopped, its words gone, nothing said to the battle) and the new one starts', AB.on && AB.speaking && AB.aborted && AB.hailNotDone && AB.gone && AB.second, JSON.stringify(AB));
+
+const EN = J(`(() => { window.M1AUDIO = null; M1SCENE.io = { ready: () => false, loading: () => false, lead: () => 0, play: () => null }; const C = { m1scene: { id: 'r', lines: [{ who: 'Hale', text: 'a long enough line to be on stage for a while' }], done: false } }, scene = { camp: C, add: { rectangle: __stub, text: __stub, graphics: __stub } }; for (let i = 0; i < 30; i++) m1sceneFrame(scene, 33); const o = { on: !!scene.m1s, taken: m1sceneKey(scene, { code: 'Enter', repeat: false }), still: !!scene.m1s, space: m1sceneKey(scene, { code: 'Space', repeat: false }), arrow: m1sceneKey(scene, { code: 'ArrowLeft', repeat: false }) }; C.m1cine = { on: true }; o.cineTaken = m1sceneKey(scene, { code: 'Enter', repeat: false }); o.cineOver = !scene.m1s; return o; })()`);
+check('over the flight (a radio scene) Enter, Space and the arrows are never taken (Enter is the order key, Space the gun); in a cinematic Enter skips it', EN.on && EN.taken === false && EN.still && EN.space === false && EN.arrow === false && EN.cineTaken === true && EN.cineOver, JSON.stringify(EN));
 
 console.log('D. nothing private is tracked');
 const tracked = execFileSync('git', ['ls-files'], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' }).split('\n');
