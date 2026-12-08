@@ -147,10 +147,11 @@ function m1camFrame(scene, ms) {
 function m1cineFrame(scene, ms) {
   const C = scene && scene.camp; if (!C || !scene.add || !scene.add.rectangle) return;
   const on = !!(C.m1cine && C.m1cine.on), dt = Math.max(0, Math.min(100, +ms || 0)) / 1000; let B = scene.m1bars;
-  if (!B) { if (!on) return; B = scene.m1bars = { k: 0, top: scene.add.rectangle(W / 2, 0, W, M1SCENE.bar, 0x000000, 1).setOrigin(0.5, 1).setScrollFactor(0).setDepth(150), bot: scene.add.rectangle(W / 2, H, W, M1SCENE.bar, 0x000000, 1).setOrigin(0.5, 0).setScrollFactor(0).setDepth(150), dom: null }; }
+  const fw = typeof fillW === 'function' ? fillW() : W, oy = typeof fillOy === 'function' ? fillOy() : 0; // (a window of another shape: the safe area is in the middle and the bars cover the whole of it, to the glass)
+  if (!B) { if (!on) return; B = scene.m1bars = { k: 0, oy, top: scene.add.rectangle(W / 2, 0, fw + 8, M1SCENE.bar + 2 * oy + 8, 0x000000, 1).setOrigin(0.5, 1).setScrollFactor(0).setDepth(150), bot: scene.add.rectangle(W / 2, H, fw + 8, M1SCENE.bar + 2 * oy + 8, 0x000000, 1).setOrigin(0.5, 0).setScrollFactor(0).setDepth(150), dom: null }; }
   if (B.dom !== on) { B.dom = on; if (typeof document !== 'undefined' && document.querySelectorAll) document.querySelectorAll('.ph-root').forEach(el => { el.style.transition = 'opacity 0.7s'; el.style.opacity = on ? '0' : ''; }); } // (the page HUD's panels: faded by the page's own CSS)
   B.k = Math.max(0, Math.min(1, B.k + dt / 0.7 * (on ? 1 : -1))); const e = B.k * B.k * (3 - 2 * B.k);
-  B.top.setY(M1SCENE.bar * e); B.bot.setY(H - M1SCENE.bar * e);
+  B.top.setY(M1SCENE.bar * e - B.oy); B.bot.setY(H + B.oy - M1SCENE.bar * e);
   if (!on && B.k <= 0) { [B.top, B.bot].forEach(o => { try { o.destroy(); } catch (e2) { /* gone */ } }); scene.m1bars = null; }
 }
 function m1sceneEnd(scene) {
