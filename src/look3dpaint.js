@@ -171,7 +171,7 @@ function look3dSync(scene, u, sp, F) {
   }
   o.alt = alt;
   look3dFrame(cv.ctx, dk, st, o); cv.tex.refresh();
-  if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); if (kind === 'bodyguard' && sp.setTint) sp.setTint(0xc4cdd8); } // (the story's escort: the same picture as a pilot's, in the neutrals' grey-blue) // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
+  if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); } // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
   // THE LEAST SIZE (card space-game-look3d-min-size): zoomed out his ship is drawn up so its hull is at least look3d's 40 px (a pilot) or 110 px (the cruiser) long; the Campaign's own least-size rule is overridden for his ships only (the picture only: the hit circles, the sim and the turrets' places are the sim's)
   const cam = scene.cameras && scene.cameras.main, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, k = look3dLeastK(dk, zoom), kc = kind === 'carrier' ? k : look3dLeastK('carrier', zoom); sp._k = k;
   const bk = look3dBerthK(kc, k), up = kind === 'fighter' ? bk + (1 - bk) * alt : 1; // a fighter on the deck is drawn at the berth's size (the mock's parked fighters: 0.085 of the cruiser, drawn up with her) and grows to its own as it climbs; a landing one shrinks back. Only the picture

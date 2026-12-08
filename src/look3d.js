@@ -92,7 +92,7 @@ function look3dOn() { // a test's look3dSet, then the address (?look3d=1 or =0),
 }
 const look3dDesign = kind => L3D.designs[kind] || null;
 const look3dOwn = u => !!u && ((u.team === 'earth' && (u.kind === 'carrier' || u.kind === 'fighter')) || (u.kind === 'bodyguard' && typeof m1storyOn === 'function' && m1storyOn())); // (the story's two escorts wear the fighter's 3D picture, src/m1story.js)
-const look3dDKind = kind => kind === 'bodyguard' ? 'fighter' : kind; // the design a kind is painted from
+const look3dDKind = kind => kind === 'bodyguard' ? 'guard' : kind; // the design a kind is painted from
 // how long a ship's picture is, for the rings, arcs, bars and tags the Campaign sizes by its sprite: the hull's own length with the flat look's margin (L + 6) times the far view's factor for a sprite that wears the look (its canvas holds the exhaust and the shadow, so its width is not the hull's); else the sprite's own
 const look3dSpriteLen = (sp, u) => { if (sp && sp._l3 === true && u) { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[u.kind] : null; return ((t && t.len > 0 ? t.len : 22) + 6) * (sp._k > 1 ? sp._k : 1); } return sp && sp.displayWidth > 0 ? Math.max(sp.displayWidth, sp.displayHeight || 0) : 0; };
 const look3dQuiet = (u, sp) => look3dOn() && look3dOwn(u) && !!sp && sp._l3 === true; // the Campaign's own engine pictures (the flames, the trails, the ribbons, the sparks and puffs, the glow) are quiet for a ship that wears the look: the look draws the exhaust (the line ahead and the streaks, which say speed, stay)

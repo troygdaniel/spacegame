@@ -44,5 +44,5 @@ g.run('CAMP.flags.m1story = false');
 const off8 = J('(() => { const C = campNew(1, [], { seed: 1 }); return [C.ships.filter(u => u.kind === "bodyguard").length, C.ships.filter(u => u.kind === "guardfighter").length, look3dOwn({ kind: "bodyguard", team: "neutral" }), look3dDKind("bodyguard")]; })()');
 g.run('CAMP.flags.m1story = true');
 const on8 = J('(() => { const C = campNew(1, [], { seed: 1 }); return [C.ships.filter(u => u.kind === "bodyguard").length, C.ships.filter(u => u.kind === "guardfighter").length, look3dOwn({ kind: "bodyguard", team: "neutral" })]; })()');
-check('both escorts are the one bodyguard kind, in the fighter\'s 3D look when the story is on (note 8): no swept-wing kind any more', off8.join() === '0,0,false,fighter' && on8.join() === '2,0,true', JSON.stringify([off8, on8]));
+check('both escorts are the one bodyguard kind, in the fighter\'s 3D look when the story is on (note 8): no swept-wing kind any more', off8.join() === '0,0,false,guard' && on8.join() === '2,0,true', JSON.stringify([off8, on8]));
 console.log('\nall checks passed');

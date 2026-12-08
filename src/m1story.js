@@ -8,12 +8,25 @@ const M1STORY = { size: { len: 56, hit: 16 },   // 63 px long (a quarter smaller
   kind: { name: 'Escort', hp: 480, speed: 300, accel: 340, turn: 1.9, color: 0x9fb3c8, range: 820, dmg: 8, shot: [420, 640], bullet: 600, help: 3400, r: 600, ahead: 0, beam: 130, leash: 900 },   // the traffic table's row: a big military escort that rides beside the transport the whole mission, shoots a hostile within `range` of itself and goes for one within `help` of the transport, never farther than `leash` from her (campBodyguardAI, src/camppirates.js)
   look: { name: 'Escort', side: 'neutral', px: 22, p: [[.5, 0], [.34, .06], [.18, .09], [.12, .19], [-.04, .2], [-.08, .31], [-.3, .31], [-.34, .17], [-.5, .15], [-.5, .05], [-.43, 0], [-.5, -.05], [-.5, -.15], [-.34, -.17], [-.3, -.31], [-.08, -.31], [-.04, -.2], [.12, -.19], [.18, -.09], [.34, -.06]], d: [[.34, 0], [.1, .08], [-.3, .1], [-.4, 0], [-.3, -.1], [.1, -.08]], e: [[[.1, .12], [.02, .2], [-.1, .2], [-.04, .1]], [[-.12, -.2], [-.3, -.3], [-.3, -.2]]], g: 'tribar' },   // the bodyguard's flat-cut picture (a military escort, big and plated, with two panels of another paint: a repaint that was not finished): put in the look's table when the story is on, so the shipped table (and its pins) is not changed
   bodyguards: { names: ['Vance', 'Blake'], row: { id: 'guards', kind: 'bodyguard', place: 'luna', off: [160, -120], n: 2, deathless: true, escort: { convoy: 't1' } } } };
+// the escort's 3D picture (note 8, Troy 7 Dec: "I liked the original look, just make it 3D"): the ORIGINAL outline above (wings, aft block, the darker facet and the two repainted panels) in the fighters' 3D shading (src/look3dpaint.js), in the neutrals' grey-blue; put in the 3D table when the story starts (m1storyKind)
+M1STORY.design = { name: 'Escort', seed: 21, w: 0.31, big: 0,
+  parts: [
+    { p: [[.1, .1], [.12, .19], [-.04, .2], [-.08, .31], [-.3, .31], [-.34, .17], [-.3, .1]], c: '#6c8197', h: .25 },
+    { p: [[-.3, .1], [-.34, .17], [-.5, .15], [-.5, .05], [-.43, 0], [-.3, 0]], c: '#7b90a6', h: .4 },
+    { p: [[.5, 0], [.34, .06], [.18, .09], [.1, .1], [-.3, .1], [-.4, .05], [-.4, 0]], c: '#9fb3c8', h: .55 },
+    { p: [[.34, 0], [.1, .08], [-.3, .1], [-.4, 0]], c: '#86a0b8', h: .6, flat: 1 },
+    { p: [[.1, .12], [.02, .2], [-.1, .2], [-.04, .1]], c: '#c3d0dc', h: .3, one: 1, flat: 1 },
+    { p: [[-.12, -.2], [-.3, -.3], [-.3, -.2]], c: '#c3d0dc', h: .3, one: 1, flat: 1 }
+  ],
+  canopy: [.2, 0, .06, .024], engines: [[-.5, .1, .03]], flaps: [[-.34, .17, -.3, .31]],
+  lines: [[.3, 0, .1, .06], [-.1, 0, -.1, .1], [-.2, .1, -.2, .17]] };
 M1STORY.big = { escort: 104, cruiser: 120 }; M1STORY.was = null;   // the transport 76 to 104, the cruiser 92 to 120 (the size panel's rows)
 const m1storyOn = () => typeof campFlag === 'function' && !!campFlag('m1story');
 // both escorts are the one bodyguard kind (note 8, Troy via ORCH 7 Dec: the original grey-blue design, drawn in the fighters' 3D look when it is on: src/look3d.js look3dOwn). The bodyguard KIND is put in the tables when the story starts, so the shipped tables (and the tests that pin them) have none: its size, its traffic row, its flat-cut picture and the old look's
 function m1storyKind() {
   if (typeof CAMP === 'object' && !CAMP.size.bodyguard) CAMP.size.bodyguard = Object.assign({}, M1STORY.size);
   if (typeof CAMP === 'object' && !CAMP.traffic.kinds.bodyguard) CAMP.traffic.kinds.bodyguard = Object.assign({}, M1STORY.kind);
+  if (typeof L3D === 'object' && L3D.designs && !L3D.designs.guard) { L3D.designs.guard = M1STORY.design; L3D.bake.guard = 4; }
   if (typeof SLOOK === 'object' && SLOOK.K && !SLOOK.K.bodyguard) SLOOK.K.bodyguard = M1STORY.look;
   if (typeof CAMP_LOOK === 'object' && !CAMP_LOOK.bodyguard && typeof campArtLook === 'function') CAMP_LOOK.bodyguard = campArtLook('bodyguard', 'patrol');
 }
