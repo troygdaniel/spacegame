@@ -1810,6 +1810,7 @@ function campSeek(u, px, py, dt, face) {
   campMove(u, Math.atan2(ey, ex), face == null ? (d > 40 ? ang : u.rot) : face, dt, Math.min(1, Math.hypot(ex, ey) / 120));
 }
 function campAI(C, u, dt) {
+  if (u.m1hold && typeof m1storyHold === 'function' && m1storyHold(C, u, dt)) return; // a ship that flies to the place the new story's hail gave it (src/m1story.js, play lane only)
   if (u.kind === 'tower') return campTowerAI(C, u, dt);
   if (u.kind === 'tender') return; // it holds still; its guns are campSupplyStep's
   if (u.kind === 'guard') return campGuardAI(C, u, dt);

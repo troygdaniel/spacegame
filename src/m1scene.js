@@ -1,75 +1,172 @@
-// ---------- Radio SCENES of Mission 1's new story: lines with speakers, played in order with recorded voices (card space-game-m1-hail, step 2; Troy, 7 Dec 2026). PRIVATE: PLAY LANE ONLY, NOT FOR MAIN ----------
-// A scene is a list of lines { who, text, gap?, cut? } and pauses { pause: s }. The engine shows the speaker's name (in the speaker's colour) and the words over the flight, plays the line's recording if there is one, and goes
-// on when the line is over: a line's own `gap` (seconds after the one before it ends; negative: it comes in over the end of that one, which is cut off with a short fade, `cut`) or the default; a line with no recording is held
-// as long as it takes to read. The flight does not stop. Enter skips the whole scene. The voices are Troy's recordings in an untracked folder, m1voices/ (never committed): m1voices/index.js says window.M1AUDIO = { 'Speaker|line': 'file.mp3' };
-// a missing folder, file or refused play is never a stall: the line is held as long as it takes to read. No audio is generated here and none leaves the machine.
-//   m1sceneStart(scene, def)   begins a scene on the flight scene: def { id, lines }; false when one is already playing          m1sceneFrame(scene, ms)   once a frame: the clock, the lines, the voices, the words
-//   m1sceneSkip(scene)         ends it at once (the recordings stop)                                                             m1sceneKey(scene, e)      Enter skips; true when it used the key
-//   m1sceneEnd(scene)          takes the words and the voices away and tells the battle (C.m1scene.done)
-//   m1sceneRead(line)          PURE: seconds a line is held with no recording (a second and a bit, and the time to read it)
-const M1SCENE = { base: 'm1voices/', gap: 0.35, read: { base: 1.2, perChar: 0.055 }, fade: 0.14, keys: ['Enter', 'NumpadEnter'],
+// ---------- Radio SCENES of Mission 1's new story: lines with speakers, played in order with recorded voices, over a camera that shows them (cards space-game-m1-hail, step 2; Troy, 7 Dec 2026). PRIVATE: PLAY LANE ONLY, NOT FOR MAIN ----------
+// A scene is a list of lines { who, text, gap?, view?, do? } and pauses { pause: s, view?, do? }. The engine shows the speaker's name (in the speaker's colour, with the radio icon by it) and the words over the flight, marks the SHIP that is
+// talking (a ring and the radio icon over it, kept on the screen's edge when the ship is out of the picture), plays the line's recording THROUGH THE GAME'S RADIO (src/radiofx.js: the snap and clicks that open a transmission, the
+// band and a little grit and hiss on the voice, the click and tone that close it; the merc channel is rougher) and goes on when the line is over: a line's own `gap` (seconds of silence after the one before it ends; NEGATIVE: it breaks in
+// over that one, which is stopped dead at the moment the new voice starts, mid-word) or the default; a line with no recording is held as long as it takes to read. The silence at the start and end of every recording is trimmed when it is
+// decoded, so a gap is a gap and a cut-in lands in the word, not in a tail of quiet. The flight does not stop. Enter skips the whole scene. The voices are Troy's recordings in an untracked folder, m1voices/ (never committed): m1voices/index.js says
+// window.M1AUDIO = { 'Speaker|line': 'file.mp3' }; they are fetched and decoded in the browser (no new audio file, none generated, nothing sent anywhere); a missing folder, file or a context that is not running yet is never a stall: the line is held
+// as long as it takes to read. THE CAMERA (m1camFrame): the story (src/m1story.js) sets C.m1cam { on, x, y, z, pan } (the shot of the line that is up) and the camera leaves the ship he flies, glides there at that speed and zooms, then glides home when it is cleared. THE BARS (m1cineFrame): while C.m1cine.on the letterbox bars slide in and the page's HUD fades (the scene's own HUD is hidden by hudHides).
+//   m1sceneStart(scene, def)   begins a scene on the flight scene: def { id, lines }; false when one is already playing          m1sceneFrame(scene, ms)   once a frame: the camera, the clock, the lines, the voices, the words, the marks
+//   m1sceneSkip(scene)         ends it at once (the recordings stop; def.skipped)                                                m1sceneKey(scene, e)      Enter skips; true when it used the key
+//   m1sceneEnd(scene)          takes the words and the voices away and tells the battle (C.m1scene.done)                          m1scenePrep(lines)        asks for the index and decodes the recordings of these lines (once each)
+//   m1sceneRead(line)          PURE: seconds a line is held with no recording (a second and a bit, and the time to read it)       m1sceneTrim(d, rate)      PURE: [from, to) of the sound in a channel, with a little air round it
+const M1SCENE = { base: 'm1voices/', gap: 0.15, tail: 0.18, waitLoad: 1.5, read: { base: 1.2, perChar: 0.055 }, trim: { rel: 0.05, floor: 0.004, pre: 0.03, post: 0.05 }, merc: 1.5, pan: { out: 1.8, back: 3.2 }, bar: 92, swallow: ['KeyC', 'Tab', 'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT'], keys: ['Enter', 'NumpadEnter'], bufs: {}, pend: {}, bad: {},
   color: { Hale: '#ffd166', Noor: '#6ee7ff', Pim: '#8ff0a4', Arjun: '#c9a3ff', Vance: '#ff9f6e', Blake: '#ffb4a2', Miner: '#d9b38c', Mercs: '#ff5c7a', President: '#ffffff' } };
 const m1sceneRead = line => M1SCENE.read.base + M1SCENE.read.perChar * String((line && line.text) || '').length;
+function m1sceneTrim(d, rate) { // the sound in a channel: from the first sample over a share of the loudest to the last, and a little air each side
+  const n = d ? d.length : 0; if (!n) return [0, 0];
+  let peak = 0; for (let i = 0; i < n; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; }
+  const T = M1SCENE.trim, th = Math.max(T.floor, peak * T.rel); let a = 0, b = n - 1;
+  while (a < b && Math.abs(d[a]) < th) a++;
+  while (b > a && Math.abs(d[b]) < th) b--;
+  return [Math.max(0, a - Math.round(T.pre * rate)), Math.min(n, b + 1 + Math.round(T.post * rate))];
+}
 function m1sceneIndex() { // window.M1AUDIO, asked for once (a script tag: the folder is a plain folder of files, and a missing one is only a 404 and no voices)
   if (typeof window === 'undefined') return null;
   if (window.M1AUDIO) return window.M1AUDIO;
-  if (!M1SCENE.asked && typeof document !== 'undefined' && document.createElement) { M1SCENE.asked = true; try { const s = document.createElement('script'); s.src = M1SCENE.base + 'index.js'; s.onerror = () => { M1SCENE.bad = true; }; document.head.appendChild(s); } catch (e) { M1SCENE.bad = true; } }
+  if (!M1SCENE.asked && typeof document !== 'undefined' && document.createElement) { M1SCENE.asked = true; try { const s = document.createElement('script'); s.src = M1SCENE.base + 'index.js'; s.onerror = () => { M1SCENE.bad.index = true; }; document.head.appendChild(s); } catch (e) { M1SCENE.bad.index = true; } }
   return null;
 }
+async function m1sceneLoad(file) { // one recording: fetched, decoded on the game's audio context, trimmed of its silence, kept
+  if (M1SCENE.bufs[file] || M1SCENE.pend[file] || M1SCENE.bad[file] || typeof fetch !== 'function' || typeof audioReady !== 'function' || !audioReady()) return;
+  M1SCENE.pend[file] = true;
+  try {
+    const res = await fetch(M1SCENE.base + file); if (!res.ok) throw new Error('missing');
+    const buf = await AC.decodeAudioData(await res.arrayBuffer()), r = m1sceneTrim(buf.getChannelData(0), buf.sampleRate), out = AC.createBuffer(buf.numberOfChannels, Math.max(1, r[1] - r[0]), buf.sampleRate);
+    for (let c = 0; c < buf.numberOfChannels; c++) out.getChannelData(c).set(buf.getChannelData(c).subarray(r[0], r[1]));
+    M1SCENE.bufs[file] = out;
+  } catch (e) { M1SCENE.bad[file] = true; }
+  delete M1SCENE.pend[file];
+}
+function m1scenePrep(lines) { const A = m1sceneIndex(); if (!A || !lines) return false; lines.forEach(l => { const f = l && l.who ? A[l.who + '|' + l.text] : null; if (f) m1sceneLoad(f); }); return true; }
+// the radio: the game's own (src/radiofx.js) with two channels of the story's own put in its table when it is first used: the merc channel (a burst of static and a click, rougher) and the break-in (one click, no tone: a voice that cuts in does not wait for a tone)
+function m1sceneCues() {
+  if (typeof RADIOFX !== 'object' || M1SCENE.cued) return; M1SCENE.cued = true;
+  if (!RADIOFX.cues.mercs) RADIOFX.cues.mercs = { open: [['static', 0.1], ['click', 900]], close: [['click', 900], ['static', 0.07]] };
+  if (!RADIOFX.cues.cut) RADIOFX.cues.cut = { open: [['click', 1400]], close: typeof radiofxStyleL === 'function' ? radiofxStyleL().close : [['click', 1400]] };
+}
+function m1sceneStrength(line) { const on = typeof CAMP === 'object' && CAMP.flags && CAMP.flags.radiofx, k = on && CAMP.radio ? +CAMP.radio.strength || 0 : 0; return line && line.who === 'Mercs' ? Math.min(1, k * M1SCENE.merc) : k; }
+const m1sceneWho = (line, cut) => cut ? 'cut' : String((line && line.who) || '').toLowerCase();
+// the sound, one door (a test puts its own here): ready(file) a recording is decoded; loading(file) it is on its way; lead(line, cut) the seconds of the radio's opening before the voice; play(file, line, cut) starts it -> { stop(), lead, dur } or null
+M1SCENE.io = {
+  ready: file => !!M1SCENE.bufs[file], loading: file => !!M1SCENE.pend[file],
+  lead(line, cut) { if (typeof radiofxPlan !== 'function') return 0; m1sceneCues(); const p = radiofxPlan(m1sceneWho(line, cut), m1sceneStrength(line)); return p && !p.off ? p.lead : 0; },
+  play(file, line, cut) {
+    const b = M1SCENE.bufs[file]; if (!b || typeof AC === 'undefined' || !AC || AC.state !== 'running' || typeof radiofxPlay !== 'function') return null; // (no sound before the first key or click: the line is held as long as it takes to read)
+    m1sceneCues();
+    try { const fx = radiofxPlay(AC, (typeof AUD === 'object' && AUD.master) || AC.destination, b, m1sceneWho(line, cut), m1sceneStrength(line)); return { stop: () => fx.stop(), lead: fx.plan && !fx.plan.off ? fx.plan.lead : 0, dur: b.duration }; } catch (e) { return null; }
+  }
+};
 function m1sceneStart(scene, def) {
   if (!scene || !def || !scene.add || scene.m1s) return false;
-  const S = scene.m1s = { def, lines: def.lines.slice(), i: -1, t: 0, cur: null, old: [], nextAt: 0.2, over: false, pending: false };
-  m1sceneIndex();
+  const S = scene.m1s = { def, lines: def.lines.slice(), i: -1, t: 0, cur: null, cutting: null, nextAt: 0.2, over: false, loaded: false };
+  m1scenePrep(def.lines);
   S.band = scene.add.rectangle(W / 2, 134, 820, 96, 0x02060d, 1).setScrollFactor(0).setDepth(59).setAlpha(0);
   S.name = scene.add.text(W / 2, 98, '', uiFont(13, '#ffffff', { stroke: '#02060d', strokeThickness: 3, fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(60).setAlpha(0);
   S.txt = scene.add.text(W / 2, 112, '', uiFont(21, '#e8f6ff', { align: 'center', wordWrap: { width: 780 }, stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5, 0).setScrollFactor(0).setDepth(60).setAlpha(0);
   S.hint = scene.add.text(W / 2 + 400, 184, 'Enter skips', uiFont(13, '#5b7a92')).setOrigin(1, 0).setScrollFactor(0).setDepth(60);
+  S.mark = scene.add.graphics ? scene.add.graphics().setScrollFactor(0).setDepth(58) : null;
   if (typeof voiceStop === 'function') { try { voiceStop('scene'); } catch (e) { /* nothing was speaking */ } }
   return true;
 }
-function m1sceneVolume() { const g = typeof G === 'object' && G ? G : null; return g && g.muted ? 0 : g && g.volume >= 0 ? Math.min(1, g.volume) : 1; }
-function m1sceneBegin(scene, S, line) { // a line starts: its words up, its recording playing
-  S.cur = { line, startT: S.t, audio: null, dur: m1sceneRead(line) };
+function m1sceneBegin(scene, S, line, cut) { // a line starts: its words up, its recording through the radio
+  const A = typeof window !== 'undefined' ? window.M1AUDIO : null, file = A ? A[line.who + '|' + line.text] : null, h = file ? M1SCENE.io.play(file, line, cut) : null;
+  const lead = h ? h.lead || 0 : 0, dur = h ? h.dur : m1sceneRead(line), speechEnd = S.t + lead + dur;
+  S.cur = { line, startT: S.t, h, lead, dur, speechEnd, end: speechEnd + (h ? M1SCENE.tail : 0) }; // speechEnd: the voice's last sound; end: the radio's closing click after it
   const col = M1SCENE.color[line.who] || '#ffffff';
   S.name.setText(String(line.who).toUpperCase()).setColor(col).setAlpha(1); S.txt.setText(line.text).setAlpha(1); S.band.setAlpha(0.6);
-  const A = typeof window !== 'undefined' ? window.M1AUDIO : null, file = A ? A[line.who + '|' + line.text] : null;
-  if (file && typeof Audio === 'function' && m1sceneVolume() > 0) {
-    try {
-      const a = new Audio(M1SCENE.base + file); a.volume = m1sceneVolume(); S.cur.audio = a;
-      const p = a.play(); if (p && p.catch) p.catch(() => { if (S.cur && S.cur.audio === a) { S.cur.audio = null; S.cur.blocked = a; } }); // refused (the browser lets no sound start before a key or a click): the line is held as long as it takes to read, and the next key or click tries it again (m1sceneKey)
-    } catch (e) { S.cur.audio = null; }
-  }
 }
-function m1sceneCut(S, a) { if (!a) return; a.fadeFrom = a.volume; a.fadeT = 0; S.old.push(a); } // fades out and stops over M1SCENE.fade
-function m1sceneGapAfter(S) { const nx = S.lines[S.i + 1]; if (!nx) return 0.4; if (nx.pause != null) return 0.3; return nx.gap != null ? nx.gap : M1SCENE.gap; } // after the line that is up: the next one's gap (negative: it comes in over this one's end)
+function m1sceneNextAt(S, cur) { // when the next line is due: after this one's end and the next one's gap; a break-in is due so that its VOICE starts that much before this one's last sound
+  const nx = S.lines[S.i + 1]; if (!nx) return cur.end + 0.4;
+  if (nx.pause != null) return cur.end + 0.3;
+  if (nx.gap != null && nx.gap < 0) return cur.speechEnd + nx.gap - (cur.h ? M1SCENE.io.lead(nx, true) : 0);
+  return cur.end + (nx.gap != null ? nx.gap : M1SCENE.gap);
+}
+function m1sceneWait(S, nx) { // a recording that is still on its way is waited for a moment (the first line of a scene may come before the first has been decoded)
+  const A = typeof window !== 'undefined' ? window.M1AUDIO : null, file = A && nx && nx.who ? A[nx.who + '|' + nx.text] : null;
+  return !!file && !M1SCENE.io.ready(file) && M1SCENE.io.loading(file) && S.t - S.nextAt < M1SCENE.waitLoad;
+}
 function m1sceneFrame(scene, ms) {
   const C = scene && scene.camp; if (!C) return;
+  m1camFrame(scene, ms); m1cineFrame(scene, ms);
   if (C.m1scene && !C.m1scene.done && !scene.m1s) m1sceneStart(scene, C.m1scene);
   const S = scene.m1s; if (!S || S.over) return;
   const dt = Math.max(0, Math.min(100, +ms || 0)) / 1000; S.t += dt;
-  S.old = S.old.filter(a => { a.fadeT += dt; if (a.fadeT >= M1SCENE.fade) { try { a.pause(); } catch (e) { /* gone */ } return false; } try { a.volume = Math.max(0, a.fadeFrom * (1 - a.fadeT / M1SCENE.fade)); } catch (e) { /* gone */ } return true; }); // (a line that was cut off fades out)
+  if (!S.loaded) S.loaded = m1scenePrep(S.def.lines); // (the index may come after the scene starts)
+  if (S.cutting && S.t >= S.cutting.at) { try { S.cutting.h.stop(); } catch (e) { /* over */ } S.cutting = null; } // the break-in's voice has started: the one it broke in on stops dead
+  m1sceneMarks(scene, S);
   const cur = S.cur;
-  if (cur) { const a = cur.audio; cur.dur = a && isFinite(a.duration) && a.duration > 0 ? a.duration : m1sceneRead(cur.line); S.nextAt = cur.startT + cur.dur + m1sceneGapAfter(S); } // the line that is up decides when the next is due: its end (the recording's own length once it is known) plus the next one's gap
+  if (cur) S.nextAt = m1sceneNextAt(S, cur);
   if (S.t < S.nextAt) return;
   const nx = S.lines[S.i + 1]; if (!nx) { m1sceneEnd(scene); return; }
-  S.i++;
+  if (nx.pause == null && m1sceneWait(S, nx)) return;
+  S.i++; C.m1scene.now = nx; C.m1scene.i = S.i;
   if (nx.pause != null) { S.cur = null; S.name.setAlpha(0); S.txt.setAlpha(0); S.band.setAlpha(0); S.nextAt = S.t + nx.pause; return; } // a pause: nothing is up
-  if (cur && cur.audio && nx.gap != null && nx.gap < 0) m1sceneCut(S, cur.audio);                                                          // the next one comes in over this one: this one is cut off
-  m1sceneBegin(scene, S, nx); S.nextAt = S.t + S.cur.dur + m1sceneGapAfter(S);
+  const cut = nx.gap != null && nx.gap < 0 && !!cur && !!cur.h;
+  m1sceneBegin(scene, S, nx, cut);
+  if (cut) S.cutting = { h: cur.h, at: S.t + S.cur.lead }; // (a break-in with no sound under it has nothing to stop)
+  S.nextAt = m1sceneNextAt(S, S.cur);
+}
+// THE MARKS (a Graphics on the HUD): the ring and the radio icon over the ship that talks (on the edge of the screen, with no ring, when it is out of the picture), and the icon by the name in the strip. The icon is a dot and three arcs that pulse outward.
+function m1sceneIcon(g, x, y, col, t, s) {
+  g.fillStyle(col, 1).fillCircle(x, y, 2.6 * s);
+  for (let k = 0; k < 3; k++) { const ph = ((t * 1.6 - k * 0.28) % 1 + 1) % 1; g.lineStyle(2, col, 0.25 + 0.7 * (1 - ph)); g.beginPath(); g.arc(x, y, (6 + 5 * k) * s, -0.85, 0.85); g.strokePath(); }
+}
+function m1sceneMarks(scene, S) {
+  const g = S.mark; if (!g) return; g.clear();
+  const cur = S.cur, line = cur && cur.line; if (!line) return;
+  const col = parseInt(String(M1SCENE.color[line.who] || '#ffffff').slice(1), 16), t = S.t, C = scene.camp;
+  if (S.name && S.name.width) m1sceneIcon(g, W / 2 - S.name.width / 2 - 20, 98, col, t, 1); // by the name in the strip
+  const u = typeof m1storyUnit === 'function' ? m1storyUnit(C, line.who) : null; if (!u) return;
+  let p = typeof camzoomScreen === 'function' && scene._cz ? camzoomScreen(scene, u.x, u.y) : { x: u.x - scene.cameras.main.scrollX, y: u.y - scene.cameras.main.scrollY };
+  const z = scene._cz ? scene.cameras.main.zoom : 1, inside = p.x > 40 && p.x < W - 40 && p.y > 220 && p.y < H - 70;
+  if (inside) {
+    const r = Math.max(22, Math.min(46, (u.r || 20) * z + 14)) + 2 * Math.sin(t * 5);
+    g.lineStyle(2, col, 0.85).strokeCircle(p.x, p.y, r); m1sceneIcon(g, p.x - 9, p.y - r - 18, col, t, 1.25);
+  } else { const x = Math.max(44, Math.min(W - 44, p.x)), y = Math.max(230, Math.min(H - 80, p.y)); m1sceneIcon(g, x, y, col, t, 1.5); }
+}
+// the camera's and the bars' own things, kept apart from the scene object (a stand-in scene in a test answers any property of itself, and a camp is saved as data: neither can hold them)
+function m1sceneState(scene) { let w = M1SCENE.st; if (!w) w = M1SCENE.st = new WeakMap(); let S = w.get(scene); if (!S) { S = { co: null, bars: null }; w.set(scene, S); } return S; }
+// THE CAMERA: the story's C.m1cam { on, x, y, z, pan } (the shot it wants now); the camera is made to follow a point that glides there (pan: how fast, per second) while the zoom eases to z, and glides back to the ship he flies when it is cleared
+function m1camFrame(scene, ms) {
+  const C = scene && scene.camp, cam = scene && scene.cameras && scene.cameras.main; if (!C || !cam || typeof cam.startFollow !== 'function' || !scene.add || !scene.add.rectangle) return;
+  const St = m1sceneState(scene), V = C.m1cam, dt = Math.max(0, Math.min(100, +ms || 0)) / 1000, zk = typeof CAMZOOM === 'object' ? CAMZOOM : null;
+  const e = typeof campEye === 'function' ? campEye(C) : null, sp = e && scene.sp ? scene.sp[e.id] : null;
+  if (St.co && e) scene.eyeId = e.id; // (the scene's own eye sync stays out of it while the camera is flown by the story)
+  if (V && V.on && V.x != null && sp) {
+    let O = St.co;
+    if (!O) { const mid = cam.midPoint && Number.isFinite(cam.midPoint.x) ? cam.midPoint : sp; O = St.co = { obj: scene.add.rectangle(mid.x, mid.y, 2, 2, 0x000000, 0), x: mid.x, y: mid.y, z: zk ? zk.want : 1, z0: zk ? zk.want : 1, back: 0 }; cam.startFollow(O.obj, true, 0.2, 0.2); }
+    if (cam._follow !== O.obj) cam.startFollow(O.obj, true, 0.2, 0.2);
+    const k = 1 - Math.exp(-dt * (V.pan > 0 ? V.pan : M1SCENE.pan.out)); O.x += (V.x - O.x) * k; O.y += (V.y - O.y) * k; O.z += (V.z - O.z) * k; O.back = 0; O.obj.setPosition(O.x, O.y); if (zk) zk.want = O.z;
+  } else if (St.co) {
+    const O = St.co;
+    if (!sp) { try { O.obj.destroy(); } catch (e2) { /* gone */ } St.co = null; if (zk) zk.want = O.z0; return; }
+    O.back += dt; const k = 1 - Math.exp(-dt * M1SCENE.pan.back); O.x += (sp.x - O.x) * k; O.y += (sp.y - O.y) * k; O.z += (O.z0 - O.z) * k; O.obj.setPosition(O.x, O.y); if (zk) zk.want = O.z;
+    if (Math.hypot(sp.x - O.x, sp.y - O.y) < 140 || O.back > 1.5) { cam.startFollow(sp, true, 0.12, 0.12); if (zk) zk.want = O.z0; try { O.obj.destroy(); } catch (e2) { /* gone */ } St.co = null; }
+  }
+}
+// THE BARS: two black bars slide in from the top and the bottom while the cinematic is on (C.m1cine.on), over everything, and slide out when it is over; the page's HUD (the DOM panels) fades with them
+function m1cineFrame(scene, ms) {
+  const C = scene && scene.camp; if (!C || !scene.add || !scene.add.rectangle) return;
+  const St = m1sceneState(scene), on = !!(C.m1cine && C.m1cine.on), dt = Math.max(0, Math.min(100, +ms || 0)) / 1000; let B = St.bars;
+  const fw = typeof fillW === 'function' ? fillW() : W, oy = typeof fillOy === 'function' ? fillOy() : 0; // (a window of another shape: the safe area is in the middle and the bars cover the whole of it, to the glass)
+  if (!B) { if (!on) return; B = St.bars = { k: 0, oy, top: scene.add.rectangle(W / 2, 0, fw + 8, M1SCENE.bar + 2 * oy + 8, 0x000000, 1).setOrigin(0.5, 1).setScrollFactor(0).setDepth(150), bot: scene.add.rectangle(W / 2, H, fw + 8, M1SCENE.bar + 2 * oy + 8, 0x000000, 1).setOrigin(0.5, 0).setScrollFactor(0).setDepth(150), dom: null }; }
+  if (B.dom !== on) { B.dom = on; if (typeof document !== 'undefined' && document.querySelectorAll) document.querySelectorAll('.ph-root').forEach(el => { el.style.transition = 'opacity 0.7s'; el.style.opacity = on ? '0' : ''; }); } // (the page HUD's panels: faded by the page's own CSS)
+  B.k = Math.max(0, Math.min(1, B.k + dt / 0.7 * (on ? 1 : -1))); const e = B.k * B.k * (3 - 2 * B.k);
+  B.top.setY(M1SCENE.bar * e - B.oy); B.bot.setY(H + B.oy - M1SCENE.bar * e);
+  if (!on && B.k <= 0) { [B.top, B.bot].forEach(o => { try { o.destroy(); } catch (e2) { /* gone */ } }); St.bars = null; }
 }
 function m1sceneEnd(scene) {
   const S = scene && scene.m1s; if (!S) return;
   S.over = true;
-  [S.cur && S.cur.audio].concat(S.old).forEach(a => { if (a) { try { a.pause(); } catch (e) { /* gone */ } } });
-  [S.band, S.name, S.txt, S.hint].forEach(o => { if (o && o.destroy) o.destroy(); });
+  [S.cur && S.cur.h, S.cutting && S.cutting.h].forEach(h => { if (h) { try { h.stop(); } catch (e) { /* gone */ } } });
+  [S.band, S.name, S.txt, S.hint, S.mark].forEach(o => { if (o && o.destroy) o.destroy(); });
   if (scene.camp && scene.camp.m1scene) scene.camp.m1scene.done = true;
   scene.m1s = null;
 }
-const m1sceneSkip = scene => { if (!scene || !scene.m1s) return false; m1sceneEnd(scene); return true; };
+const m1sceneSkip = scene => { if (!scene || !scene.m1s) return false; if (scene.camp && scene.camp.m1scene) scene.camp.m1scene.skipped = true; m1sceneEnd(scene); return true; };
 function m1sceneKey(scene, e) {
-  const S = scene && scene.m1s; if (!S) return false;
-  if (e && !e.repeat && M1SCENE.keys.indexOf(e.code) >= 0 && S.t > 0.3) { m1sceneSkip(scene); return true; }
-  const b = S.cur && S.cur.blocked; // a key is the gesture the browser wanted: the recording that was refused starts now (from its beginning; the line is a little late)
-  if (b) { S.cur.blocked = null; try { const p = b.play(); S.cur.audio = b; if (p && p.catch) p.catch(() => { if (S.cur && S.cur.audio === b) S.cur.audio = null; }); } catch (e2) { S.cur.audio = null; } }
-  return false;
+  const C = scene && scene.camp, S = scene && scene.m1s;
+  if (S && e && !e.repeat && M1SCENE.keys.indexOf(e.code) >= 0 && S.t > 0.3) { m1sceneSkip(scene); return true; }
+  return !!(C && C.m1cine && C.m1cine.on && e && M1SCENE.swallow.indexOf(e.code) >= 0); // he does not have the stick while the cinematic is on: the keys that take it, or give orders, do nothing
 }
