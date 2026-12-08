@@ -5,7 +5,7 @@
 // over that one, which is stopped dead at the moment the new voice starts, mid-word) or the default; a line with no recording is held as long as it takes to read. The silence at the start and end of every recording is trimmed when it is
 // decoded, so a gap is a gap and a cut-in lands in the word, not in a tail of quiet. The flight does not stop. Enter skips the whole scene. The voices are Troy's recordings in an untracked folder, m1voices/ (never committed): m1voices/index.js says
 // window.M1AUDIO = { 'Speaker|line': 'file.mp3' }; they are fetched and decoded in the browser (no new audio file, none generated, nothing sent anywhere); a missing folder, file or a context that is not running yet is never a stall: the line is held
-// as long as it takes to read. THE CAMERA (m1camFrame): the story (src/m1story.js) sets C.m1cam { on, x, y, z, pan } (the shot of the line that is up) and the camera leaves the ship he flies, glides there at that speed and zooms, then glides home when it is cleared. THE BARS (m1cineFrame): while C.m1cine.on the letterbox bars slide in and the page's HUD fades (the scene's own HUD is hidden by hudHides).
+// as long as it takes to read. THE CAMERA (m1camFrame; the wheel and - / = zoom during the scene, paused too: what they change is kept as a share of every shot's zoom): the story (src/m1story.js) sets C.m1cam { on, x, y, z, pan } (the shot of the line that is up) and the camera leaves the ship he flies, glides there at that speed and zooms, then glides home when it is cleared. THE BARS (m1cineFrame): while C.m1cine.on the letterbox bars slide in and the page's HUD fades (the scene's own HUD is hidden by hudHides).
 //   m1sceneStart(scene, def)   begins a scene on the flight scene: def { id, lines }; false when one is already playing          m1sceneFrame(scene, ms)   once a frame: the camera, the clock, the lines, the voices, the words, the marks
 //   m1sceneSkip(scene)         ends it at once (the recordings stop; def.skipped)                                                m1sceneKey(scene, e)      Enter skips, Space pauses, the arrows step, R replays; true when it used the key
 //   m1scenePause(scene, on)    Space: the whole flight is held where it is (the world, the clock, the voices; the words stay up and a label says which line and which shot); again and the line that was speaking is said again from its start
@@ -59,14 +59,16 @@ M1SCENE.io = {
     try { const fx = radiofxPlay(AC, (typeof AUD === 'object' && AUD.master) || AC.destination, b, m1sceneWho(line, cut), m1sceneStrength(line)); return { stop: () => fx.stop(), lead: fx.plan && !fx.plan.off ? fx.plan.lead : 0, dur: b.duration }; } catch (e) { return null; }
   }
 };
+const m1sceneSubY = () => H - M1SCENE.bar - 8 - 48; // the middle of the words' band: its foot is a little over the lower bar
 function m1sceneStart(scene, def) {
   if (!scene || !def || !scene.add || scene.m1s) return false;
   const S = scene.m1s = { def, lines: def.lines.slice(), i: -1, t: 0, cur: null, cutting: null, nextAt: 0.2, over: false, loaded: false, paused: false, held: false, again: false };
   m1scenePrep(def.lines);
-  S.band = scene.add.rectangle(W / 2, 134, 820, 96, 0x02060d, 1).setScrollFactor(0).setDepth(59).setAlpha(0);
-  S.name = scene.add.text(W / 2, 98, '', uiFont(13, '#ffffff', { stroke: '#02060d', strokeThickness: 3, fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(60).setAlpha(0);
-  S.txt = scene.add.text(W / 2, 112, '', uiFont(21, '#e8f6ff', { align: 'center', wordWrap: { width: 780 }, stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5, 0).setScrollFactor(0).setDepth(60).setAlpha(0);
-  S.hint = scene.add.text(W / 2 + 400, 184, 'Space pauses   Enter skips', uiFont(13, '#5b7a92')).setOrigin(1, 0).setScrollFactor(0).setDepth(60);
+  const sy = S.sy = m1sceneSubY(); // the words sit low, just over the lower bar (Troy, 7 Dec 2026: off the ships)
+  S.band = scene.add.rectangle(W / 2, sy, 820, 96, 0x02060d, 1).setScrollFactor(0).setDepth(59).setAlpha(0);
+  S.name = scene.add.text(W / 2, sy - 36, '', uiFont(13, '#ffffff', { stroke: '#02060d', strokeThickness: 3, fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(60).setAlpha(0);
+  S.txt = scene.add.text(W / 2, sy - 22, '', uiFont(21, '#e8f6ff', { align: 'center', wordWrap: { width: 780 }, stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5, 0).setScrollFactor(0).setDepth(60).setAlpha(0);
+  S.hint = scene.add.text(W / 2 + 400, sy - 70, 'Space pauses   Enter skips', uiFont(13, '#5b7a92')).setOrigin(1, 0).setScrollFactor(0).setDepth(60);
   S.pband = scene.add.rectangle(W / 2, H - 56, 980, 64, 0x000000, 0.82).setScrollFactor(0).setDepth(151).setAlpha(0); // the pause's label (inside the lower bar): what keys there are, which line, which shot
   S.pl1 = scene.add.text(W / 2, H - 72, '', uiFont(14, '#ffd166', { fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(152).setAlpha(0);
   S.pl2 = scene.add.text(W / 2, H - 46, '', uiFont(14, '#e8f6ff')).setOrigin(0.5).setScrollFactor(0).setDepth(152).setAlpha(0);
@@ -150,7 +152,7 @@ function m1sceneReplay(scene) {
   S.paused = true; m1sceneSettle(scene, S); m1sceneGoto(scene, S, Math.max(0, S.i)); S.paused = false; m1sceneSettle(scene, S); return true; // (it is held for a moment, put on its line, and let go: the line is begun again)
 }
 function m1sceneLabel(scene, S) {
-  const on = !!S.held && !S.over; [S.pband, S.pl1, S.pl2].forEach(o => { if (o && o.setAlpha) o.setAlpha(on ? 1 : 0); }); if (!on || !S.pl1 || !S.pl1.setText) return;
+  const on = !!S.held && !S.over; [S.pband, S.pl1, S.pl2].forEach(o => { if (o && o.setAlpha) o.setAlpha(on ? 1 : 0); }); if (S.hint && S.hint.setAlpha) S.hint.setAlpha(on ? 0 : 1); if (!on || !S.pl1 || !S.pl1.setText) return;
   const C = scene.camp, n = S.lines.length, ln = S.lines[S.i], who = !ln ? 'before the first line' : ln.pause != null ? 'a silence of ' + ln.pause + ' s' : String(ln.who).toUpperCase();
   const sh = typeof m1storyShotInfo === 'function' ? m1storyShotInfo(C) : null, f2 = v => (+v).toFixed(2);
   S.pl1.setText((S.paused === true ? 'PAUSED' : 'PAUSED (Esc)') + '     Space: play     Left / Right: step a line     R: this line again     Enter: skip');
@@ -165,17 +167,18 @@ function m1sceneMarks(scene, S) {
   const g = S.mark; if (!g) return; g.clear();
   const cur = S.cur, line = cur && cur.line; if (!line) return;
   const col = parseInt(String(M1SCENE.color[line.who] || '#ffffff').slice(1), 16), t = S.t, C = scene.camp;
-  if (S.name && S.name.width) m1sceneIcon(g, W / 2 - S.name.width / 2 - 20, 98, col, t, 1); // by the name in the strip
+  const sy = S.sy || m1sceneSubY(), top = M1SCENE.bar + 24, foot = sy - 60; // (the picture's room: under the upper bar, over the words)
+  if (S.name && S.name.width) m1sceneIcon(g, W / 2 - S.name.width / 2 - 20, sy - 36, col, t, 1); // by the name in the strip
   const u = typeof m1storyUnit === 'function' ? m1storyUnit(C, line.who) : null; if (!u) return;
   let p = typeof camzoomScreen === 'function' && scene._cz ? camzoomScreen(scene, u.x, u.y) : { x: u.x - scene.cameras.main.scrollX, y: u.y - scene.cameras.main.scrollY };
-  const z = scene._cz ? scene.cameras.main.zoom : 1, inside = p.x > 40 && p.x < W - 40 && p.y > 220 && p.y < H - 70;
+  const z = scene._cz ? scene.cameras.main.zoom : 1, inside = p.x > 40 && p.x < W - 40 && p.y > top && p.y < foot;
   if (inside) {
     const r = Math.max(22, Math.min(46, (u.r || 20) * z + 14)) + 2 * Math.sin(t * 5);
     g.lineStyle(2, col, 0.85).strokeCircle(p.x, p.y, r); m1sceneIcon(g, p.x - 9, p.y - r - 18, col, t, 1.25);
-  } else { const x = Math.max(44, Math.min(W - 44, p.x)), y = Math.max(230, Math.min(H - 80, p.y)); m1sceneIcon(g, x, y, col, t, 1.5); }
+  } else { const x = Math.max(44, Math.min(W - 44, p.x)), y = Math.max(top + 8, Math.min(foot - 8, p.y)); m1sceneIcon(g, x, y, col, t, 1.5); }
 }
 // the camera's and the bars' own things, kept apart from the scene object (a stand-in scene in a test answers any property of itself, and a camp is saved as data: neither can hold them)
-function m1sceneState(scene) { let w = M1SCENE.st; if (!w) w = M1SCENE.st = new WeakMap(); let S = w.get(scene); if (!S) { S = { co: null, bars: null }; w.set(scene, S); } return S; }
+function m1sceneState(scene) { let w = M1SCENE.st; if (!w) w = M1SCENE.st = new WeakMap(); let S = w.get(scene); if (!S) { S = { co: null, bars: null, k: 1, wrote: 0 }; w.set(scene, S); } return S; }
 // THE CAMERA: the story's C.m1cam { on, x, y, z, pan } (the shot it wants now); the camera is made to follow a point that glides there (pan: how fast, per second) while the zoom eases to z, and glides back to the ship he flies when it is cleared
 function m1camFrame(scene, ms) {
   const C = scene && scene.camp, cam = scene && scene.cameras && scene.cameras.main; if (!C || !cam || typeof cam.startFollow !== 'function' || !scene.add || !scene.add.rectangle) return;
@@ -184,13 +187,15 @@ function m1camFrame(scene, ms) {
   if (St.co && e) scene.eyeId = e.id; // (the scene's own eye sync stays out of it while the camera is flown by the story)
   if (V && V.on && V.x != null && sp) {
     let O = St.co;
-    if (!O) { const mid = cam.midPoint && Number.isFinite(cam.midPoint.x) ? cam.midPoint : sp; O = St.co = { obj: scene.add.rectangle(mid.x, mid.y, 2, 2, 0x000000, 0), x: mid.x, y: mid.y, z: zk ? zk.want : 1, z0: zk ? zk.want : 1, back: 0 }; cam.startFollow(O.obj, true, 0.2, 0.2); }
+    if (!O) { const mid = cam.midPoint && Number.isFinite(cam.midPoint.x) ? cam.midPoint : sp; O = St.co = { obj: scene.add.rectangle(mid.x, mid.y, 2, 2, 0x000000, 0), x: mid.x, y: mid.y, z: zk ? zk.want : 1, z0: zk ? zk.want : 1, back: 0 }; St.k = 1; St.wrote = zk ? zk.want : 0; cam.startFollow(O.obj, true, 0.2, 0.2); }
     if (cam._follow !== O.obj) cam.startFollow(O.obj, true, 0.2, 0.2);
-    const k = 1 - Math.exp(-dt * (V.pan > 0 ? V.pan : M1SCENE.pan.out)); O.x += (V.x - O.x) * k; O.y += (V.y - O.y) * k; O.z += (V.z - O.z) * k; O.back = 0; O.obj.setPosition(O.x, O.y); if (zk) zk.want = O.z;
+    if (zk && St.wrote > 0 && Math.abs(zk.want - St.wrote) > 1e-9) St.k = Math.max(0.1, Math.min(10, St.k * zk.want / St.wrote)); // (the wheel or - / = moved the zoom since last frame: that is HIS, kept as a share of every shot's zoom, and the same held or not)
+    const k = 1 - Math.exp(-dt * (V.pan > 0 ? V.pan : M1SCENE.pan.out)); O.x += (V.x - O.x) * k; O.y += (V.y - O.y) * k; O.z += (V.z - O.z) * k; O.back = 0; O.obj.setPosition(O.x, O.y);
+    if (zk) { const w = Math.min(zk.max > 0 ? zk.max : 1e9, Math.max(zk.min > 0 ? zk.min : 0, O.z * St.k)); St.k = O.z > 0 ? w / O.z : 1; zk.want = St.wrote = w; }
   } else if (St.co) {
     const O = St.co;
-    if (!sp) { try { O.obj.destroy(); } catch (e2) { /* gone */ } St.co = null; if (zk) zk.want = O.z0; return; }
-    O.back += dt; const k = 1 - Math.exp(-dt * M1SCENE.pan.back); O.x += (sp.x - O.x) * k; O.y += (sp.y - O.y) * k; O.z += (O.z0 - O.z) * k; O.obj.setPosition(O.x, O.y); if (zk) zk.want = O.z;
+    if (!sp) { try { O.obj.destroy(); } catch (e2) { /* gone */ } St.co = null; St.k = 1; St.wrote = 0; if (zk) zk.want = O.z0; return; }
+    St.k = 1; St.wrote = 0; O.back += dt; const k = 1 - Math.exp(-dt * M1SCENE.pan.back); O.x += (sp.x - O.x) * k; O.y += (sp.y - O.y) * k; O.z += (O.z0 - O.z) * k; O.obj.setPosition(O.x, O.y); if (zk) zk.want = O.z;
     if (Math.hypot(sp.x - O.x, sp.y - O.y) < 140 || O.back > 1.5) { cam.startFollow(sp, true, 0.12, 0.12); if (zk) zk.want = O.z0; try { O.obj.destroy(); } catch (e2) { /* gone */ } St.co = null; }
   }
 }

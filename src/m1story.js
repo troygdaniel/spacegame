@@ -10,7 +10,7 @@ const M1STORY = {
     shots: {   // THE SHOTS: `at` what the camera looks at (fleet, two = both sides, guards, freighter, hale, noor, pim, carrier), `z` the zoom at the start and at the end of the shot, `t` the seconds it takes, `pan` how fast the camera follows (per second: 1 slow, 7 a whip)
       hold: { at: 'hale', z: [1, 1], t: 1, pan: 3 }, pullout: { at: 'fleet', z: [1.0, 0.65], t: 11, pan: 1.1 }, noor: { at: 'noor', z: [1.1, 1.25], t: 4, pan: 2.4 }, pim: { at: 'pim', z: [1.25, 1.15], t: 4, pan: 2.4 },
       push: { at: 'hale', z: [0.9, 1.5], t: 11, pan: 1.6 }, whip: { at: 'guards', z: [0.8, 1.0], t: 8, pan: 7 }, freighter: { at: 'freighter', z: [0.85, 1.35], t: 7, pan: 2 }, wide: { at: 'two', z: [0.6, 0.38], t: 2.4, pan: 1.6 } },
-    fit: 0.8, station: { ring: 170, weave: 45 }, close: { ox: 70, oy: 95 } },   // fit: both sides fit in this much of the screen's width; the wing's station round the transport and its weave; the escorts' close-up beside her nose
+    wider: 0.8, fit: 0.8, station: { ring: 170, weave: 45 }, close: { ox: 70, oy: 95 } },   // wider: every shot's zoom is this share of the table's (0.8: a view a quarter wider, Troy 7 Dec 2026); fit: both sides fit in this much of the screen's width; the wing's station round the transport and its weave; the escorts' close-up beside her nose
  size: { len: 84, hit: 24 },   // 84 px long, a big ship against a pilot's 50 and the transport's 76 (set at its live length, in no size group of campsizes.js: the N panel's sizes do not move it)
   kind: { name: 'Escort', hp: 480, speed: 300, accel: 340, turn: 1.9, color: 0x9fb3c8, range: 820, dmg: 8, shot: [420, 640], bullet: 600, help: 3400, r: 600, ahead: 150, beam: 190, leash: 900 },   // the traffic table's row: a big military escort that rides beside the transport the whole mission, shoots a hostile within `range` of itself and goes for one within `help` of the transport, never farther than `leash` from her (campBodyguardAI, src/camppirates.js)
   look: { name: 'Escort', side: 'neutral', px: 22, p: [[.5, 0], [.34, .06], [.18, .09], [.12, .19], [-.04, .2], [-.08, .31], [-.3, .31], [-.34, .17], [-.5, .15], [-.5, .05], [-.43, 0], [-.5, -.05], [-.5, -.15], [-.34, -.17], [-.3, -.31], [-.08, -.31], [-.04, -.2], [.12, -.19], [.18, -.09], [.34, -.06]], d: [[.34, 0], [.1, .08], [-.3, .1], [-.4, 0], [-.3, -.1], [.1, -.08]], e: [[[.1, .12], [.02, .2], [-.1, .2], [-.04, .1]], [[-.12, -.2], [-.3, -.3], [-.3, -.2]]], g: 'tribar' },   // the bodyguard's flat-cut picture (a military escort, big and plated, with two panels of another paint: a repaint that was not finished): put in the look's table when the story is on, so the shipped table (and its pins) is not changed
@@ -65,8 +65,8 @@ function m1storyAt(C, at) { // where a shot looks: a ship or a point (both sides
 function m1storyShotView(C) { // the view the shot wants now: where, how near (the zoom runs from the shot's first number to its second over its time), how fast the camera follows
   const M = C.m1, H = M1STORY.hail, sh = H.shots[M.shot]; if (!sh) return null;
   const p = m1storyAt(C, sh.at) || C.by['freighter-t1'] || C.carrier; if (!p) return null;
-  const k = Math.min(1, Math.max(0, (C.t - M.shotAt) / 1000 / sh.t)), e = k * k * (3 - 2 * k); let z = sh.z[0] + (sh.z[1] - sh.z[0]) * e;
-  if (sh.at === 'two' && p.d > 0) z = Math.min(z, H.fit * (typeof W === 'number' ? W : 1280) / p.d);
+  const k = Math.min(1, Math.max(0, (C.t - M.shotAt) / 1000 / sh.t)), e = k * k * (3 - 2 * k), wd = H.wider > 0 ? H.wider : 1; let z = (sh.z[0] + (sh.z[1] - sh.z[0]) * e) * wd;
+  if (sh.at === 'two' && p.d > 0) z = Math.min(z, H.fit * wd * (typeof W === 'number' ? W : 1280) / p.d);
   return { on: true, x: p.x, y: p.y, z: Math.max(0.2, z), pan: sh.pan };
 }
 function m1storyJump(C, line, shot) { // the scene's pause keys (src/m1scene.js: Space, the arrows, R) put it on a line while the world is held: that line's shot starts over now (the camera glides to it), and its order is given (the escorts closing up)
@@ -77,7 +77,7 @@ function m1storyJump(C, line, shot) { // the scene's pause keys (src/m1scene.js:
 }
 function m1storyShotInfo(C) { // what the pause's label says of the shot that is up: its name, what it looks at, the zoom it runs from and to, over how long, and where the zoom is now
   const M = C && C.m1, sh = M && M1STORY.hail.shots[M.shot]; if (!sh) return null;
-  const v = m1storyShotView(C); return { name: M.shot, at: sh.at, z0: sh.z[0], z1: sh.z[1], t: sh.t, pan: sh.pan, z: v ? v.z : sh.z[0] };
+  const v = m1storyShotView(C); const wd = M1STORY.hail.wider > 0 ? M1STORY.hail.wider : 1; return { name: M.shot, at: sh.at, z0: sh.z[0] * wd, z1: sh.z[1] * wd, t: sh.t, pan: sh.pan, z: v ? v.z : sh.z[0] };
 }
 function m1storyMerc(C, slot) { // where the mercenary of this slot is now: the leader (slot 0) on an arc round the transport that sweeps across her bow, the rest in a wedge behind him, all facing her
   const M = C.m1, H = M1STORY.hail, f = C.by['freighter-t1']; if (!f) return null;
