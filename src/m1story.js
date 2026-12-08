@@ -38,3 +38,21 @@ function m1storyDo(C) {
   m1storyKind();
   return true;
 }
+
+// the cruiser KEEPS STATION behind the transport by itself (note 5; Troy: the cruiser protects the goal), through the map autopilot's own follow (campNavDrive, a ship that moves): from the moment she leaves until she is gone, a point `behind` px astern of her nose that moves with her.
+// A steering key (or any trip the player sets) takes it over and it stays off for `rest` ms after, so it never fights the stick; with no trip of the player's and no key it takes the cruiser back.
+M1STORY.station = { behind: 380, rest: 8000 };
+function m1storyStation(C) {
+  const f = C && C.by ? C.by['freighter-t1'] : null; if (!f || f.hp <= 0) return null;
+  const h = f.rot || 0, b = M1STORY.station.behind;
+  return { x: f.x - Math.cos(h) * b, y: f.y - Math.sin(h) * b, r: 0, vx: f.vx || 0, vy: f.vy || 0 };
+}
+function m1storyKeep(C) {
+  if (!m1storyOn() || !C || C.level !== 1 || !C.L || C.L.id !== 'escort' || C.result || !C.carrier || C.carrier.hp <= 0) return;
+  const mine = !!(C.nav && C.nav.id === 'm1station');
+  if (C.m1mine && !mine) { C.m1off = C.t + M1STORY.station.rest; C.m1mine = false; return; } // it was ours and is gone: a key took the wheel (or the transport is lost)
+  if (mine) return;
+  if (C.nav || C.t < (C.m1off || 0) || !(C.convoys || []).some(c => c.started) || !m1storyStation(C)) return;
+  const t = m1storyStation(C);
+  C.nav = { on: true, id: 'm1station', of: 'm1station', kind: 'm1', name: 'the transport', ref: '', moving: true, x: t.x, y: t.y, since: C.t, fast: false, burn: 1 }; C.m1mine = true;
+}
