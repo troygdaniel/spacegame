@@ -30,5 +30,8 @@ check('they cannot die yet: a hit of five thousand twenty times leaves the ship 
 const turn = J(`(() => { const C = campNew(1, [], { seed: 3 }); for (let i = 0; i < 60 * 120; i++) campStep(C, 1 / 60); return { thrown: null, t: C.t, result: C.result || null }; })()`);
 check('the mission runs two minutes with the bodyguards on without a throw, and the old turn-back line (the patrol leaving) is never said', turn.t > 119000 && !/patrolleave/.test(JSON.stringify(J('(() => { const C = campNew(1, [], { seed: 3 }); for (let i = 0; i < 60 * 60; i++) campStep(C, 1 / 60); return C.beats; })()'))) || J('(() => { const C = campNew(1, [], { seed: 3 }); for (let i = 0; i < 60 * 60; i++) campStep(C, 1 / 60); return C.beats.patrolSaid; })()') === false);
 
+console.log('D. guns only (note 7)');
+check('with the story on, Mission 1 has no Z pulses (campZvOn false, so no PULSES line); the lab row zvM1 puts them back; Mission 2 and the switch off are not touched', J(`(() => { const out = []; CAMP.cockpit.zvolley = 1; CAMP.cockpit.zvShip = 1; const C1 = campNew(1, [], { seed: 1 }); C1.cockpit = C1.cockpit || {}; out.push(campZvOn(C1)); CAMP.cockpit.zvM1 = 1; out.push(campZvOn(C1)); CAMP.cockpit.zvM1 = 0; const C2 = campNew(2, [], { seed: 1 }); C2.cockpit = C2.cockpit || {}; out.push(campZvOn(C2)); CAMP.flags.m1story = false; out.push(campZvOn(C1)); CAMP.flags.m1story = true; CAMP.cockpit.zvShip = 0; return out; })()`).join() === 'false,true,true,true');
+
 if (failed) { console.log(`\n${failed} check(s) FAILED`); process.exit(1); }
 console.log('\nall checks passed');
