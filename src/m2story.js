@@ -64,9 +64,33 @@ M2STORY.flow = {
 M2STORY.act = { shot: 'spool', lines: [{ pause: 2.6, do: 'spool', shot: 'spool' }, { pause: 0.3, do: 'slip', shot: 'rush' }, { pause: 60, shot: 'arrive' }] };
 const m2storyClock = C => typeof campMissionClock === 'function' ? campMissionClock(C) : C.t / 1000;
 // ---------- the level's missions with 1.2 replaced; the hidden place the road ends at; the overlay at campNew ----------
-function m2storyMissions(level, ms) { if (level !== 1 || !m2storyOn() || !ms || !ms[1] || ms[1].m2) return ms; const out = ms.slice(); out[1] = M2STORY.row; return out; }
+// THE WORDS of the mission that stands where 1.2 stood (Troy via ORCH, 8 Dec: title "The Envoy", brief "Guard the miners at Ceres. The President leaves on a quiet errand."): the keys of 1.2 are given these words while the switch is on, and their own back when it is off; the shipped content files are not touched (the story is private). A key with null is taken away (1.2 had five steps of walk-through and the Envoy has two)
+M2STORY.text = {
+  'camp.m.1.2.title': 'The Envoy', 'camp.m.1.2.b1': 'Guard the miners at Ceres.', 'camp.m.1.2.b2': 'The President leaves on a quiet errand.',
+  'scr.m.1.2.goal': 'Guard the miners at Ceres.',
+  'camp.bf.1.2.w1': 'Guard the miners at Ceres.', 'camp.bf.1.2.w2': 'The President leaves on a quiet errand.', 'camp.bf.1.2.w3': null, 'camp.bf.1.2.w4': null, 'camp.bf.1.2.w5': null,
+  'scr.bf.1.2.m1': 'The east claim', 'scr.bf.1.2.m2': 'Raiders come', 'scr.bf.1.2.m3': 'The President leaves', 'scr.bf.1.2.m4': 'Stay ready',
+  'camp.o.deliver.envoy': 'The envoy is safe: {got} of {need}.'
+};
+function m2storyText(on) {
+  if (typeof UI_TEXT !== 'object' || !UI_TEXT) return; on = !!on; if (!!M2STORY.textOn === on && M2STORY.was) return;
+  if (on) { M2STORY.was = M2STORY.was || {}; Object.keys(M2STORY.text).forEach(k => { if (!(k in M2STORY.was)) M2STORY.was[k] = Object.prototype.hasOwnProperty.call(UI_TEXT, k) ? UI_TEXT[k] : undefined; if (M2STORY.text[k] == null) delete UI_TEXT[k]; else UI_TEXT[k] = M2STORY.text[k]; }); }
+  else if (M2STORY.was) { Object.keys(M2STORY.was).forEach(k => { if (M2STORY.was[k] === undefined) delete UI_TEXT[k]; else UI_TEXT[k] = M2STORY.was[k]; }); }
+  M2STORY.textOn = on;
+}
+function m2storyMissions(level, ms) { const on = m2storyOn(); m2storyText(on); if (level !== 1 || !on || !ms || !ms[1] || ms[1].m2) return ms; const out = ms.slice(); out[1] = M2STORY.row; return out; }
+// THE SHIP WITH NO COCKPIT (Troy via ORCH, 8 Dec: "draw the cockpit-less ship so it is seen: it is the key clue"): a variant of a pirate kind's flat picture whose canopy facet is a pale blank plate (src/shiplookdraw.js `bare`). The variant kinds are put in the look's table (and a size row that follows the kind's) when the story starts; the ship wears one through u.m2look
+M2STORY.bare = ['skiff', 'cutter', 'brute'];
+function m2storyLook() {
+  if (typeof SLOOK !== 'object' || !SLOOK.K || typeof CAMP !== 'object') return;
+  M2STORY.bare.forEach(k => {
+    const v = k + '0'; if (SLOOK.K[k] && !SLOOK.K[v]) SLOOK.K[v] = Object.assign({}, SLOOK.K[k], { bare: true });
+    if (CAMP.size && CAMP.size[k] && !Object.prototype.hasOwnProperty.call(CAMP.size, v)) Object.defineProperty(CAMP.size, v, { get: () => CAMP.size[k], enumerable: false, configurable: true });   // (the same size as its kind, whatever the size panel says)
+  });
+}
 function m2storyKind() {
   if (typeof CAMP !== 'object' || !CAMP.levels[1]) return;
+  m2storyLook();
   const pl = CAMP.levels[1].places; if (pl && !pl.rdv) pl.rdv = Object.assign({}, M2STORY.rdv);
   if (typeof m1storyKind === 'function') m1storyKind();   // (the bodyguard kind: Vance and Sato are the escort ships of Mission 1)
   if (M2STORY.flow && typeof M1ACTS === 'object' && !M1ACTS.acts.m2burn) { M1ACTS.acts.m2burn = M2STORY.act; }   // (the burn is an act of the engine of src/m1acts.js)
@@ -114,8 +138,8 @@ function m2storyMark(C) {
   const M = C.m1, ri = C.L.waves.findIndex(w => w.on && w.on.cue === 'm2raid'), ai = C.L.waves.findIndex(w => w.on && w.on.cue === 'm2ambush');
   C.ships.forEach(u => {
     if (u.team !== 'alien' || u.hp <= 0 || u.m2) return;
-    if (u.wave === ri && ri >= 0) { u.m2 = { raider: true, slot: M.raiders++ }; u.m2hold = { kind: 'loot', st: 'in', t: 0, slot: u.m2.slot }; if (u.m2.slot === 3) u.m2.nocockpit = true; }   // (the last of them, which loads longest and runs last, is the one with no cockpit: Noor sees it go)
-    else if (u.wave === ai && ai >= 0) { u.m2 = { ambusher: true, slot: M.amb = (M.amb || 0) + 1 }; if (u.m2.slot === 1) { u.m2.runner = true; u.m2.nocockpit = true; } }   // (the first of them is the runner)
+    if (u.wave === ri && ri >= 0) { u.m2 = { raider: true, slot: M.raiders++ }; u.m2hold = { kind: 'loot', st: 'in', t: 0, slot: u.m2.slot }; if (u.m2.slot === 3) { u.m2.nocockpit = true; u.m2look = u.kind + '0'; } }   // (the last of them, which loads longest and runs last, is the one with no cockpit: Noor sees it go)
+    else if (u.wave === ai && ai >= 0) { u.m2 = { ambusher: true, slot: M.amb = (M.amb || 0) + 1 }; if (u.m2.slot === 1) { u.m2.runner = true; u.m2.nocockpit = true; u.m2look = u.kind + '0'; } }   // (the first of them is the runner)
   });
 }
 function m2storyClaimPoint(C, u) { const ms = C.ships.filter(x => x.kind === 'miner' && x.hp > 0), m = ms.length ? campNearest(ms, u) : null; return m ? { x: m.x, y: m.y } : { x: M2STORY.claim[0], y: M2STORY.claim[1] }; }
