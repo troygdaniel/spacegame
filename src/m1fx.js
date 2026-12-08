@@ -19,10 +19,10 @@ function m1fxSlip(age) { // the streaks grow for the first stretch; the flash co
 }
 const m1fxWreck = () => M1FX.wreck.map(p => p.slice());
 function m1fxMake(scene, St, kind) {
-  const g = scene.add.graphics().setScrollFactor(0).setDepth(kind === 'slip' ? 148 : 141), o = { kind, g, texts: [] };
+  const g = scene.add.graphics().setScrollFactor(0).setDepth(kind === 'slip' ? 148 : 55), o = { kind, g, texts: [] };
   if (kind === 'still') {
-    o.title = scene.add.text(W / 2, 134, 'WRECKAGE SCAN', uiFont(15, M1FX.color.text, { fontStyle: 'bold', letterSpacing: 3 })).setOrigin(0.5).setScrollFactor(0).setDepth(142).setAlpha(0);
-    o.reads = M1FX.reads.map((t, i) => i ? scene.add.text(W / 2 - 150, 452 + i * 24, t, uiFont(15, i === 4 ? M1FX.color.warn : M1FX.color.text, { fontStyle: 'bold' })).setOrigin(0, 0.5).setScrollFactor(0).setDepth(142).setAlpha(0) : null);
+    o.title = scene.add.text(W / 2, 134, 'WRECKAGE SCAN', uiFont(15, M1FX.color.text, { fontStyle: 'bold', letterSpacing: 3 })).setOrigin(0.5).setScrollFactor(0).setDepth(56).setAlpha(0);
+    o.reads = M1FX.reads.map((t, i) => i ? scene.add.text(W / 2 - 150, 452 + i * 24, t, uiFont(15, i === 4 ? M1FX.color.warn : M1FX.color.text, { fontStyle: 'bold' })).setOrigin(0, 0.5).setScrollFactor(0).setDepth(56).setAlpha(0) : null);
   }
   St.fx = o; return o;
 }
