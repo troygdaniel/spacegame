@@ -509,7 +509,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campPanelsPaint === 'function') campPanelsPaint(this, this.time.now); // the open list, if one is, and the target's line (src/campanelsdraw.js)
     if (typeof m1sceneFrame === 'function') m1sceneFrame(this, dt); // a radio scene of the new story (src/m1scene.js, play lane only): its words and voices, over the flight
     const C = this.camp;
-    if (this.mode === 'play' && !C.result) {
+    if (this.mode === 'play' && !C.result && !(typeof m1scenePaused === 'function' && m1scenePaused(this))) { // (the new story's hail, held by Space: the world, the clock and the voices stand still; src/m1scene.js, play lane only)
       const k = this.k, inp = C.input, cp = C.cockpit && typeof campCockpitOn === 'function' && campCockpitOn() ? C.cockpit : null; // cp: the stick of a pilot's fighter, when he holds one (card space-game-fly-fighter-l1, src/campcockpit.js)
       // the autopilot (src/campnav.js, card space-game-campaign-navigate): while the map is open the arrows are the list's, not the wheel's; with it closed any of them takes the wheel back
       const typing = typeof document !== 'undefined' && !!document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName); // the strip's own box: the letters typed there are not the wheel

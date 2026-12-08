@@ -37,6 +37,7 @@ function m1storyApply(C) {
 // SIDES (C.ceasefire), the cruiser takes station behind the transport and the transport goes on cruising, the wing weaves into station round her, and the mercenaries (the leader and eight behind him, far ahead, never in the target list) sweep across her bow
 // while they talk. The scene is asked for (C.m1scene) and its lines say, as data, the SHOT the camera takes (C.m1cam, a view the scene's camera flies to) and the order to the ships. When the scene is over (it ran out, or Enter) the mercenaries CHARGE, the fire is let go, the camera
 // pulls wide for a moment, and then the bars lift, the HUD comes back, the camera goes home and he has the stick again (C.m1.hail 'fight'). State: wait, quiet, scene, charge, fight.
+//   m1storyJump(C, line, shot)   the pause's keys put the scene on a line (its shot starts over, held world)     m1storyShotInfo(C)   the shot that is up, for the pause's label
 //   m1storyStep(C, dt)   each tick (campTick), only in a battle the overlay has marked (C.m1)       m1storyHold(C, u, dt)   a ship with u.m1hold flies to its place instead of its own AI (campAI asks it first): true when it flew it
 //   m1storyUnit(C, who)  the ship that speaks as `who` (the leader of the mercs, Vance, Hale's fighter, Noor's, Pim's, the cruiser for Arjun), or null       m1storyBeats()   puts the beat 'hail' in the quick loop's list (?lab=1&quick=1&beat=hail jumps straight to it)
 const m1storyWing = C => C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked).sort((a, b) => (parseInt(String(a.id).split('-').pop(), 10) || 0) - (parseInt(String(b.id).split('-').pop(), 10) || 0));
@@ -67,6 +68,16 @@ function m1storyShotView(C) { // the view the shot wants now: where, how near (t
   const k = Math.min(1, Math.max(0, (C.t - M.shotAt) / 1000 / sh.t)), e = k * k * (3 - 2 * k); let z = sh.z[0] + (sh.z[1] - sh.z[0]) * e;
   if (sh.at === 'two' && p.d > 0) z = Math.min(z, H.fit * (typeof W === 'number' ? W : 1280) / p.d);
   return { on: true, x: p.x, y: p.y, z: Math.max(0.2, z), pan: sh.pan };
+}
+function m1storyJump(C, line, shot) { // the scene's pause keys (src/m1scene.js: Space, the arrows, R) put it on a line while the world is held: that line's shot starts over now (the camera glides to it), and its order is given (the escorts closing up)
+  const M = C && C.m1; if (!M || M.hail !== 'scene') return false;
+  if (shot && M1STORY.hail.shots[shot]) { M.shot = shot; M.shotAt = C.t; }
+  M.nowSeen = line || null; if (line && line.do === 'close') m1storyClose(C);
+  const v = m1storyShotView(C); if (v) C.m1cam = v; return true;
+}
+function m1storyShotInfo(C) { // what the pause's label says of the shot that is up: its name, what it looks at, the zoom it runs from and to, over how long, and where the zoom is now
+  const M = C && C.m1, sh = M && M1STORY.hail.shots[M.shot]; if (!sh) return null;
+  const v = m1storyShotView(C); return { name: M.shot, at: sh.at, z0: sh.z[0], z1: sh.z[1], t: sh.t, pan: sh.pan, z: v ? v.z : sh.z[0] };
 }
 function m1storyMerc(C, slot) { // where the mercenary of this slot is now: the leader (slot 0) on an arc round the transport that sweeps across her bow, the rest in a wedge behind him, all facing her
   const M = C.m1, H = M1STORY.hail, f = C.by['freighter-t1']; if (!f) return null;
