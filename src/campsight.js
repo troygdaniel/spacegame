@@ -21,7 +21,7 @@ const campSightAlways = u => (CAMP.sensor.always || []).indexOf(u.kind) >= 0;
 function campSeen(C, u) {
   if (!C || !C.carrier || !u) return false;
   if (u.team !== 'alien') return true;
-  if (campSightAlways(u)) return true;
+  if (campSightAlways(u) || u.farContact) return true; // (a far contact of the new story is always on the radar: src/m1story.js)
   const K = CAMP.sensor, c = C.carrier;
   if (Math.hypot(u.x - c.x, u.y - c.y) <= K.range) return true;
   return campSensors(C).some(s => Math.hypot(u.x - s.x, u.y - s.y) <= s.r);

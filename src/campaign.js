@@ -1405,6 +1405,7 @@ function campStep(C, sec) {
   while (sec > 1e-9 && !C.result) { const d = Math.min(sec, CAMP.step); campTick(C, d); sec -= d; }
 }
 function campTick(C, dt) {
+  if (C.m1 && typeof m1storyStep === 'function') m1storyStep(C, dt); // the new story's hail (src/m1story.js, play lane only: C.m1 is set only when the overlay is on)
   if (C.lab && typeof campLabTick === 'function') campLabTick(C); // the Flight Lab keeps the cruiser whole and takes a fighter again (src/camplab.js)
   C.t += dt * 1000; C.dt = dt; C.laserNow.length = 0;
   if (typeof campFShieldStep === 'function') campFShieldStep(C, dt);
@@ -1682,6 +1683,7 @@ const campDriftKeep = dt => Math.pow(1 - Math.max(0, Math.min(0.95, +CAMP.drift.
 const campDriftTop = () => Math.max(0.1, +CAMP.drift.top || 1); // the times every top speed is held to (CAMP.drift.top)
 const campDrift = 0.3; // a shot keeps this share of its shooter's own speed (campLead reads it too)
 function campBullet(C, from, rot, speed, dmg, lifeMs, team, ahead, extra) {
+  if (C.ceasefire) return { dead: true, quiet: true, x: from.x, y: from.y, vx: 0, vy: 0, dmg: 0, life: 0, team, from: from.id, rot }; // fire is held on all sides (the new story's hail, src/m1story.js): no shot is made by anyone
   if (C.gates && C.gates.length && campQuiet(C, from)) return { dead: true, quiet: true, x: from.x, y: from.y, vx: 0, vy: 0, dmg: 0, life: 0, team, from: from.id, rot }; // inside a gate's ring nothing fires (src/campgate.js): the shot is not made
   const b = Object.assign({ x: from.x + Math.cos(rot) * (ahead || 0), y: from.y + Math.sin(rot) * (ahead || 0), vx: Math.cos(rot) * speed + (from.vx || 0) * campDrift, vy: Math.sin(rot) * speed + (from.vy || 0) * campDrift, dmg, life: lifeMs, team, from: from.id, rot }, extra || {});
   C.bullets.push(b); return b;
