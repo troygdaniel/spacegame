@@ -39,4 +39,9 @@ check('once she has left, the cruiser flies itself to a station astern of her an
 check('a steering key takes the wheel (the trip is gone) and it does not fight the stick: it takes the cruiser back only after eight seconds of quiet', ks.off === false && ks.back >= 8 && ks.back <= 12, JSON.stringify([ks.off, ks.back]));
 
 if (failed) { console.log(`\n${failed} check(s) FAILED`); process.exit(1); }
+g.run('CAMP.flags.m1story = false');
+const off8 = J('(() => { const C = campNew(1, [], { seed: 1 }); return [C.ships.filter(u => u.kind === "bodyguard").length, C.ships.filter(u => u.kind === "guardfighter").length, look3dOwn({ kind: "bodyguard", team: "neutral" }), look3dDKind("bodyguard")]; })()');
+g.run('CAMP.flags.m1story = true');
+const on8 = J('(() => { const C = campNew(1, [], { seed: 1 }); return [C.ships.filter(u => u.kind === "bodyguard").length, C.ships.filter(u => u.kind === "guardfighter").length, look3dOwn({ kind: "bodyguard", team: "neutral" })]; })()');
+check('both escorts are the one bodyguard kind, in the fighter\'s 3D look when the story is on (note 8): no swept-wing kind any more', off8.join() === '0,0,false,fighter' && on8.join() === '2,0,true', JSON.stringify([off8, on8]));
 console.log('\nall checks passed');

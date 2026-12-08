@@ -148,7 +148,7 @@ function look3dSync(scene, u, sp, F) {
     }
     return;
   }
-  const C = scene.camp, S = scene._l3, kind = u.kind, key = 'l3d-' + u.id, z = look3dSize(kind), cv = look3dCanvas(scene, key, z), st = S.st[u.id];
+  const C = scene.camp, S = scene._l3, kind = u.kind, dk = look3dDKind(kind), key = 'l3d-' + u.id, z = look3dSize(dk), cv = look3dCanvas(scene, key, z), st = S.st[u.id];
   if (!cv) return;
   const now = scene.time && scene.time.now !== undefined ? scene.time.now : (typeof performance !== 'undefined' ? performance.now() : 0);
   if (st.at !== now) { // one step a frame, however many times the scene asks
@@ -162,18 +162,20 @@ function look3dSync(scene, u, sp, F) {
     alt = look3dAlt({ age: st.born === null ? null : C.t - st.born, dist: c ? Math.hypot(u.x - c.x, u.y - c.y) : null, dock: CAMP.bay.dockAt, recall });
     if (bp && bp.alt && bp.alt[u.id] !== undefined) alt = bp.alt[u.id];
     o.sh = look3dShadow(u.rot, alt, z.L, false); st.last = { x: u.x, y: u.y, rot: u.rot, kind: 'fighter' }; // (where it was last seen: the sim drops a docked ship before the scene hears of it)
+  } else if (kind !== 'carrier') { // (the story's escort: in flight, the fighter's picture, nothing parked on it)
+    o.sh = look3dShadow(u.rot, alt, z.L, false);
   } else {
     const n = Math.max(0, Math.min(3, (C.bay ? C.bay.fighters | 0 : 0) + (C.launchQ ? C.launchQ.length : 0) + (C.repairs ? C.repairs.length : 0) - (S.ghosts ? S.ghosts.length : 0))); // (the ones still queued to leave are on their berths; a fighter still landing is not yet on its)
     o.parked = n ? new Array(n).fill(L3D.designs.fighter) : null; o.lit = typeof campBayLight === 'function' ? campBayLight(C, scene.bayAt || { launch: -1e9, land: -1e9 }) : null;
     o.sh = look3dShadow(u.rot, 0.2, z.L, true);
   }
   o.alt = alt;
-  look3dFrame(cv.ctx, kind, st, o); cv.tex.refresh();
-  if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); } // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
+  look3dFrame(cv.ctx, dk, st, o); cv.tex.refresh();
+  if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); if (kind === 'bodyguard' && sp.setTint) sp.setTint(0xc4cdd8); } // (the story's escort: the same picture as a pilot's, in the neutrals' grey-blue) // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
   // THE LEAST SIZE (card space-game-look3d-min-size): zoomed out his ship is drawn up so its hull is at least look3d's 40 px (a pilot) or 110 px (the cruiser) long; the Campaign's own least-size rule is overridden for his ships only (the picture only: the hit circles, the sim and the turrets' places are the sim's)
-  const cam = scene.cameras && scene.cameras.main, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, k = look3dLeastK(kind, zoom), kc = kind === 'carrier' ? k : look3dLeastK('carrier', zoom); sp._k = k;
+  const cam = scene.cameras && scene.cameras.main, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, k = look3dLeastK(dk, zoom), kc = kind === 'carrier' ? k : look3dLeastK('carrier', zoom); sp._k = k;
   const bk = look3dBerthK(kc, k), up = kind === 'fighter' ? bk + (1 - bk) * alt : 1; // a fighter on the deck is drawn at the berth's size (the mock's parked fighters: 0.085 of the cruiser, drawn up with her) and grows to its own as it climbs; a landing one shrinks back. Only the picture
-  sp._ls = look3dLiveK(kind) / (L3D.bake[kind] || 3); // the hull is the table's length (CAMP.size), the picture baked at the 2 Dec one
+  sp._ls = look3dLiveK(kind) / (L3D.bake[dk] || 3); // the hull is the table's length (CAMP.size), the picture baked at the 2 Dec one
   sp.setScale(sp._ls * k * up);
   if (kind === 'fighter' && st.born !== null && C.carrier && kc > 1) { // a pilot leaving: the cruiser is drawn up, so her third berth is farther from her middle than the sim's mouth; he starts on the drawn berth and comes onto his true place as he climbs
     const age = look3dClamp((C.t - st.born) / L3D.alt.climb, 0, 1), m = look3dMouth(), cs = Math.cos(C.carrier.rot), sn = Math.sin(C.carrier.rot), f = (kc - 1) * (1 - age * age * (3 - 2 * age));
