@@ -30,9 +30,11 @@ function m1briefPlan(plan, level, i) {
   if (typeof m1scenePrep === 'function') m1scenePrep(M1BRIEF.lines); // (the recordings are fetched and decoded while the first lines are typed)
   return Object.assign({}, plan, { beats, secs: beats.reduce((a, b) => a + b.hold, 0), m1: true });
 }
+if (typeof document !== 'undefined' && typeof setTimeout === 'function') setTimeout(() => { if (typeof m1sceneIndex === 'function' && m1briefOn()) m1sceneIndex(); }, 0); // (the index of the recordings is asked for as the page loads, so it is there when the briefing opens, seconds later)
 function m1briefStop(s) { const w = s && s.wbm; if (w && w.m1voice) { try { w.m1voice.stop(); } catch (e) { /* gone */ } w.m1voice = null; } }
 function m1briefBeat(s, w, beat) { // a beat has begun: its voice (plain, no radio: they are in the room), the one before stopped
   m1briefStop(s); if (!w || !beat || !w.plan || !w.plan.m1) return;
+  if (typeof m1scenePrep === 'function') m1scenePrep(M1BRIEF.lines); // (asked again at every beat: the index may have come after the plan was made; each recording is fetched and decoded once)
   const A = typeof window !== 'undefined' ? window.M1AUDIO : null, file = A ? A[beat.who + '|' + beat.text] : null, b = file && typeof M1SCENE === 'object' ? M1SCENE.bufs[file] : null;
   if (!b || typeof AC === 'undefined' || !AC || AC.state !== 'running' || typeof radiofxPlay !== 'function') return; // (not decoded yet, or no sound yet: this line is only read)
   try { const fx = radiofxPlay(AC, (typeof AUD === 'object' && AUD.master) || AC.destination, b, String(beat.who).toLowerCase(), 0); w.m1voice = { stop: () => fx.stop() }; } catch (e) { w.m1voice = null; }
