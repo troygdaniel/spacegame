@@ -16,27 +16,31 @@ const TITLECRUISER = {
   W: 1280, H: 720,
   wide: { s: 480, x: 640, y: 494, at: [0, 0] },          // the title's wide shot: her length in px (the bigger size), and where her middle (at, in her units) is on the 1280 by 720 frame: low, under the title and the cards, bow to the right
   drift: { x: 12, y: 5, period: 46000 },                 // a slow sway behind the panels (px, ms for a round); it settles as the dolly begins
-  near: 10000,                                            // her length in px at the end of the dolly: the ready room (0.15 of her) is then wider than the frame
+  screen: { x: 0.02, y: 0, w: 0.424 },                    // the CENTRE SCREEN of the ready room, the briefing table's lit glass, in the room's own units (its width is 1): its middle and its width (16 by 9); the dolly ends with it filling the whole frame
   room: { x0: -0.45, x1: -0.30, y0: -0.07, y1: 0.07 },   // the ready room: under the bridge block aft of the deck (the berths and their fighters are forward of it), under the roof the dolly opens
-  roof: { from: 0.3, to: 0.78 },                         // the roof over the room goes see-through between these two p
-  light: { from: 0.8, color: '#ffe2a0', hw: [70, 1000], hh: [46, 560] }, // the dolly's last fifth: the room's light grows from a lit pane to the whole frame
+  roof: { from: 0.2, to: 0.58 },                         // the roof over the room goes see-through between these two p
+  light: { from: 0.6, color: '#ffe2a0', hw: [70, 1000], hh: [46, 560] }, // the dolly's last fifth: the room's light grows from a lit pane to the whole frame
   bay: { door: 0.04, spill: 0.55, guide: { n: 9, gap: 0.07, from: -0.58, y: 0.085 } } // the stern's bay: the door's half width, how far the light spills astern, the guide lights astern (as the rear dock's)
 };
 const titleCruiserOn = () => typeof campFlag === 'function' && campFlag('cruisertitle'); // (with the walk-in off the title is the cruiser too, without the approach: there is no orbital station to hang there any more)
 const titleCruiserEase = p => { const x = Math.max(0, Math.min(1, +p || 0)); return x * x * x * (x * (x * 6 - 15) + 10); }; // (smoother than a smoothstep: the push in starts and ends with no jolt)
 function titleCruiserRoom() { return Object.assign({}, TITLECRUISER.room); }
-function titleCruiserWindow() { const R = TITLECRUISER.room; return { x: (R.x0 + R.x1) / 2, y: (R.y0 + R.y1) / 2 }; } // (the name of the side view's window: the place the camera heads for)
+function titleCruiserWindow() { const R = TITLECRUISER.room, K = TITLECRUISER.screen, rw = R.x1 - R.x0; return { x: (R.x0 + R.x1) / 2 + K.x * rw, y: (R.y0 + R.y1) / 2 + K.y * rw }; } // (the place the camera heads for: the middle of the centre screen)
+function titleCruiserScreen() { const R = TITLECRUISER.room, K = TITLECRUISER.screen, rw = R.x1 - R.x0, w = K.w * rw, m = titleCruiserWindow(); return { x: m.x, y: m.y, w, h: w * 9 / 16 }; } // the centre screen in her units: the middle and the size
+function titleCruiserNear() { return TITLECRUISER.W / titleCruiserScreen().w; } // her length in px at the end of the dolly: the screen is then the whole 1280 wide frame
 function titleCruiserRoof(p) { const K = TITLECRUISER.roof; return titleCruiserEase(((+p || 0) - K.from) / (K.to - K.from)); }
 
 // the camera at p: the room goes on a straight line from where it is in the wide shot to the middle of the frame while her size grows evenly (the log of it), so the dolly is one even push in on that room
 function titleCruiserCam(p, now, box) {
   const K = TITLECRUISER, e = titleCruiserEase(p), t = (+now || 0) / K.drift.period * 2 * Math.PI, calm = 1 - e, w = titleCruiserWindow();
-  const s = Math.exp(Math.log(K.wide.s) + (Math.log(K.near) - Math.log(K.wide.s)) * e);
+  const s = Math.exp(Math.log(K.wide.s) + (Math.log(titleCruiserNear()) - Math.log(K.wide.s)) * e);
   const sx0 = K.wide.x + Math.sin(t) * K.drift.x * calm + (w.x - K.wide.at[0]) * K.wide.s, sy0 = K.wide.y + Math.sin(t * 0.7 + 1) * K.drift.y * calm + (w.y - K.wide.at[1]) * K.wide.s; // the room on the screen in the wide shot (the drift moves her all together)
   const wx = sx0 + (K.W / 2 - sx0) * e, wy = sy0 + (K.H / 2 - sy0) * e;
   const k = Math.max(0, Math.min(1, ((+p || 0) - K.light.from) / (1 - K.light.from))), l = k * k;
   return { s, tx: wx - w.x * s, ty: wy - w.y * s, wx, wy, light: k, hw: K.light.hw[0] + (Math.max(K.light.hw[1], box ? box.w : 0) - K.light.hw[0]) * l, hh: K.light.hh[0] + (Math.max(K.light.hh[1], box ? box.h : 0) - K.light.hh[0]) * l, e, roof: titleCruiserRoof(p) };
 }
+// where the centre screen is on the frame at this camera (the object titleCruiserCam gave): { x, y, w, h } in the 1280 by 720 frame's own numbers; at p = 1 it is { 0, 0, 1280, 720 }
+function titleCruiserScreenRect(c) { const S = titleCruiserScreen(), w = S.w * c.s, h = S.h * c.s; return { x: c.wx - w / 2, y: c.wy - h / 2, w, h }; }
 // the room the picture has: the game's size now (the window's shape when the title has taken it, src/fillwindow.js) and where the 1280 by 720 frame starts in it: { w, h, ox, oy }; never less than the frame
 function titleCruiserBox() {
   const K = TITLECRUISER, f = typeof fillW === 'function' && typeof fillH === 'function' && typeof fillOx === 'function' && typeof fillOy === 'function' ? { w: fillW(), h: fillH(), ox: fillOx(), oy: fillOy() } : { w: K.W, h: K.H, ox: 0, oy: 0 };
@@ -284,8 +288,7 @@ function titleCruiserDraw(ctx, p, now, box) { // in the frame's own numbers (the
   if (c.light > 0) { // the room's light: a warm bloom from the table that grows to wash the whole frame (no pane, no box: the picture goes warm and the ready room's door takes over)
     ctx.save();
     const g = ctx.createRadialGradient(c.wx, c.wy, 0, c.wx, c.wy, Math.max(c.hw, c.hh) * 1.15); g.addColorStop(0, K.light.color); g.addColorStop(1, 'rgba(255,226,160,0)');
-    ctx.globalAlpha = Math.min(1, c.light * 1.2); ctx.fillStyle = g; ctx.fillRect(-B.ox, -B.oy, B.w, B.h);
-    ctx.globalAlpha = Math.pow(c.light, 4); ctx.fillStyle = K.light.color; ctx.fillRect(-B.ox, -B.oy, B.w, B.h);
+    ctx.globalAlpha = 0.32 * Math.sin(Math.PI * Math.min(1, c.light)); ctx.fillStyle = g; ctx.fillRect(-B.ox, -B.oy, B.w, B.h);
     ctx.restore();
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
