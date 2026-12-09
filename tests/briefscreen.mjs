@@ -2,7 +2,7 @@
 // Card space-game-title-briefing-one-shot (src/briefscreen.js the rules, src/briefscreendraw.js the painter; Troy, 8 Dec 2026: "the center screen being the briefing screen", one smooth move from the title).
 //   A. the layout: a tile for each mission, all on the 1280 by 720 picture, none over another, the next mission carries the cursor's place, the rest of the future does not
 //   B. the place: the picture goes into any rectangle (the whole frame is the identity), never stretched, and a point of the frame goes back to a point of the picture
-//   C. keys and clicks: nothing lit at first; the first arrow, Enter or click only lights; Enter or a second click on the lit one opens it; a later mission says what to fly first; Esc goes back; a mission done is a replay
+//   C. keys and clicks: nothing lit at first; the first ARROW only lights; Enter opens the lit mission (or the next one when nothing is lit); a click on a mission opens its briefing at once; a later mission says what to fly first; Esc goes back; a mission done is a replay
 //   D. the painter on a stand-in scene: the list draws with graphics calls and text only, a pick turns it into the briefing INSIDE the same container, the briefing ends once with the pick, the room takes the screen away whole
 //   E. files: the pure half has no Phaser or page, the painter no shader or texture, the page has the two scripts after the walk briefing's, no new words
 // Run: node tests/briefscreen.mjs   (exit code 1 on a failed check)
@@ -40,9 +40,7 @@ g.run(`window.__s = bscrNew(campProgressNew());`);
 let r = key('Escape');
 check('Esc goes back (the caller leaves the screen)', r.r.back === true && r.r.used === true && r.mode === 'list');
 r = key('Enter');
-check('the first Enter only lights the mission the cursor is on (nothing opens)', r.lit === true && r.r.opened === false && r.mode === 'list' && r.pick === null);
-r = key('Enter');
-check('the second Enter opens the briefing of the next mission: pick is 1.1, not a replay', r.r.opened === true && r.mode === 'brief' && r.pick && r.pick.level === 1 && r.pick.mission === 0 && r.pick.replay === false && r.pick.via === 'hub');
+check('Enter with nothing lit opens the briefing of the next mission at once: pick is 1.1, not a replay', r.r.opened === true && r.lit === true && r.mode === 'brief' && r.pick && r.pick.level === 1 && r.pick.mission === 0 && r.pick.replay === false && r.pick.via === 'hub');
 r = key('Enter');
 check('a key on a screen that has gone to the briefing does nothing here', r.r.used === false && r.mode === 'brief');
 g.run(`window.__s = bscrNew(campProgressNew());`);
@@ -61,12 +59,11 @@ g.run(`window.__s = bscrNew(__P); window.__T = bscrLayout(__P).tiles;`);
 const click = (t, how) => J(`(() => { const s = window.__s, tl = __T[${t}], r = bscrClick(s, tl.x + tl.w / 2, tl.y + tl.h / 2); return { r, mode: s.mode, lit: s.H.lit, cur: s.H.cur, pick: bscrPick(s), say: s.say }; })()`);
 r = click(2);
 check('a click on a later mission opens nothing and says what to fly first', r.r.opened === false && r.mode === 'list' && r.lit === false && r.say && r.say.key === 'camp.hub.locked');
-r = click(0);
-check('the first click on a mission lights it (nothing else)', r.lit === true && r.cur === 0 && r.r.opened === false && r.mode === 'list');
-r = click(1);
-check('a click on another one moves the light', r.cur === 1 && r.r.opened === false);
-r = click(1);
-check('a second click on the lit one opens it', r.r.opened === true && r.mode === 'brief' && r.pick && r.pick.mission === 1 && r.pick.replay === false);
+g.run(`window.__s = bscrNew(__P);`); r = click(0);
+check('one click on a mission already flown opens its briefing at once, as a replay', r.r.opened === true && r.mode === 'brief' && r.lit === true && r.cur === 0 && r.pick && r.pick.mission === 0 && r.pick.replay === true, JSON.stringify(r));
+g.run(`window.__s = bscrNew(__P);`); r = click(1);
+check('one click on the next mission opens its briefing (not a replay)', r.r.opened === true && r.mode === 'brief' && r.pick && r.pick.mission === 1 && r.pick.replay === false, JSON.stringify(r));
+check('a click on the screen once it is the briefing does nothing here', click(0).r.used === false);
 check('a click in empty space does nothing', J(`(() => { const s = bscrNew(__P); const r = bscrClick(s, 5, 700); return r.used; })()`) === false);
 
 const looks = (setup, hover) => J(`(() => { ${setup}; const L = bscrLayout(__P).tiles; return L.map(t => bscrTileLook(__s, t, ${JSON.stringify(hover || '')}.length ? ${JSON.stringify(hover || '')} : '')); })()`);
@@ -96,8 +93,7 @@ check('120 frames of the list draw with graphics calls and text only, no error',
 const tx = J('__box.kids.map(k => k._t).filter(t => typeof t === "string")');
 check('it shows the board\'s heading, every tile\'s id and no raw key or brace', tx.some(t => /MISSION BOARD/i.test(t)) && tx.some(t => t === '1.1') && tx.every(t => !/[{}]|scr\.|camp\./.test(t)), tx.join(' | '));
 check('the pointer moving over a mission sets the hover, off it clears it, and nothing is lit by it', g.run(`(() => { const t = bscrLayout(__PD).tiles[0]; bscrPlaceAt(__bs, { x: 0, y: 0, w: 1280, h: 720 }, 1); return bscrPointerMove(__bs, t.x + 10, t.y + 10); })()`) === true && J('__bs.hover') === '1.1' && J('__bs.st.H.lit') === false && g.run('bscrPointerMove(__bs, 1300, 100)') === false && J('__bs.hover') === '');
-check('a press on the lit-less tile lights it, and a press off the picture does nothing', g.run(`bscrPointer(__bs, 1300, 100)`) === false && g.run(`(() => { const t = bscrLayout(__PD).tiles[0]; return bscrPointer(__bs, t.x + 10, t.y + 10); })()`) === true && J('__bs.st.H.lit') === true);
-check('Enter opens the briefing: the same container takes its objects, the list is hidden, the mode is brief', g.run(`bscrKeyDown(__bs, 'Enter')`) === true && g.run('bscrMode(__bs)') === 'brief' && J('__box.kids.length') > 40 && J('__scene.wbm !== null') === true);
+check('a press off the picture does nothing, and a press on a tile opens the briefing at once: the same container takes its objects, the list is hidden, the mode is brief', g.run(`bscrPointer(__bs, 1300, 100)`) === false && g.run('bscrMode(__bs)') === 'list' && g.run(`(() => { const t = bscrLayout(__PD).tiles[0]; return bscrPointer(__bs, t.x + 10, t.y + 10); })()`) === true && g.run('bscrMode(__bs)') === 'brief' && J('__box.kids.length') > 40 && J('__scene.wbm !== null') === true);
 g.run(`for (let k = 0; k < 400; k++) bscrUpdate(__bs, 2000 + k * 16, 16);`);
 check('the briefing plays on the screen (the beats advance) and the screen has not ended by itself', J('__scene.wbm.st.i') >= 1 && J('__done.length') === 0 && g.errors.length === 0, g.errors.join(' | '));
 check('every key goes to the briefing while it is up; Esc ends it once with the pick and how: skip', g.run(`bscrKeyDown(__bs, 'ArrowLeft')`) === true && g.run(`bscrKeyDown(__bs, 'Escape')`) === true && J('__done').length === 1 && J('__done[0]').join() === '0,skip' && g.run('bscrMode(__bs)') === 'done' && J('__scene.wbm') === null);
@@ -105,7 +101,7 @@ check('after it the screen takes no key and ends only once', g.run(`bscrKeyDown(
 g.run(`bscrUnmount(__bs);`);
 check('the room takes the whole screen away: the container and every object in it', J('__box.gone') === true && J('__live') === 0, J('__live'));
 // a mission with no moving briefing goes straight on ('none'), the list is left behind
-g.run(`window.__done = []; window.__P2 = campProgressNew(); __P2.mission = 1; __P2.results = { '1.1': { score: 100, bonuses: [], t: 100, hull: 600, lost: 0, tries: 1 } }; window.__bs2 = bscrMount(__scene, { P: __P2, onDone: (pick, how) => __done.push([pick && pick.mission, how]) }); bscrKeyDown(__bs2, 'Enter'); bscrKeyDown(__bs2, 'Enter');`);
+g.run(`window.__done = []; window.__P2 = campProgressNew(); __P2.mission = 1; __P2.results = { '1.1': { score: 100, bonuses: [], t: 100, hull: 600, lost: 0, tries: 1 } }; window.__bs2 = bscrMount(__scene, { P: __P2, onDone: (pick, how) => __done.push([pick && pick.mission, how]) }); bscrKeyDown(__bs2, 'Enter');`);
 check('a mission with no moving briefing (1.2 here) ends at once as none with its pick, the walk goes on to the launch', J('__done').length === 1 && J('__done[0]').join() === '1,none' && g.run('bscrMode(__bs2)') === 'done', J('__done').join('|'));
 g.run(`bscrUnmount(__bs2);`);
 
