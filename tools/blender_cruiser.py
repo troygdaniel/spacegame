@@ -72,6 +72,8 @@ for qi, q in enumerate(data['quads']):
                 for k in range(4): face(g, [base[k], base[(k + 1) % 4], top[(k + 1) % 4], top[k]], tone * 0.7)
         continue
     g = grp(col, 0, 0)
+    if q.get('np'):                                   # a sculpted block: plain faces (the bevel in the shader rounds its edges), no panel grid
+        face(g, [conv(v) for v in p], 0.95 + 0.1 * hsh(qi, 3)); continue
     for base, top, tone in panels(p, qi):
         if top is None: face(g, base, tone); continue
         face(g, top, tone)
@@ -88,15 +90,15 @@ for key, G in groups.items():
     for n in list(nt.nodes): nt.nodes.remove(n)
     outn = nt.nodes.new('ShaderNodeOutputMaterial')
     if lit == 2:   # an engine's plume: blue, strongest at the nozzle and fading to nothing astern (by the object's x)
-        em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (0.12, 0.4, 1.0, 1); em.inputs['Strength'].default_value = 1.5
+        em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (0.12, 0.4, 1.0, 1); em.inputs['Strength'].default_value = 0.9
         tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
         tcx = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); mr = nt.nodes.new('ShaderNodeMapRange')
-        mr.inputs['From Min'].default_value = -60.0; mr.inputs['From Max'].default_value = -69.0; mr.inputs['To Min'].default_value = 0.85; mr.inputs['To Max'].default_value = 0.0; mr.clamp = True
+        mr.inputs['From Min'].default_value = -60.0; mr.inputs['From Max'].default_value = -70.0; mr.inputs['To Min'].default_value = 0.55; mr.inputs['To Max'].default_value = 0.0; mr.clamp = True
         nt.links.new(tcx.outputs['Object'], sp.inputs[0]); nt.links.new(sp.outputs['X'], mr.inputs['Value']); nt.links.new(mr.outputs[0], mx.inputs['Fac'])
         nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], outn.inputs[0])
     elif lit:
         em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (col[0], col[1], col[2], 1)
-        em.inputs['Strength'].default_value = 22.0 if col[2] > col[0] + 0.25 else 5.0   # engine cores blue and strong; windows warm
+        em.inputs['Strength'].default_value = 16.0 if col[2] > col[0] + 0.25 else 4.0   # engine cores blue and strong; windows warm
         nt.links.new(em.outputs[0], outn.inputs[0])
     else:
         bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
@@ -115,10 +117,10 @@ for key, G in groups.items():
         m3 = nt.nodes.new('ShaderNodeMix'); m3.data_type = 'RGBA'; m3.blend_type = 'MULTIPLY'; m3.inputs['Factor'].default_value = 1.0
         gc = nt.nodes.new('ShaderNodeCombineColor'); [nt.links.new(gr.outputs[0], gc.inputs[i]) for i in range(3)]
         nt.links.new(m2.outputs['Result'], m3.inputs['A']); nt.links.new(gc.outputs[0], m3.inputs['B']); nt.links.new(m3.outputs['Result'], bs.inputs['Base Color'])
-        rg = nt.nodes.new('ShaderNodeMapRange'); rg.inputs['From Min'].default_value = 0.4; rg.inputs['From Max'].default_value = 0.7; rg.inputs['To Min'].default_value = 0.28; rg.inputs['To Max'].default_value = 0.62
+        rg = nt.nodes.new('ShaderNodeMapRange'); rg.inputs['From Min'].default_value = 0.4; rg.inputs['From Max'].default_value = 0.7; rg.inputs['To Min'].default_value = 0.42; rg.inputs['To Max'].default_value = 0.78
         nt.links.new(no.outputs['Fac'], rg.inputs['Value']); nt.links.new(rg.outputs[0], bs.inputs['Roughness'])
         bv = nt.nodes.new('ShaderNodeBevel'); bv.inputs['Radius'].default_value = 0.07; bv.samples = 6; nt.links.new(bv.outputs[0], bs.inputs['Normal'])   # every edge catches the light
-        bs.inputs['Metallic'].default_value = 0.5; nt.links.new(bs.outputs[0], outn.inputs[0])
+        bs.inputs['Metallic'].default_value = 0.38; nt.links.new(bs.outputs[0], outn.inputs[0])
     me.materials.append(mat)
 
 ctr = Vector([(bbmin[k] + bbmax[k]) / 2 for k in range(3)]); rad = (Vector(bbmax) - Vector(bbmin)).length / 2

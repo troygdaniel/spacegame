@@ -29,7 +29,7 @@ function cr3Block(out, x0, x1, w0, w1, ya0, yb0, ya1, yb1, c, o) {
   const f = [[c000, c010, c011, c001], [c100, c101, c111, c110], [c000, c001, c101, c100], [c010, c110, c111, c011], [c000, c100, c110, c010], [c001, c011, c111, c101]]; // -x, +x, -y, +y, -z, +z
   const mid = [(x0 + x1) / 2, (ya0 + yb0 + ya1 + yb1) / 4, z];
   f.forEach((q, i) => { if (o.skip && o.skip.indexOf(i) >= 0) return; const n = cr3Normal(q), cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4 - mid[0], cy = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4 - mid[1], cz = (q[0][2] + q[1][2] + q[2][2] + q[3][2]) / 4 - mid[2];
-    const qq = n[0] * cx + n[1] * cy + n[2] * cz < 0 ? [q[0], q[3], q[2], q[1]] : q; out.quads.push({ p: qq, c, e: o.e || 0, pn: o.pn || 3.2, id, top: i === 3 }); });
+    const qq = n[0] * cx + n[1] * cy + n[2] * cz < 0 ? [q[0], q[3], q[2], q[1]] : q; out.quads.push({ p: qq, c, e: o.e || 0, pn: o.pn || 3.2, id, top: i === 3, np: o.np ? 1 : 0 }); });
 }
 const cr3Box = (out, cx, cy, cz, sx, sy, sz, c, o) => cr3Block(out, cx - sx / 2, cx + sx / 2, sz / 2, sz / 2, cy - sy / 2, cy + sy / 2, cy - sy / 2, cy + sy / 2, c, Object.assign({}, o, { z: cz }));
 function cr3Normal(q) { const a = q[0], b = q[1], c = q[2], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1; return [nx / l, ny / l, nz / l]; }
@@ -54,9 +54,21 @@ function cr3Loft(out, secs, c, o) { o = o || {}; const id = out.n++;
 // the spear's hull: a wide waist aft of the middle, a long taper to the spear; the profile is a chamfered ring (keel, belly, flank, shoulder, crown)
 const cr3SpW = x => { const K = [[-50, 11.5], [-42, 14.5], [-24, 17.5], [-4, 16], [14, 11.5], [30, 6.8], [40, 3.8], [47, 2.0], [53, 0.7]]; for (let i = 1; i < K.length; i++) if (x <= K[i][0]) { const t = (x - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); return K[i - 1][1] + (K[i][1] - K[i - 1][1]) * t; } return 0.7; };
 const cr3SpH = x => 3.3 - Math.max(0, x - 6) * 0.045 - Math.max(0, -x - 36) * 0.06;     // the crown's height above y 0
+const cr3SpDeck = (x, z) => { const w = cr3SpW(x), h = cr3SpH(x) * 1.07, az = Math.abs(z); return x >= -34 && x < 30 && az < w * 0.34 * 0.97 ? h + 1.5 : x >= -46 && x < 40 && az < w * 0.58 * 0.93 ? h + 0.4 : cr3SpTop(x, z) + 0.05; };   // the height of the deck where the armour terraces are
 const cr3SpTop = (x, z) => cr3SpH(x) * (1.06 - 0.5 * Math.pow(Math.min(1, Math.abs(z) / cr3SpW(x)), 2.2));
 function cr3SpProfile(x) { const w = cr3SpW(x), h = cr3SpH(x), d = 4.2 + w * 0.05, R = [[0, -d], [0.45, -d * 0.93], [0.82, -d * 0.55], [0.99, -0.4], [1, 0.5], [0.94, h * 0.5], [0.8, h * 0.85], [0.55, h * 0.98], [0.28, h * 1.05], [0, h * 1.07]], r = [];
   R.forEach(q => r.push([q[0] * w, q[1]])); for (let i = R.length - 2; i >= 1; i--) r.push([-R[i][0] * w, R[i][1]]); return r; }
+// rows of fitted parts on a deck, evenly spaced and all alike (not rubble): vent slats, boxes, lit cells, parallel pipes; surf(x, z) is the deck's height; skip(x, z) says where there is something else
+function cr3Row(out, P, H, kind, x0, x1, z, surf, skip, seed) {
+  const put = (x, zz, fn) => { if (skip(x, zz)) return; fn(x, zz, surf(x, zz)); };
+  if (kind === 'pipe') { for (const dz of [-0.28, 0.28]) { for (let x = x0; x < x1; x += 4) { if (skip(x + 2, z)) continue; cr3Box(out, x + 2, surf(x + 2, z + dz) + 0.32, z + dz, 4.02, 0.26, 0.26, P.barrel, { np: 1 }); } } for (let x = x0; x < x1; x += 4) put(x + 4, z, (xx, zz, y) => cr3Box(out, xx, y + 0.22, zz, 0.3, 0.36, 1.0, P.plate2, { np: 1 })); return; }
+  const step = { vent: 0.95, box: 2.5, cell: 2.1, gun: 6.5 }[kind] || 2;
+  for (let x = x0, i = 0; x < x1; x += step, i++) put(x, z, (xx, zz, y) => {
+    if (kind === 'vent') cr3Box(out, xx, y + 0.14, zz, 0.42, 0.24, 1.7, P.dark, { np: 1 });
+    else if (kind === 'box') { cr3Box(out, xx, y + 0.3, zz, 1.5, 0.6 + H(seed, 2) * 0.5, 1.5, cr3Mix(P.trim, P.plate, 0.5 + H(i, seed) * 0.3), { np: 1 }); }
+    else if (kind === 'cell') { cr3Box(out, xx, y + 0.1, zz, 1.5, 0.2, 1.5, P.dark, { np: 1 }); cr3Box(out, xx, y + 0.22, zz, 1.1, 0.06, 1.1, P.plate2, { np: 1 }); if (i % 5 === 2) cr3Box(out, xx + 0.55, y + 0.26, zz + 0.55, 0.2, 0.08, 0.2, P.strip, { e: 1 }); }
+    else if (kind === 'gun') cr3Gun(out, P, xx, y + 0.1, zz, 0.7, 2); });
+}
 // DESIGN 1, 'spear': the long blue-steel dreadnought: one sculpted hull, raised armour plates, side sponsons with batteries, a tapered bridge tower, a spear nose
 function cr3Spear(out, P, H) {
   const xs = []; for (let x = -50; x < 40; x += 4.5) xs.push(x); [40, 44, 48, 51, 54].forEach(v => xs.push(v));
@@ -77,14 +89,15 @@ function cr3Spear(out, P, H) {
       cr3Gun(out, P, a + 3.1, 1.4 + H(i + si * 9, 3) * 0.5 - 0.05, zc, 1.15, 2); }
     cr3Block(out, 17.7, 22, 3.4, 2.4, -1.8, 1.4, -1.8, 1.4, P.hull, { z: sg * (cr3SpW(20) + 1.6), pn: 2.4, tk: 0.8 });
     for (let x = -22; x < 17; x += 1.3) { const zc = sg * (cr3SpW(x) + 1.6 + 3.6 * 0.99); if (H(x, 61 + si) < 0.25) continue; cr3Box(out, x, 0.2, zc, 0.55, 0.28, 0.1, P.window, { e: 1 }); if (H(x, 63 + si) < 0.5) cr3Box(out, x, 0.8, zc - sg * 0.12, 0.55, 0.28, 0.1, P.window, { e: 1 }); } });
-  // the tower: a tapered stack (wider at the base), a bridge that widens again under a glass band, a roof, a dish and two masts
-  { const T = cr3SpTop(-20, 0) + 1.0;
-    cr3Block(out, -30, -12, 7.4, 6.4, T, T + 4.6, T, T + 4.6, P.tower, { pn: 2.6, tk: 0.78 }); cr3Block(out, -28, -14, 5.0, 4.4, T + 4.6, T + 8.2, T + 4.6, T + 8.2, P.hull, { pn: 2.4, tk: 0.72 }); cr3Block(out, -25, -17, 2.3, 2.0, T + 8.2, T + 12.4, T + 8.2, T + 12.4, P.tower, { pn: 2.2, tk: 0.85 });
-    cr3Block(out, -29.5, -12.5, 4.0, 3.4, T + 12.4, T + 14.6, T + 12.4, T + 14.6, P.plate, { pn: 2.2, tk: 1.45 }); cr3Block(out, -29, -13, 5.8, 5.0, T + 14.6, T + 15.6, T + 14.6, T + 15.6, P.deck, { pn: 3, tk: 0.9 });
-    cr3Box(out, -12.45, T + 13.5, 0, 0.18, 1.0, 9.6, P.bridge, { e: 1 }); [-1, 1].forEach(s => cr3Box(out, -21, T + 13.5, s * 4.35, 12.5, 1.0, 0.16, P.bridge, { e: 1 }));
-    cr3Prism(out, -24, -23, T + 16.4, 0, 2.6, 2.2, P.plate, null, 10); cr3Prism(out, -23.2, -22.8, T + 17.6, 0, 1.6, 0.4, P.trim, null, 10);
-    [-2.8, 2.8].forEach((z, i) => { cr3Box(out, -17 - i * 3, T + 20, z, 0.28, 6.4, 0.28, P.trim); cr3Box(out, -17 - i * 3, T + 21.6, z, 0.28, 0.28, 2.4, P.trim); cr3Box(out, -17 - i * 3, T + 23.3, z, 0.4, 0.4, 0.4, P.strip, { e: 1 }); });
-    [-1, 1].forEach((s, si) => { for (let x = -29; x < -13; x += 1.1) { if (H(x, 71 + si) < 0.2) continue; cr3Box(out, x, T + 2.0, s * (6.6 - 0.2 - 0.6 + 0.02), 0.6, 0.3, 0.1, P.window, { e: 1 }); if (H(x, 73 + si) < 0.55) cr3Box(out, x, T + 3.3, s * 5.55, 0.6, 0.3, 0.1, P.window, { e: 1 }); } }); }
+  // the tower: a sculpted stack (smooth faces, no tiles): a wide sloped base, a waisted neck, a bridge that flares out under a band of glass, a roof, a dish and two masts; ribs and slits on it
+  { const T = cr3SpTop(-20, 0) + 1.0, N = { np: 1 };
+    cr3Block(out, -31, -11, 7.8, 6.6, T, T + 4.2, T, T + 4.2, P.tower, Object.assign({ tk: 0.74 }, N)); cr3Block(out, -29, -13, 5.2, 4.5, T + 4.2, T + 8.0, T + 4.2, T + 8.0, P.hull, Object.assign({ tk: 0.66 }, N)); cr3Block(out, -26, -16, 2.6, 2.2, T + 8.0, T + 11.6, T + 8.0, T + 11.6, P.tower, Object.assign({ tk: 0.8 }, N));
+    cr3Block(out, -30.5, -11.5, 3.2, 2.9, T + 11.6, T + 12.8, T + 11.6, T + 12.8, P.plate2, Object.assign({ tk: 1.5 }, N)); cr3Block(out, -31, -11, 5.4, 4.4, T + 12.8, T + 15.2, T + 12.8, T + 15.2, P.plate, Object.assign({ tk: 1.0 }, N)); cr3Block(out, -31.6, -10.4, 6.0, 5.0, T + 15.2, T + 15.9, T + 15.2, T + 15.9, P.deck, Object.assign({ tk: 0.86 }, N));
+    cr3Box(out, -10.7, T + 14.0, 0, 0.16, 0.9, 9.6, P.bridge, { e: 1 }); [-1, 1].forEach(s => cr3Box(out, -21, T + 14.0, s * 5.35, 17.5, 0.9, 0.16, P.bridge, { e: 1 }));
+    for (let x = -29; x < -12; x += 3.4) [-1, 1].forEach(sg => { cr3Box(out, x, T + 2.2, sg * (7.0 - 0.5), 0.34, 3.4, 0.5, P.plate2, N); cr3Box(out, x, T + 6.0, sg * 4.4, 0.3, 3.0, 0.45, P.plate2, N); });   // vertical ribs
+    cr3Prism(out, -24, -23, T + 16.7, 0, 2.6, 2.2, P.plate, null, 12); cr3Prism(out, -23.2, -22.8, T + 17.9, 0, 1.6, 0.4, P.trim, null, 12);
+    [-2.8, 2.8].forEach((z, i) => { cr3Box(out, -17 - i * 3, T + 20.3, z, 0.28, 6.4, 0.28, P.trim, N); cr3Box(out, -17 - i * 3, T + 21.9, z, 0.28, 0.28, 2.4, P.trim, N); cr3Box(out, -17 - i * 3, T + 23.6, z, 0.4, 0.4, 0.4, P.strip, { e: 1 }); });
+    [-1, 1].forEach((s, si) => { for (let x = -29.5; x < -12.5; x += 0.95) { if (H(x, 71 + si) < 0.12) continue; cr3Box(out, x, T + 2.0, s * (7.4 * 0.86 + 0.04), 0.5, 0.26, 0.1, P.window, { e: 1 }); if (H(x, 73 + si) < 0.7) cr3Box(out, x, T + 2.7, s * (7.4 * 0.86 - 0.05), 0.5, 0.26, 0.1, P.window, { e: 1 }); if (H(x, 75 + si) < 0.55) cr3Box(out, x, T + 6.0, s * 4.7, 0.5, 0.26, 0.1, P.window, { e: 1 }); } }); }
   // the dorsal batteries: three twin-barrel turrets along the crown fore of the tower, and four smaller further forward
   [-6, 3, 12].forEach((x, i) => cr3Gun(out, P, x, cr3SpTop(x, 0) + 1.0, 0, 1.7 - i * 0.12, 3)); [19, 24, 29, 33].forEach((x, i) => { [-1, 1].forEach(s => cr3Gun(out, P, x, cr3SpTop(x, s * 1.4), s * 1.6, 0.9 - i * 0.05, 2)); });
   // hundreds of small windows down the hull's flanks, in rows and trios (the lit ones are the warm light of the ship)
@@ -92,7 +105,11 @@ function cr3Spear(out, P, H) {
     for (let r = 0; r < 3; r++) { if (H(x * 1.7, 30 + si * 5 + r) < 0.42) continue; cr3Box(out, x, 0.15 + r * 0.55, sg * (w * (0.995 - r * 0.012) + 0.05), 0.55, 0.26, 0.1, P.window, { e: 1 }); } } });
   // the yellow trim lines, the greebles and the fine detail on the plates
   for (let x = -46; x < 40; x += 4.6) if (H(x, 77) < 0.6) [-1, 1].forEach(sg => cr3Box(out, x + 2, cr3SpTop(x, cr3SpW(x) * 0.6) + 0.1, sg * cr3SpW(x) * 0.6, 2.4 + H(x, 78) * 4, 0.1, 0.4, P.accent, { pn: 4 }));
-  cr3Greebles(out, P, H, 700, 31, [-47, 44], x => cr3SpW(x) * 0.86, (x, z) => { if (cr3OnHatch(x, z) || (x > -31 && x < -11 && Math.abs(z) < 8)) return null; if (Math.abs(z) < cr3SpW(x) * 0.34 && x > -34 && x < 30) return cr3SpTop(x, z) + 1.3; return cr3SpTop(x, z) + 0.2; });
+  { const surf = (x, z) => cr3SpDeck(x, z) + 0.05, skip = (x, z) => cr3OnHatch(x, z) || (x > -33 && x < -9 && Math.abs(z) < 9) || Math.abs(z) > cr3SpW(x) * 0.84 || x > 44;
+    const R = [[1.9, 'cell', -9, 40], [3.7, 'box', -9, 36], [5.5, 'pipe', -9, 32], [7.3, 'vent', -9, 30], [9.1, 'cell', -9, 26], [10.9, 'box', -9, 22], [12.7, 'vent', -9, 16], [14.4, 'cell', -9, 12], [8.6, 'vent', -46, -33], [10.4, 'cell', -46, -33], [12.2, 'box', -46, -33], [14.0, 'vent', -46, -33]];
+    [-1, 1].forEach((sg, si) => R.forEach((r, i) => cr3Row(out, P, H, r[1], r[2], r[3], sg * r[0], surf, skip, 5 + i + si * 20)));
+    cr3Row(out, P, H, 'cell', 20, 44, 0, surf, skip, 12); cr3Row(out, P, H, 'gun', -4, 36, 0, surf, () => false, 13); }
+  cr3Greebles(out, P, H, 70, 31, [-47, 44], x => cr3SpW(x) * 0.7, (x, z) => { if (cr3OnHatch(x, z) || (x > -33 && x < -9 && Math.abs(z) < 9)) return null; return cr3SpTop(x, z) + 0.2; });   // (a few odd parts among the rows)
   cr3Stern(out, P, 11.2, [[-6.2, 2.4, 2.1], [6.2, 2.4, 2.1], [-6.6, -1.8, 1.8], [6.6, -1.8, 1.8], [-9.6, 0.4, 1.4], [9.6, 0.4, 1.4], [0, 3.0, 1.3]]);
 }
 
@@ -111,7 +128,9 @@ function cr3Tower(out, P, H, x0, y0, k) { k = k || 1; const x1 = x0 + 16 * k, xm
   [-2.6, 2.6].forEach((z, i) => { cr3Box(out, xm - i * 2, y0 + 20.2 * k, z * k, 0.3, 6.4 * k, 0.3, P.trim); cr3Box(out, xm - i * 2, y0 + 21.8 * k, z * k, 0.3, 0.3, 2.6, P.trim); cr3Box(out, xm - i * 2, y0 + 23.1 * k, z * k, 0.4, 0.4, 0.4, P.strip, { e: 1 }); });
   cr3Wins(out, P, H, x0 + 1.5, x1 - 1.5, y0 + 2.8, -(w * 0.9 + 0.05), 1, 1.5, 11); cr3Wins(out, P, H, x0 + 1.5, x1 - 1.5, y0 + 2.8, w * 0.9 + 0.05, 1, 1.5, 12); }
 // the stern: the engine block, the bay's door in the middle and the cluster of blue engines; list [z, y, r]
-function cr3Stern(out, P, hw, eng) { cr3Block(out, -56, -49.5, hw, hw * 0.96, -3.6, 4.2, -3.6, 4.2, P.plate2, { pn: 2 });
+function cr3Stern(out, P, hw, eng) { cr3Block(out, -56, -49.5, hw, hw * 0.96, -3.6, 4.2, -3.6, 4.2, P.plate2, { np: 1 });
+  for (let j = 0; j < 7; j++) { const y = -3.1 + j * 1.05, sh = 0.2 + (j % 2) * 0.05; [-1, 1].forEach(sg => cr3Box(out, -56.35 - sh / 2 + 0.1, y + 0.5, sg * (3.6 + (hw - 0.9 - 3.6) / 2), sh, 0.9, hw - 0.9 - 3.6 - 0.1, j % 3 ? P.plate : P.hull, { np: 1 })); if (y > 0.9) cr3Box(out, -56.35, y + 0.5, 0, 0.3, 0.9, 2 * hw - 1.8, P.plate, { np: 1 }); }
+  [-1, 1].forEach(sg => cr3Box(out, -56.5, 1.5, sg * (hw - 0.5), 0.3, 6.4, 0.18, P.accent, { np: 1 }));
   cr3Box(out, -56.05, -1.1, 0, 0.3, 3.6, 5.8, P.bay, { e: 1 }); cr3Block(out, -56.4, -56.0, 3.4, 3.0, -3.2, 0.9, -3.2, 0.9, P.dark, { pn: 1 });
   eng.forEach(q => { cr3Prism(out, -60, -56, q[1], q[0], q[2] * 0.82, q[2], P.trim, null, 8); cr3Prism(out, -60.2, -60, q[1], q[0], q[2] * 0.7, q[2] * 0.7, P.trim, P.engine, 8); }); }
 // n little blocks scattered where the region says (a function (x, z) -> the height of the surface there or null), none on the hatch or under the tower
@@ -122,7 +141,7 @@ const cr3OnHatch = (x, z) => x > CR3.hatch.x0 - 1.2 && x < CR3.hatch.x1 + 1.2 &&
 function cr3Layers(out, P, H, xs, W, y0, layers, seed) { for (let i = 0; i < xs.length - 1; i++) { const a = xs[i], b = xs[i + 1], w0 = W(a), w1 = W(b);
   layers.forEach((L, j) => { if (a < L.x0 || b > L.x1) return; const lo = y0 + L.y, hi = lo + L.h + (H(i, seed + j) - 0.5) * 0.5; cr3Block(out, a + 0.15 + j * 0.2, b - 0.15 - j * 0.2, w0 * L.w, w1 * L.w, lo, hi, lo, hi, cr3Mix(P.hull, j % 2 ? P.deck : P.plate, H(i, seed + 20 + j)), { pn: 3.2 - j * 0.35, tk: 0.88 }); }); } }
 // the designs' own colours, over the palette (the hull colours stay in one place per design: change them here)
-CR3.designs = { spear: { pal: {} }, hammer: { pal: { hull: [0.20, 0.22, 0.26], plate: [0.28, 0.31, 0.36], plate2: [0.13, 0.15, 0.18], deck: [0.34, 0.37, 0.42], tower: [0.22, 0.25, 0.29] } }, wedge: { pal: { hull: [0.36, 0.33, 0.28], plate: [0.46, 0.42, 0.35], plate2: [0.22, 0.20, 0.17], deck: [0.54, 0.50, 0.42], tower: [0.40, 0.37, 0.31], trim: [0.12, 0.10, 0.08] } }, twin: { pal: { hull: [0.24, 0.36, 0.34], plate: [0.30, 0.44, 0.40], plate2: [0.15, 0.24, 0.23], deck: [0.34, 0.50, 0.46], tower: [0.27, 0.40, 0.37] } } };
+CR3.designs = { spear: { pal: { hull: [0.14, 0.215, 0.29], plate: [0.18, 0.275, 0.36], plate2: [0.10, 0.155, 0.21], deck: [0.21, 0.31, 0.40], tower: [0.16, 0.245, 0.33], trim: [0.07, 0.10, 0.14], window: [1.0, 0.70, 0.28], accent: [0.78, 0.58, 0.12] } }, hammer: { pal: { hull: [0.20, 0.22, 0.26], plate: [0.28, 0.31, 0.36], plate2: [0.13, 0.15, 0.18], deck: [0.34, 0.37, 0.42], tower: [0.22, 0.25, 0.29] } }, wedge: { pal: { hull: [0.36, 0.33, 0.28], plate: [0.46, 0.42, 0.35], plate2: [0.22, 0.20, 0.17], deck: [0.54, 0.50, 0.42], tower: [0.40, 0.37, 0.31], trim: [0.12, 0.10, 0.08] } }, twin: { pal: { hull: [0.24, 0.36, 0.34], plate: [0.30, 0.44, 0.40], plate2: [0.15, 0.24, 0.23], deck: [0.34, 0.50, 0.46], tower: [0.27, 0.40, 0.37] } } };
 // DESIGN 2, 'hammer': a long narrow keel and a wide armoured hammerhead at the bow, a tall bridge amidships, the batteries on the head
 function cr3Hammer(out, P, H) {
   const keel = x => (x < -34 ? 11.5 : x < 24 ? 6.4 - Math.max(0, x - 8) * 0.05 : 0), head = x => x < 24 ? 0 : x < 30 ? 17 : x < 44 ? 17 - (x - 30) * 0.5 : 10 - (x - 44) * 1.4, W = x => Math.max(keel(x), head(x));
