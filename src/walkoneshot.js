@@ -21,7 +21,7 @@ walkRegister({
       if (O.p < 1) { if (walkSkipKey(e.code)) w.t = Math.max(w.t, WALKONE.dur); else if (walkAllKey(e.code)) { s.leaving = true; go(s, 'Title'); } return; }
       bscrKeyDown(O.bs, e.code);
     };
-    if (s.input && typeof s.input.on === 'function') { O.ptr = p => { if (O.p >= WALKONE.show[0]) bscrPointer(O.bs, p.worldX != null ? p.worldX : p.x, p.worldY != null ? p.worldY : p.y); }; s.input.on('pointerdown', O.ptr); }
+    if (s.input && typeof s.input.on === 'function') { O.ptr = p => { if (O.p >= WALKONE.show[0]) bscrPointer(O.bs, p.worldX != null ? p.worldX : p.x, p.worldY != null ? p.worldY : p.y); }; s.input.on('pointerdown', O.ptr); O.mv = p => { if (O.p >= WALKONE.show[0]) { const hot = bscrPointerMove(O.bs, p.worldX != null ? p.worldX : p.x, p.worldY != null ? p.worldY : p.y); if (s.input.setDefaultCursor) s.input.setDefaultCursor(hot ? 'pointer' : 'default'); } }; s.input.on('pointermove', O.mv); }
   },
   update(w, h, dt) {
     const O = w.one; if (!O || O.stub) return;
@@ -35,7 +35,7 @@ walkRegister({
     const s = h && h.scene, O = w.one || {};
     if (s && s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(true);
     if (s && O.took) { if (O.keys) s.onKey = O.keys; else delete s.onKey; O.took = false; }
-    if (s && s.input && O.ptr && typeof s.input.off === 'function') s.input.off('pointerdown', O.ptr);
+    if (s && s.input && O.ptr && typeof s.input.off === 'function') { s.input.off('pointerdown', O.ptr); if (O.mv) s.input.off('pointermove', O.mv); if (s.input.setDefaultCursor) s.input.setDefaultCursor('default'); }
     if (O.bs && typeof bscrUnmount === 'function') bscrUnmount(O.bs);
     O.bs = null;
   }
