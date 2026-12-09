@@ -1,0 +1,28 @@
+// ---------- Troy's picked 3D ships, as pictures (card space-game-picked-models; Troy, 8 Dec 2026: YES to picture files, the one exception to "no image files": the folder art/) ----------
+// The files in art/ are renders of four CC-BY models (credits in THIRD-PARTY.md), made with tools/blender_glb.py and tools/blender_sprite.py from models kept OUT of the repo:
+//   title   the cruiser in three-quarter view on a nebula, the TITLE's picture (src/titlecruiser.js draws it, pushes in on its cargo section and fades into the ready room)
+//   basic, enemy, military, cruiser   top-down sprites, nose up, 256 px, a transparent ground
+// This file is only the table and the loader: artPreload(scene) in Boot's preload(), artImage(scene, key) the loaded picture (null where there is none: a Node test, a failed load), so the game draws as before without them.
+const ART = {
+  title: { key: 'art-title', file: 'art/title-cruiser.png', w: 1600, h: 900, pivot: [0.4879, 0.4228], ship: [0.49, 0.45], lift: 0, zoom: 1 }, // pivot: the middle of her cargo section on the picture (0 to 1), what the push in heads for; lift: how far up the wide shot sits (of the frame's height), clear of the menu cards
+  basic: { key: 'art-basic', file: 'art/ship-basic.png', size: 256 },
+  enemy: { key: 'art-enemy', file: 'art/ship-enemy.png', size: 256 },
+  military: { key: 'art-military', file: 'art/ship-military.png', size: 256 },
+  cruiser: { key: 'art-cruiser', file: 'art/ship-cruiser.png', size: 256 }
+};
+function artPreload(scene) { if (!scene || !scene.load || typeof scene.load.image !== 'function') return; Object.keys(ART).forEach(k => scene.load.image(ART[k].key, ART[k].file)); }
+function artImage(scene, id) { // the picture's element (an Image Phaser loaded), or null
+  const a = ART[id]; if (!a || !scene || !scene.textures || typeof scene.textures.exists !== 'function' || !scene.textures.exists(a.key)) return null;
+  const t = scene.textures.get(a.key), im = t && typeof t.getSourceImage === 'function' ? t.getSourceImage() : null;
+  return im && (im.width || im.naturalWidth) ? im : null;
+}
+// which picture a Campaign ship kind (src/campcruiser.js CAMP_ART, src/camppirateart.js) takes; a kind not here keeps its drawn art
+const ART_KIND = { fighter: 'basic', cruiser: 'cruiser', patrol: 'military', cutter: 'enemy', lancer: 'enemy' };
+// the Campaign's texture of that kind from the picture: W by H px like the drawn one, the hull `len` px long, nose to the right (the pictures have the nose up, so it is turned a quarter); null where there is no picture
+function artShipTexture(scene, kind, key, W, H, len) {
+  const id = ART_KIND[kind], im = id ? artImage(scene, id) : null; if (!im || !scene.textures.createCanvas) return null;
+  const tex = scene.textures.createCanvas(key, W, H), ctx = tex && typeof tex.getContext === 'function' ? tex.getContext() : null; if (!ctx) return null;
+  const L = len * 1.06;
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(Math.PI / 2); ctx.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, -L / 2, -L / 2, L, L); ctx.restore();
+  tex.refresh(); return key;
+}

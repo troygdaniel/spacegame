@@ -79,8 +79,13 @@ if '--rust' in argv:
             for nm in ('Specular IOR Level', 'Specular'):
                 if nm in bs.inputs: bs.inputs[nm].default_value = 0.15
 cam = bpy.data.cameras.new('c'); cam.lens = 50; co = bpy.data.objects.new('c', cam); scene.collection.objects.link(co); scene.camera = co
-d = rad * 3.9; r = math.radians; pos = ctr + Vector((d * math.cos(r(el)) * math.sin(r(az)), -d * math.cos(r(el)) * math.cos(r(az)), d * math.sin(r(el))))
-co.location = pos; co.rotation_euler = (ctr - pos).to_track_quat('-Z', 'Y').to_euler()
+d = rad * float(argv[argv.index("--dist") + 1]) if "--dist" in argv else rad * 3.9; r = math.radians; pos = ctr + Vector((d * math.cos(r(el)) * math.sin(r(az)), -d * math.cos(r(el)) * math.cos(r(az)), d * math.sin(r(el))))
+aim = ctr + Vector((0, 0, rad * opt('--lift', 0))); co.location = pos; co.rotation_euler = (aim - pos).to_track_quat('-Z', 'Y').to_euler()
 scene.render.engine = 'CYCLES'; scene.cycles.samples = samples; scene.cycles.use_denoising = True; scene.render.resolution_y = resh; scene.render.resolution_x = resh * 16 // 9
 scene.view_settings.view_transform = 'AgX'; scene.view_settings.exposure = 0.1; scene.render.filepath = out; scene.render.image_settings.file_format = 'PNG'
+bpy.context.view_layer.update()
+from bpy_extras.object_utils import world_to_camera_view
+pr = lambda v: world_to_camera_view(scene, co, Vector(v))
+pv = pr((0, 50, 12)); cs = [pr((x, y, z)) for x in (mn[0], mx[0]) for y in (mn[1], mx[1]) for z in (mn[2], mx[2])]
+print('PIVOT', round(pv[0], 4), round(1 - pv[1], 4), 'SHIPBOX', round(min(c[0] for c in cs), 4), round(1 - max(c[1] for c in cs), 4), round(max(c[0] for c in cs), 4), round(1 - min(c[1] for c in cs), 4))
 bpy.ops.render.render(write_still=True); print('rendered', f, '->', out)

@@ -143,7 +143,9 @@ function campArtLook(kind, art) { const a = CAMP_ART[art], w = a.len * a.k; retu
 function campShipTexture(scene, kind) {
   const key = 'camp-' + kind;
   if (scene.textures.exists(key)) return key;
-  const [W, H] = campArtSize(kind), g = scene.make.graphics({ x: 0, y: 0, add: false });
+  const [W, H] = campArtSize(kind);
+  if (typeof artShipTexture === 'function' && artShipTexture(scene, kind, key, W, H, CAMP_ART[kind].len * CAMP_ART[kind].k)) return key; // src/artpics.js: Troy's picked ship's picture (not in a Node test, or where the file did not load)
+  const g = scene.make.graphics({ x: 0, y: 0, add: false });
   const draw = ({ cruiser: campCruiserDraw, fighter: campFighterDraw })[kind] || (typeof campPirateArt === 'function' ? campPirateArt(kind) : null); // the pirates' and the neutrals' pictures: src/camppirateart.js
   draw(g); g.generateTexture(key, W, H); g.destroy();
   return key;

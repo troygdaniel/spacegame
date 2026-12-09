@@ -267,14 +267,24 @@ function titleCruiserLayer(B) {
   if (!TITLECRUISER_OFF || TITLECRUISER_OFF.width !== B.w || TITLECRUISER_OFF.height !== B.h) { const cv = document.createElement('canvas'); cv.width = B.w; cv.height = B.h; TITLECRUISER_OFF = cv; }
   return TITLECRUISER_OFF.getContext ? TITLECRUISER_OFF : null;
 }
+let TITLECRUISER_PIC = null; // Troy's picked cruiser (art/title-cruiser.png via src/artpics.js) once Boot has loaded it: the title is that picture, not the drawn hull
+// the picture at this camera: it covers the whole game, her cargo section (the picture's pivot) rides a straight line from where it is in the wide shot to the middle of the frame while the picture grows with the dolly (c.s over the wide shot's), and it fades as the roof goes, so the ready room (below) shows through
+function titleCruiserPicture(ctx, pic, c, B) {
+  const K = TITLECRUISER, A = typeof ART === 'object' ? ART.title : { w: pic.width, h: pic.height, pivot: [0.5, 0.5] }, pw = pic.width || pic.naturalWidth, ph = pic.height || pic.naturalHeight, f0 = Math.max(B.w / pw, B.h / ph) * (A.zoom || 1), f = f0 * c.s / K.wide.s, e = c.e;
+  const p0x = B.w / 2 - B.ox + (A.pivot[0] - 0.5) * pw * f0, p0y = B.h / 2 - B.oy + (A.pivot[1] - 0.5) * ph * f0 - (A.lift || 0) * K.H, px = p0x + (K.W / 2 - p0x) * e, py = p0y + (K.H / 2 - p0y) * e, a = 1 - c.roof;
+  if (a <= 0.003) return;
+  ctx.save(); ctx.setTransform(f, 0, 0, f, B.ox + px - A.pivot[0] * pw * f, B.oy + py - A.pivot[1] * ph * f); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high'; ctx.drawImage(pic, 0, 0); ctx.restore();
+}
 function titleCruiserDraw(ctx, p, now, box) { // in the frame's own numbers (the 1280 by 720 of the title): the canvas is the whole game size, so the picture goes on past the frame where the window is bigger
   const K = TITLECRUISER, B = box || { w: K.W, h: K.H, ox: 0, oy: 0 };
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, B.w, B.h);
   const c = titleCruiserCam(p, now, B), R = K.room, X = B.ox + c.tx, Y = B.oy + c.ty;
-  ctx.setTransform(c.s, 0, 0, c.s, X, Y); titleCruiserStern(ctx, c.s, now);                       // the bay's light and the guide lights astern, under her
+  const pic = TITLECRUISER_PIC;
+  if (!pic) { ctx.setTransform(c.s, 0, 0, c.s, X, Y); titleCruiserStern(ctx, c.s, now); }       // the bay's light and the guide lights astern, under her (the picture has its own bay)
+  else ctx.setTransform(1, 0, 0, 1, 0, 0);                       // the bay's light and the guide lights astern, under her
   if (c.roof > 0) { const cx = (R.x0 + R.x1) / 2, cy = (R.y0 + R.y1) / 2, u = c.s * (R.x1 - R.x0); ctx.setTransform(u, 0, 0, u, X + cx * c.s, Y + cy * c.s); titleCruiserRoomPaint(ctx, u, c.roof); } // the room under the roof, in its own units (only seen where the roof has gone)
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const lay = c.roof > 0 ? titleCruiserLayer(B) : null;                                           // the hull is cut on its own canvas while the roof is going: a hole over the room, as deep as the roof is gone
+  const lay = !pic && c.roof > 0 ? titleCruiserLayer(B) : null;                                           // the hull is cut on its own canvas while the roof is going: a hole over the room, as deep as the roof is gone
   if (lay) {
     const lc = lay.getContext('2d'); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, B.w, B.h);
     titleCruiserHull(lc, X, Y, c.s, now);
@@ -282,8 +292,8 @@ function titleCruiserDraw(ctx, p, now, box) { // in the frame's own numbers (the
     lc.fillStyle = 'rgba(0,0,0,' + c.roof + ')'; lc.fillRect(R.x0 - 0.0052, R.y0 - 0.0052, R.x1 - R.x0 + 0.0104, R.y1 - R.y0 + 0.0104);   // (as wide as the room and its walls)
     lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-over';
     ctx.drawImage(lay, 0, 0);
-  } else titleCruiserHull(ctx, X, Y, c.s, now);
-  ctx.setTransform(c.s, 0, 0, c.s, X, Y); titleCruiserDoor(ctx, c.s);                             // the door on her stern
+  } else if (pic) { titleCruiserPicture(ctx, pic, c, B); ctx.setTransform(1, 0, 0, 1, 0, 0); } else titleCruiserHull(ctx, X, Y, c.s, now);
+  if (!pic) { ctx.setTransform(c.s, 0, 0, c.s, X, Y); titleCruiserDoor(ctx, c.s); }                             // the door on her stern
   ctx.setTransform(1, 0, 0, 1, B.ox, B.oy);
   if (c.light > 0) { // the room's light: a warm bloom from the table that grows to wash the whole frame (no pane, no box: the picture goes warm and the ready room's door takes over)
     ctx.save();
@@ -303,6 +313,7 @@ function titleCruiserMake(s, box) { // the canvas texture of this size under the
 function titleCruiserBuild(s, depth) {
   const K = TITLECRUISER; if (!s || !s.add || typeof s.add.image !== 'function') return null;
   const box = titleCruiserBox(), m = titleCruiserMake(s, box); if (!m) return null;
+  TITLECRUISER_PIC = typeof artImage === 'function' ? artImage(s, 'title') : null;
   const g = s.add.image(-box.ox, -box.oy, K.key).setOrigin(0).setDepth(depth || 3);
   return { g, tex: m.tex, ctx: m.ctx, scene: s, box, cruiser: true };
 }

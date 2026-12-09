@@ -32,6 +32,7 @@ function contentApply() {
 
 class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
+  preload() { if (typeof artPreload === 'function') artPreload(this); } // src/artpics.js: Troy's picked ships (the title's picture and the four sprites)
   create() {
     contentApply(); // before anything else reads a table
     const mk = (key, w, h, fn) => {

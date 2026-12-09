@@ -1,6 +1,6 @@
 # Third-party software
 
-Long Haul ships one third-party file, `phaser.min.js` (Phaser 3.80.1, which has one dependency of its own, inlined in it). Everything else is written for the game: ships, stations, planets and effects are drawn in code, sound is synthesized, and there are no image or audio files. The game makes no network requests.
+Long Haul ships one third-party file, `phaser.min.js` (Phaser 3.80.1, which has one dependency of its own, inlined in it). Everything else is written for the game: ships, stations, planets and effects are drawn in code and sound is synthesized. The one exception is the folder `art/` (Troy, 8 Dec 2026): pictures rendered from four 3D models by other people, credited below; there are no other image or audio files. The game makes no network requests.
 
 Both components are MIT licensed. The texts below are copied from the upstream repositories at the release tags named here, not written from memory.
 
@@ -63,3 +63,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Ship pictures in `art/` (CC Attribution 4.0)
+
+The pictures are renders of these Sketchfab models (the model files are not in this repository; `tools/blender_glb.py` and `tools/blender_sprite.py` made the pictures). Each is licensed CC Attribution, so the credit stays with the pictures. The cruiser's colours were darkened in the render.
+
+- `art/title-cruiser.png` and `art/ship-cruiser.png`: "Corinth Cargo Transporter" by Yvo Pors, https://sketchfab.com/3d-models/corinth-cargo-transporter-7614d85856f6477ba2a603970dcbb0dd
+- `art/ship-basic.png`: "Futuristic Airfighter CGPT-14" by Jungle Jim, https://sketchfab.com/3d-models/futuristic-airfighter-cgpt-14-465f02d3fbb94410bf51a92c5514cd31
+- `art/ship-enemy.png`: "EAS Badger" by Chris Clark, https://sketchfab.com/3d-models/eas-badger-5b143079f74e4722a654b9dd798ca24a (the maker's take on a Babylon 5 ship: for private play only; replace before the game is published)
+- `art/ship-military.png`: "Heavy VTOL gunship" by Kai Xiang, https://sketchfab.com/3d-models/heavy-vtol-gunship-86d336e0fa6f40329de8cda4a71d8a17
