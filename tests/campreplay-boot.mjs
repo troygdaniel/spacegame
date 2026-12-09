@@ -21,6 +21,7 @@ try {
   const key = async code => { const k = { windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code], code, key: code.replace(/^(Key|Digit)/, '').toLowerCase() }; await t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyDown' }, k)); await t.run(50); await t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyUp' }, k)); await t.run(250); };
   const snap = async name => { for (let i = 0; i < 2; i++) { const r = await t.send('Page.captureScreenshot', { format: 'png' }, { retry: true }); if (i) writeFileSync(join(OUT, 'replay-' + name + '.png'), Buffer.from(r.data, 'base64')); await t.run(34); } console.log('  picture replay-' + name); };
   const settle = async (expr, tries = 40) => { for (let i = 0; i < tries; i++) { if (await j(`!!(${expr})`)) return true; await sleep(60); await t.run(100); } return false; };
+  const lightList = async () => { if (await j(`${HUB}.hub.open === 'board' && ${HUB}.hub.lit === false`)) { await key('Enter'); await t.run(300); } }; // the missions list opens with nothing lit (card space-game-m1-polish): the first Enter, arrow or R only lights one, so a step that moves or picks lights it first
   const shown = () => j(`(() => { const s = ${HUB}; return Object.keys(s.slots).map(k => s.slots[k]).concat(Object.keys(s.ovSlots).map(k => s.ovSlots[k])).filter(o => o.visible && o.text).map(o => o.text).concat([...document.querySelectorAll('.sc-root *')].filter(e => e.children.length === 0 && (e.textContent || '').trim()).map(e => e.textContent.trim())); })()`); // + the new screens' page words (screens=1: the ready room is page panels: card space-game-boots-after-looks) // the glass's page and the overlay's lines (card space-game-ready-room-simple)
   const save = () => j(`JSON.parse(localStorage.getItem('longhaul.campaign'))`);
   const SCR = async () => !!(await j(`typeof scrOn === 'function' && scrOn()`)); // the new screens (?screens=1, soon the default): the pick, the briefing and the cards are page panels with their own words; the glass look's checks stay for ?screens=0 (card space-game-boots-fill-screens)
@@ -38,11 +39,11 @@ try {
   }
   await t.run(900); await snap('1-board');
   if (scr) {
-    await key('ArrowLeft'); await key('KeyR'); await t.run(700);
+    await lightList(); await key('ArrowLeft'); await key('KeyR'); await t.run(700);
     check('Left moves to the second mission done (the arrows only choose) and R picks it and opens its one-page briefing at once, headed Replay; Esc takes it away', await j(`campBriefIsOpen(${HUB})`) && near(await shown(), /^Replay \u00b7 mission 2/, /^Ore haulers$/, 2)); await key('Escape'); await t.run(500); await snap('2-board-picked');
     check('...and the pick has it picked: its tile is tagged Replay and the line under the tiles says Replay: Ore haulers', near(await shown(), /^Ore haulers$/, /^Replay$/, 2) && (await shown()).some(x => /^Replay: Ore haulers\./.test(x)), (await shown()).join(' | '));
   } else {
-    await key('ArrowUp'); await key('KeyR'); await t.run(400);
+    await lightList(); await key('ArrowUp'); await key('KeyR'); await t.run(400);
     check('Up moves to the second mission done and R picks it and opens its big briefing at once (card space-game-campaign-briefing); Esc takes it away', await j(`campBriefIsOpen(${HUB})`)); await key('Escape'); await t.run(300); await snap('2-board-picked');
     check('...and the board has it picked: its row is marked [R] and the line says Replay: Ore haulers', (await shown()).some(x => /^(> )?\[R\] 2\s+Ore haulers/.test(x)) && (await shown()).some(x => /^Replay: Ore haulers\./.test(x)), (await shown()).join(' | '));
   }
@@ -58,7 +59,7 @@ try {
   check('...closed, and the room is still the room', await j(`!${HUB}.ck && game.scene.isActive('CampHub')`));
   await t.run(900); await snap('5-launch-page');
   await key('KeyL'); await t.run(400); await key('KeyL'); // (card space-game-ready-l-briefing-first: the first L opens the briefing, the second launches)
-  check('L launches the replay: the Campaign scene is on belt mission 2 as a replay, goes straight to the flight (no story), with the current wing (the three pilots, and the second bay, the extras and the rank as their strength: what the room shows) and ore (77)', await settle(`game.scene.isActive('Campaign') && ${CAMPS}.camp && ${CAMPS}.mode === 'play'`) && await j(`${CAMPS}.replay === true && ${CAMPS}.mi === 1 && ${CAMPS}.camp.ore === 77 && ${CAMPS}.camp.bay.fighters + ${CAMPS}.camp.ships.filter(u => u.team === 'earth' && /^fighter-/.test(u.id)).length === 3 && ${CAMPS}.camp.strength >= CAMP.pilotStrength + CAMP.tech.bay2.fighters + 1`), await j(`JSON.stringify([${CAMPS}.mode, ${CAMPS}.camp.ore, ${CAMPS}.camp.bay, ${CAMPS}.camp.strength])`)); // (the pilots start each mission out beside the cruiser, so the three are the ones in the bay plus the ones out; the wing is the three pilots whatever the extras; the bay2 tech, the one bought extra and the rank are the strength: card space-game-three-pilots)
+  check('L launches the replay: the Campaign scene is on belt mission 2 as a replay, goes straight to the flight (no story), with the current wing (the three pilots, and the second bay, the extras and the rank as their strength: what the room shows) and ore (77; the Envoy, mission 2 of the new story, starts the cruiser with at least its own 120: src/m2story.js)', await settle(`game.scene.isActive('Campaign') && ${CAMPS}.camp && ${CAMPS}.mode === 'play'`) && await j(`${CAMPS}.replay === true && ${CAMPS}.mi === 1 && ${CAMPS}.camp.ore === (typeof m2storyOn === 'function' && m2storyOn() ? Math.max(77, M2STORY.burn.ore) : 77) && ${CAMPS}.camp.bay.fighters + ${CAMPS}.camp.ships.filter(u => u.team === 'earth' && /^fighter-/.test(u.id)).length === 3 && ${CAMPS}.camp.strength >= CAMP.pilotStrength + CAMP.tech.bay2.fighters + 1`), await j(`JSON.stringify([${CAMPS}.mode, ${CAMPS}.camp.ore, ${CAMPS}.camp.bay, ${CAMPS}.camp.strength])`)); // (the pilots start each mission out beside the cruiser, so the three are the ones in the bay plus the ones out; the wing is the three pilots whatever the extras; the bay2 tech, the one bought extra and the rank are the strength: card space-game-three-pilots)
   await t.run(1500); await snap('6-replay-flight');
   // win it with a better score: the battle ends as won (the game's own end), the scene's debrief follows
   await t.ev(`(() => { const s = ${CAMPS}; s.camp.ore = 90; campEnd(s.camp, 'won', 'test'); s.camp.score.score = 1700; return 1; })()`); await t.run(2600);
@@ -82,9 +83,9 @@ try {
   await t.run(900); await snap('8-board-after');
   // a replay that is lost costs nothing
   if (scr) {
-    await key('ArrowLeft'); await key('ArrowLeft'); await key('KeyR'); await t.run(900); await key('KeyL'); // (the pick is open, the cursor on the next mission: Left twice goes to mission 1, R opens its briefing, L launches from it)
+    await lightList(); await key('ArrowLeft'); await key('ArrowLeft'); await key('KeyR'); await t.run(900); await key('KeyL'); // (the pick is open, the cursor on the next mission: Left twice goes to mission 1, R opens its briefing, L launches from it)
   } else {
-    await key('ArrowDown'); await key('ArrowDown'); await key('KeyR'); await t.run(900); await key('KeyL'); // (the missions overlay is open, the cursor on the next mission: Down goes to the last row, Start the campaign over, Down again wraps to mission 1, R opens its briefing, L launches from it)
+    await lightList(); await key('ArrowDown'); await key('ArrowDown'); await key('KeyR'); await t.run(900); await key('KeyL'); // (the missions overlay is open, the cursor on the next mission: Down goes to the last row, Start the campaign over, Down again wraps to mission 1, R opens its briefing, L launches from it)
   }
   check('replaying again (mission 1 this time) the scene is a replay once more', await settle(`game.scene.isActive('Campaign') && ${CAMPS}.mode === 'play' && ${CAMPS}.replay === true`));
   await t.ev(`(() => { const s = ${CAMPS}; campEnd(s.camp, 'lost', 'carrier'); return 1; })()`); await t.run(1800);
