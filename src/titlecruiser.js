@@ -14,7 +14,7 @@
 const TITLECRUISER = {
   key: 'title-cruiser',
   W: 1280, H: 720,
-  wide: { s: 600, x: 640, y: 492, at: [0, 0] },          // the title's wide shot: her length in px (the bigger size), and where her middle (at, in her units) is on the 1280 by 720 frame: low, under the title and the cards, bow to the right
+  wide: { s: 580, x: 640, y: 524, at: [0, 0] },          // the title's wide shot: her length in px (the bigger size), and where her middle (at, in her units) is on the 1280 by 720 frame: low, under the title and the cards, bow to the right
   drift: { x: 12, y: 5, period: 46000 },                 // a slow sway behind the panels (px, ms for a round); it settles as the dolly begins
   near: 10000,                                            // her length in px at the end of the dolly: the ready room (0.15 of her) is then wider than the frame
   room: { x0: -0.45, x1: -0.30, y0: -0.07, y1: 0.07 },   // the ready room: under the bridge block aft of the deck (the berths and their fighters are forward of it), under the roof the dolly opens
@@ -137,19 +137,71 @@ function titleCruiserRoomPaint(ctx, u, open) {
   ctx.fillStyle = '#0b1522'; ctx.fillRect(-hx - wl, -hy - wl, 1 + wl * 2, wl); ctx.fillRect(-hx - wl, hy, 1 + wl * 2, wl); ctx.fillRect(-hx - wl, -hy, wl, hy * 2); ctx.fillRect(hx, -hy, wl, hy * 2);
   ctx.strokeStyle = 'rgba(111,143,182,0.55)'; ctx.lineWidth = px(1.5); ctx.strokeRect(-hx, -hy, 1, hy * 2);
 }
-// her hull, from above: the flight's own 3D picture of the Sloop (src/look3dpaint.js), at (x, y) on the canvas, s px long, in the identity transform; her three fighters on their berths are painted after (titleCruiserFighters), so they stay when the roof goes see-through
+// HER HULL ART (Troy, 8 Dec 2026: "the cruiser may need some treatment to look better. its a bit dull looking. maybe more bsg like"): an original top-down warship in her units (length 1, nose +x, +y down the screen), light from the upper left:
+// an armoured hull with ribbed plates and a dark belt, two long flight pods along the flanks with lit hangar slits, a raised spine, a stepped bridge tower with turrets, running lights and four engine glows at the stern. The bay's door is the stern's middle (titleCruiserDoor). No random number: every plate is a function of its place.
+const TCH = { half: [[-0.5, 0.100], [-0.47, 0.138], [-0.40, 0.158], [-0.2, 0.166], [0.05, 0.166], [0.22, 0.150], [0.36, 0.105], [0.45, 0.058], [0.5, 0.030]] };
+function tchSide(ctx, f) { const H = TCH.half; ctx.beginPath(); ctx.moveTo(H[0][0], -H[0][1]); for (let i = 1; i < H.length; i++) ctx.lineTo(H[i][0], -H[i][1]); for (let i = H.length - 1; i >= 0; i--) ctx.lineTo(H[i][0], H[i][1]); ctx.closePath(); }
+function titleCruiserHullArt(ctx, x, y, s, now) {
+  const px = n => n / s, t = (now || 0) / 1000;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  // the pods' shadow on the hull, then the hull: a vertical steel gradient (dark belt at the edges, light along the middle)
+  tchSide(ctx); const hg = ctx.createLinearGradient(0, -0.17, 0, 0.17); hg.addColorStop(0, '#3c4a5e'); hg.addColorStop(0.18, '#7f93ad'); hg.addColorStop(0.5, '#a9bbd0'); hg.addColorStop(0.82, '#66788f'); hg.addColorStop(1, '#2d3949'); ctx.fillStyle = hg; ctx.fill(); ctx.strokeStyle = '#141c28'; ctx.lineWidth = px(2.4); ctx.stroke();
+  ctx.save(); tchSide(ctx); ctx.clip();
+  // the armour: ribs across the hull every 0.04, each a dark seam and a light edge, and long plate lines along it
+  for (let x0 = -0.46; x0 < 0.5; x0 += 0.04) { ctx.fillStyle = 'rgba(15,24,38,0.42)'; ctx.fillRect(x0, -0.2, px(1.6), 0.4); ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x0 + px(1.6), -0.2, px(1), 0.4); }
+  [-0.118, -0.062, 0.062, 0.118].forEach(ly => { ctx.fillStyle = 'rgba(15,24,38,0.35)'; ctx.fillRect(-0.5, ly, 1, px(1.4)); });
+  { const ys = [-0.2, -0.118, -0.062, 0.062, 0.118, 0.2]; for (let i = 0; i < 24; i++) for (let j = 0; j < 5; j++) { const x0 = -0.46 + i * 0.04, h = tcrHash(i, j), y0 = ys[j], hh = ys[j + 1] - ys[j];
+    ctx.fillStyle = h < 0.5 ? 'rgba(255,255,255,' + (0.03 + h * 0.12) + ')' : 'rgba(10,18,30,' + (0.03 + (h - 0.5) * 0.2) + ')'; ctx.fillRect(x0 + px(2.6), y0 + px(1.6), 0.04 - px(3), hh - px(1.6));
+    if (h > 0.78) { for (let v = 0; v < 3; v++) { ctx.fillStyle = 'rgba(10,18,30,0.55)'; ctx.fillRect(x0 + 0.008, y0 + hh * 0.3 + v * px(4), 0.022, px(1.8)); } }          // (a vent)
+    if (h < 0.1) { ctx.fillStyle = 'rgba(255,226,160,0.8)'; ctx.fillRect(x0 + 0.016, y0 + hh * 0.5, px(2.5), px(2.5)); } } }                                          // (a lit port)
+  // the dark armour belt along both flanks, with its rivets
+  [-1, 1].forEach(sd => { ctx.fillStyle = 'rgba(18,28,44,0.55)'; ctx.fillRect(-0.5, sd > 0 ? 0.132 : -0.176, 1, 0.044); for (let rx = -0.47; rx < 0.46; rx += 0.03) { ctx.fillStyle = 'rgba(200,220,245,0.35)'; ctx.fillRect(rx, sd * 0.154 - px(0.8), px(1.6), px(1.6)); } });
+  ctx.restore();
+  // the two flight pods: long rounded housings on the flanks with a strut to the hull and lit hangar slits
+  [-1, 1].forEach(sd => {
+    const py = sd * 0.186, pw = 0.029;
+    ctx.fillStyle = '#18202c'; ctx.fillRect(-0.30, sd * 0.158 - (sd > 0 ? 0 : 0.02), 0.07, 0.02); ctx.fillRect(0.02, sd * 0.158 - (sd > 0 ? 0 : 0.02), 0.07, 0.02);
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-0.40, py - pw, 0.62, pw * 2, 0.03); else ctx.rect(-0.40, py - pw, 0.62, pw * 2);
+    const pg = ctx.createLinearGradient(0, py - pw, 0, py + pw); pg.addColorStop(0, sd < 0 ? '#8397b2' : '#556981'); pg.addColorStop(0.5, '#9fb2c8'); pg.addColorStop(1, sd < 0 ? '#566a82' : '#2f3c4d'); ctx.fillStyle = pg; ctx.fill(); ctx.strokeStyle = '#141c28'; ctx.lineWidth = px(2); ctx.stroke();
+    for (let rx = -0.38; rx < 0.2; rx += 0.05) { ctx.fillStyle = 'rgba(15,24,38,0.4)'; ctx.fillRect(rx, py - pw, px(1.4), pw * 2); }
+    for (let i = 0; i < 4; i++) { const hx = -0.30 + i * 0.1; ctx.fillStyle = '#ffb454'; ctx.fillRect(hx, py + sd * pw * 0.35 - px(1.5), 0.05, px(3)); ctx.fillStyle = 'rgba(255,200,120,0.25)'; ctx.fillRect(hx - 0.004, py + sd * pw * 0.35 - px(4), 0.058, px(8)); }
+    ctx.fillStyle = '#4a5c74'; ctx.beginPath(); ctx.arc(0.22, py, 0.016, -1.57, 1.57); ctx.fill(); // (the pod's nose cone)
+  });
+  // the raised spine along the middle: a lit top with a shadow thrown to the lower right
+  const sp = (x0, x1, hw, hi) => { ctx.fillStyle = 'rgba(8,14,24,0.45)'; ctx.fillRect(x0 + px(3), -hw + px(4), x1 - x0, hw * 2); const g = ctx.createLinearGradient(0, -hw, 0, hw); g.addColorStop(0, hi ? '#dfe8f3' : '#c3d1e2'); g.addColorStop(1, hi ? '#8da1b9' : '#7487a0'); ctx.fillStyle = g; ctx.fillRect(x0, -hw, x1 - x0, hw * 2); ctx.strokeStyle = '#1a2433'; ctx.lineWidth = px(1.6); ctx.strokeRect(x0, -hw, x1 - x0, hw * 2); };
+  sp(-0.22, 0.40, 0.052, false);
+  for (let rx = -0.19; rx < 0.38; rx += 0.06) { ctx.fillStyle = 'rgba(15,24,38,0.35)'; ctx.fillRect(rx, -0.052, px(1.4), 0.104); }
+  // the stepped bridge tower, aft of the spine's middle: three blocks, each smaller and brighter, with the bridge glass and a mast
+  sp(-0.20, -0.02, 0.074, true); sp(-0.17, -0.04, 0.046, true); sp(-0.145, -0.07, 0.026, true);
+  ctx.fillStyle = '#ffe2a0'; ctx.fillRect(-0.07, -0.016, px(3), 0.032); ctx.fillStyle = 'rgba(255,226,160,0.3)'; ctx.fillRect(-0.062, -0.02, px(8), 0.04); // (the bridge's glass, facing forward)
+  ctx.strokeStyle = '#d6e2f0'; ctx.lineWidth = px(1.4); ctx.beginPath(); ctx.moveTo(-0.11, 0); ctx.lineTo(-0.15, 0); ctx.stroke();
+  // the guns: pairs of turrets on the spine, each a round base with two barrels forward
+  [[0.12, -1], [0.12, 1], [0.27, -1], [0.27, 1], [-0.12, -1], [-0.12, 1]].forEach(([gx, sd], i) => { const gy = sd * (i < 4 ? 0.092 : 0.098); ctx.fillStyle = 'rgba(8,14,24,0.4)'; tcrEllipse(ctx, gx + px(2), gy + px(2.5), 0.017, 0.017, 0, 'rgba(8,14,24,0.4)'); tcrEllipse(ctx, gx, gy, 0.017, 0.017, 0, '#9db0c7', '#141c28', px(1.5)); ctx.fillStyle = '#2b384a'; ctx.fillRect(gx, gy - px(2.6), 0.038, px(1.8)); ctx.fillRect(gx, gy + px(0.8), 0.038, px(1.8)); });
+  // the bow: a dark wedge and a sensor lamp
+  ctx.fillStyle = '#1d2736'; ctx.beginPath(); ctx.moveTo(0.40, -0.05); ctx.lineTo(0.5, -0.016); ctx.lineTo(0.5, 0.016); ctx.lineTo(0.40, 0.05); ctx.closePath(); ctx.fill();
+  // the engines: dark nozzles on the stern (two on the hull, one at the back of each pod) with a hot core, and their blue plumes astern
+  [[-0.5, -0.075, 0.016], [-0.5, 0.075, 0.016], [-0.40, -0.186, 0.011], [-0.40, 0.186, 0.011]].forEach(([ex, ey, er], i) => {
+    ctx.fillStyle = '#0f1620'; ctx.fillRect(ex - 0.014, ey - er, 0.016, er * 2); ctx.fillStyle = '#c9e6ff'; ctx.fillRect(ex - 0.018, ey - er * 0.55, 0.006, er * 1.1);
+    const fl = 0.85 + 0.15 * Math.sin(t * 9 + i * 1.7), L = (er > 0.013 ? 0.2 : 0.14) * fl; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createLinearGradient(ex - 0.018, 0, ex - 0.018 - L, 0); g.addColorStop(0, 'rgba(200,236,255,0.95)'); g.addColorStop(0.25, 'rgba(80,160,255,0.55)'); g.addColorStop(1, 'rgba(40,90,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ex - 0.018, ey - er * 0.9); ctx.lineTo(ex - 0.018 - L, ey - er * 0.2); ctx.lineTo(ex - 0.018 - L, ey + er * 0.2); ctx.lineTo(ex - 0.018, ey + er * 0.9); ctx.closePath(); ctx.fill();
+    const h = ctx.createRadialGradient(ex - 0.02, ey, 0, ex - 0.02, ey, er * 3.2); h.addColorStop(0, 'rgba(160,210,255,0.55)'); h.addColorStop(1, 'rgba(60,120,255,0)'); ctx.fillStyle = h; ctx.fillRect(ex - 0.02 - er * 3.2, ey - er * 3.2, er * 6.4, er * 6.4); ctx.restore(); });
+  // running lights (red to port, green to starboard, a white strobe on the mast)
+  const blink = Math.max(0, Math.sin(t * 3.2)) ** 6;
+  [[0.215, -0.186, '255,70,70'], [0.215, 0.186, '90,255,140'], [-0.40, -0.186, '255,70,70'], [-0.40, 0.186, '90,255,140']].forEach(([lx, ly, c]) => { const r = px(2.4); ctx.fillStyle = 'rgba(' + c + ',0.95)'; ctx.beginPath(); ctx.arc(lx, ly, r, 0, 7); ctx.fill(); const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, r * 5); g.addColorStop(0, 'rgba(' + c + ',0.5)'); g.addColorStop(1, 'rgba(' + c + ',0)'); ctx.fillStyle = g; ctx.fillRect(lx - r * 5, ly - r * 5, r * 10, r * 10); });
+  ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + 0.75 * blink) + ')'; ctx.beginPath(); ctx.arc(-0.15, 0, px(2.6), 0, 7); ctx.fill();
+  ctx.restore();
+}
+// her hull, from above: the flight's own 3D picture of the Sloop (src/look3dpaint.js), at (x, y) on the canvas, s px long, in the identity transform; no fighters sit on her roof (the bay is inside)
 function titleCruiserHull(ctx, x, y, s, now) {
+  if (typeof tcrEllipse === 'function') { titleCruiserHullArt(ctx, x, y, s, now); return; }
   if (typeof look3dPaint === 'function' && typeof L3D === 'object' && L3D.designs && L3D.designs.carrier) {
     look3dPaint(ctx, L3D.designs.carrier, { x, y, rot: 0, L: s, roll: 0, thrust: 0.22, turn: 0, t: now || 0, alt: 1, shadow: false, head: 0, parked: null, lit: { launch: 0, land: 0 } });
     return;
   }
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#9fbfe6'; ctx.beginPath(); [[.5, 0], [.44, .029], [.3, .086], [.05, .149], [-.25, .168], [-.42, .139], [-.5, .086], [-.5, -.086], [-.42, -.139], [-.25, -.168], [.05, -.149], [.3, -.086], [.44, -.029]].forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath(); ctx.fill(); ctx.restore(); // (a stand-in with no painter: her plain outline)
 }
-function titleCruiserFighters(ctx, x, y, s, now) { // the three pilots' fighters at home on her berths, as the flight draws them (look3dPaint's own parked pass), in the identity transform
-  if (typeof look3dPaint !== 'function' || typeof L3D !== 'object' || !L3D.designs || !L3D.designs.carrier || !L3D.designs.carrier.deck || !L3D.designs.fighter) return;
-  const D = L3D.designs.carrier.deck, L = s * (typeof L3D_FIGHTER_BERTH === 'number' ? L3D_FIGHTER_BERTH : 0.085);
-  D.spots.forEach(sp => look3dPaint(ctx, L3D.designs.fighter, { x: x + sp[0] * s, y: y + sp[1] * s, rot: (D.rot || 0) + (D.park || 0), L, roll: 0, thrust: 0, t: now || 0, alt: 0, shadow: false, head: 0 }));   // (nose to the stern door: the berths face it, as the rear dock has them)
-}
+// (no fighters on the title hull or roof: Troy, 8 Dec, "i dont need to see the ships on the roof. thats no longer true.. docking is in the ship": the bay is inside, its mouth at the stern)
 let TITLECRUISER_OFF = null; // the second canvas the roof's hole is cut in (made once, in a page; a stand-in context has none)
 function titleCruiserLayer(B) {
   if (typeof document === 'undefined' || !document.createElement) return null;
@@ -172,7 +224,6 @@ function titleCruiserDraw(ctx, p, now, box) { // in the frame's own numbers (the
     lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-over';
     ctx.drawImage(lay, 0, 0);
   } else titleCruiserHull(ctx, X, Y, c.s, now);
-  titleCruiserFighters(ctx, X, Y, c.s, now);                                                      // her fighters on their berths, over the roof or under the glass
   ctx.setTransform(c.s, 0, 0, c.s, X, Y); titleCruiserDoor(ctx, c.s);                             // the door on her stern
   ctx.setTransform(1, 0, 0, 1, B.ox, B.oy);
   if (c.light > 0) { // the room's light: a warm bloom from the table that grows to wash the whole frame (no pane, no box: the picture goes warm and the ready room's door takes over)
