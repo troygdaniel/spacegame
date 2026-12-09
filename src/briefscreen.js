@@ -10,6 +10,8 @@
 //   bscrLocal(rect, px, py)     a point of the frame as a point of the picture (the inverse of bscrPlace), or null outside the picture
 //   bscrKey(st, code)           a key on the list: { used, moved, back (Esc: the caller goes back), opened (a mission was chosen: the briefing is next), say }
 //   bscrClick(st, lx, ly)       a click at a point of the picture: the same answer; the first click lights the mission, a second click on the lit one opens it
+//   bscrHit(P, lx, ly)          the tile under a point of the picture, or null
+//   bscrTileLook(st, t, hover)  how a tile is drawn: 'lit' (the arrows or a click lit it), 'hot' (the pointer is on a mission that can be picked), 'plain' (all the others, the next mission too: NOTHING is preselected, it only carries the small word next)
 //   bscrPick(st)                what the walk flies: { level, mission, via, replay } (the hub's own launch), or null before a choice
 const BSCR = {
   W: 1280, H: 720,
@@ -69,9 +71,15 @@ function bscrKey(st, code) {
   if (!res.moved) { const lk = campHubGridLocked(P, H, dir); if (lk) { res.say = { key: 'camp.hub.locked', vars: { title: lk.title } }; st.say = res.say; } } // a locked tile in that direction says why
   return res;
 }
+const bscrHit = (P, lx, ly) => bscrLayout(P).tiles.find(q => lx >= q.x && lx <= q.x + q.w && ly >= q.y && ly <= q.y + q.h) || null;
+function bscrTileLook(st, t, hover) { // (Troy, 8 Dec 2026: a bright border on 1.1 read as preselected: a box lights only on an arrow, a click or the pointer)
+  if (!st || !t || t.cur < 0) return 'plain';
+  if (st.H.lit !== false && t.cur === (st.H.cur | 0)) return 'lit';
+  return hover && hover === t.id ? 'hot' : 'plain';
+}
 function bscrClick(st, lx, ly) {
   const res = bscrOut(); if (!st || st.mode !== 'list' || !(lx >= 0)) return res;
-  const t = bscrLayout(st.P).tiles.find(q => lx >= q.x && lx <= q.x + q.w && ly >= q.y && ly <= q.y + q.h); if (!t) return res;
+  const t = bscrHit(st.P, lx, ly); if (!t) return res;
   res.used = true; st.say = null;
   if (t.cur < 0) { const nx = bscrLayout(st.P).tiles.find(q => q.state === 'next'); if (nx) { res.say = { key: 'camp.hub.locked', vars: { title: nx.title } }; st.say = res.say; } return res; } // a later mission: not yet (Fly {the next one} first)
   if (st.H.lit === false) { st.H.lit = true; st.H.cur = t.cur; res.moved = true; return res; } // the first click chooses (nothing was lit)
