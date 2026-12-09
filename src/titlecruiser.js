@@ -13,8 +13,9 @@
 //   titleCruiserBuild(scene, depth)       the canvas texture and the image that shows it: { g (the image), tex, ctx, cruiser: true }, or null where there is no canvas to make (a stand-in scene)
 const TITLECRUISER = {
   key: 'title-cruiser',
+  hull: 'sloop',                                          // which hull is drawn: 'sloop' (the flight's 3D-look Sloop, src/look3dpaint.js) or the drawn looks A, B, C below (look)
   W: 1280, H: 720,
-  wide: { s: 480, x: 640, y: 494, at: [0, 0] },          // the title's wide shot: her length in px (the bigger size), and where her middle (at, in her units) is on the 1280 by 720 frame: low, under the title and the cards, bow to the right
+  wide: { s: 640, x: 640, y: 300, at: [0, 0] },          // the title's wide shot: her length in px (the bigger size), and where her middle (at, in her units) is on the 1280 by 720 frame: low, under the title and the cards, bow to the right
   drift: { x: 12, y: 5, period: 46000 },                 // a slow sway behind the panels (px, ms for a round); it settles as the dolly begins
   screen: { x: 0.02, y: 0, w: 0.424 },                    // the CENTRE SCREEN of the ready room, the briefing table's lit glass, in the room's own units (its width is 1): its middle and its width (16 by 9); the dolly ends with it filling the whole frame
   room: { x0: -0.45, x1: -0.30, y0: -0.07, y1: 0.07 },   // the ready room: under the bridge block aft of the deck (the berths and their fighters are forward of it), under the roof the dolly opens
@@ -253,7 +254,8 @@ function titleCruiserHullArt(ctx, x, y, s, now, look) { // the chosen look (A, B
 }
 // her hull, from above: the flight's own 3D picture of the Sloop (src/look3dpaint.js), at (x, y) on the canvas, s px long, in the identity transform; no fighters sit on her roof (the bay is inside)
 function titleCruiserHull(ctx, x, y, s, now) {
-  if (typeof tcrEllipse === 'function') { titleCruiserHullArt(ctx, x, y, s, now); return; }
+  const sloop = TITLECRUISER.hull === 'sloop' && typeof look3dPaint === 'function' && typeof L3D === 'object' && L3D.designs && L3D.designs.carrier;   // Troy, 8 Dec: the sleek blue-grey Sloop (the flight's own 3D look) is the cruiser, everywhere
+  if (!sloop && typeof tcrEllipse === 'function') { titleCruiserHullArt(ctx, x, y, s, now); return; }
   if (typeof look3dPaint === 'function' && typeof L3D === 'object' && L3D.designs && L3D.designs.carrier) {
     look3dPaint(ctx, L3D.designs.carrier, { x, y, rot: 0, L: s, roll: 0, thrust: 0.22, turn: 0, t: now || 0, alt: 1, shadow: false, head: 0, parked: null, lit: { launch: 0, land: 0 } });
     return;

@@ -90,7 +90,7 @@ class Title extends Phaser.Scene {
     // title block
     const mono = (size, color) => ({ fontFamily: 'monospace', fontSize: size + 'px', color });
     if (this.scr !== true) { // (the new title has its own name, in a panel)
-    const top = !!(this.carrier && this.carrier.cruiser && typeof TITLECRUISER_PIC !== 'undefined' && TITLECRUISER_PIC); // with the cruiser's picture the name is small at the very top and the ship is big and bright between it and the cards (Troy, 8 Dec)
+    const top = !!(this.carrier && this.carrier.cruiser); // with the cruiser on the title (Troy, 8 Dec: "title clear above the cards") the name is small at the very top and the ship is big and bright between it and the cards (Troy, 8 Dec)
     const hy = top ? [26, 62, 44, 84, 400, 34] : [214, 332, 273, 372, 640, 70]; // the rules' y (two), the name's y, the line's y, the rules' width, the name's size
     this.add.rectangle(W / 2, hy[0], hy[4], 2, CYAN, 0.7);
     this.add.rectangle(W / 2, hy[1], hy[4], 2, CYAN, 0.7);
@@ -167,7 +167,7 @@ class Title extends Phaser.Scene {
   // the new title's panels (src/scrhost.js makes the pieces): built once; a click goes through the panels to a zone of the canvas laid under each card and under the chip (the root takes no click)
   titleScr() {
     const R = this.scrHost, el = scrHostEl, set = scrHostSet, P = typeof campProgressLoad === 'function' ? campProgressLoad() : null, M = titleScrModel(P, this.sel);
-    const head = el(R, 'div', 'sc-abs sc-c sc-ctr'); set(head, 'left', '0'); set(head, 'right', '0'); const pic = !!(this.carrier && this.carrier.cruiser && typeof TITLECRUISER_PIC !== 'undefined' && TITLECRUISER_PIC); set(head, 'top', pic ? '2.5%' : '22%'); // with the cruiser's picture the name is small at the very top and the two doors lie along the bottom: the ship is big and bright between them (Troy, 8 Dec)
+    const head = el(R, 'div', 'sc-abs sc-c sc-ctr'); set(head, 'left', '0'); set(head, 'right', '0'); const pic = !!(this.carrier && this.carrier.cruiser); set(head, 'top', pic ? '2.5%' : '22%'); // with the cruiser on the title the name is small at the very top and the two doors lie along the bottom: the ship is big and bright between them (Troy, 8 Dec)
     set(el(R, 'div', 'sc-lab', head), 'text', M.lab); const name = el(R, 'div', 'sc-t1', head); set(name, 'fontSize', pic ? '2.3em' : '4.2em'); set(name, 'letterSpacing', '.08em'); set(name, 'text', M.name);
     const row = el(R, 'div', 'sc-abs sc-r'); set(row, 'left', '50%'); if (pic) set(row, 'bottom', '3.5%'); else set(row, 'top', '56%'); set(row, 'transform', 'translateX(-50%)'); set(row, 'gap', '1.4em');
     this.scrDoors = M.doors.map(d => {
