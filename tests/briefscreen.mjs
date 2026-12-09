@@ -69,6 +69,13 @@ r = click(1);
 check('a second click on the lit one opens it', r.r.opened === true && r.mode === 'brief' && r.pick && r.pick.mission === 1 && r.pick.replay === false);
 check('a click in empty space does nothing', J(`(() => { const s = bscrNew(__P); const r = bscrClick(s, 5, 700); return r.used; })()`) === false);
 
+const looks = (setup, hover) => J(`(() => { ${setup}; const L = bscrLayout(__P).tiles; return L.map(t => bscrTileLook(__s, t, ${JSON.stringify(hover || '')}.length ? ${JSON.stringify(hover || '')} : '')); })()`);
+check('NOTHING is preselected: on a fresh screen every tile looks plain, the next one too', looks('window.__s = bscrNew(__P)').every(v => v === 'plain'));
+const lit1 = looks("window.__s = bscrNew(__P); bscrKey(__s, 'ArrowRight')");
+check('the first arrow lights the one mission the cursor is on (the next one), and no other tile', lit1.filter(v => v === 'lit').length === 1 && lit1[1] === 'lit', lit1.join());
+const hv = looks('window.__s = bscrNew(__P)', '1.1');
+check('the pointer on a mission that can be picked lights it as hot; on a later one it lights nothing', hv.filter(v => v === 'hot').length === 1 && looks('window.__s = bscrNew(__P)', '1.3').every(v => v === 'plain'), hv.join());
+
 console.log('D. the painter on a stand-in scene');
 g.run(`
   window.__calls = { g: 0, text: 0, bad: [] }; window.__live = 0; window.__done = []; window.__box = null;
@@ -88,6 +95,7 @@ g.run(`bscrPlaceAt(__bs, { x: 0, y: 0, w: 1280, h: 720 }, 1); for (let k = 0; k 
 check('120 frames of the list draw with graphics calls and text only, no error', J('__calls.bad.length') === 0 && J('__calls.g') > 100 && g.errors.length === 0, g.errors.join(' | '));
 const tx = J('__box.kids.map(k => k._t).filter(t => typeof t === "string")');
 check('it shows the board\'s heading, every tile\'s id and no raw key or brace', tx.some(t => /MISSION BOARD/i.test(t)) && tx.some(t => t === '1.1') && tx.every(t => !/[{}]|scr\.|camp\./.test(t)), tx.join(' | '));
+check('the pointer moving over a mission sets the hover, off it clears it, and nothing is lit by it', g.run(`(() => { const t = bscrLayout(__PD).tiles[0]; bscrPlaceAt(__bs, { x: 0, y: 0, w: 1280, h: 720 }, 1); return bscrPointerMove(__bs, t.x + 10, t.y + 10); })()`) === true && J('__bs.hover') === '1.1' && J('__bs.st.H.lit') === false && g.run('bscrPointerMove(__bs, 1300, 100)') === false && J('__bs.hover') === '');
 check('a press on the lit-less tile lights it, and a press off the picture does nothing', g.run(`bscrPointer(__bs, 1300, 100)`) === false && g.run(`(() => { const t = bscrLayout(__PD).tiles[0]; return bscrPointer(__bs, t.x + 10, t.y + 10); })()`) === true && J('__bs.st.H.lit') === true);
 check('Enter opens the briefing: the same container takes its objects, the list is hidden, the mode is brief', g.run(`bscrKeyDown(__bs, 'Enter')`) === true && g.run('bscrMode(__bs)') === 'brief' && J('__box.kids.length') > 40 && J('__scene.wbm !== null') === true);
 g.run(`for (let k = 0; k < 400; k++) bscrUpdate(__bs, 2000 + k * 16, 16);`);

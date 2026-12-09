@@ -7,6 +7,7 @@
 //   bscrUpdate(bs, time, dt)  once a frame (dt in ms): the list's glow, or the briefing's clock and drawing
 //   bscrKeyDown(bs, code)     a key: true when the screen took it (every key while the briefing is up)
 //   bscrPointer(bs, x, y)     a press at a point of the frame: true when it was on a mission tile
+//   bscrPointerMove(bs, x, y)  the pointer is at a point of the frame: the mission it is on lights (a box only on hover or arrows, nothing is preselected); true when it is on one that can be picked
 //   bscrMode(bs)              'list' | 'brief' | 'done'
 //   bscrUnmount(bs)           take every object away (and the briefing's, if it is up)
 const BSCRLOOK = {
@@ -32,7 +33,7 @@ function bscrMount(s, o) {
     return { t, id, title, note };
   });
   const say = mk(BSCR.W / 2, 664, '', 17, '#ffd37a', { align: 'center' }).setOrigin(0.5, 0);
-  return { s, box, g, st, L, head, tiles, say, list, o, rect: { x: 0, y: 0, w: BSCR.W, h: BSCR.H }, clock: 0, over: false };
+  return { s, box, g, st, L, head, tiles, say, list, o, rect: { x: 0, y: 0, w: BSCR.W, h: BSCR.H }, clock: 0, over: false, hover: '' };
 }
 
 // where the screen is on this frame: the container takes the rectangle (the picture centred in it, never stretched)
@@ -45,15 +46,16 @@ function bscrPlaceAt(bs, rect, a) {
 const bscrMode = bs => (bs && bs.st ? bs.st.mode : 'done');
 
 function bscrListPaint(bs) {
-  const g = bs.g, L = BSCRLOOK, st = bs.st, H = st.H, lit = H.lit !== false, pulse = 0.55 + 0.45 * Math.sin(bs.clock * 4);
+  const g = bs.g, L = BSCRLOOK, st = bs.st, pulse = 0.55 + 0.45 * Math.sin(bs.clock * 4);
   g.clear(); g.fillStyle(L.bg, 1).fillRect(0, 0, BSCR.W, BSCR.H); g.fillStyle(L.panel, 1).fillRect(0, 64, BSCR.W, 586);
   g.lineStyle(1, L.line, 0.9).lineBetween(0, 64, BSCR.W, 64).lineBetween(0, 650, BSCR.W, 650); g.lineStyle(2, L.cyan, 0.5).lineBetween(40, 54, 120, 54);
   bs.L.heads.forEach(h => { g.lineStyle(1, L.line, 0.7).lineBetween(h.x, h.y + 20, h.x + 200, h.y + 20); });
   bs.tiles.forEach(q => {
-    const t = q.t, live = t.state === 'done' || t.state === 'passed' || t.state === 'next', here = lit && t.cur >= 0 && t.cur === (H.cur | 0), next = t.state === 'next';
-    g.fillStyle(here ? L.lit : live ? (t.state === 'done' ? L.done : L.tile) : L.panel, 1).fillRect(t.x, t.y, t.w, t.h);
-    if (here) { g.lineStyle(2.5, L.cyan, 0.65 + 0.35 * pulse).strokeRect(t.x, t.y, t.w, t.h); g.lineStyle(1, L.next, 0.35 * pulse).strokeRect(t.x - 4, t.y - 4, t.w + 8, t.h + 8); }
-    else g.lineStyle(1, next ? L.amber : live ? L.steel : L.dim, next ? 0.9 : 0.7).strokeRect(t.x, t.y, t.w, t.h);
+    const t = q.t, live = t.state === 'done' || t.state === 'passed' || t.state === 'next', look = bscrTileLook(st, t, bs.hover);
+    g.fillStyle(look !== 'plain' ? L.lit : live ? (t.state === 'done' ? L.done : L.tile) : L.panel, 1).fillRect(t.x, t.y, t.w, t.h);
+    if (look === 'lit') { g.lineStyle(2.5, L.cyan, 0.65 + 0.35 * pulse).strokeRect(t.x, t.y, t.w, t.h); g.lineStyle(1, L.next, 0.35 * pulse).strokeRect(t.x - 4, t.y - 4, t.w + 8, t.h + 8); }
+    else if (look === 'hot') g.lineStyle(2, L.cyan, 0.6).strokeRect(t.x, t.y, t.w, t.h);
+    else g.lineStyle(1, live ? L.steel : L.dim, 0.7).strokeRect(t.x, t.y, t.w, t.h); // (every tile alike, the next one too: it only carries the small word next)
   });
   bs.say.setText(st.say ? uiText(st.say.key, st.say.vars) : '');
 }
@@ -83,6 +85,11 @@ function bscrPointer(bs, x, y) {
   if (!bs || bs.over || bs.st.mode !== 'list' || !bs.box.visible) return false;
   const p = bscrLocal(bs.rect, x, y); if (!p) return false;
   return bscrAfter(bs, bscrClick(bs.st, p.x, p.y));
+}
+function bscrPointerMove(bs, x, y) {
+  if (!bs || bs.over || bs.st.mode !== 'list' || !bs.box.visible) { if (bs) bs.hover = ''; return false; }
+  const p = bscrLocal(bs.rect, x, y), t = p ? bscrHit(bs.st.P, p.x, p.y) : null;
+  bs.hover = t && t.cur >= 0 ? t.id : ''; return !!bs.hover;
 }
 function bscrUpdate(bs, time, dt) {
   if (!bs || bs.over) return;
