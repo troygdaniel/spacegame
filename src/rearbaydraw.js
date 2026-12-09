@@ -32,6 +32,9 @@ function rbayStart(scene, form, done) {
     B.hint = scene.add.text(W - 24, H - 22, uiText('walkin.launch.skip'), uiFont(14, '#5b7a92')).setOrigin(1, 1).setScrollFactor(0).setDepth(60);
     B.post = () => rbayPost(scene); scene.events.on('postupdate', B.post);                                // after the zoom's own (it was installed in create)
     B.click = () => rbaySkip(scene); if (scene.input && scene.input.on) scene.input.on('pointerdown', B.click);
+    if (REARBAY.front && REARBAY.front.on) {   // the lifts lie ON her deck (she stays whole): the hatches over her, the fighters over the hatches
+      B.g.setDepth(5.4); B.depths = {}; pilots.forEach(p => { const s = scene.sp && scene.sp[p.id]; if (s && s.setDepth) { B.depths[p.id] = s.depth; s.setDepth(5.8); } });
+    }
     rbayFrame(scene, 0);
     return true;
   } catch (e) { return false; }
@@ -70,7 +73,7 @@ function rbayPost(scene) {
   const w = rbayWorld(c, L, f.cam.fx, f.cam.fy), want = { x: w.x, y: w.y, z: f.cam.z };
   let a;
   if (B.form === 'dock') { const k = rbSmooth(0, 1.8, B.t); a = rbCamBlend(B.cam0, want, k); } // the camera leaves where it was and eases in behind her
-  else { const k = 1 - rbSmooth(REARBAY.launch.total * rbPlan(B.form).k - RBAY.seam, REARBAY.launch.total * rbPlan(B.form).k, B.t); a = rbCamBlend(own, want, k); } // and eases back to the flight's own at the end
+  else { const k = 1 - rbSmooth(rbPlan(B.form).total - RBAY.seam, rbPlan(B.form).total, B.t); a = rbCamBlend(own, want, k); } // and eases back to the flight's own at the end
   if (typeof cam.stopFollow === 'function') cam.stopFollow();
   cam.setZoom(a.z); if (cz) cz.out = cam.zoom;
   const sx = a.x - W / 2, sy = a.y - H / 2; cam.setScroll(typeof camzoomPutX === 'function' ? camzoomPutX(sx) : sx, typeof camzoomPutY === 'function' ? camzoomPutY(sy) : sy); if (cz && cz.bg) cz.bg.setScroll(cam.scrollX, cam.scrollY);
@@ -78,6 +81,17 @@ function rbayPost(scene) {
   (scene.placeSets || []).forEach(e => { if (e.nm && e.nm.setVisible) e.nm.setVisible(false); if (e.pb && e.pb.setVisible) e.pb.setVisible(false); });   // the places' names are not part of this picture
   if (sp) sp.setAlpha(1 - 0.9 * f.open);                                                      // the cruiser's top goes see-through: the fighters under her show
   rbayDraw(scene, B, f);
+}
+// the bow's lifts (card space-game-front-deck-lifts): over each of the three berths a hatch of two leaves that slide apart (h 0 shut, 1 open), the dark pit under them with the lift's ring and four lamps; drawn UNDER the fighter (it rises out of the pit)
+function rbayLifts(g, f, P, L, K, t) {
+  const poly = (pts, color, a) => { g.fillStyle(color, a); g.fillPoints(pts.map(p => P(p[0], p[1])), true); }, line = (x0, y0, x1, y1, w, color, a) => { const A = P(x0, y0), B2 = P(x1, y1); g.lineStyle(w * L, color, a); g.lineBetween(A.x, A.y, B2.x, B2.y); }, bx = REARBAY.front.lanes.map(l => l.b);
+  (f.hatch || []).forEach((h, i) => {
+    if (h < 0.02) return; const px = bx[i], hw = 0.062, hl = 0.058, pulse = 0.55 + 0.45 * Math.sin(t * 7 + i);
+    poly([[px - hl, -hw], [px + hl, -hw], [px + hl, hw], [px - hl, hw]], K.hold, 0.95 * h);                                           // the pit
+    const rg = P(px, 0); g.lineStyle(0.004 * L, K.ring, 0.5 * h); g.strokeCircle(rg.x, rg.y, 0.046 * L);                                // the lift's ring
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { const c = P(px + a * (hl - 0.006), b * (hw - 0.006)); g.fillStyle(K.amber, (0.35 + 0.6 * pulse) * h); g.fillCircle(c.x, c.y, 0.0055 * L); }); // the four lamps
+    [-1, 1].forEach(sd => { const y0 = sd * hw * h, y1 = sd * hw, lo = Math.min(y0, y1), hi = Math.max(y0, y1); poly([[px - hl - 0.006, lo], [px + hl + 0.006, lo], [px + hl + 0.006, hi], [px - hl - 0.006, hi]], K.leaf, 0.92); line(px - hl - 0.006, y0, px + hl + 0.006, y0, 0.004, K.amber, 0.5 * (1 - h)); }); // the two leaves slide outward over the hull's edge, out of the way
+  });
 }
 const rbSmooth = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / ((b - a) || 1))); return u * u * (3 - 2 * u); };
 const rbayWorld = (c, L, x, y) => rbayFrameOf(c, L, x, y);
@@ -87,6 +101,7 @@ function rbayDraw(scene, B, f) { // the hangar under the fighters: floor, pads, 
   const poly = (pts, color, a) => { g.fillStyle(color, a); g.fillPoints(pts.map(p => P(p[0], p[1])), true); };
   const line = (x0, y0, x1, y1, w, color, a) => { const A = P(x0, y0), Bp = P(x1, y1); g.lineStyle(w * L, color, a); g.lineBetween(A.x, A.y, Bp.x, Bp.y); };
   const dot = (x, y, r, color, a) => { const p = P(x, y); g.fillStyle(color, a); g.fillCircle(p.x, p.y, r * L); };
+  if (f.front) rbayLifts(g, f, P, L, K, t);                                                                                    // the bow's lifts: a hatch over each berth, the pit, the lamps (the fighters rise out of it)
   if (o > 0.02) {
     const hull = RBAY.hull.concat(RBAY.hull.slice(0, -1).reverse().map(p => [p[0], -p[1]])); poly(hull, K.hold, 0.92 * o);   // the inside of the hull, dark
     poly([[-0.5, -0.07], [0.3, -0.07], [0.3, 0.07], [-0.5, 0.07]], K.floor, o);                                              // the bay's floor, from the door to the bow's end
@@ -103,8 +118,8 @@ function rbayDraw(scene, B, f) { // the hangar under the fighters: floor, pads, 
   if (o > 0.02 || dr > 0) { [-1, 1].forEach(sd => { const y0 = sd * (0.0 + 0.075 * dr), y1 = sd * (0.075 + 0.075 * dr); poly([[-0.53, y0], [-0.485, y0], [-0.485, y1], [-0.53, y1]], K.leaf, Math.max(o, 0.25 * dr) * 0.95); line(-0.53, y0, -0.485, y0, 0.004, K.amber, 0.9 * dr * lit); }); dot(-0.505, -0.095, 0.01, dr > 0.6 ? K.ok : K.amber, (0.4 + 0.5 * (Math.floor(t * 4) % 2)) * Math.max(o, dr)); dot(-0.505, 0.095, 0.01, dr > 0.6 ? K.ok : K.amber, (0.4 + 0.5 * (Math.floor(t * 4) % 2)) * Math.max(o, dr)); }
   if (f.guide) { const G = f.guide, per = (G.n * G.gap) / G.speed, ph = (t % per) / per;                                       // the guide lights astern: a line of lamps down her middle line, a pulse running in toward the door
     const fadeIn = rbSmooth(1.4, 2.6, t) * (1 - rbSmooth(8.0, 9.0, t));
-    line(G.from, -0.085, G.from - G.n * G.gap, -0.085, 0.003, K.rim, 0.3 * fadeIn); line(G.from, 0.085, G.from - G.n * G.gap, 0.085, 0.003, K.rim, 0.3 * fadeIn);
-    for (let i = 0; i < G.n; i++) { const x = G.from - i * G.gap, pulse = Math.max(0, 1 - Math.abs(i / G.n - (1 - ph)) * 3.2); dot(x, -0.085, 0.012, K.ok, (0.3 + 0.7 * pulse) * fadeIn); dot(x, 0.085, 0.012, K.ok, (0.3 + 0.7 * pulse) * fadeIn); dot(x, 0, 0.008, K.ring, (0.2 + 0.8 * pulse) * fadeIn); } }
+    line(G.from, -0.085, G.from + (G.dir || -1) * G.n * G.gap, -0.085, 0.003, K.rim, 0.3 * fadeIn); line(G.from, 0.085, G.from + (G.dir || -1) * G.n * G.gap, 0.085, 0.003, K.rim, 0.3 * fadeIn);
+    for (let i = 0; i < G.n; i++) { const x = G.from + (G.dir || -1) * i * G.gap, pulse = Math.max(0, 1 - Math.abs(i / G.n - (1 - ph)) * 3.2); dot(x, -0.085, 0.012, K.ok, (0.3 + 0.7 * pulse) * fadeIn); dot(x, 0.085, 0.012, K.ok, (0.3 + 0.7 * pulse) * fadeIn); dot(x, 0, 0.008, K.ring, (0.2 + 0.8 * pulse) * fadeIn); } }
   const pt = f.te != null ? f.te : t;                                                                                         // the small thruster puffs of each ship (src/rearbay.js rbPuffs): gathering, braking, turning, touching down; steering puffs in the lights' colour
   (f.units || []).forEach(u => rbPuffs(u, pt).forEach(q => { if (q.a > 0.01) dot(q.x, q.y, q.r, q.rcs ? K.rim : K.ring, Math.min(0.8, q.a)); }));
 }
@@ -114,6 +129,7 @@ function rbayEnd(scene) {
   [B.g, B.band, B.tower, B.txt, B.hint].forEach(o => { if (o && o.destroy) o.destroy(); }); (B.hidden || []).forEach(o => { if (o && o.active !== false && o.setVisible) o.setVisible(true); });
   const C = scene.camp, c = C && C.carrier, sp = c && scene.sp ? scene.sp[c.id] : null, S = scene._l3;
   if (sp) sp.setAlpha(1);
+  if (B.depths) B.pilots.forEach(p => { const s = scene.sp && scene.sp[p.id]; if (s && s.setDepth && B.depths[p.id] !== undefined) s.setDepth(B.depths[p.id]); });
   if (B.form !== 'dock') {                                                                                                     // the launch: the flight goes on from here
     B.pilots.forEach(p => { const u = p.u; u.launchAt = C.t; if (S && S.st && S.st[u.id]) S.st[u.id].born = null; if (S && S.born) delete S.born[u.id]; });
     const cam = scene.cameras.main; if (sp && cam.startFollow) cam.startFollow(sp, true, 0.12, 0.12); scene.eyeId = c ? c.id : scene.eyeId;

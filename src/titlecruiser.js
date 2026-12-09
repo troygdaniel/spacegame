@@ -277,12 +277,14 @@ function titleCruiserPicture(ctx, pic, c, B) {
   if (a <= 0.003) return;
   ctx.save(); ctx.setTransform(f, 0, 0, f, B.ox + px - A.pivot[0] * pw * f, B.oy + py - A.pivot[1] * ph * f); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high'; ctx.drawImage(pic, 0, 0); ctx.restore();
 }
+const REARBAY_FRONT_ON = () => typeof REARBAY === 'object' && !!REARBAY.front && REARBAY.front.on === true && TITLECRUISER.hull === 'sloop';   // (src/rearbay.js: the lifts are at the bow)
 function titleCruiserDraw(ctx, p, now, box) { // in the frame's own numbers (the 1280 by 720 of the title): the canvas is the whole game size, so the picture goes on past the frame where the window is bigger
   const K = TITLECRUISER, B = box || { w: K.W, h: K.H, ox: 0, oy: 0 };
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, B.w, B.h);
   const c = titleCruiserCam(p, now, B), R = K.room, X = B.ox + c.tx, Y = B.oy + c.ty;
   const pic = TITLECRUISER_PIC;
-  if (!pic) { ctx.setTransform(c.s, 0, 0, c.s, X, Y); titleCruiserStern(ctx, c.s, now); }       // the bay's light and the guide lights astern, under her (the picture has its own bay)
+  const bow = REARBAY_FRONT_ON();                                                                  // the fighters leave and land at the BOW now (Troy, 8 Dec: front deck lifts): no bay's light or door astern
+  if (!pic) { ctx.setTransform(c.s, 0, 0, c.s, X, Y); if (!bow) titleCruiserStern(ctx, c.s, now); }       // the bay's light and the guide lights astern, under her (the picture has its own bay)
   else ctx.setTransform(1, 0, 0, 1, 0, 0);                       // the bay's light and the guide lights astern, under her
   if (c.roof > 0) { const cx = (R.x0 + R.x1) / 2, cy = (R.y0 + R.y1) / 2, u = c.s * (R.x1 - R.x0); ctx.setTransform(u, 0, 0, u, X + cx * c.s, Y + cy * c.s); titleCruiserRoomPaint(ctx, u, c.roof); } // the room under the roof, in its own units (only seen where the roof has gone)
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -295,7 +297,7 @@ function titleCruiserDraw(ctx, p, now, box) { // in the frame's own numbers (the
     lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-over';
     ctx.drawImage(lay, 0, 0);
   } else if (pic) { titleCruiserPicture(ctx, pic, c, B); ctx.setTransform(1, 0, 0, 1, 0, 0); } else titleCruiserHull(ctx, X, Y, c.s, now);
-  if (!pic) { ctx.setTransform(c.s, 0, 0, c.s, X, Y); titleCruiserDoor(ctx, c.s); }                             // the door on her stern
+  if (!pic) { ctx.setTransform(c.s, 0, 0, c.s, X, Y); if (!bow) titleCruiserDoor(ctx, c.s); }                             // the door on her stern
   ctx.setTransform(1, 0, 0, 1, B.ox, B.oy);
   if (c.light > 0) { // the room's light: a warm bloom from the table that grows to wash the whole frame (no pane, no box: the picture goes warm and the ready room's door takes over)
     ctx.save();

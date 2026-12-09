@@ -10,6 +10,7 @@ import { nodeGame } from './nodegame.mjs';
 let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 700) + ')' : ''}`); } };
 const g = nodeGame();
+g.run('REARBAY.front.on = false;'); // these suites pin the STERN launch and docking (still the way when the front deck lifts are off: tests/frontlifts.mjs is the front's)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;

@@ -12,6 +12,23 @@
 //   rbDock(t, starts, o)          the docking at t seconds from where the pilots are now (starts: [{ slot, x, y, rot, vx, vy }] in L and L a second, the cruiser's frame, her nose +x): the same shape of frame
 //   rbCamBlend(a, b, w)           a camera between two (the flight's own and the scene's)
 const REARBAY = {
+  front: {                                       // FRONT DECK LIFTS (card space-game-front-deck-lifts; Troy, 8 Dec 2026: "have them fly out from the other direction.. not the rear.. have them lowered and raised once they dock/undock"): the fighters leave and land at the BOW; each rises on a lift from inside her (the picture's own `alt`: small and shaded on its berth, growing and brightening as it comes up), then flies off forward; a landing comes in from ahead, settles on the lift, turns, and is lowered into her, the hatch closing over it
+    on: true,
+    total: 11.0,                                 // s: the launch
+    focus: [0.2, 0],                             // where the camera looks at the start (L from her middle): the bow's half of the deck, where the berths are
+    lift: { start: 1.3, gap: 2.4, dur: 1.5, top: 0.62 },   // s: the first lift begins, the next each `gap` later; how long a lift takes to raise a fighter; the height it has on the lift (0 inside, 1 flying)
+    lanes: [{ b: 0.11, side: 0, dy: 0, xf: 1.7, accel: 1.4 }, { b: -0.04, side: -1, dy: 0.42, xf: 1.5, accel: 1.7 }, { b: -0.19, side: 1, dy: 0.42, xf: 1.3, accel: 1.2 }],   // slot 0 is the flown fighter: the FRONT berth, first out, straight ahead; the others bear off to a side past the bow (L)
+    settle: 1.5, exit: 0.4, hold: 5.4,
+    dock: {
+      total: 15.2, drop: [0, 2.2],               // s: the camera comes from the flight's own view to the bow
+      arrive: 5.2, gap: 2.6, glide: 3.2,         // s: the first is on its lift; the next each gap later; the run in from the stage point
+      cruise: 1.6, minFly: 1.2, turn: 0.5,
+      stage: [1.35, 2.0, 2.65],                  // L: where each waits AHEAD of her, in line, the first to land nearest
+      pads: [-0.19, -0.04, 0.11],                // by order of arrival: the first goes the farthest in (the rear berth), so none passes over another
+      swing: 1.0, lower: 1.4,                    // s: turned on its lift to nose forward, and lowered into her; the hatch closes after
+      guide: { n: 8, gap: 0.3, from: 0.62, dir: 1, speed: 1.4 }
+    }
+  },
   drift: { x: 0.02, y: 0.018, th: 0.045, rise: [2.0, 3.0] },   // THE LIFE OF A HAND ON THE STICK (card space-game-slip-transit-soft-dock; Troy, 8 Dec 2026: "the motion is stick-like"): a ship wanders a little off its path and its heading as it flies (L, rad), each its own way (no two share a phase); it is none on the pad, rises once the clamps are let go, and is none again where the path ends, so every end point is still exact
   puff: { life: 0.55, n: 3, cycle: 2.2, rate: 7, tail: 0.045, nose: 0.045, spread: 0.3, r0: 0.007, r1: 0.022, a: 0.5, accFull: 1.2, min: 0.12, yaw: 0.3, touch: 0.7 },   // the small thruster puffs: how long one lives (s of the plan), how many trail a ship, how often they come (a gust every so often, not a steady line), where they leave, how big they grow and how bright (L; an alpha), the push that makes them full, the least push or turn that makes any, how long a touchdown's last
   zoom: { near: 6.0, wide: 1.5 },              // the camera's zoom close on the stern, and the one behind her when docking (the flight's own is 0.8 to 1)
@@ -62,6 +79,7 @@ const rbLerp = (a, b, t) => a + (b - a) * t;
 const rbWrap = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
 function rearBayOn() { return typeof campFlag === 'function' && campFlag('rearbay') && typeof look3dOn === 'function' && look3dOn() && typeof L3D === 'object' && !!L3D.designs; }
 function rbPlan(form, starts) {
+  const F = REARBAY.front; if (F && F.on) { if (form === 'dock') return { total: starts ? rbDockPlanF(starts).total : F.dock.total, k: 1 }; const kk = form === 'short' ? REARBAY.short.k : 1; return { total: F.total * kk, k: kk }; }
   if (form === 'dock') return { total: starts ? rbDockPlan(starts).total : REARBAY.dock.total, k: 1 };
   const k = form === 'short' ? REARBAY.short.k : 1; return { total: REARBAY.launch.total * k, k };
 }
@@ -106,6 +124,7 @@ function rbPuffs(u, t) {
   return out;
 }
 function rbLaunch(t, form, o) {
+  if (REARBAY.front && REARBAY.front.on) return rbLaunchFront(t, form, o);
   const K = REARBAY, A = K.launch, pl = rbPlan(form), k = pl.k, te = rbClamp(t, 0, pl.total) / k, T = A.total, Z = o && o.zEnd > 0 ? o.zEnd : 0.8;
   const lines = form === 'short' ? K.short.lines : A.lines;
   const open = rbSS(A.open[0], A.open[1], te) * (1 - rbSS(A.shut[0], A.shut[1], te)), door = rbSS(A.door[0], A.door[1], te) * (1 - rbSS(A.close[0], A.close[1], te));
@@ -149,7 +168,8 @@ function rbDubinsAt(P, s) { // where a ship is after it has gone s along the pat
   });
   return { x, y, th };
 }
-function rbDockPlan(starts) { // who lands where and when: { total, shift, arr, pad, stage, path, t1 (when the run in begins), v0, v2 (the speed it begins with) }, each by slot
+function rbDockPlan(starts) {
+  if (REARBAY.front && REARBAY.front.on) return rbDockPlanF(starts); // who lands where and when: { total, shift, arr, pad, stage, path, t1 (when the run in begins), v0, v2 (the speed it begins with) }, each by slot
   const D = REARBAY.dock, pads = [0.11, -0.04, -0.19], plan = { total: D.total, shift: 0, arr: {}, pad: {}, stage: {}, path: {}, t1: {}, v0: {}, v2: {} };
   const rows = (starts || []).map(st => { const v0 = Math.hypot(st.vx || 0, st.vy || 0), th0 = v0 > 0.05 ? Math.atan2(st.vy, st.vx) : (st.rot || 0), P = rbDubins(st.x, st.y, th0, D.stage[0], 0, 0, D.turn); return { slot: st.slot, st, v0, th0, need: P.len / D.cruise }; }).sort((a, b) => a.need - b.need);
   let prev = -1e9;
@@ -162,6 +182,7 @@ function rbDockPlan(starts) { // who lands where and when: { total, shift, arr, 
   return plan;
 }
 function rbDock(t, starts, o) {
+  if (REARBAY.front && REARBAY.front.on) return rbDockFront(t, starts, o);
   const K = REARBAY, D = K.dock, Z = o && o.zEnd > 0 ? o.zEnd : 0.8, plan = rbDockPlan(starts), T = plan.total, tt = rbClamp(t, 0, T), u = tt < D.drop[1] ? tt : Math.max(D.drop[1], tt - plan.shift); // u: the environment's clock; it waits at the end of the camera's drop while a far pilot flies in
   const unit = (st, tt) => {
     const slot = st.slot, P = plan.path[slot], arr = plan.arr[slot], t2 = plan.t1[slot], pad = plan.pad[slot], xs = plan.stage[slot], g = arr - t2;
@@ -188,6 +209,67 @@ function rbDock(t, starts, o) {
   const z = Math.exp(rbLerp(rbLerp(Math.log(Z), Math.log(K.zoom.wide), drop), Math.log(K.zoom.near), zoomIn));
   const fade = rbSS(T - 0.7, T, tt);
   return { form: 'dock', t, u, p: rbClamp(t / T, 0, 1), total: T, open, door, lit, clamp: units.length ? units.reduce((s, q) => Math.max(s, q.clamp), 0) : 0, cam: { fx, fy, z, drop }, units, lines: D.lines.map(l => ({ at: l.at, key: l.key, tower: l.tower })), caps: D.caps.map(c => ({ at: c.at + (c.at > D.drop[1] ? plan.shift : 0), key: c.key })), cues: K.cues.dock.map(c => ({ at: c.at + (c.at > D.drop[1] ? plan.shift : 0), sfx: c.sfx })), fade, guide: D.guide, done: t >= T };
+}
+
+// ---- FRONT DECK LIFTS: the launch and the docking at the bow ----
+// the launch: each fighter sits on its berth (the deck's own: the front one is slot 0), a hatch opens over it, the lift raises it (alt 0 to `top` while it stays), it gathers speed forward along her middle, bears off past the bow on its own lane, and the hatch closes behind it
+function rbLaunchFront(t, form, o) {
+  const K = REARBAY, F = K.front, kk = form === 'short' ? K.short.k : 1, pl = { total: F.total * kk, k: kk }, te = rbClamp(t, 0, pl.total) / kk, T = F.total, Z = o && o.zEnd > 0 ? o.zEnd : 0.8;
+  const lines = form === 'short' ? K.short.lines : K.launch.lines, yOf = (ln, x) => ln.side * ln.dy * rbSS(0.5, 1.15, x);
+  const unit = (tt, slot) => {
+    const ln = F.lanes[slot], tLift = F.lift.start + slot * F.lift.gap, tGo = tLift + F.lift.dur, len = ln.xf - ln.b, r = rbRun(tt - tGo, ln.accel, T - tGo, len, F.settle, F.exit), moved = tt >= tGo;
+    const x = ln.b + (moved ? r.s : 0), y = yOf(ln, x), th = moved ? Math.atan2(yOf(ln, x + 0.01) - y, 0.01) : 0;
+    const alt = moved ? F.lift.top + (1 - F.lift.top) * rbSS(tGo, tGo + 1.3, tt) : F.lift.top * rbSS(tLift, tGo, tt);
+    const env = rbSS(tGo + 0.3, tGo + 1.2, tt) * (1 - rbSS(T - 1.8, T - 0.1, tt)), d = rbDrift(slot, tt, env);
+    return { slot, x: x + d.x, y: y + d.y, rot: th + d.th, alt, v: moved ? r.v : 0, sit: !moved, clamp: 0, lift: tt >= tLift ? 1 : 0 };
+  };
+  const units = F.lanes.map((ln, slot) => { const u = unit(te, slot), p = unit(Math.max(0, te - 0.06), slot); u.acc = (u.v - p.v) / 0.06; u.yaw = rbWrap(u.rot - p.rot) / 0.06; u.v = u.v / kk; u.touch = -1; return u; });
+  const hatch = F.lanes.map((ln, slot) => { const tLift = F.lift.start + slot * F.lift.gap, tGo = tLift + F.lift.dur; return rbSS(tLift - 0.9, tLift - 0.1, te) * (1 - rbSS(tGo + 0.7, tGo + 1.7, te)); });
+  const out = rbSS(F.hold, T - 0.4, te), g = F.lanes.length, tGo0 = F.lift.start + F.lift.dur;
+  const gx = units.reduce((s, u) => s + u.x, 0) / g, gy = units.reduce((s, u) => s + u.y, 0) / g, w = rbSS(tGo0 + 0.8, tGo0 + 3.6, te);
+  const fx = rbLerp(F.focus[0], rbLerp(gx, 0, rbSS(6.6, T, te)), w), fy = rbLerp(F.focus[1], rbLerp(gy, 0, rbSS(6.0, T, te)), w);
+  const z = Math.exp(rbLerp(Math.log(K.zoom.near), Math.log(Z), out * out * (3 - 2 * out)));
+  const cues = [{ at: 0.6, sfx: 'dock' }].concat(F.lanes.map((ln, i) => [{ at: F.lift.start + i * F.lift.gap, sfx: 'tick' }, { at: F.lift.start + i * F.lift.gap + F.lift.dur, sfx: 'thrusters' }]).reduce((a, b) => a.concat(b), [])).map(c => ({ at: c.at * kk, sfx: c.sfx }));
+  const lit = rbSS(0.4, 1.8, te) * (1 - 0.6 * rbSS(T - 1.4, T, te));
+  return { form: form || 'long', t, te, p: rbClamp(t / pl.total, 0, 1), open: 0, door: 0, hatch, lit, clamp: 0, cam: { fx, fy, z }, units, lines, cues, front: true, done: t >= pl.total };
+}
+// the docking: who lands on which lift and when (the nearest first, to the farthest-in lift); the stage points are AHEAD of her, nose to her
+function rbDockPlanF(starts) {
+  const D = REARBAY.front.dock, plan = { total: D.total, shift: 0, arr: {}, pad: {}, stage: {}, path: {}, t1: {}, v0: {}, v2: {} };
+  const rows = (starts || []).map(st => { const v0 = Math.hypot(st.vx || 0, st.vy || 0), th0 = v0 > 0.05 ? Math.atan2(st.vy, st.vx) : (st.rot || 0), P = rbDubins(st.x, st.y, th0, D.stage[0], 0, Math.PI, D.turn); return { slot: st.slot, st, v0, th0, need: P.len / D.cruise }; }).sort((a, b) => a.need - b.need);
+  let prev = -1e9;
+  rows.forEach((r, k) => {
+    const xs = D.stage[k], P = rbDubins(r.st.x, r.st.y, r.th0, xs, 0, Math.PI, D.turn), arr = Math.max(D.arrive + k * D.gap, P.len / D.cruise + D.minFly + D.glide, prev + D.gap);
+    plan.arr[r.slot] = arr; plan.pad[r.slot] = D.pads[k]; plan.stage[r.slot] = xs; plan.path[r.slot] = P; plan.t1[r.slot] = arr - D.glide; plan.v0[r.slot] = r.v0; plan.v2[r.slot] = 2 * (D.pads[k] - xs) / D.glide; prev = arr;
+  });
+  plan.shift = rows.length ? Math.max(0, prev - (D.arrive + (rows.length - 1) * D.gap)) : 0;
+  plan.total = D.total + plan.shift;
+  return plan;
+}
+function rbDockFront(t, starts, o) {
+  const K = REARBAY, F = K.front, D = F.dock, Z = o && o.zEnd > 0 ? o.zEnd : 0.8, plan = rbDockPlanF(starts), T = plan.total, tt = rbClamp(t, 0, T), u = tt < D.drop[1] ? tt : Math.max(D.drop[1], tt - plan.shift), top = F.lift.top;
+  const unit = (st, tt) => {
+    const slot = st.slot, P = plan.path[slot], arr = plan.arr[slot], t2 = plan.t1[slot], pad = plan.pad[slot], xs = plan.stage[slot], g = arr - t2;
+    let x, y, rot, v, alt, env;
+    if (tt < t2) {
+      const m0 = rbClamp(plan.v0[slot] * t2 / Math.max(P.len, 1e-6), 0, 2.8), m1 = rbClamp(plan.v2[slot] * t2 / Math.max(P.len, 1e-6), 0, 2.8), e = rbClamp(tt / t2, 0, 1);
+      const E = m0 * (e ** 3 - 2 * e ** 2 + e) + (-2 * e ** 3 + 3 * e ** 2) + m1 * (e ** 3 - e ** 2), dE = (m0 * (3 * e ** 2 - 4 * e + 1) + (-6 * e ** 2 + 6 * e) + m1 * (3 * e ** 2 - 2 * e)) / t2;
+      const q = rbDubinsAt(P, P.len * E); x = q.x; y = q.y; rot = q.th; v = Math.max(0, P.len * dE); alt = 1; env = tt < 0.6 ? 0 : Math.pow(Math.sin(Math.PI * e), 2) * 0.8;
+    } else {                                                                        // the run in from ahead along her middle: the speed falls to rest over its lift (a quartic: a settle), the height comes down to the lift's
+      const w = rbClamp((tt - t2) / g, 0, 1), dist = pad - xs;
+      x = xs + dist * (2 * w - 2 * w * w * w + w * w * w * w); y = 0; v = (Math.abs(dist) / g) * 2 * (1 - w) * (1 - w) * (1 + 2 * w); rot = Math.PI; alt = 1 - (1 - top) * rbSS(0.35, 1, w); env = Math.pow(Math.sin(Math.PI * w), 2);
+    }
+    const sw0 = arr + 0.2, sw1 = sw0 + D.swing, lo0 = sw1 + 0.3, lo1 = lo0 + D.lower;
+    if (tt >= arr) { x = pad; y = 0; v = 0; env = 0; rot = Math.PI * (1 - rbSS(sw0, sw1, tt)); alt = top * (1 - rbSS(lo0, lo1, tt)); }       // on the lift: it turns nose forward, then the lift lowers it into her
+    const d = rbDrift(slot, tt, env); x += d.x; y += d.y; rot += d.th;
+    return { slot, x, y, rot, alt, v, sit: tt >= arr, clamp: 0, arr, hatch: rbSS(arr - 2.2, arr - 1.2, tt) * (1 - rbSS(lo1 + 0.2, lo1 + 1.0, tt)), touch: tt >= arr && tt < arr + K.puff.touch ? tt - arr : -1 };
+  };
+  const units = (starts || []).map(st => { const q = unit(st, tt), p = unit(st, Math.max(0, tt - 0.06)); q.acc = (q.v - p.v) / 0.06; q.yaw = rbWrap(q.rot - p.rot) / 0.06; return q; });
+  const hatch = [0, 0, 0]; units.forEach(q => { const row = F.dock.pads.indexOf(plan.pad[q.slot]); if (row >= 0) hatch[[2, 1, 0][row]] = Math.max(hatch[[2, 1, 0][row]], q.hatch); });      // by berth: front (slot 0), middle, rear
+  const lit = rbSS(1.0, 2.2, u) * (1 - 0.7 * rbSS(T - 1.6, T - 0.4, u)), drop = rbSS(D.drop[0], D.drop[1], tt), zoomIn = rbSS(3.0, 6.4, u) * (1 - 0.45 * rbSS(T - 3.2, T - 1.0, u));
+  const fx = rbLerp(rbLerp(0, 0.9, drop), 0.25, zoomIn * 0.8), fy = 0, z = Math.exp(rbLerp(rbLerp(Math.log(Z), Math.log(K.zoom.wide), drop), Math.log(K.zoom.near), zoomIn));
+  const fade = rbSS(T - 0.7, T, tt), sh = c => c.at + (c.at > D.drop[1] ? plan.shift : 0);
+  return { form: 'dock', t, u, p: rbClamp(t / T, 0, 1), total: T, open: 0, door: 0, hatch, lit, clamp: 0, cam: { fx, fy, z, drop }, units, lines: K.dock.lines.map(l => ({ at: l.at, key: l.key, tower: l.tower })), caps: K.dock.caps.map(c => ({ at: sh(c), key: c.key })), cues: [{ at: 2.6, sfx: 'thrusters' }, { at: 4.0, sfx: 'tick' }, { at: 9.0, sfx: 'dock' }, { at: 11.4, sfx: 'tick' }].map(c => ({ at: sh(c), sfx: c.sfx })), fade, guide: D.guide, front: true, done: t >= T };
 }
 // a camera between two (the flight's own, read as the scene starts or ends, and the scene's): focus (world px or L, the caller's), zoom by its log (a zoom feels even when it is eased by ratio)
 function rbCamBlend(a, b, w) { return { x: rbLerp(a.x, b.x, w), y: rbLerp(a.y, b.y, w), z: Math.exp(rbLerp(Math.log(a.z), Math.log(b.z), w)) }; }
