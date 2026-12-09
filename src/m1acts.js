@@ -136,21 +136,24 @@ function m1actTransitAt(P, age) {
   else { const w = (t - d0) / P.down; s = P.V * (P.up / 2 + P.hold + P.down * (w - w * w * w + w * w * w * w / 2)); v = P.V * (1 - w * w * (3 - 2 * w)); }              // slowing to rest
   return { s, v, sp: P.V > 0 ? v / P.V : 0, done: false };
 }
+// a mission of the story may set C.m1.slipOpts = { anchor: C => the ship the party's place is that of, dest: C => where the road ends (a point), stop: px short of it, keep: true (the hostiles are not left behind: the fight is where she is going), party: C => the ships that go }; Mission 1's is the transport and her road
+const m1actSlipAnchor = C => { const O = C.m1 && C.m1.slipOpts; return O && O.anchor ? O.anchor(C) : C.by['freighter-t1']; };
+const m1actSlipDest = (C, f) => { const O = C.m1 && C.m1.slipOpts; return O && O.dest ? O.dest(C) : f && f.dest; };
 function m1actSlipSpool(C) { // "Three. Two. One.": the engines spool: the streaks and the glow come up; nothing moves yet
-  const M = C.m1, f = C.by['freighter-t1']; if (!M || M.slip) return M && M.slip;
-  const d = f && f.dest, ang = f && d ? Math.atan2(d.y - f.y, d.x - f.x) : 0;
+  const M = C.m1, f = m1actSlipAnchor(C); if (!M || M.slip) return M && M.slip;
+  const d = f && m1actSlipDest(C, f), ang = f && d ? Math.atan2(d.y - f.y, d.x - f.x) : 0;
   M.slip = { phase: 'spool', at: C.t, go: null, plan: null, ang, ids: [], o0: {}, c: {}, A: null };
   C.m1fx = { kind: 'slip', at: C.t, k: 0, sp: 0, s: 0, ang, D: 0 };
   return M.slip;
 }
 function m1actSlipGo(C) { // the go: the road to Ceres is the run; the party that goes is the cruiser, the transport and every friendly ship that flies
-  const M = C.m1, S = M.slip || m1actSlipSpool(C), K = M1ACTS.slip, f = C.by['freighter-t1']; if (S.go != null) return;
-  S.go = C.t; M.slipped = false; C.cues.slip = C.t;
-  const d = f && f.hp > 0 && f.dest;
+  const M = C.m1, S = M.slip || m1actSlipSpool(C), K = M1ACTS.slip, O = M.slipOpts || {}, f = m1actSlipAnchor(C); if (S.go != null) return;
+  S.go = C.t; M.slipped = false; C.cues.slip = C.t; S.anchor = f ? f.id : null; S.keep = !!O.keep;
+  const d = f && f.hp > 0 && m1actSlipDest(C, f);
   if (!d) { S.phase = 'done'; m1actClear(C); M.slipped = true; C.m1fx = null; return; } // (no transport, no road: nothing to travel; the hostiles are gone all the same)
-  const dist = Math.hypot(d.x - f.x, d.y - f.y), ang = Math.atan2(d.y - f.y, d.x - f.x), D = Math.max(0, dist - K.stop);
+  const dist = Math.hypot(d.x - f.x, d.y - f.y), ang = Math.atan2(d.y - f.y, d.x - f.x), D = Math.max(0, dist - (O.stop != null ? O.stop : K.stop));
   S.ang = ang; S.dir = { x: Math.cos(ang), y: Math.sin(ang) }; S.A = { x: f.x, y: f.y }; S.plan = m1actTransitPlan(D); S.phase = 'run';
-  const seen = {}, party = [f, C.carrier].concat(C.ships.filter(u => u.team === 'earth' && u.hp > 0 && !u.docked)).filter(u => u && u.hp > 0 && !seen[u.id] && (seen[u.id] = true));
+  const seen = {}, party = (O.party ? O.party(C) : [f, C.carrier].concat(C.ships.filter(u => u.team === 'earth' && u.hp > 0 && !u.docked))).filter(u => u && u.hp > 0 && !seen[u.id] && (seen[u.id] = true));   // (Mission 2's party is the cruiser and the wing only: the ships she goes to are where they are)
   S.ids = party.map(u => u.id); party.forEach(u => { const ox = u.x - S.A.x, oy = u.y - S.A.y, r = Math.hypot(ox, oy); S.o0[u.id] = { x: ox, y: oy }; S.c[u.id] = r > K.carry ? K.carry / r : 1; });
   if (C.m1fx && C.m1fx.kind === 'slip') { C.m1fx.ang = ang; C.m1fx.D = D; }
 }
@@ -167,10 +170,11 @@ function m1actSlipPlace(C, S, age, dt) { // the party at `age` seconds into the 
 }
 function m1actsAfter(C, dt) { // the end of each tick (src/campaign.js campTick): the spool's glow, the party on its run, the hostiles left behind, the arrival
   const M = C.m1, S = M && M.slip; if (!S || S.phase === 'done') return;
-  const K = M1ACTS.slip, fx = C.m1fx && C.m1fx.kind === 'slip' ? C.m1fx : null, f = C.by['freighter-t1'];
+  const K = M1ACTS.slip, fx = C.m1fx && C.m1fx.kind === 'slip' ? C.m1fx : null, f = S.anchor ? (C.by[S.anchor] || (C.carrier && C.carrier.id === S.anchor ? C.carrier : null)) : C.by['freighter-t1'];
   if (S.go == null) { if (fx) fx.sp = K.spoolSp * m1actSS(0, K.spool, (C.t - S.at) / 1000); return; }
   const age = (C.t - S.go) / 1000, at = m1actSlipPlace(C, S, age, dt);
   if (fx) { fx.sp = at.sp; fx.s = at.s; }
+  if (!M.slipped && f && S.keep) M.slipped = true;   // (the fight is where she is going: nothing is left behind)
   if (!M.slipped && f) { // the hostiles fall behind (they keep a fifth of what they would move: they cannot keep up): each is gone once it is off the picture, and every one that is left at `clearAt`
     C.ships.forEach(u => { if (u.team !== 'alien' || !(u.hp > 0)) return; if (u.m1px != null) { u.x = u.m1px + (u.x - u.m1px) * K.brake; u.y = u.m1py + (u.y - u.m1py) * K.brake; u.vx = (u.vx || 0) * K.brake; u.vy = (u.vy || 0) * K.brake; } u.m1px = u.x; u.m1py = u.y; });
     const left = m1actClear(C, age >= K.clearAt ? null : (u => Math.hypot(u.x - f.x, u.y - f.y) > K.clear));
@@ -182,7 +186,7 @@ function m1actSlipSnap(C) { // the run is over at once (Enter skipped the act, o
   const M = C.m1; if (!M) return; if (!M.slip || M.slip.go == null) m1actSlipGo(C);
   const S = M.slip; if (!S || S.phase === 'done') return;
   if (S.plan) m1actSlipPlace(C, S, S.plan.total + 1, 0);
-  if (!M.slipped) { m1actClear(C); M.slipped = true; }
+  if (!M.slipped) { if (!S.keep) m1actClear(C); M.slipped = true; }
   S.phase = 'done'; C.cues.slipend = C.t; C.m1fx = null; S.ids.forEach(id => { const u = C.by[id] || (C.carrier && C.carrier.id === id ? C.carrier : null); if (u) { u.vx = 0; u.vy = 0; } });
 }
 function m1actResolve(C, id) { // an act that was skipped: what it was for is done at once

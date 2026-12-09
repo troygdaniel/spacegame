@@ -75,7 +75,7 @@ check('the board starts with the cursor on the next mission (3) and the pointer 
 check('the other missions lose the cursor (the arrow is on mission 1 only)', has(/^ {2}\[x\] 2 /) && has(/^ {2}\[>\] 3 /) && !has(/^> \[>\]/));
 check('a second click on mission 1 does what Enter does: it picks the replay and opens its big briefing, and the room is not left', J(`S.hub.pick && S.hub.pick.i`) === null && (() => { g.run(`S.mHits.find(o => o.vis && o.cur === 0).handlers.pointerdown();`); return J(`S.hub.pick.i`) === 0 && J(`campBriefIsOpen(S)`) === true && J(`__rec.go.length`) === 0; })());
 // the same through the keys, on a second scene: Up Up, then Enter
-g.run(`var S2 = __scene(); __key(S2, 'Enter'); __key(S2, 'ArrowUp'); __key(S2, 'ArrowUp'); __key(S2, 'Enter');`);
+g.run(`var S2 = __scene(); __key(S2, 'Enter'); S2.hub.lit = true; __key(S2, 'ArrowUp'); __key(S2, 'ArrowUp'); __key(S2, 'Enter');`);
 check('and the keys give the same: Up Up Enter on a second room picks mission 1 and opens its briefing (the click and the arrows end in one state)', J(`S2.hub.cur`) === J(`S.hub.cur`) && J(`JSON.stringify(S2.hub.pick)`) === J(`JSON.stringify(S.hub.pick)`) && J(`campBriefIsOpen(S2)`) === true);
 
 // ---- C. the hover, and the pages in front ----

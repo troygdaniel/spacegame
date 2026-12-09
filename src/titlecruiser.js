@@ -1,102 +1,294 @@
-// ---------- The title is the CRUISER, from the side (cards space-game-briefing-title-on-cruiser and space-game-cruiser-from-intro; Troy, 6 and 7 Dec 2026: "the cruiser will be the place where the fighters launch from, the fighters meet, so that will be the place where I'll have my mission briefing", "zoom in from the side into the cruiser's windows") ----------
-// With the walk-in on the title's picture was the orbital station (src/titleapproach.js, src/orbstdraw.js) and the approach flew the camera along her hull to a lit window. The game now starts with Troy flying Hale launched from the cruiser, and the cruiser is the
-// home of Hale, Noor and Pim, so the title shows HER, in profile: her starboard flank over the planet, her bridge tower, rows of lit windows along the hull and her side bay's lit door (the bay the launch goes out of and the landing comes home into: src/walkslot.js
-// wslCruiserFaces), her engines glowing at the stern, drifting a little behind the title's panels. The approach is a slow dolly in to one of her windows until its warm light fills the view, and the ready room's door (src/walkapproach.js) takes over, as the lit window
-// of the station did. Pictures only: no number of the game is read or changed. Behind CAMP.flags.cruisertitle (ON; the N row 'Title on the cruiser'; off puts the station back).
-// Drawn with plain canvas shapes in her own units (her length is 1, her keel at y 0, her nose at +x, up is +y) under one transform, so the dolly is a scale and a shift and the shapes stay sharp; one canvas texture the size of the game, repainted each frame (the title and
-// the approach share it by its key, so the cut between them is the same picture). The maths (titleCruiserCam) and her layout (titleCruiserWindows) are pure: tests/titlecruiser.mjs runs them in Node.
+// ---------- The title is the CRUISER, from above (cards space-game-briefing-title-on-cruiser, space-game-cruiser-from-intro and space-game-title-cruiser-topdown; Troy, 6, 7 and 8 Dec 2026) ----------
+// Troy, 8 Dec: "the title page.. my cruiser.. doesnt look correct. maybe a 2d topdown view? and just like the docking.. you open up and make transparent the section we zoom into. also.. the docking bay is at the rear."
+// So the title shows HER, the cruiser of the game, top-down: the picture is the flight's own 3D one (src/look3dpaint.js look3dPaint of the Sloop, the same art and proportions, her three fighters on their berths, her bridge aft, her engines glowing at the stern), nose to the right, drifting a little behind the title's panels,
+// and her docking bay is at the STERN: the bay's light spills astern through the door and the guide lights run in to it, as in the rear dock (src/rearbaydraw.js). The approach is a slow push in on the ready room (the deck's aft half): as the camera comes near, the ROOF over that section goes see-through
+// (the same turning of her top into glass the rear dock does) and the room under it shows: its floor, its lockers, the briefing table, the warm light; at the end the warm light fills the frame and the ready room's door (src/walkapproach.js) takes over, as before. Pictures only: no number of the game is read or changed.
+// Behind CAMP.flags.cruisertitle (ON; the N row 'Title on the cruiser'; off puts the station back). Her own units: her length is 1, her middle is the origin, her nose is +x, +y is down the screen (the flight's own plan view).
+// One canvas texture the size of the game, repainted each frame (the title and the approach share it by its key, so the cut between them is the same picture). The maths (titleCruiserCam, titleCruiserRoof) and her room (titleCruiserRoom) are pure: tests/titlecruiser.mjs runs them in Node.
 //   titleCruiserOn()                the switch: the flag is on (the walk-in on or off: the approach is the walk-in's, the picture is the title's)
-//   titleCruiserWindows()           her windows: [{ x, y, w, h, row, dark }] in her units; the bay door: titleCruiserDoor()
-//   titleCruiserWindow()            the window the approach flies into: { x, y } its middle
-//   titleCruiserCam(p, now, box)    the camera at p (0 the wide shot of the title, 1 the window filling the middle of the frame) and the clock (ms: the drift): { s (px a length is), tx, ty (where her origin is on the screen), wx, wy (the window on the screen), light (0 to 1), hw, hh (the light's half size), e }
+//   titleCruiserRoom()              the ready room in her units: { x0, x1, y0, y1 }; titleCruiserWindow() its middle { x, y } (what the camera heads for)
+//   titleCruiserRoof(p)             0 to 1: how much of the roof over the room is gone at p (0 the wide shot: whole; 1 gone)
+//   titleCruiserCam(p, now, box)    the camera at p (0 the wide shot of the title, 1 the room filling the middle of the frame) and the clock (ms: the drift): { s (px a length is), tx, ty (where her middle is on the screen), wx, wy (the room's middle on the screen), light (0 to 1), hw, hh (the light's half size), e, roof }
 //   titleCruiserDraw(ctx, p, now, box)    the picture into a 2D context the size of the game (cleared first: the stars and the planet are behind it); box { w, h, ox, oy }: titleCruiserBox()
 //   titleCruiserBuild(scene, depth)       the canvas texture and the image that shows it: { g (the image), tex, ctx, cruiser: true }, or null where there is no canvas to make (a stand-in scene)
 const TITLECRUISER = {
   key: 'title-cruiser',
   W: 1280, H: 720,
-  wide: { s: 820, x: 590, y: 584, at: [0.02, 0.085] },   // the title's wide shot: her length in px, and where her point (at, in her units) is on the 1280 by 720 frame: low, under the title and the cards, bow to the right
+  wide: { s: 480, x: 640, y: 494, at: [0, 0] },          // the title's wide shot: her length in px (the bigger size), and where her middle (at, in her units) is on the 1280 by 720 frame: low, under the title and the cards, bow to the right
   drift: { x: 12, y: 5, period: 46000 },                 // a slow sway behind the panels (px, ms for a round); it settles as the dolly begins
-  near: 15000,                                           // her length in px at the end of the dolly: a window (0.026 of her) is then wider than the frame's third
-  window: { x: 0.16, row: 1 },                           // the window the approach flies into: the nearest to this x along her, in the upper row
-  rows: [{ y: 0.092, h: 0.02 }, { y: 0.126, h: 0.02 }],  // the two rows of windows: the bottom of each and its height
-  win: { from: -0.38, to: 0.27, gap: 0.0455, w: 0.025 }, // where the windows run along her and how wide each is
-  door: { x: -0.1, w: 0.1, y: 0.02, h: 0.052 },          // her side bay's door
-  light: { from: 0.8, color: '#ffe2a0', hw: [70, 1000], hh: [46, 560] } // the dolly's last fifth: the window's light grows from a lit pane to the whole frame (the colour of the lit window it replaces)
+  screen: { x: 0.02, y: 0, w: 0.424 },                    // the CENTRE SCREEN of the ready room, the briefing table's lit glass, in the room's own units (its width is 1): its middle and its width (16 by 9); the dolly ends with it filling the whole frame
+  room: { x0: -0.45, x1: -0.30, y0: -0.07, y1: 0.07 },   // the ready room: under the bridge block aft of the deck (the berths and their fighters are forward of it), under the roof the dolly opens
+  roof: { from: 0.2, to: 0.58 },                         // the roof over the room goes see-through between these two p
+  light: { from: 0.6, color: '#ffe2a0', hw: [70, 1000], hh: [46, 560] }, // the dolly's last fifth: the room's light grows from a lit pane to the whole frame
+  bay: { door: 0.04, spill: 0.55, guide: { n: 9, gap: 0.07, from: -0.58, y: 0.085 } } // the stern's bay: the door's half width, how far the light spills astern, the guide lights astern (as the rear dock's)
 };
 const titleCruiserOn = () => typeof campFlag === 'function' && campFlag('cruisertitle'); // (with the walk-in off the title is the cruiser too, without the approach: there is no orbital station to hang there any more)
-const titleCruiserEase = p => { const x = Math.max(0, Math.min(1, +p || 0)); return x * x * (3 - 2 * x); };
+const titleCruiserEase = p => { const x = Math.max(0, Math.min(1, +p || 0)); return x * x * x * (x * (x * 6 - 15) + 10); }; // (smoother than a smoothstep: the push in starts and ends with no jolt)
+function titleCruiserRoom() { return Object.assign({}, TITLECRUISER.room); }
+function titleCruiserWindow() { const R = TITLECRUISER.room, K = TITLECRUISER.screen, rw = R.x1 - R.x0; return { x: (R.x0 + R.x1) / 2 + K.x * rw, y: (R.y0 + R.y1) / 2 + K.y * rw }; } // (the place the camera heads for: the middle of the centre screen)
+function titleCruiserScreen() { const R = TITLECRUISER.room, K = TITLECRUISER.screen, rw = R.x1 - R.x0, w = K.w * rw, m = titleCruiserWindow(); return { x: m.x, y: m.y, w, h: w * 9 / 16 }; } // the centre screen in her units: the middle and the size
+function titleCruiserNear() { return TITLECRUISER.W / titleCruiserScreen().w; } // her length in px at the end of the dolly: the screen is then the whole 1280 wide frame
+function titleCruiserRoof(p) { const K = TITLECRUISER.roof; return titleCruiserEase(((+p || 0) - K.from) / (K.to - K.from)); }
 
-// her windows in her own units: two rows along the hull, a few dark, none where the bay's door is; made once
-let TITLECRUISER_WINS = null;
-function titleCruiserWindows() {
-  if (TITLECRUISER_WINS) return TITLECRUISER_WINS;
-  const K = TITLECRUISER, out = [], D = K.door; let k = 0;
-  for (let x = K.win.from; x + K.win.w <= K.win.to + 1e-9; x += K.win.gap, k++) K.rows.forEach((r, ri) => {
-    const mid = x + K.win.w / 2; if (ri === 0 && Math.abs(mid - D.x) < D.w * 0.75) return;      // (the bay's door is where the lower row would be)
-    out.push({ x: mid, y: r.y + r.h / 2, w: K.win.w, h: r.h, row: ri, dark: (k * 7 + ri * 3) % 5 === 0 });
-  });
-  return (TITLECRUISER_WINS = out);
-}
-function titleCruiserDoor() { const D = TITLECRUISER.door; return { x: D.x, y: D.y + D.h / 2, w: D.w, h: D.h }; }
-function titleCruiserWindow() { const K = TITLECRUISER; let best = null; titleCruiserWindows().forEach(w => { if (w.row === K.window.row && !w.dark && (!best || Math.abs(w.x - K.window.x) < Math.abs(best.x - K.window.x))) best = w; }); return best ? { x: best.x, y: best.y } : { x: K.window.x, y: 0.136 }; }
-
-// the camera at p: the window goes on a straight line from where it is in the wide shot to the middle of the frame while her size grows evenly (the log of it), so the dolly is one even push in on that window
+// the camera at p: the room goes on a straight line from where it is in the wide shot to the middle of the frame while her size grows evenly (the log of it), so the dolly is one even push in on that room
 function titleCruiserCam(p, now, box) {
   const K = TITLECRUISER, e = titleCruiserEase(p), t = (+now || 0) / K.drift.period * 2 * Math.PI, calm = 1 - e, w = titleCruiserWindow();
-  const s = Math.exp(Math.log(K.wide.s) + (Math.log(K.near) - Math.log(K.wide.s)) * e);
-  const sx0 = K.wide.x + Math.sin(t) * K.drift.x * calm + (w.x - K.wide.at[0]) * K.wide.s, sy0 = K.wide.y + Math.sin(t * 0.7 + 1) * K.drift.y * calm - (w.y - K.wide.at[1]) * K.wide.s; // the window on the screen in the wide shot (the drift moves her all together)
+  const s = Math.exp(Math.log(K.wide.s) + (Math.log(titleCruiserNear()) - Math.log(K.wide.s)) * e);
+  const sx0 = K.wide.x + Math.sin(t) * K.drift.x * calm + (w.x - K.wide.at[0]) * K.wide.s, sy0 = K.wide.y + Math.sin(t * 0.7 + 1) * K.drift.y * calm + (w.y - K.wide.at[1]) * K.wide.s; // the room on the screen in the wide shot (the drift moves her all together)
   const wx = sx0 + (K.W / 2 - sx0) * e, wy = sy0 + (K.H / 2 - sy0) * e;
   const k = Math.max(0, Math.min(1, ((+p || 0) - K.light.from) / (1 - K.light.from))), l = k * k;
-  return { s, tx: wx - w.x * s, ty: wy + w.y * s, wx, wy, light: k, hw: K.light.hw[0] + (Math.max(K.light.hw[1], box ? box.w : 0) - K.light.hw[0]) * l, hh: K.light.hh[0] + (Math.max(K.light.hh[1], box ? box.h : 0) - K.light.hh[0]) * l, e };
+  return { s, tx: wx - w.x * s, ty: wy - w.y * s, wx, wy, light: k, hw: K.light.hw[0] + (Math.max(K.light.hw[1], box ? box.w : 0) - K.light.hw[0]) * l, hh: K.light.hh[0] + (Math.max(K.light.hh[1], box ? box.h : 0) - K.light.hh[0]) * l, e, roof: titleCruiserRoof(p) };
 }
+// where the centre screen is on the frame at this camera (the object titleCruiserCam gave): { x, y, w, h } in the 1280 by 720 frame's own numbers; at p = 1 it is { 0, 0, 1280, 720 }
+function titleCruiserScreenRect(c) { const S = titleCruiserScreen(), w = S.w * c.s, h = S.h * c.s; return { x: c.wx - w / 2, y: c.wy - h / 2, w, h }; }
 // the room the picture has: the game's size now (the window's shape when the title has taken it, src/fillwindow.js) and where the 1280 by 720 frame starts in it: { w, h, ox, oy }; never less than the frame
 function titleCruiserBox() {
   const K = TITLECRUISER, f = typeof fillW === 'function' && typeof fillH === 'function' && typeof fillOx === 'function' && typeof fillOy === 'function' ? { w: fillW(), h: fillH(), ox: fillOx(), oy: fillOy() } : { w: K.W, h: K.H, ox: 0, oy: 0 };
   return { w: Math.max(K.W, f.w | 0), h: Math.max(K.H, f.h | 0), ox: f.ox | 0, oy: f.oy | 0 };
 }
 
-// her, in her own units under the caller's transform (y up): s is the px a length is now (line widths and the detail that is too small to see at a distance go by it)
-function titleCruiserHull(ctx, s, now) {
-  const K = TITLECRUISER, px = n => n / s, near = s > 3000;
-  const poly = (pts, fill, stroke, lw) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = px(lw || 1); ctx.stroke(); } };
-  const rect = (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); };
-  // the stern's glow behind her engines (a pale blue that adds light)
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(-0.54, 0.085, 0, -0.54, 0.085, 0.16); gl.addColorStop(0, 'rgba(90,200,255,0.75)'); gl.addColorStop(0.4, 'rgba(47,180,255,0.28)'); gl.addColorStop(1, 'rgba(47,180,255,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(-0.54, 0.085, 0.16, 0, 7); ctx.fill(); ctx.restore();
-  // the engines: a dark block at the stern with two nozzles
-  poly([[-0.53, 0.025], [-0.44, 0.02], [-0.44, 0.15], [-0.53, 0.14]], '#1b2736', '#3a526e', 1.5);
-  rect(-0.545, 0.05, 0.02, 0.025, '#bfe9ff'); rect(-0.545, 0.095, 0.02, 0.025, '#bfe9ff');
-  // the bridge tower and its mast
-  const tower = [[-0.44, 0.17], [-0.415, 0.36], [-0.3, 0.36], [-0.275, 0.17]], tg = ctx.createLinearGradient(0, 0.36, 0, 0.17); tg.addColorStop(0, '#b4cfee'); tg.addColorStop(1, '#6f8fb6');
-  poly(tower, tg, '#4a6a94', 1.5);
-  ctx.strokeStyle = '#8fb0d4'; ctx.lineWidth = px(1.5); ctx.beginPath(); ctx.moveTo(-0.36, 0.36); ctx.lineTo(-0.36, 0.41); ctx.stroke(); rect(-0.364, 0.405, 0.008, 0.008, '#ff6b6b');
-  rect(-0.4, 0.30, 0.09, 0.024, '#ffd890'); rect(-0.4, 0.25, 0.085, 0.01, '#2fb4ff'); rect(-0.395, 0.215, 0.07, 0.008, '#2fb4ff');
-  // the hull: a long profile, her keel flat, her bow sloping down to a blunt tip; steel above, shadow below
-  const hull = [[-0.5, 0.0], [0.3, 0.0], [0.5, 0.04], [0.5, 0.065], [0.3, 0.148], [0.2, 0.17], [-0.44, 0.17], [-0.5, 0.15]], hg = ctx.createLinearGradient(0, 0.17, 0, 0); hg.addColorStop(0, '#a9c6e8'); hg.addColorStop(0.45, '#6d8db4'); hg.addColorStop(1, '#2c425d');
-  poly(hull, hg, '#3b5878', 2);
-  // the deck's rim, a lit line along the top, and the blue stripe along her flank
-  ctx.strokeStyle = 'rgba(214,236,255,0.8)'; ctx.lineWidth = px(2); ctx.beginPath(); ctx.moveTo(-0.44, 0.1695); ctx.lineTo(0.2, 0.1695); ctx.lineTo(0.3, 0.147); ctx.stroke();
-  rect(-0.47, 0.066, 0.92, 0.007, 'rgba(47,180,255,0.85)');
-  // panel seams
-  ctx.strokeStyle = 'rgba(20,36,56,0.35)'; ctx.lineWidth = px(1); for (let x = -0.42; x < 0.46; x += 0.075) { ctx.beginPath(); ctx.moveTo(x, 0.0); ctx.lineTo(x, x < 0.2 ? 0.17 : Math.max(0.05, 0.17 - (x - 0.2) * 0.5)); ctx.stroke(); }
-  // her windows: warm light, a few dark
-  titleCruiserWindows().forEach(w => { ctx.fillStyle = w.dark ? '#26384f' : '#ffd890'; ctx.fillRect(w.x - w.w / 2, w.y - w.h / 2, w.w, w.h); if (near && !w.dark) { ctx.strokeStyle = 'rgba(120,80,30,0.5)'; ctx.lineWidth = px(2); ctx.strokeRect(w.x - w.w / 2, w.y - w.h / 2, w.w, w.h); } });
-  // her side bay: an amber lip round a warm dark door, a lit threshold
-  const D = K.door; rect(D.x - D.w / 2 - 0.006, D.y - 0.006, D.w + 0.012, D.h + 0.012, '#ffb454'); rect(D.x - D.w / 2, D.y, D.w, D.h, '#2a1d10'); rect(D.x - D.w / 2, D.y, D.w, 0.006, '#ffd890');
-  // a nav light at her bow
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const nl = ctx.createRadialGradient(0.49, 0.052, 0, 0.49, 0.052, 0.025); nl.addColorStop(0, 'rgba(255,110,110,0.9)'); nl.addColorStop(1, 'rgba(255,110,110,0)'); ctx.fillStyle = nl; ctx.beginPath(); ctx.arc(0.49, 0.052, 0.025, 0, 7); ctx.fill(); ctx.restore();
-  void now;
+// the bay's light and guide lights ASTERN of her, under the hull (the rear dock's: an amber spill through the open door and a line of lamps with a pulse running in), in her units under the caller's transform
+function titleCruiserStern(ctx, s, now) {
+  const K = TITLECRUISER, B = K.bay, px = n => n / s, G = B.guide, per = G.n * 0.16, ph = ((now || 0) / 1000 % per) / per;
+  const poly = (pts, fill) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(-0.5, 0, -0.5 - B.spill, 0); g.addColorStop(0, 'rgba(255,180,84,0.5)'); g.addColorStop(1, 'rgba(255,180,84,0)');
+  poly([[-0.5, -B.door], [-0.5, B.door], [-0.5 - B.spill, 0.2], [-0.5 - B.spill, -0.2]], g);
+  ctx.restore();
+  for (let i = 0; i < G.n; i++) { const x = G.from - i * G.gap, pulse = Math.max(0, 1 - Math.abs(i / G.n - (1 - ph)) * 3.2), r = px(2.6) + 0.005 + 0.004 * pulse;
+    [-1, 1].forEach(sd => { ctx.fillStyle = 'rgba(107,255,154,' + (0.3 + 0.7 * pulse) + ')'; ctx.beginPath(); ctx.arc(x, sd * G.y, r, 0, 7); ctx.fill(); });
+    ctx.fillStyle = 'rgba(207,230,255,' + (0.2 + 0.8 * pulse) + ')'; ctx.beginPath(); ctx.arc(x, 0, r * 0.7, 0, 7); ctx.fill(); }
+}
+// the bay's door on her stern, over the hull: an amber lip round a dark slot and a lit threshold
+function titleCruiserDoor(ctx, s) {
+  const D = TITLECRUISER.bay.door, px = n => n / s;
+  ctx.fillStyle = '#2a1d10'; ctx.fillRect(-0.506, -D, 0.04, D * 2);
+  ctx.fillStyle = '#ffb454'; ctx.fillRect(-0.51, -D - px(2), 0.008, D * 2 + px(4)); ctx.fillRect(-0.51, -D - px(2), 0.05, px(2)); ctx.fillRect(-0.51, D, 0.05, px(2));
+  ctx.fillStyle = '#ffd890'; ctx.fillRect(-0.518, -D * 0.7, 0.01, D * 1.4);
+}
+// THE READY ROOM from above (Troy, 8 Dec 2026: "the zooming into the room way better": a real, detailed room, not flat shapes), drawn in ROOM units (its width is 1, +x toward the bow, +y down the screen, the origin in its middle) at u px a unit, under the caller's transform:
+// the floor (plates, rivets, a hazard strip before the door), the aft wall's three view windows on the stars and the planet's limb with a console and a chair at each, lockers along both sides, the sliding door on the bow wall, the briefing table (a lit map: rings, the planet, a route, the wing's ships) and four of the crew round it,
+// the warm light over it and the shadows under everything. `open` (0 to 1) is how much of the roof is gone: the warm light comes up with it. No random number: every speck is a function of its place.
+const TCR = { hx: 0.5, hy: 0.4665, wall: 0.034, skin: ['#e0b48c', '#b9835a', '#f0c9a4', '#8d5a3c'] };
+const tcrHash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+function tcrEllipse(ctx, x, y, rx, ry, rot, fill, stroke, lw) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } }
+function tcrRound(ctx, x, y, w, h, r, fill, stroke, lw) { ctx.beginPath(); if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } }
+function tcrPerson(ctx, x, y, face, col, hair, skin, k, px) { // one of the crew from above, facing `face` (rad): shoulders, arms to the table, a head with hair and a headset; k the size
+  ctx.save(); ctx.translate(x, y); ctx.rotate(face); ctx.scale(k, k);
+  tcrEllipse(ctx, -0.004, 0.012, 0.05, 0.085, 0, 'rgba(0,0,0,0.35)');                                                        // (the shadow, thrown down and aside)
+  [-1, 1].forEach(sd => { ctx.strokeStyle = col[1]; ctx.lineCap = 'round'; ctx.lineWidth = 0.022; ctx.beginPath(); ctx.moveTo(0.004, sd * 0.068); ctx.quadraticCurveTo(0.05, sd * 0.078, 0.09, sd * 0.05); ctx.stroke(); tcrEllipse(ctx, 0.095, sd * 0.048, 0.013, 0.011, 0, skin); }); // (the arms, reaching for the table, and the hands)
+  const g = ctx.createLinearGradient(0, -0.08, 0, 0.08); g.addColorStop(0, col[0]); g.addColorStop(0.5, col[2]); g.addColorStop(1, col[0]);
+  tcrEllipse(ctx, 0, 0, 0.042, 0.082, 0, g, 'rgba(5,10,20,0.7)', px(1.2));                                                  // (the shoulders and the back)
+  tcrEllipse(ctx, 0, -0.066, 0.012, 0.009, 0, col[3]); tcrEllipse(ctx, 0, 0.066, 0.012, 0.009, 0, col[3]);                    // (the shoulder patches, the wing's colour)
+  tcrEllipse(ctx, 0.008, 0, 0.034, 0.034, 0, skin, 'rgba(5,10,20,0.6)', px(1));                                             // (the head)
+  ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(0.002, 0, 0.034, 0.034, 0, Math.PI * 0.55, Math.PI * 1.45); ctx.lineTo(0.012, 0); ctx.closePath(); ctx.fill(); // (the hair, on the back of the head)
+  tcrEllipse(ctx, 0.008, 0.034, 0.008, 0.01, 0, '#4fd3ff'); tcrEllipse(ctx, 0.008, -0.034, 0.008, 0.01, 0, '#2a3b52'); // (the headset)
+  ctx.restore();
+}
+function titleCruiserRoomPaint(ctx, u, open) {
+  const K = TCR, hx = K.hx, hy = K.hy, px = n => n / u, wl = K.wall;
+  ctx.save(); ctx.beginPath(); ctx.rect(-hx, -hy, 1, hy * 2); ctx.clip();
+  // the floor: dark plating with seams, and rivets where they cross (close up)
+  const fl = ctx.createLinearGradient(0, -hy, 0, hy); fl.addColorStop(0, '#14283f'); fl.addColorStop(0.5, '#21405f'); fl.addColorStop(1, '#14283f'); ctx.fillStyle = fl; ctx.fillRect(-hx, -hy, 1, hy * 2);
+  ctx.strokeStyle = 'rgba(190,220,250,0.13)'; ctx.lineWidth = px(1.2); ctx.beginPath(); for (let i = 1; i < 8; i++) { const x = -hx + i / 8; ctx.moveTo(x, -hy); ctx.lineTo(x, hy); } for (let j = -4; j <= 4; j++) { ctx.moveTo(-hx, j * 0.1166); ctx.lineTo(hx, j * 0.1166); } ctx.stroke();
+  if (u > 220) { ctx.fillStyle = 'rgba(190,220,250,0.25)'; for (let i = 1; i < 8; i++) for (let j = -4; j <= 4; j++) { const x = -hx + i / 8, y = j * 0.1166; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { ctx.beginPath(); ctx.arc(x + q[0] * 0.012, y + q[1] * 0.012, px(1.4), 0, 7); ctx.fill(); }); } }
+  for (let i = 0; i < 40; i++) { const x = -hx + tcrHash(i, 3) * 1, y = -hy + tcrHash(i, 7) * hy * 2; ctx.fillStyle = 'rgba(8,16,28,' + (0.05 + 0.1 * tcrHash(i, 9)) + ')'; ctx.fillRect(x, y, 0.02 + 0.05 * tcrHash(i, 5), px(1.5)); } // (scuffs)
+  // a hazard strip before the bow door
+  ctx.save(); ctx.beginPath(); ctx.rect(0.35, -0.2, 0.15, 0.4); ctx.clip(); ctx.fillStyle = '#c9a02a'; ctx.fillRect(0.35, -0.2, 0.15, 0.4); ctx.strokeStyle = '#1a1710'; ctx.lineWidth = 0.014; for (let i = -12; i < 24; i++) { ctx.beginPath(); ctx.moveTo(0.35 + i * 0.03, -0.2); ctx.lineTo(0.35 + i * 0.03 + 0.4, 0.2); ctx.stroke(); } ctx.fillStyle = 'rgba(20,38,60,0.18)'; ctx.fillRect(0.35, -0.2, 0.15, 0.4); ctx.restore();
+  // the aft wall: a bulkhead with three view windows on the stars, the planet's limb in the middle one
+  ctx.fillStyle = '#0d1827'; ctx.fillRect(-hx, -hy, 0.13, hy * 2);
+  [-0.27, 0, 0.27].forEach((y, i) => {
+    const wx = -hx + 0.012, ww = 0.1, wh = 0.2, gl = ctx.createLinearGradient(wx, 0, wx + ww, 0); gl.addColorStop(0, '#050a14'); gl.addColorStop(1, '#0e2240');
+    tcrRound(ctx, wx, y - wh / 2, ww, wh, 0.012, gl, '#6d8db4', px(2));
+    ctx.save(); ctx.beginPath(); ctx.rect(wx, y - wh / 2, ww, wh); ctx.clip(); for (let k = 0; k < 26; k++) { ctx.fillStyle = 'rgba(255,255,255,' + (0.3 + 0.7 * tcrHash(k, i + 11)) + ')'; ctx.fillRect(wx + tcrHash(k, i) * ww, y - wh / 2 + tcrHash(k + 50, i) * wh, px(1.6), px(1.6)); }
+    if (i === 1) { const pg = ctx.createRadialGradient(wx + ww + 0.04, y + 0.02, 0.01, wx + ww + 0.04, y + 0.02, 0.19); pg.addColorStop(0, '#f0b27a'); pg.addColorStop(0.7, '#a4552f'); pg.addColorStop(1, '#3a1a12'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(wx + ww + 0.04, y + 0.02, 0.15, 0, 7); ctx.fill(); }
+    ctx.fillStyle = 'rgba(190,230,255,0.10)'; ctx.beginPath(); ctx.moveTo(wx, y - wh / 2); ctx.lineTo(wx + ww * 0.5, y - wh / 2); ctx.lineTo(wx, y - wh * 0.05); ctx.closePath(); ctx.fill(); ctx.restore();   // (a glint on the glass)
+    // the console under the window, a lit screen, keys, and the chair behind it
+    const cx = -hx + 0.135; tcrRound(ctx, cx, y - 0.085, 0.07, 0.17, 0.01, '#243449', '#06101c', px(1.5)); tcrRound(ctx, cx + 0.008, y - 0.072, 0.03, 0.144, 0.006, '#0a2a40', null);
+    ctx.fillStyle = i === 1 ? 'rgba(104,245,170,0.85)' : 'rgba(79,211,255,0.85)'; for (let k = 0; k < 7; k++) ctx.fillRect(cx + 0.012, y - 0.066 + k * 0.02, 0.012 + 0.012 * tcrHash(k, i + 4), px(2.2));   // (the screen's lines)
+    ctx.fillStyle = '#7f98b4'; for (let a = 0; a < 3; a++) for (let b = 0; b < 6; b++) ctx.fillRect(cx + 0.045 + a * 0.006, y - 0.07 + b * 0.025, px(2.5), px(2.5));   // (the keys)
+    tcrEllipse(ctx, cx + 0.115, y, 0.034, 0.04, 0, '#2f3f55', '#0a131f', px(1.5)); tcrRound(ctx, cx + 0.135, y - 0.03, 0.012, 0.06, 0.005, '#4a6180', null);   // (the chair and its headrest)
+  });
+  // lockers along both side walls: a door each with a seam, a handle, vents and a tag
+  [-1, 1].forEach(sd => { for (let i = 0; i < 6; i++) { const x = -0.34 + i * 0.1 + 0.005, y = sd < 0 ? -hy + 0.012 : hy - 0.012 - 0.062; tcrRound(ctx, x, y, 0.09, 0.062, 0.006, '#3a526e', '#0a131f', px(1.5)); ctx.fillStyle = '#a9c6e8'; ctx.fillRect(x + 0.04, y + (sd < 0 ? 0.04 : 0.014), 0.012, px(3)); ctx.strokeStyle = 'rgba(5,10,20,0.5)'; ctx.lineWidth = px(1); ctx.beginPath(); ctx.moveTo(x + 0.045, y); ctx.lineTo(x + 0.045, y + 0.062); ctx.stroke(); for (let v = 0; v < 3; v++) { ctx.beginPath(); ctx.moveTo(x + 0.008, y + (sd < 0 ? 0.012 : 0.034) + v * 0.007); ctx.lineTo(x + 0.034, y + (sd < 0 ? 0.012 : 0.034) + v * 0.007); ctx.stroke(); } ctx.fillStyle = i % 3 === 0 ? '#ffb454' : '#6bff9a'; ctx.fillRect(x + 0.06, y + (sd < 0 ? 0.008 : 0.04), 0.018, px(2.2)); } });
+  // the bow door: two leaves slid apart, lit at the edges, and the hangar's light beyond
+  ctx.fillStyle = '#3d5878'; ctx.fillRect(hx - 0.045, -hy, 0.045, hy - 0.16); ctx.fillRect(hx - 0.045, 0.16, 0.045, hy - 0.16); ctx.fillStyle = 'rgba(255,184,84,0.9)'; ctx.fillRect(hx - 0.048, -0.16, px(3), 0.32); ctx.fillStyle = '#8fa8c4'; ctx.fillRect(hx - 0.045, -0.16, 0.045, px(3)); ctx.fillRect(hx - 0.045, 0.16 - px(3), 0.045, px(3));
+  // the briefing table: a thick dark rim, a lit glass top and the map on it: a grid, rings round the planet, the route and the wing's ships
+  const tx = 0.02, tw = 0.46, th = 0.28;
+  tcrRound(ctx, tx - tw / 2 + 0.012, -th / 2 + 0.016, tw, th, 0.07, 'rgba(0,0,0,0.4)', null);                                                            // (its shadow)
+  tcrRound(ctx, tx - tw / 2, -th / 2, tw, th, 0.07, '#0b1522', '#3a526e', px(2));
+  const tg = ctx.createLinearGradient(0, -th / 2, 0, th / 2); tg.addColorStop(0, '#0f3a60'); tg.addColorStop(1, '#0a2640'); tcrRound(ctx, tx - tw / 2 + 0.018, -th / 2 + 0.018, tw - 0.036, th - 0.036, 0.055, tg, null);
+  ctx.save(); ctx.beginPath(); if (typeof ctx.roundRect === 'function') ctx.roundRect(tx - tw / 2 + 0.018, -th / 2 + 0.018, tw - 0.036, th - 0.036, 0.055); else ctx.rect(tx - tw / 2 + 0.018, -th / 2 + 0.018, tw - 0.036, th - 0.036); ctx.clip();
+  ctx.strokeStyle = 'rgba(79,211,255,0.18)'; ctx.lineWidth = px(1); ctx.beginPath(); for (let i = -6; i <= 6; i++) { ctx.moveTo(tx + i * 0.035, -th / 2); ctx.lineTo(tx + i * 0.035, th / 2); } for (let j = -4; j <= 4; j++) { ctx.moveTo(tx - tw / 2, j * 0.035); ctx.lineTo(tx + tw / 2, j * 0.035); } ctx.stroke();
+  [0.05, 0.085, 0.12].forEach((r, i) => tcrEllipse(ctx, tx - 0.07, 0, r, r * 0.8, 0, null, 'rgba(79,211,255,' + (0.5 - i * 0.12) + ')', px(1.5)));   // (rings round the planet)
+  const pg2 = ctx.createRadialGradient(tx - 0.08, -0.008, 0.004, tx - 0.07, 0, 0.034); pg2.addColorStop(0, '#f5c28a'); pg2.addColorStop(1, '#b9633a'); tcrEllipse(ctx, tx - 0.07, 0, 0.032, 0.032, 0, pg2, 'rgba(255,200,140,0.8)', px(1)); [[-0.01, 0.01, 0.006], [0.01, -0.012, 0.005], [0.002, 0.018, 0.004]].forEach(c => tcrEllipse(ctx, tx - 0.07 + c[0], c[1], c[2], c[2], 0, 'rgba(120,50,25,0.6)'));  // (the planet, craters)
+  ctx.strokeStyle = 'rgba(255,184,84,0.95)'; ctx.lineWidth = px(2); ctx.setLineDash([0.012, 0.01]); ctx.beginPath(); ctx.moveTo(tx - 0.04, -0.01); ctx.bezierCurveTo(tx + 0.03, -0.09, tx + 0.1, -0.05, tx + 0.15, -0.075); ctx.stroke(); ctx.setLineDash([]);   // (the route)
+  tcrEllipse(ctx, tx + 0.15, -0.075, 0.009, 0.009, 0, '#ffb454'); tcrEllipse(ctx, tx + 0.15, -0.075, 0.018, 0.018, 0, null, 'rgba(255,184,84,0.7)', px(1.2));
+  [[0.04, 0.06], [0.07, 0.075], [0.085, 0.045]].forEach(q => { ctx.fillStyle = '#e8f6ff'; ctx.beginPath(); ctx.moveTo(tx + q[0] + 0.014, q[1]); ctx.lineTo(tx + q[0] - 0.008, q[1] - 0.008); ctx.lineTo(tx + q[0] - 0.008, q[1] + 0.008); ctx.closePath(); ctx.fill(); });   // (the wing's three ships)
+  ctx.fillStyle = 'rgba(79,211,255,0.7)'; for (let k = 0; k < 16; k++) ctx.fillRect(tx - 0.2 + k * 0.026, th / 2 - 0.04, 0.016, px(2)); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; tcrRound(ctx, tx - tw / 2 + 0.018, -th / 2 + 0.018, tw - 0.036, th - 0.036, 0.055, null, 'rgba(79,211,255,0.7)', px(2.5)); const hg = ctx.createRadialGradient(tx, 0, 0, tx, 0, 0.34); hg.addColorStop(0, 'rgba(79,211,255,0.20)'); hg.addColorStop(1, 'rgba(79,211,255,0)'); ctx.fillStyle = hg; ctx.fillRect(-hx, -hy, 1, hy * 2); ctx.restore();   // (the map's own light on the floor and the crew)
+  // the crew round the table: Hale and Noor on one side, Pim and Arjun on the other, all looking at the map
+  const blue = ['#25507f', '#1d3d63', '#3a74b3', '#ffb454'], teal = ['#1f6f68', '#185650', '#2f9b92', '#ff6b8a'], org = ['#a85e1e', '#85491a', '#d98b3a', '#ffe08a'], grey = ['#4a5a44', '#38442f', '#6c7f62', '#9fb3c8'];
+  tcrPerson(ctx, tx - 0.11, -0.235, Math.PI / 2, blue, '#1b130d', TCR.skin[0], 1, px);
+  tcrPerson(ctx, tx + 0.09, -0.235, Math.PI / 2, teal, '#0f0b0a', TCR.skin[1], 0.96, px);
+  tcrPerson(ctx, tx - 0.07, 0.235, -Math.PI / 2, org, '#c98a3a', TCR.skin[2], 0.82, px);
+  tcrPerson(ctx, tx + 0.14, 0.235, -Math.PI / 2, grey, '#6b5a48', TCR.skin[3], 1.04, px);
+  // the warm light of the room over it all (it comes up as the roof goes) and the dark at the walls
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const wg = ctx.createRadialGradient(tx, 0, 0, tx, 0, 0.7); wg.addColorStop(0, 'rgba(255,214,150,' + (0.34 * open) + ')'); wg.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = wg; ctx.fillRect(-hx, -hy, 1, hy * 2); ctx.restore();
+  const vg = ctx.createRadialGradient(0, 0, 0.3, 0, 0, 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(2,6,12,0.5)'); ctx.fillStyle = vg; ctx.fillRect(-hx, -hy, 1, hy * 2);
+  ctx.restore();
+  // the walls: a dark frame round the room with a lit inner edge
+  ctx.fillStyle = '#0b1522'; ctx.fillRect(-hx - wl, -hy - wl, 1 + wl * 2, wl); ctx.fillRect(-hx - wl, hy, 1 + wl * 2, wl); ctx.fillRect(-hx - wl, -hy, wl, hy * 2); ctx.fillRect(hx, -hy, wl, hy * 2);
+  ctx.strokeStyle = 'rgba(111,143,182,0.55)'; ctx.lineWidth = px(1.5); ctx.strokeRect(-hx, -hy, 1, hy * 2);
+}
+// HER HULL ART (Troy, 8 Dec 2026: "the cruiser may need some treatment to look better. its a bit dull looking. maybe more bsg like"): an original top-down warship in her units (length 1, nose +x, +y down the screen), light from the upper left:
+// an armoured hull with ribbed plates and a dark belt, two long flight pods along the flanks with lit hangar slits, a raised spine, a stepped bridge tower with turrets, running lights and four engine glows at the stern. The bay's door is the stern's middle (titleCruiserDoor). No random number: every plate is a function of its place.
+const TCH = { half: [[-0.5, 0.100], [-0.47, 0.138], [-0.40, 0.158], [-0.2, 0.166], [0.05, 0.166], [0.22, 0.150], [0.36, 0.105], [0.45, 0.058], [0.5, 0.030]] };
+function tchSide(ctx, f) { const H = TCH.half; ctx.beginPath(); ctx.moveTo(H[0][0], -H[0][1]); for (let i = 1; i < H.length; i++) ctx.lineTo(H[i][0], -H[i][1]); for (let i = H.length - 1; i >= 0; i--) ctx.lineTo(H[i][0], H[i][1]); ctx.closePath(); }
+// the engines: dark nozzles with a hot core and a blue plume astern; list = [x, y, half size] in her units
+function tchEngines(ctx, t, list) {
+  list.forEach(([ex, ey, er], i) => {
+    ctx.fillStyle = '#0f1620'; ctx.fillRect(ex - 0.014, ey - er, 0.016, er * 2); ctx.fillStyle = '#c9e6ff'; ctx.fillRect(ex - 0.018, ey - er * 0.55, 0.006, er * 1.1);
+    const fl = 0.85 + 0.15 * Math.sin(t * 9 + i * 1.7), L = (er > 0.013 ? 0.2 : 0.14) * fl; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createLinearGradient(ex - 0.018, 0, ex - 0.018 - L, 0); g.addColorStop(0, 'rgba(200,236,255,0.95)'); g.addColorStop(0.25, 'rgba(80,160,255,0.55)'); g.addColorStop(1, 'rgba(40,90,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ex - 0.018, ey - er * 0.9); ctx.lineTo(ex - 0.018 - L, ey - er * 0.2); ctx.lineTo(ex - 0.018 - L, ey + er * 0.2); ctx.lineTo(ex - 0.018, ey + er * 0.9); ctx.closePath(); ctx.fill();
+    const h = ctx.createRadialGradient(ex - 0.02, ey, 0, ex - 0.02, ey, er * 3.2); h.addColorStop(0, 'rgba(160,210,255,0.55)'); h.addColorStop(1, 'rgba(60,120,255,0)'); ctx.fillStyle = h; ctx.fillRect(ex - 0.02 - er * 3.2, ey - er * 3.2, er * 6.4, er * 6.4); ctx.restore(); });
+}
+function tchDrawA(ctx, px, t) { // LOOK A: the armoured carrier with flank pods
+  // the pods' shadow on the hull, then the hull: a vertical steel gradient (dark belt at the edges, light along the middle)
+  tchSide(ctx); const hg = ctx.createLinearGradient(0, -0.17, 0, 0.17); hg.addColorStop(0, '#3c4a5e'); hg.addColorStop(0.18, '#7f93ad'); hg.addColorStop(0.5, '#a9bbd0'); hg.addColorStop(0.82, '#66788f'); hg.addColorStop(1, '#2d3949'); ctx.fillStyle = hg; ctx.fill(); ctx.strokeStyle = '#141c28'; ctx.lineWidth = px(2.4); ctx.stroke();
+  ctx.save(); tchSide(ctx); ctx.clip();
+  // the armour: ribs across the hull every 0.04, each a dark seam and a light edge, and long plate lines along it
+  for (let x0 = -0.46; x0 < 0.5; x0 += 0.04) { ctx.fillStyle = 'rgba(15,24,38,0.42)'; ctx.fillRect(x0, -0.2, px(1.6), 0.4); ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x0 + px(1.6), -0.2, px(1), 0.4); }
+  [-0.118, -0.062, 0.062, 0.118].forEach(ly => { ctx.fillStyle = 'rgba(15,24,38,0.35)'; ctx.fillRect(-0.5, ly, 1, px(1.4)); });
+  { const ys = [-0.2, -0.118, -0.062, 0.062, 0.118, 0.2]; for (let i = 0; i < 24; i++) for (let j = 0; j < 5; j++) { const x0 = -0.46 + i * 0.04, h = tcrHash(i, j), y0 = ys[j], hh = ys[j + 1] - ys[j];
+    ctx.fillStyle = h < 0.5 ? 'rgba(255,255,255,' + (0.03 + h * 0.12) + ')' : 'rgba(10,18,30,' + (0.03 + (h - 0.5) * 0.2) + ')'; ctx.fillRect(x0 + px(2.6), y0 + px(1.6), 0.04 - px(3), hh - px(1.6));
+    if (h > 0.78) { for (let v = 0; v < 3; v++) { ctx.fillStyle = 'rgba(10,18,30,0.55)'; ctx.fillRect(x0 + 0.008, y0 + hh * 0.3 + v * px(4), 0.022, px(1.8)); } }          // (a vent)
+    if (h < 0.1) { ctx.fillStyle = 'rgba(255,226,160,0.8)'; ctx.fillRect(x0 + 0.016, y0 + hh * 0.5, px(2.5), px(2.5)); } } }                                          // (a lit port)
+  // the dark armour belt along both flanks, with its rivets
+  [-1, 1].forEach(sd => { ctx.fillStyle = 'rgba(18,28,44,0.55)'; ctx.fillRect(-0.5, sd > 0 ? 0.132 : -0.176, 1, 0.044); for (let rx = -0.47; rx < 0.46; rx += 0.03) { ctx.fillStyle = 'rgba(200,220,245,0.35)'; ctx.fillRect(rx, sd * 0.154 - px(0.8), px(1.6), px(1.6)); } });
+  ctx.restore();
+  // the two flight pods: long rounded housings on the flanks with a strut to the hull and lit hangar slits
+  [-1, 1].forEach(sd => {
+    const py = sd * 0.186, pw = 0.029;
+    ctx.fillStyle = '#18202c'; ctx.fillRect(-0.30, sd * 0.158 - (sd > 0 ? 0 : 0.02), 0.07, 0.02); ctx.fillRect(0.02, sd * 0.158 - (sd > 0 ? 0 : 0.02), 0.07, 0.02);
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-0.40, py - pw, 0.62, pw * 2, 0.03); else ctx.rect(-0.40, py - pw, 0.62, pw * 2);
+    const pg = ctx.createLinearGradient(0, py - pw, 0, py + pw); pg.addColorStop(0, sd < 0 ? '#8397b2' : '#556981'); pg.addColorStop(0.5, '#9fb2c8'); pg.addColorStop(1, sd < 0 ? '#566a82' : '#2f3c4d'); ctx.fillStyle = pg; ctx.fill(); ctx.strokeStyle = '#141c28'; ctx.lineWidth = px(2); ctx.stroke();
+    for (let rx = -0.38; rx < 0.2; rx += 0.05) { ctx.fillStyle = 'rgba(15,24,38,0.4)'; ctx.fillRect(rx, py - pw, px(1.4), pw * 2); }
+    for (let i = 0; i < 4; i++) { const hx = -0.30 + i * 0.1; ctx.fillStyle = '#ffb454'; ctx.fillRect(hx, py + sd * pw * 0.35 - px(1.5), 0.05, px(3)); ctx.fillStyle = 'rgba(255,200,120,0.25)'; ctx.fillRect(hx - 0.004, py + sd * pw * 0.35 - px(4), 0.058, px(8)); }
+    ctx.fillStyle = '#4a5c74'; ctx.beginPath(); ctx.arc(0.22, py, 0.016, -1.57, 1.57); ctx.fill(); // (the pod's nose cone)
+  });
+  // the raised spine along the middle: a lit top with a shadow thrown to the lower right
+  const sp = (x0, x1, hw, hi) => { ctx.fillStyle = 'rgba(8,14,24,0.45)'; ctx.fillRect(x0 + px(3), -hw + px(4), x1 - x0, hw * 2); const g = ctx.createLinearGradient(0, -hw, 0, hw); g.addColorStop(0, hi ? '#dfe8f3' : '#c3d1e2'); g.addColorStop(1, hi ? '#8da1b9' : '#7487a0'); ctx.fillStyle = g; ctx.fillRect(x0, -hw, x1 - x0, hw * 2); ctx.strokeStyle = '#1a2433'; ctx.lineWidth = px(1.6); ctx.strokeRect(x0, -hw, x1 - x0, hw * 2); };
+  sp(-0.22, 0.40, 0.052, false);
+  for (let rx = -0.19; rx < 0.38; rx += 0.06) { ctx.fillStyle = 'rgba(15,24,38,0.35)'; ctx.fillRect(rx, -0.052, px(1.4), 0.104); }
+  // the stepped bridge tower, aft of the spine's middle: three blocks, each smaller and brighter, with the bridge glass and a mast
+  sp(-0.20, -0.02, 0.074, true); sp(-0.17, -0.04, 0.046, true); sp(-0.145, -0.07, 0.026, true);
+  ctx.fillStyle = '#ffe2a0'; ctx.fillRect(-0.07, -0.016, px(3), 0.032); ctx.fillStyle = 'rgba(255,226,160,0.3)'; ctx.fillRect(-0.062, -0.02, px(8), 0.04); // (the bridge's glass, facing forward)
+  ctx.strokeStyle = '#d6e2f0'; ctx.lineWidth = px(1.4); ctx.beginPath(); ctx.moveTo(-0.11, 0); ctx.lineTo(-0.15, 0); ctx.stroke();
+  // the guns: pairs of turrets on the spine, each a round base with two barrels forward
+  [[0.12, -1], [0.12, 1], [0.27, -1], [0.27, 1], [-0.12, -1], [-0.12, 1]].forEach(([gx, sd], i) => { const gy = sd * (i < 4 ? 0.092 : 0.098); ctx.fillStyle = 'rgba(8,14,24,0.4)'; tcrEllipse(ctx, gx + px(2), gy + px(2.5), 0.017, 0.017, 0, 'rgba(8,14,24,0.4)'); tcrEllipse(ctx, gx, gy, 0.017, 0.017, 0, '#9db0c7', '#141c28', px(1.5)); ctx.fillStyle = '#2b384a'; ctx.fillRect(gx, gy - px(2.6), 0.038, px(1.8)); ctx.fillRect(gx, gy + px(0.8), 0.038, px(1.8)); });
+  // the bow: a dark wedge and a sensor lamp
+  ctx.fillStyle = '#1d2736'; ctx.beginPath(); ctx.moveTo(0.40, -0.05); ctx.lineTo(0.5, -0.016); ctx.lineTo(0.5, 0.016); ctx.lineTo(0.40, 0.05); ctx.closePath(); ctx.fill();
+  tchEngines(ctx, t, [[-0.5, -0.075, 0.016], [-0.5, 0.075, 0.016], [-0.40, -0.186, 0.011], [-0.40, 0.186, 0.011]]);
+  // running lights (red to port, green to starboard, a white strobe on the mast)
+  const blink = Math.max(0, Math.sin(t * 3.2)) ** 6;
+  [[0.215, -0.186, '255,70,70'], [0.215, 0.186, '90,255,140'], [-0.40, -0.186, '255,70,70'], [-0.40, 0.186, '90,255,140']].forEach(([lx, ly, c]) => { const r = px(2.4); ctx.fillStyle = 'rgba(' + c + ',0.95)'; ctx.beginPath(); ctx.arc(lx, ly, r, 0, 7); ctx.fill(); const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, r * 5); g.addColorStop(0, 'rgba(' + c + ',0.5)'); g.addColorStop(1, 'rgba(' + c + ',0)'); ctx.fillStyle = g; ctx.fillRect(lx - r * 5, ly - r * 5, r * 10, r * 10); });
+  ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + 0.75 * blink) + ')'; ctx.beginPath(); ctx.arc(-0.15, 0, px(2.6), 0, 7); ctx.fill();
+}
+// ---- the shared parts of the looks: the outline from half widths, a raised block with its shadow, a gun turret, a lamp ----
+function tchOutline(ctx, H) { ctx.beginPath(); ctx.moveTo(H[0][0], -H[0][1]); for (let i = 1; i < H.length; i++) ctx.lineTo(H[i][0], -H[i][1]); for (let i = H.length - 1; i >= 0; i--) ctx.lineTo(H[i][0], H[i][1]); ctx.closePath(); }
+function tchSteel(ctx, hw, c) { const g = ctx.createLinearGradient(0, -hw, 0, hw); g.addColorStop(0, c[0]); g.addColorStop(0.2, c[1]); g.addColorStop(0.5, c[2]); g.addColorStop(0.82, c[3]); g.addColorStop(1, c[4]); return g; }
+function tchBlock(ctx, px, x0, x1, hw, c) { ctx.fillStyle = 'rgba(8,14,24,0.45)'; ctx.fillRect(x0 + px(3), -hw + px(4), x1 - x0, hw * 2); const g = ctx.createLinearGradient(0, -hw, 0, hw); g.addColorStop(0, c[0]); g.addColorStop(1, c[1]); ctx.fillStyle = g; ctx.fillRect(x0, -hw, x1 - x0, hw * 2); ctx.strokeStyle = '#141c28'; ctx.lineWidth = px(1.6); ctx.strokeRect(x0, -hw, x1 - x0, hw * 2); }
+function tchGun(ctx, px, gx, gy, r, base) { tcrEllipse(ctx, gx + px(2), gy + px(2.5), r, r, 0, 'rgba(8,14,24,0.4)'); tcrEllipse(ctx, gx, gy, r, r, 0, base || '#9db0c7', '#141c28', px(1.5)); ctx.fillStyle = '#2b384a'; ctx.fillRect(gx, gy - r * 0.3 - px(0.8), r * 2.2, px(1.8)); ctx.fillRect(gx, gy + r * 0.3 - px(1), r * 2.2, px(1.8)); }
+function tchLamp(ctx, px, lx, ly, c, k) { const r = px(2.4); ctx.fillStyle = 'rgba(' + c + ',' + (0.95 * (k == null ? 1 : k)) + ')'; ctx.beginPath(); ctx.arc(lx, ly, r, 0, 7); ctx.fill(); const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, r * 5); g.addColorStop(0, 'rgba(' + c + ',' + (0.5 * (k == null ? 1 : k)) + ')'); g.addColorStop(1, 'rgba(' + c + ',0)'); ctx.fillStyle = g; ctx.fillRect(lx - r * 5, ly - r * 5, r * 10, r * 10); }
+// LOOK B: the hammerhead dreadnought: a long narrow ribbed keel, a wide armoured hammerhead at the bow, a tall stepped bridge amidships, a heavy engine block astern (the ready room is in it)
+const TCH_B = [[-0.5, 0.09], [-0.47, 0.125], [-0.40, 0.135], [-0.30, 0.132], [-0.25, 0.072], [0.235, 0.072], [0.255, 0.19], [0.33, 0.21], [0.43, 0.18], [0.5, 0.075]];
+function tchDrawB(ctx, px, t) {
+  tchOutline(ctx, TCH_B); ctx.fillStyle = tchSteel(ctx, 0.21, ['#2a3240', '#566478', '#7c8ba1', '#485568', '#222a36']); ctx.fill(); ctx.strokeStyle = '#10161f'; ctx.lineWidth = px(2.4); ctx.stroke();
+  ctx.save(); tchOutline(ctx, TCH_B); ctx.clip();
+  for (let x0 = -0.46; x0 < 0.25; x0 += 0.035) { ctx.fillStyle = 'rgba(8,14,24,0.5)'; ctx.fillRect(x0, -0.22, px(1.6), 0.44); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x0 + px(1.6), -0.22, px(1), 0.44); }
+  for (let i = 0; i < 20; i++) for (let j = 0; j < 4; j++) { const h = tcrHash(i + 3, j + 9); if (h > 0.6) { ctx.fillStyle = 'rgba(255,255,255,' + (0.04 + (h - 0.6) * 0.2) + ')'; ctx.fillRect(-0.45 + i * 0.035 + px(2.6), -0.13 + j * 0.065, 0.035 - px(3), 0.06); } if (h < 0.08) { ctx.fillStyle = 'rgba(120,255,230,0.85)'; ctx.fillRect(-0.45 + i * 0.035 + 0.014, -0.13 + j * 0.065 + 0.03, px(2.5), px(2.5)); } }
+  // the hammerhead: layered plates running out to the tips, a bright forward edge and a dark sensor strip
+  for (let k = 0; k < 4; k++) { ctx.fillStyle = 'rgba(' + (k % 2 ? '255,255,255,0.07' : '8,14,24,0.18') + ')'; ctx.fillRect(0.255 + k * 0.06, -0.22, 0.06, 0.44); ctx.fillStyle = 'rgba(8,14,24,0.5)'; ctx.fillRect(0.255 + k * 0.06, -0.22, px(1.8), 0.44); }
+  ctx.fillStyle = '#10161f'; ctx.fillRect(0.44, -0.16, 0.05, 0.32); ctx.fillStyle = 'rgba(120,255,230,0.7)'; for (let k = -5; k <= 5; k++) ctx.fillRect(0.462, k * 0.028 - px(1), 0.02, px(2));
+  ctx.restore();
+  // dorsal guns down the keel, a row on the hammerhead's front, the tower and its mast
+  for (let i = 0; i < 6; i++) tchGun(ctx, px, -0.21 + i * 0.075 + (i > 2 ? 0.14 : 0), i % 2 ? 0.045 : -0.045, 0.013);
+  for (let k = -3; k <= 3; k++) if (k) tchGun(ctx, px, 0.37, k * 0.05, 0.014);
+  tchBlock(ctx, px, 0.00, 0.20, 0.062, ['#c7d3e2', '#8396ad']); tchBlock(ctx, px, 0.03, 0.17, 0.042, ['#dbe5f0', '#95a8bf']); tchBlock(ctx, px, 0.06, 0.14, 0.024, ['#eef3f9', '#a7b8cd']);
+  ctx.fillStyle = '#78ffe6'; ctx.fillRect(0.134, -0.02, px(3), 0.04); ctx.fillStyle = 'rgba(120,255,230,0.3)'; ctx.fillRect(0.128, -0.026, px(9), 0.052);
+  ctx.strokeStyle = '#d6e2f0'; ctx.lineWidth = px(1.4); ctx.beginPath(); ctx.moveTo(0.08, 0); ctx.lineTo(0.02, 0); ctx.moveTo(0.1, -0.02); ctx.lineTo(0.1, 0.02); ctx.stroke();
+  tchEngines(ctx, t, [[-0.5, -0.075, 0.017], [-0.5, 0.075, 0.017], [-0.40, -0.125, 0.012], [-0.40, 0.125, 0.012]]);
+  const blink = Math.max(0, Math.sin(t * 3.2)) ** 6;
+  tchLamp(ctx, px, 0.43, -0.18, '255,70,70'); tchLamp(ctx, px, 0.43, 0.18, '90,255,140'); tchLamp(ctx, px, -0.40, -0.13, '255,70,70'); tchLamp(ctx, px, -0.40, 0.13, '90,255,140'); tchLamp(ctx, px, 0.02, 0, '255,255,255', 0.25 + 0.75 * blink);
+}
+// LOOK C: the heavy wedge: a dart of layered armour plates, each a chevron stepping up over the last, a low stepped bridge aft, a wide bank of engines (the ready room is under the aft plates)
+const TCH_C = [[-0.5, 0.19], [-0.46, 0.208], [-0.2, 0.208], [0.1, 0.15], [0.36, 0.065], [0.5, 0.02]];
+function tchDrawC(ctx, px, t) {
+  tchOutline(ctx, TCH_C); ctx.fillStyle = '#9a8b78'; ctx.fill();
+  ctx.save(); tchOutline(ctx, TCH_C); ctx.clip();
+  for (let k = 0; k < 9; k++) { const xk = -0.62 + k * 0.125, tone = 0.0 + k * 0.012; ctx.beginPath(); ctx.moveTo(xk, -0.23); ctx.lineTo(xk + 0.17, 0); ctx.lineTo(xk, 0.23); ctx.lineTo(0.6, 0.23); ctx.lineTo(0.6, -0.23); ctx.closePath();
+    const g = ctx.createLinearGradient(0, -0.2, 0, 0.2); g.addColorStop(0, 'rgb(' + (118 + k * 9) + ',' + (104 + k * 8) + ',' + (88 + k * 7) + ')'); g.addColorStop(0.5, 'rgb(' + (190 + k * 5) + ',' + (176 + k * 5) + ',' + (152 + k * 5) + ')'); g.addColorStop(1, 'rgb(' + (92 + k * 8) + ',' + (80 + k * 7) + ',' + (68 + k * 6) + ')'); ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(30,20,12,0.7)'; ctx.lineWidth = px(2.6); ctx.beginPath(); ctx.moveTo(xk, -0.23); ctx.lineTo(xk + 0.17, 0); ctx.lineTo(xk, 0.23); ctx.stroke(); ctx.strokeStyle = 'rgba(255,240,210,0.3)'; ctx.lineWidth = px(1); ctx.beginPath(); ctx.moveTo(xk + px(3), -0.23); ctx.lineTo(xk + 0.17 + px(3), 0); ctx.lineTo(xk + px(3), 0.23); ctx.stroke(); }
+  // the red hazard stripes down both flanks and the keel line
+  [-1, 1].forEach(sd => { ctx.fillStyle = 'rgba(210,60,40,0.85)'; ctx.fillRect(-0.44, sd * 0.17 - px(2), 0.32, px(4)); ctx.fillRect(-0.44, sd * 0.1 - px(1.5), 0.45, px(3)); });
+  ctx.fillStyle = 'rgba(20,12,8,0.5)'; ctx.fillRect(-0.5, -px(1), 1, px(2));
+  for (let i = 0; i < 40; i++) { const h = tcrHash(i, 5); if (h < 0.15) { ctx.fillStyle = 'rgba(255,226,160,0.85)'; ctx.fillRect(-0.46 + i * 0.024, (tcrHash(i, 7) - 0.5) * 0.3, px(2.5), px(2.5)); } }
+  ctx.restore(); tchOutline(ctx, TCH_C); ctx.strokeStyle = '#1c1209'; ctx.lineWidth = px(2.6); ctx.stroke();
+  // the low stepped bridge, the heavy guns along the keel, the bow lamp
+  tchBlock(ctx, px, -0.22, -0.05, 0.07, ['#efe4cf', '#a59378']); tchBlock(ctx, px, -0.19, -0.07, 0.045, ['#f6ecd8', '#b3a186']); tchBlock(ctx, px, -0.16, -0.09, 0.024, ['#fff6e4', '#c0ae92']);
+  ctx.fillStyle = '#ffd890'; ctx.fillRect(-0.093, -0.016, px(3), 0.032); ctx.fillStyle = 'rgba(255,216,144,0.3)'; ctx.fillRect(-0.087, -0.02, px(9), 0.04);
+  [0.02, 0.1, 0.18, 0.26].forEach((gx, i) => { tchGun(ctx, px, gx, -0.05 + i * 0.008 - 0.01, 0.016 - i * 0.002, '#b9a98c'); tchGun(ctx, px, gx, 0.05 - i * 0.008 + 0.01, 0.016 - i * 0.002, '#b9a98c'); });
+  tchEngines(ctx, t, [[-0.5, -0.11, 0.022], [-0.5, 0.11, 0.022], [-0.5, -0.17, 0.014], [-0.5, 0.17, 0.014]]);
+  const blink = Math.max(0, Math.sin(t * 3.2)) ** 6;
+  tchLamp(ctx, px, -0.46, -0.205, '255,70,70'); tchLamp(ctx, px, -0.46, 0.205, '90,255,140'); tchLamp(ctx, px, 0.47, 0, '255,200,90'); tchLamp(ctx, px, -0.13, 0, '255,255,255', 0.25 + 0.75 * blink);
+}
+const TCH_LOOKS = { A: tchDrawA, B: tchDrawB, C: tchDrawC };
+TITLECRUISER.look = 'A';
+function titleCruiserHullArt(ctx, x, y, s, now, look) { // the chosen look (A, B or C), s px long, at (x, y), in the identity transform
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  (TCH_LOOKS[look || TITLECRUISER.look] || tchDrawA)(ctx, n => n / s, (now || 0) / 1000);
+  ctx.restore();
+}
+// her hull, from above: the flight's own 3D picture of the Sloop (src/look3dpaint.js), at (x, y) on the canvas, s px long, in the identity transform; no fighters sit on her roof (the bay is inside)
+function titleCruiserHull(ctx, x, y, s, now) {
+  if (typeof tcrEllipse === 'function') { titleCruiserHullArt(ctx, x, y, s, now); return; }
+  if (typeof look3dPaint === 'function' && typeof L3D === 'object' && L3D.designs && L3D.designs.carrier) {
+    look3dPaint(ctx, L3D.designs.carrier, { x, y, rot: 0, L: s, roll: 0, thrust: 0.22, turn: 0, t: now || 0, alt: 1, shadow: false, head: 0, parked: null, lit: { launch: 0, land: 0 } });
+    return;
+  }
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#9fbfe6'; ctx.beginPath(); [[.5, 0], [.44, .029], [.3, .086], [.05, .149], [-.25, .168], [-.42, .139], [-.5, .086], [-.5, -.086], [-.42, -.139], [-.25, -.168], [.05, -.149], [.3, -.086], [.44, -.029]].forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath(); ctx.fill(); ctx.restore(); // (a stand-in with no painter: her plain outline)
+}
+// (no fighters on the title hull or roof: Troy, 8 Dec, "i dont need to see the ships on the roof. thats no longer true.. docking is in the ship": the bay is inside, its mouth at the stern)
+let TITLECRUISER_OFF = null; // the second canvas the roof's hole is cut in (made once, in a page; a stand-in context has none)
+function titleCruiserLayer(B) {
+  if (typeof document === 'undefined' || !document.createElement) return null;
+  if (!TITLECRUISER_OFF || TITLECRUISER_OFF.width !== B.w || TITLECRUISER_OFF.height !== B.h) { const cv = document.createElement('canvas'); cv.width = B.w; cv.height = B.h; TITLECRUISER_OFF = cv; }
+  return TITLECRUISER_OFF.getContext ? TITLECRUISER_OFF : null;
 }
 function titleCruiserDraw(ctx, p, now, box) { // in the frame's own numbers (the 1280 by 720 of the title): the canvas is the whole game size, so the picture goes on past the frame where the window is bigger
   const K = TITLECRUISER, B = box || { w: K.W, h: K.H, ox: 0, oy: 0 };
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, B.w, B.h);
-  const c = titleCruiserCam(p, now, B);
-  ctx.setTransform(c.s, 0, 0, -c.s, B.ox + c.tx, B.oy + c.ty); titleCruiserHull(ctx, c.s, now);
+  const c = titleCruiserCam(p, now, B), R = K.room, X = B.ox + c.tx, Y = B.oy + c.ty;
+  ctx.setTransform(c.s, 0, 0, c.s, X, Y); titleCruiserStern(ctx, c.s, now);                       // the bay's light and the guide lights astern, under her
+  if (c.roof > 0) { const cx = (R.x0 + R.x1) / 2, cy = (R.y0 + R.y1) / 2, u = c.s * (R.x1 - R.x0); ctx.setTransform(u, 0, 0, u, X + cx * c.s, Y + cy * c.s); titleCruiserRoomPaint(ctx, u, c.roof); } // the room under the roof, in its own units (only seen where the roof has gone)
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const lay = c.roof > 0 ? titleCruiserLayer(B) : null;                                           // the hull is cut on its own canvas while the roof is going: a hole over the room, as deep as the roof is gone
+  if (lay) {
+    const lc = lay.getContext('2d'); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, B.w, B.h);
+    titleCruiserHull(lc, X, Y, c.s, now);
+    lc.globalCompositeOperation = 'destination-out'; lc.setTransform(c.s, 0, 0, c.s, X, Y);
+    lc.fillStyle = 'rgba(0,0,0,' + c.roof + ')'; lc.fillRect(R.x0 - 0.0052, R.y0 - 0.0052, R.x1 - R.x0 + 0.0104, R.y1 - R.y0 + 0.0104);   // (as wide as the room and its walls)
+    lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-over';
+    ctx.drawImage(lay, 0, 0);
+  } else titleCruiserHull(ctx, X, Y, c.s, now);
+  ctx.setTransform(c.s, 0, 0, c.s, X, Y); titleCruiserDoor(ctx, c.s);                             // the door on her stern
   ctx.setTransform(1, 0, 0, 1, B.ox, B.oy);
-  if (c.light > 0) { // the window's light: a lit pane that grows to fill the room
+  if (c.light > 0) { // the room's light: a warm bloom from the table that grows to wash the whole frame (no pane, no box: the picture goes warm and the ready room's door takes over)
     ctx.save();
     const g = ctx.createRadialGradient(c.wx, c.wy, 0, c.wx, c.wy, Math.max(c.hw, c.hh) * 1.15); g.addColorStop(0, K.light.color); g.addColorStop(1, 'rgba(255,226,160,0)');
-    ctx.globalAlpha = Math.min(1, c.light * 1.2); ctx.fillStyle = g; ctx.fillRect(-B.ox, -B.oy, B.w, B.h);
-    ctx.globalAlpha = Math.min(1, c.light * 1.7); ctx.fillStyle = K.light.color; ctx.fillRect(c.wx - c.hw, c.wy - c.hh, c.hw * 2, c.hh * 2);
+    ctx.globalAlpha = 0.32 * Math.sin(Math.PI * Math.min(1, c.light)); ctx.fillStyle = g; ctx.fillRect(-B.ox, -B.oy, B.w, B.h);
     ctx.restore();
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);

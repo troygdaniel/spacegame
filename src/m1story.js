@@ -27,6 +27,9 @@ M1STORY.design = { name: 'Escort', seed: 21, w: 0.31, big: 0,
   ],
   canopy: [.2, 0, .06, .024], engines: [[-.5, .1, .03]], flaps: [[-.34, .17, -.3, .31]],
   lines: [[.3, 0, .1, .06], [-.1, 0, -.1, .1], [-.2, .1, -.2, .17]] };
+M1STORY.hale = { k: 1.45 };   // Hale's own ship from mission 1.2 on (Vance gave it to him at the end of 1.1; Troy 8 Dec 2026: "make it look like the escort"): his fighter wears the escort's 3D picture, drawn k times the fighter's length (50 px to about 72: between his old fighter and the escort's 104); the picture only, the hit circle and the handling are the fighter's
+// is this fighter Hale's new ship (the wing's lead, the one Troy flies) in a battle that is not mission 1.1 (or in the lab)? Noor and Pim keep their own; 1.1 keeps his old fighter
+function m1storyHaleShip(C, u) { return m1storyOn() && !!u && u.kind === 'fighter' && u.pilot === 'wedge' && !!C && !(C.level === 1 && C.L && C.L.id === 'escort' && !C.lab); }
 M1STORY.big = { escort: 104, cruiser: 180, stopFriend: 300 }; M1STORY.was = null;   // the transport 76 to 104, the cruiser 92 to 120, then 180 on 8 Dec: Troy "the cruiser is too small", about 1.5x (the size panel's rows)
 const m1storyOn = () => typeof campFlag === 'function' && !!campFlag('m1story');
 // both escorts are the one bodyguard kind (note 8, Troy via ORCH 7 Dec: the original grey-blue design, drawn in the fighters' 3D look when it is on: src/look3d.js look3dOwn). The bodyguard KIND is put in the tables when the story starts, so the shipped tables (and the tests that pin them) have none: its size, its traffic row, its flat-cut picture and the old look's
@@ -100,6 +103,7 @@ const m1storyFleet = C => ((C.m1 && C.m1.fleet) || []).map(id => C.by[id]).filte
 const m1storyCenter = list => list.length ? { x: list.reduce((a, u) => a + u.x, 0) / list.length, y: list.reduce((a, u) => a + u.y, 0) / list.length } : null;
 function m1storyUnit(C, who) {
   const M = C && C.m1; if (!M) return null;
+  if (M.m2 && typeof m2storyUnit === 'function') { const u = m2storyUnit(C, who); if (u !== undefined) return u; }   // (Mission 2's cast: the President, Vance and Sato; the voices with no ship)
   if (who === 'Mercs') { const l = C.by[M.contact]; return l && l.hp > 0 ? l : m1storyFleet(C)[0] || null; }
   if (who === 'Pim' && M.pim && M.pim.id && C.by[M.pim.id] && C.by[M.pim.id].hp > 0) return C.by[M.pim.id];   // the pilot that went to the miner stays Pim
   if (who === 'Vance' || who === 'Blake') return m1storyGuards(C).find(u => u.cname === who) || null;
@@ -202,6 +206,7 @@ function m1storyEnd(C) { // the bars lift, the HUD returns, the camera goes home
 }
 function m1storyStep(C, dt) {
   const M = C && C.m1; if (!M || C.result) return;
+  if (M.m2) { if (typeof m2storyStep === 'function') m2storyStep(C, dt); return; }   // (Mission 2 has its own story: src/m2story.js)
   m1storyNight(C, dt);   // Pim's errand and the formations (night of 8 Dec), in every phase
   if (typeof m1flowStep === 'function') m1flowStep(C, dt); // the radio scenes of the road (src/m1flow.js)
   if (M.hail === 'fight') { if (typeof m1actsStep === 'function') m1actsStep(C, dt); return; } // (the cost, the jump and the rest: src/m1acts.js)
@@ -367,4 +372,17 @@ function m1storyQuick(C, s, sec) { // the quick loop put the game at a place on 
   (C.L.waves || []).forEach((w, i) => { const k = w.on && w.on.cue != null ? at[w.on.cue] : null; if (k != null && k <= s + 0.02 && C.waves[i]) { C.waves[i].started = true; C.waves[i].at = sec; C.waves[i].said2 = true; } });
   if (at[T.distressCue] <= s + 0.02 && C.cues.distress == null) C.cues.distress = C.t;
 }
-function m1storyBeats() { if (typeof CAMPQUICK === 'object' && m1storyOn() && !CAMPQUICK.beats.some(b => b.id === 'hail')) CAMPQUICK.beats.push({ id: 'hail', name: 'The hail (story)', lane: 0.5 }); }
+// THE JUMPS (card space-game-m1-polish; Troy, 8 Dec 2026: "jump to any part of the NEW Mission 1"): with the story on the quick loop's list of beats is the story's own parts (the old probe and leader are gone): launch, road, miner, ambush, hail, fight, Blake, slip, President, ship, wreck. The first four are places on the road (the lane is where the transport is); the hail is the lull after the ambush; the rest are the fight and the acts that follow it (m1storyGoTo puts the battle there). The briefing is not a beat (it is the walk-in's room, before the battle): its link is the way in. ?lab=1&quick=1&beat=<id> jumps; P restarts at the beat the N row names, U goes to the next; the links page: m1jump.html
+M1STORY.jumps = [
+  { id: 'launch', name: 'Launch', lane: 0 }, { id: 'road', name: 'The road', lane: 0.06 }, { id: 'miner', name: "The miner's call", lane: 0.27 }, { id: 'ambush', name: 'The ambush', lane: 0.48 },
+  { id: 'hail', name: 'The hail', lane: 0.5 }, { id: 'fight', name: 'The fight', lane: 0.5, m1: 'fight' }, { id: 'blake', name: 'Blake', lane: 0.5, m1: 'cost' }, { id: 'slip', name: 'The slip', lane: 0.5, m1: 'jump' },
+  { id: 'president', name: 'The President', lane: 0.5, m1: 'president' }, { id: 'ship', name: 'The ship', lane: 0.5, m1: 'ship' }, { id: 'wreck', name: 'The wreck', lane: 0.5, m1: 'wreck' }];
+function m1storyBeats() { if (typeof CAMPQUICK === 'object' && m1storyOn() && !CAMPQUICK.beats.some(b => b.id === 'hail')) CAMPQUICK.beats.splice(0, CAMPQUICK.beats.length, ...M1STORY.jumps); }
+function m1storyGoTo(C, id) { // the battle was put at lane 0.5 with the road's waves passed: now to the fight (the hail's scene done, the mercenaries charging) and, for an act, into that act
+  const M = C && C.m1, f = C && C.by['freighter-t1']; if (!M || !f || !id) return false;
+  m1storyBegin(C, f); C.m1scene = null; m1storyRelease(C); m1storyEnd(C); // (the hail's whole scene is skipped: the mercenaries are in the fight, the stick is his)
+  if (id === 'fight' || typeof m1actBegin !== 'function') return true;
+  M.fv1 = f.vmax; f.vmax = 0.5; // (the transport holds where she is for the acts, as the cost holds her)
+  if (id === 'president' || id === 'ship' || id === 'wreck') { M.slipped = true; if (typeof m1actClear === 'function') m1actClear(C); } // (the slip is behind: the mercenaries are gone)
+  return m1actBegin(C, id);
+}

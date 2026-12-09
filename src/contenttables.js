@@ -457,7 +457,7 @@ const UI_TEXT = {
   'camp.l3.after.r.2': 'The war goes on.',
   'camp.l3.before.r.1': 'The outpost lies open, pilot.',
   'camp.l3.before.r.2': 'Break the defence towers round it.',
-  'title.camp.sub.r': 'The war goes on: fly the cruiser, command the wing.',
+  'title.camp.sub.r': 'The war goes on: fly Hale, command the wing.',
   // The ship's systems (card space-game-campaign-systems, content/text/campaign-power.md)
   'camp.say.powerweapons': 'Power to weapons.',
   'camp.say.powershields': 'Power to shields.',
@@ -530,7 +530,7 @@ const UI_TEXT = {
   'title.long.sub': 'The trading run to Kepler-4b. Enter starts it; the arrows pick.',
   'title.camp.key': 'K',
   'title.camp.name': 'CAMPAIGN',
-  'title.camp.sub': 'Earth\'s fleet on the rim: fly the cruiser, command the wing.',
+  'title.camp.sub': 'Earth\'s fleet on the rim: fly Hale, command the wing.',
   'title.pause': 'Title screen   (saved; Campaign or Long Haul from there)',
   'camp.say.mine': 'Mining ships are on their way.',
   'camp.say.repairoff': 'Fighter hit hard. Breaking off to land.',

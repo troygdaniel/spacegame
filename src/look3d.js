@@ -54,7 +54,7 @@ L3D.designs = {
       { p: [[.3, .072], [.3, .091], [-.27, .106], [-.27, .086]], c: L3D.C.stripe, h: .45, flat: 1 }, // the one blue stripe along each deck edge
       { p: [[-.29, 0], [-.3, .082], [-.43, .072], [-.455, 0]], c: L3D.C.mine, h: 1 }
     ],
-    deck: { x0: -.25, x1: .28, y: 0, spots: [[-.19, 0], [-.04, 0], [.11, 0]], rot: 0 }, bridge: [-.37, 0, .045, .034], engines: [[-.5, .053, .038]], flaps: [],
+    deck: { x0: -.25, x1: .28, y: 0, spots: [[-.19, 0], [-.04, 0], [.11, 0]], rot: 0, park: Math.PI }, bridge: [-.37, 0, .045, .034], engines: [[-.5, .053, .038]], flaps: [],
     lines: [[.36, .0, .36, .058], [.05, .082, .05, .149], [-.2, .091, -.2, .168], [.47, .0, .3, .0]] }
 };
 const L3D_FIGHTER_BERTH = 0.085; // a parked fighter's length as a share of the cruiser's (the mock's: three of them fit the deck's berths)
@@ -92,7 +92,7 @@ function look3dOn() { // a test's look3dSet, then the address (?look3d=1 or =0),
 }
 const look3dDesign = kind => L3D.designs[kind] || null;
 const look3dOwn = u => !!u && ((u.team === 'earth' && (u.kind === 'carrier' || u.kind === 'fighter')) || (u.kind === 'bodyguard' && typeof m1storyOn === 'function' && m1storyOn())); // (the story's two escorts wear the fighter's 3D picture, src/m1story.js)
-const look3dDKind = kind => kind === 'bodyguard' ? 'guard' : kind; // the design a kind is painted from
+const look3dDKind = (kind, u, C) => kind === 'bodyguard' ? 'guard' : (kind === 'fighter' && u && typeof m1storyHaleShip === 'function' && m1storyHaleShip(C, u) && (typeof m1storyKind === 'function' && m1storyKind(), L3D.designs.guard)) ? 'guard' : kind; // the design a kind is painted from
 // how long a ship's picture is, for the rings, arcs, bars and tags the Campaign sizes by its sprite: the hull's own length with the flat look's margin (L + 6) times the far view's factor for a sprite that wears the look (its canvas holds the exhaust and the shadow, so its width is not the hull's); else the sprite's own
 const look3dSpriteLen = (sp, u) => { if (sp && sp._l3 === true && u) { const t = typeof CAMP === 'object' && CAMP.size ? CAMP.size[u.kind] : null; return ((t && t.len > 0 ? t.len : 22) + 6) * (sp._k > 1 ? sp._k : 1); } return sp && sp.displayWidth > 0 ? Math.max(sp.displayWidth, sp.displayHeight || 0) : 0; };
 const look3dQuiet = (u, sp) => look3dOn() && look3dOwn(u) && !!sp && sp._l3 === true; // the Campaign's own engine pictures (the flames, the trails, the ribbons, the sparks and puffs, the glow) are quiet for a ship that wears the look: the look draws the exhaust (the line ahead and the streaks, which say speed, stay)
@@ -156,7 +156,7 @@ function look3dLandPath(p, from, berth, L) {
   if (p < split) { const q = ease(p / split); pt = seg(from, A, q); alt = 1 - 0.6 * q; } else { const q = ease((p - split) / (1 - split)); pt = seg(A, { x: berth[0], y: berth[1] }, q); alt = 0.4 * (1 - q); }
   const q2 = look3dClamp(p + 0.02, 0, 1), ahead = p >= 1 ? pt : (q2 < split ? seg(from, A, ease(q2 / split)) : seg(A, { x: berth[0], y: berth[1] }, ease((q2 - split) / (1 - split))));
   const turn = Math.atan2(ahead.y - pt.y, ahead.x - pt.x), still = Math.hypot(ahead.x - pt.x, ahead.y - pt.y) < 1e-9;
-  const rot = still ? 0 : p < split ? from.rot + look3dWrap(turn - from.rot) * look3dClamp(p / (split * 0.5), 0, 1) : turn * (1 - ease(look3dClamp((p - split) / (1 - split), 0, 1))) ; // heading: from its own to the path's tangent, and level with the cruiser on the berth
+  const rot = still ? 0 : p < split ? from.rot + look3dWrap(turn - from.rot) * look3dClamp(p / (split * 0.5), 0, 1) : turn + look3dWrap((D.park || 0) - turn) * ease(look3dClamp((p - split) / (1 - split), 0, 1)); // heading: from its own to the path's tangent, and on the berth nose to the stern (deck.park: the berths face the stern door)
   return { x: pt.x, y: pt.y, rot, alt };
 }
 function look3dBerths(n) { return L3D.designs.carrier.deck.spots.slice(0, Math.max(0, Math.min(3, n | 0))).map(s => s.slice()); }

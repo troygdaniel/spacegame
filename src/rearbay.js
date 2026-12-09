@@ -111,8 +111,8 @@ function rbLaunch(t, form, o) {
   const open = rbSS(A.open[0], A.open[1], te) * (1 - rbSS(A.shut[0], A.shut[1], te)), door = rbSS(A.door[0], A.door[1], te) * (1 - rbSS(A.close[0], A.close[1], te));
   const unit = (tt, slot) => {
     const ln = A.lanes[slot], t0 = A.go + ln.wait, len = rbLaneLen(ln), r = rbRun(tt - t0, ln.accel || A.accel, T - t0, len, A.settle, A.exit), q = rbLane(ln, r.s), moved = tt >= t0;
-    const turn = rbSS(A.turn[0], A.turn[1], tt + slot * 0.08), env = rbSS(A.clamp[1], A.clamp[1] + 0.8, tt) * (moved ? 1 - rbSS(T - 1.8, T - 0.1, tt) : 0.5) * (1 - rbSS(T - 1.8, T - 0.1, tt)), d = rbDrift(slot, tt, env);
-    const rot = (moved ? q.th : Math.PI * turn) + d.th;                                  // on its pad it turns about (nose to the door), then it flies its path's own heading (and wanders a few degrees off it)
+    const env = rbSS(A.clamp[1], A.clamp[1] + 0.8, tt) * (moved ? 1 - rbSS(T - 1.8, T - 0.1, tt) : 0.5) * (1 - rbSS(T - 1.8, T - 0.1, tt)), d = rbDrift(slot, tt, env);
+    const rot = (moved ? q.th : Math.PI) + d.th;                                         // on its pad it sits NOSE TO THE STERN DOOR (Troy, 8 Dec 2026: "the ships are facing the rear.. and exit there"), then it flies its path's own heading (and wanders a few degrees off it)
     const alt = moved ? rbSS(ln.b - A.altFrom, ln.b - A.altTo, r.s) : 0;                 // (by the way gone, not by where it is: it stays up when it comes forward again)
     const pos = moved ? q : { x: ln.b, y: 0 };
     return { slot, x: pos.x + d.x, y: pos.y + d.y, rot, alt, v: r.v, sit: !moved, clamp: 1 - rbSS(A.clamp[0], A.clamp[1], tt) };
@@ -173,7 +173,7 @@ function rbDock(t, starts, o) {
       env = tt < 0.6 ? 0 : Math.pow(Math.sin(Math.PI * e), 2) * 0.8;               // (a hand's own wander on the way: none at the stage point, where the run in begins)
     } else {                                                                        // the run in along her middle: the speed falls to rest on the pad, and its fall itself eases to nothing at the touchdown (a quartic: no stop, a settle)
       const w = rbClamp((tt - t2) / g, 0, 1), dist = pad - xs;
-      x = xs + dist * (2 * w - 2 * w * w * w + w * w * w * w); y = 0; v = (dist / g) * 2 * (1 - w) * (1 - w) * (1 + 2 * w); rot = 0;
+      x = xs + dist * (2 * w - 2 * w * w * w + w * w * w * w); y = 0; v = (dist / g) * 2 * (1 - w) * (1 - w) * (1 + 2 * w); rot = Math.PI * rbSS(0.3, 0.95, w);   // (it comes in forward, then flips and brakes nose to the stern as it goes in: it rests on its pad nose to the stern door, as the launch has it)
       alt = 1 - rbSS(-0.95, -0.42, x);                                              // it comes down as it goes in through her stern
       env = Math.pow(Math.sin(Math.PI * w), 2);                                      // (a few small corrections on the way in, none at the stage point nor at the pad)
     }

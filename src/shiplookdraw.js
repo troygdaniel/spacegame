@@ -9,6 +9,7 @@
 //   slookLen(kind), slookScale(kind)       the hull's drawn length in the world, and the sprite's base scale (that length over the baked one)
 //   slookBays()                the cruiser's bay lights on the new hull, in the shape of campArtBays (src/campcruiser.js): where the launch tubes and the landing bays are
 const SLOOKDRAW = {
+  bare: 0xd5dde6,   // the plate of a ship with no cockpit (a kind with `bare`): a pale blank where its canopy facet is
   len: { raider: 23.1, drone: 23.6, gunship: 25.4, freighter: 27.5, mother: 250, tower: 77 }, // the hull's drawn length in the world (px) of the kinds with no CAMP.size row: today's picture of src/ships.js less its glow margin (raider 40 less 2 x 5, drone 44 less 2 x 5, gunship 60 less 2 x 6, freighter 76 less 2 x 6; the mothership is the Reaver's 112 less 2 x 8 times CAMP_LOOK's 2.6, a tower the gunship's 48 times 1.6)
   pad: { raider: 0.7, drone: 0.7, gunship: 0.8, freighter: 0.8, mother: 21, tower: 10 },       // the margin round that hull in the world (px): the same as today's, so the width the least-size rule goes by for these kinds (campZoomHull: the picture's drawn width) does not change
   padSized: 3,                                                                           // the margin for a kind with a size row (the rule goes by CAMP.size there): room for the rim
@@ -32,7 +33,7 @@ function slookPaint(g, kind, side, L, ox, oy) { // the mock's direction 1 for on
   g.fillStyle(slookInt(slookColor(side)), 1); g.fillPath();
   g.lineStyle(Math.max(SLOOK.rim.least, L * SLOOK.rim.k), SLOOKDRAW.rim.color, SLOOKDRAW.rim.alpha); g.strokePath();
   slookPath(g, slookFacetPolygon(kind, L, 8), ox, oy);
-  g.fillStyle(slookInt(slookFacet(side, !!k.hot)), 1); g.fillPath();
+  g.fillStyle(k.bare ? SLOOKDRAW.bare : slookInt(slookFacet(side, !!k.hot)), 1); g.fillPath();   // (a kind with `bare`: a pale plate where the canopy would be: no cockpit; the story's clue, src/m2story.js)
   slookLobePolygons(kind, L, 8).forEach(q => { slookPath(g, q, ox, oy); g.fillStyle(slookInt(slookLobe(side)), 1); g.fillPath(); }); // more facets (the mothership's wing lobes, lighter than its spine), after the first, as the mock draws them
 }
 function slookTexture(scene, kind, side, bucket) { // the texture of a kind as a side, made once; returns its key ('' when the scene has no Phaser to draw with); bucket: a hull this many px long in the picture, key look-<kind>-<side>-<bucket> (the far view bakes the cruiser's own picture near the size it shows it at: card space-game-far-zoom-cruiser-picture)
@@ -64,10 +65,11 @@ function slookSync(scene, u, sp, F) { // one ship's sprite, once a frame: the ne
     return;
   }
   const side = slookSide(u, F.prot.has(u.id)), far = slookGlyphWant(F.z, sp._fz), sign = far && !slookGlyphKeep(u), gb = far ? slookGlyphBucket(u.kind, sp._k > 1 ? sp._k : 1, F.z, sp._gb) : 0; // far out a ship is its signal shape (src/shiplookglyph.js), baked near the size it is shown at (gb: its length on the screen, px), so it is neither blown up nor boiled down; the player's cruiser keeps its own flat-cut picture (slookGlyphKeep), baked the same way (card space-game-far-zoom-cruiser-picture)
-  const key = sign ? slookGlyphTexture(scene, u.kind, side, gb) : far ? slookTexture(scene, u.kind, side, gb) : slookTexture(scene, u.kind, side);
+  const kd = u.m2look && SLOOK.K[u.m2look] ? u.m2look : u.kind;   // (a ship may wear a variant of its kind's picture, e.g. the story's ship with no cockpit: its own key, the same size)
+  const key = sign ? slookGlyphTexture(scene, u.kind, side, gb) : far ? slookTexture(scene, u.kind, side, gb) : slookTexture(scene, kd, side);
   sp._fz = far; sp._sg = sign; sp._gb = gb;
   if (!key || sp._sl === key) return;
-  sp._sl = key; sp._ls = far && gb ? slookLen(u.kind) / gb : slookScale(u.kind); sp.setTexture(key); sp.clearTint(); sp.setScale(sp._ls * (sp._k > 1 ? sp._k : 1)); // (_k: how many times the far view draws it up, src/campzoom.js: the scene keeps it)
+  sp._sl = key; sp._ls = far && gb ? slookLen(u.kind) / gb : slookScale(kd); sp.setTexture(key); sp.clearTint(); sp.setScale(sp._ls * (sp._k > 1 ? sp._k : 1)); // (_k: how many times the far view draws it up, src/campzoom.js: the scene keeps it)
 }
 function slookBays() { // the drawing's units are those of a hull 98 long; the table's hull (CAMP.size.carrier.len, 32 since card space-game-cruiser-shorter) is smaller, and the lit boxes are placed in the sim's px, so the numbers go through that share
   const b = SLOOKDRAW.bays, k = typeof CAMP === 'object' && CAMP.size && CAMP.size.carrier && typeof CAMP_ART === 'object' ? CAMP.size.carrier.len / CAMP_ART.cruiser.len : 1;

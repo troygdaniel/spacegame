@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission 1 jumps</title>
+<style>
+  :root { --bg: #f4f6f8; --ink: #14202b; --dim: #5b6b7a; --card: #ffffff; --line: #d3dce4; --hot: #0a6fa8; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0c1218; --ink: #e8f6ff; --dim: #8fb4c9; --card: #131c25; --line: #26343f; --hot: #38e1ff; } }
+  body { margin: 0; padding: 24px 16px; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 0 0 16px; color: var(--dim); font-size: 14px; }
+  ol { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+  a { display: flex; gap: 12px; align-items: baseline; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; }
+  a:hover, a:focus-visible { border-color: var(--hot); outline: none; }
+  b { min-width: 22px; color: var(--hot); font-variant-numeric: tabular-nums; }
+  small { margin-left: auto; color: var(--dim); }
+  .keys { font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mission 1: jump to a part</h1>
+  <p>Each link starts the new Mission 1 at that part, flying Hale (lab and quick loop).</p>
+  <ol>
+    <li><a href="index.html?walkin=1"><b>1</b> Briefing <small>the ready room, from the start</small></a></li>
+    <li><a href="index.html?lab=1&quick=1&beat=launch"><b>2</b> Launch <small>leave the bay</small></a></li>
+    <li><a href="index.html?lab=1&quick=1&beat=road"><b>3</b> The road <small>escorts on the flank</small></a></li>
+    <li><a href="index.html?lab=1&quick=1&beat=miner"><b>4</b> The miner <small>the distress call, Pim leaves</small></a></li>
+    <li><a href="index.html?lab=1&quick=1&beat=ambush"><b>5</b> The ambush <small>boats in the rocks</small></a></li>
+    <li><a href="index.html?lab=1&quick=1&beat=hail"><b>6</b> The hail <small>the mercenaries</small></a></li>
+    <li><a href="index.html?lab=1&quick=1&beat=fight"><b>7</b> The fight <small>after the hail</small></a></li>
+    <li><a href="index.html?lab=1&quick=1&beat=blake"><b>8</b> Blake <small>the torpedo</small></a></li>
+    <li><a href="index.html?lab=1&quick=1&beat=slip"><b>9</b> The slip <small>the drive, the fast run to Ceres</small></a></li>
+    <li><a href="index.html?lab=1&quick=1&beat=president"><b>10</b> The President <small>the voice</small></a></li>
+    <li><a href="index.html?lab=1&quick=1&beat=ship"><b>11</b> The ship <small>Vance's offer</small></a></li>
+    <li><a href="index.html?lab=1&quick=1&beat=wreck"><b>12</b> The wreck <small>the last word</small></a></li>
+  </ol>
+  <p class="keys">In a jump: P starts the part again, U goes to the next part, G saves, B comes back to the save.</p>
+</main>
+</body>
+</html>

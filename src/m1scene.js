@@ -13,7 +13,7 @@
 //   m1sceneEnd(scene)          takes the words and the voices away and tells the battle (C.m1scene.done)                          m1scenePrep(lines)        asks for the index and decodes the recordings of these lines (once each)
 //   m1sceneRead(line)          PURE: seconds a line is held with no recording (a second and a bit, and the time to read it)       m1sceneTrim(d, rate)      PURE: [from, to) of the sound in a channel, with a little air round it
 const M1SCENE = { base: 'm1voices/', gap: 0.15, tail: 0.18, waitLoad: 1.5, read: { base: 1.2, perChar: 0.055 }, trim: { rel: 0.05, floor: 0.004, pre: 0.03, post: 0.05 }, merc: 1.5, pan: { out: 1.8, back: 3.2 }, bar: 92, swallow: ['KeyC', 'Tab', 'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT'], keys: ['Enter', 'NumpadEnter'], own: ['Space', 'ArrowLeft', 'ArrowRight', 'KeyR'], bufs: {}, pend: {}, bad: {},
-  color: { Hale: '#ffd166', Noor: '#6ee7ff', Pim: '#8ff0a4', Arjun: '#c9a3ff', Vance: '#ff9f6e', Blake: '#ffb4a2', Miner: '#d9b38c', Mercs: '#ff5c7a', President: '#ffffff' } };
+  color: { Hale: '#ffd166', Noor: '#6ee7ff', Pim: '#8ff0a4', Arjun: '#c9a3ff', Vance: '#ff9f6e', Blake: '#ffb4a2', Miner: '#d9b38c', Mercs: '#ff5c7a', President: '#ffffff', Sato: '#f0c987', Foreman: '#d9b38c', Ceres: '#9fe9ff', Raider: '#ff5c7a' } };
 const m1sceneRead = line => M1SCENE.read.base + M1SCENE.read.perChar * String((line && line.text) || '').length;
 function m1sceneTrim(d, rate) { // the sound in a channel: from the first sample over a share of the loudest to the last, and a little air each side
   const n = d ? d.length : 0; if (!n) return [0, 0];
@@ -47,7 +47,7 @@ function m1sceneCues() {
   if (!RADIOFX.cues.mercs) RADIOFX.cues.mercs = { open: [['static', 0.1], ['click', 900]], close: [['click', 900], ['static', 0.07]] };
   if (!RADIOFX.cues.cut) RADIOFX.cues.cut = { open: [['click', 1400]], close: typeof radiofxStyleL === 'function' ? radiofxStyleL().close : [['click', 1400]] };
 }
-function m1sceneStrength(line) { const on = typeof CAMP === 'object' && CAMP.flags && CAMP.flags.radiofx, k = on && CAMP.radio ? +CAMP.radio.strength || 0 : 0; return line && line.who === 'Mercs' ? Math.min(1, k * M1SCENE.merc) : k; }
+function m1sceneStrength(line) { const on = typeof CAMP === 'object' && CAMP.flags && CAMP.flags.radiofx, k = on && CAMP.radio ? +CAMP.radio.strength || 0 : 0; return line && (line.who === 'Mercs' || line.who === 'Raider') ? Math.min(1, k * M1SCENE.merc) : k; }
 const m1sceneWho = (line, cut) => cut ? 'cut' : String((line && line.who) || '').toLowerCase();
 // the sound, one door (a test puts its own here): ready(file) a recording is decoded; loading(file) it is on its way; lead(line, cut) the seconds of the radio's opening before the voice; play(file, line, cut) starts it -> { stop(), lead, dur } or null
 M1SCENE.io = {

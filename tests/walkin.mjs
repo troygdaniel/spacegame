@@ -13,6 +13,7 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 300) + ')' : ''}`); } };
 const g = nodeGame({ walkin: 'table' }); const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
+g.run(`CAMP.flags.cruisertitle = false;`); // (the spine's own order is the old one: on the cruiser title the start is the one move, tests/walkoneshot.mjs)
 g.run(`['approach', 'readyroom', 'briefing', 'launch', 'landing'].forEach(id => walkRegister(walkStub(id)))`); // the real scenes replace their stubs in their own files and have their own tests; the spine's rules are walked with stubs
 // a host that records what the scenes did, and a runner that ticks a walk to its end at 100 ms a step
 g.run(`window.__host = () => { const h = { calls: [], title(a, b) { h.calls.push('title:' + a + '|' + b); }, say(t) { h.calls.push('say'); }, reset(id) { h.calls.push('reset:' + id); } }; return h; };

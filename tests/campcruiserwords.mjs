@@ -40,8 +40,8 @@ console.log('C. the places the batch found');
   check('the form up toast (all pilots, guard the cruiser) says "guard the cruiser."', /guard the cruiser\.$/.test(toast), toast);
   const name = J(`campWingShipName(C, C.carrier)`);
   check('the name the strip gives the player\'s ship as a target is "the cruiser"', name === 'the cruiser', name);
-  const rest = ['camp.say.recall', 'camp.say.wing.recall', 'camp.say.hullhalf', 'camp.say.hulllow', 'camp.map.carrier', 'camp.ui.hull', 'camp.win.result', 'camp.tech.overdrive.text', 'camp.chat.home.2', 'title.camp.sub', 'title.camp.sub.r', 'camp.bf.2.3.w1', 'camp.bf.3.2.w2', 'camp.bf.3.3.w3'].map(get);
-  check('the radio, the hull gauge, the map, the win card, the tech line, the chatter, the title and the briefings say cruiser (any case)', rest.every(t => /cruiser/i.test(t)), JSON.stringify(rest));
+  const rest = ['camp.say.recall', 'camp.say.wing.recall', 'camp.say.hullhalf', 'camp.say.hulllow', 'camp.map.carrier', 'camp.ui.hull', 'camp.win.result', 'camp.tech.overdrive.text', 'camp.chat.home.2', 'camp.bf.2.3.w1', 'camp.bf.3.2.w2', 'camp.bf.3.3.w3'].map(get);
+  check('the radio, the hull gauge, the map, the win card, the tech line, the chatter and the briefings say cruiser (the line of the title says Hale since 8 Dec: Troy flies Hale) (any case)', rest.every(t => /cruiser/i.test(t)), JSON.stringify(rest));
 }
 
 console.log('D. typed words');

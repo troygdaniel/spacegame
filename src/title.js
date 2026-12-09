@@ -97,11 +97,11 @@ class Title extends Phaser.Scene {
     this.add.text(W / 2, 372, 'HALCYON STATION   >   KEPLER-4B', mono(18, '#ffb454')).setOrigin(0.5).setPadding(16, 12, 16, 12).setShadow(0, 0, '#ffb454', 8, false, true);
     }
     this.modeChoices(); // two choices, each a key and a click: Long Haul (Enter) and the Campaign (K); the arrows move the highlight, Enter does it
-    if (this.scr !== true) this.add.text(W / 2, H - 34, 'W A S D move    E use    Esc pause    M mute    S settings    (V ship voice, C NPC chat, O mods: optional)    Up Down choose    K Campaign', mono(14, '#5b7a92')).setOrigin(0.5);
+    if (this.scr !== true) this.add.text(W / 2, H - 14, 'W A S D move    E use    Esc pause    M mute    S settings    (V ship voice, C NPC chat, O mods: optional)    Up Down choose    K Campaign', mono(14, '#5b7a92')).setOrigin(0.5);
     this.settingsChip();
 
     const start = () => this.startLongHaul();
-    if (typeof campQuickAddr === 'function' && !CAMP_ADDR.used) { const q = campQuickAddr(); if (q) { CAMP_ADDR.used = true; CAMPQUICK.beat = q.beat; if (typeof CAMP === 'object' && CAMP.cockpit && !(CAMP.cockpit.quickBeat > 0)) CAMP.cockpit.quickBeat = q.beat; this.leaving = true; this.scene.start('Campaign', { level: 1, mission: 0, techs: [], via: 'retry', quick: true }); return; } } // ?lab=1&quick=1: Mission 1 at once, flown as Hale (src/campquick.js)
+    if (typeof campQuickAddr === 'function' && !CAMP_ADDR.used) { const q = campQuickAddr(); if (q) { CAMP_ADDR.used = true; CAMPQUICK.beat = q.beat; if (typeof CAMP === 'object' && CAMP.cockpit && !(CAMP.cockpit.quickBeat > 0)) CAMP.cockpit.quickBeat = q.beat; this.leaving = true; this.scene.start('Campaign', { level: 1, mission: ((CAMPQUICK.beats[q.beat] || {}).mission | 0), techs: [], via: 'retry', quick: true }); return; } } // ?lab=1&quick=1: Mission 1 at once, flown as Hale (src/campquick.js)
     if (typeof campLabAddr === 'function' && campLabAddr() && !CAMP_ADDR.used) { CAMP_ADDR.used = true; campLabEnsure(); this.leaving = true; this.scene.start('Campaign', { level: 'lab', techs: [], via: 'retry' }); return; } // ?lab=1: the Flight Lab (src/camplab.js)
     if (typeof campAddrPlanPage === 'function' && !CAMP_ADDR.used) { // the tune kit (src/campaignaddr.js): ?campaign=N[&tech=a,b] opens the Campaign at that level; a line to say, if the address was not understood, is shown and the title carries on
       const plan = campAddrPlanPage();
@@ -127,7 +127,7 @@ class Title extends Phaser.Scene {
   // The words are in content/text/title.md; where they go is TITLE_CHOICES (the key shown, the colour, the left edge of the panel, what it does).
   modeChoices() {
     if (this.scr === true) { this.titleScr(); return; } // the new title: two cards in page panels
-    const w = 380, h = 100, y = 462, mono = c => ({ fontFamily: 'monospace', fontSize: '28px', color: c, fontStyle: 'bold' });
+    const w = 380, h = 92, y = 606, mono = c => ({ fontFamily: 'monospace', fontSize: '28px', color: c, fontStyle: 'bold' });
     this.choiceBox = []; this.pick = this.add.graphics().setDepth(24); // the highlight: a thin frame round the choice Enter would do (the arrows move it)
     TITLE_CHOICES.forEach((c, i) => {
       const left = W / 2 + (i === 0 ? -w - 18 : 18), g = this.add.graphics(), cap = keyCap(this, uiText(c.key), c.color);
