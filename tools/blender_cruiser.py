@@ -8,7 +8,7 @@ from mathutils import Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 src, design, out = argv[0], argv[1], argv[2]
-res = (1920, 1080); samples = 96; sky = '--sky' in argv
+res = (1920, 1080); samples = 96; sky = '--sky' in argv; worn = '--worn' in argv
 if '--res' in argv: i = argv.index('--res'); res = (int(argv[i + 1]), int(argv[i + 2]))
 if '--samples' in argv: samples = int(argv[argv.index('--samples') + 1])
 
@@ -109,7 +109,7 @@ for key, G in groups.items():
         # grime: a fine noise darkens and roughens here and there; ambient occlusion darkens the crevices between the plates
         tc = nt.nodes.new('ShaderNodeTexCoord'); no = nt.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 5.0; no.inputs['Detail'].default_value = 8.0; no.inputs['Roughness'].default_value = 0.7
         nt.links.new(tc.outputs['Object'], no.inputs['Vector'])
-        gr = nt.nodes.new('ShaderNodeMapRange'); gr.inputs['From Min'].default_value = 0.35; gr.inputs['From Max'].default_value = 0.75; gr.inputs['To Min'].default_value = 1.0; gr.inputs['To Max'].default_value = 0.6
+        gr = nt.nodes.new('ShaderNodeMapRange'); gr.inputs['From Min'].default_value = 0.35; gr.inputs['From Max'].default_value = 0.75; gr.inputs['To Min'].default_value = 1.0; gr.inputs['To Max'].default_value = 0.42 if worn else 0.6
         nt.links.new(no.outputs['Fac'], gr.inputs['Value'])
         ao = nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 2.4; ao.samples = 8
         m2 = nt.nodes.new('ShaderNodeMix'); m2.data_type = 'RGBA'; m2.blend_type = 'MULTIPLY'; m2.inputs['Factor'].default_value = 1.0
@@ -117,10 +117,10 @@ for key, G in groups.items():
         m3 = nt.nodes.new('ShaderNodeMix'); m3.data_type = 'RGBA'; m3.blend_type = 'MULTIPLY'; m3.inputs['Factor'].default_value = 1.0
         gc = nt.nodes.new('ShaderNodeCombineColor'); [nt.links.new(gr.outputs[0], gc.inputs[i]) for i in range(3)]
         nt.links.new(m2.outputs['Result'], m3.inputs['A']); nt.links.new(gc.outputs[0], m3.inputs['B']); nt.links.new(m3.outputs['Result'], bs.inputs['Base Color'])
-        rg = nt.nodes.new('ShaderNodeMapRange'); rg.inputs['From Min'].default_value = 0.4; rg.inputs['From Max'].default_value = 0.7; rg.inputs['To Min'].default_value = 0.42; rg.inputs['To Max'].default_value = 0.78
+        rg = nt.nodes.new('ShaderNodeMapRange'); rg.inputs['From Min'].default_value = 0.4; rg.inputs['From Max'].default_value = 0.7; rg.inputs['To Min'].default_value = 0.78 if worn else 0.42; rg.inputs['To Max'].default_value = 0.97 if worn else 0.78
         nt.links.new(no.outputs['Fac'], rg.inputs['Value']); nt.links.new(rg.outputs[0], bs.inputs['Roughness'])
         bv = nt.nodes.new('ShaderNodeBevel'); bv.inputs['Radius'].default_value = 0.07; bv.samples = 6; nt.links.new(bv.outputs[0], bs.inputs['Normal'])   # every edge catches the light
-        bs.inputs['Metallic'].default_value = 0.38; nt.links.new(bs.outputs[0], outn.inputs[0])
+        bs.inputs['Metallic'].default_value = 0.12 if worn else 0.38; nt.links.new(bs.outputs[0], outn.inputs[0])
     me.materials.append(mat)
 
 ctr = Vector([(bbmin[k] + bbmax[k]) / 2 for k in range(3)]); rad = (Vector(bbmax) - Vector(bbmin)).length / 2
