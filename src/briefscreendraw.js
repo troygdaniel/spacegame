@@ -1,5 +1,5 @@
 // ---------- The briefing room's CENTRE SCREEN, the painter (card space-game-title-briefing-one-shot; the rules are src/briefscreen.js) ----------
-// ONE Phaser container holds the whole 1280 by 720 picture of the screen: the mission list (tiles, nothing lit until the first click or arrow) and, once a mission is chosen, the walk's own briefing played INTO the same container
+// ONE Phaser container holds the whole 1280 by 720 picture of the screen: the mission list (tiles, nothing lit until the first arrow or the pointer; a click opens the mission) and, once a mission is chosen, the walk's own briefing played INTO the same container
 // (src/walkinbriefdraw.js, its `into` argument), so the list turns into the briefing on the same glass with no second scene. The room that holds the screen calls bscrPlaceAt every frame with the rectangle the screen has on that frame
 // (the camera's push in: small on the wall at first, the whole window at the end); the picture grows with it, and at the last frame it IS the window. Graphics calls and text only: no texture, no shader, no loader.
 //   bscrMount(s, o)         make it on the scene s, hidden: o { P (the pilot's progress; the save when none), depth (4), onDone(pick, how) (the briefing is over: pick is what the walk flies, how 'done' | 'skip' | 'none'), onBack() (Esc on the list) }; returns the screen bs
