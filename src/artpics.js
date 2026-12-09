@@ -26,3 +26,13 @@ function artShipTexture(scene, kind, key, W, H, len) {
   ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(Math.PI / 2); ctx.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, -L / 2, -L / 2, L, L); ctx.restore();
   tex.refresh(); return key;
 }
+// the flight: Troy's cruiser picture is the carrier's sprite (the 3D-from-above look and the new ship look painted her blue). Boot marks the pictures as loaded (artMark); then artShips('carrier') is true, look3dOwn leaves her alone and artSprite (after the other looks, once a frame) puts her picture and size on her sprite
+let ART_READY = false;
+function artMark(scene) { ART_READY = !!artImage(scene, 'cruiser'); return ART_READY; }
+const artShips = kind => ART_READY && kind === 'carrier';
+function artSprite(scene, u, sp) {
+  if (!artShips(u.kind) || !sp || typeof scene.texOf !== 'function') return;
+  const key = scene.texOf(u.kind), look = typeof campLookOf === 'function' ? campLookOf(u.kind) : { scale: 1 };
+  if (sp.texture && sp.texture.key !== key) sp.setTexture(key);
+  if (sp.clearTint) sp.clearTint(); if (sp.setOrigin) sp.setOrigin(0.5, 0.5); sp.setScale(look.scale * (sp._k > 1 ? sp._k : 1));
+}

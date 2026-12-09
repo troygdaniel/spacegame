@@ -166,9 +166,9 @@ class Title extends Phaser.Scene {
   // the new title's panels (src/scrhost.js makes the pieces): built once; a click goes through the panels to a zone of the canvas laid under each card and under the chip (the root takes no click)
   titleScr() {
     const R = this.scrHost, el = scrHostEl, set = scrHostSet, P = typeof campProgressLoad === 'function' ? campProgressLoad() : null, M = titleScrModel(P, this.sel);
-    const head = el(R, 'div', 'sc-abs sc-c sc-ctr'); set(head, 'left', '0'); set(head, 'right', '0'); set(head, 'top', '22%');
-    set(el(R, 'div', 'sc-lab', head), 'text', M.lab); const name = el(R, 'div', 'sc-t1', head); set(name, 'fontSize', '4.2em'); set(name, 'letterSpacing', '.08em'); set(name, 'text', M.name);
-    const row = el(R, 'div', 'sc-abs sc-r'); set(row, 'left', '50%'); set(row, 'top', '56%'); set(row, 'transform', 'translateX(-50%)'); set(row, 'gap', '1.4em');
+    const head = el(R, 'div', 'sc-abs sc-c sc-ctr'); set(head, 'left', '0'); set(head, 'right', '0'); const pic = !!(this.carrier && this.carrier.cruiser && typeof TITLECRUISER_PIC !== 'undefined' && TITLECRUISER_PIC); set(head, 'top', pic ? '2.5%' : '22%'); // with the cruiser's picture the name is small at the very top and the two doors lie along the bottom: the ship is big and bright between them (Troy, 8 Dec)
+    set(el(R, 'div', 'sc-lab', head), 'text', M.lab); const name = el(R, 'div', 'sc-t1', head); set(name, 'fontSize', pic ? '2.3em' : '4.2em'); set(name, 'letterSpacing', '.08em'); set(name, 'text', M.name);
+    const row = el(R, 'div', 'sc-abs sc-r'); set(row, 'left', '50%'); if (pic) set(row, 'bottom', '3.5%'); else set(row, 'top', '56%'); set(row, 'transform', 'translateX(-50%)'); set(row, 'gap', '1.4em');
     this.scrDoors = M.doors.map(d => {
       const card = el(R, 'div', 'sc-p sc-c', row), r1 = el(R, 'div', 'sc-r', card), o = { el: card, go: d.go, keys: el(R, 'span', 'sc-r', r1), sig: null }; set(card, 'width', '19em'); card.setAttribute('data-door', d.id); set(o.keys, 'gap', '.35em');
       set(el(R, 'span', 'sc-t2', r1), 'text', d.name); o.sub = el(R, 'div', 'sc-sm', card); set(o.sub, 'text', d.sub);
