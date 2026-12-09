@@ -15,9 +15,11 @@ const ART = {
   bayin: { key: 'art-bay-in', file: 'art/bay-fighter-in.png', crop: [0.3142, 0.3886, 0.6858, 0.8589], pivot: [0.5, 0.6903] }
 };
 const ART_BAYPATH = [[78.5, 0.5, 0.5941, 0.385], [83.0, 0.5, 0.7203, 0.4304], [87.0, 0.5, 0.8603, 0.4808], [95.0, 0.5, 1.1676, 0.6393]]; // (the fighter's middle along the bay: y, u, v, wingspan)
-function artPreload(scene) { if (!scene || !scene.load || typeof scene.load.image !== 'function') return; Object.keys(ART).forEach(k => scene.load.image(ART[k].key, ART[k].file)); }
+// THE SWITCH (Troy, 8 Dec 2026: "dont love the 3d renders... all 3D out"): the pictures are OFF; the game draws its own 2D ships, title and bay as before. ?art=1 puts them back (the files stay in art/, the git tag 3d-art-before is the state with them on)
+const artOn = () => typeof location !== 'undefined' && /[?&]art=(1|on|true|yes)(?:&|$)/.test(location.search || '');
+function artPreload(scene) { if (!artOn()) return; if (!scene || !scene.load || typeof scene.load.image !== 'function') return; Object.keys(ART).forEach(k => scene.load.image(ART[k].key, ART[k].file)); }
 function artImage(scene, id) { // the picture's element (an Image Phaser loaded), or null
-  const a = ART[id]; if (!a || !scene || !scene.textures || typeof scene.textures.exists !== 'function' || !scene.textures.exists(a.key)) return null;
+  const a = ART[id]; if (!artOn()) return null; if (!a || !scene || !scene.textures || typeof scene.textures.exists !== 'function' || !scene.textures.exists(a.key)) return null;
   const t = scene.textures.get(a.key), im = t && typeof t.getSourceImage === 'function' ? t.getSourceImage() : null;
   return im && (im.width || im.naturalWidth) ? im : null;
 }
