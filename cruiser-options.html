@@ -308,8 +308,8 @@
   const out = document.getElementById('out');
   const make = (scene, id, draw, k) => { const [W, H] = coptSize(), g = scene.make.graphics({ x: 0, y: 0, add: false }); draw(g, k); g.generateTexture(id, W * k, H * k); g.destroy(); return scene.textures.get(id).getSourceImage(); };
   const stars = (c, w, h, seed) => { const x = c.getContext('2d'); x.fillStyle = '#04060c'; x.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const a = coptH(i, seed) * w, b = coptH(i, seed + 1) * h, r = coptH(i, seed + 2) < 0.9 ? 0.7 : 1.4; x.fillStyle = 'rgba(200,220,255,' + (0.25 + coptH(i, seed + 3) * 0.6) + ')'; x.fillRect(a, b, r, r); } return x; };
-  const sceneStrip = (cr, k, fighter, station, zoom, w, h) => { // the cruiser at the game's size (CAMP.size.carrier.len px long) with three fighters and a station beside it, drawn at this zoom
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = stars(c, w, h, 5), len = CAMP.size.carrier.len * zoom, s = len / (COPT.len * k), fl = CAMP.size.fighter.len * zoom;
+  const sceneStrip = (cr, k, fighter, station, zoom, w, h, crLen) => { // the cruiser at the game's size (CAMP.size.carrier.len px long) with three fighters and a station beside it, drawn at this zoom
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = stars(c, w, h, 5), len = (crLen || CAMP.size.carrier.len) * zoom, s = len / (COPT.len * k), fl = CAMP.size.fighter.len * zoom;
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     const SR = CAMPSTATION.world * zoom, ss = SR / CAMPSTATION.R; x.drawImage(station, w * 0.80 - 128 * ss, h * 0.45 - 128 * ss, 256 * ss, 256 * ss);          // the station: its radius CAMP.world px
     const cx = w * 0.34, cy = h * 0.52; x.drawImage(cr, cx - cr.width * s / 2, cy - cr.height * s / 2, cr.width * s, cr.height * s);                                        // the cruiser
@@ -321,7 +321,8 @@
     const fig = (el, cap) => { const f = document.createElement('figure'); f.appendChild(el); const c = document.createElement('figcaption'); c.textContent = cap; f.appendChild(c); row.appendChild(f); };
     const b = document.createElement('canvas'); b.width = big.width; b.height = big.height; b.getContext('2d').drawImage(big, 0, 0); b.style.maxWidth = '100%'; fig(b, 'large (6 px to the unit)');
     fig(sceneStrip(cr.img, cr.k, fighter, station, 1, 420, 130), 'in the game: real size, with fighters and a station');
-    fig(sceneStrip(cr.img, cr.k, fighter, station, 2.6, 760, 250), 'close zoom (2.6 times)');
+    fig(sceneStrip(cr.img, cr.k, fighter, station, 2.6, 760, 250), 'close zoom (2.6 times): in the game she is 32 px long and a fighter 22');
+    fig(sceneStrip(cr.img, cr.k, fighter, station, 2.0, 760, 300, 72), 'if she were 72 px long (a card would set CAMP.size.carrier.len), same fighters and station, zoom 2');
     out.appendChild(sec);
   };
   new Phaser.Game({ type: Phaser.CANVAS, width: 64, height: 64, parent: 'hidden', audio: { noAudio: true }, scene: { create() {
