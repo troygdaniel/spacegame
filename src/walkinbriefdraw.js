@@ -14,7 +14,7 @@ const WALKINBRIEFLOOK = {
 function walkinBriefOpen(s, level, i, onDone, into) { // into (optional): a container to play it IN (the briefing room's centre screen, src/briefscreendraw.js): the whole 1280 by 720 picture goes into it, in its own depth order, so the screen's scale and place carry it
   const plan = typeof walkinBriefPlan === 'function' ? walkinBriefPlan(level, i) : null; if (!plan) return false;
   walkinBriefClose(s);
-  const L = WALKINBRIEFLOOK, K = WALKINBRIEF, objs = [], own = (o, d) => { o.setScrollFactor(0).setDepth(d); objs.push(o); return o; };
+  const L = WALKINBRIEFLOOK, K = WALKINBRIEF, objs = [], own = (o, d) => { o.setScrollFactor(into ? 1 : 0).setDepth(d); objs.push(o); return o; }; // (in a container the screen's own place carries it: a scroll factor of 0 there put the briefing at the window's corner when the window is wider than the frame and the camera is scrolled)
   const txt = (t, size, color, d, extra) => own(s.add.text(0, 0, t, uiFont(size, color, extra)), d);
   const w = {
     plan, st: walkinBriefNew(plan), objs, onDone, clock: 0, lastBeat: -1, over: false,
