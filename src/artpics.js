@@ -8,8 +8,13 @@ const ART = {
   basic: { key: 'art-basic', file: 'art/ship-basic.png', size: 256 },
   enemy: { key: 'art-enemy', file: 'art/ship-enemy.png', size: 256 },
   military: { key: 'art-military', file: 'art/ship-military.png', size: 256 },
-  cruiser: { key: 'art-cruiser', file: 'art/ship-cruiser.png', size: 256 }
+  cruiser: { key: 'art-cruiser', file: 'art/ship-cruiser.png', size: 256 },
+  // the bay seen from astern (launch and docking, src/bayview.js): the empty bay and the fighter, nose out and nose in, rendered from ONE camera (tools/blender_glb.py --bay2); crop: the sprite's box on the bay picture (0 to 1), pivot: the fighter's middle on that picture, path: [y along the bay, u, v, width] of the fighter's middle (u, v, width as shares of the picture) from the back wall out past the stern
+  bay: { key: 'art-bay', file: 'art/bay-rear.png', w: 1600, h: 900 },
+  bayout: { key: 'art-bay-out', file: 'art/bay-fighter-out.png', crop: [0.2964, 0.4545, 0.7036, 0.989], pivot: [0.5, 0.6903] },
+  bayin: { key: 'art-bay-in', file: 'art/bay-fighter-in.png', crop: [0.3142, 0.3886, 0.6858, 0.8589], pivot: [0.5, 0.6903] }
 };
+const ART_BAYPATH = [[78.5, 0.5, 0.5941, 0.385], [83.0, 0.5, 0.7203, 0.4304], [87.0, 0.5, 0.8603, 0.4808], [95.0, 0.5, 1.1676, 0.6393]]; // (the fighter's middle along the bay: y, u, v, wingspan)
 function artPreload(scene) { if (!scene || !scene.load || typeof scene.load.image !== 'function') return; Object.keys(ART).forEach(k => scene.load.image(ART[k].key, ART[k].file)); }
 function artImage(scene, id) { // the picture's element (an Image Phaser loaded), or null
   const a = ART[id]; if (!a || !scene || !scene.textures || typeof scene.textures.exists !== 'function' || !scene.textures.exists(a.key)) return null;
@@ -27,8 +32,8 @@ function artShipTexture(scene, kind, key, W, H, len) {
   tex.refresh(); return key;
 }
 // the flight: Troy's cruiser picture is the carrier's sprite (the 3D-from-above look and the new ship look painted her blue). Boot marks the pictures as loaded (artMark); then artShips('carrier') is true, look3dOwn leaves her alone and artSprite (after the other looks, once a frame) puts her picture and size on her sprite
-let ART_READY = false;
-function artMark(scene) { ART_READY = !!artImage(scene, 'cruiser'); return ART_READY; }
+let ART_READY = false, ART_BAYREADY = false;
+function artMark(scene) { ART_READY = !!artImage(scene, 'cruiser'); ART_BAYREADY = !!(artImage(scene, 'bay') && artImage(scene, 'bayout') && artImage(scene, 'bayin')); return ART_READY; }
 const artShips = kind => ART_READY && kind === 'carrier';
 function artSprite(scene, u, sp) {
   if (!artShips(u.kind) || !sp || typeof scene.texOf !== 'function') return;
