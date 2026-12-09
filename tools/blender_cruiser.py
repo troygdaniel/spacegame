@@ -158,7 +158,7 @@ bo = bpy.data.objects.new('bay', bayl); scene.collection.objects.link(bo); bo.lo
 scene.render.film_transparent = not sky
 
 # ---- the camera: the node preview's three-quarter view, framed on the whole ship ----
-eye0 = Vector(conv((-92, 66, -80))); tgt0 = Vector(conv((-2, 1, 0))); d = (eye0 - tgt0).normalized()
+eye0 = Vector(conv(tuple(float(v) for v in argv[argv.index('--eye') + 1:argv.index('--eye') + 4]) if '--eye' in argv else (-92, 66, -80))); tgt0 = Vector(conv((-2, 1, 0))); d = (eye0 - tgt0).normalized()
 fov = 26.0; dist = rad / math.sin(math.radians(fov) / 2) * 0.68
 cam = bpy.data.cameras.new('cam'); cam.sensor_fit = 'VERTICAL'; cam.angle = math.radians(fov)
 co = bpy.data.objects.new('cam', cam); scene.collection.objects.link(co); co.location = ctr + d * dist

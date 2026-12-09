@@ -210,7 +210,36 @@ function cr3Twin(out, P, H) {
   [-1, 1].forEach((sg, si) => { for (let x = -4; x < 12; x += 3.6) cr3Box(out, x + 1.8, 4.8, sg * 4.6, 2.4, 0.4, 3.6, P.plate2, { np: 1 }); cr3Row(out, P, H, 'cell', -44, -33, sg * 5.6, () => 2.4, (x, z) => cr3OnHatch(x, z), 3 + si); });
   [-1, 1].forEach(sg => [-1.1, 1.1].forEach(k => { cr3Prism(out, -60, -56, 1.2, sg * 12.6 + k * 2.4, 1.7, 2.0, P.trim, null, 8); cr3Prism(out, -60.2, -60, 1.2, sg * 12.6 + k * 2.4, 1.4, 1.4, P.trim, P.engine, 8); cr3Block(out, -56, -49.5, 5.6, 5.4, -3.6, 4.2, -3.6, 4.2, P.plate2, { z: sg * 12.6, np: 1 }); }));
 }
-CR3.build = { spear: cr3Spear, hammer: cr3Hammer, wedge: cr3Wedge, twin: cr3Twin };
+
+// DESIGN 5, 'scout' (Troy's small-ship pictures): a compact low shuttle-class ship, one smooth lofted hull (flat belly, broad shoulders, a raised ridge), a cockpit glass at the nose, panel lines, edge lights, twin engines
+const cr3ScW = x => cr3Lerp([[-40, 19], [-28, 22], [-10, 21.5], [6, 18], [20, 11], [30, 5.6], [37, 2.4], [41, 0.7]], x);
+const cr3ScH = x => cr3Lerp([[-40, 2.6], [-24, 3.6], [-6, 4.0], [10, 3.4], [28, 2.2], [41, 1.0]], x);
+const cr3ScTop = (x, z) => cr3ScH(x) * (1.05 - 0.6 * Math.pow(Math.min(1, Math.abs(z) / cr3ScW(x)), 2.0));
+function cr3ScRing(w, h) { const D = 2.3 * Math.min(1, 0.3 + w / 9), R = [[0, -D], [0.5, -D * 0.98], [0.86, -D * 0.78], [0.99, -D * 0.35], [1, 0.0], [0.93, h * 0.38], [0.72, h * 0.7], [0.4, h * 0.93], [0, h * 1.05]], r = [];
+  R.forEach(q => r.push([q[0] * w, q[1]])); for (let i = R.length - 2; i >= 1; i--) r.push([-R[i][0] * w, R[i][1]]); return r; }
+function cr3Scout(out, P, H) {
+  const xs = []; for (let x = -42; x < 40; x += 3) xs.push(x); [38, 39.5, 40.5, 41].forEach(v => xs.push(v));
+  cr3Loft(out, xs.map(x => [x, cr3ScRing(cr3ScW(x), cr3ScH(x))]), P.hull, { tone: (i, k) => cr3Mix(P.hull, P.plate, (Math.floor(H(i, k) * 3) / 3) * 0.5), plates: (i, k) => k >= 3 && k <= 12 });
+  const sp = (x, w, h) => [x, [[-w, 0], [-w * 0.7, h * 0.8], [0, h], [w * 0.7, h * 0.8], [w, 0], [0, -0.6]]];
+  cr3Loft(out, [-34, -24, -10, 4, 14, 20].map((x, i) => { const t = cr3ScTop(x, 0); const q = sp(x, [3.2, 5.2, 5.4, 4.2, 2.6, 1.2][i], [0.9, 1.8, 2.2, 1.7, 1.0, 0.3][i]); return [q[0], q[1].map(v => [v[0], v[1] + t - 0.35])]; }), P.deck, { plates: () => true });
+  // cockpit glass: a smooth bubble on the nose deck, lit warm
+  const q0 = out.quads.length, cx = 24, top = cr3ScTop(cx, 0), n = 8, sec = (x, r, hh) => [x, Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2; return [Math.cos(t) * r, top - 0.3 + Math.max(0, Math.sin(t)) * hh - Math.max(0, -Math.sin(t)) * 0.2]; })];
+  cr3Loft(out, [sec(cx - 9, 1.6, 0.8), sec(cx - 6, 3.0, 2.8), sec(cx - 1, 3.5, 3.8), sec(cx + 4, 2.8, 3.0), sec(cx + 8, 1.6, 1.5), sec(cx + 10, 0.5, 0.5)], P.glass, { });
+  for (let i = q0; i < out.quads.length; i++) { out.quads[i].e = 1; out.quads[i].pn = 9; }
+  cr3Block(out, cx - 10, cx + 11, 3.6, 0.9, top - 0.5, top + 0.15, top - 0.8, top - 0.2, P.trim, { np: 1, tk: 0.9 });   // the frame under the glass
+  // armour panels: large flat plates over the shoulders and the ridge, fine rows behind the glass
+  [-1, 1].forEach((sg, si) => { for (let x = -34; x < 14; x += 9) { const w = cr3ScW(x + 4.5) * 0.62, z = sg * w; cr3Block(out, x + 0.3, x + 8.6, w * 0.22, w * 0.22, cr3ScTop(x, z) - 0.4, cr3ScTop(x, z) + 0.14, cr3ScTop(x + 9, z) - 0.4, cr3ScTop(x + 9, z) + 0.14, cr3Mix(P.plate, P.deck, H(x, si)), { z, pn: 6, tk: 0.9 }); }
+    cr3Row(out, P, H, 'vent', -30, -4, sg * 6.2, cr3ScTop, () => false, 3 + si); cr3Row(out, P, H, 'cell', -14, 12, sg * 9.5, cr3ScTop, () => false, 7 + si);
+    
+    // a battery on each shoulder, a lamp row and a blue edge light along the rim
+    cr3Gun(out, P, -6, cr3ScTop(-6, sg * 10) + 0.05, sg * 10, 1.6, 2); cr3Gun(out, P, 6, cr3ScTop(6, sg * 7) + 0.05, sg * 7, 1.3, 2);
+    for (let x = -36; x < 40; x += 3.2) { const w = cr3ScW(x); cr3Box(out, x, -0.55, sg * (w * 1.0 + 0.04), 1.5, 0.16, 0.1, P.engine, { e: 1 }); if (H(x, 4 + si) > 0.55) cr3Box(out, x + 1.2, 0.5, sg * (w * 0.99 + 0.04), 0.5, 0.26, 0.1, P.window, { e: 1 }); } });
+  // engines: two big nozzles at the stern in boxed housings
+  [-1, 1].forEach(sg => { cr3Block(out, -46, -39, 4.4, 4.7, -2.0, 2.5, -2.0, 2.5, P.plate2, { z: sg * 8.5, np: 1, tk: 0.9 }); cr3Prism(out, -52, -46, 0.4, sg * 8.5, 2.6, 3.1, P.trim, null, 8); cr3Prism(out, -52.2, -52, 0.4, sg * 8.5, 2.0, 2.0, P.trim, P.engine, 8); });
+  cr3Block(out, -45, -39, 5.5, 5.8, -2.3, 2.0, -2.3, 2.0, P.dark, { z: 0, np: 1 });
+}
+CR3.designs.scout = { pal: { hull: [0.15, 0.16, 0.19], plate: [0.205, 0.215, 0.25], plate2: [0.09, 0.095, 0.11], deck: [0.25, 0.26, 0.295], tower: [0.15, 0.16, 0.19], trim: [0.07, 0.075, 0.09], glass: [0.20, 0.12, 0.04], window: [1.0, 0.74, 0.36], accent: [0.8, 0.5, 0.12] } };
+CR3.build = { spear: cr3Spear, hammer: cr3Hammer, wedge: cr3Wedge, twin: cr3Twin, scout: cr3Scout };
 function cr3Model(opt) { const d = opt && opt.design && CR3.build[opt.design] ? opt.design : 'spear', out = { quads: [], n: 0, hatch: CR3.hatch, design: d }, P = Object.assign({}, CR3.pal, CR3.designs[d] ? CR3.designs[d].pal : {}); CR3.build[d](out, P, cr3Hash); return out; }
 // ---- the rasteriser ----
 function cr3Cam(opt) {
