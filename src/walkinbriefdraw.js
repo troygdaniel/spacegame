@@ -11,7 +11,7 @@ const WALKINBRIEFLOOK = {
   depth: 300, maxNames: 18, maxLabels: 8
 };
 
-function walkinBriefOpen(s, level, i, onDone) {
+function walkinBriefOpen(s, level, i, onDone, into) { // into (optional): a container to play it IN (the briefing room's centre screen, src/briefscreendraw.js): the whole 1280 by 720 picture goes into it, in its own depth order, so the screen's scale and place carry it
   const plan = typeof walkinBriefPlan === 'function' ? walkinBriefPlan(level, i) : null; if (!plan) return false;
   walkinBriefClose(s);
   const L = WALKINBRIEFLOOK, K = WALKINBRIEF, objs = [], own = (o, d) => { o.setScrollFactor(0).setDepth(d); objs.push(o); return o; };
@@ -28,6 +28,7 @@ function walkinBriefOpen(s, level, i, onDone) {
     hint: txt('', 13, '#9fb3c8', L.depth + 3).setOrigin(1, 0)
   };
   w.head.setPosition(40, 22); w.title.setPosition(1240, 22); w.who.setPosition(60, 560); w.words.setPosition(60, 590); w.hint.setPosition(1240, 662);
+  if (into && typeof into.add === 'function') into.add(objs.slice().sort((a, b) => (+a.depth || 0) - (+b.depth || 0))); // (a container draws in the order of its list, not by depth: g, the names and labels, the bands, the words)
   s.wbm = w; walkinBriefUpdate(s, 0, 0);
   return true;
 }
