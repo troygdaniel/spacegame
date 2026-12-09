@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cruiser looks A B C</title>
+<style>
+  :root { --bg: #05070d; --ink: #cfe6ff; --dim: #7f95b3; --amber: #ffb454; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 ui-monospace, Menlo, monospace; }
+  body { padding: 20px 16px 40px; max-width: 1120px; margin: 0 auto; }
+  h1 { font-size: 18px; letter-spacing: 0.2em; margin: 0 0 4px; color: var(--amber); }
+  p { margin: 0 0 18px; color: var(--dim); }
+  .look { margin: 0 0 22px; }
+  .look b { display: inline-block; background: var(--amber); color: #1a1208; padding: 2px 10px; margin-right: 10px; }
+  .look span { color: var(--ink); }
+  canvas { display: block; width: 100%; height: auto; margin-top: 8px; border: 1px solid #1c2a40; background: #02040a; }
+</style></head><body>
+<h1>THE CRUISER ON THE TITLE: PICK A LOOK</h1>
+<p>Top-down, from above, nose to the right, same scale and stars. The bay is inside: its door and guide lights are at the stern (left). No ships on the roof. Tell ORCH A, B or C.</p>
+<div id="looks"></div>
+<script src="src/titlecruiser.js"></script>
+<script>
+(function () {
+  const W = 1120, H = 380, S = 700, names = { A: 'Armoured carrier: ribbed hull, flank pods, stepped bridge tower', B: 'Hammerhead dreadnought: a long keel, a wide armoured head, a tall bridge', C: 'Heavy wedge: layered plates, a low bridge, a wide bank of engines' };
+  const hash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const host = document.getElementById('looks'), cvs = {};
+  ['A', 'B', 'C'].forEach(k => {
+    const d = document.createElement('div'); d.className = 'look'; d.innerHTML = '<b>' + k + '</b><span>' + names[k] + '</span>';
+    const c = document.createElement('canvas'); c.width = W; c.height = H; d.appendChild(c); host.appendChild(d); cvs[k] = c;
+  });
+  function stars(ctx) { ctx.fillStyle = '#02040a'; ctx.fillRect(0, 0, W, H); for (let i = 0; i < 160; i++) { const a = hash(i, 1), b = hash(i, 2), r = hash(i, 3); ctx.fillStyle = 'rgba(200,225,255,' + (0.25 + r * 0.6) + ')'; ctx.fillRect(a * W, b * H, r > 0.9 ? 2 : 1, r > 0.9 ? 2 : 1); } }
+  function frame(now) {
+    ['A', 'B', 'C'].forEach(k => {
+      const ctx = cvs[k].getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); stars(ctx);
+      const x = W * 0.54, y = H * 0.5;
+      ctx.setTransform(S, 0, 0, S, x, y); titleCruiserStern(ctx, S, now);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); titleCruiserHullArt(ctx, x, y, S, now, k);
+      ctx.setTransform(S, 0, 0, S, x, y); titleCruiserDoor(ctx, S);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script></body></html>
