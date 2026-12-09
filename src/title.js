@@ -89,12 +89,14 @@ class Title extends Phaser.Scene {
     // title block
     const mono = (size, color) => ({ fontFamily: 'monospace', fontSize: size + 'px', color });
     if (this.scr !== true) { // (the new title has its own name, in a panel)
-    this.add.rectangle(W / 2, 214, 640, 2, CYAN, 0.7);
-    this.add.rectangle(W / 2, 332, 640, 2, CYAN, 0.7);
-    this.add.rectangle(W / 2 - 320, 214, 22, 2, AMBER, 1).setOrigin(0, 0.5);
-    this.add.rectangle(W / 2 + 320, 332, 22, 2, AMBER, 1).setOrigin(1, 0.5);
-    this.add.text(W / 2, 273, 'L O N G   H A U L', mono(70, '#38e1ff')).setOrigin(0.5).setPadding(40, 30, 40, 30).setShadow(0, 0, '#38e1ff', 22, false, true); // padding gives the glow room
-    this.add.text(W / 2, 372, 'HALCYON STATION   >   KEPLER-4B', mono(18, '#ffb454')).setOrigin(0.5).setPadding(16, 12, 16, 12).setShadow(0, 0, '#ffb454', 8, false, true);
+    const top = !!(this.carrier && this.carrier.cruiser && typeof TITLECRUISER_PIC !== 'undefined' && TITLECRUISER_PIC); // with the cruiser's picture the name is small at the very top and the ship is big and bright between it and the cards (Troy, 8 Dec)
+    const hy = top ? [26, 62, 44, 84, 400, 34] : [214, 332, 273, 372, 640, 70]; // the rules' y (two), the name's y, the line's y, the rules' width, the name's size
+    this.add.rectangle(W / 2, hy[0], hy[4], 2, CYAN, 0.7);
+    this.add.rectangle(W / 2, hy[1], hy[4], 2, CYAN, 0.7);
+    this.add.rectangle(W / 2 - hy[4] / 2, hy[0], 22, 2, AMBER, 1).setOrigin(0, 0.5);
+    this.add.rectangle(W / 2 + hy[4] / 2, hy[1], 22, 2, AMBER, 1).setOrigin(1, 0.5);
+    this.add.text(W / 2, hy[2], 'L O N G   H A U L', mono(hy[5], '#38e1ff')).setOrigin(0.5).setPadding(40, 30, 40, 30).setShadow(0, 0, '#38e1ff', top ? 10 : 22, false, true).setDepth(top ? 8 : 0); // padding gives the glow room
+    this.add.text(W / 2, hy[3], 'HALCYON STATION   >   KEPLER-4B', mono(top ? 13 : 18, '#ffb454')).setOrigin(0.5).setPadding(16, 12, 16, 12).setShadow(0, 0, '#ffb454', 8, false, true).setDepth(top ? 8 : 0);
     }
     this.modeChoices(); // two choices, each a key and a click: Long Haul (Enter) and the Campaign (K); the arrows move the highlight, Enter does it
     if (this.scr !== true) this.add.text(W / 2, H - 14, 'W A S D move    E use    Esc pause    M mute    S settings    (V ship voice, C NPC chat, O mods: optional)    Up Down choose    K Campaign', mono(14, '#5b7a92')).setOrigin(0.5);

@@ -4,7 +4,7 @@
 //   basic, enemy, military, cruiser   top-down sprites, nose up, 256 px, a transparent ground
 // This file is only the table and the loader: artPreload(scene) in Boot's preload(), artImage(scene, key) the loaded picture (null where there is none: a Node test, a failed load), so the game draws as before without them.
 const ART = {
-  title: { key: 'art-title', file: 'art/title-cruiser.png', w: 1600, h: 900, pivot: [0.4879, 0.4228], ship: [0.49, 0.45], lift: 0, zoom: 1 }, // pivot: the middle of her cargo section on the picture (0 to 1), what the push in heads for; lift: how far up the wide shot sits (of the frame's height), clear of the menu cards
+  title: { key: 'art-title', file: 'art/title-cruiser.png', w: 1600, h: 900, pivot: [0.4879, 0.4228], ship: [0.49, 0.45], lift: 0, zoom: 1.2 }, // pivot: the middle of her cargo section on the picture (0 to 1), what the push in heads for; lift: how far up the wide shot sits (of the frame's height), clear of the menu cards
   basic: { key: 'art-basic', file: 'art/ship-basic.png', size: 256 },
   enemy: { key: 'art-enemy', file: 'art/ship-enemy.png', size: 256 },
   military: { key: 'art-military', file: 'art/ship-military.png', size: 256 },
