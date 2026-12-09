@@ -60,6 +60,37 @@ if '--bay' in argv:   # the dock: a dark frame and a warm lit opening in the ste
         b.data.materials.append(m)
     y = 78.6; box('bayframe', 0, y, 4.6, 14.4, 0.5, 8.8, (0.05, 0.05, 0.06)); box('baylit', 0, y + 0.3, 4.4, 12.0, 0.2, 6.6, (1.0, 0.45, 0.12), 0.6)
 
+
+if '--bay2' in argv:   # the dock as a real bay between the two rear pods: a floor with amber guide lights, two walls, a lit back, and a fighter standing inside (the fighter's model is argv --fighter FILE.glb)
+    def slab(name, cx, cy, cz, sx, sy, sz, col, em=0):
+        bpy.ops.mesh.primitive_cube_add(location=(cx, cy, cz)); b = bpy.context.object; b.name = name; b.scale = (sx / 2, sy / 2, sz / 2)
+        m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+        if em: [nt.nodes.remove(n) for n in list(nt.nodes)]; e = nt.nodes.new('ShaderNodeEmission'); e.inputs['Color'].default_value = (*col, 1); e.inputs['Strength'].default_value = em; o = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(e.outputs[0], o.inputs[0])
+        else: bsd = nt.nodes['Principled BSDF']; bsd.inputs['Base Color'].default_value = (*col, 1); bsd.inputs['Roughness'].default_value = 0.85; bsd.inputs['Metallic'].default_value = 0.2
+        b.data.materials.append(m); return b
+    y0, y1, zf, zt, hx = 78.3, 87.0, 1.0, 10.0, 6.6
+    slab('bayfloor', 0, (y0 + y1) / 2, zf - 0.25, hx * 2, y1 - y0, 0.5, (0.07, 0.07, 0.08))
+    for sg in (-1, 1): slab('baywall', sg * (hx + 0.3), (y0 + y1) / 2, (zf + zt) / 2, 0.6, y1 - y0, zt - zf, (0.10, 0.10, 0.11))
+    slab('bayback', 0, y0 + 0.2, (zf + zt) / 2, hx * 2, 0.4, zt - zf, (1.0, 0.42, 0.1), 1.1)
+    slab('bayroof', 0, y0 + 2.2, zt + 0.25, hx * 2 + 1.2, 4.4, 0.5, (0.08, 0.08, 0.09))
+    for i in range(7):
+        yy = y0 + 1.6 + i * 1.05
+        for sg in (-1, 1): slab('guide', sg * (hx - 0.9), yy, zf + 0.05, 0.35, 0.35, 0.12, (1.0, 0.55, 0.12), 6)
+        slab('guidec', 0, yy, zf + 0.04, 0.5, 0.18, 0.1, (0.45, 0.85, 1.0), 3)
+    if '--fighter' in argv:
+        before = set(bpy.data.objects.keys()); bpy.ops.import_scene.gltf(filepath=argv[argv.index('--fighter') + 1]); new = [bpy.data.objects[k] for k in bpy.data.objects.keys() if k not in before]
+        mnf = Vector((1e9,) * 3); mxf = Vector((-1e9,) * 3)
+        for o in new:
+            if o.type == 'MESH':
+                for c in o.bound_box:
+                    w = o.matrix_world @ Vector(c)
+                    for k in range(3): mnf[k] = min(mnf[k], w[k]); mxf[k] = max(mxf[k], w[k])
+        ext = max(mxf[0] - mnf[0], mxf[1] - mnf[1]); k = 10.5 / ext; ctrf = (mnf + mxf) / 2
+        pivot = bpy.data.objects.new('fpivot', None); scene.collection.objects.link(pivot)
+        for o in new:
+            if o.parent is None: o.parent = pivot
+        pivot.scale = (k, k, k); pivot.rotation_euler = (0, 0, math.pi)   # nose out of the bay (the model's nose is toward -y)
+        pivot.location = Vector((0, (y0 + y1) / 2 + 0.3, zf)) - Vector((-ctrf[0] * k, ctrf[1] * k, mnf[2] * k)) * 0 + Vector((ctrf[0] * k * 0, 0, 0)) - Vector((0, 0, mnf[2] * k))
 # deep burnt rust, matte: the model's base colour is multiplied darker and warmer, the shine and the metal turned down (Troy: keep the orange but much darker, less shine)
 if '--rust' in argv:
     k = opt('--rust', 0.42)
