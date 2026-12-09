@@ -72,14 +72,15 @@ class Title extends Phaser.Scene {
     const fly = () => {
       if (this.leaving) return;
       const y0 = Phaser.Math.Between(430, 650), y1 = y0 - Phaser.Math.Between(150, 330);
-      const sh = this.add.image(-60, y0, 'ship').setScale(1.8).setDepth(5).setRotation(Math.atan2(y1 - y0, 1400));
+      const jet = typeof artImage === 'function' && typeof ART === 'object' && artImage(this, 'basic') ? ART.basic.key : null, ang = Math.atan2(y1 - y0, 1400); // Troy's jet (src/artpics.js: its nose is up, so it is turned a quarter) in place of the flat teal ship, once the pictures are there
+      const sh = jet ? this.add.image(-60, y0, jet).setScale(0.3).setDepth(5).setRotation(ang + Math.PI / 2) : this.add.image(-60, y0, 'ship').setScale(1.8).setDepth(5).setRotation(ang);
       const trail = this.add.particles(0, 0, 'spark', {
         lifespan: 520, speed: { min: 5, max: 25 }, scale: { start: 1.5, end: 0 }, alpha: { start: 0.8, end: 0 },
         tint: CYAN, blendMode: 'ADD', emitting: false
       }).setDepth(4);
       this.tweens.add({
         targets: sh, x: 1360, y: y1, duration: 5400, ease: 'Sine.easeInOut',
-        onUpdate: () => trail.emitParticleAt(sh.x - Math.cos(sh.rotation) * 36, sh.y - Math.sin(sh.rotation) * 36, 2),
+        onUpdate: () => trail.emitParticleAt(sh.x - Math.cos(ang) * 36, sh.y - Math.sin(ang) * 36, 2),
         onComplete: () => { sh.destroy(); this.time.delayedCall(900, () => trail.destroy()); }
       });
     };
