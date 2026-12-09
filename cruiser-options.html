@@ -1,42 +1,339 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cruiser looks A B C</title>
+<title>Cruiser options, drawn</title>
 <style>
-  :root { --bg: #05070d; --ink: #cfe6ff; --dim: #7f95b3; --amber: #ffb454; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 ui-monospace, Menlo, monospace; }
-  body { padding: 20px 16px 40px; max-width: 1120px; margin: 0 auto; }
-  h1 { font-size: 18px; letter-spacing: 0.2em; margin: 0 0 4px; color: var(--amber); }
-  p { margin: 0 0 18px; color: var(--dim); }
-  .look { margin: 0 0 22px; }
-  .look b { display: inline-block; background: var(--amber); color: #1a1208; padding: 2px 10px; margin-right: 10px; }
-  .look span { color: var(--ink); }
-  canvas { display: block; width: 100%; height: auto; margin-top: 8px; border: 1px solid #1c2a40; background: #02040a; }
-</style></head><body>
-<h1>THE CRUISER ON THE TITLE: PICK A LOOK</h1>
-<p>Top-down, from above, nose to the right, same scale and stars. The bay is inside: its door and guide lights are at the stern (left). No ships on the roof. Tell ORCH A, B or C.</p>
-<div id="looks"></div>
+  :root { --bg: #05070d; --ink: #cfe6ff; --dim: #7f95b3; --amber: #ffb454; --line: #1c2a3d; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 ui-monospace, Menlo, monospace; }
+  body { padding: 20px 16px 60px; max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 18px; letter-spacing: .2em; margin: 0 0 4px; color: var(--amber); }
+  p.lead { margin: 0 0 22px; color: var(--dim); max-width: 880px; }
+  section { border-top: 1px solid var(--line); padding: 18px 0 8px; }
+  h2 { font-size: 15px; margin: 0 0 4px; letter-spacing: .12em; }
+  h2 b { display: inline-block; background: var(--amber); color: #1a1208; padding: 1px 9px; margin-right: 10px; }
+  .note { color: var(--dim); margin: 0 0 12px; max-width: 880px; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { color: var(--dim); font-size: 12px; margin-top: 4px; }
+  canvas { display: block; background: #070b14; border: 1px solid var(--line); }
+  #hidden { position: absolute; left: -9999px; top: 0; }
+</style>
+</head><body>
+<h1>CRUISER OPTIONS: DRAWN, 2D</h1>
+<p class="lead">Five top-down cruisers drawn in code in the game's own style (the same pen, plates, outline, muted colours as the fighter and the station), inspired by the rust cargo ship. Each is shown large, and at the game's real size beside the current fighters and a station, then at 2.6 times (about the Campaign's close zoom). The first is the current cruiser, for comparison. Nothing here is in the game yet: only the one Troy picks goes in.</p>
+<div id="out"></div>
+<div id="hidden"></div>
+<script src="phaser.min.js"></script>
+<script src="phaser.min.js"></script>
+<script src="src/common.js"></script>
+<script src="content.generated.js"></script>
+<script src="src/data_systems_core.js"></script>
+<script src="src/data_systems.js"></script>
+<script src="src/universe.js"></script>
+<script src="src/lhnew.js"></script>
+<script src="src/data_ships.js"></script>
+<script src="src/data_parts.js"></script>
+<script src="src/data_controls.js"></script>
+<script src="src/fleet.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/interior.js"></script>
+<script src="src/shop.js"></script>
+<script src="src/fuel.js"></script>
+<script src="src/boost.js"></script>
+<script src="src/handling.js"></script>
+<script src="src/guide.js"></script>
+<script src="src/missions.js"></script>
+<script src="src/enemies.js"></script>
+<script src="src/traffic.js"></script>
+<script src="src/asteroids.js"></script>
+<script src="src/cruise.js"></script>
+<script src="src/camzoom.js"></script>
+<script src="src/navpanel.js"></script>
+<script src="src/autopilot.js"></script>
+<script src="src/assist.js"></script>
+<script src="src/assist_orbit.js"></script>
+<script src="src/overview.js"></script>
+<script src="src/thrusters.js"></script>
+<script src="src/feel.js"></script>
+<script src="src/autotarget.js"></script>
+<script src="src/gunlock.js"></script>
+<script src="src/ships.js"></script>
+<script src="src/shipmodels.js"></script>
+<script src="src/art_world.js"></script>
+<script src="src/campworldlook.js"></script>
+<script src="src/campworldback.js"></script>
+<script src="src/campworldobjects.js"></script>
+<script src="src/stationart.js"></script>
+<script src="src/content.js"></script>
+<script src="mods.generated.js"></script>
+<script src="src/boot.js"></script>
+<script src="src/contenttables.js"></script>
+<script src="src/contentadd.js"></script>
+<script src="src/stationlook.js"></script>
+<script src="src/station.js"></script>
+<script src="src/shipmode.js"></script>
+<script src="src/hangar.js"></script>
+<script src="src/space.js"></script>
+<script src="src/surface.js"></script>
+<script src="src/poi.js"></script>
+<script src="src/meta.js"></script>
+<script src="src/voice.js"></script>
+<script src="src/voicepack.js"></script>
+<script src="src/chat.js"></script>
+<script src="src/settings.js"></script>
+<script src="src/journal.js"></script>
+<script src="src/mods.js"></script>
+<script src="src/contentui.js"></script>
+<script src="src/orbstmodel.js"></script>
+<script src="src/orbstview.js"></script>
+<script src="src/orbstcam.js"></script>
+<script src="src/orbstdraw.js"></script>
+<script src="src/orbstbake.js"></script>
+<script src="src/artpics.js"></script>
 <script src="src/titlecruiser.js"></script>
+<script src="src/titleapproach.js"></script>
+<script src="src/title.js"></script>
+<script src="src/map.js"></script>
+<script src="src/hyperspace.js"></script>
+<script src="src/campwin.js"></script>
+<script src="src/walkland.js"></script>
+<script src="src/galaxymap.js"></script>
+<script src="src/jump.js"></script>
+<script src="src/pullout.js"></script>
+<script src="src/campnudge.js"></script>
+<script src="src/campchatter.js"></script>
+<script src="src/campxchat.js"></script>
+<script src="src/campxchatdata.js"></script>
+<script src="src/campxchathooks.js"></script>
+<script src="src/campxchatdraw.js"></script>
+<script src="src/campxchatvoice.js"></script>
+<script src="src/campbarks.js"></script>
+<script src="src/radiofx.js"></script>
+<script src="src/campaign.js"></script>
+<script src="src/campmissilebuild.js"></script>
+<script src="src/campcruiser.js"></script>
+<script src="src/campboost.js"></script>
+<script src="src/campcockpit.js"></script>
+<script src="src/campcockpitaim.js"></script>
+<script src="src/campenemyfly.js"></script>
+<script src="src/campeffort.js"></script>
+<script src="src/campbuild.js"></script>
+<script src="src/campsharp.js"></script>
+<script src="src/campfshield.js"></script>
+<script src="src/campaimassist.js"></script>
+<script src="src/camplockon.js"></script>
+<script src="src/campminerpilots.js"></script>
+<script src="src/campcockpitmend.js"></script>
+<script src="src/campladder.js"></script>
+<script src="src/campladderdraw.js"></script>
+<script src="src/campwingtag.js"></script>
+<script src="src/camppirateart.js"></script>
+<script src="src/camptorpedoscene.js"></script>
+<script src="src/campconvoyscene.js"></script>
+<script src="src/campfarscene.js"></script>
+<script src="src/campedgespread.js"></script>
+<script src="src/campplacelabels.js"></script>
+<script src="src/campsightscene.js"></script>
+<script src="src/campchargescene.js"></script>
+<script src="src/camptdispscene.js"></script>
+<script src="src/campcornerscene.js"></script>
+<script src="src/camptcornerscene.js"></script>
+<script src="src/campshipmark.js"></script>
+<script src="src/campreticle.js"></script>
+<script src="src/campheading.js"></script>
+<script src="src/camphealth.js"></script>
+<script src="src/camptbars.js"></script>
+<script src="src/campturnjets.js"></script>
+<script src="src/campstrafe.js"></script>
+<script src="src/campaignscene.js"></script>
+<script src="src/campmap.js"></script>
+<script src="src/campzoom.js"></script>
+<script src="src/campdrag.js"></script>
+<script src="src/campfocus.js"></script>
+<script src="src/campmapdraw.js"></script>
+<script src="src/campmappanel.js"></script>
+<script src="src/campmapfire.js"></script>
+<script src="src/camplose.js"></script>
+<script src="src/scrcards.js"></script>
+<script src="src/scrcardsdraw.js"></script>
+<script src="src/scrhub.js"></script>
+<script src="src/walkinroom.js"></script>
+<script src="src/walkinroomdraw.js"></script>
+<script src="src/scrhubdraw.js"></script>
+<script src="src/scrbrief.js"></script>
+<script src="src/scrbriefdraw.js"></script>
+<script src="src/campnav.js"></script>
+<script src="src/campsight.js"></script>
+<script src="src/campscout.js"></script>
+<script src="src/campcharge.js"></script>
+<script src="src/camptdisp.js"></script>
+<script src="src/campcorner.js"></script>
+<script src="src/camptcorner.js"></script>
+<script src="src/campanomaly.js"></script>
+<script src="src/campanomalydraw.js"></script>
+<script src="src/campgate.js"></script>
+<script src="src/campgatedraw.js"></script>
+<script src="src/campwing.js"></script>
+<script src="src/camptarget.js"></script>
+<script src="src/camporderline.js"></script>
+<script src="src/campclick.js"></script>
+<script src="src/campwaypoint.js"></script>
+<script src="src/camplab.js"></script>
+<script src="src/campquick.js"></script>
+<script src="src/camplablink.js"></script>
+<script src="src/camppreview.js"></script>
+<script src="src/campmainpill.js"></script>
+<script src="src/camptargetdraw.js"></script>
+<script src="src/campkeyhint.js"></script>
+<script src="src/campkeyhintdraw.js"></script>
+<script src="src/camppick.js"></script>
+<script src="src/camppickdraw.js"></script>
+<script src="src/campselzoom.js"></script>
+<script src="src/camptune.js"></script>
+<script src="src/camptunedraw.js"></script>
+<script src="src/campdogfight.js"></script>
+<script src="src/campflight.js"></script>
+<script src="src/campautocollect.js"></script>
+<script src="src/campbreak.js"></script>
+<script src="src/camprepair.js"></script>
+<script src="src/camppirates.js"></script>
+<script src="src/m1story.js"></script>
+<script src="src/m2story.js"></script>
+<script src="src/m1brief.js"></script>
+<script src="src/m1acts.js"></script>
+<script src="src/m1flow.js"></script>
+<script src="src/m1fx.js"></script>
+<script src="src/m1scene.js"></script>
+<script src="src/camproute.js"></script>
+<script src="src/camprival.js"></script>
+<script src="src/camprivaldraw.js"></script>
+<script src="src/camptorpedo.js"></script>
+<script src="src/campconvoy.js"></script>
+<script src="src/campbeats.js"></script>
+<script src="src/campl1beats.js"></script>
+<script src="src/campstray.js"></script>
+<script src="src/campminer.js"></script>
+<script src="src/campsayhold.js"></script>
+<script src="src/camp13lines.js"></script>
+<script src="src/campwarp.js"></script>
+<script src="src/campworlddisc.js"></script>
+<script src="src/campworldstation.js"></script>
+<script src="src/campranks.js"></script>
+<script src="src/campsol.js"></script>
+<script src="src/campoutpost.js"></script>
+<script src="src/campmend.js"></script>
+<script src="src/campsupply.js"></script>
+<script src="src/camphub.js"></script>
+<script src="src/campbrief.js"></script>
+<script src="src/data_briefwalk.js"></script>
+<script src="src/campbriefwalk.js"></script>
+<script src="src/campbriefdraw.js"></script>
+<script src="src/campbriefwalkdraw.js"></script>
+<script src="src/walkinbrief.js"></script>
+<script src="src/walkinbriefdraw.js"></script>
+<script src="src/briefscreen.js"></script>
+<script src="src/briefscreendraw.js"></script>
+<script src="src/camphubscene.js"></script>
+<script src="src/walkin.js"></script>
+<script src="src/walkinscene.js"></script>
+<script src="src/walkapproach.js"></script>
+<script src="src/walkoneshot.js"></script>
+<script src="src/walkreadyroom.js"></script>
+<script src="src/walkbriefing.js"></script>
+<script src="src/walklaunchtime.js"></script>
+<script src="src/walkcruiser.js"></script>
+<script src="src/walkbay.js"></script>
+<script src="src/walkslot.js"></script>
+<script src="src/walkslotpaint.js"></script>
+<script src="src/walklaunchdraw.js"></script>
+<script src="src/dockfly.js"></script>
+<script src="src/walklaunch.js"></script>
+<script src="src/bayview.js"></script>
+<script src="src/walklanding.js"></script>
+<script src="src/campdock.js"></script>
+<script src="src/clickmove.js"></script>
+<script src="src/shipcomputer.js"></script>
+<script src="src/camphelp.js"></script>
+<script src="src/listen.js"></script>
+<script src="src/cmdstrip.js"></script>
+<script src="src/campaignaddr.js"></script>
+<script src="src/campdebug.js"></script>
+<script src="src/campkeys.js"></script>
+<script src="src/camppanel.js"></script>
+<script src="src/campfleetq.js"></script>
+<script src="src/campanelsdraw.js"></script>
+<script src="src/camphud.js"></script>
+<script src="src/campcruiserhud.js"></script>
+<script src="src/campteach.js"></script>
+<script src="src/camppagehud.js"></script>
+<script src="src/fillwindow.js"></script>
+<script src="src/screens.js"></script>
+<script src="src/scrhost.js"></script>
+<script src="src/scrkeyboard.js"></script>
+<script src="src/scrkeys.js"></script>
+<script src="src/scrsettings.js"></script>
+<script src="src/shiplook.js"></script>
+<script src="src/shiplookdraw.js"></script>
+<script src="src/shiplookmarks.js"></script>
+<script src="src/shiplookfx.js"></script>
+<script src="src/campfeel.js"></script>
+<script src="src/campfeelfx.js"></script>
+<script src="src/campcockpitcam.js"></script>
+<script src="src/shiplookglyph.js"></script>
+<script src="src/shiplookpic.js"></script>
+<script src="src/look3d.js"></script>
+<script src="src/campsizes.js"></script>
+<script src="src/look3dpaint.js"></script>
+<script src="src/rearbay.js"></script>
+<script src="src/rearbaydraw.js"></script>
+<script src="src/shiplookrock.js"></script>
+<script src="src/lhearth.js"></script>
+<script src="src/lhlook.js"></script>
+<script src="src/lhbridge.js"></script>
+<script src="src/lhfoe.js"></script>
+<script src="src/lhfx.js"></script>
+<script src="src/lhcam.js"></script>
+<script src="src/lhpagehud.js"></script>
+<script src="src/lhtone.js"></script>
+<script src="src/campshieldhit.js"></script>
+<script src="src/campmoments.js"></script>
+<script src="src/campcircles.js"></script>
+<script src="src/camptextguard.js"></script>
+<script src="src/playlog.js"></script>
+<script src="src/music.js"></script>
+<script src="tools/cruiseropts.js"></script>
 <script>
 (function () {
-  const W = 1120, H = 380, S = 700, names = { A: 'Armoured carrier: ribbed hull, flank pods, stepped bridge tower', B: 'Hammerhead dreadnought: a long keel, a wide armoured head, a tall bridge', C: 'Heavy wedge: layered plates, a low bridge, a wide bank of engines' };
-  const hash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
-  const host = document.getElementById('looks'), cvs = {};
-  ['A', 'B', 'C'].forEach(k => {
-    const d = document.createElement('div'); d.className = 'look'; d.innerHTML = '<b>' + k + '</b><span>' + names[k] + '</span>';
-    const c = document.createElement('canvas'); c.width = W; c.height = H; d.appendChild(c); host.appendChild(d); cvs[k] = c;
-  });
-  function stars(ctx) { ctx.fillStyle = '#02040a'; ctx.fillRect(0, 0, W, H); for (let i = 0; i < 160; i++) { const a = hash(i, 1), b = hash(i, 2), r = hash(i, 3); ctx.fillStyle = 'rgba(200,225,255,' + (0.25 + r * 0.6) + ')'; ctx.fillRect(a * W, b * H, r > 0.9 ? 2 : 1, r > 0.9 ? 2 : 1); } }
-  function frame(now) {
-    ['A', 'B', 'C'].forEach(k => {
-      const ctx = cvs[k].getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); stars(ctx);
-      const x = W * 0.54, y = H * 0.5;
-      ctx.setTransform(S, 0, 0, S, x, y); titleCruiserStern(ctx, S, now);
-      ctx.setTransform(1, 0, 0, 1, 0, 0); titleCruiserHullArt(ctx, x, y, S, now, k);
-      ctx.setTransform(S, 0, 0, S, x, y); titleCruiserDoor(ctx, S);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-    });
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+  const out = document.getElementById('out');
+  const make = (scene, id, draw, k) => { const [W, H] = coptSize(), g = scene.make.graphics({ x: 0, y: 0, add: false }); draw(g, k); g.generateTexture(id, W * k, H * k); g.destroy(); return scene.textures.get(id).getSourceImage(); };
+  const stars = (c, w, h, seed) => { const x = c.getContext('2d'); x.fillStyle = '#04060c'; x.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const a = coptH(i, seed) * w, b = coptH(i, seed + 1) * h, r = coptH(i, seed + 2) < 0.9 ? 0.7 : 1.4; x.fillStyle = 'rgba(200,220,255,' + (0.25 + coptH(i, seed + 3) * 0.6) + ')'; x.fillRect(a, b, r, r); } return x; };
+  const sceneStrip = (cr, k, fighter, station, zoom, w, h) => { // the cruiser at the game's size (CAMP.size.carrier.len px long) with three fighters and a station beside it, drawn at this zoom
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = stars(c, w, h, 5), len = CAMP.size.carrier.len * zoom, s = len / (COPT.len * k), fl = CAMP.size.fighter.len * zoom;
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    const SR = CAMPSTATION.world * zoom, ss = SR / CAMPSTATION.R; x.drawImage(station, w * 0.80 - 128 * ss, h * 0.45 - 128 * ss, 256 * ss, 256 * ss);          // the station: its radius CAMP.world px
+    const cx = w * 0.34, cy = h * 0.52; x.drawImage(cr, cx - cr.width * s / 2, cy - cr.height * s / 2, cr.width * s, cr.height * s);                                        // the cruiser
+    const fs = fl / (CAMP_ART.fighter.len * CAMP_ART.fighter.k); [[0.58, 0.28, -0.35], [0.62, 0.7, 0.4], [0.12, 0.3, 0.1]].forEach(([u, v, r]) => { x.save(); x.translate(w * u, h * v); x.rotate(r); x.drawImage(fighter, -fighter.width * fs / 2, -fighter.height * fs / 2, fighter.width * fs, fighter.height * fs); x.restore(); });
+    return c;
+  };
+  const add = (title, note, letter, cr, big, fighter, station) => {
+    const sec = document.createElement('section'); sec.innerHTML = '<h2><b>' + letter + '</b>' + title + '</h2><p class="note">' + note + '</p><div class="row"></div>'; const row = sec.querySelector('.row');
+    const fig = (el, cap) => { const f = document.createElement('figure'); f.appendChild(el); const c = document.createElement('figcaption'); c.textContent = cap; f.appendChild(c); row.appendChild(f); };
+    const b = document.createElement('canvas'); b.width = big.width; b.height = big.height; b.getContext('2d').drawImage(big, 0, 0); b.style.maxWidth = '100%'; fig(b, 'large (6 px to the unit)');
+    fig(sceneStrip(cr.img, cr.k, fighter, station, 1, 420, 130), 'in the game: real size, with fighters and a station');
+    fig(sceneStrip(cr.img, cr.k, fighter, station, 2.6, 760, 250), 'close zoom (2.6 times)');
+    out.appendChild(sec);
+  };
+  new Phaser.Game({ type: Phaser.CANVAS, width: 64, height: 64, parent: 'hidden', audio: { noAudio: true }, scene: { create() {
+    const sc = this, K = CAMP_ART.cruiser.k;
+    const fk = campShipTexture(sc, 'fighter'), fighter = sc.textures.get(fk).getSourceImage();
+    const sc2 = document.createElement('canvas'); sc2.width = sc2.height = CAMPSTATION.size; campStationPaint(sc2.getContext('2d'), CAMPSTATION.size, 'ring');
+    const curImg = sc.textures.get(campShipTexture(sc, 'cruiser')).getSourceImage();
+    // the current cruiser, large: drawn again at 6 px to the unit by its own drawer through a scaled pen
+    const curBig = (() => { const A = CAMP_ART.cruiser, old = A.k; A.k = 6; const img = make(sc, 'ocurb', (g, k) => campCruiserDraw(g), 6); A.k = old; return img; })();   // the game's own drawer again at 6 px to the unit
+    add('CURRENT', 'The cruiser in the game now (src/campcruiser.js), for comparison.', '0', { img: curImg, k: K }, curBig, fighter, sc2);
+    COPT_OPTIONS.forEach(o => { const small = make(sc, 'o' + o.id + 's', o.draw, 2), big = make(sc, 'o' + o.id + 'b', o.draw, 6); add(o.name, o.note, o.id, { img: small, k: 2 }, big, fighter, sc2); });
+  } } });
 })();
-</script></body></html>
+</script>
+</body></html>
