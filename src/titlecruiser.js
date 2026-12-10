@@ -74,16 +74,49 @@ const TCR = { hx: 0.5, hy: 0.4665, wall: 0.034, skin: ['#e0b48c', '#b9835a', '#f
 const tcrHash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 function tcrEllipse(ctx, x, y, rx, ry, rot, fill, stroke, lw) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } }
 function tcrRound(ctx, x, y, w, h, r, fill, stroke, lw) { ctx.beginPath(); if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } }
-function tcrPerson(ctx, x, y, face, col, hair, skin, k, px) { // one of the crew from above, facing `face` (rad): shoulders, arms to the table, a head with hair and a headset; k the size
+function tcrPerson(ctx, x, y, face, col, hair, skin, k, px, an) { // one of the crew from above, facing `face` (rad): shoulders, arms to the table, a head with hair and a headset; k the size; an { T (seconds), i (which of them) }: they BREATHE, turn their heads, shift their hands on the table and now and then reach out to the map
+  const T = an ? an.T : 0, id = an ? an.i : 0, br = 1 + 0.016 * Math.sin(T * 1.7 + id * 1.3), roll = 0.035 * Math.sin(T * 0.7 + id * 2.1);
   ctx.save(); ctx.translate(x, y); ctx.rotate(face); ctx.scale(k, k);
-  tcrEllipse(ctx, -0.004, 0.012, 0.05, 0.085, 0, 'rgba(0,0,0,0.35)');                                                        // (the shadow, thrown down and aside)
-  [-1, 1].forEach(sd => { ctx.strokeStyle = col[1]; ctx.lineCap = 'round'; ctx.lineWidth = 0.022; ctx.beginPath(); ctx.moveTo(0.004, sd * 0.068); ctx.quadraticCurveTo(0.05, sd * 0.078, 0.09, sd * 0.05); ctx.stroke(); tcrEllipse(ctx, 0.095, sd * 0.048, 0.013, 0.011, 0, skin); }); // (the arms, reaching for the table, and the hands)
+  tcrEllipse(ctx, -0.004, 0.012, 0.05, 0.085 * br, 0, 'rgba(0,0,0,0.35)');                                                   // (the shadow, thrown down and aside)
+  const gp = ((T * 0.11) + id * 0.27) % 1, reach = gp < 0.16 ? Math.sin(gp / 0.16 * Math.PI) : 0, who = id % 2 ? 1 : -1;            // (every few seconds one of them reaches to the map: reach 0 to 1 and back)
+  [-1, 1].forEach(sd => { const rr = sd === who ? reach : 0, hx = 0.09 + 0.012 * Math.sin(T * 1.1 + id + sd) + 0.085 * rr, hy = sd * 0.05 * (1 - 0.7 * rr) + 0.008 * Math.cos(T * 0.9 + id * 2 + sd * 1.3);
+    ctx.strokeStyle = col[1]; ctx.lineCap = 'round'; ctx.lineWidth = 0.022; ctx.beginPath(); ctx.moveTo(0.004, sd * 0.068 * br); ctx.quadraticCurveTo(0.05 + 0.03 * rr, sd * 0.082, hx, hy); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 0.006; ctx.beginPath(); ctx.moveTo(0.004, sd * 0.062 * br); ctx.quadraticCurveTo(0.05 + 0.03 * rr, sd * 0.076, hx, hy - sd * 0.004); ctx.stroke();           // (a light along the sleeve)
+    tcrEllipse(ctx, hx + 0.005, hy, 0.013, 0.011, 0, skin);
+    if (rr > 0.3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const hg = ctx.createRadialGradient(hx + 0.02, hy, 0, hx + 0.02, hy, 0.05); hg.addColorStop(0, 'rgba(120,230,255,' + 0.5 * rr + ')'); hg.addColorStop(1, 'rgba(120,230,255,0)'); ctx.fillStyle = hg; ctx.fillRect(hx - 0.04, hy - 0.06, 0.12, 0.12); ctx.restore(); } }); // (the arms, the hands, and the map's glow under a hand that is reaching)
+  ctx.save(); ctx.rotate(roll); ctx.scale(1, br);
   const g = ctx.createLinearGradient(0, -0.08, 0, 0.08); g.addColorStop(0, col[0]); g.addColorStop(0.5, col[2]); g.addColorStop(1, col[0]);
   tcrEllipse(ctx, 0, 0, 0.042, 0.082, 0, g, 'rgba(5,10,20,0.7)', px(1.2));                                                  // (the shoulders and the back)
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 0.006; ctx.beginPath(); ctx.ellipse(-0.004, -0.004, 0.034, 0.072, 0, Math.PI * 1.1, Math.PI * 1.8); ctx.stroke(); // (the rim light on the back)
+  ctx.strokeStyle = 'rgba(5,10,20,0.35)'; ctx.lineWidth = px(1); ctx.beginPath(); ctx.moveTo(-0.02, -0.07); ctx.lineTo(-0.02, 0.07); ctx.stroke(); // (the seam down the back)
   tcrEllipse(ctx, 0, -0.066, 0.012, 0.009, 0, col[3]); tcrEllipse(ctx, 0, 0.066, 0.012, 0.009, 0, col[3]);                    // (the shoulder patches, the wing's colour)
-  tcrEllipse(ctx, 0.008, 0, 0.034, 0.034, 0, skin, 'rgba(5,10,20,0.6)', px(1));                                             // (the head)
-  ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(0.002, 0, 0.034, 0.034, 0, Math.PI * 0.55, Math.PI * 1.45); ctx.lineTo(0.012, 0); ctx.closePath(); ctx.fill(); // (the hair, on the back of the head)
-  tcrEllipse(ctx, 0.008, 0.034, 0.008, 0.01, 0, '#4fd3ff'); tcrEllipse(ctx, 0.008, -0.034, 0.008, 0.01, 0, '#2a3b52'); // (the headset)
+  ctx.restore();
+  const ha = 0.38 * Math.sin(T * 0.45 + id * 1.9) + 0.25 * reach * (who > 0 ? 1 : -1);                                       // (the head turns: to the map, to the one beside, to the hand that reaches)
+  ctx.save(); ctx.translate(0.008, 0); ctx.rotate(ha);
+  tcrEllipse(ctx, -0.008, 0.0, 0.034, 0.034, 0, skin, 'rgba(5,10,20,0.6)', px(1));                                         // (the head)
+  ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(-0.014, 0, 0.034, 0.034, 0, Math.PI * 0.55, Math.PI * 1.45); ctx.lineTo(-0.004, 0); ctx.closePath(); ctx.fill(); // (the hair, on the back of the head)
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = px(0.9); for (let h = -2; h <= 2; h++) { ctx.beginPath(); ctx.moveTo(-0.036, h * 0.012); ctx.lineTo(-0.012, h * 0.011); ctx.stroke(); } // (strands)
+  tcrEllipse(ctx, 0.022, 0, 0.008, 0.006, 0, 'rgba(0,0,0,0.18)');                                                          // (the brow and nose, so a turn is seen)
+  tcrEllipse(ctx, 0.0, 0.034, 0.008, 0.01, 0, '#4fd3ff'); tcrEllipse(ctx, 0.0, -0.034, 0.008, 0.01, 0, '#2a3b52');          // (the headset)
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; tcrEllipse(ctx, 0.012, 0, 0.02, 0.028, 0, 'rgba(79,211,255,0.14)'); ctx.restore(); // (the map's blue on the face)
+  ctx.restore(); ctx.restore();
+}
+// a hand of the ship crossing the room (a loop of ~19 s: in at the bow door, along the end of the table to look at the map from one side, then the other, and out): its place and heading at T seconds
+const TCR_WALK = [[0.56, 0.0, 0], [0.33, 0.0, 2.4], [0.33, -0.2, 3.8], [0.33, -0.2, 6.0], [0.33, 0.2, 10.0], [0.33, 0.2, 12.2], [0.33, 0.0, 13.8], [0.56, 0.0, 16.2], [0.56, 0.0, 19]];
+function tcrWalkAt(T) {
+  const W = TCR_WALK, t = (+T || 0) % W[W.length - 1][2]; let i = 1; while (i < W.length - 1 && t > W[i][2]) i++;
+  const a = W[i - 1], b = W[i], f = Math.max(0, Math.min(1, (t - a[2]) / Math.max(1e-6, b[2] - a[2]))), e = f * f * (3 - 2 * f), dx = b[0] - a[0], dy = b[1] - a[1], moving = Math.abs(dx) + Math.abs(dy) > 0.001;
+  return { x: a[0] + dx * e, y: a[1] + dy * e, face: moving ? Math.atan2(dy, dx) : Math.PI, moving, f };
+}
+function tcrWalker(ctx, w, T, px) { // the one on his feet, from above: feet that step, arms that swing, shoulders and a head turned to where he goes (or to the table when he stands)
+  const sw = w.moving ? Math.sin(T * 6.2) : 0, k = 1.0;
+  ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(w.face); ctx.scale(k, k);
+  tcrEllipse(ctx, -0.004, 0.012, 0.045, 0.07, 0, 'rgba(0,0,0,0.38)');
+  tcrEllipse(ctx, 0.032 * sw + 0.01, 0.02, 0.022, 0.011, 0, '#101a28', 'rgba(150,185,220,0.3)', px(1)); tcrEllipse(ctx, -0.032 * sw + 0.01, -0.02, 0.022, 0.011, 0, '#101a28', 'rgba(150,185,220,0.3)', px(1)); // (the feet, one forward as the other goes back)
+  [-1, 1].forEach(sd => { const sx = -sd * sw * 0.04; ctx.strokeStyle = '#3d4d63'; ctx.lineCap = 'round'; ctx.lineWidth = 0.02; ctx.beginPath(); ctx.moveTo(0, sd * 0.06); ctx.lineTo(sx + 0.005, sd * 0.07); ctx.stroke(); tcrEllipse(ctx, sx + 0.012, sd * 0.07, 0.012, 0.01, 0, TCR.skin[0]); }); // (the arms swinging against the feet)
+  const g = ctx.createLinearGradient(0, -0.07, 0, 0.07); g.addColorStop(0, '#2a3b52'); g.addColorStop(0.5, '#4f6a8a'); g.addColorStop(1, '#2a3b52');
+  tcrEllipse(ctx, 0, 0, 0.036, 0.07, sw * 0.1, g, 'rgba(5,10,20,0.7)', px(1.2)); tcrEllipse(ctx, -0.004, 0, 0.012, 0.03, 0, '#ffb454');                // (the shoulders, a stripe down the back)
+  tcrEllipse(ctx, 0.01, 0, 0.03, 0.03, 0, TCR.skin[3], 'rgba(5,10,20,0.6)', px(1)); ctx.fillStyle = '#16100c'; ctx.beginPath(); ctx.ellipse(0.0, 0, 0.03, 0.03, 0, Math.PI * 0.55, Math.PI * 1.45); ctx.fill();
   ctx.restore();
 }
 function titleCruiserRoomPaint(ctx, u, open, now) { // now: the clock in ms, for the few things that move (the map's sweep and rings, the route, the lamps' breath)
@@ -125,12 +158,12 @@ function titleCruiserRoomPaint(ctx, u, open, now) { // now: the clock in ms, for
   // the bow door: two leaves slid apart, lit at the edges, and the hangar's light beyond
   ctx.fillStyle = '#3d5878'; ctx.fillRect(hx - 0.045, -hy, 0.045, hy - 0.16); ctx.fillRect(hx - 0.045, 0.16, 0.045, hy - 0.16); ctx.fillStyle = 'rgba(255,184,84,0.9)'; ctx.fillRect(hx - 0.048, -0.16, px(3), 0.32); ctx.fillStyle = '#8fa8c4'; ctx.fillRect(hx - 0.045, -0.16, 0.045, px(3)); ctx.fillRect(hx - 0.045, 0.16 - px(3), 0.045, px(3));
   // the briefing table: a thick dark rim, a lit glass top and the map on it: a grid, rings round the planet, the route and the wing's ships
-  const tx = 0.02, tw = 0.46, th = 0.28;
-  tcrRound(ctx, tx - tw / 2 + 0.012, -th / 2 + 0.016, tw, th, 0.07, 'rgba(0,0,0,0.4)', null);                                                            // (its shadow)
-  tcrRound(ctx, tx - tw / 2, -th / 2, tw, th, 0.07, '#0b1522', '#3a526e', px(2));
-  { const bg = ctx.createLinearGradient(tx - tw / 2, -th / 2, tx + tw / 2, th / 2); bg.addColorStop(0, 'rgba(200,230,255,0.7)'); bg.addColorStop(0.5, 'rgba(90,120,150,0.15)'); bg.addColorStop(1, 'rgba(0,0,0,0.7)'); tcrRound(ctx, tx - tw / 2 + 0.003, -th / 2 + 0.003, tw - 0.006, th - 0.006, 0.067, null, bg, px(2.4)); } // (the rim's edge: lit upper left, dark lower right)
-  const tg = ctx.createLinearGradient(0, -th / 2, 0, th / 2); tg.addColorStop(0, '#0f3a60'); tg.addColorStop(1, '#0a2640'); tcrRound(ctx, tx - tw / 2 + 0.018, -th / 2 + 0.018, tw - 0.036, th - 0.036, 0.055, tg, null);
-  ctx.save(); ctx.beginPath(); if (typeof ctx.roundRect === 'function') ctx.roundRect(tx - tw / 2 + 0.018, -th / 2 + 0.018, tw - 0.036, th - 0.036, 0.055); else ctx.rect(tx - tw / 2 + 0.018, -th / 2 + 0.018, tw - 0.036, th - 0.036); ctx.clip();
+  const tx = 0.02, tw = 0.46, th = 0.424 * 9 / 16 + 0.036, rO = 0.04, rI = 0.014; // the glass is EXACTLY the centre screen (0.424 wide, 16 by 9: titleCruiserScreen), so the screen that fades in over it sits in the desk's frame with the same corners
+  tcrRound(ctx, tx - tw / 2 + 0.012, -th / 2 + 0.016, tw, th, rO, 'rgba(0,0,0,0.4)', null);                                                            // (its shadow)
+  tcrRound(ctx, tx - tw / 2, -th / 2, tw, th, rO, '#0b1522', '#3a526e', px(2));
+  { const bg = ctx.createLinearGradient(tx - tw / 2, -th / 2, tx + tw / 2, th / 2); bg.addColorStop(0, 'rgba(200,230,255,0.7)'); bg.addColorStop(0.5, 'rgba(90,120,150,0.15)'); bg.addColorStop(1, 'rgba(0,0,0,0.7)'); tcrRound(ctx, tx - tw / 2 + 0.003, -th / 2 + 0.003, tw - 0.006, th - 0.006, rO - 0.003, null, bg, px(2.4)); } // (the rim's edge: lit upper left, dark lower right)
+  const tg = ctx.createLinearGradient(0, -th / 2, 0, th / 2); tg.addColorStop(0, '#0f3a60'); tg.addColorStop(1, '#0a2640'); tcrRound(ctx, tx - tw / 2 + 0.018, -th / 2 + 0.018, tw - 0.036, th - 0.036, rI, tg, null);
+  ctx.save(); ctx.beginPath(); if (typeof ctx.roundRect === 'function') ctx.roundRect(tx - tw / 2 + 0.018, -th / 2 + 0.018, tw - 0.036, th - 0.036, rI); else ctx.rect(tx - tw / 2 + 0.018, -th / 2 + 0.018, tw - 0.036, th - 0.036); ctx.clip();
   ctx.strokeStyle = 'rgba(79,211,255,0.18)'; ctx.lineWidth = px(1); ctx.beginPath(); for (let i = -6; i <= 6; i++) { ctx.moveTo(tx + i * 0.035, -th / 2); ctx.lineTo(tx + i * 0.035, th / 2); } for (let j = -4; j <= 4; j++) { ctx.moveTo(tx - tw / 2, j * 0.035); ctx.lineTo(tx + tw / 2, j * 0.035); } ctx.stroke();
   [0.05, 0.085, 0.12].forEach((r, i) => tcrEllipse(ctx, tx - 0.07, 0, r, r * 0.8, 0, null, 'rgba(79,211,255,' + (0.5 - i * 0.12) + ')', px(1.5)));   // (rings round the planet)
   const pg2 = ctx.createRadialGradient(tx - 0.08, -0.008, 0.004, tx - 0.07, 0, 0.034); pg2.addColorStop(0, '#f5c28a'); pg2.addColorStop(1, '#b9633a'); tcrEllipse(ctx, tx - 0.07, 0, 0.032, 0.032, 0, pg2, 'rgba(255,200,140,0.8)', px(1)); [[-0.01, 0.01, 0.006], [0.01, -0.012, 0.005], [0.002, 0.018, 0.004]].forEach(c => tcrEllipse(ctx, tx - 0.07 + c[0], c[1], c[2], c[2], 0, 'rgba(120,50,25,0.6)'));  // (the planet, craters)
@@ -139,16 +172,17 @@ function titleCruiserRoomPaint(ctx, u, open, now) { // now: the clock in ms, for
   [[0.04, 0.06], [0.07, 0.075], [0.085, 0.045]].forEach(q => { ctx.fillStyle = '#e8f6ff'; ctx.beginPath(); ctx.moveTo(tx + q[0] + 0.014, q[1]); ctx.lineTo(tx + q[0] - 0.008, q[1] - 0.008); ctx.lineTo(tx + q[0] - 0.008, q[1] + 0.008); ctx.closePath(); ctx.fill(); });   // (the wing's three ships)
   { const sx = tx - tw / 2 + ((T / 5) % 1) * tw, sg = ctx.createLinearGradient(sx - 0.07, 0, sx, 0); sg.addColorStop(0, 'rgba(79,211,255,0)'); sg.addColorStop(1, 'rgba(140,235,255,0.22)'); ctx.fillStyle = sg; ctx.fillRect(sx - 0.07, -th / 2, 0.07, th); ctx.fillStyle = 'rgba(190,245,255,0.5)'; ctx.fillRect(sx - px(1), -th / 2, px(2), th); const pr = (T * 0.45) % 1; tcrEllipse(ctx, tx - 0.07, 0, 0.03 + pr * 0.11, (0.03 + pr * 0.11) * 0.8, 0, null, 'rgba(120,225,255,' + 0.55 * (1 - pr) + ')', px(1.5)); tcrEllipse(ctx, tx + 0.15, -0.075, 0.018 + 0.014 * ((T * 0.9) % 1), 0.018 + 0.014 * ((T * 0.9) % 1), 0, null, 'rgba(255,184,84,' + 0.6 * (1 - ((T * 0.9) % 1)) + ')', px(1.2)); } // (the map: a scan line crossing it, a ping off the planet and the target)
   ctx.fillStyle = 'rgba(79,211,255,0.7)'; for (let k = 0; k < 16; k++) ctx.fillRect(tx - 0.2 + k * 0.026, th / 2 - 0.04, 0.016, px(2)); ctx.restore();
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; tcrRound(ctx, tx - tw / 2 + 0.018, -th / 2 + 0.018, tw - 0.036, th - 0.036, 0.055, null, 'rgba(79,211,255,0.7)', px(2.5)); const hg = ctx.createRadialGradient(tx, 0, 0, tx, 0, 0.34); hg.addColorStop(0, 'rgba(79,211,255,0.20)'); hg.addColorStop(1, 'rgba(79,211,255,0)'); ctx.fillStyle = hg; ctx.fillRect(-hx, -hy, 1, hy * 2); ctx.restore();   // (the map's own light on the floor and the crew)
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; tcrRound(ctx, tx - tw / 2 + 0.018, -th / 2 + 0.018, tw - 0.036, th - 0.036, rI, null, 'rgba(79,211,255,0.7)', px(2.5)); const hg = ctx.createRadialGradient(tx, 0, 0, tx, 0, 0.34); hg.addColorStop(0, 'rgba(79,211,255,0.20)'); hg.addColorStop(1, 'rgba(79,211,255,0)'); ctx.fillStyle = hg; ctx.fillRect(-hx, -hy, 1, hy * 2); ctx.restore();   // (the map's own light on the floor and the crew)
   // the crew round the table: Hale and Noor on one side, Pim and Arjun on the other, all looking at the map
   const blue = ['#25507f', '#1d3d63', '#3a74b3', '#ffb454'], teal = ['#1f6f68', '#185650', '#2f9b92', '#ff6b8a'], org = ['#a85e1e', '#85491a', '#d98b3a', '#ffe08a'], grey = ['#4a5a44', '#38442f', '#6c7f62', '#9fb3c8'];
   [[tx - 0.11, -0.305, 1], [tx + 0.09, -0.305, 1], [tx - 0.07, 0.305, -1], [tx + 0.14, 0.305, -1]].forEach(c => { tcrRound(ctx, c[0] - 0.047 + 0.006, c[1] - 0.03 + 0.012, 0.094, 0.06, 0.02, 'rgba(0,0,0,0.35)', null); const cg = ctx.createLinearGradient(0, c[1] - 0.03, 0, c[1] + 0.03); cg.addColorStop(0, '#2c3d55'); cg.addColorStop(1, '#1a2536'); tcrRound(ctx, c[0] - 0.047, c[1] - 0.03, 0.094, 0.06, 0.02, cg, '#08111c', px(1.5)); ctx.fillStyle = 'rgba(190,220,250,0.18)'; ctx.fillRect(c[0] - 0.036, c[1] - 0.02 * c[2] - 0.004, 0.072, px(2)); }); // (their chairs: the shadow, the seat, a glint on the back)
-  tcrPerson(ctx, tx - 0.11, -0.235, Math.PI / 2, blue, '#1b130d', TCR.skin[0], 1, px);
-  tcrPerson(ctx, tx + 0.09, -0.235, Math.PI / 2, teal, '#0f0b0a', TCR.skin[1], 0.96, px);
-  tcrPerson(ctx, tx - 0.07, 0.235, -Math.PI / 2, org, '#c98a3a', TCR.skin[2], 0.82, px);
-  tcrPerson(ctx, tx + 0.14, 0.235, -Math.PI / 2, grey, '#6b5a48', TCR.skin[3], 1.04, px);
+  tcrPerson(ctx, tx - 0.11, -0.235, Math.PI / 2, blue, '#1b130d', TCR.skin[0], 1, px, { T, i: 0 });
+  tcrPerson(ctx, tx + 0.09, -0.235, Math.PI / 2, teal, '#0f0b0a', TCR.skin[1], 0.96, px, { T, i: 1 });
+  tcrPerson(ctx, tx - 0.07, 0.235, -Math.PI / 2, org, '#c98a3a', TCR.skin[2], 0.82, px, { T, i: 2 });
+  tcrPerson(ctx, tx + 0.14, 0.235, -Math.PI / 2, grey, '#6b5a48', TCR.skin[3], 1.04, px, { T, i: 3 });
+  tcrWalker(ctx, tcrWalkAt(T), T, px);
   [[tx - 0.2, -0.17, 0.5], [tx + 0.25, 0.17, -0.4], [tx - 0.16, 0.175, 0.2]].forEach((d, i) => { ctx.save(); ctx.translate(d[0], d[1]); ctx.rotate(d[2]); tcrRound(ctx, 0.0, 0.0, 0.046, 0.032, 0.004, 'rgba(0,0,0,0.35)', null); tcrRound(ctx, -0.004, -0.004, 0.046, 0.032, 0.004, '#101c2c', '#6d8db4', px(1)); ctx.fillStyle = 'rgba(79,211,255,0.8)'; for (let k = 0; k < 4; k++) ctx.fillRect(0.002, k * 0.006, 0.02 + 0.012 * tcrHash(k, i + 20), px(1.6)); ctx.restore(); }); // (datapads lying about, their lines lit)
-  tcrEllipse(ctx, tx + 0.29, -0.2, 0.017, 0.017, 0, 'rgba(0,0,0,0.3)'); tcrEllipse(ctx, tx + 0.285, -0.205, 0.016, 0.016, 0, '#d9e2ee', '#4a5a70', px(1)); tcrEllipse(ctx, tx + 0.285, -0.205, 0.011, 0.011, 0, '#3a2414'); { ctx.save(); ctx.strokeStyle = 'rgba(230,240,255,0.22)'; ctx.lineWidth = px(1.4); ctx.lineCap = 'round'; for (let k = 0; k < 2; k++) { const ph = (T * 0.5 + k * 0.5) % 1; ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.moveTo(tx + 0.28 + k * 0.006, -0.215 - ph * 0.05); ctx.quadraticCurveTo(tx + 0.292, -0.225 - ph * 0.05, tx + 0.283, -0.235 - ph * 0.05); ctx.stroke(); } ctx.restore(); } // (a mug on the floor by the door side, a thread of steam)
+  tcrEllipse(ctx, -0.27, 0.31, 0.017, 0.017, 0, 'rgba(0,0,0,0.3)'); tcrEllipse(ctx, -0.275, 0.305, 0.016, 0.016, 0, '#d9e2ee', '#4a5a70', px(1)); tcrEllipse(ctx, -0.275, 0.305, 0.011, 0.011, 0, '#3a2414'); { ctx.save(); ctx.strokeStyle = 'rgba(230,240,255,0.22)'; ctx.lineWidth = px(1.4); ctx.lineCap = 'round'; for (let k = 0; k < 2; k++) { const ph = (T * 0.5 + k * 0.5) % 1; ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.moveTo(-0.28 + k * 0.006, 0.295 - ph * 0.05); ctx.quadraticCurveTo(-0.268, 0.285 - ph * 0.05, -0.277, 0.275 - ph * 0.05); ctx.stroke(); } ctx.restore(); } // (a mug on the floor by the door side, a thread of steam)
   // the warm light of the room over it all (it comes up as the roof goes) and the dark at the walls
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; const wg = ctx.createRadialGradient(tx, 0, 0, tx, 0, 0.7); wg.addColorStop(0, 'rgba(255,214,150,' + (0.34 * open) + ')'); wg.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = wg; ctx.fillRect(-hx, -hy, 1, hy * 2); ctx.restore();
   const vg = ctx.createRadialGradient(0, 0, 0.3, 0, 0, 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(2,6,12,0.5)'); ctx.fillStyle = vg; ctx.fillRect(-hx, -hy, 1, hy * 2);
