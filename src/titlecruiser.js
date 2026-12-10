@@ -185,11 +185,10 @@ function titleCruiserRoomPaint(ctx, u, open, now) { // now: the clock in ms, for
   // the crew round the table: Hale and Noor on one side, Pim and Arjun on the other, all looking at the map
   const blue = ['#25507f', '#1d3d63', '#3a74b3', '#ffb454'], teal = ['#1f6f68', '#185650', '#2f9b92', '#ff6b8a'], org = ['#a85e1e', '#85491a', '#d98b3a', '#ffe08a'], grey = ['#4a5a44', '#38442f', '#6c7f62', '#9fb3c8'];
   [[tx - 0.11, -0.305, 1], [tx + 0.09, -0.305, 1], [tx - 0.07, 0.305, -1], [tx + 0.14, 0.305, -1]].forEach(c => { tcrRound(ctx, c[0] - 0.047 + 0.006, c[1] - 0.03 + 0.012, 0.094, 0.06, 0.02, 'rgba(0,0,0,0.35)', null); const cg = ctx.createLinearGradient(0, c[1] - 0.03, 0, c[1] + 0.03); cg.addColorStop(0, '#2c3d55'); cg.addColorStop(1, '#1a2536'); tcrRound(ctx, c[0] - 0.047, c[1] - 0.03, 0.094, 0.06, 0.02, cg, '#08111c', px(1.5)); ctx.fillStyle = 'rgba(190,220,250,0.18)'; ctx.fillRect(c[0] - 0.036, c[1] - 0.02 * c[2] - 0.004, 0.072, px(2)); }); // (their chairs: the shadow, the seat, a glint on the back)
-  tcrPerson(ctx, tx - 0.11, -0.235, Math.PI / 2, blue, '#1b130d', TCR.skin[0], 1, px, { T, i: 0 }, { hair: 'short' });
-  tcrPerson(ctx, tx + 0.09, -0.235, Math.PI / 2, teal, '#0f0b0a', TCR.skin[1], 0.96, px, { T, i: 1 }, { hair: 'tail' });
-  tcrPerson(ctx, tx - 0.07, 0.235, -Math.PI / 2, org, '#c98a3a', TCR.skin[2], 0.82, px, { T, i: 2 }, { hair: 'curls' });
-  tcrPerson(ctx, tx + 0.14, 0.235, -Math.PI / 2, grey, '#6b5a48', TCR.skin[3], 1.04, px, { T, i: 3 }, { hair: 'cap' });
-  tcrWalker(ctx, tcrWalkAt(T), T, px);
+  tcrPerson(ctx, tx - 0.11, -0.235, Math.PI / 2, blue, '#1b130d', TCR.skin[0], 1, px, { T: 0, i: 0 }, { hair: 'short' });
+  tcrPerson(ctx, tx + 0.09, -0.235, Math.PI / 2, teal, '#0f0b0a', TCR.skin[1], 0.96, px, { T: 0, i: 1 }, { hair: 'tail' });
+  tcrPerson(ctx, tx - 0.07, 0.235, -Math.PI / 2, org, '#c98a3a', TCR.skin[2], 0.82, px, { T: 0, i: 2 }, { hair: 'curls' });
+  tcrPerson(ctx, tx + 0.14, 0.235, -Math.PI / 2, grey, '#6b5a48', TCR.skin[3], 1.04, px, { T: 0, i: 3 }, { hair: 'cap' });
   [[tx - 0.2, -0.17, 0.5], [tx + 0.25, 0.17, -0.4], [tx - 0.16, 0.175, 0.2]].forEach((d, i) => { ctx.save(); ctx.translate(d[0], d[1]); ctx.rotate(d[2]); tcrRound(ctx, 0.0, 0.0, 0.046, 0.032, 0.004, 'rgba(0,0,0,0.35)', null); tcrRound(ctx, -0.004, -0.004, 0.046, 0.032, 0.004, '#101c2c', '#6d8db4', px(1)); ctx.fillStyle = 'rgba(79,211,255,0.8)'; for (let k = 0; k < 4; k++) ctx.fillRect(0.002, k * 0.006, 0.02 + 0.012 * tcrHash(k, i + 20), px(1.6)); ctx.restore(); }); // (datapads lying about, their lines lit)
   tcrEllipse(ctx, -0.27, 0.31, 0.017, 0.017, 0, 'rgba(0,0,0,0.3)'); tcrEllipse(ctx, -0.275, 0.305, 0.016, 0.016, 0, '#d9e2ee', '#4a5a70', px(1)); tcrEllipse(ctx, -0.275, 0.305, 0.011, 0.011, 0, '#3a2414'); // (a mug on the floor aft
   // the warm light of the room over it all (it comes up as the roof goes) and the dark at the walls
