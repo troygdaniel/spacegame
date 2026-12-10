@@ -61,6 +61,7 @@ function walkNew(event, ctx) {
   if (ev === 'retry') c.short = true; // the launch in its short form (about 5 s instead of about 12)
   let steps = WALKIN.order[ev].slice(); if (c.noLanding) steps = steps.filter(id => id !== 'landing'); // the landing was shown by a Phaser scene of its own before the walk (5-GEN's WalkLand: it starts walkGo(scene, 'won', { noLanding: true, reaction }) when it is done)
   if (ev === 'start' && typeof walkOneShotOn === 'function' && walkOneShotOn()) steps = ['oneshot', 'launch']; // the cruiser title: one move from her roof to the centre screen (src/walkoneshot.js) in place of the approach, the ready room and the briefing
+  if (ev === 'start' && typeof walkCrewDue === 'function' && walkCrewDue(c) && steps.indexOf('launch') >= 0) steps.splice(steps.indexOf('launch'), 0, 'crew'); // MEET THE CREW (src/walkcrew.js; card space-game-meet-the-crew, play lane only): once, after the briefing and before the launch
   return { event: ev, steps, i: -1, t: 0, ctx: c, done: false, target: null, log: [] };
 }
 const walkCur = w => (w && !w.done && w.i >= 0 && w.i < w.steps.length ? WALKIN.scenes[w.steps[w.i]] || null : null);

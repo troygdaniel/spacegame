@@ -9,6 +9,7 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 300) + ')' : ''}`); } };
 const g = nodeGame({ walkin: 'table' }); const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
+g.run(`CAMP.flags.meetcrew = false;`); // (the orders below are the walk's own; the crew's intro is one step more on the first start, tests/avatarbox.mjs)
 const src = f => readFileSync(ROOT + '/' + f, 'utf8');
 
 console.log('A. the order');

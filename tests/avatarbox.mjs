@@ -67,6 +67,7 @@ g.run(`window.__mk = () => {
     setAlign(a) { this.align = a; return this; } setWordWrapWidth(w) { this.style.wordWrapWidth = w; return this; } setTexture(k) { this.tex = k; return this; }
     getWrappedText(s) { const out = []; let row = ''; String(s).split(' ').forEach(w => { if ((row + ' ' + w).trim().length > 40) { out.push(row); row = w; } else row = (row + ' ' + w).trim(); }); out.push(row); return out; }
     clear() { this.log = []; return this; } fillStyle() { return this; } fillRect() { this.log.push('fill'); return this; } lineStyle() { return this; } strokeRect() { this.log.push('stroke'); return this; }
+    setScale(k) { this.scale = k; return this; } setVisible(v) { this.visible = v; return this; } setFillStyle() { return this; }
     destroy() { this.destroyed = true; }
   }
   const objs = []; const mk = k => (x, y, a, b, c, d) => { const o = new O(k, x, y, k === 'text' ? b : ''); if (k === 'image') o.tex = a; objs.push(o); return o; };
@@ -101,12 +102,36 @@ check('the portraits are made once per person and style (a second line from Hale
 check('the scene is over: every object of the box is destroyed and the scene has no box', P(`const A = __S.av, parts = [A.img, A.role, A.g]; m1sceneEnd(__sc); return parts.every(o => o.destroyed) && __S.av === null`));
 check('the switch off: no box is made, and the old band works as it did', P(`CAMP.flags.avatarbox = false; const sc = __mk(); m1sceneStart(sc, { lines: [{ who: 'Hale', text: 'Copy.' }] }); const S = sc.m1s; m1sceneBegin(sc, S, S.lines[0], false); const r = !S.av && S.band.displayWidth === 100 && S.txt.text === 'Copy.' && S.name.text === 'HALE'; CAMP.flags.avatarbox = true; return r;`));
 
+console.log('D3. the walk step and the scene');
+const stepsOf = (ctx, cruiser) => J(`(() => { CAMP.flags.cruisertitle = ${cruiser}; try { return walkNew('start', ${JSON.stringify(ctx)}).steps; } finally { CAMP.flags.cruisertitle = true; } })()`).join();
+g.run(`localStorage.removeItem(walkCrewKey()); CAMP.flags.meetcrew = true; CAMP.flags.avatarbox = true;`);
+check('the first start has the crew between the briefing and the launch, on the old order and on the cruiser title\'s one move', stepsOf({}, false) === 'approach,readyroom,briefing,crew,launch' && stepsOf({}, true) === 'oneshot,crew,launch', stepsOf({}, false) + ' | ' + stepsOf({}, true));
+check('a won mission and a retry have no crew (it is the first start only)', J(`walkNew('won', {}).steps.indexOf('crew')`) === -1 && J(`walkNew('retry', {}).steps.indexOf('crew')`) === -1);
+check('a later mission, a replay or a level above the first has none', ['{"mission":1}', '{"level":2}', '{"replay":true}'].every(c => !stepsOf(JSON.parse(c), false).includes('crew')));
+check('either switch off, or no style to draw (?crew=0), has none', (() => { const r = [];
+  g.run(`CAMP.flags.meetcrew = false`); r.push(stepsOf({}, false)); g.run(`CAMP.flags.meetcrew = true; CAMP.flags.avatarbox = false`); r.push(stepsOf({}, false)); g.run(`CAMP.flags.avatarbox = true; window.__keepCL = crewLookStyle; crewLookStyle = () => null`); r.push(stepsOf({}, false)); g.run(`crewLookStyle = window.__keepCL`);
+  return r.every(x => x === 'approach,readyroom,briefing,launch'); })());
+const host = () => `(() => { const sc = __mk(), layer = { kids: [], add(o) { this.kids.push(o); return o; } }; sc.hint = { v: true, setVisible(v) { this.v = v; } }; return { scene: sc, layer, title() {} }; })()`;
+g.run(`window.__h = ${host()}; window.__w = { t: 0, ctx: {}, log: [] }; WALKIN.scenes.crew.enter(__w, __h);`);
+check('the scene starts with the first card up (Hale), his words waiting, and takes the keys', P(`const O = __w.crew; return !O.stub && O.st.i === 0 && O.name.text === 'HALE' && O.role.text === 'Flight lead' && O.words.text === '' && typeof __h.scene.onKey === 'function' && __h.scene.hint.v === false`));
+P(`for (let i = 0; i < 12; i++) WALKIN.scenes.crew.update(__w, __h, 100); return 1`);
+check('the words are typed with time, to the whole line', P(`const O = __w.crew; return O.words.text === O.full && O.full.length > 10 && O.face && /^avb-toon\\d-hale$/.test(O.face.tex)`));
+P(`__h.scene.onKey({ code: 'Enter' }); return 1`);
+check('Enter on a card that is all up goes to the next (Noor), with her portrait and role, words waiting', P(`const O = __w.crew; return O.st.i === 1 && O.name.text === 'NOOR' && O.role.text === 'Second seat' && O.words.text === '' && /noor$/.test(O.face.tex)`));
+check('Esc ends the moment (the walk goes on), and no key is lost to the walk\'s own Esc', P(`__h.scene.onKey({ code: 'Escape' }); return WALKIN.scenes.crew.done(__w) === true && WALKIN.scenes.crew.skip(__w) === 'stay'`));
+P(`WALKIN.scenes.crew.leave(__w, __h); return 1`);
+check('leaving gives the keys back and tells it once: the note is kept and the next start has no crew', P(`return !('onKey' in __h.scene) && __h.scene.hint.v === true && localStorage.getItem(walkCrewKey()) === '1'`) && stepsOf({}, false) === 'approach,readyroom,briefing,launch');
+check('?meetcrew=1 plays it again and keeps no note (the address of a test or of Troy, who wants to see it)', P(`const keep = walkCrewAddr; walkCrewAddr = () => '1'; try { return walkCrewDue({ level: 3, mission: 2 }) === true; } finally { walkCrewAddr = keep; }`));
+check('a plain host (no Phaser, no layer) gets the stub\'s way: no error, over at once', P(`const w = { t: 0, ctx: {}, log: [] }, h = { scene: null, layer: null }; WALKIN.scenes.crew.enter(w, h); const ok = WALKIN.scenes.crew.done(w); WALKIN.scenes.crew.leave(w, h); return ok === true`));
+g.run(`localStorage.removeItem(walkCrewKey());`);
+
 console.log('E. files and switches');
 const src = srcOf('src/avatarbox.js'), html = srcOf('index.html');
 check('the pure half names no Phaser and no scene, no document and no window', !/\bPhaser\b|\bscene\b|\bdocument\b|\bwindow\b|\.add\./.test(src.replace(/\/\/.*$/gm, '')));
 check('it has its own script tag, after the radio scenes', /<script src="src\/m1scene\.js"><\/script>\s*<script src="src\/avatarbox\.js"><\/script>/.test(html));
 check('the two switches are in the table of the play lane, on, with a comment', J(`CAMP.flags.avatarbox === true && CAMP.flags.meetcrew === true`) && /avatarbox: true, .*PLAY LANE ONLY/.test(srcOf('src/campaign.js')) && /meetcrew: true, .*PLAY LANE ONLY/.test(srcOf('src/campaign.js')));
 check('the switch is the box\'s gate: off, no box', J(`(() => { CAMP.flags.avatarbox = false; const off = avbOn(); CAMP.flags.avatarbox = true; return off === false && avbOn() === true; })()`));
+check('the crew scene has its own script tag, after the walk-in\'s one-shot, and the walk-in names it where it adds the step', /<script src="src\/walkoneshot\.js"><\/script>\s*<script src="src\/walkcrew\.js"><\/script>/.test(html) && /walkCrewDue\(c\)/.test(srcOf('src/walkin.js')));
 check('the game was quiet', g.errors.length === 0, g.errors.join(' | '));
 
 console.log(failed ? `\nAVATARBOX FAIL (${failed} of ${n})` : `\nAVATARBOX PASS (${n} checks)`);
