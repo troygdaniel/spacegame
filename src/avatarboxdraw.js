@@ -5,8 +5,10 @@
 //   avbShow(scene, S, line, silent)   a line has begun: the box for it, or the old band; its words wait to be typed (silent: a line the pause stepped to has all its words up at once)
 //   avbFrame(scene, S, dt)       every frame: the box follows the band's alpha, the words are typed at the rate of the voice (held: all up)
 //   avbIconX(S)                  where the radio icon goes by the name (null: the old place)
+//   avbBrief(s, w, beat)         a beat of the walk-in's briefing (src/walkinbriefdraw.js) has begun: the speaker's portrait at the foot of the picture with the label and the words moved right of it (or put back, for a voice with no face)
 //   avbDestroy(S)                the scene is over
-const AVBDRAW = { face: 'avb', frameDepth: 60, faceDepth: 61, roleColor: '#8fb3cc', ink: 0x02060d };
+const AVBDRAW = { face: 'avb', frameDepth: 60, faceDepth: 61, roleColor: '#8fb3cc', ink: 0x02060d,
+  brief: { fx: 60, fy: 556, fw: 78, fh: 96, tx: 160, ww: 1060, ox: 60, ow: 1160, whoY: 560, wordsY: 590 } }; // the briefing's own picture is 1280 by 720: its label is at (60, 560) and its words at (60, 590), 1160 wide; with a face they start at tx and are ww wide
 
 function avbFaceKey(scene, id) { // the portrait of this person in the style of the room, drawn once on a canvas texture; null where there is none (?crew=0, a person nobody drew, a scene with no canvas)
   const st = typeof crewLookStyle === 'function' ? crewLookStyle() : null, p = typeof CREWLOOK === 'object' && CREWLOOK && CREWLOOK.BYID ? CREWLOOK.BYID[id] : null;
@@ -72,4 +74,25 @@ const avbIconX = S => (S && S.av && S.av.on && S.av.L ? { x: S.av.L.icon.x, y: S
 function avbDestroy(S) {
   const A = S && S.av; if (!A) return;
   [A.img, A.role, A.g].forEach(o => { if (o && o.destroy) o.destroy(); }); S.av = null;
+}
+
+// ---------- the briefing's beats (the walk-in's briefing, in the centre screen's container: its label, its words and the dots stay where they are; only the portrait is added and the label and the words step right) ----------
+function avbBriefOld(w) {
+  const B = AVBDRAW.brief; if (!w || !w.who || !w.words) return;
+  w.who.setPosition(B.ox, B.whoY); w.words.setPosition(B.ox, B.wordsY); if (w.words.setWordWrapWidth) w.words.setWordWrapWidth(B.ow);
+  [w.avFace, w.avRole, w.avFrame].forEach(o => { if (o && o.setVisible) o.setVisible(false); });
+}
+function avbBrief(s, w, beat) {
+  if (!s || !w || !w.who || !w.words || !beat) return false;
+  const id = avbOn() ? avbWho(beat.who) : null, key = id ? avbFaceKey(s, id) : null;
+  if (!key) { avbBriefOld(w); return false; } // (a voice with no face, a briefing with no portraits: as it was)
+  const B = AVBDRAW.brief, P = avbPerson(id), add = (o, d) => { if (o.setScrollFactor) o.setScrollFactor(w.into ? 1 : 0); if (o.setDepth) o.setDepth(d); w.objs.push(o); if (w.into && typeof w.into.add === 'function') w.into.add(o); return o; };
+  if (!w.avFrame && s.add.graphics) w.avFrame = add(s.add.graphics(), AVBDRAW.frameDepth + 100);
+  if (!w.avRole) w.avRole = add(s.add.text(0, 0, '', uiFont(13, AVBDRAW.roleColor)).setOrigin(0, 0), AVBDRAW.frameDepth + 100);
+  if (!w.avFace && s.add.image) w.avFace = add(s.add.image(B.fx + B.fw / 2, B.fy + B.fh / 2, key), AVBDRAW.faceDepth + 100);
+  if (w.avFace) w.avFace.setTexture(key).setPosition(B.fx + B.fw / 2, B.fy + B.fh / 2).setDisplaySize(B.fw, B.fh).setVisible(true);
+  if (w.avFrame) { const col = parseInt(String(P.color).slice(1), 16), p = 3; w.avFrame.setVisible(true); w.avFrame.clear(); w.avFrame.fillStyle(AVBDRAW.ink, 1); w.avFrame.fillRect(B.fx - p, B.fy - p, B.fw + p * 2, B.fh + p * 2); w.avFrame.lineStyle(2, col, 1); w.avFrame.strokeRect(B.fx - p, B.fy - p, B.fw + p * 2, B.fh + p * 2); }
+  w.who.setPosition(B.tx, B.whoY); w.words.setPosition(B.tx, B.wordsY); if (w.words.setWordWrapWidth) w.words.setWordWrapWidth(B.ww);
+  w.avRole.setText(P.role).setPosition(B.tx + (w.who.width || 60) + 14, B.whoY + 1).setVisible(true);
+  return true;
 }

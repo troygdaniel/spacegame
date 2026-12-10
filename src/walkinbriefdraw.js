@@ -17,7 +17,7 @@ function walkinBriefOpen(s, level, i, onDone, into) { // into (optional): a cont
   const L = WALKINBRIEFLOOK, K = WALKINBRIEF, objs = [], own = (o, d) => { o.setScrollFactor(into ? 1 : 0).setDepth(d); objs.push(o); return o; }; // (in a container the screen's own place carries it: a scroll factor of 0 there put the briefing at the window's corner when the window is wider than the frame and the camera is scrolled)
   const txt = (t, size, color, d, extra) => own(s.add.text(0, 0, t, uiFont(size, color, extra)), d);
   const w = {
-    plan, st: walkinBriefNew(plan), objs, onDone, clock: 0, lastBeat: -1, over: false,
+    plan, st: walkinBriefNew(plan), objs, into: into || null, onDone, clock: 0, lastBeat: -1, over: false,
     g: own(s.add.graphics(), L.depth), ui: own(s.add.graphics(), L.depth + 2),
     names: Array.from({ length: L.maxNames }, () => txt('', 11, '#ffb454', L.depth + 1).setOrigin(0.5).setVisible(false)),
     labels: Array.from({ length: L.maxLabels }, () => txt('', 12, '#ffd37a', L.depth + 1, { fontStyle: 'bold' }).setOrigin(0.5).setVisible(false)),
@@ -52,7 +52,7 @@ function walkinBriefUpdate(s, time, dt) {
   const L = WALKINBRIEFLOOK, K = WALKINBRIEF, F = K.frame, plan = w.plan, st = w.st; w.clock += Math.max(0, dt || 0);
   walkinBriefTick(plan, st, dt);
   const n = walkinBriefNow(plan, st), v = n.view, g = w.g, ui = w.ui, pt = (x, y) => ({ x: F.x + F.w / 2 + (x - v.cx) * v.s, y: F.y + F.h / 2 + (y - v.cy) * v.s });
-  if (w.lastBeat !== st.i) { w.lastBeat = st.i; if (typeof beep === 'function') beep(480 + 70 * st.i, 0.05, 'sine', 0.025, 0); w.who.setText((String(n.beat.who || uiText('walkin.brief.who')).toUpperCase() + (n.beat.note ? '   (' + n.beat.note + ')' : ''))).setColor(n.beat.color || '#e9b872'); if (typeof m1briefBeat === 'function') m1briefBeat(s, w, n.beat); }
+  if (w.lastBeat !== st.i) { w.lastBeat = st.i; if (typeof beep === 'function') beep(480 + 70 * st.i, 0.05, 'sine', 0.025, 0); w.who.setText((String(n.beat.who || uiText('walkin.brief.who')).toUpperCase() + (n.beat.note ? '   (' + n.beat.note + ')' : ''))).setColor(n.beat.color || '#e9b872'); if (typeof m1briefBeat === 'function') m1briefBeat(s, w, n.beat); if (typeof avbBrief === 'function') avbBrief(s, w, n.beat); }
   g.clear(); ui.clear();
   g.fillStyle(L.bg, 1).fillRect(0, 0, 1280, 720);
   g.fillStyle(L.panel, 1).fillRect(F.x, F.y, F.w, F.h);
