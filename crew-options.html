@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crew looks, options</title>
+<style>
+  :root { --bg: #05070d; --ink: #cfe6ff; --dim: #7f95b3; --amber: #ffb454; --line: #1c2a3d; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 ui-monospace, Menlo, monospace; }
+  body { padding: 20px 16px 60px; max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 18px; letter-spacing: .2em; margin: 0 0 4px; color: var(--amber); }
+  p.lead { margin: 0 0 22px; color: var(--dim); max-width: 900px; }
+  section { border-top: 1px solid var(--line); padding: 18px 0 8px; }
+  h2 { font-size: 15px; margin: 0 0 4px; letter-spacing: .12em; }
+  h2 b { display: inline-block; background: var(--amber); color: #1a1208; padding: 1px 9px; margin-right: 10px; }
+  .note { color: var(--dim); margin: 0 0 14px; max-width: 900px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .card { background: #08101c; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+  .card canvas { display: block; width: 100%; height: auto; border-radius: 4px; }
+  .who { margin: 6px 0 0; font-size: 13px; }
+  .who b { color: var(--amber); letter-spacing: .06em; }
+  .who span { display: block; color: var(--dim); font-size: 12px; }
+  .top { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .top canvas { width: 96px; height: 96px; flex: none; background: #1d2b3d; border-radius: 4px; }
+  .top small { color: var(--dim); font-size: 11px; }
+  .roomrow { display: flex; flex-wrap: wrap; gap: 4px; background: #1d2b3d; border: 1px solid var(--line); border-radius: 6px; padding: 6px; margin: 14px 0 6px; }
+  .roomrow canvas { width: 150px; height: 150px; }
+</style>
+</head><body>
+<h1>CREW LOOKS: THREE DRAWN STYLES</h1>
+<p class="lead">The same eight people in three styles. Each is a portrait (for the briefing and the radio) and the figure that sits round the briefing table seen from above (the room). No animation, none of it is in the game yet: pick a style (A, B or C) and I redraw the room crew in it. The cast is the story's (Hale, Noor, Pim, Arjun, then Vance, Sato, Blake and the President); the ages, builds and uniforms are proposals.</p>
+<div id="out"></div>
+<script src="tools/crewopts.js"></script>
+<script>
+(function () {
+  const out = document.getElementById('out'), DPR = 2;
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w * DPR; c.height = h * DPR; const x = c.getContext('2d'); x.scale(DPR, DPR); return [c, x]; };
+  CW.STYLES.forEach(st => {
+    const sec = document.createElement('section');
+    sec.innerHTML = '<h2><b>' + st.name.split('  ')[0] + '</b>' + st.name.split('  ')[1] + '</h2><p class="note">' + st.note + '</p>';
+    const grid = document.createElement('div'); grid.className = 'grid';
+    CW.CAST.forEach(p => {
+      const card = document.createElement('div'); card.className = 'card';
+      const [c, x] = mk(CW.W, CW.H);
+      const bg = x.createLinearGradient(0, 0, 0, CW.H); bg.addColorStop(0, st.kind === 'paint' ? '#2a3a52' : '#26364d'); bg.addColorStop(1, st.kind === 'paint' ? '#101a2a' : '#162236');
+      x.fillStyle = bg; x.fillRect(0, 0, CW.W, CW.H);
+      if (st.kind === 'paint') { const g = x.createRadialGradient(90, 90, 10, 110, 130, 190); g.addColorStop(0, 'rgba(255,230,190,0.22)'); g.addColorStop(1, 'rgba(255,230,190,0)'); x.fillStyle = g; x.fillRect(0, 0, CW.W, CW.H); }
+      CW.portrait(x, st, p, 0, 0, 1);
+      card.appendChild(c);
+      const who = document.createElement('div'); who.className = 'who'; who.innerHTML = '<b>' + p.name + '</b>, ' + p.age + '<span>' + p.role + '</span>';
+      card.appendChild(who);
+      const top = document.createElement('div'); top.className = 'top';
+      const [t, tx] = mk(96, 96); CW.figure(tx, st, p, 48, 47, 330, Math.PI / 2); top.appendChild(t);
+      const sm = document.createElement('small'); sm.textContent = 'in the room, from above'; top.appendChild(sm); card.appendChild(top);
+      grid.appendChild(card);
+    });
+    sec.appendChild(grid);
+    // the crew round a table, as the room has them
+    const row = document.createElement('div'); row.className = 'roomrow';
+    CW.CAST.forEach((p, i) => { const [t, tx] = mk(150, 150); CW.figure(tx, st, p, 75, 78, 470, i % 2 ? -Math.PI / 2 : Math.PI / 2); row.appendChild(t); });
+    sec.appendChild(row);
+    out.appendChild(sec);
+  });
+})();
+</script>
+</body></html>
