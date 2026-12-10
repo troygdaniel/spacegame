@@ -100,12 +100,36 @@ CREWLOOK.TOONS6 = [
   { id: 's2', name: 'K  Big chin', note: 'The same flat TV look with bolder faces: heavy brows, big chins and noses, wide-set sly eyes, a mouth for every mood. The funniest to look at.', kind: 'sitcom', line: 3.0, ink: '#10101a', shadow: 0, eyes: 'cel', toon: { dy: 38, hs: 1.5, bs: 0.76, sat: 1.6, eye: 9, dx: 19, eyes: 'sit', nose: 'ball', blush: false, brow: 2.1, fh: 1.4, fb: 0.88, jaw: 1.12, chin: 1.55, bigMouth: false, figLine: 0.8 } },
   { id: 's3', name: 'L  Space comedy', note: 'A thinner line, the tallest heads, small chins and quick expressive eyes, brighter flat colour with bold uniform blocks: a workplace comedy on a starship.', kind: 'sitcom', line: 2.6, ink: '#14122a', shadow: 0, eyes: 'cel', toon: { dy: 44, hs: 1.7, bs: 0.7, sat: 2.0, eye: 9, dx: 18, eyes: 'sit', nose: 'tiny', blush: true, brow: 1.3, fh: 1.5, fb: 0.84, jaw: 0.9, chin: 0.85, bigMouth: true, figLine: 0.85 } }
 ];
+// ROUND 7 (Troy likes J and L but Pim and the President look terrible): those two redrawn in both styles, the other six kept.
+// Pim: swept floppy hair, one earpiece instead of the band across the forehead, ordinary eyes and a friendly smile. The President: a silver bob, glasses, a calm warm smile.
+CREWLOOK.TOONS7 = [
+  Object.assign({}, CREWLOOK.TOONS6[0], { id: 's1b', name: 'J2  Sitcom, redrawn', note: 'Round 6 J with Pim and the President redrawn: Pim with swept hair, an earpiece and a friendly smile; the President with a silver bob and a calm warm smile. The other six are unchanged.', cast7: true }),
+  Object.assign({}, CREWLOOK.TOONS6[2], { id: 's3b', name: 'L2  Space comedy, redrawn', note: 'Round 6 L with Pim and the President redrawn the same way. The other six are unchanged.', cast7: true })
+];
+CREWLOOK.CAST7 = {
+  pim: { hair: { style: 'wave', color: '#1b1714' }, headset: false, earpiece: true, ex: { mouth: 'smile', keep: true, brow: 'up', eye: 'normal', ns: 0.9, es: 1.1, jw: 0.95, ms: 1.15, eyS: 1.0, look: 0.5 } },
+  president: { hair: { style: 'bob', color: '#aeb2b6' }, ex: { mouth: 'warm', keep: true, brow: 'soft', eye: 'normal', ns: 1.0, es: 1, jw: 0.96, ms: 1.0, eyS: 0.95 } }
+};
+// ROUND 7 (Troy: J and L are too goofy for an action game): SERIOUS takes of G2's colour blocking. Natural proportions, ordinary eyes, strong faces, tense expressions; light to graphic novel.
+CREWLOOK.TOONS8 = [
+  { id: 'm1', name: 'M  Clean blocks', note: 'G2 grown up: natural proportions, a thin clean line, flat colour blocks with one violet shadow shape, ordinary eyes, level brows. The lightest; a modern action cartoon.', kind: 'hatch', hx: { blocks: true, tint: '#3a2a7a', tintK: 0.2, hi: 0.2 }, line: 2.8, ink: '#16102a', shadow: 0.2, eyes: 'cel', cast8: true, toon: { dy: 30, hs: 1.4, bs: 0.96, sat: 1.45, eye: 7.6, dx: 19, eyes: 'big', nose: 'tiny', blush: false, brow: 1.5, fh: 1.05, fb: 0.95, jaw: 1.0, chin: 1.0, figLine: 0.7 } },
+  { id: 'm2', name: 'N  Ink and blocks', note: 'The same blocks with a heavier line, a darker shadow shape and a sharp nose and jaw: a thriller cartoon. Strong faces, tense mouths, brows pulled down.', kind: 'hatch', hx: { blocks: true, tint: '#241a5a', tintK: 0.28, hi: 0.16 }, line: 4.4, ink: '#0c0a1c', shadow: 0.2, eyes: 'cel', cast8: true, toon: { dy: 30, hs: 1.4, bs: 0.96, sat: 1.3, eye: 7.4, dx: 19, eyes: 'big', nose: 'comic', blush: false, brow: 2.0, fh: 1.05, fb: 0.95, jaw: 1.04, chin: 1.12, figLine: 0.6 } },
+  { id: 'm3', name: 'O  Graphic novel', note: 'Heavy ink, muted colour, hard black shadow blocks with ink hatching over them, square jaws: a dark graphic novel. The most serious.', kind: 'hatch', hx: { gap: 0.12, solid: true, lw: 0.28, hi: 0.1 }, line: 6.2, ink: '#07070f', shadow: 0.3, eyes: 'cel', cast8: true, toon: { dy: 30, hs: 1.38, bs: 0.96, sat: 1.1, eye: 7.2, dx: 19, eyes: 'big', nose: 'comic', blush: false, brow: 2.3, fh: 1.05, fb: 0.95, jaw: 1.08, chin: 1.3, figLine: 0.5 } }
+];
+CREWLOOK.EX8 = { // the tense faces
+  hale: { mouth: 'flat', brow: 'stern', eye: 'half', ns: 1.2, es: 1, jw: 1.05, ms: 1 }, noor: { mouth: 'smirk2', brow: 'one', eye: 'narrow', ns: 0.85, es: 1, jw: 0.95, ms: 1 },
+  pim: { mouth: 'flat', brow: 'stern', eye: 'normal', ns: 0.9, es: 1, jw: 0.95, ms: 0.9 }, arjun: { mouth: 'flat', brow: 'stern', eye: 'half', ns: 1.1, es: 1, jw: 1.0, ms: 0.8, glassS: 1.1 },
+  vance: { mouth: 'flat', brow: 'stern', eye: 'narrow', ns: 1.0, es: 1, jw: 1.2, ms: 1 }, sato: { mouth: 'cool', brow: 'level', eye: 'half', ns: 0.8, es: 1, jw: 0.95, ms: 0.9 },
+  blake: { mouth: 'flat', brow: 'stern', eye: 'normal', ns: 1.0, es: 1, jw: 1.1, ms: 1 }, president: { mouth: 'cool', brow: 'level', eye: 'normal', ns: 1.0, es: 1, jw: 0.98, ms: 0.95 }
+};
+CREWLOOK.CAST8 = { pim: { hair: { style: 'wave', color: '#1b1714' }, headset: false, earpiece: true }, president: { hair: { style: 'bob', color: '#aeb2b6' } } };
+CREWLOOK.who = (st, p) => (st && st.cast8) ? Object.assign({}, p, CREWLOOK.CAST8[p.id] || {}, { ex: CREWLOOK.EX8[p.id] }) :  (st && st.cast7 && CREWLOOK.CAST7[p.id]) ? Object.assign({}, p, CREWLOOK.CAST7[p.id]) : p;
 CREWLOOK.EX = { // each person's face: mouth, brows, eyes
   hale: { look: 0.7, mouth: 'smirk', brow: 'stern', eye: 'half', ns: 1.35, es: 1.2, jw: 1.1, ms: 1.1 }, noor: { look: -0.6, mouth: 'smirk2', brow: 'one', eye: 'normal', ns: 0.8, es: 1, jw: 0.95, ms: 1.35, eyS: 1.15 }, pim: { mouth: 'grin', brow: 'up', eye: 'wide', ns: 0.9, es: 1.6, jw: 0.95, ms: 1.3, eyS: 1.3 }, arjun: { look: 0.8, mouth: 'flat', brow: 'one', eye: 'half', ns: 1.15, es: 1.1, jw: 1.0, ms: 0.7, glassS: 1.25 },
   vance: { mouth: 'flat', brow: 'stern', eye: 'narrow', ns: 1.0, es: 1, jw: 1.3, ms: 1.0, eyS: 0.85 }, sato: { look: -0.7, mouth: 'cool', brow: 'level', eye: 'half', ns: 0.7, es: 0.9, jw: 0.95, ms: 0.9 }, blake: { look: 0.35, mouth: 'grin2', brow: 'up', eye: 'normal', ns: 1.0, es: 1.2, jw: 1.1, ms: 1.35 }, president: { mouth: 'warm', brow: 'soft', eye: 'normal', ns: 1.0, es: 1, jw: 1.0, ms: 1.3 }
 };
 CREWLOOK.toonFace = (ctx, st, p) => {
-  const T = st.toon, ex = CREWLOOK.EX[p.id] || {}, ink = st.ink, y = 108, ew = T.eye * (ex.eyS || 1), dx = T.dx, lw = st.line || 3;
+  const T = st.toon, ex = (p.ex || CREWLOOK.EX[p.id] || {}), ink = st.ink, y = 108, ew = T.eye * (ex.eyS || 1), dx = T.dx, lw = st.line || 3;
   if (T.blush) [-1, 1].forEach(sd => { ctx.fillStyle = CREWLOOK.mix(p.skin, '#e8504f', 0.5); ctx.beginPath(); ctx.ellipse(110 + sd * 31, 128, 10, 6.5, 0, 0, 7); ctx.fill(); });
   // the eyes
   [-1, 1].forEach(sd => {
@@ -163,7 +187,7 @@ CREWLOOK.toonFace = (ctx, st, p) => {
   ctx.restore();
 };
 CREWLOOK.toonMouth = (ctx, st, p) => {
-  const ex = CREWLOOK.EX[p.id] || {}, ink = st.ink, lw = st.line || 3.2; let m = ex.mouth || 'smile'; if (st.toon.bigMouth && (m === 'smile' || m === 'warm' || m === 'cool')) m = m === 'cool' ? 'grin2' : 'grin'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = ink; ctx.lineWidth = lw * 0.8;
+  const ex = (p.ex || CREWLOOK.EX[p.id] || {}), ink = st.ink, lw = st.line || 3.2; let m = ex.mouth || 'smile'; if (st.toon.bigMouth && !ex.keep && (m === 'smile' || m === 'warm' || m === 'cool')) m = m === 'cool' ? 'grin2' : 'grin'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = ink; ctx.lineWidth = lw * 0.8;
   const mouthY = st.toon.nose === 'ball' ? 148 : 146;
   ctx.save(); ctx.translate(110, mouthY); ctx.scale(ex.ms || 1, ex.ms || 1); ctx.translate(-110, -mouthY);
   if (m === 'grin' || m === 'grin2') { const w = m === 'grin' ? 21 : 17, d = m === 'grin' ? 17 : 12; ctx.beginPath(); ctx.moveTo(110 - w, mouthY - 2); ctx.quadraticCurveTo(110, mouthY + 4, 110 + w, mouthY - 2); ctx.quadraticCurveTo(110 + w - 3, mouthY + d, 110, mouthY + d); ctx.quadraticCurveTo(110 - w + 3, mouthY + d, 110 - w, mouthY - 2); ctx.closePath(); ctx.fillStyle = '#5a1e24'; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = '#fbf8f0'; ctx.fillRect(110 - w, mouthY - 2, w * 2, 6); ctx.fillStyle = '#d9606a'; ctx.beginPath(); ctx.ellipse(110, mouthY + d, 11, 6, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.moveTo(110 - w, mouthY - 2); ctx.quadraticCurveTo(110, mouthY + 4, 110 + w, mouthY - 2); ctx.quadraticCurveTo(110 + w - 3, mouthY + d, 110, mouthY + d); ctx.quadraticCurveTo(110 - w + 3, mouthY + d, 110 - w, mouthY - 2); ctx.closePath(); ctx.stroke(); ctx.restore(); return; }
@@ -238,8 +262,9 @@ CREWLOOK.eyes = (ctx, st, p, y, dx, ew) => {
   });
 };
 CREWLOOK.portrait = (ctx, st, p, x, y, S) => {
+  p = CREWLOOK.who(st, p);
   if (st.toon) p = CREWLOOK.toonP(st, p);
-  S = S || 1; const EXP = st.toon ? CREWLOOK.EX[p.id] || {} : {}, U = p.uni, rx = 40, jaw = p.jaw * (EXP.jw || 1) * (st.toon && st.toon.jaw || 1), W = 88 * p.build, skin = p.skin, shd = CREWLOOK.shade(skin, -st.shadow * 1.1), lit = CREWLOOK.shade(skin, 0.12);
+  S = S || 1; const EXP = st.toon ? (p.ex || CREWLOOK.EX[p.id] || {}) : {}, U = p.uni, rx = 40, jaw = p.jaw * (EXP.jw || 1) * (st.toon && st.toon.jaw || 1), W = 88 * p.build, skin = p.skin, shd = CREWLOOK.shade(skin, -st.shadow * 1.1), lit = CREWLOOK.shade(skin, 0.12);
   ctx.save(); ctx.translate(x, y); ctx.scale(S, S);
   if (st.toon) { ctx.save(); ctx.translate(110, 270); ctx.scale(st.toon.bs, st.toon.bs); ctx.translate(-110, -270); }
   ctx.save(); if (st.toon) { ctx.translate(110, 170 + st.toon.dy); ctx.scale(st.toon.hs, st.toon.hs); ctx.translate(-110, -170); }
@@ -307,6 +332,7 @@ CREWLOOK.topPath = {
   cap: (r, s) => c => c.ellipse(-0.006, 0, r * (s || 1), r * (s || 1) * 0.98, 0, 0, 7)
 };
 CREWLOOK.figure = (ctx, st, p, x, y, S, face, ppu) => {
+  p = CREWLOOK.who(st, p);
   if (st.toon && st.hx) st = Object.assign({}, st, { hx: Object.assign({}, st.hx, { gap: (st.hx.gap || 0.16) * 2.6 }), line: st.line * (st.toon.figLine || 0.6) }); // (a small figure: a thinner line and wider hatching, or it fills in black) // ppu: how many px a unit is when the caller has already scaled the context (the room does): the line and the off-register print then grow with the figure
   if (st.toon) p = CREWLOOK.toonP(st, p);
   const U = p.uni, k = p.size, b = p.build * (st.toon ? st.toon.fb : 1), skin = p.skin, u = (ppu || S) * k, hc = p.hair.color, sh = CREWLOOK.shade(skin, -st.shadow * 1.1);
@@ -366,5 +392,5 @@ CREWLOOK.BYID = {}; CREWLOOK.CAST.forEach(p => { CREWLOOK.BYID[p.id] = p; });
 function crewLookStyle() { // the style the room draws its crew in: ?crew=d (the default, Saturday morning), ?crew=f (retro cartoon), or null for ?crew=0 (the room's first figures, drawn by src/titlecruiser.js)
   let q = ''; try { q = (typeof location !== 'undefined' && location.search) || ''; } catch (e) { q = ''; }
   const m = /[?&]crew=([a-z0-9]+)/i.exec(q), k = m ? m[1].toLowerCase() : 'd';
-  return k === '0' ? null : k === 'f' ? CREWLOOK.TOONS[2] : CREWLOOK.TOONS[0];
+  return k === '0' ? null : k === 'm' ? CREWLOOK.TOONS8[0] : k === 'n' ? CREWLOOK.TOONS8[1] : k === 'o' ? CREWLOOK.TOONS8[2] : k === 'j' ? CREWLOOK.TOONS7[0] : k === 'l' ? CREWLOOK.TOONS7[1] : k === 'f' ? CREWLOOK.TOONS[2] : CREWLOOK.TOONS[0];
 }
