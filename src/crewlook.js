@@ -40,11 +40,15 @@ CREWLOOK.fill = (ctx, st, path, col, cx, cy, r, o) => {
   const rg = CREWLOOK.rgb(col), dim = rg[0] + rg[1] + rg[2] < 180, dark = CREWLOOK.shade(col, -st.shadow), lite = dim ? CREWLOOK.mix(col, '#8fa4c4', st.kind === 'paint' ? 0.2 : 0.08) : CREWLOOK.shade(col, st.kind === 'paint' ? 0.2 : 0.08); // (a very dark colour is lit with a cool light: a warm one makes black hair tan)
   ctx.beginPath(); path(ctx);
   if (st.kind === 'offset') { ctx.save(); ctx.translate(st.off[0] / (o.u || 1), st.off[1] / (o.u || 1)); ctx.beginPath(); path(ctx); ctx.fillStyle = col; ctx.fill(); ctx.restore(); if (!o.noLine) { ctx.beginPath(); path(ctx); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = (o.lw || st.line) / (o.u || 1); ctx.strokeStyle = st.ink; ctx.stroke(); } return; } // (the colour printed a little off the line, as old cartoons were)
-  if (st.kind === 'hatch') { // comic: a flat colour and the shadow side drawn in ink hatching (lines, no dots)
+  if (st.kind === 'hatch') { // comic: a flat colour and the shadow side in ink (st.hx: gap, cross, solid, tint, blocks, hi, lw)
+    const H = st.hx || {};
     ctx.fillStyle = col; ctx.fill();
     ctx.save(); ctx.beginPath(); path(ctx); ctx.clip(); ctx.beginPath(); ctx.rect(cx - r * 3, cy - r * 3, r * 6, r * 6); ctx.arc(cx - r * 0.2, cy - r * 0.26, r * 1.04, 0, 7, true); ctx.clip('evenodd');
-    ctx.fillStyle = CREWLOOK.shade(col, -0.16); ctx.fillRect(cx - r * 3, cy - r * 3, r * 6, r * 6);
-    ctx.strokeStyle = CREWLOOK.mix(st.ink, col, 0.35); ctx.lineWidth = st.line * 0.32 / (o.u || 1); ctx.lineCap = 'butt'; ctx.beginPath(); const gap = Math.max(r * 0.16, 0.0001); for (let k = -r * 3; k < r * 3; k += gap) { ctx.moveTo(cx + k - r * 3, cy + r * 3); ctx.lineTo(cx + k + r * 3, cy - r * 3); } ctx.stroke(); ctx.restore();
+    const sc = H.tint ? CREWLOOK.mix(CREWLOOK.shade(col, -0.2), H.tint, H.tintK || 0.38) : CREWLOOK.shade(col, H.solid ? -0.34 : -0.16);
+    ctx.fillStyle = sc; ctx.fillRect(cx - r * 3, cy - r * 3, r * 6, r * 6);
+    if (!H.blocks) { ctx.strokeStyle = CREWLOOK.mix(st.ink, sc, H.solid ? 0.1 : 0.35); ctx.lineWidth = st.line * (H.lw || 0.32) / (o.u || 1); ctx.lineCap = 'butt'; const gap = Math.max(r * (H.gap || 0.16), 0.0001); [1, H.cross ? -1 : 0].forEach(dir => { if (!dir) return; ctx.beginPath(); for (let k = -r * 3; k < r * 3; k += gap) { ctx.moveTo(cx + k - dir * r * 3, cy + r * 3); ctx.lineTo(cx + k + dir * r * 3, cy - r * 3); } ctx.stroke(); }); }
+    ctx.restore();
+    if (H.hi) { ctx.save(); ctx.beginPath(); path(ctx); ctx.clip(); ctx.fillStyle = CREWLOOK.shade(col, H.hi); ctx.beginPath(); ctx.ellipse(cx - r * 0.5, cy - r * 0.55, r * 0.42, r * 0.3, -0.6, 0, 7); ctx.fill(); ctx.restore(); }
   } else if (st.kind === 'clay') { // claymation: a soft lump with a broad shine and a darker rim, no ink
     const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.45, r * 0.05, cx, cy, r * 1.35); g.addColorStop(0, CREWLOOK.shade(col, 0.3)); g.addColorStop(0.35, CREWLOOK.shade(col, 0.06)); g.addColorStop(0.8, col); g.addColorStop(1, CREWLOOK.shade(col, -0.3)); ctx.fillStyle = g; ctx.fill();
     ctx.save(); ctx.beginPath(); path(ctx); ctx.clip(); ctx.lineWidth = r * 0.12; ctx.strokeStyle = 'rgba(40,20,10,0.16)'; ctx.beginPath(); path(ctx); ctx.stroke(); ctx.restore();
@@ -82,6 +86,12 @@ CREWLOOK.TOONS4 = [
   { id: 'toon4', name: 'G  Comic book', note: 'Heavy black ink, saturated flat colour, the shadow side drawn in ink hatching (lines, no dots), sharp angled brows: a superhero comic. The most dramatic; heroes and villains at a glance.', kind: 'hatch', line: 5, ink: '#0d0d14', shadow: 0.2, eyes: 'cel', toon: { dy: 30, hs: 1.34, bs: 0.86, sat: 1.55, eye: 9.5, dx: 20, eyes: 'big', nose: 'comic', blush: false, brow: 1.7, fh: 1.3, fb: 0.9 } },
   { id: 'toon5', name: 'H  Clay', note: 'Soft, fat lumps of modelling clay with a broad shine, no ink at all, wide puffy-lidded eyes and big blobby noses and mouths: a stop-motion film. The warmest and the funniest.', kind: 'clay', line: 0, ink: '#4a2418', shadow: 0.3, eyes: 'cel', toon: { dy: 36, hs: 1.5, bs: 0.78, sat: 1.3, eye: 10, dx: 21, eyes: 'clay', nose: 'clay', blush: true, brow: 1.4, fh: 1.4, fb: 0.86 } },
   { id: 'toon6', name: 'I  Storybook', note: 'A thin warm pencil line, watercolour washes on cream paper, small kind eyes and rosy cheeks: a picture book. The gentlest; the room feels like a story.', kind: 'story', line: 1.9, ink: '#5b3b2a', shadow: 0.2, eyes: 'cel', toon: { dy: 30, hs: 1.3, bs: 0.88, sat: 1.1, eye: 6, dx: 19, eyes: 'story', nose: 'tiny', blush: true, brow: 0.95, fh: 1.3, fb: 0.9 } }
+];
+// ROUND 5 (Troy likes G): three variations of the comic book look: line weight, colour blocking, face shapes, shading
+CREWLOOK.TOONS5 = [
+  { id: 'g1', name: 'G1  Noir ink', note: 'The heaviest line, shadows as solid dark blocks with hatching over them, boxy jaws and thick brows, muted colour: a gritty graphic novel. The most serious.', kind: 'hatch', hx: { gap: 0.12, solid: true, lw: 0.28 }, line: 7.5, ink: '#08080e', shadow: 0.3, eyes: 'cel', toon: { dy: 30, hs: 1.3, bs: 0.88, sat: 1.15, eye: 9, dx: 20, eyes: 'big', nose: 'comic', blush: false, brow: 2.1, fh: 1.28, fb: 0.9, jaw: 1.1, chin: 1.55, figLine: 0.5 } },
+  { id: 'g2', name: 'G2  Colour blocks', note: 'A thinner line and no hatching: the shadow is a second flat colour tinted toward violet, a light shape on every form, soft round faces, the loudest colour: a modern animated comic.', kind: 'hatch', hx: { blocks: true, tint: '#4a1f8a', tintK: 0.4, hi: 0.22 }, line: 3.6, ink: '#1a0f2a', shadow: 0.2, eyes: 'cel', toon: { dy: 34, hs: 1.4, bs: 0.84, sat: 1.9, eye: 10.5, dx: 21, eyes: 'big', nose: 'tiny', blush: true, brow: 1.2, fh: 1.35, fb: 0.9, jaw: 0.92, chin: 0.8 } },
+  { id: 'g3', name: 'G3  Pop', note: 'Medium line, bold slanted hatching, the shadows shifted to blue-violet, a light patch on every form, pointed chins and sharp angled eyes: a dynamic pop comic. The most energy.', kind: 'hatch', hx: { gap: 0.13, tint: '#2a1f6a', tintK: 0.34, lw: 0.3, hi: 0.18 }, line: 5, ink: '#0b0a1c', shadow: 0.2, eyes: 'cel', toon: { dy: 30, hs: 1.36, bs: 0.86, sat: 1.65, eye: 9.5, dx: 20, eyes: 'big', nose: 'comic', blush: false, brow: 1.8, fh: 1.3, fb: 0.9, jaw: 0.96, chin: 0.5 } }
 ];
 CREWLOOK.EX = { // each person's face: mouth, brows, eyes
   hale: { mouth: 'smirk', brow: 'stern', eye: 'half', ns: 1.35, es: 1.2, jw: 1.1, ms: 1.1 }, noor: { mouth: 'smirk2', brow: 'one', eye: 'normal', ns: 0.8, es: 1, jw: 0.95, ms: 1.35, eyS: 1.15 }, pim: { mouth: 'grin', brow: 'up', eye: 'wide', ns: 0.9, es: 1.6, jw: 0.95, ms: 1.3, eyS: 1.3 }, arjun: { mouth: 'flat', brow: 'one', eye: 'half', ns: 1.15, es: 1.1, jw: 1.0, ms: 0.7, glassS: 1.25 },
@@ -156,11 +166,12 @@ CREWLOOK.toonMouth = (ctx, st, p) => {
 };
 // ================= THE PORTRAIT: logical 220 by 270, the face at the middle, light from the upper left =================
 CREWLOOK.W = 220; CREWLOOK.H = 270;
-CREWLOOK.headPath = (rx, jaw) => c => {
+CREWLOOK.headPath = (rx, jaw, chin) => c => {
+  const cw = 13 * jaw * (chin || 1);
   c.moveTo(110, 58);
   c.bezierCurveTo(110 + rx * 1.0, 58, 110 + rx * 1.04, 98, 110 + rx * 0.84 * jaw, 128);
-  c.bezierCurveTo(110 + rx * 0.62 * jaw, 152, 110 + 13 * jaw, 162, 110, 162);
-  c.bezierCurveTo(110 - 13 * jaw, 162, 110 - rx * 0.62 * jaw, 152, 110 - rx * 0.84 * jaw, 128);
+  c.bezierCurveTo(110 + rx * 0.62 * jaw, 152, 110 + cw, 162, 110, 162);
+  c.bezierCurveTo(110 - cw, 162, 110 - rx * 0.62 * jaw, 152, 110 - rx * 0.84 * jaw, 128);
   c.bezierCurveTo(110 - rx * 1.04, 98, 110 - rx * 1.0, 58, 110, 58);
 };
 // the hair that sits on the head (drawn over it); and the part behind it (drawn first). rx: the head's half width
@@ -215,7 +226,7 @@ CREWLOOK.eyes = (ctx, st, p, y, dx, ew) => {
 };
 CREWLOOK.portrait = (ctx, st, p, x, y, S) => {
   if (st.toon) p = CREWLOOK.toonP(st, p);
-  S = S || 1; const EXP = st.toon ? CREWLOOK.EX[p.id] || {} : {}, U = p.uni, rx = 40, jaw = p.jaw * (EXP.jw || 1), W = 88 * p.build, skin = p.skin, shd = CREWLOOK.shade(skin, -st.shadow * 1.1), lit = CREWLOOK.shade(skin, 0.12);
+  S = S || 1; const EXP = st.toon ? CREWLOOK.EX[p.id] || {} : {}, U = p.uni, rx = 40, jaw = p.jaw * (EXP.jw || 1) * (st.toon && st.toon.jaw || 1), W = 88 * p.build, skin = p.skin, shd = CREWLOOK.shade(skin, -st.shadow * 1.1), lit = CREWLOOK.shade(skin, 0.12);
   ctx.save(); ctx.translate(x, y); ctx.scale(S, S);
   if (st.toon) { ctx.save(); ctx.translate(110, 270); ctx.scale(st.toon.bs, st.toon.bs); ctx.translate(-110, -270); }
   ctx.save(); if (st.toon) { ctx.translate(110, 170 + st.toon.dy); ctx.scale(st.toon.hs, st.toon.hs); ctx.translate(-110, -170); }
@@ -241,9 +252,9 @@ CREWLOOK.portrait = (ctx, st, p, x, y, S) => {
   if (st.toon) ctx.restore();                                                                           // (the body's group)
   ctx.save(); if (st.toon) { ctx.translate(110, 170 + st.toon.dy); ctx.scale(st.toon.hs, st.toon.hs); ctx.translate(-110, -170); }
   [-1, 1].forEach(sd => CREWLOOK.fill(ctx, st, CREWLOOK.ell(110 + sd * (rx * 1.0 + 1), 108, 7 * (EXP.es || 1), 12 * (EXP.es || 1)), skin, 110 + sd * rx, 108, 12));
-  CREWLOOK.fill(ctx, st, CREWLOOK.headPath(rx, jaw), skin, 110, 104, 56);
+  CREWLOOK.fill(ctx, st, CREWLOOK.headPath(rx, jaw, st.toon && st.toon.chin), skin, 110, 104, 56);
   // the cheeks' light and the shadow under the hair
-  if (st.kind === 'paint') { ctx.save(); ctx.beginPath(); CREWLOOK.headPath(rx, jaw)(ctx); ctx.clip(); [-1, 1].forEach(sd => { const g = ctx.createRadialGradient(110 + sd * 22, 126, 2, 110 + sd * 22, 126, 22); g.addColorStop(0, 'rgba(220,110,90,0.22)'); g.addColorStop(1, 'rgba(220,110,90,0)'); ctx.fillStyle = g; ctx.fillRect(60, 100, 100, 50); }); const hg = ctx.createLinearGradient(0, 70, 0, 100); hg.addColorStop(0, 'rgba(10,8,12,0.35)'); hg.addColorStop(1, 'rgba(10,8,12,0)'); ctx.fillStyle = hg; ctx.fillRect(60, 60, 100, 44); ctx.restore(); }
+  if (st.kind === 'paint') { ctx.save(); ctx.beginPath(); CREWLOOK.headPath(rx, jaw, st.toon && st.toon.chin)(ctx); ctx.clip(); [-1, 1].forEach(sd => { const g = ctx.createRadialGradient(110 + sd * 22, 126, 2, 110 + sd * 22, 126, 22); g.addColorStop(0, 'rgba(220,110,90,0.22)'); g.addColorStop(1, 'rgba(220,110,90,0)'); ctx.fillStyle = g; ctx.fillRect(60, 100, 100, 50); }); const hg = ctx.createLinearGradient(0, 70, 0, 100); hg.addColorStop(0, 'rgba(10,8,12,0.35)'); hg.addColorStop(1, 'rgba(10,8,12,0)'); ctx.fillStyle = hg; ctx.fillRect(60, 60, 100, 44); ctx.restore(); }
   if (st.toon) CREWLOOK.toonFace(ctx, st, p); else {
   // the brows, the eyes, the nose, the mouth
   const bw = 15 * p.brow, by = 94 - (p.lines > 1 ? 1 : 0), hc = p.hair.color === '#cfd3d6' || p.hair.color === '#9ea4a8' || p.hair.color === '#8a8683' ? CREWLOOK.shade(p.hair.color, -0.45) : CREWLOOK.shade(p.hair.color, -0.05);
@@ -258,7 +269,7 @@ CREWLOOK.portrait = (ctx, st, p, x, y, S) => {
   if (p.beard !== 'none') {
     const bc = p.beardColor || p.hair.color;
     if (p.beard === 'stubble' && st.toon) { CREWLOOK.fill(ctx, st, c => { c.moveTo(110 - rx * 0.84 * jaw, 118); c.bezierCurveTo(110 - rx * 0.84 * jaw, 152, 110 - 20, 164, 110, 164); c.bezierCurveTo(110 + 20, 164, 110 + rx * 0.84 * jaw, 152, 110 + rx * 0.84 * jaw, 118); c.quadraticCurveTo(110 + 30, 134, 110 + 16, 138); c.quadraticCurveTo(110, 132, 110 - 16, 138); c.quadraticCurveTo(110 - 30, 134, 110 - rx * 0.84 * jaw, 118); }, CREWLOOK.mix(p.beardColor || p.hair.color, skin, 0.42), 110, 146, 36, { flat: true, noLine: true }); } // (a flat jaw shadow, no dots: Troy, 10 Dec)
-    else if (p.beard === 'stubble') { ctx.save(); ctx.beginPath(); CREWLOOK.headPath(rx, jaw)(ctx); ctx.clip(); const g = ctx.createLinearGradient(0, 110, 0, 164); g.addColorStop(0, CREWLOOK.hex(CREWLOOK.rgb(bc)) + '00'); g.addColorStop(0.4, CREWLOOK.mix(bc, skin, 0.35) + (st.kind === 'paint' ? '99' : 'aa')); g.addColorStop(1, CREWLOOK.mix(bc, skin, 0.1) + 'cc'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(60, 118); ctx.quadraticCurveTo(110, 150, 160, 118); ctx.lineTo(160, 176); ctx.lineTo(60, 176); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    else if (p.beard === 'stubble') { ctx.save(); ctx.beginPath(); CREWLOOK.headPath(rx, jaw, st.toon && st.toon.chin)(ctx); ctx.clip(); const g = ctx.createLinearGradient(0, 110, 0, 164); g.addColorStop(0, CREWLOOK.hex(CREWLOOK.rgb(bc)) + '00'); g.addColorStop(0.4, CREWLOOK.mix(bc, skin, 0.35) + (st.kind === 'paint' ? '99' : 'aa')); g.addColorStop(1, CREWLOOK.mix(bc, skin, 0.1) + 'cc'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(60, 118); ctx.quadraticCurveTo(110, 150, 160, 118); ctx.lineTo(160, 176); ctx.lineTo(60, 176); ctx.closePath(); ctx.fill(); ctx.restore(); }
     else { CREWLOOK.fill(ctx, st, c => { c.moveTo(110 - rx * 0.86 * jaw, 112); c.bezierCurveTo(110 - rx * 0.9 * jaw, 150, 110 - 20, 172, 110, 172); c.bezierCurveTo(110 + 20, 172, 110 + rx * 0.9 * jaw, 150, 110 + rx * 0.86 * jaw, 112); c.quadraticCurveTo(110 + 26, 126, 110 + 14, 134); c.quadraticCurveTo(110, 130, 110 - 14, 134); c.quadraticCurveTo(110 - 26, 126, 110 - rx * 0.86 * jaw, 112); }, bc, 110, 146, 36); }
   }
   if (st.toon) CREWLOOK.toonMouth(ctx, st, p); else {
@@ -282,7 +293,8 @@ CREWLOOK.portrait = (ctx, st, p, x, y, S) => {
 CREWLOOK.topPath = {
   cap: (r, s) => c => c.ellipse(-0.006, 0, r * (s || 1), r * (s || 1) * 0.98, 0, 0, 7)
 };
-CREWLOOK.figure = (ctx, st, p, x, y, S, face, ppu) => { // ppu: how many px a unit is when the caller has already scaled the context (the room does): the line and the off-register print then grow with the figure
+CREWLOOK.figure = (ctx, st, p, x, y, S, face, ppu) => {
+  if (st.toon && st.hx) st = Object.assign({}, st, { hx: Object.assign({}, st.hx, { gap: (st.hx.gap || 0.16) * 2.6 }), line: st.line * (st.toon.figLine || 0.6) }); // (a small figure: a thinner line and wider hatching, or it fills in black) // ppu: how many px a unit is when the caller has already scaled the context (the room does): the line and the off-register print then grow with the figure
   if (st.toon) p = CREWLOOK.toonP(st, p);
   const U = p.uni, k = p.size, b = p.build * (st.toon ? st.toon.fb : 1), skin = p.skin, u = (ppu || S) * k, hc = p.hair.color, sh = CREWLOOK.shade(skin, -st.shadow * 1.1);
   ctx.save(); ctx.translate(x, y); ctx.rotate(face == null ? Math.PI / 2 : face); ctx.scale(S * k, S * k);

@@ -32,8 +32,8 @@
 (function () {
   const out = document.getElementById('out'), DPR = 2;
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w * DPR; c.height = h * DPR; const x = c.getContext('2d'); x.scale(DPR, DPR); return [c, x]; };
-  const R4 = /[?&]r=4/.test(location.search), R2 = /[?&]r=[234]/.test(location.search), R3 = /[?&]r=3/.test(location.search), STY = R4 ? CREWLOOK.TOONS4 : R2 ? CREWLOOK.TOONS : CREWLOOK.STYLES;
-  document.querySelector('h1').textContent = R4 ? 'CREW LOOKS: ROUND 4, THREE MORE CARTOON DIRECTIONS' : R2 ? (R3 ? 'CREW LOOKS: ROUND 3, MORE CARTOONY' : 'CREW LOOKS: ROUND 2, CARTOONY') : 'CREW LOOKS: THREE DRAWN STYLES';
+  const R5 = /[?&]r=5/.test(location.search), R4 = /[?&]r=4/.test(location.search), R2 = /[?&]r=[2345]/.test(location.search), R3 = /[?&]r=3/.test(location.search), STY = R5 ? CREWLOOK.TOONS5 : R4 ? CREWLOOK.TOONS4 : R2 ? CREWLOOK.TOONS : CREWLOOK.STYLES;
+  document.querySelector('h1').textContent = R5 ? 'CREW LOOKS: ROUND 5, THREE VARIATIONS OF G, THE COMIC BOOK' : R4 ? 'CREW LOOKS: ROUND 4, THREE MORE CARTOON DIRECTIONS' : R2 ? (R3 ? 'CREW LOOKS: ROUND 3, MORE CARTOONY' : 'CREW LOOKS: ROUND 2, CARTOONY') : 'CREW LOOKS: THREE DRAWN STYLES';
   STY.forEach(st => {
     const sec = document.createElement('section');
     sec.innerHTML = '<h2><b>' + st.name.split('  ')[0] + '</b>' + st.name.split('  ')[1] + '</h2><p class="note">' + st.note + '</p>';
@@ -43,7 +43,7 @@
       const [c, x] = mk(CREWLOOK.W, CREWLOOK.H);
       const bg = x.createLinearGradient(0, 0, 0, CREWLOOK.H); bg.addColorStop(0, st.kind === 'paint' ? '#2a3a52' : '#26364d'); bg.addColorStop(1, st.kind === 'paint' ? '#101a2a' : '#162236');
       x.fillStyle = bg; x.fillRect(0, 0, CREWLOOK.W, CREWLOOK.H);
-      if (st.kind === 'offset') { x.fillStyle = '#e9dcc0'; x.fillRect(0, 0, CREWLOOK.W, CREWLOOK.H); } else if (st.toon) { x.fillStyle = { toon2: '#f2b632', toon4: '#ffd23f', toon5: '#8fcfbd', toon6: '#f4e8cf' }[st.id] || '#2f8fe0'; x.fillRect(0, 0, CREWLOOK.W, CREWLOOK.H); }
+      if (st.kind === 'offset') { x.fillStyle = '#e9dcc0'; x.fillRect(0, 0, CREWLOOK.W, CREWLOOK.H); } else if (st.toon) { x.fillStyle = { toon2: '#f2b632', toon4: '#ffd23f', toon5: '#8fcfbd', toon6: '#f4e8cf', g1: '#b8b2a4', g2: '#ff7a59', g3: '#35c6d9' }[st.id] || '#2f8fe0'; x.fillRect(0, 0, CREWLOOK.W, CREWLOOK.H); }
       if (st.kind === 'paint') { const g = x.createRadialGradient(90, 90, 10, 110, 130, 190); g.addColorStop(0, 'rgba(255,230,190,0.22)'); g.addColorStop(1, 'rgba(255,230,190,0)'); x.fillStyle = g; x.fillRect(0, 0, CREWLOOK.W, CREWLOOK.H); }
       CREWLOOK.portrait(x, st, p, 0, 0, 1);
       card.appendChild(c);
