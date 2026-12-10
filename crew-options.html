@@ -27,37 +27,37 @@
 <h1>CREW LOOKS: THREE DRAWN STYLES</h1>
 <p class="lead">(Round 1 is this page; <b>?r=2</b> is round 2, the cartoony ones.) The same eight people in three styles. Each is a portrait (for the briefing and the radio) and the figure that sits round the briefing table seen from above (the room). No animation, none of it is in the game yet: pick a style (A, B or C) and I redraw the room crew in it. The cast is the story's (Hale, Noor, Pim, Arjun, then Vance, Sato, Blake and the President); the ages, builds and uniforms are proposals.</p>
 <div id="out"></div>
-<script src="tools/crewopts.js"></script>
+<script src="src/crewlook.js"></script>
 <script>
 (function () {
   const out = document.getElementById('out'), DPR = 2;
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w * DPR; c.height = h * DPR; const x = c.getContext('2d'); x.scale(DPR, DPR); return [c, x]; };
-  const R2 = /[?&]r=[23]/.test(location.search), R3 = /[?&]r=3/.test(location.search), STY = R2 ? CW.TOONS : CW.STYLES;
+  const R2 = /[?&]r=[23]/.test(location.search), R3 = /[?&]r=3/.test(location.search), STY = R2 ? CREWLOOK.TOONS : CREWLOOK.STYLES;
   document.querySelector('h1').textContent = R2 ? (R3 ? 'CREW LOOKS: ROUND 3, MORE CARTOONY' : 'CREW LOOKS: ROUND 2, CARTOONY') : 'CREW LOOKS: THREE DRAWN STYLES';
   STY.forEach(st => {
     const sec = document.createElement('section');
     sec.innerHTML = '<h2><b>' + st.name.split('  ')[0] + '</b>' + st.name.split('  ')[1] + '</h2><p class="note">' + st.note + '</p>';
     const grid = document.createElement('div'); grid.className = 'grid';
-    CW.CAST.forEach(p => {
+    CREWLOOK.CAST.forEach(p => {
       const card = document.createElement('div'); card.className = 'card';
-      const [c, x] = mk(CW.W, CW.H);
-      const bg = x.createLinearGradient(0, 0, 0, CW.H); bg.addColorStop(0, st.kind === 'paint' ? '#2a3a52' : '#26364d'); bg.addColorStop(1, st.kind === 'paint' ? '#101a2a' : '#162236');
-      x.fillStyle = bg; x.fillRect(0, 0, CW.W, CW.H);
-      if (st.kind === 'offset') { x.fillStyle = '#e9dcc0'; x.fillRect(0, 0, CW.W, CW.H); } else if (st.toon) { x.fillStyle = st.id === 'toon2' ? '#f2b632' : '#2f8fe0'; x.fillRect(0, 0, CW.W, CW.H); }
-      if (st.kind === 'paint') { const g = x.createRadialGradient(90, 90, 10, 110, 130, 190); g.addColorStop(0, 'rgba(255,230,190,0.22)'); g.addColorStop(1, 'rgba(255,230,190,0)'); x.fillStyle = g; x.fillRect(0, 0, CW.W, CW.H); }
-      CW.portrait(x, st, p, 0, 0, 1);
+      const [c, x] = mk(CREWLOOK.W, CREWLOOK.H);
+      const bg = x.createLinearGradient(0, 0, 0, CREWLOOK.H); bg.addColorStop(0, st.kind === 'paint' ? '#2a3a52' : '#26364d'); bg.addColorStop(1, st.kind === 'paint' ? '#101a2a' : '#162236');
+      x.fillStyle = bg; x.fillRect(0, 0, CREWLOOK.W, CREWLOOK.H);
+      if (st.kind === 'offset') { x.fillStyle = '#e9dcc0'; x.fillRect(0, 0, CREWLOOK.W, CREWLOOK.H); } else if (st.toon) { x.fillStyle = st.id === 'toon2' ? '#f2b632' : '#2f8fe0'; x.fillRect(0, 0, CREWLOOK.W, CREWLOOK.H); }
+      if (st.kind === 'paint') { const g = x.createRadialGradient(90, 90, 10, 110, 130, 190); g.addColorStop(0, 'rgba(255,230,190,0.22)'); g.addColorStop(1, 'rgba(255,230,190,0)'); x.fillStyle = g; x.fillRect(0, 0, CREWLOOK.W, CREWLOOK.H); }
+      CREWLOOK.portrait(x, st, p, 0, 0, 1);
       card.appendChild(c);
       const who = document.createElement('div'); who.className = 'who'; who.innerHTML = '<b>' + p.name + '</b>, ' + p.age + '<span>' + p.role + '</span>';
       card.appendChild(who);
       const top = document.createElement('div'); top.className = 'top';
-      const [t, tx] = mk(96, 96); CW.figure(tx, st, p, 48, 47, 330, Math.PI / 2); top.appendChild(t);
+      const [t, tx] = mk(96, 96); CREWLOOK.figure(tx, st, p, 48, 47, 330, Math.PI / 2); top.appendChild(t);
       const sm = document.createElement('small'); sm.textContent = 'in the room, from above'; top.appendChild(sm); card.appendChild(top);
       grid.appendChild(card);
     });
     sec.appendChild(grid);
     // the crew round a table, as the room has them
     const row = document.createElement('div'); row.className = 'roomrow';
-    CW.CAST.forEach((p, i) => { const [t, tx] = mk(150, 150); CW.figure(tx, st, p, 75, 78, 470, i % 2 ? -Math.PI / 2 : Math.PI / 2); row.appendChild(t); });
+    CREWLOOK.CAST.forEach((p, i) => { const [t, tx] = mk(150, 150); CREWLOOK.figure(tx, st, p, 75, 78, 470, i % 2 ? -Math.PI / 2 : Math.PI / 2); row.appendChild(t); });
     sec.appendChild(row);
     out.appendChild(sec);
   });
