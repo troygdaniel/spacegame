@@ -395,8 +395,8 @@ if (typeof module !== 'undefined') module.exports = CREWLOOK;
 
 // ---------- the game's choice: the room's crew in style D or F (Troy, 10 Dec 2026: "I like D and F") ----------
 CREWLOOK.BYID = {}; CREWLOOK.CAST.forEach(p => { CREWLOOK.BYID[p.id] = p; });
-function crewLookStyle() { // the style the room draws its crew in: ?crew=d (the default, Saturday morning), ?crew=f (retro cartoon), or null for ?crew=0 (the room's first figures, drawn by src/titlecruiser.js)
+function crewLookStyle() { // the style the room draws its crew in: ?crew=q (the default, teal and amber; d Saturday morning), ?crew=f (retro cartoon), or null for ?crew=0 (the room's first figures, drawn by src/titlecruiser.js)
   let q = ''; try { q = (typeof location !== 'undefined' && location.search) || ''; } catch (e) { q = ''; }
-  const m = /[?&]crew=([a-z0-9]+)/i.exec(q), k = m ? m[1].toLowerCase() : 'd';
-  return k === '0' ? null : k === 'p' ? CREWLOOK.TOONS9[0] : k === 'q' ? CREWLOOK.TOONS9[1] : k === 'r' ? CREWLOOK.TOONS9[2] : k === 'm' ? CREWLOOK.TOONS8[0] : k === 'n' ? CREWLOOK.TOONS8[1] : k === 'o' ? CREWLOOK.TOONS8[2] : k === 'j' ? CREWLOOK.TOONS7[0] : k === 'l' ? CREWLOOK.TOONS7[1] : k === 'f' ? CREWLOOK.TOONS[2] : CREWLOOK.TOONS[0];
+  const m = /[?&]crew=([a-z0-9]+)/i.exec(q), k = m ? m[1].toLowerCase() : 'q';
+  return k === '0' ? null : k === 'p' ? CREWLOOK.TOONS9[0] : k === 'q' ? CREWLOOK.TOONS9[1] : k === 'r' ? CREWLOOK.TOONS9[2] : k === 'm' ? CREWLOOK.TOONS8[0] : k === 'n' ? CREWLOOK.TOONS8[1] : k === 'o' ? CREWLOOK.TOONS8[2] : k === 'j' ? CREWLOOK.TOONS7[0] : k === 'l' ? CREWLOOK.TOONS7[1] : k === 'f' ? CREWLOOK.TOONS[2] : k === 'd' ? CREWLOOK.TOONS[0] : CREWLOOK.TOONS9[1];
 }
