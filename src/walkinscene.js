@@ -11,7 +11,7 @@ class WalkIn extends Phaser.Scene {
   constructor() { super('WalkIn'); }
   init(d) { this.d = d || {}; this.leaving = false; this.w = walkNew(this.d.event, this.d.ctx); this.host = null; }
   create() {
-    const cam = this.cameras.main; cam.setBackgroundColor('#02040a'); cam.fadeIn(280, 0, 0, 0);
+    const cam = this.cameras.main; cam.setBackgroundColor('#02040a'); if (!this.d.cut) cam.fadeIn(280, 0, 0, 0); // cut: the title's picture goes on as it is (no dip to black; card space-game-polish-title-to-room)
     if (typeof fillSync === 'function') fillSync(this); // Fill the window: from the first frame (src/fillwindow.js)
     this.layer = this.add.container(0, 0).setDepth(0);
     this.hint = this.add.text(W - 24, H - 22, uiText('walk.hint'), uiFont(13, '#6b8296', { letterSpacing: 1 })).setOrigin(1, 1).setDepth(1000).setScrollFactor(0);
