@@ -11,6 +11,7 @@ walkRegister({
   enter(w, h) {
     const s = h.scene, O = w.one = { p: 0, over: false, pic: null, bs: null, keys: null, took: false, ptr: null };
     const pic = O.pic = typeof titleApproachBuild === 'function' ? titleApproachBuild(s) : null;
+    if (typeof TITLE_SKY === 'object') { if (!TITLE_SKY.armed) { TITLE_SKY.pos = [0, 0, 0, 0]; TITLE_SKY.at = typeof titleApproachNow === 'function' ? titleApproachNow() : 0; } TITLE_SKY.armed = false; TITLE_SKY.pat = {}; TITLE_SKY.scene = s; TITLE_SKY.on = !!(pic && pic.g && pic.g.__cruiser); } // the title's stars and planet go on under her, drifting by as the camera pushes in (src/titlecruiser.js)
     if (pic && pic.g && h.layer && typeof h.layer.add === 'function') h.layer.add(pic.g);
     if (typeof bscrMount !== 'function' || !s || !s.add) { O.stub = true; return; }
     O.bs = bscrMount(s, { depth: 5, onDone: (pick, how) => { if (pick && w.ctx) { w.ctx.level = pick.level; w.ctx.mission = pick.mission; w.ctx.replay = pick.replay === true; } O.over = true; }, onBack: () => { s.leaving = true; go(s, 'Title'); } });
@@ -33,6 +34,7 @@ walkRegister({
   done(w) { return !!(w.one && (w.one.over || (w.one.stub && w.t >= WALKIN.stubMs))); },
   leave(w, h) {
     const s = h && h.scene, O = w.one || {};
+    if (typeof TITLE_SKY === 'object') { TITLE_SKY.on = false; TITLE_SKY.scene = null; TITLE_SKY.pat = {}; }
     if (s && s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(true);
     if (s && O.took) { if (O.keys) s.onKey = O.keys; else delete s.onKey; O.took = false; }
     if (s && s.input && O.ptr && typeof s.input.off === 'function') { s.input.off('pointerdown', O.ptr); if (O.mv) s.input.off('pointermove', O.mv); if (s.input.setDefaultCursor) s.input.setDefaultCursor('default'); }

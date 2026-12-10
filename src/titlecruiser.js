@@ -278,11 +278,29 @@ function titleCruiserPicture(ctx, pic, c, B) {
   ctx.save(); ctx.setTransform(f, 0, 0, f, B.ox + px - A.pivot[0] * pw * f, B.oy + py - A.pivot[1] * ph * f); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high'; ctx.drawImage(pic, 0, 0); ctx.restore();
 }
 const REARBAY_FRONT_ON = () => typeof REARBAY === 'object' && !!REARBAY.front && REARBAY.front.on === true && TITLECRUISER.hull === 'sloop';   // (src/rearbay.js: the lifts are at the bow)
+// THE SKY ON THE CRUISER'S OWN CANVAS (card space-game-polish-title-to-room): the title's stars and planet are the title scene's own pictures; the push-in is another scene, so it paints the same sky under the hull,
+// from where the title's stars had got to (TITLE_SKY, kept by the title), and lets it go by as the camera dollies in: the near layer faster than the far one, the planet sinking and growing. Only while the push-in has switched it on (TITLE_SKY.on); the title itself never does.
+const TITLE_SKY = { on: false, scene: null, at: 0, pos: [0, 0, 0, 0], rate: [0.006, 0.0015, 0.014, 0.0035], pat: {}, zoom: [0.5, 1.1], planet: { x: 1030, y: 790, s: 1.15, grow: 1.7, sink: 330 } }; // pos: the title's tilePositions (s1 x y, s2 x y) when it left; rate: px per ms of each; zoom: how much more each star layer is drawn up by the end
+const titleSkyImage = (s, key) => { try { const t = s && s.textures && s.textures.exists(key) ? s.textures.get(key) : null; return t && typeof t.getSourceImage === 'function' ? t.getSourceImage() : null; } catch (e) { return null; } };
+function titleCruiserSky(ctx, c, B, now) {
+  const Y = TITLE_SKY, s = Y.scene; if (!Y.on || !s || typeof ctx.createPattern !== 'function') return;
+  const dt = Math.max(0, (now || 0) - Y.at), cx = B.ox + TITLECRUISER.W / 2, cy = B.oy + TITLECRUISER.H / 2;
+  ['stars1', 'stars2'].forEach((key, i) => {
+    const im = titleSkyImage(s, key); if (!im) return;
+    const pat = Y.pat[key] || (Y.pat[key] = ctx.createPattern(im, 'repeat')); if (!pat) return;
+    const sc = 1 + Y.zoom[i] * c.e, tx = Y.pos[i * 2] + dt * Y.rate[i * 2], ty = Y.pos[i * 2 + 1] + dt * Y.rate[i * 2 + 1], ax = cx * (1 - sc) - tx * sc, ay = cy * (1 - sc) - ty * sc;
+    ctx.save(); ctx.setTransform(sc, 0, 0, sc, ax, ay); ctx.fillStyle = pat; ctx.fillRect(-ax / sc, -ay / sc, B.w / sc + 2, B.h / sc + 2); ctx.restore();
+  });
+  const pl = titleSkyImage(s, 'planet'), P = Y.planet;
+  if (pl) { const k = P.s * (1 + P.grow * c.e), x = B.ox + P.x + (TITLECRUISER.W / 2 - P.x) * 0.5 * c.e, y = B.oy + P.y + P.sink * c.e; ctx.save(); ctx.globalAlpha = 1 - 0.85 * Math.max(0, Math.min(1, (c.e - 0.35) / 0.5)); ctx.drawImage(pl, x - pl.width * k / 2, y - pl.height * k / 2, pl.width * k, pl.height * k); ctx.restore(); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
 function titleCruiserDraw(ctx, p, now, box) { // in the frame's own numbers (the 1280 by 720 of the title): the canvas is the whole game size, so the picture goes on past the frame where the window is bigger
   const K = TITLECRUISER, B = box || { w: K.W, h: K.H, ox: 0, oy: 0 };
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, B.w, B.h);
   const c = titleCruiserCam(p, now, B), R = K.room, X = B.ox + c.tx, Y = B.oy + c.ty;
   const pic = TITLECRUISER_PIC;
+  if (TITLE_SKY.on) titleCruiserSky(ctx, c, B, now);                                               // (the push-in's own sky under the hull)
   const bow = REARBAY_FRONT_ON();                                                                  // the fighters leave and land at the BOW now (Troy, 8 Dec: front deck lifts): no bay's light or door astern
   if (!pic) { ctx.setTransform(c.s, 0, 0, c.s, X, Y); if (!bow) titleCruiserStern(ctx, c.s, now); }       // the bay's light and the guide lights astern, under her (the picture has its own bay)
   else ctx.setTransform(1, 0, 0, 1, 0, 0);                       // the bay's light and the guide lights astern, under her
