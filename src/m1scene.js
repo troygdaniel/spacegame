@@ -74,6 +74,7 @@ function m1sceneStart(scene, def) {
   S.pl1 = scene.add.text(W / 2, H - 72, '', uiFont(14, '#ffd166', { fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(152).setAlpha(0);
   S.pl2 = scene.add.text(W / 2, H - 46, '', uiFont(14, '#e8f6ff')).setOrigin(0.5).setScrollFactor(0).setDepth(152).setAlpha(0);
   S.mark = scene.add.graphics ? scene.add.graphics().setScrollFactor(0).setDepth(58) : null;
+  if (typeof avbMake === 'function') avbMake(scene, S); // (the avatar box, src/avatarbox.js and src/avatarboxdraw.js: a portrait beside the words of a speaker who has a face)
   if (typeof voiceStop === 'function') { try { voiceStop('scene'); } catch (e) { /* nothing was speaking */ } }
   return true;
 }
@@ -83,6 +84,7 @@ function m1sceneBegin(scene, S, line, cut, silent) { // a line starts: its words
   S.cur = { line, startT: S.t, h, lead, dur, speechEnd, end: speechEnd + (h ? M1SCENE.tail : 0) }; // speechEnd: the voice's last sound; end: the radio's closing click after it
   const col = M1SCENE.color[line.who] || '#ffffff';
   S.name.setText(String(line.who).toUpperCase()).setColor(col).setAlpha(1); S.txt.setText(line.text).setAlpha(1); S.band.setAlpha(0.6);
+  if (typeof avbShow === 'function') avbShow(scene, S, line, silent); // (the box for a speaker with a face: the words wait to be typed; a line the pause stepped to has them all up)
 }
 function m1sceneNextAt(S, cur) { // when the next line is due: after this one's end and the next one's gap; a break-in is due so that its VOICE starts that much before this one's last sound
   const nx = S.lines[S.i + 1]; if (!nx) return cur.end + 0.4;
@@ -103,6 +105,7 @@ function m1sceneFrame(scene, ms) {
   const dt = Math.max(0, Math.min(100, +ms || 0)) / 1000;
   if (!S.loaded) S.loaded = m1scenePrep(S.def.lines); // (the index may come after the scene starts)
   m1sceneSettle(scene, S);
+  if (typeof avbFrame === 'function') avbFrame(scene, S, dt); // (the portrait follows the band; the words are typed at the voice's rate, all up while held)
   if (S.held) { m1sceneMarks(scene, S); m1sceneLabel(scene, S); return; } // held (Space, or the game's own pause): the clock, the lines and the voices stand still; the camera, the bars and the marks go on
   S.t += dt;
   if (S.cutting && S.t >= S.cutting.at) { try { S.cutting.h.stop(); } catch (e) { /* over */ } S.cutting = null; } // the break-in's voice has started: the one it broke in on stops dead
@@ -170,7 +173,9 @@ function m1sceneMarks(scene, S) {
   const cur = S.cur, line = cur && cur.line; if (!line) return;
   const col = parseInt(String(M1SCENE.color[line.who] || '#ffffff').slice(1), 16), t = S.t, C = scene.camp;
   const sy = S.sy || m1sceneSubY(true), top = S.low === false ? sy + 90 : M1SCENE.bar + 24, foot = S.low === false ? H - 70 : sy - 60; // (the picture's room: under the upper bar, over the words)
-  if (S.name && S.name.width) m1sceneIcon(g, W / 2 - S.name.width / 2 - 20, sy - 36, col, t, 1); // by the name in the strip
+  const ai = typeof avbIconX === 'function' ? avbIconX(S) : null;
+  if (ai) m1sceneIcon(g, ai.x, ai.y, col, t, 1); // (with a portrait the name is at the left: the icon is by it, between the face and the name)
+  else if (S.name && S.name.width) m1sceneIcon(g, W / 2 - S.name.width / 2 - 20, sy - 36, col, t, 1); // by the name in the strip
   const u = typeof m1storyUnit === 'function' ? m1storyUnit(C, line.who) : null; if (!u) return;
   let p = typeof camzoomScreen === 'function' && scene._cz ? camzoomScreen(scene, u.x, u.y) : { x: u.x - scene.cameras.main.scrollX, y: u.y - scene.cameras.main.scrollY };
   const z = scene._cz ? scene.cameras.main.zoom : 1, inside = p.x > 40 && p.x < W - 40 && p.y > top && p.y < foot;
@@ -216,6 +221,7 @@ function m1sceneEnd(scene) {
   const S = scene && scene.m1s; if (!S) return;
   S.over = true;
   [S.cur && S.cur.h, S.cutting && S.cutting.h].forEach(h => { if (h) { try { h.stop(); } catch (e) { /* gone */ } } });
+  if (typeof avbDestroy === 'function') avbDestroy(S);
   [S.band, S.name, S.txt, S.hint, S.mark, S.pband, S.pl1, S.pl2].forEach(o => { if (o && o.destroy) o.destroy(); });
   if (scene.camp && scene.camp.m1scene) scene.camp.m1scene.done = true;
   scene.m1s = null;
@@ -223,6 +229,7 @@ function m1sceneEnd(scene) {
 function m1sceneAbort(scene) { // the scene on stage is taken away without a word to the battle (its def is no longer the battle's)
   const S = scene && scene.m1s; if (!S) return;
   S.over = true; [S.cur && S.cur.h, S.cutting && S.cutting.h].forEach(h => { if (h) { try { h.stop(); } catch (e) { /* gone */ } } });
+  if (typeof avbDestroy === 'function') avbDestroy(S);
   [S.band, S.name, S.txt, S.hint, S.mark, S.pband, S.pl1, S.pl2].forEach(o => { if (o && o.destroy) o.destroy(); }); scene.m1s = null;
 }
 const m1sceneSkip = scene => { if (!scene || !scene.m1s) return false; if (scene.camp && scene.camp.m1scene) scene.camp.m1scene.skipped = true; m1sceneEnd(scene); return true; };
