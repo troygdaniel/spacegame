@@ -1,0 +1,75 @@
+// ---------- THE AVATAR BOX: the painter (card space-game-meet-the-crew, 7-GEN; Troy, 10 Dec 2026). PRIVATE: PLAY LANE ONLY, NOT FOR MAIN ----------
+// The rules are src/avatarbox.js; the faces are 9-GEN's src/crewlook.js (the style from crewLookStyle(): D, or F with ?crew=f; ?crew=0 has no portraits and the old band stays). A radio scene (src/m1scene.js) already has its band, its name and its words: this does not make a second set, it MOVES those three to make room
+// for a portrait when the speaker has a face, and puts them back when the next speaker has none. The portrait, its frame and the role are its own objects; they follow the band's own alpha (the scene hides and shows the band for a pause and for a silence), so no other place in the scene needs to know about them.
+//   avbMake(scene, S)            once, when the scene starts: the objects, and the old geometry of the band, the name and the words (to put back)
+//   avbShow(scene, S, line, silent)   a line has begun: the box for it, or the old band; its words wait to be typed (silent: a line the pause stepped to has all its words up at once)
+//   avbFrame(scene, S, dt)       every frame: the box follows the band's alpha, the words are typed at the rate of the voice (held: all up)
+//   avbIconX(S)                  where the radio icon goes by the name (null: the old place)
+//   avbDestroy(S)                the scene is over
+const AVBDRAW = { face: 'avb', frameDepth: 60, faceDepth: 61, roleColor: '#8fb3cc', ink: 0x02060d };
+
+function avbFaceKey(scene, id) { // the portrait of this person in the style of the room, drawn once on a canvas texture; null where there is none (?crew=0, a person nobody drew, a scene with no canvas)
+  const st = typeof crewLookStyle === 'function' ? crewLookStyle() : null, p = typeof CREWLOOK === 'object' && CREWLOOK && CREWLOOK.BYID ? CREWLOOK.BYID[id] : null;
+  if (!st || !p || !scene || !scene.textures || typeof scene.textures.createCanvas !== 'function') return null;
+  const key = AVBDRAW.face + '-' + st.id + '-' + id;
+  if (typeof scene.textures.exists === 'function' && scene.textures.exists(key)) return key;
+  let tex = null; try { tex = scene.textures.createCanvas(key, CREWLOOK.W, CREWLOOK.H); } catch (e) { tex = null; }
+  const ctx = tex && typeof tex.getContext === 'function' ? tex.getContext() : null; if (!ctx) return null;
+  ctx.fillStyle = st.toon ? (st.id === 'toon2' ? '#f2b632' : '#2f8fe0') : '#1c2a40'; ctx.fillRect(0, 0, CREWLOOK.W, CREWLOOK.H); // (the page of crew looks puts each portrait on these colours)
+  try { CREWLOOK.portrait(ctx, st, p, 0, 0, 1); } catch (e) { return null; }
+  if (typeof tex.refresh === 'function') tex.refresh();
+  return key;
+}
+const avbGeo = o => o ? { x: o.x, y: o.y, ox: o.originX, oy: o.originY, w: o.displayWidth, h: o.displayHeight } : null;
+
+function avbMake(scene, S) {
+  if (!avbOn() || !scene || !scene.add || !S || S.av || !S.band || !S.name || !S.txt) return false;
+  const A = S.av = { on: false, full: '', len: 0, rate: 30, shown: -1, key: null, img: null, L: null,
+    old: { band: avbGeo(S.band), name: avbGeo(S.name), txt: avbGeo(S.txt), wrap: S.txt.style && S.txt.style.wordWrapWidth } };
+  A.g = scene.add.graphics ? scene.add.graphics().setScrollFactor(0).setDepth(AVBDRAW.frameDepth).setAlpha(0) : null;
+  A.role = scene.add.text(0, 0, '', uiFont(13, AVBDRAW.roleColor, { stroke: '#02060d', strokeThickness: 3 })).setOrigin(0, 0.5).setScrollFactor(0).setDepth(AVBDRAW.frameDepth).setAlpha(0);
+  return true;
+}
+function avbOld(S) { // the old band, as the scene made it
+  const A = S.av, o = A && A.old; if (!o) return;
+  if (o.band) { S.band.setPosition(o.band.x, o.band.y); S.band.setDisplaySize(o.band.w, o.band.h); }
+  if (o.name) S.name.setOrigin(o.name.ox, o.name.oy).setPosition(o.name.x, o.name.y);
+  if (o.txt) { S.txt.setOrigin(o.txt.ox, o.txt.oy).setPosition(o.txt.x, o.txt.y); if (S.txt.setAlign) S.txt.setAlign('center'); if (o.wrap && S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(o.wrap); }
+  A.on = false; A.shown = -1;
+}
+function avbShow(scene, S, line, silent) {
+  const A = S && S.av; if (!A || !line) return false;
+  const id = avbWho(line.who), key = id && avbOn() ? avbFaceKey(scene, id) : null;
+  if (!key) { if (A.on) avbOld(S); A.on = false; return false; } // (a voice with no face: the old band)
+  const P = avbPerson(id), L = A.L = avbLayout(W, H, S.sy), text = String(line.text == null ? '' : line.text);
+  A.on = true; A.key = key;
+  S.band.setPosition(L.band.x, L.band.y); S.band.setDisplaySize(L.band.w, L.band.h);
+  S.name.setOrigin(0, 0.5).setPosition(L.name.x, L.name.y);
+  S.txt.setOrigin(0, 0).setPosition(L.words.x, L.words.y); if (S.txt.setAlign) S.txt.setAlign('left'); if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(L.words.w);
+  A.full = typeof S.txt.getWrappedText === 'function' ? S.txt.getWrappedText(text).join('\n') : text; // (wrapped before it is typed, so a word does not jump to the next row as its last letters come)
+  A.len = A.full.length; A.shown = silent ? A.len : -1;
+  const dur = S.cur ? Math.max(0.1, S.cur.speechEnd - S.cur.startT) : 3; A.rate = avbRate(A.len, dur);
+  S.txt.setText(silent ? A.full : '');
+  A.role.setText(P.role).setPosition(S.name.x + (S.name.width || 40) + 12, L.role.y).setColor(AVBDRAW.roleColor);
+  if (A.img) A.img.setTexture(key); else if (scene.add.image) A.img = scene.add.image(L.portrait.x, L.portrait.y, key).setScrollFactor(0).setDepth(AVBDRAW.faceDepth);
+  if (A.img) A.img.setPosition(L.portrait.x, L.portrait.y).setDisplaySize(L.portrait.w, L.portrait.h);
+  if (A.g) { // the frame: the speaker's own colour, as the name has
+    const col = parseInt(String(P.color).slice(1), 16), f = L.portrait, p = 3;
+    A.g.clear(); A.g.fillStyle(AVBDRAW.ink, 1); A.g.fillRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); A.g.lineStyle(2, col, 1); A.g.strokeRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2);
+  }
+  return true;
+}
+function avbFrame(scene, S, dt) {
+  const A = S && S.av; if (!A) return false;
+  const vis = A.on && !!S.cur && S.band.alpha > 0.01;
+  [A.img, A.role, A.g].forEach(o => { if (o && o.setAlpha) o.setAlpha(vis ? 1 : 0); });
+  if (!vis || A.shown >= A.len) return vis;
+  const n = S.held ? A.len : Math.min(A.len, Math.floor(Math.max(0, S.t - S.cur.startT) * A.rate));
+  if (n !== A.shown) { A.shown = n; S.txt.setText(avbShown(A.full, n)); }
+  return true;
+}
+const avbIconX = S => (S && S.av && S.av.on && S.av.L ? { x: S.av.L.icon.x, y: S.av.L.icon.y } : null);
+function avbDestroy(S) {
+  const A = S && S.av; if (!A) return;
+  [A.img, A.role, A.g].forEach(o => { if (o && o.destroy) o.destroy(); }); S.av = null;
+}

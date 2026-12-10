@@ -30,8 +30,9 @@ check('the President is not named in the first mission\'s intro, nor is her role
 console.log('B. the box');
 const lays = J(`[134, 700 - 60 - 8 - 48].map(sy => avbLayout(1280, 720, sy))`);
 check('every rectangle is inside the picture for the high band and the low one', lays.every(L => L.band.x - L.band.w / 2 >= 0 && L.band.x + L.band.w / 2 <= 1280 && L.band.y - L.band.h / 2 >= 0 && L.band.y + L.band.h / 2 <= 720), JSON.stringify(lays[1].band));
-check('the portrait is a square at the left of the band, inside it', lays.every(L => L.portrait.size > 60 && L.portrait.x - L.portrait.size / 2 >= L.band.x - L.band.w / 2 && L.portrait.x + L.portrait.size / 2 <= L.band.x + L.band.w / 2 && Math.abs(L.portrait.y - L.band.y) <= L.band.h / 2 - L.portrait.size / 2 + 1));
-check('the name, the role and the words start right of the portrait, and the words end inside the band', lays.every(L => L.name.x > L.portrait.x + L.portrait.size / 2 && L.words.x > L.portrait.x + L.portrait.size / 2 && L.words.x + L.words.w <= L.band.x + L.band.w / 2 && L.words.w > 400));
+check('the portrait is a frame the crew look\'s shape (220 by 270) at the left of the band, inside it', lays.every(L => L.portrait.h > 60 && Math.abs(L.portrait.w / L.portrait.h - 220 / 270) < 0.02 && L.portrait.x - L.portrait.w / 2 >= L.band.x - L.band.w / 2 && L.portrait.x + L.portrait.w / 2 <= L.band.x + L.band.w / 2 && L.portrait.y - L.portrait.h / 2 >= L.band.y - L.band.h / 2 && L.portrait.y + L.portrait.h / 2 <= L.band.y + L.band.h / 2));
+check('the name, the role and the words start right of the portrait, and the words end inside the band', lays.every(L => L.name.x > L.portrait.x + L.portrait.w / 2 && L.words.x > L.portrait.x + L.portrait.w / 2 && L.words.x + L.words.w <= L.band.x + L.band.w / 2 && L.words.w > 400));
+check('the radio icon sits between the portrait and the name, on the name\'s row', lays.every(L => L.icon.x > L.portrait.x + L.portrait.w / 2 + 3 && L.icon.x < L.name.x && L.icon.y === L.name.y));
 check('the words sit under the name inside the band', lays.every(L => L.words.y > L.name.y && L.words.y < L.band.y + L.band.h / 2));
 
 console.log('C. the reveal');
@@ -56,6 +57,49 @@ g.run(`window.__i = avbIntroNew()`);
 check('Esc skips the whole moment with "skip" from any card, and a stray key is not used', (() => { const r = I(`const s = avbIntroKey(st, 'KeyQ'); avbIntroKey(st, 'Enter'); avbIntroKey(st, 'Enter'); const e = avbIntroKey(st, 'Escape'); return { s, e, done: st.done }`); return !r.s.used && r.e.used && r.done === 'skip'; })());
 check('a moment with no one in it (no ids, or ids nobody knows) has no cards and every key does nothing', (() => { const r = J(`(() => { const st = avbIntroNew(['nobody', 'vance']); const k = avbIntroKey(st, 'Enter'); return { n: st.cards.length, used: k.used, done: st.done }; })()`); return r.n === 0 && !r.used && r.done === null; })());
 check('a bad state is no state: every call is safe', J(`(() => { try { avbIntroKey(null, 'Enter'); avbIntroStep(undefined, 1); return avbIntroDone(null) === false && avbIntroCard(null) === null && avbIntroN(null) === 0; } catch (e) { return false; } })()`));
+
+console.log('D2. the painter on a stand-in scene');
+g.run(`window.__mk = () => {
+  class O { constructor(k, x, y, txt) { this.kind = k; this.x = x || 0; this.y = y || 0; this.alpha = 1; this.text = txt || ''; this.originX = 0.5; this.originY = 0.5; this.displayWidth = 100; this.displayHeight = 50; this.destroyed = false; this.style = { wordWrapWidth: 780 }; this.align = 'center'; this.tex = null; this.log = []; }
+    get width() { return Math.max(10, this.text.length * 9); }
+    setScrollFactor() { return this; } setDepth(d) { this.depth = d; return this; } setAlpha(a) { this.alpha = a; return this; } setOrigin(a, b) { this.originX = a; this.originY = b == null ? a : b; return this; }
+    setPosition(x, y) { this.x = x; this.y = y; return this; } setDisplaySize(w, h) { this.displayWidth = w; this.displayHeight = h; return this; } setText(s) { this.text = String(s); return this; } setColor() { return this; }
+    setAlign(a) { this.align = a; return this; } setWordWrapWidth(w) { this.style.wordWrapWidth = w; return this; } setTexture(k) { this.tex = k; return this; }
+    getWrappedText(s) { const out = []; let row = ''; String(s).split(' ').forEach(w => { if ((row + ' ' + w).trim().length > 40) { out.push(row); row = w; } else row = (row + ' ' + w).trim(); }); out.push(row); return out; }
+    clear() { this.log = []; return this; } fillStyle() { return this; } fillRect() { this.log.push('fill'); return this; } lineStyle() { return this; } strokeRect() { this.log.push('stroke'); return this; }
+    destroy() { this.destroyed = true; }
+  }
+  const objs = []; const mk = k => (x, y, a, b, c, d) => { const o = new O(k, x, y, k === 'text' ? b : ''); if (k === 'image') o.tex = a; objs.push(o); return o; };
+  const texs = new Set();
+  return { objs, texs, add: { rectangle: mk('rect'), text: mk('text'), graphics: mk('gfx'), image: mk('image') }, textures: { exists: k => texs.has(k), createCanvas: k => { texs.add(k); return { getContext: () => new Proxy({}, { get: (t, p) => p === 'createLinearGradient' ? () => ({ addColorStop() {} }) : (() => {}), set: () => true }), refresh() {} }; } }, camp: {} };
+};`);
+const P = e => J(`(() => { ${e} })()`);
+g.run(`CAMP.flags.avatarbox = true; window.__sc = __mk(); window.__def = { lines: [{ who: 'Hale', text: 'Pim, we are on the clock, so fly it the way you were taught and not the way you want.' }, { who: 'Mercs', text: 'Hand over the freighter.' }, { pause: 1 }, { who: 'Pim', text: 'Copy.' }], id: 'x' }; window.__S = null;`);
+check('the scene starts and the painter has made its portrait objects', P(`const ok = m1sceneStart(__sc, __def); __S = __sc.m1s; return ok && !!__S.av && __S.av.on === false && !!__S.av.role && !!__S.av.g`));
+P(`__S.t = 0; __S.cur = null; m1sceneBegin(__sc, __S, __S.lines[0], false); return 1`);
+const a1 = P(`const S = __S, L = S.av.L; return { on: S.av.on, bandW: S.band.displayWidth, bandX: S.band.x, nameOx: S.name.originX, nameX: S.name.x, txtOx: S.txt.originX, txtX: S.txt.x, txtAlign: S.txt.align, wrap: S.txt.style.wordWrapWidth, wantNameX: L.name.x, wantWordsX: L.words.x, wantWrap: L.words.w, img: S.av.img && S.av.img.tex, role: S.av.role.text, txt: S.txt.text, len: S.av.len, rolex: S.av.role.x }`);
+check('a speaker with a face: the band is wider, the name and the words sit at the left of the box, the words wrap to the room beside the portrait', a1.on && a1.bandW === 920 && a1.nameOx === 0 && a1.nameX === a1.wantNameX && a1.txtOx === 0 && a1.txtX === a1.wantWordsX && a1.txtAlign === 'left' && a1.wrap === a1.wantWrap, JSON.stringify(a1));
+check('the portrait is the person\'s, the role is told after the name, and the words wait to be typed', /^avb-toon\d-hale$/.test(a1.img) && a1.role === 'Flight lead' && a1.rolex > a1.nameX + 20 && a1.txt === '' && a1.len > 40, JSON.stringify(a1));
+const tx = e => P(`const S = __S; ${e}; avbFrame(__sc, S, 0.016); return { txt: S.txt.text, full: S.av.full, a: S.av.img.alpha, ra: S.av.role.alpha }`);
+const t0 = tx(`S.cur.startT = 0; S.t = 0.5`), t1 = tx(`S.t = 1.0`), t2 = tx(`S.t = 99`);
+check('the words are typed: a prefix of the whole at half a second, longer at one second, the whole at the end', t0.txt.length > 0 && t0.full.startsWith(t0.txt) && t1.txt.length > t0.txt.length && t1.full.startsWith(t1.txt) && t2.txt === t2.full, `${t0.txt.length}/${t1.txt.length}/${t2.txt.length} of ${t2.full.length}`);
+check('the typed words are on the rows they will end on (the wrapped rows are joined with newlines before they are typed)', t2.full.includes('\n') && t0.full.split('\n').length === t2.full.split('\n').length);
+check('while it is on, the portrait and the role are showing', t2.a === 1 && t2.ra === 1);
+P(`S = __S; S.t = 0; S.cur.startT = 0; S.av.shown = -1; S.txt.setText(''); return 1`);
+check('held (the pause, Space): every word is up at once', tx(`S.held = true`).txt === t2.full);
+P(`__S.held = false; m1sceneBegin(__sc, __S, __S.lines[0], false, true); return 1`);
+check('a line the pause stepped to (silent) has all its words up from the start', P(`return __S.txt.text === __S.av.full && __S.av.len > 0`));
+const ico = P(`const a = avbIconX(__S); return a`);
+check('the radio icon goes between the portrait and the name', ico && ico.x > 0 && ico.x < a1.nameX);
+P(`__S.t = 3; __S.cur = null; m1sceneBegin(__sc, __S, __S.lines[1], false); return 1`);
+const a2 = P(`const S = __S; avbFrame(__sc, S, 0.016); return { on: S.av.on, oldW: S.av.old.band.w, bandW: S.band.displayWidth, bandX: S.band.x, nameOx: S.name.originX, nameX: S.name.x, txtOx: S.txt.originX, txtX: S.txt.x, txtAlign: S.txt.align, wrap: S.txt.style.wordWrapWidth, imgA: S.av.img.alpha, roleA: S.av.role.alpha, txt: S.txt.text, icon: avbIconX(S) }`);
+check('the next voice has no face (the mercenaries): the old band is back, centred, and the portrait is gone', !a2.on && a2.bandW === a2.oldW && a2.bandW !== 920 && a2.bandX === 640 && a2.nameOx === 0.5 && a2.nameX === 640 && a2.txtOx === 0.5 && a2.txtX === 640 && a2.txtAlign === 'center' && a2.wrap === 780 && a2.imgA === 0 && a2.roleA === 0 && a2.txt === 'Hand over the freighter.' && a2.icon === null, JSON.stringify(a2));
+P(`__S.t = 6; __S.cur = null; m1sceneBegin(__sc, __S, __S.lines[3], false); __S.band.setAlpha(0); avbFrame(__sc, __S, 0.016); return 1`);
+check('a silence (the band hidden): the portrait and the role go with it', P(`return __S.av.img.alpha === 0 && __S.av.role.alpha === 0 && __S.av.g.alpha === 0`));
+check('a person nobody has drawn yet and ?crew=0 (no style) give the old band, with their own words, even for Hale', P(`const keep = crewLookStyle; crewLookStyle = () => null; try { __S.cur = null; m1sceneBegin(__sc, __S, __S.lines[0], false); return !__S.av.on && __S.band.displayWidth === __S.av.old.band.w && __S.txt.text === __S.lines[0].text; } finally { crewLookStyle = keep; }`));
+check('the portraits are made once per person and style (a second line from Hale draws no new texture)', P(`const n = __sc.texs.size; __S.cur = null; m1sceneBegin(__sc, __S, __S.lines[0], false); return __sc.texs.size === n && n >= 1`));
+check('the scene is over: every object of the box is destroyed and the scene has no box', P(`const A = __S.av, parts = [A.img, A.role, A.g]; m1sceneEnd(__sc); return parts.every(o => o.destroyed) && __S.av === null`));
+check('the switch off: no box is made, and the old band works as it did', P(`CAMP.flags.avatarbox = false; const sc = __mk(); m1sceneStart(sc, { lines: [{ who: 'Hale', text: 'Copy.' }] }); const S = sc.m1s; m1sceneBegin(sc, S, S.lines[0], false); const r = !S.av && S.band.displayWidth === 100 && S.txt.text === 'Copy.' && S.name.text === 'HALE'; CAMP.flags.avatarbox = true; return r;`));
 
 console.log('E. files and switches');
 const src = srcOf('src/avatarbox.js'), html = srcOf('index.html');

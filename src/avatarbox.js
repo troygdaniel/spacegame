@@ -11,7 +11,7 @@
 //   avbIntroNew(ids) / avbIntroStep(st, dt) / avbIntroKey(st, code) / avbIntroDone(st)   the meet-the-crew moment: the cards, the clock of the card on show, the keys
 const AVBOX = {
   rate: { min: 26, max: 90, share: 0.82 },                   // characters a second: never slower than min (a long line over a short recording is still read), never faster than max (the words are not a flash); share: of the voice's time
-  band: { w: 920, h: 124, pad: 12, face: 100 },              // the box over the flight: its width, its height, the gap round it and the portrait's square
+  band: { w: 920, h: 112, pad: 10, faceW: 78, faceH: 96 },   // the box over the flight: its width, its height, the gap round it and the portrait's frame (the crew look's own shape, 220 by 270, at a little over a third)
   intro: ['hale', 'noor', 'pim', 'arjun'],                    // who is met before Mission 1 (the others are met when they first speak)
   who: { Hale: 'hale', Noor: 'noor', Pim: 'pim', Arjun: 'arjun', Vance: 'vance', Sato: 'sato', Blake: 'blake', President: 'president' },
   // the role under the name, the colour (the scenes' own), and the one line of the intro (text only: no recordings yet; short, in the manner each has in the scripts)
@@ -35,14 +35,14 @@ function avbPerson(id) {
 }
 // the box over the flight: the band's middle is (W / 2, sy); the portrait sits at its left edge, the name and the role on one row at the right of it, the words under them
 function avbLayout(W, H, sy) {
-  const b = AVBOX.band, x0 = W / 2 - b.w / 2, y0 = sy - b.h / 2, fx = x0 + b.pad + b.face / 2, tx = x0 + b.pad * 2 + b.face;
+  const b = AVBOX.band, x0 = W / 2 - b.w / 2, y0 = sy - b.h / 2, fx = x0 + b.pad + b.faceW / 2, tx = x0 + b.pad * 2 + b.faceW;
   return {
     band: { x: W / 2, y: sy, w: b.w, h: b.h },
-    portrait: { x: fx, y: sy, size: b.face },
-    name: { x: tx, y: y0 + 18 },
-    role: { x: tx, y: y0 + 20 },                              // (the painter puts it after the name's width)
-    words: { x: tx, y: y0 + 38, w: x0 + b.w - b.pad - tx },
-    icon: { x: tx - 14, y: y0 + 18 }
+    portrait: { x: fx, y: sy, w: b.faceW, h: b.faceH },
+    name: { x: tx + 18, y: y0 + 17 },                         // (the radio icon sits between the portrait and the name)
+    role: { x: tx + 18, y: y0 + 18 },                         // (the painter puts it after the name's width)
+    words: { x: tx, y: y0 + 33, w: x0 + b.w - b.pad - tx },
+    icon: { x: tx + 6, y: y0 + 17 }
   };
 }
 const avbRate = (len, dur) => { const r = AVBOX.rate, d = Math.max(0.1, +dur || 0), n = Math.max(0, +len || 0); return Math.min(r.max, Math.max(r.min, n / (d * r.share))); };
