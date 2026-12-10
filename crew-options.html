@@ -32,7 +32,7 @@
 (function () {
   const out = document.getElementById('out'), DPR = 2;
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w * DPR; c.height = h * DPR; const x = c.getContext('2d'); x.scale(DPR, DPR); return [c, x]; };
-  const R7 = /[?&]r=7/.test(location.search), R6 = /[?&]r=6/.test(location.search), R5 = /[?&]r=5/.test(location.search), R4 = /[?&]r=4/.test(location.search), R2 = /[?&]r=[234567]/.test(location.search), R3 = /[?&]r=3/.test(location.search), STY = R7 ? CREWLOOK.TOONS8 : R6 ? CREWLOOK.TOONS6.concat(CREWLOOK.TOONS7) : R6 ? CREWLOOK.TOONS6 : R5 ? CREWLOOK.TOONS5 : R4 ? CREWLOOK.TOONS4 : R2 ? CREWLOOK.TOONS : CREWLOOK.STYLES;
+  const R8 = /[?&]r=8/.test(location.search), R7 = /[?&]r=7/.test(location.search), R6 = /[?&]r=6/.test(location.search), R5 = /[?&]r=5/.test(location.search), R4 = /[?&]r=4/.test(location.search), R2 = /[?&]r=[2345678]/.test(location.search), R3 = /[?&]r=3/.test(location.search), STY = R8 ? CREWLOOK.TOONS9 : R7 ? CREWLOOK.TOONS8 : R6 ? CREWLOOK.TOONS6.concat(CREWLOOK.TOONS7) : R6 ? CREWLOOK.TOONS6 : R5 ? CREWLOOK.TOONS5 : R4 ? CREWLOOK.TOONS4 : R2 ? CREWLOOK.TOONS : CREWLOOK.STYLES;
   document.querySelector('h1').textContent = R6 ? 'CREW LOOKS: ROUND 6, TV SITCOM CARTOON' : R5 ? 'CREW LOOKS: ROUND 5, THREE VARIATIONS OF G, THE COMIC BOOK' : R4 ? 'CREW LOOKS: ROUND 4, THREE MORE CARTOON DIRECTIONS' : R2 ? (R3 ? 'CREW LOOKS: ROUND 3, MORE CARTOONY' : 'CREW LOOKS: ROUND 2, CARTOONY') : 'CREW LOOKS: THREE DRAWN STYLES';
   STY.forEach(st => {
     const sec = document.createElement('section');

@@ -116,6 +116,12 @@ CREWLOOK.TOONS8 = [
   { id: 'm2', name: 'N  Ink and blocks', note: 'The same blocks with a heavier line, a darker shadow shape and a sharp nose and jaw: a thriller cartoon. Strong faces, tense mouths, brows pulled down.', kind: 'hatch', hx: { blocks: true, tint: '#241a5a', tintK: 0.28, hi: 0.16 }, line: 4.4, ink: '#0c0a1c', shadow: 0.2, eyes: 'cel', cast8: true, toon: { dy: 30, hs: 1.4, bs: 0.96, sat: 1.3, eye: 7.4, dx: 19, eyes: 'big', nose: 'comic', blush: false, brow: 2.0, fh: 1.05, fb: 0.95, jaw: 1.04, chin: 1.12, figLine: 0.6 } },
   { id: 'm3', name: 'O  Graphic novel', note: 'Heavy ink, muted colour, hard black shadow blocks with ink hatching over them, square jaws: a dark graphic novel. The most serious.', kind: 'hatch', hx: { gap: 0.12, solid: true, lw: 0.28, hi: 0.1 }, line: 6.2, ink: '#07070f', shadow: 0.3, eyes: 'cel', cast8: true, toon: { dy: 30, hs: 1.38, bs: 0.96, sat: 1.1, eye: 7.2, dx: 19, eyes: 'big', nose: 'comic', blush: false, brow: 2.3, fh: 1.05, fb: 0.95, jaw: 1.08, chin: 1.3, figLine: 0.5 } }
 ];
+// ROUND 8 (Troy picked N): three variations of N, serious: ink weight, palette and lighting, face shapes.
+CREWLOOK.TOONS9 = [
+  Object.assign({}, CREWLOOK.TOONS8[1], { id: 'n1', name: 'P  Heavy ink', note: 'N with the line pushed hard: thick black outlines, a darker shadow block, small bright highlights. The boldest; reads from across the room.', line: 6.2, ink: '#05050d', hx: { blocks: true, tint: '#1a1048', tintK: 0.34, hi: 0.14 }, toon: Object.assign({}, CREWLOOK.TOONS8[1].toon, { sat: 1.2, figLine: 0.55, brow: 2.2 }) }),
+  Object.assign({}, CREWLOOK.TOONS8[1], { id: 'n2', name: 'Q  Teal and amber', note: 'N with a new light: cool teal shadows, warm amber highlights and a wide light shape on every form, richer colour, a medium line. A cinematic space-drama palette.', line: 3.8, ink: '#0a1620', hx: { blocks: true, tint: '#0c3a52', tintK: 0.36, hi: 0.3 }, toon: Object.assign({}, CREWLOOK.TOONS8[1].toon, { sat: 1.75, figLine: 0.65, brow: 1.8 }) }),
+  Object.assign({}, CREWLOOK.TOONS8[1], { id: 'n3', name: 'R  Hard faces', note: 'N with new faces: long angular jaws, high cheekbones feel, narrow eyes under heavy flat brows, strong noses. The toughest, most grown-up cast.', line: 4.4, toon: Object.assign({}, CREWLOOK.TOONS8[1].toon, { jaw: 1.14, chin: 1.45, eye: 6.2, dx: 19.5, brow: 2.4, hs: 1.34, dy: 32, nose: 'comic', figLine: 0.6 }) })
+];
 CREWLOOK.EX8 = { // the tense faces
   hale: { mouth: 'flat', brow: 'stern', eye: 'half', ns: 1.2, es: 1, jw: 1.05, ms: 1 }, noor: { mouth: 'smirk2', brow: 'one', eye: 'narrow', ns: 0.85, es: 1, jw: 0.95, ms: 1 },
   pim: { mouth: 'flat', brow: 'stern', eye: 'normal', ns: 0.9, es: 1, jw: 0.95, ms: 0.9 }, arjun: { mouth: 'flat', brow: 'stern', eye: 'half', ns: 1.1, es: 1, jw: 1.0, ms: 0.8, glassS: 1.1 },
@@ -392,5 +398,5 @@ CREWLOOK.BYID = {}; CREWLOOK.CAST.forEach(p => { CREWLOOK.BYID[p.id] = p; });
 function crewLookStyle() { // the style the room draws its crew in: ?crew=d (the default, Saturday morning), ?crew=f (retro cartoon), or null for ?crew=0 (the room's first figures, drawn by src/titlecruiser.js)
   let q = ''; try { q = (typeof location !== 'undefined' && location.search) || ''; } catch (e) { q = ''; }
   const m = /[?&]crew=([a-z0-9]+)/i.exec(q), k = m ? m[1].toLowerCase() : 'd';
-  return k === '0' ? null : k === 'm' ? CREWLOOK.TOONS8[0] : k === 'n' ? CREWLOOK.TOONS8[1] : k === 'o' ? CREWLOOK.TOONS8[2] : k === 'j' ? CREWLOOK.TOONS7[0] : k === 'l' ? CREWLOOK.TOONS7[1] : k === 'f' ? CREWLOOK.TOONS[2] : CREWLOOK.TOONS[0];
+  return k === '0' ? null : k === 'p' ? CREWLOOK.TOONS9[0] : k === 'q' ? CREWLOOK.TOONS9[1] : k === 'r' ? CREWLOOK.TOONS9[2] : k === 'm' ? CREWLOOK.TOONS8[0] : k === 'n' ? CREWLOOK.TOONS8[1] : k === 'o' ? CREWLOOK.TOONS8[2] : k === 'j' ? CREWLOOK.TOONS7[0] : k === 'l' ? CREWLOOK.TOONS7[1] : k === 'f' ? CREWLOOK.TOONS[2] : CREWLOOK.TOONS[0];
 }
