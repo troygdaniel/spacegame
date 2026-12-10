@@ -40,7 +40,19 @@ CREWLOOK.fill = (ctx, st, path, col, cx, cy, r, o) => {
   const rg = CREWLOOK.rgb(col), dim = rg[0] + rg[1] + rg[2] < 180, dark = CREWLOOK.shade(col, -st.shadow), lite = dim ? CREWLOOK.mix(col, '#8fa4c4', st.kind === 'paint' ? 0.2 : 0.08) : CREWLOOK.shade(col, st.kind === 'paint' ? 0.2 : 0.08); // (a very dark colour is lit with a cool light: a warm one makes black hair tan)
   ctx.beginPath(); path(ctx);
   if (st.kind === 'offset') { ctx.save(); ctx.translate(st.off[0] / (o.u || 1), st.off[1] / (o.u || 1)); ctx.beginPath(); path(ctx); ctx.fillStyle = col; ctx.fill(); ctx.restore(); if (!o.noLine) { ctx.beginPath(); path(ctx); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = (o.lw || st.line) / (o.u || 1); ctx.strokeStyle = st.ink; ctx.stroke(); } return; } // (the colour printed a little off the line, as old cartoons were)
-  if (st.kind === 'paint') {
+  if (st.kind === 'hatch') { // comic: a flat colour and the shadow side drawn in ink hatching (lines, no dots)
+    ctx.fillStyle = col; ctx.fill();
+    ctx.save(); ctx.beginPath(); path(ctx); ctx.clip(); ctx.beginPath(); ctx.rect(cx - r * 3, cy - r * 3, r * 6, r * 6); ctx.arc(cx - r * 0.2, cy - r * 0.26, r * 1.04, 0, 7, true); ctx.clip('evenodd');
+    ctx.fillStyle = CREWLOOK.shade(col, -0.16); ctx.fillRect(cx - r * 3, cy - r * 3, r * 6, r * 6);
+    ctx.strokeStyle = CREWLOOK.mix(st.ink, col, 0.35); ctx.lineWidth = st.line * 0.32 / (o.u || 1); ctx.lineCap = 'butt'; ctx.beginPath(); const gap = Math.max(r * 0.16, 0.0001); for (let k = -r * 3; k < r * 3; k += gap) { ctx.moveTo(cx + k - r * 3, cy + r * 3); ctx.lineTo(cx + k + r * 3, cy - r * 3); } ctx.stroke(); ctx.restore();
+  } else if (st.kind === 'clay') { // claymation: a soft lump with a broad shine and a darker rim, no ink
+    const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.45, r * 0.05, cx, cy, r * 1.35); g.addColorStop(0, CREWLOOK.shade(col, 0.3)); g.addColorStop(0.35, CREWLOOK.shade(col, 0.06)); g.addColorStop(0.8, col); g.addColorStop(1, CREWLOOK.shade(col, -0.3)); ctx.fillStyle = g; ctx.fill();
+    ctx.save(); ctx.beginPath(); path(ctx); ctx.clip(); ctx.lineWidth = r * 0.12; ctx.strokeStyle = 'rgba(40,20,10,0.16)'; ctx.beginPath(); path(ctx); ctx.stroke(); ctx.restore();
+  } else if (st.kind === 'story') { // storybook: a watercolour wash, darker where it dried at the edge, a thin warm pencil line
+    ctx.fillStyle = col; ctx.globalAlpha = 0.94; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.save(); ctx.beginPath(); path(ctx); ctx.clip(); ctx.lineWidth = r * 0.16; ctx.strokeStyle = CREWLOOK.shade(col, -0.28); ctx.globalAlpha = 0.22; ctx.beginPath(); path(ctx); ctx.stroke(); ctx.globalAlpha = 1;
+    const g = ctx.createLinearGradient(cx - r, cy - r, cx + r * 0.6, cy + r); g.addColorStop(0, 'rgba(255,248,230,0.35)'); g.addColorStop(0.6, 'rgba(255,248,230,0)'); ctx.fillStyle = g; ctx.fillRect(cx - r * 2, cy - r * 2, r * 4, r * 4); ctx.restore();
+  } else if (st.kind === 'paint') {
     const g = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.5, r * 0.08, cx + r * 0.1, cy + r * 0.15, r * 1.55);
     g.addColorStop(0, lite); g.addColorStop(0.5, col); g.addColorStop(1, dark); ctx.fillStyle = g; ctx.fill();
   } else if (o.flat) { ctx.fillStyle = col; ctx.fill(); }
@@ -65,12 +77,18 @@ CREWLOOK.hsl = c => { const [r, g, b] = CREWLOOK.rgb(c).map(v => v / 255), mx = 
 CREWLOOK.fromHsl = (h, sa, l) => { const f = (p, q, t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }, q = l < 0.5 ? l * (1 + sa) : l + sa - l * sa, pp = 2 * l - q; return CREWLOOK.hex([f(pp, q, h + 1 / 3), f(pp, q, h), f(pp, q, h - 1 / 3)].map(v => v * 255)); };
 CREWLOOK.sat = (c, k, dl) => { const [h, sa, l] = CREWLOOK.hsl(c); return CREWLOOK.fromHsl(h, Math.min(1, sa * k), Math.max(0.05, Math.min(0.95, l + (dl || 0)))); };
 CREWLOOK.toonP = (st, p) => { const T = st.toon, u = p.uni, S = T.sat || 1.4; return Object.assign({}, p, { skin: CREWLOOK.sat(p.skin, 1.18, 0.02), uni: Object.assign({}, u, { main: CREWLOOK.sat(u.main, S, 0.03), dark: CREWLOOK.sat(u.dark, S, 0.01), light: CREWLOOK.sat(u.light, S, 0.05), trim: CREWLOOK.sat(u.trim, 1.25) }), eye: CREWLOOK.sat(p.eye, 1.6, 0.06) }); }; // (bolder colour for the cartoons)
+// ROUND 4 (Troy, 10 Dec: "more options before choosing D or F"): three more cartoon directions, not like D, E and F; no dots anywhere.
+CREWLOOK.TOONS4 = [
+  { id: 'toon4', name: 'G  Comic book', note: 'Heavy black ink, saturated flat colour, the shadow side drawn in ink hatching (lines, no dots), sharp angled brows: a superhero comic. The most dramatic; heroes and villains at a glance.', kind: 'hatch', line: 5, ink: '#0d0d14', shadow: 0.2, eyes: 'cel', toon: { dy: 30, hs: 1.34, bs: 0.86, sat: 1.55, eye: 9.5, dx: 20, eyes: 'big', nose: 'comic', blush: false, brow: 1.7, fh: 1.3, fb: 0.9 } },
+  { id: 'toon5', name: 'H  Clay', note: 'Soft, fat lumps of modelling clay with a broad shine, no ink at all, wide puffy-lidded eyes and big blobby noses and mouths: a stop-motion film. The warmest and the funniest.', kind: 'clay', line: 0, ink: '#4a2418', shadow: 0.3, eyes: 'cel', toon: { dy: 36, hs: 1.5, bs: 0.78, sat: 1.3, eye: 10, dx: 21, eyes: 'clay', nose: 'clay', blush: true, brow: 1.4, fh: 1.4, fb: 0.86 } },
+  { id: 'toon6', name: 'I  Storybook', note: 'A thin warm pencil line, watercolour washes on cream paper, small kind eyes and rosy cheeks: a picture book. The gentlest; the room feels like a story.', kind: 'story', line: 1.9, ink: '#5b3b2a', shadow: 0.2, eyes: 'cel', toon: { dy: 30, hs: 1.3, bs: 0.88, sat: 1.1, eye: 6, dx: 19, eyes: 'story', nose: 'tiny', blush: true, brow: 0.95, fh: 1.3, fb: 0.9 } }
+];
 CREWLOOK.EX = { // each person's face: mouth, brows, eyes
   hale: { mouth: 'smirk', brow: 'stern', eye: 'half', ns: 1.35, es: 1.2, jw: 1.1, ms: 1.1 }, noor: { mouth: 'smirk2', brow: 'one', eye: 'normal', ns: 0.8, es: 1, jw: 0.95, ms: 1.35, eyS: 1.15 }, pim: { mouth: 'grin', brow: 'up', eye: 'wide', ns: 0.9, es: 1.6, jw: 0.95, ms: 1.3, eyS: 1.3 }, arjun: { mouth: 'flat', brow: 'one', eye: 'half', ns: 1.15, es: 1.1, jw: 1.0, ms: 0.7, glassS: 1.25 },
   vance: { mouth: 'flat', brow: 'stern', eye: 'narrow', ns: 1.0, es: 1, jw: 1.3, ms: 1.0, eyS: 0.85 }, sato: { mouth: 'cool', brow: 'level', eye: 'half', ns: 0.7, es: 0.9, jw: 0.95, ms: 0.9 }, blake: { mouth: 'grin2', brow: 'up', eye: 'normal', ns: 1.0, es: 1.2, jw: 1.1, ms: 1.35 }, president: { mouth: 'warm', brow: 'soft', eye: 'normal', ns: 1.0, es: 1, jw: 1.0, ms: 1.3 }
 };
 CREWLOOK.toonFace = (ctx, st, p) => {
-  const T = st.toon, ex = CREWLOOK.EX[p.id] || {}, ink = st.ink, y = 108, ew = T.eye * (ex.eyS || 1), dx = T.dx, lw = st.line;
+  const T = st.toon, ex = CREWLOOK.EX[p.id] || {}, ink = st.ink, y = 108, ew = T.eye * (ex.eyS || 1), dx = T.dx, lw = st.line || 3;
   if (T.blush) [-1, 1].forEach(sd => { ctx.fillStyle = CREWLOOK.mix(p.skin, '#e8504f', 0.5); ctx.beginPath(); ctx.ellipse(110 + sd * 31, 128, 10, 6.5, 0, 0, 7); ctx.fill(); });
   // the eyes
   [-1, 1].forEach(sd => {
@@ -83,6 +101,18 @@ CREWLOOK.toonFace = (ctx, st, p) => {
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ix - ir * 0.36, iy - ir * 0.4, ir * 0.3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(ix + ir * 0.34, iy + ir * 0.36, ir * 0.14, 0, 7); ctx.fill();
       if (lid < 1) { ctx.fillStyle = CREWLOOK.shade(p.skin, -0.04); ctx.fillRect(x - ew - 2, y - ry - 2, ew * 2 + 4, ry * 2 * (1 - lid) + 2 - ry * (1 - lid) * 0.2); ctx.fillStyle = ink; ctx.fillRect(x - ew - 2, y - ry + ry * 2 * (1 - lid) - 1.4, ew * 2 + 4, 3); }
       ctx.restore();
+    } else if (T.eyes === 'clay') { // big round eyes inside thick puffy lids of the same clay
+      const rim = CREWLOOK.shade(p.skin, -0.18);
+      ctx.fillStyle = rim; ctx.beginPath(); ctx.ellipse(x, y, ew * 1.3, ew * 1.3 * Math.min(1.05, 0.5 + lid * 0.55), 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fbf8ee'; ctx.beginPath(); ctx.ellipse(x, y + 1, ew * 1.04, ew * 1.04 * Math.min(1.05, 0.4 + lid * 0.65), 0, 0, 7); ctx.fill();
+      ctx.fillStyle = p.eye; ctx.beginPath(); ctx.arc(x - sd * 1.5, y + 1.5, ew * 0.6, 0, 7); ctx.fill(); ctx.fillStyle = '#120c0a'; ctx.beginPath(); ctx.arc(x - sd * 1.5, y + 1.5, ew * 0.32, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x - sd * 1.5, y + 1.5, ew * 0.46, Math.PI * 1.15, Math.PI * 1.45); ctx.stroke(); // (a curved shine, not a dot)
+      if (lid < 1) { ctx.fillStyle = CREWLOOK.shade(p.skin, -0.06); ctx.beginPath(); ctx.ellipse(x, y - ew * 0.3, ew * 1.32, ew * 1.1 * (1 - lid) + ew * 0.35, 0, Math.PI, 0); ctx.fill(); }
+    } else if (T.eyes === 'story') { // two small round dark eyes, a lash line above and a soft rose lid below
+      ctx.fillStyle = '#3a2418'; ctx.beginPath(); ctx.ellipse(x, y + 1, 4.6, 5.2 * (lid > 1 ? 1.15 : Math.max(0.5, lid)), 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 1.6, y - 1.5); ctx.lineTo(x - 0.4, y - 2.6); ctx.stroke();
+      ctx.strokeStyle = ink; ctx.lineWidth = lw * 1.2; ctx.beginPath(); ctx.moveTo(x - 7, y + 1); ctx.quadraticCurveTo(x, y - 8 * Math.max(0.6, lid), x + 7, y + 1); ctx.stroke();
+      ctx.strokeStyle = CREWLOOK.mix(p.skin, '#e86a6a', 0.45); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - 6, y + 7); ctx.quadraticCurveTo(x, y + 10, x + 6, y + 7); ctx.stroke();
     } else if (T.eyes === 'dot') {
       const rh = 7.6 * (ex.eye === 'half' ? 0.62 : ex.eye === 'wide' ? 1.15 : ex.eye === 'narrow' ? 0.5 : 1);
       ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(x, y + 1, 5.6, rh, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - 1.6, y + 1 - rh * 0.4, 1.8, 0, 7); ctx.fill();
@@ -102,13 +132,15 @@ CREWLOOK.toonFace = (ctx, st, p) => {
   // the nose
   ctx.save(); ctx.translate(110, 126); ctx.scale(ex.ns || 1, ex.ns || 1); ctx.translate(-110, -126);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = ink;
-  if (T.nose === 'ball') CREWLOOK.fill(ctx, st, CREWLOOK.ell(110, 128, 8.5, 7.5), CREWLOOK.shade(p.skin, -0.06), 110, 128, 8, { lw: lw * 0.8 });
+  if (T.nose === 'clay') { const nc = CREWLOOK.shade(p.skin, -0.04); CREWLOOK.fill(ctx, st, CREWLOOK.ell(110, 127, 11, 9), nc, 110, 127, 10, {}); ctx.fillStyle = CREWLOOK.shade(p.skin, -0.5); [-1, 1].forEach(sd => { ctx.beginPath(); ctx.ellipse(110 + sd * 4.2, 131, 2.2, 2.8, 0, 0, 7); ctx.fill(); }); }
+  else if (T.nose === 'comic') { ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(108, 110); ctx.lineTo(104, 128); ctx.lineTo(115, 129); ctx.stroke(); ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(104, 128); ctx.lineTo(110, 126); ctx.lineTo(112, 129); ctx.closePath(); ctx.fill(); }
+  else if (T.nose === 'ball') CREWLOOK.fill(ctx, st, CREWLOOK.ell(110, 128, 8.5, 7.5), CREWLOOK.shade(p.skin, -0.06), 110, 128, 8, { lw: lw * 0.8 });
   else if (T.nose === 'hook') { ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(110, 112); ctx.lineTo(118, 130); ctx.lineTo(108, 132); ctx.stroke(); }
   else { ctx.lineWidth = lw * 0.7; ctx.beginPath(); ctx.moveTo(105, 129); ctx.quadraticCurveTo(110, 133, 115, 129); ctx.stroke(); }
   ctx.restore();
 };
 CREWLOOK.toonMouth = (ctx, st, p) => {
-  const ex = CREWLOOK.EX[p.id] || {}, ink = st.ink, lw = st.line, m = ex.mouth || 'smile'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = ink; ctx.lineWidth = lw * 0.8;
+  const ex = CREWLOOK.EX[p.id] || {}, ink = st.ink, lw = st.line || 3.2, m = ex.mouth || 'smile'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = ink; ctx.lineWidth = lw * 0.8;
   const mouthY = st.toon.nose === 'ball' ? 148 : 146;
   ctx.save(); ctx.translate(110, mouthY); ctx.scale(ex.ms || 1, ex.ms || 1); ctx.translate(-110, -mouthY);
   if (m === 'grin' || m === 'grin2') { const w = m === 'grin' ? 21 : 17, d = m === 'grin' ? 17 : 12; ctx.beginPath(); ctx.moveTo(110 - w, mouthY - 2); ctx.quadraticCurveTo(110, mouthY + 4, 110 + w, mouthY - 2); ctx.quadraticCurveTo(110 + w - 3, mouthY + d, 110, mouthY + d); ctx.quadraticCurveTo(110 - w + 3, mouthY + d, 110 - w, mouthY - 2); ctx.closePath(); ctx.fillStyle = '#5a1e24'; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = '#fbf8f0'; ctx.fillRect(110 - w, mouthY - 2, w * 2, 6); ctx.fillStyle = '#d9606a'; ctx.beginPath(); ctx.ellipse(110, mouthY + d, 11, 6, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.moveTo(110 - w, mouthY - 2); ctx.quadraticCurveTo(110, mouthY + 4, 110 + w, mouthY - 2); ctx.quadraticCurveTo(110 + w - 3, mouthY + d, 110, mouthY + d); ctx.quadraticCurveTo(110 - w + 3, mouthY + d, 110 - w, mouthY - 2); ctx.closePath(); ctx.stroke(); ctx.restore(); return; }
