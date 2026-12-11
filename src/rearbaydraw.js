@@ -36,6 +36,7 @@ function rbayStart(scene, form, done) {
       B.g.setDepth(5.4); B.depths = {}; pilots.forEach(p => { const s = scene.sp && scene.sp[p.id]; if (s && s.setDepth) { B.depths[p.id] = s.depth; s.setDepth(5.8); } });
     }
     rbayFrame(scene, 0);
+    if (form === 'long' && typeof hangarStart === 'function') hangarStart(scene, B); // the bay from the side first: the ships there from the first frame, the ceiling opening (src/hangarplay.js, play lane only)
     return true;
   } catch (e) { return false; }
 }
@@ -49,6 +50,7 @@ function rbayCompute(scene, B) {
 function rbayFrame(scene, ms) {
   const B = scene && scene.bay; if (!B || B.over) return;
   if (B.form === 'dock' && !B.starts) B.starts = rbayDockStarts(scene, B);
+  if (B.hangar && typeof hangarFrame === 'function' && hangarFrame(scene, B, ms)) ms = 0; // (the launch waits under the hangar's picture)
   const pl = rbPlan(B.form, B.starts); B.t = Math.min(pl.total, B.t + Math.max(0, Math.min(100, +ms || 0)) / 1000);
   const f = B.f = rbayCompute(scene, B), C = scene.camp, c = C.carrier, L = B.L, cs = Math.cos(c.rot), sn = Math.sin(c.rot);
   scene.bayPlay.t = B.t;
@@ -57,20 +59,20 @@ function rbayFrame(scene, ms) {
     scene.bayPlay.alt[u.id] = q.alt; });
   (f.cues || []).forEach((q, i) => { if (B.t >= q.at && !B.cued[i]) { B.cued[i] = true; if (typeof sfx === 'function') sfx(q.sfx); } });
   const vars = B.form === 'dock' && typeof walkLandVars === 'function' ? walkLandVars(C, scene.P) : {}, say = (key, i) => { if (typeof shipcompSay === 'function' && !B.said['s' + i]) { B.said['s' + i] = true; shipcompSay(uiText(key, vars), null, { traffic: true }); } };
-  let line = null, la = 0; (f.lines || []).forEach((l, i) => { const a = Math.min(1, Math.max(0, (B.t - l.at) / 0.3)) * (1 - Math.min(1, Math.max(0, (B.t - l.at - 3.2) / 0.5))); if (a > 0) { line = l; la = a; say(l.key, i); } });
+  let line = null, la = 0; (f.lines || []).forEach((l, i) => { const a = Math.min(1, Math.max(0, (B.t - l.at) / 0.3)) * (1 - Math.min(1, Math.max(0, (B.t - l.at - 3.2) / 0.5))); if (a > 0 && !B.mute) { line = l; la = a; say(l.key, i); } });
   (f.caps || []).forEach((l, i) => { const a = Math.min(1, Math.max(0, (B.t - l.at) / 0.25)) * (1 - Math.min(1, Math.max(0, (B.t - l.at - 1.9) / 0.4))); if (a > la) { line = l; la = a; } });
   if (B.txt) { if (line) { B.txt.setText(uiText(line.key, vars)).setAlpha(la); B.tower.setText(uiText(B.form === 'dock' ? 'walk.land.tower' : 'walkin.launch.tower').toUpperCase()).setAlpha(la); B.band.setAlpha(0.55 * la); } else { B.txt.setAlpha(0); B.tower.setAlpha(0); B.band.setAlpha(0); } }
   if (B.form === 'dock' && f.fade > 0 && !B.fade && typeof scene.cameras.main.fadeOut === 'function') { B.fade = true; scene.cameras.main.fadeOut(Math.max(80, (pl.total - B.t) * 1000), 0, 0, 0); } // the cut to the ready room goes through black
   if (f.done) rbayDone(scene);
 }
 function rbayDone(scene) { const B = scene.bay; if (!B || B.over) return; B.over = true; const cb = B.done, form = B.form; rbayEnd(scene); if (form === 'dock' && typeof cb === 'function') cb(); }
-function rbaySkip(scene) { const B = scene && scene.bay; if (!B || B.over || B.t < 0.25) return false; if (B.form === 'dock' && !B.starts) B.starts = rbayDockStarts(scene, B); B.t = rbPlan(B.form, B.starts).total; B.f = rbayCompute(scene, B); rbayFrame(scene, 0); return true; }
+function rbaySkip(scene) { const B = scene && scene.bay; if (!B || B.over || B.t < 0.25) return false; if (B.form === 'dock' && !B.starts) B.starts = rbayDockStarts(scene, B); if (B.hangar && typeof hangarEnd === 'function') hangarEnd(scene, B); B.t = rbPlan(B.form, B.starts).total; B.f = rbayCompute(scene, B); rbayFrame(scene, 0); return true; }
 const rbayKey = (scene, e) => { const B = scene && scene.bay; if (!B || scene.mode !== 'bay') return false; if (e && !e.repeat && RBAY.keys.indexOf(e.code) >= 0) rbaySkip(scene); return true; };
 function rbayPost(scene) {
   const B = scene && scene.bay; if (!B || B.over || !B.f) return;
   const f = B.f, cam = scene.cameras.main, cz = scene._cz, C = scene.camp, c = C.carrier, L = B.L, sp = scene.sp[c.id];
   const own = { x: c.x, y: c.y, z: cam.zoom > 0 ? cam.zoom : 1 };   // (the flight's own view: the zoom's own pass wrote cam.zoom a moment ago; the cruiser's middle is where it looks)
-  const w = rbayWorld(c, L, f.cam.fx, f.cam.fy), want = { x: w.x, y: w.y, z: f.cam.z };
+  const w = rbayWorld(c, L, f.cam.fx, f.cam.fy), want = { x: w.x, y: w.y, z: B.wide > 0 ? Math.min(f.cam.z, B.wide) : f.cam.z }; // (after the hangar's picture the bow is seen from a little farther: her whole fore deck and the three lifts, src/hangarplay.js)
   let a;
   if (B.form === 'dock') { const k = rbSmooth(0, 1.8, B.t); a = rbCamBlend(B.cam0, want, k); } // the camera leaves where it was and eases in behind her
   else { const k = 1 - rbSmooth(rbPlan(B.form).total - RBAY.seam, rbPlan(B.form).total, B.t); a = rbCamBlend(own, want, k); } // and eases back to the flight's own at the end
@@ -81,6 +83,7 @@ function rbayPost(scene) {
   (scene.placeSets || []).forEach(e => { if (e.nm && e.nm.setVisible) e.nm.setVisible(false); if (e.pb && e.pb.setVisible) e.pb.setVisible(false); });   // the places' names are not part of this picture
   if (sp) sp.setAlpha(1 - 0.9 * f.open);                                                      // the cruiser's top goes see-through: the fighters under her show
   rbayDraw(scene, B, f);
+  if (B.hangar && typeof hangarPost === 'function') hangarPost(scene, B);
 }
 // the bow's lifts (card space-game-front-deck-lifts): over each of the three berths a hatch of two leaves that slide apart (h 0 shut, 1 open), the dark pit under them with the lift's ring and four lamps; drawn UNDER the fighter (it rises out of the pit)
 function rbayLifts(g, f, P, L, K, t) {
@@ -125,6 +128,7 @@ function rbayDraw(scene, B, f) { // the hangar under the fighters: floor, pads, 
 }
 function rbayEnd(scene) {
   const B = scene && scene.bay; if (!B) return;
+  if (B.hangar && typeof hangarEnd === 'function') hangarEnd(scene, B);
   B.over = true; try { if (scene.events && scene.events.off) scene.events.off('postupdate', B.post); if (scene.input && scene.input.off) scene.input.off('pointerdown', B.click); } catch (e) { /* the scene is going */ }
   [B.g, B.band, B.tower, B.txt, B.hint].forEach(o => { if (o && o.destroy) o.destroy(); }); (B.hidden || []).forEach(o => { if (o && o.active !== false && o.setVisible) o.setVisible(true); });
   const C = scene.camp, c = C && C.carrier, sp = c && scene.sp ? scene.sp[c.id] : null, S = scene._l3;
