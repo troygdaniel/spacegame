@@ -12,10 +12,10 @@ const OPENSTAGE = {
   SHIPAT: { x: 60, y: 146 },                              // the cruiser's box on the title screen
   BEATS: { // where the camera goes for each beat: x (the screen's left edge in the strip), z (how near), cx cy (the point it nears), ms
     airlock: { x: 'camA', z: 1, cx: 640, cy: 360, ms: 600 },
-    room: { x: 'camR', z: 1, cx: 640, cy: 360, ms: 7000 },
-    seen: { x: 'camR', dx: 60, z: 1.08, cx: 900, cy: 400, ms: 1700 },
-    comm: { x: 'camR', dx: 150, z: 1.32, cx: 678, cy: 300, ms: 1900 },
-    order: { x: 'camR', z: 1, cx: 640, cy: 360, ms: 1900 },
+    room: { x: 'camR', z: 1, cx: 640, cy: 360, oy: 46, ms: 7000 },  // oy: the picture is lifted this much, so the people's feet clear the talk's box at the foot
+    seen: { x: 'camR', dx: 60, z: 1.08, cx: 900, cy: 400, oy: 46, ms: 1700 },
+    comm: { x: 'camR', dx: 150, z: 1.32, cx: 678, cy: 300, oy: 20, ms: 1900 },
+    order: { x: 'camR', z: 1, cx: 640, cy: 360, oy: 46, ms: 1900 },
     out: { x: 'camO', z: 1, cx: 640, cy: 400, ms: 3400, then: { z: 7.5, ms: 2300 } }
   }
 };
@@ -46,12 +46,12 @@ OPENSTAGE.build = n => { const S = OPENSTAGE; if (!S.todo) S.todo = S.plan(); fo
 OPENSTAGE.outReady = () => !!(OPENSTAGE.L.ship && OPENSTAGE.L.planet && OPENSTAGE.L.sky);
 
 // ---------- the state ----------
-OPENSTAGE.reset = () => { const I = OPENART.INT; OPENSTAGE.st = { phase: 'title', t: 0, sel: 0, lit: [0, 0, 0, 0], ui: 1, zt: 0, zdur: OPENSTAGE.ZOOM.dur, cam: { x: I.camA, z: 1, cx: 640, cy: 360 }, mv: null, beat: 'airlock', comm: 0, commOn: false, bloom: 0, dark: 0, roomAt: -1 }; return OPENSTAGE.st; };
+OPENSTAGE.reset = () => { const I = OPENART.INT; OPENSTAGE.st = { phase: 'title', t: 0, sel: 0, lit: [0, 0, 0, 0], ui: 1, zt: 0, zdur: OPENSTAGE.ZOOM.dur, cam: { x: I.camA, z: 1, cx: 640, cy: 360, oy: 0 }, mv: null, beat: 'airlock', comm: 0, commOn: false, bloom: 0, dark: 0, roomAt: -1 }; return OPENSTAGE.st; };
 OPENSTAGE.startZoom = fast => { const s = OPENSTAGE.st || OPENSTAGE.reset(); if (s.phase !== 'title') return; s.phase = 'zoom'; s.zt = 0; s.zdur = fast ? OPENSTAGE.ZOOM.fast : OPENSTAGE.ZOOM.dur; };
-OPENSTAGE.target = (id) => { const B = OPENSTAGE.BEATS[id], I = OPENART.INT; return B ? { x: I[B.x] + (B.dx || 0), z: B.z, cx: B.cx, cy: B.cy, ms: B.ms, then: B.then || null } : null; };
+OPENSTAGE.target = (id) => { const B = OPENSTAGE.BEATS[id], I = OPENART.INT; return B ? { x: I[B.x] + (B.dx || 0), z: B.z, cx: B.cx, cy: B.cy, oy: B.oy || 0, ms: B.ms, then: B.then || null } : null; };
 OPENSTAGE.setBeat = (id, fast) => {
   const s = OPENSTAGE.st, T = OPENSTAGE.target(id); if (!s || !T) return false;
-  s.beat = id; s.mv = { from: Object.assign({}, s.cam), to: T, t: 0, ms: fast ? Math.min(T.ms, 900) : T.ms, then: T.then ? Object.assign({ x: T.x, cx: T.cx, cy: T.cy }, T.then, fast ? { ms: 900 } : {}) : null, last: !T.then };
+  s.beat = id; s.mv = { from: Object.assign({}, s.cam), to: T, t: 0, ms: fast ? Math.min(T.ms, 900) : T.ms, then: T.then ? Object.assign({ x: T.x, cx: T.cx, cy: T.cy, oy: 0 }, T.then, fast ? { ms: 900 } : {}) : null, last: !T.then };
   if (id === 'comm') s.commOn = true;
   return true;
 };
@@ -62,7 +62,7 @@ OPENSTAGE.tick = dt => {
   for (let i = 0; i < 4; i++) s.lit[i] += ((s.phase === 'title' && i === s.sel ? 1 : 0) - s.lit[i]) * Math.min(1, dt / 110);
   s.ui += ((s.phase === 'title' ? 1 : 0) - s.ui) * Math.min(1, dt / 260);
   if (s.phase === 'zoom') { s.zt += dt; if (s.zt >= s.zdur && S.L.ready) { s.phase = 'in'; s.mv = null; } }
-  if (s.phase === 'in' && s.mv) { const m = s.mv; m.t += dt; const e = S.ease(m.t / m.ms), a = m.from, b = m.to; ['x', 'z', 'cx', 'cy'].forEach(k => { if (b[k] != null) s.cam[k] = a[k] + (b[k] - a[k]) * e; });
+  if (s.phase === 'in' && s.mv) { const m = s.mv; m.t += dt; const e = S.ease(m.t / m.ms), a = m.from, b = m.to; ['x', 'z', 'cx', 'cy', 'oy'].forEach(k => { if (b[k] != null) s.cam[k] = a[k] + (b[k] - a[k]) * e; });
     if (!m.last) s.bloom = 0; else if (s.beat === 'out') s.bloom = Math.max(0, Math.min(1, (m.t / m.ms - 0.25) / 0.7));
     if (m.t >= m.ms) { if (m.then) { s.mv = { from: Object.assign({}, s.cam), to: m.then, t: 0, ms: m.then.ms, then: null, last: true }; } else s.mv = null; } }
   s.comm += ((s.commOn ? 1 : 0) - s.comm) * Math.min(1, dt / 420);
@@ -70,9 +70,9 @@ OPENSTAGE.tick = dt => {
 // where someone is on the screen now (the head), for a talk box
 OPENSTAGE.at = who => {
   const S = OPENSTAGE, s = S.st, A = OPENART, I = A.INT; if (!s || s.phase !== 'in') return { x: 640, y: 130 };
-  const c = s.cam, zf = p => ({ x: c.cx + c.z * (p.x - c.cx), y: c.cy + c.z * (p.y - c.cy) });
+  const c = s.cam, zf = p => ({ x: c.cx + c.z * (p.x - c.cx), y: c.cy + c.z * (p.y - c.cy) - (c.oy || 0) });
   if (who === 'arjun') return zf({ x: I.comm.x + I.comm.w / 2 - A.FW * c.x, y: I.comm.y + I.comm.h / 2 });
-  const p = I.crew.find(q => q.id === who); if (p) return zf({ x: p.x - c.x, y: A.FEET - A.TALL * 0.9 });
+  const p = I.crew.find(q => q.id === who); if (p) { const q = zf({ x: p.x - c.x, y: A.FEET - A.TALL * 0.9 }); return { x: q.x, y: Math.max(q.y, 532) }; } // (never far above the talk's box: its tail is a short mark under the speaker, not a line across them)
   return { x: 640, y: 130 };
 };
 OPENSTAGE.doorRect = i => { const D = OPENSTAGE.DOOR, n = OPENSTAGE.DOORS.length, x0 = (1280 - (n * D.w + (n - 1) * D.gap)) / 2; return { x: x0 + i * (D.w + D.gap), y: D.y, w: D.w, h: D.h }; };
@@ -84,10 +84,10 @@ OPENSTAGE.drawRoom = (ctx, o) => {
   const S = OPENSTAGE, A = OPENART, I = A.INT, K = S.K, L = S.L, s = S.st, c = s.cam, t = s.t / 1000, Z = c.z, x = c.x + (Z < 1.02 && !s.mv ? Math.sin(t * 0.2) * 8 : 0), wx = I.X0 - A.FW * x, wallW = I.X1 - I.X0;
   const VL = -S.OX, VW = 1280 + 2 * S.OX;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#02060a'; ctx.fillRect(0, 0, VW * K, 720 * K);
-  S.tf(ctx, Z, c.cx - Z * c.cx, c.cy - Z * c.cy);
+  S.tf(ctx, Z, c.cx - Z * c.cx, c.cy - Z * c.cy - (c.oy || 0));
   ctx.drawImage(L.far, VL - 20 - 0.15 * (x - I.camA), 0, S.farW, 720);
   ctx.drawImage(L.wall, wx, 0, wallW, 720);
-  const g = ctx.createLinearGradient(0, A.WALLB, 0, 720); g.addColorStop(0, '#0e2a35'); g.addColorStop(0.4, '#081a22'); g.addColorStop(1, '#02070a'); ctx.fillStyle = g; ctx.fillRect(VL, A.WALLB, VW, 720 - A.WALLB);
+  const g = ctx.createLinearGradient(0, A.WALLB, 0, 720); g.addColorStop(0, '#0e2a35'); g.addColorStop(0.4, '#081a22'); g.addColorStop(1, '#02070a'); ctx.fillStyle = g; ctx.fillRect(VL, A.WALLB, VW, 720 - A.WALLB + 80);
   ctx.drawImage(L.refl, wx, A.WALLB, wallW, 720 - A.WALLB);
   ctx.lineWidth = 1.6; const x0 = Math.floor((A.FW * x - 1300) / 150) * 150; for (let X = x0; X < x0 + 4000; X += 150) { const b = X - A.FW * x, f = 640 + (b - 640) * 2.5; ctx.strokeStyle = 'rgba(0,4,8,0.6)'; ctx.beginPath(); ctx.moveTo(b, A.WALLB); ctx.lineTo(f, 720); ctx.stroke(); ctx.strokeStyle = 'rgba(120,230,225,0.05)'; ctx.beginPath(); ctx.moveTo(b + 2, A.WALLB); ctx.lineTo(f + 5, 720); ctx.stroke(); }
   ctx.strokeStyle = 'rgba(0,4,8,0.6)'; [572, 598, 640, 700].forEach(y => { ctx.beginPath(); ctx.moveTo(VL, y); ctx.lineTo(VL + VW, y); ctx.stroke(); });

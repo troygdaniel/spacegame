@@ -96,6 +96,7 @@ walkRegister({
     const O = w.op, S = OPENSTAGE, st = S.st, T = openingTalk(); if (!O || !st) return;
     if (O.phase === 'brief') { O.fadeT += dt; const k = Math.min(1, O.fadeT / OPENING.fade); st.dark = k; st.bloom = O.bloom0 * (1 - k); if (O.bs) { bscrPlaceAt(O.bs, { x: 0, y: 0, w: W, h: H }, k); bscrUpdate(O.bs, w.t, dt); } }
     openingPaint(O.m, dt);
+    if (h.layer && h.layer.list) h.layer.list.forEach(o => { if (o && o.scrollFactorX === 0 && typeof o.setScrollFactor === 'function') o.setScrollFactor(1); }); // (the talk's box is in the walk's layer: what is in a layer is not seen by the window fill, src/fillwindow.js fillSeen, so a thing fixed to the screen there would sit half a screen off)
     if (O.phase === 'zoom') { if (st.phase === 'in') { if (O.skip) openingBrief(w, h); else { O.phase = 'beats'; openingBeat(w, h); } } return; }
     if (O.phase === 'beats') {
       if (O.skip) { openingBrief(w, h); return; }
