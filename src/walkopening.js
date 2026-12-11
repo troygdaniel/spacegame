@@ -7,7 +7,7 @@
 //              OPENING.at(who) is where a speaker's head is on the screen now ('hale', 'pim', 'noor', 'arjun'). Without OPENTALK each beat simply holds a moment.
 //   KEYS       title: Left/Right (or the pointer) choose, Enter goes in; K Campaign, T Training, S Options, H the keys page. In the shot: Enter or Space hurry the camera (or are the talk's), Esc goes straight to the centre screen.
 //   SWITCH     CAMP.flags.opening (on), ?opening=0 puts the old title and walk back. Off wherever the walk-in is off.
-const OPENING = { can: null, key: 'openstage', beats: ['airlock', 'room', 'seen', 'comm', 'order'], hold: 1500, fade: 700, at: who => OPENSTAGE.at(who) };
+var OPENING = { can: null, key: 'openstage', beats: ['airlock', 'room', 'seen', 'comm', 'order'], hold: 1500, fade: 700, at: who => OPENSTAGE.at(who) };
 function openingOn() {
   if (typeof document === 'undefined' || typeof OPENSTAGE !== 'object' || typeof OPENART !== 'object' || typeof CREWBODY !== 'object' || typeof CREWLOOK !== 'object') return false;
   if (OPENING.can == null) { try { const c = document.createElement('canvas'), x = c && c.getContext && c.getContext('2d'); OPENING.can = !!(x && typeof x.createRadialGradient === 'function' && typeof x.drawImage === 'function' && typeof x.setTransform === 'function'); } catch (e) { OPENING.can = false; } } // the pictures are drawn: no real canvas (a test's page), no opening
