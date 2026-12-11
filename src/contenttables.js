@@ -2302,7 +2302,7 @@ const UI_TEXT = {
   'open.room.3': 'Three. One was a drill.',
   'open.room.4': 'The drill is why there was a third.',
   'open.seen.1': 'Commander! You\'re back. I kept your seat warm. Also your snacks.',
-  'open.seen.2': 'He ate your snacks.',
+  'open.seen.2': 'He ATE your snacks.',
   'open.seen.3': 'I kept some.',
   'open.seen.4': 'Welcome back, Commander.',
   'open.seen.5': 'Try to stop him admiring himself in the canopy.',
