@@ -21,7 +21,7 @@ const CAMP_TUNE = {
   store: 'longhaul.campaign.tuning',      // the localStorage key: { v: 1, over: { id: value } }
   ver: 1,
   bigStep: 10,                            // Shift with Left or Right: this many steps at once
-  groups: ['feel', 'sizes', 'cockpit', 'ship', 'guns', 'wing', 'foes', 'time', 'view', 'ore', 'systems'],   // the panel's headings, in order (camp.ui.tune.group.<id>)
+  groups: ['feel', 'fluid', 'sizes', 'cockpit', 'ship', 'guns', 'wing', 'foes', 'time', 'view', 'ore', 'systems'],   // the panel's headings, in order (camp.ui.tune.group.<id>)
   rows: [
     // THE SHIPS' SIZES (card space-game-ship-sizes-live-tuning; Troy, 3 Dec 2026: "gameplay will help me tell whats right"): three lengths in px, stepped by 3, each applied at once to the picture, the hit circle, the turrets, the bay and the slots (src/campsizes.js); the default is the first cut
     { id: 'sizefighter', group: 'sizes', root: 'CAMPSIZE', path: 'live.fighter', derive: 'sizefighter', min: 20, max: 100, step: 5, unit: 'px', when: 'now' },
@@ -36,6 +36,14 @@ const CAMP_TUNE = {
     { id: 'cruiserturn', group: 'feel', root: 'CAMP', path: 'carrier.turn', min: 0.3, max: 4, step: 0.1, unit: 'rad/s', when: 'now' },                           // the turn (k.turn)
     { id: 'boostspeed', group: 'feel', root: 'CAMP', path: 'boost.speed', derive: 'boostspeed', min: 210, max: 1000, step: 10, unit: 'px/s', when: 'now' },       // the boost's top speed in px/s: what the table holds is a multiple of the top speed (CAMP.boost.speed, 1.57: 210 to about 330); the row shows the product and keeps it when the top speed moves
     { id: 'startview', group: 'feel', root: 'CAMPZOOM', path: 'view.startOver', derive: 'startview', min: 0.2, max: 4, step: 0.005, unit: 'x', when: 'now' },       // the zoom a flight starts at and Backspace goes back to (0.335 today: six presses of minus); the table's startOver is 0 (the presses) until a value is put in it
+    // FLUID FLIGHT (card space-game-fluid-flight; src/campfluid.js): the switch and its knobs, in the fluid group
+    { id: 'fluid', kind: 'flag', group: 'fluid', flag: 'fluid', when: 'now' },
+    { id: 'fluidturnrise', group: 'fluid', root: 'CAMP', path: 'fluid.turnRise', min: 0, max: 400, step: 10, unit: 'ms', when: 'now' },
+    { id: 'fluidturnfall', group: 'fluid', root: 'CAMP', path: 'fluid.turnFall', min: 0, max: 800, step: 10, unit: 'ms', when: 'now' },
+    { id: 'fluidturnweight', group: 'fluid', root: 'CAMP', path: 'fluid.turnWeight', min: 0, max: 0.8, step: 0.05, unit: '', when: 'now' },
+    { id: 'fluidthrustrise', group: 'fluid', root: 'CAMP', path: 'fluid.thrustRise', min: 0, max: 800, step: 20, unit: 'ms', when: 'now' },
+    { id: 'fluidthrustfall', group: 'fluid', root: 'CAMP', path: 'fluid.thrustFall', min: 0, max: 1200, step: 20, unit: 'ms', when: 'now' },
+    { id: 'fluidglide', group: 'fluid', root: 'CAMP', path: 'fluid.glide', min: 0, max: 1, step: 0.05, unit: '', when: 'now' },
     { id: 'e1isme', group: 'cockpit', root: 'CAMP', path: 'eme.on', min: 0, max: 1, step: 1, unit: '', when: 'next' },   // card space-game-e1-is-me: E 1 is the ship he flies (1), the ships you protect follow as E 2, E 3 (0: the old numbering); read when a mission starts
     { id: 'driftdrag', group: 'cockpit', root: 'CAMP', path: 'drift.loss', min: 0, max: 0.6, step: 0.01, unit: '', when: 'now' },   // card space-game-endless-drift: the share of its speed a ship loses a second with no thrust and no brake (0.01: nearly endless; 0.45 was the cruiser's and the fighter's)
     { id: 'topspeed', group: 'cockpit', root: 'CAMP', path: 'drift.top', min: 0.5, max: 2, step: 0.1, unit: 'x', when: 'now' },   // card space-game-endless-drift: times every ship's top speed (1: today's; thrust cannot build past it)

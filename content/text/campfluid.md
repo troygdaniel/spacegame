@@ -1,0 +1,16 @@
+---
+type: text
+---
+The words of the fluid flight rows in the N panel (card space-game-fluid-flight; src/campfluid.js).
+
+## Strings
+| key | text |
+|---|---|
+| camp.ui.tune.group.fluid | Fluid flight |
+| camp.ui.tune.row.fluid | Fluid flight (eased turn, thrust, glide) |
+| camp.ui.tune.row.fluidturnrise | Fluid: turn builds (ms) |
+| camp.ui.tune.row.fluidturnfall | Fluid: turn eases out (ms) |
+| camp.ui.tune.row.fluidturnweight | Fluid: heavier nose at speed |
+| camp.ui.tune.row.fluidthrustrise | Fluid: burn builds (ms) |
+| camp.ui.tune.row.fluidthrustfall | Fluid: burn fades (ms) |
+| camp.ui.tune.row.fluidglide | Fluid: glide curve (0 plain) |
