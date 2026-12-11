@@ -16,7 +16,9 @@
 // a dogfighter: the wing's fighter, the aliens' raider, or a pirate that flies like the raider (the skiff: CAMP.pirate.kinds[kind].base). Its role is its base kind: 'fighter' or 'raider'
 const campDogRole = u => !u || u.cockpit ? null : CAMP.dog.kinds.indexOf(u.kind) >= 0 ? u.kind : (u.faction === 'pirate' && CAMP.pirate.kinds[u.kind] && CAMP.dog.kinds.indexOf(CAMP.pirate.kinds[u.kind].base) >= 0) ? CAMP.pirate.kinds[u.kind].base : null;
 const campDogIs = u => campDogRole(u) !== null;
-const campDogOn = (C, u, tgt) => !!(u && tgt && campDogIs(u) && campDogIs(tgt) && u.team !== tgt.team && tgt.hp > 0);
+// ENEMIES FLY LIKE FIGHTERS AT THE SHIP HE FLIES (card space-game-fluid-flight; Troy, 11 Dec 2026: "enemy fighters move like fighters, like Hale's ship: not circling the player and facing him while evading"): with CAMP.flags.foedog on, the fighter whose stick he holds is a dogfight's target like any other fighter, so the hostile fighters and raiders fly attack runs, breaks, flips, jinks and extends (below) at him instead of the pirates' own ring steer. Off (as shipped): as before
+const campDogFlown = tgt => !!(tgt && tgt.cockpit && typeof campFlag === 'function' && campFlag('foedog'));
+const campDogOn = (C, u, tgt) => !!(u && tgt && campDogIs(u) && (campDogIs(tgt) || campDogFlown(tgt)) && u.team !== tgt.team && tgt.hp > 0);
 // who is at war with whom, for the ones that point their guns: the aliens and the pirates (team 'alien') against everyone else, the neutrals (patrols, miners) included
 const campDogFoes = (a, b) => a.team !== b.team && (a.team === 'alien' || b.team === 'alien');
 
@@ -71,7 +73,8 @@ function campDogSteer(C, u, tgt, bs) {
   const dx = tgt.x - u.x, dy = tgt.y - u.y, dist = Math.hypot(dx, dy) || 1, th = Math.atan2(dy, dx), dt = C.dt || CAMP.step;
   const tvx = tgt.vx || 0, tvy = tgt.vy || 0, off = campWrap(th - u.rot);
   const role = campDogRole(u), aim = campDogLead(u, tgt, bs, K.lead[role] == null ? 0.8 : K.lead[role]);
-  if (role === 'fighter') { const Q = K.circle; d.wind = (d.wind || 0) * Math.max(0, 1 - Q.decay * dt) + (d.los == null ? 0 : campWrap(th - d.los)); d.los = th; } // the line to the target turning round and round is a circling fight: the wing's fighters do not fly one (below)
+  const flown = campDogFlown(tgt); // (the ship he flies: the hostile fighters keep the wing's rule against a circling fight, below)
+  if (role === 'fighter' || flown) { const Q = K.circle; d.wind = (d.wind || 0) * Math.max(0, 1 - Q.decay * dt) + (d.los == null ? 0 : campWrap(th - d.los)); d.los = th; } // the line to the target turning round and round is a circling fight: the wing's fighters do not fly one (below)
   const away = -((u.vx - tvx) * Math.cos(th) + (u.vy - tvy) * Math.sin(th)); // my speed away from the target along the line (positive: I am leaving it)
   // the moves end
   if (d.mode === 'break' && (t > d.until || dist > K.breakOff.to) && t > d.from + 450) d.mode = 'attack';
@@ -82,7 +85,7 @@ function campDogSteer(C, u, tgt, bs) {
   if (d.mode === 'approach' || d.mode === 'attack') {
     if (dist > K.far) d.mode = 'approach'; else if (d.mode === 'approach') d.mode = 'attack';
     if (d.mode === 'attack') {
-      if (role === 'fighter' && u.order && u.order.type === 'attack' && Math.abs(d.wind) > K.circle.limit && t - (d.extendAt == null ? -1e9 : d.extendAt) >= K.circle.every * 1000 && !campDogThreat(C, u)) { d.mode = 'extend'; d.extendAt = t; d.until = t + campDogDraw(C, K.circle.extend[0], K.circle.extend[1]) * 1000; }
+      if (((role === 'fighter' && u.order && u.order.type === 'attack') || flown) && Math.abs(d.wind) > K.circle.limit && t - (d.extendAt == null ? -1e9 : d.extendAt) >= K.circle.every * 1000 && !campDogThreat(C, u)) { d.mode = 'extend'; d.extendAt = t; d.until = t + campDogDraw(C, K.circle.extend[0], K.circle.extend[1]) * 1000; }
       else if (dist < K.near) { d.mode = 'break'; d.from = t; d.until = t + campDogDraw(C, K.breakOff.time[0], K.breakOff.time[1]) * 1000; d.side = C.rng() < 0.5 ? -1 : 1; }
       else if (Math.abs(off) > K.flip.off && dist < K.flip.range && t - d.flipAt >= K.flip.every * 1000) { d.mode = 'flip'; d.flipAt = t; d.until = t + campDogDraw(C, K.flip.time[0], K.flip.time[1]) * 1000; }
       else if (t - d.jinkAt >= (K.jink.every[role] == null ? 2 : K.jink.every[role]) * 1000 && C.rng() < (K.jink.rate[role] == null ? 1 : K.jink.rate[role]) * dt) { const thr = campDogThreat(C, u); if (thr) { d.mode = 'jink'; d.jinkAt = t; d.until = t + campDogDraw(C, K.jink.time[0], K.jink.time[1]) * 1000; d.side = C.rng() < 0.5 ? -1 : 1; d.from = Math.atan2(thr.y - u.y, thr.x - u.x); } }

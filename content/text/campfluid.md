@@ -18,3 +18,4 @@ The words of the fluid flight rows in the N panel (card space-game-fluid-flight;
 | camp.ui.tune.row.haleturn | Hale's ship: turn rate |
 | camp.ui.tune.row.haleaccel | Hale's ship: thrust |
 | camp.ui.tune.row.halesize | Hale's ship: size |
+| camp.ui.tune.row.foedog | Enemy fighters dogfight me |
