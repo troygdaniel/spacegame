@@ -71,7 +71,7 @@ const sf = first('safe');
 check('Pim reports only when the last pirate is down (no hostile alive at his first line), and he is still on his errand', sf && sf.foes === 0 && (sf.pim === 'away' || sf.pim === 'escort') && sf.t > last('ambush').t, JSON.stringify(sf));
 check('on that report Pim walks the miner home: he is escorting from then on', R.pim_escort && R.pim_escort.t >= sf.t && R.pim_escort.t - sf.t < 1.5, JSON.stringify([R.pim_escort, sf && sf.t]));
 check('the hail does not begin before Pim\'s report is said, nor with a hostile alive', R.hail_quiet && R.hail_quiet.safeDone && R.hail_quiet.t > last('safe').t && R.hail_quiet.foes === 0 && R.hail_scene && R.hail_scene.foes === 0, JSON.stringify([R.hail_quiet, R.hail_scene]));
-const hHale = lines.find(r => r.scene === 'hail' && r.who === 'Hale');
+const hHale = lines.find(r => r.scene === 'hail' && r.who === 'Hale' && /^Pim\. Drop it/.test(r.text || '')); // (his call to Pim; since 11 Dec his answer to Pim's question comes first)
 check('Pim is still away (with the miner, far off) when the hail begins, and nowhere near the wing', lines.find(r => r.scene === 'hail').pimF > 2500, lines.find(r => r.scene === 'hail').pimF);
 check('Hale calls him in ("Pim. Drop it and get back here."): he turns back on that line, and not before', hHale && hHale.text.startsWith('Pim. Drop it') && R.pim_back && Math.abs(R.pim_back.t - hHale.t) < 1.5, JSON.stringify([R.pim_back, hHale && hHale.t]));
 const pLast = lines.filter(r => r.scene === 'hail').pop();
