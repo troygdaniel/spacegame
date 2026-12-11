@@ -13,7 +13,7 @@ const CAMP_FLUID_DEF = {
   thrustRise: 160,    // ms: the burn builds
   thrustFall: 320,    // ms: and fades
   glide: 0.5,         // 0 to 1: the glide curve (0 is the plain drag); the ship always still slows down
-  reverse: 0.6,       // share of the forward thrust DOWN pushes back with once the ship has stopped (0: DOWN is the brake only, as before)
+  reverse: 0,         // share of the forward thrust DOWN pushes back with once the ship has stopped (0, the default since Troy 11 Dec: DOWN is the brake only, never reverse; 0.6 turns backing up on)
   reverseTop: 0.6,    // the backing-up top speed as a share of the fighter's top speed
   reverseFrom: 45,    // px/s: DOWN held brakes while the ship still moves forward faster than this along its nose, then it backs up
   reverseRise: 220,   // ms: the push-back builds over about this long (no jerk at the stop)

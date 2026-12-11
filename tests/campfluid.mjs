@@ -41,6 +41,7 @@ check('a fast ship carries a little farther with fluid than without in the first
 
 console.log('D. DOWN held backs up (card space-game-fluid-flight, Troy 11 Dec 2026)');
 const hold = { reverse: true, brake: true };
+g.run('CAMP.fluid.reverse = 0.6;'); // (the knob is 0 as shipped: Troy 11 Dec, DOWN is the brake only; these checks turn backing up on to prove it works when asked)
 const offBack = fly(false, { phases: [{ inp: hold, secs: 2 }] }), onBack = fly(true, { phases: [{ inp: hold, secs: 2 }] });
 const alongOf = (fl, o) => J(`(() => { CAMP.flags.cockpit = true; CAMP.flags.fluid = ${fl}; const C = campNew(1, [], { seed: 1 }); C.god = true; C.ships = C.ships.filter(s => s.team === 'earth'); campStep(C, 2); const u = C.ships.find(s => s.team === 'earth' && s.kind === 'fighter' && s.hp > 0); campCockpitTake(C, u.id); u.launchAt = -1e9; C.cockpit.settle = false; u.x = 0; u.y = 0; u.rot = 0; u.vx = ${o.vx || 0}; u.vy = 0; const out = [];
   ${o.phases.map(p => `Object.assign(C.cockpit.input, ${JSON.stringify(p.inp)}); for (let i = 0; i < ${p.secs} * 60; i++) campStep(C, 1 / 60); out.push(Math.round(u.vx * Math.cos(u.rot) + u.vy * Math.sin(u.rot)));`).join(' ')} CAMP.flags.fluid = false; return out; })()`);
@@ -54,8 +55,10 @@ check('letting go of DOWN stops the push: it does not keep accelerating backward
 const upWins = alongOf(true, { phases: [{ inp: { reverse: true, brake: true, thrust: 1 }, secs: 1.5 }] });
 check('UP held with DOWN does not back up (thrust wins, as before)', upWins[0] > -5, JSON.stringify(upWins));
 const zero = J(`(() => { CAMP.fluid.reverse = 0; return 1; })()`) && alongOf(true, { phases: [{ inp: hold, secs: 2 }] });
-g.run('CAMP.fluid.reverse = 0.6;');
+g.run('CAMP.fluid.reverse = 0;');
 check('the knob at 0: DOWN is the brake only again, even with fluid on', Math.abs(zero[0]) < 2, JSON.stringify(zero));
+const dflt = alongOf(true, { phases: [{ inp: hold, secs: 3 }] });
+check('as shipped (knob 0) DOWN is the brake only with Fluid on: held from rest the ship does not move, and the default is 0', JSON.parse(nodeGame().run('JSON.stringify(CAMP.fluid.reverse)')) === 0 && Math.abs(dflt[0]) < 2, JSON.stringify(dflt));
 check('the N panel has the Down-backs-up row', J("CAMP_TUNE.rows.some(r => r.id === 'fluidreverse' && r.group === 'fluid')"));
 
 g.run('CAMP.coast.on = 0; CAMP.effort.on = 0;');
