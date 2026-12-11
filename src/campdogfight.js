@@ -120,6 +120,19 @@ function campDogMove(C, u, m, dt) {
   const top = u.vmax * campDriftTop(), sp = Math.hypot(u.vx, u.vy); if (sp > top) { u.vx *= top / sp; u.vy *= top / sp; }
   const rot0 = u.rot; u.rot = campRot(u.rot, m.face, u.turn * dt * (m.snap ? (gr ? (+gr.snap || 1) : fly ? CAMP.enemyFly.snap : K.snap) : 1));
   if (fly && typeof campTurnGrip === 'function' && u.turn > 0) { let dr = u.rot - rot0; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); campTurnGrip(C, u, dr / (u.turn * dt), dt); } // turning grips the drift for the pirates too (src/campbuild.js)
-  if (gr) { const sp2 = Math.hypot(u.vx, u.vy); if (sp2 > 20) { const vd = Math.atan2(u.vy, u.vx), dv = campWrap(u.rot - vd), nd = vd + dv * Math.min(1, gr.pull * dt), ns = sp2 * Math.max(0, 1 - gr.bleed * (Math.abs(dv) / Math.PI) * dt); u.vx = Math.cos(nd) * ns; u.vy = Math.sin(nd) * ns; } } // the path swings round to the nose (a banked arc), a little speed lost in a big turn
+  if (gr) campFlownPath(u, gr, dt); // the path follows the nose (below)
   u.x += u.vx * dt; u.y += u.vy * dt;
+}
+
+// THE PATH FOLLOWS THE NOSE (card space-game-fluid-flight; Troy, 11 Dec 2026: "enemies NEVER fly tail-first, not even a brief flip. Nose always follows travel; to slow, turn round and burn"): the velocity swings toward where the nose points (gr.pull a second) and is never more than gr.maxLag off it; what is turned away is lost as speed (gr.bleed, and half of what the hard limit cuts). One pass for the whole step, so it holds however the ship was steered
+function campFlownPath(u, gr, dt) {
+  const sp = Math.hypot(u.vx, u.vy); if (!(sp > 20)) return;
+  const vd = Math.atan2(u.vy, u.vx), dv = campWrap(u.rot - vd), nd0 = vd + dv * Math.min(1, gr.pull * dt), lag = campWrap(u.rot - nd0), lim = +gr.maxLag > 0 ? +gr.maxLag : Math.PI;
+  const nd = Math.abs(lag) > lim ? u.rot - Math.sign(lag) * lim : nd0, cut = Math.abs(lag) > lim ? (Math.abs(lag) - lim) / Math.PI : 0, ns = sp * Math.max(0, 1 - gr.bleed * (Math.abs(dv) / Math.PI) * dt) * (1 - 0.5 * cut);
+  u.vx = Math.cos(nd) * ns; u.vy = Math.sin(nd) * ns;
+}
+// the hostile fighters (a skiff, a raider) at the end of their AI's step, whatever steered them (the dogfight move, or the older steer): with CAMP.flags.foedog on, the path follows the nose
+function campFoeNose(u, dt) {
+  if (!u || u.team !== 'alien' || !CAMP.dog || !CAMP.dog.flown || !campFlag('foedog') || !campDogIs(u)) return;
+  campFlownPath(u, CAMP.dog.flown, dt);
 }

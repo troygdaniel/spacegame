@@ -478,7 +478,7 @@ const CAMP = {
     }
   },
   dog: {                                   // DOGFIGHTS (card space-game-fighter-dogfights; src/campdogfight.js): how the fighters (the wing's, and the aliens' raiders) fly a duel, as the Vipers do: the engine pushes along the nose, so a ship turns to where it means to go, swoops past, breaks, comes round again, and flips to fire back at one on its tail
-    flown: { pull: 6, bleed: 0.5, snap: 1 },      // AT THE SHIP HE FLIES (CAMP.flags.foedog; Troy, 11 Dec 2026: "enemy flies BACKWARDS"): the hostile fighter never pushes against its own travel, and its path swings round to follow its nose, per second (6: a turn is a banked arc, not a slide), losing this share of its speed a second at a full reversal (0.5); snap: the turn rate times when it turns hard (1: the plain rate, the turn limit; the wing's duels use 1.7). Nose follows travel; it turns round to come back
+    flown: { pull: 6, bleed: 0.5, snap: 1, maxLag: 0.5 },      // AT THE SHIP HE FLIES (CAMP.flags.foedog; Troy, 11 Dec 2026: "enemy flies BACKWARDS"): the hostile fighter never pushes against its own travel, and its path swings round to follow its nose, per second (6: a turn is a banked arc, not a slide), losing this share of its speed a second at a full reversal (0.5); maxLag: the most its path may be off its nose, rad (0.5: about 29 degrees; the hard rule that it never flies tail-first, Troy 11 Dec); snap: the turn rate times when it turns hard (1: the plain rate, the turn limit; the wing's duels use 1.7). Nose follows travel; it turns round to come back
     kinds: ['fighter', 'raider'],          // who flies it (and the pirates whose base is the raider: the skiff): they fight one another this way; against a drone, a gunship, an escort, the mothership or Earth they keep the pirates' own circle and pass
     retro: 0.45, side: 0.35,               // the share of its accel a ship has backwards and sideways (the nose is where the big engine points): to brake or to turn it has to bring the nose round first
     drag: 0.62,                            // the share of its speed a dogfighter keeps after a second (the game's own is 0.5): it carries some of it round a turn and drifts through a flip
@@ -1834,9 +1834,9 @@ function campAI(C, u, dt) {
   if (u.kind === 'mother') return campMotherAI(C, u, dt);
   if (u.rival) return campRivalAI(C, u, dt); // a rival ship fights in phases (src/camprival.js)
   if (u.boat) return campTorpedoBoatAI(C, u, dt);
-  if (u.faction === 'pirate') return campPirateAI(C, u, dt);
+  if (u.faction === 'pirate') { campPirateAI(C, u, dt); campFoeNose(u, dt); return; } // (foedog: the path follows the nose, src/campdogfight.js)
   if (u.team === 'neutral') return campTrafficAI(C, u, dt);
-  if (u.team === 'alien') return campAlienAI(C, u, dt);
+  if (u.team === 'alien') { campAlienAI(C, u, dt); campFoeNose(u, dt); return; }
   return campWingAI(C, u, dt);
 }
 function campConvoyAI(C, u, dt) {
