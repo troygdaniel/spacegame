@@ -50,8 +50,8 @@ class Title extends Phaser.Scene {
   constructor() { super('Title'); }
   create() {
     this.carrier = null; this.leaving = false; this.born = performance.now(); this.sel = 0; this.focusAt = -1e9;
-    const opening = typeof openingOn === 'function' && openingOn(); this.open = null; // THE OPENING (src/walkopening.js, play lane only): the cruiser side-on and four doors, drawn by the opening's own stage
-    this.scr = !opening && !!(typeof scrOn === 'function' && scrOn() && typeof scrHostMount === 'function' && scrHostMount(this)); // the new title (two doors, page panels: titleScr below) while the screens switch is on and the page has a place for them
+    const opening = typeof openingOn === 'function' && openingOn() && !(typeof scrOn === 'function' && scrOn()); this.openTitle = null; // THE OPENING (src/walkopening.js, play lane only): the cruiser side-on and four doors, drawn by the opening's own stage (not with the new screens' title)
+    this.scr = !!(typeof scrOn === 'function' && scrOn() && typeof scrHostMount === 'function' && scrHostMount(this)); // the new title (two doors, page panels: titleScr below) while the screens switch is on and the page has a place for them
     if (this.scr === true) this.sel = titleScrFirst(); // the new title opens with the Campaign lit: Enter starts the Campaign (Troy, 25 Nov 2026); today's title keeps Long Haul
     if (this.events && this.events.on && typeof scrOn === 'function') { const want = scrOn(), flip = () => { if (!this.leaving && scrOn() !== want) this.scene.restart(); }; this.events.on('resume', flip); this.events.once('shutdown', () => this.events.off('resume', flip)); } // the switch was flipped in Settings: the title is made again in the other look
     if (typeof window !== 'undefined' && window.addEventListener && typeof document !== 'undefined') { // the window got its focus back: the keys of the next moments are the way back's (Alt+Tab), not a choice
@@ -64,7 +64,7 @@ class Title extends Phaser.Scene {
     this.s2 = this.add.tileSprite(0, 0, W, H, 'stars2').setOrigin(0);
     const pl = this.add.image(1030, 790, 'planet').setScale(1.15);
     const st = this.add.image(230, 210, 'station').setScale(0.5).setAlpha(0.9);
-    if (opening) { this.open = openingTitleMount(this); [this.s1, this.s2, pl, st].forEach(o => o.setVisible(false)); }
+    if (opening) { this.openTitle = openingTitleMount(this); [this.s1, this.s2, pl, st].forEach(o => o.setVisible(false)); }
     else if (typeof titleApproachMount === 'function') { titleApproachMount(this); if (this.carrier) { pl.setVisible(!!this.carrier.cruiser); st.setVisible(false); } } // with the walk-in on the title is the cruiser in space over the planet (src/titlecruiser.js; the orbital station when Title on the cruiser is off; ?walkin=0 leaves the planet and the station)
     this.fillBack = [this.s1, this.s2, pl, st]; // the sky: on the whole window when the title has taken its shape (src/fillwindow.js)
     if (typeof fillSync === 'function') fillSync(this); // from its first frame (no frame at the old fit)
@@ -72,7 +72,7 @@ class Title extends Phaser.Scene {
 
     // a ship crosses the screen every few seconds
     const fly = () => {
-      if (this.leaving || this.open) return;
+      if (this.leaving || this.openTitle) return;
       const y0 = Phaser.Math.Between(430, 650), y1 = y0 - Phaser.Math.Between(150, 330);
       const jet = typeof artImage === 'function' && typeof ART === 'object' && artImage(this, 'basic') ? ART.basic.key : null, ang = Math.atan2(y1 - y0, 1400); // Troy's jet (src/artpics.js: its nose is up, so it is turned a quarter) in place of the flat teal ship, once the pictures are there
       const sh = jet ? this.add.image(-60, y0, jet).setScale(0.3).setDepth(5).setRotation(ang + Math.PI / 2) : this.add.image(-60, y0, 'ship').setScale(1.8).setDepth(5).setRotation(ang);
@@ -91,7 +91,8 @@ class Title extends Phaser.Scene {
 
     // title block
     const mono = (size, color) => ({ fontFamily: 'monospace', fontSize: size + 'px', color });
-    if (this.scr !== true && !this.open) { // (the new title has its own name, in a panel; the opening draws its own)
+    if (this.scr !== true) { // (the new title has its own name, in a panel)
+    if (!this.openTitle) { // (and the opening draws its own)
     const top = !!(this.carrier && this.carrier.cruiser); // with the cruiser on the title (Troy, 8 Dec: "title clear above the cards") the name is small at the very top and the ship is big and bright between it and the cards (Troy, 8 Dec)
     const hy = top ? [26, 62, 44, 84, 400, 34] : [214, 332, 273, 372, 640, 70]; // the rules' y (two), the name's y, the line's y, the rules' width, the name's size
     this.add.rectangle(W / 2, hy[0], hy[4], 2, CYAN, 0.7);
@@ -99,11 +100,11 @@ class Title extends Phaser.Scene {
     this.add.rectangle(W / 2 - hy[4] / 2, hy[0], 22, 2, AMBER, 1).setOrigin(0, 0.5);
     this.add.rectangle(W / 2 + hy[4] / 2, hy[1], 22, 2, AMBER, 1).setOrigin(1, 0.5);
     this.add.text(W / 2, hy[2], 'L O N G   H A U L', mono(hy[5], '#38e1ff')).setOrigin(0.5).setPadding(40, 30, 40, 30).setShadow(0, 0, '#38e1ff', top ? 10 : 22, false, true).setDepth(top ? 8 : 0); // padding gives the glow room
-    this.add.text(W / 2, hy[3], 'HALCYON STATION   >   KEPLER-4B', mono(top ? 13 : 18, '#ffb454')).setOrigin(0.5).setPadding(16, 12, 16, 12).setShadow(0, 0, '#ffb454', 8, false, true).setDepth(top ? 8 : 0);
+    this.add.text(W / 2, hy[3], 'HALCYON STATION   >   KEPLER-4B', mono(top ? 13 : 18, '#ffb454')).setOrigin(0.5).setPadding(16, 12, 16, 12).setShadow(0, 0, '#ffb454', 8, false, true).setDepth(top ? 8 : 0); }
     }
-    if (!this.open) this.modeChoices(); // two choices, each a key and a click: Long Haul (Enter) and the Campaign (K); the arrows move the highlight, Enter does it
-    if (this.scr !== true && !this.open) this.add.text(W / 2, H - 14, 'W A S D move    E use    Esc pause    M mute    S settings    (V ship voice, C NPC chat, O mods: optional)    Up Down choose    K Campaign', mono(14, '#5b7a92')).setOrigin(0.5);
-    if (!this.open) this.settingsChip();
+    this.modeChoices(); // two choices, each a key and a click: Long Haul (Enter) and the Campaign (K); the arrows move the highlight, Enter does it
+    if (this.scr !== true) this.add.text(W / 2, H - 14, 'W A S D move    E use    Esc pause    M mute    S settings    (V ship voice, C NPC chat, O mods: optional)    Up Down choose    K Campaign', mono(14, '#5b7a92')).setOrigin(0.5).setVisible(!this.openTitle);
+    this.settingsChip();
 
     const start = () => this.startLongHaul();
     if (typeof campQuickAddr === 'function' && !CAMP_ADDR.used) { const q = campQuickAddr(); if (q) { CAMP_ADDR.used = true; CAMPQUICK.beat = q.beat; if (typeof CAMP === 'object' && CAMP.cockpit && !(CAMP.cockpit.quickBeat > 0)) CAMP.cockpit.quickBeat = q.beat; this.leaving = true; this.scene.start('Campaign', { level: 1, mission: ((CAMPQUICK.beats[q.beat] || {}).mission | 0), techs: [], via: 'retry', quick: true }); return; } } // ?lab=1&quick=1: Mission 1 at once, flown as Hale (src/campquick.js)
@@ -117,7 +118,7 @@ class Title extends Phaser.Scene {
     this.input.keyboard.on('keydown', e => {
       if (typeof campKeysIsOpen === 'function' && campKeysIsOpen(this)) { campKeysKey(this, e.code); return; }
       if (e.repeat || this.contentUi.handleKey(e)) return;
-      if (this.open) { openingTitleKey(this, e); return; }
+      if (this.openTitle && openingOn()) { openingTitleKey(this, e); return; }
       const r = titleKeyAct({ sel: this.sel, focusAt: this.focusAt }, e, performance.now()); // only a choice does anything (above): not any key, not a modifier, not a key held with one
       if (r.act === 'move') this.pickChoice(r.sel); else if (r.act === 'long') start(); else if (r.act === 'campaign') campaignStart(this);
       else if (r.act === 'help') { if (typeof campKeysToggle === 'function') campKeysToggle(this); } else if (r.act === 'voice') voiceOpenSetup(this); else if (r.act === 'chat') chatOpenSetup(this); else if (r.act === 'settings') settingsOpen(this, 'sound'); else if (r.act === 'mods') modsOpenSetup(this);
@@ -133,6 +134,7 @@ class Title extends Phaser.Scene {
   // The words are in content/text/title.md; where they go is TITLE_CHOICES (the key shown, the colour, the left edge of the panel, what it does).
   modeChoices() {
     if (this.scr === true) { this.titleScr(); return; } // the new title: two cards in page panels
+    if (this.openTitle && openingOn()) return; // (the opening has its own four doors)
     const w = 380, h = 92, y = 606, mono = c => ({ fontFamily: 'monospace', fontSize: '28px', color: c, fontStyle: 'bold' });
     this.choiceBox = []; this.pick = this.add.graphics().setDepth(24); // the highlight: a thin frame round the choice Enter would do (the arrows move it)
     TITLE_CHOICES.forEach((c, i) => {
@@ -160,6 +162,7 @@ class Title extends Phaser.Scene {
   // a small glass chip at the top right: [S] SETTINGS. A click opens Settings; it is not "press any key"
   settingsChip() {
     if (this.scr === true) return; // the new title made its own (titleScr)
+    if (this.openTitle && openingOn()) return; // (Options is one of the opening's doors)
     const label = this.add.text(0, 0, 'SETTINGS', uiFont(13, '#9fe9ff', { fontStyle: 'bold', letterSpacing: 1 })).setOrigin(0, 0.5), cap = keyCap(this, 'S', CYAN);
     const w = Math.ceil(label.width) + 30 + cap.kw + 8, h = 30, left = W - 28 - w, y = 8, g = this.add.graphics(); // above the Settings panel's top edge, so the chip never shows through it
     hudPanel(g, left, y, w, h, 8, 0.92, CYAN); g.setAlpha(0.8).setDepth(20);
@@ -203,7 +206,7 @@ class Title extends Phaser.Scene {
   }
   update(time, dt) {
     if (typeof fillSync === 'function') fillSync(this); // the title takes the window's shape while Fill the window is on (src/fillwindow.js): its layout stays in the 1280 by 720 safe area, the sky (this.fillBack) covers the window
-    if (this.open) openingTitleUpdate(this, dt); else if (typeof titleApproachDrift === 'function') titleApproachDrift(this, time);
+    if (this.openTitle) openingTitleUpdate(this, dt); else if (typeof titleApproachDrift === 'function') titleApproachDrift(this, time);
     if (this.scr === true && this.scrHost) { // the panels follow the canvas (a window that changed size) and step aside for the keys page, which is drawn on the canvas
       if (time - (this.scrFitAt || 0) > TITLE_SCR.refit) { this.scrFitAt = time; scrHostMount(this); }
       const keys = typeof campKeysIsOpen === 'function' && campKeysIsOpen(this) ? 'hidden' : ''; (this.scrParts || []).forEach(p => scrHostSet(p, 'visibility', keys)); // H: the doors make way for the keys page, which is in the same root (so the root stays shown: hiding it showed a blank screen)

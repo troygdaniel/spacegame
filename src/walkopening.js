@@ -10,7 +10,7 @@
 var OPENING = { can: null, key: 'openstage', beats: ['airlock', 'room', 'seen', 'comm', 'order'], hold: 1500, fade: 700, at: who => OPENSTAGE.at(who) };
 function openingOn() {
   if (typeof document === 'undefined' || typeof OPENSTAGE !== 'object' || typeof OPENART !== 'object' || typeof CREWBODY !== 'object' || typeof CREWLOOK !== 'object') return false;
-  if (OPENING.can == null) { try { const c = document.createElement('canvas'), x = c && c.getContext && c.getContext('2d'); OPENING.can = !!(x && typeof x.createRadialGradient === 'function' && typeof x.drawImage === 'function' && typeof x.setTransform === 'function'); } catch (e) { OPENING.can = false; } } // the pictures are drawn: no real canvas (a test's page), no opening
+  { try { const c = document.createElement('canvas'), x = c && c.getContext && c.getContext('2d'); OPENING.can = !!(x && typeof x.createRadialGradient === 'function' && typeof x.drawImage === 'function' && typeof x.setTransform === 'function'); } catch (e) { OPENING.can = false; } } // the pictures are drawn: no real canvas (a test's page), no opening
   if (!OPENING.can) return false;
   try { const m = /[?&]opening=([^&]*)/.exec(location.search); if (m) return !/^(0|off|no|false)$/i.test(m[1]); } catch (e) {}
   if (typeof walkinOn === 'function' && !walkinOn()) return false;
@@ -54,7 +54,7 @@ function openingTitleKey(s, e) {
   else if (c === 'KeyK') { st.sel = 0; openingPick(s, 'campaign'); } else if (c === 'KeyT') { st.sel = 1; openingPick(s, 'training'); } else if (c === 'KeyS') { st.sel = 3; openingPick(s, 'options'); }
   else if (c === 'KeyH') { if (typeof campKeysToggle === 'function') campKeysToggle(s); } else if (c === 'KeyV') voiceOpenSetup(s); else if (c === 'KeyC') chatOpenSetup(s); else if (c === 'KeyO') modsOpenSetup(s);
 }
-function openingTitleUpdate(s, dt) { if (s.open) openingPaint(s.open, dt); }
+function openingTitleUpdate(s, dt) { if (s.openTitle && openingOn()) openingPaint(s.openTitle, dt); } // (still on: a test turns the switch off after the title was made)
 
 // ---- the shot: the walk-in scene 'opening' ----
 function openingTalk() { return typeof window !== 'undefined' && window.OPENTALK && typeof window.OPENTALK.enter === 'function' ? window.OPENTALK : null; }
