@@ -9,7 +9,7 @@ const OPENSTAGE = {
   DOORS: [{ id: 'campaign', name: 'scr.open.door.camp', sub: 'scr.open.door.camp.sub' }, { id: 'training', name: 'scr.open.door.train', sub: 'scr.open.door.train.sub' }, { id: 'single', name: 'scr.open.door.single', sub: 'scr.open.door.single.sub' }, { id: 'options', name: 'scr.open.door.opt', sub: 'scr.open.door.opt.sub' }],
   DOOR: { w: 232, h: 108, gap: 22, y: 584 },
   ZOOM: { dur: 6200, fast: 2600, end: 1.22 },             // ms of the push in; end: how much wider than the screen the viewport is when we are through it
-  SHIPAT: { x: 60, y: 146 },                              // the cruiser's box on the title screen
+  SHIPAT: { x: 104, y: 146 },                              // the cruiser's box on the title screen
   BEATS: { // where the camera goes for each beat: x (the screen's left edge in the strip), z (how near), cx cy (the point it nears), ms
     airlock: { x: 'camA', z: 1, cx: 640, cy: 360, ms: 600 },
     room: { x: 'camR', z: 1, cx: 640, cy: 360, oy: 46, ms: 7000 },  // oy: the picture is lifted this much, so the people's feet clear the talk's box at the foot
@@ -30,7 +30,8 @@ OPENSTAGE.plan = () => {
   return [
     () => { L.sky = lay(1280 + 2 * S.OX, 720, K, x => { x.translate(S.OX, 0); A.sky(x); }); L.st1 = lay(1024, 1024, K, x => A.stars(x, 260, 1, 0.8)); L.st2 = lay(1024, 1024, K, x => A.stars(x, 120, 4000, 1.25)); },
     () => { L.planet = lay(1500, 520, K, A.planet); },
-    () => { L.ship = lay(A.SHIP.w, A.SHIP.h, K * 2, A.ship); },
+    () => { L.ship = lay(A.SHIP.w, A.SHIP.h, K * 2, x => A.ship(x)); },
+    () => { L.shipBare = lay(A.SHIP.w, A.SHIP.h, K * 2, x => A.ship(x, true)); },
     () => { L.far = lay(S.farW, 720, K, x => A.far(x, S.farW, 487 + S.OX + 20 + 0.15 * (I.camR - I.camA) + 40)); },
     () => { L.wall = lay(wallW, 720, K, wl(A.wall)); },
     () => { L.refl = A.floorRefl(L.wall, K); },
@@ -93,8 +94,10 @@ OPENSTAGE.drawRoom = (ctx, o) => {
   ctx.strokeStyle = 'rgba(0,4,8,0.6)'; [572, 598, 640, 700].forEach(y => { ctx.beginPath(); ctx.moveTo(VL, y); ctx.lineTo(VL + VW, y); ctx.stroke(); });
   ctx.drawImage(L.pools, wx, 0, wallW, 720);
   if (s.comm > 0.01) { const m = I.comm, mx = m.x - A.FW * x, fl = s.comm < 0.9 ? (0.6 + 0.4 * Math.sin(t * 60)) : (0.96 + 0.04 * Math.sin(t * 23)); ctx.save(); ctx.globalAlpha = s.comm * fl; ctx.drawImage(L.comm, mx, m.y, m.w, m.h); ctx.restore(); A.glow(ctx, mx + m.w / 2, m.y + m.h / 2, 240, 170, '#2ad6c8', 0.3 * s.comm); A.glow(ctx, mx + m.w / 2, A.WALLB + 40, 200, 34, '#2ad6c8', 0.25 * s.comm); }
-  const cxs = I.camR - 140 - x; if (cxs < 1300 + S.OX && cxs > -1580 - S.OX) ctx.drawImage(L.crew, cxs, 0, 1560, 720);
   ctx.drawImage(L.haze, wx, 0, wallW, 720);
+  const cxs = I.camR - 140 - x; if (cxs < 1300 + S.OX && cxs > -1580 - S.OX) ctx.drawImage(L.crew, cxs, 0, 1560, 720);
+  ctx.save(); ctx.globalAlpha = 0.3; ctx.drawImage(L.haze, wx, 0, wallW, 720); ctx.restore(); // (most of the air is behind the people, a little in front: they stand out of it)
+  S.drawTag(ctx, x);
   ctx.drawImage(L.fore, S.F0 - A.FF * x, 0, S.F1 - S.F0, 720);
   S.tf(ctx, 1, 0, 0);
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; S.motes.forEach(m => { const mxx = (((m.x + t * m.s - x * 1.3) % VW) + VW) % VW + VL, y = m.y + Math.sin(t * 0.3 + m.ph) * 9; ctx.globalAlpha = 0.16 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.7 + m.ph)); ctx.fillStyle = m.warm ? '#ffcf8a' : '#aef6ee'; ctx.beginPath(); ctx.arc(mxx, y, m.r, 0, 7); ctx.fill(); }); ctx.restore();
@@ -102,6 +105,15 @@ OPENSTAGE.drawRoom = (ctx, o) => {
   if (s.bloom > 0.001) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, s.bloom * 1.15); const b = ctx.createRadialGradient(640, 400, 40, 640, 400, 900); b.addColorStop(0, '#fff6e0'); b.addColorStop(0.5, '#ffc070'); b.addColorStop(1, '#a85a20'); ctx.fillStyle = b; ctx.fillRect(VL, 0, VW, 720); ctx.restore(); }
   if (s.dark > 0.001) { ctx.save(); ctx.globalAlpha = s.dark; const d = ctx.createRadialGradient(640, 360, 100, 640, 360, 900); d.addColorStop(0, '#0b2530'); d.addColorStop(1, '#02070b'); ctx.fillStyle = d; ctx.fillRect(VL, 0, VW, 720); ctx.restore(); }
   ctx.save(); ctx.globalAlpha = 0.05; ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = ctx.createPattern(L.grain, 'repeat'); ctx.fillRect(VL, 0, VW, 720); ctx.restore();
+};
+// who the man at the left is: the player. A small plate over Hale while the camera is in the ready room (the frame's units, under the room's own zoom)
+OPENSTAGE.drawTag = (ctx, x) => {
+  const S = OPENSTAGE, A = OPENART, s = S.st, on = s.phase === 'in' && ['room', 'seen', 'order'].indexOf(s.beat) >= 0 && (!s.mv || s.beat !== 'room' || s.mv.t / s.mv.ms > 0.8);
+  s.tag = (s.tag || 0) + ((on ? 1 : 0) - (s.tag || 0)) * 0.08; if (s.tag < 0.02) return;
+  const h = A.INT.crew[0], px = h.x - x, py = A.FEET - A.TALL - 30, word = S.word('scr.open.hale');
+  ctx.save(); ctx.globalAlpha = s.tag; ctx.font = '700 12px ui-monospace,Menlo,monospace'; const w = ctx.measureText(word).width + 2 * word.length + 26;
+  A.rr(ctx, px - w / 2, py - 13, w, 26, 5); ctx.fillStyle = 'rgba(3,10,16,0.88)'; ctx.fill(); ctx.strokeStyle = '#ffb454'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#ffb454'; ctx.beginPath(); ctx.moveTo(px - 6, py + 13); ctx.lineTo(px + 6, py + 13); ctx.lineTo(px, py + 21); ctx.fill();
+  A.text(ctx, word, px, py + 1, '700 12px ui-monospace,Menlo,monospace', '#ffe2b0', 2); ctx.restore();
 };
 // one door of the title: shut and teal, or (lit) open with the warm light behind it
 OPENSTAGE.drawDoor = (ctx, i, lit, a) => {
@@ -131,22 +143,25 @@ OPENSTAGE.drawOut = (ctx, zp) => {
   about(0.3); ctx.drawImage(L.planet, -580 - t * 0.6, 330, 1500, 520);
   // the cruiser
   ship();
-  ctx.drawImage(L.ship, 0, 0, SH.w, SH.h); A.shipBurn(ctx, t);
+  const near = L.shipBare ? Math.max(0, Math.min(1, (z - 1.4) / 1.6)) : 0; // near her, the seams baked into her picture give way to thin drawn ones
+  if (near < 1) ctx.drawImage(L.ship, 0, 0, SH.w, SH.h); if (near > 0) { ctx.save(); ctx.globalAlpha = near; ctx.drawImage(L.shipBare, 0, 0, SH.w, SH.h); ctx.restore(); A.shipSeams(ctx, 1.2 / Math.pow(z, 0.8), near); }
+  A.shipBurn(ctx, t);
   if (z > 2) A.shipNear(ctx, Math.min(1, (z - 2) / 3));
   const cover = z * w.w / 1280; // how much of the screen's width the viewport is
-  if (L.ready) { ctx.save(); A.rr(ctx, w.x, w.y, w.w, w.h, w.r); ctx.clip(); if (cover < 1) ctx.drawImage(L.room, S.OX * K, 0, 1280 * K, 720 * K, w.x, w.y, w.w, w.h); else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(L.room, 0, 0); } ctx.restore(); }
-  else { ctx.fillStyle = '#bffcf6'; A.rr(ctx, w.x, w.y, w.w, w.h, w.r); ctx.fill(); }
+  { const lg = ctx.createLinearGradient(0, w.y, 0, w.y + w.h); lg.addColorStop(0, '#d9fffa'); lg.addColorStop(1, '#58d8cc'); ctx.fillStyle = lg; A.rr(ctx, w.x, w.y, w.w, w.h, w.r); ctx.fill(); }
+  const roomA = Math.max(0, Math.min(1, (z - 1.3) / 1.5));
+  if (L.ready && roomA > 0) { ctx.save(); A.rr(ctx, w.x, w.y, w.w, w.h, w.r); ctx.clip(); ctx.globalAlpha = roomA; if (cover < 1) ctx.drawImage(L.room, S.OX * K, 0, 1280 * K, 720 * K, w.x, w.y, w.w, w.h); else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(L.room, 0, 0); } ctx.restore(); }
   ship();
-  A.shipWindow(ctx, Math.max(0, Math.min(1, 1 - (cover - 0.12) / 0.6)));
+  A.shipWindow(ctx, Math.max(0, Math.min(1, 1 - (cover - 0.12) / 0.6)) * roomA);
   if (zp < 0.2) A.glow(ctx, w.x + w.w / 2, w.y + w.h / 2, 34, 22, '#9ff3ea', 0.55 * (1 - zp * 5) * (0.75 + 0.25 * Math.sin(t * 2.2)));
   S.tf(ctx, 1, 0, 0);
   const v = ctx.createRadialGradient(640, 350, 340, 640, 360, 860); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,2,6,' + (0.6 * (1 - Math.min(1, cover))) + ')'); ctx.fillStyle = v; ctx.fillRect(VL, 0, VW, 720);
   // the name, small, at the top; the four doors along the foot (the picture is darker under them)
-  const a = s.ui; if (a > 0.01) { ctx.save(); ctx.globalAlpha = a; const sh = ctx.createLinearGradient(0, 500, 0, 720); sh.addColorStop(0, 'rgba(2,5,11,0)'); sh.addColorStop(1, 'rgba(2,5,11,0.8)'); ctx.fillStyle = sh; ctx.fillRect(VL, 500, VW, 220);
+  const a = s.ui; if (a > 0.01) { ctx.save(); ctx.globalAlpha = a; const sh = ctx.createLinearGradient(0, 480, 0, 720); sh.addColorStop(0, 'rgba(2,5,11,0)'); sh.addColorStop(0.4, 'rgba(2,5,11,0.7)'); sh.addColorStop(1, 'rgba(2,5,11,0.88)'); ctx.fillStyle = sh; ctx.fillRect(VL, 480, VW, 240);
     ctx.fillStyle = 'rgba(56,225,255,0.6)'; ctx.fillRect(440, 24, 400, 1.5); ctx.fillRect(440, 92, 400, 1.5); ctx.fillStyle = '#ffb454'; ctx.fillRect(440, 23.5, 22, 2.5); ctx.fillRect(818, 91.5, 22, 2.5);
     ctx.shadowColor = '#38e1ff'; ctx.shadowBlur = 14 * K; A.text(ctx, S.word('scr.title.name').split('').join(' '), 640, 52, '600 30px ui-monospace,Menlo,monospace', '#9fefff', 5); ctx.shadowBlur = 0;
     A.text(ctx, S.word('scr.title.lab').toUpperCase(), 640, 78, '600 11.5px ui-monospace,Menlo,monospace', '#ffb454', 3);
-    A.text(ctx, S.word('scr.open.door.hint'), 640, 706, '500 11.5px system-ui,-apple-system,Segoe UI,sans-serif', 'rgba(120,150,172,0.9)', 1); ctx.restore();
+    A.text(ctx, S.word('scr.open.door.hint'), 640, 562, '600 12.5px system-ui,-apple-system,Segoe UI,sans-serif', '#cfe6f4', 1.5); ctx.restore();
     for (let i = 0; i < S.DOORS.length; i++) S.drawDoor(ctx, i, s.lit[i], a); }
 };
 OPENSTAGE.draw = ctx => {

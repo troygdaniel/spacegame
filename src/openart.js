@@ -28,9 +28,9 @@ OPENART.INT = (() => {
     ribs: [-520, -200, 150, 600, 1100, 2052, 2590, 2880, 3300, 3640],
     lamps: [-330, 317, 895, 1315, 1760, 2200, 2500, 3200],          // lamp panels in the ceiling (wall x)
     crew: [ // world x of the feet; the light on each: [rim on the left, rim on the right, the place's colour]
-      { id: 'hale', x: camR + 232, pose: 'stand', light: ['#2fd8cc', '#9af6ee', '#bcd8da'] },
-      { id: 'pim', x: camR + 962, pose: 'stand', light: ['#7fece4', '#ffb866', '#cdd6d0'] },
-      { id: 'noor', x: camR + 1086, pose: 'hip', flip: true, light: ['#48cfc6', '#ffb050', '#d6d0c2'] }
+      { id: 'hale', x: camR + 232, pose: 'stand', light: ['#2fd8cc', '#ffc27a', '#dfe9e8'] },
+      { id: 'pim', x: camR + 962, pose: 'stand', light: ['#7fece4', '#ffb050', '#e6e6dc'] },
+      { id: 'noor', x: camR + 1086, pose: 'hip', flip: true, light: ['#48cfc6', '#ffa840', '#ece4d4'] }
     ]
   };
 })();
@@ -42,7 +42,7 @@ OPENART.person = (who, K) => {
   const sil = col => { const t = A.mk(c.width, c.height), tx = t.getContext('2d'); tx.drawImage(c, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = col; tx.fillRect(0, 0, t.width, t.height); return [t, tx]; };
   const [tint, tx] = sil(L[2]); const g = tx.createLinearGradient(0, c.height * 0.3, 0, c.height); g.addColorStop(0, 'rgba(10,28,38,0)'); g.addColorStop(1, 'rgba(10,28,38,0.5)'); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = g; tx.fillRect(0, 0, c.width, c.height);
   x.globalCompositeOperation = 'multiply'; x.drawImage(tint, 0, 0); x.globalCompositeOperation = 'source-over';
-  [[-1, L[0]], [1, L[1]]].forEach(([sd, col]) => { const [r, rx] = sil(col); rx.globalCompositeOperation = 'destination-out'; rx.drawImage(c, -sd * 1.7 * K, 0.8 * K); x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.5; x.drawImage(r, 0, 0); x.restore(); });
+  [[-1, L[0]], [1, L[1]]].forEach(([sd, col]) => { const [r, rx] = sil(col); rx.globalCompositeOperation = 'destination-out'; rx.drawImage(c, -sd * (sd > 0 ? 2.6 : 1.7) * K, 0.8 * K); x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = sd > 0 ? 0.85 : 0.5; x.drawImage(r, 0, 0); x.restore(); });
   return { c, b, who, K };
 };
 // the crew on a layer whose x = 0 is world x ox: a soft shadow at the feet, the picture, and the same picture upside down in the floor
@@ -50,7 +50,7 @@ OPENART.putCrew = (ctx, people, ox) => {
   const A = OPENART;
   people.forEach(P => { const { b, who } = P, fx = who.x - ox, fy = A.FEET + (who.dy || 0);
     ctx.save(); ctx.filter = 'blur(7px)'; ctx.globalAlpha = 0.36; ctx.translate(fx, fy + 3); ctx.scale(1, -0.8); const m = A.mk(P.c.width, P.c.height), mx = m.getContext('2d'); mx.drawImage(P.c, 0, 0); mx.globalCompositeOperation = 'destination-in'; const mg = mx.createLinearGradient(0, m.height * 0.45, 0, m.height); mg.addColorStop(0, 'rgba(0,0,0,0)'); mg.addColorStop(1, 'rgba(0,0,0,1)'); mx.fillStyle = mg; mx.fillRect(0, 0, m.width, m.height); ctx.drawImage(m, -b.ox, -b.oy, b.w, b.h); ctx.restore();
-    ctx.save(); ctx.filter = 'blur(5px)'; ctx.fillStyle = 'rgba(1,5,9,0.78)'; ctx.beginPath(); ctx.ellipse(fx, fy + 1, 62, 9, 0, 0, 7); ctx.fill(); ctx.filter = 'blur(12px)'; ctx.fillStyle = 'rgba(1,5,9,0.4)'; ctx.beginPath(); ctx.ellipse(fx, fy + 10, 84, 15, 0, 0, 7); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.filter = 'blur(5px)'; ctx.fillStyle = 'rgba(1,5,9,0.9)'; ctx.beginPath(); ctx.ellipse(fx, fy + 1, 64, 10, 0, 0, 7); ctx.fill(); ctx.filter = 'blur(12px)'; ctx.fillStyle = 'rgba(1,5,9,0.55)'; ctx.beginPath(); ctx.ellipse(fx - 26, fy + 10, 110, 16, 0, 0, 7); ctx.fill(); ctx.restore();
     ctx.drawImage(P.c, fx - b.ox, fy - b.oy, b.w, b.h);
   });
 };
@@ -135,7 +135,7 @@ OPENART.haze = ctx => {
   const A = OPENART, I = A.INT, L = I.X0, R = I.X1;
   I.lamps.forEach(x => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(0, 130, 0, 600); g.addColorStop(0, 'rgba(70,235,220,0.17)'); g.addColorStop(1, 'rgba(70,235,220,0)'); ctx.fillStyle = g; ctx.filter = 'blur(18px)'; ctx.beginPath(); ctx.moveTo(x - 70, 130); ctx.lineTo(x + 70, 130); ctx.lineTo(x + 210, 610); ctx.lineTo(x - 210, 610); ctx.closePath(); ctx.fill(); ctx.restore(); });
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.filter = 'blur(20px)'; const d = I.door; let g = ctx.createLinearGradient(0, d.y, 0, 700); g.addColorStop(0, 'rgba(255,168,70,0.22)'); g.addColorStop(1, 'rgba(255,168,70,0.02)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.w, d.y); ctx.lineTo(d.x + d.w + 150, 720); ctx.lineTo(d.x - 190, 720); ctx.closePath(); ctx.fill(); ctx.restore();
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; g = ctx.createLinearGradient(0, 430, 0, 620); g.addColorStop(0, 'rgba(40,150,160,0)'); g.addColorStop(0.6, 'rgba(40,150,160,0.13)'); g.addColorStop(1, 'rgba(40,150,160,0)'); ctx.fillStyle = g; ctx.fillRect(L, 430, R - L, 190); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; g = ctx.createLinearGradient(0, 430, 0, 620); g.addColorStop(0, 'rgba(40,150,160,0)'); g.addColorStop(0.6, 'rgba(40,150,160,0.2)'); g.addColorStop(1, 'rgba(40,150,160,0)'); ctx.fillStyle = g; ctx.fillRect(L, 430, R - L, 190); ctx.restore();
 };
 // what is nearest the camera: dark shapes with a thin lit edge. Its x: a shape seen at screen x sx when the camera is at cam is at sx + FF * cam. x0, x1: the layer's ends
 OPENART.fore = (ctx, x0, x1) => {
@@ -170,7 +170,7 @@ OPENART.commFace = (K) => {
 // the cruiser side-on, her nose to the right, in her own units: 1160 by 420, the hull from x 40 to 1120. win: the viewport the camera goes in through
 OPENART.SHIP = { w: 1160, h: 420, win: { x: 642, y: 186, w: 36, h: 20.25, r: 5 }, noz: [[66, 158, 15], [58, 203, 19], [66, 248, 15]] };
 OPENART.hullPath = c => { c.beginPath(); c.moveTo(72, 140); c.lineTo(150, 132); c.lineTo(186, 100); c.lineTo(332, 100); c.lineTo(378, 134); c.lineTo(560, 142); c.quadraticCurveTo(900, 156, 1086, 204); c.lineTo(1120, 216); c.quadraticCurveTo(1010, 252, 820, 264); c.lineTo(520, 272); c.lineTo(470, 290); c.lineTo(250, 290); c.lineTo(214, 270); c.lineTo(72, 266); c.closePath(); };
-OPENART.ship = ctx => {
+OPENART.ship = (ctx, bare) => { // bare: without her seams (the stage draws them as thin lines when the camera is near: OPENART.shipSeams)
   const A = OPENART, S = A.SHIP, glow = A.glow;
   // fins and the mast go behind the hull
   ctx.fillStyle = '#3c4d5e'; ctx.beginPath(); ctx.moveTo(392, 138); ctx.lineTo(430, 96); ctx.lineTo(486, 96); ctx.lineTo(520, 142); ctx.fill(); ctx.beginPath(); ctx.moveTo(590, 266); ctx.lineTo(626, 312); ctx.lineTo(712, 312); ctx.lineTo(736, 264); ctx.fill();
@@ -186,18 +186,19 @@ OPENART.ship = ctx => {
   ctx.fillStyle = 'rgba(10,20,34,0.34)'; ctx.beginPath(); ctx.moveTo(60, 214); ctx.lineTo(560, 220); ctx.quadraticCurveTo(900, 226, 1120, 216); ctx.lineTo(1120, 300); ctx.lineTo(60, 300); ctx.fill();
   g = ctx.createLinearGradient(0, 222, 0, 258); g.addColorStop(0, '#8ea2b4'); g.addColorStop(1, '#3a4c5e'); ctx.fillStyle = g; A.rr(ctx, 548, 224, 250, 30, 15); ctx.fill(); ctx.fillStyle = 'rgba(4,10,18,0.5)'; ctx.fillRect(560, 254, 240, 5);
   // seams: long strakes and plate joints
-  ctx.strokeStyle = 'rgba(8,16,28,0.5)'; ctx.lineWidth = 1.2; [[150, 168, 1010, 190], [100, 196, 1060, 208], [120, 240, 900, 246]].forEach(([x1, y1, x2, y2]) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); });
+  if (!bare) OPENART.shipSeams(ctx, 1.2, 1);
+  if (bare === 'never') { ctx.strokeStyle = 'rgba(8,16,28,0.5)'; ctx.lineWidth = 1.2; [[150, 168, 1010, 190], [100, 196, 1060, 208], [120, 240, 900, 246]].forEach(([x1, y1, x2, y2]) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); });
   ctx.strokeStyle = 'rgba(235,245,255,0.2)'; [[150, 169.4, 1010, 191.4], [100, 197.4, 1060, 209.4]].forEach(([x1, y1, x2, y2]) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); });
-  ctx.strokeStyle = 'rgba(8,16,28,0.38)'; for (let x = 130; x < 1080; x += 58 + (A.rnd(x) * 30 | 0)) { ctx.beginPath(); ctx.moveTo(x, 100); ctx.lineTo(x - 6, 292); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(8,16,28,0.38)'; for (let x = 130; x < 1080; x += 58 + (A.rnd(x) * 30 | 0)) { ctx.beginPath(); ctx.moveTo(x, 100); ctx.lineTo(x - 6, 292); ctx.stroke(); } }
   // the stripe, the number
   ctx.fillStyle = '#2fd8cc'; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.moveTo(140, 210); ctx.lineTo(1000, 214); ctx.lineTo(1040, 212); ctx.lineTo(1000, 218.5); ctx.lineTo(140, 214.5); ctx.fill(); ctx.globalAlpha = 1;
-  ctx.fillStyle = '#ffb454'; ctx.fillRect(884, 194, 34, 5); ctx.fillStyle = 'rgba(12,24,38,0.8)'; ctx.font = '700 20px ui-monospace,Menlo,monospace'; ctx.fillText('07', 930, 203);
+  ctx.fillStyle = 'rgba(12,24,38,0.8)'; ctx.font = '700 20px ui-monospace,Menlo,monospace'; ctx.fillText('07', 944, 204); ctx.fillStyle = '#ffb454'; ctx.fillRect(160, 190, 30, 5);
   // the sheen along her back, the teal from under
   g = ctx.createLinearGradient(0, 138, 0, 172); g.addColorStop(0, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(378, 134); ctx.lineTo(560, 142); ctx.quadraticCurveTo(900, 156, 1086, 204); ctx.lineTo(1086, 216); ctx.quadraticCurveTo(900, 172, 560, 160); ctx.lineTo(378, 152); ctx.fill();
   ctx.save(); ctx.filter = 'blur(5px)'; ctx.strokeStyle = 'rgba(70,230,215,0.75)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(1120, 219); ctx.quadraticCurveTo(1010, 255, 820, 267); ctx.lineTo(520, 275); ctx.lineTo(470, 293); ctx.lineTo(250, 293); ctx.lineTo(214, 273); ctx.lineTo(72, 269); ctx.stroke(); ctx.restore();
   // the bridge's windows, two decks of ports, the docking bay's light at the stern
   ctx.fillStyle = '#0d1824'; A.rr(ctx, 200, 110, 124, 13, 4); ctx.fill(); ctx.fillStyle = '#fff0c8'; for (let x = 204; x < 318; x += 15) ctx.fillRect(x, 113, 11, 7);
-  for (let x = 420, i = 0; x < 905; x += 21, i++) { if (Math.abs(x - 650) < 34) continue; const on = A.rnd(i + 3) > 0.28; ctx.fillStyle = on ? (A.rnd(i) > 0.7 ? '#ffd9a0' : '#bffcf6') : '#122030'; ctx.fillRect(x, 176 + (x - 420) * 0.027, 9, 4.5); }
+  for (let x = 420, i = 0; x < 880; x += 21, i++) { if (Math.abs(x - 650) < 34) continue; const on = A.rnd(i + 3) > 0.28; ctx.fillStyle = on ? (A.rnd(i) > 0.7 ? '#ffd9a0' : '#bffcf6') : '#122030'; ctx.fillRect(x, 176 + (x - 420) * 0.027, 9, 4.5); }
   for (let x = 300, i = 0; x < 520; x += 19, i++) { ctx.fillStyle = A.rnd(i + 40) > 0.4 ? '#bffcf6' : '#122030'; ctx.fillRect(x, 232, 8, 4); }
   ctx.fillStyle = '#0a121c'; A.rr(ctx, 262, 272, 196, 13, 4); ctx.fill(); g = ctx.createLinearGradient(262, 0, 458, 0); g.addColorStop(0, '#ffb454'); g.addColorStop(1, '#ffe2b0'); ctx.fillStyle = g; ctx.fillRect(268, 275, 184, 7);
   ctx.restore();
@@ -205,11 +206,18 @@ OPENART.ship = ctx => {
   // her edge: a bright line along the top, the viewport's frame
   ctx.strokeStyle = 'rgba(245,250,255,0.6)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(150, 132); ctx.lineTo(186, 100); ctx.lineTo(332, 100); ctx.lineTo(378, 134); ctx.lineTo(560, 142); ctx.quadraticCurveTo(900, 156, 1086, 204); ctx.stroke();
 };
-// the plates right round the viewport, drawn as lines each frame so they stay sharp however near the camera is (her units)
+// her seams, as lines lw wide (her units): baked into her far picture, drawn thin over her bare picture when the camera is near
+OPENART.shipSeams = (ctx, lw, a) => {
+  const A = OPENART; ctx.save(); A.hullPath(ctx); ctx.clip(); ctx.globalAlpha = a; ctx.lineWidth = lw;
+  ctx.strokeStyle = 'rgba(8,16,28,0.5)'; [[150, 168, 1010, 190], [100, 196, 1060, 208], [120, 240, 900, 246]].forEach(([x1, y1, x2, y2]) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); });
+  ctx.strokeStyle = 'rgba(235,245,255,0.2)'; [[150, 168 + lw * 1.15, 1010, 190 + lw * 1.15], [100, 196 + lw * 1.15, 1060, 208 + lw * 1.15]].forEach(([x1, y1, x2, y2]) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); });
+  ctx.strokeStyle = 'rgba(8,16,28,0.38)'; for (let x = 130; x < 1080; x += 58 + (A.rnd(x) * 30 | 0)) { ctx.beginPath(); ctx.moveTo(x, 100); ctx.lineTo(x - 6, 292); ctx.stroke(); }
+  ctx.restore();
+};
+// rivets round the viewport, drawn each frame so they stay sharp however near the camera is (her units)
 OPENART.shipNear = (ctx, a) => {
   const A = OPENART, w = A.SHIP.win, cx = w.x + w.w / 2, cy = w.y + w.h / 2; ctx.save(); ctx.globalAlpha = a;
-  ctx.strokeStyle = 'rgba(8,16,28,0.55)'; ctx.lineWidth = 0.35; [[-58, -20, 58, -17], [-58, 22, 58, 24]].forEach(([x1, y1, x2, y2]) => { ctx.beginPath(); ctx.moveTo(cx + x1, cy + y1); ctx.lineTo(cx + x2, cy + y2); ctx.stroke(); }); [-44, -27, 29, 47].forEach(dx => { ctx.beginPath(); ctx.moveTo(cx + dx, cy - 30); ctx.lineTo(cx + dx - 1, cy + 32); ctx.stroke(); });
-  ctx.fillStyle = 'rgba(8,16,28,0.5)'; for (let i = 0; i < 26; i++) { const x = cx - 56 + A.rnd(i + 70) * 112, y = cy - 28 + A.rnd(i + 90) * 58; if (Math.abs(x - cx) < 24 && Math.abs(y - cy) < 15) continue; ctx.beginPath(); ctx.arc(x, y, 0.28, 0, 7); ctx.fill(); }
+  ctx.fillStyle = 'rgba(8,16,28,0.4)'; for (let i = 0; i < 26; i++) { const x = cx - 56 + A.rnd(i + 70) * 112, y = cy - 28 + A.rnd(i + 90) * 58; if (Math.abs(x - cx) < 24 && Math.abs(y - cy) < 15) continue; ctx.beginPath(); ctx.arc(x, y, 0.22, 0, 7); ctx.fill(); }
   ctx.restore();
 };
 // the viewport: its frame and its glass (the room is drawn under it by the stage). glass: 1 = a window seen from far, 0 = we are through it
@@ -217,12 +225,12 @@ OPENART.shipWindow = (ctx, glass) => {
   const A = OPENART, w = A.SHIP.win;
   ctx.save(); ctx.beginPath(); if (ctx.roundRect) { ctx.roundRect(w.x - 3.2, w.y - 3.2, w.w + 6.4, w.h + 6.4, w.r + 2.6); ctx.roundRect(w.x, w.y, w.w, w.h, w.r); } const g = ctx.createLinearGradient(0, w.y - 4, 0, w.y + w.h + 4); g.addColorStop(0, '#e2edf5'); g.addColorStop(0.5, '#7d92a5'); g.addColorStop(1, '#2c3d4e'); ctx.fillStyle = g; ctx.fill('evenodd'); ctx.strokeStyle = 'rgba(6,12,20,0.7)'; ctx.lineWidth = 0.3; A.rr(ctx, w.x, w.y, w.w, w.h, w.r); ctx.stroke();
   for (let i = 0; i < 14; i++) { const t = i / 14 * 6.283, bx = w.x + w.w / 2 + Math.cos(t) * (w.w / 2 + 1.5), by = w.y + w.h / 2 + Math.sin(t) * (w.h / 2 + 1.5); ctx.fillStyle = 'rgba(10,18,28,0.7)'; ctx.beginPath(); ctx.arc(bx, by, 0.32, 0, 7); ctx.fill(); }
-  if (glass > 0.001) { A.rr(ctx, w.x, w.y, w.w, w.h, w.r); ctx.clip(); ctx.globalAlpha = 0.34 * glass; ctx.fillStyle = '#2ad6c8'; ctx.fillRect(w.x, w.y, w.w, w.h); ctx.globalAlpha = 0.3 * glass; ctx.fillStyle = '#f2fffd'; ctx.beginPath(); ctx.moveTo(w.x + 4, w.y); ctx.lineTo(w.x + 11, w.y); ctx.lineTo(w.x + 2, w.y + w.h); ctx.lineTo(w.x - 5, w.y + w.h); ctx.fill(); ctx.beginPath(); ctx.moveTo(w.x + 15, w.y); ctx.lineTo(w.x + 17.5, w.y); ctx.lineTo(w.x + 8.5, w.y + w.h); ctx.lineTo(w.x + 6, w.y + w.h); ctx.fill(); }
+  if (glass > 0.001) { A.rr(ctx, w.x, w.y, w.w, w.h, w.r); ctx.clip(); ctx.globalAlpha = 0.34 * glass; ctx.fillStyle = '#2ad6c8'; ctx.fillRect(w.x, w.y, w.w, w.h); ctx.globalAlpha = 0.16 * glass; ctx.fillStyle = '#f2fffd'; ctx.beginPath(); ctx.moveTo(w.x + 4, w.y); ctx.lineTo(w.x + 11, w.y); ctx.lineTo(w.x + 2, w.y + w.h); ctx.lineTo(w.x - 5, w.y + w.h); ctx.fill(); ctx.beginPath(); ctx.moveTo(w.x + 15, w.y); ctx.lineTo(w.x + 17.5, w.y); ctx.lineTo(w.x + 8.5, w.y + w.h); ctx.lineTo(w.x + 6, w.y + w.h); ctx.fill(); }
   ctx.restore();
 };
 // her engines: a flickering plume from each bell (her units; t in seconds)
 OPENART.shipBurn = (ctx, t) => {
-  const A = OPENART; A.SHIP.noz.forEach(([x, y, r], i) => { const f = 0.86 + 0.14 * Math.sin(t * 9 + i * 2.1) * Math.sin(t * 5.3 + i), len = (150 + r * 6) * f, mx = x - 18;
+  const A = OPENART; A.SHIP.noz.forEach(([x, y, r], i) => { const f = 0.86 + 0.14 * Math.sin(t * 9 + i * 2.1) * Math.sin(t * 5.3 + i), len = (84 + r * 3) * f, mx = x - 18;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; let g = ctx.createLinearGradient(mx, 0, mx - len, 0); g.addColorStop(0, 'rgba(255,236,200,0.95)'); g.addColorStop(0.16, 'rgba(255,176,84,0.7)'); g.addColorStop(0.5, 'rgba(255,120,60,0.22)'); g.addColorStop(1, 'rgba(255,90,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(mx, y - r * 0.8); ctx.quadraticCurveTo(mx - len * 0.5, y - r * 0.5, mx - len, y); ctx.quadraticCurveTo(mx - len * 0.5, y + r * 0.5, mx, y + r * 0.8); ctx.fill(); ctx.restore();
     A.glow(ctx, mx - 6, y, r * 3.2, r * 2.2, '#ffb454', 0.5 * f); A.glow(ctx, mx - 2, y, r * 1.1, r * 0.9, '#fff6e0', 0.9 * f); });
   A.glow(ctx, 20, 203, 190, 120, '#ff9a3a', 0.2);

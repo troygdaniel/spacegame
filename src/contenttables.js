@@ -541,6 +541,7 @@ const UI_TEXT = {
   'scr.open.door.single.sub': 'Pick one and fly',
   'scr.open.door.opt': 'OPTIONS',
   'scr.open.door.opt.sub': 'Sound, controls, display',
+  'scr.open.hale': 'COMMANDER HALE  -  YOU',
   'scr.open.door.hint': 'Left / Right to choose     Enter to go in',
   'camp.say.mine': 'Mining ships are on their way.',
   'camp.say.repairoff': 'Fighter hit hard. Breaking off to land.',
