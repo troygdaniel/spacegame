@@ -89,14 +89,50 @@ function campTunePaint(s) {
 
 function campTuneClose(s) {
   if (!campTuneIsOpen(s)) return false;
+  campTuneRepeatStop(s);
   s.tp.objs.forEach(o => { try { o.destroy(); } catch (e) { /* gone with the scene */ } });
   s.tp = null; return true;
+}
+
+// HOLDING AN ARROW (card space-game-fluid-flight, Troy, 11 Dec 2026: "make HOLDING an arrow key work" in the settings page): the panel does not wait for the browser's key repeat (some setups never send it): a held Up, Down, Left or Right
+// presses itself again after a short delay and then faster the longer it is held, until the key goes up (a keyup or the window losing focus) or the panel closes. Pure rate: campTuneRepeatRate(heldMs) = presses a second (0 before the delay).
+const CAMPTUNE_REPEAT = { delay: 350, rate0: 9, rate1: 30, ramp: 1800, tick: 33 };   // ms before the first repeat, presses a second then and at the fastest, ms to reach the fastest, ms between looks
+const campTuneRepeatRate = ms => ms < CAMPTUNE_REPEAT.delay ? 0 : CAMPTUNE_REPEAT.rate0 + (CAMPTUNE_REPEAT.rate1 - CAMPTUNE_REPEAT.rate0) * Math.min(1, (ms - CAMPTUNE_REPEAT.delay) / CAMPTUNE_REPEAT.ramp);
+// how many presses fall due between two looks at held times a and b (ms): the area under the rate's curve, so a slow frame does not lose presses (carry: the part of a press left over)
+function campTuneRepeatDue(a, b, carry) { let n = carry || 0; for (let t = Math.max(a, 0); t < b; t += 1) n += campTuneRepeatRate(t) / 1000; return n; }
+function campTuneRepeatStop(s) {
+  const R = s && s.tp && s.tp.rep; if (!R) return;
+  if (R.timer) clearTimeout(R.timer);
+  if (R.off && typeof window === 'object' && window && window.removeEventListener) { window.removeEventListener('keyup', R.off); window.removeEventListener('blur', R.off); }
+  s.tp.rep = null;
+}
+function campTuneRepeatStart(s, e) {
+  campTuneRepeatStop(s);
+  const now = () => (typeof performance === 'object' && performance ? performance.now() : Date.now());
+  const R = { code: e.code, shift: !!e.shiftKey, t0: now(), last: 0, carry: 0, timer: 0, off: null };
+  s.tp.rep = R;
+  if (typeof window !== 'object' || !window || !window.addEventListener || typeof setTimeout !== 'function') return; // (no page: the tests drive it with campTuneRepeatTick)
+  R.off = ev => { if (!ev || ev.type === 'blur' || ev.code === R.code) campTuneRepeatStop(s); };
+  window.addEventListener('keyup', R.off); window.addEventListener('blur', R.off);
+  const loop = () => { if (!s.tp || s.tp.rep !== R) return; campTuneRepeatTick(s, now() - R.t0); R.timer = setTimeout(loop, CAMPTUNE_REPEAT.tick); };
+  R.timer = setTimeout(loop, CAMPTUNE_REPEAT.tick);
+}
+// one look at held time `ms`: the presses that fell due since the last look are made (at most 6 at once)
+function campTuneRepeatTick(s, ms) {
+  const R = s && s.tp && s.tp.rep; if (!R) return 0;
+  R.carry = campTuneRepeatDue(R.last, ms, R.carry); R.last = ms;
+  let n = Math.min(6, Math.floor(R.carry)); R.carry -= Math.floor(R.carry);
+  for (let i = 0; i < n; i++) { if (!s.tp || s.tp.rep !== R) break; campTuneKey(s, { code: R.code, shiftKey: R.shift, repeat: false, synthetic: true }); }
+  return n;
 }
 
 // a key while the panel is open. The scene calls this first of all: the panel takes every key, and a held Up, Down, Left or Right repeats (the number runs).
 function campTuneKey(s, e) {
   if (!campTuneIsOpen(s)) return false;
-  if (e.repeat && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) < 0) return true;
+  const arrow = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) >= 0;
+  if (e.repeat && !arrow) return true;
+  if (e.repeat && s.tp.rep && s.tp.rep.code === e.code) { if (e.preventDefault) e.preventDefault(); return true; } // the panel's own repeat is running for this key: the browser's repeats would double it
+  if (arrow && !e.repeat && !e.synthetic) campTuneRepeatStart(s, e);
   if (e.preventDefault && (e.code === 'Backspace' || e.code === 'Tab' || e.code === 'Space' || e.code.indexOf('Arrow') === 0)) e.preventDefault();
   const z0 = campTuneValue('startview'), r = campTunePanelKey(s.tp.model, e.code, !!e.shiftKey);
   if (campTuneValue('startview') !== z0) campTuneApplyView(s);                                // the start zoom moved: the flight goes there at once
