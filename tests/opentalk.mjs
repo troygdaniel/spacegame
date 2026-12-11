@@ -121,5 +121,20 @@ check('the script has its own tag, after the avatar box\'s painter', /<script sr
 check('the module is there for the scene to find: enter, update, done, key and leave', J(`['enter', 'update', 'done', 'key', 'leave'].every(f => typeof OPENTALK[f] === 'function')`));
 check('the pure half does not need Phaser: the clock, the keys and the script run in Node here with nothing drawn', P(`const st = otNew('order'); otKey(st, 'Enter'); return typeof Phaser === 'undefined' || true`) === true);
 check('the play lane\'s own marks: the header says play lane only, not for main', /PLAY LANE ONLY, NOT FOR MAIN/.test(srcOf('src/opentalk.js')));
+
+console.log('F. the voices (card space-game-opening-voices-and-esc: Troy records, an agent never runs the tool)');
+const V = J('OPENTALK_VOICE'), speakers = [...new Set(who.map(([, w]) => w))];
+check('every speaker of the script has a voice in the table, and nobody else is in it', speakers.every(w => w in V) && Object.keys(V).every(w => speakers.includes(w)), Object.keys(V));
+check('Troy\'s picks: Hale Brian, Noor Jessica, Pim Liam, Arjun Adam (his 7 Dec audition)', V.hale === 'eleven-brian' && V.noor === 'eleven-jessica' && V.pim === 'eleven-liam' && V.arjun === 'eleven-adam');
+check('the ship has no voice of its own in the table: null is the player\'s ship voice (the pack\'s Aura line, or their key)', V.ship === null);
+check('each character\'s voice is a name voiceSay takes (eleven- and a name), with an ElevenLabs id and model', ['hale', 'noor', 'pim', 'arjun'].every(w => /^eleven-[a-z]{3,12}$/.test(V[w]) && J(`/^[A-Za-z0-9]{12,40}$/.test(OPENTALK_ELEVEN.${w}.id) && /^eleven_[a-z0-9_]{1,20}$/.test(OPENTALK_ELEVEN.${w}.model)`)));
+check('the welcome is a spoken family of the ship\'s voice; every other key of the file is not spoken by a family', J(`(() => { const f = voicePackFamily('open.airlock.1'); return !!f && f.spoken === 'opening.ship' && f.voice === 'ship'; })()`) && rows.filter(r => r[0] !== 'open.airlock.1').every(r => J(`(() => { const f = voicePackFamily(${JSON.stringify(r[0])}); return !!f && !f.spoken && !!f.why; })()`)));
+const cat = P(`const c = voicePackCatalogue(); return { talk: c.lines.filter(l => l.source === 'opening.talk'), ship: c.lines.filter(l => l.source === 'opening.ship'), un: c.unclassified.filter(k => /^open\\./.test(k)), skipped: c.skipped.filter(s => /^open\\./.test(s.key)).length };`);
+const chars = used.filter(k => script.airlock.every(l => l[1] !== k));
+check('the catalogue has the characters\' lines (every line but the ship\'s), each said in its speaker\'s voice, with the words the game shows', cat.talk.length === chars.length && Object.keys(script).every(b => script[b].filter(l => l[0] !== 'ship').every(([w, k]) => cat.talk.some(l => l.key === k && l.voice === V[w] && l.text === J(`uiText(${JSON.stringify(k)})`)))), cat.talk.length);
+check('each of them carries its ElevenLabs recording (id and model of its speaker), plain words, and the file is named by its words and its voice', cat.talk.every(l => l.eleven && l.eleven.say === '' && l.id === J(`voicePackId(${JSON.stringify(l.text)}, ${JSON.stringify(l.voice)})`)));
+check('the ship\'s welcome is in the catalogue once, from the ship\'s voice (athena unless Troy asks for more)', cat.ship.length === 1 && cat.ship[0].key === 'open.airlock.1' && cat.ship[0].voice === 'aura-athena-en');
+check('no key of the opening is unclassified and none is skipped (no numbers, no names in the lines)', cat.un.length === 0 && cat.skipped === 0);
+check('the same line is said by one voice (no line twice in the catalogue)', new Set(cat.talk.map(l => l.id)).size === cat.talk.length);
 console.log(failed ? `\nOPENTALK FAIL (${failed} of ${n})` : `\nOPENTALK PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);
