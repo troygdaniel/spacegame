@@ -337,6 +337,12 @@ function m1storyPimEscort(C) { // the miner is safe: Pim flies him home, beside 
   const M = C.m1, P = M && M.pim, pim = P && C.by[P.id], mn = m1storyMinerOf(C); if (!P || P.st !== 'away' || !pim || pim.hp <= 0 || !mn) return false;
   P.st = 'escort'; P.t = C.t; pim.order = null; pim.move = null; pim.m1hold = { kind: 'beside', tid: mn.id }; mn.m1hold = { kind: 'home' }; C.cues.pimescort = C.t; return true;
 }
+function m1storyPair(C) { // Pim asks Noor to fly with him, and he leads: she takes the wing's own escort order on him (src/campwing.js), so she flies in his flight, beside and a little behind, until she is given another
+  const P = C.m1 && C.m1.pim, pim = P && P.id ? C.by[P.id] : null, noor = m1storyUnit(C, 'Noor');
+  if (!pim || pim.hp <= 0 || !noor || noor === pim || noor.hp <= 0 || noor.docked || typeof CAMPWING_ORDER !== 'object' || typeof campWingById !== 'function') return false;
+  const tg = campWingById(C, pim.id); if (!tg) return false;
+  noor.order = CAMPWING_ORDER.escort(C, noor, tg, 1); noor.order.tg = { kind: tg.kind, id: tg.id, ref: tg.ref, name: tg.name, x: tg.x, y: tg.y }; noor.move = null; noor.m1hold = null; C.cues.pimpair = C.t; return true;
+}
 function m1storyStationHold(C, u, i, n) { const H = M1STORY.hail, an = i / Math.max(1, n) * 2 * Math.PI + 0.6; return { kind: 'station', ox: Math.cos(an) * H.station.ring, oy: Math.sin(an) * H.station.ring, weave: H.station.weave, w: 0.8 + 0.17 * i, ph: i * 2.1 }; } // a wing fighter's place round the transport
 function m1storyPimBack(C) { // Hale calls him in: he drops what he is doing and flies to the wing's station round the transport
   const M = C.m1, P = M && M.pim; if (!P || (P.st !== 'away' && P.st !== 'escort')) return false;
@@ -354,6 +360,8 @@ function m1storyErrand(C, dt, wi, P, T) {
   if (P.st === 'away' && !P.bit && (C.t - P.t) / 1000 >= T.biteMax) m1storyBite(C);   // (the lines never got to it: the call is not left open for ever)
   const F = C.m1.flow; if (!P.bit && foes.length && P.st !== 'away' && F && F.endAt && F.endAt.miner != null && typeof m1flowClock === 'function' && m1flowClock(C) - F.endAt.miner > 8) m1storyBite(C);   // (the call was told and Pim was never sent (he was not there to send): they bite)
   const pim = P.id ? C.by[P.id] : null;
+  if (miner && !P.minerU) P.minerU = miner;   // (remember him: a dead ship is no longer among the living)
+  if (!P.minerDied && P.minerU && P.minerU.hp <= 0 && (P.st === 'away' || P.st === 'escort')) { P.minerDied = true; C.cues.minerdied = C.t; }   // the miner is dead while Pim is on his errand: the story says so (the scene 'minerlost', src/m1flow.js)
   if ((P.st === 'away' || P.st === 'escort') && (!pim || pim.hp <= 0)) P.st = 'lost';
   if (P.bit && foes.length) {   // nothing that can finish them off (Pim lost, the miner gone) or a stand that never ends: they are gone, and the fight is over
     const stuck = P.st === 'lost' || !miner; P.stuck = stuck ? (P.stuck || 0) + dt : 0;

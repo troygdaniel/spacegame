@@ -19,7 +19,8 @@ const M1FLOW = {
     { id: 'miner', pos: 0.31, when: { after: 'road', secs: 6 }, wave: { beat: 'distress' }, go: 'distress', lines: [{ who: 'Arjun', text: 'Distress call. Pirates closing on a miner nearby.' }, { who: 'Vance', text: "Not my problem. We're staying with the freighter.", gap: 0.7 }, { who: 'Hale', text: 'Fine. Stay with the freighter. Pim, think you can handle this alone? Noor is still waking up.', gap: 0.6, do: 'pim' }, { who: 'Pim', text: 'Alone? Finally.', gap: 0.3 }, { who: 'Miner', text: 'They are cutting into my hull! Hurry!', gap: 0.5, do: 'bite' }, { who: 'Pim', text: 'Hold on, miner. I have got you.', gap: 0.3 }] },
     { id: 'ambush', pos: 0.52, when: { ambush: true, secs: 1 }, wave: { ambush: true }, lines: [{ who: 'Arjun', text: 'Contacts in the rocks. Torpedo boats among them.' }, { who: 'Hale', text: 'Boats first. Noor, stay on me.', gap: 0.4 }, { who: 'Vance', text: 'Stay out of our line, contractor.', gap: 0.5 }, { who: 'Noor', text: 'Odd. The pirates are holding formation.', gap: 0.9 }] }
     ,
-    { id: 'safe', pos: 0.5, when: { after: 'ambush', clear: true, secs: 1.5 }, needs: 'pim', gate: 'hail', lines: [{ who: 'Pim', text: "Miner's safe. I'm walking him back toward Earth.", do: 'escort' }, { who: 'Hale', text: 'Good. Take your time.', gap: 0.5 }] },   // (the last pirate is down, Pim's too: he walks the miner home, and stays with him until Hale calls him in the hail)
+    { id: 'safe', pos: 0.5, when: { after: 'ambush', clear: true, secs: 1.5 }, needs: 'pim', skip: 'minerdied', gate: 'hail', lines: [{ who: 'Pim', text: "Miner's safe. I'm walking him back toward Earth.", do: 'escort' }, { who: 'Hale', text: 'Good. Take your time.', gap: 0.5 }] },   // (the last pirate is down, Pim's too: he walks the miner home, and stays with him until Hale calls him in the hail)
+    { id: 'minerlost', when: { cue: 'minerdied', secs: 2.5 }, needs: 'pim', noRec: true, lines: [{ who: 'Pim', text: "Hale... the miner didn't make it." }, { who: 'Pim', text: "Noor, come out here and fly with me. I'll lead.", gap: 1.1, do: 'pair' }, { who: 'Noor', text: "On your wing. I'll tell you when you're wrong.", gap: 0.7 }] },   // (the miner is dead, while Pim is on his errand: he says so at once, then asks Noor to fly beside him with him in the lead; Troy, 11 Dec 2026: "the crew should react in character")
     { id: 'fight1', when: { fight: true, secs: 5 }, lines: [{ who: 'Blake', text: 'Escort two, I have a boat on me!' }, { who: 'Hale', text: 'Pim, go. Get that boat off Blake.', gap: 0.5 }] },
     { id: 'fight2', when: { after: 'fight1', secs: 10 }, trust: 'kills', lines: [{ who: 'Blake', text: 'Nice shot. I owe you.' }],   // (the thanks are for a pilot who has helped; one who has not been seen to fire gets a cooler word, which has no recording yet)
       cold: [{ who: 'Blake', text: 'Thanks, contractor. Stay close.' }] },
@@ -62,7 +63,7 @@ function m1flowReady(C) { // the scenes that gate the hail ('safe': Pim's report
 function m1flowDo(C, line) {
   if (!line || !line.do) return;
   if (C.m1 && C.m1.m2) { if (typeof m2storyDo === 'function') m2storyDo(C, line); return; }   // (Mission 2's orders are its own)
-  if (line.do === 'pim' && typeof m1storyPimGo === 'function') m1storyPimGo(C); else if (line.do === 'bite' && typeof m1storyBite === 'function') m1storyBite(C); else if (line.do === 'escort' && typeof m1storyPimEscort === 'function') m1storyPimEscort(C);
+  if (line.do === 'pim' && typeof m1storyPimGo === 'function') m1storyPimGo(C); else if (line.do === 'bite' && typeof m1storyBite === 'function') m1storyBite(C); else if (line.do === 'escort' && typeof m1storyPimEscort === 'function') m1storyPimEscort(C); else if (line.do === 'pair' && typeof m1storyPair === 'function') m1storyPair(C);
 }
 function m1flowGive(C, d) { // the orders of the line that is up now, once each; with `all`, those of lines not yet reached (the scene is over, cut short or not)
   if (!d) return; const did = d.did || (d.did = {});
@@ -105,7 +106,7 @@ function m1flowStep(C, dt) {
   T.scenes.forEach(sc => { if (!F.done[sc.id] && m1flowDue(C, F, sc)) { F.done[sc.id] = true; F.q.push(sc.id); } });
   if (typeof m1scenePrep === 'function' && sec - (F.prepAt || -9) >= 1) { F.prepAt = sec; T.scenes.filter(sc => !F.done[sc.id]).slice(0, 2).forEach(sc => m1scenePrep(sc.lines)); } // (the recordings of the next two scenes are fetched and decoded ahead, once each: the first line of a scene is not waited for)
   if (F.cur || !F.q.length || m1flowBusy(C) || M.hail === 'quiet') return;
-  let sc = null; while (F.q.length && !sc) { const qid = F.q.shift(), x = T.scenes.find(v => v.id === qid); if (!x) continue; if (x.needs === 'pim' && !(M.pim && M.pim.st === 'away')) { F.endAt[x.id] = sec; continue; } sc = x; } // (a scene about Pim's errand is not said when he is not on it)
+  let sc = null; while (F.q.length && !sc) { const qid = F.q.shift(), x = T.scenes.find(v => v.id === qid); if (!x) continue; if ((x.needs === 'pim' && !(M.pim && M.pim.st === 'away')) || (x.skip && C.cues && C.cues[x.skip] != null)) { F.endAt[x.id] = sec; continue; } sc = x; } // (a scene about Pim's errand is not said when he is not on it)
   if (!sc) return;
   const lines = sc.trust === 'kills' && sc.cold && !m1flowWarm(C) ? sc.cold : sc.lines;
   C.m1scene = { id: sc.id, lines: lines.slice(), done: false, cold: lines === sc.cold }; F.cur = sc.id; F.def = C.m1scene;
