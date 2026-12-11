@@ -65,6 +65,7 @@ function rbayFrame(scene, ms) {
   if (B.form === 'dock' && f.fade > 0 && !B.fade && typeof scene.cameras.main.fadeOut === 'function') { B.fade = true; scene.cameras.main.fadeOut(Math.max(80, (pl.total - B.t) * 1000), 0, 0, 0); } // the cut to the ready room goes through black
   if (f.done) rbayDone(scene);
 }
+function rbaySayOnce(B, key) { if (B && B.said && !B.said.s0 && typeof shipcompSay === 'function') { B.said.s0 = true; shipcompSay(uiText(key), null, { traffic: true }); } } // the launch's first line, said once (the hangar's picture asks for it at its own moment: src/hangarplay.js)
 function rbayDone(scene) { const B = scene.bay; if (!B || B.over) return; B.over = true; const cb = B.done, form = B.form; rbayEnd(scene); if (form === 'dock' && typeof cb === 'function') cb(); }
 function rbaySkip(scene) { const B = scene && scene.bay; if (!B || B.over || B.t < 0.25) return false; if (B.form === 'dock' && !B.starts) B.starts = rbayDockStarts(scene, B); if (B.hangar && typeof hangarEnd === 'function') hangarEnd(scene, B); B.t = rbPlan(B.form, B.starts).total; B.f = rbayCompute(scene, B); rbayFrame(scene, 0); return true; }
 const rbayKey = (scene, e) => { const B = scene && scene.bay; if (!B || scene.mode !== 'bay') return false; if (e && !e.repeat && RBAY.keys.indexOf(e.code) >= 0) rbaySkip(scene); return true; };

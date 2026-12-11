@@ -28,7 +28,7 @@ function hangarStart(scene, B) {
 function hangarFrame(scene, B, ms) {
   const G = B && B.hangar; if (!G) return false;
   const T = BAYSIDE.T; G.t += Math.max(0, Math.min(100, +ms || 0)) / 1000;
-  if (!G.said && G.t >= T.line) { G.said = true; if (B.said) B.said.s0 = true; if (typeof shipcompSay === 'function') shipcompSay(G.words.line, null, { traffic: true }); }
+  if (!G.said && G.t >= T.line) { G.said = true; if (typeof rbaySayOnce === 'function') rbaySayOnce(B, 'walkin.launch.l1'); } // (the deck's line is said by the launch's own player, as it always was)
   HANGARPLAY.cues.forEach(([k, name]) => { const at = Array.isArray(T[k]) ? T[k][0] : T[k]; if (G.t >= at && !G.cued[k]) { G.cued[k] = true; if (typeof sfx === 'function') sfx(name); } });
   if (G.t >= T.end) { hangarEnd(scene, B); return false; }
   BAYSIDE.draw(G.ctx, G.t, G.words); G.tex.refresh(); G.img.setAlpha(1 - BAYSIDE.ss(T.join, T.end, G.t));
