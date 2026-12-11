@@ -50,8 +50,8 @@ class Title extends Phaser.Scene {
   constructor() { super('Title'); }
   create() {
     this.carrier = null; this.leaving = false; this.born = performance.now(); this.sel = 0; this.focusAt = -1e9;
-    const opening = typeof openingOn === 'function' && openingOn() && !(typeof scrOn === 'function' && scrOn()); this.openTitle = null; // THE OPENING (src/walkopening.js, play lane only): the cruiser side-on and four doors, drawn by the opening's own stage (not with the new screens' title)
-    this.scr = !!(typeof scrOn === 'function' && scrOn() && typeof scrHostMount === 'function' && scrHostMount(this)); // the new title (two doors, page panels: titleScr below) while the screens switch is on and the page has a place for them
+    const opening = typeof openingOn === 'function' && openingOn(); this.openTitle = null; delete this.scr; // THE OPENING (src/walkopening.js, play lane only): the cruiser side-on and four doors, drawn by the opening's own stage; with it the new screens' title is not asked for (scr stays unset)
+    if (!opening) this.scr = !!(typeof scrOn === 'function' && scrOn() && typeof scrHostMount === 'function' && scrHostMount(this)); // the new title (two doors, page panels: titleScr below) while the screens switch is on and the page has a place for them
     if (this.scr === true) this.sel = titleScrFirst(); // the new title opens with the Campaign lit: Enter starts the Campaign (Troy, 25 Nov 2026); today's title keeps Long Haul
     if (this.events && this.events.on && typeof scrOn === 'function') { const want = scrOn(), flip = () => { if (!this.leaving && scrOn() !== want) this.scene.restart(); }; this.events.on('resume', flip); this.events.once('shutdown', () => this.events.off('resume', flip)); } // the switch was flipped in Settings: the title is made again in the other look
     if (typeof window !== 'undefined' && window.addEventListener && typeof document !== 'undefined') { // the window got its focus back: the keys of the next moments are the way back's (Alt+Tab), not a choice
