@@ -1,0 +1,141 @@
+// ---------- THE OPENING'S TALK (card space-game-amazing-opening, 7-GEN; Troy, 11 Dec 2026: "the cast introduced in the room they are in BEFORE the briefing: show, don't tell"). PRIVATE: PLAY LANE ONLY, NOT FOR MAIN ----------
+// 9-GEN's walk scene 'opening' (src/walkopening.js) owns the art, the camera and the beats; this file owns what is SAID in each beat: the script (content/text/opening.md, keys open.*), the box with the speaker's portrait, name and role, and the typed words.
+// The box is the avatar box of the radio scenes (src/avatarbox.js, src/avatarboxdraw.js): a band at the foot of the picture, the portrait (the crew look, Q by default) at its left, the name and the role, the words typed under them; and a small tail from the band
+// toward the speaker when the scene can say where they stand (OPENING.at(who) -> { x, y }). The ship's welcome has no face: its band is the name "Ship" and the words. Hale (the player) says only the order, in the last beat.
+//   OPENTALK.enter(h, beat)   a beat has begun (h: the walk host, h.scene and h.layer; beat: 1 to 5 or airlock, room, seen, comm, order): the first line is up
+//   OPENTALK.update(dt)       every frame, dt in MILLISECONDS (the walk's own): the words are typed, each line is held to be read, then the next; the box is gone when the beat is
+//   OPENTALK.done()           true when the beat's last line has been read (or the beat is not one: the walk must not wait for nothing)
+//   OPENTALK.key(code)        a key press while a beat talks: Enter, NumpadEnter, Space, Right put the words all up and then go to the next line; Left goes back a line; true when the key was used (Esc is the walk's, not this)
+// The lines come on their own (the time to type and to read each), so nobody has to press anything; Enter only hurries them. The pure half (the script, the clock, the keys) needs no Phaser: tests/opentalk.mjs.
+const OPENTALK_SCRIPT = { // beat -> [speaker's id, content key]: show, don't tell; who each one is shows in how they talk (Noor dry, Pim the eager rookie, Arjun formal and literal), and Hale, the one they wait for, speaks last
+  airlock: [['ship', 'open.airlock.1']],
+  room: [['pim', 'open.room.1'], ['noor', 'open.room.2'], ['pim', 'open.room.3'], ['noor', 'open.room.4']],
+  seen: [['pim', 'open.seen.1'], ['noor', 'open.seen.2'], ['pim', 'open.seen.3'], ['noor', 'open.seen.4'], ['noor', 'open.seen.5']],
+  comm: [['arjun', 'open.comm.1'], ['arjun', 'open.comm.2'], ['pim', 'open.comm.3'], ['arjun', 'open.comm.4']],
+  order: [['hale', 'open.order.1'], ['noor', 'open.order.2']]
+};
+const OPENTALK_CFG = { order: ['airlock', 'room', 'seen', 'comm', 'order'], cps: 38, hold: { base: 0.9, per: 0.028 }, depth: 500, foot: 96, keys: ['Enter', 'NumpadEnter', 'Space', 'ArrowRight'], back: ['ArrowLeft'], shipColor: '#8fb3cc', tail: { half: 11, stop: 18, far: 300 } };
+
+function otBeat(b) { // 1 to 5, or the name, to the name; null for anything else
+  if (typeof b === 'number' && b >= 1 && b <= OPENTALK_CFG.order.length && Math.floor(b) === b) return OPENTALK_CFG.order[b - 1];
+  const k = String(b == null ? '' : b).toLowerCase();
+  if (/^[1-5]$/.test(k)) return OPENTALK_CFG.order[+k - 1];
+  return OPENTALK_CFG.order.indexOf(k) >= 0 ? k : null;
+}
+function otLines(beat) { // the beat's lines: { who, key, text }
+  const n = otBeat(beat); if (!n) return [];
+  return OPENTALK_SCRIPT[n].map(([who, key]) => ({ who, key, text: typeof uiText === 'function' ? String(uiText(key)) : key }));
+}
+const otFull = line => (line ? line.text.length / OPENTALK_CFG.cps : 0); // seconds to type it
+const otRead = line => (line ? otFull(line) + OPENTALK_CFG.hold.base + OPENTALK_CFG.hold.per * line.text.length : 0); // seconds the line stays up in all
+function otNew(beat) {
+  const n = otBeat(beat), lines = otLines(beat);
+  return { beat: n, lines, i: 0, t: 0, done: !n || !lines.length };
+}
+const otLine = st => (st && !st.done && st.lines[st.i]) || null;
+const otShownN = st => { const l = otLine(st); return l ? Math.min(l.text.length, Math.floor(st.t * OPENTALK_CFG.cps + 1e-9)) : 0; }; // characters of the line that are up
+function otGo(st, d) { // to the line d steps on (the last one's end is the beat's end); the clock of the new line starts again
+  if (!st || st.done) return false;
+  const j = st.i + d;
+  if (j < 0) return false;
+  if (j >= st.lines.length) { st.done = true; return true; }
+  st.i = j; st.t = 0; return true;
+}
+function otStep(st, dt) { // dt in seconds: the line's clock goes on, and when it has been read in all the next line begins
+  if (!st || st.done) return st;
+  st.t += Math.max(0, +dt || 0);
+  if (st.t >= otRead(otLine(st))) otGo(st, 1);
+  return st;
+}
+function otKey(st, code) { // the keys of a beat that talks: true when used
+  if (!st || st.done) return false;
+  if (OPENTALK_CFG.back.indexOf(code) >= 0) return otGo(st, -1);
+  if (OPENTALK_CFG.keys.indexOf(code) < 0) return false;
+  const l = otLine(st);
+  if (st.t < otFull(l) - 1e-9) { st.t = otFull(l); return true; } // the words all up first
+  otGo(st, 1); return true;
+}
+
+// ---------- the painter ----------
+const OT = { cur: null, o: null }; // cur: { st, h, shownN, i }; o: the objects (made once for a scene, kept between beats)
+function otGeo(face) { // the box's rectangles: the radio box's own (avbLayout) with a portrait; with none the words start at the band's left
+  const b = typeof AVBOX === 'object' ? AVBOX.band : { w: 920, h: 112, pad: 10, faceW: 78, faceH: 96 }, sy = H - OPENTALK_CFG.foot, x0 = W / 2 - b.w / 2, y0 = sy - b.h / 2;
+  const L = typeof avbLayout === 'function' ? avbLayout(W, H, sy) : null;
+  if (L && face) return { x0, y0, w: b.w, h: b.h, portrait: L.portrait, name: { x: L.name.x - 18, y: L.name.y }, words: L.words };
+  const tx = x0 + b.pad * 2;
+  return { x0, y0, w: b.w, h: b.h, portrait: null, name: { x: tx, y: y0 + 17 }, words: { x: tx, y: y0 + 33, w: x0 + b.w - b.pad - tx } };
+}
+function otPerson(who) { // { name, role, color } of a speaker: the ship has a label and no face, the people are the avatar box's
+  if (who === 'ship') return { name: typeof uiText === 'function' ? uiText('open.who.ship') : 'Ship', role: '', color: OPENTALK_CFG.shipColor, id: null };
+  const p = typeof avbPerson === 'function' ? avbPerson(who) : null;
+  return p ? { name: p.name, role: p.role, color: p.color, id: who } : { name: String(who), role: '', color: OPENTALK_CFG.shipColor, id: null };
+}
+function otMake(h) { // the box's objects, once for this scene (a new scene makes new ones)
+  const s = h && h.scene; if (!s || !s.add) return null;
+  if (OT.o && OT.o.scene === s && !OT.o.dead) return OT.o;
+  if (OT.o) otDestroy();
+  const D = OPENTALK_CFG.depth, put = (o, d) => { o.setDepth(D + d); if (o.setScrollFactor) o.setScrollFactor(0); if (h.layer && typeof h.layer.add === 'function') h.layer.add(o); return o; };
+  const o = OT.o = { scene: s, dead: false, g: null, img: null, name: null, role: null, words: null, hint: null, full: '', shown: -1 };
+  o.g = s.add.graphics ? put(s.add.graphics(), 0) : null;
+  o.name = put(s.add.text(0, 0, '', uiFont(15, '#ffffff', { fontStyle: 'bold', stroke: '#02060d', strokeThickness: 3 })).setOrigin(0, 0.5), 2);
+  o.role = put(s.add.text(0, 0, '', uiFont(13, '#8fb3cc', { stroke: '#02060d', strokeThickness: 3 })).setOrigin(0, 0.5), 2);
+  o.words = put(s.add.text(0, 0, '', uiFont(20, '#e8f6ff', { wordWrap: { width: 600 }, stroke: '#02060d', strokeThickness: 3 })).setOrigin(0, 0), 2);
+  o.hint = put(s.add.text(0, 0, typeof uiText === 'function' ? uiText('open.hint') : '', uiFont(12, '#5b7a92')).setOrigin(1, 1), 2);
+  return o;
+}
+function otAt(who) { // where the scene says they stand: { x, y } or null
+  try { const O = typeof OPENING === 'object' && OPENING && typeof OPENING.at === 'function' ? OPENING : null; const p = O ? O.at(who) : null; return p && isFinite(p.x) && isFinite(p.y) ? { x: +p.x, y: +p.y } : null; } catch (e) { return null; }
+}
+function otShow() { // the line on show: the band, the frame, the portrait, the tail, the name and the role; its words wait to be typed
+  const c = OT.cur, o = OT.o, l = c && otLine(c.st); if (!c || !o || o.dead) return false;
+  if (!l) { otHide(); return false; }
+  const P = otPerson(l.who), s = o.scene, key = P.id && typeof avbFaceKey === 'function' ? avbFaceKey(s, P.id) : null, G = otGeo(!!key), col = parseInt(String(P.color).slice(1), 16);
+  if (o.g) {
+    o.g.clear(); o.g.setVisible(true);
+    o.g.fillStyle(0x02060d, 0.86); o.g.fillRect(G.x0, G.y0, G.w, G.h); o.g.lineStyle(2, col, 0.9); o.g.strokeRect(G.x0, G.y0, G.w, G.h);
+    const at = otAt(l.who), T = OPENTALK_CFG.tail;
+    if (at) { // a tail from the band's top toward them, stopping a little short
+      const bx = Math.max(G.x0 + 60, Math.min(G.x0 + G.w - 60, at.x)), by = G.y0, dx = at.x - bx, dy = at.y - by, len = Math.hypot(dx, dy);
+      if (len > T.stop + 8 && len < T.far) { const k = (len - T.stop) / len, tx = bx + dx * k, ty = by + dy * k; o.g.fillStyle(0x02060d, 0.86); o.g.fillTriangle(bx - T.half, by, bx + T.half, by, tx, ty); o.g.lineStyle(2, col, 0.9); o.g.lineBetween(bx - T.half, by, tx, ty); o.g.lineBetween(bx + T.half, by, tx, ty); }
+    }
+    if (key && G.portrait) { const f = G.portrait, p = 3; o.g.fillStyle(0x02060d, 1); o.g.fillRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); o.g.lineStyle(2, col, 1); o.g.strokeRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); }
+  }
+  if (key && G.portrait && s.add.image) {
+    if (!o.img) { o.img = s.add.image(G.portrait.x, G.portrait.y, key).setScrollFactor(0).setDepth(OPENTALK_CFG.depth + 1); if (c.h.layer && typeof c.h.layer.add === 'function') c.h.layer.add(o.img); }
+    o.img.setTexture(key).setPosition(G.portrait.x, G.portrait.y).setDisplaySize(G.portrait.w, G.portrait.h).setVisible(true);
+  } else if (o.img) o.img.setVisible(false);
+  o.name.setText(String(P.name).toUpperCase()).setColor(P.color).setPosition(G.name.x, G.name.y).setVisible(true);
+  o.role.setText(P.role || '').setPosition(G.name.x + (o.name.width || 40) + 12, G.name.y + 1).setVisible(!!P.role);
+  if (o.words.setWordWrapWidth) o.words.setWordWrapWidth(G.words.w);
+  o.words.setPosition(G.words.x, G.words.y).setVisible(true).setText('');
+  o.full = typeof o.words.getWrappedText === 'function' ? o.words.getWrappedText(l.text).join('\n') : l.text; // (wrapped before it is typed, so a word does not jump to the next row as its last letters come)
+  o.shown = -1;
+  o.hint.setPosition(G.x0 + G.w - 10, G.y0 + G.h - 6).setVisible(true);
+  c.i = c.st.i; return true;
+}
+function otHide() { const o = OT.o; if (!o || o.dead) return; [o.g, o.img, o.name, o.role, o.words, o.hint].forEach(x => { if (x && x.setVisible) x.setVisible(false); }); }
+function otDestroy() { const o = OT.o; if (!o) return; [o.g, o.img, o.name, o.role, o.words, o.hint].forEach(x => { try { if (x && x.destroy) x.destroy(); } catch (e) { /* (already gone with its scene) */ } }); OT.o = null; }
+function otPaint() { // the words of the line on show, as many as the clock says
+  const c = OT.cur, o = OT.o; if (!c || !o || o.dead) return;
+  const st = c.st; if (st.done) { otHide(); return; }
+  if (c.i !== st.i) otShow();
+  const full = o.full || '', m = Math.min(full.length, otShownN(st)); // (a row break takes the place of a space: the typed share is the same by character)
+  if (m !== o.shown) { o.shown = m; o.words.setText(typeof avbShown === 'function' ? avbShown(full, m) : full.slice(0, m)); }
+}
+const OPENTALK = {
+  enter(h, beat) {
+    const st = otNew(beat); OT.cur = { st, h, i: -1 };
+    if (st.done) return false;
+    try { if (!otMake(h)) { OT.o = null; return false; } otShow(); } catch (e) { if (OT.o) OT.o.dead = true; return false; } // (a scene that cannot draw it: the words are not shown and the beat is still its time; the walk does not hang)
+    return true;
+  },
+  update(dt) {
+    const c = OT.cur; if (!c || c.st.done) return;
+    otStep(c.st, (+dt || 0) / 1000);
+    try { otPaint(); } catch (e) { if (OT.o) OT.o.dead = true; } // (the scene is gone under it: the clock goes on, the drawing stops)
+  },
+  done() { const c = OT.cur; return !c || c.st.done; },
+  key(code) { const c = OT.cur; if (!c) return false; const r = otKey(c.st, code); if (r) { try { otPaint(); } catch (e) { if (OT.o) OT.o.dead = true; } } return r; },
+  leave() { OT.cur = null; otDestroy(); }
+};
+if (typeof window !== 'undefined') window.OPENTALK = OPENTALK; // (the walk scene looks for it by name or on window)

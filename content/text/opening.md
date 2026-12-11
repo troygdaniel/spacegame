@@ -1,0 +1,26 @@
+---
+type: text
+---
+The words of the opening (card space-game-amazing-opening; Troy, 11 Dec 2026: "the cast introduced in the room they are in BEFORE the briefing: show, don't tell, they talk to each other in a script that explains who they are"). Five beats: the airlock, the ready room, Pim sees Hale, the comm screen, the order. Hale is the player: he speaks only in the last beat. Noor is dry, Pim is the eager rookie, Arjun is formal and literal. Text only: the recordings come when Troy has them made.
+
+## Strings
+| key | text |
+|---|---|
+| open.who.ship | Ship |
+| open.hint | Enter  next |
+| open.airlock.1 | Welcome aboard, Commander Hale. |
+| open.room.1 | It isn't inside out. It's reversible. |
+| open.room.2 | Your flight suit is not reversible, Pim. Two sorties in it. |
+| open.room.3 | Three. One was a drill. |
+| open.room.4 | The drill is why there was a third. |
+| open.seen.1 | Commander! You're back. I kept your seat warm. Also your snacks. |
+| open.seen.2 | He ate your snacks. |
+| open.seen.3 | I kept some. |
+| open.seen.4 | Welcome back, Commander. He's on your left again. |
+| open.seen.5 | Try to stop him admiring himself in the canopy. |
+| open.comm.1 | Arjun actual. Commander, you fly them. I keep the ship. |
+| open.comm.2 | Briefing in two minutes. Please arrive on time. Please arrive dressed correctly. |
+| open.comm.3 | ...Can he see me? |
+| open.comm.4 | Yes. |
+| open.order.1 | You heard him. Pim, Noor, briefing room. Arjun's waiting. |
+| open.order.2 | Go, Pim. Not like that. Turn it round. |
