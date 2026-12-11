@@ -5,7 +5,8 @@
 // The pictures and the camera are src/openart.js and src/openstage.js (no Phaser); this file puts the stage's canvas on the screen, reads the keys and runs the beats.
 //   THE TALK   window.OPENTALK = { enter(h, beat), update(dtMs), done(), key(code) -> used, leave() } (7-GEN). At each beat, once the camera is there: enter; then update each frame; when done() the camera moves on.
 //              OPENING.at(who) is where a speaker's head is on the screen now ('hale', 'pim', 'noor', 'arjun'). Without OPENTALK each beat simply holds a moment.
-//   KEYS       title: Left/Right (or the pointer) choose, Enter goes in; K Campaign, T Training, S Options, H the keys page. In the shot: Enter or Space hurry the camera (or are the talk's), Esc goes straight to the centre screen.
+//   KEYS       title: Left/Right (or the pointer) choose, Enter goes in; K Campaign, T Training, S Options, H the keys page. In the shot: Enter or Space hurry the camera (or are the talk's), Esc (on the title too) goes straight to the mission board: a clean cut, and the voice stops.
+//   VOICES     src/openvoice.js: each line's recording starts with its box and the box waits for it; a line with no file is shown for its own time (card space-game-opening-voices-and-esc).
 //   SWITCH     CAMP.flags.opening (on), ?opening=0 puts the old title and walk back. Off wherever the walk-in is off.
 var OPENING = { can: null, key: 'openstage', beats: ['airlock', 'room', 'seen', 'comm', 'order'], hold: 1500, fade: 700, at: who => OPENSTAGE.at(who) };
 function openingOn() {
@@ -42,6 +43,7 @@ function openingPick(s, id) { // a door of the title
   if (id === 'options') { if (typeof settingsOpen === 'function') settingsOpen(s, 'sound'); return; }
   if (typeof beep === 'function') { beep(520, 0.12, 'triangle', 0.05, 300); beep(780, 0.2, 'triangle', 0.04, 200); }
   if (id === 'campaign') { campaignStart(s); return; }
+  if (id === 'skip') { walkGo(s, 'start', Object.assign(walkCtxFor(typeof campProgressLoad === 'function' ? campProgressLoad() : null), { openSkip: true, openCut: true })); return; } // Esc on the title: the mission board at once, no shot
   if (id === 'single') { walkGo(s, 'start', Object.assign(walkCtxFor(typeof campProgressLoad === 'function' ? campProgressLoad() : null), { openSkip: true })); return; } // straight to the centre screen: pick one and fly
   if (id === 'training') { if (typeof campLabEnsure === 'function') campLabEnsure(); go(s, 'Campaign', { level: 'lab', techs: [], via: 'retry' }); } // the flight lab
 }
@@ -50,6 +52,7 @@ function openingTitleKey(s, e) {
   if (performance.now() - (s.focusAt == null ? -1e9 : s.focusAt) < TITLE_KEYS.grace) return;
   const n = S.DOORS.length, c = e.code;
   if (c === 'ArrowLeft' || c === 'ArrowUp') st.sel = (st.sel + n - 1) % n; else if (c === 'ArrowRight' || c === 'ArrowDown') st.sel = (st.sel + 1) % n;
+  else if (c === 'Escape') openingPick(s, 'skip');
   else if (TITLE_KEYS.enter.indexOf(c) >= 0) openingPick(s, S.DOORS[st.sel].id);
   else if (c === 'KeyK') { st.sel = 0; openingPick(s, 'campaign'); } else if (c === 'KeyT') { st.sel = 1; openingPick(s, 'training'); } else if (c === 'KeyS') { st.sel = 3; openingPick(s, 'options'); }
   else if (c === 'KeyH') { if (typeof campKeysToggle === 'function') campKeysToggle(s); } else if (c === 'KeyV') voiceOpenSetup(s); else if (c === 'KeyC') chatOpenSetup(s); else if (c === 'KeyO') modsOpenSetup(s);
@@ -58,14 +61,25 @@ function openingTitleUpdate(s, dt) { if (s.openTitle && openingOn()) openingPain
 
 // ---- the shot: the walk-in scene 'opening' ----
 function openingTalk() { return typeof window !== 'undefined' && window.OPENTALK && typeof window.OPENTALK.enter === 'function' ? window.OPENTALK : null; }
+function openingVoiceDt(T, dt) { // the voice of the line on show (src/openvoice.js): it starts with the box, and the box waits for it; no voice file, no wait
+  if (typeof openVoiceStep !== 'function' || typeof T.now !== 'function') return dt;
+  try { return openVoiceStep(T.now(), dt, performance.now()); } catch (e) { return dt; }
+}
+function openingQuiet() { if (typeof openVoiceEnd === 'function') { try { openVoiceEnd(); } catch (e) {} } }
+function openingSkip(w, h) { // Esc, anywhere in the shot: the voice is cut, the camera is at its end and the mission board is up, all in this frame (no fade, no black)
+  const O = w.op; if (!O || O.phase === 'brief') return;
+  O.skip = true; openingQuiet(); OPENSTAGE.cut(); openingBrief(w, h); O.fadeT = OPENING.fade; O.bloom0 = 0;
+}
 function openingBeat(w, h) { // the camera goes to the next beat; after the last one, to the briefing door
   const O = w.op, T = openingTalk(); O.bi++; O.talk = false; O.held = 0;
+  openingQuiet(); // (Enter past a beat's last line: its voice does not run on over the camera's move)
   if (O.bi >= OPENING.beats.length) { if (T && T.leave) { try { T.leave(); } catch (e) {} } OPENSTAGE.setBeat('out'); O.phase = 'out'; return; }
   OPENSTAGE.setBeat(OPENING.beats[O.bi]);
 }
 function openingBrief(w, h) { // the centre screen comes up over the picture as it is now
   const O = w.op, s = h.scene, T = openingTalk(); if (O.phase === 'brief') return;
   if (T && T.leave) { try { T.leave(); } catch (e) {} }
+  openingQuiet();
   O.phase = 'brief'; O.fadeT = 0; O.bloom0 = OPENSTAGE.st ? OPENSTAGE.st.bloom : 0;
   if (typeof bscrMount !== 'function') { O.over = true; return; }
   O.bs = bscrMount(s, { depth: 5, onDone: pick => { if (pick && w.ctx) { w.ctx.level = pick.level; w.ctx.mission = pick.mission; w.ctx.replay = pick.replay === true; } O.over = true; }, onBack: () => { s.leaving = true; go(s, 'Title'); } });
@@ -82,7 +96,7 @@ walkRegister({
     s.onKey = e => {
       if (!e || s.leaving || e.repeat) return;
       if (O.phase === 'brief') { if (O.bs && O.fadeT >= OPENING.fade * 0.6) bscrKeyDown(O.bs, e.code); return; }
-      if (walkAllKey(e.code)) { O.skip = true; S.hurry(); return; }
+      if (walkAllKey(e.code)) { openingSkip(w, h); return; } // Esc: straight to the mission board, a clean cut, the voice stops
       const T = openingTalk(); if (O.talk && T && typeof T.key === 'function') { try { if (T.key(e.code)) return; } catch (x) {} }
       if (walkSkipKey(e.code)) { if (O.talk && !T) O.held = OPENING.hold; else S.hurry(); }
     };
@@ -91,6 +105,7 @@ walkRegister({
       O.ptr = p => { if (O.phase === 'brief' && O.bs) bscrPointer(O.bs, ...xy(p)); }; O.mv = p => { if (O.phase === 'brief' && O.bs) { const hot = bscrPointerMove(O.bs, ...xy(p)); if (s.input.setDefaultCursor) s.input.setDefaultCursor(hot ? 'pointer' : 'default'); } };
       s.input.on('pointerdown', O.ptr); s.input.on('pointermove', O.mv);
     }
+    if (w.ctx && w.ctx.openCut) openingSkip(w, h); // (Esc on the title: no shot at all)
   },
   update(w, h, dt) {
     const O = w.op, S = OPENSTAGE, st = S.st, T = openingTalk(); if (!O || !st) return;
@@ -102,7 +117,7 @@ walkRegister({
       if (O.skip) { openingBrief(w, h); return; }
       if (!O.talk) { if (S.settled()) { O.talk = true; O.held = 0; if (T) { try { T.enter(h, OPENING.beats[O.bi]); } catch (e) { O.broken = true; } } } return; }
       O.held += dt; let over = false;
-      if (T && !O.broken) { try { T.update(dt); over = !!T.done(); } catch (e) { over = true; } } else over = O.held >= OPENING.hold;
+      if (T && !O.broken) { try { T.update(openingVoiceDt(T, dt)); over = !!T.done(); } catch (e) { over = true; } } else over = O.held >= OPENING.hold;
       if (over) openingBeat(w, h);
       return;
     }
@@ -113,6 +128,7 @@ walkRegister({
   leave(w, h) {
     const s = h && h.scene, O = w.op || {}, T = openingTalk();
     if (T && T.leave) { try { T.leave(); } catch (e) {} }
+    openingQuiet();
     if (s && s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(true);
     if (s && O.took) { if (O.keys) s.onKey = O.keys; else delete s.onKey; O.took = false; }
     if (s && s.input && O.ptr && typeof s.input.off === 'function') { s.input.off('pointerdown', O.ptr); s.input.off('pointermove', O.mv); if (s.input.setDefaultCursor) s.input.setDefaultCursor('default'); }

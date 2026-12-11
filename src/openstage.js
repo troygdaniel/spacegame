@@ -56,6 +56,12 @@ OPENSTAGE.setBeat = (id, fast) => {
   if (id === 'comm') s.commOn = true;
   return true;
 };
+OPENSTAGE.cut = () => { // Esc: the shot is over at once: the camera is where it ends (the briefing door, in its light), with nothing left to move; the pictures not painted yet are painted now
+  const S = OPENSTAGE, s = S.st || S.reset(), T = S.target('out'); let n = 0; while (!S.build(4) && n++ < 200) { /* (all of them) */ }
+  s.phase = 'in'; s.ui = 0; s.beat = 'out'; s.mv = null; s.commOn = true; s.comm = 1; s.bloom = 1;
+  if (T) { const E = Object.assign({ x: T.x, z: T.z, cx: T.cx, cy: T.cy, oy: T.oy }, T.then || {}); ['x', 'z', 'cx', 'cy', 'oy'].forEach(k => { if (E[k] != null && isFinite(E[k])) s.cam[k] = E[k]; }); }
+  return s;
+};
 OPENSTAGE.settled = () => { const s = OPENSTAGE.st; return !!s && s.phase === 'in' && !s.mv; };
 OPENSTAGE.hurry = () => { const s = OPENSTAGE.st; if (!s) return; if (s.phase === 'zoom') s.zdur = Math.min(s.zdur, s.zt + 900); else if (s.mv) s.mv.ms = Math.min(s.mv.ms, s.mv.t + 500); };
 OPENSTAGE.tick = dt => {
