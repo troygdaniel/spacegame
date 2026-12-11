@@ -8,7 +8,8 @@ const BAYSIDE = {
   ships: [ // where each stands: x, the scale, how far back (0 near, 1 far: dimmer, in the haze). Slot 0 is Hale's: the middle, the nearest, the biggest
     { x: 640, s: 1, back: 0 }, { x: 318, s: 0.66, back: 1 }, { x: 968, s: 0.66, back: 1 }
   ],
-  T: { line: 0.5, warn: [1.2, 2.6], doors: [2.2, 4.6], lift: [4.1, 6.3], go: 6.5, bloom: [7.3, 8.0], join: 7.8, end: 8.6, wing: 6.6 }, // seconds: the deck's line, the warning lights, the ceiling, Hale's lift, his engines, the light that carries the cut, when the top-down launch takes over, the picture gone, the wing's lifts begin
+  T: { line: 0.5, warn: [1.2, 2.6], doors: [2.2, 4.6], lift: [4.1, 6.3], go: 6.5, lifts: [[4.1, 6.3], [6.6, 8.2], [7.8, 9.4]], goes: [6.5, 8.4, 9.6], bloom: [10.0, 10.7], join: 10.7, end: 11.6, wing: 6.6 }, // (lifts, goes: each fighter's own lift and the moment it goes: Hale, then the wing, one after the other)
+  T0: null, // seconds: the deck's line, the warning lights, the ceiling, Hale's lift, his engines, the light that carries the cut, when the top-down launch takes over, the picture gone, the wing's lifts begin
   L: {}, todo: null
 };
 // ---------- a fighter from the side, her nose to the right: 300 long, her wheels on y = 0 ----------
@@ -53,11 +54,11 @@ BAYSIDE.wall = ctx => { // the far wall and the ceiling's under side (x from -OX
   // tall frames, a lamp strip on each, and the teal wash they give
   for (let x = L + 60; x < R; x += 300) { g = ctx.createLinearGradient(x, 0, x + 54, 0); g.addColorStop(0, '#2a6878'); g.addColorStop(0.18, '#184553'); g.addColorStop(1, '#071820'); ctx.fillStyle = g; ctx.fillRect(x, T, 54, B - T); ctx.fillStyle = '#c9fff8'; ctx.fillRect(x + 23, 170, 8, 150); glow(ctx, x + 27, 245, 190, 210, '#2ad6c8', 0.34); glow(ctx, x + 27, 245, 26, 110, '#d8fffa', 0.6); for (let y = 360; y < B; y += 60) { ctx.fillStyle = '#0a1f28'; ctx.beginPath(); ctx.arc(x + 27, y, 5, 0, 7); ctx.fill(); } }
   // the bay's name, a hose reel, pipes
-  A.rr(ctx, 558, 300, 164, 56, 6); ctx.fillStyle = '#071a22'; ctx.fill(); ctx.strokeStyle = 'rgba(150,240,235,0.25)'; ctx.lineWidth = 1; ctx.stroke(); A.text(ctx, 'BAY 1', 640, 322, '700 24px ui-monospace,Menlo,monospace', '#bffcf6', 6); A.text(ctx, 'FLIGHT DECK ABOVE', 640, 344, '600 9px ui-monospace,Menlo,monospace', '#ffb454', 2);
+  A.rr(ctx, 348, 204, 164, 56, 6); ctx.fillStyle = '#071a22'; ctx.fill(); ctx.strokeStyle = 'rgba(150,240,235,0.25)'; ctx.lineWidth = 1; ctx.stroke(); A.text(ctx, 'BAY 1', 430, 226, '700 24px ui-monospace,Menlo,monospace', '#bffcf6', 6); A.text(ctx, 'FLIGHT DECK ABOVE', 430, 248, '600 9px ui-monospace,Menlo,monospace', '#ffb454', 2);
   [[-150, 1], [1430, -1]].forEach(([x]) => { ctx.fillStyle = '#0a1c24'; ctx.beginPath(); ctx.arc(x, 330, 34, 0, 7); ctx.fill(); ctx.strokeStyle = '#ffb454'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, 330, 24, 0, 5); ctx.stroke(); });
   // the ceiling's under side at the two ends (the opening in the middle is drawn by the stage, with its leaves)
-  ctx.clearRect(L, -400, R - L, 400 + H.TOP); ctx.fillStyle = '#07151b'; ctx.fillRect(L, H.TOP, H.GAP[0] - L, T - H.TOP); ctx.fillRect(H.GAP[1], H.TOP, R - H.GAP[1], T - H.TOP); ctx.clearRect(H.GAP[0], -400, H.GAP[1] - H.GAP[0], 400 + T); ctx.fillStyle = '#9fb3c4'; ctx.fillRect(L, H.TOP, H.GAP[0] - L, 3); ctx.fillRect(H.GAP[1], H.TOP, R - H.GAP[1], 3); for (let x = L + 40; x < R; x += 90) { if (x > H.GAP[0] - 20 && x < H.GAP[1] + 10) continue; ctx.fillStyle = '#7dffc0'; ctx.fillRect(x, H.TOP - 3, 6, 3); } ctx.fillStyle = 'rgba(170,245,240,0.25)'; ctx.fillRect(L, T - 2, H.GAP[0] - L, 2); ctx.fillRect(H.GAP[1], T - 2, R - H.GAP[1], 2);
-  for (let x = L + 30; x < R; x += 110) { if (x > H.GAP[0] - 60 && x < H.GAP[1] + 10) continue; ctx.fillStyle = '#0b1e26'; ctx.fillRect(x, H.TOP + 8, 16, T - H.TOP - 8); }
+  ctx.clearRect(L, -400, R - L, 400 + H.TOP); { const sg = ctx.createLinearGradient(0, H.TOP, 0, T); sg.addColorStop(0, '#3a5568'); sg.addColorStop(0.2, '#1c3c4a'); sg.addColorStop(1, '#0e2a35'); ctx.fillStyle = sg; } ctx.fillRect(L, H.TOP, H.GAP[0] - L, T - H.TOP); ctx.fillRect(H.GAP[1], H.TOP, R - H.GAP[1], T - H.TOP); ctx.clearRect(H.GAP[0], -400, H.GAP[1] - H.GAP[0], 400 + T); ctx.fillStyle = '#9fb3c4'; ctx.fillRect(L, H.TOP, H.GAP[0] - L, 3); ctx.fillRect(H.GAP[1], H.TOP, R - H.GAP[1], 3); for (let x = L + 40; x < R; x += 90) { if (x > H.GAP[0] - 20 && x < H.GAP[1] + 10) continue; ctx.fillStyle = '#7dffc0'; ctx.fillRect(x, H.TOP - 3, 6, 3); } ctx.fillStyle = 'rgba(170,245,240,0.25)'; ctx.fillRect(L, T - 2, H.GAP[0] - L, 2); ctx.fillRect(H.GAP[1], T - 2, R - H.GAP[1], 2);
+  for (let x = L + 30; x < R; x += 110) { if (x > H.GAP[0] - 60 && x < H.GAP[1] + 10) continue; ctx.fillStyle = '#10303b'; ctx.fillRect(x, H.TOP + 8, 60, T - H.TOP - 16); ctx.fillStyle = 'rgba(170,245,240,0.15)'; ctx.fillRect(x, H.TOP + 8, 60, 1.5); }
   g = ctx.createLinearGradient(0, 330, 0, B); g.addColorStop(0, 'rgba(2,8,12,0)'); g.addColorStop(1, 'rgba(2,8,12,0.4)'); ctx.fillStyle = g; ctx.fillRect(L, 330, R - L, B - 330);
 };
 BAYSIDE.deck = ctx => { // the deck: polished, a lit lane, warning stripes round each lift (x as the wall's)
@@ -104,8 +105,8 @@ BAYSIDE.ss = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / ((b - a)
 // ---------- one frame at t seconds, onto a canvas (1280 + 2 OX) K by 720 K. o: { tower, line } the deck's words ----------
 BAYSIDE.draw = (ctx, t, o) => {
   const H = BAYSIDE, A = OPENART, K = H.K, L = H.L, T = H.T, ss = H.ss, VL = -H.OX, VW = 1280 + 2 * H.OX; if (!L.ready) return;
-  const warn = ss(T.warn[0], T.warn[0] + 0.3, t) * (1 - ss(T.go + 0.6, T.go + 1.4, t)), beat = warn * (0.5 + 0.5 * Math.sin(t * 7.5)), door = ss(T.doors[0], T.doors[1], t), lift = ss(T.lift[0], T.lift[1], t), go = Math.max(0, t - T.go);
-  const rise = (H.DECK - H.TOP) * lift, camY = -300 * ss(T.lift[0] + 0.3, T.lift[1] + 0.3, t), z = 1 + 0.05 * ss(0, T.doors[1], t), cx = 640, cy = 420;
+  const warn = ss(T.warn[0], T.warn[0] + 0.3, t) * (1 - ss(T.goes[2] + 0.4, T.goes[2] + 1.2, t)), beat = warn * (0.5 + 0.5 * Math.sin(t * 7.5)), door = ss(T.doors[0], T.doors[1], t), lift = ss(T.lift[0], T.lift[1], t);
+  const camY = -300 * ss(T.lift[0] + 0.3, T.lift[1] + 0.3, t), z = 1 + 0.05 * ss(0, T.doors[1], t), cx = 640, cy = 420;
   const tf = (f) => ctx.setTransform(K * z, 0, 0, K * z, K * (cx - z * cx + H.OX), K * (cy - z * cy - camY * f));
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#02060a'; ctx.fillRect(0, 0, VW * K, 720 * K);
   // space over the ceiling, seen through the opening; then the wall
@@ -114,7 +115,7 @@ BAYSIDE.draw = (ctx, t, o) => {
   { // the ceiling over the opening: two leaves that slide apart, warning marks on their edges, the light that comes in
     const g0 = H.GAP[0], g1 = H.GAP[1], mid = (g0 + g1) / 2, half = (g1 - g0) / 2, off = door * (half + 20);
     ctx.save(); ctx.beginPath(); ctx.rect(g0, H.TOP, g1 - g0, H.CEIL - H.TOP); ctx.clip();
-    [-1, 1].forEach(sd => { const x0 = sd < 0 ? g0 - off : mid + off; ctx.fillStyle = '#0a1d25'; ctx.fillRect(x0, H.TOP, half, H.CEIL - H.TOP); ctx.fillStyle = '#9fb3c4'; ctx.fillRect(x0, H.TOP, half, 3); ctx.fillStyle = '#123440'; for (let x = x0 + 20; x < x0 + half - 30; x += 74) ctx.fillRect(x, H.TOP + 14, 50, H.CEIL - H.TOP - 26); const ex = sd < 0 ? x0 + half - 14 : x0; for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? '#ffb454' : '#10222a'; ctx.fillRect(ex, H.TOP + k * 10, 14, 10); } ctx.fillStyle = 'rgba(170,245,240,0.3)'; ctx.fillRect(x0, H.CEIL - 2, half, 2); });
+    [-1, 1].forEach(sd => { const x0 = sd < 0 ? g0 - off : mid + off; ctx.fillStyle = '#16343f'; ctx.fillRect(x0, H.TOP, half, H.CEIL - H.TOP); ctx.fillStyle = '#9fb3c4'; ctx.fillRect(x0, H.TOP, half, 3); ctx.fillStyle = '#1d4553'; for (let x = x0 + 20; x < x0 + half - 30; x += 74) ctx.fillRect(x, H.TOP + 14, 50, H.CEIL - H.TOP - 26); const ex = sd < 0 ? x0 + half - 14 : x0; for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? '#ffb454' : '#10222a'; ctx.fillRect(ex, H.TOP + k * 10, 14, 10); } ctx.fillStyle = 'rgba(170,245,240,0.3)'; ctx.fillRect(x0, H.CEIL - 2, half, 2); });
     ctx.restore();
     if (door > 0.01) { const w = off * 2; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.filter = 'blur(14px)'; const g = ctx.createLinearGradient(0, H.CEIL, 0, H.DECK + 60); g.addColorStop(0, 'rgba(170,215,255,' + 0.34 * door + ')'); g.addColorStop(1, 'rgba(120,190,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(mid - w / 2, H.CEIL); ctx.lineTo(mid + w / 2, H.CEIL); ctx.lineTo(mid + w / 2 + 120, H.DECK + 60); ctx.lineTo(mid - w / 2 - 120, H.DECK + 60); ctx.closePath(); ctx.fill(); ctx.restore(); A.glow(ctx, mid, H.CEIL + 4, w * 0.6 + 30, 26, '#cfe8ff', 0.5 * door); }
   }
@@ -132,12 +133,13 @@ BAYSIDE.draw = (ctx, t, o) => {
     ctx.globalCompositeOperation = 'lighter'; if (door > 0.01) { ctx.globalAlpha = 0.2 * door * (S.back ? 0.5 : 1); ctx.drawImage(air ? L.airCool : L.shipCool, -170, -126, 340, 140); } if (beat > 0.01 && !air) { ctx.globalAlpha = 0.22 * beat; ctx.drawImage(L.shipAmber, -170, -126, 340, 140); }
     ctx.restore(); };
   // the wing first (they are farther back), then Hale
-  const wl = ss(T.wing, T.wing + 2.2, t);
-  [1, 2].forEach(i => { const h = (H.DECK - H.TOP) * 0.3 * wl * (i === 1 ? 1 : 0.45); H.lift(ctx, H.ships[i].x, H.ships[i].s, h, t, warn > 0.3); put(i, h, false, 0.03 + 0.05 * wl, 0, 0, 0, 1); });
+  const fly = i => { const S = H.ships[i], full = H.DECK - (1 - S.s) * 44 - H.TOP - (1 - S.s) * 10, h = full * ss(T.lifts[i][0], T.lifts[i][1], t), g = Math.max(0, t - T.goes[i]);
+    H.lift(ctx, S.x, S.s, h, t, warn > 0.3);
+    if (g <= 0) put(i, h, false, 0.04 + 0.3 * ss(T.lifts[i][1] - 0.8, T.goes[i], t), 0, 0, 0, 1);
+    else { const d = g * g * 1000 + g * 40, k = Math.min(1, g * 3); put(i, h, true, 0.4 + 0.6 * k, d, -d * 0.05 - 14 * k, -0.06 * Math.min(1, g * 2.2), 1); } };
+  fly(1); fly(2);
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; const hz = ctx.createLinearGradient(0, 380, 0, H.DECK); hz.addColorStop(0, 'rgba(40,150,160,0)'); hz.addColorStop(1, 'rgba(40,150,160,0.2)'); ctx.fillStyle = hz; ctx.fillRect(VL - 100, 380, VW + 200, H.DECK - 380); ctx.restore(); // (the air between the wing and Hale)
-  H.lift(ctx, 640, 1, rise, t, warn > 0.3);
-  if (go <= 0) put(0, rise, false, 0.04 + 0.3 * ss(T.lift[1] - 0.8, T.go, t), 0, 0, 0, 1);
-  else { const d = go * go * 1000 + go * 40, k = Math.min(1, go * 3); put(0, rise, true, 0.4 + 0.6 * k, d, -d * 0.05 - 14 * k, -0.06 * Math.min(1, go * 2.2), 1); }
+  fly(0);
   // dust in the light from above, the air, the near shapes
   tf(1); ctx.save(); ctx.globalCompositeOperation = 'lighter'; H.motes.forEach(m => { const x = ((m.x + t * m.s) % VW) + VL, y = m.y + Math.sin(t * 0.4 + m.ph) * 10, lit = door * Math.max(0, 1 - Math.abs(x - 640) / (420 * door + 1)); ctx.globalAlpha = 0.14 + 0.5 * lit; ctx.fillStyle = lit > 0.2 ? '#dfeeff' : '#aef6ee'; ctx.beginPath(); ctx.arc(x, y, m.r * (1 + lit * 0.6), 0, 7); ctx.fill(); }); ctx.restore();
   tf(1.7); ctx.drawImage(L.fore, -H.OX - 300, -600, VW + 600, 1320);

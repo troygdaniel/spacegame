@@ -7,7 +7,7 @@
 //   hangarFrame(scene, B, ms)  called by rbayFrame before its clock: true while the top-down launch is held under the picture
 //   hangarPost(scene, B)       called by rbayPost after the camera is set: the picture covers the window at any zoom
 //   hangarEnd(scene, B)        the picture is taken away (the end, a skip)
-const HANGARPLAY = { key: 'hangarstage', hold: 0.3, join: 3.3, wide: 3.4, depth: 57, cues: [['warn', 'tick'], ['doors', 'dock'], ['lift', 'thrusters'], ['go', 'cruiseOn']] }; // hold: the launch's clock while it waits; join: where it goes on from (Hale is off his lift, s of its own clock)
+const HANGARPLAY = { key: 'hangarstage', hold: 0.3, join: 8.2, wide: 3.4, depth: 57, cues: [['warn', 'tick'], ['doors', 'dock'], ['lift', 'thrusters'], ['go', 'cruiseOn']] }; // hold: the launch's clock while it waits; join: where it goes on from (all three are off their lifts and flying, s of its own clock)
 function hangarOn() {
   if (typeof document === 'undefined' || typeof BAYSIDE !== 'object' || typeof OPENART !== 'object') return false;
   try { const m = /[?&]hangar=([^&]*)/.exec(location.search); if (m) return !/^(0|off|no|false)$/i.test(m[1]); } catch (e) {}
@@ -33,7 +33,7 @@ function hangarFrame(scene, B, ms) {
   if (G.t >= T.end) { hangarEnd(scene, B); return false; }
   BAYSIDE.draw(G.ctx, G.t, G.words); G.tex.refresh(); G.img.setAlpha(1 - BAYSIDE.ss(T.join, T.end, G.t));
   if (G.t < T.join) { B.t = HANGARPLAY.hold; return true; }
-  if (!G.joined) { G.joined = true; B.t = HANGARPLAY.join; B.cued = { 0: true, 1: true, 2: true, 3: true }; } // the launch goes on from where the picture left it (its own sounds up to here are not played again)
+  if (!G.joined) { G.joined = true; B.t = HANGARPLAY.join; B.cued = { 0: true, 1: true, 2: true, 3: true, 4: true, 5: true, 6: true }; } // the launch goes on from where the picture left it (its own sounds up to here are not played again)
   return false;
 }
 function hangarPost(scene, B) { // the picture's 1280 by 720 frame is the window's safe area, whatever the flight's camera is doing under it
