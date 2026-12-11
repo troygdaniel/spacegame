@@ -56,7 +56,7 @@ g.run(`window.__mk = (opts) => {
   opts = opts || {};
   class O { constructor(k, x, y, txt) { this.kind = k; this.x = x || 0; this.y = y || 0; this.alpha = 1; this.text = txt || ''; this.visible = true; this.depth = 0; this.originX = 0.5; this.originY = 0.5; this.destroyed = false; this.tex = null; this.log = []; this.wrap = 600; this.color = ''; }
     get width() { return Math.max(10, this.text.length * 9); }
-    setScrollFactor() { return this; } setDepth(d) { this.depth = d; return this; } setOrigin(a, b) { this.originX = a; this.originY = b == null ? a : b; return this; }
+    setScrollFactor(k) { this.scroll = k; return this; } setDepth(d) { this.depth = d; return this; } setOrigin(a, b) { this.originX = a; this.originY = b == null ? a : b; return this; }
     setPosition(x, y) { this.x = x; this.y = y; return this; } setDisplaySize(w, h) { this.w = w; this.h = h; return this; } setTexture(k) { this.tex = k; return this; } setColor(c) { this.color = c; return this; }
     setText(s) { if (opts.gone) throw new Error('gone'); this.text = String(s); return this; } setVisible(v) { this.visible = v; return this; } setWordWrapWidth(w) { this.wrap = w; return this; }
     getWrappedText(s) { const out = []; let row = ''; String(s).split(' ').forEach(w => { if ((row + ' ' + w).trim().length > 46) { out.push(row); row = w; } else row = (row + ' ' + w).trim(); }); out.push(row); return out; }
@@ -72,6 +72,10 @@ g.run(`window.__h = __mk(); OPENING = undefined; delete window.OPENING;`);
 const ent = P(`const ok = OPENTALK.enter(__h, 3); return { ok, done: OPENTALK.done(), n: __h.objs.length, kids: __h.layer.kids.length }`);
 check('a beat begins: the box is made (a band, a portrait, a name, a role, the words and the hint), on the walk\'s layer, and the beat is not done', ent.ok && !ent.done && ent.n >= 6 && ent.kids === ent.n, JSON.stringify(ent));
 const box = () => P(`const o = __h.objs, t = o.filter(x => x.kind === 'text'); return { name: t[0].text, role: t[1].text, roleVis: t[1].visible, words: t[2].text, hint: t[3].text, nameColor: t[0].color, img: (o.find(x => x.kind === 'image') || {}).tex, imgVis: (o.find(x => x.kind === 'image') || {}).visible, depth: Math.min(...o.map(x => x.depth)), wordsX: t[2].x, nameX: t[0].x, g: o.find(x => x.kind === 'gfx').log.slice() }`);
+check('inside the walk\'s layer no object has a scroll factor of 0 (the layer places them; 9-GEN\'s find: the box sat half a screen off)', J(`__h.objs.length > 5 && __h.objs.every(x => x.scroll === undefined)`));
+g.run(`window.__h2 = __mk(); OPENTALK.leave(); OPENTALK.enter({ scene: __h2.scene }, 'room')`);
+check('with no layer (a scene on its own) they are pinned to the screen (scroll factor 0)', J(`__h2.objs.length > 5 && __h2.objs.every(x => x.scroll === 0)`));
+g.run(`OPENTALK.leave(); window.__h = __mk(); OPENTALK.enter(__h, 3);`);
 const b0 = box();
 check('the first of "Pim sees Hale" is Pim: his portrait in the style of the room, his name and role, his colour, the words not yet typed', b0.name === 'PIM' && b0.role === 'Youngest pilot' && b0.roleVis && /^avb-[a-z0-9]+-pim$/.test(b0.img) && b0.imgVis && b0.nameColor === J(`avbPerson('pim').color`) && b0.words === '', JSON.stringify(b0));
 check('the box is drawn over everything else (depth 500 and up) and says what Enter does', b0.depth >= 500 && b0.hint === 'Enter  next', JSON.stringify(b0));
