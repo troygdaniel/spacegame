@@ -35,7 +35,7 @@
 (function () {
   const $ = id => document.getElementById(id), ca = $('ca'), cb = $('cb'), stage = $('stage');
   let view = 'both', drift = !/[?&]still=1/.test(location.search), A = null, B = null, flipA = true;
-  const q = /[?&]v=(a|b|both)/.exec(location.search); if (q) view = q[1];
+  const q = /[?&]v=(both|a|b)/.exec(location.search); if (q) view = q[1];
   const show = () => { stage.className = 'stage' + (view === 'both' ? '' : ' one'); $('fa').hidden = !(view === 'both' || view === 'a' || (view === 'flip' && flipA)); $('fb').hidden = !(view === 'both' || view === 'b' || (view === 'flip' && !flipA)); ['both', 'a', 'b', 'flip'].forEach(k => $('v-' + k).setAttribute('aria-pressed', String(view === k))); $('drift').setAttribute('aria-pressed', String(drift)); };
   ['both', 'a', 'b'].forEach(k => $('v-' + k).onclick = () => { view = k; show(); });
   $('v-flip').onclick = () => { if (view === 'flip') flipA = !flipA; else { view = 'flip'; flipA = true; } show(); };
