@@ -38,7 +38,7 @@ check('the catalogue has the exchanges\' lines as a source of their own (campaig
 check('every line of every exchange is in the catalogue (one name for the same words in the same voice)', allLines.every(l => { const t = J(`UI_TEXT[${JSON.stringify(l.key)}]`), v = cast[l.who].voice; return cx.some(c => c.text === t && c.voice === v); }));
 check('what is sent is the line with its tags for Pim, and the words as shown for the others (an empty say)', cx.every(l => l.eleven.say === '' || (l.voice === 'eleven-liam' && l.eleven.say !== l.text)));
 check('the pack\'s name of a line is its VOICE and its SHOWN words, so the game finds it from what it shows; the tags are not part of the name', cx.every(l => J(`voicePackId(${JSON.stringify(l.text)}, ${JSON.stringify(l.voice)})`) === l.id));
-check('the other sources are as they were: no other line is an ElevenLabs line', cat.lines.filter(l => l.eleven).every(l => l.source === 'campaign.chatterx') && cat.lines.filter(l => !l.eleven).every(l => /^aura/.test(l.voice)));
+check('the other sources are as they were: no other line is an ElevenLabs line', cat.lines.filter(l => l.eleven).every(l => l.source === 'campaign.chatterx' || l.source === 'opening.talk') && cat.lines.filter(l => !l.eleven).every(l => /^aura/.test(l.voice)));
 
 // ---- D. the tool ----
 const tmp = mkdtempSync(join(tmpdir(), 'xchatvoice-')), mk = (env, over = {}) => { const out = [], calls = []; const io = Object.assign({ out: l => out.push(String(l)), ask: async q => { out.push('ASK ' + q); return 'yes'; }, isTTY: true, env, wait: async () => {}, gap: 0,

@@ -16,6 +16,27 @@ const OPENTALK_SCRIPT = { // beat -> [speaker's id, content key]: show, don't te
 };
 const OPENTALK_CFG = { order: ['airlock', 'room', 'seen', 'comm', 'order'], cps: 38, hold: { base: 0.9, per: 0.028 }, depth: 500, foot: 96, keys: ['Enter', 'NumpadEnter', 'Space', 'ArrowRight'], back: ['ArrowLeft'], shipColor: '#8fb3cc', tail: { half: 11, stop: 18, far: 300 } };
 
+// THE VOICES (card space-game-opening-voices-and-esc; Troy, 11 Dec 2026: "the opening should be voiced"; his picks of 7 Dec: Hale Brian, Noor Jessica, Pim Liam, Arjun Adam; the welcome is the ship's own voice).
+// OPENTALK_VOICE: speaker -> the voice's name in the voice pack (what src/voice.js voiceSay takes as its model): a character is eleven-<first name>, a recording of his own in the pack, played only from there (no recording = the box alone, the timed clock);
+// the ship is null: voiceSay then uses the player's own ship voice (the pack's Aura recording of the line, or their key). The game says uiText(key) EXACTLY: the pack names a line by its words and its voice.
+// Troy records the lines himself: node tools/voicepack.mjs --only opening.talk (the four characters, ElevenLabs) and --only opening.ship (the welcome, Deepgram): an agent never runs it.
+const OPENTALK_VOICE = { ship: null, hale: 'eleven-brian', noor: 'eleven-jessica', pim: 'eleven-liam', arjun: 'eleven-adam' };
+const OPENTALK_ELEVEN = { // the ElevenLabs voice of each character (ids are public, the key never is): the same shape as CHATXV.cast (src/campxchatvoice.js); plain words, no direction tags, as the chatter's voices but Pim's
+  hale: { id: 'nPczCjzI2devNBz1zQrb', model: 'eleven_v4' },
+  noor: { id: 'cgSgspJ2msm6clMCkdW9', model: 'eleven_v4' },
+  pim: { id: 'TX3LPaxmHKxFdv7VOQHJ', model: 'eleven_v3' },
+  arjun: { id: 'pNInz6obpgDQGcFmaJgB', model: 'eleven_v4' }
+};
+function otVoiceLines() { // the characters' lines for the pack's catalogue: [{ key, text, voice, eleven: { id, model, say } }] (the ship's welcome is a family of its own: open.airlock., said in the ship's voice)
+  const out = [];
+  OPENTALK_CFG.order.forEach(b => OPENTALK_SCRIPT[b].forEach(([who, key]) => {
+    const c = OPENTALK_ELEVEN[who], text = typeof UI_TEXT === 'object' ? UI_TEXT[key] : '';
+    if (c && OPENTALK_VOICE[who] && typeof text === 'string' && text) out.push({ key, text, voice: OPENTALK_VOICE[who], eleven: { id: c.id, model: c.model, say: '' } });
+  }));
+  return out;
+}
+if (typeof voicePackSource === 'function') voicePackSource({ id: 'opening.talk', voice: 'cast', lines: otVoiceLines });
+
 function otBeat(b) { // 1 to 5, or the name, to the name; null for anything else
   if (typeof b === 'number' && b >= 1 && b <= OPENTALK_CFG.order.length && Math.floor(b) === b) return OPENTALK_CFG.order[b - 1];
   const k = String(b == null ? '' : b).toLowerCase();
