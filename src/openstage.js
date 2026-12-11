@@ -96,11 +96,12 @@ OPENSTAGE.drawRoom = (ctx, o) => {
   if (s.comm > 0.01) { const m = I.comm, mx = m.x - A.FW * x, fl = s.comm < 0.9 ? (0.6 + 0.4 * Math.sin(t * 60)) : (0.96 + 0.04 * Math.sin(t * 23)); ctx.save(); ctx.globalAlpha = s.comm * fl; ctx.drawImage(L.comm, mx, m.y, m.w, m.h); ctx.restore(); A.glow(ctx, mx + m.w / 2, m.y + m.h / 2, 240, 170, '#2ad6c8', 0.3 * s.comm); A.glow(ctx, mx + m.w / 2, A.WALLB + 40, 200, 34, '#2ad6c8', 0.25 * s.comm); }
   ctx.drawImage(L.haze, wx, 0, wallW, 720);
   const cxs = I.camR - 140 - x; if (cxs < 1300 + S.OX && cxs > -1580 - S.OX) ctx.drawImage(L.crew, cxs, 0, 1560, 720);
-  ctx.save(); ctx.globalAlpha = 0.3; ctx.drawImage(L.haze, wx, 0, wallW, 720); ctx.restore(); // (most of the air is behind the people, a little in front: they stand out of it)
+  ctx.save(); ctx.globalAlpha = 0.18; ctx.drawImage(L.haze, wx, 0, wallW, 720); ctx.restore(); // (most of the air is behind the people, a little in front: they stand out of it)
   S.drawTag(ctx, x);
   ctx.drawImage(L.fore, S.F0 - A.FF * x, 0, S.F1 - S.F0, 720);
   S.tf(ctx, 1, 0, 0);
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; S.motes.forEach(m => { const mxx = (((m.x + t * m.s - x * 1.3) % VW) + VW) % VW + VL, y = m.y + Math.sin(t * 0.3 + m.ph) * 9; ctx.globalAlpha = 0.16 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.7 + m.ph)); ctx.fillStyle = m.warm ? '#ffcf8a' : '#aef6ee'; ctx.beginPath(); ctx.arc(mxx, y, m.r, 0, 7); ctx.fill(); }); ctx.restore();
+  { const d = I.door, dx0 = d.x + d.w / 2 - A.FW * x; if (dx0 > VL - 300 && dx0 < VL + VW + 300) { S.tf(ctx, Z, c.cx - Z * c.cx, c.cy - Z * c.cy - (c.oy || 0)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#ffd9a0'; for (let i = 0; i < 54; i++) { const u = A.rnd(i + 700), y = 250 + ((A.rnd(i + 730) * 430 + t * (4 + A.rnd(i + 760) * 9)) % 430), sp = 60 + (y - 250) * 0.42, px = dx0 + (u - 0.5) * 2 * sp + Math.sin(t * 0.5 + i) * 7; ctx.globalAlpha = (0.22 + 0.4 * (0.5 + 0.5 * Math.sin(t * 1.1 + i * 1.7))) * (1 - Math.abs(u - 0.5) * 1.3); ctx.beginPath(); ctx.arc(px, y, 0.7 + A.rnd(i + 790) * 1.5, 0, 7); ctx.fill(); } ctx.restore(); S.tf(ctx, 1, 0, 0); } } // dust turning in the briefing door's light
   const v = ctx.createRadialGradient(640, 350, 300, 640, 360, 800); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,2,5,0.72)'); ctx.fillStyle = v; ctx.fillRect(VL, 0, VW, 720);
   if (s.bloom > 0.001) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, s.bloom * 1.15); const b = ctx.createRadialGradient(640, 400, 40, 640, 400, 900); b.addColorStop(0, '#fff6e0'); b.addColorStop(0.5, '#ffc070'); b.addColorStop(1, '#a85a20'); ctx.fillStyle = b; ctx.fillRect(VL, 0, VW, 720); ctx.restore(); }
   if (s.dark > 0.001) { ctx.save(); ctx.globalAlpha = s.dark; const d = ctx.createRadialGradient(640, 360, 100, 640, 360, 900); d.addColorStop(0, '#0b2530'); d.addColorStop(1, '#02070b'); ctx.fillStyle = d; ctx.fillRect(VL, 0, VW, 720); ctx.restore(); }
@@ -140,6 +141,7 @@ OPENSTAGE.drawOut = (ctx, zp) => {
   S.tf(ctx, 1, 0, 0); ctx.fillStyle = '#02040b'; ctx.fillRect(VL, 0, VW, 720);
   about(0.05); ctx.drawImage(L.sky, VL, 0, VW, 720);
   [[L.st1, 2.2, 0.5, 0.08], [L.st2, 5.5, 1.3, 0.14]].forEach(([c, vx, vy, k]) => { about(k); const ox = ((t * vx) % 1024 + 1024) % 1024, oy = ((t * vy) % 1024 + 1024) % 1024; for (let i = -1; i < 3; i++) for (let j = -1; j < 1; j++) ctx.drawImage(c, i * 1024 - ox, j * 1024 + oy, 1024, 1024); });
+  about(0.22); [[26, 168, 0.9, 1, 0], [19, 226, 0.65, 1, 520], [15, 468, 0.55, -1, 900]].forEach(([v, y, k, dir, off], i) => { const span = VW + 500, u = ((t * v + off) % span + span) % span, x = dir > 0 ? VL - 250 + u : VL + VW + 250 - u; A.craft(ctx, x, y + Math.sin(t * 0.3 + i) * 6, k, dir, 0.85 * Math.max(0, 1 - zp * 3)); }); // a patrol far off: two out, one home
   about(0.3); ctx.drawImage(L.planet, -580 - t * 0.6, 330, 1500, 520);
   // the cruiser
   ship();
@@ -156,6 +158,7 @@ OPENSTAGE.drawOut = (ctx, zp) => {
   if (zp < 0.2) A.glow(ctx, w.x + w.w / 2, w.y + w.h / 2, 34, 22, '#9ff3ea', 0.55 * (1 - zp * 5) * (0.75 + 0.25 * Math.sin(t * 2.2)));
   S.tf(ctx, 1, 0, 0);
   const v = ctx.createRadialGradient(640, 350, 340, 640, 360, 860); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,2,6,' + (0.6 * (1 - Math.min(1, cover))) + ')'); ctx.fillStyle = v; ctx.fillRect(VL, 0, VW, 720);
+  { const b = Math.max(0, 1 - Math.abs(cover - 0.95) / 0.5); if (b > 0.01) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 * b * b; const bg = ctx.createRadialGradient(640, 360, 20, 640, 360, 760); bg.addColorStop(0, '#f2fffd'); bg.addColorStop(0.45, '#6fe6dc'); bg.addColorStop(1, 'rgba(20,90,100,0)'); ctx.fillStyle = bg; ctx.fillRect(VL, 0, VW, 720); ctx.restore(); } } // the light of the room blooms as we go through the glass
   // the name, small, at the top; the four doors along the foot (the picture is darker under them)
   const a = s.ui; if (a > 0.01) { ctx.save(); ctx.globalAlpha = a; const sh = ctx.createLinearGradient(0, 480, 0, 720); sh.addColorStop(0, 'rgba(2,5,11,0)'); sh.addColorStop(0.4, 'rgba(2,5,11,0.7)'); sh.addColorStop(1, 'rgba(2,5,11,0.88)'); ctx.fillStyle = sh; ctx.fillRect(VL, 480, VW, 240);
     ctx.fillStyle = 'rgba(56,225,255,0.6)'; ctx.fillRect(440, 24, 400, 1.5); ctx.fillRect(440, 92, 400, 1.5); ctx.fillStyle = '#ffb454'; ctx.fillRect(440, 23.5, 22, 2.5); ctx.fillRect(818, 91.5, 22, 2.5);
