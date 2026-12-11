@@ -15,3 +15,6 @@ The words of the fluid flight rows in the N panel (card space-game-fluid-flight;
 | camp.ui.tune.row.fluidthrustfall | Fluid: burn fades (ms) |
 | camp.ui.tune.row.fluidglide | Fluid: glide curve (0 plain) |
 | camp.ui.tune.row.fluidreverse | Fluid: Down backs up (0 brake only) |
+| camp.ui.tune.row.haleturn | Hale's ship: turn rate |
+| camp.ui.tune.row.haleaccel | Hale's ship: thrust |
+| camp.ui.tune.row.halesize | Hale's ship: size |

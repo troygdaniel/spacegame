@@ -36,6 +36,10 @@ const CAMP_TUNE = {
     { id: 'cruiserturn', group: 'feel', root: 'CAMP', path: 'carrier.turn', min: 0.3, max: 4, step: 0.1, unit: 'rad/s', when: 'now' },                           // the turn (k.turn)
     { id: 'boostspeed', group: 'feel', root: 'CAMP', path: 'boost.speed', derive: 'boostspeed', min: 210, max: 1000, step: 10, unit: 'px/s', when: 'now' },       // the boost's top speed in px/s: what the table holds is a multiple of the top speed (CAMP.boost.speed, 1.57: 210 to about 330); the row shows the product and keeps it when the top speed moves
     { id: 'startview', group: 'feel', root: 'CAMPZOOM', path: 'view.startOver', derive: 'startview', min: 0.2, max: 4, step: 0.005, unit: 'x', when: 'now' },       // the zoom a flight starts at and Backspace goes back to (0.335 today: six presses of minus); the table's startOver is 0 (the presses) until a value is put in it
+    // HALE'S NEW SHIP (card space-game-ship-handling-audit; src/campaign.js CAMP.hale): its own turn, thrust and size
+    { id: 'haleturn', group: 'cockpit', root: 'CAMP', path: 'hale.turn', min: 2, max: 8, step: 0.1, unit: 'rad/s', when: 'now' },
+    { id: 'haleaccel', group: 'cockpit', root: 'CAMP', path: 'hale.accel', min: 300, max: 1800, step: 20, unit: 'px/s a second', when: 'now' },
+    { id: 'halesize', group: 'cockpit', root: 'CAMP', path: 'hale.size', min: 0.5, max: 1.2, step: 0.01, unit: 'x', when: 'now' },
     // FLUID FLIGHT (card space-game-fluid-flight; src/campfluid.js): the switch and its knobs, in the fluid group
     { id: 'fluid', kind: 'flag', group: 'fluid', flag: 'fluid', when: 'now' },
     { id: 'fluidturnrise', group: 'fluid', root: 'CAMP', path: 'fluid.turnRise', min: 0, max: 400, step: 10, unit: 'ms', when: 'now' },
