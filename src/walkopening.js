@@ -1,0 +1,121 @@
+// ---------- THE OPENING on the screen (card space-game-amazing-opening; Troy, 11 Dec 2026; owner 9-GEN; the talk is 7-GEN's src/opentalk.js). PLAY LANE ONLY, NOT FOR MAIN ----------
+// The title is the cruiser side-on with four doors (Campaign, Training, Single Mission, Options); the Campaign door starts ONE shot with no cut and no dip to black: the camera goes in through a viewport,
+// we are at the airlock ("Welcome aboard, Commander Hale"), it tracks down the corridor to the ready room where Pim and Noor are talking, the comm screen lights with Arjun, Hale gives the order,
+// the camera goes on to the briefing door and into its light, and the centre screen (the missions, then the briefing: src/briefscreendraw.js) comes up. The crew are still pictures; only the camera, the stars and the engines move.
+// The pictures and the camera are src/openart.js and src/openstage.js (no Phaser); this file puts the stage's canvas on the screen, reads the keys and runs the beats.
+//   THE TALK   window.OPENTALK = { enter(h, beat), update(dtMs), done(), key(code) -> used, leave() } (7-GEN). At each beat, once the camera is there: enter; then update each frame; when done() the camera moves on.
+//              OPENING.at(who) is where a speaker's head is on the screen now ('hale', 'pim', 'noor', 'arjun'). Without OPENTALK each beat simply holds a moment.
+//   KEYS       title: Left/Right (or the pointer) choose, Enter goes in; K Campaign, T Training, S Options, H the keys page. In the shot: Enter or Space hurry the camera (or are the talk's), Esc goes straight to the centre screen.
+//   SWITCH     CAMP.flags.opening (on), ?opening=0 puts the old title and walk back. Off wherever the walk-in is off.
+const OPENING = { can: null, key: 'openstage', beats: ['airlock', 'room', 'seen', 'comm', 'order'], hold: 1500, fade: 700, at: who => OPENSTAGE.at(who) };
+function openingOn() {
+  if (typeof document === 'undefined' || typeof OPENSTAGE !== 'object' || typeof OPENART !== 'object' || typeof CREWBODY !== 'object' || typeof CREWLOOK !== 'object') return false;
+  if (OPENING.can == null) { try { const c = document.createElement('canvas'), x = c && c.getContext && c.getContext('2d'); OPENING.can = !!(x && typeof x.createRadialGradient === 'function' && typeof x.drawImage === 'function' && typeof x.setTransform === 'function'); } catch (e) { OPENING.can = false; } } // the pictures are drawn: no real canvas (a test's page), no opening
+  if (!OPENING.can) return false;
+  try { const m = /[?&]opening=([^&]*)/.exec(location.search); if (m) return !/^(0|off|no|false)$/i.test(m[1]); } catch (e) {}
+  if (typeof walkinOn === 'function' && !walkinOn()) return false;
+  return typeof campFlag === 'function' && campFlag('opening');
+}
+// the stage's canvas as a picture in a scene: the 1280 by 720 frame and what is beside it (a window wider than 16:9 shows more of the same picture)
+function openingMount(s) {
+  const S = OPENSTAGE, w = Math.round((1280 + 2 * S.OX) * S.K), h = Math.round(720 * S.K);
+  const tex = s.textures.exists(OPENING.key) ? s.textures.get(OPENING.key) : s.textures.createCanvas(OPENING.key, w, h);
+  const img = s.add.image(-S.OX, 0, OPENING.key).setOrigin(0).setDisplaySize(1280 + 2 * S.OX, 720).setDepth(1);
+  return { tex, img, ctx: tex.context || tex.getContext('2d') };
+}
+function openingPaint(m, dt) {
+  const S = OPENSTAGE; S.vx = typeof fillOx === 'function' ? Math.max(0, +fillOx() || 0) : 0;
+  S.build(1); S.tick(dt); S.draw(m.ctx); m.tex.refresh();
+}
+// ---- the title ----
+function openingTitleMount(s) {
+  const S = OPENSTAGE; S.reset(); S.build(3);
+  const m = openingMount(s), at = p => S.pickAt(p.worldX != null ? p.worldX : p.x, p.worldY != null ? p.worldY : p.y);
+  m.move = p => { if (s.leaving || S.st.phase !== 'title') return; const i = at(p); if (i >= 0) S.st.sel = i; if (s.input.setDefaultCursor) s.input.setDefaultCursor(i >= 0 ? 'pointer' : 'default'); };
+  m.down = p => { if (s.leaving || S.st.phase !== 'title') return; const i = at(p); if (i >= 0) { S.st.sel = i; openingPick(s, S.DOORS[i].id); } };
+  s.input.on('pointermove', m.move); s.input.on('pointerdown', m.down);
+  if (s.events && s.events.once) s.events.once('shutdown', () => { s.input.off('pointermove', m.move); s.input.off('pointerdown', m.down); if (s.input.setDefaultCursor) s.input.setDefaultCursor('default'); });
+  return m;
+}
+function openingPick(s, id) { // a door of the title
+  if (s.leaving || performance.now() - s.born < 500) return;
+  if (id === 'options') { if (typeof settingsOpen === 'function') settingsOpen(s, 'sound'); return; }
+  if (typeof beep === 'function') { beep(520, 0.12, 'triangle', 0.05, 300); beep(780, 0.2, 'triangle', 0.04, 200); }
+  if (id === 'campaign') { campaignStart(s); return; }
+  if (id === 'single') { walkGo(s, 'start', Object.assign(walkCtxFor(typeof campProgressLoad === 'function' ? campProgressLoad() : null), { openSkip: true })); return; } // straight to the centre screen: pick one and fly
+  if (id === 'training') { if (typeof campLabEnsure === 'function') campLabEnsure(); go(s, 'Campaign', { level: 'lab', techs: [], via: 'retry' }); } // the flight lab
+}
+function openingTitleKey(s, e) {
+  const S = OPENSTAGE, st = S.st; if (!e || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !st || st.phase !== 'title') return;
+  if (performance.now() - (s.focusAt == null ? -1e9 : s.focusAt) < TITLE_KEYS.grace) return;
+  const n = S.DOORS.length, c = e.code;
+  if (c === 'ArrowLeft' || c === 'ArrowUp') st.sel = (st.sel + n - 1) % n; else if (c === 'ArrowRight' || c === 'ArrowDown') st.sel = (st.sel + 1) % n;
+  else if (TITLE_KEYS.enter.indexOf(c) >= 0) openingPick(s, S.DOORS[st.sel].id);
+  else if (c === 'KeyK') { st.sel = 0; openingPick(s, 'campaign'); } else if (c === 'KeyT') { st.sel = 1; openingPick(s, 'training'); } else if (c === 'KeyS') { st.sel = 3; openingPick(s, 'options'); }
+  else if (c === 'KeyH') { if (typeof campKeysToggle === 'function') campKeysToggle(s); } else if (c === 'KeyV') voiceOpenSetup(s); else if (c === 'KeyC') chatOpenSetup(s); else if (c === 'KeyO') modsOpenSetup(s);
+}
+function openingTitleUpdate(s, dt) { if (s.open) openingPaint(s.open, dt); }
+
+// ---- the shot: the walk-in scene 'opening' ----
+function openingTalk() { return typeof window !== 'undefined' && window.OPENTALK && typeof window.OPENTALK.enter === 'function' ? window.OPENTALK : null; }
+function openingBeat(w, h) { // the camera goes to the next beat; after the last one, to the briefing door
+  const O = w.op, T = openingTalk(); O.bi++; O.talk = false; O.held = 0;
+  if (O.bi >= OPENING.beats.length) { if (T && T.leave) { try { T.leave(); } catch (e) {} } OPENSTAGE.setBeat('out'); O.phase = 'out'; return; }
+  OPENSTAGE.setBeat(OPENING.beats[O.bi]);
+}
+function openingBrief(w, h) { // the centre screen comes up over the picture as it is now
+  const O = w.op, s = h.scene, T = openingTalk(); if (O.phase === 'brief') return;
+  if (T && T.leave) { try { T.leave(); } catch (e) {} }
+  O.phase = 'brief'; O.fadeT = 0; O.bloom0 = OPENSTAGE.st ? OPENSTAGE.st.bloom : 0;
+  if (typeof bscrMount !== 'function') { O.over = true; return; }
+  O.bs = bscrMount(s, { depth: 5, onDone: pick => { if (pick && w.ctx) { w.ctx.level = pick.level; w.ctx.mission = pick.mission; w.ctx.replay = pick.replay === true; } O.over = true; }, onBack: () => { s.leaving = true; go(s, 'Title'); } });
+}
+walkRegister({
+  id: 'opening',
+  enter(w, h) {
+    const s = h.scene, S = OPENSTAGE, O = w.op = { phase: 'zoom', bi: -1, talk: false, held: 0, skip: !!(w.ctx && w.ctx.openSkip), bs: null, over: false, fadeT: 0, took: false, keys: null, m: null };
+    if (!S.st || S.st.phase === 'in') S.reset();
+    if (S.st.phase === 'title') { if (!w.fromTitle) S.st.ui = 0; S.startZoom(O.skip); }
+    O.m = openingMount(s); if (h.layer && typeof h.layer.add === 'function') h.layer.add(O.m.img);
+    if (s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(false);
+    O.keys = Object.prototype.hasOwnProperty.call(s, 'onKey') ? s.onKey : null; O.took = true;
+    s.onKey = e => {
+      if (!e || s.leaving || e.repeat) return;
+      if (O.phase === 'brief') { if (O.bs && O.fadeT >= OPENING.fade * 0.6) bscrKeyDown(O.bs, e.code); return; }
+      if (walkAllKey(e.code)) { O.skip = true; S.hurry(); return; }
+      const T = openingTalk(); if (O.talk && T && typeof T.key === 'function') { try { if (T.key(e.code)) return; } catch (x) {} }
+      if (walkSkipKey(e.code)) { if (O.talk && !T) O.held = OPENING.hold; else S.hurry(); }
+    };
+    if (s.input && typeof s.input.on === 'function') {
+      const xy = p => [p.worldX != null ? p.worldX : p.x, p.worldY != null ? p.worldY : p.y];
+      O.ptr = p => { if (O.phase === 'brief' && O.bs) bscrPointer(O.bs, ...xy(p)); }; O.mv = p => { if (O.phase === 'brief' && O.bs) { const hot = bscrPointerMove(O.bs, ...xy(p)); if (s.input.setDefaultCursor) s.input.setDefaultCursor(hot ? 'pointer' : 'default'); } };
+      s.input.on('pointerdown', O.ptr); s.input.on('pointermove', O.mv);
+    }
+  },
+  update(w, h, dt) {
+    const O = w.op, S = OPENSTAGE, st = S.st, T = openingTalk(); if (!O || !st) return;
+    if (O.phase === 'brief') { O.fadeT += dt; const k = Math.min(1, O.fadeT / OPENING.fade); st.dark = k; st.bloom = O.bloom0 * (1 - k); if (O.bs) { bscrPlaceAt(O.bs, { x: 0, y: 0, w: W, h: H }, k); bscrUpdate(O.bs, w.t, dt); } }
+    openingPaint(O.m, dt);
+    if (O.phase === 'zoom') { if (st.phase === 'in') { if (O.skip) openingBrief(w, h); else { O.phase = 'beats'; openingBeat(w, h); } } return; }
+    if (O.phase === 'beats') {
+      if (O.skip) { openingBrief(w, h); return; }
+      if (!O.talk) { if (S.settled()) { O.talk = true; O.held = 0; if (T) { try { T.enter(h, OPENING.beats[O.bi]); } catch (e) { O.broken = true; } } } return; }
+      O.held += dt; let over = false;
+      if (T && !O.broken) { try { T.update(dt); over = !!T.done(); } catch (e) { over = true; } } else over = O.held >= OPENING.hold;
+      if (over) openingBeat(w, h);
+      return;
+    }
+    if (O.phase === 'out') { if (O.skip || S.settled()) openingBrief(w, h); }
+  },
+  skip() { return 'stay'; },
+  done(w) { return !!(w.op && w.op.over); },
+  leave(w, h) {
+    const s = h && h.scene, O = w.op || {}, T = openingTalk();
+    if (T && T.leave) { try { T.leave(); } catch (e) {} }
+    if (s && s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(true);
+    if (s && O.took) { if (O.keys) s.onKey = O.keys; else delete s.onKey; O.took = false; }
+    if (s && s.input && O.ptr && typeof s.input.off === 'function') { s.input.off('pointerdown', O.ptr); s.input.off('pointermove', O.mv); if (s.input.setDefaultCursor) s.input.setDefaultCursor('default'); }
+    if (O.bs && typeof bscrUnmount === 'function') bscrUnmount(O.bs);
+    O.bs = null; if (OPENSTAGE.st) OPENSTAGE.reset();
+  }
+});
