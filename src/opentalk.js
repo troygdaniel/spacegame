@@ -74,7 +74,7 @@ function otMake(h) { // the box's objects, once for this scene (a new scene make
   const s = h && h.scene; if (!s || !s.add) return null;
   if (OT.o && OT.o.scene === s && !OT.o.dead) return OT.o;
   if (OT.o) otDestroy();
-  const D = OPENTALK_CFG.depth, put = (o, d) => { o.setDepth(D + d); if (o.setScrollFactor) o.setScrollFactor(0); if (h.layer && typeof h.layer.add === 'function') h.layer.add(o); return o; };
+  const D = OPENTALK_CFG.depth, lay = h.layer && typeof h.layer.add === 'function' ? h.layer : null, put = (o, d) => { o.setDepth(D + d); if (lay) lay.add(o); else if (o.setScrollFactor) o.setScrollFactor(0); return o; }; // (in the walk's layer the layer places them and the camera's scroll must not: no scroll factor of 0 there, 9-GEN's find; a scene with no layer pins them to the screen)
   const o = OT.o = { scene: s, dead: false, g: null, img: null, name: null, role: null, words: null, hint: null, full: '', shown: -1 };
   o.g = s.add.graphics ? put(s.add.graphics(), 0) : null;
   o.name = put(s.add.text(0, 0, '', uiFont(15, '#ffffff', { fontStyle: 'bold', stroke: '#02060d', strokeThickness: 3 })).setOrigin(0, 0.5), 2);
@@ -101,7 +101,7 @@ function otShow() { // the line on show: the band, the frame, the portrait, the 
     if (key && G.portrait) { const f = G.portrait, p = 3; o.g.fillStyle(0x02060d, 1); o.g.fillRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); o.g.lineStyle(2, col, 1); o.g.strokeRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); }
   }
   if (key && G.portrait && s.add.image) {
-    if (!o.img) { o.img = s.add.image(G.portrait.x, G.portrait.y, key).setScrollFactor(0).setDepth(OPENTALK_CFG.depth + 1); if (c.h.layer && typeof c.h.layer.add === 'function') c.h.layer.add(o.img); }
+    if (!o.img) { o.img = s.add.image(G.portrait.x, G.portrait.y, key).setDepth(OPENTALK_CFG.depth + 1); if (c.h.layer && typeof c.h.layer.add === 'function') c.h.layer.add(o.img); else if (o.img.setScrollFactor) o.img.setScrollFactor(0); }
     o.img.setTexture(key).setPosition(G.portrait.x, G.portrait.y).setDisplaySize(G.portrait.w, G.portrait.h).setVisible(true);
   } else if (o.img) o.img.setVisible(false);
   o.name.setText(String(P.name).toUpperCase()).setColor(P.color).setPosition(G.name.x, G.name.y).setVisible(true);
