@@ -51,7 +51,7 @@ const R = J(`(() => {
 const L = R.log, lines = L.filter(r => r.k === 'line');
 const first = id => lines.find(r => r.scene === id), last = id => lines.filter(r => r.scene === id).pop();
 const seq = []; lines.forEach(r => { if (seq[seq.length - 1] !== r.scene) seq.push(r.scene); });
-check('the scenes come in the order of the script: launch, road, miner, ambush, Pim\'s report, the hail, the fight\'s three, the cost, the jump, the President, the ship, the last word', seq.join() === 'launch,road,miner,ambush,safe,hail,fight1,fight2,fight3,cost,jump,president,ship,wreck', seq.join());
+check('the scenes come in the order of the script: launch, road, miner, ambush, Pim\'s report, the hail, the fight\'s three, the cost, the jump, the President, the last word (the ship\'s offer is Mission 2\'s first scene now)', seq.join() === 'launch,road,miner,ambush,safe,hail,fight1,fight2,fight3,cost,jump,president,wreck', seq.join());
 check('the mission is won at the end of the last word (the run reached the end of the acts)', R.result === 'won' || R.end > 0 && seq[seq.length - 1] === 'wreck', R.result + ' ' + R.end);
 check('no scene was begun while another was on stage (the acts after the hail run on one into the next, by design)', R.cuts === 0, JSON.stringify(R.cutAt));
 check('nothing hostile was in the mission before the miner\'s call: no wave, no ship', R.foesBefore === 0 || R.foesBefore === undefined);
@@ -71,7 +71,7 @@ const sf = first('safe');
 check('Pim reports only when the last pirate is down (no hostile alive at his first line), and he is still on his errand', sf && sf.foes === 0 && (sf.pim === 'away' || sf.pim === 'escort') && sf.t > last('ambush').t, JSON.stringify(sf));
 check('on that report Pim walks the miner home: he is escorting from then on', R.pim_escort && R.pim_escort.t >= sf.t && R.pim_escort.t - sf.t < 1.5, JSON.stringify([R.pim_escort, sf && sf.t]));
 check('the hail does not begin before Pim\'s report is said, nor with a hostile alive', R.hail_quiet && R.hail_quiet.safeDone && R.hail_quiet.t > last('safe').t && R.hail_quiet.foes === 0 && R.hail_scene && R.hail_scene.foes === 0, JSON.stringify([R.hail_quiet, R.hail_scene]));
-const hHale = lines.find(r => r.scene === 'hail' && r.who === 'Hale');
+const hHale = lines.find(r => r.scene === 'hail' && r.who === 'Hale' && /^Pim\. Drop it/.test(r.text || '')); // (his call to Pim; since 11 Dec his answer to Pim's question comes first)
 check('Pim is still away (with the miner, far off) when the hail begins, and nowhere near the wing', lines.find(r => r.scene === 'hail').pimF > 2500, lines.find(r => r.scene === 'hail').pimF);
 check('Hale calls him in ("Pim. Drop it and get back here."): he turns back on that line, and not before', hHale && hHale.text.startsWith('Pim. Drop it') && R.pim_back && Math.abs(R.pim_back.t - hHale.t) < 1.5, JSON.stringify([R.pim_back, hHale && hHale.t]));
 const pLast = lines.filter(r => r.scene === 'hail').pop();

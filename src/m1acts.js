@@ -1,11 +1,11 @@
-// ---------- THE ACTS of Mission 1's new story after the hail: the cost, the jump, the President, the ship, the last word (cards space-game-night-8dec, 7-GEN; Troy, 8 Dec 2026). PRIVATE: PLAY LANE ONLY, NOT FOR MAIN ----------
+// ---------- THE ACTS of Mission 1's new story after the hail: the cost, the jump, the President, the last word (cards space-game-night-8dec, 7-GEN; Troy, 8 Dec 2026). PRIVATE: PLAY LANE ONLY, NOT FOR MAIN ----------
 // The hail (src/m1story.js) ends in a fight; here is what comes after it, as CINEMATICS one after the other (the bars stay down, he does not have the stick, Enter skips an act, Space pauses it: the engine of src/m1scene.js and
 // the cinematic's own keys). An act is a list of lines as DATA (who, text, gap, shot, do, fx: the same as every scene) and what the battle does while it is spoken:
 //   cost       (about a minute into the fight, when the radio scenes of the fight are done) a torpedo comes at the transport from out of reach; Blake leaves his post and puts himself in its path; he dies. The torpedo is held off until his last
 //              line so that the blast comes with the silence. The fire is held on all sides for the length of it (a ceasefire), as in the hail.
 //   jump       the slip drive is a FAST TRIP, not a jump (card space-game-slip-transit-soft-dock; Troy, 8 Dec 2026): the count, the engines spool, the cruiser, the transport and the wing gather speed hard along the road to Ceres, the stars streak and the belt rushes by, the
-//              mercenaries fall behind and are gone ("they did not follow"), and the whole party slows and stops short of Ceres; the President's call and the ship's scene play on the way in and on arrival
-//   president  the radio: a voice no one expected; a long silence; the crew       ship   Vance's ship is Hale's       wreck   the last word, over a still of what Arjun scanned: no cockpit, no seat, no air
+//              mercenaries fall behind and are gone ("they did not follow"), and the whole party slows and stops short of Ceres; the President's call plays on the way in and on arrival
+//   president  the radio: a voice no one expected; a long silence; the crew       wreck   the last word, over a still of what Arjun scanned: no cockpit, no seat, no air
 // After the last act the bars lift, the stick comes back, and the mission is won the way a delivery is (the transport is delivered): the won card, the debrief, and the chain to Mission 1.2.
 //   m1actsStep(C, dt)   each tick the fight is on (from m1storyStep)      m1actBegin(C, id)   an act starts      m1actDo(C, line)   a line's order (do) and effect (fx)      m1actBlock(C)   where Blake stands      m1actFinish(C)   the end
 const M1ACTS = {
@@ -40,7 +40,7 @@ const M1ACTS = {
       { pause: 4.4, shot: 'rush' },
       { who: 'Noor', text: 'Clear. They did not follow.', shot: 'noorgo' },
       { pause: 2.6, shot: 'arrive' }] },
-    president: { shot: 'arrive', next: 'ship', lines: [
+    president: { shot: 'arrive', next: 'wreck', lines: [
       { who: 'President', text: 'This is President Reyes. One of mine died for me today. I will not forget it.', shot: 'arrive' },
       { who: 'President', text: 'And I know that voice. Admiral Stenton. It has been a long time, Hale.', gap: 0.9, shot: 'hale' },
       { pause: 3.5, shot: 'hale' },
@@ -50,15 +50,7 @@ const M1ACTS = {
       { who: 'President', text: 'I know why you left. All the more reason I picked you and your crew for this escort.', gap: 1.1, shot: 'sky' },
       { who: 'Noor', text: 'Arjun. You knew.', gap: 0.9, shot: 'noor' },
       { who: 'Arjun', text: 'Somebody had to hang on to his medals.', gap: 0.5, shot: 'sky' }] },
-    ship: { shot: 'vship', next: 'wreck', lines: [
-      { who: 'Vance', text: 'Admiral. I ran this past the President.', shot: 'vship' },
-      { who: 'Vance', text: 'My ship is yours. She is the new mark of the one you flew in the war.', gap: 0.5 },
-      { who: 'Hale', text: 'I do not fly that sort of thing anymore.', gap: 0.9, shot: 'hale' },
-      { who: 'Pim', text: 'You fly every single day.', gap: 0.4, shot: 'pim' },
-      { who: 'Vance', text: 'Not like this one, sir. She can lock six at once.', gap: 0.6, shot: 'vship' },
-      { pause: 3.4, shot: 'window' },
-      { who: 'Hale', text: 'Does she still rattle at high Gs?', shot: 'hale' },
-      { who: 'Vance', text: 'No, sir. They fixed it. Because of your reports.', gap: 0.9, shot: 'vship' }] },
+    // (the ship's offer is no longer an act of this mission: Vance gives Hale his ship in the first scene of Mission 2, src/m2story.js, so he flies her at once; Troy, 11 Dec 2026)
     wreck: { shot: 'sky', next: '', lines: [
       { who: 'Hale', text: 'Did you know who was in that freighter?', shot: 'hale' },
       { who: 'Arjun', text: 'No. The contract came through an old friend. I should have asked which one.', gap: 1.0, shot: 'sky' },

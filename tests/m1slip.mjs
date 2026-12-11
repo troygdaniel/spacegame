@@ -86,7 +86,7 @@ const S = J(`(() => {
   o.after = { act: C.m1.act, phase: C.m1.slip.phase, dCeres: Math.round(Math.hypot(fr().x - fr().dest.x, fr().y - fr().dest.y)), hostiles: C.ships.filter(u => u.team === 'alien' && u.hp > 0).length, fx: C.m1fx, slipped: C.m1.slipped };
   const seq = [C.m1.act]; n = 0; while (C.m1.act !== 'done' && n++ < 9000) { step(0.2); if (seq[seq.length - 1] !== C.m1.act) seq.push(C.m1.act); } step(3); o.seq = seq.join(); o.result = C.result;
   return o; })()`);
-check('Enter on the jump puts the party at the stop at once (a skip is a cut, the player\'s own): the road is run, the hostiles are gone, the picture is cleared, and the acts and the mission go on to the win', S.act === 'jump' && S.after.act === 'president' && S.after.phase === 'done' && Math.abs(S.after.dCeres - K.stop) < 4 && S.after.hostiles === 0 && S.after.fx === null && S.after.slipped === true && S.seq === 'president,ship,wreck,done' && S.result === 'won', JSON.stringify(S));
+check('Enter on the jump puts the party at the stop at once (a skip is a cut, the player\'s own): the road is run, the hostiles are gone, the picture is cleared, and the acts and the mission go on to the win', S.act === 'jump' && S.after.act === 'president' && S.after.phase === 'done' && Math.abs(S.after.dCeres - K.stop) < 4 && S.after.hostiles === 0 && S.after.fx === null && S.after.slipped === true && S.seq === 'president,wreck,done' && S.result === 'won', JSON.stringify(S));
 
 console.log('E. the effects frame on a stand-in scene');
 const E = J(`(() => {
