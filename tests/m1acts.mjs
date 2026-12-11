@@ -1,4 +1,4 @@
-// smoke: Mission 1's new story after the hail (play lane only, src/m1acts.js): the cost (a torpedo, Blake in its path, held off until his last line), the jump (the flash takes the mercenaries), the President, the ship, the last word, and the mission won as a delivery is
+// smoke: Mission 1's new story after the hail (play lane only, src/m1acts.js): the cost (a torpedo, Blake in its path, held off until his last line), the jump (the flash takes the mercenaries), the President, the last word, and the mission won as a delivery is
 // Card space-game-night-8dec (7-GEN, 8 Dec 2026). The recordings are Troy's, in an untracked folder (m1voices/): nothing here plays a sound; the engine's half is tests/m1hail.mjs and the radio scenes' tests/m1flow.mjs. The engine is played here by a stand-in that says each line in turn.
 // Run: node tests/m1acts.mjs   (exit code 1 on a failed check)
 import { readFileSync, existsSync } from 'node:fs';
@@ -12,7 +12,7 @@ const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 console.log('A. the acts are data');
 const AC = J('M1ACTS.acts'), SH = J('M1ACTS.shots'), HS = J('M1STORY.hail.shots');
-check('the acts come in order: the cost, the jump, the President, the ship, the last word', Object.keys(AC).join() === 'cost,jump,president,ship,wreck' && AC.cost.next === 'jump' && AC.jump.next === 'president' && AC.president.next === 'ship' && AC.ship.next === 'wreck' && AC.wreck.next === '', Object.keys(AC).join());
+check('the acts come in order: the cost, the jump, the President, the last word (the ship\'s offer moved to the start of Mission 2, Troy 11 Dec)', Object.keys(AC).join() === 'cost,jump,president,wreck' && AC.cost.next === 'jump' && AC.jump.next === 'president' && AC.president.next === 'wreck' && AC.wreck.next === '' && !AC.ship, Object.keys(AC).join());
 const all = Object.values(AC).flatMap(a => a.lines);
 check('every line has a speaker of the cast and words, or is a silence with a length; every shot a line names is in a table', all.every(l => l.pause != null ? typeof l.pause === 'number' : ['Arjun', 'Hale', 'Noor', 'Pim', 'Vance', 'Blake', 'Mercs', 'President'].indexOf(l.who) >= 0 && l.text.length > 3) && all.every(l => !l.shot || SH[l.shot] || HS[l.shot]) && Object.values(AC).every(a => SH[a.shot] || HS[a.shot]), '');
 const voices = new URL('../m1voices/index.js', import.meta.url).pathname;
@@ -60,7 +60,7 @@ check('on his last line it is let go and Blake takes it: within seconds he is de
 check('the jump follows the cost; its slip is a run, not a flash: the mercenaries (and every torpedo) are left behind and gone before it is over', B.afterCost === 'jump' && B.slipOn && B.hostilesAtSlip > 0 && B.hostilesAfter === 0 && B.torpAfter === 0, JSON.stringify([B.afterCost, B.slipOn, B.hostilesAtSlip, B.hostilesAfter, B.torpAfter]));
 check('the transport holds where she is under the cost (she does not go on down the road and arrive in the middle of it), and the old road\'s pirate leader and its bonus are gone', B.frMovedCost < 60 && B.rivals === 0 && B.leaderBonus === false, JSON.stringify([B.frMovedCost, B.rivals, B.leaderBonus]));
 check('the slip is a fast trip along the road: the transport has gone the whole road that was left (thousands of px) and stopped short of Ceres (not at its door: the arrival is the mission\'s end), the cruiser is still with her, and the run\'s picture is cleared when it is over', B.slipDone === 'done' && B.runLen > 3000 && Math.abs(B.frMoved - B.runLen) < 120 && B.dCeres > 400 && B.dCeres < 650 && B.carrierGap < 950 && B.fxAfterJump === null, JSON.stringify([B.slipDone, B.runLen, B.frMoved, B.dCeres, B.carrierGap, B.fxAfterJump]));
-check('then the President, the ship and the last word, in order', B.afterJump === 'president' && B.seq === 'president,ship,wreck,done', B.seq);
+check('then the President and the last word, in order', B.afterJump === 'president' && B.seq === 'president,wreck,done', B.seq);
 check('at the end the bars lift, the fire is let go, the stick is his again (or the mission is already won and the card has the screen), the camera is home, and the mission is won as a delivery is', B.end.act === 'done' && B.end.cine === false && B.end.ceasefire === false && (B.end.stick || B.end.result === 'won') && B.end.cam === null && B.end.delivered === 1 && B.result === 'won', JSON.stringify([B.end, B.result, B.why]));
 
 const S = J(`(() => {

@@ -376,7 +376,7 @@ function m1storyQuick(C, s, sec) { // the quick loop put the game at a place on 
 M1STORY.jumps = [
   { id: 'launch', name: 'Launch', lane: 0 }, { id: 'road', name: 'The road', lane: 0.06 }, { id: 'miner', name: "The miner's call", lane: 0.27 }, { id: 'ambush', name: 'The ambush', lane: 0.48 },
   { id: 'hail', name: 'The hail', lane: 0.5 }, { id: 'fight', name: 'The fight', lane: 0.5, m1: 'fight' }, { id: 'blake', name: 'Blake', lane: 0.5, m1: 'cost' }, { id: 'slip', name: 'The slip', lane: 0.5, m1: 'jump' },
-  { id: 'president', name: 'The President', lane: 0.5, m1: 'president' }, { id: 'ship', name: 'The ship', lane: 0.5, m1: 'ship' }, { id: 'wreck', name: 'The wreck', lane: 0.5, m1: 'wreck' }];
+  { id: 'president', name: 'The President', lane: 0.5, m1: 'president' }, { id: 'wreck', name: 'The wreck', lane: 0.5, m1: 'wreck' }];
 function m1storyBeats() { if (typeof CAMPQUICK === 'object' && m1storyOn() && !CAMPQUICK.beats.some(b => b.id === 'hail')) CAMPQUICK.beats.splice(0, CAMPQUICK.beats.length, ...M1STORY.jumps); }
 function m1storyGoTo(C, id) { // the battle was put at lane 0.5 with the road's waves passed: now to the fight (the hail's scene done, the mercenaries charging) and, for an act, into that act
   const M = C && C.m1, f = C && C.by['freighter-t1']; if (!M || !f || !id) return false;

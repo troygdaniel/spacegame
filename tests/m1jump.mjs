@@ -6,10 +6,10 @@ let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
 const g = nodeGame();
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
-const IDS = ['launch', 'road', 'miner', 'ambush', 'hail', 'fight', 'blake', 'slip', 'president', 'ship', 'wreck'];
+const IDS = ['launch', 'road', 'miner', 'ambush', 'hail', 'fight', 'blake', 'slip', 'president', 'wreck'];
 check('as shipped (the switch off) the quick loop is as it was: five beats', J('campQuickBeats().length') === 5 && J('campQuickBeats()[4].id') === 'leader');
 g.run(`CAMP.flags.m1story = true; campQuickAddr('?lab=1&quick=1&beat=hail');`);
-check('with the story on the beats are its eleven parts, in order, and the old probe and leader are gone', J('campQuickBeats().map(b => b.id).join()') === IDS.join() && !J('campQuickBeats().some(b => b.id === "probe" || b.id === "leader")'));
+check('with the story on the beats are its ten parts, in order, and the old probe and leader are gone', J('campQuickBeats().map(b => b.id).join()') === IDS.join() && !J('campQuickBeats().some(b => b.id === "probe" || b.id === "leader")'));
 check('every beat has a name, and the address ?lab=1&quick=1&beat=<id> names each one', IDS.every(id => J(`campQuickAddr('?lab=1&quick=1&beat=${id}').beat`) === IDS.indexOf(id)) && J('campQuickBeats().every(b => b.name.length > 3)'));
 const at = id => g.run(`window.C = campNew(1, [], { seed: 1 }); if (typeof campCockpitStartPilot === 'function') campCockpitStartPilot(C); C.m1engine = true; window.__ok = campQuickApply(C, campQuickBeats().findIndex(b => b.id === '${id}'));`);
 const tick = k => g.run(`for (let i = 0; i < ${k}; i++) campStep(C, 1 / 30);`);
@@ -23,7 +23,6 @@ at('fight'); check('fight: the hail is over, the mercenaries are hostile ships a
 at('blake'); check('Blake: the cost has begun (the first act)', J('C.m1.act') === 'cost' && J('C.m1scene.id') === 'cost', J('[C.m1.act, C.m1scene]'));
 at('slip'); check('slip: the jump has begun', J('C.m1.act') === 'jump');
 at('president'); check('President: the act has begun and no hostile is left', J('C.m1.act') === 'president' && J('C.ships.filter(u => u.team === "alien" && u.hp > 0).length') === 0, J('[C.m1.act]'));
-at('ship'); check('ship: the act has begun', J('C.m1.act') === 'ship');
 at('wreck'); check('wreck: the last act has begun', J('C.m1.act') === 'wreck');
 console.log('C. every beat plays on without an error, and the ending is reached from Blake by letting the scenes be skipped');
 let bad = '';
@@ -33,6 +32,6 @@ at('blake'); g.run(`for (let i = 0; i < 30 * 200 && !C.result; i++) { if (C.m1sc
 check('from Blake, with every scene skipped, the mission ends in a win', J('C.result && C.result.won !== false') === true || J('C.result') === 'won' || J('JSON.stringify(C.result)').includes('won'), J('C.result'));
 console.log('D. the links page');
 const page = existsSync(new URL('../m1jump.html', import.meta.url)) ? readFileSync(new URL('../m1jump.html', import.meta.url), 'utf8') : '';
-check('m1jump.html exists and has a link for the briefing and for each of the eleven parts', page.length > 0 && /walkin=1/.test(page) && IDS.every(id => page.includes('beat=' + id)));
+check('m1jump.html exists and has a link for the briefing and for each of the ten parts', page.length > 0 && /walkin=1/.test(page) && IDS.every(id => page.includes('beat=' + id)));
 check('it is small: one page, no script file, no outside address', page.length < 6000 && !/<script[^>]*src=/.test(page) && !/https?:\/\//.test(page));
 console.log(failed ? `failed: ${failed} of ${n}` : 'all checks passed'); process.exit(failed ? 1 : 0);
