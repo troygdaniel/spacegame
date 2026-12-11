@@ -16,7 +16,7 @@ The words of the opening (card space-game-amazing-opening; Troy, 11 Dec 2026: "t
 | open.seen.1 | Commander! You're back. I kept your seat warm. Also your snacks. |
 | open.seen.2 | He ate your snacks. |
 | open.seen.3 | I kept some. |
-| open.seen.4 | Welcome back, Commander. He's on your left again. |
+| open.seen.4 | Welcome back, Commander. |
 | open.seen.5 | Try to stop him admiring himself in the canopy. |
 | open.comm.1 | Arjun actual. Commander, you fly them. I keep the ship. |
 | open.comm.2 | Briefing in two minutes. Please arrive on time. Please arrive dressed correctly. |
