@@ -135,6 +135,7 @@ const OPENTALK = {
     try { otPaint(); } catch (e) { if (OT.o) OT.o.dead = true; } // (the scene is gone under it: the clock goes on, the drawing stops)
   },
   done() { const c = OT.cur; return !c || c.st.done; },
+  now() { const c = OT.cur, l = c && otLine(c.st); return l ? { beat: c.st.beat, i: c.st.i, who: l.who, key: l.key, text: l.text, t: c.st.t, read: otRead(l) } : null; }, // the line on show and its clock, for the voice (src/openvoice.js, 9-GEN): null when the beat is done
   key(code) { const c = OT.cur; if (!c) return false; const r = otKey(c.st, code); if (r) { try { otPaint(); } catch (e) { if (OT.o) OT.o.dead = true; } } return r; },
   leave() { OT.cur = null; otDestroy(); }
 };
