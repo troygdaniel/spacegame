@@ -2,7 +2,7 @@
 // One scene, the long corridor seen side-on, built as (A) a 3D-rendered still with the Q crew put in front of it and (B) layers drawn in 2D.
 // The crew never move; the camera may drift. The rendered picture is NOT in the repo: the page reads it from corridor-art/ (left out of git).
 const CORR = {
-  W: 1280, H: 720, M: 140, WALLB: 554, CEIL: 147, FEET: 600, TALL: 300, DRIFT: 34,
+  W: 1280, H: 720, M: 140, WALLB: 554, CEIL: 147, FEET: 600, TALL: 312, DRIFT: 34,
   crew: [{ id: 'hale', x: 296, pose: 'point' }, { id: 'pim', x: 760, pose: 'stand', flip: true }, { id: 'noor', x: 884, pose: 'hip', flip: true }, { id: 'arjun', x: 1096, pose: 'pad', flip: true, dy: -8, k: 0.97 }],
   // what lights each person: [left rim, right rim, tint]. The window is between Hale and the pair, the briefing door is behind Arjun.
   light: { hale: ['#2fd8cc', '#8ff4ec', '#b9d6d8'], pim: ['#7fece4', '#ffb866', '#c9d2cc'], noor: ['#48cfc6', '#ffb050', '#d2cdc0'], arjun: ['#ffb24a', '#ffc978', '#c8a888'] },
@@ -22,7 +22,7 @@ CORR.person = (who, K) => {
   const [tint, tx] = sil(L[2]); const g = tx.createLinearGradient(0, c.height * 0.3, 0, c.height); g.addColorStop(0, 'rgba(10,28,38,0)'); g.addColorStop(1, 'rgba(10,28,38,0.55)'); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = g; tx.fillRect(0, 0, c.width, c.height);
   x.globalCompositeOperation = 'multiply'; x.drawImage(tint, 0, 0); x.globalCompositeOperation = 'source-over';
   // a rim of light on each side, the colour of what is on that side
-  [[-1, L[0]], [1, L[1]]].forEach(([sd, col]) => { const [r, rx] = sil(col); rx.globalCompositeOperation = 'destination-out'; rx.drawImage(c, -sd * 2.6 * K, 1.2 * K); x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.62; x.drawImage(r, 0, 0); x.restore(); });
+  [[-1, L[0]], [1, L[1]]].forEach(([sd, col]) => { const [r, rx] = sil(col); rx.globalCompositeOperation = 'destination-out'; rx.drawImage(c, -sd * 1.7 * K, 0.8 * K); x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.5; x.drawImage(r, 0, 0); x.restore(); });
   return { c, b, who, K };
 };
 CORR.people = K => CORR.crew.map(w => CORR.person(w, K));
@@ -136,10 +136,10 @@ CORR.make = (cv, kind, img, meta) => {
     const far = layer(C.far), wall = layer(C.wall), refl = C.floorRefl(wall, far), crew = layer(x => C.putCrew(x, people, { refl: 0.34 })), haze = layer(C.haze), pools = layer(C.pools), fore = layer(x => { x.filter = 'blur(1.6px)'; C.fore(x); });
     return { draw: (t, on) => { const cam = on ? Math.sin(t * 0.2) * C.DRIFT : 0;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#02060a'; ctx.fillRect(0, 0, cv.width, cv.height);
-      put(far, 0.12, cam); put(wall, 0.62, cam);
+      put(far, 0.15, cam); put(wall, 0.78, cam);
       ctx.save(); ctx.scale(K, K); const g = ctx.createLinearGradient(0, C.WALLB, 0, C.H); g.addColorStop(0, '#0b222c'); g.addColorStop(0.4, '#07161d'); g.addColorStop(1, '#02070a'); ctx.fillStyle = g; ctx.fillRect(0, C.WALLB, C.W, C.H - C.WALLB); ctx.restore();
-      ctx.drawImage(refl, (-C.M - cam * 0.62) * K, C.WALLB * K);
-      ctx.save(); ctx.scale(K, K); ctx.strokeStyle = 'rgba(0,4,8,0.6)'; ctx.lineWidth = 1.6; for (let X = -700; X < 2000; X += 150) { const x1 = X - cam * 0.62, x2 = 640 + (X - 640) * 2.3 - cam * 2.0; ctx.beginPath(); ctx.moveTo(x1, C.WALLB); ctx.lineTo(x2, C.H); ctx.stroke(); ctx.strokeStyle = 'rgba(120,230,225,0.05)'; ctx.beginPath(); ctx.moveTo(x1 + 2, C.WALLB); ctx.lineTo(x2 + 5, C.H); ctx.stroke(); ctx.strokeStyle = 'rgba(0,4,8,0.6)'; } [572, 598, 640, 700].forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(C.W, y); ctx.stroke(); }); ctx.restore();
+      ctx.drawImage(refl, (-C.M - cam * 0.78) * K, C.WALLB * K);
+      ctx.save(); ctx.scale(K, K); ctx.strokeStyle = 'rgba(0,4,8,0.6)'; ctx.lineWidth = 1.6; for (let X = -700; X < 2000; X += 150) { const x1 = X - cam * 0.78, x2 = 640 + (X - 640) * 2.3 - cam * 2.0; ctx.beginPath(); ctx.moveTo(x1, C.WALLB); ctx.lineTo(x2, C.H); ctx.stroke(); ctx.strokeStyle = 'rgba(120,230,225,0.05)'; ctx.beginPath(); ctx.moveTo(x1 + 2, C.WALLB); ctx.lineTo(x2 + 5, C.H); ctx.stroke(); ctx.strokeStyle = 'rgba(0,4,8,0.6)'; } [572, 598, 640, 700].forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(C.W, y); ctx.stroke(); }); ctx.restore();
       put(pools, 0.9, cam); put(crew, 1, cam); put(haze, 0.9, cam); put(fore, 2.0, cam); finish(t, cam); } };
   }
   // A: the rendered still, wider than the view so it can drift; the crew stand at the depth the camera was set for
