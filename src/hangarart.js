@@ -146,8 +146,8 @@ BAYSIDE.draw = (ctx, t, o) => {
   // over all: the vignette, the light of his engines that carries the cut, the grain, the deck's words
   ctx.setTransform(K, 0, 0, K, K * H.OX, 0);
   const v = ctx.createRadialGradient(640, 350, 300, 640, 360, 820); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,2,5,0.74)'); ctx.fillStyle = v; ctx.fillRect(VL, 0, VW, 720);
-  const bl = ss(T.bloom[0], T.bloom[1], t); if (bl > 0.001) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = bl; const b = ctx.createRadialGradient(980, 380, 30, 800, 380, 1100); b.addColorStop(0, '#ffffff'); b.addColorStop(0.4, '#bfe6ff'); b.addColorStop(1, '#3a78c8'); ctx.fillStyle = b; ctx.fillRect(VL, 0, VW, 720); ctx.restore(); }
-  ctx.save(); ctx.globalAlpha = 0.05; ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = ctx.createPattern(L.grain, 'repeat'); ctx.fillRect(VL, 0, VW, 720); ctx.restore();
+  const bl = ss(T.bloom[0], T.bloom[1], t); if (bl > 0.001) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = bl; const b = ctx.createRadialGradient(980, 380, 30, 800, 380, 1100); b.addColorStop(0, '#ffffff'); b.addColorStop(0.4, '#bfe6ff'); b.addColorStop(1, '#3a78c8'); ctx.fillStyle = b; ctx.fillRect(VL, 0, VW, 720); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = bl * bl * bl; ctx.fillStyle = '#eaf6ff'; ctx.fillRect(VL, 0, VW, 720); ctx.restore(); } // (at its height the frame is all light: what fades out over the flight is light, not the bay)
+  ctx.save(); ctx.globalAlpha = 0.05 * (1 - bl); ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = ctx.createPattern(L.grain, 'repeat'); ctx.fillRect(VL, 0, VW, 720); ctx.restore();
   const la = o && o.line ? ss(T.line, T.line + 0.3, t) * (1 - ss(T.line + 3.2, T.line + 3.7, t)) : 0;
   if (la > 0.01) { ctx.save(); ctx.globalAlpha = la; ctx.fillStyle = 'rgba(2,6,13,0.6)'; ctx.fillRect(260, 568, 760, 64); A.text(ctx, String(o.tower || '').toUpperCase(), 640, 580, '600 12px ui-monospace,Menlo,monospace', '#ffb454', 1); A.text(ctx, o.line, 640, 606, '500 22px ui-monospace,Menlo,monospace', '#e8f6ff'); ctx.restore(); }
 };

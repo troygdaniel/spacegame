@@ -40,6 +40,6 @@ function hangarPost(scene, B) { // the picture's 1280 by 720 frame is the window
   const G = B && B.hangar; if (!G || !G.img || !scene.cameras) return;
   const cam = scene.cameras.main, v = cam.worldView, fw = typeof fillW === 'function' ? fillW() : W; if (!v || !(v.width > 0)) return;
   const s = v.width / fw; // world px for one px of the window's own 1280-wide layout (the camera's own measure of what it shows: right at any zoom and any sharpness)
-  G.img.setPosition(v.centerX, v.centerY).setDisplaySize((1280 + 2 * BAYSIDE.OX) * s, 720 * s);
+  G.img.setPosition(v.centerX, v.centerY).setDisplaySize((1280 + 2 * BAYSIDE.OX) * s, Math.max(720 * s * 1.03, v.height * 1.03)); // (a window a little taller than 16:9: the picture is stretched the few px it takes to cover it)
 }
 function hangarEnd(scene, B) { const G = B && B.hangar; if (!G) return; B.hangar = null; try { if (G.img && G.img.destroy) G.img.destroy(); } catch (e) { /* the scene is going */ } }
