@@ -1,6 +1,36 @@
 {
  "v": 1,
  "lines": {
+  "athena-1684f923f0cbd3": {
+   "text": "Welcome aboard, Commander Hale.",
+   "voice": "aura-athena-en",
+   "bytes": 12225,
+   "source": "opening.ship"
+  },
+  "eleven-adam-05aa0ef18cb232": {
+   "text": "Yes.",
+   "voice": "eleven-adam",
+   "bytes": 13835,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "pNInz6obpgDQGcFmaJgB"
+  },
+  "eleven-adam-1a0af36243adf1": {
+   "text": "Briefing in two minutes. Please arrive on time. Please arrive dressed correctly.",
+   "voice": "eleven-adam",
+   "bytes": 88232,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "pNInz6obpgDQGcFmaJgB"
+  },
+  "eleven-adam-1fb669ec6c09f6": {
+   "text": "Arjun actual. Commander, you fly them. I keep the ship.",
+   "voice": "eleven-adam",
+   "bytes": 69006,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "pNInz6obpgDQGcFmaJgB"
+  },
   "eleven-alice-0097d1a0d05b55": {
    "text": "Three scans complete. Three fighters aboard.",
    "voice": "eleven-alice",
@@ -160,6 +190,14 @@
    "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "eleven-brian-00a014383871cc": {
+   "text": "You heard him. Pim, Noor, briefing room. Arjun's waiting.",
+   "voice": "eleven-brian",
+   "bytes": 74021,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
   },
   "eleven-george-00753bf3cfc2db": {
    "text": "Three scans, three fighters aboard. I counted anyway.",
@@ -441,6 +479,14 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-080dd9f03d42a3": {
+   "text": "He ate your snacks.",
+   "voice": "eleven-jessica",
+   "bytes": 28046,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-08149621a3bd61": {
    "text": "Those weren't pirates. I keep thinking about that.",
    "voice": "eleven-jessica",
@@ -497,6 +543,14 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-0d7700b95d554e": {
+   "text": "Try to stop him admiring himself in the canopy.",
+   "voice": "eleven-jessica",
+   "bytes": 51034,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-0d8127a58e59ea": {
    "text": "Whose heading?",
    "voice": "eleven-jessica",
@@ -534,6 +588,14 @@
    "voice": "eleven-jessica",
    "bytes": 56049,
    "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1463792049b39a": {
+   "text": "The drill is why there was a third.",
+   "voice": "eleven-jessica",
+   "bytes": 40585,
+   "source": "opening.talk",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
@@ -585,6 +647,22 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-17e5718acb2646": {
+   "text": "Welcome back, Commander. He's on your left again.",
+   "voice": "eleven-jessica",
+   "bytes": 44764,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1af857aa0ddb04": {
+   "text": "Your flight suit is not reversible, Pim. Two sorties in it.",
+   "voice": "eleven-jessica",
+   "bytes": 65244,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-1b356ee4acf83d": {
    "text": "Back at the dock. Who flies first?",
    "voice": "eleven-jessica",
@@ -601,6 +679,14 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-1fbc5e1e2587be": {
+   "text": "Go, Pim. Not like that. Turn it round.",
+   "voice": "eleven-jessica",
+   "bytes": 54795,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-liam-00106b44dd4708": {
    "text": "That was not the end of it, was it?",
    "voice": "eleven-liam",
@@ -609,6 +695,14 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[uneasy] That was not the end of it, was it?"
+  },
+  "eleven-liam-0064f2258ee64a": {
+   "text": "...Can he see me?",
+   "voice": "eleven-liam",
+   "bytes": 18851,
+   "source": "opening.talk",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
   },
   "eleven-liam-033e6d1cdf341a": {
    "text": "Pim to Hale. Close one. I'm all right.",
@@ -655,6 +749,14 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[awed] Two suns. [laughs softly] Nobody at home will believe me."
   },
+  "eleven-liam-08689301221bae": {
+   "text": "It isn't inside out. It's reversible.",
+   "voice": "eleven-liam",
+   "bytes": 36823,
+   "source": "opening.talk",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
   "eleven-liam-0ac74b77f6c866": {
    "text": "Was that praise?",
    "voice": "eleven-liam",
@@ -663,6 +765,14 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[hopeful] Was that praise?"
+  },
+  "eleven-liam-0b0c37f88269c0": {
+   "text": "I kept some.",
+   "voice": "eleven-liam",
+   "bytes": 18851,
+   "source": "opening.talk",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
   },
   "eleven-liam-0cd916ba5d6ff7": {
    "text": "Pim to Noor. Turn left.",
@@ -691,6 +801,14 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[excited] Got one! I got one!"
   },
+  "eleven-liam-13f4c5da5b3cb3": {
+   "text": "Commander! You're back. I kept your seat warm. Also your snacks.",
+   "voice": "eleven-liam",
+   "bytes": 72767,
+   "source": "opening.talk",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
   "eleven-liam-15368f7eee7ee2": {
    "text": "Sorry, Commander. We will do better.",
    "voice": "eleven-liam",
@@ -708,6 +826,14 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[grinning] Splash. I stopped counting, by the way."
+  },
+  "eleven-liam-1804bba7133542": {
+   "text": "Three. One was a drill.",
+   "voice": "eleven-liam",
+   "bytes": 30554,
+   "source": "opening.talk",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
   },
   "eleven-liam-1acbd6f6c62a23": {
    "text": "That's Tavi's rig. I grew up on that rock.",
