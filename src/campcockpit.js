@@ -134,9 +134,11 @@ function campCockpitStep(C, dt) {
   const a = K.accel * (ok ? K.boostAccel : 1) * thF;
   u.vx += Math.cos(u.rot) * a * dt; u.vy += Math.sin(u.rot) * a * dt;
   u.efBrake = typeof campEffortBrake === 'function' ? campEffortBrake(C, u) : 1; // (read by the brake in src/campstrafe.js; not on the input, which is his hand's alone)
-  const sr = typeof campStrafeStep === 'function' ? campStrafeStep(u, inp, K.accel, dt, K.speed) : { stop: false }; // A and D slide, the back arrow backs up once it has stopped him (src/campstrafe.js)
+  const along0 = u.vx * Math.cos(u.rot) + u.vy * Math.sin(u.rot), rv = FL ? campFluidReverse(S, !!(inp.reverse && inp.brake) && !(+inp.thrust > 0), along0, dt, FL) : 0; // fluid: DOWN held, nearly stopped, backs up (src/campfluid.js)
+  const sr = typeof campStrafeStep === 'function' ? campStrafeStep(u, rv > 0 ? Object.assign({}, inp, { reverse: false }) : inp, K.accel, dt, K.speed) : { stop: false }; // (backing up: the brake lets go)
+  if (rv > 0) { const b = -FL.reverse * rv * K.accel * dt; u.vx += Math.cos(u.rot) * b; u.vy += Math.sin(u.rot) * b; const fix = campFluidBackTop(u.vx * Math.cos(u.rot) + u.vy * Math.sin(u.rot), K.speed, FL); u.vx += Math.cos(u.rot) * fix; u.vy += Math.sin(u.rot) * fix; } // A and D slide, the back arrow backs up once it has stopped him (src/campstrafe.js)
   if (S.settle && (th > 0 || inp.strafe || inp.reverse || inp.brake)) S.settle = false; // his own hand on the ship ends the settle
-  let keep = sr.stop ? 1 : (S.settle ? Math.pow(K.settleKeep, dt) : inp.brake ? Math.pow(K.brakeDrag, dt) : (th > 0 || typeof campCoastKeep !== 'function' ? campDriftKeep(dt) : Math.min(campDriftKeep(dt), campCoastKeep(C, dt)))); if (FL && !sr.stop && !S.settle && !inp.brake && th <= 0) keep = campFluidKeep(keep, ratio, FL); // the glide curve (src/campfluid.js)
+  let keep = sr.stop ? 1 : (S.settle ? Math.pow(K.settleKeep, dt) : inp.brake && !(rv > 0) ? Math.pow(K.brakeDrag, dt) : (th > 0 || typeof campCoastKeep !== 'function' ? campDriftKeep(dt) : Math.min(campDriftKeep(dt), campCoastKeep(C, dt)))); if (FL && !sr.stop && !S.settle && !inp.brake && th <= 0) keep = campFluidKeep(keep, ratio, FL); // the glide curve (src/campfluid.js)
   u.vx *= keep; u.vy *= keep; if (S.settle && Math.hypot(u.vx, u.vy) < 2) { u.vx = 0; u.vy = 0; S.settle = false; } // a launched fighter he takes settles to a stop in about a second; after that it drifts only from his own thrust // (sr.stop: DOWN held, the brake's jets stop him on their own, no drag: src/campstrafe.js)
   if (!sr.stop) campCockpitMatch(C, u, S, inp, dt); // the targeted hostile's velocity pulls his (not while DOWN's jets stop him)
   const cap = S.vmax, sp = Math.hypot(u.vx, u.vy); if (sp > cap) { u.vx *= cap / sp; u.vy *= cap / sp; }

@@ -43,6 +43,7 @@ const CAMP_TUNE = {
     { id: 'fluidturnweight', group: 'fluid', root: 'CAMP', path: 'fluid.turnWeight', min: 0, max: 0.8, step: 0.05, unit: '', when: 'now' },
     { id: 'fluidthrustrise', group: 'fluid', root: 'CAMP', path: 'fluid.thrustRise', min: 0, max: 800, step: 20, unit: 'ms', when: 'now' },
     { id: 'fluidthrustfall', group: 'fluid', root: 'CAMP', path: 'fluid.thrustFall', min: 0, max: 1200, step: 20, unit: 'ms', when: 'now' },
+    { id: 'fluidreverse', group: 'fluid', root: 'CAMP', path: 'fluid.reverse', min: 0, max: 1, step: 0.05, unit: 'x', when: 'now' },
     { id: 'fluidglide', group: 'fluid', root: 'CAMP', path: 'fluid.glide', min: 0, max: 1, step: 0.05, unit: '', when: 'now' },
     { id: 'e1isme', group: 'cockpit', root: 'CAMP', path: 'eme.on', min: 0, max: 1, step: 1, unit: '', when: 'next' },   // card space-game-e1-is-me: E 1 is the ship he flies (1), the ships you protect follow as E 2, E 3 (0: the old numbering); read when a mission starts
     { id: 'driftdrag', group: 'cockpit', root: 'CAMP', path: 'drift.loss', min: 0, max: 0.6, step: 0.01, unit: '', when: 'now' },   // card space-game-endless-drift: the share of its speed a ship loses a second with no thrust and no brake (0.01: nearly endless; 0.45 was the cruiser's and the fighter's)

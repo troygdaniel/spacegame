@@ -632,6 +632,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.fluidturnweight': 'Fluid: heavier nose at speed',
   'camp.ui.tune.row.fluidthrustrise': 'Fluid: burn builds (ms)',
   'camp.ui.tune.row.fluidthrustfall': 'Fluid: burn fades (ms)',
+  'camp.ui.tune.row.fluidreverse': 'Fluid: Down backs up (0 brake only)',
   'camp.ui.tune.row.fluidglide': 'Fluid: glide curve (0 plain)',
   'camp.ui.tune.row.cockpitaim': 'Auto-target cone (degrees, 0 is off)',
   'camp.ui.tune.row.cockpitauto': 'Fighter auto target',

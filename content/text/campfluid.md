@@ -14,3 +14,4 @@ The words of the fluid flight rows in the N panel (card space-game-fluid-flight;
 | camp.ui.tune.row.fluidthrustrise | Fluid: burn builds (ms) |
 | camp.ui.tune.row.fluidthrustfall | Fluid: burn fades (ms) |
 | camp.ui.tune.row.fluidglide | Fluid: glide curve (0 plain) |
+| camp.ui.tune.row.fluidreverse | Fluid: Down backs up (0 brake only) |

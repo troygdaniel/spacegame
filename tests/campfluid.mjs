@@ -23,8 +23,8 @@ check('thrust: it reaches exactly 0 in the end (no creeping burn)', J(`(() => { 
 check('glide: fast ship keeps more than plain drag, slow ship less, glide 0 is the plain drag, and every keep is under 1', J(`[campFluidKeep(0.5, 1, ${JSON.stringify(K)}) > 0.5, campFluidKeep(0.5, 0, ${JSON.stringify(K)}) < 0.5, campFluidKeep(0.5, 1, { glide: 0 }), campFluidKeep(0.5, 0.5, ${JSON.stringify(K)}) < 1]`).join() === 'true,true,0.5,true');
 
 console.log('B. the table, the rows and the switch');
-check('CAMP.fluid holds the six knobs; the flag fluid is OFF', J('Object.keys(CAMP.fluid).sort().join()') === 'glide,thrustFall,thrustRise,turnFall,turnRise,turnWeight' && J('CAMP.flags.fluid') === false);
-check('the N panel has the switch and the six knobs, in the fluid group, with words', J("['fluid', 'fluidturnrise', 'fluidturnfall', 'fluidturnweight', 'fluidthrustrise', 'fluidthrustfall', 'fluidglide'].every(id => CAMP_TUNE.rows.some(r => r.id === id && r.group === 'fluid') && !!CAMP_TUNE_TEXT_OK(id))".replace('CAMP_TUNE_TEXT_OK(id)', "(typeof campT === 'function' ? campT('camp.ui.tune.row.' + id) : 'x')")));
+check('CAMP.fluid holds the knobs (six feel numbers, four for backing up); the flag fluid is OFF', J('Object.keys(CAMP.fluid).sort().join()') === 'glide,reverse,reverseFrom,reverseRise,reverseTop,thrustFall,thrustRise,turnFall,turnRise,turnWeight' && J('CAMP.flags.fluid') === false);
+check('the N panel has the switch and the six knobs, in the fluid group, with words', J("['fluid', 'fluidreverse', 'fluidturnrise', 'fluidturnfall', 'fluidturnweight', 'fluidthrustrise', 'fluidthrustfall', 'fluidglide'].every(id => CAMP_TUNE.rows.some(r => r.id === id && r.group === 'fluid') && !!CAMP_TUNE_TEXT_OK(id))".replace('CAMP_TUNE_TEXT_OK(id)', "(typeof campT === 'function' ? campT('camp.ui.tune.row.' + id) : 'x')")));
 
 console.log('C. the flown fighter, off and on');
 const fly = (fluid, o) => J(`(() => { CAMP.flags.cockpit = true; CAMP.flags.fluid = ${fluid}; ${o.pre || ''} const C = campNew(1, [], { seed: 1 }); C.god = true; C.ships = C.ships.filter(s => s.team === 'earth'); campStep(C, 2); const u = C.ships.find(s => s.team === 'earth' && s.kind === 'fighter' && s.hp > 0); campCockpitTake(C, u.id); u.launchAt = -1e9; C.cockpit.settle = false; u.x = 0; u.y = 0; u.rot = 0; u.vx = ${o.vx || 0}; u.vy = 0;
@@ -38,6 +38,25 @@ const glide = fly(true, { pre: COAST, vx: 400, phases: [{ inp: {}, secs: 0.5 }, 
 check('with the lab coast rule and fluid on, coasting from 400 px/s still comes to a near stop (no endless drift)', glide[1][1] < 3, JSON.stringify(glide));
 const glideOff = fly(false, { pre: COAST, vx: 400, phases: [{ inp: {}, secs: 0.5 }] }), glideOn = fly(true, { pre: COAST, vx: 400, phases: [{ inp: {}, secs: 0.5 }] });
 check('a fast ship carries a little farther with fluid than without in the first half second', glideOn[0][1] > glideOff[0][1], JSON.stringify([glideOff, glideOn]));
+
+console.log('D. DOWN held backs up (card space-game-fluid-flight, Troy 11 Dec 2026)');
+const hold = { reverse: true, brake: true };
+const offBack = fly(false, { phases: [{ inp: hold, secs: 2 }] }), onBack = fly(true, { phases: [{ inp: hold, secs: 2 }] });
+const alongOf = (fl, o) => J(`(() => { CAMP.flags.cockpit = true; CAMP.flags.fluid = ${fl}; const C = campNew(1, [], { seed: 1 }); C.god = true; C.ships = C.ships.filter(s => s.team === 'earth'); campStep(C, 2); const u = C.ships.find(s => s.team === 'earth' && s.kind === 'fighter' && s.hp > 0); campCockpitTake(C, u.id); u.launchAt = -1e9; C.cockpit.settle = false; u.x = 0; u.y = 0; u.rot = 0; u.vx = ${o.vx || 0}; u.vy = 0; const out = [];
+  ${o.phases.map(p => `Object.assign(C.cockpit.input, ${JSON.stringify(p.inp)}); for (let i = 0; i < ${p.secs} * 60; i++) campStep(C, 1 / 60); out.push(Math.round(u.vx * Math.cos(u.rot) + u.vy * Math.sin(u.rot)));`).join(' ')} CAMP.flags.fluid = false; return out; })()`);
+const back0 = alongOf(false, { phases: [{ inp: hold, secs: 2 }] }), back1 = alongOf(true, { phases: [{ inp: hold, secs: 2 }, { inp: hold, secs: 3 }] });
+check('off: DOWN held from rest does not move the ship (the brake only, Troy 4 Dec)', Math.abs(back0[0]) < 2, JSON.stringify(back0));
+check('on: DOWN held from rest backs up smoothly: moving backwards after 2 s, and held to the backing top (0.6 of 480 = 288)', back1[0] < -60 && back1[1] >= -290 && back1[1] < -200, JSON.stringify(back1));
+const moving = alongOf(true, { vx: 300, phases: [{ inp: hold, secs: 0.3 }, { inp: hold, secs: 4 }] });
+check('on: from 300 px/s forward DOWN brakes first (still forward after 0.3 s), then backs up if held', moving[0] > 0 && moving[1] < -50, JSON.stringify(moving));
+const keyUp = alongOf(true, { phases: [{ inp: hold, secs: 3 }, { inp: {}, secs: 0.3 }] });
+check('letting go of DOWN stops the push: it does not keep accelerating backwards', keyUp[1] >= keyUp[0] - 5, JSON.stringify(keyUp));
+const upWins = alongOf(true, { phases: [{ inp: { reverse: true, brake: true, thrust: 1 }, secs: 1.5 }] });
+check('UP held with DOWN does not back up (thrust wins, as before)', upWins[0] > -5, JSON.stringify(upWins));
+const zero = J(`(() => { CAMP.fluid.reverse = 0; return 1; })()`) && alongOf(true, { phases: [{ inp: hold, secs: 2 }] });
+g.run('CAMP.fluid.reverse = 0.6;');
+check('the knob at 0: DOWN is the brake only again, even with fluid on', Math.abs(zero[0]) < 2, JSON.stringify(zero));
+check('the N panel has the Down-backs-up row', J("CAMP_TUNE.rows.some(r => r.id === 'fluidreverse' && r.group === 'fluid')"));
 
 g.run('CAMP.coast.on = 0; CAMP.effort.on = 0;');
 console.log(failed ? `FAILED ${failed}` : 'PASS fluid flight');

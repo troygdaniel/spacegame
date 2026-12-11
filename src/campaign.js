@@ -380,7 +380,7 @@ const CAMP = {
     beside: 150                            // px: how far from its convoy a fighter on the Escort order keeps station (it was the escort ship's)
   },
   ladder: { step: 1.6, kills: 5, set: 0, moment: 2000 }, // THE WEAPON LADDER (src/campladder.js): the damage each tier adds (times), the kills tier 2 needs (3, 6 and 10 times as many for tiers 3, 4, 5), a tier to be at whatever the kills say (0: by kills), and how long the unlock moment's banner stays (ms)
-  fluid: { turnRise: 90, turnFall: 260, turnWeight: 0.3, thrustRise: 160, thrustFall: 320, glide: 0.5 },   // the knobs of CAMP.flags.fluid (src/campfluid.js CAMP_FLUID_DEF says what each is)
+  fluid: { turnRise: 90, turnFall: 260, turnWeight: 0.3, thrustRise: 160, thrustFall: 320, glide: 0.5, reverse: 0.6, reverseTop: 0.6, reverseFrom: 45, reverseRise: 220 },   // the knobs of CAMP.flags.fluid (src/campfluid.js CAMP_FLUID_DEF says what each is)
   cockpit: {                               // TAKING THE STICK OF A PILOT'S FIGHTER (card space-game-fly-fighter-l1; Troy, 26 Nov 2026: he loves how the Long Haul ship flies and wants it on a fighter, the cruiser left heavy; src/campcockpit.js; behind CAMP.flags.cockpit): the FLIGHT numbers are the Long Haul Wren's (src/data_ships.js, src/boost.js, src/handling.js classic), the COMBAT numbers are the pilot's fighter's own (CAMP.fighter)
     turnEase: 150,                         // ms: after the turn key is released the nose's turn rate eases out over about this long (card space-game-look3d-smooth-bank; the N panel's slider; 0 is today's dead stop). Only the flown fighter: the AI pilots keep their sim
     speed: 480,                            // px/s top speed (the Wren's)
