@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opening corridor: 3D stills or layered 2D</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #05090d; color: #cfe3ee; font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
+  header { padding: 14px 20px 6px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; }
+  h1 { font-size: 17px; margin: 0; letter-spacing: .04em; color: #eaf7fb; }
+  .lead { color: #8fa9b8; font-size: 13.5px; }
+  .bar { padding: 4px 20px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { font: inherit; color: #cfe3ee; background: #0e1d26; border: 1px solid #24424f; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+  button[aria-pressed="true"] { background: #123c44; border-color: #35d8cc; color: #eafffb; }
+  .gap { width: 14px; }
+  .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px 18px; }
+  .stage.one { grid-template-columns: 1fr; max-width: 1500px; margin: 0 auto; }
+  figure { margin: 0; } figure[hidden] { display: none; }
+  canvas { width: 100%; height: auto; display: block; border-radius: 6px; background: #02060a; }
+  figcaption { padding: 7px 4px 0; color: #8fa9b8; font-size: 13.5px; } figcaption b { color: #eaf7fb; }
+  @media (max-width: 900px) { .stage { grid-template-columns: 1fr; } }
+</style></head>
+<body>
+<header><h1>OPENING CORRIDOR: ONE SCENE, TWO WAYS</h1><span class="lead">&ldquo;Welcome aboard, Commander Hale.&rdquo; Hale catches Pim and Noor and sends them on to Arjun at the briefing room. The crew are the same drawings in both; only the corridor changes.</span></header>
+<div class="bar">
+  <button id="v-both" aria-pressed="true">Side by side</button><button id="v-a" aria-pressed="false">A only</button><button id="v-b" aria-pressed="false">B only</button><button id="v-flip" aria-pressed="false">Flip A / B (space)</button>
+  <span class="gap"></span><button id="drift" aria-pressed="true">Camera drift</button>
+</div>
+<div class="stage" id="stage">
+  <figure id="fa"><canvas id="ca" width="1920" height="1080"></canvas><figcaption><b>A &middot; 3D-rendered still.</b> The corridor is modelled and rendered once as a picture; the crew are placed in front with shadows, reflections and the room&rsquo;s light.</figcaption></figure>
+  <figure id="fb"><canvas id="cb" width="1920" height="1080"></canvas><figcaption><b>B &middot; Layered 2D.</b> The corridor is drawn in flat layers (space, wall, floor, crew, air, foreground) that slide past each other as the camera drifts.</figcaption></figure>
+</div>
+<script src="src/crewlook.js"></script>
+<script src="src/crewbody.js"></script>
+<script src="src/corridortest.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), ca = $('ca'), cb = $('cb'), stage = $('stage');
+  let view = 'both', drift = !/[?&]still=1/.test(location.search), A = null, B = null, flipA = true;
+  const q = /[?&]v=(a|b|both)/.exec(location.search); if (q) view = q[1];
+  const show = () => { stage.className = 'stage' + (view === 'both' ? '' : ' one'); $('fa').hidden = !(view === 'both' || view === 'a' || (view === 'flip' && flipA)); $('fb').hidden = !(view === 'both' || view === 'b' || (view === 'flip' && !flipA)); ['both', 'a', 'b', 'flip'].forEach(k => $('v-' + k).setAttribute('aria-pressed', String(view === k))); $('drift').setAttribute('aria-pressed', String(drift)); };
+  ['both', 'a', 'b'].forEach(k => $('v-' + k).onclick = () => { view = k; show(); });
+  $('v-flip').onclick = () => { if (view === 'flip') flipA = !flipA; else { view = 'flip'; flipA = true; } show(); };
+  $('drift').onclick = () => { drift = !drift; show(); };
+  addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); $('v-flip').onclick(); } });
+  const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  B = CORR.make(cb, 'b');
+  Promise.all([load('corridor-art/corridor3d.jpg'), load('corridor-art/corridor3d-fg.png')]).then(([img, fg]) => { A = CORR.make(ca, 'a', img, { fg }); window.CORR_READY = true; });
+  const T0 = performance.now(); window.CORR_T = null;
+  const tick = () => { const t = window.CORR_T != null ? window.CORR_T : (performance.now() - T0) / 1000; if (A && !$('fa').hidden) A.draw(t, drift); if (B && !$('fb').hidden) B.draw(t, drift); requestAnimationFrame(tick); };
+  show(); tick();
+})();
+</script>
+</body></html>
