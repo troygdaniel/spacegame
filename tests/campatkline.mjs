@@ -22,8 +22,8 @@ function mk(addr = '?preview=1', tune = '') {
 console.log('A. the switch and the look');
 { const { g, J } = mk();
   check('1 ON in the table, on the N panel (View) with its words; on where the fleet orders are', J('CAMP.flags.atkline') === true && J(`CAMP_TUNE.rows.some(r => r.id === 'atkline' && r.kind === 'flag' && r.flag === 'atkline' && r.group === 'view')`) && J(`uiText('camp.ui.tune.row.atkline')`) === 'Thin red line to an attack target' && J('campAtkLineOn(C)') === true);
-  check('2 thinner and quieter than the guard line: half its width or less, never as bright, dots (shorter than a quarter of its dashes) with less ink a pixel of the way', J(`(() => { const G = CAMPCLICKORDDRAW, a = campAtkLineStyle(true), b = campAtkLineStyle(false); return a.w <= G.w / 2 && a.a < G.lineA && b.a < a.a / 2 && a.dot <= G.dash / 4 && a.dot / (a.dot + a.gap) < G.dash / (G.dash + G.gap) / 2 && a.w * a.a * a.dot / (a.dot + a.gap) < G.w * G.lineA * G.dash / (G.dash + G.gap) / 4; })()`));
-  check('3 it is red, and not the hostiles\' pink', J('[CAMPATKLINE.color.toString(16), CAMPATKLINE.color !== 0xff6fa8]').join() === 'ff4d5e,true');
+  check('2 thinner and quieter than the guard line: half its width or less, never as bright, dots (no longer than half its dashes, less of the way inked) and under half its ink a pixel of the way', J(`(() => { const G = CAMPCLICKORDDRAW, a = campAtkLineStyle(true), b = campAtkLineStyle(false); return a.w <= G.w / 2 && a.a < G.lineA && b.a < a.a / 2 && a.dot <= G.dash / 2 && a.dot / (a.dot + a.gap) < G.dash / (G.dash + G.gap) && a.w * a.a * a.dot / (a.dot + a.gap) < G.w * G.lineA * G.dash / (G.dash + G.gap) / 2; })()`));
+  check('3 it is red, and not the hostiles\' pink', J('[CAMPATKLINE.color.toString(16), CAMPATKLINE.color !== 0xff6fa8]').join() === 'ff5a5a,true');
   check('4 no order, no line', J('lines()').length === 0);
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
@@ -62,7 +62,7 @@ console.log('C. the picture only, and the switches');
   const src = readFileSync(ROOT + '/src/campatkline.js', 'utf8'), draw = readFileSync(ROOT + '/src/campclickorddraw.js', 'utf8');
   check('4 the painter is a piece of the feel hook with its own flag, draws only lines (no ring, no fill) and writes nothing to the sim', /campJuicePart\(\{\s*id: 'atkline', flag: 'atkline'/.test(src) && !/strokeCircle|fillCircle|fillStyle/.test(src.split('campJuicePart')[1]) && !/\b(C|u|t|o\.from|o\.to)\.[a-zA-Z.]+ = /.test(src.split('campJuicePart')[1]));
   check('5 the click orders\' picture leaves its mint line out for an attack while the red one is on', /const red = o\.kind === 'attack' && typeof campAtkLineOn === 'function' && campAtkLineOn\(C\)/.test(draw) && /if \(!red\) campClickOrdDashes\(/.test(draw));
-  check('6 the dots: a 300 px line at zoom 1 is dots of 2.5 px every 9.5 px, between the two ships\' rims', a.J('(() => { const d = campClickOrdDashes(0, 0, 300, 0, CAMPATKLINE.dot, CAMPATKLINE.gap, 20, 20); return [d.length, d[0][0], Math.round((d[0][2] - d[0][0]) * 10) / 10, Math.round((d[1][0] - d[0][0]) * 10) / 10, d[d.length - 1][2] <= 280]; })()').join() === '28,20,2.5,9.5,true', JSON.stringify(a.J('campClickOrdDashes(0, 0, 300, 0, CAMPATKLINE.dot, CAMPATKLINE.gap, 20, 20).slice(0, 2)')));
+  check('6 the dots: a 300 px line at zoom 1 is dots of 4 px every 9 px, between the two ships\' rims', a.J('(() => { const d = campClickOrdDashes(0, 0, 300, 0, CAMPATKLINE.dot, CAMPATKLINE.gap, 20, 20); return [d.length, d[0][0], Math.round((d[0][2] - d[0][0]) * 10) / 10, Math.round((d[1][0] - d[0][0]) * 10) / 10, d[d.length - 1][2] <= 280]; })()').join() === '29,20,4,9,true', JSON.stringify(a.J('campClickOrdDashes(0, 0, 300, 0, CAMPATKLINE.dot, CAMPATKLINE.gap, 20, 20).slice(0, 2)')));
 }
 
 console.log(`\n${n - failed} of ${n} checks passed`);

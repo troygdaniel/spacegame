@@ -1,6 +1,6 @@
 // ---------- THE ATTACK LINE: a thin red dotted line from a ship of yours to what it was sent to attack (card space-game-left-select-right-act; Troy, 12 Dec 2026) ----------
 // Troy: "i love the lines representing guard. attack red dotted lines would be good too maybe thinner... so not to make the scene nuts." The guard line is the click orders' dashed mint line
-// (src/campclickorddraw.js: 1.5 px, dashes of 10 with gaps of 8, alpha 0.42). This is its attack counterpart, and quieter on purpose: HALF its width, DOTS (2.5 px, gaps of 7), no ring, no glow, and never
+// (src/campclickorddraw.js: 1.5 px, dashes of 10 with gaps of 8, alpha 0.42). This is its attack counterpart, and quieter on purpose: HALF its width, DOTS (4 px, gaps of 5), no ring, no glow, and never
 // brighter than the guard line. It stands while the attack order stands and is gone when the target dies, the order ends (a flight key takes Hale's stick, another order replaces it) or the ship is lost.
 // WHO HAS ONE: every ship of yours under an attack order at a named target: Hale's fighter under a click order (src/campclickord.js), the cruiser under hers, and Noor's and Pim's under the order key, a right
 // click or the lists (u.order.type 'attack' with a target: src/campwing.js). An attack "at the nearest" names no ship, so it has no line.
@@ -12,7 +12,7 @@
 //   campAtkLineOn(C)       is it on for this battle
 //   campAtkLines(C)        PURE: [{ id, from (the ship), to (the target), strong }] for the frame
 //   campAtkLineStyle(strong)   PURE: { w, a, color, dot, gap } in screen px
-const CAMPATKLINE = { color: 0xff4d5e, w: 0.75, a: 0.4, rest: 0.18, dot: 2.5, gap: 7, k: 0.95, min: 17 };
+const CAMPATKLINE = { color: 0xff5a5a, w: 0.75, a: 0.41, rest: 0.2, dot: 4, gap: 5, k: 0.95, min: 17 }; // (seen in Chrome, 12 Dec: dots of 2.5 px every 9.5 at alpha 0.4 were all but invisible on the stars; 4 px every 9 is the least that reads, and is still under half the guard line's ink)
 function campAtkLineAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]atkline=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const campAtkLineOn = C => !!C && !!C.carrier && typeof campFlag === 'function' && campFlag('atkline') && !campAtkLineAddrOff() && typeof campFleetQOn === 'function' && campFleetQOn(C);
 const campAtkLineStyle = strong => { const K = CAMPATKLINE; return { w: K.w, a: strong ? K.a : K.rest, color: K.color, dot: K.dot, gap: K.gap }; };
