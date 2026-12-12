@@ -698,6 +698,7 @@ const UI_TEXT = {
   'camp.ui.tune.group.time': 'Time',
   'camp.ui.tune.group.view': 'Ships on the screen',
   'camp.ui.tune.group.sizes': 'Ship sizes',
+  'camp.ui.tune.row.hullsmoke': 'Smoke from a badly hurt fighter',
   'camp.ui.tune.row.sizefighter': 'Fighters: length',
   'camp.ui.tune.row.sizeescort': 'Ships you escort: length',
   'camp.ui.tune.row.sizecruiser': 'Your cruiser: length',
