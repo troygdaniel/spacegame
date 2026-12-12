@@ -9,8 +9,11 @@
 //   campSpeedDustMotes()                               PURE: the lattice, made once: [{ x, y, l (layer 0 or 1), k (its own size 0.6 to 1.4) }]
 //   campSpeedDustFade(z)                               PURE: 0 to 1: nothing at a zoom of `zOff` and under, full at `zOn` and over
 //   campSpeedDustAt(mx, my, z, W, H, vx, vy, px)       PURE: [{ x, y, x1, y1, r, a }] on the screen (W by H, px the size of one screen unit): the motes in view for a camera whose middle is (mx, my) at zoom z, the flown ship going (vx, vy) world px/s
+//   campSpeedDustCalm(C, u)                            PURE: 1, or less near a fight: the dust stands back to `calmA` of its light when a hostile he can see is within calm[0] px of the ship he flies, and is whole past calm[1]
 //   campSpeedDustSync(scene)                           once a frame: draws them
-const CAMPDUST = { tile: 2600, n: [56, 22], par: [1.3, 1.8], r: [0.6, 0.85], a: [0.42, 0.32], streak: 0.03, streakMax: [13, 21], speedMin: 40, zOff: 0.3, zOn: 0.55, seed: 90210, color: 0xbfd8f0, depth: -7.5, cap: 400 };
+// IN A FIGHT THE DUST STANDS BACK (night card space-game-night-critic-12dec): seen in the first walk of the night's three sets together, at 480 px/s the streaks were as bright as the shots and longer than them, so a pale streak could be the dust, a
+// shot or the near-miss mark. Where it is from the nearest hostile alone (no state, nothing kept by frame, nothing written): flying across empty space is as it was.
+const CAMPDUST = { tile: 2600, n: [56, 22], par: [1.3, 1.8], r: [0.6, 0.85], a: [0.42, 0.32], streak: 0.03, streakMax: [13, 21], speedMin: 40, zOff: 0.3, zOn: 0.55, seed: 90210, color: 0xbfd8f0, depth: -7.5, cap: 400, calm: [900, 1600], calmA: 0.35 };
 let CAMPDUST_MOTES = null;
 function campSpeedDustOn() {
   let on = typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.speeddust === true && typeof campLanePage === 'function' && campLanePage();
@@ -37,6 +40,13 @@ function campSpeedDustAt(mx, my, z, W, H, vx, vy, px) {
   }
   return out;
 }
+function campSpeedDustCalm(C, u) {
+  const K = CAMPDUST; if (!C || !u || !Array.isArray(C.ships)) return 1;
+  let best = Infinity;
+  for (let i = 0; i < C.ships.length; i++) { const e = C.ships[i]; if (!e || e.team !== 'alien' || !(e.hp > 0) || e.docked) continue; const d = Math.hypot(e.x - u.x, e.y - u.y); if (d < best && d < K.calm[1] && (typeof campSeen !== 'function' || campSeen(C, e))) best = d; }
+  const t = Math.max(0, Math.min(1, (best - K.calm[0]) / (K.calm[1] - K.calm[0]))), e = t * t * (3 - 2 * t);
+  return K.calmA + (1 - K.calmA) * e;
+}
 function campSpeedDustSync(scene) {
   const C = scene && scene.camp, K = CAMPDUST; if (!C || !scene.add || !scene.hud || !scene.cameras) return;
   if (!campSpeedDustOn()) { if (scene.hud.dust) scene.hud.dust.setVisible(false); return; }
@@ -44,5 +54,6 @@ function campSpeedDustSync(scene) {
   const g = scene.hud.dust, main = scene.cameras.main, show = scene.mode === 'play' && !scene.mp; g.clear(); g.setVisible(show); if (!show) return;
   const cam = scene._cz && scene._cz.bg ? scene._cz.bg : main, W = cam.width || 1280, H = cam.height || 720, z = main.zoom > 0 ? main.zoom : 1, u = typeof campFeelShip === 'function' ? campFeelShip(C) : C.carrier, mid = main.midPoint || { x: 0, y: 0 }; // (the camera's own middle in the world, as src/campmoments.js reads it)
   const list = campSpeedDustAt(mid.x, mid.y, z, W, H, u ? u.vx || 0 : 0, u ? u.vy || 0 : 0, H / 720);
-  for (let i = 0; i < list.length; i++) { const m = list[i]; g.fillStyle(K.color, m.a); if (m.x1 !== m.x || m.y1 !== m.y) { const l = Math.hypot(m.x1 - m.x, m.y1 - m.y), nx = -(m.y1 - m.y) / l * m.r, ny = (m.x1 - m.x) / l * m.r; g.fillTriangle(m.x + nx, m.y + ny, m.x - nx, m.y - ny, m.x1, m.y1); } g.fillCircle(m.x, m.y, m.r); } // a streak is a thin wedge: the mote at its head, a point at its tail
+  const calm = campSpeedDustCalm(C, u);
+  for (let i = 0; i < list.length; i++) { const m = list[i]; g.fillStyle(K.color, m.a * calm); if (m.x1 !== m.x || m.y1 !== m.y) { const l = Math.hypot(m.x1 - m.x, m.y1 - m.y), nx = -(m.y1 - m.y) / l * m.r, ny = (m.x1 - m.x) / l * m.r; g.fillTriangle(m.x + nx, m.y + ny, m.x - nx, m.y - ny, m.x1, m.y1); } g.fillCircle(m.x, m.y, m.r); } // a streak is a thin wedge: the mote at its head, a point at its tail
 }
