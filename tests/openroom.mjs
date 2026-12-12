@@ -44,7 +44,7 @@ g.run('CAMP.flags.openroom = true;');
 
 console.log('D. files');
 const html = srcOf('index.html'), wo = srcOf('src/walkopening.js'), room = srcOf('src/openroom.js');
-check('the script tag: after the opening\'s pictures, before its stage', /src="src\/openart\.js"><\/script>\n<script src="src\/openroom\.js"><\/script>\n<script src="src\/openstage\.js">/.test(html));
+check('the script tag: after the opening\'s pictures, before its stage', /src="src\/openart\.js"><\/script>\n<script src="src\/openroom\.js"><\/script>\n(<script src="src\/[a-z]+\.js"><\/script>\n)*<script src="src\/openstage\.js">/.test(html));
 check('the scene puts the real board on the glass while the camera goes in, and keeps it there', /const R = openingScreen\(false\); if \(R && R\.a > 0 && openingBoard\(w, h\)\) \{ bscrPlaceAt\(O\.bs, R\.rect, R\.a\);/.test(wo) && /R = openingScreen\(true\);\n\s*if \(R\) \{ st\.dark = 0; st\.bloom = 0; if \(O\.bs\) \{ bscrPlaceAt\(O\.bs, R\.rect, 1\);/.test(wo));
 check('the board is made once (the push and the briefing share it)', (wo.match(/bscrMount\(s,/g) || []).length === 1 && /if \(O\.bs \|\| typeof bscrMount !== 'function'\) return O\.bs;/.test(wo));
 check('the room has no words of its own and reads no number of the simulation', !/uiText\(/.test(room) && !/CAMP\.(?!flags)/.test(room.split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n')) && !/campNew|campStep/.test(room));

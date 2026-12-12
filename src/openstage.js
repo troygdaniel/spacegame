@@ -22,6 +22,7 @@ const OPENSTAGE = {
 };
 OPENSTAGE.ease = p => { p = Math.max(0, Math.min(1, p)); return p * p * p * (p * (p * 6 - 15) + 10); };
 OPENSTAGE.tf = (ctx, q, e, f) => { const K = OPENSTAGE.K; ctx.setTransform(K * q, 0, 0, K * q, K * (e + OPENSTAGE.OX), K * f); }; // the frame's units, drawn q times as big, moved by (e, f)
+OPENSTAGE.wear = x => { if (typeof openCruiserOn === 'function' && openCruiserOn()) openCruiserPaint(x); }; // the cruiser worn in (src/opencruiser.js): depth and a working life, over her picture
 OPENSTAGE.word = k => (typeof uiText === 'function' ? uiText(k) : k);
 // ---------- the layers, built a step at a time ----------
 OPENSTAGE.plan = () => {
@@ -31,8 +32,8 @@ OPENSTAGE.plan = () => {
   return [
     () => { L.sky = lay(1280 + 2 * S.OX, 720, K, x => { x.translate(S.OX, 0); A.sky(x); }); L.st1 = lay(1024, 1024, K, x => A.stars(x, 260, 1, 0.8)); L.st2 = lay(1024, 1024, K, x => A.stars(x, 120, 4000, 1.25)); },
     () => { L.planet = lay(1500, 520, K, A.planet); },
-    () => { L.ship = lay(A.SHIP.w, A.SHIP.h, K * 2, x => A.ship(x)); },
-    () => { L.shipBare = lay(A.SHIP.w, A.SHIP.h, K * 2, x => A.ship(x, true)); },
+    () => { L.ship = lay(A.SHIP.w, A.SHIP.h, K * 2, x => { A.ship(x); S.wear(x); }); },
+    () => { L.shipBare = lay(A.SHIP.w, A.SHIP.h, K * 2, x => { A.ship(x, true); S.wear(x); }); },
     () => { L.far = lay(S.farW, 720, K, x => A.far(x, S.farW, 487 + S.OX + 20 + 0.15 * (I.camR - I.camA) + 40)); },
     () => { L.wall = lay(wallW, 720, K, wl(A.wall)); },
     () => { L.refl = A.floorRefl(L.wall, K); },
@@ -164,7 +165,7 @@ OPENSTAGE.drawOut = (ctx, zp) => {
   ship();
   const near = L.shipBare ? Math.max(0, Math.min(1, (z - 1.4) / 1.6)) : 0; // near her, the seams baked into her picture give way to thin drawn ones
   if (near < 1) ctx.drawImage(L.ship, 0, 0, SH.w, SH.h); if (near > 0) { ctx.save(); ctx.globalAlpha = near; ctx.drawImage(L.shipBare, 0, 0, SH.w, SH.h); ctx.restore(); A.shipSeams(ctx, 1.2 / Math.pow(z, 0.8), near); }
-  A.shipBurn(ctx, t);
+  A.shipBurn(ctx, t); if (typeof openCruiserOn === 'function' && openCruiserOn()) openCruiserLights(ctx, t);
   if (z > 2) A.shipNear(ctx, Math.min(1, (z - 2) / 3));
   const cover = z * w.w / 1280; // how much of the screen's width the viewport is
   { const lg = ctx.createLinearGradient(0, w.y, 0, w.y + w.h); lg.addColorStop(0, '#d9fffa'); lg.addColorStop(1, '#58d8cc'); ctx.fillStyle = lg; A.rr(ctx, w.x, w.y, w.w, w.h, w.r); ctx.fill(); }
