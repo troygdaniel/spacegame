@@ -648,6 +648,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.haleturn': "Hale's ship: turn rate",
   'camp.ui.tune.row.haleaccel': "Hale's ship: thrust",
   'camp.ui.tune.row.halesize': "Hale's ship: size",
+  'camp.ui.tune.row.foetell': 'Glint before a hostile fires at me',
   'camp.ui.tune.row.foedog': 'Enemy fighters dogfight me',
   'camp.ui.tune.row.enginehum': 'Engine hum and brake hiss',
   'camp.ui.tune.row.fluidglide': 'Fluid: glide curve (0 plain)',
