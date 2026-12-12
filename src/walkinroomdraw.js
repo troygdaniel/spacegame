@@ -161,6 +161,7 @@ function wroomConsole(sc, R, D, M) { // the near edge: a console across the bott
 }
 function wroomEnter(sc) {
   if (!sc || !sc.add || wroomOf(sc) || !wroomOn(sc)) return false;
+  if (typeof rrlEnter === 'function' && rrlEnter(sc)) return true; // the opening's look (card space-game-ready-room-new-look, src/readyroomlook.js; ?readyroom=0 for the room below): the same room, drawn as the opening's ship
   const M = wroomModel(sc.P, { last: sc.d && sc.d.last ? sc.d.last : null, n: wroomVisit() }), K = WROOMD, D = K.depth, R = sc.wroom = { M, objs: [], born: null, said: false };
   const acc = sc.accent || '#38e1ff', accHex = parseInt(String(acc).slice(1), 16) || 0x38e1ff;
   const shell = sc.add.graphics().setDepth(D); R.objs.push(shell); wroomShell(shell);                 // the room
@@ -186,6 +187,7 @@ function wroomEnter(sc) {
 }
 function wroomTick(sc, time) {
   const R = wroomOf(sc); if (!R) return;
+  if (R.rrl) { rrlTick(sc, R, time); return; } // the opening's look draws and moves its own (src/readyroomlook.js)
   if (R.born == null) R.born = time;
   const t = time - R.born, K = WROOMD.say;
   if (R.sayT) { const a = Math.max(0, Math.min(1, (t - K.delay) / K.fade)); if (a !== R.sayA) { R.sayA = a; [R.sayName, R.sayT, R.sayBg].forEach(o => o && o.setAlpha(a)); } if (R.sayTail) R.sayTail.setAlpha(a * (0.7 + 0.3 * Math.sin(t / 260))); } // the line comes up; the mark over the speaker pulses with their ring

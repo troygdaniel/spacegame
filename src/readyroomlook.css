@@ -1,0 +1,24 @@
+/* The ready room after a mission, in the opening's look (card space-game-ready-room-new-look; src/readyroomlook.js): the ready room's page card (src/scrhub.js, drawn by src/scrhubdraw.js) laid ON the wall screen's glass instead of
+   floating over the ceiling. Only under .rrl-on, the class src/readyroomlook.js puts on the room's screen while the new look is up (?readyroom=0: never). The places (left, top, width, the --rrl numbers) are set by that file from
+   its one layout; this file is the look: the board's typeface and colours, no panel of its own, the rows under each other. No image, no font, no request. */
+.sc-root .sc-scr.rrl-on{font-family:ui-monospace,Menlo,monospace}
+.sc-root .sc-scr.rrl-on>.sc-p{background:none;border:0;border-radius:0;padding:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-size:.62em;line-height:1.3;gap:.5em!important;transform:none}
+.sc-root .sc-scr.rrl-on>.sc-p>.sc-r{flex-direction:column;align-items:stretch;flex-wrap:nowrap!important;gap:.7em!important}
+.sc-root .sc-scr.rrl-on>.sc-p>.sc-r>.sc-r{flex-direction:column;align-items:stretch;gap:.6em!important}
+.sc-root .sc-scr.rrl-on>.sc-p>.sc-r>.sc-r>.sc-r:last-child{flex-direction:column;align-items:stretch;gap:.1em!important}
+.sc-root .sc-scr.rrl-on>.sc-p .sc-lab{font-size:.92em;letter-spacing:.1em}
+.sc-root .sc-scr.rrl-on>.sc-p .sc-lab.sc-gold{color:#ffd37a}
+.sc-root .sc-scr.rrl-on>.sc-p .sc-t2{font-size:1.65em;color:#e8f6ff}
+.sc-root .sc-scr.rrl-on>.sc-p .sc-t3{font-size:1.05em;color:#e8f6ff}
+.sc-root .sc-scr.rrl-on>.sc-p .sc-sm{font-size:1em;color:#9fb3c8}
+.sc-root .sc-scr.rrl-on>.sc-p .sc-k{font-size:.92em;border-radius:.25em;background:#7fe9ff;color:#02101c}
+.sc-root .sc-scr.rrl-on>.sc-p .sc-tile.sc-flat{border-radius:0;padding:.3em .5em;border-color:transparent}
+.sc-root .sc-scr.rrl-on>.sc-p .sc-tile.sc-flat.on{border-color:rgba(127,233,255,.65);background:#103a58}
+.sc-root .sc-scr.rrl-on>.sc-p .sc-tile.sc-flat .sc-r>span:nth-child(3){margin-left:auto}
+/* the bar (where you are, and the way out): where you are is the line under the board's heading; the way out is at the foot, under the talk band's left end */
+.sc-root .sc-scr.rrl-on>.sc-abs:not(.sc-p){left:0!important;top:0!important;right:0!important;bottom:0;font-size:.62em}
+.sc-root .sc-scr.rrl-on>.sc-abs:not(.sc-p)>.sc-r>*{position:absolute}
+.sc-root .sc-scr.rrl-on>.sc-abs:not(.sc-p)>.sc-r>:first-child{left:var(--rrl-px);top:var(--rrl-py);width:var(--rrl-pw);transform:translateY(-50%);white-space:nowrap;overflow:hidden;gap:.5em}
+.sc-root .sc-scr.rrl-on>.sc-abs:not(.sc-p)>.sc-r>:first-child .sc-lab{font-size:.84em;letter-spacing:.08em;color:#9fb3c8}
+.sc-root .sc-scr.rrl-on>.sc-abs:not(.sc-p)>.sc-r>:last-child{left:var(--rrl-kx);top:var(--rrl-ky);transform:translateY(-50%)}
+.sc-root .sc-scr.rrl-on>.sc-abs:not(.sc-p)>.sc-r>:last-child .sc-lab{font-size:1.05em;color:#8fb3cc}
