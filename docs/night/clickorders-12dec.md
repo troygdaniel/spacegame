@@ -144,11 +144,19 @@ Not on the shared list, one added line each: `src/campcockpit.js` (`campCockpitS
 
 Flip the switch first; that is always enough.
 
-| Change | Files | Undo |
+| Change | Commit | Files |
 |---|---|---|
-| The rules, the hooks, the switch and its row | `src/campclickord.js` and the one-line hooks | `git revert` of the commits below, newest first |
-| The picture and the exhaust line | `src/campclickorddraw.js`, `src/look3dpaint.js`, `index.html` | |
-| The two tests | `tests/campclickord.mjs`, `tests/campclickordsmooth.mjs` | |
-| This log | `docs/night/clickorders-12dec.md` | |
+| The rules, the hooks, the switch and its row, the one text key | d317770c | `src/campclickord.js`, the one-line hooks, `content/text/campclickord.md` |
+| The picture and the exhaust line | b9786943 | `src/campclickorddraw.js`, `src/look3dpaint.js`, `index.html` |
+| The test of each order kind | 48244085 | `tests/campclickord.mjs` |
+| The smoothness test | 31c63574 | `tests/campclickordsmooth.mjs` |
+| The row's shorter words | 0f141738 | the text key's three places |
+| This log | 774c84ad and the one after | `docs/night/clickorders-12dec.md` |
+
+`git revert` them newest first; the first two go together (the picture needs the rules).
+
+## Checks on the tip
+
+Every node-only suite (459: the base's 457 and the two new ones), one after another, on a clean copy at 774c84ad: 459 pass, none fail. `tests/hygiene.mjs`, `tests/voicepack.mjs`, `node tools/economy-sim.mjs check`, `node tools/build-content.mjs --check`, `node --check` on each changed file: pass. No pin moved. `PROJECT_STATUS.md` is not updated on this branch (it describes main).
 
 Everything at once: `git reset --hard space-game-hale-click-orders-before` on this branch, or do not merge it.
