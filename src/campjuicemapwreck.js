@@ -11,8 +11,8 @@
 const CAMPJMAPWRECK = {
   ms: 45000,                                 // a cross's life on the battle clock
   hot: 1200,                                 // the first moment: a small ring round it, and the cross at its strongest
-  a: 0.85, low: 0.3,                         // its strength at first, and what the long fade starts from once the first moment is over
-  arm: 3.5, big: 6,                          // half the cross in map px (a cruiser or a mothership: big)
+  a: 0.95, low: 0.6,                         // its strength at first, and what the long fade starts from once the first moment is over
+  arm: 4, big: 7,                            // half the cross in map px (a cruiser or a mothership: big)
   ring: 9,                                   // the first moment's ring grows to this many px
   cap: 24                                    // the most crosses kept (the oldest goes)
 };
