@@ -64,7 +64,7 @@ Reasoned, not seen: the long launch's join (the top-down picture takes over at 8
 ## Tests
 
 - `tests/baydoors.mjs`, 23 checks: the rule; every frame of the long launch, the short launch and the docking (no fighter is ever whole on a berth whose leaves are not fully apart, none that flies is ever cut); the masks on a stand-in scene (made, filled with the opening, emptied, taken off, given back; a skip; a scene that cannot make one); the flown fighter's rule; the parked pilots.
-- Every node-only suite of the repo, serially, on `7a2fb2bc`: see the hand-in for the count.
+- Every node-only suite of the repo, serially, on `7a2fb2bc`: 457 pass (the 456 of the base and this one).
 - `node tools/economy-sim.mjs check`, `node tools/build-content.mjs --check`, `node --check` on the four changed files: pass.
 
 ## Undo
