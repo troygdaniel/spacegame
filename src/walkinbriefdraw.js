@@ -107,14 +107,15 @@ function walkinBriefUpdate(s, time, dt) {
 // THE WALK-IN'S SCENE (src/walkin.js: walkRegister({ id, enter, update, skip, done, leave }); src/walkbriefing.js registers this one for id 'briefing'): the walk hands it the mission that is next (w.ctx.level, w.ctx.mission) and the host
 // (h.scene is the Phaser scene it draws on, dt is in ms). The walk's skip key (Enter or Space) goes to the next BEAT: skip answers 'stay' until the last beat, whose Enter leaves; Esc ends the whole walk (the walk's own key). A mission with no
 // moving briefing is passed over at once (done from the first frame): the walk goes on to the launch. The briefing takes its objects away as it ends.
+const walkinBriefHostHint = (h, on) => { const t = h && h.scene && h.scene.hint; if (t && typeof t.setVisible === 'function') t.setVisible(!!on); }; // the host's skip hint (src/walkinscene.js): hidden while a briefing with its own key line is up, back as the scene ends
 function walkinBriefScene() {
   const stub = typeof walkStub === 'function' ? walkStub('briefing') : null, real = h => !!(h && h.scene && h.scene.add); // a host with no Phaser scene (the sequencer's plain-Node tests) gets the stub: the name, then on
   return {
     id: 'briefing',
-    enter(w, h) { if (!real(h) && stub) { w.briefStub = true; return stub.enter(w, h); } w.briefStub = false; w.briefDone = ''; if (!walkinBriefOpen(h.scene, w.ctx.level, w.ctx.mission, how => { w.briefDone = how; })) w.briefDone = 'none'; },
+    enter(w, h) { if (!real(h) && stub) { w.briefStub = true; return stub.enter(w, h); } w.briefStub = false; w.briefDone = ''; if (!walkinBriefOpen(h.scene, w.ctx.level, w.ctx.mission, how => { w.briefDone = how; })) w.briefDone = 'none'; else walkinBriefHostHint(h, false); }, // (the briefing has its own line of keys: the host's "Enter: skip this part. Esc: skip all." is not shown under it, as in the ready room and the opening)
     update(w, h, dt) { if (!w.briefStub && walkinBriefIsOpen(h.scene)) walkinBriefUpdate(h.scene, (h.scene.time && h.scene.time.now) || 0, (dt || 0) / 1000); },
     skip(w, h) { if (w.briefStub) return ''; walkinBriefKeyDown(h.scene, 'Enter'); return walkinBriefIsOpen(h.scene) ? 'stay' : ''; },
     done(w, h) { return w.briefStub ? stub.done(w, h) : (!!w.briefDone || !walkinBriefIsOpen(h.scene)); },
-    leave(w, h) { if (!w.briefStub && h && h.scene) walkinBriefClose(h.scene); }
+    leave(w, h) { if (!w.briefStub && h && h.scene) { walkinBriefClose(h.scene); walkinBriefHostHint(h, true); } }
   };
 }

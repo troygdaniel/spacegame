@@ -72,12 +72,16 @@ check('Esc closes it at once as "skip", and opening again after a close is clean
 
 console.log('D2. the walk-in\'s scene (the shape of src/walkin.js)');
 g.run(`window.__sc2 = walkinBriefScene(); window.__w = { ctx: { level: 1, mission: 0 }, briefDone: '' }; window.__h = { scene: Object.assign(__scene, { time: { now: 0 } }) };`);
-g.run(`__sc2.enter(__w, __h);`);
+g.run(`__h.scene.hint = { v: true, n: 0, setVisible(v) { this.v = v; this.n++; } }; __sc2.enter(__w, __h);`);
+check('ONE line of keys at the foot: while the briefing is up the host\'s own skip hint is hidden (the briefing\'s line says Enter and Esc)', J('__h.scene.hint.v') === false && /Enter/.test(J('__h.scene.wbm.hint._t')) && /Esc/.test(J('__h.scene.wbm.hint._t')));
 check('enter opens the briefing on the host\'s scene; it is not done; update draws a frame', g.run(`walkinBriefIsOpen(__h.scene)`) === true && g.run(`__sc2.done(__w, __h)`) === false && g.run(`__sc2.update(__w, __h, 33), 1`) === 1);
 const st5 = J(`(() => { const out = []; for (let k = 0; k < 5; k++) out.push(__sc2.skip(__w, __h)); return [out, __h.scene.wbm.st.i, __sc2.done(__w, __h)]; })()`);
 check('the walk\'s skip key goes beat by beat: it answers "stay" each time until the last beat', st5[0].join() === 'stay,stay,stay,stay,stay' && st5[1] === 5 && st5[2] === false, JSON.stringify(st5));
 check('the skip key on the last beat leaves: the scene is done and the objects are gone', g.run(`__sc2.skip(__w, __h)`) === '' && g.run(`__sc2.done(__w, __h)`) === true && J('__live') === 0 && J('__w.briefDone') === 'done');
 check('leave takes the briefing away even when it was not finished (Esc ends the walk)', g.run(`__sc2.enter(__w, __h); __sc2.leave(__w, __h); walkinBriefIsOpen(__h.scene)`) === false && J('__live') === 0);
+check('as the scene ends the host has its hint back (the launch after it has no line of its own), whether it was finished or not', J('__h.scene.hint.v') === true && g.run(`__sc2.enter(__w, __h); const hid = __h.scene.hint.v === false; for (let k = 0; k < 6; k++) __sc2.skip(__w, __h); __sc2.leave(__w, __h); hid && __h.scene.hint.v === true`) === true);
+check('the Envoy\'s talk (1.2) and Mission 1\'s are the same scene, so both show one line', (() => { const d = readFileSync(new URL('../src/walkinbriefdraw.js', import.meta.url), 'utf8'); return (d.match(/walkinBriefHostHint\(h, false\)/g) || []).length === 1 && (d.match(/walkinBriefHostHint\(h, true\)/g) || []).length === 1 && !/hint/.test(readFileSync(new URL('../src/m2brief.js', import.meta.url), 'utf8').replace(/dock hint|goal hint/g, '')); })());
+check('a mission with no moving briefing keeps the host\'s hint (nothing else is on the screen)', g.run(`__w.ctx.mission = 1; __h.scene.hint.n = 0; __sc2.enter(__w, __h); __h.scene.hint.v === true && __h.scene.hint.n === 0`) === true && (g.run(`__sc2.leave(__w, __h)`), true));
 check('a mission with no moving briefing is passed over at once: done from the first frame', g.run(`__w.ctx.mission = 1; __sc2.enter(__w, __h); __sc2.done(__w, __h)`) === true && J('__live') === 0);
 
 console.log('E. words and files');
