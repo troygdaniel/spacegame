@@ -750,6 +750,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.orderping': 'Ring on ships that take my order',
   'camp.ui.tune.row.clickord': 'Click my ship, then its target',
   'camp.ui.tune.row.peekhold': 'Pick peek: camera stays',
+  'camp.ui.tune.row.orderdone': 'Ring and tick when a click order is done',
   'camp.ui.tune.row.peekglide': 'Pick peek: each glide',
   'camp.ui.tune.row.peekzoom': 'Pick peek: least zoom',
   'camp.ui.tune.row.wavetime': 'Wave timing (times the mission\'s)',
