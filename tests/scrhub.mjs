@@ -112,6 +112,8 @@ console.log('E. the mission pick');
   check('on the skipped one the bar has 4 bonuses (1.2\'s own), not 5', texts('__pm4').indexOf('4 bonuses') > 0 && texts('__pm4').indexOf('Par 4:30') > 0); // (4:30 = the 1.2 par of 270 s since card space-game-b7-level1; it read Par 5:00, 300 s)
   g.run(`HB.cur = 2; window.__pm5 = scrHubPickModel(PR, HB, {});`);
   check('1.3 has 3 bonuses (its own), and a mission with a single one says 1 bonus', texts('__pm5').indexOf('3 of 3 bonuses') > 0 || texts('__pm5').indexOf('1 of 3 bonuses') > 0 || texts('__pm5').some(t => /of 3 bonuses/.test(t)));
+  g.run(`{ const lit = HB.lit; HB.lit = false; window.__pm7 = scrHubPickModel(PR, HB, {}); HB.lit = lit; }`);
+  check('with no tile lit the bar says no par at all (it read Par 0:00) and no bonus count; +250 each stays, and no tile is lit', !texts('__pm7').some(t => /^Par /.test(t)) && !texts('__pm7').some(t => /bonus/.test(t)) && kinds('__pm7', 'pill').some(p => p.text === '+250 each') && kinds('__pm7', 'tile').every(t => !t.on) && texts('__pm4').some(t => /^Par \d+:\d\d$/.test(t)) && !texts('__pm4').some(t => t === 'Par 0:00'));
   g.run(`HB.cur = 0; HB.pick = { level: 1, i: 2 }; window.__pm6 = scrHubPickModel(PR, HB, { msg: { text: 'Replay: Haulers home. X: back.', ok: true } });`);
   check('the mission picked to fly again carries Replay (and the answer of the key sits above the bar)', texts('__pm6').indexOf('Replay') > 0 && texts('__pm6').indexOf('Replay: Haulers home. X: back.') > 0);
   check('there is no Start over row: no word of it in the screen (it lives on Settings > Reset)', !texts('__pm2').some(t => /over|restart|campaign again/i.test(t)));
