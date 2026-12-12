@@ -29,5 +29,10 @@ const V = J(`(() => {
 check('a beat\'s voice is played PLAIN (they are in the room: no radio) and the voice of the line before is stopped; Stop stops the voice; with no sound yet the line is only read', V.n === 2 && V.firstStopped.join() === '0' && V.plain && V.afterStop.join() === '0,1' && V.voice === null && V.suspended === 2 && V.who === 'arjun,arjun', JSON.stringify(V));
 check('the drawing asks for the speaker\'s name, colour and voice at each beat and stops the voice when it closes (a line of the existing draw, each)', /m1briefBeat\(s, w, n\.beat\)/.test(src('src/walkinbriefdraw.js')) && /m1briefStop\(s\)/.test(src('src/walkinbriefdraw.js')) && /n\.beat\.who/.test(src('src/walkinbriefdraw.js')) && /m1brief\.js"><\/script>/.test(src('index.html')));
 
+// the words begin with the voice where the camera does not move (night card space-game-night-polish-12dec: after Enter the name stood over a blank line for about a second)
+const Q = J(`(() => { CAMP.flags.m1story = true; const p = walkinBriefPlan(1, 0), at = (i, t) => { const st = walkinBriefNew(p); st.i = i; st.t = t; return walkinBriefNow(p, st).chars; }; return { lead: p.beats.map(b => b.lead == null ? null : b.lead), c4: at(4, 0.4), c0: at(0, 0.4), c1: at(1, 0.4), c2: at(2, 0.4), c0late: at(0, 2), hold: p.beats.map(b => +b.hold.toFixed(2)), own: (() => { CAMP.flags.m1story = false; const q = walkinBriefPlan(1, 0); return q.beats.every(b => b.lead == null); })() }; })()`);
+check('a line of the talk the camera stays for types from the start (0.4 s after Enter its words are coming up); the first line and the two the camera moves for keep the map\'s lead', Q.c4 > 5 && Q.c0 === 0 && Q.c1 === 0 && Q.c2 === 0 && Q.c0late > 5 && Q.lead[0] === null && Q.lead[1] === null && Q.lead[2] === null && Q.lead.slice(3).every(x => x > 0 && x < 0.3), JSON.stringify(Q));
+check('how long a line is held is as it was, and the walk-in\'s own briefing has no such line', Q.hold.every((h, i) => Math.abs(h - P.beats[i].hold) < 0.06) && Q.own === true, JSON.stringify(Q.hold));
+
 if (failed) { console.log(`\n${failed} check(s) FAILED`); process.exit(1); }
 console.log('\nall checks passed');

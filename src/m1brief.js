@@ -4,6 +4,7 @@
 // The recordings are Troy's (the untracked folder m1voices/, src/m1scene.js decodes them); plain, not through the radio: they are in the room. A beat with no recording is only text. Enter goes to the next line (and stops the voice), Esc skips the briefing, as ever.
 //   m1briefPlan(plan, level, i)   the plan of the walk-in's briefing with the script's lines for its beats, or null (the walk-in's own beats stand)       m1briefBeat(s, w, beat)   a beat has begun: its voice is begun, the one before it stopped       m1briefStop(s)   the voice is stopped
 const M1BRIEF = {
+  quick: 0.12,   // s: when the words of a line begin after Enter where the camera does not move (the map's own lead is about a second: the name stood over a blank line that long). The picture only: how long a line is held is not changed
   lines: [
     { who: 'Arjun', text: 'Today is simple. One freighter, the Meridian, Lunar Base to Ceres.', tpl: 0 },
     { who: 'Arjun', text: 'Pirates were reported near the route, so two escorts ride with us until we are safely on our way.', tpl: 1 },
@@ -25,7 +26,9 @@ function m1briefPlan(plan, level, i) {
   const beats = M1BRIEF.lines.map((l, k) => {
     const t = plan.beats[Math.min(l.tpl, plan.beats.length - 1)];
     const b = { n: k, key: 'm1.brief.' + k, text: l.text, who: l.who, note: l.note || '', color: color[l.who] || '#e9b872', view: t.view, fit: t.fit, marks: t.marks.map(m => Object.assign({}, m)), hold: 0 };
-    b.hold = K.move + K.lead + b.text.length / K.type + Math.max(K.dwell.min, K.dwell.perChar * b.text.length) + 0.6; return b;
+    b.hold = K.move + K.lead + b.text.length / K.type + Math.max(K.dwell.min, K.dwell.perChar * b.text.length) + 0.6;
+    if (k > 0 && M1BRIEF.lines[k - 1].tpl === l.tpl) b.lead = M1BRIEF.quick; // (the camera is already where this line wants it: its words begin with the voice, not a second after the name. The first line and a line the camera moves for keep the map's own lead; night card space-game-night-polish-12dec)
+    return b;
   });
   if (typeof m1scenePrep === 'function') m1scenePrep(M1BRIEF.lines); // (the recordings are fetched and decoded while the first lines are typed)
   return Object.assign({}, plan, { beats, secs: beats.reduce((a, b) => a + b.hold, 0), m1: true });

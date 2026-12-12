@@ -73,7 +73,7 @@ function walkinBriefNew(plan) {
 function walkinBriefNow(plan, st) {
   const b = plan.beats[st.i], K = WALKINBRIEF, k = walkinBriefEase(st.t / K.move), v0 = st.v0, f = b.fit;
   const view = { s: Math.exp(Math.log(v0.s) + (Math.log(f.s) - Math.log(v0.s)) * k), cx: v0.cx + (f.cx - v0.cx) * k, cy: v0.cy + (f.cy - v0.cy) * k };
-  const chars = Math.max(0, Math.min(b.text.length, Math.floor((st.t - K.move * 0.5 - K.lead) * K.type)));
+  const chars = Math.max(0, Math.min(b.text.length, Math.floor((st.t - (b.lead != null ? b.lead : K.move * 0.5 + K.lead)) * K.type))); // (a beat may say when its own words begin: a line of a talk that the camera does not move for, src/m1brief.js)
   const rb = plan.beats.findIndex(x => x.marks.some(m => m.kind === 'route')), hb = plan.beats.findIndex(x => x.marks.some(m => m.kind === 'home'));
   const grow = (idx, secs) => idx < 0 || st.i < idx ? 0 : st.i > idx ? 1 : walkinBriefEase((st.t - K.move * 0.5) / secs);
   const marks = []; plan.beats.slice(0, st.i + 1).forEach(bb => bb.marks.forEach(m => marks.push(Object.assign({ now: bb.n === st.i, a: bb.n === st.i ? walkinBriefEase((st.t - K.move * 0.4) / 0.6) : 0.55 }, m))));
