@@ -194,6 +194,7 @@ const CAMP_TUNE = {
     { id: 'waypoint', kind: 'flag', group: 'systems', flag: 'waypoint', when: 'now' },   // a click on empty space drops a waypoint (card space-game-click-waypoint)
     { id: 'foetell', kind: 'flag', group: 'systems', flag: 'foetell', when: 'now' },   // Glint before a hostile fires at me (card space-game-night-feel-12dec, src/campjuicetell.js)
     { id: 'radiostrength', group: 'systems', root: 'CAMP', path: 'radio.strength', min: 0, max: 1, step: 0.05, unit: 'x', when: 'now' },
+    { id: 'cardsting', kind: 'flag', group: 'systems', flag: 'cardsting', when: 'now' },   // Sting as the win or lost card comes up (card space-game-night-round4-12dec, src/campjuicesting.js)
     { id: 'distress', kind: 'flag', group: 'systems', flag: 'distress', when: 'next' },
     { id: 'nearmiss', kind: 'flag', group: 'systems', flag: 'nearmiss', when: 'now' },   // Near miss whoosh and streak (card space-game-night-feel-12dec, src/campjuicemiss.js)
     { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
@@ -201,11 +202,14 @@ const CAMP_TUNE = {
     { id: 'reticles', kind: 'flag', group: 'view', flag: 'reticles', when: 'now' },
     { id: 'turnjets', kind: 'flag', group: 'view', flag: 'turnjets', when: 'now' },
     { id: 'turnjetsize', group: 'view', root: 'CAMP', path: 'turnjets.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
+    { id: 'wreckage', kind: 'flag', group: 'view', flag: 'wreckage', when: 'now' },   // Wreckage when a ship dies (card space-game-night-round4-12dec, src/campjuicewreck.js)
     { id: 'heading', kind: 'flag', group: 'view', flag: 'heading', when: 'now' },
     { id: 'headmarker', group: 'view', root: 'CAMP', path: 'heading.marker', min: 0, max: 1, step: 1, when: 'now' },
     { id: 'headsize', group: 'view', root: 'CAMP', path: 'heading.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
+    { id: 'shieldflash', kind: 'flag', group: 'view', flag: 'shieldflash', when: 'now' },   // Fighter shield flash on a hit (card space-game-night-round4-12dec, src/campjuiceshield.js)
     { id: 'healthbars', kind: 'flag', group: 'view', flag: 'healthbars', when: 'now' },
     { id: 'hitflash', kind: 'flag', group: 'view', flag: 'hitflash', when: 'now' },
+    { id: 'hurtedge', kind: 'flag', group: 'view', flag: 'hurtedge', when: 'now' },   // Red edge glow on a hull hit (card space-game-night-round4-12dec, src/campjuiceedge.js)
     { id: 'hitring', kind: 'flag', group: 'view', flag: 'hitring', when: 'now' },
     { id: 'circles', kind: 'flag', group: 'view', flag: 'circles', when: 'now' },
     { id: 'boltsteer', group: 'cockpit', root: 'CAMP', path: 'cockpit.boltSteer', min: 0, max: 400, step: 10, unit: '', when: 'now' },   // card space-game-aim-assist-stronger: degrees a second his bolts turn toward the selected target (0: off)
