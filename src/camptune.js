@@ -206,6 +206,7 @@ const CAMP_TUNE = {
     { id: 'wreckage', kind: 'flag', group: 'view', flag: 'wreckage', when: 'now' },   // Wreckage when a ship dies (card space-game-night-round4-12dec, src/campjuicewreck.js)
     { id: 'heading', kind: 'flag', group: 'view', flag: 'heading', when: 'now' },
     { id: 'hullsmoke', kind: 'flag', group: 'view', flag: 'hullsmoke', when: 'now' },   // Smoke from a badly hurt fighter (card space-game-night-critic2-12dec, src/campjuicesmoke.js)
+    { id: 'mapwrecks', kind: 'flag', group: 'view', flag: 'mapwrecks', when: 'now' },   // Crosses on the map where ships died (card space-game-critic3-12dec, src/campjuicemapwreck.js)
     { id: 'headmarker', group: 'view', root: 'CAMP', path: 'heading.marker', min: 0, max: 1, step: 1, when: 'now' },
     { id: 'headsize', group: 'view', root: 'CAMP', path: 'heading.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
     { id: 'shieldflash', kind: 'flag', group: 'view', flag: 'shieldflash', when: 'now' },   // Fighter shield flash on a hit (card space-game-night-round4-12dec, src/campjuiceshield.js)

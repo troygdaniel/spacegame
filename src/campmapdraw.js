@@ -179,6 +179,7 @@ function campMapPaint(s, time) {
     wd.clusters.forEach(c => campMapDotsIn(c.dots, proj, F).forEach(p => g.fillRect(p.x - 0.5, p.y - 0.5, 1.7, 1.7)));
   }
   if (typeof campMapStationSync === 'function') campMapStationSync(s, mp, X, Y, F, time); // the stations as their own picture beside their planet, not a plain mark (src/campmapstation.js; switch: mapstation)
+  if (typeof campJuiceMapWreckPaint === 'function') campJuiceMapWreckPaint(s, g, X, Y, F); // a small fading cross where each ship died, under the ships' marks (src/campjuicemapwreck.js; switch: mapwrecks)
   // the marks, the places first and the carrier last (campMapMarks sorts them)
   const marks = campMapMarks(C, mp.whole, typeof campSquadsShown === 'function' ? campSquadsShown(s.pn, C, (s.time && s.time.now) || time) : []); // a squad in focus (or one just given an order) has coloured dots; the map closes the lists, so this is the kept ring
   const flat = typeof slookOn === 'function' && slookOn(); // the new ship look (src/shiplook.js): a ship is its signal shape on the map, in its side's colour (hostile pink, aliens violet); asked once a frame
