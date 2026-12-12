@@ -84,13 +84,14 @@ function rbayPost(scene) {
   (scene.placeSets || []).forEach(e => { if (e.nm && e.nm.setVisible) e.nm.setVisible(false); if (e.pb && e.pb.setVisible) e.pb.setVisible(false); });   // the places' names are not part of this picture
   if (sp) sp.setAlpha(1 - 0.9 * f.open);                                                      // the cruiser's top goes see-through: the fighters under her show
   rbayDraw(scene, B, f);
+  rbayCover(scene, B, f);                                                                      // a fighter down inside her is seen only through its hatch's opening
   if (B.hangar && typeof hangarPost === 'function') hangarPost(scene, B);
 }
 // the bow's lifts (card space-game-front-deck-lifts): over each of the three berths a hatch of two leaves that slide apart (h 0 shut, 1 open), the dark pit under them with the lift's ring and four lamps; drawn UNDER the fighter (it rises out of the pit)
 function rbayLifts(g, f, P, L, K, t) {
   const poly = (pts, color, a) => { g.fillStyle(color, a); g.fillPoints(pts.map(p => P(p[0], p[1])), true); }, line = (x0, y0, x1, y1, w, color, a) => { const A = P(x0, y0), B2 = P(x1, y1); g.lineStyle(w * L, color, a); g.lineBetween(A.x, A.y, B2.x, B2.y); }, bx = REARBAY.front.lanes.map(l => l.b);
   (f.hatch || []).forEach((h, i) => {
-    if (h < 0.02) return; const px = bx[i], hw = 0.062, hl = 0.058, pulse = 0.55 + 0.45 * Math.sin(t * 7 + i);
+    if (h < RBHATCH.shut) return; const px = bx[i], hw = RBHATCH.hw, hl = RBHATCH.hl, pulse = 0.55 + 0.45 * Math.sin(t * 7 + i);
     poly([[px - hl, -hw], [px + hl, -hw], [px + hl, hw], [px - hl, hw]], K.hold, 0.95 * h);                                           // the pit
     const rg = P(px, 0); g.lineStyle(0.004 * L, K.ring, 0.5 * h); g.strokeCircle(rg.x, rg.y, 0.046 * L);                                // the lift's ring
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { const c = P(px + a * (hl - 0.006), b * (hw - 0.006)); g.fillStyle(K.amber, (0.35 + 0.6 * pulse) * h); g.fillCircle(c.x, c.y, 0.0055 * L); }); // the four lamps
@@ -127,8 +128,30 @@ function rbayDraw(scene, B, f) { // the hangar under the fighters: floor, pads, 
   const pt = f.te != null ? f.te : t;                                                                                         // the small thruster puffs of each ship (src/rearbay.js rbPuffs): gathering, braking, turning, touching down; steering puffs in the lights' colour
   (f.units || []).forEach(u => rbPuffs(u, pt).forEach(q => { if (q.a > 0.01) dot(q.x, q.y, q.r, q.rcs ? K.rim : K.ring, Math.min(0.8, q.a)); }));
 }
+// THE HATCH HIDES WHAT IS UNDER IT (card space-game-bay-doors-hide-fighters; src/rearbay.js rbUnder): the picture of a pilot whose lift is down is cut to the opening between its hatch's two leaves (a mask of its own, in the
+// world: the four corners of the opening), and to nothing while the hatch is shut. The cut is taken off the moment its lift goes up or it flies. Nothing else of the picture is written: its layer (the launch's own, which the
+// flown fighter's rule leaves alone: src/campflowntop.js), its size, its alpha and its place are whoever's they were. What is drawn INTO the picture goes with it (the engines' flames, the shadow, the lights).
+function rbayCover(scene, B, f) {
+  if (!scene || !B || !f || !f.units || typeof rbUnder !== 'function' || !scene.make || typeof scene.make.graphics !== 'function') return;
+  const c = scene.camp.carrier, L = B.L, cov = B.cover || (B.cover = {});
+  B.pilots.forEach(p => {
+    const sp = scene.sp && scene.sp[p.id]; if (!sp || typeof sp.setMask !== 'function' || typeof sp.clearMask !== 'function') return;
+    const q = f.units.find(x => x.slot === p.slot), un = q ? rbUnder(f, q) : null; let K = cov[p.id];
+    if (!un) { if (K && sp.mask === K.mask) sp.clearMask(); return; }                                                         // above the deck: whole
+    if (!K) { const g = scene.make.graphics({ add: false }, false); K = cov[p.id] = { g, mask: g.createGeometryMask() }; }
+    K.g.clear(); if (un.rect) { K.g.fillStyle(0xffffff, 1); K.g.fillPoints(un.rect.map(a => rbayFrameOf(c, L, a[0], a[1])), true); } // (a shut hatch: an empty mask, nothing of it is drawn)
+    if (sp.mask !== K.mask) sp.setMask(K.mask);
+  });
+}
+function rbayUncover(scene, B) { // the cuts are taken off and their shapes given back (the end, a skip)
+  const cov = B && B.cover; if (!cov) return;
+  Object.keys(cov).forEach(id => { const K = cov[id], sp = scene && scene.sp ? scene.sp[id] : null; try { if (sp && sp.mask === K.mask && typeof sp.clearMask === 'function') sp.clearMask(); if (K.mask && K.mask.destroy) K.mask.destroy(); if (K.g && K.g.destroy) K.g.destroy(); } catch (e) { /* the scene is going */ } });
+  B.cover = null;
+}
 function rbayEnd(scene) {
   const B = scene && scene.bay; if (!B) return;
+  if (B.form === 'dock' && B.f && scene.events && typeof scene.events.once === 'function') { rbayCover(scene, B, B.f); scene.events.once('shutdown', () => rbayUncover(scene, B)); } // (home: the three stay under their hatches while the picture goes to the ready room, a skip too; the cuts go with the scene)
+  else rbayUncover(scene, B);
   if (B.hangar && typeof hangarEnd === 'function') hangarEnd(scene, B);
   B.over = true; try { if (scene.events && scene.events.off) scene.events.off('postupdate', B.post); if (scene.input && scene.input.off) scene.input.off('pointerdown', B.click); } catch (e) { /* the scene is going */ }
   [B.g, B.band, B.tower, B.txt, B.hint].forEach(o => { if (o && o.destroy) o.destroy(); }); (B.hidden || []).forEach(o => { if (o && o.active !== false && o.setVisible) o.setVisible(true); });

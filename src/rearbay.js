@@ -273,3 +273,16 @@ function rbDockFront(t, starts, o) {
 }
 // a camera between two (the flight's own, read as the scene starts or ends, and the scene's): focus (world px or L, the caller's), zoom by its log (a zoom feels even when it is eased by ratio)
 function rbCamBlend(a, b, w) { return { x: rbLerp(a.x, b.x, w), y: rbLerp(a.y, b.y, w), z: Math.exp(rbLerp(Math.log(a.z), Math.log(b.z), w)) }; }
+// ---- THE HATCH HIDES WHAT IS UNDER IT (card space-game-bay-doors-hide-fighters; Troy, 12 Dec 2026: "the top sliding doors when they are closed, and the ships are in the docking bay - should hide the fighters") ----
+// A fighter on its berth with the lift down is INSIDE her: it is seen only through the opening between its hatch's two leaves, and not at all while they are shut. One on its raised lift, or flying over her, is above the deck
+// and is whole. The picture only: no clock, no path and no hatch is changed here (the hatch is open before a lift goes up and closes after it is down: tests/frontlifts.mjs). The stern launch (the lifts off) has no hatch:
+// there the fighters are drawn under her top, which hides them itself.
+//   RBHATCH          the hatch over a berth, in L: hl, hw (half its length along her and half its width), lip (the leaves reach this far past its ends), shut (a hatch under this is not drawn: the deck is whole), down (a lift under this height is down)
+//   rbUnder(f, u)    u, a unit of the frame f: null (above the deck), or { berth, h (its hatch: 0 shut, 1 open), rect: the opening in her frame, four corners in L, or null while the hatch is shut (nothing of what is under it shows) }
+const RBHATCH = { hl: 0.058, hw: 0.062, lip: 0.006, shut: 0.02, down: 0.03, near: 0.03 };
+function rbUnder(f, u) {
+  const F = REARBAY.front, H = RBHATCH; if (!f || !f.front || !f.hatch || !u || !u.sit || !(u.alt < H.down)) return null;
+  const berth = F.lanes.findIndex(ln => Math.abs(ln.b - u.x) < H.near && Math.abs(u.y) < H.near); if (berth < 0) return null;
+  const h = rbClamp(+f.hatch[berth] || 0, 0, 1), b = F.lanes[berth].b, y = H.hw * h;
+  return { berth, h, rect: h < H.shut ? null : [[b - H.hl, -y], [b + H.hl, -y], [b + H.hl, y], [b - H.hl, y]] };
+}
