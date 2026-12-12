@@ -13,13 +13,15 @@
 //   campSpeedDustSync(scene)                           once a frame: draws them
 // IN A FIGHT THE DUST STANDS BACK (night card space-game-night-critic-12dec): seen in the first walk of the night's three sets together, at 480 px/s the streaks were as bright as the shots and longer than them, so a pale streak could be the dust, a
 // shot or the near-miss mark. Where it is from the nearest hostile alone (no state, nothing kept by frame, nothing written): flying across empty space is as it was.
-const CAMPDUST = { tile: 2600, n: [56, 22], par: [1.3, 1.8], r: [0.6, 0.85], a: [0.42, 0.32], streak: 0.03, streakMax: [13, 21], speedMin: 40, zOff: 0.3, zOn: 0.55, seed: 90210, color: 0xbfd8f0, depth: -7.5, cap: 400, calm: [900, 1600], calmA: 0.35 };
+const CAMPDUST = { tile: 2600, n: [56, 22], par: [1.3, 1.8], r: [0.6, 0.85], a: [0.42, 0.32], streak: 0.03, streakMax: [13, 21], speedMin: 40, zOff: 0.3, zOn: 0.55, seed: 90210, color: 0xbfd8f0, depth: -7.5, cap: 400, calm: [900, 1600], calmA: 0.35, slow: [120, 220] }; // slow: the dust is gone at 120 px/s and under and whole at 220 and over (a slow mote is a pin or a tadpole); ?dustslow=0 puts the old always-on dust back
 let CAMPDUST_MOTES = null;
 function campSpeedDustOn() {
   let on = typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.speeddust === true && typeof campLanePage === 'function' && campLanePage();
   try { const q = typeof location === 'object' && location ? String(location.search || '') : ''; if (/[?&]speeddust=0(?:&|$)/.test(q)) on = false; else if (/[?&]speeddust=1(?:&|$)/.test(q)) on = true; } catch (e) { /* no address */ }
   return on;
 }
+function campSpeedDustSlowOff() { try { return typeof location === 'object' && !!location && /[?&]dustslow=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
+const campSpeedDustSlow = sp => { const K = CAMPDUST, t = Math.max(0, Math.min(1, ((+sp || 0) - K.slow[0]) / (K.slow[1] - K.slow[0]))); return t * t * (3 - 2 * t); }; // PURE: 0 to 1 by the flown ship's speed
 function campSpeedDustMotes() {
   if (CAMPDUST_MOTES) return CAMPDUST_MOTES;
   const K = CAMPDUST, out = []; let seed = K.seed; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -28,7 +30,7 @@ function campSpeedDustMotes() {
 }
 const campSpeedDustFade = z => { const K = CAMPDUST, t = Math.max(0, Math.min(1, ((z > 0 ? z : 0) - K.zOff) / (K.zOn - K.zOff))); return t * t * (3 - 2 * t); };
 function campSpeedDustAt(mx, my, z, W, H, vx, vy, px) {
-  const K = CAMPDUST, f = campSpeedDustFade(z), out = []; if (!(f > 0) || !(W > 0) || !(H > 0)) return out;
+  const K = CAMPDUST, out = [], f = campSpeedDustFade(z); if (!(f > 0) || !(W > 0) || !(H > 0)) return out;
   const T = K.tile, u = px > 0 ? px : 1, sp = Math.hypot(vx || 0, vy || 0), dx = sp > 0 ? vx / sp : 0, dy = sp > 0 ? vy / sp : 0, hw = W / 2 / z, hh = H / 2 / z; // hw, hh: half the view in world px
   const motes = campSpeedDustMotes();
   for (let i = 0; i < motes.length && out.length < K.cap; i++) {
@@ -54,6 +56,6 @@ function campSpeedDustSync(scene) {
   const g = scene.hud.dust, main = scene.cameras.main, show = scene.mode === 'play' && !scene.mp; g.clear(); g.setVisible(show); if (!show) return;
   const cam = scene._cz && scene._cz.bg ? scene._cz.bg : main, W = cam.width || 1280, H = cam.height || 720, z = main.zoom > 0 ? main.zoom : 1, u = typeof campFeelShip === 'function' ? campFeelShip(C) : C.carrier, mid = main.midPoint || { x: 0, y: 0 }; // (the camera's own middle in the world, as src/campmoments.js reads it)
   const list = campSpeedDustAt(mid.x, mid.y, z, W, H, u ? u.vx || 0 : 0, u ? u.vy || 0 : 0, H / 720);
-  const calm = campSpeedDustCalm(C, u);
+  const calm = campSpeedDustCalm(C, u) * (campSpeedDustSlowOff() ? 1 : campSpeedDustSlow(u ? Math.hypot(u.vx || 0, u.vy || 0) : 0)); if (!(calm > 0)) return; // slow: no dust (a pin at rest); it fades in with speed
   for (let i = 0; i < list.length; i++) { const m = list[i]; g.fillStyle(K.color, m.a * calm); if (m.x1 !== m.x || m.y1 !== m.y) { const l = Math.hypot(m.x1 - m.x, m.y1 - m.y), nx = -(m.y1 - m.y) / l * m.r, ny = (m.x1 - m.x) / l * m.r; g.fillTriangle(m.x + nx, m.y + ny, m.x - nx, m.y - ny, m.x1, m.y1); } g.fillCircle(m.x, m.y, m.r); } // a streak is a thin wedge: the mote at its head, a point at its tail
 }
