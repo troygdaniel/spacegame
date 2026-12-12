@@ -9,6 +9,12 @@
 .sc-root .sc-scr.rrl-pg>.sc-abs:first-child>.sc-r:first-child>.sc-t2:first-child{visibility:hidden}
 .sc-root .sc-scr.rrl-pg>.sc-abs:first-child:has(>.sc-r:first-child>.sc-t2:first-child)>.sc-r:first-child{min-height:2.6em}
 .sc-root .sc-scr.rrl-pg>.sc-p:first-child:has(>.sc-r:first-child>.sc-t2:first-child)>.sc-r:first-child{margin-bottom:2.2em}
+/* A page of ONE card (Refit, Rank; Missions has three) is short and left the lower half of the glass empty (card space-game-tidy-12dec-afternoon): its card takes the panel down to the lower rule, in type half as large again, with its
+   block in the middle of the panel. Refit's first row (the hidden title and the credits and ore pills) stays in the heading band at its own size. Size and place only: every word, key, click and price is the page's own. */
+.sc-root .sc-scr.rrl-pg>.sc-abs:only-child{bottom:10.5%!important;font-size:1.5em;justify-content:center}
+.sc-root .sc-scr.rrl-pg>.sc-abs:only-child:has(>.sc-r:first-child>.sc-t2:first-child){justify-content:flex-start}
+.sc-root .sc-scr.rrl-pg>.sc-p.sc-abs:only-child:has(>.sc-r:first-child>.sc-t2:first-child)>.sc-r:first-child{font-size:.6667em;margin-bottom:auto}
+.sc-root .sc-scr.rrl-pg>.sc-p.sc-abs:only-child:has(>.sc-r:first-child>.sc-t2:first-child)>:last-child{margin-bottom:auto}
 .sc-root .sc-scr.rrl-pg>.sc-abs:nth-child(2){top:13.5%!important}
 .sc-root .sc-scr.rrl-pg>.sc-abs:nth-child(3){bottom:2.6%!important}
 .sc-root .sc-scr.rrl-pg .sc-t1{font-size:2em;color:#e8f6ff}
