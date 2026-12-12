@@ -239,6 +239,7 @@ const CAMP_TUNE = {
     { id: 'healthsize', group: 'view', root: 'CAMP', path: 'healthbars.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
     { id: 'shieldback', kind: 'flag', group: 'view', flag: 'shieldback', when: 'now' },   // Ring when my shield is back (card space-game-night-critic2-12dec, src/campjuiceback.js)
     { id: 'alwaysring', kind: 'flag', group: 'view', flag: 'alwaysring', when: 'now' },
+    { id: 'wingtrails', kind: 'flag', group: 'view', flag: 'wingtrails', when: 'now' },   // Engine trails behind every fighter (card space-game-critic3-12dec, src/campjuicetrail.js)
     { id: 'shieldring', group: 'view', root: 'CAMP', path: 'heading.ring', min: 0, max: 2, step: 1, when: 'now' },
     { id: 'orderping', kind: 'flag', group: 'view', flag: 'orderping', when: 'now' },   // Ring on ships that take my order (card space-game-night-critic2-12dec, src/campjuiceping.js)
     { id: 'reticleunder', group: 'view', root: 'CAMP', path: 'reticle.under', min: 0, max: 60, step: 1, unit: 'px', when: 'now' },   // card space-game-reticles-only-when-tiny: a ship has a box only while it is shorter than this on the screen

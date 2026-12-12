@@ -745,6 +745,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.shieldback': 'Ring when my shield is back',
   'camp.ui.tune.row.fightpace': 'Fight pace (1 is as fast as travel)',
   'camp.ui.tune.row.marktime': 'Pilot and target squares stay',
+  'camp.ui.tune.row.wingtrails': 'Engine trails behind every fighter',
   'camp.ui.tune.row.targetrestart': 'Enemy pick starts over',
   'camp.ui.tune.row.orderping': 'Ring on ships that take my order',
   'camp.ui.tune.row.clickord': 'Click my ship, then its target',
