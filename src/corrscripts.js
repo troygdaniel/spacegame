@@ -9,6 +9,7 @@
 //   gives   a thing handed over in person in this version, which a later mission must not say again ('m2ship': Vance's ship; src/m2story.js)
 //   comm    true: Arjun may speak from the comm screen without standing in the picture (only at 'lockers', where the screen is)
 //   cast    who is in the picture and where: { who, x, face, pose, back, off }
+//             KEEP CLEAR OF THE DARK POSTS NEAR THE CAMERA: one stands across the frame at 460 to 516 at 'window', 750 to 806 at 'stores', 240 to 296 at 'doorway' (none at 'airlock' or 'lockers'); someone within 60 of a post is hidden by it (tests/corrscene.mjs says so)
 //             x     where the feet are across the 1280 frame once the camera has stopped (40 to 1240; two people at least 110 apart)
 //             face  'left' or 'right' (a speaker turns to the one they speak to, and that one to them)
 //             pose  'stand', 'hip', 'point' or 'pad' (src/crewbody.js)
@@ -60,8 +61,8 @@ const CORRIDOR_SCRIPTS = {
     // VERSION C: ARJUN AND HALE. Old friends from the war; Arjun kept the medals (src/m1acts.js) and is formal and literal (content/text/opening.md). Only the two of them, at the stores door; Arjun has his pad.
     { id: '1.1-c', after: '1.1', before: '1.2', needs: ['m1story', 'm2story'], kind: 'a character moment: Arjun and Hale', place: 'stores',
       cast: [
-        { who: 'arjun', x: 560, face: 'right', pose: 'pad' },
-        { who: 'hale', x: 720, face: 'left', pose: 'stand' }
+        { who: 'arjun', x: 490, face: 'right', pose: 'pad' },   // (both stand left of the dark post near the camera, which is at 750 to 806 across the frame here: at 720 it hid half of Hale)
+        { who: 'hale', x: 640, face: 'left', pose: 'stand' }
       ],
       beats: [
         { who: 'hale', to: 'arjun', text: 'You really kept the medals?' },
@@ -89,9 +90,9 @@ const CORRIDOR_SCRIPTS = {
     // VERSION E: PIM, and Ceres ahead (the one version that looks ahead; nothing of what happens there). He knows the Ceres miners (src/crewlook.js). Pim walking with Hale at the ready room's doorway; Noor waits further on.
     { id: '1.1-e', after: '1.1', before: '1.2', needs: ['m1story', 'm2story'], kind: 'a character moment: Pim, Ceres ahead', place: 'doorway',
       cast: [
-        { who: 'hale', x: 300, face: 'right', pose: 'stand' },
-        { who: 'pim', x: 440, face: 'left', pose: 'point' },
-        { who: 'noor', x: 880, face: 'left', pose: 'hip' }
+        { who: 'pim', x: 380, face: 'right', pose: 'point' },   // (all three stand right of the dark post near the camera, which is at 240 to 296 across the frame here: at 300 it hid Hale. Hale is on Pim's right, so his walk out at the end passes only Noor)
+        { who: 'hale', x: 570, face: 'left', pose: 'stand' },
+        { who: 'noor', x: 960, face: 'left', pose: 'hip' }
       ],
       beats: [
         { who: 'pim', to: 'hale', text: 'We dock at Ceres within the hour. I know half the claim crews.' },
