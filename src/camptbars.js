@@ -19,6 +19,7 @@ function campTBarsGeom(size) { // under his block: 0.7 of its size, the same cen
 }
 function campTBarsLabel(u, post) { // the name, and the kind in brackets when the name does not already say it
   const name = post ? String(post.name || '') : (typeof campTdispName === 'function' ? campTdispName(u) : String(u.kind || '')); if (post) return name;
+  const cr = typeof campHealthCruiserName === 'function' ? campHealthCruiserName(u) : ''; if (cr) return cr; // the cruiser is "Cruiser", as over her own bars (src/camphealth.js)
   const k = uiText('camp.nav.k.' + (u.kind || '')), kind = k.indexOf('camp.nav.k.') === 0 ? String(u.kind || '') : k;
   return !kind || name.toLowerCase().indexOf(kind.toLowerCase()) >= 0 ? name : name + ' (' + kind.toLowerCase() + ')';
 }

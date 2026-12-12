@@ -8,7 +8,10 @@
 //   campHealthGeom(size, which)  PURE: the places in screen px: { x, y (top), w, h, barH, gap } for 'centre' (the target) and 'left' (my ship)
 //   campHealthFlash(t0, now)     PURE: 0..1, the hit ring's strength, 1 at the hit, 0 after CAMPHEALTH.flashMs
 //   campHealthSync(scene)        once a frame: the bars, the names and the flash rings
-const CAMPHEALTH = { flashMs: 1000, flashA: 0.8, flashW: 1, ringK: 0.9, ringPad: 6, w: 200, barH: 11, gap: 4, nameH: 17, bottom: 76, dropMs: 700, back: 0.45, backA: 0.55, depth: 64.5, ringDepth: 3.5, shieldColor: 0x7fe9ff, textGap: 8 }; // (textGap: px kept between the name and the numbers over the bars)
+const CAMPHEALTH = { flashMs: 1000, flashA: 0.8, flashW: 1, ringK: 0.9, ringPad: 6, w: 200, barH: 11, gap: 4, nameH: 17, bottom: 76, dropMs: 700, back: 0.45, backA: 0.55, depth: 64.5, ringDepth: 3.5, shieldColor: 0x7fe9ff, textGap: 8, cruiserWord: true }; // (textGap: px kept between the name and the numbers over the bars; cruiserWord: the cruiser's bars are named Cruiser, below)
+// THE CRUISER'S BARS SAY "Cruiser" (card space-game-bars-label-cruiser; Troy, 12 Dec 2026: not "Carrier 1", which is the ship's kind and number in the code: the game calls her the cruiser everywhere else). The word is the corner title's
+// (camp.corner.cruiser, written as a word: src/camporderline.js). CAMPHEALTH.cruiserWord false: the old name. The target's bars under his own (src/camptbars.js) ask here too.
+const campHealthCruiserName = u => (CAMPHEALTH.cruiserWord && u && u.kind === 'carrier' && u.team === 'earth' ? (typeof campOrderLineCruiser === 'function' ? campOrderLineCruiser() : 'Cruiser') : '');
 const campCircles = () => typeof campFlag === 'function' ? campFlag('circles') : false; // 'Circles round items': every ring round a ship, pod, outpost or target is off unless this is on (card space-game-hud-health-bars)
 const campHealthBarsOn = () => typeof campFlag === 'function' ? campFlag('healthbars') : false;
 const campHealthRingsOff = () => campHealthBarsOn() && !(typeof campFlag === 'function' && campFlag('alwaysring'));
@@ -18,7 +21,7 @@ function campHealthRows(C, u) {
   const h = typeof campTdispHull === 'function' ? campTdispHull(u) : null, s = typeof campTdispShield === 'function' ? campTdispShield(C, u) : null;
   if (!h || !(h.max > 0)) return null;
   const one = o => ({ share: Math.max(0, Math.min(1, o.max > 0 ? o.now / o.max : 0)), now: o.now, max: o.max });
-  return { name: typeof campTdispName === 'function' ? campTdispName(u) : String(u.kind || ''), shield: s && s.max > 0 ? one(s) : null, hull: one(h) };
+  return { name: campHealthCruiserName(u) || (typeof campTdispName === 'function' ? campTdispName(u) : String(u.kind || '')), shield: s && s.max > 0 ? one(s) : null, hull: one(h) };
 }
 function campHealthGeom(size, which) {
   const K = CAMPHEALTH, sz = size > 0 ? size : 1, w = Math.round(K.w * sz), barH = Math.max(3, Math.round(K.barH * sz)), gap = Math.max(2, Math.round(K.gap * sz)), nameH = Math.round(K.nameH * Math.min(sz, 1.4));
