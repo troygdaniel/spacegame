@@ -158,5 +158,21 @@ console.log('I. the picture\'s rule and the exhaust');
   check('the dashes of a line: they start and stop short of the two ships, and there are never more than 60', J('(() => { const d = campClickOrdDashes(0, 0, 100, 0, 10, 8, 20, 20), far = campClickOrdDashes(0, 0, 90000, 0, 10, 8, 20, 20); return [d.length, d[0][0], d[d.length - 1][2] <= 80, far.length <= 60, campClickOrdDashes(0, 0, 0, 0, 10, 8, 0, 0).length]; })()').join() === '4,20,true,true,0', JSON.stringify(J('campClickOrdDashes(0, 0, 100, 0, 10, 8, 20, 20)')));
 }
 
+console.log('J. the order sentence names who was ordered (card space-game-tidy-12dec-afternoon: it read "All pilots  guard  Transport" when only Hale was sent)');
+{ const { g, J, run } = mk();
+  run(`window.line = () => { const L = campOrderLineNow(C, null); return L ? [L.who.t, L.who.ghost ? 'grey' : 'white', L.verb.t, L.target.t, L.tip.text].join('|') : ''; }; window.T = C.by['freighter-t1'];`);
+  const me = J('campClickOrdName(C, "hale")');
+  check('the old click on the transport (nothing of yours picked) is the Enter\'s sentence, as it was: All pilots, grey', J('(() => { campFriShip(C, campClickHit(C, T.x, T.y, 1).id); return line(); })()') === 'All pilots|grey|guard|Transport|All pilots will guard', J('line()'));
+  run('C.fsel = ""; window.__others = Object.values(C.by).filter(u => u.squad && u !== F); window.__was = __others.map(u => u.order); click(F.x, F.y); window.__r = click(T.x, T.y);');
+  check('Hale alone sent to guard the transport: the sentence and the tip name him, in white, in the click\'s own words; the other two pilots keep the orders they had (neither was sent to the transport)', J('__r.say') === me + '  guard  Transport' && J('line()') === [me, 'white', 'guard', 'Transport', me + ' will guard'].join('|') && J('__others.length') === 2 && J('__others.every((u, i) => u.order === __was[i] && !(u.order && u.order.tg && u.order.tg.id === T.id))') === true && J('[F.order.type, F.order.tg.id === T.id]').join() === 'guard,true', J('[__r.say, line()]').join(' / '));
+  check('a pilot picked with the who key is the Enter\'s sentence again (that pilot would be sent)', J('(() => { const p = Object.values(C.by).find(u => u.squad && u !== F && u.hp > 0); C.sel = CAMP_SELPILOT + p.squad; const l = line(); C.sel = "all"; return [l.split("|")[0] !== ' + JSON.stringify(me) + ', l.split("|")[1], line().split("|")[0]]; })()').join() === 'true,white,' + me, J('line()'));
+  check('his hand on the stick ends the order, and the sentence is the Enter\'s again (All pilots, grey) or gone: it never names him for an order that is over', J('(() => { __tick(30); C.cockpit.input.thrust = 1; __tick(2); C.cockpit.input.thrust = 0; const l = line(); return [hale(), l === "" || /^All pilots\\|grey\\|/.test(l)]; })()').join() === ',true', J('line()'));
+  run('window.R = campSpawn(C, "raider", F.x + 900, F.y + 200); R.hp = R.maxHp = 400; click(F.x, F.y); click(R.x, R.y);');
+  check('Hale alone sent at a hostile: he attacks, and the sentence says so', new RegExp('^' + me + '\\|white\\|attack\\|Raider \\d+\\|' + me + ' will attack$').test(J('line()')), J('line()'));
+  check('the cruiser sent alone holds no target, so the sentence says nothing of the pilots', (run('C.cockpit.input.thrust = 1; __tick(2); C.cockpit.input.thrust = 0; C.tgt = ""; C.fsel = ""; __tick(600); click(C.carrier.x, C.carrier.y - (C.carrier.r || 0) * 0.5); window.__c = click(T.x, T.y);'), J('[__c.ok, __c.verb, line()]').join()) === 'true,guard,', J('[__c, line()]').join(' / '));
+  check('no new word: the name and the verb are the click order\'s own', !/uiText\('camp\.(?!corner\.)/.test(g.run('String(campOrderLine)')) && J('campClickOrdWord("guard")') === 'guard');
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+}
+
 console.log(`\n${n - failed} of ${n} checks passed`);
 process.exit(failed ? 1 : 0);

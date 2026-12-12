@@ -29,7 +29,11 @@ function campOrderLine(C) {
     if (swapped) { alt = { t: (sw ? who.t + ' ' : '') + first.t, kind: first.kind }; vb = { t: sv, kind: sk }; if (second.who) who = second.who; }
     else alt = second;
   }
-  return { who, verb: vb, target, ok: e.ok !== false, why: e.ok === false && e.say ? String(e.say) : '', pick: !who.ghost || !!h, alt, swapped,
+  // A CLICK ORDER TO HALE ALONE (src/campclickord.js; card space-game-tidy-12dec-afternoon): his order holds its target as THE target, so with no pilot picked the line read "All pilots  guard  Transport" and the tip "All pilots will guard"
+  // when only he was sent. While his order stands on the target held, and WHO is still only the game's default, the line names him and what he was told, in the click's own words. A pilot picked with W is the Enter's sentence again.
+  const co = who.ghost && h && C.clickord && C.clickord.hale && typeof campClickOrdOn === 'function' && campClickOrdOn(C) ? C.clickord.hale : null;
+  if (co && (((co.kind === 'attack' || co.kind === 'guard') && h.unit && h.unit.id === co.target) || (co.kind === 'mine' && h.post && h.post.field))) { who = { t: campClickOrdName(C, 'hale'), ghost: false }; vb = { t: campClickOrdWord(co.kind), kind: co.kind }; alt = null; e.ok = true; }
+  return { who, verb: vb, target, ok: e.ok !== false, why: e.ok === false && e.say ? String(e.say) : '', pick: !who.ghost || !!h, alt, swapped: co ? false : swapped, clickord: !!co && !who.ghost,
     tip: h && (h.unit || (h.post && h.post.field)) && e.ok !== false ? { id: h.unit ? h.unit.id : h.id, text: uiText('camp.corner.orderline.tip', { who: who.t, verb: vb.t }), at: h.unit ? null : { x: h.post.x, y: h.post.y, r: h.post.r } } : { id: '', text: '' } };
 }
 
