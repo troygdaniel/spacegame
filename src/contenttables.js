@@ -652,6 +652,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.fluidreverse': 'Fluid: Down backs up (0 brake only)',
   'camp.ui.tune.row.haleturn': "Hale's ship: turn rate",
   'camp.ui.tune.row.haleaccel': "Hale's ship: thrust",
+  'camp.ui.tune.row.hurtedge': 'Red edge glow on a hull hit',
   'camp.ui.tune.row.halesize': "Hale's ship: size",
   'camp.ui.tune.row.foetell': 'Glint before a hostile fires at me',
   'camp.ui.tune.row.foedog': 'Enemy fighters dogfight me',

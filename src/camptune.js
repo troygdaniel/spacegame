@@ -209,6 +209,7 @@ const CAMP_TUNE = {
     { id: 'shieldflash', kind: 'flag', group: 'view', flag: 'shieldflash', when: 'now' },   // Fighter shield flash on a hit (card space-game-night-round4-12dec, src/campjuiceshield.js)
     { id: 'healthbars', kind: 'flag', group: 'view', flag: 'healthbars', when: 'now' },
     { id: 'hitflash', kind: 'flag', group: 'view', flag: 'hitflash', when: 'now' },
+    { id: 'hurtedge', kind: 'flag', group: 'view', flag: 'hurtedge', when: 'now' },   // Red edge glow on a hull hit (card space-game-night-round4-12dec, src/campjuiceedge.js)
     { id: 'hitring', kind: 'flag', group: 'view', flag: 'hitring', when: 'now' },
     { id: 'circles', kind: 'flag', group: 'view', flag: 'circles', when: 'now' },
     { id: 'boltsteer', group: 'cockpit', root: 'CAMP', path: 'cockpit.boltSteer', min: 0, max: 400, step: 10, unit: '', when: 'now' },   // card space-game-aim-assist-stronger: degrees a second his bolts turn toward the selected target (0: off)
