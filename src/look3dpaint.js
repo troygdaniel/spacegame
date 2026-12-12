@@ -137,6 +137,17 @@ function look3dState(scene, u) { // a ship's state, made the first time it is se
   const S = look3dL3(scene), b = S.born && S.born[u.id];
   return S.st[u.id] || (S.st[u.id] = { born: b === undefined ? null : b, at: -1, rot: null });
 }
+// the stick's thrust as the exhaust shows it (card space-game-night-critic2-12dec): his own key is all or nothing (1 or 0, as before). While a FLEET ORDER flies Hale for him (Q 1, 3, 4, C, X: src/campfleetq.js writes his stick)
+// the thrust it writes is a SHARE, and a share of a hundredth lit the whole flame: on the last of the way home the share crossed zero dozens of times and the exhaust stood half lit and trembling for two seconds with
+// the engine all but off; and in his place, the engine still, his exhaust was shorter than his wingmen's at the same speed. Now on the way the exhaust shows the share itself, and in his place it is worked out from
+// his speed as the wingmen's is (null). The picture only: nothing of the stick or the flight is written. L3DAUTO.on false: as before.
+const L3DAUTO = { on: true };
+function look3dPush(C, fly) { // PURE: fly the flown fighter's stick (null: not the ship he flies); 0 to 1, or null for "from the speed"
+  if (!fly) return null;
+  const S = C && C.fq;
+  if (L3DAUTO.on && S && S.home && S.wrote !== '' && S.wrote !== undefined) return S.fly && S.fly.hold ? null : Math.max(0, Math.min(1, +fly.thrust || 0));
+  return fly.thrust > 0 ? 1 : 0;
+}
 function look3dSync(scene, u, sp, F) {
   const own = look3dOn() && look3dOwn(u) && !!scene.camp;
   if (own) look3dState(scene, u).seen = scene._l3.n; // (seen in this pass: look3dSweep gives back what was not)
@@ -153,7 +164,7 @@ function look3dSync(scene, u, sp, F) {
   const now = scene.time && scene.time.now !== undefined ? scene.time.now : (typeof performance !== 'undefined' ? performance.now() : 0);
   if (st.at !== now) { // one step a frame, however many times the scene asks
     const dt = st.at < 0 ? 16.7 : now - st.at, fly = C.cockpit && C.cockpit.id === u.id ? C.cockpit.input : null, speed = Math.hypot(u.vx || 0, u.vy || 0);
-    look3dStep(st, { rot: u.rot, turnMax: u.turn, speed, vmax: u.vmax, push: fly ? (fly.thrust > 0 ? 1 : 0) : null, steer: fly ? fly.turn : null, boost: fly ? !!fly.boost : speed > (u.vmax || 1) * 1.02 }, dt);
+    look3dStep(st, { rot: u.rot, turnMax: u.turn, speed, vmax: u.vmax, push: look3dPush(C, fly), steer: fly ? fly.turn : null, boost: fly ? !!fly.boost : speed > (u.vmax || 1) * 1.02 }, dt);
     st.at = now;
   }
   let alt = 1; const bp = scene.bayPlay, o = { t: bp ? bp.t * 1000 : C.t, head: u.rot }; // (the launch and the docking from the stern, src/rearbaydraw.js: its own clock for the lights and flames, and the height of each fighter as it climbs out or comes down)
