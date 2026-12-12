@@ -27,13 +27,14 @@ const RRLOOK = {
   glass: { dx: 12, y: 186, h: 304, b: 9, pad: 14 }, // the wall screen: its gap to the bay's frames, its top and height ON THE WALL (before the lift), its bezel, its inner margin
   head: { y: 22, rule: 31 },                        // the heading's line and its short rule, from the glass's top
   place: { y: 44 },                                 // the line that says where you are (the card's bar), from the glass's top
-  tiles: { y: 60, h: 54, gap: 8 },                  // the level's missions
-  card: { y: 126 },                                 // the page card starts here, under a rule
+  tiles: { y: 60, h: 56, gap: 8 },                  // the level's missions
+  card: { y: 128 },                                 // the page card starts here, under a rule
   plate: { up: 38, h: 20 },                         // a name plate: how far over the head, how tall
   band: { w: 920, h: 112, foot: 96 },               // the talk band when the opening's own (otGeo) is not there
   say: { delay: 650, fade: 380 },                   // ms before the line comes, and its fade (the old room's own numbers)
   hint: { y: 700 },                                 // the walk's key, under the band
   door: { ms: 900, d: 0.7, z: 1.5 },                // the walk through the door: its ms, how far the opening's push goes (0 to 1), and with no room behind the door (?openroom=0) how near the camera comes
+  ground: '#010408', edge: 18,                      // the dark ground under and round the picture, and how far the picture's top and bottom fade into it
   dim: 0.8                                          // how dark the room is behind an open page (Missions, Refit, Rank)
 };
 function readyRoomOn() { // the address (?readyroom=0 or =1), then the table's switch
@@ -42,7 +43,7 @@ function readyRoomOn() { // the address (?readyroom=0 or =1), then the table's s
 }
 function rrlCan() { // the opening's pictures are drawn on a real canvas: a page with none (a test's), or without the opening's files, has the old room
   if (typeof document === 'undefined' || typeof OPENSTAGE !== 'object' || typeof OPENART !== 'object' || typeof CREWBODY !== 'object' || typeof CREWLOOK !== 'object' || typeof OPENSTAGE.drawRoom !== 'function') return false;
-  try { const c = document.createElement('canvas'), x = c && c.getContext && c.getContext('2d'); return !!(x && typeof x.createRadialGradient === 'function' && typeof x.drawImage === 'function' && typeof x.setTransform === 'function' && typeof x.fillText === 'function'); } catch (e) { return false; }
+  try { const c = document.createElement('canvas'), x = c && c.getContext && c.getContext('2d'); c.width = 7; const m = x && typeof x.measureText === 'function' ? x.measureText('a') : null; return !!(x && c.width === 7 && m && typeof m.width === 'number' && typeof x.createRadialGradient === 'function' && typeof x.drawImage === 'function' && typeof x.setTransform === 'function'); /* (a stand-in page answers any name with a function: a real canvas keeps a number and measures a letter) */ } catch (e) { return false; }
 }
 const rrlEase = p => { p = Math.max(0, Math.min(1, +p || 0)); return p * p * (3 - 2 * p); };
 const rrlWallX = wx => wx - OPENART.FW * OPENART.INT.camO; // a thing of the far wall, on the frame, with the camera in front of the briefing door
@@ -83,9 +84,9 @@ function rrlBoardPaint(c, L, t) { // the wall screen, in the frame of the briefi
   L.tiles.forEach(q => {
     const live = q.state === 'done' || q.state === 'passed' || q.state === 'next', next = q.state === 'next';
     c.fillStyle = live ? (q.state === 'done' ? '#0b2236' : '#081a2b') : '#07131f'; c.fillRect(q.x, q.y, q.w, q.h); c.strokeStyle = live ? 'rgba(77,122,150,0.7)' : 'rgba(28,59,82,0.7)'; c.lineWidth = 1; c.strokeRect(q.x, q.y, q.w, q.h);
-    rrlText(c, q.id, q.x + 7, q.y + 11, '700 10px ' + mono, next ? '#ffd37a' : live ? '#7fe9ff' : '#4d6a86');
-    rrlText(c, q.title, q.x + 7, q.y + 26, '10.5px ' + mono, live ? '#e8f6ff' : '#6f8aa0', q.w - 12);
-    const sub = q.state === 'done' ? word('scr.room.flown') + '  ' + q.score : next ? word('scr.room.next') : ''; if (sub) rrlText(c, sub, q.x + 7, q.y + q.h - 11, '9.5px ' + mono, '#ffd37a', q.w - 12);
+    rrlText(c, q.id, q.x + 7, q.y + 12, '700 11px ' + mono, next ? '#ffd37a' : live ? '#7fe9ff' : '#4d6a86');
+    rrlText(c, q.title, q.x + 7, q.y + 28, '11px ' + mono, live ? '#e8f6ff' : '#6f8aa0', q.w - 12);
+    const sub = q.state === 'done' ? word('scr.room.flown') + '  ' + q.score : next ? word('scr.room.next') : ''; if (sub) rrlText(c, sub, q.x + 7, q.y + q.h - 11, '10px ' + mono, '#ffd37a', q.w - 12);
   });
   const sh = c.createLinearGradient(g.x, g.y, g.x + g.w * 0.7, g.y + g.h); sh.addColorStop(0, 'rgba(160,255,250,0.05)'); sh.addColorStop(0.5, 'rgba(160,255,250,0)'); c.fillStyle = sh; c.fillRect(g.x, g.y, g.w, g.h); // a sheen on the glass
 }
@@ -104,7 +105,11 @@ function rrlPaint(sc, R, time) { // the opening's painter with this room's camer
   if (deep) { X.tex.refresh(); return; }
   const c = X.ctx, cam = st.cam; S.tf(c, Z, cam.cx - Z * cam.cx, cam.cy - Z * cam.cy - (cam.oy || 0)); // (as the wall is drawn: what hangs on it goes with it as the camera goes in)
   rrlBoardPaint(c, X.L, st.t / 1000); rrlPlatesPaint(c, X.L, R, 1 - X.go);
-  S.tf(c, 1, 0, 0); X.tex.refresh();
+  S.tf(c, 1, 0, 0); rrlEdges(c); X.tex.refresh();
+}
+function rrlEdges(c) { // a window taller than 16:9 shows a little over and under the frame (src/fillwindow.js): the picture's top and bottom go to the dark ground laid under it, with no hard edge
+  const S = OPENSTAGE, K = RRLOOK, x = -S.OX, w = 1280 + 2 * S.OX;
+  [[0, K.edge, 1], [720, 720 - K.edge, -1]].forEach(([y0, y1]) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, K.ground); g.addColorStop(1, 'rgba(1,4,8,0)'); c.fillStyle = g; c.fillRect(x, Math.min(y0, y1), w, K.edge); });
 }
 // ---- the scene ----
 function rrlEnter(sc) {
@@ -119,6 +124,7 @@ function rrlEnter(sc) {
     L.crew.forEach(p => { const P = typeof avbPerson === 'function' ? avbPerson(p.who) : null, sq = typeof CAMP === 'object' && CAMP.wing && CAMP.wing.squadColor ? CAMP.wing.squadColor[p.squad] : null; R.col[p.who] = P && P.color ? P.color : sq != null ? '#' + (sq >>> 0).toString(16).padStart(6, '0') : '#9fe9ff'; R.who[p.who] = { x: p.x, y: L.feet, top: p.head - K.lift }; });
     R.rrl.crew = rrlCrewLayer(L, S);
     const put = (o, d) => { made.push(o); return o.setDepth(D + d); };
+    put(sc.add.rectangle(640, 360, 1280 + 2 * S.OX + 2000, 720 + 2000, parseInt(K.ground.slice(1), 16), 1), -0.001);
     put(sc.add.image(-S.OX, 0, K.key).setOrigin(0).setDisplaySize(1280 + 2 * S.OX, 720), 0);
     R.rrl.dim = put(sc.add.rectangle(640, 360, 1280 + 2 * S.OX + 2000, 720 + 2000, 0x02060a, K.dim), 0.32).setVisible(false);
     // the line: the opening's talk band at the foot (the portrait, the name in their colour, their role, the words), hidden until they look up
