@@ -59,6 +59,7 @@ const CAMP = {
     waypoint: true,                        // a click on empty space (the flight view or the Tab map) drops a waypoint flag that is the target held: Q 2, Enter or the map's Fly flies the cruiser there (src/campwaypoint.js, card space-game-click-waypoint; Troy, 3 Dec 2026): off, a click on nothing does nothing
     distress: true,                        // the distress call of mission 1.1 (beat 2, src/campbeats.js): off, the pirates never fall on the miner and the miner gives no thanks
     tboats: true,                          // the enemy torpedo boats (src/camptorpedo.js): off, none is ever made
+    mapstation: true,                      // THE TAB MAP SHOWS THE STATION'S PICTURE beside its planet, the one the flight view shows, where the plain dock mark was (night card space-game-night-looks-12dec, src/campmapstation.js); drawing only; ?mapstation=0 puts the mark back
     rival: true,                           // the rival ship, the pirate leader (src/camprival.js): off, it never comes (and its bonus cannot be met)
     repair: true,                          // a hurt fighter flies home to be mended (src/camprepair.js): off, it fights on
     convoyorders: true,                    // Tuck in, Run for it, Hold here, Carry on (src/campconvoy.js): off, the escorted ships fly their own way and the Convoy part is not in the list
