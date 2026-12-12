@@ -82,7 +82,19 @@ function openingBrief(w, h) { // the centre screen comes up over the picture as 
   openingQuiet();
   O.phase = 'brief'; O.fadeT = 0; O.bloom0 = OPENSTAGE.st ? OPENSTAGE.st.bloom : 0;
   if (typeof bscrMount !== 'function') { O.over = true; return; }
+  openingBoard(w, h);
+  if (openingScreen(true)) O.fadeT = OPENING.fade; // (the camera is ON the centre screen: the board is that screen, there is nothing to fade)
+}
+function openingBoard(w, h) { // the mission board, made once (hidden until it is placed)
+  const O = w.op, s = h.scene; if (O.bs || typeof bscrMount !== 'function') return O.bs;
   O.bs = bscrMount(s, { depth: 5, onDone: pick => { if (pick && w.ctx) { w.ctx.level = pick.level; w.ctx.mission = pick.mission; w.ctx.replay = pick.replay === true; } O.over = true; }, onBack: () => { s.leaving = true; go(s, 'Title'); } });
+  return O.bs;
+}
+// THE ROOM BEYOND THE BRIEFING DOOR (src/openroom.js, card space-game-title-briefing-one-shot): where the centre screen's glass is on the frame now and how much of the real board shows on it; null without the room, or before the camera has started in.
+// end: only when the camera has come all the way (the glass is the frame)
+function openingScreen(end) {
+  const S = OPENSTAGE, st = S.st; if (!st || typeof S.screenRect !== 'function' || !(st.cam.d > 0) || (end && st.cam.d < 0.9999)) return null;
+  const rect = S.screenRect(); return rect ? { rect, a: typeof openRoomAlpha === 'function' ? openRoomAlpha(rect.w) : 1 } : null;
 }
 walkRegister({
   id: 'opening',
@@ -109,7 +121,9 @@ walkRegister({
   },
   update(w, h, dt) {
     const O = w.op, S = OPENSTAGE, st = S.st, T = openingTalk(); if (!O || !st) return;
-    if (O.phase === 'brief') { O.fadeT += dt; const k = Math.min(1, O.fadeT / OPENING.fade); st.dark = k; st.bloom = O.bloom0 * (1 - k); if (O.bs) { bscrPlaceAt(O.bs, { x: 0, y: 0, w: W, h: H }, k); bscrUpdate(O.bs, w.t, dt); } }
+    if (O.phase === 'brief') { O.fadeT += dt; const k = Math.min(1, O.fadeT / OPENING.fade), R = openingScreen(true);
+      if (R) { st.dark = 0; st.bloom = 0; if (O.bs) { bscrPlaceAt(O.bs, R.rect, 1); bscrUpdate(O.bs, w.t, dt); } } // the board is the room's centre screen: no dark ground, no fade
+      else { st.dark = k; st.bloom = O.bloom0 * (1 - k); if (O.bs) { bscrPlaceAt(O.bs, { x: 0, y: 0, w: W, h: H }, k); bscrUpdate(O.bs, w.t, dt); } } }
     openingPaint(O.m, dt);
     if (h.layer && h.layer.list) h.layer.list.forEach(o => { if (o && o.scrollFactorX === 0 && typeof o.setScrollFactor === 'function') o.setScrollFactor(1); }); // (the talk's box is in the walk's layer: what is in a layer is not seen by the window fill, src/fillwindow.js fillSeen, so a thing fixed to the screen there would sit half a screen off)
     if (O.phase === 'zoom') { if (st.phase === 'in') { if (O.skip) openingBrief(w, h); else { O.phase = 'beats'; openingBeat(w, h); } } return; }
@@ -121,7 +135,10 @@ walkRegister({
       if (over) openingBeat(w, h);
       return;
     }
-    if (O.phase === 'out') { if (O.skip || S.settled()) openingBrief(w, h); }
+    if (O.phase === 'out') {
+      if (O.skip || S.settled()) { openingBrief(w, h); return; }
+      const R = openingScreen(false); if (R && R.a > 0 && openingBoard(w, h)) { bscrPlaceAt(O.bs, R.rect, R.a); bscrUpdate(O.bs, w.t, dt); } // going in: the real board comes up ON the glass as it grows, at the glass's own place and size
+    }
   },
   skip() { return 'stay'; },
   done(w) { return !!(w.op && w.op.over); },

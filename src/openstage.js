@@ -16,7 +16,8 @@ const OPENSTAGE = {
     seen: { x: 'camR', dx: 60, z: 1.08, cx: 900, cy: 400, oy: 46, ms: 1700 },
     comm: { x: 'camR', dx: 150, z: 1.32, cx: 678, cy: 300, oy: 20, ms: 1900 },
     order: { x: 'camR', z: 1, cx: 640, cy: 360, oy: 46, ms: 1900 },
-    out: { x: 'camO', z: 1, cx: 640, cy: 400, ms: 3400, then: { z: 7.5, ms: 2300 } }
+    out: { x: 'camO', z: 1, cx: 640, cy: 400, ms: 3400, then: { z: 7.5, ms: 2300 },                 // (without the room: to the door, then into its light)
+           room: { ms: 7000, span: { x: [0, 0.5], cx: [0, 0.5], cy: [0, 0.5], oy: [0, 0.5], z: [0, 0.5], d: [0.2, 1] } } } // THE ROOM BEYOND THE DOOR (src/openroom.js): ONE move: the camera comes in front of the door while it is already going in (d: the push through the door to the centre screen); span: the part of the move each number changes in
   }
 };
 OPENSTAGE.ease = p => { p = Math.max(0, Math.min(1, p)); return p * p * p * (p * (p * 6 - 15) + 10); };
@@ -47,30 +48,32 @@ OPENSTAGE.build = n => { const S = OPENSTAGE; if (!S.todo) S.todo = S.plan(); fo
 OPENSTAGE.outReady = () => !!(OPENSTAGE.L.ship && OPENSTAGE.L.planet && OPENSTAGE.L.sky);
 
 // ---------- the state ----------
-OPENSTAGE.reset = () => { const I = OPENART.INT; OPENSTAGE.st = { phase: 'title', t: 0, sel: 0, lit: [0, 0, 0, 0], ui: 1, zt: 0, zdur: OPENSTAGE.ZOOM.dur, cam: { x: I.camA, z: 1, cx: 640, cy: 360, oy: 0 }, mv: null, beat: 'airlock', comm: 0, commOn: false, bloom: 0, dark: 0, roomAt: -1 }; return OPENSTAGE.st; };
+OPENSTAGE.reset = () => { const I = OPENART.INT; OPENSTAGE.lay = undefined; OPENSTAGE.st = { phase: 'title', t: 0, sel: 0, lit: [0, 0, 0, 0], ui: 1, zt: 0, zdur: OPENSTAGE.ZOOM.dur, cam: { x: I.camA, z: 1, cx: 640, cy: 360, oy: 0, d: 0 }, mv: null, beat: 'airlock', comm: 0, commOn: false, bloom: 0, dark: 0, roomAt: -1 }; return OPENSTAGE.st; };
 OPENSTAGE.startZoom = fast => { const s = OPENSTAGE.st || OPENSTAGE.reset(); if (s.phase !== 'title') return; s.phase = 'zoom'; s.zt = 0; s.zdur = fast ? OPENSTAGE.ZOOM.fast : OPENSTAGE.ZOOM.dur; };
-OPENSTAGE.target = (id) => { const B = OPENSTAGE.BEATS[id], I = OPENART.INT; return B ? { x: I[B.x] + (B.dx || 0), z: B.z, cx: B.cx, cy: B.cy, oy: B.oy || 0, ms: B.ms, then: B.then || null } : null; };
+OPENSTAGE.roomOn = () => typeof openRoomOn === 'function' && typeof openRoomDraw === 'function' && openRoomOn(); // the room beyond the briefing door (src/openroom.js)
+OPENSTAGE.target = (id) => { const B = OPENSTAGE.BEATS[id], I = OPENART.INT; if (!B) return null; const T = { x: I[B.x] + (B.dx || 0), z: B.z, cx: B.cx, cy: B.cy, oy: B.oy || 0, ms: B.ms, then: B.then || null }; return B.room && OPENSTAGE.roomOn() ? Object.assign(T, { ms: B.room.ms, span: B.room.span, d: 1, then: null }) : T; };
 OPENSTAGE.setBeat = (id, fast) => {
   const s = OPENSTAGE.st, T = OPENSTAGE.target(id); if (!s || !T) return false;
-  s.beat = id; s.mv = { from: Object.assign({}, s.cam), to: T, t: 0, ms: fast ? Math.min(T.ms, 900) : T.ms, then: T.then ? Object.assign({ x: T.x, cx: T.cx, cy: T.cy, oy: 0 }, T.then, fast ? { ms: 900 } : {}) : null, last: !T.then };
+  s.beat = id; s.mv = { from: Object.assign({}, s.cam), to: T, t: 0, ms: fast ? Math.min(T.ms, 900) : T.ms, then: T.then ? Object.assign({ x: T.x, cx: T.cx, cy: T.cy, oy: 0 }, T.then, fast ? { ms: 900 } : {}) : null, last: !T.then, span: T.span || null };
   if (id === 'comm') s.commOn = true;
   return true;
 };
 OPENSTAGE.cut = () => { // Esc: the shot is over at once: the camera is where it ends (the briefing door, in its light), with nothing left to move; the pictures not painted yet are painted now
   const S = OPENSTAGE, s = S.st || S.reset(), T = S.target('out'); let n = 0; while (!S.build(4) && n++ < 200) { /* (all of them) */ }
-  s.phase = 'in'; s.ui = 0; s.beat = 'out'; s.mv = null; s.commOn = true; s.comm = 1; s.bloom = 1;
-  if (T) { const E = Object.assign({ x: T.x, z: T.z, cx: T.cx, cy: T.cy, oy: T.oy }, T.then || {}); ['x', 'z', 'cx', 'cy', 'oy'].forEach(k => { if (E[k] != null && isFinite(E[k])) s.cam[k] = E[k]; }); }
+  s.phase = 'in'; s.ui = 0; s.beat = 'out'; s.mv = null; s.commOn = true; s.comm = 1; s.bloom = T && T.d != null ? 0 : 1; // (with the room the shot ends ON the centre screen: there is no light to be in)
+  if (T) { const E = Object.assign({ x: T.x, z: T.z, cx: T.cx, cy: T.cy, oy: T.oy, d: T.d }, T.then || {}); ['x', 'z', 'cx', 'cy', 'oy', 'd'].forEach(k => { if (E[k] != null && isFinite(E[k])) s.cam[k] = E[k]; }); }
   return s;
 };
 OPENSTAGE.settled = () => { const s = OPENSTAGE.st; return !!s && s.phase === 'in' && !s.mv; };
-OPENSTAGE.hurry = () => { const s = OPENSTAGE.st; if (!s) return; if (s.phase === 'zoom') s.zdur = Math.min(s.zdur, s.zt + 900); else if (s.mv) s.mv.ms = Math.min(s.mv.ms, s.mv.t + 500); };
+OPENSTAGE.hurry = () => { const s = OPENSTAGE.st; if (!s) return; if (s.phase === 'zoom') s.zdur = Math.min(s.zdur, s.zt + 900); else if (s.mv && s.mv.span) { if (!s.mv.hurried) s.mv = { from: Object.assign({}, s.cam), to: s.mv.to, t: 0, ms: Math.min(1100, Math.max(300, s.mv.ms - s.mv.t)), then: null, last: true, span: null, hurried: true }; } // (the long move into the room: it goes on from where the camera is, quicker, with no jump)
+  else if (s.mv) s.mv.ms = Math.min(s.mv.ms, s.mv.t + 500); };
 OPENSTAGE.tick = dt => {
   const S = OPENSTAGE, s = S.st; if (!s) return; dt = Math.max(0, Math.min(100, +dt || 0)); s.t += dt;
   for (let i = 0; i < 4; i++) s.lit[i] += ((s.phase === 'title' && i === s.sel ? 1 : 0) - s.lit[i]) * Math.min(1, dt / 110);
   s.ui += ((s.phase === 'title' ? 1 : 0) - s.ui) * Math.min(1, dt / 260);
   if (s.phase === 'zoom') { s.zt += dt; if (s.zt >= s.zdur && S.L.ready) { s.phase = 'in'; s.mv = null; } }
-  if (s.phase === 'in' && s.mv) { const m = s.mv; m.t += dt; const e = S.ease(m.t / m.ms), a = m.from, b = m.to; ['x', 'z', 'cx', 'cy', 'oy'].forEach(k => { if (b[k] != null) s.cam[k] = a[k] + (b[k] - a[k]) * e; });
-    if (!m.last) s.bloom = 0; else if (s.beat === 'out') s.bloom = Math.max(0, Math.min(1, (m.t / m.ms - 0.25) / 0.7));
+  if (s.phase === 'in' && s.mv) { const m = s.mv; m.t += dt; const p = m.t / m.ms, e = S.ease(p), a = m.from, b = m.to; ['x', 'z', 'cx', 'cy', 'oy', 'd'].forEach(k => { if (b[k] != null) { const sp = m.span && m.span[k], f = +a[k] || 0; s.cam[k] = f + (b[k] - f) * (sp ? S.ease((p - sp[0]) / (sp[1] - sp[0])) : e); } });
+    if (!m.last) s.bloom = 0; else if (s.beat === 'out') s.bloom = b.d != null ? 0 : Math.max(0, Math.min(1, (m.t / m.ms - 0.25) / 0.7));
     if (m.t >= m.ms) { if (m.then) { s.mv = { from: Object.assign({}, s.cam), to: m.then, t: 0, ms: m.then.ms, then: null, last: true }; } else s.mv = null; } }
   s.comm += ((s.commOn ? 1 : 0) - s.comm) * Math.min(1, dt / 420);
 };
@@ -86,14 +89,22 @@ OPENSTAGE.doorRect = i => { const D = OPENSTAGE.DOOR, n = OPENSTAGE.DOORS.length
 OPENSTAGE.pickAt = (x, y) => { for (let i = 0; i < OPENSTAGE.DOORS.length; i++) { const r = OPENSTAGE.doorRect(i); if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return i; } return -1; };
 
 // ---------- drawing ----------
+// the room beyond the briefing door (src/openroom.js): what it is seen with at camera x, the board's tiles for its screen, and where that screen's glass is on the frame now (null without the room)
+OPENSTAGE.roomView = x => { const A = OPENART, I = A.INT, s = OPENSTAGE.st, mid = I.door.x + I.door.w / 2; return openRoomView(s.cam, mid - A.FW * (x == null ? s.cam.x : x), mid - A.FW * I.camO); };
+OPENSTAGE.roomLay = () => { const S = OPENSTAGE; if (S.lay === undefined) { try { S.lay = typeof bscrLayout === 'function' ? bscrLayout(typeof campProgressLoad === 'function' ? campProgressLoad() : {}) : null; } catch (e) { S.lay = null; } } return S.lay; };
+OPENSTAGE.screenRect = () => { const S = OPENSTAGE, s = S.st; return s && s.phase === 'in' && S.roomOn() ? openRoomScreenRect(S.roomView()) : null; };
+OPENSTAGE.roomEnd = (ctx, VL, VW) => { const L = OPENSTAGE.L; ctx.save(); ctx.globalAlpha = 0.05; ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = ctx.createPattern(L.grain, 'repeat'); ctx.fillRect(VL, 0, VW, 720); ctx.restore(); }; // (the grain, as the corridor has it)
 // the inside, as the camera sees it now, onto a 1280K by 720K canvas
 OPENSTAGE.drawRoom = (ctx, o) => {
-  const S = OPENSTAGE, A = OPENART, I = A.INT, K = S.K, L = S.L, s = S.st, c = s.cam, t = s.t / 1000, Z = c.z, x = c.x + (Z < 1.02 && !s.mv ? Math.sin(t * 0.2) * 8 : 0), wx = I.X0 - A.FW * x, wallW = I.X1 - I.X0;
+  const S = OPENSTAGE, A = OPENART, I = A.INT, K = S.K, L = S.L, s = S.st, c = s.cam, t = s.t / 1000, x = c.x + (c.z < 1.02 && !s.mv && !(c.d > 0) ? Math.sin(t * 0.2) * 8 : 0), wx = I.X0 - A.FW * x, wallW = I.X1 - I.X0;
   const VL = -S.OX, VW = 1280 + 2 * S.OX;
+  const RV = S.roomOn() ? S.roomView(x) : null, deep = !!RV && openRoomDeep(RV), Z = RV && c.d > 0 ? 1 / Math.max(RV.cc, OPENROOM.near) : c.z; // the room beyond the briefing door (src/openroom.js): Z is the door wall's scale as the camera nears it; deep: the camera is through the door
+  if (deep) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#02060a'; ctx.fillRect(0, 0, VW * K, 720 * K); S.tf(ctx, 1, 0, 0); openRoomDraw(ctx, RV, t, S.roomLay(), { x: VL, w: VW }); S.roomEnd(ctx, VL, VW); return; }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#02060a'; ctx.fillRect(0, 0, VW * K, 720 * K);
   S.tf(ctx, Z, c.cx - Z * c.cx, c.cy - Z * c.cy - (c.oy || 0));
   ctx.drawImage(L.far, VL - 20 - 0.15 * (x - I.camA), 0, S.farW, 720);
   ctx.drawImage(L.wall, wx, 0, wallW, 720);
+  if (RV && RV.X0 > VL - 200 && RV.X0 < VL + VW + 200) { S.tf(ctx, 1, 0, 0); openRoomDraw(ctx, RV, t, S.roomLay(), { x: VL, w: VW }); S.tf(ctx, Z, c.cx - Z * c.cx, c.cy - Z * c.cy - (c.oy || 0)); } // the briefing room, seen through its door
   const g = ctx.createLinearGradient(0, A.WALLB, 0, 720); g.addColorStop(0, '#0e2a35'); g.addColorStop(0.4, '#081a22'); g.addColorStop(1, '#02070a'); ctx.fillStyle = g; ctx.fillRect(VL, A.WALLB, VW, 720 - A.WALLB + 80);
   ctx.drawImage(L.refl, wx, A.WALLB, wallW, 720 - A.WALLB);
   ctx.lineWidth = 1.6; const x0 = Math.floor((A.FW * x - 1300) / 150) * 150; for (let X = x0; X < x0 + 4000; X += 150) { const b = X - A.FW * x, f = 640 + (b - 640) * 2.5; ctx.strokeStyle = 'rgba(0,4,8,0.6)'; ctx.beginPath(); ctx.moveTo(b, A.WALLB); ctx.lineTo(f, 720); ctx.stroke(); ctx.strokeStyle = 'rgba(120,230,225,0.05)'; ctx.beginPath(); ctx.moveTo(b + 2, A.WALLB); ctx.lineTo(f + 5, 720); ctx.stroke(); }
@@ -106,7 +117,7 @@ OPENSTAGE.drawRoom = (ctx, o) => {
   S.drawTag(ctx, x);
   ctx.drawImage(L.fore, S.F0 - A.FF * x, 0, S.F1 - S.F0, 720);
   S.tf(ctx, 1, 0, 0);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; S.motes.forEach(m => { const mxx = (((m.x + t * m.s - x * 1.3) % VW) + VW) % VW + VL, y = m.y + Math.sin(t * 0.3 + m.ph) * 9; ctx.globalAlpha = 0.16 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.7 + m.ph)); ctx.fillStyle = m.warm ? '#ffcf8a' : '#aef6ee'; ctx.beginPath(); ctx.arc(mxx, y, m.r, 0, 7); ctx.fill(); }); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; S.motes.forEach(m => { const mxx = (((m.x + t * m.s - x * 1.3) % VW) + VW) % VW + VL, y = m.y + Math.sin(t * 0.3 + m.ph) * 9; ctx.globalAlpha = (0.16 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.7 + m.ph))) * Math.max(0, 1 - (c.d || 0) / 0.38); ctx.fillStyle = m.warm ? '#ffcf8a' : '#aef6ee'; ctx.beginPath(); ctx.arc(mxx, y, m.r, 0, 7); ctx.fill(); }); ctx.restore();
   { const d = I.door, dx0 = d.x + d.w / 2 - A.FW * x; if (dx0 > VL - 300 && dx0 < VL + VW + 300) { S.tf(ctx, Z, c.cx - Z * c.cx, c.cy - Z * c.cy - (c.oy || 0)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#ffd9a0'; for (let i = 0; i < 54; i++) { const u = A.rnd(i + 700), y = 250 + ((A.rnd(i + 730) * 430 + t * (4 + A.rnd(i + 760) * 9)) % 430), sp = 60 + (y - 250) * 0.42, px = dx0 + (u - 0.5) * 2 * sp + Math.sin(t * 0.5 + i) * 7; ctx.globalAlpha = (0.22 + 0.4 * (0.5 + 0.5 * Math.sin(t * 1.1 + i * 1.7))) * (1 - Math.abs(u - 0.5) * 1.3); ctx.beginPath(); ctx.arc(px, y, 0.7 + A.rnd(i + 790) * 1.5, 0, 7); ctx.fill(); } ctx.restore(); S.tf(ctx, 1, 0, 0); } } // dust turning in the briefing door's light
   const v = ctx.createRadialGradient(640, 350, 300, 640, 360, 800); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,2,5,0.72)'); ctx.fillStyle = v; ctx.fillRect(VL, 0, VW, 720);
   if (s.bloom > 0.001) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, s.bloom * 1.15); const b = ctx.createRadialGradient(640, 400, 40, 640, 400, 900); b.addColorStop(0, '#fff6e0'); b.addColorStop(0.5, '#ffc070'); b.addColorStop(1, '#a85a20'); ctx.fillStyle = b; ctx.fillRect(VL, 0, VW, 720); ctx.restore(); }
