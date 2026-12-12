@@ -560,6 +560,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campSightSync === 'function') campSightSync(this); // the edge arrows of the hostiles that are off the screen and the pulse of a group just seen (src/campsightscene.js) // the names of the places and the escorted ships when the view is out so far that the world's labels are specks (src/campfarscene.js)
     if (typeof campReticleSync === 'function') campReticleSync(this); // the reticle boxes of a far view (src/campreticle.js; switch: reticles)
     if (typeof campTurnJetsSync === 'function') campTurnJetsSync(this); // small side jets for a turn, the main flame steady (src/campturnjets.js)
+    if (typeof campBrakeFlamesSync === 'function') campBrakeFlamesSync(this); // the brake's two bright flames on the fighter he flies (src/campbrakeflames.js; switch: brakeflames)
     if (typeof campLadderSync === 'function') campLadderSync(this); // the weapon ladder's NEXT UNLOCK bar at the bottom right and the unlock banner (src/campladderdraw.js)
     if (typeof campTBarsSync === 'function') campTBarsSync(this); // the target's shield and hull bars under his own at the bottom centre (src/camptbars.js)
     if (typeof campHealthSync === 'function') campHealthSync(this); // shield and hull bars on the HUD and the hit flash rings (src/camphealth.js)

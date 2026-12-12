@@ -24,6 +24,7 @@ const CAMP = {
   },
   flags: {                                 // THE SWITCHES (card space-game-tuning-panel; the tuning panel's ON and OFF rows, src/camptune.js): each is a whole system, and false takes it out as if it were not in the mission. Systems read them through campFlag
     turnjets: true,                        // the main flame stays straight and a turn shows as small side jets at the nose and the tail (card space-game-steady-thrusters-side-jets, src/campturnjets.js)
+    brakeflames: true,                     // BRAKE FLAMES AND REVERSE JETS on the fighter he flies (night card space-game-night-looks-12dec, src/campbrakeflames.js): two bright flames against the drift while the back arrow is held; drawing only; ?brakeflames=0 turns them off
     healthbars: true,                      // shield and hull on the HUD (the target at the bottom centre, my ship at the bottom left) and no ring round the ships (card space-game-hud-health-bars, src/camphealth.js); off: the rings as before
     hitring: false,                        // the thin ring that flashes round a hit ship (src/camphealth.js): off; the tint on the ship itself is hitflash
     circles: false,                        // every ring round a ship, pod, outpost or target (the picked ship's ring, the shield hit's ring, the torpedo and rival rings, the waypoint's foot ring): off (card space-game-hud-health-bars; Troy: "the circles are really distorting")
