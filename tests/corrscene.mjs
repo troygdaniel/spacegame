@@ -62,6 +62,28 @@ check('Enter hurries the camera in; in the talk Enter puts the words all up and 
 check('who talks to whom shows in the picture: a speaker and the one spoken to turn to face each other, and the comm screen lights when Arjun calls them in', P(`const st = corrNew(corrScene('1.1-a')), f = w => corrMember(st, w).face; corrBeat(st, 0); const a = [f('vance'), f('hale')]; corrBeat(st, 3); const b = [f('pim'), f('noor'), st.commOn]; corrBeat(st, 7); return a.concat(b, [st.commOn]);`).join() === 'left,right,right,left,false,true');
 check('one who walks in arrives where the script says at a walking pace and stops; one who walks out leaves the picture; the talk box is told where each speaker\'s head is, and nothing for one who is out of the picture', P(`const st = corrNew(corrScene('1.1-b')); st.cam.x = st.at; const before = corrWhere(st, 'pim'); corrBeat(st, 0); let n = 0; while (corrMember(st, 'pim').moving && n < 400) { corrWalks(st, 50); n++; } const p = corrMember(st, 'pim'), at = corrWhere(st, 'pim'), s2 = corrNew(corrScene('1.1-e')); s2.cam.x = s2.at; corrBeat(s2, 5); for (let i = 0; i < 400; i++) corrWalks(s2, 50); return [before === null, p.x === 780, n * 50 > 2000 && n * 50 < 4000, at.x === 780 && at.y >= 532, corrMember(s2, 'hale').x === 1460, corrWhere(s2, 'hale') === null, corrMember(st, 'noor').back === true && corrWhere(st, 'noor').x === 600];`).every(Boolean));
 
+check('on a stand-in canvas (no browser: nothing is seen, only that no line of the picture\'s code throws) every version runs from its first frame to its last through the walk\'s own scene: it takes the keys and the hint, gives them back, remembers what it showed, and leaves the opening\'s stage as it found it', P(`
+  const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : any), apply: () => any, construct: () => any });
+  const ctx2d = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 5 }) : k === 'createImageData' || k === 'getImageData' ? () => ({ data: new Uint8ClampedArray(16) }) : any), set: (t, k, v) => { t[k] = v; return true; } });
+  const mkCanvas = () => ({ width: 1, height: 1, getContext: () => ctx2d });
+  const obj = () => { const o = new Proxy({ width: 40, scrollFactorX: 1 }, { get: (t, k) => (k in t ? t[k] : k === 'getWrappedText' ? x => [x] : () => o), set: (t, k, v) => { t[k] = v; return true; } }); return o; };
+  const keepDoc = document; document = { createElement: () => mkCanvas() };
+  const out = [];
+  try {
+    corrForget(); const stage0 = OPENSTAGE.st;
+    for (let v = 0; v < 5; v++) {
+      const hint = { vis: true, setVisible(b) { this.vis = b; } }, made = [];
+      const scene = { leaving: false, hint, textures: { exists: () => false, createCanvas: () => ({ context: ctx2d, refresh() {} }) }, add: { image: () => { const o = obj(); made.push(o); return o; }, graphics: obj, text: obj } };
+      const h = { scene, layer: { add: o => o, list: made } }, w = walkNew('won', ${WON}), sc = WALKIN.scenes.corridor;
+      sc.enter(w, h); const id = w.corr.st && w.corr.st.scene.id, took = typeof scene.onKey === 'function', hid = hint.vis === false;
+      let i = 0; for (; i < 4000 && !sc.done(w); i++) { if (v === 4 && i === 30) scene.onKey({ code: 'Escape' }); if (v === 3 && i % 7 === 0) scene.onKey({ code: 'Enter' }); sc.update(w, h, 50); }
+      sc.leave(w, h);
+      out.push([id, took, hid, sc.done(w), i < 4000, !Object.prototype.hasOwnProperty.call(scene, 'onKey'), hint.vis === true, OPENSTAGE.st === stage0, OPENSTAGE.L.crew && OPENSTAGE.L.crew.ox === undefined].join());
+    }
+    out.push(corrSeen()['1.1'].join(''));
+  } catch (e) { out.push('threw: ' + (e && e.stack || e)); } finally { document = keepDoc; corrForget(); }
+  return out;`).join('|') === ['a', 'b', 'c', 'd', 'e'].map(v => '1.1-' + v + ',true,true,true,true,true,true,true,true').join('|') + '|abcde');
+
 console.log('F. the opening is as it was');
 check('the opening\'s talk is its own five beats and its own words (the talk box only learned to take a talk as data), and the stage draws its own people where it always did', P(`const r = otNew('room'), d = otNew({ id: 'x', lines: [{ who: 'pim', key: 'x.1', text: 'One.' }] }); return [r.beat, r.lines.length, r.lines[0].key, otNew('nothing').done, d.beat, d.lines.length, d.done, OPENTALK_CFG.order.join()];`).join() === 'room,4,open.room.1,true,x,1,false,airlock,room,seen,comm,order' && /L\.crew\.ox != null \? L\.crew\.ox : I\.camR - 140/.test(src('src/openstage.js')) && /L\.crew\.uw \|\| 1560/.test(src('src/openstage.js')));
 check('the page loads the three files after the ready room\'s look, the data first', /readyroomlook\.js"><\/script>\n<script src="src\/corrscripts\.js"><\/script>\n<script src="src\/corrscene\.js"><\/script>\n<script src="src\/corrscenedraw\.js"><\/script>/.test(src('index.html')));
