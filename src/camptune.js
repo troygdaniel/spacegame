@@ -185,13 +185,18 @@ const CAMP_TUNE = {
     { id: 'fightermend', group: 'ore', root: 'CAMP', path: 'repair.ore', min: 0, max: 50, step: 1, unit: 'ore', when: 'now' },                  // a landed fighter's mend (none: twice the time)
     // the switches (each turns a whole system off, as if it were not in the mission; autofire turns one on)
     { id: 'radiofx', kind: 'flag', group: 'systems', flag: 'radiofx', when: 'now' },   // the radio sound on the characters' voices (card space-game-chatter-radio-fx)
+    { id: 'hitmark', kind: 'flag', group: 'systems', flag: 'hitmark', when: 'now' },   // Hit tick and hit mark for my shots (card space-game-night-feel-12dec, src/campjuicehit.js)
     { id: 'ctlbanner', kind: 'flag', group: 'systems', flag: 'ctlbanner', when: 'now' },   // the banner when the stick changes hands (card space-game-control-changes-clear)
     { id: 'starsfade', kind: 'flag', group: 'systems', flag: 'starsfade', when: 'now' },   // the stars thin out as the view zooms out (card space-game-stars-fade-zoomed-out)
+    { id: 'enginehum', kind: 'flag', group: 'systems', flag: 'enginehum', when: 'now' },   // Engine hum and brake hiss (card space-game-night-feel-12dec, src/campjuiceengine.js)
     { id: 'puffscale', group: 'systems', root: 'CAMPFX', path: 'puff.scale', min: 0, max: 3, step: 0.1, unit: 'x', when: 'now' },   // the thrust puffs' size (card space-game-thrust-puffs-in-scale): a multiplier of the in-scale size, 1 as set, 0 = no puffs
     { id: 'waypoint', kind: 'flag', group: 'systems', flag: 'waypoint', when: 'now' },   // a click on empty space drops a waypoint (card space-game-click-waypoint)
+    { id: 'foetell', kind: 'flag', group: 'systems', flag: 'foetell', when: 'now' },   // Glint before a hostile fires at me (card space-game-night-feel-12dec, src/campjuicetell.js)
     { id: 'radiostrength', group: 'systems', root: 'CAMP', path: 'radio.strength', min: 0, max: 1, step: 0.05, unit: 'x', when: 'now' },
     { id: 'distress', kind: 'flag', group: 'systems', flag: 'distress', when: 'next' },
+    { id: 'nearmiss', kind: 'flag', group: 'systems', flag: 'nearmiss', when: 'now' },   // Near miss whoosh and streak (card space-game-night-feel-12dec, src/campjuicemiss.js)
     { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
+    { id: 'killconfirm', kind: 'flag', group: 'systems', flag: 'killconfirm', when: 'now' },   // Kill confirm: notes, kick and streak pips (card space-game-night-feel-12dec, src/campjuicekill.js)
     { id: 'reticles', kind: 'flag', group: 'view', flag: 'reticles', when: 'now' },
     { id: 'turnjets', kind: 'flag', group: 'view', flag: 'turnjets', when: 'now' },
     { id: 'turnjetsize', group: 'view', root: 'CAMP', path: 'turnjets.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
