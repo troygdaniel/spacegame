@@ -78,6 +78,7 @@ const CAMP = {
     mapstation: true,                      // THE TAB MAP SHOWS THE STATION'S PICTURE beside its planet, the one the flight view shows, where the plain dock mark was (night card space-game-night-looks-12dec, src/campmapstation.js); drawing only; ?mapstation=0 puts the mark back
     rival: true,                           // the rival ship, the pirate leader (src/camprival.js): off, it never comes (and its bonus cannot be met)
     repair: true,                          // a hurt fighter flies home to be mended (src/camprepair.js): off, it fights on
+    orderping: true,                 // THE FLEET ANSWERS AN ORDER (card space-game-night-critic2-12dec, src/campjuiceping.js): as a fleet order is taken (Q 1 to 4 on a lab or lane page) a thin mint ring opens on each ship that obeys it, the nearest first. Picture only, no sound; off: as before; ?orderping=0
     convoyorders: true,                    // Tuck in, Run for it, Hold here, Carry on (src/campconvoy.js): off, the escorted ships fly their own way and the Convoy part is not in the list
     autofire: false,                       // true: the turrets fire by themselves at what is in reach (Space is not needed); false: they fire only while Space is held
     laser: true,                           // the turrets' charge (CAMP.tank): off, a shot costs nothing and the tank is always full
