@@ -15,12 +15,13 @@ function campFlightMembers(C, u) {
 }
 function campFlightRank(C, u) { const m = campFlightMembers(C, u), i = m.indexOf(u); return i < 0 ? m.length : i; }
 function campFlightSlot(C, u, P) {
-  if (typeof campFleetQSlotFor === 'function') { const q = campFleetQSlotFor(C, u, P); if (q) return q; } // the fleet orders' own formations (src/campfleetq.js; lab only)
+  if (typeof campFleetQSlotFor === 'function') { const q = campFleetQSlotFor(C, u, P); if (q) return typeof m1roomSlot === 'function' ? m1roomSlot(C, u, P, q, C.fq && C.fq.mode === 'defend' ? 'out' : 'side') : q; } // the fleet orders' own formations (src/campfleetq.js; lab only); Pim's is further out once Hale has asked him for room (src/m1room.js)
   const K = CAMP.flight, rank = campFlightRank(C, u), h = Number.isFinite(P.rot) ? P.rot : K.rest, ci = Math.cos(h), si = Math.sin(h);
   const A = K.anchors[Math.max(0, CAMP.wing.squads.indexOf(u.squad))] || K.anchors[K.anchors.length - 1], D = (P.r || 0) + K.beside;
   const row = Math.ceil(rank / 2), side = rank === 0 ? 0 : (rank % 2 ? 1 : -1) * row * K.gap * K.vee.side, back = rank === 0 ? 0 : -row * K.gap * K.vee.back;
   const fw = A.back * D + back, rt = A.side * D + side; // forward and right of the thing, in its own frame (y grows downward, so "right" of an eastward nose is +y)
-  return { x: P.x + ci * fw - si * rt, y: P.y + si * fw + ci * rt, vx: P.vx || 0, vy: P.vy || 0, face: h, fly: true, rank, lead: rank === 0 };
+  const s = { x: P.x + ci * fw - si * rt, y: P.y + si * fw + ci * rt, vx: P.vx || 0, vy: P.vy || 0, face: h, fly: true, rank, lead: rank === 0 };
+  return typeof m1roomSlot === 'function' ? m1roomSlot(C, u, P, s, 'out') : s; // (src/m1room.js: nothing but for Pim in the story's mission 1.1, after Hale's line)
 }
 
 // ---------- strafing runs (card space-game-fighter-flight; Troy, 22 Nov 2026: "against big ships: approach, fire, peel away, swing wide and come in again; visible attack lanes, not a ring around the target"; CAMP.strafe) ----------
