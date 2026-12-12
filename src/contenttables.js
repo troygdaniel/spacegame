@@ -636,6 +636,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.killconfirm': 'Kill confirm: notes, kick and streak pips',
   'camp.ui.tune.row.piratecount': 'Pirate count (times)',
   'camp.ui.tune.row.piratetough': 'Pirate toughness (0 as alien)',
+  'camp.ui.tune.row.shieldflash': 'Fighter shield flash on a hit',
   'camp.ui.tune.row.cockpitturnease': 'Turn ease-out (ms, 0 is off)',
   'camp.ui.tune.row.turretarc': 'Gun arc (315 = 45 blind, 0 off)',
   'camp.ui.tune.row.quickbeat': 'Quick start at beat (0 to 4)',

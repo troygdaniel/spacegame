@@ -1,0 +1,37 @@
+// smoke: the flash of a fighter's shield on a hit (src/campjuiceshield.js, night card space-game-night-round4-12dec): an arc on the side hit when the shield took it whole, a breaking ring when the hit took the last of it, the cruiser's shield sound for his own, pink for a rival, none for a plain hull hit, the cruiser or an unshielded ship, none with the switch off, ?shieldflash=0 or ?juice=0; nothing of the sim written (plain Node, no Chrome)
+// Run: node tests/campjuiceshield.mjs   (exit code 1 on a failed check)
+import { readFileSync } from 'node:fs';
+import { nodeGame, ROOT } from './nodegame.mjs';
+let failed = 0, n = 0;
+const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
+const g = nodeGame(); g.run('campLabEnsure();');
+const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
+
+console.log('A. the switch and the rule');
+check('1 the switch is ON in the table, on the N panel (View) with its words', J('CAMP.flags.shieldflash') === true && J(`CAMP_TUNE.rows.some(r => r.id === 'shieldflash' && r.kind === 'flag' && r.flag === 'shieldflash' && r.group === 'view')`) && J(`uiText('camp.ui.tune.row.shieldflash')`) === 'Fighter shield flash on a hit');
+check('2 the arc fades and is over at its time; the faint ring is shorter', J(`(() => { const K = CAMPJSHLD, a = campJuiceShieldAt(0), b = campJuiceShieldAt(K.ring.ms + 1), c = campJuiceShieldAt(K.ms - 1); return a.a === K.a && a.ring === K.ring.a && b.a < a.a && b.ring === 0 && c.a > 0 && c.a < b.a && campJuiceShieldAt(K.ms) === null && campJuiceShieldAt(-1) === null && campJuiceShieldAt(NaN) === null; })()`) === true);
+check('3 the breaking ring grows from the shield\'s radius and fades', J(`(() => { const B = CAMPJSHLD.brk, a = campJuiceShieldBreakAt(0), b = campJuiceShieldBreakAt(B.ms / 2), c = campJuiceShieldBreakAt(B.ms - 1); return a.k === 1 && b.k > 1 && c.k > b.k && c.k <= B.grow && a.a > b.a && b.a > c.a && campJuiceShieldBreakAt(B.ms) === null; })()`) === true);
+
+console.log('B. in a battle (the lab: the wing has its small shields)');
+g.run(`CAMP.flags.cockpit = true; window.C = campNew('lab', [], { seed: 3 }); C.god = true; campStep(C, 2); window.me = C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0); campCockpitTake(C, me.id);
+  window.mate = C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && u !== me);
+  window.lines = []; window.dots = []; window.rings = []; window.snd = [];
+  window.G0 = { clear() { lines.length = 0; dots.length = 0; rings.length = 0; return this; }, lineStyle(w, c, a) { this.ls = [w, c, a]; return this; }, lineBetween(a, b, c, d) { lines.push([a, b, c, d, this.ls[1], this.ls[2]]); return this; }, fillStyle(c, a) { this.fs = [c, a]; return this; }, fillCircle(x, y, r) { dots.push([x, y, r, this.fs[0]]); return this; }, strokeCircle(x, y, r) { rings.push([x, y, r, this.ls[1]]); return this; } };
+  window.S = { camp: C, mode: 'play', add: { graphics: () => G0 }, cameras: { main: { zoom: 1, shake() {} } }, battleSound(k, n) { snd.push(k + ':' + n); } }; campJuiceReset(S); S.juiceG = G0;
+  window.hit = o => campJuiceEvent(S, Object.assign({ type: 'hit', x: me.x, y: me.y, id: me.id, hull: false, by: 'raider-9', side: 'foe', a: Math.PI }, o || {}));
+  window.Q = () => S.juice.shield; window.foe = campSpawn(C, 'raider', me.x + 300, me.y);`);
+check('4 the wing has shields here (the rule this piece reads)', J('campFShieldOn(C, me) && campFShieldOn(C, mate) && !campFShieldOn(C, C.carrier)') === true);
+const snap = g.run('window.t0 = C.t; JSON.stringify(C)');
+check('5 a hit his shield took whole: one arc on the side it came from (his pale blue), the faint ring, the white point, and the cruiser\'s shield sound', (g.run('hit(); campJuiceFrame(S, 16);'), J('Q().list.length') === 1 && J('lines.length') === J('CAMPJSHLD.segs') && J('lines.every(l => l[4] === CAMPJSHLD.color && l[0] < me.x)') && J('rings.length') === 1 && J('dots.length') === 1 && J('dots[0][0] < me.x') && J('snd.join()') === 'shield:shieldHit'));
+check('6 a wingman\'s shield shows the arc too, with no sound; the cruiser, a hit with no way and a ship with no shield show none', (g.run(`Q().list.length = 0; snd.length = 0; hit({ id: mate.id }); window.n1 = Q().list.length; hit({ id: C.carrier.id }); hit({ a: undefined }); hit({ id: foe.id, side: 'own' }); hit({ id: 'nobody' });`), J('n1') === 1 && J('Q().list.length') === 1 && J('snd.length') === 0));
+check('7 a hit that goes through to the hull: no arc; when it took the LAST of the shield a ring of dashes flies off, once', (g.run(`Q().list.length = 0; Q().seen = {}; me.fsh = 5; hit(); me.fsh = 0; hit({ hull: true }); window.k1 = Q().list.map(m => m.brk).join(); hit({ hull: true }); hit({ hull: true }); window.k2 = Q().list.length; C.t += 100; campJuiceFrame(S, 16);`), J('k1') === 'false,true' && J('k2') === 2 && J('lines.length') === J('CAMPJSHLD.segs + CAMPJSHLD.brk.segs')));
+check('8 after the refill\'s delay the shield has come back: the next hit that empties it breaks it again; a first hit that empties a full shield breaks it', (g.run(`Q().list.length = 0; C.t += CAMP.fshield.delay * 1000; me.fsh = 0; hit({ hull: true }); window.k3 = Q().list.length; Q().seen = {}; Q().list.length = 0; hit({ hull: true }); window.k4 = Q().list.length; C.t -= 100 + CAMP.fshield.delay * 1000; delete me.fsh;`), J('k3') === 1 && J('k4') === 1));
+check('9 a rival\'s shield: pink, only while it takes the hit whole', J(`(() => { Q().list.length = 0; foe.rival = { sh: 10 }; hit({ id: foe.id, side: 'own' }); const a = Q().list.length, pink = Q().list[0].foe; hit({ id: foe.id, side: 'own', hull: true }); const b = Q().list.length; delete foe.rival; const hp = foe.hp; foe.hp = 0; campJuiceFrame(S, 16); foe.hp = hp; return [a, pink, b, Q().list.length]; })()`).join() === '1,true,1,0');
+check('10 none with the switch off (and what was up is dropped), with ?shieldflash=0 or ?juice=0; the arcs are gone after their time', (g.run('hit(); CAMP.flags.shieldflash = false; campJuiceFrame(S, 16); window.o1 = Q().list.length; hit(); CAMP.flags.shieldflash = true; location = { search: "?shieldflash=0" }; hit(); location = { search: "?juice=0" }; hit(); location = { search: "" }; window.o2 = Q().list.length; hit(); C.t += CAMPJSHLD.ms + 1; campJuiceFrame(S, 16); C.t -= CAMPJSHLD.ms + 1;'), J('o1') === 0 && J('o2') === 0 && J('Q().list.length') === 0 && J('lines.length') === 0));
+const now = g.run('C.t = t0; JSON.stringify(C)'); let at = 0; while (at < snap.length && snap[at] === now[at]) at++;
+check('11 the sim is not written by any of it (the numbers this test set are put back)', now === snap, snap.slice(Math.max(0, at - 80), at + 60) + ' || ' + now.slice(Math.max(0, at - 80), at + 60));
+const code = readFileSync(ROOT + '/src/campjuiceshield.js', 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
+check('12 the file writes nothing to a ship or the battle, and makes no sound of its own (only the scene\'s shield sound)', !/\.fsh\s*[-+]?=[^=]|\.hp\s*[-+]?=[^=]|C\.shield\s*[-+]?=[^=]|\btone\(|\bburst\(|\bsfx\(/.test(code));
+check('13 the piece is alive (it never threw) and no error was logged', J(`!CAMPJUICE.parts.find(p => p.id === 'shieldflash').dead`) === true && g.errors.length === 0, JSON.stringify(g.errors).slice(0, 300));
+console.log(failed ? `\n${failed} of ${n} FAILED` : `\nall ${n} passed`);
+process.exit(failed ? 1 : 0);

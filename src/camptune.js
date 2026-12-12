@@ -205,6 +205,7 @@ const CAMP_TUNE = {
     { id: 'heading', kind: 'flag', group: 'view', flag: 'heading', when: 'now' },
     { id: 'headmarker', group: 'view', root: 'CAMP', path: 'heading.marker', min: 0, max: 1, step: 1, when: 'now' },
     { id: 'headsize', group: 'view', root: 'CAMP', path: 'heading.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
+    { id: 'shieldflash', kind: 'flag', group: 'view', flag: 'shieldflash', when: 'now' },   // Fighter shield flash on a hit (card space-game-night-round4-12dec, src/campjuiceshield.js)
     { id: 'healthbars', kind: 'flag', group: 'view', flag: 'healthbars', when: 'now' },
     { id: 'hitflash', kind: 'flag', group: 'view', flag: 'hitflash', when: 'now' },
     { id: 'hitring', kind: 'flag', group: 'view', flag: 'hitring', when: 'now' },
