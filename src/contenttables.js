@@ -741,6 +741,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.enemyagile': 'Enemy agility (fighters, times 1)',
   'camp.ui.tune.row.enemydamage': 'Enemy damage (times the mission\'s)',
   'camp.ui.tune.row.pace': 'Battle pace (1 is Normal)',
+  'camp.ui.tune.row.shieldback': 'Ring when my shield is back',
   'camp.ui.tune.row.fightpace': 'Fight pace (1 is as fast as travel)',
   'camp.ui.tune.row.marktime': 'Pilot and target squares stay',
   'camp.ui.tune.row.targetrestart': 'Enemy pick starts over',

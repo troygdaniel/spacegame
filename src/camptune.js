@@ -236,6 +236,7 @@ const CAMP_TUNE = {
     { id: 'lockcool', group: 'cockpit', root: 'CAMP', path: 'cockpit.lockCool', min: 0, max: 5, step: 0.1, unit: 's', when: 'now' },   // card space-game-night-lockon
     { id: 'leadsize', group: 'cockpit', root: 'CAMP', path: 'cockpit.leadSize', min: 0.5, max: 3, step: 0.1, unit: 'x', when: 'now' },   // card space-game-bigger-lead-circle: the lead circle's size, drawn and lit angle together (1: the old size)
     { id: 'healthsize', group: 'view', root: 'CAMP', path: 'healthbars.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
+    { id: 'shieldback', kind: 'flag', group: 'view', flag: 'shieldback', when: 'now' },   // Ring when my shield is back (card space-game-night-critic2-12dec, src/campjuiceback.js)
     { id: 'alwaysring', kind: 'flag', group: 'view', flag: 'alwaysring', when: 'now' },
     { id: 'shieldring', group: 'view', root: 'CAMP', path: 'heading.ring', min: 0, max: 2, step: 1, when: 'now' },
     { id: 'reticleunder', group: 'view', root: 'CAMP', path: 'reticle.under', min: 0, max: 60, step: 1, unit: 'px', when: 'now' },   // card space-game-reticles-only-when-tiny: a ship has a box only while it is shorter than this on the screen
