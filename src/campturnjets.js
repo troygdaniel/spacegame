@@ -9,7 +9,7 @@
 //   campTurnJetsStrength(rate)       PURE: 0 under 0.3 rad/s, 1 at 2.4 and over, a line between
 //   campTurnJetsShapes(x, y, rot, L, rate, size)   PURE: [{ pts: [x0, y0, x1, y1, x2, y2], a }] the nose jet and the tail jet (nothing while the turn is under the least): a cone off the hull's side, `out` long and `wid` wide
 //   campTurnJetsSync(scene)          once a frame: draws them
-const CAMPJETS = { turnMin: 0.3, turnFull: 2.4, ease: 70, nose: 0.4, tail: 0.42, across: 0.11, out: 0.2, wid: 0.07, a: 0.85, color: 0xdff6ff, minPx: 5, depth: 5.2, far: 3 };
+const CAMPJETS = { turnMin: 0.3, turnFull: 2.4, ease: 70, nose: 0.4, tail: 0.42, across: 0.11, out: 0.2, wid: 0.07, a: 0.85, color: 0xdff6ff, minPx: 5, depth: 5.2, far: 3, still: ['mother', 'tower'], unknown: 2.6 };
 const campTurnJetsOn = () => typeof campFlag === 'function' ? campFlag('turnjets') : false;
 const campTurnJetsSize = () => { const T = typeof CAMP === 'object' && CAMP && CAMP.turnjets, v = T ? Number(T.size) : NaN; return v >= 0 ? v : 1; };
 function campTurnJetsRate(prev, rot, dt, rate) {
@@ -28,16 +28,29 @@ function campTurnJetsShapes(x, y, rot, L, rate, size) {
   };
   return [one(L * K.nose, T.nose), one(-L * K.tail, T.tail)];
 }
+// EVERY FLYING SHIP SHOWS THEM (night card space-game-night-looks-12dec, from the parked card "Enemy and AI ships show turn jets like the player ship (drawing only, src/thrusters.js rule)"): the aliens, the pirates, the escorts, the miners, the
+// patrols and the convoys' ships get the same two side jets from their own heading, by the same rule (campTurnJetsShapes asks thrusterTurn). Not the things that stand still (CAMPJETS.still: the mothership and the towers). Drawing only.
+// The switch: CAMP.flags.alljets (on) and the address ?alljets=0; off, the list is what it was (the cruiser, his fighters and the pirates that fly like him).
+//   campTurnJetsAll()        the switch          campTurnJetsList(C)   PURE: the ships that show jets now
+function campTurnJetsAll() {
+  let on = typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.alljets === true;
+  try { if (on && typeof location === 'object' && location && /[?&]alljets=0(?:&|$)/.test(String(location.search || ''))) on = false; } catch (e) { /* no address */ }
+  return on;
+}
+function campTurnJetsList(C) {
+  const all = campTurnJetsAll(), still = CAMPJETS.still;
+  return [C.carrier].concat((C.ships || []).filter(u => (u.team === 'earth' && u.kind === 'fighter') || (typeof campEnemyFlies === 'function' && campEnemyFlies(u)) || (all && !!u.kind && still.indexOf(u.kind) < 0 && (u.team === 'earth' || typeof campSeen !== 'function' || campSeen(C, u))))).filter(u => u && u.hp > 0 && !u.docked && !u.gone); // (a hostile past the sensors is not drawn: its jets must not give it away)
+}
 function campTurnJetsSync(scene) {
   const C = scene && scene.camp, cam = scene && scene.cameras && scene.cameras.main, K = CAMPJETS; if (!C || !cam || !scene.add || !scene.hud) return;
   if (!scene.hud.jets) scene.hud.jets = { g: scene.add.graphics().setDepth(K.depth), m: {} };
   const V = scene.hud.jets, g = V.g; g.clear();
   if (!campTurnJetsOn() || scene.mode !== 'play' || scene.mp) { V.m = {}; return; }
   const z = cam.zoom > 0 ? cam.zoom : 1, size = campTurnJetsSize(), dt = scene.game && scene.game.loop ? Math.min(250, scene.game.loop.delta) : 16.7;
-  const list = [C.carrier].concat((C.ships || []).filter(u => (u.team === 'earth' && u.kind === 'fighter') || (typeof campEnemyFlies === 'function' && campEnemyFlies(u)))).filter(u => u && u.hp > 0 && !u.docked && !u.gone), seen = {};
+  const list = campTurnJetsList(C), seen = {};
   list.forEach(u => {
     const m = V.m[u.id] || (V.m[u.id] = { prev: null, rate: 0 }); m.rate = campTurnJetsRate(m.prev, u.rot || 0, dt, m.rate); m.prev = u.rot || 0; seen[u.id] = 1;
-    const kind = u.kind || (u === C.carrier ? 'carrier' : ''), hull = typeof campZoomHull === 'function' && kind ? campZoomHull(kind, 0) : 0, L0 = hull > 0 ? hull * (typeof campZoomShipScale === 'function' ? campZoomShipScale(z, hull) : 1) : 2 * (u.r || 14);
+    const kind = u.kind || (u === C.carrier ? 'carrier' : ''), hull = typeof campZoomHull === 'function' && kind ? campZoomHull(kind, 0) : 0, L0 = hull > 0 ? hull * (typeof campZoomShipScale === 'function' ? campZoomShipScale(z, hull) : 1) : (campTurnJetsAll() ? K.unknown : 2) * (u.r || 14); // (a kind with no row in CAMP.size, an alien: its hit circle is about 0.4 of its length)
     const L = Math.max(L0, K.minPx * 4 / z); // never a speck: the jets' own least size on the screen
     campTurnJetsShapes(u.x, u.y, u.rot || 0, L, m.rate, size).forEach(o => { g.fillStyle(K.color, o.a); g.fillTriangle(o.pts[0], o.pts[1], o.pts[2], o.pts[3], o.pts[4], o.pts[5]); });
   });
