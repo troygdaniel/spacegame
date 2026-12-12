@@ -36,7 +36,7 @@ check('the brake and the boost at most twice each', a.brake <= 2 && a.boost <= 2
 check('the flame shows and hides at most twice (it was 150 times in 30 s)', a.flame <= 2, show(a));
 check('he is in his place in under 3.5 s (it was 2.2 s; now 2.3 s)', a.arrive < 3.5, show(a));
 check('the last ten seconds: his speed is the cruiser\'s within 3 px/s (it sawed 47 to 62 against 54)', a.gap < 3 && a.sp[1] - a.sp[0] < 3, show(a));
-check('and he holds the point of the V within 15 px (the slot is 30 px wide)', a.d[1] < 15, show(a));
+check('and he holds his place within 15 px (the slot is 30 px wide; since 12 Dec his place in 1.1 is beside the transport, on her left: tests/campfleetqbeside.mjs)', a.d[1] < 15, show(a));
 check('the wingmen fly as they did: at the cruiser\'s speed', Math.abs(a.wsp[0] - a.csp[0]) < 1 && Math.abs(a.wsp[1] - a.csp[1]) < 1, JSON.stringify([a.wsp, a.csp]));
 check('he is still on the order (it holds him there until a key)', a.home === 'go' && a.errors.length === 0, a.home + ' ' + a.errors.join(' | '));
 a.g.run('C.cockpit.input.turn = 1; __tick(2);');

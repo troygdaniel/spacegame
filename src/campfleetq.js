@@ -38,12 +38,21 @@ const campFleetQSetOrders = (C, order, soft) => { campFleetQPilots(C).forEach(u 
 // THE FORMATIONS (card space-game-q-formations; Troy, 7 Dec 2026: "the wing should look like a wing, with Hale as its leader"): a slot for Hale and one for each of the two pilots, by order.
 //   1 fly to goal: a V (arrowhead) on the cruiser, Hale at the point, the pilots back on each side of him   2 with me: a tight echelon on Hale, the pilots close behind him on his right, never ahead of him
 //   3 defend: a screen round the cruiser, three places spread round it, Hale on the side of the nearest threat, the pilots a third of the way round each way, noses out
-const CAMPFLEETQFORM = { point: 260, wingBack: 100, wingSide: 100, echBack: 90, echSide: 70, echStep: 1, ring: 260, spread: 2.2, threat: 1800 };
+//   1, when the goal is a ship of yours that MOVES (the transport of 1.1) and the cruiser is keeping with her: HALE FLIES BESIDE HER, ON HER LEFT (card space-game-q1-slot-left-of-transport; Troy, 12 Dec 2026: the point of the V is where
+//      she flies, so he sat dead centre on her). Abreast of her, her radius and his and besideGap px off her port side, at her speed, his nose on her heading; the pilots keep their V on the cruiser. beside: 0 puts him back on the point of the V.
+const CAMPFLEETQFORM = { point: 260, wingBack: 100, wingSide: 100, echBack: 90, echSide: 70, echStep: 1, ring: 260, spread: 2.2, threat: 1800, beside: 1, besideGap: 45 };
+function campFleetQBeside(C) { // Hale's place under order 1 beside the moving ship the cruiser keeps with: { x, y, vx, vy, face } or null (the point of the V then)
+  const K = CAMPFLEETQFORM, N = C.nav, c = C.carrier; if (!(K.beside >= 1) || !N || !N.on || !N.moving || typeof campNavStop !== 'function') return null;
+  const u = C.by && C.by[N.ref || String(N.of || N.id).replace(/^[a-z]+:/, '')]; if (!u || !(u.hp > 0) || u.docked || u.team === 'alien' || u === c) return null;
+  if (campDist(c, u) > campNavStop(N.kind, u) * 3) return null; // the cruiser is still on her way to her: he leads the V until she is there (the same line campFleetQDrive follows her from)
+  const f = campFleetQHale(C), vx = u.vx || 0, vy = u.vy || 0, h = Math.hypot(vx, vy) > 5 ? Math.atan2(vy, vx) : Number.isFinite(u.rot) ? u.rot : 0, off = (u.r || 0) + (f ? f.r || 0 : 14) + K.besideGap;
+  return { x: u.x + Math.sin(h) * off, y: u.y - Math.cos(h) * off, vx, vy, face: h }; // her left: the port side of her heading (the screen's y runs down)
+}
 function campFleetQSlotAt(C, who, i) { // who: 'hale' or 'pilot' (i: 0 or 1 of the two pilots); { x, y, vx, vy, face } or null
   if (!campFleetQOn(C) || !C.fq || C.fq.docked || !C.carrier) return null;
   const K = CAMPFLEETQFORM, m = C.fq.mode, c = C.carrier, f = campFleetQHale(C), put = (ref, fw, rt) => { const h = Number.isFinite(ref.rot) ? ref.rot : 0, ci = Math.cos(h), si = Math.sin(h); return { x: ref.x + ci * fw - si * rt, y: ref.y + si * fw + ci * rt, vx: ref.vx || 0, vy: ref.vy || 0, face: h }; };
   const side = i ? 1 : -1;
-  if (m === 'go') { const r = (c.r || 0) + K.point; return who === 'hale' ? put(c, r, 0) : put(c, r - K.wingBack, side * K.wingSide); }
+  if (m === 'go') { const r = (c.r || 0) + K.point, b = who === 'hale' ? campFleetQBeside(C) : null; if (b) return b; return who === 'hale' ? put(c, r, 0) : put(c, r - K.wingBack, side * K.wingSide); }
   if (m === 'with') { if (!f || who === 'hale') return null; return put(f, -(K.echBack * (1 + i * K.echStep)), K.echSide * (1 + i * K.echStep)); }
   if (m === 'defend') {
     let th = Number.isFinite(c.rot) ? c.rot : 0, bd = K.threat; C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && !u.docked) { const d = campDist(u, c); if (d < bd) { bd = d; th = Math.atan2(u.y - c.y, u.x - c.x); } } });
