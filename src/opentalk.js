@@ -50,6 +50,7 @@ function otLines(beat) { // the beat's lines: { who, key, text }
 const otFull = line => (line ? line.text.length / OPENTALK_CFG.cps : 0); // seconds to type it
 const otRead = line => (line ? otFull(line) + OPENTALK_CFG.hold.base + OPENTALK_CFG.hold.per * line.text.length : 0); // seconds the line stays up in all
 function otNew(beat) {
+  if (beat && typeof beat === 'object' && Array.isArray(beat.lines)) { const ls = beat.lines.map(l => ({ who: l.who, key: l.key, text: String(l.text) })); return { beat: String(beat.id || 'scene'), lines: ls, i: 0, t: 0, done: !ls.length }; } // a talk given as DATA (the corridor scenes, src/corrscene.js): { id, lines: [{ who, key, text }], at(who) }; the opening's beats are the names below, as ever
   const n = otBeat(beat), lines = otLines(beat);
   return { beat: n, lines, i: 0, t: 0, done: !n || !lines.length };
 }
@@ -105,7 +106,8 @@ function otMake(h) { // the box's objects, once for this scene (a new scene make
   return o;
 }
 function otAt(who) { // where the scene says they stand: { x, y } or null
-  try { const O = typeof OPENING === 'object' && OPENING && typeof OPENING.at === 'function' ? OPENING : null; const p = O ? O.at(who) : null; return p && isFinite(p.x) && isFinite(p.y) ? { x: +p.x, y: +p.y } : null; } catch (e) { return null; }
+  try { const c = OT.cur; if (c && c.at) { const q = c.at(who); return q && isFinite(q.x) && isFinite(q.y) ? { x: +q.x, y: +q.y } : null; } // (a talk given as data says where its own people stand)
+    const O = typeof OPENING === 'object' && OPENING && typeof OPENING.at === 'function' ? OPENING : null; const p = O ? O.at(who) : null; return p && isFinite(p.x) && isFinite(p.y) ? { x: +p.x, y: +p.y } : null; } catch (e) { return null; }
 }
 function otShow() { // the line on show: the band, the frame, the portrait, the tail, the name and the role; its words wait to be typed
   const c = OT.cur, o = OT.o, l = c && otLine(c.st); if (!c || !o || o.dead) return false;
@@ -145,7 +147,7 @@ function otPaint() { // the words of the line on show, as many as the clock says
 }
 const OPENTALK = {
   enter(h, beat) {
-    const st = otNew(beat); OT.cur = { st, h, i: -1 };
+    const st = otNew(beat); OT.cur = { st, h, i: -1, at: beat && typeof beat === 'object' && typeof beat.at === 'function' ? beat.at : null };
     if (st.done) return false;
     try { if (!otMake(h)) { OT.o = null; return false; } otShow(); } catch (e) { if (OT.o) OT.o.dead = true; return false; } // (a scene that cannot draw it: the words are not shown and the beat is still its time; the walk does not hang)
     return true;

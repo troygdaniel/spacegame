@@ -113,7 +113,7 @@ OPENSTAGE.drawRoom = (ctx, o) => {
   ctx.drawImage(L.pools, wx, 0, wallW, 720);
   if (s.comm > 0.01) { const m = I.comm, mx = m.x - A.FW * x, fl = s.comm < 0.9 ? (0.6 + 0.4 * Math.sin(t * 60)) : (0.96 + 0.04 * Math.sin(t * 23)); ctx.save(); ctx.globalAlpha = s.comm * fl; ctx.drawImage(L.comm, mx, m.y, m.w, m.h); ctx.restore(); A.glow(ctx, mx + m.w / 2, m.y + m.h / 2, 240, 170, '#2ad6c8', 0.3 * s.comm); A.glow(ctx, mx + m.w / 2, A.WALLB + 40, 200, 34, '#2ad6c8', 0.25 * s.comm); }
   ctx.drawImage(L.haze, wx, 0, wallW, 720);
-  const cxs = I.camR - 140 - x; if (cxs < 1300 + S.OX && cxs > -1580 - S.OX) ctx.drawImage(L.crew, cxs, 0, 1560, 720);
+  const cw = L.crew.uw || 1560, cxs = (L.crew.ox != null ? L.crew.ox : I.camR - 140) - x; if (cxs < 1300 + S.OX && cxs > -cw - 20 - S.OX) ctx.drawImage(L.crew, cxs, 0, cw, 720); // (ox, uw: a layer of another scene's people says where it starts in the strip and how wide it is, src/corrscenedraw.js; the opening's own has neither)
   ctx.save(); ctx.globalAlpha = 0.18; ctx.drawImage(L.haze, wx, 0, wallW, 720); ctx.restore(); // (most of the air is behind the people, a little in front: they stand out of it)
   S.drawTag(ctx, x);
   ctx.drawImage(L.fore, S.F0 - A.FF * x, 0, S.F1 - S.F0, 720);

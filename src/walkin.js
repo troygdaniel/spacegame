@@ -63,6 +63,7 @@ function walkNew(event, ctx) {
   if (ev === 'start' && typeof walkOneShotOn === 'function' && walkOneShotOn()) steps = ['oneshot', 'launch']; // the cruiser title: one move from her roof to the centre screen (src/walkoneshot.js) in place of the approach, the ready room and the briefing
   const opening = ev === 'start' && typeof openingOn === 'function' && openingOn(); if (opening) steps = ['opening', 'launch']; // THE OPENING (src/walkopening.js; play lane only): one shot from the title's cruiser to the centre screen, the crew met on the way
   if (ev === 'start' && !opening && typeof walkCrewDue === 'function' && walkCrewDue(c) && steps.indexOf('launch') >= 0) steps.splice(steps.indexOf('launch'), 0, 'crew'); // MEET THE CREW (src/walkcrew.js; card space-game-meet-the-crew, play lane only): once, after the briefing and before the launch
+  if (typeof corridorSteps === 'function') steps = corridorSteps(ev, steps, c); // A CORRIDOR SCENE AT A MISSION CHANGE (src/corrscene.js; play lane only): after a win, where one is due, its step goes in before the briefing; nothing due, the same steps
   return { event: ev, steps, i: -1, t: 0, ctx: c, done: false, target: null, log: [] };
 }
 const walkCur = w => (w && !w.done && w.i >= 0 && w.i < w.steps.length ? WALKIN.scenes[w.steps[w.i]] || null : null);

@@ -47,7 +47,7 @@ M2STORY.flow = {
     arrived: C => C.m1.burn === 'done'
   },
   scenes: [
-    { id: 'ceres', when: { t: 3 }, lines: [{ who: 'Vance', text: 'Admiral. I ran this past the President.' }, { who: 'Vance', text: 'My ship is yours. She is the new mark of the one you flew in the war.', gap: 0.5 }, { who: 'Hale', text: "It's been a long time since I flew one of these.", gap: 0.9 }, { who: 'Pim', text: 'You fly every single day.', gap: 0.4 }, { who: 'Vance', text: 'Not like this one, sir. She can lock six at once.', gap: 0.6 }, { who: 'Hale', text: 'Does she still rattle at high Gs?', gap: 1.4 }, { who: 'Vance', text: 'No, sir. They fixed it. Because of your reports.', gap: 0.9 }, { who: 'Pim', text: 'So? Does she rattle?', gap: 1.2 }, { who: 'Hale', text: 'Give her time.', gap: 0.3 }, { who: 'Vance', text: 'Hold the trigger and she locks six. Every shot you reload costs ore.', gap: 0.3 }, { who: 'Noor', text: "So we're looking after the miners now.", gap: 0.4 }, { who: 'Hale', text: 'We were always looking after the miners.', gap: 0.3 }, { who: 'Hale', text: "You're not flying with us?", gap: 0.8 }, { who: 'Vance', text: 'I stay with her. She moves when her friends are ready.', gap: 0.4 }] },
+    { id: 'ceres', when: { t: 3 }, lines: [{ who: 'Vance', text: 'Admiral. I ran this past the President.', offer: true }, { who: 'Vance', text: 'My ship is yours. She is the new mark of the one you flew in the war.', gap: 0.5, offer: true }, { who: 'Hale', text: "It's been a long time since I flew one of these.", gap: 0.9 }, { who: 'Pim', text: 'You fly every single day.', gap: 0.4 }, { who: 'Vance', text: 'Not like this one, sir. She can lock six at once.', gap: 0.6 }, { who: 'Hale', text: 'Does she still rattle at high Gs?', gap: 1.4 }, { who: 'Vance', text: 'No, sir. They fixed it. Because of your reports.', gap: 0.9 }, { who: 'Pim', text: 'So? Does she rattle?', gap: 1.2 }, { who: 'Hale', text: 'Give her time.', gap: 0.3 }, { who: 'Vance', text: 'Hold the trigger and she locks six. Every shot you reload costs ore.', gap: 0.3 }, { who: 'Noor', text: "So we're looking after the miners now.", gap: 0.4 }, { who: 'Hale', text: 'We were always looking after the miners.', gap: 0.3 }, { who: 'Hale', text: "You're not flying with us?", gap: 0.8 }, { who: 'Vance', text: 'I stay with her. She moves when her friends are ready.', gap: 0.4 }] },
     { id: 'raid', when: { after: 'ceres', secs: 14 }, go: 'm2raid', lines: [{ who: 'Foreman', text: "Raiders on the east claim! They're all over us!" }, { who: 'Hale', text: 'Noor, left. Pim, with me.', gap: 0.5 }, { who: 'Pim', text: 'Show us the six, old man.', gap: 0.4 }] },
     { id: 'volley', when: { after: 'raid', test: 'volley', secs: 1 }, lines: [{ who: 'Pim', text: 'Okay. That was rude.' }] },
     { id: 'clue1', when: { after: 'volley', test: 'loading', secs: 1 }, lines: [{ who: 'Noor', text: "They're not shooting at the miners. They're loading up." }] },
@@ -95,11 +95,19 @@ function m2storyKind() {
   if (typeof m1storyKind === 'function') m1storyKind();   // (the bodyguard kind: Vance and Sato are the escort ships of Mission 1)
   if (M2STORY.flow && typeof M1ACTS === 'object' && !M1ACTS.acts.m2burn) { M1ACTS.acts.m2burn = M2STORY.act; }   // (the burn is an act of the engine of src/m1acts.js)
 }
+// THE HAND-OVER IN THE CORRIDOR (card space-game-corridor-scenes-every-mission; Troy, 12 Dec 2026: Vance gives Hale the ship in person, in the corridor scene before this mission, src/corrscripts.js): when that scene has been
+// played (corrHanded, src/corrscene.js) Vance's two radio lines of offer at Ceres (marked `offer`) would say it twice, so they become ONE short line of a man watching someone else fly his ship. A DRAFT, text only until Troy records it;
+// the two old lines and their recordings are untouched and play exactly as before with the corridor switch off, or while the hand-over scene has not been shown.
+M2STORY.handed = [{ who: 'Vance', text: 'She is fuelled and warm, Admiral. Take your time with her.' }];
+function m2storyTable() {
+  if (typeof corrHanded !== 'function' || !corrHanded('m2ship')) return M2STORY.flow;
+  return Object.assign({}, M2STORY.flow, { scenes: M2STORY.flow.scenes.map(s => (s.id === 'ceres' ? Object.assign({}, s, { lines: M2STORY.handed.concat(s.lines.filter(l => !l.offer)) }) : s)) });
+}
 function m2storyApply(C) {
   if (!m2storyOn() || !C || !C.L || !C.L.m2) return false;
   m2storyKind();
   C.L = Object.assign({}, C.L, { convoys: C.L.convoys.map(c => Object.assign({}, c)), waves: C.L.waves.slice() }); C.waves = C.L.waves.map(() => ({ started: false, at: 0 }));   // (a copy: the story starts her road by changing her `at`)
-  C.m1 = { m2: true, table: M2STORY.flow, hail: 'off', t: 0, m2t: {}, burn: '', raiders: 0, loaded: 0, act: '' };
+  C.m1 = { m2: true, table: m2storyTable(), hail: 'off', t: 0, m2t: {}, burn: '', raiders: 0, loaded: 0, act: '' };
   if (typeof m1storySizes === 'function') m1storySizes(true);   // (the bigger cruiser and escorts of the story hold in this mission, as they did in 1.1)
   C.ore = Math.max(C.ore || 0, M2STORY.burn.ore);
   return true;

@@ -81,3 +81,40 @@ Three cards, each behind a switch of its own.
 - **Dark sides beside the briefing room's centre screen** (card `space-game-wall-dark-sides`): with `CAMP.flags.wallsides` on (the default; `?wallsides=0` shows the wall and the bezel as before), `openRoomDraw` ends by taking everything outside the glass to the dark ground while the glass grows over its last part (`OPENROOM.sides`, `openRoomSides`, `openRoomSidesDraw` in `src/openroom.js`). When the board is the frame, a window wider than 16:9 has plain dark beside it, the same dark as the bands over and under it in a tall window. `tests/wallsides.mjs`.
 - **The Missions, Refit and Rank pages on the wall screen** (card `space-game-pages-on-wall-screen`): with `CAMP.flags.wallpages` on (the default; `?wallpages=0` puts the rounded panels over the dimmed room back; `?readyroom=0` is the old room and the old pages), a page the ready room's rows open is on the room's wall screen. `src/wallpages.js` moves the room's camera into the screen (`wpgCam`: a zoom about one point until the glass covers the frame), paints the mission board's glass over the frame (`wpgPaint`: the ground, the panel between two rules, a cyan heading that is the row's own word) and gives the page's screen the class `rrl-pg`; `src/wallpages.css` lays the same page (`src/scrhub.js`, unchanged) on it in the board's typeface with square tiles. `rrlTick` and `rrlPaint` hand over in one line each. Esc: the camera comes back out. `tests/wallpages.mjs`.
 - **The Envoy's briefing** (card `space-game-12-briefing-in-walkin`): with `CAMP.flags.m2brief` on (the default; `?m2brief=0`: no briefing for 1.2, as before) and the new story's Mission 2 on, the walk's briefing for 1.2 is a talk of eight lines (`M2BRIEF.lines` in `src/m2brief.js`, a draft for Troy to record or rewrite) over a map of Ceres and the miners' east claim, in the shape of Mission 1's (`src/m1brief.js`); `walkinBriefPlan` asks for it in one line when a mission has no beats of its own. A recording is found as Mission 1's are (`m1voices/`, keyed `Speaker|line`); with none a line is only text. In the Envoy the goal panel no longer says to dock at the Works because ore is aboard (`campDockHint`: the ore there reloads the new guns); with a hurt hull it still does. `tests/m2brief.mjs`.
+
+## A corridor scene at every mission change (card `space-game-corridor-scenes-every-mission`, 12 Dec 2026; play lane only)
+
+Troy, 12 Dec: "the intro, that scene... lets do that for every mission change", in several versions, with "the locations of the characters.. who is talking to who" changing. After a mission is won and the next is chosen in the ready room, the walk plays the step `corridor` before the briefing: a few of the crew stand in the opening's long strip and say five to eight lines. Nobody has seen it in a browser yet (built with Node tests only).
+
+| file | what it is |
+|---|---|
+| `src/corrscripts.js` | THE SCRIPTS, and the one file Troy edits: `CORRIDOR_SCRIPTS.scenes`. Drafts until he approves them. |
+| `src/corrscene.js` | the rules, pure: the settings (`CORRIDOR`), the switch, what has been seen, the picker, the hook (`corridorSteps`, one line in `walkNew`), `corrCheck`, the scene's clock and keys. `tests/corrscene.mjs`. |
+| `src/corrscenedraw.js` | the walk scene: it hands the opening's painter (`OPENSTAGE.drawRoom`) this scene's camera and people for one call, and gives the opening's talk box (`OPENTALK`) the lines as data. No second copy of the corridor. |
+
+**The data shape** (one version of one mission change):
+
+```js
+{ id: '1.1-a', after: '1.1', before: '1.2',        // the mission won, the mission next; the id is after, a dash, a version name
+  needs: ['m1story', 'm2story'],                   // CAMP.flags the words rely on
+  place: 'lockers',                                // where the camera stops: airlock, window, stores, doorway, lockers (CORRIDOR.places)
+  comm: true,                                      // Arjun may speak from the comm screen (only at lockers)
+  cast: [ { who: 'hale', x: 330, face: 'right', pose: 'stand' },            // x: the feet across the 1280 frame (40 to 1240, 110 apart)
+          { who: 'noor', x: 1440, face: 'left', pose: 'hip', off: true },   // off: waits out of the picture until a line walks them in
+          { who: 'pim', x: 600, face: 'right', back: true } ],              // back: against the wall, a little smaller
+  beats: [ { who: 'vance', to: 'hale', text: '...' },                       // to: they turn to face each other
+           { who: 'noor', to: 'pim', text: '...', act: { who: 'noor', do: 'walk', to: 680 } },   // walk (an x outside 0 to 1280 walks out) or turn
+           { who: 'arjun', text: '...' } ] }
+```
+
+**To add a version**: add a scene with the same `after` and `before` and a new version name. **To add a mission change**: add scenes with its `after` and `before`; where there is none, nothing plays. A line is at most 14 words; `node tests/corrscene.mjs` says in plain words what is wrong with a script (a script that is not well formed is never played). Anyone of `src/crewlook.js` can stand in the corridor; everyone but Hale, Noor and Pim gets a name plate.
+
+**Which version**: the first not yet seen, in the file's order; when all are seen they come round again, the one seen longest ago first (`CORRIDOR.repeat`: `'rotate'`, or `'unseen'` to go quiet). What was seen is kept in the browser under `CORRIDOR.store`, beside the save, so a campaign started over shows a new version. A scene plays only when the mission to brief is the next one of the save and comes right after the one just won; a retry after a loss, a replay picked in the room and the game's start play nothing.
+
+**The settings, one word each** (`src/corrscene.js`): `CORRIDOR.when` is `'after-room'` (Troy's answer: after the ready room, on the way to the briefing), `'before-room'` (on the way back in, before the ready room) or `'both'`. **The switch**: `CAMP.flags.corridor` (on), `?corridor=0` off. **The preview**: `?corridorscene=1.1-a` (any scene's id) plays that version first thing when the Campaign door is taken, then the briefing; it remembers nothing and works with the switch off.
+
+**Keys**: as the opening's. Enter, Space or Right hurries the camera in, then puts the line's words up, then goes to the next line; Left goes back a line; Esc skips the scene to the briefing. One hint line (the talk box's own).
+
+**Voices**: a line is text until there is a recording of its exact words in its speaker's voice in the voice pack, found and played by the opening's own player (`src/openvoice.js`). The lines join the pack's list (source `corridor.talk`) only when `CORRIDOR_SCRIPTS.record` is true: Troy flips it when he has approved the words, and he records. Vance, Sato, Blake and the President have no voice chosen yet: their lines stay text.
+
+**A hand-over in a scene** (`gives`): version a of the change before 1.2 is Troy's own, and in it Vance gives Hale the ship in person (`gives: 'm2ship'`). Once that version has been shown in this browser (`corrHanded`; `CORRIDOR.handed` is `'seen'`, or `'on'` for whenever the switch is on), Vance's two radio lines of offer at Ceres in 1.2 become one short line (`M2STORY.handed` in `src/m2story.js`, a draft, text only until Troy records it). With the switch off, or before that version has been shown, the old two lines and their recordings play as ever. A 1.2 flown after the hand-over has a Ceres scene one line shorter, so its raid begins a few seconds sooner.
