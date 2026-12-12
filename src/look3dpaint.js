@@ -91,7 +91,7 @@ function look3dPaint(ctx, S, o) {
   if (S.deck && o.parked) { const D2 = S.deck; D2.spots.forEach((sp, i) => { if (o.parked[i]) { const c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0), px = sp[0] * L, py = (sp[1] + 0.45 * Math.sin(roll) * 0.1) * L * k; look3dPaint(ctx, o.parked[i], { x: o.x + px * c - py * s, y: o.y + px * s + py * c, rot: (o.rot || 0) + (D2.rot || 0) + (D2.park || 0), L: L * L3D_FIGHTER_BERTH, roll, thrust: 0, t, alt: 0, sh: look3dShadow(o.head || 0, 0, L * L3D_FIGHTER_BERTH, false) }); } }); }
 }
 function look3dFrame(ctx, kind, st, o) { // a ship's canvas, cleared and painted: o { t, alt, sh, parked, lit }, st the ship's state (look3dStep)
-  const S = L3D.designs[kind], z = look3dSize(kind);
+  const S = (o && o.design) || L3D.designs[kind], z = look3dSize(kind); // (o.design: a pilot's own paint on the kind's hull, src/camppilotlooks.js)
   ctx.clearRect(0, 0, z.w, z.h);
   look3dPaint(ctx, S, { x: z.px, y: z.py, rot: 0, L: z.L, roll: st.roll || 0, thrust: st.thrust === undefined ? L3D.idle : st.thrust, turn: st.turn || 0, t: o.t || 0, alt: o.alt === undefined ? 1 : o.alt, sh: o.sh, head: o.head || 0, parked: o.parked || null, lit: o.lit || null });
   return z;
@@ -117,7 +117,7 @@ function look3dEvent(scene, e) { // the scene's events: a LAUNCH (a ship leaves 
   const u = C.by && C.by[e.id] || (S.st[e.id] && S.st[e.id].last), c = C.carrier, csp = scene.sp && c ? scene.sp[c.id] : null; // (the sim has already dropped a docked ship: the look kept its last place, st.last)
   if (!u || (u.kind !== undefined && u.kind !== 'fighter') || (!C.by || !C.by[e.id]) && !(S.st[e.id] && S.st[e.id].last) || !c || !(c.hp > 0) || (csp && csp._fz === true) || S.ghosts.some(g => g.id === e.id)) return;
   const cs = Math.cos(c.rot), sn = Math.sin(c.rot), dx = u.x - c.x, dy = u.y - c.y, n = Math.max(1, Math.min(3, (C.bay ? C.bay.fighters | 0 : 0) + (C.repairs ? C.repairs.length : 0))), L = look3dLen();
-  S.ghosts.push({ id: e.id, t0: C.t, from: { x: dx * cs + dy * sn, y: -dx * sn + dy * cs, rot: look3dWrap(u.rot - c.rot) }, berth: [L3D.designs.carrier.deck.spots[n - 1][0] * L, 0], sp: null, key: 'l3d-ghost-' + e.id });
+  S.ghosts.push({ id: e.id, t0: C.t, from: { x: dx * cs + dy * sn, y: -dx * sn + dy * cs, rot: look3dWrap(u.rot - c.rot) }, berth: [L3D.designs.carrier.deck.spots[n - 1][0] * L, 0], sp: null, key: 'l3d-ghost-' + e.id, dz: (S.st[e.id] && S.st[e.id].dz) || null });
 }
 function look3dGhosts(scene) { // once a frame: the ghosts of landing fighters, placed along their path and painted; one that has arrived is given back (the berth then shows the parked fighter)
   const S = scene && scene._l3, C = scene && scene.camp; if (!S || !S.ghosts || !S.ghosts.length || !C) return;
@@ -128,7 +128,7 @@ function look3dGhosts(scene) { // once a frame: the ghosts of landing fighters, 
     if (!g.sp) { const cv = look3dCanvas(scene, g.key, z); if (!cv) return false; g.cv = cv; g.sp = scene.add.image(c.x, c.y, g.key).setDepth(5.2).setOrigin(z.px / z.w, z.py / z.h); }
     const cam = scene.cameras && scene.cameras.main, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, kc = look3dLeastK('carrier', zoom), kf = look3dLeastK('fighter', zoom); // the cruiser and the pilot are drawn up at this zoom (the least size): the path is her frame's, so it is drawn up with her
     const q = look3dLandPath(p, g.from, g.berth, look3dLen()), cs = Math.cos(c.rot), sn = Math.sin(c.rot), rot = c.rot + q.rot, bk = look3dBerthK(kc, kf), qx = q.x * kc, qy = q.y * kc;
-    look3dFrame(g.cv.ctx, 'fighter', { roll: 0, thrust: 0.25 + 0.4 * q.alt, turn: 0 }, { t: C.t, alt: q.alt, head: rot, sh: look3dShadow(rot, q.alt, z.L, false) }); g.cv.tex.refresh();
+    look3dFrame(g.cv.ctx, 'fighter', { roll: 0, thrust: 0.25 + 0.4 * q.alt, turn: 0 }, { t: C.t, alt: q.alt, head: rot, sh: look3dShadow(rot, q.alt, z.L, false), design: g.dz }); g.cv.tex.refresh();
     g.sp.setPosition(c.x + qx * cs - qy * sn, c.y + qx * sn + qy * cs).setRotation(rot).setScale((look3dLiveK('fighter') / (L3D.bake.fighter || 4)) * kf * (bk + (1 - bk) * q.alt));
     return true;
   });
@@ -182,6 +182,7 @@ function look3dSync(scene, u, sp, F) {
     o.sh = look3dShadow(u.rot, 0.2, z.L, true);
   }
   o.alt = alt;
+  st.dz = o.design = kind === 'fighter' && dk === 'fighter' && typeof campPilotLooksDesign === 'function' ? campPilotLooksDesign(u, L3D.designs.fighter) : null; // Noor's and Pim's own paint (src/camppilotlooks.js; null: the kind's own picture, as before)
   look3dFrame(cv.ctx, dk, st, o); cv.tex.refresh();
   if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); } // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
   // THE LEAST SIZE (card space-game-look3d-min-size): zoomed out his ship is drawn up so its hull is at least look3d's 40 px (a pilot) or 110 px (the cruiser) long; the Campaign's own least-size rule is overridden for his ships only (the picture only: the hit circles, the sim and the turrets' places are the sim's)
