@@ -67,7 +67,7 @@ function m1storyDo(C) {
 
 // the cruiser KEEPS STATION behind the transport by itself (note 5; Troy: the cruiser protects the goal, and he never hand-flies it): from the moment she leaves until she is lost, a point `behind` px astern of her nose that moves with her.
 // It is not a trip of the map autopilot (a key could cancel that): it sets the cruiser's stick every tick, matches her speed and closes the gap by a smooth rule (the speed it wants is hers plus a share of the gap), so the distance stays near-constant. Only a trip the player has set on the map is left alone.
-M1STORY.station = { behind: 410, gain: 0.5, near: 160, on: 1, guard: 350, react: 2400 };   // guard: when a hostile (torpedo boats first) is within `react` px of her the cruiser moves out to this many px from her on the side of the threat and shoots, then drops back (0: it keeps its place behind her whatever comes)
+M1STORY.station = { behind: 410, gain: 0.5, near: 160, on: 1, guard: 350, react: 2400, ease: 4, settle: 5, burn: 0.03 };   // ease: the cruiser's speed eases to the speed the station asks for, what it is short of closed at this many times itself a second (0: the thrust key tapped on and off, as it was before card space-game-cruiser-keep-smooth); settle: eased, it holds this many px nearer her than `behind`, which is where the tapped keys held it on average (405 px), so the mission's course is the one it was; burn: speeding up along her road is the ENGINE's work, the thrust a SHARE (as much of the engine's full push as the eased step asks for: a steady burn that fades, never a key tapped), when the share is this or more (a dash to her side when hostiles come, the start of the run); under it, and in every slowing and sideways step, the speed is eased with the engine still (0: always eased, the engine never burns)
 function m1storyStation(C) {
   const f = C && C.by ? C.by['freighter-t1'] : null; if (!f || f.hp <= 0) return null;
   const h = f.rot || 0, K = M1STORY.station, b = K.behind;
@@ -83,11 +83,23 @@ function m1storyKeep(C) {
   const eL = ex * ux + ey * uy, eT = ex * nx + ey * ny, vf = t.vx * ux + t.vy * uy, vL = c.vx * ux + c.vy * uy - vf, vT = c.vx * nx + c.vy * ny;   // her frame: along her road and across it; the speeds are the cruiser's relative to her
   const diff = campWrap(t.h - c.rot);                                                      // the nose always lies along her road: steady, never swinging round to chase the gap (note 11)
   inp.turn = Math.max(-1, Math.min(1, diff * 1.2));
-  const wantL = Math.max(-60, Math.min(maxSp - vf, K.gain * eL));                           // along: her speed plus a share of the gap
-  inp.thrust = Math.abs(diff) < 0.6 && vL < wantL - 3 ? 1 : 0;
-  inp.brake = vL > wantL + 8 && Math.abs(diff) < 0.6;
-  const wantT = Math.max(-40, Math.min(40, K.gain * eT));                                   // across: slide sideways with the jets (A and D), so the nose stays put
-  inp.strafe = Math.abs(wantT - vT) > 3 ? Math.max(-1, Math.min(1, (wantT - vT) * 0.2)) : 0;
+  const wantL = Math.max(-60, Math.min(maxSp - vf, K.gain * (eL + (K.ease > 0 ? K.settle || 0 : 0))));   // along: her speed plus a share of the gap
+  const wantT = Math.max(-40, Math.min(40, K.gain * eT));                                   // across: slide sideways, so the nose stays put
+  if (!(K.ease > 0)) {   // (ease 0: the keys tapped on and off, as it was before card space-game-cruiser-keep-smooth)
+    inp.thrust = Math.abs(diff) < 0.6 && vL < wantL - 3 ? 1 : 0;
+    inp.brake = vL > wantL + 8 && Math.abs(diff) < 0.6;
+    inp.strafe = Math.abs(wantT - vT) > 3 ? Math.max(-1, Math.min(1, (wantT - vT) * 0.2)) : 0;
+    return;
+  }
+  // EASE, DO NOT TAP (card space-game-cruiser-keep-smooth; 12 Dec 2026): the rule above was flown by writing the thrust KEY as 0 or 1 about a line (and the side jets the same), and with the endless drift one frame of full thrust is a jump of 5.7 px/s that
+  // then glides: the cruiser came up to her speed in a dozen steps and then sawed 51 to 57 px/s about her 54, and the wing that guards it followed the saw. Now, as the cruiser beside the transport under a fleet order does (campFleetQDrive) and
+  // as Hale in his slot does (campFleetQHome), the speed itself eases to the speed the rule wants: what it is short of is closed at `ease` times itself a second, never quicker than the engine could (CAMP.carrier.accel). No key is tapped: a real speeding-up along her road is given by the engine as a share of its push (`burn`, below), the rest with the engine still.
+  // It does not back up (it never could: the old rule had thrust and a brake, no reverse), and along her road it eases only with the nose near it, as the thrust did.
+  const dt = C.dt > 0 ? C.dt : 1 / 60, cap = CAMP.carrier.accel * (typeof campPowerFx === 'function' ? campPowerFx(C).accel : 1) * dt, k = Math.min(1, K.ease * dt), step = x => Math.max(-cap, Math.min(cap, x * k));
+  const lined = Math.abs(diff) < 0.6, goL = Math.max(wantL, Math.min(vL, -vf)), wL = lined ? step(goL - vL) : 0, share = cap > 0 ? wL / cap : 0, burn = K.burn > 0 && share >= K.burn;   // (burn: the engine gives this step itself, campCarrier, as a share of its full push)
+  const dL = burn ? 0 : wL, dT = step(wantT - vT);
+  c.vx += ux * dL + nx * dT; c.vy += uy * dL + ny * dT;
+  inp.thrust = burn ? Math.min(1, share) : 0; inp.brake = false; inp.strafe = 0;
 }
 // THE HAIL, as a CINEMATIC, in the battle (pure: the scene itself, its words, voices, bars and camera, is src/m1scene.js on the flight scene; Troy, 7 Dec 2026: he loses the stick, everyone keeps flying, the camera has a shot per line).
 // Once the ambush of the road has come, every hostile is dead and four seconds have passed in quiet: the stick of his fighter is taken (the fighter flies on by itself, with the wing), the bars come in and the HUD goes (C.m1cine), FIRE IS HELD ON ALL
