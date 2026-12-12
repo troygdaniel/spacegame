@@ -145,6 +145,7 @@ const L3DAUTO = { on: true };
 function look3dPush(C, fly) { // PURE: fly the flown fighter's stick (null: not the ship he flies); 0 to 1, or null for "from the speed"
   if (!fly) return null;
   const S = C && C.fq;
+  if (L3DAUTO.on && typeof campClickOrdFlying === 'function' && campClickOrdFlying(C)) return null; // a click order flies him as a pilot of the wing flies: his exhaust is worked out from his speed, as theirs is (src/campclickord.js)
   if (L3DAUTO.on && S && S.home && S.wrote !== '' && S.wrote !== undefined) return S.fly && S.fly.hold ? null : Math.max(0, Math.min(1, +fly.thrust || 0));
   return fly.thrust > 0 ? 1 : 0;
 }
