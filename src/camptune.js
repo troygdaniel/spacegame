@@ -188,6 +188,7 @@ const CAMP_TUNE = {
     { id: 'hitmark', kind: 'flag', group: 'systems', flag: 'hitmark', when: 'now' },   // Hit tick and hit mark for my shots (card space-game-night-feel-12dec, src/campjuicehit.js)
     { id: 'ctlbanner', kind: 'flag', group: 'systems', flag: 'ctlbanner', when: 'now' },   // the banner when the stick changes hands (card space-game-control-changes-clear)
     { id: 'starsfade', kind: 'flag', group: 'systems', flag: 'starsfade', when: 'now' },   // the stars thin out as the view zooms out (card space-game-stars-fade-zoomed-out)
+    { id: 'enginehum', kind: 'flag', group: 'systems', flag: 'enginehum', when: 'now' },   // Engine hum and brake hiss (card space-game-night-feel-12dec, src/campjuiceengine.js)
     { id: 'puffscale', group: 'systems', root: 'CAMPFX', path: 'puff.scale', min: 0, max: 3, step: 0.1, unit: 'x', when: 'now' },   // the thrust puffs' size (card space-game-thrust-puffs-in-scale): a multiplier of the in-scale size, 1 as set, 0 = no puffs
     { id: 'waypoint', kind: 'flag', group: 'systems', flag: 'waypoint', when: 'now' },   // a click on empty space drops a waypoint (card space-game-click-waypoint)
     { id: 'radiostrength', group: 'systems', root: 'CAMP', path: 'radio.strength', min: 0, max: 1, step: 0.05, unit: 'x', when: 'now' },
