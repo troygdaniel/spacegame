@@ -245,6 +245,7 @@ const CAMP_TUNE = {
     { id: 'rival', kind: 'flag', group: 'systems', flag: 'rival', when: 'next' },
     { id: 'repair', kind: 'flag', group: 'systems', flag: 'repair', when: 'now' },
     { id: 'clickord', kind: 'flag', group: 'systems', flag: 'clickord', when: 'now' },   // Click my ship, then its target (card space-game-hale-click-orders, src/campclickord.js)
+    { id: 'rclick', kind: 'flag', group: 'systems', flag: 'rclick', when: 'now' },   // Left click selects, right click orders (card space-game-left-select-right-act, src/camprclick.js)
     { id: 'convoyorders', kind: 'flag', group: 'systems', flag: 'convoyorders', when: 'now' },
     { id: 'autofire', kind: 'flag', group: 'systems', flag: 'autofire', when: 'now' },
     { id: 'laser', kind: 'flag', group: 'systems', flag: 'laser', when: 'now' },

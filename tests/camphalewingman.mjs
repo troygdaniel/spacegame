@@ -11,7 +11,7 @@ function mk(seed = 3, tune = '') {
   g.run(`{ location = { search: '?preview=1', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; ${tune}
     const C = window.C = campNew(1, [], { seed: ${seed} }); campCockpitStartPilot(C);
     window.__tick = k => { for (let i = 0; i < k; i++) campStep(C, 1 / 60); };
-    window.click = (x, y) => campClickOrdClick(C, x, y, 1, 'left');
+    window.click = (x, y) => campClickOrdClick(C, x, y, 1, C.clickord && C.clickord.sel ? 'right' : 'left'); // (left selects, the right click is the order: src/camprclick.js)
     __tick(360); window.F = C.by[C.cockpit.id];
     window.skiff = (dx, dy) => { const R = campSpawn(C, 'skiff', F.x + dx, F.y + dy); R.hold = false; return R; };
     window.sendAt = R => { click(F.x, F.y); return click(R.x, R.y); };

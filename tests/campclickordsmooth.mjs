@@ -13,7 +13,7 @@ function fly(setup, who, secs) {
   g.run(`{ location = { search: '?preview=1', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1;
     const C = window.C = campNew(1, [], { seed: 3 }); campCockpitStartPilot(C);
     window.__tick = k => { for (let i = 0; i < k; i++) campStep(C, 1 / 60); };
-    window.click = (x, y) => campClickOrdClick(C, x, y, 1, 'left');
+    window.click = (x, y) => campClickOrdClick(C, x, y, 1, C.clickord && C.clickord.sel ? 'right' : 'left'); // (left selects, the right click is the order: src/camprclick.js)
     __tick(360); window.F = C.by[C.cockpit.id]; window.T = C.by['freighter-t1']; window.N = C.by['fighter-6']; window.c = C.carrier;
     ${setup}
     const u = ${who}; window.__rec = [];

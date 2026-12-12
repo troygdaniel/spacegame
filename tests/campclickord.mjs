@@ -6,7 +6,9 @@ import { nodeGame } from './nodegame.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 600) + ')' : ''}`); } };
-function mk(mission = 0, addr = '?preview=1', tune = '') {
+// (card space-game-left-select-right-act, 12 Dec 2026: the two left clicks are what the game does with ?rclick=0, the new switch's way back, and this suite pins them there: every game here is made with it. With the switch on
+// a left click selects and a right click orders through the same campClickOrdGive: tests/camprclick.mjs.)
+function mk(mission = 0, addr = '?preview=1&rclick=0', tune = '') {
   const g = nodeGame({ m1story: 'table', store: new Map() });
   const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
   g.run(`{ location = { search: '${addr}', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; ${tune}
@@ -136,9 +138,9 @@ console.log('G. the story comes first: mission 1.1\'s keeper and the cruiser\'s 
 }
 
 console.log('H. the switch: off, every click is what it was; on with no click, the mission is the one it was');
-{ const off = mk(0, '?preview=1&clickord=0');
+{ const off = mk(0, '?preview=1&rclick=0&clickord=0');
   check('?clickord=0: not on, a click on Hale and on the cruiser is not used, nothing is kept', off.J('[campClickOrdOn(C), click(F.x, F.y).used, click(C.carrier.x, C.carrier.y).used, C.clickord === undefined]').join() === 'false,false,false,true');
-  const fl = mk(0, '?preview=1', 'CAMP.flags.clickord = false;');
+  const fl = mk(0, '?preview=1&rclick=0', 'CAMP.flags.clickord = false;');
   check('the N panel\'s switch off: the same', fl.J('[campClickOrdOn(C), click(F.x, F.y).used, C.clickord === undefined]').join() === 'false,false,true');
   const plain = mk(0, '', 'CAMP.cockpit.fleetq = 0;');
   check('a page without the fleet orders (the shipped game): not on', plain.J('[campFleetQOn(C), campClickOrdOn(C), click(C.carrier.x, C.carrier.y).used]').join() === 'false,false,false');
