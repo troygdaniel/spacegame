@@ -50,7 +50,7 @@ function campClickOrdHit(C, wx, wy, zoom) {
   if (f && near(f, f.r)) return { kind: 'hale', id: f.id, unit: f, x: f.x, y: f.y, name: campClickOrdName(C, 'hale') }; // (he may sit on the cruiser's picture: the small ship has the click first)
   const h = typeof campClickHit === 'function' ? campClickHit(C, wx, wy, z) : null;
   if (h && h.kind === 'hostile' && h.unit) return { kind: 'hostile', id: h.unit.id, unit: h.unit, x: h.unit.x, y: h.unit.y, name: campClickOrdUnitName(h.unit) };
-  if (h && (h.kind === 'friendly' || h.kind === 'pilot') && h.unit && h.unit !== c) return { kind: 'friend', id: h.unit.id, unit: h.unit, x: h.unit.x, y: h.unit.y, name: campClickOrdUnitName(h.unit), ward: h.kind === 'friendly' ? h.id : '' };
+  if (h && (h.kind === 'friendly' || h.kind === 'pilot') && h.unit && h.unit !== c) return { kind: 'friend', id: h.unit.id, unit: h.unit, x: h.unit.x, y: h.unit.y, name: campClickOrdUnitName(h.unit), ward: h.kind === 'friendly' ? h.id : '', pilot: h.kind === 'pilot' };
   if (c.hp > 0 && near(c, c.r)) return { kind: 'cruiser', id: c.id, unit: c, x: c.x, y: c.y, name: campClickOrdName(C, 'cruiser') };
   if (h && h.kind === 'field' && h.rock) return { kind: 'rock', id: h.rock.id, unit: null, x: h.rock.x, y: h.rock.y, r: h.rock.r || 0, name: typeof uiText === 'function' ? uiText('camp.nav.rock', { n: String(h.rock.id).replace(/^rock-/, '') }) : String(h.rock.id), field: h.id };
   const p = typeof campWpAt === 'function' ? campWpAt(C, wx, wy, z) : null;
@@ -171,6 +171,7 @@ function campClickOrdDrive(C, dt) {
 function campClickOrdGive(C, who, hit) { return who === 'hale' ? campClickOrdHaleGive(C, hit) : who === 'cruiser' ? campClickOrdCruiserGive(C, hit) : { ok: false, none: true }; }
 function campClickOrdClick(C, wx, wy, zoom, button) {
   const none = { used: false };
+  if (typeof campRClickOn === 'function' && campRClickOn(C)) return campRClickClick(C, wx, wy, zoom, button); // LEFT SELECTS, RIGHT ORDERS (src/camprclick.js; CAMP.flags.rclick): the selection stays, and the order is this file's own campClickOrdGive
   if (button !== 'left' || !campClickOrdOn(C) || C.result) return none;
   const S = campClickOrdState(C); if (S.sel && C.t - S.selAt > CAMPCLICKORD.selMs) S.sel = '';
   const hit = campClickOrdHit(C, wx, wy, zoom); if (!hit) return none;
@@ -186,7 +187,7 @@ function campClickOrdClick(C, wx, wy, zoom, button) {
 }
 function campClickOrdShow(C) {
   const S = C && C.clickord; if (!S || !campClickOrdOn(C)) return { sel: '', selUnit: null, list: [], n: 0 };
-  const sel = S.sel && C.t - S.selAt <= CAMPCLICKORD.selMs ? S.sel : '', f = campClickOrdHale(C), list = [];
+  const keep = typeof campRClickOn === 'function' && campRClickOn(C), sel = S.sel && (keep || C.t - S.selAt <= CAMPCLICKORD.selMs) ? S.sel : '', f = campClickOrdHale(C), list = []; // (left selects, right orders: no clock lets the selection go)
   const at = (O, who, unit) => { if (!O || !unit || !(unit.hp > 0)) return; const t = O.target && C.by[O.target] && C.by[O.target].hp > 0 ? C.by[O.target] : O.target ? (C.rocks || []).find(r => r.id === O.target && r.hp > 0) : null; const to = t ? { x: t.x, y: t.y, r: t.r || 0 } : O.to ? { x: O.to.x, y: O.to.y, r: 0 } : who === 'cruiser' && C.nav ? { x: C.nav.x, y: C.nav.y, r: 0 } : null; if (to) list.push({ who, unit, kind: O.kind, to, at: O.at }); };
   at(S.hale, 'hale', f && S.hale && S.hale.id === f.id ? f : null); at(S.cruiser, 'cruiser', C.carrier);
   return { sel, selUnit: sel === 'hale' ? f : sel === 'cruiser' ? C.carrier : null, list, n: S.n };

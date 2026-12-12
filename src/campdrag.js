@@ -122,6 +122,7 @@ function campDragInstall(s) {
     if (typeof p.downTime === 'number' && s.pnTook === p.downTime) return; // an open list took this press (campPanelsClick sets pnTook): it is the list's click, not the start of a drag or a click on the ship under it (card space-game-drag-on-list-pans)
     if (!ok(p)) { if (typeof p.rightButtonDown === 'function' && p.rightButtonDown() && !s.mp && campDragCanStart(s, campPX(p), campPY(p))) shipClick(campPX(p), campPY(p), 'right'); return; } // a right press is a click at once (it has no drag); a wheel press is nothing
     if (s.mp) { campDragMapDown(s, p); return; }
+    if (p.event && p.event.ctrlKey && typeof campRClickOn === 'function' && campRClickOn(s.camp) && campDragCanStart(s, campPX(p), campPY(p))) { shipClick(campPX(p), campPY(p), 'right'); return; } // Control + left click is the right click (a Mac's trackpad; src/camprclick.js): the order, at once, and no drag
     if (campDragMarkHit(s.dragMark, campPX(p), campPY(p))) { campViewRecentre(s); return; }
     if (campDragCanStart(s, campPX(p), campPY(p))) campDragDown(s.dragIn, campPX(p), campPY(p));
   };

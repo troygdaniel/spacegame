@@ -62,7 +62,7 @@ The short words of the Controls tab of Settings in the new look (card space-game
 | scr.ctl.campaign.8 | Next enemy |
 | scr.ctl.campaign.9 | Nearest threat |
 | scr.ctl.campaign.10 | Attack, guard or form up |
-| scr.ctl.campaign.11 | Pick; right click orders |
+| scr.ctl.campaign.11 | Left: select. Right: order |
 | scr.ctl.campaign.12 | Look at it |
 | scr.ctl.campaign.13 | Map |
 | scr.ctl.campaign.14 | Map marks |

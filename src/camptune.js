@@ -240,11 +240,13 @@ const CAMP_TUNE = {
     { id: 'alwaysring', kind: 'flag', group: 'view', flag: 'alwaysring', when: 'now' },
     { id: 'shieldring', group: 'view', root: 'CAMP', path: 'heading.ring', min: 0, max: 2, step: 1, when: 'now' },
     { id: 'orderping', kind: 'flag', group: 'view', flag: 'orderping', when: 'now' },   // Ring on ships that take my order (card space-game-night-critic2-12dec, src/campjuiceping.js)
+    { id: 'atkline', kind: 'flag', group: 'view', flag: 'atkline', when: 'now' },   // Thin red line to an attack target (card space-game-left-select-right-act, src/campatkline.js)
     { id: 'reticleunder', group: 'view', root: 'CAMP', path: 'reticle.under', min: 0, max: 60, step: 1, unit: 'px', when: 'now' },   // card space-game-reticles-only-when-tiny: a ship has a box only while it is shorter than this on the screen
     { id: 'tboats', kind: 'flag', group: 'systems', flag: 'tboats', when: 'next' },
     { id: 'rival', kind: 'flag', group: 'systems', flag: 'rival', when: 'next' },
     { id: 'repair', kind: 'flag', group: 'systems', flag: 'repair', when: 'now' },
     { id: 'clickord', kind: 'flag', group: 'systems', flag: 'clickord', when: 'now' },   // Click my ship, then its target (card space-game-hale-click-orders, src/campclickord.js)
+    { id: 'rclick', kind: 'flag', group: 'systems', flag: 'rclick', when: 'now' },   // Left click selects, right click orders (card space-game-left-select-right-act, src/camprclick.js)
     { id: 'convoyorders', kind: 'flag', group: 'systems', flag: 'convoyorders', when: 'now' },
     { id: 'autofire', kind: 'flag', group: 'systems', flag: 'autofire', when: 'now' },
     { id: 'laser', kind: 'flag', group: 'systems', flag: 'laser', when: 'now' },

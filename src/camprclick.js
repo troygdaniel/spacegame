@@ -1,0 +1,74 @@
+// ---------- LEFT CLICK SELECTS, RIGHT CLICK ORDERS (card space-game-left-select-right-act; Troy, 12 Dec 2026) ----------
+// Troy: "left click right click.. not clear what does what. the left click should be select right click.. act." The click orders of src/campclickord.js were two LEFT clicks (pick, then the order); here the
+// two buttons each have one meaning, as in every commander's game:
+//   LEFT   on Hale's fighter or the cruiser     it is SELECTED (the ring), and stays selected: no clock lets it go, so several orders can be given in a row. On the selected ship again: let go.
+//          on a wing pilot's fighter            that pilot is WHO, the very pick the W key makes (src/camptarget.js campSelHold): keys and mouse agree; Hale or the cruiser is let go
+//          on a hostile, a ship you protect,    what it always was (src/campclick.js): it is the target held (the bracket, the target box). No order.
+//          a rock field
+//          on empty space                       with a ship selected: NOTHING (no order, and the selection stands: a stray click loses nothing). With none: what it was (the waypoint flag)
+//   RIGHT  with Hale or the cruiser selected    THE ORDER, by what is under the pointer, through the click orders' own door (campClickOrdGive: nothing is forked): a hostile is attacked, a rock mined,
+//          (or Control + left: a Mac's pad)     a ship of yours guarded, empty space flown to; Hale on the cruiser docks, the cruiser on Hale guards him. The selection STAYS.
+//          with a pilot or nobody selected      what it always was (src/campclick.js campClickAct): the thing is held and the order key is pressed for who is picked (that pilot, or all of them)
+// Selecting Hale or the cruiser puts WHO back on All pilots, and the W key picking a pilot lets Hale or the cruiser go: there is ONE selection, whichever hand made it.
+// Hale's stick is as it was: any flight key ends his order at once (src/campclickord.js campClickOrdFlies). No mouse button flies or fires in the Campaign.
+// Switch: CAMP.flags.rclick (the N panel, Systems), ?rclick=0 in the address. Off: the two left clicks of src/campclickord.js, exactly. Only where the click orders are on (campClickOrdOn: lab and lane pages).
+// Pure (no Phaser): tests/camprclick.mjs. The panel that names the selection is src/campselpanel.js; the attack line is src/campatkline.js.
+//   campRClickOn(C)                         is it on for this battle
+//   campRClickClick(C, wx, wy, zoom, button)   one click ('left' | 'right'): { used, ok, say, verb } (used false: the click is the old click's); campClickOrdClick hands every click here while the switch is on
+//   campRClickSel(C)                        the ONE selection now: { who: 'hale' | 'cruiser' | 'pilot', unit, name, squad } or null
+//   campRClickDoing(C, sel)                 one line of what the selected ship is doing ('' when there is nothing to say)
+//   campRClickClear(C)                      nothing is selected (Hale or the cruiser let go, WHO back on All pilots); true when something was
+function campRClickAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]rclick=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
+const campRClickOn = C => typeof campClickOrdOn === 'function' && campClickOrdOn(C) && typeof campFlag === 'function' && campFlag('rclick') && !campRClickAddrOff();
+const campRClickPilot = C => { const e = C && C.sel && typeof campSelList === 'function' ? campSelList(C).find(x => x.kind === 'pilot' && x.id === C.sel) : null; return e || null; }; // the pilot who is WHO (null: All pilots)
+function campRClickSync(C) { const S = C && C.clickord; if (S && S.sel && campRClickPilot(C)) S.sel = ''; return S; } // the W key picked a pilot since: he is the selection now
+const campRClickSaid = name => (typeof uiText === 'function' ? uiText('camp.sel.picked', { name }) : name + ' selected');
+function campRClickClick(C, wx, wy, zoom, button) {
+  const none = { used: false };
+  if ((button !== 'left' && button !== 'right') || !C || C.result) return none;
+  const S = campClickOrdState(C); campRClickSync(C);
+  const hit = campClickOrdHit(C, wx, wy, zoom); if (!hit) return none;
+  if (button === 'left') {
+    if (hit.kind === 'hale' || hit.kind === 'cruiser') {
+      if (hit.kind === 'hale' && C.fq && C.fq.docked) return none;
+      if (S.sel === hit.kind) { S.sel = ''; return { used: true, ok: true, say: '' }; } // the selected ship again: let go
+      S.sel = hit.kind; S.selAt = C.t; S.n++; if (typeof campSelClear === 'function') campSelClear(C);
+      const first = !S.told; S.told = true; // the first selection of a battle says how the order is given (a trackpad has no right button to see)
+      return { used: true, ok: true, say: first && typeof uiText === 'function' ? uiText('camp.sel.hint') : campRClickSaid(hit.name), select: hit.kind };
+    }
+    if (hit.kind === 'friend' && hit.pilot) { S.sel = ''; return none; } // a wing pilot: the old click makes him WHO (campClickPick), and he is the one selection
+    if (hit.kind === 'point' && S.sel) return { used: true, ok: true, say: '' }; // empty space with a ship selected: nothing (the order is the RIGHT click's), and the selection stands
+    return none; // a hostile, a ship you protect, a rock, a place: the old click's (it is held as the target)
+  }
+  if (!S.sel) return none; // nobody of the two selected: the right click is the old one (the order key for who is picked)
+  if (hit.kind === S.sel) return { used: true, ok: false, say: '' }; // on itself: no order fits
+  const r = campClickOrdGive(C, S.sel, hit);
+  if (!r.ok) return { used: true, ok: false, say: '' }; // a pair that is left out: nothing happens
+  return { used: true, ok: true, say: r.say, verb: r.verb }; // and the selection stands for the next order
+}
+function campRClickSel(C) {
+  if (!campRClickOn(C)) return null;
+  const S = campRClickSync(C), f = campClickOrdHale(C), c = C.carrier;
+  if (S && S.sel === 'hale' && f && f.hp > 0) return { who: 'hale', unit: f, name: campClickOrdName(C, 'hale'), squad: f.squad || '' };
+  if (S && S.sel === 'cruiser' && c && c.hp > 0) return { who: 'cruiser', unit: c, name: campClickOrdName(C, 'cruiser'), squad: '' };
+  const e = campRClickPilot(C);
+  return e ? { who: 'pilot', unit: e.unit && e.unit.hp > 0 ? e.unit : null, name: e.name, squad: e.squad || '' } : null;
+}
+function campRClickDoing(C, sel) {
+  if (!C || !sel || typeof uiText !== 'function') return '';
+  const S = C.clickord || {}, T = id => { const u = id && C.by ? C.by[id] : null; return u && u.hp > 0 ? (typeof campTdispWho === 'function' ? campTdispWho(C, u) : String(u.id)) : ''; };
+  if (sel.who === 'pilot') return sel.unit && typeof campTdispDoing === 'function' ? campTdispDoing(C, sel.unit) : '';
+  const O = sel.who === 'hale' ? S.hale : S.cruiser;
+  if (!O) return sel.who === 'hale' && !(C.fq && (C.fq.home || C.fq.docked)) ? uiText('camp.sel.do.stick') : ''; // (a Q order that flies him, or the bay: not his hand, and no words of ours)
+  if (O.kind === 'attack') { const w = T(O.target); return w ? uiText('camp.tdisp.do.attack', { who: w }) : ''; }
+  if (O.kind === 'guard') { const w = T(O.target); return w ? uiText('camp.sel.do.guard', { who: w }) : ''; }
+  if (O.kind === 'mine') return uiText('camp.tdisp.do.mine');
+  if (O.kind === 'dock') return uiText('camp.sel.do.dock');
+  if (O.kind === 'go') return uiText('camp.sel.do.go');
+  return '';
+}
+function campRClickClear(C) {
+  const S = C && C.clickord, had = !!(S && S.sel) || !!campRClickPilot(C);
+  if (S) S.sel = ''; if (C && typeof campSelClear === 'function') campSelClear(C);
+  return had;
+}

@@ -53,6 +53,7 @@ const found = [];
 });
 // every red in the drawing and why it stays (hostile ones are made pink while the look is on; the rest are not hostile marks)
 const KNOWN = {
+  'campatkline.js#ff5a5a': 'the attack line of the PLAYER\'s own order: a thin red dotted line from his ship to what he sent it at (card space-game-left-select-right-act; Troy, 12 Dec 2026, asked for red: "attack red dotted lines"). His order\'s mark, not a hostile\'s: the hostile itself stays pink',
   'art_world.js#ff9a80': 'a red dwarf star\'s glow (scenery)', 'art_world.js#ff7a3a': 'the shared sparks and the lamp of the Long Haul\'s pod (scenery, the Long Haul)',
   'campaign.js#ff4d6d': 'the target panel\'s hostile frame (CAMP.tdisp.color.hostile: pink while the look is on, src/camptcornerscene.js) and the low-hull band of the health bar of a ship you protect (CAMP.charge.color.red: the look draws the arc instead, src/shiplookmarks.js)',
   'campaign.js#ff5a4a': 'the red squad\'s colour (Wedge\'s: an identity colour, not a hostile mark)', 'campaign.js#ff6a4a': 'Proxima\'s glow (scenery)', 'campaign.js#e0825a': 'Mars\'s tint (scenery)', 'campworlddisc.js#a06a55': 'the light patch of Alpha Centauri B\'s flat disc (the world look: a rust-brown world, scenery; no tone of it is a fight colour: tests/campworlddisc.mjs)', 'campworlddisc.js#92604f': 'the light patch of Proxima Centauri\'s flat disc (the same)',
