@@ -12,8 +12,15 @@ const CAMPJHIT = {
   semis: [0, 2, 4, 7, 9, 12, 14, 16],        // the climb, in semitones over the base (a major pentatonic and on): the last one holds
   dur: 0.05, vol: 0.05,                      // the note: s and its level before the effects volume (the wing's own pew is about the same)
   click: 0.022,                              // the small bright click under it
-  mark: { ms: 140, r: 5, len: 6, w: 2, pop: 4, color: 0x7df0c0, cap: 8 } // the X: ms it lasts, px from the ship's edge, the ticks' length and width, how far out it starts (it snaps in), your mint; at most `cap` at once
+  mark: { ms: 140, r: 5, len: 6, w: 2, out: 4, pop: 4, color: 0x7df0c0, cap: 8 } // the X: ms it lasts, px from the ship's edge, the ticks' length and width, how far out it starts (it snaps in), your mint; at most `cap` at once
 };
+// Where the ticks start: just outside the target's own bracket (its corners reach CAMPTGT.minScreen/2 times root two on the screen, and the picked ring sits SLOOK.ring.gap outside the hull's arc), M.out px past it. ?tickout=0 puts them back at the hull's edge.
+function campJuiceHitInner(s, u, z) {
+  const M = CAMPJHIT.mark; let off = false; try { off = typeof location === 'object' && !!location && /[?&]tickout=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { off = false; }
+  if (off || typeof slookMarkR !== 'function' || typeof slookMarkLen !== 'function' || !u) return ((u && u.r) || 8) + M.r * z;
+  const half = (typeof CAMPTGT === 'object' && CAMPTGT.minScreen ? CAMPTGT.minScreen : 34) / 2, cz = s && s.cameras && s.cameras.main && s.cameras.main.zoom > 0 ? s.cameras.main.zoom : 1, ring = slookMarkR(slookMarkLen(s, u) * cz) + (typeof SLOOK === 'object' ? SLOOK.ring.gap : 4.5);
+  return (Math.max(half * Math.SQRT2, ring) + M.out) / cz; // screen px to world px
+}
 function campJuiceHitNote(S, t) {
   const K = CAMPJHIT, last = S && typeof S.at === 'number' ? S.at : -1e9, since = t - last;
   if (since >= 0 && since < K.gap) return { play: false, n: S.n || 0, f: 0 };
@@ -43,7 +50,7 @@ campJuicePart({
     for (let i = H.marks.length - 1; i >= 0; i--) {
       const m = H.marks[i], A = campJuiceHitMarkAt(C.t - m.t0); if (!A) { H.marks.splice(i, 1); continue; }
       if (!g) continue;
-      const u = C.by && C.by[m.id], x = u && u.hp > 0 ? u.x : m.x, y = u && u.hp > 0 ? u.y : m.y, r0 = ((u && u.r) || 8) + A.r * z, r1 = r0 + A.len * z; // it rides the ship while it lives
+      const u = C.by && C.by[m.id], x = u && u.hp > 0 ? u.x : m.x, y = u && u.hp > 0 ? u.y : m.y, r0 = campJuiceHitInner(s, u, z) + (A.r - M.r) * z, r1 = r0 + A.len * z; // it rides the ship while it lives
       g.lineStyle(M.w * z, M.color, A.a);
       for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2, c = Math.cos(a), sn = Math.sin(a); g.lineBetween(x + c * r0, y + sn * r0, x + c * r1, y + sn * r1); }
     }

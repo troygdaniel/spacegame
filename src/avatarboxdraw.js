@@ -43,7 +43,7 @@ function avbShow(scene, S, line, silent) {
   const A = S && S.av; if (!A || !line) return false;
   const id = avbWho(line.who), key = id && avbOn() ? avbFaceKey(scene, id) : null;
   if (!key) { if (A.on) avbOld(S); A.on = false; return false; } // (a voice with no face: the old band)
-  const P = avbPerson(id), L = A.L = avbLayout(W, H, S.sy), text = String(line.text == null ? '' : line.text);
+  const P = avbPerson(id), L = A.L = avbLayout(W, H, S.sy = (typeof m1sceneSubYNow === 'function' ? m1sceneSubYNow(scene, S) : S.sy)), text = String(line.text == null ? '' : line.text);
   A.on = true; A.key = key;
   S.band.setPosition(L.band.x, L.band.y); S.band.setDisplaySize(L.band.w, L.band.h);
   S.name.setOrigin(0, 0.5).setPosition(L.name.x, L.name.y);
