@@ -33,5 +33,8 @@ check('11 none with the switch off (the puffs that are up go), with ?hullsmoke=0
 const code = readFileSync(ROOT + '/src/campjuicesmoke.js', 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
 check('12 the file makes no sound, shakes nothing, reads no random number and writes nothing to a ship', !/\bsfx\(|\btone\(|\bburst\(|\.shake\(|battleSound|Math\.random|campRand|C\.rng|\bu\.(hp|x|y|vx|vy|rot)\s*[-+*]?=[^=]/.test(code));
 check('13 the piece is alive (it never threw) and no error was logged', J(`!CAMPJUICE.parts.find(p => p.id === 'hullsmoke').dead`) === true && g.errors.length === 0, JSON.stringify(g.errors).slice(0, 300));
+check('a badly hurt mothership smokes too, on purpose (her kind is mother; the skip list names only kinds a ship can have, and she is not on it); a whole one does not; a tower and the cruiser still do not', (g.run(`{ const m = campSpawn(C, 'mother', me.x + 600, me.y - 300), cs = campSeen; campSeen = () => true; m.hp = m.maxHp * 0.2;
+  window.mo = [m.kind, campJuiceSmokeShip(C, m), campJuiceSmokeRate(m.hp / m.maxHp, 0) > 0, campJuiceSmokeRate(1, 0), campJuiceSmokeShip(C, { kind: 'tower', hp: 1, maxHp: 9, team: 'alien' }), campJuiceSmokeShip(C, C.carrier), CAMPJSMOKE.not.indexOf('mother'), CAMPJSMOKE.not.indexOf('mothership'), CAMPJSMOKE.not.every(k => k === 'pod' || k === 'missile' || k === 'torpedo' || !!CAMP[k] || C.ships.some(u => u.kind === k))];
+  campSeen = cs; m.hp = 0; }`), J('mo').join()) === 'mother,true,true,0,false,false,-1,-1,true', JSON.stringify(J('mo')));
 console.log(failed ? `\n${failed} of ${n} FAILED` : `\nall ${n} passed`);
 process.exit(failed ? 1 : 0);

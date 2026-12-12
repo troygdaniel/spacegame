@@ -2,7 +2,7 @@
 // Seen in the second critic walk: with his hull at a fifth, between two hits, nothing on the screen said Hale's fighter was in trouble but the small bar at the foot (the red glow at the edge is for the moment of a
 // hit); a wingman or the transport about to die looked as new as at the launch, and a hostile one shot from dead looked like a fresh one.
 // Now a ship under a third of its hull leaves a thin pale trail of smoke behind it, puffs that swell, drift and fade in under a second, more of them the less hull is left; under a fifth an ember flies off with some
-// of them. His own fighter, the wing, the escorts and the transport, and every hostile he can see; not the cruiser, a mothership, a tower or a torpedo (they have their own pictures), and none with reduced motion.
+// of them. His own fighter, the wing, the escorts and the transport, and every hostile he can see, the alien mothership too (Troy, 12 Dec 2026: "badly hurt enemies smoke too"; her kind is 'mother'); not the cruiser, a tower or a torpedo (they have their own pictures or do not burn), and none with reduced motion.
 // The picture only (src/campjuice.js): a ship's hull, place, heading and speed are read; nothing is written and none of the sim's random numbers is read (a puff's small sideways drift comes from its own count).
 // Nothing is kept by frame but the puffs that are up and when each ship last left one. No sound. Switch: CAMP.flags.hullsmoke (the N panel, View), ?hullsmoke=0 in the address, and ?juice=0 with the rest of the feel pieces.
 //   campJuiceSmokeRate(frac, speed) PURE: ms between two puffs for a hull at `frac` of its whole (0 to 1) on a ship at `speed` px/s, or 0 for none (at `low` and over, or dead)
@@ -20,7 +20,7 @@ const CAMPJSMOKE = {
   gap: 16,                                   // a fast ship leaves one at least every this many px of the way it draws away from its smoke (so the trail is a trail at speed, not a row of dots)
   ember: 0.2, emberA: 0.9, emberMs: 420,     // under this share of the hull every other puff throws an ember: its strength and life
   color: 0x9aa5b1, hot: 0xffb060,            // the smoke's grey; the ember's orange
-  not: ['carrier', 'mothership', 'tower', 'torpedo', 'missile', 'pod'], // these have their own pictures or do not burn
+  not: ['carrier', 'tower', 'torpedo', 'missile', 'pod'], // these have their own pictures or do not burn (the list named 'mothership', a kind no ship has: the mothership's kind is 'mother', she always smoked, and now she does on purpose)
   cap: 72                                    // puffs up at once, all ships together (the oldest goes)
 };
 function campJuiceSmokeRate(frac, speed) { const K = CAMPJSMOKE, f = +frac; if (!(f > 0) || !(f < K.low)) return 0; const ms = K.every[1] + (K.every[0] - K.every[1]) * (f / K.low), away = (+speed || 0) * (1 - K.carry); return Math.round(away > 0 ? Math.min(ms, Math.max(30, 1000 * K.gap / away)) : ms); }
