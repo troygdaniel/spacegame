@@ -110,7 +110,7 @@ const pure = srcOf('src/briefscreen.js').replace(/\/\/.*$/gm, ''), draw = srcOf(
 check('the pure half has no Phaser, no page, no storage, no random number', !/Phaser|document\.|window\.|localStorage|Math\.random/.test(pure));
 check('the painter has no shader, no texture, no loader, no outside art', !/postFX|shader|textures\.|load\.|\.png|\.jpg|\.mp3/.test(draw));
 check('the page has the two scripts after the walk briefing\'s', html.indexOf('src/briefscreen.js') > html.indexOf('src/walkinbriefdraw.js') && html.indexOf('src/briefscreendraw.js') > html.indexOf('src/briefscreen.js'));
-check('no new word: the screen uses only keys the ready room already has', ['scr.room.board', 'scr.room.flown', 'scr.room.next', 'camp.hub.locked'].every(k => g.run(`Object.prototype.hasOwnProperty.call(UI_TEXT, ${JSON.stringify(k)})`) === true) && !/uiText\('(?!scr\.room\.(board|flown|next)|camp\.hub\.locked)/.test(pure + draw) || /camp\.hub\.locked/.test(pure));
+check('the screen uses only keys the ready room has, and ONE word of its own: the key line at the list\'s foot, scr.room.boardkeys (night card space-game-night-polish-12dec)', ['scr.room.board', 'scr.room.flown', 'scr.room.next', 'scr.room.boardkeys', 'camp.hub.locked'].every(k => g.run(`Object.prototype.hasOwnProperty.call(UI_TEXT, ${JSON.stringify(k)})`) === true) && !/uiText\('(?!scr\.room\.(boardkeys|board|flown|next)|camp\.hub\.locked)/.test(pure + draw) || /camp\.hub\.locked/.test(pure));
 check('no key, address or personal detail in the new files', !/\/Users\/|@[a-z]+\.(com|ca)|sk-[A-Za-z0-9]{10}/.test(pure + draw));
 check('the game logged no error', g.errors.length === 0, g.errors.join(' | '));
 

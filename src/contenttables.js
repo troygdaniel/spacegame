@@ -1116,6 +1116,7 @@ const UI_TEXT = {
   'scr.room.hint': 'Space  walk to the briefing',
   'scr.room.flown': 'flown',
   'scr.room.next': 'next',
+  'scr.room.boardkeys': 'Arrows  choose     Enter  briefing     Esc  title',
   'scr.card.paused': 'Paused',
   'scr.card.resume': 'Resume',
   'scr.card.restart': 'Restart',

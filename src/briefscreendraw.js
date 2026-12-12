@@ -33,6 +33,7 @@ function bscrMount(s, o) {
     return { t, id, title, note };
   });
   const say = mk(BSCR.W / 2, 664, '', 17, '#ffd37a', { align: 'center' }).setOrigin(0.5, 0);
+  mk(BSCR.W / 2, 694, uiText('scr.room.boardkeys'), 13, '#5b7a92', { align: 'center' }).setOrigin(0.5, 0); // the list's keys, small and dim at the foot under the line that says why a mission is locked (night card space-game-night-polish-12dec: the foot was an empty band); it goes with the list when the briefing begins
   return { s, box, g, st, L, head, tiles, say, list, o, rect: { x: 0, y: 0, w: BSCR.W, h: BSCR.H }, clock: 0, over: false, hover: '' };
 }
 
