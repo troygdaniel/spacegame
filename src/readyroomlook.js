@@ -132,9 +132,9 @@ function rrlEnter(sc) {
     if (sp) {
       const P = typeof avbPerson === 'function' ? avbPerson(Ln.who) : null, key = P && typeof avbFaceKey === 'function' ? avbFaceKey(sc, Ln.who) : null, col = parseInt(String(R.col[Ln.who]).slice(1), 16);
       const b = K.band, G = typeof otGeo === 'function' ? otGeo(!!key) : { x0: 640 - b.w / 2, y0: 720 - b.foot - b.h / 2, w: b.w, h: b.h, portrait: null, name: { x: 640 - b.w / 2 + 20, y: 720 - b.foot - b.h / 2 + 17 }, words: { x: 640 - b.w / 2 + 20, y: 720 - b.foot - b.h / 2 + 33, w: b.w - 30 } };
-      const g = put(sc.add.graphics(), 0.3), bx = Math.max(G.x0 + 60, Math.min(G.x0 + G.w - 60, sp.x));
+      const g = put(sc.add.graphics(), 0.3), bx = Math.max(G.x0 + 24, Math.min(G.x0 + G.w - 24, sp.x)), ax = bx + Math.max(-70, Math.min(70, sp.x - bx)); // (the tail leans toward one who stands past the band's end)
       g.fillStyle(0x02060d, 0.86).fillRect(G.x0, G.y0, G.w, G.h); g.lineStyle(2, col, 0.9).strokeRect(G.x0, G.y0, G.w, G.h);
-      g.fillStyle(0x02060d, 0.86).fillTriangle(bx - 9, G.y0, bx + 9, G.y0, bx, G.y0 - 14); g.lineStyle(2, col, 0.9).lineBetween(bx - 9, G.y0, bx, G.y0 - 14).lineBetween(bx + 9, G.y0, bx, G.y0 - 14); // a short tail toward the one who speaks
+      g.fillStyle(0x02060d, 0.86).fillTriangle(bx - 9, G.y0, bx + 9, G.y0, ax, G.y0 - 14); g.lineStyle(2, col, 0.9).lineBetween(bx - 9, G.y0, ax, G.y0 - 14).lineBetween(bx + 9, G.y0, ax, G.y0 - 14); // a short tail toward the one who speaks
       if (key && G.portrait) { const f = G.portrait, p = 3; g.fillStyle(0x02060d, 1).fillRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); g.lineStyle(2, col, 1).strokeRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); R.sayImg = put(sc.add.image(f.x, f.y, key).setDisplaySize(f.w, f.h), 0.31); }
       R.sayBg = g;
       R.sayName = put(sc.add.text(G.name.x, G.name.y, String(Ln.name).toUpperCase(), uiFont(15, R.col[Ln.who], { fontStyle: 'bold', stroke: '#02060d', strokeThickness: 3 })).setOrigin(0, 0.5), 0.31);
