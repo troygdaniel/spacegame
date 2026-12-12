@@ -39,5 +39,10 @@ check('no word of the talk is in the game\'s own text tables or the content file
 check('the walk\'s plan asks this file in one line, only for a mission with no beats of its own; the script tag is after the story\'s and Mission 1\'s talk', /if \(!D && typeof m2briefPlan === 'function'\) \{ const T = m2briefPlan\(level, i\); if \(T\) return T; \}/.test(src('src/walkinbrief.js')) && (src('src/walkinbrief.js').match(/m2briefPlan/g) || []).length === 2 && src('index.html').indexOf('src="src/m2brief.js"') > src('index.html').indexOf('src="src/m1brief.js"') && src('index.html').indexOf('src="src/m1brief.js"') > src('index.html').indexOf('src="src/m2story.js"'));
 check('the story\'s own file is not changed by this card: the scene table of src/m2story.js has no word of the briefing', !/m2brief|M2BRIEF/.test(src('src/m2story.js')));
 
+console.log('D. the dock hint in the Envoy');
+const H = P(`const C = campNew(1, [], { seed: 1, mission: 1 }), o = { m2: !!C.L.m2, ore: C.ore, near: !!campOutpostNear(C), whole: campDockHint(C) }; C.carrier.hp -= 50; o.hurt = campDockHint(C); CAMP.flags.m2story = false; const D = campNew(1, [], { seed: 1, mission: 1 }), w = campOutposts(1).find(x => x.market); D.carrier.x = w.x; D.carrier.y = w.y; D.ore = 40; o.mine = campDockHint(D); o.mineId = D.L.id; CAMP.flags.m2story = true; return o;`);
+check('the Envoy starts beside the Works with ore aboard for the new guns: the goal panel no longer says to dock there (the ore is not a load to sell)', H.m2 && H.ore > 0 && H.near && H.whole === '', JSON.stringify(H));
+check('with a hurt hull the hint is back (docking mends her), and the shipped 1.2 (Mine and defend) still sends its ore to the Works', /dock at/.test(H.hurt) && H.mineId === 'mine' && /dock at/.test(H.mine), JSON.stringify(H));
+
 console.log(failed ? `\n${failed} of ${n} checks FAILED` : `\nall ${n} checks passed`);
 process.exit(failed ? 1 : 0);
