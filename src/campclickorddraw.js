@@ -23,8 +23,9 @@ campJuicePart({
     const z = campJuiceUnit(s), still = campJuiceStill(), lenOf = u => (typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 22), R = u => Math.max(lenOf(u) * K.k, K.min * z);
     V.list.forEach(o => { // the order that stands: the line and the mark on what it was sent at
       const r0 = R(o.unit), r1 = Math.max((o.to.r || 0) * K.toK, K.toMin * z);
+      const red = o.kind === 'attack' && typeof campAtkLineOn === 'function' && campAtkLineOn(C) && typeof campJuiceOn === 'function' && campJuiceOn('atkline'); // an ATTACK has the thin red dotted line of its own (src/campatkline.js): the mint dashes are the guard's, the go's and the rest's
       g.lineStyle(K.w * z, K.color, K.lineA);
-      campClickOrdDashes(o.unit.x, o.unit.y, o.to.x, o.to.y, K.dash * z, K.gap * z, r0, r1).forEach(d => g.lineBetween(d[0], d[1], d[2], d[3]));
+      if (!red) campClickOrdDashes(o.unit.x, o.unit.y, o.to.x, o.to.y, K.dash * z, K.gap * z, r0, r1).forEach(d => g.lineBetween(d[0], d[1], d[2], d[3]));
       g.lineStyle(K.w * z, K.color, K.ringA);
       if (o.kind === 'go' && !(o.to.r > 0)) { const c = K.cross * z; g.lineBetween(o.to.x - c, o.to.y, o.to.x + c, o.to.y); g.lineBetween(o.to.x, o.to.y - c, o.to.x, o.to.y + c); }
       else g.strokeCircle(o.to.x, o.to.y, r1);

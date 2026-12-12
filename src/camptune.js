@@ -240,6 +240,7 @@ const CAMP_TUNE = {
     { id: 'alwaysring', kind: 'flag', group: 'view', flag: 'alwaysring', when: 'now' },
     { id: 'shieldring', group: 'view', root: 'CAMP', path: 'heading.ring', min: 0, max: 2, step: 1, when: 'now' },
     { id: 'orderping', kind: 'flag', group: 'view', flag: 'orderping', when: 'now' },   // Ring on ships that take my order (card space-game-night-critic2-12dec, src/campjuiceping.js)
+    { id: 'atkline', kind: 'flag', group: 'view', flag: 'atkline', when: 'now' },   // Thin red line to an attack target (card space-game-left-select-right-act, src/campatkline.js)
     { id: 'reticleunder', group: 'view', root: 'CAMP', path: 'reticle.under', min: 0, max: 60, step: 1, unit: 'px', when: 'now' },   // card space-game-reticles-only-when-tiny: a ship has a box only while it is shorter than this on the screen
     { id: 'tboats', kind: 'flag', group: 'systems', flag: 'tboats', when: 'next' },
     { id: 'rival', kind: 'flag', group: 'systems', flag: 'rival', when: 'next' },

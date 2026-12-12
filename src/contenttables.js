@@ -748,6 +748,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.orderping': 'Ring on ships that take my order',
   'camp.ui.tune.row.clickord': 'Click my ship, then its target',
   'camp.ui.tune.row.rclick': 'Left click selects, right click orders',
+  'camp.ui.tune.row.atkline': 'Thin red line to an attack target',
   'camp.sel.picked': '{name} selected',
   'camp.sel.do.guard': 'guarding {who}',
   'camp.sel.do.go': 'flying to the point',
