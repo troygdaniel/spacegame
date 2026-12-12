@@ -194,6 +194,7 @@ const CAMP_TUNE = {
     { id: 'foetell', kind: 'flag', group: 'systems', flag: 'foetell', when: 'now' },   // Glint before a hostile fires at me (card space-game-night-feel-12dec, src/campjuicetell.js)
     { id: 'radiostrength', group: 'systems', root: 'CAMP', path: 'radio.strength', min: 0, max: 1, step: 0.05, unit: 'x', when: 'now' },
     { id: 'distress', kind: 'flag', group: 'systems', flag: 'distress', when: 'next' },
+    { id: 'nearmiss', kind: 'flag', group: 'systems', flag: 'nearmiss', when: 'now' },   // Near miss whoosh and streak (card space-game-night-feel-12dec, src/campjuicemiss.js)
     { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
     { id: 'reticles', kind: 'flag', group: 'view', flag: 'reticles', when: 'now' },
     { id: 'turnjets', kind: 'flag', group: 'view', flag: 'turnjets', when: 'now' },
