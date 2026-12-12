@@ -24,6 +24,7 @@ function campBreakSteer(C, u, m) {
   const K = CAMP.break; if (!K || !K.on || !C.cockpit || !m) return m;
   if (K.kinds.indexOf(u.kind) < 0) return m;
   const F = C.by[C.cockpit.id]; if (!F || F.hp <= 0 || F === u) return m;
+  if (F.byOrder) return m; // an order flies him, not the stick: he is fought as a pilot of the wing is (src/campdogfight.js campDogOrdered)
   const b = u.tailBreak || (u.tailBreak = { until: 0, cool: 0, h: 0 }), t = C.t;
   const X = K.extend; // the hurt one runs out first: it is no longer a fighter that breaks or flanks
   if (X) {
@@ -62,6 +63,6 @@ function campBreakSteer(C, u, m) {
 // The same lead maths the wing's fighters use (campDogLead, src/campdogfight.js: where the shot and a moving ship meet, none if it is more than 2.5 s off). CAMP.cockpit.leadK is how much of that lead it takes: 1 all of it, 0 none (aims where it is, as before), between is the knob. Aim only: no hit points, damage, rate or speed change.
 //   campLeadAt(C, u, tgt, bs, target)   the bearing the ship's nose and its fire gate use: `target` (the bearing to tgt, which the caller has) unless tgt is the flown fighter, u is one of the break's kinds and leadK is on; bs is the speed of its shot
 function campLeadAt(C, u, tgt, bs, target) {
-  const K = CAMP.cockpit, B = CAMP.break; if (!K || !(K.leadK > 0) || !B || B.kinds.indexOf(u.kind) < 0 || !C.cockpit || !tgt || tgt.id !== C.cockpit.id) return target;
+  const K = CAMP.cockpit, B = CAMP.break; if (!K || !(K.leadK > 0) || !B || B.kinds.indexOf(u.kind) < 0 || !C.cockpit || !tgt || tgt.id !== C.cockpit.id || tgt.byOrder) return target; // (byOrder: an order flies him, and he is aimed at as a pilot of the wing is)
   return campDogLead(u, tgt, bs, Math.min(1, K.leadK));
 }

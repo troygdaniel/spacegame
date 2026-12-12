@@ -14,10 +14,23 @@
 //   campDogPair(C)               the pairing, once a tick      campDogOn(C, u, tgt)  whether this ship flies this fight as a dogfight      campDogFoe(C, u, foe)  the foe a ship that picked `foe` by "the nearest" flies at: its partner when `foe` is a
 //                                dogfighter too (a drone or a gunship that is nearer is still the nearest: it is not a duel, and it is fought as it always was), else `foe`
 // a dogfighter: the wing's fighter, the aliens' raider, or a pirate that flies like the raider (the skiff: CAMP.pirate.kinds[kind].base). Its role is its base kind: 'fighter' or 'raider'
-const campDogRole = u => !u || u.cockpit ? null : CAMP.dog.kinds.indexOf(u.kind) >= 0 ? u.kind : (u.faction === 'pirate' && CAMP.pirate.kinds[u.kind] && CAMP.dog.kinds.indexOf(CAMP.pirate.kinds[u.kind].base) >= 0) ? CAMP.pirate.kinds[u.kind].base : null;
+// WHILE AN ORDER FLIES HALE THE HOSTILE FIGHTERS FIGHT HIM LIKE A WINGMAN (card space-game-skiffs-treat-hale-as-wingman; Troy, 12 Dec 2026: sent at a skiff by a click he took 3 to 12 s a skiff against Noor's 2; "hard jinking stays
+// while Troy has the stick"). The fighter he flies is no dogfighter to the hostiles (they ring him, break across his nose, send a partner round, run out when hurt, lead their shots: src/campbreak.js). While a click order
+// (src/campclickord.js) or a Q order, C or X (src/campfleetq.js) flies it, it is marked u.byOrder and is to them what Noor's and Pim's are: a dogfighter, paired one on one, fought with the dogfight's own moves, none of the
+// rules against the stick. The tick he takes the stick back the mark is gone, his pair is let go, and they fly at his hand as before. CAMP.dog.byOrder false: never marked (as it was).
+//   campDogByHand(u)     the fighter he flies, and no order is flying it      campDogOrdered(C)   once a tick after the cockpit's step: the mark
+const campDogByHand = u => !!(u && u.cockpit && !u.byOrder);
+function campDogOrdered(C) {
+  const f = C.cockpit && C.by ? C.by[C.cockpit.id] : null;
+  const on = !!f && f.hp > 0 && !f.docked && !!CAMP.dog && CAMP.dog.byOrder !== false && ((typeof campClickOrdFlying === 'function' && campClickOrdFlying(C)) || (!!C.fq && !!C.fq.home && !C.fq.docked && typeof campFleetQOn === 'function' && campFleetQOn(C)));
+  if (C.byOrderId && (!on || C.byOrderId !== f.id)) { const o = C.by[C.byOrderId]; if (o) { o.byOrder = false; const m = o.mate && C.by[o.mate]; if (m && m.mate === o.id) m.mate = null; o.mate = null; } C.byOrderId = ''; } // his hand again: the duel's pair is let go (a hostile is never paired with the stick)
+  if (on) { f.byOrder = true; C.byOrderId = f.id; }
+  return on;
+}
+const campDogRole = u => !u || campDogByHand(u) ? null : CAMP.dog.kinds.indexOf(u.kind) >= 0 ? u.kind : (u.faction === 'pirate' && CAMP.pirate.kinds[u.kind] && CAMP.dog.kinds.indexOf(CAMP.pirate.kinds[u.kind].base) >= 0) ? CAMP.pirate.kinds[u.kind].base : null;
 const campDogIs = u => campDogRole(u) !== null;
 // ENEMIES FLY LIKE FIGHTERS AT THE SHIP HE FLIES (card space-game-fluid-flight; Troy, 11 Dec 2026: "enemy fighters move like fighters, like Hale's ship: not circling the player and facing him while evading"): with CAMP.flags.foedog on, the fighter whose stick he holds is a dogfight's target like any other fighter, so the hostile fighters and raiders fly attack runs, breaks, flips, jinks and extends (below) at him instead of the pirates' own ring steer. Off (as shipped): as before
-const campDogFlown = tgt => !!(tgt && tgt.cockpit && typeof campFlag === 'function' && campFlag('foedog'));
+const campDogFlown = tgt => !!(campDogByHand(tgt) && typeof campFlag === 'function' && campFlag('foedog'));
 const campDogOn = (C, u, tgt) => !!(u && tgt && campDogIs(u) && (campDogIs(tgt) || campDogFlown(tgt)) && u.team !== tgt.team && tgt.hp > 0);
 // who is at war with whom, for the ones that point their guns: the aliens and the pirates (team 'alien') against everyone else, the neutrals (patrols, miners) included
 const campDogFoes = (a, b) => a.team !== b.team && (a.team === 'alien' || b.team === 'alien');

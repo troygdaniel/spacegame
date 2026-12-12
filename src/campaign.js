@@ -517,7 +517,8 @@ const CAMP = {
     flip: { off: 2.2, range: 420, time: [0.9, 1.5], every: 4.5 }, // the flip and burn: when the target is this far (rad) off the nose, i.e. behind, and within range px, the ship turns on the spot and brakes with the main engine, firing as it comes round; for time s, at most once in every s
     jink: { aspect: 0.32, range: 520, rate: { fighter: 2, raider: 0.8 }, time: [0.45, 0.85], every: { fighter: 1.2, raider: 2.5 } }, // a ship with an enemy's nose on it (within aspect rad, range px) throws itself aside: a chance of rate a second (the wing's pilots do it more than the aliens'), once in every s, for time s
     circle: { limit: 4.5, decay: 0.12, extend: [0.7, 1.1], every: 3 }, // NO CIRCLING (card space-game-fighter-flight): a fighter that has turned the line to its target round by this much (rad, one way) without a pass breaks off and EXTENDS: flies straight away from it for a time (s), then comes back in head-on; the turn it has made fades by decay of its size a second, and it extends at most once in every s
-    pair: { range: 1500, keep: 2400, every: 600 } // the pairing: a fighter and a raider within range px of each other fight one on one, and the pair holds until a ship is lost or they are keep px apart; looked at every ms
+    pair: { range: 1500, keep: 2400, every: 600 }, // the pairing: a fighter and a raider within range px of each other fight one on one, and the pair holds until a ship is lost or they are keep px apart; looked at every ms
+    byOrder: true                          // WHILE AN ORDER FLIES HALE (a click order, a Q order, C or X) the hostile fighters fight him as they fight a wingman, not with the rules against the stick (card space-game-skiffs-treat-hale-as-wingman; Troy, 12 Dec 2026; src/campdogfight.js campDogOrdered). false: as it was
   },
   flight: {                                // FLIGHTS (card space-game-fighter-flight; src/campflight.js): a squad guards or escorts in a loose formation beside and behind what it protects, not in a circle round it
     beside: 150,                           // px: how far from the edge of the thing (its radius is added) the leader of a squad flies
@@ -1461,6 +1462,7 @@ function campTick(C, dt) {
   campCarrier(C, dt);
   if (typeof campFleetQStep === 'function') campFleetQStep(C, dt); // fleet orders (lab): the four Q orders' upkeep, Hale's way home, the dock's refill, the warning (src/campfleetq.js)
   if (typeof campCockpitStep === 'function') campCockpitStep(C, dt); // the fighter the player has taken, if one (src/campcockpit.js)
+  if (typeof campDogOrdered === 'function') campDogOrdered(C); // while an order flies the fighter he flies, the hostile fighters fight it as a wingman (src/campdogfight.js)
   campLaunch(C);
   campRepairTick(C); // the fighters mended in the bay are whole again (src/camprepair.js)
   campDogPair(C); // the fighters and the raiders pair off, one on one (src/campdogfight.js)
