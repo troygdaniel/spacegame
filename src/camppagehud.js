@@ -253,9 +253,6 @@ function campPageHudTalkRect(s, sox, soy) {
   const S = s && s.m1s, b = S && S.band; if (!S || S.low !== false || !b || !(b.alpha > 0.01) || !(b.displayWidth > 0) || !(b.displayHeight > 0)) return null;
   return { x: b.x + (sox || 0), y: b.y + (soy || 0), w: b.displayWidth, h: b.displayHeight };
 }
-// where the open Q row's top is, in page px down from the canvas's top (night card space-game-night-critic2-12dec): under the goal panel (`under`, as it was), and while a radio scene's words stand over the flight, under their band too
-// (TR: campPageHudTalkRect, game px; k: page px a game px; gap: page px). Seen in mission 1.1: Q opened the row ("1 Fly to the goal  2 With me ...") right across the speaker's line, and the words could not be read while it was open. Picture only.
-const campPageHudQrowTop = (under, TR, k, gap) => Math.round(Math.max(+under || 0, TR && k > 0 ? (TR.y + TR.h / 2) * k + (+gap || 0) : 0));
 // the rectangles of the panels that are up now, in game px as centres { x, y, w, h }: every element of the root that is a panel (ph-p), not a pill (the edge pills and the place pills), shown; a rectangle as wide as the screen is no panel (a stand-in page's)
 function campPageHudPanelRects(R, r, k) {
   const out = [], els = R && R.root && R.root.children ? Array.prototype.slice.call(R.root.children) : [];
@@ -397,6 +394,9 @@ function campPageHudSentPaint(R, L) {
   set(S.check, 'text', '\u2713'); set(S.check, 'display', L.check ? '' : 'none');
   set(S.alt, 'text', L.alt ? '\u23ce\u23ce ' + L.alt.t : ''); set(S.alt, 'display', L.alt && L.ok ? '' : 'none'); // Enter twice: what the second Enter does (dim), or after it was given what the first did
 }
+// where the open Q row's top is, in page px down from the canvas's top (night card space-game-night-critic2-12dec): under the goal panel (`under`, as it was), and while a radio scene's words stand over the flight, under their band too
+// (TR: campPageHudTalkRect, game px; k: page px a game px; gap: page px). Seen in mission 1.1: Q opened the row ("1 Fly to the goal  2 With me ...") right across the speaker's line, and the words could not be read while it was open. Picture only.
+const campPageHudQrowTop = (under, TR, k, gap) => Math.round(Math.max(+under || 0, TR && k > 0 ? (TR.y + TR.h / 2) * k + (+gap || 0) : 0));
 // the row of the cruiser's orders (card space-game-orders-f2-q-row; Troy chose mock F, 27 Nov 2026): Q opens "1 Goal  2 Target  3 Mine ..." in one row to the right of the left panel, so W, E, Q and a digit read left to right; a digit acts at once. The rows are the list's own (campPanelView), the words
 // are their short words (campOrderRowShort); a row that cannot be done now is dim, the one just given bright. QR: the list model (campPageHudListModel) of the open cruiser list, or null; fa: its fade; flown: a fighter is flown (the last row is Come here).
 function campPageHudQrowPaint(R, QR, fa, flown) {
@@ -585,7 +585,7 @@ function campPageHudSync(s, now) {
       const rr = b => b.right != null ? b.right : b.left + b.width, sb = R.ship.el.getBoundingClientRect(), tb = R.stock && R.stock.el.getBoundingClientRect ? R.stock.el.getBoundingClientRect() : null, left = Math.round(rr(sb) - r.left + 0.7 * fs), room = tb && tb.left > rr(sb) ? tb.left - r.left - left - 0.7 * fs : r.width - left - 0.7 * fs;
       const gEl = R.goal && R.goal.el, gr = gEl && gEl.style.display !== 'none' && gEl.getBoundingClientRect ? gEl.getBoundingClientRect() : null;
       if (gr && gr.width > 0) { // bug day 1 Dec 2026: beside the left panel the row covered the goal panel's title and number at every window from 1280 to 1920 wide; it stands UNDER the goal panel now, centred on it, still one row (ORCH: the smaller change; Troy can reverse it)
-        const mg = 0.7 * fs; set(R.qrow.el, 'maxWidth', Math.max(200, Math.round(r.width - 2 * mg)) + 'px'); set(R.qrow.el, 'top', campPageHudQrowTop((gr.bottom - r.top) + 0.5 * fs, campPageHudTalkRect(s, 0, soy), k, 0.5 * fs) + 'px');
+        const mg = 0.7 * fs; set(R.qrow.el, 'maxWidth', Math.max(200, Math.round(r.width - 2 * mg)) + 'px'); set(R.qrow.el, 'top', campPageHudQrowTop((gr.bottom - r.top) + 0.5 * fs, typeof campPageHudTalkRect === 'function' ? campPageHudTalkRect(s, 0, soy) : null, k, 0.5 * fs) + 'px');
         const w = R.qrow.el.getBoundingClientRect().width || 0, cx = (gr.left + rr(gr)) / 2 - r.left; set(R.qrow.el, 'left', Math.round(Math.max(mg, Math.min(r.width - mg - w, cx - w / 2))) + 'px');
       } else { set(R.qrow.el, 'left', left + 'px'); set(R.qrow.el, 'top', Math.round(sb.top - r.top) + 'px'); set(R.qrow.el, 'maxWidth', Math.max(200, Math.round(room)) + 'px'); }
       const rc = R.qrow.el.getBoundingClientRect(), sox = typeof fillOx === 'function' ? fillOx() : 0, chips = R.qrow.chips.slice(0, QR.rows.length).map(o => { const b = o.el.getBoundingClientRect(); return { x0: (b.left - r.left) / k - sox, x1: (rr(b) - r.left) / k - sox, y0: (b.top - r.top) / k - soy, y1: ((b.bottom != null ? b.bottom : b.top + b.height) - r.top) / k - soy }; });
