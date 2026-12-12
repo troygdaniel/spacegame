@@ -185,6 +185,7 @@ const CAMP_TUNE = {
     { id: 'fightermend', group: 'ore', root: 'CAMP', path: 'repair.ore', min: 0, max: 50, step: 1, unit: 'ore', when: 'now' },                  // a landed fighter's mend (none: twice the time)
     // the switches (each turns a whole system off, as if it were not in the mission; autofire turns one on)
     { id: 'radiofx', kind: 'flag', group: 'systems', flag: 'radiofx', when: 'now' },   // the radio sound on the characters' voices (card space-game-chatter-radio-fx)
+    { id: 'hitshove', kind: 'flag', group: 'systems', flag: 'hitshove', when: 'now' },   // The view shoves away from a hit on me (card space-game-night-polish-12dec, src/campjuiceshove.js)
     { id: 'hitmark', kind: 'flag', group: 'systems', flag: 'hitmark', when: 'now' },   // Hit tick and hit mark for my shots (card space-game-night-feel-12dec, src/campjuicehit.js)
     { id: 'ctlbanner', kind: 'flag', group: 'systems', flag: 'ctlbanner', when: 'now' },   // the banner when the stick changes hands (card space-game-control-changes-clear)
     { id: 'starsfade', kind: 'flag', group: 'systems', flag: 'starsfade', when: 'now' },   // the stars thin out as the view zooms out (card space-game-stars-fade-zoomed-out)

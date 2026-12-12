@@ -211,6 +211,7 @@ function campMomentsOffset(s, out) { // the follow offset now (world px, Phaser'
   if (S && S.nudge && s.camp) { const n = campMomentsNudgeAt(campMomentsNow(s) - S.nudge.t0), m = n * CAMPMOM.nudge.px * CAMPMOM.nudge.gain / z; o.x = -S.nudge.x * m; o.y = -S.nudge.y * m; }
   if (B && !B.still && B.ease > 0) { o.x -= (B.x - B.ex) * B.ease; o.y -= (B.y - B.ey) * B.ease; }
   if (lead) { o.x -= lead.x || 0; o.y -= lead.y || 0; }
+  const sh = typeof campJuiceShoveOffset === 'function' ? campJuiceShoveOffset(s) : null; if (sh) { o.x -= sh.x; o.y -= sh.y; } // the shove away from a hit on the fighter he flies (src/campjuiceshove.js, behind its own switch: it asks for a push, this sum is still the one writer)
   return o;
 }
 function campMomentsFrame(s, dt) { // once a frame, after the ships' sprites are in place (dt: the real ms of the frame)

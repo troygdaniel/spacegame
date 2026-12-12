@@ -763,6 +763,7 @@ const UI_TEXT = {
   'camp.nav.wp.place': 'Held. Q 2 flies there.',
   'camp.ui.tune.row.waypoint': 'Click on empty space sets a waypoint',
   'camp.ui.tune.row.radiostrength': 'Radio sound strength',
+  'camp.ui.tune.row.hitshove': 'View shoves away from a hit on me',
   'camp.ui.tune.row.tboats': 'Enemy torpedo boats',
   'camp.ui.tune.row.dockfly': 'Fly-in and fly-out at a dock',
   'camp.ui.tune.row.reticles': 'Reticle boxes when zoomed out',
