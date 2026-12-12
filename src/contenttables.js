@@ -607,6 +607,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.cockpitaccel': 'Fighter thrust',
   'camp.ui.tune.row.cockpitturn': 'Fighter turn rate',
   'camp.ui.tune.row.cockpitstore': 'Fighter boost store',
+  'camp.ui.tune.row.flowntop': 'My fighter over friendly ships',
   'camp.ui.tune.row.cockpitdrain': 'Fighter boost drain',
   'camp.ui.tune.row.cockpitregen': 'Fighter boost refill',
   'camp.ui.tune.row.cockpithull': 'Flown hull (times the pilot\'s)',
