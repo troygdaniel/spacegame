@@ -39,7 +39,7 @@ function campOutpostNear(C, safe) {
 function campDockHint(C) {
   if (!C || C.docked || C.result) return '';
   const n = campOutpostNear(C); if (!n) return '';
-  const worth = C.carrier.hp < C.carrier.maxHp || (!!n.o.market && C.ore > 0); // (nothing is built at an outpost any more: a hurt hull at half price, or ore to sell)
+  const worth = C.carrier.hp < C.carrier.maxHp || (!!n.o.market && C.ore > 0 && !(C.L && C.L.m2)); // (nothing is built at an outpost any more: a hurt hull at half price, or ore to sell. In the Envoy, src/m2story.js, the ore aboard is what the new guns reload with, not a load to sell: the hint is only for a hurt hull there; card space-game-12-briefing-in-walkin)
   return worth ? uiText('camp.hud.dockhint', { name: n.o.name }) : '';
 }
 function campOutpostNearest(C, safe) {

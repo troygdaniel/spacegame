@@ -46,7 +46,8 @@ function walkinBriefData(level, i) {
 }
 
 function walkinBriefPlan(level, i) {
-  const D = walkinBriefData(level, i); if (!D || typeof campWalkRoad !== 'function') return null;
+  const D = walkinBriefData(level, i); if (!D && typeof m2briefPlan === 'function') { const T = m2briefPlan(level, i); if (T) return T; } // (the Envoy, which stands where 1.2 stood, is briefed as a talk with a map of its own: src/m2brief.js, play lane only)
+  if (!D || typeof campWalkRoad !== 'function') return null;
   const road = campWalkRoad(level, i, { convoy: D.convoy }); if (!road) return null;
   const ctx = { L: campMissionRow(level, i), pl: campPlaces(level), road }, vars = campWalkVars(road), K = WALKINBRIEF, F = K.frame, who = uiText('walkin.brief.who'), beats = [];
   for (const b of D.beats) {

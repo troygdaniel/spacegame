@@ -17,7 +17,8 @@ const OPENROOM = {
   show: [480, 1000],                     // the real board comes up on the glass while the glass is between these widths on the frame (smaller, its words are a shimmer)
   table: { x: 210, y: 474, k0: 0.5, k1: 1.08, lip: 16 },   // half its width, its top's y, where it starts and ends in depth, how thick its top is
   lamps: [[0.28, 0.5], [0.92, 1.14]],    // two lamp panels in the ceiling: from and to in depth
-  ribs: [0.4, 0.8, 1.2]                  // frames round the room, in depth
+  ribs: [0.4, 0.8, 1.2],                 // frames round the room, in depth
+  sides: [1040, 1280]                    // the dark sides (wallSidesOn): what is outside the glass goes dark while the glass grows between these widths on the frame
 };
 function openRoomOn() { // the address (?openroom=0 or =1), then the table's switch
   try { const m = typeof location !== 'undefined' && location && /[?&]openroom=([^&#]*)/.exec(String(location.search || '')); if (m) { const v = typeof addrSwitch === 'function' ? addrSwitch(m[1]) : null; if (v !== null) return v; } } catch (e) {}
@@ -44,6 +45,23 @@ function openRoomScreenRect(v) {
 }
 const openRoomAlpha = w => { const S = OPENROOM.show, k = Math.max(0, Math.min(1, (w - S[0]) / (S[1] - S[0]))); return k * k * (3 - 2 * k); }; // how much of the real board shows on a glass this wide
 const openRoomDeep = v => v.cc < OPENROOM.near; // the camera is at the door's wall or past it: only the room is seen
+// DARK SIDES BESIDE THE SCREEN (card space-game-wall-dark-sides; Troy, 12 Dec 2026): when the glass is the frame, a window wider than 16:9 showed the room's brown wall and the screen's teal bezel in a strip on each side of the board.
+// As the glass grows over its last part (OPENROOM.sides: from and to, its width on the frame) everything outside it goes to the dark ground the board stands on, so the board ends with plain dark sides. Picture only.
+// SWITCH  CAMP.flags.wallsides (on), ?wallsides=0 shows the wall and the bezel beside the board as before.
+function wallSidesOn() { // the address (?wallsides=0 or =1), then the table's switch
+  try { const m = typeof location !== 'undefined' && location && /[?&]wallsides=([^&#]*)/.exec(String(location.search || '')); if (m) { const v = typeof addrSwitch === 'function' ? addrSwitch(m[1]) : null; if (v !== null) return v; } } catch (e) {}
+  return typeof campFlag === 'function' && !!campFlag('wallsides');
+}
+const openRoomSides = w => { const S = OPENROOM.sides, k = Math.max(0, Math.min(1, (w - S[0]) / (S[1] - S[0]))); return k * k * (3 - 2 * k); }; // how dark the sides are beside a glass this wide (0 none, 1 the ground itself)
+function openRoomSidesDraw(ctx, sc, x0, x1) { // everything outside the glass sc, from x0 to x1 of the frame's units, toward the dark ground
+  const a = wallSidesOn() ? openRoomSides(sc.w) : 0; if (!(a > 0)) return false;
+  ctx.fillStyle = 'rgba(2,6,10,' + a + ')';
+  if (sc.x > x0) ctx.fillRect(x0, -60, sc.x - x0, 840);
+  if (sc.x + sc.w < x1) ctx.fillRect(sc.x + sc.w, -60, x1 - sc.x - sc.w, 840);
+  if (sc.y > -60) ctx.fillRect(sc.x, -60, sc.w, sc.y + 60);
+  if (sc.y + sc.h < 780) ctx.fillRect(sc.x, sc.y + sc.h, sc.w, 780 - sc.y - sc.h);
+  return true;
+}
 
 // ---------- the painter ----------
 // ctx is in the frame's units (the stage's S.tf(ctx, 1, 0, 0)); t in seconds; lay is the board's layout (bscrLayout: the tiles are drawn on the glass before the real board comes up); wide: the frame's left edge and width as the window shows it
@@ -94,5 +112,6 @@ function openRoomDraw(ctx, v, t, lay, wide) {
         [-0.5, 0, 0.5].forEach(u => { const p = P(u * T.x * 1.2, T.y, a + (T.k1 - a) * 0.45); if (p) { ctx.fillStyle = 'rgba(255,190,110,0.5)'; ctx.fillRect(p.x - 16 * p.q, p.y - 1.5 * p.q, 32 * p.q, 3 * p.q); } }); } } }
   // the air: warm under the lamps
   { const m = P(0, R.CEIL + 120, Math.max(k0, R.L * 0.5)); if (m) A.glow(ctx, m.x, m.y, 520 * m.q, 260 * m.q, '#ffa850', 0.16); }
+  if (deep) openRoomSidesDraw(ctx, sc, VL - 10, VL + VW + 10); // the dark sides beside the glass as it becomes the frame (card space-game-wall-dark-sides; ?wallsides=0: the wall and the bezel, as before)
   ctx.restore();
 }

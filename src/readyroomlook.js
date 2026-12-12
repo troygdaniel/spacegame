@@ -99,13 +99,14 @@ function rrlPlatesPaint(c, L, R, a) { // a name plate over each of them, in the 
     A.text(c, name, p.x, py + 0.5, mono, '#eef6f4', 1.5); c.restore(); });
 }
 function rrlPaint(sc, R, time) { // the opening's painter with this room's camera and crew, then what hangs on its wall
-  const S = OPENSTAGE, X = R.rrl, st = X.st, keepSt = S.st, keepCrew = S.L.crew; let Z = 1, deep = false;
+  const S = OPENSTAGE, X = R.rrl, st = X.st, keepSt = S.st, keepCrew = S.L.crew, pg = typeof wpgPaint === 'function' ? X.pg || 0 : 0; let Z = 1, deep = false; // pg: how far the camera is into the wall screen for an open page (src/wallpages.js; 0 with ?wallpages=0)
+  if (pg >= 1) { S.tf(X.ctx, 1, 0, 0); wpgPaint(X.ctx, R, 1); rrlEdges(X.ctx); X.tex.refresh(); return; } // a page is the whole glass: the room behind it is not drawn
   S.st = st; S.L.crew = X.crew;
   try { S.drawRoom(X.ctx); const RV = S.roomOn() ? S.roomView(st.cam.x) : null; deep = !!RV && openRoomDeep(RV); Z = RV && st.cam.d > 0 ? 1 / Math.max(RV.cc, OPENROOM.near) : st.cam.z; } finally { S.st = keepSt; S.L.crew = keepCrew; }
   if (deep) { X.tex.refresh(); return; }
   const c = X.ctx, cam = st.cam; S.tf(c, Z, cam.cx - Z * cam.cx, cam.cy - Z * cam.cy - (cam.oy || 0)); // (as the wall is drawn: what hangs on it goes with it as the camera goes in)
-  rrlBoardPaint(c, X.L, st.t / 1000); rrlPlatesPaint(c, X.L, R, 1 - X.go);
-  S.tf(c, 1, 0, 0); rrlEdges(c); X.tex.refresh();
+  rrlBoardPaint(c, X.L, st.t / 1000); rrlPlatesPaint(c, X.L, R, (1 - X.go) * (1 - Math.min(1, pg * 3)));
+  S.tf(c, 1, 0, 0); if (pg > 0) wpgPaint(c, R, pg); rrlEdges(c); X.tex.refresh();
 }
 function rrlEdges(c) { // a window taller than 16:9 shows a little over and under the frame (src/fillwindow.js): the picture's top and bottom go to the dark ground laid under it, with no hard edge
   const S = OPENSTAGE, K = RRLOOK, x = -S.OX, w = 1280 + 2 * S.OX;
@@ -169,10 +170,11 @@ function rrlTick(sc, R, time) {
     const k = Math.max(0, Math.min(1, (time - R.openAt) / K.door.ms)); X.st.cam = rrlPush(k); X.go = Math.min(1, k * 5); if (!OPENSTAGE.roomOn()) X.st.bloom = rrlEase(k) * 0.9;
     if (k >= 1 && R.then) { const f = R.then; R.then = null; f(); }
   }
-  const a = (1 - X.go) * (open ? 0 : 1), sa = a * Math.max(0, Math.min(1, (t - K.say.delay) / K.say.fade));
+  const pg = typeof wpgTick === 'function' ? wpgTick(sc, R, time, open) : 0, wall = pg > 0 || (open && typeof wallPagesOn === 'function' && wallPagesOn()); // the pages on the wall screen (card space-game-pages-on-wall-screen, src/wallpages.js; ?wallpages=0: the panels over the dimmed room)
+  const a = (1 - X.go) * (open ? 0 : 1) * (1 - Math.min(1, pg * 3)), sa = a * Math.max(0, Math.min(1, (t - K.say.delay) / K.say.fade));
   if (X.say && sa !== X.sayA) { X.sayA = sa; X.say.forEach(o => o.setAlpha(sa)); }
   if (a !== X.keyA) { X.keyA = a; X.keys.forEach(o => o.setAlpha(a)); }
-  if (X.dim && X.dim.visible !== open) X.dim.setVisible(open);
+  if (X.dim && X.dim.visible !== (open && !wall)) X.dim.setVisible(open && !wall);
   rrlDom(sc, !R.going); if (R.going && sc.scrHub && sc.scrHub.el && sc.scrHub.el.style) sc.scrHub.el.style.opacity = String(Math.max(0, 1 - X.go));
   rrlPaint(sc, R, time);
 }

@@ -1,0 +1,30 @@
+/* The Missions, Refit and Rank pages on the ready room's wall screen (card space-game-pages-on-wall-screen; src/wallpages.js): the pages of src/scrhub.js (drawn by src/scrhubdraw.js) laid ON the glass the canvas draws, in the
+   mission board's look: its typeface, square tiles in its colours, no rounded panel, no blur. Only under .rrl-pg, the class src/wallpages.js puts on a page's screen while the pages are on the wall (?wallpages=0: never).
+   The heading is drawn on the glass by that file, so a page's own title keeps its room and is not seen twice; a card that begins with its title (Missions, Refit) has that row in the heading band, one that does not (Rank) starts on the panel. No image, no font, no request. */
+.sc-root .sc-scr.rrl-pg{font-family:ui-monospace,Menlo,monospace;font-size:.86em}
+.sc-root .sc-scr.rrl-pg>.sc-p{background:none;border:0;border-radius:0;padding:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.sc-root .sc-scr.rrl-pg>.sc-abs{left:6%!important;right:6%!important;width:auto!important;transform:none!important}
+.sc-root .sc-scr.rrl-pg>.sc-abs:first-child{top:13.5%!important}
+.sc-root .sc-scr.rrl-pg>.sc-abs:first-child:has(>.sc-r:first-child>.sc-t2:first-child){top:2.5%!important}
+.sc-root .sc-scr.rrl-pg>.sc-abs:first-child>.sc-r:first-child>.sc-t2:first-child{visibility:hidden}
+.sc-root .sc-scr.rrl-pg>.sc-abs:first-child:has(>.sc-r:first-child>.sc-t2:first-child)>.sc-r:first-child{min-height:2.6em}
+.sc-root .sc-scr.rrl-pg>.sc-p:first-child:has(>.sc-r:first-child>.sc-t2:first-child)>.sc-r:first-child{margin-bottom:2.2em}
+.sc-root .sc-scr.rrl-pg>.sc-abs:nth-child(2){top:13.5%!important}
+.sc-root .sc-scr.rrl-pg>.sc-abs:nth-child(3){bottom:2.6%!important}
+.sc-root .sc-scr.rrl-pg .sc-t1{font-size:2em;color:#e8f6ff}
+.sc-root .sc-scr.rrl-pg .sc-t3{color:#e8f6ff}
+.sc-root .sc-scr.rrl-pg .sc-sm{color:#9fb3c8}
+.sc-root .sc-scr.rrl-pg .sc-lab{color:#9fb3c8;letter-spacing:.1em}
+.sc-root .sc-scr.rrl-pg .sc-lab.sc-gold,.sc-root .sc-scr.rrl-pg .sc-gold{color:#ffd37a}
+.sc-root .sc-scr.rrl-pg .sc-k{border-radius:.25em;background:#7fe9ff;color:#02101c}
+.sc-root .sc-scr.rrl-pg .sc-pill{border-radius:.2em;background:#081a2b;border-color:rgba(77,122,150,.7)}
+.sc-root .sc-scr.rrl-pg .sc-tile{border-radius:0;background:#081a2b;border-color:rgba(77,122,150,.7)}
+.sc-root .sc-scr.rrl-pg .sc-tile.sc-flat{background:none;border-color:transparent}
+.sc-root .sc-scr.rrl-pg .sc-tile.on{background:#103a58;border-color:rgba(127,233,255,.85)}
+.sc-root .sc-scr.rrl-pg .sc-tile.lock{opacity:1;background:#07131f;border-color:rgba(28,59,82,.7)}
+.sc-root .sc-scr.rrl-pg .sc-tile.lock .sc-t3{color:#6f8aa0}
+.sc-root .sc-scr.rrl-pg .sc-tile.lock .sc-lab{color:#4d6a86}
+.sc-root .sc-scr.rrl-pg .sc-tile.act:hover{border-color:rgba(127,233,255,.6);background:#0b2236}
+.sc-root .sc-scr.rrl-pg .sc-m{border-radius:0;background:rgba(127,233,255,.12)}
+.sc-root .sc-scr.rrl-pg .sc-m i{border-radius:0}
+.sc-root .sc-scr.rrl-pg .sc-ring>span{background:#07131f}
