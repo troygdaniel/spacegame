@@ -1,9 +1,9 @@
-// smoke: a shut hatch hides the fighter under it, in the top-down launch and docking at the bow's lifts (src/rearbay.js rbUnder, src/rearbaydraw.js rbayCover): a pilot down inside her is cut to the opening between the leaves, whole once its lift is up (plain Node)
+// smoke: a shut hatch hides the fighter under it, in the top-down launch and docking at the bow's lifts (src/rearbay.js rbUnder / rbDeckShut, src/rearbaydraw.js rbayCover): a pilot down inside her is cut to the opening between the leaves, whole once its lift is up (plain Node)
 // Card space-game-bay-doors-hide-fighters (Troy, 12 Dec 2026: "when docking/undocking in 2d the top sliding doors when they are closed, and the ships are in the docking bay - should hide the fighters").
 //   A  the rule: a unit on its berth with the lift down is under its hatch (nothing shows while it is shut, the opening between the leaves as they part); on a raised lift or flying it is above the deck
 //   B  the whole launch (long and short) and the whole docking, frame by frame: no fighter is ever drawn whole on a berth whose leaves are not fully apart; nothing of the clocks, the paths or the hatches is changed
 //   C  the picture: each pilot's sprite gets a mask of its own (the opening's four corners in the world, none while shut), taken off as its lift goes up; nothing else of the sprite is written; the end and a skip
-//   D  the flown fighter's rule (src/campflowntop.js) and this one agree: in the bay the hatch wins
+//   D  the flown fighter's rule (src/campflowntop.js) and this one agree: in the bay the hatch wins; the pilots already aboard are not drawn parked on the deck while the scene plays
 // Run: node tests/baydoors.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
 import { nodeGame } from './nodegame.mjs';
@@ -26,7 +26,7 @@ check('3 as the leaves part it is seen through the opening only: four corners, t
 const uo = under(`rbLaunch(${F.lift.start - 0.05}, 'long', { zEnd: 0.8 })`, 0);
 check('4 with the leaves fully apart the opening is the whole pit (it is still down inside her: the deck round the pit hides what is past its edge)', uo && near(uo.h, 1, 1e-3) && near(Math.max(...uo.rect.map(p => p[1])), H.hw, 1e-3), JSON.stringify(uo));
 check('5 on its rising lift, and flying, it is above the deck: whole', under(`rbLaunch(${F.lift.start + F.lift.dur * 0.6}, 'long', { zEnd: 0.8 })`, 0) === null && under(`rbLaunch(${F.lift.start + F.lift.dur + 1}, 'long', { zEnd: 0.8 })`, 0) === null && under(`rbLaunch(${F.total}, 'long', { zEnd: 0.8 })`, 2) === null);
-check('6 a frame with no hatches (the stern launch, the lifts off) and a missing unit are no cut and no error', J(`(() => { REARBAY.front.on = false; const f = rbLaunch(0, 'long', { zEnd: 0.8 }), a = f.units.map(u => rbUnder(f, u)); REARBAY.front.on = true; return [a.every(x => x === null), rbUnder(null, null), rbUnder(rbLaunch(0, 'long', { zEnd: 0.8 }), null)]; })()`).join() === 'true,,');
+check('6 a frame with no hatches (the stern launch, the lifts off) and a missing unit are no cut and no error', J(`(() => { REARBAY.front.on = false; const f = rbLaunch(0, 'long', { zEnd: 0.8 }), a = f.units.map(u => rbUnder(f, u)), d = rbDeckShut(); REARBAY.front.on = true; return [a.every(x => x === null), d, rbUnder(null, null), rbUnder(rbLaunch(0, 'long', { zEnd: 0.8 }), null), rbDeckShut()]; })()`).join() === 'true,false,,,true');
 
 console.log('B. the whole launch and the whole docking');
 // a fighter that sits on a berth is either whole (its lift is up: then the leaves must be fully apart) or cut (rbUnder); one that flies is never cut
@@ -76,13 +76,14 @@ check('17 a skipped docking (Enter while they are still flying in): the three ar
 const p6 = ev(`(() => { const E = (${SCENE}), S = E.scene; delete S.make; delete S.events.once; let thrown = null; try { rbayStart(S, 'short'); for (let i = 0; i < 30; i++) { rbayFrame(S, 1000 / 60); rbayPost(S); } rbaySkip(S); } catch (e) { thrown = String(e && e.message); } return { thrown, over: S.bay === null, masks: Object.keys(S.sp).map(id => !!S.sp[id].mask) }; })()`);
 check('18 a scene that cannot make a shape (a stand-in, an old renderer) plays as it did: no cut, no error', p6.thrown === null && p6.over && p6.masks.every(m => m === false), JSON.stringify(p6));
 
-console.log('D. the flown fighter\'s rule');
+console.log('D. the flown fighter\'s rule, and the pilots already aboard');
 const d = src('src/rearbaydraw.js'), cover = d.slice(d.indexOf('function rbayCover('), d.indexOf('function rbayEnd('));
 check('19 in the bay the hatch wins: the launch lifts the pilots over the cruiser (5.8), the flown fighter\'s rule leaves a picture lifted that high alone, and the cut never touches a layer', J('campFlownTopDepth(5.8)') === null && cover.length > 200 && !/setDepth|setAlpha|setVisible|setScale/.test(cover));
 const p7 = ev(`(() => { globalThis.__E = ${SCENE}; const E = globalThis.__E, S = E.scene, C = E.C; campJuiceReset(S); const me = C.cockpit.id; campJuiceFrame(S, 16); const flying = S.sp[me].depth; rbayStart(S, 'short'); S.bay.depths = {}; S.bay.pilots.forEach(p => { S.bay.depths[p.id] = S.sp[p.id].depth; S.sp[p.id].setDepth(5.8); }); rbayPost(S); campJuiceFrame(S, 16); rbayPost(S); const o = S.sp[me]; return { flying, top: CAMPFLOWNTOP.depth, depth: o.depth, mask: !!o.mask, pts: o.mask ? o.mask.g.pts : undefined }; })()`);
 check('20 with both on: flying, his picture is on the flown fighter\'s layer; in the bay it is on the launch\'s, the rule leaves it there, and it is cut by its shut hatch all the same', p7.flying === p7.top && p7.depth === 5.8 && p7.mask && p7.pts === null, JSON.stringify(p7));
-check('21 no new file and no new script tag: the rule is in the launch\'s pure file and the cut in its scene half, loaded as they were', /<script src="src\/rearbay\.js"><\/script>\s*<script src="src\/rearbaydraw\.js"><\/script>/.test(src('index.html')) && /function rbUnder\(/.test(src('src/rearbay.js')) && /function rbayCover\(/.test(d) && /rbayCover\(scene, B, f\);/.test(d));
-check('22 the game logged no error', g.errors.length === 0, g.errors.slice(0, 3).join(' | '));
+check('21 the pilots already aboard are not drawn parked on her deck while the launch or the docking plays at the lifts (they are under shut hatches too); in the flight, and with the lifts off, the deck is as it was', J('rbDeckShut()') === true && /o\.parked = n && !\(bp && typeof rbDeckShut === 'function' && rbDeckShut\(\)\) \? new Array\(n\)\.fill\(L3D\.designs\.fighter\) : null;/.test(src('src/look3dpaint.js')) && /const bp = scene\.bayPlay/.test(src('src/look3dpaint.js')));
+check('22 no new file and no new script tag: the rule is in the launch\'s pure file and the cut in its scene half, loaded as they were', /<script src="src\/rearbay\.js"><\/script>\s*<script src="src\/rearbaydraw\.js"><\/script>/.test(src('index.html')) && /function rbUnder\(/.test(src('src/rearbay.js')) && /function rbayCover\(/.test(d) && /rbayCover\(scene, B, f\);/.test(d));
+check('23 the game logged no error', g.errors.length === 0, g.errors.slice(0, 3).join(' | '));
 
 console.log(failed ? `BAYDOORS FAIL (${failed} of ${n})` : `BAYDOORS PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);

@@ -177,7 +177,7 @@ function look3dSync(scene, u, sp, F) {
     o.sh = look3dShadow(u.rot, alt, z.L, false);
   } else {
     const n = Math.max(0, Math.min(3, (C.bay ? C.bay.fighters | 0 : 0) + (C.launchQ ? C.launchQ.length : 0) + (C.repairs ? C.repairs.length : 0) - (S.ghosts ? S.ghosts.length : 0))); // (the ones still queued to leave are on their berths; a fighter still landing is not yet on its)
-    o.parked = n ? new Array(n).fill(L3D.designs.fighter) : null; o.lit = typeof campBayLight === 'function' ? campBayLight(C, scene.bayAt || { launch: -1e9, land: -1e9 }) : null;
+    o.parked = n && !(bp && typeof rbDeckShut === 'function' && rbDeckShut()) ? new Array(n).fill(L3D.designs.fighter) : null; /* (the launch and the docking at the bow's lifts: the pilots aboard are down inside her, under shut hatches, src/rearbay.js) */ o.lit = typeof campBayLight === 'function' ? campBayLight(C, scene.bayAt || { launch: -1e9, land: -1e9 }) : null;
     o.sh = look3dShadow(u.rot, 0.2, z.L, true);
   }
   o.alt = alt;

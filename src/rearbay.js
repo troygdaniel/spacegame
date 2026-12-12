@@ -278,6 +278,7 @@ function rbCamBlend(a, b, w) { return { x: rbLerp(a.x, b.x, w), y: rbLerp(a.y, b
 // and is whole. The picture only: no clock, no path and no hatch is changed here (the hatch is open before a lift goes up and closes after it is down: tests/frontlifts.mjs). The stern launch (the lifts off) has no hatch:
 // there the fighters are drawn under her top, which hides them itself.
 //   RBHATCH          the hatch over a berth, in L: hl, hw (half its length along her and half its width), lip (the leaves reach this far past its ends), shut (a hatch under this is not drawn: the deck is whole), down (a lift under this height is down)
+//   rbDeckShut()     while the launch or the docking plays at the bow's lifts, the pilots already aboard are under shut hatches too: the cruiser's picture draws none parked on her deck (src/look3dpaint.js)
 //   rbUnder(f, u)    u, a unit of the frame f: null (above the deck), or { berth, h (its hatch: 0 shut, 1 open), rect: the opening in her frame, four corners in L, or null while the hatch is shut (nothing of what is under it shows) }
 const RBHATCH = { hl: 0.058, hw: 0.062, lip: 0.006, shut: 0.02, down: 0.03, near: 0.03 };
 function rbUnder(f, u) {
@@ -286,3 +287,4 @@ function rbUnder(f, u) {
   const h = rbClamp(+f.hatch[berth] || 0, 0, 1), b = F.lanes[berth].b, y = H.hw * h;
   return { berth, h, rect: h < H.shut ? null : [[b - H.hl, -y], [b + H.hl, -y], [b + H.hl, y], [b - H.hl, y]] };
 }
+const rbDeckShut = () => !!(REARBAY.front && REARBAY.front.on);
