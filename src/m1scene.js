@@ -60,6 +60,14 @@ M1SCENE.io = {
   }
 };
 const m1sceneSubY = low => low ? H - M1SCENE.bar - 8 - 48 : 134; // the middle of the words' band: low, its foot is a little over the lower bar; high (a radio scene over the flight and its HUD), under the goal panel
+// The box over the flight sits lower when the goal panel has its second line (the hint), so the panel's lower edge is not over it (Troy, 12 Dec 2026; critic row polish-12dec 9): M1SCENE_DROP px. ?talkdrop=0 keeps it where it was.
+const M1SCENE_DROP = 26;
+function m1sceneSubYNow(scene, S) {
+  const base = S && S.low === false ? m1sceneSubY(false) : (S && S.sy) || m1sceneSubY(true); if (!S || S.low !== false) return base;
+  try { if (typeof location === 'object' && location && /[?&]talkdrop=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) return base; } catch (e) { /* no address */ }
+  let hint = null; try { hint = scene && scene.camp && typeof campPageHudHint === 'function' ? campPageHudHint(scene.camp) : null; } catch (e) { hint = null; }
+  return hint && hint.text ? base + M1SCENE_DROP : base;
+}
 function m1sceneStart(scene, def) {
   if (!scene || !def || !scene.add || scene.m1s) return false;
   if (scene.camp) scene.camp.m1engine = true; // (the story's watchdog gives a scene that has an engine its own time)
