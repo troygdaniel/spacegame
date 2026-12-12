@@ -21,7 +21,7 @@ const WALLPAGES = {
   ground: '#02060a',                                // beside the glass (the dark ground the opening's board stands on)
   bg: '#040a12', panel: '#07131f', line: 'rgba(42,88,115,0.9)', cyan: '#7fe9ff', rule: 'rgba(127,233,255,0.5)',   // the board's own colours (src/briefscreendraw.js BSCRLOOK)
   band: { y0: 64, y1: 650 },                        // the panel between the two rules, as the board's
-  head: { x: 77, y: 32, rule: [77, 53, 80, 2] },    // the heading and its short rule (the pages' own left margin: 6 percent of the frame)
+  head: { x: 40, y: 32, rule: [40, 53, 80, 2] },    // the heading and its short rule, where the mission board has its own (BSCR.head.x and the rule from 40 to 120 of src/briefscreendraw.js): the two screens' headings stand in one place
   title: { board: 'scr.hub.missions', refit: 'scr.hub.refit', rank: 'scr.hub.rank' }   // the heading is the word the room's row has for the page
 };
 function wallPagesOn() { // the address (?wallpages=0 or =1), then the table's switch
