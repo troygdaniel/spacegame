@@ -24,5 +24,10 @@ check('the defaults: bars on, tint flash on, every ring off (always-on, hit ring
 check('circles round items follows its switch (the helper the rings ask)', J('(() => { const a = campCircles(); CAMP.flags.circles = true; const b = campCircles(); CAMP.flags.circles = false; return [a, b].join(); })()') === 'false,true');
 check('the N panel has the six rows in the view group', ['healthbars', 'hitflash', 'hitring', 'circles', 'healthsize', 'alwaysring'].every(id => J(`CAMP_TUNE.rows.some(r => r.id === '${id}' && r.group === 'view')`)));
 check('the hull arc skips every ship while the bars are on', (() => { g.run('CAMP.flags.healthbars = true; CAMP.flags.alwaysring = false;'); return J('slookArcDraw({ lineStyle() {}, strokePoints() {}, fillStyle() {} }, { camp: __C }, __C.carrier, 1)') === false; })());
+// a long name and big numbers do not run into each other over the bars (night card space-game-night-polish-12dec: "CarriSr150/150" as a mission was won)
+const FIT = J(`(() => { const mk = w => ({ text: '', width: 0, setText(t) { this.text = t; this.width = t.length * w; return this; }, setPosition() { return this; }, setVisible() { return this; } });
+  const G0 = { fillStyle() {}, fillRect() {}, lineStyle() {}, strokeRect() {} }, G = campHealthGeom(1, 'left'), run = (name, sh, hp) => { const tx = { n: mk(8), v: mk(8) }; campHealthBars(G0, tx, G, { name, shield: sh ? { share: 1, now: sh, max: sh } : null, hull: { share: 1, now: hp, max: hp } }, null, 0); return tx.v.text; };
+  return { long: run('Carrier', 150, 600), short: run('Hale', 15, 216), w: G.w }; })()`);
+check('"Carrier" with S 150/150 and H 600/600 does not fit in the block: the numbers lose their maximums; "Hale" with S 15/15 and H 216/216 fits and is as it was', FIT.long === 'S 150  H 600' && FIT.short === 'S 15/15  H 216/216', JSON.stringify(FIT));
 console.log(failed ? `\nHEALTH FAIL (${failed})` : '\nHEALTH PASS');
 process.exit(failed ? 1 : 0);

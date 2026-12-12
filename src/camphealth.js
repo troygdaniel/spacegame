@@ -8,7 +8,7 @@
 //   campHealthGeom(size, which)  PURE: the places in screen px: { x, y (top), w, h, barH, gap } for 'centre' (the target) and 'left' (my ship)
 //   campHealthFlash(t0, now)     PURE: 0..1, the hit ring's strength, 1 at the hit, 0 after CAMPHEALTH.flashMs
 //   campHealthSync(scene)        once a frame: the bars, the names and the flash rings
-const CAMPHEALTH = { flashMs: 1000, flashA: 0.8, flashW: 1, ringK: 0.9, ringPad: 6, w: 200, barH: 11, gap: 4, nameH: 17, bottom: 76, dropMs: 700, back: 0.45, backA: 0.55, depth: 64.5, ringDepth: 3.5, shieldColor: 0x7fe9ff };
+const CAMPHEALTH = { flashMs: 1000, flashA: 0.8, flashW: 1, ringK: 0.9, ringPad: 6, w: 200, barH: 11, gap: 4, nameH: 17, bottom: 76, dropMs: 700, back: 0.45, backA: 0.55, depth: 64.5, ringDepth: 3.5, shieldColor: 0x7fe9ff, textGap: 8 }; // (textGap: px kept between the name and the numbers over the bars)
 const campCircles = () => typeof campFlag === 'function' ? campFlag('circles') : false; // 'Circles round items': every ring round a ship, pod, outpost or target is off unless this is on (card space-game-hud-health-bars)
 const campHealthBarsOn = () => typeof campFlag === 'function' ? campFlag('healthbars') : false;
 const campHealthRingsOff = () => campHealthBarsOn() && !(typeof campFlag === 'function' && campFlag('alwaysring'));
@@ -41,7 +41,9 @@ function campHealthBars(g, tx, G, rows, M, now, hullColor) { // (hullColor: the 
   bar(y, rows.hull, hullColor != null ? hullColor : col(rows.hull.share), 'h');
   if (tx && tx.n) tx.n.setText(rows.name).setPosition(G.x, G.y + G.nameH - 2).setVisible(true);
   if (tx && tx.v) tx.v.setText((rows.shield ? 'S ' + Math.ceil(rows.shield.now) + '/' + Math.ceil(rows.shield.max) + '  ' : '') + 'H ' + Math.ceil(rows.hull.now) + '/' + Math.ceil(rows.hull.max)).setPosition(G.x + G.w, G.y + G.nameH - 2).setVisible(true);
+  if (tx && tx.n && tx.v && tx.n.width > 0 && tx.v.width > 0 && tx.n.width + tx.v.width + CAMPHEALTH.textGap > G.w) tx.v.setText(campHealthShort(rows)); // a long name and big numbers do not fit side by side over the bars ("Carrier" under "S 150/150  H 600/600" read "CarriSr150/150" as a mission was won): the numbers lose their maximums, which the bars show (night card space-game-night-polish-12dec)
 }
+const campHealthShort = rows => (rows.shield ? 'S ' + Math.ceil(rows.shield.now) + '  ' : '') + 'H ' + Math.ceil(rows.hull.now); // PURE: the numbers without their maximums
 function campHealthDrops(M, id, rows, now) { // the block's memory: which ship it was, the shares last frame ('s', 'h'), the share before the last drop ('sw', 'hw') and when it fell ('st', 'ht')
   const sh = rows.shield ? rows.shield.share : null, hu = rows.hull.share;
   if (M.id !== id) { M.id = id; M.s = sh; M.h = hu; M.st = null; M.ht = null; M.sw = null; M.hw = null; return M; }
