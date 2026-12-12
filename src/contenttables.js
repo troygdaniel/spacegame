@@ -638,6 +638,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.quickbeat': 'Quick start at beat (0 to 4)',
   'camp.ui.tune.group.fluid': 'Fluid flight',
   'camp.ui.tune.row.fluid': 'Fluid flight (eased turn, thrust, glide)',
+  'camp.ui.tune.row.hitmark': 'Hit tick and hit mark for my shots',
   'camp.ui.tune.row.fluidturnrise': 'Fluid: turn builds (ms)',
   'camp.ui.tune.row.fluidturnfall': 'Fluid: turn eases out (ms)',
   'camp.ui.tune.row.fluidturnweight': 'Fluid: heavier nose at speed',

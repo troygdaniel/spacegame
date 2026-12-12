@@ -27,6 +27,7 @@ const CAMP = {
     healthbars: true,                      // shield and hull on the HUD (the target at the bottom centre, my ship at the bottom left) and no ring round the ships (card space-game-hud-health-bars, src/camphealth.js); off: the rings as before
     hitring: false,                        // the thin ring that flashes round a hit ship (src/camphealth.js): off; the tint on the ship itself is hitflash
     circles: false,                        // every ring round a ship, pod, outpost or target (the picked ship's ring, the shield hit's ring, the torpedo and rival rings, the waypoint's foot ring): off (card space-game-hud-health-bars; Troy: "the circles are really distorting")
+    hitmark: true,                   // YOUR SHOT LANDS (card space-game-night-feel-12dec, src/campjuicehit.js): each hit of the fighter he flies ticks, hits in a row climb a scale, and an X snaps in round the ship that was hit. Sound and picture only; off: the sparks alone, as before
     hitflash: true,                        // a thin ring flashes for a second round a ship that is hit or whose shield breaks (src/camphealth.js)
     alwaysring: false,                     // the old always-there rings (the quiet ring and the hull arcs) while the bars are on: off by default (src/camphealth.js)
     heading: true,                         // the heading triangle at the nose of the ship he flies and its quiet ring (card space-game-heading-pointer-quiet-ring, src/campheading.js): off, the old hull arc and bright ring
