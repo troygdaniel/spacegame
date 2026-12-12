@@ -6,4 +6,4 @@ The word of the N panel's switch for the click orders of Hale's fighter and the 
 ## Strings
 | key | text |
 |---|---|
-| camp.ui.tune.row.clickord | Click my fighter or the cruiser, then its target |
+| camp.ui.tune.row.clickord | Click my ship, then its target |

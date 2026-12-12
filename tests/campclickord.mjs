@@ -145,7 +145,7 @@ console.log('H. the switch: off, every click is what it was; on with no click, t
   const sum = 'JSON.stringify(C.ships.map(u => [u.id, Math.round(u.x * 100), Math.round(u.y * 100), Math.round(u.hp * 100)])) + C.t + (C.result || "")';
   const on = mk(); on.run('__tick(60 * 100);'); off.run('__tick(60 * 100);');
   check('100 s of mission 1.1 with no click: every ship is where it is with the switch off, to the hundredth of a pixel', on.J(sum) === off.J(sum));
-  check('the N panel has its row and the row has its words', on.J('[CAMP_TUNE.rows.some(r => r.id === "clickord" && r.flag === "clickord"), uiText("camp.ui.tune.row.clickord")]').join() === 'true,Click my fighter or the cruiser, then its target', JSON.stringify(on.J('[typeof CAMP_TUNE, uiText("camp.ui.tune.row.clickord")]')));
+  check('the N panel has its row and the row has its words', on.J('[CAMP_TUNE.rows.some(r => r.id === "clickord" && r.flag === "clickord"), uiText("camp.ui.tune.row.clickord")]').join() === 'true,Click my ship, then its target', JSON.stringify(on.J('[typeof CAMP_TUNE, uiText("camp.ui.tune.row.clickord")]')));
 }
 
 console.log('I. the picture\'s rule and the exhaust');
