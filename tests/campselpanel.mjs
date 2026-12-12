@@ -70,5 +70,18 @@ console.log('C. the switch, and the painter');
   check('4 its words are in the content and fall under the selection\'s silent rule of the voice pack', ['camp.sel.picked', 'camp.sel.do.guard', 'camp.sel.do.go', 'camp.sel.do.dock', 'camp.sel.do.stick', 'camp.sel.hint'].every(k => JSON.parse(g.run(`JSON.stringify(uiText('${k}', { name: 'A', who: 'B' }))`)).indexOf('camp.sel') < 0));
 }
 
+{ // the pills at the edge keep clear of the panel (seen in a browser, 12 Dec 2026: the Miner's pill lay on it at the foot of a small window)
+  const g = nodeGame({ m1story: 'table', store: new Map() }), J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
+  console.log('E. the edge pills keep clear of it');
+  const on = J(`campSelPanelPageRect({ juice: { selpanel: { on: true } } }, 0)`), K = J('CAMPSELPANEL'), HH = J('H');
+  check('1 while it is up it is a panel of the page: its own rectangle at the window\'s bottom left, as a centre; not up, none', on && on.w === K.w && on.h === K.h && on.x === K.x + K.w / 2 && on.y === HH - K.bottom - K.h / 2 && J(`[campSelPanelPageRect({ juice: { selpanel: { on: false } } }, 0), campSelPanelPageRect({ juice: {} }, 0), campSelPanelPageRect(null, 0)]`).every(v => v === null), JSON.stringify(on));
+  check('2 in a taller window (the safe area starts lower) it is still at the window\'s foot', J(`campSelPanelPageRect({ juice: { selpanel: { on: true } } }, 40)`).y === HH + 80 - K.bottom - K.h / 2);
+  const M = `{ edge: null, fedges: [{ x: 90, y: ${HH} - 24, tx: 60, ty: ${HH} + 900, angle: 1.5, text: '2 Miner \u00b7 310 km' }] }`, z = J(`campPageHudPillSize('2 Miner \u00b7 310 km')`);
+  const bare = J(`campPageHudEdgesClear(${M}, [])`).fedges[0], put = J(`campPageHudEdgesClear(${M}, [campSelPanelPageRect({ juice: { selpanel: { on: true } } }, 0)])`).fedges[0];
+  const hits = q => Math.abs(q.x - on.x) < (z.w + on.w) / 2 && Math.abs(q.y - on.y) < (z.h + on.h) / 2;
+  check('3 a pill for a ship off the bottom left stood on the panel; given the panel it is slid clear of it', hits(bare) && !hits(put), JSON.stringify({ bare, put, on, z }));
+  check('4 the page HUD hands the panel to the pills each time it places them', /const SR = typeof campSelPanelPageRect === 'function' \? campSelPanelPageRect\(s, soy\) : null; if \(SR\) PR\.push\(SR\);/.test(readFileSync(ROOT + '/src/camppagehud.js', 'utf8')));
+}
+
 console.log(`\n${n - failed} of ${n} checks passed`);
 process.exit(failed ? 1 : 0);

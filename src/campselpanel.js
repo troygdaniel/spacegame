@@ -8,8 +8,13 @@
 // Switch: the selection's own, CAMP.flags.rclick (?rclick=0); off, or with ?juice=0, there is no panel.
 //   campSelPanelRect(ox, oy)     PURE: the panel's rectangle in the canvas HUD's 1280 by 720 numbers { x, y, w, h } (ox, oy: how far the window's corner is outside the safe area, src/fillwindow.js)
 //   campSelPanelModel(C)         PURE: what it shows { who, name, title, face (a person's id of AVBOX, or ''), color, doing, key } or null when nothing is selected
+//   campSelPanelPageRect(s, soy)  the panel as one of the page HUD's panels while it is up: { x, y, w, h } (centre, the page's game px: the window's own corner), for the pills at the edge to keep clear of (src/camppagehud.js); null when it is not shown
 const CAMPSELPANEL = { x: 16, bottom: 16, w: 250, h: 66, pad: 6, faceW: 44, faceH: 54, depth: 40, ink: 0x04101c, edge: 0x7af0c8, cruiserFace: 'arjun', cruiserColor: '#c9a3ff', plain: '#7af0c8', dim: '#9fbdd1' };
 function campSelPanelRect(ox, oy) { const K = CAMPSELPANEL; return { x: K.x - (+ox || 0), y: H + (+oy || 0) - K.bottom - K.h, w: K.w, h: K.h }; }
+function campSelPanelPageRect(s, soy) { // (seen in a browser, 12 Dec: the Miner's pill at the foot of the window lay ON the panel: a canvas panel is not one of the page's elements, so the pills did not know it)
+  const V = s && s.juice && s.juice.selpanel; if (!V || !V.on) return null;
+  const K = CAMPSELPANEL, oy = +soy || 0; return { x: K.x + K.w / 2, y: H + 2 * oy - K.bottom - K.h / 2, w: K.w, h: K.h }; // the panel is drawn K.x from the WINDOW's left edge and K.bottom from its foot (campSelPanelRect in the safe area's numbers, moved by where that area starts)
+}
 function campSelPanelModel(C) {
   const sel = typeof campRClickSel === 'function' ? campRClickSel(C) : null; if (!sel) return null;
   const K = CAMPSELPANEL, id = sel.who === 'cruiser' ? K.cruiserFace : (typeof avbWho === 'function' ? avbWho(sel.name) : null) || '', P = id && typeof avbPerson === 'function' ? avbPerson(id) : null;
