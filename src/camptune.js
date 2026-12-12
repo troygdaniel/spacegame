@@ -196,6 +196,7 @@ const CAMP_TUNE = {
     { id: 'distress', kind: 'flag', group: 'systems', flag: 'distress', when: 'next' },
     { id: 'nearmiss', kind: 'flag', group: 'systems', flag: 'nearmiss', when: 'now' },   // Near miss whoosh and streak (card space-game-night-feel-12dec, src/campjuicemiss.js)
     { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
+    { id: 'killconfirm', kind: 'flag', group: 'systems', flag: 'killconfirm', when: 'now' },   // Kill confirm: notes, kick and streak pips (card space-game-night-feel-12dec, src/campjuicekill.js)
     { id: 'reticles', kind: 'flag', group: 'view', flag: 'reticles', when: 'now' },
     { id: 'turnjets', kind: 'flag', group: 'view', flag: 'turnjets', when: 'now' },
     { id: 'turnjetsize', group: 'view', root: 'CAMP', path: 'turnjets.size', min: 0.5, max: 2, step: 0.1, when: 'now' },

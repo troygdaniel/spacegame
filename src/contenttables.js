@@ -632,6 +632,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.fshielddelay': 'Fighter shield refill delay (s)',
   'camp.ui.tune.row.enemyfly': 'Pirate flight (1 like me)',
   'camp.ui.tune.row.enemycount': 'Alien count (times)',
+  'camp.ui.tune.row.killconfirm': 'Kill confirm: notes, kick and streak pips',
   'camp.ui.tune.row.piratecount': 'Pirate count (times)',
   'camp.ui.tune.row.piratetough': 'Pirate toughness (0 as alien)',
   'camp.ui.tune.row.cockpitturnease': 'Turn ease-out (ms, 0 is off)',
