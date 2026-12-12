@@ -26,7 +26,7 @@ The night's opening: the title's cruiser, the teal ready room with its lamps and
 |---|---|---|
 | The look: the room, the crew, the board, the card on the glass, the talk band, the door | `c4e6d611` | `src/readyroomlook.js`, `src/readyroomlook.css` (new); one added line each in `index.html` (two: a script tag after `walkreadyroom.js`, a stylesheet after `campmappanel.css`), `src/campaign.js` (the flag, after `opencruiser`), `src/walkinroomdraw.js` (two: `wroomEnter` and `wroomTick` hand over) |
 | Soft top and bottom edges in a tall window, larger tile words, a real canvas check, the node suite | `3eb172bf` | `src/readyroomlook.js`, `tests/readyroomlook.mjs` (new) |
-| The talk band's tail leans toward a speaker who stands past its end; this log; the note in `docs/WALKIN.md` | the commit after | `src/readyroomlook.js`, `docs/` |
+| The talk band's tail leans toward a speaker who stands past its end; this log; the note in `docs/WALKIN.md` | `df6ca92b` (and a docs-only commit after it that writes this hash) | `src/readyroomlook.js`, `docs/` |
 
 No pin of another suite was moved.
 
@@ -36,7 +36,7 @@ No pin of another suite was moved.
 |---|---|
 | For one visit | `?readyroom=0` in the address |
 | For everyone on the lane | `readyroom: false` in `CAMP.flags` (`src/campaign.js`) |
-| All of it | `git revert` the three commits above, newest first (or reset the branch to the tag `space-game-ready-room-new-look-before`) |
+| All of it | `git revert` the commits of the branch, newest first (or reset the branch to the tag `space-game-ready-room-new-look-before`) |
 
 ## Checked
 
