@@ -113,6 +113,7 @@ function campCockpitStep(C, dt) {
   const u = C.by ? C.by[S.id] : null;
   if (!u || u.hp <= 0) { if (u) u.cockpit = false; C.cockpit = null; C.events.push({ type: 'cockpit', stage: 'give', id: S.id, why: 'dead' }); campCockpitBanner(C, 'lost', u); return; } // lost: the camera goes back to the cruiser (the pilot is lost as always: campKill)
   if (C.result || !C.carrier || C.carrier.hp <= 0) { campCockpitGive(C, 'result'); return; }
+  if (typeof campClickOrdFlies === 'function' && campClickOrdFlies(C, u, dt)) return; // a click order flies him (src/campclickord.js): the pilots' own flying steps the fighter, until a flight key
   const K = CAMP.cockpit, St = K.store, inp = S.input, B = S.boost;
   if (typeof campFaceStep === 'function') campFaceStep(C, u, S, inp, dt); // the ship turns once onto a target he just picked (src/camplockon.js; card space-game-z-volley)
   let tin = Math.max(-1, Math.min(1, +inp.turn || 0));

@@ -746,6 +746,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.marktime': 'Pilot and target squares stay',
   'camp.ui.tune.row.targetrestart': 'Enemy pick starts over',
   'camp.ui.tune.row.orderping': 'Ring on ships that take my order',
+  'camp.ui.tune.row.clickord': 'Click my ship, then its target',
   'camp.ui.tune.row.peekhold': 'Pick peek: camera stays',
   'camp.ui.tune.row.peekglide': 'Pick peek: each glide',
   'camp.ui.tune.row.peekzoom': 'Pick peek: least zoom',
