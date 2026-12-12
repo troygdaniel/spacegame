@@ -59,6 +59,7 @@ function campMapSwatch(type, color, flat) { // a legend row's swatch: the ship l
     if (type === 'torpedo') return { color: slookColor(slookMapType('torpedo')), shapes: [{ t: 'poly', pts: [5.5, 0, 0, 4.4, -5.5, 0, 0, -4.4], dark: false }] };
   }
   if (type === 'cache') return { color: hex, shapes: [{ t: 'poly', pts: [0, -5, 5, 0, 0, 5, -5, 0], dark: false }] };
+  if (type === 'outpost' && typeof campMapStationOn === 'function' && campMapStationOn() && typeof campStationTexture === 'function') return { color: hex, shapes: [{ t: 'ring', x: -2.4, y: 0, r: 3.9, w: 1.3 }, { t: 'disc', x: -2.4, y: 0, r: 1.2, dark: false }, { t: 'poly', pts: [1.4, -1.3, 7, -1.3, 7, 1.3, 1.4, 1.3], dark: false }] }; // a dock while the map draws each station as its picture (src/campmapstation.js): the station's own outline, a wheel on its arm, not the ring that is no longer on the map (night card space-game-night-critic-12dec)
   if (type === 'outpost') return { color: hex, shapes: [{ t: 'ring', x: 0, y: 0, r: 4.8, w: 1.4 }] }; // a dock: the thin ring round a place you can dock at
   if (type === 'gate') return { color: hex, shapes: [{ t: 'ring', x: 0, y: 0, r: 5.4, w: 1.2 }, { t: 'ring', x: 0, y: 0, r: 2.2, w: 1.6 }] }; // a gate: its ring round a small core
   if (type === 'relic' || type === 'anomaly') return { color: hex, shapes: [{ t: 'ring', x: 0, y: 0, r: 4.2, w: 1.8 }] };

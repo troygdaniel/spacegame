@@ -37,5 +37,9 @@ check('the switch off: nothing is made and the plain mark is drawn as before', o
 check('on by default', J('campMapStationOn()') === true);
 const code = readFileSync(ROOT + '/src/campmapstation.js', 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
 check('drawing only: no place, ship or map row is written, no random number', !/\b(p|C|pl\[[^\]]+\])\.(x|y|r)\s*[-+*]?=[^=]/.test(code) && !/Math\.random/.test(code) && !/mp\.rows|mp\.fit\s*=/.test(code));
+console.log('L. the legend row for the docks (night card space-game-night-critic-12dec)');
+const swOn = J(`(() => { CAMP.flags.mapstation = true; window.campStationTexture = window.campStationTexture || (() => null); return campMapSwatch('outpost', 0xcfe6ff, true); })()`), swOff = J(`(() => { CAMP.flags.mapstation = false; const r = campMapSwatch('outpost', 0xcfe6ff, true); CAMP.flags.mapstation = true; return r; })()`);
+check('with the station pictures on the legend\'s dock sign is the station\'s outline (a wheel, its hub and an arm), in the row\'s colour; off, it is the thin ring the map then draws', swOn.shapes.length === 3 && swOn.shapes[0].t === 'ring' && swOn.shapes[2].t === 'poly' && swOn.color === '#cfe6ff' && swOff.shapes.length === 1 && swOff.shapes[0].t === 'ring', JSON.stringify([swOn, swOff]));
+check('the sign stays inside the swatch box (8 px each way) and its markup is numbers and colours only', swOn.shapes.every(x => x.t === 'poly' ? x.pts.every(v => Math.abs(v) <= 7.5) : Math.abs(x.x) + x.r + (x.w || 0) / 2 <= 7.5) && /^<svg viewBox="-8 -8 16 16" width="16" height="16">(<(polygon|circle) [^>]*\/>)+<\/svg>$/.test(J(`campMapSwatchSvg(campMapSwatch('outpost', 0xcfe6ff, true))`)), JSON.stringify(swOn));
 check('the game was quiet', g.errors.length === 0, g.errors.join(' | '));
 console.log(failed ? `\n${failed} FAILED` : '\nall ok'); process.exit(failed ? 1 : 0);
