@@ -244,6 +244,7 @@ const CAMP_TUNE = {
     { id: 'tboats', kind: 'flag', group: 'systems', flag: 'tboats', when: 'next' },
     { id: 'rival', kind: 'flag', group: 'systems', flag: 'rival', when: 'next' },
     { id: 'repair', kind: 'flag', group: 'systems', flag: 'repair', when: 'now' },
+    { id: 'clickord', kind: 'flag', group: 'systems', flag: 'clickord', when: 'now' },   // Click my fighter or the cruiser, then its target (card space-game-hale-click-orders, src/campclickord.js)
     { id: 'convoyorders', kind: 'flag', group: 'systems', flag: 'convoyorders', when: 'now' },
     { id: 'autofire', kind: 'flag', group: 'systems', flag: 'autofire', when: 'now' },
     { id: 'laser', kind: 'flag', group: 'systems', flag: 'laser', when: 'now' },
