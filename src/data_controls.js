@@ -224,6 +224,9 @@ function campKeyRow(id) {
   return null;
 }
 const campKeyVia = id => CAMP_PANELS.panels.find(p => p.rows.some(x => x.id === id)) || null;
+// THE ROW A LINE NAMES, WHEN A LIST'S ROWS WERE SWAPPED (night card space-game-night-critic-12dec): the fleet orders (src/campfleetq.js, the lab and the lane pages) put four rows of their own in the Q list, so the row `goal` a hint names
+// ({digitgoal}, {rowgoal}) was not in the table and the hint showed its braces: 'Stay with the transport: {digitgoal}, "{rowgoal}".' A row may say `as: 'goal'`: it is the row the words mean. Only the words read it (campKeyVar); the lists and the orders do not.
+const campKeyRowAs = id => { const r = campKeyRow(id); if (r) return r; for (const p of CAMP_PANELS.panels) { const x = p.rows.find(y => y.as === id); if (x) return x; } return null; };
 // THE NUMBER KEYS OF A NUMBERED LIST (card space-game-s-list-numbers; Troy, 24 Nov 2026: the Q list fought with flying: it used Up, Down and Enter, and the arrows steer and Enter fires a missile): a list marked `numbers: 1` (the cruiser's) shows a number chip on each row and takes the digits 1 to 9 (Digit or Numpad) as its rows, in the order they stand: S, then 1 to its last row (7 rows, 8 with the warp blink tech, 6 in a level with no outpost: campPanelMost says the most, 8) does the row at once. It does NOT take Up, Down, Left, Right or Enter: while it is open the arrows fly and Enter fires a missile. Esc and the fade close it. campKeyDigit gives the number of a digit key code, 0 for any other.
 const campKeyDigit = code => { const m = /^(?:Digit|Numpad)([1-9])$/.exec(String(code || '')); return m ? +m[1] : 0; };
 const campKeyList = id => CAMP_PANELS.panels.find(p => p.id === id) || null;
@@ -241,9 +244,9 @@ function campKeyVar(name) {
   let m = /^([a-z]+)key$/.exec(name);
   if (m) { const p = campKeyList(m[1]); return p ? campKeyOpens(p.id) : ''; }
   m = /^row([a-z][a-z0-9]*)$/.exec(name); // (a row id may end in a digit: fri1 to fri9, card space-game-keys8-e-digit)
-  if (m) { const r = campKeyRow(m[1]); return r ? r.label : ''; }
+  if (m) { const r = campKeyRowAs(m[1]); return r ? r.label : ''; }
   m = /^digit([a-z][a-z0-9]*)$/.exec(name); // {digitgoal}: the number key of a row of the cruiser's list as the table stands (1 for Fly to the goal), when it is one of the bare digits (card space-game-bare-numbers-q-repeat); '' for a row with none
-  if (m) { const p = campKeyVia(m[1]); if (!p || !p.numbers) return ''; const i = p.rows.filter(r => !r.off).findIndex(r => r.id === m[1]); return i >= 0 && i < (CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9) ? String(i + 1) : ''; }
+  if (m) { const row = campKeyRowAs(m[1]), p = row ? campKeyVia(row.id) : null; if (!p || !p.numbers) return ''; const i = p.rows.filter(r => !r.off).findIndex(r => r.id === row.id); return i >= 0 && i < (CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9) ? String(i + 1) : ''; }
   m = /^via([a-z][a-z0-9]*)$/.exec(name);
   if (m) { const p = campKeyVia(m[1]); return p ? campKeyPath(p.id) : ''; }
   m = /^key([a-z]+)$/.exec(name);

@@ -22,11 +22,12 @@ const campFqNum = (k, d) => { const v = typeof CAMP === 'object' && CAMP && CAMP
 const campFleetQAddr = () => { try { return typeof location === 'object' && !!location && (/[?&](lab|preview)=1/.test(String(location.search || '')) || (typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && !!CAMP.flags.laneall && !/[?&]laneall=0(?:&|$)/.test(String(location.search || '')))); } catch (e) { return false; } };
 const campFleetQOn = C => !!C && campFqNum('fleetq', 0) >= 1 && !!C.carrier && (!!C.lab || campFqNum('fqShip', 0) >= 1 || campFleetQAddr());
 const campFleetQState = C => C.fq || (C.fq = { ap: '', mode: 'go', home: '', wrote: '', docked: false, since: 0, warnAt: -1e9, hp: null, sh: null, nextOrders: 0 });
+// (`as`: the old row a line of text means by {digitgoal}, {rowgoal}, {digitdock}, {rowdock}: src/data_controls.js campKeyRowAs)
 const campFleetQRows = () => [
-  { id: 'fq1', fq: 'go', label: 'Fly to the goal', help: 'The cruiser flies to the objective; the pilots guard it' },
+  { id: 'fq1', fq: 'go', as: 'goal', label: 'Fly to the goal', help: 'The cruiser flies to the objective; the pilots guard it' },
   { id: 'fq2', fq: 'with', label: 'With me', help: 'The cruiser follows Hale; the pilots guard Hale and attack his target' },
   { id: 'fq3', fq: 'defend', label: 'Defend the cruiser', help: 'The pilots guard the cruiser and Hale flies home to it' },
-  { id: 'fq4', fq: 'dock', label: 'Dock', help: 'Everyone comes home and docks: shields, hull and pulses refill' }
+  { id: 'fq4', fq: 'dock', as: 'dock', label: 'Dock', help: 'Everyone comes home and docks: shields, hull and pulses refill' }
 ];
 const campFleetQBlocks = (C, name) => campFleetQOn(C) && CAMPFLEETQ.gone.indexOf(name) >= 0;
 const campFleetQHale = C => (typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null);

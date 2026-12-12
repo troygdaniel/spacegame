@@ -142,4 +142,10 @@ check('a plain raider is not worth a missile', J('C.missiles === 3'), J('C.missi
 console.log('H. the wording and the wiring');
 check('the file is loaded by index.html after the panel', /camppanel\.js"><\/script>\s*<script src="src\/campfleetq\.js">/.test(src('index.html')));
 check('the tick calls Before and Step; the panel runs a row with fq', /campFleetQBefore\(C, dt\)/.test(src('src/campaign.js')) && /campFleetQStep\(C, dt\)/.test(src('src/campaign.js')) && /row\.fq\) return campFleetQDo/.test(src('src/camppanel.js')));
+console.log('I. the lines that name a row of the old Q list still read (night card space-game-night-critic-12dec: the goal box showed the braces)');
+check('before the four rows are in the list the 1.1 hint names the old row: 1, "Fly to the goal"', (() => { const h = J(`uiText('camp.hint.go')`); return !/[{}]/.test(h) && /: 1, "Fly to the goal"/.test(h); })(), J(`uiText('camp.hint.go')`));
+g.run('campFleetQInstall(true);');
+check('with the four rows in (the lab and the lane pages) the old row goal is not in the table, and the hint still has no brace: 1, "Fly to the goal"', J(`campKeyRow('goal')`) === null && (() => { const h = J(`uiText('camp.hint.go')`); return !/[{}]/.test(h) && /: 1, "Fly to the goal"/.test(h); })(), J(`uiText('camp.hint.go')`));
+check('{digitgoal} is 1 and {rowgoal} the first order; {digitdock} is 4 and {rowdock} Dock (the 1.2 briefing step); the stray line has no brace left but its own {name} and {km}', J(`campKeyVar('digitgoal')`) === '1' && J(`campKeyVar('rowgoal')`) === 'Fly to the goal' && J(`campKeyVar('digitdock')`) === '4' && J(`campKeyVar('rowdock')`) === 'Dock' && !/[{}]/.test(J(`uiText('camp.say.stray', { name: 'Pim', km: 3 })`)), J(`[campKeyVar('digitgoal'), campKeyVar('rowgoal'), campKeyVar('digitdock'), campKeyVar('rowdock'), uiText('camp.say.stray', { name: 'Pim', km: 3 })]`));
+check('a row that no list has still gives nothing (no guess)', J(`campKeyVar('rownosuchrow')`) === '' && J(`campKeyVar('digitnosuchrow')`) === '');
 console.log(failed ? `FLEET Q FAIL (${failed})` : `FLEET Q PASS (${n} checks)`); process.exit(failed ? 1 : 0);
