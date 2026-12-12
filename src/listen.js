@@ -477,7 +477,9 @@ function listenKeyDown(e, game) {
   const S = LISTEN.s; listenKeysSync(game);
   if (e.code === 'Escape') {
     // the ship is talking: the first Esc only stops the voice (the pause menu waits for the next one), card space-game-voice-shorter
-    if (S.state === 'idle') { if (typeof voiceSpeaking === 'function' && voiceSpeaking() && voiceStop('esc')) { e.preventDefault(); e.stopPropagation(); } return; }
+    // BUT NOT A LINE OF THE OPENING (night card space-game-night-critic-12dec): there Esc is the opening's own key (src/walkopening.js openingSkip: the voice is cut and the mission board is up, in that press). Taken here first, a real Esc in the talk
+    // only stopped the line and the player had to press again; a driven Esc never reached the scene. The opening cuts its own voice (openVoiceEnd), so the key is left alone.
+    if (S.state === 'idle') { if (typeof voiceSpeaking === 'function' && voiceSpeaking('opening')) return; if (typeof voiceSpeaking === 'function' && voiceSpeaking() && voiceStop('esc')) { e.preventDefault(); e.stopPropagation(); } return; }
     e.preventDefault(); e.stopPropagation(); listenCancel(); return;
   }
   if (e.code !== LISTEN.code || e.ctrlKey || e.metaKey || e.altKey || listenTyping()) return;

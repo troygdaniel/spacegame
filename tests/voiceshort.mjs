@@ -146,6 +146,11 @@ console.log('D. the doors');
   check('Esc while the ship talks stops the voice and is taken: the pause menu does not see it (default prevented, propagation stopped)', J('__srcs[0].stopped') === true && J('__pd') === 1 && J('__sp') === 1 && J('__spoke[0].how') === 'esc');
   g.run(`__key('Escape')`);
   check('the next Esc is left alone, so it pauses as before', J('__pd') === 1 && J('__sp') === 1);
+  await fresh(); g.run(`__pd = 0; __sp = 0`);
+  g.run(`voiceSay('Welcome aboard.', 0, undefined, undefined, { kind: 'opening' })`); await settle(10);
+  g.run(`__key('Escape')`);
+  check('Esc while a line of the OPENING is spoken is left alone (not taken, the voice not stopped here): it is the opening\'s own key, which cuts the voice and puts the mission board up in that one press (night card space-game-night-critic-12dec)', J('__pd') === 0 && J('__sp') === 0 && J('voiceSpeaking("opening")') === true && J('__srcs[0].stopped') !== true, J('[__pd, __sp, voiceSpeaking("opening")]'));
+  g.run(`voiceStop('x'); __pd = 1; __sp = 1`);
   check('Esc while it listens still cancels the listening first', (() => { g.run(`LISTEN.s.state = 'listening'; LISTEN.s.seq = 5; voiceSay('Again.', 1)`); g.run(`__key('Escape')`); return J('LISTEN.s.state') === 'idle' && J('__pd') === 2; })());
   g.run(`listenPress = _press; voiceStop('x')`);
 }
