@@ -246,6 +246,13 @@ function campPageHudEdgesClear(M, panels) {
   const put = campPageHudEdgeFit(items, panels || []), out = items.map((it, i) => ({ x: put[i].x, y: put[i].y, angle: it.tx != null ? Math.atan2(it.ty - put[i].y, it.tx - put[i].x) : it.angle })); // every pill points at its ship from where it ends (card space-game-edge-pills-position)
   return { edge: M && M.edge ? out[0] : null, fedges: out.slice(M && M.edge ? 1 : 0) };
 }
+// the band of a radio scene's words while it stands over the flight (the portrait, the name and the line under the goal panel: src/m1scene.js, src/avatarboxdraw.js), as a panel's rectangle { x, y, w, h } (centre, the page's game px: the safe
+// area's numbers plus where it starts, sox and soy); null when no line is up, or in a cinematic (the words sit low there and the HUD is off). A place's pill and the radio note keep clear of it as they do of a panel: "Luna" stood on the
+// speaker's role and "Flying Hale" on his words at a mission's start (night card space-game-night-polish-12dec). Picture only.
+function campPageHudTalkRect(s, sox, soy) {
+  const S = s && s.m1s, b = S && S.band; if (!S || S.low !== false || !b || !(b.alpha > 0.01) || !(b.displayWidth > 0) || !(b.displayHeight > 0)) return null;
+  return { x: b.x + (sox || 0), y: b.y + (soy || 0), w: b.displayWidth, h: b.displayHeight };
+}
 // the rectangles of the panels that are up now, in game px as centres { x, y, w, h }: every element of the root that is a panel (ph-p), not a pill (the edge pills and the place pills), shown; a rectangle as wide as the screen is no panel (a stand-in page's)
 function campPageHudPanelRects(R, r, k) {
   const out = [], els = R && R.root && R.root.children ? Array.prototype.slice.call(R.root.children) : [];
@@ -444,7 +451,7 @@ function campPageHudRadioPaint(R, s, now, k) {
   const show = a > 0 || ca > 0; set(RD.el, 'display', show ? '' : 'none'); if (!show) return;
   set(RD.line, 'display', a > 0 ? '' : 'none'); if (a > 0) { set(RD.line, 'text', T.lines.join('\n')); set(RD.line, '--rc', T.color); set(RD.line, 'opacity', String(Math.round(a * 100) / 100)); }
   set(RD.chat, 'display', ca > 0 ? '' : 'none'); if (ca > 0) { set(RD.chat, 'text', ct); set(RD.chat, 'opacity', String(Math.round(ca * 100) / 100)); }
-  const top = typeof s.toastTop === 'function' ? s.toastTop() : (s.pageHudStack || 0) + (CAMP.hud.toastGap || 6); set(RD.el, 'top', Math.max(Math.round((top + (typeof fillOy === 'function' ? fillOy() : 0)) * k * 10) / 10, Math.round(R.qrowBot || 0)) + 'px'); // (under the open Q row too, which stands under the goal panel: bug day 1 Dec 2026) // (toastTop is in the canvas HUD's 1280 by 720 safe area: its top is fillOy below the canvas's while the flight has taken the window's shape)
+  const top = typeof s.toastTop === 'function' ? s.toastTop() : (s.pageHudStack || 0) + (CAMP.hud.toastGap || 6); const TR = campPageHudTalkRect(s, 0, typeof fillOy === 'function' ? fillOy() : 0), under = TR ? Math.round((TR.y + TR.h / 2 + (CAMP.hud.toastGap || 6)) * k * 10) / 10 : 0; set(RD.el, 'top', Math.max(Math.round((top + (typeof fillOy === 'function' ? fillOy() : 0)) * k * 10) / 10, Math.round(R.qrowBot || 0), under) + 'px'); // (and under the band of a radio scene's words while one is up: campPageHudTalkRect) // (under the open Q row too, which stands under the goal panel: bug day 1 Dec 2026) // (toastTop is in the canvas HUD's 1280 by 720 safe area: its top is fillOy below the canvas's while the flight has taken the window's shape)
 }
 function campPageHudSet(el, prop, v) { if (!el) return false; const m = el._ph || (el._ph = {}); if (m[prop] === v) return false; m[prop] = v; if (prop === 'text') el.textContent = v; else if (prop === 'cls') el.className = v; else if (prop.charAt(0) === '-') el.style.setProperty(prop, v); else el.style[prop] = v; return true; }
 function campPageHudRings(doc, box, list, n) { // the rings of a group: made when the number is not what is there (a ship you protect comes into sight: once)
@@ -598,7 +605,8 @@ function campPageHudSync(s, now) {
     if (s.hudBack && s.hudBack.setAlpha) { if (R.backAlpha === undefined) R.backAlpha = s.hudBack.alpha; s.hudBack.setAlpha(0); }
     // in space: the pill at the edge for the hostiles off the screen, and a pill for each place in view (world px to the canvas's px)
     const M = R.last = campPageModel(C, view); R.was = M.was; // (the same view as the paint above: both looks gave the same pills)
-    const PR = campPageHudPanelRects(R, r, k), PC = campPageHudEdgesClear(M, PR), PP = campPageHudPlacesClear(M.places, PR); // the pills are put clear of the panels (and of each other) now that the panels are in place
+    const PR = campPageHudPanelRects(R, r, k), TR = campPageHudTalkRect(s, typeof fillOx === 'function' ? fillOx() : 0, soy); if (TR) PR.push(TR); // (the band of a radio scene's words is a panel to the pills while it is up)
+    const PC = campPageHudEdgesClear(M, PR), PP = campPageHudPlacesClear(M.places, PR); // the pills are put clear of the panels (and of each other) now that the panels are in place
     R.pillBoxes = campPageHudPillBoxes(M, PC, PR, typeof fillOx === 'function' ? fillOx() : 0, soy); // where they stand, for the canvas's goal label to keep out of (src/campaignscene.js)
     if (PC.edge) { set(R.edge.el, 'left', Math.round(PC.edge.x * k) + 'px'); set(R.edge.el, 'top', Math.round(PC.edge.y * k) + 'px'); set(R.edge.ic, '--a', String(Math.round(PC.edge.angle * 180 / Math.PI)) + 'deg'); }
     R.fedges.forEach((p, i) => { const f = PC.fedges[i]; if (f) { set(p.el, 'left', Math.round(f.x * k) + 'px'); set(p.el, 'top', Math.round(f.y * k) + 'px'); set(p.ic, '--a', String(Math.round(f.angle * 180 / Math.PI)) + 'deg'); } });
