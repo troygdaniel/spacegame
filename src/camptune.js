@@ -206,6 +206,7 @@ const CAMP_TUNE = {
     { id: 'wreckage', kind: 'flag', group: 'view', flag: 'wreckage', when: 'now' },   // Wreckage when a ship dies (card space-game-night-round4-12dec, src/campjuicewreck.js)
     { id: 'heading', kind: 'flag', group: 'view', flag: 'heading', when: 'now' },
     { id: 'hullsmoke', kind: 'flag', group: 'view', flag: 'hullsmoke', when: 'now' },   // Smoke from a badly hurt fighter (card space-game-night-critic2-12dec, src/campjuicesmoke.js)
+    { id: 'mapwrecks', kind: 'flag', group: 'view', flag: 'mapwrecks', when: 'now' },   // Crosses on the map where ships died (card space-game-critic3-12dec, src/campjuicemapwreck.js)
     { id: 'headmarker', group: 'view', root: 'CAMP', path: 'heading.marker', min: 0, max: 1, step: 1, when: 'now' },
     { id: 'headsize', group: 'view', root: 'CAMP', path: 'heading.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
     { id: 'shieldflash', kind: 'flag', group: 'view', flag: 'shieldflash', when: 'now' },   // Fighter shield flash on a hit (card space-game-night-round4-12dec, src/campjuiceshield.js)
@@ -238,9 +239,11 @@ const CAMP_TUNE = {
     { id: 'healthsize', group: 'view', root: 'CAMP', path: 'healthbars.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
     { id: 'shieldback', kind: 'flag', group: 'view', flag: 'shieldback', when: 'now' },   // Ring when my shield is back (card space-game-night-critic2-12dec, src/campjuiceback.js)
     { id: 'alwaysring', kind: 'flag', group: 'view', flag: 'alwaysring', when: 'now' },
+    { id: 'wingtrails', kind: 'flag', group: 'view', flag: 'wingtrails', when: 'now' },   // Engine trails behind every fighter (card space-game-critic3-12dec, src/campjuicetrail.js)
     { id: 'shieldring', group: 'view', root: 'CAMP', path: 'heading.ring', min: 0, max: 2, step: 1, when: 'now' },
     { id: 'orderping', kind: 'flag', group: 'view', flag: 'orderping', when: 'now' },   // Ring on ships that take my order (card space-game-night-critic2-12dec, src/campjuiceping.js)
     { id: 'atkline', kind: 'flag', group: 'view', flag: 'atkline', when: 'now' },   // Thin red line to an attack target (card space-game-left-select-right-act, src/campatkline.js)
+    { id: 'orderdone', kind: 'flag', group: 'view', flag: 'orderdone', when: 'now' },   // Ring and tick when a click order is done (card space-game-critic3-12dec, src/campjuicedone.js)
     { id: 'reticleunder', group: 'view', root: 'CAMP', path: 'reticle.under', min: 0, max: 60, step: 1, unit: 'px', when: 'now' },   // card space-game-reticles-only-when-tiny: a ship has a box only while it is shorter than this on the screen
     { id: 'tboats', kind: 'flag', group: 'systems', flag: 'tboats', when: 'next' },
     { id: 'rival', kind: 'flag', group: 'systems', flag: 'rival', when: 'next' },
