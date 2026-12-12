@@ -232,6 +232,20 @@ function m1sceneAbort(scene) { // the scene on stage is taken away without a wor
   if (typeof avbDestroy === 'function') avbDestroy(S);
   [S.band, S.name, S.txt, S.hint, S.mark, S.pband, S.pl1, S.pl2].forEach(o => { if (o && o.destroy) o.destroy(); }); scene.m1s = null;
 }
+// A NEW FLIGHT DROPS WHAT THE LAST ONE LEFT ON STAGE (card space-game-handoff-orch-to-3-game, 12 Dec 2026; seen in a driven run, docs/night/readyroom-12dec.md): a radio scene still up when a mission ended kept scene.m1s, its voice and its
+// destroyed texts into the next flight (the scene object lives on across Phaser's restart), and its frame threw. The campaign scene calls this before it makes the new battle: the voices stop, the pieces go, scene.m1s and the camera/bars state are cleared.
+function m1sceneReset(scene) {
+  if (!scene) return;
+  const S = scene.m1s, tryDo = f => { try { f(); } catch (e) { /* already gone with the last flight */ } }; // (one at a time: a piece Phaser already took must not keep the rest on stage)
+  if (S) {
+    S.over = true;
+    [S.cur && S.cur.h, S.cutting && S.cutting.h].forEach(h => { if (h) tryDo(() => h.stop()); });
+    if (typeof avbDestroy === 'function') tryDo(() => avbDestroy(S));
+    [S.band, S.name, S.txt, S.hint, S.mark, S.pband, S.pl1, S.pl2].forEach(o => { if (o && o.destroy) tryDo(() => o.destroy()); });
+  }
+  scene.m1s = null;
+  if (M1SCENE.st) M1SCENE.st.delete(scene);
+}
 const m1sceneSkip = scene => { if (!scene || !scene.m1s) return false; if (scene.camp && scene.camp.m1scene) scene.camp.m1scene.skipped = true; m1sceneEnd(scene); return true; };
 function m1sceneKey(scene, e) {
   const C = scene && scene.camp, S = scene && scene.m1s, code = e && e.code;

@@ -100,6 +100,7 @@ class Campaign extends Phaser.Scene {
     this.pickZoom = null; // the zoom a target sub-list took and the one to give back (src/camppickdraw.js)
     this.peek = null; this.selPeek = null; // the peek at a picked ship that was off the screen, and the ships picked the frame before (src/campselzoom.js)
     this.tuned = false; // a mission flown with any override on is a tuned run: its score and rank are not kept (update sets it)
+    if (typeof m1sceneReset === 'function') m1sceneReset(this); // a radio scene the last flight left on stage goes before the new battle (src/m1scene.js)
     this.camp = this.makeCamp();
     if (this.quick) { this.tuned = true; if (typeof campQuickApply === 'function') campQuickApply(this.camp, campQuickBeatNow()); } // a quick run is a tuned run; at a beat the battle is put on that part of the road
     this.sp = {}; this.bsp = []; this.bayAt = { launch: -1e9, land: -1e9 }; // the battle clock of the last launch and the last landing: the bays of the cruiser stay lit a moment after each (campBayLight)
