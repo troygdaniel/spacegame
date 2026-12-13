@@ -16,6 +16,11 @@
 .sc-root .sc-scr.rrl-pg>.sc-p.sc-abs:only-child:has(>.sc-r:first-child>.sc-t2:first-child)>.sc-r:first-child{font-size:.6667em;margin-bottom:auto}
 .sc-root .sc-scr.rrl-pg>.sc-p.sc-abs:only-child:has(>.sc-r:first-child>.sc-t2:first-child)>:last-child{margin-bottom:auto}
 .sc-root .sc-scr.rrl-pg>.sc-abs:nth-child(2){top:13.5%!important}
+/* The Missions page (three cards: the heading row, the grid, the foot) left the lower half of the glass empty with three rows of tiles, and with no tile lit its foot said only "+250 each" (card space-game-roll-in-12dec-evening): the grid
+   takes the panel down to the lower rule, in type 1.4 times as large, its rows in the middle of the panel, as Refit and Rank do (a campaign with five or more rows keeps the small type, so they fit); the foot's pill is not shown while it
+   stands alone (no tile lit: nothing says what "each" is). Size and place only: every word, key, click and score is the page's own. */
+.sc-root .sc-scr.rrl-pg>.sc-abs:nth-child(2):nth-last-child(2):not(:has(>.sc-r:nth-child(5))){bottom:10.5%!important;font-size:1.4em;justify-content:center}
+.sc-root .sc-scr.rrl-pg>.sc-abs:nth-child(3):last-child .sc-r>.sc-pill:only-child{visibility:hidden}
 .sc-root .sc-scr.rrl-pg>.sc-abs:nth-child(3){bottom:2.6%!important}
 .sc-root .sc-scr.rrl-pg .sc-t1{font-size:2em;color:#e8f6ff}
 .sc-root .sc-scr.rrl-pg .sc-t3{color:#e8f6ff}
