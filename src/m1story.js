@@ -61,6 +61,7 @@ function m1storyDo(C) {
   m1storyKind();
   const wi = waves.findIndex(w => w.ambush);
   C.m1 = { hail: wi >= 0 ? 'wait' : 'off', amb: wi, t: 0, contact: '' };
+  if (typeof storyfixM1Table === 'function') { const T = storyfixM1Table(); if (T) C.m1.table = T; }   // THE STORY FIXES (src/storyfix.js): the flow's scene table with the fixes' scenes; off, none is set and the flow's own table stands
   if (C.carrier && !(C.carrier.rot > 0 || C.carrier.rot < 0)) { const pl = typeof campPlaces === 'function' ? campPlaces(C.level) : null, cv = (C.L.convoys || [])[0], a = pl && cv ? pl[cv.from] : null, b = pl && cv ? pl[cv.to] : null; if (a && b) C.carrier.rot = Math.atan2(b.y - a.y, b.x - a.x); }   // the cruiser starts pointed along the transport's road (note 11)
   return true;
 }
@@ -401,6 +402,7 @@ function m1storyErrand(C, dt, wi, P, T) {
   const pim = P.id ? C.by[P.id] : null;
   if (miner && !P.minerU) P.minerU = miner;   // (remember him: a dead ship is no longer among the living)
   if (!P.minerDied && P.minerU && P.minerU.hp <= 0 && (P.st === 'away' || P.st === 'escort')) { P.minerDied = true; C.cues.minerdied = C.t; }   // the miner is dead while Pim is on his errand: the story says so (the scene 'minerlost', src/m1flow.js)
+  if (!P.minerGone && P.minerU && P.minerU.hp <= 0 && typeof storyfixM1 === 'function' && storyfixM1()) { P.minerGone = true; campCue(C, 'minergone'); }   // THE STORY FIXES (src/storyfix.js, fix 3): the miner is dead, whatever Pim was doing: the later lines follow it
   if ((P.st === 'away' || P.st === 'escort') && (!pim || pim.hp <= 0)) P.st = 'lost';
   if (P.bit && foes.length) {   // nothing that can finish them off (Pim lost, the miner gone) or a stand that never ends: they are gone, and the fight is over
     const stuck = P.st === 'lost' || !miner; P.stuck = stuck ? (P.stuck || 0) + dt : 0;

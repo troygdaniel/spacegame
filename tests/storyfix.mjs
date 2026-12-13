@@ -47,6 +47,20 @@ check('off: the hail is the table\'s fifteen lines, the decoy line among them', 
 check('on: the same hail without that one line: Pim says "On my way back." and Hale hails the unknown ship next', hailOn && !hailOn.includes(DECOY) && hailOn.length === hailOff.length - 1 && hailOn.join('|') === hailOff.filter(l => l !== DECOY).join('|') && hailOn[hailOn.indexOf('Pim: On my way back.') + 1].startsWith('Hale: Unknown ship'), JSON.stringify(hailOn));
 check('the line stays in the story\'s table (its recording is not orphaned by a deleted word)', J(`M1STORY.hail.lines.some(l => l.text === STORYFIX.decoy)`));
 
+console.log('3. question 18: the miner\'s death is told, and the later lines follow it');
+g.run(`
+  window.__kill = (C, u) => { if (u && u.hp > 0) { u.deathless = false; campHurt(C, u, 1e6); if (u.hp > 0) u.hp = 0; } };
+  // mission 1.1 flown to the start of the fight, the miner killed 'with' Pim there, with Pim 'lost' first, or 'never' (he lives)
+  window.__miner = how => { return __fly(0, { secs: 600, until: C => C.m1.hail === 'fight', each: (C, o) => { const P = C.m1.pim; if (how === 'never' || !P || P.st === 'idle') return; if (!o.did && (C.t - P.t) / 1000 >= 4) { o.did = true; o.at = C.t; if (how === 'lost') __kill(C, C.by[P.id]); } if (o.did && !o.dead && C.t - o.at >= 1000) { o.dead = true; __kill(C, P.minerU || m1storyMinerOf(C)); } }, end: (C, o) => { o.cues = Object.keys(C.cues); } }); };
+`);
+const GONE = J(`STORYFIX.lines['q18.gone'].who + ': ' + STORYFIX.lines['q18.gone'].text`), BACK = J(`STORYFIX.lines['q18.back'].who + ': ' + STORYFIX.lines['q18.back'].text`), DROP = 'Hale: Pim. Drop it and get back here.', TOLD = "Pim: Hale... the miner didn't make it.", SAFE = "Pim: Miner's safe. I'm walking him back toward Earth.";
+const mA = J(`__miner('with')`), mB = J(`__miner('lost')`), mN = J(`__miner('never')`), mBoff = J(`__off(() => __miner('lost'))`), mAoff = J(`__off(() => __miner('with'))`);
+check('the miner lives: nothing of this fix is said; Pim reports him safe and Hale calls him in with the old line', mN.lines.includes(SAFE) && mN.lines.includes(DROP) && !mN.lines.includes(GONE) && !mN.lines.includes(BACK) && !mN.lines.includes(TOLD) && !mN.cues.includes('minergone'), JSON.stringify(mN.lines));
+check('he dies with Pim beside him: Pim says so himself (the old scene), Arjun does not say it twice, "Miner\'s safe" is not said, and Hale\'s call-back in the hail is the new line, not "Drop it"', mA.lines.includes(TOLD) && !mA.lines.includes(GONE) && !mA.lines.includes(SAFE) && mA.lines.includes(BACK) && !mA.lines.includes(DROP), JSON.stringify(mA.lines));
+check('he dies with Pim lost: Arjun says it, once, and nobody reports him safe', mB.lines.filter(l => l === GONE).length === 1 && !mB.lines.includes(SAFE) && !mB.lines.includes(TOLD) && mB.lines.includes(BACK), JSON.stringify(mB.lines));
+check('off: with Pim lost nobody says the miner died, and the hail says "Drop it" (as before); with Pim there, his own report as before', !mBoff.lines.includes(GONE) && !mBoff.lines.includes(TOLD) && mBoff.lines.includes(DROP) && !mBoff.cues.includes('minergone') && mAoff.lines.includes(TOLD) && mAoff.lines.includes(DROP) && !mAoff.lines.includes(BACK), JSON.stringify(mBoff.lines));
+check('the flow\'s own table is untouched; the battle gets a copy with the one scene more only while the switch is on', J(`M1FLOW.scenes.map(s => s.id).join()`) === 'launch,road,miner,ambush,safe,minerlost,fight1,fight2,fight3' && J(`campNew(1, [], { seed: 1 }).m1.table.scenes.map(s => s.id).join()`).includes('minerlost,minergone') && J(`__off(() => campNew(1, [], { seed: 1 }).m1.table) === undefined`));
+
 console.log('Z. what no new line may say');
 const BAD = /stenton|new rim|free guard|\bgates?\b|\baliens?\b|\bdrones?\b|mercenar|\bpa(y|id|ys) (them|the merc)/, isBad = t => BAD.test(t.toLowerCase()) || /\bAIs?\b/.test(t);
 const all = WORDS().map(w => [w[0], w[2], w[1]]).concat(KEYS().map(k => [k[0], k[1], '']));
