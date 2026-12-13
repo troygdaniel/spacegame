@@ -182,6 +182,7 @@ function campMapPaint(s, time) {
   // the marks, the places first and the carrier last (campMapMarks sorts them)
   const marks = campMapMarks(C, mp.whole, typeof campSquadsShown === 'function' ? campSquadsShown(s.pn, C, (s.time && s.time.now) || time) : []); // a squad in focus (or one just given an order) has coloured dots; the map closes the lists, so this is the kept ring
   const flat = typeof slookOn === 'function' && slookOn(); // the new ship look (src/shiplook.js): a ship is its signal shape on the map, in its side's colour (hostile pink, aliens violet); asked once a frame
+  if (typeof m1rocksMapPaint === 'function') m1rocksMapPaint(s, g, X, Y, F, f.s); // the rocks the ambush of 1.1 hides in: small grey marks under everything else (src/m1rocks.js; scenery, no name, not to be clicked)
   marks.forEach(m => {
     if (mp.z > 1.01 && !CAMPMAP_PINNED.includes(m.type) && !m.you && (X(m.x) < F.x || X(m.x) > F.x + F.w || Y(m.y) < F.y || Y(m.y) > F.y + F.h)) return; // zoomed in, what is out of the frame is not drawn on its edge (that was for the whole level); the carrier, the mothership and the convoys still are
     const p = pin(X(m.x), Y(m.y));

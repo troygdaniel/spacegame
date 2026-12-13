@@ -89,7 +89,7 @@ function m1lookFlares(C) {
   return out;
 }
 function m1lookFlareDraw(scene, V, k) {
-  const K = M1LOOK.flare, list = k > 0 && !scene.mp ? m1lookFlares(scene.camp) : [];
+  const K = M1LOOK.flare, lit = k > 0 && !scene.mp, own = lit ? m1lookFlares(scene.camp) : [], list = lit && typeof m1rocksFlares === 'function' ? m1rocksFlares(scene.camp, own) : own; // (src/m1rocks.js: a drive is lit where its ship is drawn coming out of the rocks, and the second three light theirs; with that switch off the list is this file's own)
   if (!list.length) { if (V.fg && V.fgOn) { V.fg.clear(); V.fgOn = false; } return; }
   if (!V.fg) { V.fg = scene.add.graphics().setDepth(K.depth); if (V.fg.setBlendMode && typeof Phaser === 'object' && Phaser.BlendModes) V.fg.setBlendMode(Phaser.BlendModes.ADD); }
   const g = V.fg; g.clear(); V.fgOn = true;
