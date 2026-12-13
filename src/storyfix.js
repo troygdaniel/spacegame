@@ -12,7 +12,8 @@ const STORYFIX = {
   lines: {
     'q18.gone': { who: 'Arjun', text: "The miner's beacon just went dark. We lost him." },     // fix 3: said when the miner dies and Pim is not there to say it himself
     'q18.back': { who: 'Hale', text: 'Pim. Nothing left to do out there. Get back here.' },     // fix 3: the hail's call-back when the miner is dead
-    'q19.call': { who: 'Pim', text: "Boat's off you, Blake." },                                 // fix 4: Pim's call-out when he has shot the boat off Blake (Blake's recorded "Nice shot. I owe you." answers it)
+    'q19.call': { who: 'Pim', text: "Boat's off you, Blake." },                                 // fix 4: Pim's call-out when he has shot the boat off Blake (Blake's recorded "Nice shot, kid. I owe you." answers it)
+    'q26.blake': { who: 'Vance', text: 'Blake...', gap: 1.1, shot: 'vance' },                      // Troy, 13 Dec 2026: after the blast, Vance alone, quiet, sad, resigned, before his "...Get her out of here. Please."
     'q19.last': { who: 'Blake', text: 'See you on the other side.' },                           // fix 4: Blake's last line when Pim did NOT save him: the old line without "Pim. Consider us square."
     'q20.moons': { who: 'Pim', text: 'Nobody from the moons talks like that.' },                // fix 5: the old words, in Pim's mouth (it was Noor's line)
     'q20.turn': { who: 'Vance', text: 'Your people, kid. You tell me how they talk.' },         // fix 5: Vance turns on Pim (it was "Your people, and you know their accent?", to Noor)
@@ -34,7 +35,7 @@ const STORYFIX = {
   // FIX 3 (question 18): the miner can die, and then nothing later said so unless Pim was with him at that moment
   callback: 'Pim. Drop it and get back here.',   // Hale's line of the hail that calls Pim in from the miner: with the miner dead there is nothing to drop, and Hale says 'q18.back' in its place (the old line and its recording stay)
   // FIX 4 (question 19): Blake's "Pim. Consider us square." needs Pim to have pulled a boat off him, and that was only words
-  save: { order: 'Pim, go. Get that boat off Blake.', square: 'Pim. Consider us square. See you on the other side.', thanks: 'Nice shot. I owe you.',   // the three old lines the fix hangs on (Hale's order, Blake's last line, Blake's thanks): found by their words, never changed
+  save: { order: 'Pim, go. Get that boat off Blake.', square: 'Pim. Consider us square. See you on the other side.', thanks: 'Nice shot, kid. I owe you.',   // the three old lines the fix hangs on (Hale's order, Blake's last line, Blake's thanks): found by their words, never changed
     hp: 10, tail: 130, limit: 24, again: 1, store: 'longhaul.campaign.storyfix.square',   // the boat's hull when it is marked (one hit of Pim's guns: his first shot that lands takes it), how far behind Blake it sits (px, on his tail), seconds Pim has, how often his order is given again (s), and where the browser remembers whether Blake said "square" (for the corridor's version d)
     ring: { color: 0xff5a4a, w: 1.6, a: 0.85, k: 1.5, pulse: 5 }, line: { a: 0.35, pim: 0x7af0c8 } },   // the cue on the screen while the boat is on him: a red ring that beats on the boat, a faint red line from it to Blake, a faint mint line from Pim to it
   // FIX 5 (question 20): in 1.2 Vance turned on Noor as a moon-dweller, and she is not one (where she is from is not said anywhere). He turns on PIM, whose people the moons are. old words -> the line that is said in their place
@@ -159,7 +160,10 @@ function storyfixSceneLines(C, sc) {
 function storyfixActLines(C, id, lines) {
   if (id !== 'cost' || !storyfixM1()) return lines;
   const sq = storyfixSaved(C); try { localStorage.setItem(STORYFIX.save.store, sq ? '1' : '0'); } catch (e) { /* storage is optional */ }
-  return sq ? lines : lines.map(l => (l.text === STORYFIX.save.square ? Object.assign({}, l, STORYFIX.lines['q19.last']) : l));
+  const out = sq ? lines.slice() : lines.map(l => (l.text === STORYFIX.save.square ? Object.assign({}, l, STORYFIX.lines['q19.last']) : l));
+  const at = out.findIndex(l => l && l.shot === 'blast' && l.pause);   // (Vance's quiet "Blake..." goes right after the blast's pause)
+  if (at >= 0) out.splice(at + 1, 0, Object.assign({}, STORYFIX.lines['q26.blake']));
+  return out;
 }
 // may this version of a corridor scene be played (src/corrscene.js corrFor asks)? Version d of the change after 1.1 has Vance say "You pulled a boat off him": not after a battle in which Pim did not
 function storyfixCorrOk(s) {
