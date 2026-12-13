@@ -9,6 +9,7 @@
 // The switch: CAMP.flags.pimroom (on), and the address ?pimroom=0. Off: every place is the old one, to the px.
 //   m1roomOn()                     the switch
 //   m1roomGive(C)                  the line's order: from now Pim has room (once; the story's cue C.cues.pimroom)
+//   m1roomTighten(C)               the later line's order ("Tighten up."): the gap closes again, for good (once; C.cues.pimtight; switch pimtighten)
 //   m1roomK(C)                     PURE: how much of the gap is open, 0 to 1 (0: not asked yet, or off)
 //   m1roomSlot(C, u, P, q, how)    the place q of u beside P, moved out for Pim (the old way out, how 'side': to his own side of P's nose, the V and the echelon; 'out': straight away from P, the ring and a guard's place; turned away from Hale and the transport by m1roomWay); every other ship's is q itself
 const M1ROOM = { gap: 130, ease: 2.5, pilot: 'apollo', scene: null, far: 3000, clear: 80, old: 20, ways: 36, better: 25, turn: 0.5, every: 0.25 };   // gap: px further out (a fighter is 50 px long: two and a half ship lengths), THE knob; ease: s the gap takes to open; pilot: Pim's id in CAMP.pilots (the yellow squad's one ship); the way out (m1roomWay): far: px past which Hale and the transport no longer matter; clear: px he keeps from every other hull; old: px the old way out is worth; ways: the ways tried; better: px a new way must win by; turn: rad/s the way turns at; every: s between looks
@@ -18,16 +19,36 @@ function m1roomOn() {
   return on;
 }
 function m1roomGive(C) { const M = C && C.m1; if (!M || M.room) return false; M.room = { t: C.t }; if (C.cues) C.cues.pimroom = C.t; return true; }
-function m1roomScene(C) { // the scene whose line gives the order (the table's own: a mission with no such line has none)
+// "TIGHTEN UP" (Troy, 12 Dec 2026 evening: Pim comes back in). Later in 1.1 the escort lead asks the wing to take his left and Hale says "Left is ours. Tighten up." (src/m1flow.js, scene fight3, both the warm and the
+// cold wording): that line's `do: 'tighten'` closes the gap again over the same M1ROOM.ease seconds, by the same easing as it opened, and his place is the formation's own for the rest of the mission. The words and the
+// recording are untouched. Its own switch: CAMP.flags.pimtighten (on), the address ?pimtighten=0. Off: he keeps the wider place to the end, as before.
+function m1roomTightOn() {
+  let on = typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.pimtighten === true;
+  try { if (on && typeof location === 'object' && location && /[?&]pimtighten=0(?:&|$)/.test(String(location.search || ''))) on = false; } catch (e) { /* no address */ }
+  return on;
+}
+function m1roomTighten(C) { // the line's order: from now Pim closes up again (once; the story's cue C.cues.pimtight)
+  const M = C && C.m1; if (!M || !m1roomTightOn() || (M.room && M.room.back != null)) return false;
+  if (!M.room) M.room = m1roomK(C) > 0 ? { t: C.t - M1ROOM.ease * 1000 } : { t: C.t, never: true }; // (a game put on past the road's scene: he had his room unasked, and closes it from the whole gap; a game in which it was never opened: there is nothing to close, and none opens later)
+  M.room.back = C.t; if (C.cues) C.cues.pimtight = C.t; return true;
+}
+function m1roomScene(C, what) { // the scene whose line gives the order (the table's own: a mission with no such line has none); what 'tighten': the scene whose line closes the gap again
   const T = typeof m1flowT === 'function' ? m1flowT(C) : null; if (!T || !T.scenes) return '';
-  if (!M1ROOM.scene || M1ROOM.scene.T !== T) { const sc = T.scenes.find(s => (s.lines || []).some(l => l.do === 'room')); M1ROOM.scene = { T, id: sc ? sc.id : '' }; }
-  return M1ROOM.scene.id;
+  if (!M1ROOM.scene || M1ROOM.scene.T !== T) { const has = d => { const sc = T.scenes.find(s => (s.lines || []).concat(s.cold || []).some(l => l.do === d)); return sc ? sc.id : ''; }; M1ROOM.scene = { T, id: has('room'), tid: has('tighten') }; }
+  return what === 'tighten' ? M1ROOM.scene.tid : M1ROOM.scene.id;
 }
 function m1roomK(C) {
   const M = C && C.m1; if (!M || !m1roomOn()) return 0;
-  if (M.room) { const s = M1ROOM.ease > 0 ? Math.max(0, Math.min(1, (C.t - M.room.t) / (M1ROOM.ease * 1000))) : 1; return s * s * (3 - 2 * s); }
+  const E = M1ROOM.ease * 1000, sm = x => { const s = E > 0 ? Math.max(0, Math.min(1, x / E)) : 1; return s * s * (3 - 2 * s); };
+  if (M.room) {
+    if (M.room.never) return 0;
+    if (M.room.back != null && m1roomTightOn()) return sm(M.room.back - M.room.t) * (1 - sm(C.t - M.room.back)); // closing up again: from as far out as he was, by the same easing
+    return sm(C.t - M.room.t);
+  }
   const F = M.flow, id = F && F.endAt ? m1roomScene(C) : ''; // (a game put on past the scene, the quick loop's beats: the line was never spoken, and he has his room all the same)
-  return id && F.endAt[id] != null && F.cur !== id ? 1 : 0;
+  if (!(id && F.endAt[id] != null && F.cur !== id)) return 0;
+  const tid = m1roomTightOn() ? m1roomScene(C, 'tighten') : ''; // (and put on past "Tighten up.": he is back in)
+  return tid && F.endAt[tid] != null && F.cur !== tid ? 0 : 1;
 }
 // WHICH WAY IS "OUT" (card space-game-pim-gives-room-ships-differ; seen in the browser, 12 Dec 2026: under order 1 the transport flew abreast of the cruiser on Pim's side with Hale between them, so "further out from the
 // cruiser" was TOWARD Hale and the transport: he ended nearer Hale than with the switch off). The room is room for HALE and for the ship of yours he flies beside (the transport): the wider place is the one, M1ROOM.gap px from
