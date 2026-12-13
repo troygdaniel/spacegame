@@ -2355,7 +2355,7 @@ const UI_TEXT = {
   'open.hook.back1': 'Welcome aboard, Admiral.',
   'open.hook.back2': 'The SHIP knew?',
   'open.hook.poster.top': 'STENTON',
-  'open.hook.poster.foot': 'HE HELD THE LINE',
+  'open.hook.poster.foot': 'STANDS FOR US',
   'open.map.1': 'The slip-drive made the planets minutes apart.',
   'open.map.2': 'Earth and Mars held the centre. The Rim wanted its own way.',
   'open.map.3': 'There was a war. Then a peace, and one fleet to keep it.',

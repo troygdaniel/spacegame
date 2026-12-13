@@ -8,7 +8,7 @@
 //   THE CORRIDOR  on its way to the ready room the camera slows and holds on the corridor's window: two ships come alongside, too big and too clean, flat grey paint rolled over a crest that still shows. No word.
 //   ARJUN         his picture stays up a second longer after "Please arrive dressed correctly."
 //   PIM'S POSTER  (Troy, 12 Dec: "yes.. pim idolizes stenton. build it. love the poster idea.") Hale is the war's famous fighter ace, Halon Stenton; the propaganda made him a hero; Pim idolizes Stenton and has no idea
-//                 he is standing next to him. On the lockers over Pim's head hangs an old recruiting poster: a pilot with his visor down, a fighter climbing behind him, STENTON, HE HELD THE LINE. When the camera has
+//                 he is standing next to him. On the lockers over Pim's head hangs an old recruiting poster: a pilot with his visor down, a fighter climbing behind him, STENTON, STANDS FOR US (Troy, 13 Dec 2026: the poster reads "STENTON STANDS FOR US"). When the camera has
 //                 settled in the ready room and Pim and Noor have had their four lines, it eases toward the poster for a moment (a beat of its own, no word), before Pim sees Hale. It is painted on the wall, so the
 //                 ready room after a mission and a corridor scene at the lockers show it too.
 //   THE LOOK      after "Go, Pim. Not like that. Turn it round." the room is held a second before the camera goes to the briefing door. No word.
