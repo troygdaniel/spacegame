@@ -171,7 +171,7 @@ Troy read the questions page and marked twelve holes in missions 1.1 and 1.2 "fi
 1. **After 1.1** the won card and the ready room are sober and name Blake (`sf.won11.*`, `sf.room11.*`).
 2. **The decoy line** is not said in the hail.
 3. **The miner's death** is told whoever is there (Arjun, when Pim is not), and Hale's call-back in the hail does not say "Drop it".
-4. **Pim pulls a boat off Blake**: Hale's line is an order; the boat circles Blake with a red ring and a line to him; Pim attacks it; only Pim's shots and the player's count on it for 16 s. Blake says "Consider us square" only when Pim killed it, and the corridor's version d plays only then.
+4. **Pim pulls a boat off Blake**: Hale's line is an order; the boat sits on Blake's tail with a red ring and a line to him; Pim attacks it; only Pim's shots and the player's count on it, for 24 s at most. Blake says "Consider us square" only when Pim killed it, and the corridor's version d plays only then.
 5. **Vance turns on Pim** in 1.2, not Noor; Noor has a silent beat; the corridor's version b (Noor and the Moon) is not played. Noor never says where she is from.
 6. **Sato** is named in the 1.2 briefing. 7. **The new ship** has a beat there (two lines when Vance has handed her over in the corridor, one when he has not).
 8. **Why the President travels**: two lines of hers as she leaves.

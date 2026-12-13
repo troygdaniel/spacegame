@@ -35,7 +35,7 @@ const STORYFIX = {
   callback: 'Pim. Drop it and get back here.',   // Hale's line of the hail that calls Pim in from the miner: with the miner dead there is nothing to drop, and Hale says 'q18.back' in its place (the old line and its recording stay)
   // FIX 4 (question 19): Blake's "Pim. Consider us square." needs Pim to have pulled a boat off him, and that was only words
   save: { order: 'Pim, go. Get that boat off Blake.', square: 'Pim. Consider us square. See you on the other side.', thanks: 'Nice shot. I owe you.',   // the three old lines the fix hangs on (Hale's order, Blake's last line, Blake's thanks): found by their words, never changed
-    weak: 0.2, orbit: 150, limit: 16, again: 1, store: 'longhaul.campaign.storyfix.square',   // the boat's hull as a share when it is marked (Pim can finish it in time), how near Blake it circles (px), seconds Pim has, how often his order is given again (s), and where the browser remembers whether Blake said "square" (for the corridor's version d)
+    hp: 10, tail: 130, limit: 24, again: 1, store: 'longhaul.campaign.storyfix.square',   // the boat's hull when it is marked (one hit of Pim's guns: his first shot that lands takes it), how far behind Blake it sits (px, on his tail), seconds Pim has, how often his order is given again (s), and where the browser remembers whether Blake said "square" (for the corridor's version d)
     ring: { color: 0xff5a4a, w: 1.6, a: 0.85, k: 1.5, pulse: 5 }, line: { a: 0.35, pim: 0x7af0c8 } },   // the cue on the screen while the boat is on him: a red ring that beats on the boat, a faint red line from it to Blake, a faint mint line from Pim to it
   // FIX 5 (question 20): in 1.2 Vance turned on Noor as a moon-dweller, and she is not one (where she is from is not said anywhere). He turns on PIM, whose people the moons are. old words -> the line that is said in their place
   swap5: { 'Nobody from the moons talks like that.': 'q20.moons', 'Your people, and you know their accent?': 'q20.turn', "She's with me. Shoot the ones shooting.": 'q20.mine', 'Noor. I spoke out of turn.': 'q20.sorry', 'Yes, you did.': 'q20.took' },
@@ -115,7 +115,7 @@ function storyfixM1Table() {
 
 // ---- FIX 4 (question 19): Pim pulls a boat off Blake, seen and said; "square" only then ----
 // What was there: in the fight Blake says "Escort two, I have a boat on me!", Hale says "Pim, go. Get that boat off Blake.", nothing happens on the screen, Blake thanks whoever has a kill, and a minute later his last words are
-// "Pim. Consider us square." Now Hale's line is an ORDER (do: 'sfsave'): the hostile nearest Blake is marked as the boat that is on him (it circles him, its hull cut to a fifth, a red ring beating on it and a line to Blake), and Pim
+// "Pim. Consider us square." Now Hale's line is an ORDER (do: 'sfsave'): the hostile nearest Blake is marked as the boat that is on him (it sits on his tail, its hull cut to one hit of Pim's guns, a red ring beating on it and a line to Blake), and Pim
 // is given the pilots' own Attack on it (a mint line from him to it). If PIM's shot kills it within STORYFIX.save.limit seconds, he calls it out ('q19.call') and Blake's recorded thanks answers him, and Blake's last line is the old
 // one. If anyone else kills it, or the time runs out (the boat is let go), the fight's old lines are said and Blake's last line has no "Pim. Consider us square." ('q19.last'). Whether he said it is remembered beside the save, so
 // the corridor's version d (Vance: "You pulled a boat off him.") is played only after a battle in which it happened.
@@ -127,14 +127,14 @@ function storyfixSave(C) {
   if (!blake || !pim || pim.docked || !foes.length) { S.over = true; S.why = 'none'; return false; }
   const boat = foes.sort((a, b) => Math.hypot(a.x - blake.x, a.y - blake.y) - Math.hypot(b.x - blake.x, b.y - blake.y))[0];
   if (boat.m1hold && boat.m1hold.kind === 'form' && typeof m1storyFormBreak === 'function') m1storyFormBreak(C, boat.m1hold);   // (it leaves the wedge it charged in)
-  boat.sfBoat = true; boat.hp = Math.min(boat.hp, Math.max(1, (boat.maxHp || boat.hp) * K.weak)); boat.m1hold = { kind: 'sfboat', tid: blake.id, ph: 0 };
+  boat.sfBoat = true; boat.hp = Math.min(boat.hp, K.hp); boat.shield = 0; boat.m1hold = { kind: 'sfboat', tid: blake.id, ph: 0 };
   if (pim.m1hold) pim.m1hold = null;
   S.boat = boat.id; C.cues.sfsave = C.t; C.events.push({ type: 'sfsave', stage: 'go', boat: boat.id, pim: pim.id, blake: blake.id });
   return true;
 }
-function storyfixBoatHold(C, u, dt) {   // the boat circles Blake, close, until it is shot or let go (src/m1story.js m1storyHold)
+function storyfixBoatHold(C, u, dt) {   // the boat sits on Blake's tail until it is shot or let go (src/m1story.js m1storyHold)
   const h = u.m1hold, b = C.by[h.tid], K = STORYFIX.save; if (!b || b.hp <= 0) { u.m1hold = null; return false; }
-  h.ph += dt * 1.4; const x = b.x + Math.cos(h.ph) * K.orbit, y = b.y + Math.sin(h.ph) * K.orbit;
+  const rot = b.rot || 0, x = b.x - Math.cos(rot) * K.tail, y = b.y - Math.sin(rot) * K.tail;   // (on his tail: a steady place behind him, its nose on him)
   campSeek(u, x, y, dt, Math.atan2(b.y - u.y, b.x - u.x)); return true;
 }
 function storyfixSaveStep(C, dt) {
