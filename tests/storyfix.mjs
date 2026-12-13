@@ -185,5 +185,11 @@ check(`none of the ${all.length} new lines says Stenton, the New Rim, the Free G
 check('no new line of Noor\'s says where she is from (no moon, home, born, Rim, Earth, Mars, Ceres, family, people in her mouth)', all.filter(a => a[2] === 'Noor' || /noor/.test(a[0])).every(([k, t]) => !/moon|home|born|rim|earth|mars|ceres|saturn|jupiter|titan|family|my people|where i/i.test(t)));
 check('every new line is short (14 words at most) and has words', all.every(([k, t]) => t.length > 0 && t.split(/\s+/).length <= 14), JSON.stringify(all.filter(([k, t]) => t.split(/\s+/).length > 14)));
 
+console.log('BONUS. mission 1.1 flown to its end: Blake\'s scripted death does not void "No miner lost" (Troy\'s watch, 13 Dec 2026)');
+{ const b11 = J(`(() => { const o = __fly(0, { secs: 1200, end: (C, out) => { out.b = campBonuses(C).find(b => b.type === 'neutrals'); out.n = [C.neutralsLost, C.minersLost]; out.miner = C.ships.some(u => u.kind === 'miner' && u.team === 'neutral' && u.hp > 0); out.blake = !!C.cues.blakedead; } }); return { r: o.result, b: o.b, n: o.n, miner: o.miner, blake: o.blake }; })()`);
+  check('won with Blake dead and the miner alive: one neutral lost, no miner lost, and the bonus is earned', b11.r === 'won' && b11.blake === true && b11.miner === true && b11.n.join() === '1,0' && b11.b && b11.b.ok === true, JSON.stringify(b11));
+  const b11m = J(`(() => { const o = __fly(0, { secs: 1200, each: C => { const m = C.ships.find(u => u.kind === 'miner' && u.team === 'neutral' && u.hp > 0); if (m && C.t > 30000) __kill(C, m); }, end: (C, out) => { out.b = campBonuses(C).find(b => b.type === 'neutrals'); out.n = [C.neutralsLost, C.minersLost]; } }); return { r: o.result, b: o.b, n: o.n }; })()`);
+  check('and when the miner does die it is not earned', b11m.n[1] === 1 && b11m.b && b11m.b.ok === false, JSON.stringify(b11m)); }
+
 console.log(failed ? `STORYFIX FAIL (${failed} of ${n})` : `STORYFIX OK (${n} checks)`);
 process.exit(failed ? 1 : 0);

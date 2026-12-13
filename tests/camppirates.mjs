@@ -211,6 +211,7 @@ console.log('F. patrols and miners (neutral traffic)');
   check('a lost neutral counts in C.neutralsLost, not in lostShips; an event and a line from the ship', lost.n === 1 && lost.ls === 0 && lost.ev === 1 && lost.say && /^Miner/.test(lost.name), JSON.stringify(lost));
   check('the bonus { type: "neutrals", n: 0 } fails when one was lost', J(`campBonuses(C).find(b => b.id === 'ok').ok`) === false);
   check('and holds when none was', J(`(() => { __new(); return campBonuses(C).find(b => b.id === 'ok').ok })()`) === true);
+  check('ONLY MINERS COUNT for it (the bonus is worded "No miner lost"; Troy\'s watch of 1.1, 13 Dec 2026): a lost patrol is a neutral lost (the count, the event, the line) but the bonus holds; a lost miner after it voids it', (() => { const r = J(`(() => { __new(); const p = C.ships.find(u => u.team === 'neutral' && u.kind === 'patrol'); if (!p) return null; campHurt(C, p, 1e6, 'x'); const a = [C.neutralsLost, C.minersLost, campBonuses(C).find(b => b.id === 'ok').ok]; campHurt(C, C.ships.find(u => u.kind === 'miner' && u.hp > 0), 1e6, 'x'); return a.concat([C.neutralsLost, C.minersLost, campBonuses(C).find(b => b.id === 'ok').ok]); })()`); return r && r.join() === '1,0,true,2,1,false'; })());
   check('pirates go for the neutral miners (prey weights): a skiff of prey "miners" picks a miner', J(`(() => { __new(); const m = C.ships.find(u => u.kind === 'miner'); const p = __still(campSpawn(C, 'skiff', m.x + 1200, m.y)); p.prey = 'miners'; const t = campPirateTarget(C, p); return !!t && t.kind === 'miner' })()`));
 }
 
