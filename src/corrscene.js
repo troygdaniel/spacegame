@@ -28,6 +28,7 @@ const CORRIDOR = {
   repeat: 'rotate',                       // what happens once every version of a change has been seen
   handed: 'seen',                         // when a later mission may take a scene's hand-over as said (a scene's `gives`): 'seen' (only once that scene has been shown in this browser) | 'on' (whenever the switch is on)
   step: 'corridor',                       // the walk scene's id
+  roomExit: 'fade', roomFadeMs: 320,      // HOW THE READY ROOM IS LEFT WHEN A SCENE FOLLOWS IT (the polish walk, 12 Dec night): 'fade' (the room goes to the dark the scene comes out of, over roomFadeMs) | 'push' (the camera walks through the briefing door first, as it does with no scene: seen in the browser, it went into the briefing room, was cut back out to the corridor for the scene, and cut to the briefing again)
   store: 'longhaul.campaign.corridor',    // the browser's memory of what has been seen (beside the save, not in it: starting the campaign over keeps it, so a new run shows a new version)
   words: 14, beats: [5, 8],               // a line's longest, in words; how many lines a version has
   frame: { x0: 40, x1: 1240, gap: 110 },  // where a person may stand across the 1280 frame, and how far apart two must be
@@ -105,6 +106,7 @@ function corrDue(ctx, opts) {
   return corrPick(corrFor(ch.after, ch.before), corrSeen()[ch.after], opts);
 }
 // walkNew's one line: the corridor's step goes in where CORRIDOR.when says, only when a scene is due. The opening (the 'start' walk) is never touched, but for the preview's address.
+function corrRoomExit(next) { return next === CORRIDOR.step && CORRIDOR.roomExit === 'fade'; } // the ready room asks (src/readyroomlook.js rrlTick): `next` is the walk's scene after it
 function corridorSteps(ev, steps, ctx) {
   try {
     const id = CORRIDOR.step, put = (arr, before) => { const i = arr.indexOf(before); if (i >= 0) arr.splice(i, 0, id); return arr; };

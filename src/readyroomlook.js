@@ -106,7 +106,9 @@ function rrlPaint(sc, R, time) { // the opening's painter with this room's camer
   if (deep) { X.tex.refresh(); return; }
   const c = X.ctx, cam = st.cam; S.tf(c, Z, cam.cx - Z * cam.cx, cam.cy - Z * cam.cy - (cam.oy || 0)); // (as the wall is drawn: what hangs on it goes with it as the camera goes in)
   rrlBoardPaint(c, X.L, st.t / 1000); rrlPlatesPaint(c, X.L, R, (1 - X.go) * (1 - Math.min(1, pg * 3)));
-  S.tf(c, 1, 0, 0); if (pg > 0) wpgPaint(c, R, pg); rrlEdges(c); X.tex.refresh();
+  S.tf(c, 1, 0, 0); if (pg > 0) wpgPaint(c, R, pg); rrlEdges(c);
+  if (R.going && st.dark > 0.001 && c.canvas) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = Math.min(1, st.dark); c.fillStyle = '#02070b'; c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); } // (leaving for a corridor scene: the board and the name plates, painted after the room, go dark with it)
+  X.tex.refresh();
 }
 function rrlEdges(c) { // a window taller than 16:9 shows a little over and under the frame (src/fillwindow.js): the picture's top and bottom go to the dark ground laid under it, with no hard edge
   const S = OPENSTAGE, K = RRLOOK, x = -S.OX, w = 1280 + 2 * S.OX;
@@ -167,7 +169,10 @@ function rrlTick(sc, R, time) {
   const t = time - R.born, open = !!(sc.hub && sc.hub.open); X.st.t = t;
   if (R.going) { // the camera goes through the briefing door, then the walk goes on
     if (R.openAt == null) R.openAt = time;
-    const k = Math.max(0, Math.min(1, (time - R.openAt) / K.door.ms)); X.st.cam = rrlPush(k); X.go = Math.min(1, k * 5); if (!OPENSTAGE.roomOn()) X.st.bloom = rrlEase(k) * 0.9;
+    const fade = typeof corrRoomExit === 'function' && corrRoomExit(sc.d && sc.d.walk && typeof sc.d.walk === 'object' ? sc.d.walk.next : null); // a corridor scene is next: the room goes dark where it stands (the scene comes out of the dark, and it is in the corridor, not behind the door)
+    const k = Math.max(0, Math.min(1, (time - R.openAt) / (fade ? CORRIDOR.roomFadeMs : K.door.ms)));
+    if (fade) { X.st.dark = k; X.go = Math.min(1, k * 2); }
+    else { X.st.cam = rrlPush(k); X.go = Math.min(1, k * 5); if (!OPENSTAGE.roomOn()) X.st.bloom = rrlEase(k) * 0.9; }
     if (k >= 1 && R.then) { const f = R.then; R.then = null; f(); }
   }
   const pg = typeof wpgTick === 'function' ? wpgTick(sc, R, time, open) : 0, wall = pg > 0 || (open && typeof wallPagesOn === 'function' && wallPagesOn()); // the pages on the wall screen (card space-game-pages-on-wall-screen, src/wallpages.js; ?wallpages=0: the panels over the dimmed room)

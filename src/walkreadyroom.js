@@ -19,7 +19,7 @@ function walkRoomKey(h, e) {
 walkRegister({
   id: 'readyroom',
   enter(w, h) {
-    const sc = h && h.scene; w.room = { chose: false, pick: null };
+    const sc = h && h.scene; w.room = { chose: false, pick: null, next: w.steps ? w.steps[w.i + 1] || null : null }; // (next: the walk's scene after the room; the room's way out asks, src/readyroomlook.js)
     if (!sc || !sc.scene || typeof sc.scene.launch !== 'function') { w.room.stub = true; walkStub('readyroom').enter(w, h); return; } // a host with no Phaser behind it (a plain test): there is no room to open, so the stub's way (its name, a second)
     w.room.keys = Object.prototype.hasOwnProperty.call(sc, 'onKey') ? sc.onKey : null; w.room.took = true;
     sc.onKey = e => { walkRoomKey(h, e); }; // the room takes the keys while it is up (the host's listener calls this.onKey)
