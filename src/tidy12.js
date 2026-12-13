@@ -4,12 +4,15 @@
 //   2. THE TOP OF THE FLIGHT SCREEN: the speaker's box over the flight was see-through (alpha 0.6: a station showed through the words) and is now nearly solid; the CRUISER AUTO tag and the floating key badge, which are drawn on
 //      the canvas under the page's panels, stuck out from behind the speaker's box or the radio note (the toast): each is not drawn while one of those two covers it (src/m1scene.js, src/camppagehud.js, src/campcockpitcam.js, src/campkeyhintdraw.js).
 //      (The toast already starts under the speaker's box: tests/polishtalkclear.mjs.)
+//   3. THE CINEMATIC: the hint "Space pauses   Enter skips" floated in mid space before the words' box was up: it now sits inside the lower bar and comes in with it; and the page's HUD, which faded over the same 0.7 s the bars
+//      take to come in, showed dim through the black bars: it is gone before the bars have come far, and comes back when they have lifted (src/m1scene.js m1cineFrame).
 // SWITCH  CAMP.flags.tidy12 (on); the address ?tidy12=0 is every one of these as it was.
 const TIDY12 = {
   addr: 'tidy12',
   brief: { near: 22, ring: 16, gap: 13 },      // a launch mark within `near` px of a place's dot stands on it; the mark's ring at its widest (13 and a pulse of 3); from the ring's edge to the middle of the name
   band: { high: 0.92, was: 0.6 },              // the speaker's box over the flight: how solid; `was` is what it was, and what a cinematic's low box still is
-  cover: { pad: 6 }                            // a canvas label within this many px of the speaker's box or the radio note is under it
+  cover: { pad: 6 },                           // a canvas label within this many px of the speaker's box or the radio note is under it
+  cine: { hintIn: 14, depth: 152, off: 'opacity 0.15s', back: 'opacity 0.4s 0.5s', was: 'opacity 0.7s' } // the hint: px under the lower bar's top edge, over the bar (the bars are at depth 150); the page HUD's fade as the bars come in, and as they lift (it waits for them), and what both were
 };
 function tidy12On() {
   try { const m = typeof location !== 'undefined' && location && /[?&]tidy12=([^&#]*)/.exec(String(location.search || '')); if (m) { const v = typeof addrSwitch === 'function' ? addrSwitch(m[1]) : null; if (v !== null) return v; } } catch (e) { /* no address: the table's */ }
@@ -39,3 +42,6 @@ function tidyLabelCovered(s, wx, wy, mid, z, cw, ch, hw, hh) {
   const rects = s && s.tidyCover; if (!rects || !rects.length || !mid) return false;
   return tidyCovered((cw || W) / 2 + (wx - mid.x) * z, (ch || H) / 2 + (wy - mid.y) * z, hw, hh, rects);
 }
+// 3. the cinematic's hint: where (its top, px down the safe area; oy: how far the window runs past the safe area's foot), how strong (k: the bars' way in, 0 to 1; held: the pause's own label is up instead); null: as it was
+function tidyCineHint(k, held, oy, bar) { if (!tidy12On()) return null; return { y: H + (+oy || 0) - bar + TIDY12.cine.hintIn, a: held ? 0 : Math.max(0, Math.min(1, (+k || 0) * 2 - 1)), depth: TIDY12.cine.depth }; } // (it comes up over the bar's second half: never on bare space)
+function tidyCineFade(on) { return tidy12On() ? (on ? TIDY12.cine.off : TIDY12.cine.back) : TIDY12.cine.was; } // the page HUD's CSS transition as the cinematic begins (on) or ends

@@ -78,6 +78,7 @@ function m1sceneStart(scene, def) {
   S.name = scene.add.text(W / 2, sy - 36, '', uiFont(13, '#ffffff', { stroke: '#02060d', strokeThickness: 3, fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(60).setAlpha(0);
   S.txt = scene.add.text(W / 2, sy - 22, '', uiFont(21, '#e8f6ff', { align: 'center', wordWrap: { width: 780 }, stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5, 0).setScrollFactor(0).setDepth(60).setAlpha(0);
   S.hint = scene.add.text(W / 2 + 400, low ? sy - 70 : sy + 50, low ? 'Space pauses   Enter skips' : '', uiFont(13, '#5b7a92')).setOrigin(1, 0).setScrollFactor(0).setDepth(60);
+  if (low && typeof tidyCineHint === 'function' && tidyCineHint(0, false, 0, M1SCENE.bar) && S.hint.setAlpha) S.hint.setAlpha(0); // (it comes in with the lower bar: m1cineFrame)
   S.pband = scene.add.rectangle(W / 2, H - 56, 980, 64, 0x000000, 0.82).setScrollFactor(0).setDepth(151).setAlpha(0); // the pause's label (inside the lower bar): what keys there are, which line, which shot
   S.pl1 = scene.add.text(W / 2, H - 72, '', uiFont(14, '#ffd166', { fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(152).setAlpha(0);
   S.pl2 = scene.add.text(W / 2, H - 46, '', uiFont(14, '#e8f6ff')).setOrigin(0.5).setScrollFactor(0).setDepth(152).setAlpha(0);
@@ -220,9 +221,11 @@ function m1cineFrame(scene, ms) {
   const St = m1sceneState(scene), on = !!(C.m1cine && C.m1cine.on), dt = Math.max(0, Math.min(100, +ms || 0)) / 1000; let B = St.bars;
   const fw = typeof fillW === 'function' ? fillW() : W, oy = typeof fillOy === 'function' ? fillOy() : 0; // (a window of another shape: the safe area is in the middle and the bars cover the whole of it, to the glass)
   if (!B) { if (!on) return; B = St.bars = { k: 0, oy, top: scene.add.rectangle(W / 2, 0, fw + 8, M1SCENE.bar + 2 * oy + 8, 0x000000, 1).setOrigin(0.5, 1).setScrollFactor(0).setDepth(150), bot: scene.add.rectangle(W / 2, H, fw + 8, M1SCENE.bar + 2 * oy + 8, 0x000000, 1).setOrigin(0.5, 0).setScrollFactor(0).setDepth(150), dom: null }; }
-  if (B.dom !== on) { B.dom = on; if (typeof document !== 'undefined' && document.querySelectorAll) document.querySelectorAll('.ph-root').forEach(el => { el.style.transition = 'opacity 0.7s'; el.style.opacity = on ? '0' : ''; }); } // (the page HUD's panels: faded by the page's own CSS)
+  if (B.dom !== on) { B.dom = on; if (typeof document !== 'undefined' && document.querySelectorAll) document.querySelectorAll('.ph-root').forEach(el => { el.style.transition = typeof tidyCineFade === 'function' ? tidyCineFade(on) : 'opacity 0.7s'; el.style.opacity = on ? '0' : ''; }); } // (the page HUD's panels: faded by the page's own CSS)
   B.k = Math.max(0, Math.min(1, B.k + dt / 0.7 * (on ? 1 : -1))); const e = B.k * B.k * (3 - 2 * B.k);
   B.top.setY(M1SCENE.bar * e - B.oy); B.bot.setY(H + B.oy - M1SCENE.bar * e);
+  const S1 = scene.m1s, hi = S1 && !S1.over && S1.low === true && S1.hint && typeof tidyCineHint === 'function' ? tidyCineHint(e, !!S1.held, B.oy, M1SCENE.bar) : null; // the hint sits in the lower bar and comes in with it (it floated in mid space before the words' box was up: src/tidy12.js)
+  if (hi && S1.hint.setAlpha && S1.hint.setY) { S1.hint.setY(hi.y); S1.hint.setAlpha(hi.a); if (S1.hint.setDepth) S1.hint.setDepth(hi.depth); }
   if (!on && B.k <= 0) { [B.top, B.bot].forEach(o => { try { o.destroy(); } catch (e2) { /* gone */ } }); St.bars = null; }
 }
 function m1sceneEnd(scene) {

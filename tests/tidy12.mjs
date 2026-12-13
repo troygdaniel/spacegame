@@ -53,6 +53,18 @@ check('the key badge on a stand-in scene: drawn when clear, not drawn under the 
   const mid = campCamMid({ zoom: 1, width: 1280, height: 720, scrollX: 360, scrollY: 640 });
   return [mk(null).join(), mk([{ x: 640, y: 300, w: 400, h: 120 }]).join(), mk([{ x: 100, y: 100, w: 50, h: 50 }]).join(), Math.round(mid.x), Math.round(mid.y)];`).join('|') === 'true,1|false,0|true,1|1000|1000');
 
+console.log('D. the cinematic');
+check('the hint sits inside the lower bar (a little under its top edge, over the bar), comes up only once the bar is half in, and is away while the pause\'s label is up; a taller window moves it with the bar', P(`const b = M1SCENE.bar, a = tidyCineHint(1, false, 0, b), h = tidyCineHint(0.5, false, 0, b), z = tidyCineHint(0.2, false, 0, b), p = tidyCineHint(1, true, 0, b), t = tidyCineHint(1, false, 30, b); return [a.y > H - b && a.y < H - b + 40, a.a === 1, h.a === 0, z.a === 0, p.a === 0, t.y === a.y + 30, a.depth > 150];`).every(Boolean));
+check('with ?tidy12=0 the hint is left where it was (over the words\' box, in the picture)', J('__off(() => tidyCineHint(1, false, 0, 92))') === null && /low \? sy - 70 : sy \+ 50, low \? 'Space pauses   Enter skips' : ''/.test(src('src/m1scene.js')));
+check('the hint\'s words are not changed, and the bars\' frame places it every frame of a cinematic', /tidyCineHint\(e, !!S1\.held, B\.oy, M1SCENE\.bar\)/.test(src('src/m1scene.js')) && (src('src/m1scene.js').match(/Space pauses   Enter skips/g) || []).length === 1);
+check('on a stand-in scene the bars\' frame puts the hint in the bar as the bars come in: not shown at the first frames, full when they are in', P(`
+  const rect = () => { const o = { y: 0, setOrigin() { return o; }, setScrollFactor() { return o; }, setDepth() { return o; }, setY(y) { o.y = y; return o; }, destroy() {} }; return o; };
+  const hint = { a: 1, y: 0, d: 60, setAlpha(a) { this.a = a; return this; }, setY(y) { this.y = y; return this; }, setDepth(d) { this.d = d; return this; } };
+  const scene = { camp: { m1cine: { on: true } }, add: { rectangle: rect }, m1s: { low: true, over: false, held: false, hint } }, log = [];
+  for (let i = 0; i < 60; i++) { m1cineFrame(scene, 16); log.push(hint.a); }
+  const st = m1sceneState(scene), botY = st.bars.bot.y;
+  return [log[0] === 0, log[10] === 0, log[59] === 1, hint.y > botY && hint.y < botY + 40, hint.d > 150, log.every((a, i) => i === 0 || a >= log[i - 1])];`).every(Boolean));
+check('the page HUD is gone in 0.15 s as the bars begin (it showed dim through the black bars for the 0.7 s they take) and comes back only when they have lifted; with ?tidy12=0 both are 0.7 s as before', J('tidyCineFade(true)') === 'opacity 0.15s' && J('tidyCineFade(false)') === 'opacity 0.4s 0.5s' && J('__off(() => tidyCineFade(true) + tidyCineFade(false))') === 'opacity 0.7sopacity 0.7s' && /el\.style\.transition = typeof tidyCineFade === 'function' \? tidyCineFade\(on\) : 'opacity 0\.7s'/.test(src('src/m1scene.js')));
 check('the game was quiet', g.errors.length === 0, g.errors.join(' | '));
 
 console.log(`\n${n - failed} of ${n} checks passed`);
