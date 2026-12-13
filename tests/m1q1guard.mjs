@@ -38,7 +38,10 @@ console.log('B. a hostile comes at the transport from the far side: the cruiser 
   check('4 the switch off: she stays where the order keeps her, on the far side from the hostile (as before)', off.J('toFoe()') > 2 && Math.abs(off.J('side().d') - 300) < 40, JSON.stringify(off.J('[toFoe(), side().d]').map(r1)));
   on.run('X.hp = 0; __tick(60 * 30);');
   check('5 the hostile gone: she is flown back to the side of the transport the order had her on (within 0.2 rad of it, 300 px off), and the order\'s own cruise control has her again', on.J('[m1storyQ1Guard(C), C.m1.q1g === null]').join() === 'false,true' && Math.abs(on.J('side().d') - 300) < 25 && Math.abs(on.J('campAimWrap(side().a - s0.a - (T.rot - rot0))')) < 0.2, JSON.stringify(on.J('[side().d, campAimWrap(side().a - s0.a - (T.rot - rot0)), C.m1.q1g]')));
-  check('nothing was thrown', on.g.errors.length === 0 && off.g.errors.length === 0, on.g.errors.concat(off.g.errors).join(' | '));
+  const near = mk();
+  near.run('{ const s = side(); c.x = T.x + Math.cos(s.a) * 120; c.y = T.y + Math.sin(s.a) * 120; c.vx = T.vx; c.vy = T.vy; window.X = foe(-Math.cos(s.a) * 1300, -Math.sin(s.a) * 1300); __tick(2); window.g0 = Math.hypot(C.m1.q1g.fw, C.m1.q1g.rt); __tick(60 * 20); X.hp = 0; __tick(60 * 60); }');
+  check('6 the fight begins while she is only 120 px off the transport (still closing, or just out of a scene): the place she is flown back to is still the order\'s own 300 px off, never the spot she was passing (seen in the browser, 12 Dec: she ended 54 px from the transport)', Math.abs(near.J('g0') - 300) < 5 && near.J('side().d') > 270, JSON.stringify(near.J('[g0, side().d]')));
+  check('nothing was thrown', on.g.errors.length === 0 && off.g.errors.length === 0 && near.g.errors.length === 0, on.g.errors.concat(off.g.errors, near.g.errors).join(' | '));
 }
 
 console.log('C. only order 1\'s own trip, only this mission');

@@ -113,7 +113,7 @@ function m1storyQ1Guard(C) { // from campFleetQDrive, each tick: true when the k
   const c = C.carrier, M = C.m1, t = m1storyStation(C), inp = C.input, h = f.rot || 0, ch = Math.cos(h), sh = Math.sin(h);
   const lift = () => { inp.thrust = 0; inp.brake = false; inp.strafe = 0; inp.boost = false; inp.reverse = false; }; // (the autopilot's own hand this tick is lifted: the keeper writes hers)
   if (t && t.th) { // a hostile near her: the keeper's guard has the cruiser
-    if (!M.q1g) { const dx = c.x - f.x, dy = c.y - f.y; M.q1g = { fw: dx * ch + dy * sh, rt: -dx * sh + dy * ch }; } // (where the order had her, in the transport's own frame: she goes back there after)
+    if (!M.q1g) { const dx = c.x - f.x, dy = c.y - f.y, fw = dx * ch + dy * sh, rt = -dx * sh + dy * ch, far = Math.hypot(fw, rt), stop = typeof campNavStop === 'function' ? campNavStop(N.kind, f) : far, k = far > 1 ? stop / far : 0; M.q1g = k ? { fw: fw * k, rt: rt * k } : { fw: 0, rt: stop }; } // (the SIDE of her the order had the cruiser on, at the order's own distance (if the fight began while she was still closing, never the spot she was passing)) // (where the order had her, in the transport's own frame: she goes back there after)
     lift(); m1storyKeep(C, true); return true;
   }
   if (!M.q1g) return false;
