@@ -64,6 +64,7 @@ function m1flowDo(C, line) {
   if (!line || !line.do) return;
   if (C.m1 && C.m1.m2) { if (typeof m2storyDo === 'function') m2storyDo(C, line); return; }   // (Mission 2's orders are its own)
   if (line.do === 'pim' && typeof m1storyPimGo === 'function') m1storyPimGo(C); else if (line.do === 'bite' && typeof m1storyBite === 'function') m1storyBite(C); else if (line.do === 'escort' && typeof m1storyPimEscort === 'function') m1storyPimEscort(C); else if (line.do === 'pair' && typeof m1storyPair === 'function') m1storyPair(C);
+  else if (line.do === 'sfsave' && typeof storyfixSave === 'function') storyfixSave(C);   // (THE STORY FIXES, src/storyfix.js fix 4: Hale's "Get that boat off Blake." is an order: a boat is on Blake and Pim goes for it)
   else if (line.do === 'tighten' && typeof m1roomTighten === 'function') m1roomTighten(C);   // (Hale's "Tighten up.": Pim comes back in from the wider place, src/m1room.js)
   else if (line.do === 'room' && typeof m1roomGive === 'function') m1roomGive(C);   // (Hale's "Give him room.": Pim's place in a formation is further out from now on, src/m1room.js)
 }
@@ -110,7 +111,7 @@ function m1flowStep(C, dt) {
   if (F.cur || !F.q.length || m1flowBusy(C) || M.hail === 'quiet') return;
   let sc = null; while (F.q.length && !sc) { const qid = F.q.shift(), x = T.scenes.find(v => v.id === qid); if (!x) continue; if ((x.needs === 'pim' && !(M.pim && M.pim.st === 'away')) || (x.skip && C.cues && C.cues[x.skip] != null)) { F.endAt[x.id] = sec; continue; } sc = x; } // (a scene about Pim's errand is not said when he is not on it)
   if (!sc) return;
-  const lines = sc.trust === 'kills' && sc.cold && !m1flowWarm(C) ? sc.cold : sc.lines;
+  const lines = (typeof storyfixSceneLines === 'function' && storyfixSceneLines(C, sc)) || (sc.trust === 'kills' && sc.cold && !m1flowWarm(C) ? sc.cold : sc.lines);   // (THE STORY FIXES, src/storyfix.js: a scene's lines for what happened in this battle; else the scene's own, warm or cold)
   C.m1scene = { id: sc.id, lines: lines.slice(), done: false, cold: lines === sc.cold }; F.cur = sc.id; F.def = C.m1scene;
   if (sc.go === 'distress' && typeof campCue === 'function' && typeof M1STORY === 'object') campCue(C, M1STORY.timing.distressCue); // the miner's call: his pirates come out of the dark with the first line
   else if (sc.go && typeof campCue === 'function') campCue(C, sc.go); // (a mission of its own: the cue is named by the scene, Mission 2's raid and ambush)

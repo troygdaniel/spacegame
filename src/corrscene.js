@@ -62,7 +62,7 @@ const corrScenes = () => (typeof CORRIDOR_SCRIPTS === 'object' && CORRIDOR_SCRIP
 const corrScene = id => corrScenes().find(s => s && String(s.id).toLowerCase() === String(id).toLowerCase()) || null;
 const corrVersion = s => String(s.id).slice(String(s.after).length + 1); // '1.1-a' -> 'a'
 const corrNeedsOk = s => (s.needs || []).every(f => typeof campFlag === 'function' && !!campFlag(f));
-function corrFor(after, before) { return corrScenes().filter(s => s && s.after === after && (before == null || s.before === before) && corrNeedsOk(s) && !corrCheck(s).length); } // (a script that is not well formed is not played: never a broken scene)
+function corrFor(after, before) { return corrScenes().filter(s => s && s.after === after && (before == null || s.before === before) && corrNeedsOk(s) && !corrCheck(s).length && (typeof storyfixCorrOk !== 'function' || storyfixCorrOk(s))); } // (a script that is not well formed is not played: never a broken scene; THE STORY FIXES, src/storyfix.js: a version that no longer fits the story is not played)
 // ---- what has been seen ----
 function corrSeen() {
   const out = {};

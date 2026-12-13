@@ -198,7 +198,7 @@ function m1actBegin(C, id) {
   C.ceasefire = true;
   if (id === 'cost') { const f = C.by['freighter-t1']; if (f && M.fv1 == null) { M.fv1 = f.vmax; f.vmax = 0.5; } // (the transport holds where she is for the cost and the jump: the road does not go on under the acts)
      ['Blake', 'Vance'].forEach((who, k) => { const u = m1actUnit(C, who); if (f && u && Math.hypot(u.x - f.x, u.y - f.y) > 1500) { const g = f.rot || 0, s = k ? 1 : -1; u.x = f.x + Math.cos(g) * 160 - Math.sin(g) * 110 * s; u.y = f.y + Math.sin(g) * 160 + Math.cos(g) * 110 * s; u.vx = f.vx || 0; u.vy = f.vy || 0; } }); } // (a game put down the road by the quick loop's beats has left the escorts at the base: they are set beside the transport)
-  C.m1scene = { id, lines: act.lines.slice(), done: false };
+  C.m1scene = { id, lines: (typeof storyfixActLines === 'function' ? storyfixActLines(C, id, act.lines) : act.lines).slice(), done: false };   // (THE STORY FIXES, src/storyfix.js fix 4: Blake says "Consider us square" only to a Pim who pulled the boat off him)
   if (typeof m1scenePrep === 'function') m1scenePrep(act.lines);
   return true;
 }

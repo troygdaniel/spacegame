@@ -190,6 +190,7 @@ function m1storyHold(C, u, dt) {
   if (!h || !C.m1 || !f || f.hp <= 0) { u.m1hold = null; return false; }
   if (h.kind === 'block') { const q = typeof m1actBlockPoint === 'function' ? m1actBlockPoint(C) : null; if (!q) { u.m1hold = null; return false; } campSeek(u, q.x, q.y, dt, q.face); return true; } // (Blake stands in the torpedo's way: src/m1acts.js)
   if (h.kind === 'stand' || h.kind === 'home' || h.kind === 'beside' || h.kind === 'return') return m1storyErrandHold(C, u, h, dt);
+  if (h.kind === 'sfboat') return typeof storyfixBoatHold === 'function' && storyfixBoatHold(C, u, dt);   // (THE STORY FIXES, src/storyfix.js fix 4: the boat that is on Blake)
   if (h.kind === 'form') return m1storyForm(C, u, dt);
   if (h.kind === 'ram') return m1storyRam(C, u, dt);
   if (h.kind === 'merc') { const p = m1storyMerc(C, h.slot); campSeek(u, p.x, p.y, dt, p.face); return true; }
@@ -249,6 +250,7 @@ function m1storyStep(C, dt) {
   m1storyNight(C, dt);   // Pim's errand and the formations (night of 8 Dec), in every phase
   if (typeof m1longStep === 'function') m1longStep(C);   // the ambush and the mercenaries come in two parts (src/m1long.js, switch m1longfights)
   if (typeof m1flowStep === 'function') m1flowStep(C, dt); // the radio scenes of the road (src/m1flow.js)
+  if (M.sf && typeof storyfixSaveStep === 'function') storyfixSaveStep(C, dt);   // (THE STORY FIXES, src/storyfix.js fix 4: Pim and the boat on Blake)
   if (M.hail === 'fight') { if (typeof m1actsStep === 'function') m1actsStep(C, dt); return; } // (the cost, the jump and the rest: src/m1acts.js)
   if (M.hail === 'off') return;
   const f = C.by['freighter-t1'], hostiles = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && !u.farContact), H = M1STORY.hail;
