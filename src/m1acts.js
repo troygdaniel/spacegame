@@ -212,7 +212,7 @@ function m1actsStep(C, dt) {
   const M = C.m1; if (M.act === 'done') return;
   if (!M.act) { // the fight is on: when its own scenes are said and a minute has passed, the cost
     const F = M.flow, sec = typeof m1flowClock === 'function' ? m1flowClock(C) : C.t / 1000;
-    if (M.fightAt != null && sec >= M.fightAt + M1ACTS.costAt && F && !F.q.length && !F.cur && !(C.m1scene && !C.m1scene.done)) {
+    if (M.fightAt != null && (typeof m1longCost === 'function' ? m1longCost(C, sec) : sec >= M.fightAt + M1ACTS.costAt) && F && !F.q.length && !F.cur && !(C.m1scene && !C.m1scene.done)) {
       if (m1actUnit(C, 'Blake') && C.by['freighter-t1']) m1actBegin(C, 'cost'); else m1actBegin(C, 'jump'); // (no Blake to lose: the cost is not played)
     }
     return;

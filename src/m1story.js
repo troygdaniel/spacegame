@@ -241,6 +241,7 @@ function m1storyStep(C, dt) {
   const M = C && C.m1; if (!M || C.result) return;
   if (M.m2) { if (typeof m2storyStep === 'function') m2storyStep(C, dt); return; }   // (Mission 2 has its own story: src/m2story.js)
   m1storyNight(C, dt);   // Pim's errand and the formations (night of 8 Dec), in every phase
+  if (typeof m1longStep === 'function') m1longStep(C);   // the ambush and the mercenaries come in two parts (src/m1long.js, switch m1longfights)
   if (typeof m1flowStep === 'function') m1flowStep(C, dt); // the radio scenes of the road (src/m1flow.js)
   if (M.hail === 'fight') { if (typeof m1actsStep === 'function') m1actsStep(C, dt); return; } // (the cost, the jump and the rest: src/m1acts.js)
   if (M.hail === 'off') return;
