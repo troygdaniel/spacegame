@@ -29,9 +29,9 @@ const OPENHOOK = {
   bed: 0.1,                                    // the ship's bed in the held beat and at the window (1: its own level)
   bedTau: { down: 0.12, up: 0.4 },             // s: how fast the bed dips and comes back
   arjun: { key: 'open.comm.2', gap: 1.0 },     // his picture stays this much longer after this line
-  beat: { x: 'camA', dx: 480, z: 1.3, cx: 700, cy: 330, oy: 0, ms: 2600, then: { z: 1.36, ms: 2000, hold: true } }, // the camera at the window: the move there, then the hold (a slow creep in)
-  roomMs: 5800,                                // the move on to the ready room is shorter by the way already come (the stage's own is 7000 from the airlock)
-  ships: { glide: [1.5, 1.05], from: [360, 230], par: 0.26 }, // how fast each escort settles (1/s), how far out it starts (wall px), how much slower than the wall they slide
+  beat: { x: 'camA', dx: 900, z: 1.5, cx: 150, cy: 317, oy: 0, ms: 3000, then: { z: 1.56, ms: 2000, hold: true } }, // the camera at the window: the move there, then the hold (a slow creep in). It stops past the post near the camera and past OPENPANEL.swap: nobody is in this frame, and the airlock's Hale is out of it before he stops being drawn
+  roomMs: 4600,                                // the move on to the ready room is shorter by the way already come (the stage's own is 7000 from the airlock)
+  ships: { glide: [0.75, 0.55], from: [300, 200], par: 0.26 }, // how fast each escort settles (1/s), how far out it starts (wall px), how much slower than the wall they slide
   back: { store: 'openhook.back', needs: '1.1', flag: 'm1story', pauseAt: 15, pause: 0.7, linger: 2.6, delay: 900 }, // the bookend: its key beside the save, the mission that must be won, the story it belongs to, the beat inside the ship's line, how long Pim's line stays, ms before it starts
   look: { q: 1, dim: 1, prompt: 0 }, bedK: 1
 };
@@ -100,8 +100,8 @@ function openHookWindow(ctx, s, x, t) { // (ctx is under the stage's zoom, in th
   const A = OPENART, I = A.INT, w = I.win1, wx = w.x - A.FW * x; if (wx > 1280 + 700 || wx + w.w < -700) return false;
   const H = OPENHOOK, u = (s.t - s.hookT0) / 1000, P = openHookWindowAt(u), hold = I[H.beat.x] + H.beat.dx, slip = H.ships.par * (x - hold); // (they are farther off than the wall: they slide more slowly past the frame)
   ctx.save(); A.rr(ctx, wx - 4, w.y - 4, w.w + 8, w.h + 8, w.r + 4); ctx.clip();
-  openHookShip(ctx, wx + 96 + slip * 0.6 + P.far, w.y + 58, 0.4, t, { far: true, brake: P.brake[1], seed: 3 });   // the second, behind and above: the whole of her, so it is seen there are two and that they match
-  openHookShip(ctx, wx + 34 + slip + P.near, w.y + 138, 1, t, { far: false, brake: P.brake[0], seed: 1 });         // the first, alongside: too big for the window
+  openHookShip(ctx, wx + 104 + slip * 0.6 + P.far, w.y + 50, 0.3, t, { far: true, brake: P.brake[1], seed: 3 });   // the second, behind and above: the whole of her, so it is seen there are two and that they match
+  openHookShip(ctx, wx + 16 + slip + P.near, w.y + 142, 0.62, t, { far: false, brake: P.brake[0], seed: 1 });         // the first, alongside: too big for the window
   ctx.restore();
   s.hookShips = { u, near: P.near, far: P.far, wx };
   return true;
@@ -126,18 +126,18 @@ function openHookShip(ctx, bx, by, k, t, o) {
   ctx.beginPath(); ctx.moveTo(40, 12); ctx.lineTo(700, 6); ctx.stroke();
   if (!far) {
     // what the paint was meant to hide: the service's stripe along her belt (missed in two places), her number at the bow under one pass of the roller, and the crest
-    ctx.fillStyle = '#c9a44a'; [[236, 30], [505, 64]].forEach(([X, wd]) => ctx.fillRect(X, 8.5, wd, 2.6)); ctx.fillStyle = '#1b2f55'; [[236, 30], [505, 64]].forEach(([X, wd]) => ctx.fillRect(X, 11.1, wd, 2.2));
-    A.text(ctx, 'E-07', 150, 28, '700 17px ui-monospace,Menlo,monospace', 'rgba(238,244,248,0.5)', 2);
-    ctx.fillStyle = 'rgba(160,171,180,0.78)'; ctx.fillRect(112, 19, 60, 18); ctx.fillRect(116, 37, 3, 5); ctx.fillRect(151, 37, 2.5, 8);
+    ctx.fillStyle = '#c9a44a'; [[188, 26], [505, 64]].forEach(([X, wd]) => ctx.fillRect(X, 8.5, wd, 2.6)); ctx.fillStyle = '#1b2f55'; [[188, 26], [505, 64]].forEach(([X, wd]) => ctx.fillRect(X, 11.1, wd, 2.2));
+    A.text(ctx, 'E-07', 142, 28, '700 17px ui-monospace,Menlo,monospace', 'rgba(238,244,248,0.5)', 2);
+    ctx.fillStyle = 'rgba(160,171,180,0.78)'; ctx.fillRect(104, 19, 60, 18); ctx.fillRect(108, 37, 3, 5); ctx.fillRect(143, 37, 2.5, 8);
   }
   // the crest: a shield, a star, two wings. Then the patch: one flat rectangle of a lighter grey that stops short of the shield's foot, thin enough that the rest shows through, with runs where it dripped
-  const cx = far ? 372 : 392, cy = 2, crest = a => { ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, cy);
+  const cx = far ? 372 : 302, cy = 2, crest = a => { ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, cy);
     ctx.fillStyle = '#14284e'; ctx.beginPath(); ctx.moveTo(-26, -34); ctx.lineTo(26, -34); ctx.lineTo(26, 6); ctx.quadraticCurveTo(24, 30, 0, 42); ctx.quadraticCurveTo(-24, 30, -26, 6); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#c9a44a'; ctx.lineWidth = 2.4; ctx.stroke();
     ctx.fillStyle = '#c9a44a'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 5.5 : 13, q = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(q) * r, -10 + Math.sin(q) * r); } ctx.closePath(); ctx.fill();
     [-1, 1].forEach(sd => { ctx.beginPath(); ctx.moveTo(sd * 28, -20); ctx.lineTo(sd * 62, -30); ctx.lineTo(sd * 54, -18); ctx.lineTo(sd * 58, -8); ctx.lineTo(sd * 28, 0); ctx.closePath(); ctx.fill(); });
     ctx.fillRect(-14, 12, 28, 3); ctx.fillRect(-9, 19, 18, 3); ctx.restore(); };
   crest(1);
-  ctx.fillStyle = far ? '#6f7a82' : '#a9b3ba'; ctx.fillRect(cx - 72, cy - 42, 140, 62);
+  ctx.fillStyle = far ? '#8a959d' : '#a9b3ba'; ctx.fillRect(cx - 72, cy - 42, 140, 62);
   if (!far) { [[-58, 9], [-31, 15], [-6, 6], [22, 19], [47, 11]].forEach(([dx, len]) => ctx.fillRect(cx + dx, cy + 20, 3.2, len)); ctx.fillStyle = 'rgba(236,243,247,0.16)'; ctx.fillRect(cx - 72, cy - 42, 140, 3); } // the runs, and the wet edge of the roller's first pass
   crest(far ? 0.12 : 0.2);
   ctx.restore();
