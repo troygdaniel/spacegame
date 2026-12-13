@@ -23,6 +23,13 @@ function tidyBriefNameDy(r, onStart) { const d = (+r || 0) + 12; return onStart 
 function tidyBriefOnStart(q, marks, pt) { // a launch mark of the beats so far stands on the place drawn at q (the map's own px)
   return (marks || []).some(m => { if (!m || m.kind !== 'start') return false; const p = pt(m.x, m.y); return Math.hypot(p.x - q.x, p.y - q.y) <= TIDY12.brief.near; });
 }
+// 1b. (the polish walk, 12 Dec night) every beat of a talk carries the launch mark again (the same place, the same word), and each was drawn: by the ninth line nine LAUNCH labels and nine rings lay on one another and the word was a thick smear.
+// One mark for one place: of the marks of the same kind, place and word the brightest is kept (the later of equals), in the order they came.
+function tidyBriefMarks(marks) {
+  if (!tidy12On() || !marks || marks.length < 2) return marks || [];
+  const best = new Map(); marks.forEach((m, i) => { const k = [m.kind, m.x, m.y, m.label || ''].join('|'), b = best.get(k); if (b == null || (+m.a || 0) >= (+marks[b].a || 0)) best.set(k, i); });
+  const keep = new Set(best.values()); return marks.filter((m, i) => keep.has(i));
+}
 // 2. the speaker's box: how solid (low: a cinematic's, which stays as it was)
 function tidyBandAlpha(low) { return !low && tidy12On() ? TIDY12.band.high : TIDY12.band.was; }
 // a canvas label (centre x, y, half sizes, the canvas's game px from its top left) is under one of the rectangles ({ x, y, w, h }: centres, the same px)

@@ -83,7 +83,7 @@ function walkinBriefUpdate(s, time, dt) {
     const hd = Math.atan2(A.y - B.y, A.x - B.x); g.fillStyle(L.home, 1).fillPoints([{ x: hx + Math.cos(hd) * 8, y: hy + Math.sin(hd) * 8 }, { x: hx + Math.cos(hd + 2.5) * 7, y: hy + Math.sin(hd + 2.5) * 7 }, { x: hx + Math.cos(hd - 2.5) * 7, y: hy + Math.sin(hd - 2.5) * 7 }], true);
   }
   // the marks of every beat so far (this beat's bright and breathing, the earlier ones dim)
-  let li = 0; n.marks.forEach(m => {
+  let li = 0; (typeof tidyBriefMarks === 'function' ? tidyBriefMarks(n.marks) : n.marks).forEach(m => { // (one mark for one place: a talk's every line carries the launch mark again, src/tidy12.js)
     const q = pt(m.x, m.y), a = m.a, pulse = 0.5 + 0.5 * Math.sin(w.clock * 3);
     if (m.kind === 'start') { g.lineStyle(2, L.start, 0.9 * Math.max(a, 0.5)).strokeCircle(q.x, q.y, 13 + 3 * pulse); g.fillStyle(L.start, 1).fillPoints([{ x: q.x + 8, y: q.y }, { x: q.x - 6, y: q.y - 6 }, { x: q.x - 6, y: q.y + 6 }], true); }
     else if (m.kind === 'help' || m.kind === 'threat') { const col = m.kind === 'help' ? L.help : L.threat, r = Math.max(12, m.r * v.s); g.lineStyle(2, col, 0.85 * a); walkinBriefDash(g, q.x, q.y, r, w.clock * (m.kind === 'help' ? 0.25 : -0.25), 28, 0.5); g.lineStyle(1, col, 0.35 * a).strokeCircle(q.x, q.y, r * 0.35); }
