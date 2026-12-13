@@ -163,3 +163,21 @@ Troy: "a quick intro.. of some sort, to help understand the universe.. solar sys
 - **When**: only where the opening's shot plays (the title's Campaign door; not Esc on the title, not Single Mission) and only while the save has no mission won. Once a mission is won it never plays again. It works with the hook on or off (`?openhook=0`). No sound of its own.
 
 Tests: `tests/openmap.mjs`.
+
+## The story fixes of 13 Dec (card `space-game-story-fixes-13dec`, 13 Dec 2026; play lane only; ON)
+
+Troy read the questions page and marked twelve holes in missions 1.1 and 1.2 "fix it". They are one file, `src/storyfix.js`, behind one switch: `CAMP.flags.storyfix` (on), `?storyfix=0` puts every old line and behaviour back. A node test starts with it off unless it asks (`nodeGame({ storyfix: 'table' })`), so the older story suites still pin the old path. **Every new line is an ORCH draft for Troy to edit.** Spoken lines are in `STORYFIX.lines` (text only, no recording); shown words are the family `sf.` in `content/text/storyfix.md` (shown only, never in the voice pack). No old line or key was changed or deleted: a fix swaps a line by its old words as a battle or a screen asks for it.
+
+1. **After 1.1** the won card and the ready room are sober and name Blake (`sf.won11.*`, `sf.room11.*`).
+2. **The decoy line** is not said in the hail.
+3. **The miner's death** is told whoever is there (Arjun, when Pim is not), and Hale's call-back in the hail does not say "Drop it".
+4. **Pim pulls a boat off Blake**: Hale's line is an order; the boat circles Blake with a red ring and a line to him; Pim attacks it; only Pim's shots and the player's count on it for 16 s. Blake says "Consider us square" only when Pim killed it, and the corridor's version d plays only then.
+5. **Vance turns on Pim** in 1.2, not Noor; Noor has a silent beat; the corridor's version b (Noor and the Moon) is not played. Noor never says where she is from.
+6. **Sato** is named in the 1.2 briefing. 7. **The new ship** has a beat there (two lines when Vance has handed her over in the corridor, one when he has not).
+8. **Why the President travels**: two lines of hers as she leaves.
+9. **The Ceres guard** comes: two patrol ships lift from Ceres as Hale asks and fly to the claim; the Foreman answers.
+10. **The end of 1.2**: the runner lives to its line (it waits 900 px off the President's ship, nobody's target), then runs straight away from the Sun; Noor says the heading; the won card closes the mission (`sf.won12.*`).
+11. **The board** has the story's row with an END card once 1.1 and 1.2 are flown, and the other missions under "Older missions, from before the new story"; the ready room's wall board and next-mission card say the same.
+12. **The board's line for 1.1** no longer says "Pirates lie in wait." (`sf.m11.b2` shown in place of `camp.m.1.1.b2`).
+
+Tests: `tests/storyfix.mjs` (each fix on and off, both missions flown headless, no forbidden word in a new line, no origin in any line of Noor's).

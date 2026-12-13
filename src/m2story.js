@@ -78,7 +78,8 @@ function m2storyText(on) {
   else if (M2STORY.was) { Object.keys(M2STORY.was).forEach(k => { if (M2STORY.was[k] === undefined) delete UI_TEXT[k]; else UI_TEXT[k] = M2STORY.was[k]; }); }
   M2STORY.textOn = on;
 }
-function m2storyMissions(level, ms) { const on = m2storyOn(); m2storyText(on); if (level !== 1 || !on || !ms || !ms[1] || ms[1].m2) return ms; const out = ms.slice(); out[1] = M2STORY.row; return out; }
+function m2storyMissions(level, ms) { const on = m2storyOn(); m2storyText(on); if (typeof storyfixText === 'function') storyfixText();   // (THE STORY FIXES, src/storyfix.js fix 12: the words of 1.1's line on the board, put on and taken off as this file's own are)
+  if (level !== 1 || !on || !ms || !ms[1] || ms[1].m2) return ms; const out = ms.slice(); out[1] = M2STORY.row; return out; }
 // THE SHIP WITH NO COCKPIT (Troy via ORCH, 8 Dec: "draw the cockpit-less ship so it is seen: it is the key clue"): a variant of a pirate kind's flat picture whose canopy facet is a pale blank plate (src/shiplookdraw.js `bare`). The variant kinds are put in the look's table (and a size row that follows the kind's) when the story starts; the ship wears one through u.m2look
 M2STORY.bare = ['skiff', 'cutter', 'brute'];
 function m2storyLook() {

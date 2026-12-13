@@ -20,3 +20,4 @@ The shown words of the story fixes of 13 Dec 2026 (card space-game-story-fixes-1
 | sf.board.say | The story so far ends here. Older missions are below. |
 | sf.hub.end | The story so far ends here. More to come. |
 | sf.hub.older | An older mission, from before the new story. |
+| sf.m11.b2 | A routine run, on paper. Keep your pilots close to her. |

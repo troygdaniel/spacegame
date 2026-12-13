@@ -2386,6 +2386,7 @@ const UI_TEXT = {
   'sf.board.say': 'The story so far ends here. Older missions are below.',
   'sf.hub.end': 'The story so far ends here. More to come.',
   'sf.hub.older': 'An older mission, from before the new story.',
+  'sf.m11.b2': 'A routine run, on paper. Keep your pilots close to her.',
 };
 function uiText(key, vars) { return contentFill(CT_HAS(UI_TEXT, key) ? UI_TEXT[key] : key, vars); }
 function ctTextKeys() { // every string the game reads: key -> { get, set }

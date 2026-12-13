@@ -57,6 +57,8 @@ const STORYFIX = {
   runner: { scene: 'runner', after: 'One still running. No cockpit. Heading deep into the belt.', id: 'q25.out', gap: 0.6, hold: 1.0, far: 40000, stand: 900 },   // the old line Noor's follows, the silence after hers (s), how far out the point it runs for is (px: never reached), and how far from the President it stands off while it waits for its line (px, on her outward side)
   // FIX 11 (question 26): after 1.2 the board went straight on into the old campaign (1.3 "Haulers home", then Alpha Centauri and the aliens), as if it were the story's next chapter
   story: ['1.1', '1.2'],                      // the missions of the story so far; every other mission is an older one
+  // FIX 12 (question 27): the board's second line for 1.1 still said "Pirates lie in wait." (the old campaign's ambush, told before the flight). The key of the old line -> the key of the words shown in its place
+  text: { 'camp.m.1.1.b2': 'sf.m11.b2' },
   // FIX 1 (question 16): mission 1.1's own debrief and ready-room line. The card said "Transport's in. Three out, three back." / "Three berths filled. Thank you." and the room "Clean run. That's how it's done." after Blake's death.
   won: { '1.1': [['hale', 'sf.won11.1'], ['arjun', 'sf.won11.2']], '1.2': [['arjun', 'sf.won12.1'], ['hale', 'sf.won12.2']] },   // (1.2: fix 10)
     // the won card's exchange, in the shape of a row of src/campxchatdata.js (who, key); never in the voice pack's list (the rows of CHATX_EXCHANGES are; these are not rows of it)
@@ -301,4 +303,14 @@ function storyfixBoardMove(P, H, dir) {
   const pool = can.filter(t => (side ? t.y === at.y && (t.x - at.x) * sign > 0 : (t.y - at.y) * sign > 0)); if (!pool.length) return false;
   pool.sort((a, b) => (side ? Math.abs(a.x - at.x) - Math.abs(b.x - at.x) : Math.abs(a.y - at.y) - Math.abs(b.y - at.y) || Math.abs(a.x - at.x) - Math.abs(b.x - at.x)));
   H.cur = pool[0].cur; return true;
+}
+
+// ---- FIX 12 (question 27): the board's line for 1.1 ----
+// the old key is given the new words while the switch and Mission 1's story are on, and its own back when either is off (the way src/m2story.js gives 1.2 its words: the shipped content file is not touched, and every
+// screen that shows the line shows the new one). Called whenever the level's missions are read (src/m2story.js m2storyMissions), so a switch that changes is followed at once
+function storyfixText() {
+  if (typeof UI_TEXT !== 'object' || !UI_TEXT) return; const on = storyfixM1(), S = STORYFIX; if (!!S.textOn === on && S.was) return;
+  S.was = S.was || {};
+  Object.keys(S.text).forEach(k => { if (!(k in S.was)) S.was[k] = UI_TEXT[k]; if (on && UI_TEXT[S.text[k]] != null) UI_TEXT[k] = UI_TEXT[S.text[k]]; else if (S.was[k] === undefined) delete UI_TEXT[k]; else UI_TEXT[k] = S.was[k]; });
+  S.textOn = on;
 }
