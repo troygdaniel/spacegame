@@ -103,10 +103,17 @@ check(`on: none of Noor's ${noorOn.length} lines of missions 1.1 and 1.2 says wh
 console.log('6. question 21: Sato is named before the flight');
 g.run(`window.__on = f => f(); window.__handed = (v, f) => { const keep = corrHanded; corrHanded = () => v; try { return f(); } finally { corrHanded = keep; } };`);
 const bOn = J(`__handed(false, () => m2briefPlan(1, 1).beats.map(b => b.who + ': ' + b.text))`), bOff = J(`__off(() => m2briefPlan(1, 1).beats.map(b => b.who + ': ' + b.text))`), OLD8 = J(`M2BRIEF.lines.map(l => l.who + ': ' + l.text)`);
+const SHIP = J(`['q22.ship', 'q22.room', 'q22.word'].map(id => STORYFIX.lines[id].who + ': ' + STORYFIX.lines[id].text)`);
 const SATO = J(`STORYFIX.brief.sato.ids.map(id => STORYFIX.lines[id].who + ': ' + STORYFIX.lines[id].text)`);
-check('on: the 1.2 briefing says who Sato is, in two lines, right after "Her two bodyguards stay with her", and before the flight\'s "Sato\'s hit!" there is no other first mention', SATO.length === 2 && /Sato/.test(SATO[0]) && bOn.indexOf(SATO[0]) === bOn.indexOf('Arjun: Her two bodyguards stay with her. When she goes, she goes quietly.') + 1 && bOn[bOn.indexOf(SATO[0]) + 1] === SATO[1] && bOn.filter(l => !SATO.includes(l)).join('|') === OLD8.join('|'), JSON.stringify(bOn));
+check('on: the 1.2 briefing says who Sato is, in two lines, right after "Her two bodyguards stay with her", and before the flight\'s "Sato\'s hit!" there is no other first mention', SATO.length === 2 && /Sato/.test(SATO[0]) && bOn.indexOf(SATO[0]) === bOn.indexOf('Arjun: Her two bodyguards stay with her. When she goes, she goes quietly.') + 1 && bOn[bOn.indexOf(SATO[0]) + 1] === SATO[1] && bOn.filter(l => !SATO.includes(l) && !SHIP.includes(l)).join('|') === OLD8.join('|'), JSON.stringify(bOn));
 check('the new lines keep the map where it was, begin at once (no camera move), and every beat is whole (a view, a fit, a hold)', P(`const p = __handed(false, () => m2briefPlan(1, 1)), i = p.beats.findIndex(b => /Sato/.test(b.text)); return [JSON.stringify(p.beats[i].view) === JSON.stringify(p.beats[i - 1].view), p.beats[i].lead === M1BRIEF.quick, p.beats.every((b, k) => b.n === k && b.view && b.fit && b.hold > 0 && b.color)];`).join() === 'true,true,true');
 check('off: the briefing is the eight old lines, word for word', bOff.join('|') === OLD8.join('|') && OLD8.length === 8, JSON.stringify(bOff));
+
+console.log('7. question 22: the 1.2 briefing has a beat about the new ship');
+const bHand = J(`__handed(true, () => m2briefPlan(1, 1).beats.map(b => b.who + ': ' + b.text))`);
+check('on, Vance has handed her over in the corridor: Arjun says Hale flies Vance\'s ship and Hale answers, after the Sato lines and before Hale\'s closing line', bHand.indexOf(SHIP[0]) === bHand.indexOf(SATO[1]) + 1 && bHand[bHand.indexOf(SHIP[0]) + 1] === SHIP[1] && bHand[bHand.length - 1] === OLD8[7] && bHand.length === 12 && !bHand.includes(SHIP[2]) && /ship/.test(SHIP[0]), JSON.stringify(bHand));
+check('on, the hand-over has not been seen (Vance offers her on the radio at Ceres): one line that points at the radio and does not make the offer for him', bOn.includes(SHIP[2]) && !bOn.includes(SHIP[0]) && !bOn.includes(SHIP[1]) && bOn.length === 11 && !/yours|flies|gave/.test(SHIP[2]), JSON.stringify(bOn));
+check('off: no ship beat either way', J(`__off(() => __handed(true, () => m2briefPlan(1, 1).beats.length))`) === 8 && bOff.every(l => !SHIP.includes(l)));
 
 console.log('Z. what no new line may say');
 const BAD = /stenton|new rim|free guard|\bgates?\b|\baliens?\b|\bdrones?\b|mercenar|\bpa(y|id|ys) (them|the merc)/, isBad = t => BAD.test(t.toLowerCase()) || /\bAIs?\b/.test(t);
