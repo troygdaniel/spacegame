@@ -16,11 +16,13 @@ function corrSprite(O, m) { // one person, lit, with shadow and reflection, faci
 function corrCompose(O) { // the people's layer as they stand now: those against the wall first
   const S = OPENSTAGE, C = CORRDRAW, st = O.st, x = O.crewX, W = CORRIDOR.walk;
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, O.crew.width, O.crew.height); x.setTransform(S.K, 0, 0, S.K, 0, 0);
-  st.cast.slice().sort((a, b) => (b.back ? 1 : 0) - (a.back ? 1 : 0)).forEach(m => { const bob = m.moving ? -Math.abs(Math.sin(m.step * W.rate)) * W.bob : 0; x.drawImage(corrSprite(O, m), C.pad + m.x - C.sprite.mid, bob, C.sprite.w, 720); });
+  const lit = O.lit || null; // THE SPEAKER IS LIT (src/talkbubble.js): while someone in the picture speaks, the others are drawn a little darker
+  st.cast.slice().sort((a, b) => (b.back ? 1 : 0) - (a.back ? 1 : 0)).forEach(m => { const bob = m.moving ? -Math.abs(Math.sin(m.step * W.rate)) * W.bob : 0, k = lit && typeof tbSpeakerLit === 'function' ? tbSpeakerLit(m.who, lit) : 1; if (k < 1) x.filter = 'brightness(' + k + ')'; x.drawImage(corrSprite(O, m), C.pad + m.x - C.sprite.mid, bob, C.sprite.w, 720); if (k < 1) x.filter = 'none'; });
   st.dirty = false;
 }
 function corrPlates(O) { // a name plate over each guest, in the opening's plate style (the one over Hale there), in their own colour
   const A = OPENART, S = OPENSTAGE, C = CORRDRAW, st = O.st, c = O.m.ctx, a = 1 - st.dark, mono = '700 11px ui-monospace,Menlo,monospace'; if (a < 0.02) return;
+  if (O.bubble) return; // (the speech bubble carries the speaker's name, tied to their head by its tail: no plate floats over a listener)
   S.tf(c, 1, 0, -st.cam.oy);
   st.cast.forEach(m => { if (CORRIDOR.regulars.indexOf(m.who) >= 0) return;
     const P = typeof avbPerson === 'function' ? avbPerson(m.who) : null, name = String(P ? P.name : m.who).toUpperCase(), col = P && P.color ? P.color : '#9fe9ff', px = st.at + m.x - st.cam.x, k = m.back ? CORRIDOR.back.k : 1, py = A.FEET + (m.back ? CORRIDOR.back.dy : 0) - A.TALL * k - C.plate.up, h = C.plate.h;
@@ -35,6 +37,7 @@ function corrPaint(O, dt) { // the opening's painter with this scene's camera an
   const S = OPENSTAGE, st = O.st, X = O.stage, keepSt = S.st, keepCrew = S.L.crew;
   S.vx = typeof fillOx === 'function' ? Math.max(0, +fillOx() || 0) : 0;
   X.t += dt; X.cam = st.cam; X.dark = st.dark; X.commOn = st.commOn; X.comm += ((st.commOn ? 1 : 0) - X.comm) * Math.min(1, dt / 420);
+  if (O.bubble) { const lit = corrSpeaker(st); if (lit !== O.lit) { O.lit = lit; st.dirty = true; } }
   if (st.dirty) corrCompose(O);
   S.st = X; S.L.crew = O.crew;
   try { S.drawRoom(O.m.ctx); } finally { S.st = keepSt; S.L.crew = keepCrew; }
@@ -43,7 +46,8 @@ function corrPaint(O, dt) { // the opening's painter with this scene's camera an
 walkRegister({
   id: CORRIDOR.step,
   enter(w, h) {
-    const s = h && h.scene, O = w.corr = { st: null, over: false, took: false, keys: null, sprites: {} };
+    const s = h && h.scene, O = w.corr = { st: null, over: false, took: false, keys: null, sprites: {}, bubble: typeof talkBubbleOn === 'function' && talkBubbleOn(), T: null, lit: null };
+    O.T = (O.bubble && typeof talkBubbleTalk === 'function' && talkBubbleTalk()) || OPENTALK; // THE SPEECH BUBBLE (src/talkbubble.js, CAMP.flags.talkbubble; ?talkbubble=0: the band at the foot)
     if (!s || !corrCan()) { O.over = true; return; }                       // no real canvas: no scene, and nothing is remembered
     const S = OPENSTAGE; for (let i = 0; i < 40 && !S.build(1); i++) { /* the opening's pictures, painted now if the opening has not been seen on this page */ }
     if (!S.L.ready) { O.over = true; return; }
@@ -54,13 +58,13 @@ walkRegister({
     O.m = openingMount(s); if (h.layer && typeof h.layer.add === 'function') h.layer.add(O.m.img);
     if (s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(false); // one hint line: the talk box's
     O.keys = Object.prototype.hasOwnProperty.call(s, 'onKey') ? s.onKey : null; O.took = true;
-    s.onKey = e => { if (!e || s.leaving || e.repeat) return; const r = corrKey(O.st, e.code, OPENTALK); if (r === 'skip' && typeof openingQuiet === 'function') openingQuiet(); };
+    s.onKey = e => { if (!e || s.leaving || e.repeat) return; const r = corrKey(O.st, e.code, O.T); if (r === 'skip' && typeof openingQuiet === 'function') openingQuiet(); };
     corrPaint(O, 0);
   },
   update(w, h, dt) {
     const O = w.corr; if (!O || O.over || !O.st) return;
-    corrTick(O.st, dt, OPENTALK, h, d => (typeof openingVoiceDt === 'function' ? openingVoiceDt(OPENTALK, d) : d));
-    if (O.st.phase === 'out' && !O.left) { O.left = true; try { OPENTALK.leave(); } catch (e) { /* gone already */ } if (typeof openingQuiet === 'function') openingQuiet(); } // the box and the voice go as the way out begins
+    corrTick(O.st, dt, O.T, h, d => (typeof openingVoiceDt === 'function' ? openingVoiceDt(O.T, d) : d));
+    if (O.st.phase === 'out' && !O.left) { O.left = true; try { O.T.leave(); } catch (e) { /* gone already */ } if (typeof openingQuiet === 'function') openingQuiet(); } // the box and the voice go as the way out begins
     corrPaint(O, dt);
     if (h.layer && h.layer.list) h.layer.list.forEach(o => { if (o && o.scrollFactorX === 0 && typeof o.setScrollFactor === 'function') o.setScrollFactor(1); }); // (as the opening does: what is in the walk's layer is placed by the layer)
     if (O.st.over) O.over = true;
@@ -69,7 +73,7 @@ walkRegister({
   done(w) { return !w.corr || !!w.corr.over; },
   leave(w, h) {
     const s = h && h.scene, O = w.corr || {};
-    try { if (O.st && typeof OPENTALK === 'object') OPENTALK.leave(); } catch (e) { /* gone already */ }
+    try { if (O.st && O.T) O.T.leave(); } catch (e) { /* gone already */ }
     if (O.st && typeof openingQuiet === 'function') openingQuiet();
     if (s && O.took) { if (s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(true); if (O.keys) s.onKey = O.keys; else delete s.onKey; O.took = false; }
     O.sprites = {}; O.crew = null; O.crewX = null;

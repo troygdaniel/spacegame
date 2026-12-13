@@ -13,6 +13,7 @@
 //   briefRoomLines(lines, level, i)    the briefing's own lines: all of them, or all but the room's (m1briefPlan's one line)
 //   briefRoomScene()                   the scene, in the corridor scenes' shape, or null
 //   briefRoomSteps(ev, steps, ctx)     the walk's scenes with the room's step after the one that holds the briefing (walkNew's one line)
+//   briefRoomHead(st, m) / briefRoomKeep(st)   for the speech bubble: the real head, and the wall screen it stays off
 //   briefRoomView(cam)                 what the room is seen with (openRoomView, from inside)      briefRoomSpot(v, who) -> { x, y, q, a } the feet on the frame, the scale, how much they show      briefRoomWhere(st, m) -> the head, for the talk box's tail
 const BRIEFROOM = {
   addr: 'briefroom',
@@ -50,7 +51,7 @@ function briefRoomDue(level, i) { return level === BRIEFROOM.level && i === BRIE
 function briefRoomLines(lines, level, i) { return briefRoomDue(level, i) ? lines.slice(0, briefRoomSplit(lines)) : lines; }
 function briefRoomCam() { // the room, as corrNew takes it: the pull-back ends at the push `d` where the camera stands cc in front of the door's wall
   const K = BRIEFROOM.cam;
-  return { at: 0, cx: 640, cy: OPENROOM.EYE, d: (1 - K.cc) / (1 - openRoomEnd()), lift: K.lift, inMs: K.inMs, hurryMs: K.hurryMs, where: briefRoomWhere };
+  return { at: 0, cx: 640, cy: OPENROOM.EYE, d: (1 - K.cc) / (1 - openRoomEnd()), lift: K.lift, inMs: K.inMs, hurryMs: K.hurryMs, where: briefRoomWhere, head: briefRoomHead, keep: briefRoomKeep };
 }
 function briefRoomScene() { // the two lines as a corridor scene: each said to the other one, with its own key and the script's own speaker (for the recording)
   if (typeof M1BRIEF !== 'object' || typeof OPENROOM !== 'object') return null;
@@ -80,3 +81,9 @@ function briefRoomWhere(st, m) { // the head on the frame now, for the talk box'
   const p = briefRoomSpot(briefRoomView(st.cam), m.who), tall = typeof OPENART === 'object' ? OPENART.TALL : 312; if (!p || p.a < 0.5) return null;
   return { x: p.x, y: Math.max(p.y - tall * 0.9 * p.q, 532) };
 }
+// for the speech bubble (src/talkbubble.js): the head where it really is on the frame (null until they show), and what a bubble stays off: the wall screen between the two, which has the map on it
+function briefRoomHead(st, m) {
+  const p = briefRoomSpot(briefRoomView(st.cam), m.who), tall = typeof OPENART === 'object' ? OPENART.TALL : 312; if (!p || p.a < 0.5 || typeof tbHead !== 'function') return null;
+  return tbHead(p.x, p.y, tall * p.q); // (the room's view has the lift in it)
+}
+function briefRoomKeep(st) { try { const r = openRoomScreenRect(briefRoomView(st.cam)); return r ? [{ x: r.x - 10, y: r.y - 10, w: r.w + 20, h: r.h + 20 }] : []; } catch (e) { return []; } }

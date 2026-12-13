@@ -181,3 +181,24 @@ Troy read the questions page and marked twelve holes in missions 1.1 and 1.2 "fi
 12. **The board's line for 1.1** no longer says "Pirates lie in wait." (`sf.m11.b2` shown in place of `camp.m.1.1.b2`).
 
 Tests: `tests/storyfix.mjs` (each fix on and off, both missions flown headless, no forbidden word in a new line, no origin in any line of Noor's).
+
+## The speech bubble: who is speaking (card `space-game-play-tweaks-13dec`, 13 Dec 2026; play lane only; ON)
+
+Troy, 13 Dec, at a corridor scene: "its not obvious who is speaking.. maybe the caption balanced on the right.. with the triangle for the speaker coming from his head not feet? do that for all". The band at the foot was far from the faces, its tail stopped at the band's own height (a scene told it a head "never far above the box": y at least 532, which is the legs), the one name plate on screen was a guest's, often the listener's, and everyone was lit the same.
+
+`src/talkbubble.js` is the one module. Its pure half says where a bubble goes (`tbPlace`), its painter draws it (`tbMake`, `tbShow`), and `TALKBUBBLE` is a talk with `OPENTALK`'s six calls that uses the opening's own clock, typing and keys (`otNew`, `otStep`, `otKey`: `src/opentalk.js` is not changed), so the voice and the Enter behaviour are the same.
+
+**The rules of placement**
+- The bubble is beside the speaker's HEAD on the speaker's own side of the group: its near lower corner a little out from the head and level with the crown, so the furthest right has it up and to the right, the furthest left up and to the left. Its tail starts on the bubble's edge and its tip is at the side of the head, between the crown and the shoulders.
+- When that place would leave the frame or cover something, it goes over the head instead (three heights; the higher ones clear a name plate), then to the other side, then centred over the head. The first place that covers nothing is taken; a tail that would cross a name plate leans round it.
+- It never covers a head (anyone's, crown to shoulders), anything the scene says to keep clear (the comm screen, Pim's poster, the briefing room's wall screen, the ready room's name plates and wall screen) or the key line, and it stays on the 1280 by 720 frame every window shows whole.
+- The same speaker standing in the same place keeps the same corner from line to line; one who walks as they speak takes the bubble along.
+- The words are the band's size (20 px), in one to three rows of near one length; the name is in the speaker's colour with the role after it. No portrait: the figure is on screen.
+- A voice that is not in the room (Arjun on the comm screen) has a square box WITH the portrait, beside the screen, its tail to the screen's edge. With nowhere to point the box is at the foot where the band was, with no tail.
+- The key line is small at the foot of the frame.
+
+**What the scenes do**: the corridor scenes and the room after the briefing hand the talk three more answers (`corrHead`, `corrHeads`, `corrKeep`; a room's own `head` and `keep`), draw the listeners a little darker (`tbSpeakerLit`, `TALKBUBBLE_CFG.dim`) and draw no name plate (the bubble has the name, tied to the head). The ready room makes its line's bubble from `rrlBubble`, keeps its three name plates (the speaker has one too, so a plate is never over a listener alone) and draws the two who listen a little darker.
+
+**The opening** (`src/walkopening.js`, `src/openhook.js`: another card's files, not changed here) is ready for it: a talk by beat name reads the opening's stage for the heads (`tbOpeningHead`), unless `OPENING.head`, `OPENING.heads`, `OPENING.keep` are there. The one change it needs is in `openingTalk()`: return `talkBubbleTalk()` in place of `window.OPENTALK`.
+
+**Switch**: `CAMP.flags.talkbubble` (on); `?talkbubble=0` is the band at the foot exactly as before. Tests: `tests/talkbubble.mjs` (every line of every corridor version, the room after the briefing, every line the ready room has by each of the three).
