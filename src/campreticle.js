@@ -52,6 +52,7 @@ function campReticleSync(scene) {
     const len = typeof campShipMarkHull === 'function' ? campShipMarkHull(u) : 0; if (!(len > 0)) return;
     const px = len * z, a = campReticleAlpha(px); if (a <= 0.01) return;
     const X = sx(u.x), Y = sy(u.y); if (!inside(X, Y)) return;
+    if (typeof m1rocksHid === 'function' && m1rocksHid(C, u)) return; // (src/m1rocks.js: no box on a ship of 1.1's ambush until its picture is out of its rock)
     const sd = u === C.carrier ? 'own' : side(u), hostile = u.team === 'alien', sel = hostile && u === pick; // card space-game-fighter-auto-target-2: ONE red box, on the selected hostile (his pick, else the auto target); every other hostile's box is thin and dim
     items.push({ x: X, y: Y, side: sel ? 'foesel' : sd, a, px, c: u === C.carrier ? own : col(sd) });
   });
@@ -64,6 +65,7 @@ function campReticleSync(scene) {
   const goal = typeof campNavGoal === 'function' ? campNavGoal(C) : null, pl = typeof campPlaces === 'function' ? campPlaces(C.level) : {}, gid = goal && goal.kind === 'place' ? goal.id : null, drawn = [];
   const body = (id, p, isGoal) => {
     const r = (p.r > 0 ? p.r : 60) * z, X = sx(p.x), Y = sy(p.y); if (!inside(X, Y) || r * 2 > K.bodyGone * (isGoal ? 2 : 1) * 1.5) return;
+    if (!isGoal && typeof m1lookHides === 'function' && m1lookHides(scene, p)) return; // (src/m1look.js: in the first part of 1.1 the Moon's limb stands in for Luna's small disc, which is not drawn: no box round the empty place)
     const s = Math.max(K.floor + 4, r * 2 + 2 * K.pad), c = isGoal ? K.color.goal : K.color.place; box({ x: X, y: Y, w: s, h: s }, c, K.alpha * (isGoal ? 1 : 0.7));
     drawn.push(id);
   };

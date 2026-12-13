@@ -86,6 +86,13 @@ function storyfixAfter11(P) {
   if (!storyfixM1() || !P || !P.results || !P.results['1.1'] || typeof campHubNext !== 'function') return false;
   const nx = campHubNext(P); return nx.level === 1 && nx.i === 1;
 }
+// LEFTOVER (13 Dec 2026, card space-game-play-tweaks-13dec): the ready room after 1.2 was still cheerful ("Clean run. That's how it's done.", "Who flies first?") after the ambush on the President and "Somebody wants this war".
+// There is no sober line for it yet (the words are Troy's to write), so while 1.2 is the mission just won the room says NOTHING after the win, and the cheerful exchange is not played: silence. The hello lines (coming in from the title) are as they were
+function storyfixAfter12(P) {
+  if (!storyfixM2() || !P || !P.results || !P.results['1.2'] || typeof campHubNext !== 'function') return false;
+  const nx = campHubNext(P); return nx.level === 1 && nx.i === 2;
+}
+const storyfixRoomQuiet = (P, how) => !!how && storyfixAfter12(P);   // src/walkinroom.js wroomLine asks: no line after that win
 const storyfixRoomPool = (P, how) => (how && storyfixAfter11(P) ? STORYFIX.room11 : null);   // src/walkinroom.js wroomLine asks: after a WIN only (how), never as you come in from the title
 
 // ---- FIX 2 (question 17): the decoy line is not said ----

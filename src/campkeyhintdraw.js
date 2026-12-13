@@ -8,7 +8,7 @@ function campKeyHintPaint(s) {
   let V = s.keyHint; if (V && V.g && V.g.active === false && !V.g.scene) V = s.keyHint = null; // a scene that starts again has destroyed the old layers
   if (!V) { if (!hint) return; V = s.keyHint = { g: s.add.graphics().setDepth(K.depth), t: s.add.text(0, 0, '', uiFont(K.font, K.text, { stroke: '#02060d', strokeThickness: 2 })).setOrigin(0.5).setDepth(K.depth + 1) }; }
   const g = V.g, t = V.t; g.clear();
-  if (!hint) { t.setVisible(false); return; }
+  if (!hint || (typeof m1rocksHid === 'function' && m1rocksHid(s.camp, hint.unit))) { t.setVisible(false); return; } // (src/m1rocks.js: no chip over a ship of 1.1's ambush that is still in its rock)
   const z = s.cameras && s.cameras.main && s.cameras.main.zoom > 0 ? s.cameras.main.zoom : 1, u = hint.unit, drawn = typeof campTgtDrawn === 'function' ? campTgtDrawn(s, u) : 0;
   const half = Math.max((u.r || 20) + 10, 34 / 2 / z, drawn > 0 ? drawn / 2 + 10 : 0); // the ship's bracket's half size, in world px: the chip stands above it
   if (t.text !== hint.key) t.setText(hint.key);

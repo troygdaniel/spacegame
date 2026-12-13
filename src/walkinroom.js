@@ -38,6 +38,7 @@ function wroomHow(last) { // last: the landing's reaction (src/walkland.js: { mo
 }
 function wroomLine(o) {
   o = o || {}; const how = wroomHow(o.last), here = wroomPilots().map(p => p.who);
+  if (typeof storyfixRoomQuiet === 'function' && storyfixRoomQuiet(o.P, how)) return null; // THE STORY FIXES (src/storyfix.js): after mission 1.2 of the new story is won nobody says a cheerful line: the room is quiet
   const sf = typeof storyfixRoomPool === 'function' ? storyfixRoomPool(o.P, how) : null; // THE STORY FIXES (src/storyfix.js): the room after mission 1.1 of the new story has a sober pool of its own
   const pool = (sf || (how ? WROOM.after[how] : WROOM.hello)).filter(l => !here.length || here.indexOf(l[0]) >= 0); // only a pilot who is in the room speaks
   if (!pool.length) return null;
