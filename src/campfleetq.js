@@ -275,6 +275,7 @@ campFleetQInstall(false);
 // a trip to a ship that MOVES (the freighter): near it the autopilot's station-keeping flips between chasing and holding and the cruiser spins round it; here the cruiser FOLLOWS her: far off it is the autopilot's run, then a smooth approach on her heading, then (inside two stop distances) cruise control: her speed, her heading, the gap held
 function campFleetQDrive(C, dt) {
   if (!campFleetQOn(C)) return; const N = C.nav; if (!N || !N.on || !N.moving || C.result || typeof campNavTarget !== 'function') return;
+  if (typeof m1storyQ1Guard === 'function' && m1storyQ1Guard(C)) return; // mission 1.1, hostiles near the transport: the story's keeper puts the cruiser between them and her, as it does with no order (src/m1story.js)
   const c = C.carrier, t = campNavTarget(C, N); if (!t) return;
   const K = CAMP.nav, stop = campNavStop(N.kind, t), dx = t.x - c.x, dy = t.y - c.y, dist = Math.hypot(dx, dy) || 1;
   if (dist > stop * 3) return; // far off: the autopilot's own run at it

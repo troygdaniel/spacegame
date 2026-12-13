@@ -67,17 +67,17 @@ function m1storyDo(C) {
 
 // the cruiser KEEPS STATION behind the transport by itself (note 5; Troy: the cruiser protects the goal, and he never hand-flies it): from the moment she leaves until she is lost, a point `behind` px astern of her nose that moves with her.
 // It is not a trip of the map autopilot (a key could cancel that): it sets the cruiser's stick every tick, matches her speed and closes the gap by a smooth rule (the speed it wants is hers plus a share of the gap), so the distance stays near-constant. Only a trip the player has set on the map is left alone.
-M1STORY.station = { behind: 410, gain: 0.5, near: 160, on: 1, guard: 350, react: 2400, ease: 4, settle: 5, burn: 0.03 };   // ease: the cruiser's speed eases to the speed the station asks for, what it is short of closed at this many times itself a second (0: the thrust key tapped on and off, as it was before card space-game-cruiser-keep-smooth); settle: eased, it holds this many px nearer her than `behind`, which is where the tapped keys held it on average (405 px), so the mission's course is the one it was; burn: speeding up along her road is the ENGINE's work, the thrust a SHARE (as much of the engine's full push as the eased step asks for: a steady burn that fades, never a key tapped), when the share is this or more (a dash to her side when hostiles come, the start of the run); under it, and in every slowing and sideways step, the speed is eased with the engine still (0: always eased, the engine never burns)
+M1STORY.station = { behind: 410, gain: 0.5, near: 160, on: 1, guard: 350, react: 2400, ease: 4, settle: 5, burn: 0.03, back: 30 };   // ease: the cruiser's speed eases to the speed the station asks for, what it is short of closed at this many times itself a second (0: the thrust key tapped on and off, as it was before card space-game-cruiser-keep-smooth); settle: eased, it holds this many px nearer her than `behind`, which is where the tapped keys held it on average (405 px), so the mission's course is the one it was; burn: speeding up along her road is the ENGINE's work, the thrust a SHARE (as much of the engine's full push as the eased step asks for: a steady burn that fades, never a key tapped), when the share is this or more (a dash to her side when hostiles come, the start of the run); under it, and in every slowing and sideways step, the speed is eased with the engine still (0: always eased, the engine never burns)
 function m1storyStation(C) {
   const f = C && C.by ? C.by['freighter-t1'] : null; if (!f || f.hp <= 0) return null;
   const h = f.rot || 0, K = M1STORY.station, b = K.behind;
-  if (K.guard > 0) { let th = null, best = 1e9; C.ships.forEach(u => { if (u.team !== 'alien' || u.hp <= 0 || u.farContact || u.untargetable) return; const d = campDist(u, f), w = d - (u.kind === 'tboat' ? 900 : 0); if (d < K.react && w < best) { best = w; th = u; } }); if (th) { const a = Math.atan2(th.y - f.y, th.x - f.x); return { x: f.x + Math.cos(a) * K.guard, y: f.y + Math.sin(a) * K.guard, h, vx: f.vx || 0, vy: f.vy || 0 }; } }
+  if (K.guard > 0) { let th = null, best = 1e9; C.ships.forEach(u => { if (u.team !== 'alien' || u.hp <= 0 || u.farContact || u.untargetable) return; const d = campDist(u, f), w = d - (u.kind === 'tboat' ? 900 : 0); if (d < K.react && w < best) { best = w; th = u; } }); if (th) { const a = Math.atan2(th.y - f.y, th.x - f.x); return { x: f.x + Math.cos(a) * K.guard, y: f.y + Math.sin(a) * K.guard, h, vx: f.vx || 0, vy: f.vy || 0, th: true }; } }
   return { x: f.x - Math.cos(h) * b, y: f.y - Math.sin(h) * b, h, vx: f.vx || 0, vy: f.vy || 0 };
 }
-function m1storyKeep(C) {
-  if (!m1storyOn() || !(M1STORY.station.on > 0) || !C || C.level !== 1 || !C.L || C.L.id !== 'escort' || C.result || !C.carrier || C.carrier.hp <= 0 || C.nav) return;
+function m1storyKeep(C, q1, st) { // q1: called by m1storyQ1Guard (below) while order 1's own trip keeps the cruiser with her; st: the place to keep then, when it is not the station's own
+  if (!m1storyOn() || !(M1STORY.station.on > 0) || !C || C.level !== 1 || !C.L || C.L.id !== 'escort' || C.result || !C.carrier || C.carrier.hp <= 0 || (C.nav && !q1)) return;
   if (!(C.convoys || []).some(c => c.started)) return;
-  const t = m1storyStation(C); if (!t) return;
+  const t = st || m1storyStation(C); if (!t) return;
   const c = C.carrier, K = M1STORY.station, inp = C.input, maxSp = CAMP.carrier.speed * (typeof campPowerFx === 'function' ? campPowerFx(C).speed : 1);
   const ux = Math.cos(t.h), uy = Math.sin(t.h), nx = -uy, ny = ux, ex = t.x - c.x, ey = t.y - c.y;
   const eL = ex * ux + ey * uy, eT = ex * nx + ey * ny, vf = t.vx * ux + t.vy * uy, vL = c.vx * ux + c.vy * uy - vf, vT = c.vx * nx + c.vy * ny;   // her frame: along her road and across it; the speeds are the cruiser's relative to her
@@ -100,6 +100,27 @@ function m1storyKeep(C) {
   const dL = burn ? 0 : wL, dT = step(wantT - vT);
   c.vx += ux * dL + nx * dT; c.vy += uy * dL + ny * dT;
   inp.thrust = burn ? Math.min(1, share) : 0; inp.brake = false; inp.strafe = 0;
+}
+// UNDER ORDER 1 THE CRUISER STILL PUTS HERSELF BETWEEN THE TRANSPORT AND WHAT COMES AT HER (found 12 Dec 2026 evening). The keeper above stands aside for any trip of the autopilot, and Q 1 ("Fly to the goal") in this mission IS a trip
+// that never ends: the cruiser keeps with the transport, 300 px off her side (campFleetQDrive), for the rest of the mission, so the keeper's guard (the dash to the side the hostiles come from, `guard` px from her) never ran again.
+// Played with no key at all the mission was won on 8 seeds of 8; with Q 1 pressed once and nothing else the transport was lost in the second fight on 7 of 8. Pressing the order the game teaches first must not make the escort worse.
+// Now, while that trip is on (order 1, to the transport, not a click's and not a burn) and a hostile is within `react` px of her, the keeper has the cruiser exactly as it has her with no order; with none near, the order's own
+// cruise control has her, as before; when the hostiles are gone the keeper first flies her back to the place beside the transport the order had her in (within `back` px), then lets go. Switch: CAMP.flags.q1guard (on), the address ?q1guard=0. Off: as before.
+function m1storyQ1GuardOn() { let on = typeof campFlag === 'function' && campFlag('q1guard'); try { if (on && typeof location === 'object' && location && /[?&]q1guard=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) on = false; } catch (e) { /* no address */ } return on; }
+function m1storyQ1Guard(C) { // from campFleetQDrive, each tick: true when the keeper flew the cruiser this tick (the order's own drive then stands aside)
+  const N = C && C.nav; if (!N || !N.on || !N.moving || N.click || N.fast || !C.fq || C.fq.mode !== 'go' || !C.m1 || C.m1.m2 || !m1storyQ1GuardOn()) return false;
+  const f = C.by ? C.by['freighter-t1'] : null; if (!f || !(f.hp > 0) || (N.ref || String(N.of || N.id).replace(/^[a-z]+:/, '')) !== f.id) return false;
+  const c = C.carrier, M = C.m1, t = m1storyStation(C), inp = C.input, h = f.rot || 0, ch = Math.cos(h), sh = Math.sin(h);
+  const lift = () => { inp.thrust = 0; inp.brake = false; inp.strafe = 0; inp.boost = false; inp.reverse = false; }; // (the autopilot's own hand this tick is lifted: the keeper writes hers)
+  if (t && t.th) { // a hostile near her: the keeper's guard has the cruiser
+    if (!M.q1g) { const dx = c.x - f.x, dy = c.y - f.y; M.q1g = { fw: dx * ch + dy * sh, rt: -dx * sh + dy * ch }; } // (where the order had her, in the transport's own frame: she goes back there after)
+    lift(); m1storyKeep(C, true); return true;
+  }
+  if (!M.q1g) return false;
+  // none near any more: the keeper flies her back to the place beside the transport the order had her in (the order's cruise control holds a distance, not a side: left where the fight ended she could sit on Hale's place), then lets go
+  const G = M.q1g, st = { x: f.x + ch * G.fw - sh * G.rt, y: f.y + sh * G.fw + ch * G.rt, h, vx: f.vx || 0, vy: f.vy || 0 };
+  if (Math.hypot(c.x - st.x, c.y - st.y) < M1STORY.station.back && Math.hypot(c.vx - st.vx, c.vy - st.vy) < 8) { M.q1g = null; return false; }
+  lift(); m1storyKeep(C, true, st); return true;
 }
 // THE HAIL, as a CINEMATIC, in the battle (pure: the scene itself, its words, voices, bars and camera, is src/m1scene.js on the flight scene; Troy, 7 Dec 2026: he loses the stick, everyone keeps flying, the camera has a shot per line).
 // Once the ambush of the road has come, every hostile is dead and four seconds have passed in quiet: the stick of his fighter is taken (the fighter flies on by itself, with the wing), the bars come in and the HUD goes (C.m1cine), FIRE IS HELD ON ALL
