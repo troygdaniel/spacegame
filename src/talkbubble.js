@@ -32,6 +32,7 @@ const TALKBUBBLE_CFG = {
   font: 20, cw: 12.04, lineH: 24,                             // the words: the band's own size; a letter's width and a row's height when nothing has measured them (monospace)
   nameFont: 15, roleFont: 13, cwName: 9.03, cwRole: 7.83,
   wrap: [216, 408, 564], rows: 3,                             // the words' width: never narrower, the widest for a line of up to `rows` rows, and the most it may widen to keep to `rows`
+  tall: 6, far: 100, slim: 8,                                 // (h28, 13 Dec 2026) a bubble whose only clean place is FAR from the head (its tail longer than `far`) may have up to `tall` rows, of at least `slim` letters, when that puts it right by the head (Noor in the opening: the poster is beside her head and the frame's edge behind her, so a wide bubble went to the top of the frame)
   pad: { x: 16, top: 10, bottom: 12 }, nameH: 24, r: 13, minW: 150,
   head: { face: 0.87, hw: 0.12, top: 1.02, sh: 0.73 },         // a figure's head as shares of its height above its feet: the face's middle, half the head's width, the crown with its hair, the shoulders (measured on the painted figures, 13 Dec: the same shares for all eight once the person's own size is in the height)
   headPad: 7,                                                 // a head's box is kept clear by this much more
@@ -120,8 +121,9 @@ function tbPlace(spec) {
   });
   if (head) K.lifts.forEach((up, i) => cands.push({ s: side0, v: 'mid' + i, x: head.x - w / 2, y: head.top - up - h }));
   else { cands.push({ s: side0, v: 'over0', x: T.x - w / 2, y: panel.y - K.pgap - h }); cands.push({ s: side0, v: 'under0', x: T.x - w / 2, y: panel.y + panel.h + K.pgap }); }
+  if (head) K.lifts.slice(0, 2).forEach((up, i) => { const x = side0 > 0 ? F.x + F.w - e - w : F.x + e; if (head.x + head.hw > x && head.x - head.hw < x + w) cands.push({ s: side0, v: 'edge' + i, ord: 4.5 + i * 0.2, x, y: head.top - up - h }); }); // (h28) over the head, against the frame's edge on the speaker's own side: for one who stands near that edge with something kept clear on the other side of the head (ord: its turn is right after the same side's places over the head)
   if (head) { [side0, -side0].forEach(sd => cands.push({ s: sd, v: 'wide', pen: K.late, x: sd > 0 ? head.x + head.hw + K.gap + K.wide : head.x - head.hw - K.gap - K.wide - w, y: head.y - K.rise - h })); cands.push({ s: side0, v: 'high', pen: K.late, x: head.x - w / 2, y: head.top - K.high - h }); } // the LAST places, tried after every other and only better than an unclean one (pen): beside the head but farther out (Hale in the opening, whose own name plate is over his head), and well over the head, its tail down a gap between two things kept clear (Pim in the opening, between the lit comm screen and his poster); its tail is long, so it never wins over a clean place
-  const P = spec.prev; if (P && P.variant) { const i = cands.findIndex(c => c.v === P.variant && c.s === P.side); if (i > 0) cands.unshift(cands.splice(i, 1)[0]); } // the same speaker's next line: the same corner first
+  const P = spec.prev; if (P && P.variant) { const i = cands.findIndex(c => c.v === P.variant && c.s === P.side); if (i > 0) { cands.unshift(cands.splice(i, 1)[0]); delete cands[0].ord; } } // the same speaker's next line: the same corner first
   const tipR = head ? head.hw * K.tail.tip : 0;
   const tryOne = c => {
     const b = clampBox(c.x, c.y), hitS = solid.filter(r => tbHit(b, r)).length, hitK = soft.filter(r => tbHit(b, r)).length, blocks = faces.filter(r => !tbHit(r, own) || !head).concat(soft);
@@ -138,7 +140,7 @@ function tbPlace(spec) {
   };
   // every place is tried; the best is the cleanest, then the earliest in the order above, with a long tail counted against it (a bubble right by the head on the other side beats one far over the head on this side)
   let best = null;
-  cands.forEach((c, i) => { const r = tryOne(c); r.cost = r.score * 100 + (c.pen || 0) + i * 0.5 + (r.tail ? Math.max(0, r.tail.len - K.tail.near) * 0.1 : 0); if (!best || r.cost < best.cost) best = r; });
+  cands.forEach((c, i) => { const r = tryOne(c); r.cost = r.score * 100 + (c.pen || 0) + (c.ord != null ? c.ord : i) * 0.5 + (r.tail ? Math.max(0, r.tail.len - K.tail.near) * 0.1 : 0); if (!best || r.cost < best.cost) best = r; });
   return Object.assign(best.b, { side: best.c.s, variant: best.c.v, tail: best.tail ? { a: best.tail.a, b: best.tail.b, tip: best.tail.tip } : null, comm: !head, clear: best.score === 0, reach: best.tail ? Math.round(best.tail.len) : 0 });
 }
 const tbSpeakerLit = (who, speaker) => (!speaker || who === speaker ? 1 : TALKBUBBLE_CFG.dim);
@@ -153,6 +155,7 @@ function tbPlan(d, m) {
   let r = put(tbLines(d.text, m));
   const near = b => b.clear && b.reach <= K.tail.near; // a clean place whose tail is short: the bubble is right by the head
   if (!near(r.box) && r.lines.length < K.rows) { const t = String(d.text).trim(), n = r.lines.length + 1; let alt = null; for (let c = Math.max(8, Math.ceil(t.length / n)); c < t.length && !alt; c++) { const l = tbWrapAt(t, c); if (l.length <= n) alt = l; } if (alt && alt.length === n) { const r2 = put(alt); if (near(r2.box) || (r2.box.clear && (!r.box.clear || r2.box.reach < r.box.reach - 24))) r = r2; } } // (no clean place by the head for it at its own shape: one row more makes it narrower, and that may fit beside the head)
+  if (d.head && (!r.box.clear || r.box.reach > K.far)) { const t = String(d.text).trim(); for (let n = r.lines.length + 1; n <= K.tall; n++) { let alt = null; for (let c = Math.max(K.slim, Math.ceil(t.length / n)); c < t.length && !alt; c++) { const l = tbWrapAt(t, c); if (l.length <= n) alt = l; } if (!alt || alt.length !== n) continue; const r2 = put(alt); if (near(r2.box)) { r = r2; break; } } } // (h28: still far from the head: more rows, narrower, and the first shape that sits right by the head is taken; none: as it was)
   return { who: d.who, person: P, lines: r.lines, face, fw: r.size.fw, box: r.box, name, role: P.role || '' };
 }
 
