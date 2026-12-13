@@ -2378,6 +2378,14 @@ const UI_TEXT = {
   'sf.room11.2': 'Quiet ride in. Nobody felt like talking.',
   'sf.won12.1': 'The President is safe. The runner got away, heading outward.',
   'sf.won12.2': 'Somebody wants this war. I want to know who.',
+  'sf.board.endid': 'END',
+  'sf.board.end': 'The story so far ends here.',
+  'sf.board.more': 'More to come.',
+  'sf.board.older': 'Older missions, from before the new story',
+  'sf.board.oldtag': 'older mission',
+  'sf.board.say': 'The story so far ends here. Older missions are below.',
+  'sf.hub.end': 'The story so far ends here. More to come.',
+  'sf.hub.older': 'An older mission, from before the new story.',
 };
 function uiText(key, vars) { return contentFill(CT_HAS(UI_TEXT, key) ? UI_TEXT[key] : key, vars); }
 function ctTextKeys() { // every string the game reads: key -> { get, set }

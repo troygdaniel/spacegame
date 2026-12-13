@@ -85,7 +85,7 @@ function rrlBoardPaint(c, L, t) { // the wall screen, in the frame of the briefi
     const live = q.state === 'done' || q.state === 'passed' || q.state === 'next', next = q.state === 'next';
     c.fillStyle = live ? (q.state === 'done' ? '#0b2236' : '#081a2b') : '#07131f'; c.fillRect(q.x, q.y, q.w, q.h); c.strokeStyle = live ? 'rgba(77,122,150,0.7)' : 'rgba(28,59,82,0.7)'; c.lineWidth = 1; c.strokeRect(q.x, q.y, q.w, q.h);
     rrlText(c, q.id, q.x + 7, q.y + 12, '700 11px ' + mono, next ? '#ffd37a' : live ? '#7fe9ff' : '#4d6a86');
-    rrlText(c, q.title, q.x + 7, q.y + 28, '11px ' + mono, live ? '#e8f6ff' : '#6f8aa0', q.w - 12);
+    rrlText(c, q.title, q.x + 7, q.y + 28, '11px ' + mono, q.state === 'end' ? '#ffd37a' : live ? '#e8f6ff' : '#6f8aa0', q.w - 12);   // ('end': the story fixes' tile at the story's end, src/storyfix.js)
     const sub = q.state === 'done' ? word('scr.room.flown') + '  ' + q.score : next ? word('scr.room.next') : ''; if (sub) rrlText(c, sub, q.x + 7, q.y + q.h - 11, '10px ' + mono, '#ffd37a', q.w - 12);
   });
   const sh = c.createLinearGradient(g.x, g.y, g.x + g.w * 0.7, g.y + g.h); sh.addColorStop(0, 'rgba(160,255,250,0.05)'); sh.addColorStop(0.5, 'rgba(160,255,250,0)'); c.fillStyle = sh; c.fillRect(g.x, g.y, g.w, g.h); // a sheen on the glass

@@ -55,6 +55,8 @@ const STORYFIX = {
   // FIX 10 (question 25, and Troy on 13 Dec: "the runner heads to the new rim, noor notices"): the end of 1.2. The ship with no cockpit runs OUTWARD: straight away from the Sun (the line from the Sun through the runner, on the flight
   // screen and on the Tab map alike: at Ceres the Sun is far to the upper left, so outward is to the right and a little down). Noor says the heading after Arjun's old line, and nobody speaks for a second. The won card's two lines close it
   runner: { scene: 'runner', after: 'One still running. No cockpit. Heading deep into the belt.', id: 'q25.out', gap: 0.6, hold: 1.0, far: 40000, stand: 900 },   // the old line Noor's follows, the silence after hers (s), how far out the point it runs for is (px: never reached), and how far from the President it stands off while it waits for its line (px, on her outward side)
+  // FIX 11 (question 26): after 1.2 the board went straight on into the old campaign (1.3 "Haulers home", then Alpha Centauri and the aliens), as if it were the story's next chapter
+  story: ['1.1', '1.2'],                      // the missions of the story so far; every other mission is an older one
   // FIX 1 (question 16): mission 1.1's own debrief and ready-room line. The card said "Transport's in. Three out, three back." / "Three berths filled. Thank you." and the room "Clean run. That's how it's done." after Blake's death.
   won: { '1.1': [['hale', 'sf.won11.1'], ['arjun', 'sf.won11.2']], '1.2': [['arjun', 'sf.won12.1'], ['hale', 'sf.won12.2']] },   // (1.2: fix 10)
     // the won card's exchange, in the shape of a row of src/campxchatdata.js (who, key); never in the voice pack's list (the rows of CHATX_EXCHANGES are; these are not rows of it)
@@ -256,3 +258,47 @@ function storyfixRunnerHold(C, u, dt) {
   campSeek(u, p.x + dx / d * K.stand, p.y + dy / d * K.stand, dt, Math.atan2(dy, dx)); return true;
 }
 STORYFIX.m2fix.push(T => { const R = STORYFIX.runner; return storyfixM2Put(T, R.scene, R.after, [storyfixLine(R.id, { gap: R.gap }), { pause: R.hold, beat: 'held' }]); });
+
+// ---- FIX 11 (question 26): the board says where the story so far ends, and the older missions are a section of their own ----
+// On while both stories are on (and the switch). THE BOARD (the mission list on the briefing room's centre screen, src/briefscreen.js): the first row is the story (1.1, 1.2) and, once both are flown, a card that is not a mission:
+// "END / The story so far ends here. / More to come." Under it every other mission is in rows headed "OLDER MISSIONS, FROM BEFORE THE NEW STORY" (then the level, as before); the older mission that is next to fly carries the
+// small words "older mission", not "next". Nothing is deleted and every rule of what can be picked is the hub's own: the older missions are flown exactly as before, from their own section. Enter on a list with nothing lit,
+// once the story is flown, lights the mission and says where the story ends (it opened the next mission at once: that fell into 1.3). THE READY ROOM: the wall board shows the story's missions and, when they are flown, the
+// END tile in place of the older mission; the next-mission card says the story so far ends here and that the mission on it is an older one.
+const storyfixBoardOn = () => storyfixOn() && storyfixM1() && storyfixM2();
+const storyfixIsStory = (level, n) => STORYFIX.story.indexOf(level + '.' + n) >= 0;
+function storyfixEnded(P) { const R = (P && P.results) || {}; return storyfixBoardOn() && STORYFIX.story.every(id => !!R[id]); }
+function storyfixBoard(P) {   // the board's layout (src/briefscreen.js bscrLayout asks first), in bscrLayout's own shape with three things more: a head's `label` and `older`, a tile's `older`, and the tile `end` (never picked: cur -1)
+  if (!storyfixBoardOn() || typeof campHubBoard !== 'function') return null;
+  const K = BSCR, T = K.tile, word = k => (typeof uiText === 'function' ? uiText(k) : k), board = campHubBoard(P).filter(r => !r.head), sel = typeof campHubSelectable === 'function' ? campHubSelectable(P) : [];
+  const groups = [{ level: 1, older: false, rows: board.filter(r => storyfixIsStory(r.level, r.n)) }];
+  bscrLevels().forEach(lv => { const rows = board.filter(r => r.level === lv && !storyfixIsStory(r.level, r.n)); if (rows.length) groups.push({ level: lv, older: true, rows }); });
+  const pitch = Math.min(K.pitchMax, Math.floor((K.H - K.top - 70) / Math.max(1, groups.length))), heads = [], tiles = [], ended = storyfixEnded(P), wide = 3 * T.w + 2 * T.gap, x0 = Math.round((K.W - wide) / 2);
+  groups.forEach((G, row) => {
+    const y0 = K.top + row * pitch, name = String((CAMP.levels[G.level] && CAMP.levels[G.level].name) || '');
+    heads.push(G.older ? { level: G.level, name, x: x0, y: y0, older: true, label: word('sf.board.older') + '   ' + G.level + '   ' + name } : { level: G.level, name, x: x0, y: y0 });
+    G.rows.forEach((r, k) => tiles.push({ level: r.level, i: r.i, n: r.n, id: r.level + '.' + r.n, title: r.title, state: r.state, score: r.score | 0, x: x0 + k * (T.w + T.gap), y: y0 + T.headGap, w: T.w, h: T.h, cur: sel.findIndex(s => s.level === r.level && s.i === r.i), older: G.older }));
+    if (!G.older && ended) tiles.push({ level: 0, i: -1, n: 0, id: word('sf.board.endid'), title: word('sf.board.end'), note: word('sf.board.more'), state: 'end', score: 0, x: x0 + G.rows.length * (T.w + T.gap), y: y0 + T.headGap, w: T.w, h: T.h, cur: -1, end: true });
+  });
+  return { heads, tiles, sf: true };
+}
+function storyfixWall(P, nx, rows) {   // the ready room's wall board (src/walkinroom.js wroomBoard asks): the story's missions of the level and, when they are flown, the END tile; null: the wall as it was (another level, or the switch off)
+  if (!storyfixBoardOn() || !nx || !rows.some(r => storyfixIsStory(r.level, r.n))) return null;
+  const word = k => (typeof uiText === 'function' ? uiText(k) : k), out = rows.filter(r => storyfixIsStory(r.level, r.n)).map(r => ({ id: r.level + '.' + r.n, n: r.n, title: r.title, state: r.state, score: r.score | 0 }));
+  if (storyfixEnded(P)) out.push({ id: word('sf.board.endid'), n: 0, title: word('sf.board.more'), state: 'end', score: 0 });
+  return { level: nx.level, name: String(CAMP.levels[nx.level] ? CAMP.levels[nx.level].name : ''), rows: out };
+}
+function storyfixReady(P, t) {   // the ready room's next-mission card (src/scrhub.js scrReadyModel asks): its gold line and its goal line when the story is flown and the card is on an older mission that has not been flown; else null
+  if (!t || t.replay || t.skipped || !storyfixEnded(P) || storyfixIsStory(t.level, t.i + 1)) return null;
+  return { tag: uiText('sf.hub.end'), line: uiText('sf.hub.older') };
+}
+// the arrows on that board (src/briefscreen.js bscrKey asks): to the nearest mission that can be picked in that direction, by where the tiles are DRAWN (the hub's own grid goes by level, and a level's older missions are now a row
+// under the story's); true when the cursor moved, false at an edge, null with the fixes' board off (the hub's own rule then)
+function storyfixBoardMove(P, H, dir) {
+  const L = storyfixBoard(P); if (!L) return null;
+  const can = L.tiles.filter(t => t.cur >= 0), at = can.find(t => t.cur === (H.cur | 0)) || can[0]; if (!at) return false;
+  const side = dir === 'left' || dir === 'right', sign = dir === 'right' || dir === 'down' ? 1 : -1;
+  const pool = can.filter(t => (side ? t.y === at.y && (t.x - at.x) * sign > 0 : (t.y - at.y) * sign > 0)); if (!pool.length) return false;
+  pool.sort((a, b) => (side ? Math.abs(a.x - at.x) - Math.abs(b.x - at.x) : Math.abs(a.y - at.y) - Math.abs(b.y - at.y) || Math.abs(a.x - at.x) - Math.abs(b.x - at.x)));
+  H.cur = pool[0].cur; return true;
+}

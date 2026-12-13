@@ -47,6 +47,7 @@ function wroomLine(o) {
 function wroomBoard(P) {
   if (typeof campHubBoard !== 'function' || typeof campHubNext !== 'function') return { level: 1, name: '', rows: [] };
   const nx = campHubNext(P), rows = campHubBoard(P).filter(r => !r.head && r.level === nx.level);
+  if (typeof storyfixWall === 'function') { const sf = storyfixWall(P, nx, rows); if (sf) return sf; }   // THE STORY FIXES (src/storyfix.js fix 11): the wall shows the story's missions and, when they are flown, where the story ends
   return { level: nx.level, name: String(CAMP.levels[nx.level] ? CAMP.levels[nx.level].name : ''), rows: rows.map(r => ({ id: r.level + '.' + r.n, n: r.n, title: r.title, state: r.state, score: r.score | 0 })) };
 }
 function wroomModel(P, o) {

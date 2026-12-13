@@ -30,6 +30,7 @@ function bscrNew(P) {
 
 // the tiles: a row for each level, a tile for each mission of it, the row centred; the missions that can be picked carry their place in the hub's cursor list (cur)
 function bscrLayout(P) {
+  if (typeof storyfixBoard === 'function') { const sf = storyfixBoard(P); if (sf) return sf; }   // THE STORY FIXES (src/storyfix.js fix 11): the story's missions in a row of their own, the older missions in a section that says so; off, the list as it was
   const K = BSCR, T = K.tile, levels = bscrLevels().filter(lv => campMissions(lv).length > 0), board = typeof campHubBoard === 'function' ? campHubBoard(P) : [], sel = typeof campHubSelectable === 'function' ? campHubSelectable(P) : [];
   const pitch = Math.min(K.pitchMax, Math.floor((K.H - K.top - 70) / Math.max(1, levels.length))), heads = [], tiles = [];
   levels.forEach((lv, row) => {
@@ -65,8 +66,10 @@ function bscrKey(st, code) {
   if (code === 'Escape') { res.used = res.back = true; return res; }
   if (!enter && !dir) return res;
   res.used = true; st.say = null;
+  if (enter && H.lit === false && typeof storyfixEnded === 'function' && storyfixEnded(P)) { H.lit = true; res.moved = true; res.say = { key: 'sf.board.say', vars: {} }; st.say = res.say; return res; }   // (THE STORY FIXES, fix 11: with the story so far flown, Enter on a list with nothing lit does not fall into an older mission: it lights it and says where the story ends; Enter again opens it)
   if (enter) { H.lit = true; bscrOpen(st, res); if (res.say) st.say = res.say; return res; } // Enter opens the mission the cursor is on (the lit one, or the next one when nothing was lit: Troy's board, 8 Dec: Return did nothing)
   if (H.lit === false) { H.lit = true; res.moved = true; return res; } // the first ARROW only lights the mission the cursor is on
+  const sfm = typeof storyfixBoardMove === 'function' ? storyfixBoardMove(P, H, dir) : null; if (sfm !== null) { res.moved = sfm; return res; }   // (THE STORY FIXES, fix 11: the arrows go by where the tiles are drawn, now that a level's older missions are a row of their own)
   res.moved = campHubGridMove(P, H, dir);
   if (!res.moved) { const lk = campHubGridLocked(P, H, dir); if (lk) { res.say = { key: 'camp.hub.locked', vars: { title: lk.title } }; st.say = res.say; } } // a locked tile in that direction says why
   return res;
