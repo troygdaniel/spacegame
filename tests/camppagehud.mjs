@@ -545,6 +545,19 @@ const rects = J(`campPageHudPanelRects({ root: { children: [
   { className: 'ph-p ph-ship', style: { display: '' }, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1280, height: 720 }) },
   { className: 'ph-ring', style: { display: '' }, getBoundingClientRect: () => ({ left: 0, top: 0, width: 50, height: 50 }) } ] } }, { left: 10, top: 20 }, 1)`);
 check('Q the panels\' rectangles are read from the elements: the shown panels only, in game px as centres; not the pills (edge, place), not a hidden panel, not what is not a panel, not a rectangle as big as the screen (a stand-in page\'s)', rects.length === 2 && rects[0].w === 220 && rects[0].h === 110 && rects[0].x === 1160 && rects[0].y === 155 && rects[1].w === 440 && rects[1].x === 640 && rects[1].y === 37, JSON.stringify(rects));
+// h28 (13 Dec 2026): the pills' floor is the key row's top, and the player's bars are a panel to them
+{
+  const mF = { edge: { n: 2, km: '414 km', angle: 1.5, x: 560, y: 700, tx: 500, ty: 1200 }, fedges: [{ text: '2 Miner \u00b7 357 km', angle: 1.5, x: 640, y: 700, tx: 650, ty: 1200 }] };
+  const BR = J(`campPageHudBarsRect({ mode: 'play', camp: {} }, 0, 0)`), G = J(`campHealthGeom(campHealthSize(), 'left')`);
+  check('h28 the player\'s bars are a rectangle for the pills (in the middle of the safe area, over the key row; moved by the safe area\'s start; none outside play)', BR && Math.abs(BR.x - 640) <= 1 && BR.y - BR.h / 2 <= G.y + 1e-6 && BR.y + BR.h / 2 >= G.y + G.h - 1e-6 && Math.abs(J(`campPageHudBarsRect({ mode: 'play', camp: {} }, 88, 10)`).x - 728) <= 1 && J(`campPageHudBarsRect({ mode: 'map', camp: {} }, 0, 0)`) === null, JSON.stringify(BR));
+  const top = 668, was = J(`campPageHudEdgesClear(${JSON.stringify(mF)}, [])`), put = J(`campPageHudEdgesClear(${JSON.stringify(mF)}, [${JSON.stringify(BR)}], ${top})`);
+  const bs = [box(put.edge, '2 \u00b7 414 km'), box(put.fedges[0], mF.fedges[0].text)];
+  check('h28 with no floor the pills at the foot stand where the key row is (the picture of the watch-through)', box(was.edge, '2 \u00b7 414 km').y + box(was.edge, '2 \u00b7 414 km').h / 2 > top);
+  check('h28 with the key row\'s top as the floor both pills are whole above it, off the player\'s bars and off each other, and each still points at its ship', bs.every(b => b.y + b.h / 2 <= top - 5 && !hit(b, BR)) && !hit(bs[0], bs[1]) && Math.abs(put.edge.angle - Math.atan2(1200 - put.edge.y, 500 - put.edge.x)) < 1e-9, JSON.stringify(put));
+  const el = (cls, l, t, w, h, d) => `{ className: '${cls}', style: { display: '${d || ''}' }, getBoundingClientRect: () => ({ left: ${l}, top: ${t}, width: ${w}, height: ${h} }) }`;
+  check('h28 the floor is read from the key row\'s element (its top in game px; 0 when the row is hidden)', J(`campPageHudKeyRowTop({ first: { el: ${el('ph-p ph-first', 110, 520 + 20, 1000, 30)} } }, { left: 10, top: 20 }, 0.5)`) === 1040 && J(`campPageHudKeyRowTop({ first: { el: ${el('ph-p ph-first', 110, 540, 1000, 30, 'none')} } }, { left: 10, top: 20 }, 0.5)`) === 0);
+  check('h28 the sync gives the pills the floor and the bars', /campPageHudBarsRect\(s, [^;]*; if \(BR\) PR\.push\(BR\);/.test(src('src/camppagehud.js')) && /campPageHudEdgesClear\(M, PR, campPageHudKeyRowTop\(R, r, k\)\)/.test(src('src/camppagehud.js')));
+}
 const wide = J(`campPageHudPanelRects({ root: { children: [
   { className: 'ph-p ph-first', style: { display: '' }, getBoundingClientRect: () => ({ left: 10 + 150, top: 20 + 590, width: 824, height: 27 }) },
   { className: 'ph-p ph-first', style: { display: '' }, getBoundingClientRect: () => ({ left: 10 + 28, top: 20 + 590, width: 1223, height: 27 }) },

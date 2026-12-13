@@ -212,8 +212,10 @@ const campPageW = () => typeof fillW === 'function' ? fillW() : W, campPageH = (
 const campPageHudSafeTop = () => (typeof fillOy === 'function' ? fillOy() : 0); // where the canvas HUD's 1280 by 720 safe area starts under the canvas's top, game px: 0 unless the flight has taken a taller window's shape (src/fillwindow.js); the page panels are measured from the canvas's top, the canvas's own lines from the safe area's
 const campPageHudPillSize = text => { const em = W * CAMP_PAGEHUD.em * 0.86; return { w: (String(text).length * 0.6 + 3.4) * em, h: 2.6 * em }; };
 // the pills at the edge keep clear of each other (card space-game-page-hud-friend-edge-pill): in order, the first keeps its place; each next one that would touch one put before it (the fixed ones first: the hostiles' pill) slides ALONG the border, the nearer way first, until it touches none (campEdgeT and campEdgeAt, src/campedgespread.js). items [{ x, y, w, h }], fixed [{ x, y, w, h }] (centres); returns [{ x, y, moved }]: the centre of each, kept whole on the screen (half its width and 6 px in from the sides, half its height and 6 from the top and bottom; a pill is as wide as its words)
-function campPageHudEdgeFit(items, fixed) {
-  const m = CAMP.nav.arrow.margin, pad = 4, step = 6, clamp = (p, it) => ({ x: Math.max(it.w / 2 + 6, Math.min(campPageW() - it.w / 2 - 6, p.x)), y: Math.max(it.h / 2 + 6, Math.min(campPageH() - it.h / 2 - 6, p.y)) }), can = typeof campEdgeT === 'function' && typeof campEdgeAt === 'function';
+// floor (h28, 13 Dec 2026: the pills lay ON the bottom key row at 1280 by 633, hiding its key words; the row is nearly as wide as the window there, so there is nowhere along the foot to slide to): the y no pill goes under, the key row's top. The pills' whole area ends there.
+function campPageHudEdgeFit(items, fixed, floor) {
+  const foot = floor > 0 && floor < campPageH() ? floor : campPageH();
+  const m = CAMP.nav.arrow.margin, pad = 4, step = 6, clamp = (p, it) => ({ x: Math.max(it.w / 2 + 6, Math.min(campPageW() - it.w / 2 - 6, p.x)), y: Math.max(it.h / 2 + 6, Math.min(foot - it.h / 2 - 6, p.y)) }), can = typeof campEdgeT === 'function' && typeof campEdgeAt === 'function';
   const box = (p, it) => [p.x - it.w / 2, p.y - it.h / 2, p.x + it.w / 2, p.y + it.h / 2], meets = (a, b) => a[0] < b[2] + pad && a[2] > b[0] - pad && a[1] < b[3] + pad && a[3] > b[1] - pad;
   const taken = (fixed || []).map(it => box(it, it)), per = 2 * ((campPageW() - 2 * m) + (campPageH() - 2 * m));
   return items.map(it => {
@@ -239,11 +241,11 @@ function campPageHudHasFoePill(s) { const L = s && s.pageHud && s.pageHud.last; 
 function campPageHudHasPill(s, id) { const L = s && s.pageHud && s.pageHud.last; return !!id && !!L && Array.isArray(L.fedges) && L.fedges.some(f => f.id === id); }
 // the pills at the edge keep clear of the page's PANELS too (card space-game-goal-panel-hides-text; Troy, playing 1.2: the hostiles' pill stood on the text of the HOSTILES panel at the right edge): the hostiles' pill and the ships' pills are fitted once more, in that order, against the rectangles of the panels that are
 // up (panels: [{ x, y, w, h }], centres, game px: the page's own, read from the elements in campPageHudSync), each sliding along the border off them (campPageHudEdgeFit) and turning to its ship from where it ends. M: the model (edge, fedges); returns { edge: { x, y, angle } | null, fedges: [{ x, y, angle }] } in the same order.
-function campPageHudEdgesClear(M, panels) {
+function campPageHudEdgesClear(M, panels, floor) {
   const items = [], z = t => campPageHudPillSize(t);
   if (M && M.edge) items.push(Object.assign({ x: M.edge.x, y: M.edge.y, tx: M.edge.tx, ty: M.edge.ty, angle: M.edge.angle }, z(M.edge.n + ' \u00b7 ' + M.edge.km)));
   ((M && M.fedges) || []).forEach(f => items.push(Object.assign({ x: f.x, y: f.y, tx: f.tx, ty: f.ty, angle: f.angle }, z(f.text))));
-  const put = campPageHudEdgeFit(items, panels || []), out = items.map((it, i) => ({ x: put[i].x, y: put[i].y, angle: it.tx != null ? Math.atan2(it.ty - put[i].y, it.tx - put[i].x) : it.angle })); // every pill points at its ship from where it ends (card space-game-edge-pills-position)
+  const put = campPageHudEdgeFit(items, panels || [], floor), out = items.map((it, i) => ({ x: put[i].x, y: put[i].y, angle: it.tx != null ? Math.atan2(it.ty - put[i].y, it.tx - put[i].x) : it.angle })); // every pill points at its ship from where it ends (card space-game-edge-pills-position)
   return { edge: M && M.edge ? out[0] : null, fedges: out.slice(M && M.edge ? 1 : 0) };
 }
 // the band of a radio scene's words while it stands over the flight (the portrait, the name and the line under the goal panel: src/m1scene.js, src/avatarboxdraw.js), as a panel's rectangle { x, y, w, h } (centre, the page's game px: the safe
@@ -253,13 +255,25 @@ function campPageHudTalkRect(s, sox, soy) {
   const S = s && s.m1s, b = S && S.band; if (!S || S.low !== false || !b || !(b.alpha > 0.01) || !(b.displayWidth > 0) || !(b.displayHeight > 0)) return null;
   return { x: b.x + (sox || 0), y: b.y + (soy || 0), w: b.displayWidth, h: b.displayHeight };
 }
+// the bottom key row's top, game px from the canvas's top (the pills' floor: campPageHudEdgeFit); 0 when the row is not up
+function campPageHudKeyRowTop(R, r, k) {
+  const el = R && R.first && R.first.el; if (!el || (el.style && el.style.display === 'none') || typeof el.getBoundingClientRect !== 'function' || !(k > 0)) return 0;
+  const rc = el.getBoundingClientRect(); return rc.height > 0 ? (rc.top - r.top) / k : 0;
+}
+// the player's own bars at the foot of the safe area (and the target's under them: src/camphealth.js, src/camptbars.js), as a panel's rectangle { x, y, w, h } (centre, the page's game px); canvas bars are not the page's elements, so the pills did not know them. null while they are not drawn
+function campPageHudBarsRect(s, sox, soy) {
+  if (!s || s.mode !== 'play' || s.mp || typeof campHealthBarsOn !== 'function' || !campHealthBarsOn() || typeof campHealthGeom !== 'function') return null;
+  const sz = typeof campHealthSize === 'function' ? campHealthSize() : 1, G = campHealthGeom(sz, 'left'), T = typeof campTBarsOn === 'function' && typeof campTBarsGeom === 'function' && campTBarsOn(s.camp) ? campTBarsGeom(sz) : null;
+  const x0 = Math.min(G.x, T ? T.x : G.x), x1 = Math.max(G.x + G.w, T ? T.x + T.w : 0), y0 = G.y, y1 = T ? T.y + T.h : G.y + G.h;
+  return { x: (x0 + x1) / 2 + (sox || 0), y: (y0 + y1) / 2 + (soy || 0), w: x1 - x0, h: y1 - y0 };
+}
 // the rectangles of the panels that are up now, in game px as centres { x, y, w, h }: every element of the root that is a panel (ph-p), not a pill (the edge pills and the place pills), shown; a rectangle as wide as the screen is no panel (a stand-in page's)
 function campPageHudPanelRects(R, r, k) {
   const out = [], els = R && R.root && R.root.children ? Array.prototype.slice.call(R.root.children) : [];
   els.forEach(el => {
     const cls = String(el.className || ''); if (!/(^|\s)ph-p(\s|$)/.test(cls) || /(^|\s)ph-(edge|place|qamb)(\s|$)/.test(cls) || (el.style && el.style.display === 'none') || typeof el.getBoundingClientRect !== 'function') return;
     const rc = el.getBoundingClientRect(), x0 = (rc.left - r.left) / k, y0 = (rc.top - r.top) / k, w = rc.width / k, h = rc.height / k;
-    if (!(w > 0) || !(h > 0) || w > W * 0.98 || h > H * 0.6) return; // (0.98, not 0.6: the bottom key row is a panel too and is wide when its teaching chips are lit, 824 of 1280 px with three and about 1220 with the most that can be up at once, and the pills must keep clear of it; only a rectangle as wide as the screen is no panel: cards space-game-b10-c9-teach-r and -c10-teach-tab)
+    if (!(w > 0) || !(h > 0) || w > campPageW() * 0.98 || h > H * 0.6) return; // (0.98, not 0.6: the bottom key row is a panel too and is wide when its teaching chips are lit, 824 of 1280 px with three and about 1220 with the most that can be up at once, and the pills must keep clear of it; only a rectangle as wide as the screen is no panel: cards space-game-b10-c9-teach-r and -c10-teach-tab)
     out.push({ x: x0 + w / 2, y: y0 + h / 2, w, h });
   });
   return out;
@@ -611,7 +625,8 @@ function campPageHudSync(s, now) {
     const PR = campPageHudPanelRects(R, r, k), TR = campPageHudTalkRect(s, typeof fillOx === 'function' ? fillOx() : 0, soy); if (TR) PR.push(TR); // (the band of a radio scene's words is a panel to the pills while it is up)
     s.tidyCover = typeof tidyCoverRects === 'function' ? tidyCoverRects(TR, R.radio && R.radio.el, r, k) : null; // (the speaker's box and the radio note: the canvas's CRUISER AUTO tag and key badge are not drawn under them; src/tidy12.js)
     const SR = typeof campSelPanelPageRect === 'function' ? campSelPanelPageRect(s, soy) : null; if (SR) PR.push(SR); { const LR = typeof m1lookCommPageRect === 'function' ? m1lookCommPageRect(s, typeof fillOx === 'function' ? fillOx() : 0, soy) : null; if (LR) PR.push(LR); } /* (and the comm window beside the speaker's box, src/m1look.js) */ // (and so is the "Hale selected" panel at the bottom left, a canvas panel: src/campselpanel.js; the Miner's pill lay on it)
-    const PC = campPageHudEdgesClear(M, PR), PP = campPageHudPlacesClear(M.places, PR); // the pills are put clear of the panels (and of each other) now that the panels are in place
+    { const BR = campPageHudBarsRect(s, typeof fillOx === 'function' ? fillOx() : 0, soy); if (BR) PR.push(BR); } // (and the player's own bars)
+    const PC = campPageHudEdgesClear(M, PR, campPageHudKeyRowTop(R, r, k)), PP = campPageHudPlacesClear(M.places, PR); // the pills are put clear of the panels (and of each other) now that the panels are in place
     R.pillBoxes = campPageHudPillBoxes(M, PC, PR, typeof fillOx === 'function' ? fillOx() : 0, soy); // where they stand, for the canvas's goal label to keep out of (src/campaignscene.js)
     if (PC.edge) { set(R.edge.el, 'left', Math.round(PC.edge.x * k) + 'px'); set(R.edge.el, 'top', Math.round(PC.edge.y * k) + 'px'); set(R.edge.ic, '--a', String(Math.round(PC.edge.angle * 180 / Math.PI)) + 'deg'); }
     R.fedges.forEach((p, i) => { const f = PC.fedges[i]; if (f) { set(p.el, 'left', Math.round(f.x * k) + 'px'); set(p.el, 'top', Math.round(f.y * k) + 'px'); set(p.ic, '--a', String(Math.round(f.angle * 180 / Math.PI)) + 'deg'); } });
