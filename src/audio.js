@@ -9,7 +9,9 @@ const AUD = { master: null, noise: null, amb: null, eng: null, cru: null, beam: 
 // Each pad has its own level on top of the master volume (G.volume and mute), so a pad that is only noise can sit low
 // without turning the others down. The planet wind is hiss with no pitch, so it reads much louder than a tone of the same
 // size: it sits about 8 dB under the quietest effect (it was 16 dB over a laser shot at level 1) (tests/surface.mjs measures it against laser, tick, hit and boom).
-const AMB_LEVEL = { station: 1, space: 1, wind: 0.06 };
+// The ship's bed (kind 'ship', SHIPBED below) is written in the board's own small numbers and brought up here: 8 puts its steady part about 3 dB under the
+// station pad as the ear weighs them (A-weighted, after the master's compressor), so it sits under speech and under the text scenes.
+const AMB_LEVEL = { station: 1, space: 1, wind: 0.06, ship: 8 };
 const ambLevel = kind => AMB_LEVEL[kind] === undefined ? 1 : AMB_LEVEL[kind];
 
 // ---------- the effects volume, and the mix under the music (card space-game-music) ----------
@@ -61,6 +63,15 @@ function resumeAudio() {
   try { const p = AC.resume(); if (p && typeof p.catch === 'function') p.catch(() => { /* the next tick asks again */ }); } catch (e) { /* the next tick asks again */ }
 }
 
+// brown-ish noise (each sample leans on the one before): the ship bed's rumble and air, as Troy's board makes them. Four seconds, made once
+function brownBuf() {
+  if (!AUD.brown) {
+    const n = AC.sampleRate * 4, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); let last = 0;
+    for (let i = 0; i < n; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+    AUD.brown = b;
+  }
+  return AUD.brown;
+}
 function noiseBuf() {
   if (!AUD.noise) {
     const n = AC.sampleRate * 2, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
@@ -108,8 +119,69 @@ const PADS = {
     aNoise(list, out, 'lowpass', 120, 0.5, 0.5);
     aLfo(list, flt.frequency, 0.17, 260);
     aLfo(list, out.gain, 0.09, 0.2);
+  },
+  ship(list, out) { // aboard the cruiser: Troy's board bed (SHIPBED): an engine rumble that breathes, a faint high air, a slow throb (a beating pair); the console blips ride on it (shipBlip)
+    const B = SHIPBED, part = (r, type) => {
+      const s = AC.createBufferSource(), flt = AC.createBiquadFilter(), g = AC.createGain();
+      s.buffer = brownBuf(); s.loop = true; flt.type = type; flt.frequency.value = r.f; flt.Q.value = r.q; g.gain.value = r.gain;
+      s.connect(flt); flt.connect(g); g.connect(out); s.start(); list.push(s);
+      return g;
+    };
+    aLfo(list, part(B.rumble, 'lowpass').gain, B.rumble.breath, B.rumble.depth);
+    part(B.air, 'bandpass');
+    B.throb.f.forEach(f => aOsc(list, 'sine', f, out, B.throb.gain));
   }
 };
+
+// ---------- the ship's bed: what you hear aboard the cruiser (Troy, 12 Dec 2026: "the agentboard sound effects for background.. that would be good to hear when we get into the ship") ----------
+// The recipe is the ambient bed of Troy's agentboard page, part for part and in its own numbers: brown noise through a 140 Hz low-pass whose level breathes every 14 s (the engine),
+// the same noise through a band at 2.6 kHz (air), two sines at 55 and 55.6 Hz that beat every 1.7 s (the throb), and now and then one or two short high sine notes far off (idle consoles).
+// It is a pad like the others (startAmbient('ship')): one at a time, through AUD.master, so the volume, M, the Effects volume, the dip under the music and the pause duck all apply, and it
+// fades out when the scene is left. AMB_LEVEL.ship is its level. It plays in the walk's scenes aboard the ship (SHIPBED.steps; the opening from the moment the camera is inside), not in flight.
+// THE SWITCH: CAMP.flags.shipbed (on), the address ?shipbed=0 = no bed there, as before (those scenes had no pad at all).
+const SHIPBED = {
+  addr: 'shipbed',
+  steps: ['readyroom', 'corridor', 'briefing', 'crew'],   // the walk's scenes aboard the cruiser (src/walkin.js ids); 'opening' joins once its camera is inside the ship (shipBedInside)
+  rumble: { f: 140, q: 0.4, gain: 0.02, breath: 0.07, depth: 0.007 },   // the engine: low-pass Hz and Q, level, how fast it breathes (Hz) and by how much
+  air: { f: 2600, q: 0.8, gain: 0.0035 },                               // the air: band Hz and Q, level
+  throb: { f: [55, 55.6], gain: 0.008 },                                // the throb: the two sines and the level of each
+  blip: { notes: [880, 988, 1109, 1319, 1480], dur: 0.05, vol: 0.016, vol2: 0.012, gap2: 0.09, again: 0.6, wait: [4000, 7000], send: 0.5 }, // the consoles: the notes, a note's length, the first and the second note's level (before the Effects volume; a UI tick is 0.03), the second's delay and chance, the wait between (ms: at least, plus up to), the reverb share
+  retry: 1000, memo: { s: null, v: null }
+};
+function shipBedOn() { // the address (?shipbed=0 or =1; the last one counts), then the table's switch
+  try {
+    const s = typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '', M = SHIPBED.memo;
+    if (M.s !== s) { let v = null; s.replace(/^[?#]/, '').split('&').forEach(q => { const eq = q.indexOf('='), k = (eq < 0 ? q : q.slice(0, eq)).trim().toLowerCase(); if (k === SHIPBED.addr) v = typeof addrSwitch === 'function' ? addrSwitch(eq < 0 ? '' : q.slice(eq + 1)) : null; }); M.s = s; M.v = v; }
+    if (M.v !== null) return M.v;
+  } catch (e) { /* no address: the table's */ }
+  return typeof campFlag === 'function' && !!campFlag(SHIPBED.addr);
+}
+const shipBedInside = () => typeof OPENSTAGE === 'object' && !!OPENSTAGE && !!OPENSTAGE.st && OPENSTAGE.st.phase === 'in'; // the opening's camera has come through the hull
+// THE CHOOSER: the pad a walk scene asks for. step: the walk's scene on screen (walkId); inside: for the opening, is the camera in the ship. 'ship', or null: no pad (what every walk scene had)
+function shipBedKind(step, inside) {
+  if (!shipBedOn() || !step) return null;
+  return SHIPBED.steps.indexOf(step) >= 0 || (step === 'opening' && !!inside) ? 'ship' : null;
+}
+// the WalkIn scene's frame: the bed follows the walk's scene (started once, never two; let go when the walk moves on to the launch)
+function shipBedTick(sc, time) {
+  const w = sc && sc.w, step = w && typeof walkId === 'function' ? walkId(w) : '', kind = sc && sc.leaving ? null : shipBedKind(step, step === 'opening' && shipBedInside()), on = !!AUD.amb && AUD.amb.kind === 'ship';
+  if (kind === 'ship' && !on) { const now = typeof time === 'number' ? time : Date.now(); if (AUD.shipTry === undefined || now < AUD.shipTry || now - AUD.shipTry >= SHIPBED.retry) { AUD.shipTry = now; startAmbient('ship'); } } // (no audio at all: asked again a second later, not every frame)
+  else if (kind !== 'ship' && on) { stopAmbient(); AUD.shipTry = undefined; }
+  return kind;
+}
+// one idle console note, or two, then the wait for the next: on the effects' own voices (the Effects volume and the music's dip apply; silent while muted, paused or with no sound)
+function shipBlip(a) {
+  const B = SHIPBED.blip;
+  a.timer = setTimeout(() => {
+    if (AUD.amb !== a) return;
+    if (!G.muted && G.volume > 0 && FX.vol > 0 && !AUD.ducked && AC && AC.state === 'running') {
+      const was = AUD.sendNow, wl = AUD.lvl, note = () => B.notes[Math.random() * B.notes.length | 0], t = AC.currentTime;
+      AUD.sendNow = B.send; AUD.lvl = 1;
+      try { const f = note(); swell(t, 'sine', f, f, B.dur, B.vol, 0.02); if (Math.random() < B.again) { const f2 = note(); swell(t + B.gap2, 'sine', f2, f2, B.dur, B.vol2, 0.02); } } catch (e) { /* audio is optional */ } finally { AUD.sendNow = was; AUD.lvl = wl; }
+    }
+    shipBlip(a);
+  }, B.wait[0] + Math.random() * B.wait[1]);
+}
 
 function fadeOutAndStop(out, list, secs) {
   try { out.gain.cancelScheduledValues(AC.currentTime); out.gain.setTargetAtTime(0, AC.currentTime, secs / 3); } catch (e) { /* gone */ }
@@ -129,9 +201,11 @@ function startAmbient(kind) {
   const want = padScale(kind) * (AUD.ducked ? 0.3 : 1);
   out.gain.setTargetAtTime(want, AC.currentTime, 0.5); // fade in
   AUD.amb = { kind, out, list, want };
+  if (kind === 'ship') shipBlip(AUD.amb); // the idle consoles ride on the ship's bed
 }
 function stopAmbient() {
   if (!AUD.amb) return;
+  if (AUD.amb.timer) clearTimeout(AUD.amb.timer);
   fadeOutAndStop(AUD.amb.out, AUD.amb.list, 0.35);
   AUD.amb = null;
 }
@@ -222,7 +296,7 @@ const SOUND = {
     ladderShot: 3.2, ladderUp: 2,   // the weapon ladder's gun as loud as the wing's (it is the flown fighter's own, so a little more than a pew should be heard), and the unlock run (card space-game-weapon-ladder)
     shieldHit: 1, hullHit: 1, earthHit: 1 // the carrier's shield, hull and Earth's shield (blasts, missiles: as written)
   },
-  loop: { engine: 0.18, space: 0.3, station: 0.08, wind: 0, beam: 0.1 }   // the loops: the engine hum, each scene's pad and the Campaign's beam hum
+  loop: { engine: 0.18, space: 0.3, station: 0.08, wind: 0, ship: 0, beam: 0.1 }   // the loops: the engine hum, each scene's pad and the Campaign's beam hum
 };
 const soundSend = name => SOUND.send[name] === undefined ? SOUND.other : SOUND.send[name];
 const soundLevel = name => SOUND.level[name] === undefined ? 1 : SOUND.level[name]; // the sound's own level against the rest (SOUND.level)
@@ -506,7 +580,16 @@ function installAudio(game) {
     sc.events.on('pause', () => duck(true));
     sc.events.on('resume', () => duck(false));
   };
-  const wire = () => game.scene.scenes.forEach(hook);
+  // the walk's scenes (src/walkinscene.js) have no pad of their own: aboard the cruiser they ask for the ship's bed (shipBedKind), frame by frame, since one Phaser scene shows them all
+  const walk = sc => {
+    if (sc.scene.key !== 'WalkIn') return;
+    sc.events.on('create', () => { AUD.ducked = false; });
+    sc.events.on('update', time => shipBedTick(sc, time));
+    sc.events.on('shutdown', () => { AUD.ducked = false; if (AUD.amb && AUD.amb.kind === 'ship') stopAmbient(); });
+    sc.events.on('pause', () => duck(true));
+    sc.events.on('resume', () => duck(false));
+  };
+  const wire = () => game.scene.scenes.forEach(sc => { hook(sc); walk(sc); });
   if (game.scene.scenes.length) wire(); else game.events.once('ready', wire);
   setInterval(syncMaster, 100); // follows volume and mute changes from the pause menu or M
   ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { AUD.gesture = true; resumeAudio(); }));
