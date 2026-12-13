@@ -2356,6 +2356,22 @@ const UI_TEXT = {
   'open.hook.back2': 'The SHIP knew?',
   'open.hook.poster.top': 'STENTON',
   'open.hook.poster.foot': 'HE HELD THE LINE',
+  'open.map.1': 'The slip-drive made the planets minutes apart.',
+  'open.map.2': 'Earth and Mars held the centre. The Rim wanted its own way.',
+  'open.map.3': 'There was a war. Then a peace, and one fleet to keep it.',
+  'open.map.4': 'That was twenty years ago.',
+  'open.map.inners': 'THE INNERS',
+  'open.map.belt': 'THE BELT',
+  'open.map.rim': 'THE RIM',
+  'open.map.hint': 'Enter  next     Esc  skip',
+  'open.map.name.sun': 'Sun',
+  'open.map.name.earth': 'Earth',
+  'open.map.name.mars': 'Mars',
+  'open.map.name.ceres': 'Ceres',
+  'open.map.name.jupiter': 'Jupiter',
+  'open.map.name.saturn': 'Saturn',
+  'open.map.name.uranus': 'Uranus',
+  'open.map.name.neptune': 'Neptune',
 };
 function uiText(key, vars) { return contentFill(CT_HAS(UI_TEXT, key) ? UI_TEXT[key] : key, vars); }
 function ctTextKeys() { // every string the game reads: key -> { get, set }

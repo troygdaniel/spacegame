@@ -152,3 +152,14 @@ Troy: "what about the first time we see hale in the corridor.. and then pim and 
 - **Voices.** While the switch is off none of the new lines is in the voice pack's list. With it on, Hale's and Pim's join the cast's list (`opening.talk`); the ship's three are shown-only until they get a spoken rule like `open.airlock.`'s in `src/voicepack.js`.
 
 Tests: `tests/openhook.mjs`.
+
+## The map intro: where things are, before the opening (card `space-game-map-intro`, 12 Dec 2026; play lane only; OFF)
+
+Troy: "a quick intro.. of some sort, to help understand the universe.. solar system... without giving anything away", and "want the player to have a mental model". With `CAMP.flags.openmap` on (**off** in the table; `?openmap=1` turns it on for a try) a new game's opening begins with a map of the solar system for about 15 seconds, before the push in through the cruiser's window. Off, the opening is exactly as before. All of it is `src/openmap.js`; the scene (`src/walkopening.js`) asks it in three lines (`openMapStart`, `openMapKey`, `openMapFrame`).
+
+- **The picture** is drawn on the opening's own canvas, left to right and not to scale: the Sun; Earth with the Moon, and Mars, in a band named THE INNERS; the asteroid belt with Ceres, THE BELT; Jupiter and Saturn with a few small moons, Uranus and Neptune fainter, THE RIM. The camera starts close on Earth and draws back to the whole map; a band and its name light as its line comes up (the Inners with line 1, the Rim during line 2, the Belt with line 3).
+- **The words** are four lines, one at a time, plain and centred low on the screen (no speaker, no box, no voice): `open.map.1` to `open.map.4` in `content/text/openmap.md`, with the regions' names (`open.map.inners`, `.belt`, `.rim`), the names under the planets (`open.map.name.*`) and the hint (`open.map.hint`). They are drafts for Troy to change. They say where things are, that there was a war and that there is a peace; `tests/openmap.mjs` fails on a word that gives the story away.
+- **The clock** (`OPENMAP`): 3.5 s a line, then a dip to dark (0.4 s) and the opening's own picture up out of it (0.4 s): 14.8 s left alone. The stage's clock stands still under the map, so the shot starts from its first frames. Enter or Space: the next line at once (mashing it: about a second). Esc: the map is over and the opening begins (it does not skip the shot).
+- **When**: only where the opening's shot plays (the title's Campaign door; not Esc on the title, not Single Mission) and only while the save has no mission won. Once a mission is won it never plays again. It works with the hook (`?openhook=1`) on or off. No sound of its own.
+
+Tests: `tests/openmap.mjs`.
