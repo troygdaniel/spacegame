@@ -15,6 +15,7 @@
 //   readyRoomOn()            the address, then the table's switch
 //   rrlLayout(M)             PURE: where everything is on the 1280 by 720 frame for a room's model (tests/readyroomlook.mjs)
 //   rrlPush(k)               PURE: the camera at the share k of the walk through the door
+//   rrlBubble(L, line, col)  PURE: the line's speech bubble as data (src/talkbubble.js; CAMP.flags.talkbubble)
 //   rrlEnter(sc)             draw it for a room the walk opened (called first thing by wroomEnter): true when it did, false when the old room must
 //   rrlTick(sc, R, time)     once a frame (called by wroomTick for a room this file drew)
 const RRLOOK = {
@@ -66,10 +67,12 @@ function rrlLayout(M) {
   return { cam: rrlCam(), door, glass, screen: { x: glass.x, y: glass.y - K.lift, w: glass.w, h: glass.h }, tiles, crew, card, place: { x: glass.x + G.pad, y: glass.y + K.place.y - K.lift }, feet: A.FEET - K.lift };
 }
 // ---- the painter (a real canvas) ----
-function rrlCrewLayer(L, S) { // the three on a layer of their own, as the opening's (OPENART.putCrew), where this room has them
+function rrlCrewLayer(L, S, lit) { // the three on a layer of their own, as the opening's (OPENART.putCrew), where this room has them; lit: the one who speaks in a bubble (the others a little darker), or nobody
   const A = OPENART, I = A.INT, ox = I.camR - 140, ppl = [];
   L.crew.forEach(c => { if (!c.look) return; let P = (S.L.people || []).find(q => q.who && q.who.id === c.who); if (!P) return; ppl.push({ c: P.c, b: P.b, K: P.K, who: Object.assign({}, P.who, { x: I.camO + c.x }) }); });
-  const cv = A.mk(1560 * S.K, 720 * S.K), x = cv.getContext('2d'); x.scale(S.K, S.K); A.putCrew(x, ppl, ox);
+  const cv = A.mk(1560 * S.K, 720 * S.K), x = cv.getContext('2d'); x.scale(S.K, S.K);
+  if (!lit || typeof tbSpeakerLit !== 'function') A.putCrew(x, ppl, ox);
+  else ppl.forEach(p => { const k = tbSpeakerLit(p.who.id, lit); x.filter = k < 1 ? 'brightness(' + k + ')' : 'none'; A.putCrew(x, [p], ox); x.filter = 'none'; });
   return cv;
 }
 function rrlText(c, s, x, y, font, col, w) { c.font = font; c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'middle'; if (w) c.fillText(s, x, y, w); else c.fillText(s, x, y); }
@@ -114,6 +117,13 @@ function rrlEdges(c) { // a window taller than 16:9 shows a little over and unde
   const S = OPENSTAGE, K = RRLOOK, x = -S.OX, w = 1280 + 2 * S.OX;
   [[0, K.edge, 1], [720, 720 - K.edge, -1]].forEach(([y0, y1]) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, K.ground); g.addColorStop(1, 'rgba(1,4,8,0)'); c.fillStyle = g; c.fillRect(x, Math.min(y0, y1), w, K.edge); });
 }
+// PURE: what the line's speech bubble is made from (src/talkbubble.js tbShow): the speaker's head and everyone's, and what it stays off: every name plate, the wall screen with its bezel, the key line at the foot, the poster on the lockers
+function rrlBubble(L, Ln, col) {
+  const K = RRLOOK, P = typeof avbPerson === 'function' ? avbPerson(Ln.who) : null, hd = p => tbHead(p.x, L.feet, tbTall(p.who, OPENART.TALL)), ppl = L.crew.filter(p => p.look), pw = p => String(p.name || '').length * 8.2 + 30, me = ppl.find(p => p.who === Ln.who);
+  const keep = ppl.map(p => ({ x: p.x - pw(p) / 2, y: p.head - K.lift - K.plate.up - K.plate.h / 2 - 4, w: pw(p), h: K.plate.h + 14 })).concat([{ x: L.screen.x - K.glass.b - 4, y: L.screen.y - K.glass.b - 4, w: L.screen.w + 2 * K.glass.b + 8, h: L.screen.h + 2 * K.glass.b + 8 }, { x: 640, y: K.hint.y - 14, w: 640, h: 28 }]);
+  try { if (typeof openHookPosterRect === 'function' && typeof openHookOn === 'function' && openHookOn()) { const r = openHookPosterRect(); keep.push({ x: rrlWallX(r.x) - 6, y: r.y - K.lift - 6, w: r.w + 12, h: r.h + 12 }); } } catch (e) { /* no poster */ } // (the poster on the lockers, src/openhook.js)
+  return { who: Ln.who, person: { name: Ln.name, role: P ? P.role : '', color: col || (P && P.color) || '#9fe9ff', id: Ln.who }, text: Ln.text, head: me ? hd(me) : null, heads: ppl.map(hd), keep, plates: ppl.map(p => p.who) };
+}
 // ---- the scene ----
 function rrlEnter(sc) {
   if (!sc || !sc.add || !sc.textures || !readyRoomOn() || !rrlCan()) return false;
@@ -126,14 +136,17 @@ function rrlEnter(sc) {
     const w = Math.round((1280 + 2 * S.OX) * S.K), h = Math.round(720 * S.K), tex = sc.textures.exists(K.key) ? sc.textures.get(K.key) : sc.textures.createCanvas(K.key, w, h);
     const R = { M, objs: made, born: null, said: false, who: {}, col: {}, rrl: { L, tex, ctx: tex.context || tex.getContext('2d'), crew: null, go: 0, st: { phase: 'in', t: 0, sel: 0, lit: [0, 0, 0, 0], ui: 0, cam: rrlCam(), mv: { hold: true }, beat: 'after', comm: 0, commOn: false, bloom: 0, dark: 0, tag: 0, roomAt: 0 } } };
     L.crew.forEach(p => { const P = typeof avbPerson === 'function' ? avbPerson(p.who) : null, sq = typeof CAMP === 'object' && CAMP.wing && CAMP.wing.squadColor ? CAMP.wing.squadColor[p.squad] : null; R.col[p.who] = P && P.color ? P.color : sq != null ? '#' + (sq >>> 0).toString(16).padStart(6, '0') : '#9fe9ff'; R.who[p.who] = { x: p.x, y: L.feet, top: p.head - K.lift }; });
-    R.rrl.crew = rrlCrewLayer(L, S);
     const put = (o, d) => { made.push(o); return o.setDepth(D + d); };
     put(sc.add.rectangle(640, 360, 1280 + 2 * S.OX + 2000, 720 + 2000, parseInt(K.ground.slice(1), 16), 1), -0.001);
     put(sc.add.image(-S.OX, 0, K.key).setOrigin(0).setDisplaySize(1280 + 2 * S.OX, 720), 0);
     R.rrl.dim = put(sc.add.rectangle(640, 360, 1280 + 2 * S.OX + 2000, 720 + 2000, 0x02060a, K.dim), 0.32).setVisible(false);
     // the line: the opening's talk band at the foot (the portrait, the name in their colour, their role, the words), hidden until they look up
-    const Ln = M.line, sp = Ln && R.who[Ln.who];
-    if (sp) {
+    const Ln = M.line, sp = Ln && R.who[Ln.who], bubble = !!sp && typeof talkBubbleOn === 'function' && talkBubbleOn() && typeof tbMake === 'function';
+    if (bubble) { // THE SPEECH BUBBLE (src/talkbubble.js, CAMP.flags.talkbubble): the line is beside the speaker's head, its tail at the head; it stays off the heads, the name plates and the wall screen. ?talkbubble=0: the band below
+      const B = tbMake(sc, { depth: D + 0.3, step: 0.005, free: true, hint: false });
+      if (B) { B.all.forEach(o => made.push(o)); tbShow(B, rrlBubble(L, Ln, R.col[Ln.who])); tbWords(B, null); R.rrl.bubble = B; R.rrl.say = tbAll(B); R.rrl.say.forEach(o => o.setAlpha(0)); R.rrl.lit = Ln.who; }
+    }
+    if (sp && !R.rrl.bubble) {
       const P = typeof avbPerson === 'function' ? avbPerson(Ln.who) : null, key = P && typeof avbFaceKey === 'function' ? avbFaceKey(sc, Ln.who) : null, col = parseInt(String(R.col[Ln.who]).slice(1), 16);
       const b = K.band, G = typeof otGeo === 'function' ? otGeo(!!key) : { x0: 640 - b.w / 2, y0: 720 - b.foot - b.h / 2, w: b.w, h: b.h, portrait: null, name: { x: 640 - b.w / 2 + 20, y: 720 - b.foot - b.h / 2 + 17 }, words: { x: 640 - b.w / 2 + 20, y: 720 - b.foot - b.h / 2 + 33, w: b.w - 30 } };
       const g = put(sc.add.graphics(), 0.3), bx = Math.max(G.x0 + 24, Math.min(G.x0 + G.w - 24, sp.x)), ax = bx + Math.max(-70, Math.min(70, sp.x - bx)); // (the tail leans toward one who stands past the band's end)
@@ -146,6 +159,7 @@ function rrlEnter(sc) {
       R.sayT = put(sc.add.text(G.words.x, G.words.y, Ln.text, uiFont(20, '#e8f6ff', { wordWrap: { width: G.words.w }, stroke: '#02060d', strokeThickness: 3 })).setOrigin(0, 0), 0.31);
       R.rrl.say = [R.sayBg, R.sayImg, R.sayName, R.sayRole, R.sayT].filter(Boolean); R.rrl.say.forEach(o => o.setAlpha(0)); R.rrl.bandR = G.x0 + G.w;
     }
+    R.rrl.crew = rrlCrewLayer(L, S, R.rrl.lit || null); // (with a bubble up, the speaker is lit: the others are drawn a little darker)
     // the walk's key, under the band at its right end: the key as a chip, then what it does (the old room's own words)
     const hint = String(M.hint || ''), cut = hint.indexOf('  '), hx = R.rrl.bandR || 1100, hy = K.hint.y;
     R.hintT = put(sc.add.text(hx, hy, cut > 0 ? hint.slice(cut).trim() : hint, uiFont(14, '#ffd37a')).setOrigin(1, 0.5), 0.33);

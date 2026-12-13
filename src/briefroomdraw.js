@@ -34,9 +34,10 @@ function briefRoomChairs(c, v, VL, VW) { // the empty chairs along the table's s
 }
 function briefRoomPeople(O, c, v) { // the two, in front of the table: a soft shadow at the feet, then the picture, at the room's scale where they stand
   const A = OPENART;
-  O.st.cast.forEach(m => { const p = briefRoomSpot(v, m.who); if (!p || p.a < 0.01) return; const S = briefRoomSprite(O, m), b = S.b, q = p.q;
+  const lit = O.bubble && typeof corrSpeaker === 'function' ? corrSpeaker(O.st) : null; // THE SPEAKER IS LIT (src/talkbubble.js): the one who listens is drawn a little darker
+  O.st.cast.forEach(m => { const p = briefRoomSpot(v, m.who); if (!p || p.a < 0.01) return; const S = briefRoomSprite(O, m), b = S.b, q = p.q; const lk = lit && typeof tbSpeakerLit === 'function' ? tbSpeakerLit(m.who, lit) : 1;
     c.save(); c.globalAlpha = p.a; c.filter = 'blur(' + (5 * q).toFixed(1) + 'px)'; c.fillStyle = 'rgba(8,4,2,0.8)'; c.beginPath(); c.ellipse(p.x, p.y + 2 * q, 62 * q, 9 * q, 0, 0, 7); c.fill(); c.filter = 'none';
-    c.drawImage(S.c, p.x - b.ox * q, p.y - b.oy * q, b.w * q, b.h * q); c.restore(); });
+    if (lk < 1) c.filter = 'brightness(' + lk + ')'; c.drawImage(S.c, p.x - b.ox * q, p.y - b.oy * q, b.w * q, b.h * q); c.restore(); });
   O.st.dirty = false;
 }
 function briefRoomPaint(O, dt) { // one frame: the room from where the camera is, the chairs, the two, the edges' dark, the way out's dark; then the map's picture is put on the glass
@@ -69,6 +70,7 @@ walkRegister({
   id: BRIEFROOM.step,
   enter(w, h) {
     const s = h && h.scene, O = w.broom = { st: null, over: false, took: false, keys: null, sprites: {}, t: 0, said: -1, box: null, cut: null, vs: { wbm: { plan: { m1: true }, m1voice: null } } };
+    O.bubble = typeof talkBubbleOn === 'function' && talkBubbleOn(); O.T = (O.bubble && typeof talkBubbleTalk === 'function' && talkBubbleTalk()) || OPENTALK; // THE SPEECH BUBBLE (src/talkbubble.js, CAMP.flags.talkbubble; ?talkbubble=0: the band at the foot)
     const plays = briefRoomPlays(w); w.briefHow = '';
     if (!s || !s.add || !plays) { O.over = true; return; }                  // another mission, a briefing that was skipped, the switch off, or no real canvas: the launch at once
     const S = OPENSTAGE; for (let i = 0; i < 40 && !S.build(1); i++) { /* the opening's pictures, painted now if the opening has not been seen on this page */ }
@@ -79,14 +81,14 @@ walkRegister({
     if (O.box) { O.box.setDepth(5); try { if (s.make && typeof s.make.graphics === 'function') { O.cut = s.make.graphics({ x: 0, y: 0, add: false }); O.box.setMask(O.cut.createGeometryMask()); } } catch (e) { O.cut = null; } } // (on the scene, over the walk's layer, as the opening's board is: a picture inside the layer cannot be cut to the glass. It never meets the talk box: the glass is high on the far wall when the talk begins)
     if (s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(false); // one hint line: the talk box's
     O.keys = Object.prototype.hasOwnProperty.call(s, 'onKey') ? s.onKey : null; O.took = true;
-    s.onKey = e => { if (!e || s.leaving || e.repeat) return; corrKey(O.st, e.code, OPENTALK); briefRoomSay(O); };
+    s.onKey = e => { if (!e || s.leaving || e.repeat) return; corrKey(O.st, e.code, O.T); briefRoomSay(O); };
     briefRoomPaint(O, 0);
   },
   update(w, h, dt) {
     const O = w.broom, s = h && h.scene; if (!O || O.over || !O.st) return;
-    corrTick(O.st, dt, OPENTALK, h);
+    corrTick(O.st, dt, O.T, h);
     briefRoomSay(O);
-    if (O.st.phase === 'out' && !O.left) { O.left = true; try { OPENTALK.leave(); } catch (e) { /* gone already */ } }
+    if (O.st.phase === 'out' && !O.left) { O.left = true; try { O.T.leave(); } catch (e) { /* gone already */ } }
     if (O.box && s && typeof walkinBriefIsOpen === 'function' && walkinBriefIsOpen(s)) walkinBriefUpdate(s, 0, Math.max(0, Math.min(100, dt || 0)) / 1000); // (the map is alive on the glass: its scan line, its road)
     briefRoomPaint(O, dt);
     if (h.layer && h.layer.list) h.layer.list.forEach(o => { if (o && o.scrollFactorX === 0 && typeof o.setScrollFactor === 'function') o.setScrollFactor(1); }); // (as the opening does: what is in the walk's layer is placed by the layer)
@@ -96,7 +98,7 @@ walkRegister({
   done(w) { return !w.broom || !!w.broom.over; },
   leave(w, h) {
     const s = h && h.scene, O = w.broom || {};
-    try { if (O.st && typeof OPENTALK === 'object') OPENTALK.leave(); } catch (e) { /* gone already */ }
+    try { if (O.st && O.T) O.T.leave(); } catch (e) { /* gone already */ }
     if (O.vs && typeof m1briefStop === 'function') m1briefStop(O.vs);
     if (s && O.box) { try { if (typeof walkinBriefClose === 'function') walkinBriefClose(s); } catch (e) { /* gone already */ } try { O.box.clearMask(true); } catch (e) { /* no mask */ } try { O.box.destroy(true); } catch (e) { /* gone already */ } O.box = null; if (O.cut) { try { O.cut.destroy(); } catch (e) { /* gone already */ } O.cut = null; } }
     if (s && O.took) { if (s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(true); if (O.keys) s.onKey = O.keys; else delete s.onKey; O.took = false; }

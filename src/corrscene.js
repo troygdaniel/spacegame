@@ -19,6 +19,7 @@
 //   corridorSteps(ev, steps, ctx)   the walk's scenes with the corridor's step put in where CORRIDOR.when says (walkNew's one line); the same array back when nothing is due
 //   corrCheck(scene)             PURE: what is wrong with a script, as a list of plain sentences ([] = well formed)
 //   corrNew(scene) / corrTick(st, dtMs, T) / corrKey(st, code, T)   the scene's clock and keys (T: the talk box, OPENTALK); corrWhere(st, who) -> { x, y } on the frame
+//   corrHead(st, who) / corrHeads(st) / corrKeep(st) / corrSpeaker(st)   for the speech bubble (src/talkbubble.js): a speaker's real head, everyone's heads, what a bubble stays off, who in the picture speaks now
 const CORRIDOR = {
   addr: 'corridor',                       // the switch's name in the address and in CAMP.flags
   previewAddr: 'corridorscene',           // ?corridorscene=<scene id>
@@ -203,7 +204,7 @@ function corrTick(st, dt, T, h, vdt) {
     const R = st.room, from = st.hurry ? st.hurryX : R ? 1 : st.at - K.lead, p = st.hurry ? (st.t - st.hurryAt) / (R ? R.hurryMs : K.hurryMs) : st.t / (R ? R.inMs : K.inMs); // (Enter: on from where the camera is, quicker, with no jump)
     if (R) { st.cam.d = from + (R.d - from) * corrEase(p); st.cam.oy = R.lift * Math.max(0, Math.min(1, (1 - st.cam.d) / (1 - R.d))); st.dark = 0; } // a room: the pull-back, and the picture is lifted as it comes (the feet clear the talk box at the end; nothing is lifted while the glass is the frame)
     else { st.cam.x = from + (st.at - from) * corrEase(p); st.dark = Math.max(0, 1 - st.t / K.fade); }
-    if (p >= 1) { st.cam.x = st.at; if (R) { st.cam.d = R.d; st.cam.oy = R.lift; } st.dark = 0; st.phase = 'talk'; let ok = false; if (T && typeof T.enter === 'function') { try { const key = corrAdvance() === 'key'; st.advance = key ? 'key' : 'auto'; T.enter(h || {}, key ? { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who), hold: true, follow: true, hint: corrHint() } : { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who) }); ok = true; } catch (e) { ok = false; } } st.talkOk = ok; if (!ok) corrOut(st); else corrBeat(st, 0); }
+    if (p >= 1) { st.cam.x = st.at; if (R) { st.cam.d = R.d; st.cam.oy = R.lift; } st.dark = 0; st.phase = 'talk'; let ok = false; if (T && typeof T.enter === 'function') { try { const key = corrAdvance() === 'key'; st.advance = key ? 'key' : 'auto'; T.enter(h || {}, Object.assign(key ? { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who), hold: true, follow: true, hint: corrHint() } : { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who) }, { head: who => corrHead(st, who), heads: () => corrHeads(st), keep: () => corrKeep(st) })); /* (head, heads, keep: for the speech bubble, src/talkbubble.js; the band does not read them) */ ok = true; } catch (e) { ok = false; } } st.talkOk = ok; if (!ok) corrOut(st); else corrBeat(st, 0); }
     return st;
   }
   if (st.phase === 'talk') {
@@ -233,6 +234,26 @@ function corrWhere(st, who) {
   const tall = A ? A.TALL : 312, feet = A ? A.FEET : 600, k = m.back ? CORRIDOR.back.k : 1;
   return { x, y: Math.max(feet + (m.back ? CORRIDOR.back.dy : 0) - tall * k * 0.9 - c.oy, 532) }; // (never far above the talk's box, as the opening's)
 }
+// ---- for the speech bubble (src/talkbubble.js): where the HEADS really are, and what the bubble must not cover ----
+// a speaker's head on the frame now: { x, y, hw, top, sh } for one who stands in the picture (tbHead: the face, half the head's width, the crown, the shoulders); { panel: the comm screen's rectangle } for Arjun on the comm; null out of the picture
+function corrHead(st, who) {
+  const A = typeof OPENART === 'object' ? OPENART : null, c = st.cam, m = corrMember(st, who);
+  if (st.room) return m && typeof st.room.head === 'function' ? st.room.head(st, m) : null;
+  if (!m) { if (who === 'arjun' && st.scene.comm && A) { const I = A.INT; return { panel: { x: I.comm.x - A.FW * c.x, y: I.comm.y - c.oy, w: I.comm.w, h: I.comm.h } }; } return null; }
+  const x = st.at + m.x - c.x; if (x < -40 || x > 1320 || typeof tbHead !== 'function') return null;
+  const tall = A ? A.TALL : 312, feet = A ? A.FEET : 600, k = m.back ? CORRIDOR.back.k : 1;
+  return tbHead(x, feet + (m.back ? CORRIDOR.back.dy : 0) - c.oy, tbTall(who, tall * k));
+}
+const corrHeads = st => st.cast.map(m => corrHead(st, m.who)).filter(h => h && !h.panel); // everyone standing in the picture
+function corrKeep(st) { // what a bubble stays off: a room's own list; in the corridor the comm screen once it is lit (where it is: the lockers) and Pim's poster (src/openhook.js) when they are in the picture
+  if (st.room) return typeof st.room.keep === 'function' ? st.room.keep(st) : [];
+  const A = typeof OPENART === 'object' ? OPENART : null, c = st.cam, out = []; if (!A) return out;
+  const wall = r => ({ x: r.x - A.FW * c.x, y: r.y - c.oy, w: r.w, h: r.h }), seen = r => r.x < 1280 && r.x + r.w > 0;
+  if (st.scene.comm && st.commOn) { const r = wall(A.INT.comm); if (seen(r)) out.push(r); } // (the comm screen once it is lit: dark, it is a blank wall)
+  try { if (typeof openHookPosterRect === 'function' && typeof openHookOn === 'function' && openHookOn()) { const r = wall(openHookPosterRect()); if (seen(r)) out.push({ x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12 }); } } catch (e) { /* no poster */ }
+  return out;
+}
+const corrSpeaker = st => { const l = st && st.phase === 'talk' ? st.lines[st.line] : null; return l && corrMember(st, l.who) ? l.who : null; }; // the one in the picture who speaks now (null: nobody, or a voice on the comm)
 // ---- the recordings: Troy's, when he has approved the words (CORRIDOR_SCRIPTS.record) ----
 function corrVoiceLines() { // the lines for the voice pack's list, each named by its words and its speaker's voice, as the opening's are; [] while the scripts are drafts
   const out = []; if (typeof CORRIDOR_SCRIPTS !== 'object' || CORRIDOR_SCRIPTS.record !== true) return out;
