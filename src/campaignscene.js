@@ -589,6 +589,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campShieldHitPaint === 'function') campShieldHitPaint(this, this.time.now); // the shield's arcs, after the sprites are in place and the health numbers (src/campshieldhit.js)
     if (typeof campMomentsFrame === 'function') campMomentsFrame(this, dt); // the hit's sparks and white frames, the kill's shards and ring, the view's nudge (src/campmoments.js)
     if (typeof campJuiceFrame === 'function') campJuiceFrame(this, dt); // the feel pieces' marks and sounds, each behind its own switch (src/campjuice.js)
+    if (typeof m1lookFrame === 'function') m1lookFrame(this, dt); // the first part of 1.1: the Moon's limb and the far Earth, the comm window, the ambush's drives (src/m1look.js; picture only; switch: m1look)
     if (this.mp) campMapPaint(this, time);
   }
   arrowKeep() { return CAMP.nav.arrow.keep; } // the places the edge arrow's label keeps out of: the table's (the target display's corner is one of them: its box, campTdispBox, is inside it)
