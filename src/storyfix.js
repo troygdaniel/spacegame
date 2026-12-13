@@ -25,7 +25,9 @@ const STORYFIX = {
     'q22.room': { who: 'Hale', text: "She's new to me. Give me room on the first pass." },      // fix 7: Hale's answer
     'q22.word': { who: 'Arjun', text: 'Vance wants a word once we launch. About his ship.' },   // fix 7: the same beat when the hand-over has not been seen (Vance makes the offer on the radio at Ceres)
     'q23.ally': { who: 'President', text: 'One ally, out on the Rim. We meet alone, and in secret.' },                     // fix 8: who her "friends" are, as far as she says
-    'q23.odd': { who: 'President', text: 'Ships out there keep seeing things nobody can explain. I mean to listen.' }   // fix 8: and why she goes
+    'q23.odd': { who: 'President', text: 'Ships out there keep seeing things nobody can explain. I mean to listen.' },  // fix 8: and why she goes
+    'q24.lift': { who: 'Ceres', text: 'Guard is lifting now. Two ships.' },                     // fix 9: Ceres answers Hale's call with ships (it was "Twelve minutes out.", and nobody ever came)
+    'q24.go': { who: 'Foreman', text: 'I see them. Go.' }                                       // fix 9: the Foreman's answer in the moment, after Hale's "I'm leaving you Ceres. Hold tight."
   },   // the story's spoken lines, by fix: id -> { who, text } (each fix below adds its own)
   decoy: "The hold's empty. It was a decoy.",   // FIX 2 (question 17): Pim's line in the middle of the hail, which nobody answers and which says the opposite of his "Miner's safe. I'm walking him back toward Earth.": not said (the line and its recording stay in src/m1story.js)
   // FIX 3 (question 18): the miner can die, and then nothing later said so unless Pim was with him at that moment
@@ -46,6 +48,9 @@ const STORYFIX = {
     word: { after: 'Her two bodyguards stay with her. When she goes, she goes quietly.', ids: ['q22.word'], needs: () => !(typeof corrHanded === 'function' && corrHanded('m2ship')) } },
   // FIX 8 (question 23): "My friends are waiting for me" never said who, or why the President of Earth slips away with two escorts. Two lines of hers, said after this old line of the scene in which she leaves (found by its words)
   why: { scene: 'leaves', after: 'More than two looks like an army.', ids: ['q23.ally', 'q23.odd'], gap: 0.6 },
+  // FIX 9 (question 24): Hale asked Ceres for a guard on the east claim, Ceres said "Twelve minutes out.", nobody came and the Foreman's "You're leaving us?" was never answered. Now two guard ships lift from Ceres as he asks
+  guard: { scene: 'mayday', call: 'Ceres, I need a guard on the east claim. Now.', old: 'Twelve minutes out.', lift: 'q24.lift', after: "I'm leaving you Ceres. Hold tight.", go: 'q24.go', gap: 0.5,   // the old lines the fix hangs on, and the new ones
+    kind: 'patrol', n: 2, name: 'Ceres Guard', off: 260, apart: 70, r: 320, tid: 'sfguard' },   // the ships: the traffic table's armed patrol, this many, named so, lifting this far from Ceres on the claim's side and this far apart, ranging this far round the claim
   // FIX 1 (question 16): mission 1.1's own debrief and ready-room line. The card said "Transport's in. Three out, three back." / "Three berths filled. Thank you." and the room "Clean run. That's how it's done." after Blake's death.
   won: { '1.1': [['hale', 'sf.won11.1'], ['arjun', 'sf.won11.2']] },   // the won card's exchange, in the shape of a row of src/campxchatdata.js (who, key); never in the voice pack's list (the rows of CHATX_EXCHANGES are; these are not rows of it)
   room11: [['hale', 'sf.room11.1'], ['noor', 'sf.room11.2']]           // the line a pilot says in the ready room when 1.1 has just been won (one of them, by the visit's number, as the room's own pools)
@@ -203,3 +208,22 @@ function storyfixM2Put(T, id, after, add) {
 }
 STORYFIX.m2fix = [];   // the parts the fixes add to Mission 1.2's table, in order (storyfixM2Table runs them)
 STORYFIX.m2fix.push(T => { const W = STORYFIX.why; return storyfixM2Put(T, W.scene, W.after, W.ids.map(id => storyfixLine(id, { gap: W.gap }))); });
+
+// ---- FIX 9 (question 24): the guard Hale asks Ceres for comes, and the Foreman answers ----
+// Hale's "Ceres, I need a guard on the east claim. Now." is an order (do: 'sfguard', src/m2story.js m2storyDo): two of the traffic table's armed patrols lift from Ceres on the claim's side and fly to the claim (their post: the
+// patrol's own ways fly them there, range round it and shoot a raider that comes near; nothing new is flown). They are neutral ships, named "Ceres Guard 1" and "2", on the screen and on the map as any patrol is.
+// Ceres says they are lifting (in place of "Twelve minutes out."), and after Hale's "I'm leaving you Ceres. Hold tight." the Foreman has his answer: he sees them.
+function storyfixGuard(C) {
+  const M = C && C.m1, K = STORYFIX.guard; if (!M || !M.m2 || M.sfg || !storyfixM2()) return null;
+  const pl = typeof campPlaces === 'function' ? campPlaces(C.level) : null, c = pl && pl.ceres, kd = CAMP.traffic.kinds[K.kind]; if (!c || !kd || typeof M2STORY !== 'object') return null;
+  const post = { x: c.x + M2STORY.claim[0], y: c.y + M2STORY.claim[1] }, a = Math.atan2(post.y - c.y, post.x - c.x), ids = [];
+  for (let i = 0; i < K.n; i++) {
+    const side = (i - (K.n - 1) / 2) * K.apart, u = campSpawn(C, K.kind, c.x + Math.cos(a) * ((c.r || 0) + K.off) - Math.sin(a) * side, c.y + Math.sin(a) * ((c.r || 0) + K.off) + Math.cos(a) * side); if (!u) continue;
+    u.tid = K.tid; u.cname = K.name + ' ' + (i + 1); u.post = { x: post.x, y: post.y }; u.range = K.r; u.rot = a; u.slot = i; ids.push(u.id);
+  }
+  M.sfg = { ids, post, t: C.t }; C.cues.sfguard = C.t; C.events.push({ type: 'sfguard', ids: ids.slice(), x: post.x, y: post.y });
+  return M.sfg;
+}
+STORYFIX.m2fix.push(T => { const G = STORYFIX.guard;
+  const T2 = Object.assign({}, T, { scenes: T.scenes.map(sc => (sc.id !== G.scene ? sc : Object.assign({}, sc, { lines: sc.lines.map(l => (l.text === G.call ? Object.assign({}, l, { do: 'sfguard' }) : l.text === G.old ? Object.assign({}, l, STORYFIX.lines[G.lift]) : l)) }))) });
+  return storyfixM2Put(T2, G.scene, G.after, [storyfixLine(G.go, { gap: G.gap })]); });

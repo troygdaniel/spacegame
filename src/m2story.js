@@ -132,6 +132,7 @@ function m2storyDo(C, line) {
   else if (d === 'sato') m2storySato(C);
   else if (d === 'runner') m2storyRunner(C);
   else if (d === 'end') { M.endAt = C.t; }
+  else if (d === 'sfguard') { if (typeof storyfixGuard === 'function') storyfixGuard(C); }                                              // (THE STORY FIXES, src/storyfix.js fix 9: Hale's call to Ceres brings a guard for the claim)
   else if (d === 'wing') m2storyWing(C);                                                                                                 // "Noor, left. Pim, with me.": the wing goes to the raid (below)
 }
 // ---------- "NOOR, LEFT. PIM, WITH ME." IS AN ORDER (Troy's status page, 12 Dec 2026 evening). It was only words: nobody moved, and with no hand on the stick the raid, 3,000 px east, played out off the screen and the mission
