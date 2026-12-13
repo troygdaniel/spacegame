@@ -1,6 +1,6 @@
 // ---------- THE OPENING on the screen (card space-game-amazing-opening; Troy, 11 Dec 2026; owner 9-GEN; the talk is 7-GEN's src/opentalk.js). PLAY LANE ONLY, NOT FOR MAIN ----------
 // The title is the cruiser side-on with four doors (Campaign, Training, Single Mission, Options); the Campaign door starts ONE shot with no cut and no dip to black: the camera goes in through a viewport,
-// we are at the airlock ("Welcome aboard, Commander Hale"), it tracks down the corridor to the ready room where Pim and Noor are talking, the comm screen lights with Arjun, Hale gives the order,
+// we are at the airlock, close on Hale, and the ship says "Welcome aboard, Commander Hale" from a panel on the bulkhead (src/openpanel.js; ?airlockclose=0: the empty airlock, as before), it tracks down the corridor to the ready room where Pim and Noor are talking, the comm screen lights with Arjun, Hale gives the order,
 // the camera goes on to the briefing door and into its light, and the centre screen (the missions, then the briefing: src/briefscreendraw.js) comes up. The crew are still pictures; only the camera, the stars and the engines move.
 // The pictures and the camera are src/openart.js and src/openstage.js (no Phaser); this file puts the stage's canvas on the screen, reads the keys and runs the beats.
 //   THE TALK   window.OPENTALK = { enter(h, beat), update(dtMs), done(), key(code) -> used, leave() } (7-GEN). At each beat, once the camera is there: enter; then update each frame; when done() the camera moves on.
@@ -124,6 +124,7 @@ walkRegister({
     if (O.phase === 'brief') { O.fadeT += dt; const k = Math.min(1, O.fadeT / OPENING.fade), R = openingScreen(true);
       if (R) { st.dark = 0; st.bloom = 0; if (O.bs) { bscrPlaceAt(O.bs, R.rect, 1); bscrUpdate(O.bs, w.t, dt); } } // the board is the room's centre screen: no dark ground, no fade
       else { st.dark = k; st.bloom = O.bloom0 * (1 - k); if (O.bs) { bscrPlaceAt(O.bs, { x: 0, y: 0, w: W, h: H }, k); bscrUpdate(O.bs, w.t, dt); } } }
+    if (st.close && typeof openPanelSay === 'function') { let now = null; try { now = T && !O.broken && typeof T.now === 'function' ? T.now() : null; } catch (e) { now = null; } openPanelSay(st, O.phase === 'beats' && O.talk && OPENING.beats[O.bi] === 'airlock', now, !!(T && !O.broken)); } // the panel by the airlock is awake only while the ship's welcome is up (src/openpanel.js)
     openingPaint(O.m, dt);
     if (h.layer && h.layer.list) h.layer.list.forEach(o => { if (o && o.scrollFactorX === 0 && typeof o.setScrollFactor === 'function') o.setScrollFactor(1); }); // (the talk's box is in the walk's layer: what is in a layer is not seen by the window fill, src/fillwindow.js fillSeen, so a thing fixed to the screen there would sit half a screen off)
     if (O.phase === 'zoom') { if (st.phase === 'in') { if (O.skip) openingBrief(w, h); else { O.phase = 'beats'; openingBeat(w, h); } } return; }

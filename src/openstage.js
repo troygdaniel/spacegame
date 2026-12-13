@@ -39,7 +39,7 @@ OPENSTAGE.plan = () => {
     () => { L.refl = A.floorRefl(L.wall, K); },
     () => { L.pools = lay(wallW, 720, 0.75, wl(A.pools)); L.haze = lay(wallW, 720, 0.75, wl(A.haze)); },
     () => { L.people = I.crew.map(w => A.person(w, K)); },
-    () => { L.crew = lay(1560, 720, K, x => A.putCrew(x, L.people, I.camR - 140)); L.comm = A.commFace(K * 2); },
+    () => { L.crew = lay(1560, 720, K, x => A.putCrew(x, L.people, I.camR - 140)); L.comm = A.commFace(K * 2); if (S.close()) L.haleAir = openPanelHaleLayer(L.people, K); },
     () => { L.fore = lay(S.F1 - S.F0, 720, 1, x => { x.translate(-S.F0, 0); x.filter = 'blur(1.6px)'; A.fore(x, S.F0, S.F1); }); },
     () => { const g = A.mk(256, 256), gx = g.getContext('2d'), gd = gx.createImageData(256, 256); for (let i = 0; i < gd.data.length; i += 4) { const v = 128 + (A.rnd(i * 0.37) - 0.5) * 255; gd.data[i] = gd.data[i + 1] = gd.data[i + 2] = v; gd.data[i + 3] = 255; } gx.putImageData(gd, 0, 0); L.grain = g;
       S.motes = Array.from({ length: 80 }, (_, i) => ({ x: A.rnd(i + 1) * (1280 + 2 * S.OX), y: 170 + A.rnd(i + 60) * 400, r: 0.6 + A.rnd(i + 90) * 1.3, s: 3 + A.rnd(i + 120) * 7, ph: A.rnd(i + 150) * 6.3, warm: A.rnd(i + 180) > 0.7 })); L.room = A.mk((1280 + 2 * S.OX) * K, 720 * K); L.ready = true; }
@@ -49,10 +49,13 @@ OPENSTAGE.build = n => { const S = OPENSTAGE; if (!S.todo) S.todo = S.plan(); fo
 OPENSTAGE.outReady = () => !!(OPENSTAGE.L.ship && OPENSTAGE.L.planet && OPENSTAGE.L.sky);
 
 // ---------- the state ----------
-OPENSTAGE.reset = () => { const I = OPENART.INT; OPENSTAGE.lay = undefined; OPENSTAGE.st = { phase: 'title', t: 0, sel: 0, lit: [0, 0, 0, 0], ui: 1, zt: 0, zdur: OPENSTAGE.ZOOM.dur, cam: { x: I.camA, z: 1, cx: 640, cy: 360, oy: 0, d: 0 }, mv: null, beat: 'airlock', comm: 0, commOn: false, bloom: 0, dark: 0, roomAt: -1 }; return OPENSTAGE.st; };
+OPENSTAGE.close = () => typeof airlockCloseOn === 'function' && typeof openPanelCam === 'function' && airlockCloseOn(); // the first shot is close on Hale at the airlock, and the ship speaks from a panel there (src/openpanel.js)
+OPENSTAGE.reset = () => { const I = OPENART.INT; OPENSTAGE.lay = undefined; OPENSTAGE.st = { phase: 'title', t: 0, sel: 0, lit: [0, 0, 0, 0], ui: 1, zt: 0, zdur: OPENSTAGE.ZOOM.dur, cam: { x: I.camA, z: 1, cx: 640, cy: 360, oy: 0, d: 0 }, mv: null, beat: 'airlock', comm: 0, commOn: false, bloom: 0, dark: 0, roomAt: -1 };
+  if (OPENSTAGE.close()) { const s = OPENSTAGE.st; Object.assign(s.cam, openPanelCam()); s.close = true; s.ship = 0; s.shipOn = false; } // (the room behind the window's glass is already that shot: the camera comes through onto Hale)
+  return OPENSTAGE.st; };
 OPENSTAGE.startZoom = fast => { const s = OPENSTAGE.st || OPENSTAGE.reset(); if (s.phase !== 'title') return; s.phase = 'zoom'; s.zt = 0; s.zdur = fast ? OPENSTAGE.ZOOM.fast : OPENSTAGE.ZOOM.dur; };
 OPENSTAGE.roomOn = () => typeof openRoomOn === 'function' && typeof openRoomDraw === 'function' && openRoomOn(); // the room beyond the briefing door (src/openroom.js)
-OPENSTAGE.target = (id) => { const B = OPENSTAGE.BEATS[id], I = OPENART.INT; if (!B) return null; const T = { x: I[B.x] + (B.dx || 0), z: B.z, cx: B.cx, cy: B.cy, oy: B.oy || 0, ms: B.ms, then: B.then || null }; return B.room && OPENSTAGE.roomOn() ? Object.assign(T, { ms: B.room.ms, span: B.room.span, d: 1, then: null }) : T; };
+OPENSTAGE.target = (id) => { const B = OPENSTAGE.BEATS[id], I = OPENART.INT; if (!B) return null; if (id === 'airlock' && OPENSTAGE.close()) return Object.assign(openPanelCam(), { ms: B.ms, then: null }); const T = { x: I[B.x] + (B.dx || 0), z: B.z, cx: B.cx, cy: B.cy, oy: B.oy || 0, ms: B.ms, then: B.then || null }; return B.room && OPENSTAGE.roomOn() ? Object.assign(T, { ms: B.room.ms, span: B.room.span, d: 1, then: null }) : T; };
 OPENSTAGE.setBeat = (id, fast) => {
   const s = OPENSTAGE.st, T = OPENSTAGE.target(id); if (!s || !T) return false;
   s.beat = id; s.mv = { from: Object.assign({}, s.cam), to: T, t: 0, ms: fast ? Math.min(T.ms, 900) : T.ms, then: T.then ? Object.assign({ x: T.x, cx: T.cx, cy: T.cy, oy: 0 }, T.then, fast ? { ms: 900 } : {}) : null, last: !T.then, span: T.span || null };
@@ -61,7 +64,7 @@ OPENSTAGE.setBeat = (id, fast) => {
 };
 OPENSTAGE.cut = () => { // Esc: the shot is over at once: the camera is where it ends (the briefing door, in its light), with nothing left to move; the pictures not painted yet are painted now
   const S = OPENSTAGE, s = S.st || S.reset(), T = S.target('out'); let n = 0; while (!S.build(4) && n++ < 200) { /* (all of them) */ }
-  s.phase = 'in'; s.ui = 0; s.beat = 'out'; s.mv = null; s.commOn = true; s.comm = 1; s.bloom = T && T.d != null ? 0 : 1; // (with the room the shot ends ON the centre screen: there is no light to be in)
+  s.phase = 'in'; s.ui = 0; s.beat = 'out'; s.mv = null; s.shipOn = false; s.ship = 0; s.commOn = true; s.comm = 1; s.bloom = T && T.d != null ? 0 : 1; // (with the room the shot ends ON the centre screen: there is no light to be in)
   if (T) { const E = Object.assign({ x: T.x, z: T.z, cx: T.cx, cy: T.cy, oy: T.oy, d: T.d }, T.then || {}); ['x', 'z', 'cx', 'cy', 'oy', 'd'].forEach(k => { if (E[k] != null && isFinite(E[k])) s.cam[k] = E[k]; }); }
   return s;
 };
@@ -77,12 +80,15 @@ OPENSTAGE.tick = dt => {
     if (!m.last) s.bloom = 0; else if (s.beat === 'out') s.bloom = b.d != null ? 0 : Math.max(0, Math.min(1, (m.t / m.ms - 0.25) / 0.7));
     if (m.t >= m.ms) { if (m.then) { s.mv = { from: Object.assign({}, s.cam), to: m.then, t: 0, ms: m.then.ms, then: null, last: true }; } else s.mv = null; } }
   s.comm += ((s.commOn ? 1 : 0) - s.comm) * Math.min(1, dt / 420);
+  if (s.close) openPanelTick(s, dt);
 };
 // where someone is on the screen now (the head), for a talk box
 OPENSTAGE.at = who => {
   const S = OPENSTAGE, s = S.st, A = OPENART, I = A.INT; if (!s || s.phase !== 'in') return { x: 640, y: 130 };
   const c = s.cam, zf = p => ({ x: c.cx + c.z * (p.x - c.cx), y: c.cy + c.z * (p.y - c.cy) - (c.oy || 0) });
   if (who === 'arjun') return zf({ x: I.comm.x + I.comm.w / 2 - A.FW * c.x, y: I.comm.y + I.comm.h / 2 });
+  if (who === 'ship' && s.close && s.beat === 'airlock') return openPanelAt(c); // the ship speaks from the panel by the airlock (src/openpanel.js): the talk box's tail goes to it
+  if (who === 'hale' && s.close && openPanelWho(s) === 'air') { const q = zf({ x: openPanelHaleX() - c.x, y: A.FEET - A.TALL * 0.9 }); return { x: q.x, y: Math.max(q.y, 532) }; }
   const p = I.crew.find(q => q.id === who); if (p) { const q = zf({ x: p.x - c.x, y: A.FEET - A.TALL * 0.9 }); return { x: q.x, y: Math.max(q.y, 532) }; } // (never far above the talk's box: its tail is a short mark under the speaker, not a line across them)
   return { x: 640, y: 130 };
 };
@@ -112,8 +118,11 @@ OPENSTAGE.drawRoom = (ctx, o) => {
   ctx.strokeStyle = 'rgba(0,4,8,0.6)'; [572, 598, 640, 700].forEach(y => { ctx.beginPath(); ctx.moveTo(VL, y); ctx.lineTo(VL + VW, y); ctx.stroke(); });
   ctx.drawImage(L.pools, wx, 0, wallW, 720);
   if (s.comm > 0.01) { const m = I.comm, mx = m.x - A.FW * x, fl = s.comm < 0.9 ? (0.6 + 0.4 * Math.sin(t * 60)) : (0.96 + 0.04 * Math.sin(t * 23)); ctx.save(); ctx.globalAlpha = s.comm * fl; ctx.drawImage(L.comm, mx, m.y, m.w, m.h); ctx.restore(); A.glow(ctx, mx + m.w / 2, m.y + m.h / 2, 240, 170, '#2ad6c8', 0.3 * s.comm); A.glow(ctx, mx + m.w / 2, A.WALLB + 40, 200, 34, '#2ad6c8', 0.25 * s.comm); }
+  if (s.close) openPanelDraw(ctx, x, s.ship, t); // the comm panel by the airlock: dark until the ship speaks (src/openpanel.js)
   ctx.drawImage(L.haze, wx, 0, wallW, 720);
-  const cw = L.crew.uw || 1560, cxs = (L.crew.ox != null ? L.crew.ox : I.camR - 140) - x; if (cxs < 1300 + S.OX && cxs > -cw - 20 - S.OX) ctx.drawImage(L.crew, cxs, 0, cw, 720); // (ox, uw: a layer of another scene's people says where it starts in the strip and how wide it is, src/corrscenedraw.js; the opening's own has neither)
+  const air = !!s.close && openPanelWho(s, x) === 'air'; // the first shot: Hale alone at the airlock; the ready room's people are not drawn until the camera is well down the corridor
+  if (air) { if (L.haleAir) ctx.drawImage(L.haleAir, openPanelHaleX() - L.haleAir.uw / 2 - x, 0, L.haleAir.uw, 720); }
+  const cw = L.crew.uw || 1560, cxs = (L.crew.ox != null ? L.crew.ox : I.camR - 140) - x; if (!air && cxs < 1300 + S.OX && cxs > -cw - 20 - S.OX) ctx.drawImage(L.crew, cxs, 0, cw, 720); // (ox, uw: a layer of another scene's people says where it starts in the strip and how wide it is, src/corrscenedraw.js; the opening's own has neither)
   ctx.save(); ctx.globalAlpha = 0.18; ctx.drawImage(L.haze, wx, 0, wallW, 720); ctx.restore(); // (most of the air is behind the people, a little in front: they stand out of it)
   S.drawTag(ctx, x);
   ctx.drawImage(L.fore, S.F0 - A.FF * x, 0, S.F1 - S.F0, 720);
