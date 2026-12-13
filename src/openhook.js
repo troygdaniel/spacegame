@@ -51,13 +51,15 @@ function openHookOn() {
 function openHookScript(beat) {
   if (!openHookOn() || typeof OPENTALK_SCRIPT !== 'object') return null;
   const H = OPENHOOK, K = H.keys;
+  if (beat === 'airlock') { const r13 = typeof open13Rows === 'function' ? open13Rows() : null; if (r13) return r13; } // THE OPENING OF 13 DEC (src/open13.js): the record is on the ship's screen, not said; Hale's line; the fix
   if (beat === 'airlock') return [['ship', K.ship1, { wait: H.wait }], ['hale', K.hale1, { gap: H.held }], ['ship', K.ship2]].concat(OPENTALK_SCRIPT.airlock); // ... and the old welcome last, its key and its recording untouched
   if (beat === 'comm') return OPENTALK_SCRIPT.comm.map(r => (r[1] === H.arjun.key ? [r[0], r[1], { gap: H.arjun.gap }] : r));
   if (beat === 'order') return OPENTALK_SCRIPT.order.map(r => (r[1] === H.look.key ? [r[0], r[1], { gap: H.look.gap }] : r));
   return null;
 }
-const openHookCast = () => (openHookOn() ? [['hale', OPENHOOK.keys.hale1], ['pim', OPENHOOK.keys.back2]] : []); // the cast's new lines, for the voice pack's list (src/opentalk.js otVoiceLines): only with the switch on
-function openHookBeats(beats) { if (!openHookOn() || !Array.isArray(beats)) return beats; const i = beats.indexOf('airlock'); if (i < 0 || beats.indexOf('window') >= 0) return beats; const out = beats.slice(); out.splice(i + 1, 0, 'window'); const j = out.indexOf('seen'); if (j >= 0 && out.indexOf('poster') < 0) out.splice(j, 0, 'poster'); return out; }
+const openHookCast = () => (openHookOn() ? [['hale', typeof open13On === 'function' && open13On() ? OPEN13.keys.hale : OPENHOOK.keys.hale1]].concat(typeof open13On === 'function' && open13On() ? [['pim', OPEN13.back.pim1], ['pim', OPEN13.back.pim2]] : [['pim', OPENHOOK.keys.back2]]) : []); // the cast's new lines, for the voice pack's list (src/opentalk.js otVoiceLines): only with the switch on
+function openHookBeats(beats) { if (!openHookOn() || !Array.isArray(beats)) return beats; const i = beats.indexOf('airlock'); if (i < 0 || beats.indexOf('window') >= 0) return beats; const out = beats.slice(); if (!(typeof open13On === 'function' && open13On())) out.splice(i + 1, 0, 'window'); // (the opening of 13 Dec, src/open13.js: no stop at the window, no warships)
+  const j = out.indexOf('seen'); if (j >= 0 && out.indexOf('poster') < 0) out.splice(j, 0, 'poster'); return out; }
 function openHookMove(st) { // after the scene has set a beat's move going
   if (st && st.beat === 'window' && st.hookT0 == null && openHookOn()) st.hookT0 = st.t; // the escorts' clock starts as the camera sets off for the window
   if (st && st.mv && st.beat === 'room' && st.hookT0 != null && openHookOn()) st.mv.ms = Math.min(st.mv.ms, OPENHOOK.roomMs); // (only after the window's stop: the way is shorter)
@@ -86,8 +88,8 @@ function openHookBed(k) { // the ship's bed (src/audio.js: the pad 'ship') dips 
   return true;
 }
 // the prompt by the panel (ctx is under the stage's zoom; px, py, w, h: the panel's glass): a key cap and what it does, small, breathing
-function openHookPrompt(ctx, px, py, w, h, t, a) {
-  const A = OPENART, s = String(typeof uiText === 'function' ? uiText(OPENHOOK.keys.prompt) : 'Enter  correct it'), cut = s.indexOf('  '), key = (cut > 0 ? s.slice(0, cut) : s).toUpperCase(), what = cut > 0 ? s.slice(cut).trim() : '';
+function openHookPrompt(ctx, px, py, w, h, t, a, pk) { // (pk: another prompt's words, src/open13.js)
+  const A = OPENART, s = String(typeof uiText === 'function' ? uiText(pk || OPENHOOK.keys.prompt) : 'Enter  correct it'), cut = s.indexOf('  '), key = (cut > 0 ? s.slice(0, cut) : s).toUpperCase(), what = cut > 0 ? s.slice(cut).trim() : '';
   const f1 = '700 9px ui-monospace,Menlo,monospace', f2 = '600 10px system-ui,-apple-system,Segoe UI,sans-serif';
   ctx.save(); ctx.font = f1; const kw = ctx.measureText(key).width + key.length * 1 + 12; ctx.font = f2; const ww = what ? ctx.measureText(what).width + 8 : 0, tw = kw + ww + 10, x1 = px + w + 7, x0 = x1 - tw, y = py - 22, pulse = 0.78 + 0.22 * Math.sin(t * 4.2);
   ctx.globalAlpha = a; A.rr(ctx, x0, y - 10, tw, 20, 5); ctx.fillStyle = 'rgba(3,10,16,0.9)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,180,84,' + (0.55 + 0.35 * pulse) + ')'; ctx.lineWidth = 1.2; ctx.stroke();
@@ -211,6 +213,7 @@ function openHookBackDue(P) {
   return openHookOn() && typeof campFlag === 'function' && !!campFlag(B.flag) && !openHookBackSeen();
 }
 function openHookBackLines() { // the two lines, as a talk given as data (src/opentalk.js)
+  { const l13 = typeof open13BackLines === 'function' ? open13BackLines() : null; if (l13) return l13; } // THE OPENING OF 13 DEC (src/open13.js): Pim, sober, to Noor; the ship cuts in; Pim, giddy
   const B = OPENHOOK.back, K = OPENHOOK.keys, tx = k => (typeof uiText === 'function' ? String(uiText(k)) : k);
   return [{ who: 'ship', key: K.back1, text: tx(K.back1), pauseAt: B.pauseAt, pause: B.pause }, { who: 'pim', key: K.back2, text: tx(K.back2), gap: B.linger }];
 }
@@ -222,14 +225,14 @@ function openHookBackTick(sc, R, time, a) {
   if (a < 0.999) { if (X.on || X.t > 0) end(); return false; } // he has gone on (a page, the door): it is not said over that; said in full another time unless Pim's line had come up
   if (!X.on) {
     if (X.t < OPENHOOK.back.delay) return false;
-    const who = R.who || {}, ok = T.enter({ scene: sc, layer: null }, { id: 'hookback', lines: openHookBackLines(), hint: ' ', at: w => (who[w] ? { x: Math.max(240, Math.min(1040, who[w].x)), y: 540 } : null) }); // (a short mark at the band's end toward one who stands past it, as the room's own line has)
+    const who = R.who || {}, lines = openHookBackLines(); X.n = lines.length; const ok = T.enter({ scene: sc, layer: null }, { id: 'hookback', lines, hint: ' ', at: w => (who[w] ? { x: Math.max(240, Math.min(1040, who[w].x)), y: 540 } : null) }); // (a short mark at the band's end toward one who stands past it, as the room's own line has)
     if (!ok) { X.over = true; return false; } X.on = true;
   }
   let d = dt; if (typeof openVoiceStep === 'function' && typeof T.now === 'function') { try { d = openVoiceStep(T.now(), dt, typeof performance !== 'undefined' ? performance.now() : time); } catch (e) { d = dt; } }
   T.update(d);
   const o = typeof OT === 'object' && OT ? OT.o : null, D = typeof RRLOOK === 'object' ? RRLOOK.depth + 0.3 : 79.7; if (o && !o.dead) [o.g, o.img, o.name, o.role, o.words, o.hint].forEach((q, i) => { if (q && q.depth >= 400 && q.setDepth) q.setDepth(D + (i ? 0.01 : 0)); }); // (in the room's own layers, under its pages, where its own line is)
   const now = typeof T.now === 'function' ? T.now() : null;
-  if (!X.marked && (T.done() || (now && now.i >= 1))) { X.marked = true; openHookBackMark(); } // once Pim's line is up it has been said
+  if (!X.marked && (T.done() || (now && now.i >= (X.n || 2) - 1))) { X.marked = true; openHookBackMark(); } // once Pim's line (the last) is up it has been said
   if (T.done()) end();
   return true;
 }

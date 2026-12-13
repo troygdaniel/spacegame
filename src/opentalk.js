@@ -52,8 +52,8 @@ function otLines(beat) { // the beat's lines: { who, key, text }
 }
 // a line's own timing, where a script gives one (none of the table's lines does): wait: seconds it stays once its words are up, in place of the time to read it; gap: seconds held after it has been read (and after its voice);
 // pauseAt, pause: the typing stops at this character for this many seconds
-const otOpt = (l, o) => { if (o && typeof o === 'object') ['wait', 'gap', 'pauseAt', 'pause'].forEach(k => { if (typeof o[k] === 'number' && isFinite(o[k]) && o[k] >= 0) l[k] = o[k]; }); return l; };
-const otFull = line => (line ? line.text.length / OPENTALK_CFG.cps + (line.pause || 0) : 0); // seconds to type it
+const otOpt = (l, o) => { if (o && typeof o === 'object') { ['wait', 'gap', 'pauseAt', 'pause', 'dur'].forEach(k => { if (typeof o[k] === 'number' && isFinite(o[k]) && o[k] >= 0) l[k] = o[k]; }); if (o.mute === true) l.mute = true; if (o.cut === true) l.cut = true; } return l; }; // dur: seconds its words take, in place of the typing rate; mute: a line with NO box (something shown elsewhere has the clock: the ship's screen, src/open13.js); cut: Enter takes it on at once, words up or not
+const otFull = line => (line ? (line.dur != null ? line.dur : line.text.length / OPENTALK_CFG.cps + (line.pause || 0)) : 0); // seconds to type it
 const otRead0 = line => (line ? otFull(line) + (line.wait != null ? line.wait : OPENTALK_CFG.hold.base + OPENTALK_CFG.hold.per * line.text.length) : 0); // seconds until it has been read
 const otRead = line => (line ? otRead0(line) + (line.gap || 0) : 0); // seconds the line stays up in all
 function otNew(beat) {
@@ -62,7 +62,7 @@ function otNew(beat) {
   return { beat: n, lines, i: 0, t: 0, done: !n || !lines.length };
 }
 const otLine = st => (st && !st.done && st.lines[st.i]) || null;
-const otShownN = st => { const l = otLine(st); if (!l) return 0; const c = OPENTALK_CFG.cps; let t = st.t; if (l.pause > 0 && l.pauseAt >= 0) { const tp = l.pauseAt / c; t = t <= tp ? t : Math.max(tp, t - l.pause); } return Math.min(l.text.length, Math.floor(t * c + 1e-9)); }; // characters of the line that are up
+const otShownN = st => { const l = otLine(st); if (!l) return 0; const c = l.dur > 0 ? l.text.length / l.dur : OPENTALK_CFG.cps; let t = st.t; if (l.pause > 0 && l.pauseAt >= 0) { const tp = l.pauseAt / c; t = t <= tp ? t : Math.max(tp, t - l.pause); } return Math.min(l.text.length, Math.floor(t * c + 1e-9)); }; // characters of the line that are up
 function otGo(st, d) { // to the line d steps on (the last one's end is the beat's end); the clock of the new line starts again
   if (!st || st.done) return false;
   const j = st.i + d;
@@ -81,7 +81,7 @@ function otKey(st, code) { // the keys of a beat that talks: true when used
   if (OPENTALK_CFG.back.indexOf(code) >= 0) return otGo(st, -1);
   if (OPENTALK_CFG.keys.indexOf(code) < 0) return false;
   const l = otLine(st);
-  if (st.t < otFull(l) - 1e-9) { st.t = otFull(l); return true; } // the words all up first
+  if (!l.cut && st.t < otFull(l) - 1e-9) { st.t = otFull(l); return true; } // the words all up first
   otGo(st, 1); return true;
 }
 
@@ -137,6 +137,7 @@ function otFollow() { // a talk given as data whose speaker has moved since the 
 function otShow() { // the line on show: the band, the frame, the portrait, the tail, the name and the role; its words wait to be typed
   const c = OT.cur, o = OT.o, l = c && otLine(c.st); if (!c || !o || o.dead) return false;
   if (!l) { otHide(); return false; }
+  if (l.mute) { otHide(); o.full = ''; o.shown = -1; c.i = c.st.i; return true; } // (a line with no box)
   const P = otPerson(l.who), s = o.scene, key = P.id && typeof avbFaceKey === 'function' ? avbFaceKey(s, P.id) : null, G = otGeo(!!key), col = parseInt(String(P.color).slice(1), 16);
   c.geo = { G, col, face: !!(key && G.portrait), who: l.who }; otBand();
   if (key && G.portrait && s.add.image) {
