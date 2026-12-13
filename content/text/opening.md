@@ -32,3 +32,5 @@ The words of the opening (card space-game-amazing-opening; Troy, 11 Dec 2026: "t
 | open.hook.plate | HALE  -  YOU |
 | open.hook.back1 | Welcome aboard, Admiral. |
 | open.hook.back2 | The SHIP knew? |
+| open.hook.poster.top | STENTON |
+| open.hook.poster.foot | HE HELD THE LINE |

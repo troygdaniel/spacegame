@@ -2354,6 +2354,8 @@ const UI_TEXT = {
   'open.hook.plate': 'HALE  -  YOU',
   'open.hook.back1': 'Welcome aboard, Admiral.',
   'open.hook.back2': 'The SHIP knew?',
+  'open.hook.poster.top': 'STENTON',
+  'open.hook.poster.foot': 'HE HELD THE LINE',
 };
 function uiText(key, vars) { return contentFill(CT_HAS(UI_TEXT, key) ? UI_TEXT[key] : key, vars); }
 function ctTextKeys() { // every string the game reads: key -> { get, set }

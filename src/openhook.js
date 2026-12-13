@@ -7,6 +7,11 @@
 //                 recording: "Welcome aboard, Commander Hale." The plate over him has no rank (HALE  -  YOU).
 //   THE CORRIDOR  on its way to the ready room the camera slows and holds on the corridor's window: two ships come alongside, too big and too clean, flat grey paint rolled over a crest that still shows. No word.
 //   ARJUN         his picture stays up a second longer after "Please arrive dressed correctly."
+//   PIM'S POSTER  (Troy, 12 Dec: "yes.. pim idolizes stenton. build it. love the poster idea.") Hale is the war's famous fighter ace, Halon Stenton; the propaganda made him a hero; Pim idolizes Stenton and has no idea
+//                 he is standing next to him. On the lockers over Pim's head hangs an old recruiting poster: a pilot with his visor down, a fighter climbing behind him, STENTON, HE HELD THE LINE. When the camera has
+//                 settled in the ready room and Pim and Noor have had their four lines, it eases toward the poster for a moment (a beat of its own, no word), before Pim sees Hale. It is painted on the wall, so the
+//                 ready room after a mission and a corridor scene at the lockers show it too.
+//   THE LOOK      after "Go, Pim. Not like that. Turn it round." the room is held a second before the camera goes to the briefing door. No word.
 //   THE BOOKEND   the first time he comes aboard after the President has named him (the ready room, once 1.1 is won), once only: SHIP "Welcome aboard, Admiral." PIM "The SHIP knew?"
 // TEXT FIRST: the new lines have no recording; each is shown for its own time. While the switch is off none of them is in the voice pack's list (nothing is recorded by accident); with it on Hale's and Pim's join
 // the cast's list (opening.talk). The ship's three stay shown-only (the open. family of src/voicepack.js) until Troy wants them said: then they get a spoken rule like open.airlock.'s. An agent never runs the recording tool.
@@ -21,7 +26,7 @@
 //   openHookBackDue(P)         is the bookend due for this save; openHookBackMark() says it has played
 const OPENHOOK = {
   addr: 'openhook',
-  keys: { ship1: 'open.hook.ship1', hale1: 'open.hook.hale1', ship2: 'open.hook.ship2', prompt: 'open.hook.prompt', plate: 'open.hook.plate', back1: 'open.hook.back1', back2: 'open.hook.back2' },
+  keys: { ship1: 'open.hook.ship1', hale1: 'open.hook.hale1', ship2: 'open.hook.ship2', prompt: 'open.hook.prompt', plate: 'open.hook.plate', back1: 'open.hook.back1', back2: 'open.hook.back2', posterTop: 'open.hook.poster.top', posterFoot: 'open.hook.poster.foot' },
   wait: 3.5,                                   // s the ship's cut-off line waits for Enter once its words are up; then Hale says it himself
   held: 1.2,                                   // s of the held beat after Hale's word
   ease: 0.25,                                  // s the panel's light takes to drop in the held beat
@@ -30,10 +35,13 @@ const OPENHOOK = {
   bedTau: { down: 0.12, up: 0.4 },             // s: how fast the bed dips and comes back
   arjun: { key: 'open.comm.2', gap: 1.0 },     // his picture stays this much longer after this line
   beat: { x: 'camA', dx: 900, z: 1.5, cx: 150, cy: 317, oy: 0, ms: 3000, then: { z: 1.56, ms: 2000, hold: true } }, // the camera at the window: the move there, then the hold (a slow creep in). It stops past the post near the camera and past OPENPANEL.swap: nobody is in this frame, and the airlock's Hale is out of it before he stops being drawn
+  poster: { door: 1, w: 94, h: 70, dy: 2 },     // Pim's poster on the wall: which locker door its left edge is on, its size, how far under the lockers' top (it ends over Pim's and Noor's heads)
+  posterBeat: { x: 'camR', dx: 40, z: 1.12, cx: 760, cy: 330, oy: 46, ms: 1200 }, // the camera's ease toward the poster, Hale still in the frame: the move is the hold
+  look: { key: 'open.order.2', gap: 1.0 },     // the room is held this long after the last line
   roomMs: 4600,                                // the move on to the ready room is shorter by the way already come (the stage's own is 7000 from the airlock)
   ships: { glide: [0.75, 0.55], from: [300, 200], par: 0.26 }, // how fast each escort settles (1/s), how far out it starts (wall px), how much slower than the wall they slide
   back: { store: 'openhook.back', needs: '1.1', flag: 'm1story', pauseAt: 15, pause: 0.7, linger: 2.6, delay: 900 }, // the bookend: its key beside the save, the mission that must be won, the story it belongs to, the beat inside the ship's line, how long Pim's line stays, ms before it starts
-  look: { q: 1, dim: 1, prompt: 0 }, bedK: 1
+  panel: { q: 1, dim: 1, prompt: 0 }, bedK: 1
 };
 function openHookOn() {
   try { const m = typeof location !== 'undefined' && location && /[?&]openhook=([^&#]*)/.exec(String(location.search || '')); if (m) { const v = typeof addrSwitch === 'function' ? addrSwitch(m[1]) : null; if (v !== null) return v; } } catch (e) { /* no address: the table's */ }
@@ -45,15 +53,16 @@ function openHookScript(beat) {
   const H = OPENHOOK, K = H.keys;
   if (beat === 'airlock') return [['ship', K.ship1, { wait: H.wait }], ['hale', K.hale1, { gap: H.held }], ['ship', K.ship2]].concat(OPENTALK_SCRIPT.airlock); // ... and the old welcome last, its key and its recording untouched
   if (beat === 'comm') return OPENTALK_SCRIPT.comm.map(r => (r[1] === H.arjun.key ? [r[0], r[1], { gap: H.arjun.gap }] : r));
+  if (beat === 'order') return OPENTALK_SCRIPT.order.map(r => (r[1] === H.look.key ? [r[0], r[1], { gap: H.look.gap }] : r));
   return null;
 }
 const openHookCast = () => (openHookOn() ? [['hale', OPENHOOK.keys.hale1], ['pim', OPENHOOK.keys.back2]] : []); // the cast's new lines, for the voice pack's list (src/opentalk.js otVoiceLines): only with the switch on
-function openHookBeats(beats) { if (!openHookOn() || !Array.isArray(beats)) return beats; const i = beats.indexOf('airlock'); if (i < 0 || beats.indexOf('window') >= 0) return beats; const out = beats.slice(); out.splice(i + 1, 0, 'window'); return out; }
+function openHookBeats(beats) { if (!openHookOn() || !Array.isArray(beats)) return beats; const i = beats.indexOf('airlock'); if (i < 0 || beats.indexOf('window') >= 0) return beats; const out = beats.slice(); out.splice(i + 1, 0, 'window'); const j = out.indexOf('seen'); if (j >= 0 && out.indexOf('poster') < 0) out.splice(j, 0, 'poster'); return out; }
 function openHookMove(st) { // after the scene has set a beat's move going
   if (st && st.beat === 'window' && st.hookT0 == null && openHookOn()) st.hookT0 = st.t; // the escorts' clock starts as the camera sets off for the window
   if (st && st.mv && st.beat === 'room' && st.hookT0 != null && openHookOn()) st.mv.ms = Math.min(st.mv.ms, OPENHOOK.roomMs); // (only after the window's stop: the way is shorter)
 }
-if (typeof OPENSTAGE === 'object' && OPENSTAGE && OPENSTAGE.BEATS) OPENSTAGE.BEATS.window = OPENHOOK.beat; // (a beat of the stage like the others: nobody asks for it with the switch off)
+if (typeof OPENSTAGE === 'object' && OPENSTAGE && OPENSTAGE.BEATS) { OPENSTAGE.BEATS.window = OPENHOOK.beat; OPENSTAGE.BEATS.poster = OPENHOOK.posterBeat; } // (a beat of the stage like the others: nobody asks for it with the switch off)
 // ---- the airlock: what the panel and the bed do for the line on show ----
 function openHookState(now) {
   const H = OPENHOOK, K = H.keys, R = { on: false, q: 1, dim: 1, prompt: 0, bed: 1 };
@@ -65,12 +74,12 @@ function openHookState(now) {
 }
 const openHookHolding = st => !!(st && st.beat === 'window' && st.mv && st.mv.to && st.mv.to.hold === true); // the camera is in its hold at the window
 function openHookPanel(st, talking, now) { // every frame of the opening (src/openpanel.js openPanelSay)
-  const H = OPENHOOK, L = H.look, on = openHookOn(), R = openHookState(on && talking ? now : null);
+  const H = OPENHOOK, L = H.panel, on = openHookOn(), R = openHookState(on && talking ? now : null);
   L.q = R.q; L.dim = R.dim; L.prompt = R.prompt;
   if (st && R.on) st.shipOn = true;
   openHookBed(on && openHookHolding(st) ? H.bed : R.bed);
 }
-const openHookLook = () => OPENHOOK.look;
+const openHookLook = () => OPENHOOK.panel;
 function openHookBed(k) { // the ship's bed (src/audio.js: the pad 'ship') dips and comes back; nothing else of the sound is touched
   const H = OPENHOOK; if (H.bedK === k) return false; H.bedK = k;
   try { const a = typeof AUD === 'object' && AUD ? AUD.amb : null; if (a && a.kind === 'ship' && a.out && a.out.gain && typeof AC !== 'undefined' && AC) a.out.gain.setTargetAtTime((+a.want || 0) * k, AC.currentTime, k < 1 ? H.bedTau.down : H.bedTau.up); } catch (e) { /* sound is optional */ }
@@ -147,6 +156,49 @@ function openHookShip(ctx, bx, by, k, t, o) {
   const bl = (ph, hz) => (Math.sin(t * hz + ph + (o.seed || 0)) > 0.55 ? 1 : 0.12);
   A.glow(ctx, 4, 8, 16, 16, '#ff5a4a', 0.9 * bl(0, 3.1)); A.glow(ctx, 353, -142, 14, 14, '#eaffff', 0.95 * bl(1.7, 5.3)); A.glow(ctx, 398, -112, 12, 12, '#59ff9a', 0.8 * bl(0.6, 3.1));
   if (o.brake) { const f = 0.55 + 0.45 * Math.sin(t * 31 + (o.seed || 0)); [[20, 26], [300, 68]].forEach(([X, Y]) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * f; ctx.fillStyle = '#dff7ff'; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X - 34 - 10 * f, Y + 5); ctx.lineTo(X - 30, Y + 13); ctx.closePath(); ctx.fill(); ctx.restore(); A.glow(ctx, X - 6, Y + 5, 18, 12, '#bfefff', 0.5 * f); }); } // her thrusters brake her as she comes alongside
+  ctx.restore();
+}
+// ---- Pim's poster ----
+function openHookPosterRect() { const k = OPENART.INT.lockers, P = OPENHOOK.poster; return { x: k.x + k.w / k.n * P.door, y: k.y + P.dy, w: P.w, h: P.h }; } // on the far wall (wall x)
+function openHookWall(ctx, s, x, t) { // (ctx is under the stage's zoom, in the wall's units; x: the camera's): after the wall and its light, before the people
+  if (!s || s.phase !== 'in' || !openHookOn()) return false;
+  const R = openHookPosterRect(), px = R.x - OPENART.FW * x; if (px > 1280 + 700 || px + R.w < -700) return false;
+  ctx.save(); ctx.translate(px, R.y); openHookPosterPaint(ctx, R.w, R.h); ctx.restore();
+  return true;
+}
+// the poster, in a box w by h at (0, 0): old paper gone warm and pale, folded in four once, taped at the top, one corner curling. A pilot with his visor down (no face), a fighter climbing out of a sunburst, the name, the line
+function openHookPosterPaint(ctx, w, h) {
+  const A = OPENART, word = k => String(typeof uiText === 'function' ? uiText(k) : k), top = word(OPENHOOK.keys.posterTop), foot = word(OPENHOOK.keys.posterFoot), red = '#c2553a', navy = '#27406a', cream = '#ecdcae';
+  const sheet = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h - 11); ctx.lineTo(w - 11, h); ctx.lineTo(0, h); ctx.closePath(); }; // (the corner at the lower right has curled up)
+  ctx.save(); ctx.fillStyle = 'rgba(0,6,10,0.45)'; ctx.fillRect(1.5, 2, w, h);
+  sheet(); const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#e4d2a2'); g.addColorStop(1, '#d2bd8a'); ctx.fillStyle = g; ctx.fill(); ctx.save(); ctx.clip();
+  ctx.save(); ctx.translate(0, 3); // (the picture, under the name's band)
+  // the sunburst
+  const sx = 31, sy = 47; for (let i = 0; i < 14; i++) { const a0 = Math.PI + i * Math.PI / 14, a1 = a0 + Math.PI / 28; ctx.fillStyle = red; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(a0) * 140, sy + Math.sin(a0) * 140); ctx.lineTo(sx + Math.cos(a1) * 140, sy + Math.sin(a1) * 140); ctx.closePath(); ctx.fill(); } ctx.globalAlpha = 1;
+  // the fighter, climbing to the right, and its trail
+  ctx.strokeStyle = cream; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(44, 50); ctx.lineTo(66, 37); ctx.stroke(); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(48, 54); ctx.lineTo(64, 44.5); ctx.stroke();
+  ctx.fillStyle = navy; ctx.beginPath(); ctx.moveTo(89, 22.5); ctx.lineTo(72, 28); ctx.lineTo(63, 25); ctx.lineTo(66, 33); ctx.lineTo(60, 39.5); ctx.lineTo(70, 39); ctx.lineTo(78, 46); ctx.lineTo(78.5, 34.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d9a93a'; ctx.beginPath(); ctx.moveTo(84, 25.2); ctx.lineTo(77.5, 27.4); ctx.lineTo(79, 30); ctx.closePath(); ctx.fill();
+  // the pilot: shoulders, a collar, the helmet with its stripe, the visor down, the mask
+  ctx.fillStyle = navy; ctx.beginPath(); ctx.moveTo(6, h); ctx.lineTo(9, 52); ctx.quadraticCurveTo(14, 45, 24, 44); ctx.lineTo(38, 44); ctx.quadraticCurveTo(49, 45, 53, 53); ctx.lineTo(56, h); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d9a93a'; ctx.fillRect(13, 51, 9, 2.2); ctx.fillRect(41, 51, 9, 2.2); ctx.fillStyle = '#1a2c4a'; ctx.fillRect(24, 42, 14, 6);
+  ctx.fillStyle = '#efe6cb'; ctx.beginPath(); ctx.arc(31, 31, 13, 0, 7); ctx.fill(); ctx.fillStyle = red; ctx.fillRect(29, 18, 4, 9);
+  ctx.fillStyle = '#2a1c0c'; ctx.beginPath(); ctx.moveTo(19.5, 29); ctx.quadraticCurveTo(31, 24, 42.5, 29); ctx.lineTo(41.5, 36); ctx.quadraticCurveTo(31, 40, 20.5, 36); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d9a93a'; ctx.beginPath(); ctx.moveTo(21.5, 29.6); ctx.quadraticCurveTo(31, 26, 40.5, 29.6); ctx.lineTo(40, 31.6); ctx.quadraticCurveTo(31, 28.4, 22, 31.6); ctx.closePath(); ctx.fill(); // the light on the visor: nobody's eyes
+  ctx.fillStyle = '#39404a'; ctx.beginPath(); ctx.moveTo(25, 37.5); ctx.lineTo(37, 37.5); ctx.lineTo(35, 44.5); ctx.lineTo(27, 44.5); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#1c2026'; ctx.fillRect(29.5, 40, 3, 6);
+  ctx.restore();
+  // the name and the line
+  ctx.fillStyle = red; ctx.fillRect(0, 2, w, 17.5); ctx.fillStyle = navy; ctx.fillRect(0, h - 11.5, w, 9);
+  A.text(ctx, top, w / 2, 11.4, '900 16px Impact,Haettenschweiler,"Arial Narrow Bold",system-ui,sans-serif', cream, 3.2);
+  A.text(ctx, foot, w / 2 - 3, h - 6.8, '800 5.6px system-ui,-apple-system,"Segoe UI",sans-serif', cream, 0.9);
+  // years on a wall: the sun has taken the colour out of it (most on the right), and it was folded in four once
+  const f = ctx.createLinearGradient(0, 0, w, 0); f.addColorStop(0, 'rgba(226,222,196,0.14)'); f.addColorStop(1, 'rgba(232,228,204,0.36)'); ctx.fillStyle = f; ctx.fillRect(0, 0, w, h);
+  [[w / 2, 0, w / 2, h], [0, h / 2 + 1, w, h / 2 + 1]].forEach(([a, b, c, d]) => { ctx.strokeStyle = 'rgba(255,250,228,0.4)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); ctx.strokeStyle = 'rgba(60,40,20,0.22)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(a + 0.8, b + 0.8); ctx.lineTo(c + 0.8, d + 0.8); ctx.stroke(); });
+  ctx.fillStyle = 'rgba(8,46,56,0.13)'; ctx.fillRect(0, 0, w, h); // the room's own light on it
+  ctx.restore();
+  ctx.fillStyle = 'rgba(0,6,10,0.4)'; ctx.beginPath(); ctx.moveTo(w - 11, h); ctx.lineTo(w, h - 11); ctx.lineTo(w - 12.5, h - 12.5); ctx.closePath(); ctx.fill(); // the curled corner: its shadow, then its pale back
+  ctx.fillStyle = '#f3ead0'; ctx.beginPath(); ctx.moveTo(w - 11, h); ctx.lineTo(w, h - 11); ctx.lineTo(w - 9.5, h - 9.5); ctx.closePath(); ctx.fill();
+  [[5, -9], [w - 5, 8]].forEach(([tx, deg]) => { ctx.save(); ctx.translate(tx, 1); ctx.rotate(deg * Math.PI / 180); ctx.fillStyle = 'rgba(240,234,204,0.72)'; ctx.fillRect(-7, -3, 14, 6); ctx.restore(); }); // two pieces of tape
   ctx.restore();
 }
 // ---- the bookend: the first time he comes aboard after the President has named him ----

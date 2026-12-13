@@ -118,6 +118,7 @@ OPENSTAGE.drawRoom = (ctx, o) => {
   ctx.lineWidth = 1.6; const x0 = Math.floor((A.FW * x - 1300) / 150) * 150; for (let X = x0; X < x0 + 4000; X += 150) { const b = X - A.FW * x, f = 640 + (b - 640) * 2.5; ctx.strokeStyle = 'rgba(0,4,8,0.6)'; ctx.beginPath(); ctx.moveTo(b, A.WALLB); ctx.lineTo(f, 720); ctx.stroke(); ctx.strokeStyle = 'rgba(120,230,225,0.05)'; ctx.beginPath(); ctx.moveTo(b + 2, A.WALLB); ctx.lineTo(f + 5, 720); ctx.stroke(); }
   ctx.strokeStyle = 'rgba(0,4,8,0.6)'; [572, 598, 640, 700].forEach(y => { ctx.beginPath(); ctx.moveTo(VL, y); ctx.lineTo(VL + VW, y); ctx.stroke(); });
   ctx.drawImage(L.pools, wx, 0, wallW, 720);
+  if (typeof openHookWall === 'function') openHookWall(ctx, s, x, t); // THE HOOK (src/openhook.js): Pim's poster on the lockers
   if (s.comm > 0.01) { const m = I.comm, mx = m.x - A.FW * x, fl = s.comm < 0.9 ? (0.6 + 0.4 * Math.sin(t * 60)) : (0.96 + 0.04 * Math.sin(t * 23)); ctx.save(); ctx.globalAlpha = s.comm * fl; ctx.drawImage(L.comm, mx, m.y, m.w, m.h); ctx.restore(); A.glow(ctx, mx + m.w / 2, m.y + m.h / 2, 240, 170, '#2ad6c8', 0.3 * s.comm); A.glow(ctx, mx + m.w / 2, A.WALLB + 40, 200, 34, '#2ad6c8', 0.25 * s.comm); }
   if (s.close) openPanelDraw(ctx, x, s.ship, t); // the comm panel by the airlock: dark until the ship speaks (src/openpanel.js)
   ctx.drawImage(L.haze, wx, 0, wallW, 720);
