@@ -42,7 +42,7 @@ const TALKBUBBLE_CFG = {
   foot: 96,                                                   // a box with nowhere to point: its middle this far above the frame's foot (the band's own place)
   hint: { x: 1090, y: 708, w: 420, h: 20 },                   // the key line: its right end and its foot, and the room kept clear for it
   face: { w: 52, h: 64, gap: 12 },                            // a comm box's portrait
-  dim: 0.76,                                                  // a listener's brightness while someone in the room speaks (1: as lit as the speaker)
+  dim: 0.82,                                                  // a listener's brightness while someone in the room speaks (1: as lit as the speaker)
   depth: 500, fill: 0x050f18, alpha: 0.95,
   memo: { s: null, v: null }
 };
