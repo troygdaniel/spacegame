@@ -23,10 +23,10 @@ CREWLOOK.STYLES = [
 // ---------- the cast ----------
 // skin: base tone; hair { style, color }; beard: 'none' | 'stubble' | 'full' | 'goatee'; jaw: face width at the jaw (1 = oval); build: shoulder width; size: height in the room; uni: the uniform's main, dark, light, trim; lines: age lines 0 to 3; eye: iris
 CREWLOOK.CAST = [
-  { id: 'hale', name: 'Hale', full: 'Halon Stenton', role: 'The old war pilot who hides his rank', age: 55, skin: '#7a4e30', hair: { style: 'crop', color: '#cfd3d6' }, beard: 'stubble', beardColor: '#b9bec2', glasses: false, jaw: 1.1, build: 1.08, size: 1.04, lines: 3, eye: '#3a2a1c', brow: 1.15, uni: { main: '#2f5d8f', dark: '#1f3f64', light: '#4f86bf', trim: '#ffb454', collar: 'high', cut: 'jacket' } },
+  { id: 'hale', name: 'Hale', full: 'Halon Stenton', role: 'The old war pilot who hides his rank', age: 55, skin: '#7a4e30', hair: { style: 'greycrop', color: '#cfd3d6' }, beard: 'stubble', beardColor: '#b9bec2', glasses: false, jaw: 1.1, build: 1.08, size: 1.04, lines: 3, eye: '#3a2a1c', brow: 1.15, uni: { main: '#2f5d8f', dark: '#1f3f64', light: '#4f86bf', trim: '#ffb454', collar: 'high', cut: 'jacket' } },
   { id: 'noor', name: 'Noor', full: 'Noor', role: 'Moon-born, the best stick aboard', age: 24, skin: '#b87a4c', hair: { style: 'braid', color: '#1c1310' }, beard: 'none', glasses: false, jaw: 0.92, build: 0.9, size: 0.98, lines: 0, eye: '#3b2616', brow: 0.9, uni: { main: '#1f7a72', dark: '#165850', light: '#38a79c', trim: '#ff6b8a', collar: 'zip', cut: 'jacket' } },
   { id: 'pim', name: 'Pim', full: 'Pim', role: 'The youngest, knows the Ceres miners', age: 23, skin: '#ecc9a2', hair: { style: 'messy', color: '#1b1714' }, beard: 'none', glasses: false, jaw: 0.9, build: 0.82, size: 0.86, lines: 0, eye: '#2b1d12', brow: 0.85, headset: true, uni: { main: '#c8742a', dark: '#93501a', light: '#e79a4d', trim: '#ffe08a', collar: 'open', cut: 'jacket' } },
-  { id: 'arjun', name: 'Arjun', full: 'Arjun', role: 'Hale\'s old friend; he runs the crew', age: 60, skin: '#a8693f', hair: { style: 'side', color: '#9ea4a8' }, beard: 'full', beardColor: '#8d9296', glasses: true, jaw: 1.0, build: 1.0, size: 1.0, lines: 3, eye: '#2f2015', brow: 1.05, uni: { main: '#566b4e', dark: '#3b4a36', light: '#7c9473', trim: '#9fb3c8', collar: 'high', cut: 'jacket' } },
+  { id: 'arjun', name: 'Arjun', full: 'Arjun', role: 'Hale\'s old friend; he runs the crew', age: 60, skin: '#a8693f', hair: { style: 'greypart', color: '#9ea4a8' }, beard: 'full', beardColor: '#8d9296', glasses: true, jaw: 1.0, build: 1.0, size: 1.0, lines: 3, eye: '#2f2015', brow: 1.05, uni: { main: '#566b4e', dark: '#3b4a36', light: '#7c9473', trim: '#9fb3c8', collar: 'high', cut: 'jacket' } },
   { id: 'vance', name: 'Vance', full: 'Vance', role: 'The President\'s bodyguard lead', age: 45, skin: '#d9a883', hair: { style: 'buzz', color: '#3b2f27' }, beard: 'stubble', beardColor: '#5a4a3e', glasses: false, jaw: 1.14, build: 1.18, size: 1.1, lines: 1, eye: '#4a5b6e', brow: 1.2, earpiece: true, uni: { main: '#262c3a', dark: '#161a24', light: '#3d4659', trim: '#c9d3e0', collar: 'suit', cut: 'suit' } },
   { id: 'sato', name: 'Sato', full: 'Sato', role: 'Escort pilot', age: 33, skin: '#eed0aa', hair: { style: 'bob', color: '#15110f' }, beard: 'none', glasses: false, jaw: 0.9, build: 0.9, size: 0.94, lines: 0, eye: '#2a1c12', brow: 0.9, uni: { main: '#b4413a', dark: '#822b27', light: '#d9665c', trim: '#f4efe6', collar: 'zip', cut: 'jacket' } },
   { id: 'blake', name: 'Blake', full: 'Blake', role: 'A bodyguard', age: 29, skin: '#c58e62', hair: { style: 'wave', color: '#231a14' }, beard: 'stubble', beardColor: '#3a2d24', glasses: false, jaw: 1.04, build: 1.1, size: 1.04, lines: 0, eye: '#33231a', brow: 1.05, earpiece: true, uni: { main: '#2b3342', dark: '#1a202c', light: '#454f66', trim: '#c9d3e0', collar: 'suit', cut: 'suit' } },
@@ -227,14 +227,47 @@ CREWLOOK.capPath = (rx, top, hair, drop, side) => c => {
   c.quadraticCurveTo(110, hair - 14, 110 - rx * 0.6, hair - 2);
   c.quadraticCurveTo(110 - sx + 3, hair + 6, 110 - sx, drop);
 };
+// GREY HAIR THAT READS AS HAIR (Troy, 13 Dec: "is that their hair? it looks like a cap"): 'greycrop' (Hale) and 'greypart' (Arjun). The old cap ('crop', 'side') is one dome with the ink line right
+// across the forehead and its sides over the ears: a helmet. These sit ON the skull (the head's own curve, a little out), end above the ears in sideburns, show skin at the temples, and the hairline is a
+// thin darker grey line, not ink; a few short strands. skull: the left side of the head from y = yLow up to the crown, pushed out by oSide at the bottom to oTop at the crown.
+CREWLOOK.skull = (rx, jaw, yLow, oSide, oTop) => {
+  const P = [[110 - rx * 0.84 * jaw, 128], [110 - rx * 1.04, 98], [110 - rx, 58], [110, 58]], pts = [];
+  for (let i = 0; i <= 40; i++) {
+    const t = i / 40, m = 1 - t, y = m * m * m * P[0][1] + 3 * m * m * t * P[1][1] + 3 * m * t * t * P[2][1] + t * t * t * P[3][1]; if (y > yLow) continue;
+    const x = m * m * m * P[0][0] + 3 * m * m * t * P[1][0] + 3 * m * t * t * P[2][0] + t * t * t * P[3][0];
+    const dx = 3 * m * m * (P[1][0] - P[0][0]) + 6 * m * t * (P[2][0] - P[1][0]) + 3 * t * t * (P[3][0] - P[2][0]), dy = 3 * m * m * (P[1][1] - P[0][1]) + 6 * m * t * (P[2][1] - P[1][1]) + 3 * t * t * (P[3][1] - P[2][1]), d = Math.hypot(dx, dy) || 1;
+    const k = Math.min(1, Math.max(0, (yLow - y) / (yLow - 58))), o = oSide + (oTop - oSide) * k * k * (3 - 2 * k);
+    pts.push([x + dy / d * o, y - dx / d * o]);
+  }
+  return pts;
+};
+// G: { yLow, oSide, oTop, line: the hairline from the right sideburn to the left one as canvas calls on c (it starts at the right skull's foot), strands: [[x1, y1, cx, cy, x2, y2, shade, width]] }
+CREWLOOK.greyHair = (ctx, st, p, rx, jaw, G) => {
+  const col = p.hair.color, L = CREWLOOK.skull(rx, jaw, G.yLow, G.oSide, G.oTop), R = L.map(q => [220 - q[0], q[1]]).reverse();
+  const outer = c => { c.moveTo(L[0][0], L[0][1]); L.forEach(q => c.lineTo(q[0], q[1])); R.forEach(q => c.lineTo(q[0], q[1])); };
+  CREWLOOK.fill(ctx, st, c => { outer(c); G.line(c); c.closePath(); }, col, 110, 80, 52, { noLine: true });
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(R[R.length - 1][0], R[R.length - 1][1]); G.line(ctx); ctx.strokeStyle = CREWLOOK.shade(col, -0.42); ctx.lineWidth = Math.max(1.2, st.line * 0.42); ctx.stroke(); // (the hairline: thin and grey)
+  (G.strands || []).forEach(s => { ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.quadraticCurveTo(s[2], s[3], s[4], s[5]); ctx.strokeStyle = CREWLOOK.shade(col, s[6]); ctx.lineWidth = s[7]; ctx.stroke(); });
+  if (st.line > 0) { ctx.beginPath(); outer(ctx); ctx.strokeStyle = st.ink; ctx.lineWidth = st.line; ctx.stroke(); }                                        // (the head's own outline, over the crown)
+};
+CREWLOOK.GREY = {
+  greycrop: { yLow: 103, oSide: 0.5, oTop: 2.5, // Hale: cropped close, thin at the temples
+    line: c => { c.lineTo(145, 104); c.lineTo(143, 90); c.quadraticCurveTo(143, 74, 132, 67); c.quadraticCurveTo(122, 73, 110, 72); c.quadraticCurveTo(98, 73, 88, 67); c.quadraticCurveTo(77, 74, 77, 90); c.lineTo(75, 104); },
+    strands: [[103, 70, 101, 66, 100, 61, -0.24, 1.6], [112, 70, 113, 65, 113, 60, -0.24, 1.6], [121, 69, 123, 65, 125, 62, -0.24, 1.6], [74, 98, 73, 92, 74, 86, -0.24, 1.6], [146, 98, 147, 92, 146, 86, -0.24, 1.6]] },
+  greypart: { yLow: 112, oSide: 0.5, oTop: 7, // Arjun: neat, parted on his right (our left) and swept across; the sideburns run down into the beard
+    line: c => { c.lineTo(144, 113); c.lineTo(144, 94); c.quadraticCurveTo(144, 83, 135, 79); c.quadraticCurveTo(118, 69, 96, 72); c.quadraticCurveTo(83, 74, 77, 84); c.lineTo(76, 94); c.lineTo(76, 113); },
+    strands: [[96, 72, 92, 62, 94, 52, -0.42, 2.2], [100, 65, 118, 58, 136, 69, -0.2, 1.6], [102, 58, 117, 51, 132, 58, -0.2, 1.6], [91, 69, 84, 71, 79, 79, -0.2, 1.6]] }
+};
 CREWLOOK.hairBack = (ctx, st, p, rx) => {
   const h = p.hair, col = h.color;
   if (h.style === 'bun') CREWLOOK.fill(ctx, st, CREWLOOK.ell(110, 40, 22, 20), col, 110, 40, 22);
   if (h.style === 'bob') CREWLOOK.fill(ctx, st, c => { c.moveTo(110 - rx - 8, 110); c.bezierCurveTo(110 - rx - 14, 60, 110 + rx + 14, 60, 110 + rx + 8, 110); c.lineTo(110 + rx + 6, 158); c.quadraticCurveTo(110, 168, 110 - rx - 6, 158); c.closePath(); }, col, 110, 110, 56);
 };
-CREWLOOK.hairFront = (ctx, st, p, rx) => {
+CREWLOOK.hairFront = (ctx, st, p, rx, jaw) => {
   const h = p.hair, col = h.color, k = st.kind;
   const cap = (top, hair, drop, side) => CREWLOOK.capPath(rx, top, hair, drop, side);
+  if (CREWLOOK.GREY[h.style]) return CREWLOOK.greyHair(ctx, st, p, rx, jaw || 1, CREWLOOK.GREY[h.style]);
   switch (h.style) {
     case 'crop': CREWLOOK.fill(ctx, st, cap(60, 84, 112, 3), col, 110, 80, 52); break;
     case 'buzz': CREWLOOK.fill(ctx, st, cap(63, 88, 108, 2), CREWLOOK.mix(col, p.skin, 0.28), 110, 82, 52, { flat: true }); break;
@@ -324,7 +357,7 @@ CREWLOOK.portrait = (ctx, st, p, x, y, S) => {
   }
   // age: lines by the eyes and mouth, and the grey at the temples is the hair's own colour
   if (p.lines > 0 && !st.toon) { ctx.strokeStyle = CREWLOOK.shade(skin, -0.34); ctx.globalAlpha = st.kind === 'cel' ? 0.9 : 0.55; ctx.lineWidth = st.kind === 'cel' ? 1.8 : 1.3; ctx.lineCap = 'round'; for (let i = 0; i < p.lines; i++) { [-1, 1].forEach(sd => { ctx.beginPath(); ctx.moveTo(110 + sd * (30 + i), 108 + i * 3); ctx.lineTo(110 + sd * (34 + i), 111 + i * 3); ctx.stroke(); }); } [-1, 1].forEach(sd => { ctx.beginPath(); ctx.moveTo(110 + sd * 15, 128); ctx.quadraticCurveTo(110 + sd * 20, 136, 110 + sd * 17, 144); ctx.stroke(); }); if (p.lines > 1) { ctx.beginPath(); ctx.moveTo(98, 84); ctx.quadraticCurveTo(110, 81, 122, 84); ctx.stroke(); } ctx.globalAlpha = 1; }
-  CREWLOOK.hairFront(ctx, st, p, rx);
+  CREWLOOK.hairFront(ctx, st, p, rx, jaw);
   // glasses, a headset, an earpiece
   if (p.glasses) { ctx.save(); if (EXP.glassS) { ctx.translate(110, 106); ctx.scale(EXP.glassS, EXP.glassS); ctx.translate(-110, -106); } ctx.strokeStyle = p.id === 'arjun' ? '#1b2330' : '#8a6a3a'; ctx.lineWidth = st.kind === 'cel' ? 3 : 2.4; ctx.lineJoin = 'round'; [-1, 1].forEach(sd => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(110 + sd * 17.5 - 13.5, 106 - 10, 27, 20, 6); else ctx.rect(110 + sd * 17.5 - 13.5, 96, 27, 20); ctx.stroke(); if (st.kind === 'paint') { ctx.fillStyle = 'rgba(200,230,255,0.12)'; ctx.fill(); } }); CREWLOOK.line(ctx, st, [104, 104, 116, 104], ctx.strokeStyle, 2.2); CREWLOOK.line(ctx, st, [110 - 31, 104, 110 - rx - 2, 102], ctx.strokeStyle, 2.2); CREWLOOK.line(ctx, st, [110 + 31, 104, 110 + rx + 2, 102], ctx.strokeStyle, 2.2); ctx.restore(); }
   if (p.headset) { ctx.strokeStyle = '#1d2a3c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(110, 100, rx + 6, Math.PI * 1.04, Math.PI * 1.96); ctx.stroke(); [-1, 1].forEach(sd => CREWLOOK.fill(ctx, st, CREWLOOK.ell(110 + sd * (rx + 7), 108, 8, 13), sd < 0 ? '#2a3b52' : '#4fd3ff', 110 + sd * (rx + 7), 108, 12, { lw: 1.8 })); ctx.strokeStyle = '#1d2a3c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(110 + rx + 8, 118); ctx.quadraticCurveTo(110 + rx + 4, 146, 110 + 22, 148); ctx.stroke(); CREWLOOK.fill(ctx, st, CREWLOOK.ell(110 + 20, 148, 4, 3), '#4fd3ff', 130, 148, 4, { lw: 1.2 }); }
@@ -375,8 +408,8 @@ CREWLOOK.figure = (ctx, st, p, x, y, S, face, ppu) => {
   CREWLOOK.fill(ctx, st, CREWLOOK.ell(0.004, 0, 0.037, 0.034), skin, 0.004, 0, 0.037, { u, lw: lw * 0.9 });
   const hr = 0.037, hs = p.hair.style;
   const hair = (path, cx, cy, r) => CREWLOOK.fill(ctx, st, path, hs === 'buzz' ? CREWLOOK.mix(hc, skin, 0.3) : hc, cx, cy, r, { u, lw: lw * 0.9, flat: hs === 'buzz' });
-  if (hs === 'crop' || hs === 'buzz' || hs === 'side' || hs === 'wave') hair(c => { c.ellipse(-0.012, 0, 0.034, 0.034, 0, Math.PI * 0.5, Math.PI * 1.5); c.quadraticCurveTo(0.006, -0.012, 0.0, 0); c.closePath(); }, -0.012, 0, 0.036);
-  if (hs === 'crop' || hs === 'side' || hs === 'wave') { ctx.strokeStyle = CREWLOOK.shade(hc, 0.2); ctx.lineWidth = 0.0022; ctx.beginPath(); ctx.moveTo(0.004, -0.012); ctx.quadraticCurveTo(-0.014, -0.016, -0.034, -0.004); ctx.stroke(); }
+  if (hs === 'crop' || hs === 'buzz' || hs === 'side' || hs === 'wave' || hs === 'greycrop' || hs === 'greypart') hair(c => { c.ellipse(-0.012, 0, 0.034, 0.034, 0, Math.PI * 0.5, Math.PI * 1.5); c.quadraticCurveTo(0.006, -0.012, 0.0, 0); c.closePath(); }, -0.012, 0, 0.036);
+  if (hs === 'crop' || hs === 'side' || hs === 'wave' || hs === 'greycrop' || hs === 'greypart') { ctx.strokeStyle = CREWLOOK.shade(hc, 0.2); ctx.lineWidth = 0.0022; ctx.beginPath(); ctx.moveTo(0.004, -0.012); ctx.quadraticCurveTo(-0.014, -0.016, -0.034, -0.004); ctx.stroke(); }
   if (hs === 'bob') hair(c => { c.ellipse(-0.01, 0, 0.044, 0.043, 0, Math.PI * 0.42, Math.PI * 1.58); c.quadraticCurveTo(0.012, 0.012, 0.014, 0.0); c.quadraticCurveTo(0.012, -0.012, 0.0, -0.032); c.closePath(); }, -0.012, 0, 0.044);
   if (hs === 'bun') { hair(c => { c.ellipse(-0.012, 0, 0.034, 0.034, 0, Math.PI * 0.5, Math.PI * 1.5); c.quadraticCurveTo(0.006, -0.012, 0.0, 0); c.closePath(); }, -0.012, 0, 0.036); CREWLOOK.fill(ctx, st, CREWLOOK.ell(-0.052, 0, 0.02, 0.02), hc, -0.052, 0, 0.02, { u, lw: lw * 0.9 }); }
   if (hs === 'braid') { hair(c => { c.ellipse(-0.012, 0, 0.034, 0.034, 0, Math.PI * 0.5, Math.PI * 1.5); c.quadraticCurveTo(0.006, -0.012, 0.0, 0); c.closePath(); }, -0.012, 0, 0.036); for (let i = 0; i < 5; i++) CREWLOOK.fill(ctx, st, CREWLOOK.ell(-0.048 - i * 0.011, 0.012 + i * 0.002, 0.0075, 0.0095, 0.2), hc, -0.048 - i * 0.011, 0.012, 0.009, { u, lw: lw * 0.7 }); }
