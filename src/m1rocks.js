@@ -15,6 +15,8 @@
 //   m1rocksField(C)                the rocks of this battle, made on the first ask and kept beside the battle (not in it): { ox, oy, ux, uy, flown, rocks: [{ x, y, r, v, rot, spin, hide, a, l, born? }] }, or null
 //   m1rocksNear(F, x, y)           PURE: the nearest hiding rock to a point: { q, d }
 //   m1rocksOut(C)                  the ships of the ambush that are hidden or coming out now: [{ id, x, y, rot, a, k, r }] (the place, heading and strength their pictures are drawn with)
+//   m1rocksHid(C, u)               PURE: is this ship still unseen in its rock or sliding out of it (its picture is not at its own place yet)? The marks drawn AT a ship's true place ask and draw none: the far view's chevron (src/campshipmark.js),
+//                                  the reticle box (src/campreticle.js), the target's bracket and the key chip over it (src/camptargetdraw.js, src/campkeyhintdraw.js). Drawing only: the ship is in every list and can be picked and shot as before
 //   m1rocksFlares(C, list)         for src/m1look.js: its list of lit drives with each one moved to where its ship is drawn, and the second three's drives added; the list itself when there is nothing to change
 //   m1rocksMapMarks(C)             PURE: the rocks the Tab map shows ([] outside the first part)        m1rocksMapPaint(s, g, X, Y, F, k)   from campMapPaint, under the ships' marks; the number drawn
 //   m1rocksFrame(scene, dt)        once a frame (src/campaignscene.js update), after the ships' pictures are in place
@@ -90,6 +92,7 @@ function m1rocksOut(C) {
     out.push({ id: u.id, x: u.x + dx, y: u.y + dy, rot, a, k, r: u.r || 14 }); }
   return out.length ? out : M1ROCKS_NONE;
 }
+function m1rocksHid(C, u) { if (!u || u.team !== 'alien' || !C || !C.m1 || u.wave !== C.m1.amb) return false; const o = m1rocksOut(C); for (let i = 0; i < o.length; i++) if (o[i].id === u.id) return true; return false; }
 function m1rocksFlares(C, list) {
   const F = m1rocksField(C); if (!F || !m1rocksPart(C) || typeof M1LOOK !== 'object') return list;
   const K = M1LOOK.flare, M = C.m1, L = M.long, age = L && L.amb != null ? (C.t - L.amb) / 1000 : -1, o = m1rocksOut(C), more = age >= 0 && age <= K.hot + K.step * 12;

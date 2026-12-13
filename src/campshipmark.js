@@ -22,6 +22,7 @@ function campShipMarksSync(s) {
     if (!(u.hp > 0) || u.docked || u.kind === 'torpedo' || u.kind === 'tower') return;
     const len = campShipMarkHull(u); if (!(len > 0)) return;
     const a = campShipMarkAlpha(len * z) * K.alpha; if (a <= 0.01) return;
+    if (typeof m1rocksHid === 'function' && m1rocksHid(C, u)) return; // (src/m1rocks.js: a ship of 1.1's ambush that is still in its rock has no mark at its true place yet)
     const p = campShipMarkPoints(u.x, u.y, u.rot, z), c = u.team === 'earth' ? own : col(side(u));
     g.lineStyle(K.width / z, c, a); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); g.lineTo(p[4], p[5]); g.closePath(); g.strokePath();
   });
