@@ -20,20 +20,22 @@ function airlockCloseOn() {
   return typeof campFlag === 'function' && !!campFlag(OPENPANEL.addr);
 }
 // the camera of the first shot (the stage's own numbers: x is the screen's left edge in the strip)
-function openPanelCam() { const P = OPENPANEL.cam; return { x: OPENART.INT.camA + P.dx, z: P.z, cx: P.cx, cy: P.cy, oy: P.oy }; }
-const openPanelHaleX = () => openPanelCam().x + OPENPANEL.hale.sx; // Hale's feet at the airlock, in the strip (the people's x)
+function openPanelCam() { const c13 = typeof open13Cam === 'function' ? open13Cam() : null; if (c13) return c13; const P = OPENPANEL.cam; return { x: OPENART.INT.camA + P.dx, z: P.z, cx: P.cx, cy: P.cy, oy: P.oy }; }
+const openPanelHaleX = () => { const x13 = typeof open13HaleX === 'function' ? open13HaleX() : null; return x13 != null ? x13 : openPanelCam().x + OPENPANEL.hale.sx; }; // (the opening of 13 Dec, src/open13.js: he stands where the ready room's Hale stands)
+const openPanelBox = () => (typeof open13Box === 'function' && open13Box()) || OPENPANEL.box; // the panel's place on the far wall // Hale's feet at the airlock, in the strip (the people's x)
 // a point of the frame before the nearing -> where it is on the screen (the stage's own arithmetic)
 const openPanelZf = (c, p) => ({ x: c.cx + c.z * (p.x - c.cx), y: c.cy + c.z * (p.y - c.cy) - (c.oy || 0) });
 // is a person (feet at world x, half this wide) inside what a window shows? vx: how much of the picture beside the 1280 frame the window shows on each side (0 at 16:9; 88 at 1280 by 633; 8 at 1440 by 800)
 function openPanelSees(c, wx, half, vx) { const a = openPanelZf(c, { x: wx - half - c.x, y: 0 }).x, b = openPanelZf(c, { x: wx + half - c.x, y: 0 }).x; return b > -(vx || 0) && a < 1280 + (vx || 0); }
 const openPanelVx = (w, h) => Math.max(0, (720 * w / h - 1280) / 2);
 // who the stage draws for this state: 'air' (Hale alone, at the airlock), 'crew' (the ready room's three, as ever)
-function openPanelWho(st, x) { return st && st.close && (st.beat === 'airlock' || st.beat === 'window' || st.beat === 'room') && (x == null ? st.cam.x : x) < OPENPANEL.swap ? 'air' : 'crew'; }
+function openPanelWho(st, x) { if (typeof open13On === 'function' && open13On()) return st && st.close && st.beat === 'airlock' ? 'air' : 'crew'; // (the opening of 13 Dec: Hale alone for the first beat, the room's three from the pull-back on; he is the same picture at the same place in both)
+  return st && st.close && (st.beat === 'airlock' || st.beat === 'window' || st.beat === 'room') && (x == null ? st.cam.x : x) < OPENPANEL.swap ? 'air' : 'crew'; }
 // the panel's rectangle on the screen now, and the point the talk box's tail goes to (the middle of its foot)
-function openPanelRect(c) { const B = OPENPANEL.box, a = openPanelZf(c, { x: B.x - OPENART.FW * c.x, y: B.y }), b = openPanelZf(c, { x: B.x + B.w - OPENART.FW * c.x, y: B.y + B.h }); return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }; }
+function openPanelRect(c) { const B = openPanelBox(), a = openPanelZf(c, { x: B.x - OPENART.FW * c.x, y: B.y }), b = openPanelZf(c, { x: B.x + B.w - OPENART.FW * c.x, y: B.y + B.h }); return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }; }
 function openPanelAt(c) { const r = openPanelRect(c); return { x: r.x + r.w / 2, y: r.y + r.h }; }
 // the scene says each frame whether the ship's line is up (now: OPENTALK.now(), or null without the talk; talking: the airlock beat's talk has begun)
-function openPanelSay(st, talking, now, hasTalk) { if (!st) return false; st.shipOn = !!(st.close && talking && (hasTalk ? now && now.key === OPENPANEL.line : true)); if (typeof openHookPanel === 'function') openHookPanel(st, talking, now); return st.shipOn; } // (the hook's exchange keeps the panel awake through its lines: src/openhook.js)
+function openPanelSay(st, talking, now, hasTalk) { if (!st) return false; st.shipOn = !!(st.close && talking && (hasTalk ? now && now.key === OPENPANEL.line : true)); if (typeof openHookPanel === 'function') openHookPanel(st, talking, now); if (typeof open13Panel === 'function') open13Panel(st, talking, now); return st.shipOn; } // (the hook's exchange keeps the panel awake through its lines: src/openhook.js)
 function openPanelTick(st, dt) { if (!st || !st.close) return; st.ship = (st.ship || 0) + ((st.shipOn ? 1 : 0) - (st.ship || 0)) * Math.min(1, dt / OPENPANEL.wake); if (!st.shipOn && st.ship < 0.004) st.ship = 0; }
 const openPanelLabel = () => String(typeof uiText === 'function' ? uiText(OPENPANEL.who) : 'Ship').toUpperCase();
 // Hale at the airlock: his own picture (the stage's), with the shadow and the reflection the others have, on a small layer of its own (x 0 = OPENPANEL.hale.half * 4 left of his feet)
@@ -45,7 +47,7 @@ function openPanelHaleLayer(people, K) {
 }
 // the panel, in the wall's own units (ctx is under the stage's zoom; x: the camera's): quiet it is dark glass with one small standby light; awake (a: 0 to 1) it glows, a ring pulses, a voice trace moves, and the speaker's name is on it
 function openPanelDraw(ctx, x, a, t) {
-  const A = OPENART, O = OPENPANEL, B = O.box, px = B.x - A.FW * x, py = B.y, w = B.w, h = B.h, mx = px + w / 2;
+  const A = OPENART, O = OPENPANEL, B = openPanelBox(), px = B.x - A.FW * x, py = B.y, w = B.w, h = B.h, mx = px + w / 2;
   if (px > 1280 + 400 || px + w < -400) return false;
   const hk = typeof openHookLook === 'function' ? openHookLook() : null, q = hk ? hk.q : 1; // THE HOOK (src/openhook.js): q: how much the voice moves (0: the ring and the bars stop dead); dim: the panel's light held low
   a = Math.max(0, Math.min(1, a || 0)) * (hk ? hk.dim : 1);
@@ -67,6 +69,7 @@ function openPanelDraw(ctx, x, a, t) {
     A.glow(ctx, mx, py + h / 2, 150, 120, '#2ad6c8', 0.34 * a); A.glow(ctx, mx, A.WALLB + 34, 130, 26, '#2ad6c8', 0.2 * a); // its light on the wall and on the floor under it
   }
   ctx.restore();
+  if (typeof open13Screen === 'function') open13Screen(ctx, x, a, t); // THE OPENING OF 13 DEC (src/open13.js): the screen the panel throws up, where the record is read and fixed
   if (hk && hk.prompt > 0) openHookPrompt(ctx, px, py, w, h, t, hk.prompt); // "Enter  correct it", by the panel, while the ship's cut-off line is up
   return true;
 }

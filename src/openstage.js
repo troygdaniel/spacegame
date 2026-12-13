@@ -55,7 +55,7 @@ OPENSTAGE.reset = () => { const I = OPENART.INT; OPENSTAGE.lay = undefined; OPEN
   return OPENSTAGE.st; };
 OPENSTAGE.startZoom = fast => { const s = OPENSTAGE.st || OPENSTAGE.reset(); if (s.phase !== 'title') return; s.phase = 'zoom'; s.zt = 0; s.zdur = fast ? OPENSTAGE.ZOOM.fast : OPENSTAGE.ZOOM.dur; };
 OPENSTAGE.roomOn = () => typeof openRoomOn === 'function' && typeof openRoomDraw === 'function' && openRoomOn(); // the room beyond the briefing door (src/openroom.js)
-OPENSTAGE.target = (id) => { const B = OPENSTAGE.BEATS[id], I = OPENART.INT; if (!B) return null; if (id === 'airlock' && OPENSTAGE.close()) return Object.assign(openPanelCam(), { ms: B.ms, then: null }); const T = { x: I[B.x] + (B.dx || 0), z: B.z, cx: B.cx, cy: B.cy, oy: B.oy || 0, ms: B.ms, then: B.then || null }; return B.room && OPENSTAGE.roomOn() ? Object.assign(T, { ms: B.room.ms, span: B.room.span, d: 1, then: null }) : T; };
+OPENSTAGE.target = (id) => { const B = OPENSTAGE.BEATS[id], I = OPENART.INT; if (!B) return null; if (id === 'airlock' && OPENSTAGE.close()) return Object.assign(openPanelCam(), { ms: B.ms, then: null }); const T = { x: I[B.x] + (B.dx || 0), z: B.z, cx: B.cx, cy: B.cy, oy: B.oy || 0, ms: B.ms, then: B.then || null }; const R = B.room && OPENSTAGE.roomOn() ? Object.assign(T, { ms: B.room.ms, span: B.room.span, d: 1, then: null }) : T; return typeof open13Target === 'function' ? open13Target(id, R) : R; }; // (the opening of 13 Dec, src/open13.js: the move to the ready room's frame is a pull-back from the first shot)
 OPENSTAGE.setBeat = (id, fast) => {
   const s = OPENSTAGE.st, T = OPENSTAGE.target(id); if (!s || !T) return false;
   s.beat = id; s.mv = { from: Object.assign({}, s.cam), to: T, t: 0, ms: fast ? Math.min(T.ms, 900) : T.ms, then: T.then ? Object.assign({ x: T.x, cx: T.cx, cy: T.cy, oy: 0 }, T.then, fast ? { ms: 900 } : {}) : null, last: !T.then, span: T.span || null };
@@ -78,7 +78,7 @@ OPENSTAGE.tick = dt => {
   if (s.phase === 'zoom') { s.zt += dt; if (s.zt >= s.zdur && S.L.ready) { s.phase = 'in'; s.mv = null; } }
   if (s.phase === 'in' && s.mv) { const m = s.mv; m.t += dt; const p = m.t / m.ms, e = S.ease(p), a = m.from, b = m.to; ['x', 'z', 'cx', 'cy', 'oy', 'd'].forEach(k => { if (b[k] != null) { const sp = m.span && m.span[k], f = +a[k] || 0; s.cam[k] = f + (b[k] - f) * (sp ? S.ease((p - sp[0]) / (sp[1] - sp[0])) : e); } });
     if (!m.last) s.bloom = 0; else if (s.beat === 'out') s.bloom = b.d != null ? 0 : Math.max(0, Math.min(1, (m.t / m.ms - 0.25) / 0.7));
-    if (m.t >= m.ms) { if (m.then) { s.mv = { from: Object.assign({}, s.cam), to: m.then, t: 0, ms: m.then.ms, then: null, last: true }; } else s.mv = null; } }
+    if (m.t >= m.ms) { if (b.snap) Object.assign(s.cam, b.snap); if (m.then) { s.mv = { from: Object.assign({}, s.cam), to: m.then, t: 0, ms: m.then.ms, then: null, last: true }; } else s.mv = null; } }
   s.comm += ((s.commOn ? 1 : 0) - s.comm) * Math.min(1, dt / 420);
   if (s.close) openPanelTick(s, dt);
 };

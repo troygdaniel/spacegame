@@ -34,3 +34,13 @@ The words of the opening (card space-game-amazing-opening; Troy, 11 Dec 2026: "t
 | open.hook.back2 | The SHIP knew? |
 | open.hook.poster.top | STENTON |
 | open.hook.poster.foot | STANDS FOR US |
+| open.hook.fix.found | SERVICE RECORD FOUND |
+| open.hook.fix.welcome | WELCOME ABOARD, |
+| open.hook.fix.old | ADMIRAL |
+| open.hook.fix.new | COMMANDER |
+| open.hook.fix.name | HALE |
+| open.hook.fix.done | RECORD UPDATED |
+| open.hook.fix.hale | How many times do I have to fix this. |
+| open.hook.fix.prompt | Enter  fix it |
+| open.hook.back.pim1 | I can't believe Blake... |
+| open.hook.back.pim2 | Uh... oh! Admiral Hale!! Do we salute you now?? |
