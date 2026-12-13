@@ -37,13 +37,14 @@ function m2briefPlan(level, i) {
   const ctx = { L, pl, road }, K = WALKINBRIEF, color = typeof M1SCENE === 'object' ? M1SCENE.color : {};
   const tpls = M2BRIEF.views.map(v => { const view = campWalkBounds(v.view, ctx, road.a), marks = v.show.map(m => { const p = campWalkWhere(m.at, ctx); return p ? { kind: m.kind, x: p.x, y: p.y, r: +m.r || 300, label: m.label || '' } : null; }); return marks.every(Boolean) ? { view, fit: campMapFit(view, K.frame, K.pad), marks } : null; });
   if (!tpls.every(Boolean)) return null; // a mark that is nowhere: no briefing (never a guess)
-  const beats = M2BRIEF.lines.map((l, k) => {
+  const LINES = typeof storyfixBriefLines === 'function' ? storyfixBriefLines(M2BRIEF.lines) : M2BRIEF.lines;   // (THE STORY FIXES, src/storyfix.js: the talk with the fixes' lines; off, the talk as it was)
+  const beats = LINES.map((l, k) => {
     const t = tpls[Math.min(l.tpl, tpls.length - 1)];
     const bt = { n: k, key: 'm2.brief.' + k, text: l.text, who: l.who, note: l.note || '', color: color[l.who] || '#e9b872', view: t.view, fit: t.fit, marks: t.marks.map(m => Object.assign({}, m)), hold: 0 };
     bt.hold = K.move + K.lead + bt.text.length / K.type + Math.max(K.dwell.min, K.dwell.perChar * bt.text.length) + 0.6;
-    if (k > 0 && M2BRIEF.lines[k - 1].tpl === l.tpl && typeof M1BRIEF === 'object') bt.lead = M1BRIEF.quick; // (the camera is already where this line wants it: its words begin at once, as in Mission 1's talk)
+    if (k > 0 && LINES[k - 1].tpl === l.tpl && typeof M1BRIEF === 'object') bt.lead = M1BRIEF.quick; // (the camera is already where this line wants it: its words begin at once, as in Mission 1's talk)
     return bt;
   });
-  if (typeof m1scenePrep === 'function') m1scenePrep(M2BRIEF.lines); // (a recording, once Troy has made one, is fetched and decoded while the first lines are typed)
+  if (typeof m1scenePrep === 'function') m1scenePrep(LINES); // (a recording, once Troy has made one, is fetched and decoded while the first lines are typed)
   return { level, i, road, vars: {}, places: pl, beats, secs: beats.reduce((a, x) => a + x.hold, 0), m1: true, m2: true }; // m1: the talk's voices are played by Mission 1's player (m1briefBeat: plain, the line before stopped)
 }

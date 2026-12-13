@@ -100,6 +100,14 @@ g.run(`
 const noorOn = J('__noor()'), noorOff = J('__off(__noor)'), ORIGIN = /\bmoons?\b|homesick|\bborn\b|my people|where i(\'m| am) from|back home|grew up/i;
 check(`on: none of Noor's ${noorOn.length} lines of missions 1.1 and 1.2 says where she is from (no Moon, moons, born, home); off, the two old ones are there`, noorOn.length > 15 && noorOn.every(t => !ORIGIN.test(t)) && noorOff.filter(t => ORIGIN.test(t)).length === 2, JSON.stringify([noorOn.filter(t => ORIGIN.test(t)), noorOff.filter(t => ORIGIN.test(t))]));
 
+console.log('6. question 21: Sato is named before the flight');
+g.run(`window.__on = f => f(); window.__handed = (v, f) => { const keep = corrHanded; corrHanded = () => v; try { return f(); } finally { corrHanded = keep; } };`);
+const bOn = J(`__handed(false, () => m2briefPlan(1, 1).beats.map(b => b.who + ': ' + b.text))`), bOff = J(`__off(() => m2briefPlan(1, 1).beats.map(b => b.who + ': ' + b.text))`), OLD8 = J(`M2BRIEF.lines.map(l => l.who + ': ' + l.text)`);
+const SATO = J(`STORYFIX.brief.sato.ids.map(id => STORYFIX.lines[id].who + ': ' + STORYFIX.lines[id].text)`);
+check('on: the 1.2 briefing says who Sato is, in two lines, right after "Her two bodyguards stay with her", and before the flight\'s "Sato\'s hit!" there is no other first mention', SATO.length === 2 && /Sato/.test(SATO[0]) && bOn.indexOf(SATO[0]) === bOn.indexOf('Arjun: Her two bodyguards stay with her. When she goes, she goes quietly.') + 1 && bOn[bOn.indexOf(SATO[0]) + 1] === SATO[1] && bOn.filter(l => !SATO.includes(l)).join('|') === OLD8.join('|'), JSON.stringify(bOn));
+check('the new lines keep the map where it was, begin at once (no camera move), and every beat is whole (a view, a fit, a hold)', P(`const p = __handed(false, () => m2briefPlan(1, 1)), i = p.beats.findIndex(b => /Sato/.test(b.text)); return [JSON.stringify(p.beats[i].view) === JSON.stringify(p.beats[i - 1].view), p.beats[i].lead === M1BRIEF.quick, p.beats.every((b, k) => b.n === k && b.view && b.fit && b.hold > 0 && b.color)];`).join() === 'true,true,true');
+check('off: the briefing is the eight old lines, word for word', bOff.join('|') === OLD8.join('|') && OLD8.length === 8, JSON.stringify(bOff));
+
 console.log('Z. what no new line may say');
 const BAD = /stenton|new rim|free guard|\bgates?\b|\baliens?\b|\bdrones?\b|mercenar|\bpa(y|id|ys) (them|the merc)/, isBad = t => BAD.test(t.toLowerCase()) || /\bAIs?\b/.test(t);
 const all = WORDS().map(w => [w[0], w[2], w[1]]).concat(KEYS().map(k => [k[0], k[1], '']));

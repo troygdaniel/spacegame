@@ -18,7 +18,9 @@ const STORYFIX = {
     'q20.turn': { who: 'Vance', text: 'Your people, kid. You tell me how they talk.' },         // fix 5: Vance turns on Pim (it was "Your people, and you know their accent?", to Noor)
     'q20.mine': { who: 'Hale', text: "He's with me. Shoot the ones shooting." },                // fix 5: Hale's answer, for Pim (it was "She's with me.")
     'q20.sorry': { who: 'Vance', text: 'Pim. I spoke out of turn.' },                           // fix 5: the apology, to Pim (it was "Noor. I spoke out of turn.")
-    'q20.took': { who: 'Pim', text: "You did. I'll live." }                                     // fix 5: Pim takes it (it was Noor's "Yes, you did.")
+    'q20.took': { who: 'Pim', text: "You did. I'll live." },                                    // fix 5: Pim takes it (it was Noor's "Yes, you did.")
+    'q21.sato': { who: 'Arjun', text: "Vance has a new wingmate. Sato flies Blake's slot." },   // fix 6: Sato is named before the flight (the 1.2 briefing)
+    'q21.slot': { who: 'Pim', text: 'Big slot to fill.' }                                       // fix 6: Pim's answer
   },   // the story's spoken lines, by fix: id -> { who, text } (each fix below adds its own)
   decoy: "The hold's empty. It was a decoy.",   // FIX 2 (question 17): Pim's line in the middle of the hail, which nobody answers and which says the opposite of his "Miner's safe. I'm walking him back toward Earth.": not said (the line and its recording stay in src/m1story.js)
   // FIX 3 (question 18): the miner can die, and then nothing later said so unless Pim was with him at that moment
@@ -31,6 +33,8 @@ const STORYFIX = {
   swap5: { 'Nobody from the moons talks like that.': 'q20.moons', 'Your people, and you know their accent?': 'q20.turn', "She's with me. Shoot the ones shooting.": 'q20.mine', 'Noor. I spoke out of turn.': 'q20.sorry', 'Yes, you did.': 'q20.took' },
   beat5: { after: 'q20.turn', pause: 0.8 },   // Noor's silent held beat: after Vance's line nobody speaks for this long (she says nothing; Hale answers for Pim)
   noCorr: ['1.1-b'],                          // the corridor's versions that are not played: b has Noor look for the Moon out of the window and Pim ask "Homesick?"
+  // FIX 6 (question 21): Sato was first named in the middle of the ambush ("Sato's hit!"). The 1.2 briefing names Sato: two lines, said after this old line of the talk (found by its words)
+  brief: { sato: { after: 'Her two bodyguards stay with her. When she goes, she goes quietly.', ids: ['q21.sato', 'q21.slot'] } },
   // FIX 1 (question 16): mission 1.1's own debrief and ready-room line. The card said "Transport's in. Three out, three back." / "Three berths filled. Thank you." and the room "Clean run. That's how it's done." after Blake's death.
   won: { '1.1': [['hale', 'sf.won11.1'], ['arjun', 'sf.won11.2']] },   // the won card's exchange, in the shape of a row of src/campxchatdata.js (who, key); never in the voice pack's list (the rows of CHATX_EXCHANGES are; these are not rows of it)
   room11: [['hale', 'sf.room11.1'], ['noor', 'sf.room11.2']]           // the line a pilot says in the ready room when 1.1 has just been won (one of them, by the visit's number, as the room's own pools)
@@ -169,5 +173,14 @@ function storyfixM2Table(T) {
   });
   let out = Object.assign({}, T, { scenes });
   fixes.forEach(f => { out = f(out) || out; });
+  return out;
+}
+
+// ---- FIX 6 (question 21) and FIX 7 (question 22): the 1.2 briefing names Sato, and says a word about the new ship ----
+// the lines of the 1.2 briefing (src/m2brief.js m2briefPlan asks): the talk's own with each fix's lines put in after the old line it follows, or the talk as it was. A new line keeps the map where the line before it had it (no camera move)
+function storyfixBriefLines(lines) {
+  if (!storyfixM2() || !Array.isArray(lines)) return lines;
+  const B = STORYFIX.brief, out = [];
+  lines.forEach(l => { out.push(l); Object.keys(B).forEach(k => { const f = B[k]; if (f.after !== l.text || (f.needs && !f.needs())) return; f.ids.forEach(id => out.push(Object.assign({ tpl: l.tpl, sf: id }, STORYFIX.lines[id]))); }); });
   return out;
 }
