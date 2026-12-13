@@ -58,5 +58,16 @@ console.log('D. the mission: Q 1 pressed once, no hand on the stick (three seeds
   check('with the guard the transport is alive and the mission not lost at 260 s on at least two seeds of three; with it off, on at most one (it was lost at about 205 s on seven of eight)', alive(on) >= 2 && alive(off) <= 1, JSON.stringify([on, off]));
 }
 
+console.log('E. after the last fight the transport is parked: the cruiser does not sit on her (she cannot back up: the place is taken abeam)');
+{ // the whole mission, Q 1 once and no hand on the stick, to 20 s after the last hostile of the mercenaries' fight is gone and the transport has stopped
+  const play = tune => { const m = mk(3, tune, '?preview=1', true); m.run(`{ window.minD = 1e9; window.slow = 0; window.quiet = 0; window.jump = 0; for (let i = 0; i < 60 * 330 && !C.result && quiet < 60 * 20; i++) { __tick(1); const foes = C.ships.some(u => u.team === 'alien' && u.hp > 0 && !u.farContact), still = Math.hypot(T.vx, T.vy) < 8; if (C.m1.hail === 'fight' && !foes && still) { quiet++; if (quiet > 60 * 12) minD = Math.min(minD, side().d); } else if (quiet) quiet = 0; } }`); return m; };
+  const on = play(''), old = play('M1STORY.station.still = 0;');
+  check('1 the picture: the mercenaries\' fight is over, the transport parked for the scene, order 1 still the order', on.J('[C.m1.hail, quiet >= 60 * 20, C.fq.mode, C.nav.on]').join() === 'fight,true,go,true', JSON.stringify(on.J('[C.m1.hail, quiet, C.fq.mode, Math.round(C.t / 1000)]')));
+  check('2 from 12 s after the quiet began the cruiser is never nearer the transport than 250 px (her picture clear of the transport\'s), and at 20 s she is at the order\'s own 300 px (within 25), let go by the keeper', on.J('minD') > 250 && Math.abs(on.J('side().d') - 300) < 25 && on.J('C.m1.q1g === null'), JSON.stringify(on.J('[minD, side().d, C.m1.q1g]')));
+  check('3 she slid there on the keeper\'s eased side jets: no step of her speed over 1.5 engine steps', on.J('jump <= 1.5 * CAMP.carrier.accel * campPowerFx(C).accel / 60 + 1e-6'), on.J('jump'));
+  check('4 with `still` 0 it is as it was found: she sits under 120 px from the transport, the keeper still holding her', old.J('minD') < 120 && old.J('C.m1.q1g !== null'), JSON.stringify(old.J('[minD, side().d]')));
+  check('nothing was thrown', on.g.errors.length === 0 && old.g.errors.length === 0, on.g.errors.concat(old.g.errors).join(' | '));
+}
+
 console.log(`\n${n - failed} of ${n} checks passed`);
 process.exit(failed ? 1 : 0);
