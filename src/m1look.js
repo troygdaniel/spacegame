@@ -141,7 +141,7 @@ function m1lookCommPaint(scene, c, sub, s, col) {
     ctx.save(); ctx.translate(sx, sy); ctx.rotate(a); ctx.translate(-hull * 0.46, 0);
     ctx.globalAlpha = 0.85; ctx.fillStyle = tint; ctx.beginPath(); ctx.moveTo(0, -hull * 0.1); ctx.lineTo(-len, 0); ctx.lineTo(0, hull * 0.1); ctx.fill();
     ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(0, -hull * 0.045); ctx.lineTo(-len * 0.45, 0); ctx.lineTo(0, hull * 0.045); ctx.fill();
-    if (f && f.k > 0) { ctx.globalAlpha = 0.5 * f.k; ctx.fillStyle = tint; ctx.beginPath(); ctx.arc(0, 0, hull * (0.5 + 0.6 * f.k), 0, 7); ctx.fill(); ctx.globalAlpha = 0.9 * f.k; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, hull * 0.2, 0, 7); ctx.fill(); }
+    if (f && f.k > 0) { const gr = hull * (0.7 + 0.8 * f.k), G = ctx.createRadialGradient(0, 0, 0, 0, 0, gr); G.addColorStop(0, 'rgba(255,158,200,.9)'); G.addColorStop(1, 'rgba(255,158,200,0)'); ctx.globalAlpha = f.k; ctx.fillStyle = G; ctx.beginPath(); ctx.arc(0, 0, gr, 0, 7); ctx.fill(); ctx.globalAlpha = 0.9 * f.k; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, hull * 0.2, 0, 7); ctx.fill(); }
     ctx.restore(); });
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   near.forEach(e => { const u = e.u, sp = e.sp, dw = (sp.displayWidth || 0) * k, dh = (sp.displayHeight || 0) * k; let src = null; try { src = m1lookCommSource(scene, C, u, sp, Math.max(dw, dh)); } catch (er) { src = null; } if (!src) return;
