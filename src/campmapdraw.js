@@ -179,7 +179,6 @@ function campMapPaint(s, time) {
     wd.clusters.forEach(c => campMapDotsIn(c.dots, proj, F).forEach(p => g.fillRect(p.x - 0.5, p.y - 0.5, 1.7, 1.7)));
   }
   if (typeof campMapStationSync === 'function') campMapStationSync(s, mp, X, Y, F, time); // the stations as their own picture beside their planet, not a plain mark (src/campmapstation.js; switch: mapstation)
-  if (typeof campJuiceMapWreckPaint === 'function') campJuiceMapWreckPaint(s, g, X, Y, F); // a small fading cross where each ship died, under the ships' marks (src/campjuicemapwreck.js; switch: mapwrecks)
   // the marks, the places first and the carrier last (campMapMarks sorts them)
   const marks = campMapMarks(C, mp.whole, typeof campSquadsShown === 'function' ? campSquadsShown(s.pn, C, (s.time && s.time.now) || time) : []); // a squad in focus (or one just given an order) has coloured dots; the map closes the lists, so this is the kept ring
   const flat = typeof slookOn === 'function' && slookOn(); // the new ship look (src/shiplook.js): a ship is its signal shape on the map, in its side's colour (hostile pink, aliens violet); asked once a frame
@@ -233,6 +232,7 @@ function campMapPaint(s, time) {
     }
     if (m.hull != null) { const K = CAMP.charge, Q = K.mark, k = m.loud || 0, h = campChargeLook(k, Q.line, Q.h), by = p.y - Q.gap - h; if (k > 0) g.fillStyle(0x02060d, K.bar.back * k).fillRect(p.x - Q.w / 2 - 1, by - 1, Q.w + 2, h + 2); g.fillStyle(0x16293d, campChargeLook(k, K.line.back, 1)).fillRect(p.x - Q.w / 2, by, Q.w, h); g.fillStyle(K.color[m.band], 1).fillRect(p.x - Q.w / 2, by, Math.max(1, Math.round(Q.w * m.hull)), h); if (m.hit > 0 && k > 0) g.lineStyle(1, 0xffffff, 0.4 + 0.6 * m.hit).strokeRect(p.x - Q.w / 2 - 1, by - 1, Q.w + 2, h + 2); } // a ship you protect: its hull over its mark, a thin line, the full bar while it is under attack, no number (cards space-game-protected-health and space-game-health-bar-quiet)
   });
+  if (typeof campJuiceMapWreckPaint === 'function') campJuiceMapWreckPaint(s, g, X, Y, F); // a fading cross where each ship died, OVER the ships' marks (src/campjuicemapwreck.js; switch: mapwrecks): under them a fight's cluster of dots hid every one
   campFirePaint(mp.fire, C, g, F, f, performance.now()); // the fight over the marks: volleys, bullets, missiles, mining beams, rings and flashes (src/campmapfire.js), thin and cut to the frame
   // ---- navigate (card space-game-campaign-navigate): the goal pulses with a line from the carrier and its distance and flight time; the chosen row has a frame; the place you are flying to has a line ----
   if (time - mp.rowsAt >= 250 || mp.dirty) { mp.rows = campNavRows(C); mp.rowsAt = time; mp.dirty = false; } // the list is rebuilt four times a second: ships move
