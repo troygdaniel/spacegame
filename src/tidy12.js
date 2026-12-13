@@ -37,11 +37,13 @@ function tidyCoverRects(TR, el, r, k) {
   try { if (el && !(el.style && el.style.display === 'none') && typeof el.getBoundingClientRect === 'function' && k > 0) { const rc = el.getBoundingClientRect(), w = rc.width / k, h = rc.height / k; if (w > 0 && h > 0) out.push({ x: (rc.left - r.left) / k + w / 2, y: (rc.top - r.top) / k + h / 2, w, h }); } } catch (e) { /* a stand-in page: no rectangle */ }
   return out;
 }
-// a world label of the flight, as the canvas's game px from its top left (mid: the view's middle in the world; z: the zoom; cw, ch: the camera's size)
-function tidyLabelCovered(s, wx, wy, mid, z, cw, ch, hw, hh) {
-  const rects = s && s.tidyCover; if (!rects || !rects.length || !mid) return false;
-  return tidyCovered((cw || W) / 2 + (wx - mid.x) * z, (ch || H) / 2 + (wy - mid.y) * z, hw, hh, rects);
+// a label of the flight ox, oy screen px from the view's middle, as the canvas's game px from its top left: the view's middle is the middle of the 1280 by 720 safe area, which starts fillOx, fillOy inside a window of another shape
+// (seen in a browser, 12 Dec: with the camera's own width for the middle the tag was taken to be 87 px left of where it is at 1440 by 800, and stuck out from under the note)
+function tidyScreenCovered(s, ox, oy, hw, hh) {
+  const rects = s && s.tidyCover; if (!rects || !rects.length) return false;
+  return tidyCovered(W / 2 + (typeof fillOx === 'function' ? +fillOx() || 0 : 0) + ox, H / 2 + (typeof fillOy === 'function' ? +fillOy() || 0 : 0) + oy, hw, hh, rects);
 }
+function tidyLabelCovered(s, wx, wy, mid, z, hw, hh) { return !!mid && tidyScreenCovered(s, (wx - mid.x) * z, (wy - mid.y) * z, hw, hh); } // a world label (mid: the view's middle in the world; z: the zoom)
 // 3. the cinematic's hint: where (its top, px down the safe area; oy: how far the window runs past the safe area's foot), how strong (k: the bars' way in, 0 to 1; held: the pause's own label is up instead); null: as it was
 function tidyCineHint(k, held, oy, bar) { if (!tidy12On()) return null; return { y: H + (+oy || 0) - bar + TIDY12.cine.hintIn, a: held ? 0 : Math.max(0, Math.min(1, (+k || 0) * 2 - 1)), depth: TIDY12.cine.depth }; } // (it comes up over the bar's second half: never on bare space)
 function tidyCineFade(on) { return tidy12On() ? (on ? TIDY12.cine.off : TIDY12.cine.back) : TIDY12.cine.was; } // the page HUD's CSS transition as the cinematic begins (on) or ends
