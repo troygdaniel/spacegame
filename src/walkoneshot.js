@@ -14,7 +14,7 @@ walkRegister({
     if (typeof TITLE_SKY === 'object') { if (!TITLE_SKY.armed) { TITLE_SKY.pos = [0, 0, 0, 0]; TITLE_SKY.at = typeof titleApproachNow === 'function' ? titleApproachNow() : 0; } TITLE_SKY.armed = false; TITLE_SKY.pat = {}; TITLE_SKY.scene = s; TITLE_SKY.on = !!(pic && pic.g && pic.g.__cruiser); } // the title's stars and planet go on under her, drifting by as the camera pushes in (src/titlecruiser.js)
     if (pic && pic.g && h.layer && typeof h.layer.add === 'function') h.layer.add(pic.g);
     if (typeof bscrMount !== 'function' || !s || !s.add) { O.stub = true; return; }
-    O.bs = bscrMount(s, { depth: 5, onDone: (pick, how) => { if (pick && w.ctx) { w.ctx.level = pick.level; w.ctx.mission = pick.mission; w.ctx.replay = pick.replay === true; } O.over = true; }, onBack: () => { s.leaving = true; go(s, 'Title'); } });
+    O.bs = bscrMount(s, { depth: 5, onDone: (pick, how) => { w.briefHow = how; if (pick && w.ctx) { w.ctx.level = pick.level; w.ctx.mission = pick.mission; w.ctx.replay = pick.replay === true; } O.over = true; }, onBack: () => { s.leaving = true; go(s, 'Title'); } });
     if (s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(false); // (the host's skip hint says Esc skips all: here Esc is the title, and the screen has its own words)
     O.keys = Object.prototype.hasOwnProperty.call(s, 'onKey') ? s.onKey : null; O.took = true;
     s.onKey = e => { // while the camera moves: Enter or Space brings the screen up at once, Esc is the title; once the screen is up every key is its own

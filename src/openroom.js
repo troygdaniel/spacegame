@@ -69,7 +69,7 @@ function openRoomDraw(ctx, v, t, lay, wide) {
   const R = OPENROOM, A = OPENART, I = A.INT, hw = R.RW / 2, T = R.table, kn = k => Math.max(k, R.near - v.cc), P = (X, Y, k) => openRoomProj(v, X, Y, k);
   const poly = (pts, fill) => { if (pts.some(p => !p)) return false; ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); return true; };
   const grad = (a, b, c0, c1) => { const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y); g.addColorStop(0, c0); g.addColorStop(1, c1); return g; };
-  const VL = wide ? wide.x : 0, VW = wide ? wide.w : 1280, deep = openRoomDeep(v), d = I.door, k0 = kn(0);
+  const VL = wide ? wide.x : 0, VW = wide ? wide.w : 1280, deep = openRoomDeep(v) || v.inside === true, d = I.door, k0 = kn(0); // (inside: a view that is never through the door's opening, whatever its distance: the room after the briefing, src/briefroom.js)
   ctx.save();
   if (!deep) { const a = P(-d.w / 2 + R.JAMB, d.y, 0), b = P(d.w / 2 - R.JAMB, R.FLOOR, 0); ctx.beginPath(); ctx.rect(a.x, a.y, b.x - a.x, b.y - a.y); ctx.clip(); } // before the door, the room is what the opening shows of it
   ctx.fillStyle = '#1c110b'; ctx.fillRect(VL - 10, -60, VW + 20, 840);
