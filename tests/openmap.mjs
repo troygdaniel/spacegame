@@ -1,4 +1,4 @@
-// smoke: the opening's map intro (play lane only, src/openmap.js): off by default and then the opening is as before; with ?openmap=1 a new game sees the four lines in order, the regions light in order, Enter steps, Esc skips, about 15 s left alone, then the opening's own first beat
+// smoke: the opening's map intro (play lane only, src/openmap.js): ON by default since 13 Dec 2026; with ?openmap=0 the opening is as before; with it on a new game sees the four lines in order, the regions light in order, Enter steps, Esc skips, about 15 s left alone, then the opening's own first beat
 // Card space-game-map-intro (Troy, 12 Dec 2026: "a quick intro.. to help understand the universe.. solar system... without giving anything away"; "want the player to have a mental model").
 // Run: node tests/openmap.mjs   (exit code 1 on a failed check). The picture is looked at in Chrome by hand; this is the words, the clock, the keys and the wiring.
 import { readFileSync } from 'node:fs';
@@ -28,10 +28,11 @@ g.run(`
 `);
 const KEYS = ['open.map.1', 'open.map.2', 'open.map.3', 'open.map.4'], WORDS = ['The slip-drive made the planets minutes apart.', 'Earth and Mars held the centre. The Rim wanted its own way.', 'There was a war. Then a peace, and one fleet to keep it.', 'That was twenty years ago.'];
 
-console.log('A. the switch: off until Troy has tried it');
-check('the switch is OFF in the table; ?openmap=1 turns it on and ?openmap=0 off, whatever the table says', /\n    openmap: false,/.test(src('src/campaign.js')) && J('openMapOn()') === false && J('__on(openMapOn)') === true && P(`const r = []; CAMP.flags.openmap = true; r.push(__at('', openMapOn)); r.push(__at('?x=1&openmap=0', openMapOn)); CAMP.flags.openmap = false; return r;`).join() === 'true,false');
+console.log('A. the switch: ON in the table (Troy, 13 Dec 2026: yes); the address still wins');
+check('the switch is ON in the table; ?openmap=1 turns it on and ?openmap=0 off, whatever the table says (both tables are then put OFF for the rest of this file: the sections below turn the map and the hook on by the address)', /\n    openmap: true, /.test(src('src/campaign.js')) && /\n    openhook: true, /.test(src('src/campaign.js')) && J('openMapOn()') === true && J('__on(openMapOn)') === true && P(`const r = []; CAMP.flags.openmap = true; r.push(__at('', openMapOn)); r.push(__at('?x=1&openmap=0', openMapOn)); CAMP.flags.openmap = false; return r;`).join() === 'true,false');
 check('the page loads the file after the stage and the hook', /<script src="src\/openstage\.js"><\/script>\n<script src="src\/openhook\.js"><\/script>\n<script src="src\/openmap\.js"><\/script>/.test(src('index.html')) && J(`typeof OPENMAP === 'object'`));
 
+g.run('CAMP.flags.openmap = false; CAMP.flags.openhook = false;');
 console.log('B. off: the opening is as before');
 const wo = src('src/walkopening.js'), mine = wo.split('\n').filter(l => /openMap/.test(l));
 check('off, nothing is made: no map for a new game, and a frame with no map draws nothing and gives the frame back', P(`const c = __ctx(), O = { map: openMapStart({ ctx: {} }, { skip: false }), m: { ctx: c.ctx, tex: { refresh() { throw new Error('drawn'); } } } }; return [O.map === null, openMapFrame(O, 16.67), c.n(), openMapDue({}, null), openMapKey(null, 'Enter')];`).join() === 'true,false,0,false,false');

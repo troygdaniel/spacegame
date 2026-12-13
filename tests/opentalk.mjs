@@ -13,6 +13,7 @@ let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
 const srcOf = f => readFileSync(ROOT + '/' + f, 'utf8');
 const g = nodeGame();
+g.run('CAMP.flags.openhook = false;'); // (the hook is on in the table since 13 Dec 2026 and adds lines of its own, which are tests/openhook.mjs's: this file is the talk's own table)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const P = e => J(`(() => { ${e} })()`);
 

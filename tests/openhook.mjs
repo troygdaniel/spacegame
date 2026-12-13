@@ -1,4 +1,4 @@
-// smoke: the opening's hook (play lane only, src/openhook.js): off by default and then everything as before; with ?openhook=1 the airlock's exchange (the ship cut off by Enter), the plate with no rank, the hold at the corridor's window with the two escorts, Arjun's held second, and the one greeting after 1.1 is won
+// smoke: the opening's hook (play lane only, src/openhook.js): ON by default since 13 Dec 2026 (the plate over Hale then reads HALE - YOU, no rank); with ?openhook=0 everything as before; with it on the airlock's exchange (the ship cut off by Enter), the plate with no rank, the hold at the corridor's window with the two escorts, Arjun's held second, and the one greeting after 1.1 is won
 // Card space-game-opening-hook (Troy, 12 Dec 2026: "can we move the hook.. the grab earlier?"; and: "the story needs to feel right": off until he has tried it).
 // Run: node tests/openhook.mjs   (exit code 1 on a failed check). The pictures are looked at in Chrome by hand; this is the script, the clock, the camera and the wiring.
 import { readFileSync } from 'node:fs';
@@ -23,10 +23,12 @@ g.run(`
 const VX = { '1280x633': J('openPanelVx(1280, 633)'), '1440x800': J('openPanelVx(1440, 800)') };
 const K = J('OPENHOOK.keys'), H = J('({ wait: OPENHOOK.wait, held: OPENHOOK.held, bed: OPENHOOK.bed, dim: OPENHOOK.dim, hold: OPENHOOK.beat.then.ms, ms: OPENHOOK.beat.ms })');
 
-console.log('A. the switch: off until Troy has tried it');
-check('the switch is OFF in the play lane\'s table; ?openhook=1 turns it on and ?openhook=0 off, whatever the table says', /\n    openhook: false,/.test(src('src/campaign.js')) && J('openHookOn()') === false && J('__on(openHookOn)') === true && P(`const keep = location, r = []; CAMP.flags.openhook = true; location = { search: '' }; r.push(openHookOn()); location = { search: '?x=1&openhook=0' }; r.push(openHookOn()); CAMP.flags.openhook = false; location = keep; return r;`).join() === 'true,false');
+console.log('A. the switch: ON in the table (Troy, 13 Dec 2026: yes to the hook in the game); the address still wins');
+check('Q15: with the table as shipped the plate over Hale reads HALE - YOU: no ADMIRAL and no rank before the President says it', J('openHookOn()') === true && P(`return [haleWord('scr.open.hale'), uiText(haleWord('scr.open.hale'))];`).join('|') === 'open.hook.plate|HALE  -  YOU' && !/ADMIRAL|COMMANDER/i.test(J(`uiText(haleWord('scr.open.hale'))`)));
+check('the switch is ON in the play lane\'s table; ?openhook=1 turns it on and ?openhook=0 off, whatever the table says (the table is then put OFF for the rest of this file: section B is the game with the hook off)', /\n    openhook: true, /.test(src('src/campaign.js')) && J('openHookOn()') === true && J('__on(openHookOn)') === true && P(`const keep = location, r = []; CAMP.flags.openhook = true; location = { search: '' }; r.push(openHookOn()); location = { search: '?x=1&openhook=0' }; r.push(openHookOn()); CAMP.flags.openhook = false; location = keep; return r;`).join() === 'true,false');
 check('the page loads the file after the stage (it adds the window\'s beat to the stage\'s table)', /<script src="src\/openstage\.js"><\/script>\n<script src="src\/openhook\.js"><\/script>/.test(src('index.html')) && J('!!OPENSTAGE.BEATS.window'));
 
+g.run('CAMP.flags.openhook = false;');
 console.log('B. off: every line and number as before');
 const base = { cps: 38, hb: 0.9, hp: 0.028 }, rd = s => s.length / base.cps + base.hb + base.hp * s.length;
 check('the airlock says the one welcome, the comm its four lines, and no line has a timing of its own', J(`__keys('airlock')`).join() === 'open.airlock.1' && J(`__keys('comm')`).join() === 'open.comm.1,open.comm.2,open.comm.3,open.comm.4' && P(`return OPENTALK_CFG.order.every(b => otLines(b).every(l => l.wait == null && l.gap == null && l.pause == null));`));

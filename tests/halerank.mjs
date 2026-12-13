@@ -22,6 +22,8 @@ check('the switch is on in the play lane\'s table; the address wins both ways', 
 check('the page loads the file', /<script src="src\/halerank\.js"><\/script>/.test(src('index.html')));
 
 console.log('B. the opening\'s name plate');
+check('the hook is on in the table, so the plate as shipped is HALE - YOU with no rank (tests/openhook.mjs); the checks below are the admiral\'s plate, which is what shows with ?openhook=0', J('__plate()').join('|') === 'HALE  -  YOU');
+g.run('CAMP.flags.openhook = false;');
 check('the plate over the man the player flies says ADMIRAL HALE (drawn by the opening\'s own painter), and never Commander', J('__plate()').join('|') === 'ADMIRAL HALE  -  YOU', JSON.stringify(J('__plate()')));
 check('with ?admiral=0 it is COMMANDER HALE, as it was', J('__off(__plate)').join('|') === 'COMMANDER HALE  -  YOU');
 
