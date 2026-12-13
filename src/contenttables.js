@@ -2372,6 +2372,10 @@ const UI_TEXT = {
   'open.map.name.saturn': 'Saturn',
   'open.map.name.uranus': 'Uranus',
   'open.map.name.neptune': 'Neptune',
+  'sf.won11.1': 'She\'s safe. Blake paid for it.',
+  'sf.won11.2': 'Three berths filled. Vance flies on alone.',
+  'sf.room11.1': 'We got her to Ceres. Blake paid for it. Rest.',
+  'sf.room11.2': 'Quiet ride in. Nobody felt like talking.',
 };
 function uiText(key, vars) { return contentFill(CT_HAS(UI_TEXT, key) ? UI_TEXT[key] : key, vars); }
 function ctTextKeys() { // every string the game reads: key -> { get, set }

@@ -1,0 +1,51 @@
+// smoke: the story fixes of 13 Dec 2026 (play lane only, src/storyfix.js): one switch, CAMP.flags.storyfix (on), ?storyfix=0; for each of the twelve fixes the on path and the off path; no new line says what the story has not shown; Noor never says where she is from
+// Card space-game-story-fixes-13dec (Troy read the questions page and marked the holes of missions 1.1 and 1.2 "fix it"). Every new line is an ORCH draft for Troy to edit: this file pins that a line is THERE and where, and its words only where the words are the fix.
+// Run: node tests/storyfix.mjs   (exit code 1 on a failed check). Node only; the pictures are looked at in Chrome by hand.
+import { readFileSync } from 'node:fs';
+import { nodeGame } from './nodegame.mjs';
+let failed = 0, n = 0;
+const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 900) + ')' : ''}`); } };
+const g = nodeGame({ storyfix: 'table', m1story: 'table', chatter: 'table' });
+const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
+const P = e => J(`(() => { ${e} })()`);
+const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+g.run(`
+  window.__at = (search, f) => { const keep = location; location = { search }; try { return f(); } finally { location = keep; } };
+  window.__off = f => __at('?storyfix=0', f);
+  window.__won = (...ids) => { const P = campProgressNew(); P.results = {}; ids.forEach(id => { P.results[id] = { score: 2400, bonuses: ['a', 'b'], t: 100, hull: 500, lost: 0, tries: 1 }; }); P.level = 1; P.mission = ids.length; return P; };
+  // a whole story mission flown headless (the battle tells the scenes line by line): every line said, in order, as 'Who: words', the scenes in order, and how it ended. each(C, o): a look every tick
+  window.__fly = (mission, o) => { o = o || {}; const C = campNew(1, [], { seed: o.seed || 1, mission }), out = { lines: [], scenes: [], result: '' }; if (o.setup) o.setup(C);
+    const fg = C.ships.find(u => u.kind === 'fighter' && u.team === 'earth'); if (!C.cockpit && fg && typeof campCockpitTake === 'function') campCockpitTake(C, fg.id, true);
+    let last = null, sc = '';
+    for (let i = 0; i < 30 * (o.secs || 900) && !C.result; i++) { campStep(C, 1 / 30); const d = C.m1scene && !C.m1scene.done ? C.m1scene : null; if (d && d.id !== sc) { sc = d.id; out.scenes.push(sc); } if (d && d.now && d.now !== last) { last = d.now; if (d.now.text) out.lines.push(d.now.who + ': ' + d.now.text); } if (o.each) o.each(C, out); if (o.until && o.until(C, out)) break; }
+    out.result = C.result ? String(C.result.won != null ? (C.result.won ? 'won' : 'lost') : C.result.kind || C.result) : ''; out.C = null; if (o.end) o.end(C, out); return out; };
+`);
+const WORDS = () => J(`Object.keys(STORYFIX.lines).map(k => [k, STORYFIX.lines[k].who, STORYFIX.lines[k].text])`);
+const KEYS = () => J(`Object.keys(UI_TEXT).filter(k => /^sf\\./.test(k)).map(k => [k, UI_TEXT[k]])`);
+
+console.log('0. the switch');
+check('ON in the play lane\'s table; ?storyfix=0 turns it off and ?storyfix=1 on, whatever the table says; a node test that does not ask for it starts with it off', /\n    storyfix: true, /.test(src('src/campaign.js')) && J('storyfixOn()') === true && J('__off(storyfixOn)') === false && P(`CAMP.flags.storyfix = false; const r = [storyfixOn(), __at('?x=1&storyfix=1', storyfixOn)]; CAMP.flags.storyfix = true; return r;`).join() === 'false,true' && nodeGame().run('CAMP.flags.storyfix') === false);
+check('a fix of a story mission does nothing while that story is off', P(`const a = [storyfixM1(), storyfixM2()]; CAMP.flags.m1story = false; CAMP.flags.m2story = false; const b = [storyfixM1(), storyfixM2()]; CAMP.flags.m1story = true; CAMP.flags.m2story = true; return a.concat(b);`).join() === 'true,true,false,false');
+check('the page loads the file, and its shown words are a content file of their own in the family sf., which the voice pack rules shown only and never lists', /<script src="src\/storyfix\.js"><\/script>/.test(src('index.html')) && KEYS().length > 0 && KEYS().every(([k, t]) => src('content/text/storyfix.md').includes(`| ${k} | ${t} |`)) && KEYS().every(([k]) => { const f = J(`voicePackFamily('${k}')`); return !!f && !f.spoken; }) && P(`const c = voicePackCatalogue(), w = Object.keys(UI_TEXT).filter(k => /^sf\\./.test(k)).map(k => UI_TEXT[k]).concat(Object.keys(STORYFIX.lines).map(k => STORYFIX.lines[k].text)); return c.lines.filter(l => /^sf\\./.test(l.key || '') || w.includes(l.text)).length;`) === 0);
+
+console.log('1. question 16: mission 1.1 has its own sober debrief and ready-room line');
+const card = s => J(`${s}`);
+const won11 = card(`storyfixCard('won', '1.1')`), won11off = card(`__off(() => storyfixCard('won', '1.1'))`);
+check('on: the won card of 1.1 is Hale then Arjun, two short lines that name Blake, and neither is the old "Three out, three back" or "Thank you"', won11 && won11.length === 2 && won11[0].name === 'Hale' && won11[1].name === 'Arjun' && /Blake/.test(won11.map(l => l.text).join(' ')) && won11.every(l => l.text.split(/\s+/).length <= 12 && !/Three out|Thank you/.test(l.text)), JSON.stringify(won11));
+check('off, or with Mission 1\'s story off, or for any other card or mission: nothing of its own (the old exchange is drawn)', won11off === null && card(`storyfixCard('lost', '1.1')`) === null && card(`storyfixCard('won', '1.3')`) === null && P(`CAMP.flags.m1story = false; const r = storyfixCard('won', '1.1'); CAMP.flags.m1story = true; return r;`) === null);
+check('the flight scene asks it first and falls back to the old rows (the old keys and words are untouched)', /storyfixCard\(surface/.test(src('src/campaignscene.js')) && J(`UI_TEXT['camp.xc.c11-won.1']`) === 'Transport\'s in. Three out, three back.' && J(`UI_TEXT['camp.xc.c11-won.2']`) === 'Three berths filled. Thank you.' && J(`UI_TEXT['scr.room.clean.1']`) === 'Clean run. That\'s how it\'s done.');
+const room = (p, o) => J(`wroomModel(${p}, ${o}).line`);
+const r0 = room(`__won('1.1')`, `{ last: { hull: 590, lost: 0 }, n: 0 }`), r1 = room(`__won('1.1')`, `{ last: { hull: 590, lost: 0 }, n: 1 }`);
+check('on: after 1.1 is won the ready room\'s line is one of the two sober ones (Hale, then Noor on the next visit), never "Clean run"', r0.who === 'hale' && r0.key === 'sf.room11.1' && r1.who === 'noor' && r1.key === 'sf.room11.2' && /Blake/.test(r0.text) && !/Clean run|Textbook|scratch/.test(r0.text + r1.text), JSON.stringify([r0, r1]));
+check('off: the room says "Clean run. That\'s how it\'s done." as before; and on, after any later mission, or coming in from the title, the room\'s own pools', J(`__off(() => wroomModel(__won('1.1'), { last: { hull: 590, lost: 0 }, n: 0 }).line.key)`) === 'scr.room.clean.1' && room(`__won('1.1', '1.2')`, `{ last: { hull: 590, lost: 0 }, n: 0 }`).key === 'scr.room.clean.1' && room(`__won('1.1')`, `{ last: null, n: 0 }`).key === 'scr.room.hello.1');
+check('on: the hub\'s "Clean run. Nobody scratched." exchange is not shown after 1.1; off it is, and on after 1.2 it is', P(`chatxSet(true); const a = chatxhReady(__won('1.1')), b = __off(() => chatxhReady(__won('1.1'))), c = chatxhReady(__won('1.1', '1.2')); chatxSet(null); return [a === null, b && b[0].text, c && c[0].text];`).join('|') === 'true|Clean run. Nobody scratched.|Clean run. Nobody scratched.');
+
+console.log('Z. what no new line may say');
+const BAD = /stenton|new rim|free guard|\bgates?\b|\baliens?\b|\bdrones?\b|mercenar|\bpa(y|id|ys) (them|the merc)/, isBad = t => BAD.test(t.toLowerCase()) || /\bAIs?\b/.test(t);
+const all = WORDS().map(w => [w[0], w[2], w[1]]).concat(KEYS().map(k => [k[0], k[1], '']));
+check(`none of the ${all.length} new lines says Stenton, the New Rim, the Free Guard, a gate, an alien, a drone, an AI, or who pays`, all.every(([k, t]) => !isBad(t)), JSON.stringify(all.filter(([k, t]) => isBad(t))));
+check('no new line of Noor\'s says where she is from (no moon, home, born, Rim, Earth, Mars, Ceres, family, people in her mouth)', all.filter(a => a[2] === 'Noor' || /noor/.test(a[0])).every(([k, t]) => !/moon|home|born|rim|earth|mars|ceres|saturn|jupiter|titan|family|my people|where i/i.test(t)));
+check('every new line is short (14 words at most) and has words', all.every(([k, t]) => t.length > 0 && t.split(/\s+/).length <= 14), JSON.stringify(all.filter(([k, t]) => t.split(/\s+/).length > 14)));
+
+console.log(failed ? `STORYFIX FAIL (${failed} of ${n})` : `STORYFIX OK (${n} checks)`);
+process.exit(failed ? 1 : 0);

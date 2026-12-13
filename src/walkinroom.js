@@ -38,7 +38,8 @@ function wroomHow(last) { // last: the landing's reaction (src/walkland.js: { mo
 }
 function wroomLine(o) {
   o = o || {}; const how = wroomHow(o.last), here = wroomPilots().map(p => p.who);
-  const pool = (how ? WROOM.after[how] : WROOM.hello).filter(l => !here.length || here.indexOf(l[0]) >= 0); // only a pilot who is in the room speaks
+  const sf = typeof storyfixRoomPool === 'function' ? storyfixRoomPool(o.P, how) : null; // THE STORY FIXES (src/storyfix.js): the room after mission 1.1 of the new story has a sober pool of its own
+  const pool = (sf || (how ? WROOM.after[how] : WROOM.hello)).filter(l => !here.length || here.indexOf(l[0]) >= 0); // only a pilot who is in the room speaks
   if (!pool.length) return null;
   const n = Math.max(0, Math.floor(Number(o.n) || 0)), l = pool[n % pool.length];
   return { who: l[0], name: typeof chatxName === 'function' ? chatxName(l[0]) : l[0], text: typeof uiText === 'function' ? uiText(l[1]) : l[1], how, key: l[1] };
@@ -50,7 +51,7 @@ function wroomBoard(P) {
 }
 function wroomModel(P, o) {
   o = o || {};
-  return { pilots: wroomPilots(), line: wroomLine(o), board: wroomBoard(P), door: typeof uiText === 'function' ? uiText('scr.room.door') : 'Briefing', hint: typeof uiText === 'function' ? uiText('scr.room.hint') : '' };
+  return { pilots: wroomPilots(), line: wroomLine(o.P ? o : Object.assign({ P }, o)), board: wroomBoard(P), door: typeof uiText === 'function' ? uiText('scr.room.door') : 'Briefing', hint: typeof uiText === 'function' ? uiText('scr.room.hint') : '' };
 }
 // the visit's number, counted once each time the room is entered (storage is optional: with none, every visit is the first)
 function wroomVisit() {

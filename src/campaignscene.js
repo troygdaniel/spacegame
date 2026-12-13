@@ -246,6 +246,7 @@ class Campaign extends Phaser.Scene {
   // the characters' exchange of a screen that is not the flight (card space-game-chatter-content; src/campxchat.js chatxPick): asked once for a screen, kept, so a card drawn again says the same; null with the switch ?chatter=1 off
   chatCard(surface, ctx) {
     if (!this.chx || typeof chatxPick !== 'function') return null; this.chatCards = this.chatCards || {};
+    if (this.chatCards[surface] === undefined && typeof storyfixCard === 'function') { const sf = storyfixCard(surface, (ctx && ctx.mission) || (typeof chatxMission === 'function' ? chatxMission(this.camp) : '')); if (sf) this.chatCards[surface] = sf; } // THE STORY FIXES (src/storyfix.js): missions 1.1 and 1.2 of the new story have a won exchange of their own
     if (this.chatCards[surface] === undefined) { const r = chatxPick(this.chx, surface, Object.assign({ mission: typeof chatxMission === 'function' ? chatxMission(this.camp) : '' }, ctx || {})); this.chatCards[surface] = r && typeof chatxLines === 'function' ? chatxLines(r) : null; }
     return this.chatCards[surface];
   }
