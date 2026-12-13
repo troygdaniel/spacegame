@@ -168,10 +168,10 @@ function corrCheck(s) {
 // ---- the scene's clock ----
 const corrEase = p => { p = Math.max(0, Math.min(1, +p || 0)); return p * p * p * (p * (p * 6 - 15) + 10); };
 function corrNew(scene) { // the state at the scene's first frame: the camera short of its place, in the dark; everyone where the script starts them
-  const K = CORRIDOR, at = K.places[scene.place];
-  return { scene, at, phase: 'in', t: 0, ot: 0, line: -1, over: false, hurry: false, skipped: false, commOn: false, dirty: true, dark: 1, cam: { x: at - K.cam.lead, z: 1, cx: 640, cy: 360, oy: K.cam.lift, d: 0 },
+  const K = CORRIDOR, R = scene.room && typeof scene.room === 'object' ? scene.room : null, at = R ? R.at : K.places[scene.place]; // (a scene in a ROOM of its own, not on the strip: src/briefroom.js. Its camera does not come along the corridor out of the dark: it PULLS BACK, its push `d` going from 1 to R.d)
+  return { scene, at, room: R, phase: 'in', t: 0, ot: 0, line: -1, over: false, hurry: false, skipped: false, commOn: false, dirty: true, dark: R ? 0 : 1, cam: R ? { x: at, z: 1, cx: R.cx, cy: R.cy, oy: 0, d: 1 } : { x: at - K.cam.lead, z: 1, cx: 640, cy: 360, oy: K.cam.lift, d: 0 },
     cast: scene.cast.map(c => ({ who: c.who, x: c.x, tx: c.x, face: c.face, pose: c.pose || 'stand', back: !!c.back, moving: false, step: 0 })),
-    lines: scene.beats.map((b, i) => ({ who: b.who, key: scene.id + '.' + (i + 1), text: b.text })) };
+    lines: scene.beats.map((b, i) => ({ who: b.who, key: b.key || scene.id + '.' + (i + 1), text: b.text })) }; // (a line may bring its own key: one that is said elsewhere under that key)
 }
 const corrMember = (st, who) => st.cast.find(c => c.who === who) || null;
 function corrFace(st, who, toward) { // who turns to face a side or a person
@@ -198,9 +198,10 @@ function corrTick(st, dt, T, h, vdt) {
   const K = CORRIDOR.cam; dt = Math.max(0, Math.min(100, +dt || 0)); st.t += dt;
   corrWalks(st, dt);
   if (st.phase === 'in') {
-    const from = st.hurry ? st.hurryX : st.at - K.lead, p = st.hurry ? (st.t - st.hurryAt) / K.hurryMs : st.t / K.inMs; // (Enter: on from where the camera is, quicker, with no jump)
-    st.cam.x = from + (st.at - from) * corrEase(p); st.dark = Math.max(0, 1 - st.t / K.fade);
-    if (p >= 1) { st.cam.x = st.at; st.dark = 0; st.phase = 'talk'; let ok = false; if (T && typeof T.enter === 'function') { try { const key = corrAdvance() === 'key'; st.advance = key ? 'key' : 'auto'; T.enter(h || {}, key ? { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who), hold: true, follow: true, hint: corrHint() } : { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who) }); ok = true; } catch (e) { ok = false; } } st.talkOk = ok; if (!ok) corrOut(st); else corrBeat(st, 0); }
+    const R = st.room, from = st.hurry ? st.hurryX : R ? 1 : st.at - K.lead, p = st.hurry ? (st.t - st.hurryAt) / (R ? R.hurryMs : K.hurryMs) : st.t / (R ? R.inMs : K.inMs); // (Enter: on from where the camera is, quicker, with no jump)
+    if (R) { st.cam.d = from + (R.d - from) * corrEase(p); st.cam.oy = R.lift * Math.max(0, Math.min(1, (1 - st.cam.d) / (1 - R.d))); st.dark = 0; } // a room: the pull-back, and the picture is lifted as it comes (the feet clear the talk box at the end; nothing is lifted while the glass is the frame)
+    else { st.cam.x = from + (st.at - from) * corrEase(p); st.dark = Math.max(0, 1 - st.t / K.fade); }
+    if (p >= 1) { st.cam.x = st.at; if (R) { st.cam.d = R.d; st.cam.oy = R.lift; } st.dark = 0; st.phase = 'talk'; let ok = false; if (T && typeof T.enter === 'function') { try { const key = corrAdvance() === 'key'; st.advance = key ? 'key' : 'auto'; T.enter(h || {}, key ? { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who), hold: true, follow: true, hint: corrHint() } : { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who) }); ok = true; } catch (e) { ok = false; } } st.talkOk = ok; if (!ok) corrOut(st); else corrBeat(st, 0); }
     return st;
   }
   if (st.phase === 'talk') {
@@ -209,7 +210,7 @@ function corrTick(st, dt, T, h, vdt) {
     if (done) corrOut(st);
     return st;
   }
-  st.ot += dt; const k = Math.min(1, st.ot / st.outMs); st.dark = st.dark0 + (1 - st.dark0) * k; st.cam.x = st.outX + K.drift * corrEase(k) * (st.skipped ? 0 : 1); // the way out: into the dark, drifting on toward the briefing door
+  st.ot += dt; const k = Math.min(1, st.ot / st.outMs); st.dark = st.dark0 + (1 - st.dark0) * k; st.cam.x = st.outX + K.drift * corrEase(k) * (st.skipped || st.room ? 0 : 1); // the way out: into the dark, drifting on toward the briefing door
   if (k >= 1) st.over = true;
   return st;
 }
@@ -217,13 +218,14 @@ function corrTick(st, dt, T, h, vdt) {
 function corrKey(st, code, T) {
   if (!st || st.over) return '';
   if (typeof walkAllKey === 'function' ? walkAllKey(code) : code === 'Escape') { st.skipped = true; corrOut(st, true); if (st.phase === 'out') st.outMs = Math.min(st.outMs, CORRIDOR.cam.skipMs); return 'skip'; }
-  if (st.phase === 'in') { if ((typeof walkSkipKey === 'function' && walkSkipKey(code)) || code === 'ArrowRight') { if (!st.hurry) { st.hurry = true; st.hurryAt = st.t; st.hurryX = st.cam.x; } return 'hurry'; } return ''; }
+  if (st.phase === 'in') { if ((typeof walkSkipKey === 'function' && walkSkipKey(code)) || code === 'ArrowRight') { if (!st.hurry) { st.hurry = true; st.hurryAt = st.t; st.hurryX = st.room ? st.cam.d : st.cam.x; } return 'hurry'; } return ''; }
   if (st.phase === 'talk' && T && typeof T.key === 'function') { let used = false; try { used = !!T.key(code); } catch (e) { used = false; } if (used) { try { const n = !T.done() && typeof T.now === 'function' ? T.now() : null; if (n && n.i !== st.line) corrBeat(st, n.i); } catch (e) { /* the clock's next tick sorts it */ } return 'talk'; } }
   return '';
 }
 // where someone's head is on the frame now, for the talk box's tail (Arjun on the comm screen: the screen's middle); null when they are not in the picture
 function corrWhere(st, who) {
   const A = typeof OPENART === 'object' ? OPENART : null, c = st.cam, m = corrMember(st, who);
+  if (st.room) return m && typeof st.room.where === 'function' ? st.room.where(st, m) : null; // (a room says where its own people are on the frame)
   if (!m) { if (who === 'arjun' && st.scene.comm && A) { const I = A.INT; return { x: I.comm.x + I.comm.w / 2 - A.FW * c.x, y: I.comm.y + I.comm.h / 2 - c.oy }; } return null; }
   const x = st.at + m.x - c.x; if (x < -40 || x > 1320) return null;
   const tall = A ? A.TALL : 312, feet = A ? A.FEET : 600, k = m.back ? CORRIDOR.back.k : 1;
