@@ -52,10 +52,12 @@ function syncMaster() {
 // the pad follows the Effects volume and the music coming and going (the effects and the engine read them when they are scheduled)
 function fxSync() {
   const a = AUD.amb; if (!a || !AC) return;
-  const want = padScale(a.kind) * (AUD.ducked ? 0.3 : 1);
+  const want = padWant(a);
   if (a.want !== undefined && Math.abs(want - a.want) < 1e-6) return;
   a.want = want; a.out.gain.setTargetAtTime(want, AC.currentTime, 0.8);
 }
+// the level a pad is eased to: its own level, the pause duck, and for the ship's bed how near the ship is (a.rise: 1 aboard; SHIPBED.rise)
+const padWant = a => padScale(a.kind) * (AUD.ducked ? 0.3 : 1) * (a.rise === undefined ? 1 : a.rise);
 
 // A context that is not running is woken: 'suspended' (the browser held it, the output went away) and 'interrupted' (the system took the output); a closed one cannot be. The browser may refuse (no key or click yet, which AUD.gesture covers, or the device is gone): that is tried again at the next tick, and is never an error
 function resumeAudio() {
@@ -146,15 +148,44 @@ const SHIPBED = {
   air: { f: 2600, q: 0.8, gain: 0.0035 },                               // the air: band Hz and Q, level
   throb: { f: [55, 55.6], gain: 0.008 },                                // the throb: the two sines and the level of each
   blip: { notes: [880, 988, 1109, 1319, 1480], dur: 0.05, vol: 0.016, vol2: 0.012, gap2: 0.09, again: 0.6, wait: [4000, 7000], send: 0.5 }, // the consoles: the notes, a note's length, the first and the second note's level (before the Effects volume; a UI tick is 0.03), the second's delay and chance, the wait between (ms: at least, plus up to), the reverb share
-  retry: 1000, memo: { s: null, v: null }
+  retry: 1000, memo: { s: null, v: null },
+  // THE RISE (Troy, 13 Dec 2026, playing: "the ship sound .. it should slowly come up.. as we approach the ship", "from title"): the bed is already there on the title, far away, holds there through
+  // the map intro, and comes up with the opening's push in to its full level at the moment the camera is inside. One pad all the way: only its fade gain is eased, nothing is started again.
+  // faint: the share of the full level on the title; tau: how fast the gain follows the camera (s); jump, tauJump: a change bigger than jump in one frame (Esc cuts the shot) is eased slower, so it never steps.
+  // THE SWITCH: CAMP.flags.shipbedrise (on), the address ?shipbedrise=0 = as before (the bed starts only once the camera is inside). Under shipbed: with that off there is no bed at all.
+  rise: { addr: 'shipbedrise', faint: 0.1, tau: 0.12, jump: 0.2, tauJump: 0.5, memo: { s: null, v: null } }
 };
-function shipBedOn() { // the address (?shipbed=0 or =1; the last one counts), then the table's switch
+function shipBedSwitch(addr, M) { // the address (?name=0 or =1; the last one counts), then the table's switch
   try {
-    const s = typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '', M = SHIPBED.memo;
-    if (M.s !== s) { let v = null; s.replace(/^[?#]/, '').split('&').forEach(q => { const eq = q.indexOf('='), k = (eq < 0 ? q : q.slice(0, eq)).trim().toLowerCase(); if (k === SHIPBED.addr) v = typeof addrSwitch === 'function' ? addrSwitch(eq < 0 ? '' : q.slice(eq + 1)) : null; }); M.s = s; M.v = v; }
+    const s = typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '';
+    if (M.s !== s) { let v = null; s.replace(/^[?#]/, '').split('&').forEach(q => { const eq = q.indexOf('='), k = (eq < 0 ? q : q.slice(0, eq)).trim().toLowerCase(); if (k === addr) v = typeof addrSwitch === 'function' ? addrSwitch(eq < 0 ? '' : q.slice(eq + 1)) : null; }); M.s = s; M.v = v; }
     if (M.v !== null) return M.v;
   } catch (e) { /* no address: the table's */ }
-  return typeof campFlag === 'function' && !!campFlag(SHIPBED.addr);
+  return typeof campFlag === 'function' && !!campFlag(addr);
+}
+const shipBedOn = () => shipBedSwitch(SHIPBED.addr, SHIPBED.memo);
+const shipBedRiseOn = () => shipBedOn() && shipBedSwitch(SHIPBED.rise.addr, SHIPBED.rise.memo);
+// THE RISE'S NUMBER (pure): the share of the bed's full level. place: 'title' (and the map intro, where the shot's clock stands still), 'zoom' (zp: 0 to 1 of the push in), anything else = aboard.
+// Through the zoom it goes from faint to 1 along the stage's own ease, evenly as the ear hears it (in dB, not in gain), so it never steps and never falls. Off: 1 (the bed is only ever aboard).
+function shipBedRise(place, zp) {
+  const R = SHIPBED.rise; if (!shipBedRiseOn()) return 1;
+  if (place === 'title') return R.faint;
+  if (place !== 'zoom') return 1;
+  const p = Math.max(0, Math.min(1, +zp || 0)), e = p * p * p * (p * (p * 6 - 15) + 10);
+  return Math.min(1, Math.pow(R.faint, 1 - e));
+}
+// where the opening's camera is now, as the rise reads it (the stage's own state: the title picture, the push in and how far along it is, inside)
+function shipBedRiseNow(step) {
+  if (step !== 'opening') return shipBedRise('in');
+  const st = typeof OPENSTAGE === 'object' && OPENSTAGE ? OPENSTAGE.st : null; if (!st) return shipBedRise('title');
+  return st.phase === 'in' ? shipBedRise('in') : st.phase === 'zoom' ? shipBedRise('zoom', st.zdur > 0 ? st.zt / st.zdur : 1) : shipBedRise('title');
+}
+// the bed's fade gain is eased to its share (never set at once, never a new pad); the hook's dips (src/openhook.js) multiply the same a.want, which is the full level aboard
+function shipBedLevel(f) {
+  const a = AUD.amb, R = SHIPBED.rise; if (!a || a.kind !== 'ship' || !AC) return;
+  const was = a.rise === undefined ? 1 : a.rise; if (Math.abs(f - was) < 1e-4 && !(f === 1 && was !== 1)) return;
+  a.rise = f; a.want = padWant(a);
+  try { a.out.gain.setTargetAtTime(a.want, AC.currentTime, Math.abs(f - was) > R.jump ? R.tauJump : R.tau); } catch (e) { /* sound is optional */ }
 }
 const shipBedInside = () => typeof OPENSTAGE === 'object' && !!OPENSTAGE && !!OPENSTAGE.st && OPENSTAGE.st.phase === 'in'; // the opening's camera has come through the hull
 // THE CHOOSER: the pad a walk scene asks for. step: the walk's scene on screen (walkId); inside: for the opening, is the camera in the ship. 'ship', or null: no pad (what every walk scene had)
@@ -164,10 +195,20 @@ function shipBedKind(step, inside) {
 }
 // the WalkIn scene's frame: the bed follows the walk's scene (started once, never two; let go when the walk moves on to the launch)
 function shipBedTick(sc, time) {
-  const w = sc && sc.w, step = w && typeof walkId === 'function' ? walkId(w) : '', kind = sc && sc.leaving ? null : shipBedKind(step, step === 'opening' && shipBedInside()), on = !!AUD.amb && AUD.amb.kind === 'ship';
-  if (kind === 'ship' && !on) { const now = typeof time === 'number' ? time : Date.now(); if (AUD.shipTry === undefined || now < AUD.shipTry || now - AUD.shipTry >= SHIPBED.retry) { AUD.shipTry = now; startAmbient('ship'); } } // (no audio at all: asked again a second later, not every frame)
-  else if (kind !== 'ship' && on) { stopAmbient(); AUD.shipTry = undefined; }
+  const w = sc && sc.w, step = w && typeof walkId === 'function' ? walkId(w) : '', kind = sc && sc.leaving ? null : shipBedKind(step, step === 'opening' && (shipBedInside() || shipBedRiseOn())), on = !!AUD.amb && AUD.amb.kind === 'ship'; // (with the rise the opening has the bed from its first frame, faint)
+  if (kind === 'ship' && !on) { const now = typeof time === 'number' ? time : Date.now(); if (AUD.shipTry === undefined || now < AUD.shipTry || now - AUD.shipTry >= SHIPBED.retry) { AUD.shipTry = now; startAmbient('ship', shipBedRiseNow(step)); } } // (no audio at all: asked again a second later, not every frame)
+  else if (kind === 'ship') shipBedLevel(shipBedRiseNow(step));
+  else if (on) { stopAmbient(); AUD.shipTry = undefined; }
   return kind;
+}
+// the Title scene's frame (the rise only): on the opening's title, where the cruiser is shown, the bed plays far away. It waits for the first key or click (the browser gives no sound before it),
+// then fades in to the faint level; the title's own sounds are untouched (it has no pad). A title that is leaving keeps it: the opening takes it over, any other scene lets it go (installAudio).
+function shipBedTitleTick(sc, time) {
+  const want = !!sc && !!sc.openTitle && shipBedRiseOn(), on = !!AUD.amb && AUD.amb.kind === 'ship';
+  if (want && !on) { if (sc.leaving || !AUD.gesture) return null; const now = typeof time === 'number' ? time : Date.now(); if (AUD.shipTry === undefined || now < AUD.shipTry || now - AUD.shipTry >= SHIPBED.retry) { AUD.shipTry = now; startAmbient('ship', shipBedRise('title')); } }
+  else if (want) shipBedLevel(shipBedRise('title'));
+  else if (on) { stopAmbient(); AUD.shipTry = undefined; }
+  return want ? 'ship' : null;
 }
 // one idle console note, or two, then the wait for the next: on the effects' own voices (the Effects volume and the music's dip apply; silent while muted, paused or with no sound)
 function shipBlip(a) {
@@ -175,9 +216,9 @@ function shipBlip(a) {
   a.timer = setTimeout(() => {
     if (AUD.amb !== a) return;
     if (!G.muted && G.volume > 0 && FX.vol > 0 && !AUD.ducked && AC && AC.state === 'running') {
-      const was = AUD.sendNow, wl = AUD.lvl, note = () => B.notes[Math.random() * B.notes.length | 0], t = AC.currentTime;
+      const was = AUD.sendNow, wl = AUD.lvl, note = () => B.notes[Math.random() * B.notes.length | 0], t = AC.currentTime, far = a.rise === undefined ? 1 : a.rise; // (far: the consoles are as far away as the bed is, SHIPBED.rise)
       AUD.sendNow = B.send; AUD.lvl = 1;
-      try { const f = note(); swell(t, 'sine', f, f, B.dur, B.vol, 0.02); if (Math.random() < B.again) { const f2 = note(); swell(t + B.gap2, 'sine', f2, f2, B.dur, B.vol2, 0.02); } } catch (e) { /* audio is optional */ } finally { AUD.sendNow = was; AUD.lvl = wl; }
+      try { const f = note(); swell(t, 'sine', f, f, B.dur, B.vol * far, 0.02); if (Math.random() < B.again) { const f2 = note(); swell(t + B.gap2, 'sine', f2, f2, B.dur, B.vol2 * far, 0.02); } } catch (e) { /* audio is optional */ } finally { AUD.sendNow = was; AUD.lvl = wl; }
     }
     shipBlip(a);
   }, B.wait[0] + Math.random() * B.wait[1]);
@@ -191,16 +232,16 @@ function fadeOutAndStop(out, list, secs) {
   }, secs * 1000 + 100);
 }
 
-function startAmbient(kind) {
+function startAmbient(kind, rise) { // rise: the ship bed's share of its level at the start (shipBedRise); left out, 1
   if (!audioReady()) return;
   stopAmbient();
   const out = AC.createGain(), pad = AC.createGain(), list = []; // out fades; pad takes the slow wobble
   out.gain.value = 0.0001; out.connect(AUD.master); pad.connect(out);
   PADS[kind](list, pad);
   revSend(out, SOUND.loop[kind] || 0); // the space drone has a long tail; the planet wind has none
-  const want = padScale(kind) * (AUD.ducked ? 0.3 : 1);
+  const amb = { kind, out, list, rise: typeof rise === 'number' ? rise : 1 }, want = amb.want = padWant(amb);
   out.gain.setTargetAtTime(want, AC.currentTime, 0.5); // fade in
-  AUD.amb = { kind, out, list, want };
+  AUD.amb = amb;
   if (kind === 'ship') shipBlip(AUD.amb); // the idle consoles ride on the ship's bed
 }
 function stopAmbient() {
@@ -260,7 +301,7 @@ function stopEngine() {
 
 function duck(on) { // the pause menu: engine off, pad down to a murmur
   AUD.ducked = on;
-  if (AUD.amb && AC) { AUD.amb.want = padScale(AUD.amb.kind) * (on ? 0.3 : 1); AUD.amb.out.gain.setTargetAtTime(AUD.amb.want, AC.currentTime, 0.15); }
+  if (AUD.amb && AC) { AUD.amb.want = padWant(AUD.amb); AUD.amb.out.gain.setTargetAtTime(AUD.amb.want, AC.currentTime, 0.15); }
   if (AUD.eng && AC) { if (on) AUD.eng.level = 0; [AUD.eng.out, AUD.eng.brk, AUD.eng.rcs].forEach(g => g.gain.setTargetAtTime(0, AC.currentTime, 0.05)); }
 }
 
@@ -589,7 +630,13 @@ function installAudio(game) {
     sc.events.on('pause', () => duck(true));
     sc.events.on('resume', () => duck(false));
   };
-  const wire = () => game.scene.scenes.forEach(sc => { hook(sc); walk(sc); });
+  // the title's far bed (shipBedTitleTick): the title keeps it while it is up; when the title goes, the opening (WalkIn) takes the same pad over and any other scene lets it go
+  const far = sc => {
+    const key = sc.scene.key;
+    if (key === 'Title') { sc.events.on('update', time => shipBedTitleTick(sc, time)); sc.events.on('shutdown', () => { if (AUD.amb && AUD.amb.kind === 'ship') AUD.shipFar = true; }); }
+    sc.events.on('create', () => { if (!AUD.shipFar) return; AUD.shipFar = false; if (key !== 'WalkIn' && key !== 'Title' && AUD.amb && AUD.amb.kind === 'ship') { stopAmbient(); AUD.shipTry = undefined; } });
+  };
+  const wire = () => game.scene.scenes.forEach(sc => { hook(sc); walk(sc); far(sc); });
   if (game.scene.scenes.length) wire(); else game.events.once('ready', wire);
   setInterval(syncMaster, 100); // follows volume and mute changes from the pause menu or M
   ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { AUD.gesture = true; resumeAudio(); }));
