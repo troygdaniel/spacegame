@@ -109,7 +109,7 @@ function scrSetContent() {
 function scrSetReset(s) {
   const a = s && s.armed ? s.armed.what : '', btn = (what, key) => scrSP(uiText(a === what ? 'scr.sett.r.again' : key), { tone: 'pink', on: a === what, act: 'press', arg: what }), logOn = typeof playlogOn === 'function' && playlogOn();
   return [
-    { label: uiText('scr.sett.r.campaign'), items: [btn('campaign', 'scr.sett.r.campaignbtn'), scrST(uiText('scr.sett.r.campaignhint'), { cls: 'sm', dim: true })] },
+    { label: uiText('scr.sett.r.campaign'), items: [btn('campaign', 'scr.sett.r.campaignbtn'), scrST(uiText(typeof norankWord === 'function' ? norankWord('scr.sett.r.campaignhint') : 'scr.sett.r.campaignhint'), { cls: 'sm', dim: true })] },
     { label: uiText('scr.sett.r.game'), items: [btn('reset', 'scr.sett.r.gamebtn'), scrST(uiText('scr.sett.r.gamehint'), { cls: 'sm', dim: true })] },
     { label: uiText('scr.sett.r.keys'), items: [btn('forget', 'scr.sett.r.keysbtn'), scrST(uiText('scr.sett.r.keyshint'), { cls: 'sm', dim: true })] },
     { label: uiText('scr.sett.r.log'), items: [scrSP(uiText(logOn ? 'scr.sett.r.logon' : 'scr.sett.r.logoff'), { on: logOn, act: 'plon' }), scrSP(uiText('scr.sett.r.logget'), { act: 'plget' }), btn('plforget', 'scr.sett.r.logforget'), scrST(uiText('scr.sett.r.loghint'), { cls: 'sm', dim: true })] }
