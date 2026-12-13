@@ -6,6 +6,7 @@
 // THE SETTINGS ORCH MAY FLIP (each is one word here):
 //   CORRIDOR.when     'after-room' (Troy, 12 Dec: after the ready room, on the way to the briefing) | 'before-room' (on the way back in after the win, before the ready room) | 'both'
 //   CORRIDOR.repeat   'rotate' (all seen: they come round again) | 'unseen' (all seen: the change is quiet from then on)
+//   CORRIDOR.advance  'key' (12 Dec evening: a line stays up until Enter, Space or Right; a one-word line was up about 1.4 s) | 'auto' (the lines come by themselves, as the opening's do). The address ?corrauto=1 is 'auto', ?corrauto=0 is 'key'.
 //   CAMP.flags.corridor (src/campaign.js)  the switch: true on, false off. The address wins: ?corridor=0 off, ?corridor=1 on.
 // THE PREVIEW: ?corridorscene=1.1-a plays that version first thing when the Campaign door is taken, then the briefing: no mission flown, nothing remembered. It works with the switch off.
 //   corridorOn()                 the address, then the table's switch
@@ -22,6 +23,8 @@ const CORRIDOR = {
   addr: 'corridor',                       // the switch's name in the address and in CAMP.flags
   previewAddr: 'corridorscene',           // ?corridorscene=<scene id>
   when: 'after-room',                     // WHEN IT PLAYS (see above). Troy's answer of 12 Dec
+  advance: 'key',                         // HOW A LINE GOES ON: 'key' (it waits for Enter, Space or Right; the tail follows one who walks) | 'auto' (by itself after its time to be read, as the opening). ?corrauto=1 is 'auto'
+  autoAddr: 'corrauto',
   repeat: 'rotate',                       // what happens once every version of a change has been seen
   handed: 'seen',                         // when a later mission may take a scene's hand-over as said (a scene's `gives`): 'seen' (only once that scene has been shown in this browser) | 'on' (whenever the switch is on)
   step: 'corridor',                       // the walk scene's id
@@ -37,18 +40,20 @@ const CORRIDOR = {
   walk: { speed: 230, bob: 3, rate: 9 },  // a walk: px a second across the frame, and the small rise and fall of a step
   back: { k: 0.9, dy: -18 },              // one who stands back against the wall: this much smaller, the feet this much higher
   light: ['#48cfc6', '#ffb050', '#e6e6dc'], // the light on someone the opening has no light for (a rim each side, the place's colour)
-  memo: { s: null, v: null, p: null }
+  memo: { s: null, v: null, p: null, a: null }
 };
 // ---- the switch and the preview ----
 function corrAddr() { // what the address says, read once per address: { v: true | false | null, p: the preview's id or '' }
   try {
     const s = typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '', M = CORRIDOR.memo;
     if (M.s === s) return M;
-    let v = null, p = '';
-    s.replace(/^[?#]/, '').split('&').forEach(q => { const eq = q.indexOf('='), k = (eq < 0 ? q : q.slice(0, eq)).trim().toLowerCase(), val = eq < 0 ? '' : q.slice(eq + 1); if (k === CORRIDOR.addr) v = typeof addrSwitch === 'function' ? addrSwitch(val) : null; if (k === CORRIDOR.previewAddr) { try { p = decodeURIComponent(val).trim().toLowerCase(); } catch (e) { p = ''; } } });
-    M.s = s; M.v = v; M.p = p; return M;
-  } catch (e) { return { v: null, p: '' }; }
+    let v = null, p = '', a = null;
+    s.replace(/^[?#]/, '').split('&').forEach(q => { const eq = q.indexOf('='), k = (eq < 0 ? q : q.slice(0, eq)).trim().toLowerCase(), val = eq < 0 ? '' : q.slice(eq + 1); if (k === CORRIDOR.addr) v = typeof addrSwitch === 'function' ? addrSwitch(val) : null; if (k === CORRIDOR.autoAddr) a = typeof addrSwitch === 'function' ? addrSwitch(val) : null; if (k === CORRIDOR.previewAddr) { try { p = decodeURIComponent(val).trim().toLowerCase(); } catch (e) { p = ''; } } });
+    M.s = s; M.v = v; M.p = p; M.a = a; return M;
+  } catch (e) { return { v: null, p: '', a: null }; }
 }
+function corrAdvance() { const a = corrAddr().a; if (a === true) return 'auto'; if (a === false) return 'key'; return CORRIDOR.advance === 'auto' ? 'auto' : 'key'; } // the address, then the setting
+const corrHint = () => (typeof uiText === 'function' ? String(uiText(corrAdvance() === 'key' ? 'open.hint.keys' : 'open.hint')) : ''); // the one hint line: in 'key' it says the line waits and names the three keys
 function corridorOn() { const a = corrAddr().v; if (a !== null && a !== undefined) return a; return typeof campFlag === 'function' && !!campFlag(CORRIDOR.addr); }
 function corrPreview() { const id = corrAddr().p; return id ? corrScene(id) : null; } // the scene the address asks for, or null
 // ---- the scripts ----
@@ -195,7 +200,7 @@ function corrTick(st, dt, T, h, vdt) {
   if (st.phase === 'in') {
     const from = st.hurry ? st.hurryX : st.at - K.lead, p = st.hurry ? (st.t - st.hurryAt) / K.hurryMs : st.t / K.inMs; // (Enter: on from where the camera is, quicker, with no jump)
     st.cam.x = from + (st.at - from) * corrEase(p); st.dark = Math.max(0, 1 - st.t / K.fade);
-    if (p >= 1) { st.cam.x = st.at; st.dark = 0; st.phase = 'talk'; let ok = false; if (T && typeof T.enter === 'function') { try { T.enter(h || {}, { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who) }); ok = true; } catch (e) { ok = false; } } st.talkOk = ok; if (!ok) corrOut(st); else corrBeat(st, 0); }
+    if (p >= 1) { st.cam.x = st.at; st.dark = 0; st.phase = 'talk'; let ok = false; if (T && typeof T.enter === 'function') { try { const key = corrAdvance() === 'key'; st.advance = key ? 'key' : 'auto'; T.enter(h || {}, key ? { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who), hold: true, follow: true, hint: corrHint() } : { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who) }); ok = true; } catch (e) { ok = false; } } st.talkOk = ok; if (!ok) corrOut(st); else corrBeat(st, 0); }
     return st;
   }
   if (st.phase === 'talk') {
@@ -208,7 +213,7 @@ function corrTick(st, dt, T, h, vdt) {
   if (k >= 1) st.over = true;
   return st;
 }
-// the keys: Esc skips the scene (the briefing is next); Enter, the keypad's Enter, Space or Right hurry the camera in, then are the talk's (the words all up, then the next line); Left is the talk's (a line back). Answers 'skip', 'hurry', 'talk' or ''
+// the keys: Esc skips the scene (the briefing is next); Enter, the keypad's Enter, Space or Right hurry the camera in, then are the talk's (the words all up, then the next line: with CORRIDOR.advance 'key' the only way on); Left is the talk's (a line back). Answers 'skip', 'hurry', 'talk' or ''
 function corrKey(st, code, T) {
   if (!st || st.over) return '';
   if (typeof walkAllKey === 'function' ? walkAllKey(code) : code === 'Escape') { st.skipped = true; corrOut(st, true); if (st.phase === 'out') st.outMs = Math.min(st.outMs, CORRIDOR.cam.skipMs); return 'skip'; }

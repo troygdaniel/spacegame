@@ -50,7 +50,7 @@ function otLines(beat) { // the beat's lines: { who, key, text }
 const otFull = line => (line ? line.text.length / OPENTALK_CFG.cps : 0); // seconds to type it
 const otRead = line => (line ? otFull(line) + OPENTALK_CFG.hold.base + OPENTALK_CFG.hold.per * line.text.length : 0); // seconds the line stays up in all
 function otNew(beat) {
-  if (beat && typeof beat === 'object' && Array.isArray(beat.lines)) { const ls = beat.lines.map(l => ({ who: l.who, key: l.key, text: String(l.text) })); return { beat: String(beat.id || 'scene'), lines: ls, i: 0, t: 0, done: !ls.length }; } // a talk given as DATA (the corridor scenes, src/corrscene.js): { id, lines: [{ who, key, text }], at(who) }; the opening's beats are the names below, as ever
+  if (beat && typeof beat === 'object' && Array.isArray(beat.lines)) { const ls = beat.lines.map(l => ({ who: l.who, key: l.key, text: String(l.text) })); return { beat: String(beat.id || 'scene'), lines: ls, i: 0, t: 0, done: !ls.length, hold: beat.hold === true }; } // a talk given as DATA (the corridor scenes, src/corrscene.js): { id, lines: [{ who, key, text }], at(who) }; the opening's beats are the names below, as ever
   const n = otBeat(beat), lines = otLines(beat);
   return { beat: n, lines, i: 0, t: 0, done: !n || !lines.length };
 }
@@ -66,7 +66,7 @@ function otGo(st, d) { // to the line d steps on (the last one's end is the beat
 function otStep(st, dt) { // dt in seconds: the line's clock goes on, and when it has been read in all the next line begins
   if (!st || st.done) return st;
   st.t += Math.max(0, +dt || 0);
-  if (st.t >= otRead(otLine(st))) otGo(st, 1);
+  if (st.t >= otRead(otLine(st))) { if (st.hold) st.t = otRead(otLine(st)); else otGo(st, 1); } // (a talk that HOLDS, the corridor scenes': the line stays, read in all, until a key takes it on)
   return st;
 }
 function otKey(st, code) { // the keys of a beat that talks: true when used
@@ -109,20 +109,29 @@ function otAt(who) { // where the scene says they stand: { x, y } or null
   try { const c = OT.cur; if (c && c.at) { const q = c.at(who); return q && isFinite(q.x) && isFinite(q.y) ? { x: +q.x, y: +q.y } : null; } // (a talk given as data says where its own people stand)
     const O = typeof OPENING === 'object' && OPENING && typeof OPENING.at === 'function' ? OPENING : null; const p = O ? O.at(who) : null; return p && isFinite(p.x) && isFinite(p.y) ? { x: +p.x, y: +p.y } : null; } catch (e) { return null; }
 }
+function otBand() { // the band, its frame, the tail toward the speaker and the portrait's frame, from the line's own geometry (c.geo): drawn as the line comes up, and again when a speaker who walks has moved (a talk given as data)
+  const c = OT.cur, o = OT.o, q = c && c.geo; if (!q || !o || o.dead || !o.g) return;
+  const G = q.G, col = q.col, T = OPENTALK_CFG.tail, at = c.hideTail && c.hideTail(q.who) ? null : otAt(q.who);
+  c.tailAt = at ? Math.round(at.x) + ',' + Math.round(at.y) : '';
+  o.g.clear(); o.g.setVisible(true);
+  o.g.fillStyle(0x02060d, 0.86); o.g.fillRect(G.x0, G.y0, G.w, G.h); o.g.lineStyle(2, col, 0.9); o.g.strokeRect(G.x0, G.y0, G.w, G.h);
+  if (at) { // a tail from the band's top toward them, stopping a little short
+    const bx = Math.max(G.x0 + 60, Math.min(G.x0 + G.w - 60, at.x)), by = G.y0, dx = at.x - bx, dy = at.y - by, len = Math.hypot(dx, dy);
+    if (len > T.stop + 8 && len < T.far) { const k = (len - T.stop) / len, tx = bx + dx * k, ty = by + dy * k; o.g.fillStyle(0x02060d, 0.86); o.g.fillTriangle(bx - T.half, by, bx + T.half, by, tx, ty); o.g.lineStyle(2, col, 0.9); o.g.lineBetween(bx - T.half, by, tx, ty); o.g.lineBetween(bx + T.half, by, tx, ty); }
+  }
+  if (q.face) { const f = G.portrait, p = 3; o.g.fillStyle(0x02060d, 1); o.g.fillRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); o.g.lineStyle(2, col, 1); o.g.strokeRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); }
+}
+function otFollow() { // a talk given as data whose speaker has moved since the band was drawn (someone who walks as they speak): the tail goes with them. The opening's own beats (no `at` of their own) are never redrawn
+  const c = OT.cur; if (!c || !c.at || !c.follow || !c.geo) return;
+  let at = null; try { at = otAt(c.geo.who); } catch (e) { at = null; }
+  const k = at ? Math.round(at.x) + ',' + Math.round(at.y) : '';
+  if (k !== c.tailAt) otBand();
+}
 function otShow() { // the line on show: the band, the frame, the portrait, the tail, the name and the role; its words wait to be typed
   const c = OT.cur, o = OT.o, l = c && otLine(c.st); if (!c || !o || o.dead) return false;
   if (!l) { otHide(); return false; }
   const P = otPerson(l.who), s = o.scene, key = P.id && typeof avbFaceKey === 'function' ? avbFaceKey(s, P.id) : null, G = otGeo(!!key), col = parseInt(String(P.color).slice(1), 16);
-  if (o.g) {
-    o.g.clear(); o.g.setVisible(true);
-    o.g.fillStyle(0x02060d, 0.86); o.g.fillRect(G.x0, G.y0, G.w, G.h); o.g.lineStyle(2, col, 0.9); o.g.strokeRect(G.x0, G.y0, G.w, G.h);
-    const at = otAt(l.who), T = OPENTALK_CFG.tail;
-    if (at) { // a tail from the band's top toward them, stopping a little short
-      const bx = Math.max(G.x0 + 60, Math.min(G.x0 + G.w - 60, at.x)), by = G.y0, dx = at.x - bx, dy = at.y - by, len = Math.hypot(dx, dy);
-      if (len > T.stop + 8 && len < T.far) { const k = (len - T.stop) / len, tx = bx + dx * k, ty = by + dy * k; o.g.fillStyle(0x02060d, 0.86); o.g.fillTriangle(bx - T.half, by, bx + T.half, by, tx, ty); o.g.lineStyle(2, col, 0.9); o.g.lineBetween(bx - T.half, by, tx, ty); o.g.lineBetween(bx + T.half, by, tx, ty); }
-    }
-    if (key && G.portrait) { const f = G.portrait, p = 3; o.g.fillStyle(0x02060d, 1); o.g.fillRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); o.g.lineStyle(2, col, 1); o.g.strokeRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); }
-  }
+  c.geo = { G, col, face: !!(key && G.portrait), who: l.who }; otBand();
   if (key && G.portrait && s.add.image) {
     if (!o.img) { o.img = s.add.image(G.portrait.x, G.portrait.y, key).setDepth(OPENTALK_CFG.depth + 1); if (c.h.layer && typeof c.h.layer.add === 'function') c.h.layer.add(o.img); else if (o.img.setScrollFactor) o.img.setScrollFactor(0); }
     o.img.setTexture(key).setPosition(G.portrait.x, G.portrait.y).setDisplaySize(G.portrait.w, G.portrait.h).setVisible(true);
@@ -141,15 +150,15 @@ function otDestroy() { const o = OT.o; if (!o) return; [o.g, o.img, o.name, o.ro
 function otPaint() { // the words of the line on show, as many as the clock says
   const c = OT.cur, o = OT.o; if (!c || !o || o.dead) return;
   const st = c.st; if (st.done) { otHide(); return; }
-  if (c.i !== st.i) otShow();
+  if (c.i !== st.i) otShow(); else otFollow();
   const full = o.full || '', m = Math.min(full.length, otShownN(st)); // (a row break takes the place of a space: the typed share is the same by character)
   if (m !== o.shown) { o.shown = m; o.words.setText(typeof avbShown === 'function' ? avbShown(full, m) : full.slice(0, m)); }
 }
 const OPENTALK = {
   enter(h, beat) {
-    const st = otNew(beat); OT.cur = { st, h, i: -1, at: beat && typeof beat === 'object' && typeof beat.at === 'function' ? beat.at : null };
+    const st = otNew(beat), data = beat && typeof beat === 'object' ? beat : null; OT.cur = { st, h, i: -1, at: data && typeof data.at === 'function' ? data.at : null, follow: !!(data && data.follow === true) };
     if (st.done) return false;
-    try { if (!otMake(h)) { OT.o = null; return false; } otShow(); } catch (e) { if (OT.o) OT.o.dead = true; return false; } // (a scene that cannot draw it: the words are not shown and the beat is still its time; the walk does not hang)
+    try { if (!otMake(h)) { OT.o = null; return false; } if (OT.o.hint && OT.o.hint.setText) OT.o.hint.setText(data && typeof data.hint === 'string' && data.hint ? data.hint : (typeof uiText === 'function' ? uiText('open.hint') : '')); otShow(); } catch (e) { if (OT.o) OT.o.dead = true; return false; } // (a scene that cannot draw it: the words are not shown and the beat is still its time; the walk does not hang)
     return true;
   },
   update(dt) {

@@ -22,7 +22,7 @@ const script = J('OPENTALK_SCRIPT');
 const used = Object.keys(script).flatMap(b => script[b].map(l => l[1]));
 check('five beats, in the order of the walk: airlock, room, seen, comm, order', JSON.stringify(J('OPENTALK_CFG.order')) === JSON.stringify(['airlock', 'room', 'seen', 'comm', 'order']) && J('Object.keys(OPENTALK_SCRIPT)').length === 5);
 check('every line of the script is a key of the file, and the table has the same words', used.every(k => rows.some(r => r[0] === k)) && used.every(k => J(`uiText(${JSON.stringify(k)})`) === rows.find(r => r[0] === k)[1].replace(/\\'/g, "'")));
-check('every key of the file is used by the script, or is a label (the ship\'s name, the hint)', rows.every(r => used.includes(r[0]) || ['open.who.ship', 'open.hint'].includes(r[0])));
+check('every key of the file is used by the script, or is a label (the ship\'s name, the hint)', rows.every(r => used.includes(r[0]) || ['open.who.ship', 'open.hint', 'open.hint.keys'].includes(r[0])));
 check('no line is over 12 words (ship-voice rule) and none is empty', used.every(k => { const t = rows.find(r => r[0] === k)[1]; return t.trim().length > 0 && t.trim().split(/\s+/).length <= 12; }), used.filter(k => rows.find(r => r[0] === k)[1].trim().split(/\s+/).length > 12).join());
 check('the keys are ruled shown-only by the voice pack (they are text until Troy records the voices)', J(`VOICEPACK_FAMILIES.some(f => f.re.test('open.room.1') && !f.spoken)`) && J(`VOICEPACK_FAMILIES.filter(f => f.re.test('open.room.1')).length === 1`));
 const who = Object.keys(script).flatMap(b => script[b].map(l => [b, l[0]]));
@@ -115,6 +115,14 @@ check('with ?crew=0 (no style) there is no portrait and the words start at the b
 check('a scene that is gone under it (every text throws): enter does not throw, the clock still runs and the beat still ends', P(`const h = __mk({ gone: true }); let threw = false; try { OPENTALK.enter(h, 'room'); for (let i = 0; i < 400 && !OPENTALK.done(); i++) OPENTALK.update(100); } catch (e) { threw = true; } const d = OPENTALK.done(); OPENTALK.leave(); return !threw && d`));
 check('no scene at all (a stand-in page): the beat is done at once or ends by its clock, never hangs the walk', P(`OPENTALK.enter({}, 'room'); let n = 0; while (!OPENTALK.done() && n++ < 2000) OPENTALK.update(100); const d = OPENTALK.done(); OPENTALK.leave(); return d && n < 1500`));
 
+check('a talk given as data that asks for it (the corridor scenes, 12 Dec evening): the tail goes with a speaker who walks, is gone when they leave the picture, the hint is the one it was handed and the line holds until a key; without the word to follow the band is not drawn again', (() => {
+  g.run(`OPENTALK.leave(); window.__h = __mk(); window.__p = { x: 300, y: 500 }; OPENTALK.enter(__h, { id: 't', lines: [{ who: 'pim', key: 't.1', text: 'Go.' }, { who: 'pim', key: 't.2', text: 'On.' }], at: () => window.__p, hold: true, follow: true, hint: 'Enter  next line' });`);
+  const tri = () => P(`const gfx = __h.objs.find(x => x.kind === 'gfx'); if (!gfx.__w) { gfx.__w = 1; gfx.__n = 0; const c = gfx.clear; gfx.clear = function () { this.__n++; this.__t = null; return c.call(this); }; gfx.fillTriangle = function (...a) { this.__t = a; this.log.push('tail'); return this; }; } OPENTALK.update(50); return { n: gfx.__n, t: gfx.__t, hint: __h.objs.filter(x => x.kind === 'text')[3].text, i: OPENTALK.now() && OPENTALK.now().i };`);
+  const a = tri(); g.run('window.__p = { x: 520, y: 500 };'); const b = tri(), b2 = tri(); g.run('window.__p = null;'); const c = tri(); for (let i = 0; i < 200; i++) P('OPENTALK.update(50); return 1');
+  const d = tri(); g.run(`OPENTALK.leave(); window.__h = __mk(); window.__p = { x: 300, y: 500 }; OPENTALK.enter(__h, { id: 't', lines: [{ who: 'pim', key: 't.1', text: 'Go.' }], at: () => window.__p });`); const e = tri(); g.run('window.__p = { x: 520, y: 500 };'); const f = tri();
+  g.run('OPENTALK.leave(); window.__h = __mk();');
+  return b.n === 1 && b.t && b.t[4] > 400 && b2.n === 1 && c.n === 2 && c.t === null && a.hint === 'Enter  next line' && d.i === 0 && e.hint === 'Enter  next' && f.n === 0;
+})());
 console.log('E. files');
 const html = srcOf('index.html');
 check('the script has its own tag, after the avatar box\'s painter', /<script src="src\/avatarboxdraw\.js"><\/script>\s*<script src="src\/opentalk\.js"><\/script>/.test(html));

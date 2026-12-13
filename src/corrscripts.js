@@ -87,12 +87,12 @@ const CORRIDOR_SCRIPTS = {
         { who: 'noor', to: 'vance', text: 'You\'ve said nine words since you came aboard.' },
         { who: 'vance', to: 'noor', text: 'Then we\'re fine.' }
       ] },
-    // VERSION E: PIM, and Ceres ahead (the one version that looks ahead; nothing of what happens there). He knows the Ceres miners (src/crewlook.js). Pim walking with Hale at the ready room's doorway; Noor waits further on.
+    // VERSION E: PIM, and Ceres ahead (the one version that looks ahead; nothing of what happens there). He knows the Ceres miners (src/crewlook.js). Pim walking with Hale at the ready room's doorway; Noor comes along behind them.
     { id: '1.1-e', after: '1.1', before: '1.2', needs: ['m1story', 'm2story'], kind: 'a character moment: Pim, Ceres ahead', place: 'doorway',
       cast: [
-        { who: 'pim', x: 380, face: 'right', pose: 'point' },   // (all three stand right of the dark post near the camera, which is at 240 to 296 across the frame here: at 300 it hid Hale. Hale is on Pim's right, so his walk out at the end passes only Noor)
-        { who: 'hale', x: 570, face: 'left', pose: 'stand' },
-        { who: 'noor', x: 960, face: 'left', pose: 'hip' }
+        { who: 'noor', x: 400, face: 'right', pose: 'hip' },    // (all three stand right of the dark post near the camera, which is at 240 to 296 across the frame here: at 300 it hid Hale. Noor is behind the two, and Hale is the one furthest right, so his walk out at the end passes nobody: at 570 he slid through Noor's picture at 960)
+        { who: 'pim', x: 620, face: 'right', pose: 'point' },
+        { who: 'hale', x: 800, face: 'left', pose: 'stand' }
       ],
       beats: [
         { who: 'pim', to: 'hale', text: 'We dock at Ceres within the hour. I know half the claim crews.' },

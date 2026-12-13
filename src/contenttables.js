@@ -2323,6 +2323,7 @@ const UI_TEXT = {
   'camp.hud.focuslost': '{name} is gone. Back to the cruiser.',
   'open.who.ship': 'Ship',
   'open.hint': 'Enter  next',
+  'open.hint.keys': 'Enter  next line     Left  back     Esc  skip',
   'open.airlock.1': 'Welcome aboard, Commander Hale.',
   'open.room.1': 'It isn\'t inside out. It\'s reversible.',
   'open.room.2': 'Flight suits aren\'t reversible. You\'ve flown training three times dressed like that.',

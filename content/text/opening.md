@@ -8,6 +8,7 @@ The words of the opening (card space-game-amazing-opening; Troy, 11 Dec 2026: "t
 |---|---|
 | open.who.ship | Ship |
 | open.hint | Enter  next |
+| open.hint.keys | Enter  next line     Left  back     Esc  skip |
 | open.airlock.1 | Welcome aboard, Commander Hale. |
 | open.room.1 | It isn't inside out. It's reversible. |
 | open.room.2 | Flight suits aren't reversible. You've flown training three times dressed like that. |
