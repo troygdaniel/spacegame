@@ -54,7 +54,8 @@ function campHubStation(level, mission) { // mission (optional): the next missio
   return { name: at || s.name, accent: s.accent, art: s.art };
 }
 // the rows this visit shows: the ids asked for that the table knows (a note is what makes a row known), else the five; at: the id to stand on
-const campHubIds = ids => { const ok = (Array.isArray(ids) ? ids : []).filter((id, i, a) => typeof id === 'string' && typeof CAMP_HUB.note[id] === 'function' && a.indexOf(id) === i); return ok.length ? ok : CAMP_HUB.rows.slice(); };
+const campHubDefRows = () => (typeof norankRows === 'function' ? norankRows(CAMP_HUB.rows) : CAMP_HUB.rows); // the hall's rows: without the Rank row while the rank is not shown (src/norank.js, CAMP.flags.norank)
+const campHubIds = ids => { const ok = (Array.isArray(ids) ? ids : []).filter((id, i, a) => typeof id === 'string' && typeof CAMP_HUB.note[id] === 'function' && a.indexOf(id) === i); return ok.length ? (typeof norankRows === 'function' ? norankRows(ok) : ok) : campHubDefRows().slice(); };
 function campHubNew(P, opts) { const rows = campHubIds(opts && opts.rows), at = opts && opts.at ? rows.indexOf(opts.at) : 0; return { row: at > 0 ? at : 0, rows, last: '', open: '', sel: 0, cur: Math.max(0, campHubSelectable(P).findIndex(r => r.state === 'next')), pick: null, ask: false }; } // cur: the board's cursor among the missions that can be picked (the ones done and the next one; it starts on the next); pick: the replay chosen, { level, i }, or null; ask: the Start over row has asked and waits for its second Enter
 // the row the room opens on (card space-game-b13-a1-a2-enter-flow, BRIEF 13 A1): d is the scene's data. A row asked for (a dock's) wins; the hall in the new look opens on CAMP_HUB.openOn (the next-mission card: Enter opens its briefing); anything else, the first row as before
 const campHubOpenRow = d => (d && d.at) || (d && (d.dock || d.rows) ? '' : typeof scrOn === 'function' && scrOn() ? CAMP_HUB.openOn || '' : '');
@@ -90,7 +91,7 @@ function campHubBoard(P) {
     ms.forEach((m, i) => {
       const r = res[campResultKey(level, i)] || null, here = level === nx.level && i === nx.i, before = level < nx.level || (level === nx.level && i < nx.i);
       out.push({ level, i, n: i + 1, id: m.id, title: campHubTitle(level, i), kind: m.kind || 'waves', state: here ? 'next' : r ? 'done' : before ? 'passed' : 'later',
-        score: r ? r.score | 0 : 0, bonus: r && Array.isArray(r.bonuses) ? r.bonuses.length : 0, of: (m.bonus || []).length, tries: r ? r.tries | 0 : 0, replays: r ? r.replays | 0 : 0, rank: r && Number.isInteger(r.rank) ? campHubRankName(r.rank) : '' });
+        score: r ? r.score | 0 : 0, bonus: r && Array.isArray(r.bonuses) ? r.bonuses.length : 0, of: (m.bonus || []).length, tries: r ? r.tries | 0 : 0, replays: r ? r.replays | 0 : 0, rank: r && Number.isInteger(r.rank) && !(typeof norankOn === 'function' && norankOn()) ? campHubRankName(r.rank) : '' }); // (the rank's name at a row's end is not shown with CAMP.flags.norank: src/norank.js)
     });
   });
   return out;
@@ -184,7 +185,7 @@ function campHubBoardHits(P, max) {
   return campHubBoardView(campHubBoard(P), max).map((r, line) => { if (r.head) return null; const cur = sel.findIndex(s => s.level === r.level && s.i === r.i); return cur >= 0 ? { line, cur } : null; }).filter(Boolean);
 }
 function campHubClickMission(H, P, cur) {
-  const res = { used: false, moved: false, action: '', changed: false, ok: true, say: null }, sel = campHubSelectable(P), rows = H.rows && H.rows.length ? H.rows : CAMP_HUB.rows;
+  const res = { used: false, moved: false, action: '', changed: false, ok: true, say: null }, sel = campHubSelectable(P), rows = H.rows && H.rows.length ? H.rows : campHubDefRows();
   if (H.open !== 'board' || rows[H.row] !== 'board' || !Number.isInteger(cur) || cur < 0 || cur >= sel.length) return res; // (another overlay, a place with no mission: nothing)
   H.ask = false; // the Start over question is taken back by anything but its Enter, a click too
   if (H.lit === false) { H.lit = true; H.cur = cur; res.used = res.moved = true; return res; } // the first click chooses (nothing was lit)
@@ -309,7 +310,7 @@ CAMP_HUB.over.refit = {
 CAMP_HUB.over.rank = { len: () => 0, get: () => 0, set() {}, go: (H, P, res) => res, key: () => null };
 const campHubUp = c => c === 'ArrowUp' || c === 'KeyW', campHubDown = c => c === 'ArrowDown' || c === 'KeyS', campHubLeft = c => c === 'ArrowLeft' || c === 'KeyA', campHubRight = c => c === 'ArrowRight' || c === 'KeyD';
 function campHubKey(H, P, code, ctx) {
-  const rows = H.rows && H.rows.length ? H.rows : CAMP_HUB.rows, n = rows.length, id = rows[H.row] || rows[0], dock = !!(ctx && ctx.dock);
+  const rows = H.rows && H.rows.length ? H.rows : campHubDefRows(), n = rows.length, id = rows[H.row] || rows[0], dock = !!(ctx && ctx.dock);
   const res = { used: false, moved: false, action: '', changed: false, ok: true, say: null };
   const ov = !dock && H.open && CAMP_HUB.over[H.open] && H.open === id ? CAMP_HUB.over[H.open] : null; // the overlay that is up (a row picked from outside it closes it)
   if (H.open && !ov) H.open = '';

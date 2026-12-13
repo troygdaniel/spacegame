@@ -13,7 +13,7 @@ function scrWingCap() { // the biggest wing there can be: the bay, the second ba
   const top = (CAMP.ranks || []).reduce((a, r) => Math.max(a, r.fighters | 0), 0);
   return CAMP.pilotStrength + ((CAMP.tech && CAMP.tech.bay2 && CAMP.tech.bay2.fighters) | 0) + (CAMP.refit.most | 0) + top;
 }
-const scrHubRowIds = H => (H && H.rows && H.rows.length ? H.rows : CAMP_HUB.rows);
+const scrHubRowIds = H => (H && H.rows && H.rows.length ? H.rows : typeof campHubDefRows === 'function' ? campHubDefRows() : CAMP_HUB.rows);
 const scrHubDigit = (H, id) => 'd' + (scrHubRowIds(H).indexOf(id) + 1); // a row's digit chip: its place (the keys of the hub: 1 to 4 pick the row)
 const scrHubMsg = o => (o && o.msg && o.msg.text ? scrTextN('sm', o.msg.text, o.msg.ok ? 'ok' : 'amber') : null);
 

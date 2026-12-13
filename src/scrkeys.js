@@ -60,7 +60,7 @@ function scrKeysModel(ids, only) { // only: the id of the one group of SCRROOM t
     }
   } else if (typeof scrOn === 'function' && scrOn()) { // the ready room's page with the new screens: the four groups of SCRROOM (a key the table has not has no row)
     SCRROOM.filter(g => !only || g.id === only).forEach(g => {
-      const rows = g.rows.map(([w, keys]) => { const chips = keys.map(k => scrKeysChip([k])).filter(Boolean); return chips.length ? { chips, t: uiText('scr.keys.' + w) } : null; }).filter(Boolean);
+      const rows = g.rows.map(([w, keys]) => { const nr = typeof norankWord === 'function', chips = (nr ? norankChips(w, keys) : keys).map(k => scrKeysChip([k])).filter(Boolean); return chips.length ? { chips, t: uiText(nr ? norankWord('scr.keys.' + w) : 'scr.keys.' + w) } : null; /* (the room's chips without Rank, CAMP.flags.norank: src/norank.js) */ }).filter(Boolean);
       if (rows.length) groups.push({ id: g.id, title: uiText('scr.keys.g.' + g.id), rows, tone: kbTone(g.id), codes: kbCodes(g.rows.reduce((l, r) => l.concat(r[1]), []), false) });
     });
   } else {
