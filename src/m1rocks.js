@@ -5,7 +5,7 @@
 // SCENERY ONLY. Nothing of the sim is read by a rule or written: no collision, no line of sight, no change to any ship, shot or clock; the wave's ships are made where they always were (the row's `ahead`, src/campaign.js campSchedule) and
 // only their PICTURES slide for under a second. tests/m1rocks.mjs runs the first part with the switch on and off and compares the traces.
 // WHERE. The wave is not made at a fixed place: it comes 2,000 px ahead of the transport when the story's cue fires (src/m1flow.js: after the miner's scene, once Pim is away), so the place is FORETOLD when the battle is first seen:
-// `cue` px of road flown at the cue in a battle begun at the launch (84 s on the clock), or `late` s on from where a game put down the road is (the quick loop's beats). The rocks are a strand along the road so that a cue some
+// `cue` px of road flown at the cue in a battle begun at the launch (84 s on the clock in a run without the page, 79 s in the page: `cue` is between the two), or `late` s on from where a game put down the road is (the quick loop's beats). The rocks are a strand along the road so that a cue some
 // seconds early or late still finds them, and the second three (2,300 px ahead of wherever the transport is when one of the six is left) come out of the tail. A ship made further than `hide` px from every hiding rock (every line
 // skipped with Enter: the cue comes a minute early) gets a rock of its own there, which fades in: the ship is never moved.
 // The rocks are beside the road on both sides and never on it: each is at least `clear` px from the convoy's line at its edge.
@@ -19,7 +19,7 @@
 //   m1rocksMapMarks(C)             PURE: the rocks the Tab map shows ([] outside the first part)        m1rocksMapPaint(s, g, X, Y, F, k)   from campMapPaint, under the ships' marks; the number drawn
 //   m1rocksFrame(scene, dt)        once a frame (src/campaignscene.js update), after the ships' pictures are in place
 const M1ROCKS = {
-  cue: 4320, late: 34, lateMin: 200, v: 54,   // px of road the transport has flown when the ambush's cue fires in a battle begun at the launch; a battle first seen further down the road than lateMin: `late` s on from there, at `v` px/s when she has no speed of her own yet
+  cue: 4190, late: 34, lateMin: 200, v: 54,   // px of road the transport has flown when the ambush's cue fires in a battle begun at the launch; a battle first seen further down the road than lateMin: `late` s on from there, at `v` px/s when she has no speed of her own yet
   jump: 300,                                  // a transport found this much further on than her speed allows (a quick beat applied after the first look) before the wave has come: the rocks are foretold again
   hide: 520, hideR: 50, clear: 140,           // a ship comes out of a rock of radius hideR or more within `hide` px; every rock's edge is at least `clear` px from the road
   // the strand, in the road's own frame, px from where the first six are foretold: [along the road, to its right (minus: its left), radius]. A knot about the first wave (its ships are made within 300 px of the place), a tail for the second
@@ -31,7 +31,7 @@ const M1ROCKS = {
   fade: { on: 900, off: 1400 },               // ms: the rocks come in with the battle and go when the first part ends
   out: { step: 0.22, dur: 0.9, inside: 0.55, rim: 0.6, late: 0.7 }, // the ships come out one after another `step` s apart (the step of m1look's flares), each over `dur` s; a ship is unseen while within `inside` of its rock's radius and whole `rim` of a radius further out, and whole by the end whatever the rock
   extra: { r: 72, side: 290, fade: 600 },     // a rock made for a ship that is far from every other: its radius, how far off the road, and its fade in (ms on the battle's clock)
-  map: { least: 1.7, a: 0.85, color: 0x7b8591 } // the Tab map's marks: grey, no ring, no name; the true size, and never under `least` px
+  map: { least: 2.2, a: 0.85, color: 0x7b8591 } // the Tab map's marks: grey, no ring, no name; the true size, and never under `least` px
 };
 const M1ROCKS_OF = new WeakMap(), M1ROCKS_NONE = Object.freeze([]);
 function m1rocksOn() {
