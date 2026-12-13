@@ -99,6 +99,7 @@ function campFleetQHome(C, dt) {
     f.vx += ((c.vx || 0) + ux * g - f.vx) * kk; f.vy += ((c.vy || 0) + uy * g - f.vy) * kk;
     const fe = k ? campAimWrap(k.face - f.rot) : campAimWrap(Math.atan2(c.y - f.y, c.x - f.x) - f.rot), still = Math.abs(fe) <= 0.1 && Math.abs(wr) <= 0.25; // the nose settles on the formation's heading (or on the thing he holds beside)
     I.thrust = 0; I.brake = false; I.boost = false; I.strafe = 0; I.fire = false; I.reverse = false; I.turn = still ? 0 : campFleetQTurn(fe, wr);
+    if (campFleetQDefend(C, f, I, wr)) return wrote(); // a hostile in his reach: he turns to it and fires from his place (below), and the stick is not handed back while he does
     if (S.home === 'defend' && still && d <= stop && v < 15) { S.home = ''; S.wrote = ''; I.turn = 0; return false; } // order 3 gives him the stick once he is in his slot (order 1 keeps him there until a key)
     return wrote();
   }
@@ -131,6 +132,22 @@ function campFleetQHome(C, dt) {
     Y.bo = d > 1800 && Math.abs(err) < 0.3 && v < (Y.bo ? K.boostOff : K.boostOn) && I.thrust >= 1; I.boost = Y.bo; // the boost is one push up to speed at the start of a long way, not on and off about a line
   }
   return wrote();
+}
+// HALE DEFENDS HIMSELF WHILE THE FLEET CODE FLIES HIM (Troy's status page, 12 Dec 2026 evening; seen that afternoon: under Q 1 beside the transport skiffs came within 137 px, his shield went to 0 and his hull from 216 to 199,
+// and he never fired). In his place (the hold above: his slot of the order, or beside the thing C or X sent him to) he now does what a pilot HOLDING a point does (campWingAI, the order 'hold': "turn to what is in range and
+// fire"): the nearest hostile within the fighter's gun range and 40 px is turned to, and the pilots' own gun (campWingFire: its range, its aim, its gaps, its damage) fires when the nose is on it. He does NOT leave his place:
+// his speed is still eased to the place's own, only the nose turns, by the autopilot's own smooth turn (no key is tapped). With no hostile in reach the nose goes back to the formation's heading. The stick is as it was:
+// any flight key takes it at once. No new pilot was written. Only where the fleet orders are on (lab and lane pages), so no bot table or pinned fight can move.
+// Switch: CAMP.flags.haledefend (on), the address ?haledefend=0. Off: he holds his place and never fires, as before.
+function campFleetQDefendOn() { let on = typeof campFlag === 'function' && campFlag('haledefend'); try { if (on && typeof location === 'object' && location && /[?&]haledefend=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) on = false; } catch (e) { /* no address */ } return on; }
+function campFleetQDefend(C, f, I, wr) { // true while a hostile is in his reach (the stick's turn is written for it, and a shot is fired when it may be)
+  if (!campFleetQDefendOn() || !f || typeof campWingFire !== 'function' || typeof campFoes !== 'function') return false;
+  const k = CAMP[f.kind]; if (!k || !(k.range > 0)) return false;
+  const fo = campNearest(campFoes(C), f, k.range + 40); if (!fo) return false;
+  const face = Math.atan2(fo.y - f.y, fo.x - f.x);
+  I.turn = campFleetQTurn(campAimWrap(face - f.rot), wr);
+  campWingFire(C, f, k, fo, campDist(f, fo), face, true);
+  return true;
 }
 function CAMPFLEETQKEYS(I) { return CAMPFLEETQ.keys.some(k => !!I[k]); }
 
