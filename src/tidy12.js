@@ -11,6 +11,8 @@ const TIDY12 = {
   addr: 'tidy12',
   brief: { near: 22, ring: 16, gap: 13 },      // a launch mark within `near` px of a place's dot stands on it; the mark's ring at its widest (13 and a pulse of 3); from the ring's edge to the middle of the name
   band: { high: 0.92, was: 0.6 },              // the speaker's box over the flight: how solid; `was` is what it was, and what a cinematic's low box still is
+  deck: { dy: 26 },                            // the hangar before the launch (src/hangarart.js): the deck control's words sit this many px lower, under the warning stripes of the lifts (the deck's line is the band's old top edge)
+  scan: { marks: false },                      // the wreck's scan at the end of 1.1 (src/m1fx.js): the speaker's ring and radio arcs are not drawn over the scan (the speaker, the cruiser, is under the dark)
   cover: { pad: 6 },                           // a canvas label within this many px of the speaker's box or the radio note is under it
   cine: { hintIn: 14, depth: 152, off: 'opacity 0.15s', back: 'opacity 0.4s 0.5s', was: 'opacity 0.7s' } // the hint: px under the lower bar's top edge, over the bar (the bars are at depth 150); the page HUD's fade as the bars come in, and as they lift (it waits for them), and what both were
 };
@@ -30,6 +32,10 @@ function tidyBriefMarks(marks) {
   const best = new Map(); marks.forEach((m, i) => { const k = [m.kind, m.x, m.y, m.label || ''].join('|'), b = best.get(k); if (b == null || (+m.a || 0) >= (+marks[b].a || 0)) best.set(k, i); });
   const keep = new Set(best.values()); return marks.filter((m, i) => keep.has(i));
 }
+// 1c. the hangar's words (the polish walk): how far down they are moved
+function tidyDeckWordsDy() { return tidy12On() ? TIDY12.deck.dy : 0; }
+// 3b. the wreck's scan (the polish walk): the speaker's ring over the flight is drawn? Not while a scan is up (fx: C.m1fx)
+function tidyScanMarks(fx) { return !(fx && fx.kind === 'still') || TIDY12.scan.marks || !tidy12On(); }
 // 2. the speaker's box: how solid (low: a cinematic's, which stays as it was)
 function tidyBandAlpha(low) { return !low && tidy12On() ? TIDY12.band.high : TIDY12.band.was; }
 // a canvas label (centre x, y, half sizes, the canvas's game px from its top left) is under one of the rectangles ({ x, y, w, h }: centres, the same px)

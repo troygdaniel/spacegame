@@ -180,6 +180,7 @@ function m1sceneIcon(g, x, y, col, t, s) {
 function m1sceneMarks(scene, S) {
   const g = S.mark; if (!g) return; g.clear();
   const cur = S.cur, line = cur && cur.line; if (!line) return;
+  if (typeof tidyScanMarks === 'function' && !tidyScanMarks(scene.camp && scene.camp.m1fx)) return; // (the wreck's scan is the picture: the speaker's ring and arcs were drawn across it, src/tidy12.js)
   const col = parseInt(String(M1SCENE.color[line.who] || '#ffffff').slice(1), 16), t = S.t, C = scene.camp;
   const sy = S.sy || m1sceneSubY(true), top = S.low === false ? sy + 90 : M1SCENE.bar + 24, foot = S.low === false ? H - 70 : sy - 60; // (the picture's room: under the upper bar, over the words)
   const ai = typeof avbIconX === 'function' ? avbIconX(S) : null;

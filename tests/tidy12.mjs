@@ -77,6 +77,9 @@ check('on a stand-in scene the bars\' frame puts the hint in the bar as the bars
   const st = m1sceneState(scene), botY = st.bars.bot.y;
   return [log[0] === 0, log[10] === 0, log[59] === 1, hint.y > botY && hint.y < botY + 40, hint.d > 150, log.every((a, i) => i === 0 || a >= log[i - 1])];`).every(Boolean));
 check('the page HUD is gone in 0.15 s as the bars begin (it showed dim through the black bars for the 0.7 s they take) and comes back only when they have lifted; with ?tidy12=0 both are 0.7 s as before', J('tidyCineFade(true)') === 'opacity 0.15s' && J('tidyCineFade(false)') === 'opacity 0.4s 0.5s' && J('__off(() => tidyCineFade(true) + tidyCineFade(false))') === 'opacity 0.7sopacity 0.7s' && /el\.style\.transition = typeof tidyCineFade === 'function' \? tidyCineFade\(on\) : 'opacity 0\.7s'/.test(src('src/m1scene.js')));
+console.log('\nF. the polish walk (12 Dec night)');
+check('the hangar\'s words sit under the lifts\' warning stripes (the band began on the deck\'s line: DECK CONTROL was written across them); with ?tidy12=0 where they were', J('tidyDeckWordsDy()') >= 20 && J('tidyDeckWordsDy()') <= 40 && J('BAYSIDE.DECK') + J('tidyDeckWordsDy()') + 64 + 2 <= 720 && J('__off(() => tidyDeckWordsDy())') === 0 && src('src/hangarart.js').split('+ wy').length === 4);
+check('while the wreck\'s scan is up the speaker\'s ring is not drawn over it; over the flight, over another effect, and with ?tidy12=0, it is', P(`return [tidyScanMarks({ kind: 'still' }), tidyScanMarks(null), tidyScanMarks({ kind: 'slip' }), __off(() => tidyScanMarks({ kind: 'still' }))];`).join() === 'false,true,true,true' && /if \(typeof tidyScanMarks === 'function' && !tidyScanMarks\(scene\.camp && scene\.camp\.m1fx\)\) return;/.test(src('src/m1scene.js')));
 check('the game was quiet', g.errors.length === 0, g.errors.join(' | '));
 
 console.log(`\n${n - failed} of ${n} checks passed`);
