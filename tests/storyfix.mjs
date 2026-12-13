@@ -79,6 +79,27 @@ check('off: no boat is marked, nobody calls anything out, Blake says "square" as
 check('only Pim\'s shots and the shots of the fighter the player flies count on the marked boat; a ship that is not marked is hurt as ever', P(`const C = campNew(1, [], { seed: 1 }); const b = campSpawn(C, 'skiff', 500, 500), c = campSpawn(C, 'skiff', 900, 500); C.m1.sf = { boat: b.id, pim: 'p1', over: false, last: '' }; b.sfBoat = true; b.shield = 0; c.shield = 0; const h0 = b.hp, c0 = c.hp; campHurt(C, b, 5, 'someone'); const a = b.hp === h0; campHurt(C, b, 5, 'p1'); const d = b.hp < h0 && C.m1.sf.last === 'p1'; campHurt(C, c, 5, 'someone'); return [a, d, c.hp < c0];`).join() === 'true,true,true');
 check('the old lines are untouched in their tables (Hale\'s order, Blake\'s thanks, Blake\'s last line)', J(`M1FLOW.scenes.find(s => s.id === 'fight1').lines.some(l => l.text === STORYFIX.save.order && !l.do)`) && J(`M1FLOW.scenes.find(s => s.id === 'fight2').lines[0].text === STORYFIX.save.thanks`) && J(`M1ACTS.acts.cost.lines.some(l => l.text === STORYFIX.save.square)`));
 
+console.log('5. question 20: in 1.2 Vance turns on Pim, not Noor; Noor never says where she is from');
+const sceneOf = (tbl, id) => J(`(${tbl}).scenes.find(s => s.id === '${id}').lines.map(l => l.text != null ? l.who + ': ' + l.text : '(' + l.pause + ')')`);
+const sw = sceneOf('m2storyTable()', 'swoop1'), sf = sceneOf('m2storyTable()', 'safe'), swOff = sceneOf('__off(m2storyTable)', 'swoop1'), sfOff = sceneOf('__off(m2storyTable)', 'safe');
+check('on: the raider\'s cry is answered by PIM; Vance turns on Pim; nobody speaks for 0.8 s (Noor\'s held beat: she says nothing); Hale answers "He\'s with me."', sw.join('|') === "Vance: About time.|Raider: For the free moons!|Pim: Nobody from the moons talks like that.|Vance: Your people, kid. You tell me how they talk.|(0.8)|Hale: He's with me. Shoot the ones shooting.", JSON.stringify(sw));
+check('on: the apology at the end is to Pim, and Pim takes it; Noor\'s "Did you?" to the President stays', sf.slice(-2).join('|') === "Vance: Pim. I spoke out of turn.|Pim: You did. I'll live." && sf.includes('Noor: Did you?') && sf.length === sfOff.length, JSON.stringify(sf));
+check('off: the exchange and the apology are Noor\'s, word for word as before, and the table is the story\'s own object', swOff.join('|') === "Vance: About time.|Raider: For the free moons!|Noor: Nobody from the moons talks like that.|Vance: Your people, and you know their accent?|Hale: She's with me. Shoot the ones shooting." && sfOff.slice(-2).join('|') === 'Vance: Noor. I spoke out of turn.|Noor: Yes, you did.' && J(`__off(m2storyTable) === M2STORY.flow`) && J(`M2STORY.flow.scenes.find(s => s.id === 'swoop1').lines[2].who`) === 'Noor');
+check('on: the corridor\'s version b (Noor looks for the Moon; "Homesick?") is not played; the other four are; off, all five', J(`corrFor('1.1').map(s => s.id).join()`) === '1.1-a,1.1-c,1.1-d,1.1-e' && J(`__off(() => corrFor('1.1').map(s => s.id).join())`) === '1.1-a,1.1-b,1.1-c,1.1-d,1.1-e');
+g.run(`
+  // every line Noor can say with the switch on: the two missions' tables as a battle gets them, the hail, the acts, the 1.2 briefing, the corridor's versions that are played, and the exchanges of the cards
+  window.__noor = () => { const out = [], add = (w, t) => { if (/^noor$/i.test(String(w || '')) && t) out.push(String(t)); };
+    [storyfixM1Table() || M1FLOW, m2storyTable()].forEach(T => T.scenes.forEach(s => [s.lines, s.cold || []].forEach(L => L.forEach(l => add(l.who, l.text)))));
+    M1STORY.hail.lines.forEach(l => add(l.who, l.text)); Object.keys(M1ACTS.acts).forEach(k => M1ACTS.acts[k].lines.forEach(l => add(l.who, l.text)));
+    (typeof storyfixBriefLines === 'function' ? storyfixBriefLines(M2BRIEF.lines) : M2BRIEF.lines).forEach(l => add(l.who, l.text));
+    ['1.1', '1.2'].forEach(a => corrFor(a).forEach(s => (s.beats || s.lines || []).forEach(b => add(b.who, b.text))));
+    Object.keys(STORYFIX.lines).forEach(k => add(STORYFIX.lines[k].who, STORYFIX.lines[k].text));
+    Object.keys(STORYFIX.won).concat(['room11']).forEach(k => ((STORYFIX.won[k] || STORYFIX[k]) || []).forEach(r => add(r[0], UI_TEXT[r[1]])));
+    return out; };
+`);
+const noorOn = J('__noor()'), noorOff = J('__off(__noor)'), ORIGIN = /\bmoons?\b|homesick|\bborn\b|my people|where i(\'m| am) from|back home|grew up/i;
+check(`on: none of Noor's ${noorOn.length} lines of missions 1.1 and 1.2 says where she is from (no Moon, moons, born, home); off, the two old ones are there`, noorOn.length > 15 && noorOn.every(t => !ORIGIN.test(t)) && noorOff.filter(t => ORIGIN.test(t)).length === 2, JSON.stringify([noorOn.filter(t => ORIGIN.test(t)), noorOff.filter(t => ORIGIN.test(t))]));
+
 console.log('Z. what no new line may say');
 const BAD = /stenton|new rim|free guard|\bgates?\b|\baliens?\b|\bdrones?\b|mercenar|\bpa(y|id|ys) (them|the merc)/, isBad = t => BAD.test(t.toLowerCase()) || /\bAIs?\b/.test(t);
 const all = WORDS().map(w => [w[0], w[2], w[1]]).concat(KEYS().map(k => [k[0], k[1], '']));

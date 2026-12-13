@@ -13,7 +13,12 @@ const STORYFIX = {
     'q18.gone': { who: 'Arjun', text: "The miner's beacon just went dark. We lost him." },     // fix 3: said when the miner dies and Pim is not there to say it himself
     'q18.back': { who: 'Hale', text: 'Pim. Nothing left to do out there. Get back here.' },     // fix 3: the hail's call-back when the miner is dead
     'q19.call': { who: 'Pim', text: "Boat's off you, Blake." },                                 // fix 4: Pim's call-out when he has shot the boat off Blake (Blake's recorded "Nice shot. I owe you." answers it)
-    'q19.last': { who: 'Blake', text: 'See you on the other side.' }                            // fix 4: Blake's last line when Pim did NOT save him: the old line without "Pim. Consider us square."
+    'q19.last': { who: 'Blake', text: 'See you on the other side.' },                           // fix 4: Blake's last line when Pim did NOT save him: the old line without "Pim. Consider us square."
+    'q20.moons': { who: 'Pim', text: 'Nobody from the moons talks like that.' },                // fix 5: the old words, in Pim's mouth (it was Noor's line)
+    'q20.turn': { who: 'Vance', text: 'Your people, kid. You tell me how they talk.' },         // fix 5: Vance turns on Pim (it was "Your people, and you know their accent?", to Noor)
+    'q20.mine': { who: 'Hale', text: "He's with me. Shoot the ones shooting." },                // fix 5: Hale's answer, for Pim (it was "She's with me.")
+    'q20.sorry': { who: 'Vance', text: 'Pim. I spoke out of turn.' },                           // fix 5: the apology, to Pim (it was "Noor. I spoke out of turn.")
+    'q20.took': { who: 'Pim', text: "You did. I'll live." }                                     // fix 5: Pim takes it (it was Noor's "Yes, you did.")
   },   // the story's spoken lines, by fix: id -> { who, text } (each fix below adds its own)
   decoy: "The hold's empty. It was a decoy.",   // FIX 2 (question 17): Pim's line in the middle of the hail, which nobody answers and which says the opposite of his "Miner's safe. I'm walking him back toward Earth.": not said (the line and its recording stay in src/m1story.js)
   // FIX 3 (question 18): the miner can die, and then nothing later said so unless Pim was with him at that moment
@@ -22,6 +27,10 @@ const STORYFIX = {
   save: { order: 'Pim, go. Get that boat off Blake.', square: 'Pim. Consider us square. See you on the other side.', thanks: 'Nice shot. I owe you.',   // the three old lines the fix hangs on (Hale's order, Blake's last line, Blake's thanks): found by their words, never changed
     weak: 0.2, orbit: 150, limit: 16, again: 1, store: 'longhaul.campaign.storyfix.square',   // the boat's hull as a share when it is marked (Pim can finish it in time), how near Blake it circles (px), seconds Pim has, how often his order is given again (s), and where the browser remembers whether Blake said "square" (for the corridor's version d)
     ring: { color: 0xff5a4a, w: 1.6, a: 0.85, k: 1.5, pulse: 5 }, line: { a: 0.35, pim: 0x7af0c8 } },   // the cue on the screen while the boat is on him: a red ring that beats on the boat, a faint red line from it to Blake, a faint mint line from Pim to it
+  // FIX 5 (question 20): in 1.2 Vance turned on Noor as a moon-dweller, and she is not one (where she is from is not said anywhere). He turns on PIM, whose people the moons are. old words -> the line that is said in their place
+  swap5: { 'Nobody from the moons talks like that.': 'q20.moons', 'Your people, and you know their accent?': 'q20.turn', "She's with me. Shoot the ones shooting.": 'q20.mine', 'Noor. I spoke out of turn.': 'q20.sorry', 'Yes, you did.': 'q20.took' },
+  beat5: { after: 'q20.turn', pause: 0.8 },   // Noor's silent held beat: after Vance's line nobody speaks for this long (she says nothing; Hale answers for Pim)
+  noCorr: ['1.1-b'],                          // the corridor's versions that are not played: b has Noor look for the Moon out of the window and Pim ask "Homesick?"
   // FIX 1 (question 16): mission 1.1's own debrief and ready-room line. The card said "Transport's in. Three out, three back." / "Three berths filled. Thank you." and the room "Clean run. That's how it's done." after Blake's death.
   won: { '1.1': [['hale', 'sf.won11.1'], ['arjun', 'sf.won11.2']] },   // the won card's exchange, in the shape of a row of src/campxchatdata.js (who, key); never in the voice pack's list (the rows of CHATX_EXCHANGES are; these are not rows of it)
   room11: [['hale', 'sf.room11.1'], ['noor', 'sf.room11.2']]           // the line a pilot says in the ready room when 1.1 has just been won (one of them, by the visit's number, as the room's own pools)
@@ -126,6 +135,7 @@ function storyfixActLines(C, id, lines) {
 // may this version of a corridor scene be played (src/corrscene.js corrFor asks)? Version d of the change after 1.1 has Vance say "You pulled a boat off him": not after a battle in which Pim did not
 function storyfixCorrOk(s) {
   if (!storyfixOn() || !s) return true;
+  if (STORYFIX.noCorr.indexOf(s.id) >= 0) return false;   // (fix 5: a version in which Noor says where she is from)
   if (s.id === '1.1-d') { let v = null; try { v = localStorage.getItem(STORYFIX.save.store); } catch (e) { /* storage is optional */ } return v !== '0'; }
   return true;
 }
@@ -146,3 +156,18 @@ if (typeof document !== 'undefined' && typeof addEventListener === 'function') a
       if (m.pim && typeof g.lineBetween === 'function') { g.lineStyle(1 * z, K.line.pim, K.line.a); g.lineBetween(m.pim.x, m.pim.y, m.boat.x, m.boat.y); }
     } });
 });
+
+// ---- FIX 5 (question 20) and the other fixes of Mission 1.2's radio: the scene table with the fixes' lines ----
+// the table of 1.2 for this battle (src/m2story.js m2storyTable asks): a copy with the lines swapped by their old words, or the table as it was with the switch off. Each fix below adds its own part
+function storyfixM2Table(T) {
+  if (!storyfixM2() || !T || !T.scenes) return T;
+  const K = STORYFIX, fixes = STORYFIX.m2fix || [];
+  let scenes = T.scenes.map(sc => {
+    const lines = []; let hit = false;
+    sc.lines.forEach(l => { const id = l.text != null ? K.swap5[l.text] : null; if (!id) { lines.push(l); return; } hit = true; lines.push(Object.assign({}, l, K.lines[id])); if (id === K.beat5.after) lines.push({ pause: K.beat5.pause, beat: 'noor' }); });
+    return hit ? Object.assign({}, sc, { lines }) : sc;
+  });
+  let out = Object.assign({}, T, { scenes });
+  fixes.forEach(f => { out = f(out) || out; });
+  return out;
+}

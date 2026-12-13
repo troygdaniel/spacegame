@@ -99,7 +99,8 @@ function m2storyKind() {
 // played (corrHanded, src/corrscene.js) Vance's two radio lines of offer at Ceres (marked `offer`) would say it twice, so they become ONE short line of a man watching someone else fly his ship. A DRAFT, text only until Troy records it;
 // the two old lines and their recordings are untouched and play exactly as before with the corridor switch off, or while the hand-over scene has not been shown.
 M2STORY.handed = [{ who: 'Vance', text: 'She is fuelled and warm, Admiral. Take your time with her.' }];
-function m2storyTable() {
+function m2storyTable() { const T = m2storyTable0(); return typeof storyfixM2Table === 'function' ? storyfixM2Table(T) : T; }   // (THE STORY FIXES, src/storyfix.js: the table with the fixes' lines; off, the table as it was)
+function m2storyTable0() {
   if (typeof corrHanded !== 'function' || !corrHanded('m2ship')) return M2STORY.flow;
   return Object.assign({}, M2STORY.flow, { scenes: M2STORY.flow.scenes.map(s => (s.id === 'ceres' ? Object.assign({}, s, { lines: M2STORY.handed.concat(s.lines.filter(l => !l.offer)) }) : s)) });
 }
