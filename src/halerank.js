@@ -23,5 +23,5 @@ function haleAdmiralOn() {
   try { const m = typeof location !== 'undefined' && location && /[?&]admiral=([^&#]*)/.exec(String(location.search || '')); if (m) { const v = typeof addrSwitch === 'function' ? addrSwitch(m[1]) : null; if (v !== null) return v; } } catch (e) { /* no address: the table's */ }
   return typeof campFlag === 'function' && !!campFlag(HALERANK.addr);
 }
-function haleWord(key) { const k = HALERANK.words[key]; return k && haleAdmiralOn() ? k : key; }
+function haleWord(key) { if (key === 'scr.open.hale' && typeof openHookOn === 'function' && openHookOn()) return OPENHOOK.keys.plate; /* THE HOOK (src/openhook.js) wins: the plate has no rank, the ship has just been told to forget it */ const k = HALERANK.words[key]; return k && haleAdmiralOn() ? k : key; }
 function haleRankShown(name, s) { return haleAdmiralOn() && s && typeof uiText === 'function' ? uiText('scr.adm.step', { n: s.n, of: s.of }) : name; }

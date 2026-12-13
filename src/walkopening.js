@@ -73,8 +73,8 @@ function openingSkip(w, h) { // Esc, anywhere in the shot: the voice is cut, the
 function openingBeat(w, h) { // the camera goes to the next beat; after the last one, to the briefing door
   const O = w.op, T = openingTalk(); O.bi++; O.talk = false; O.held = 0;
   openingQuiet(); // (Enter past a beat's last line: its voice does not run on over the camera's move)
-  if (O.bi >= OPENING.beats.length) { if (T && T.leave) { try { T.leave(); } catch (e) {} } OPENSTAGE.setBeat('out'); O.phase = 'out'; return; }
-  OPENSTAGE.setBeat(OPENING.beats[O.bi]);
+  if (O.bi >= O.seq.length) { if (T && T.leave) { try { T.leave(); } catch (e) {} } OPENSTAGE.setBeat('out'); O.phase = 'out'; return; }
+  OPENSTAGE.setBeat(O.seq[O.bi]); if (typeof openHookMove === 'function') openHookMove(OPENSTAGE.st);
 }
 function openingBrief(w, h) { // the centre screen comes up over the picture as it is now
   const O = w.op, s = h.scene, T = openingTalk(); if (O.phase === 'brief') return;
@@ -100,6 +100,7 @@ walkRegister({
   id: 'opening',
   enter(w, h) {
     const s = h.scene, S = OPENSTAGE, O = w.op = { phase: 'zoom', bi: -1, talk: false, held: 0, skip: !!(w.ctx && w.ctx.openSkip), bs: null, over: false, fadeT: 0, took: false, keys: null, m: null };
+    O.seq = typeof openHookBeats === 'function' ? openHookBeats(OPENING.beats) : OPENING.beats; // THE HOOK (src/openhook.js, CAMP.flags.openhook): the camera stops at the corridor's window on its way to the ready room; off, the five beats
     if (!S.st || S.st.phase === 'in') S.reset();
     if (S.st.phase === 'title') { if (!w.fromTitle) S.st.ui = 0; S.startZoom(O.skip); }
     O.m = openingMount(s); if (h.layer && typeof h.layer.add === 'function') h.layer.add(O.m.img);
@@ -124,13 +125,13 @@ walkRegister({
     if (O.phase === 'brief') { O.fadeT += dt; const k = Math.min(1, O.fadeT / OPENING.fade), R = openingScreen(true);
       if (R) { st.dark = 0; st.bloom = 0; if (O.bs) { bscrPlaceAt(O.bs, R.rect, 1); bscrUpdate(O.bs, w.t, dt); } } // the board is the room's centre screen: no dark ground, no fade
       else { st.dark = k; st.bloom = O.bloom0 * (1 - k); if (O.bs) { bscrPlaceAt(O.bs, { x: 0, y: 0, w: W, h: H }, k); bscrUpdate(O.bs, w.t, dt); } } }
-    if (st.close && typeof openPanelSay === 'function') { let now = null; try { now = T && !O.broken && typeof T.now === 'function' ? T.now() : null; } catch (e) { now = null; } openPanelSay(st, O.phase === 'beats' && O.talk && OPENING.beats[O.bi] === 'airlock', now, !!(T && !O.broken)); } // the panel by the airlock is awake only while the ship's welcome is up (src/openpanel.js)
+    if (st.close && typeof openPanelSay === 'function') { let now = null; try { now = T && !O.broken && typeof T.now === 'function' ? T.now() : null; } catch (e) { now = null; } openPanelSay(st, O.phase === 'beats' && O.talk && O.seq[O.bi] === 'airlock', now, !!(T && !O.broken)); } // the panel by the airlock is awake only while the ship's welcome is up (src/openpanel.js)
     openingPaint(O.m, dt);
     if (h.layer && h.layer.list) h.layer.list.forEach(o => { if (o && o.scrollFactorX === 0 && typeof o.setScrollFactor === 'function') o.setScrollFactor(1); }); // (the talk's box is in the walk's layer: what is in a layer is not seen by the window fill, src/fillwindow.js fillSeen, so a thing fixed to the screen there would sit half a screen off)
     if (O.phase === 'zoom') { if (st.phase === 'in') { if (O.skip) openingBrief(w, h); else { O.phase = 'beats'; openingBeat(w, h); } } return; }
     if (O.phase === 'beats') {
       if (O.skip) { openingBrief(w, h); return; }
-      if (!O.talk) { if (S.settled()) { O.talk = true; O.held = 0; if (T) { try { T.enter(h, OPENING.beats[O.bi]); } catch (e) { O.broken = true; } } } return; }
+      if (!O.talk) { if (S.settled()) { O.talk = true; O.held = 0; if (T) { try { T.enter(h, O.seq[O.bi]); } catch (e) { O.broken = true; } } } return; }
       O.held += dt; let over = false;
       if (T && !O.broken) { try { T.update(openingVoiceDt(T, dt)); over = !!T.done(); } catch (e) { over = true; } } else over = O.held >= OPENING.hold;
       if (over) openingBeat(w, h);

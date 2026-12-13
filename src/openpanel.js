@@ -28,12 +28,12 @@ const openPanelZf = (c, p) => ({ x: c.cx + c.z * (p.x - c.cx), y: c.cy + c.z * (
 function openPanelSees(c, wx, half, vx) { const a = openPanelZf(c, { x: wx - half - c.x, y: 0 }).x, b = openPanelZf(c, { x: wx + half - c.x, y: 0 }).x; return b > -(vx || 0) && a < 1280 + (vx || 0); }
 const openPanelVx = (w, h) => Math.max(0, (720 * w / h - 1280) / 2);
 // who the stage draws for this state: 'air' (Hale alone, at the airlock), 'crew' (the ready room's three, as ever)
-function openPanelWho(st, x) { return st && st.close && (st.beat === 'airlock' || st.beat === 'room') && (x == null ? st.cam.x : x) < OPENPANEL.swap ? 'air' : 'crew'; }
+function openPanelWho(st, x) { return st && st.close && (st.beat === 'airlock' || st.beat === 'window' || st.beat === 'room') && (x == null ? st.cam.x : x) < OPENPANEL.swap ? 'air' : 'crew'; }
 // the panel's rectangle on the screen now, and the point the talk box's tail goes to (the middle of its foot)
 function openPanelRect(c) { const B = OPENPANEL.box, a = openPanelZf(c, { x: B.x - OPENART.FW * c.x, y: B.y }), b = openPanelZf(c, { x: B.x + B.w - OPENART.FW * c.x, y: B.y + B.h }); return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }; }
 function openPanelAt(c) { const r = openPanelRect(c); return { x: r.x + r.w / 2, y: r.y + r.h }; }
 // the scene says each frame whether the ship's line is up (now: OPENTALK.now(), or null without the talk; talking: the airlock beat's talk has begun)
-function openPanelSay(st, talking, now, hasTalk) { if (!st) return false; st.shipOn = !!(st.close && talking && (hasTalk ? now && now.key === OPENPANEL.line : true)); return st.shipOn; }
+function openPanelSay(st, talking, now, hasTalk) { if (!st) return false; st.shipOn = !!(st.close && talking && (hasTalk ? now && now.key === OPENPANEL.line : true)); if (typeof openHookPanel === 'function') openHookPanel(st, talking, now); return st.shipOn; } // (the hook's exchange keeps the panel awake through its lines: src/openhook.js)
 function openPanelTick(st, dt) { if (!st || !st.close) return; st.ship = (st.ship || 0) + ((st.shipOn ? 1 : 0) - (st.ship || 0)) * Math.min(1, dt / OPENPANEL.wake); if (!st.shipOn && st.ship < 0.004) st.ship = 0; }
 const openPanelLabel = () => String(typeof uiText === 'function' ? uiText(OPENPANEL.who) : 'Ship').toUpperCase();
 // Hale at the airlock: his own picture (the stage's), with the shadow and the reflection the others have, on a small layer of its own (x 0 = OPENPANEL.hale.half * 4 left of his feet)
@@ -47,7 +47,8 @@ function openPanelHaleLayer(people, K) {
 function openPanelDraw(ctx, x, a, t) {
   const A = OPENART, O = OPENPANEL, B = O.box, px = B.x - A.FW * x, py = B.y, w = B.w, h = B.h, mx = px + w / 2;
   if (px > 1280 + 400 || px + w < -400) return false;
-  a = Math.max(0, Math.min(1, a || 0));
+  const hk = typeof openHookLook === 'function' ? openHookLook() : null, q = hk ? hk.q : 1; // THE HOOK (src/openhook.js): q: how much the voice moves (0: the ring and the bars stop dead); dim: the panel's light held low
+  a = Math.max(0, Math.min(1, a || 0)) * (hk ? hk.dim : 1);
   ctx.save();
   A.rr(ctx, px - 7, py - 7, w + 14, h + 14, 9); ctx.fillStyle = '#215868'; ctx.fill(); ctx.fillStyle = 'rgba(180,255,248,0.32)'; ctx.fillRect(px - 3, py - 7, w + 6, 2); // the frame, as the doors' frames
   A.rr(ctx, px, py, w, h, 5); ctx.fillStyle = '#040c11'; ctx.fill();
@@ -55,17 +56,18 @@ function openPanelDraw(ctx, x, a, t) {
   ctx.fillStyle = a > 0.5 ? O.col : O.dim; ctx.globalAlpha = a > 0.5 ? 1 : 0.5 + 0.3 * Math.sin(t * 1.3); ctx.fillRect(px + w - 12, py + 6, 6, 3); ctx.globalAlpha = 1; // the standby light
   if (a > 0.01) {
     ctx.save(); A.rr(ctx, px, py, w, h, 5); ctx.clip(); ctx.globalAlpha = a;
-    const ry = py + 34, beat = 0.5 + 0.5 * Math.sin(t * 5.2), r0 = 12 + 3 * beat;
+    const ry = py + 34, beat = q * (0.5 + 0.5 * Math.sin(t * 5.2)), r0 = 12 + 3 * beat;
     ctx.strokeStyle = O.col; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(mx, ry, r0, 0, 7); ctx.stroke(); // the ring: it breathes with the voice
-    ctx.lineWidth = 1.2; ctx.globalAlpha = a * (1 - ((t * 0.9) % 1)); ctx.beginPath(); ctx.arc(mx, ry, 12 + 16 * ((t * 0.9) % 1), 0, 7); ctx.stroke(); ctx.globalAlpha = a; // a wave going out from it
+    ctx.lineWidth = 1.2; ctx.globalAlpha = a * q * (1 - ((t * 0.9) % 1)); ctx.beginPath(); ctx.arc(mx, ry, 12 + 16 * ((t * 0.9) % 1), 0, 7); ctx.stroke(); ctx.globalAlpha = a; // a wave going out from it
     ctx.fillStyle = O.col; ctx.beginPath(); ctx.arc(mx, ry, 3.2 + 1.6 * beat, 0, 7); ctx.fill();
     const n = 11, bw = 3, gap = (w - 20 - n * bw) / (n - 1), by = py + 70; // the voice trace: bars that move while the line is up
-    for (let i = 0; i < n; i++) { const k = 0.5 + 0.5 * Math.sin(t * (7.3 + (i % 4) * 1.9) + i * 1.7), env = 1 - Math.abs(i - (n - 1) / 2) / n, bh = 3 + 15 * k * env; ctx.fillRect(px + 10 + i * (bw + gap), by - bh / 2, bw, bh); }
+    for (let i = 0; i < n; i++) { const k = 0.5 + 0.5 * Math.sin(t * (7.3 + (i % 4) * 1.9) + i * 1.7), env = 1 - Math.abs(i - (n - 1) / 2) / n, bh = 3 + 15 * k * env * q; ctx.fillRect(px + 10 + i * (bw + gap), by - bh / 2, bw, bh); }
     ctx.restore();
     ctx.save(); ctx.globalAlpha = a; A.text(ctx, openPanelLabel(), mx, py + h - 10, '700 9px ui-monospace,Menlo,monospace', '#d6fffa', 2); ctx.restore(); // who is speaking: the ship
     A.glow(ctx, mx, py + h / 2, 150, 120, '#2ad6c8', 0.34 * a); A.glow(ctx, mx, A.WALLB + 34, 130, 26, '#2ad6c8', 0.2 * a); // its light on the wall and on the floor under it
   }
   ctx.restore();
+  if (hk && hk.prompt > 0) openHookPrompt(ctx, px, py, w, h, t, hk.prompt); // "Enter  correct it", by the panel, while the ship's cut-off line is up
   return true;
 }
 if (typeof window !== 'undefined') window.OPENPANEL = OPENPANEL;

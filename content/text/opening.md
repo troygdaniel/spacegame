@@ -25,3 +25,12 @@ The words of the opening (card space-game-amazing-opening; Troy, 11 Dec 2026: "t
 | open.comm.4 | Yes. |
 | open.order.1 | You heard him. Pim, Noor, briefing room. Arjun's waiting. |
 | open.order.2 | Go, Pim. Not like that. Turn it round. |
+| open.hook.ship1 | Service record found. Welcome aboard, Admiral- |
+| open.hook.hale1 | Commander. |
+| open.hook.ship2 | Record sealed. |
+| open.hook.prompt | Enter  correct it |
+| open.hook.plate | HALE  -  YOU |
+| open.hook.back1 | Welcome aboard, Admiral. |
+| open.hook.back2 | The SHIP knew? |
+| open.hook.poster.top | STENTON |
+| open.hook.poster.foot | HE HELD THE LINE |

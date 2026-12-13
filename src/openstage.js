@@ -110,6 +110,7 @@ OPENSTAGE.drawRoom = (ctx, o) => {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#02060a'; ctx.fillRect(0, 0, VW * K, 720 * K);
   S.tf(ctx, Z, c.cx - Z * c.cx, c.cy - Z * c.cy - (c.oy || 0));
   ctx.drawImage(L.far, VL - 20 - 0.15 * (x - I.camA), 0, S.farW, 720);
+  if (typeof openHookWindow === 'function') openHookWindow(ctx, s, x, t); // THE HOOK (src/openhook.js): the two escorts come alongside, seen through the corridor's window
   ctx.drawImage(L.wall, wx, 0, wallW, 720);
   if (RV && RV.X0 > VL - 200 && RV.X0 < VL + VW + 200) { S.tf(ctx, 1, 0, 0); openRoomDraw(ctx, RV, t, S.roomLay(), { x: VL, w: VW }); S.tf(ctx, Z, c.cx - Z * c.cx, c.cy - Z * c.cy - (c.oy || 0)); } // the briefing room, seen through its door
   const g = ctx.createLinearGradient(0, A.WALLB, 0, 720); g.addColorStop(0, '#0e2a35'); g.addColorStop(0.4, '#081a22'); g.addColorStop(1, '#02070a'); ctx.fillStyle = g; ctx.fillRect(VL, A.WALLB, VW, 720 - A.WALLB + 80);
@@ -117,6 +118,7 @@ OPENSTAGE.drawRoom = (ctx, o) => {
   ctx.lineWidth = 1.6; const x0 = Math.floor((A.FW * x - 1300) / 150) * 150; for (let X = x0; X < x0 + 4000; X += 150) { const b = X - A.FW * x, f = 640 + (b - 640) * 2.5; ctx.strokeStyle = 'rgba(0,4,8,0.6)'; ctx.beginPath(); ctx.moveTo(b, A.WALLB); ctx.lineTo(f, 720); ctx.stroke(); ctx.strokeStyle = 'rgba(120,230,225,0.05)'; ctx.beginPath(); ctx.moveTo(b + 2, A.WALLB); ctx.lineTo(f + 5, 720); ctx.stroke(); }
   ctx.strokeStyle = 'rgba(0,4,8,0.6)'; [572, 598, 640, 700].forEach(y => { ctx.beginPath(); ctx.moveTo(VL, y); ctx.lineTo(VL + VW, y); ctx.stroke(); });
   ctx.drawImage(L.pools, wx, 0, wallW, 720);
+  if (typeof openHookWall === 'function') openHookWall(ctx, s, x, t); // THE HOOK (src/openhook.js): Pim's poster on the lockers
   if (s.comm > 0.01) { const m = I.comm, mx = m.x - A.FW * x, fl = s.comm < 0.9 ? (0.6 + 0.4 * Math.sin(t * 60)) : (0.96 + 0.04 * Math.sin(t * 23)); ctx.save(); ctx.globalAlpha = s.comm * fl; ctx.drawImage(L.comm, mx, m.y, m.w, m.h); ctx.restore(); A.glow(ctx, mx + m.w / 2, m.y + m.h / 2, 240, 170, '#2ad6c8', 0.3 * s.comm); A.glow(ctx, mx + m.w / 2, A.WALLB + 40, 200, 34, '#2ad6c8', 0.25 * s.comm); }
   if (s.close) openPanelDraw(ctx, x, s.ship, t); // the comm panel by the airlock: dark until the ship speaks (src/openpanel.js)
   ctx.drawImage(L.haze, wx, 0, wallW, 720);
@@ -136,7 +138,7 @@ OPENSTAGE.drawRoom = (ctx, o) => {
 };
 // who the man at the left is: the player. A small plate over Hale while the camera is in the ready room (the frame's units, under the room's own zoom)
 OPENSTAGE.drawTag = (ctx, x) => {
-  const S = OPENSTAGE, A = OPENART, s = S.st, on = s.phase === 'in' && ['room', 'seen', 'order'].indexOf(s.beat) >= 0 && (!s.mv || s.beat !== 'room' || s.mv.t / s.mv.ms > 0.8);
+  const S = OPENSTAGE, A = OPENART, s = S.st, on = s.phase === 'in' && ['room', 'poster', 'seen', 'order'].indexOf(s.beat) >= 0 && (!s.mv || s.beat !== 'room' || s.mv.t / s.mv.ms > 0.8);
   s.tag = (s.tag || 0) + ((on ? 1 : 0) - (s.tag || 0)) * 0.08; if (s.tag < 0.02) return;
   const h = A.INT.crew[0], px = h.x - x, py = A.FEET - A.TALL - 30, word = S.word(typeof haleWord === 'function' ? haleWord('scr.open.hale') : 'scr.open.hale'); // (ADMIRAL HALE with CAMP.flags.admiral on: src/halerank.js)
   ctx.save(); ctx.globalAlpha = s.tag; ctx.font = '700 12px ui-monospace,Menlo,monospace'; const w = ctx.measureText(word).width + 2 * word.length + 26;
