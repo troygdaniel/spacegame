@@ -117,10 +117,11 @@ function rrlEdges(c) { // a window taller than 16:9 shows a little over and unde
   const S = OPENSTAGE, K = RRLOOK, x = -S.OX, w = 1280 + 2 * S.OX;
   [[0, K.edge, 1], [720, 720 - K.edge, -1]].forEach(([y0, y1]) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, K.ground); g.addColorStop(1, 'rgba(1,4,8,0)'); c.fillStyle = g; c.fillRect(x, Math.min(y0, y1), w, K.edge); });
 }
-// PURE: what the line's speech bubble is made from (src/talkbubble.js tbShow): the speaker's head and everyone's, and what it stays off: every name plate, the wall screen with its bezel, the key line at the foot
+// PURE: what the line's speech bubble is made from (src/talkbubble.js tbShow): the speaker's head and everyone's, and what it stays off: every name plate, the wall screen with its bezel, the key line at the foot, the poster on the lockers
 function rrlBubble(L, Ln, col) {
   const K = RRLOOK, P = typeof avbPerson === 'function' ? avbPerson(Ln.who) : null, hd = p => tbHead(p.x, L.feet, tbTall(p.who, OPENART.TALL)), ppl = L.crew.filter(p => p.look), pw = p => String(p.name || '').length * 8.2 + 30, me = ppl.find(p => p.who === Ln.who);
   const keep = ppl.map(p => ({ x: p.x - pw(p) / 2, y: p.head - K.lift - K.plate.up - K.plate.h / 2 - 4, w: pw(p), h: K.plate.h + 14 })).concat([{ x: L.screen.x - K.glass.b - 4, y: L.screen.y - K.glass.b - 4, w: L.screen.w + 2 * K.glass.b + 8, h: L.screen.h + 2 * K.glass.b + 8 }, { x: 640, y: K.hint.y - 14, w: 640, h: 28 }]);
+  try { if (typeof openHookPosterRect === 'function' && typeof openHookOn === 'function' && openHookOn()) { const r = openHookPosterRect(); keep.push({ x: rrlWallX(r.x) - 6, y: r.y - K.lift - 6, w: r.w + 12, h: r.h + 12 }); } } catch (e) { /* no poster */ } // (the poster on the lockers, src/openhook.js)
   return { who: Ln.who, person: { name: Ln.name, role: P ? P.role : '', color: col || (P && P.color) || '#9fe9ff', id: Ln.who }, text: Ln.text, head: me ? hd(me) : null, heads: ppl.map(hd), keep, plates: ppl.map(p => p.who) };
 }
 // ---- the scene ----

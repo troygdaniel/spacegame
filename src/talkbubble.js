@@ -38,7 +38,7 @@ const TALKBUBBLE_CFG = {
   gap: 10, rise: 48, pgap: 34,                                          // beside a head: the bubble's near edge this far from the head's side, its foot this far above the face; pgap: its gap to a comm screen
   lifts: [20, 62, 104, 146],                                  // over a head: the bubble's foot this far above the crown (the higher ones clear a name plate, or a poster and a screen on the wall behind)
   lean: 22,                                                   // over a head: how far the bubble's near end reaches back across the head's middle
-  tail: { half: 10, tip: 0.92, max: 170, panel: 6, lean: 64 },          // the tail: half its base, its tip at this share of the head's half width from the face's middle, its longest; panel: the gap to a comm screen's edge
+  tail: { half: 10, tip: 0.92, max: 170, panel: 6, lean: 64, near: 80 },          // the tail: half its base, its tip at this share of the head's half width from the face's middle, its longest; panel: the gap to a comm screen's edge; lean: how far its base goes to one side to pass a name plate; near: a tail no longer than this is a bubble right by the head
   foot: 96,                                                   // a box with nowhere to point: its middle this far above the frame's foot (the band's own place)
   hint: { x: 1090, y: 708, w: 420, h: 20 },                   // the key line: its right end and its foot, and the room kept clear for it
   face: { w: 52, h: 64, gap: 12 },                            // a comm box's portrait
@@ -131,9 +131,10 @@ function tbPlace(spec) {
     if (bad && head) [c.s, -c.s].forEach(sd => { if (!bad) return; const t2 = tbTail(b, T, tipR, null, T.x + sd * K.tail.lean), b2 = rate(t2); if (b2 < bad) { tail = t2; bad = b2; } }); // (a name plate over the speaker's own head: the tail leans round it)
     return { b, tail, c, score: hitS * 100 + hitK * 10 + bad };
   };
+  // every place is tried; the best is the cleanest, then the earliest in the order above, with a long tail counted against it (a bubble right by the head on the other side beats one far over the head on this side)
   let best = null;
-  for (let i = 0; i < cands.length; i++) { const r = tryOne(cands[i]); if (!best || r.score < best.score) best = r; if (r.score === 0) break; }
-  return Object.assign(best.b, { side: best.c.s, variant: best.c.v, tail: best.tail ? { a: best.tail.a, b: best.tail.b, tip: best.tail.tip } : null, comm: !head, clear: best.score === 0 });
+  cands.forEach((c, i) => { const r = tryOne(c); r.cost = r.score * 100 + i * 0.5 + (r.tail ? Math.max(0, r.tail.len - K.tail.near) * 0.1 : 0); if (!best || r.cost < best.cost) best = r; });
+  return Object.assign(best.b, { side: best.c.s, variant: best.c.v, tail: best.tail ? { a: best.tail.a, b: best.tail.b, tip: best.tail.tip } : null, comm: !head, clear: best.score === 0, reach: best.tail ? Math.round(best.tail.len) : 0 });
 }
 const tbSpeakerLit = (who, speaker) => (!speaker || who === speaker ? 1 : TALKBUBBLE_CFG.dim);
 function tbPerson(who) { // { name, role, color, id }: the opening's own reading of a speaker (the ship has a label and no face)
@@ -145,7 +146,8 @@ function tbPlan(d, m) {
   const K = TALKBUBBLE_CFG, P = d.person || tbPerson(d.who), comm = !d.head, face = !!(comm && d.face), name = String(P.name).toUpperCase();
   const put = lines => { const size = tbSize(lines, { name, role: P.role }, m, face); return { lines, size, box: tbPlace({ size, head: d.head || null, panel: d.panel || null, heads: d.heads || [], keep: d.keep || [], side: d.side, prev: d.prev, frame: d.frame }) }; };
   let r = put(tbLines(d.text, m));
-  if (!r.box.clear && r.lines.length < K.rows) { const t = String(d.text).trim(), n = r.lines.length + 1; let alt = null; for (let c = Math.max(8, Math.ceil(t.length / n)); c < t.length && !alt; c++) { const l = tbWrapAt(t, c); if (l.length <= n) alt = l; } if (alt && alt.length === n) { const r2 = put(alt); if (r2.box.clear) r = r2; } } // (no clean place for it at its own shape: one row more makes it narrower, and that may fit beside the head)
+  const near = b => b.clear && b.reach <= K.tail.near; // a clean place whose tail is short: the bubble is right by the head
+  if (!near(r.box) && r.lines.length < K.rows) { const t = String(d.text).trim(), n = r.lines.length + 1; let alt = null; for (let c = Math.max(8, Math.ceil(t.length / n)); c < t.length && !alt; c++) { const l = tbWrapAt(t, c); if (l.length <= n) alt = l; } if (alt && alt.length === n) { const r2 = put(alt); if (near(r2.box) || (r2.box.clear && (!r.box.clear || r2.box.reach < r.box.reach - 24))) r = r2; } } // (no clean place by the head for it at its own shape: one row more makes it narrower, and that may fit beside the head)
   return { who: d.who, person: P, lines: r.lines, face, fw: r.size.fw, box: r.box, name, role: P.role || '' };
 }
 
@@ -227,7 +229,7 @@ function tbOpeningKeep() {
 }
 
 // ---------- the talk: OPENTALK's shape, with the bubble for its box ----------
-const TB = { cur: null, B: null };
+const TBTALK = { cur: null, B: null };
 function tbAsk(f, a) { try { return typeof f === 'function' ? f(a) : null; } catch (e) { return null; } }
 function tbScene(c, who) { // what the scene says now about the line's speaker and the room: { head, panel, heads, keep }
   const q = tbAsk(c.head, who), okH = q && isFinite(q.x) && isFinite(q.y) && isFinite(q.hw), okP = q && q.panel && isFinite(q.panel.x) && isFinite(q.panel.w);
@@ -240,13 +242,13 @@ function tbAskLine(c, l) { // PURE: what a line's bubble is made from (tbShow's 
   return { who: l.who, text: l.text, head: S.head, panel: S.panel, heads: S.heads, keep: S.keep, prev, at };
 }
 function tbmShow() { // the line on show: its bubble
-  const c = TB.cur, B = TB.B, l = c && typeof otLine === 'function' ? otLine(c.st) : null; if (!c || !B || B.dead) return false;
+  const c = TBTALK.cur, B = TBTALK.B, l = c && typeof otLine === 'function' ? otLine(c.st) : null; if (!c || !B || B.dead) return false;
   if (!l) { tbHide(B); return false; }
   const d = tbAskLine(c, l), p = tbShow(B, d);
   c.last = { who: l.who, at: d.at, variant: p.box.variant, side: p.box.side }; c.i = c.st.i; return true;
 }
 function tbmPaint() {
-  const c = TB.cur, B = TB.B; if (!c || !B || B.dead) return;
+  const c = TBTALK.cur, B = TBTALK.B; if (!c || !B || B.dead) return;
   const st = c.st; if (st.done) { tbHide(B); return; }
   if (c.i !== st.i) tbmShow();
   else if (c.follow) { const l = otLine(st), S = l ? tbScene(c, l.who) : null, k = S ? tbKeyOf(S) : ''; if (S && c.last && k !== c.last.at) { tbMove(B, S); c.last.at = k; c.last.variant = B.plan.box.variant; c.last.side = B.plan.box.side; } } // one who walks as they speak: the bubble goes with them
@@ -256,22 +258,22 @@ const TALKBUBBLE = {
   enter(h, beat) {
     const data = beat && typeof beat === 'object' ? beat : null, O = !data && typeof OPENING === 'object' && OPENING ? OPENING : null, src = data || O || {};
     const own = k => (typeof src[k] === 'function' ? src[k] : null), st = otNew(beat); // (a talk given as data says where its people are; the opening's beats: the opening's own answers, else the stage read above)
-    TB.cur = { st, h, i: -1, last: null, head: own('head') || (data ? null : tbOpeningHead), heads: own('heads') || (data ? null : tbOpeningHeads), keep: own('keep') || (data ? null : tbOpeningKeep), at: own('at'), follow: !!(data && data.follow === true) };
-    if (TB.B) { tbDestroy(TB.B); TB.B = null; }
+    TBTALK.cur = { st, h, i: -1, last: null, head: own('head') || (data ? null : tbOpeningHead), heads: own('heads') || (data ? null : tbOpeningHeads), keep: own('keep') || (data ? null : tbOpeningKeep), at: own('at'), follow: !!(data && data.follow === true) };
+    if (TBTALK.B) { tbDestroy(TBTALK.B); TBTALK.B = null; }
     if (st.done) return false;
-    try { const hint = data && typeof data.hint === 'string' && data.hint ? data.hint : (typeof uiText === 'function' ? String(uiText('open.hint')) : ''); TB.B = tbMake(h && h.scene, { layer: h && h.layer, hint }); if (!TB.B) return false; tbmShow(); } catch (e) { if (TB.B) TB.B.dead = true; return false; } // (a scene that cannot draw it: the words are not shown and the beat is still its time; the walk does not hang)
+    try { const hint = data && typeof data.hint === 'string' && data.hint ? data.hint : (typeof uiText === 'function' ? String(uiText('open.hint')) : ''); TBTALK.B = tbMake(h && h.scene, { layer: h && h.layer, hint }); if (!TBTALK.B) return false; tbmShow(); } catch (e) { if (TBTALK.B) TBTALK.B.dead = true; return false; } // (a scene that cannot draw it: the words are not shown and the beat is still its time; the walk does not hang)
     return true;
   },
   update(dt) {
-    const c = TB.cur; if (!c || c.st.done) return;
+    const c = TBTALK.cur; if (!c || c.st.done) return;
     otStep(c.st, (+dt || 0) / 1000);
-    try { tbmPaint(); } catch (e) { if (TB.B) TB.B.dead = true; }
+    try { tbmPaint(); } catch (e) { if (TBTALK.B) TBTALK.B.dead = true; }
   },
-  done() { const c = TB.cur; return !c || c.st.done; },
-  now() { const c = TB.cur, l = c && otLine(c.st); return l ? { beat: c.st.beat, i: c.st.i, who: l.who, key: l.key, text: l.text, t: c.st.t, read: otRead0(l), full: otFull(l), gap: l.gap || 0 } : null; },
-  key(code) { const c = TB.cur; if (!c) return false; const r = otKey(c.st, code); if (r) { try { tbmPaint(); } catch (e) { if (TB.B) TB.B.dead = true; } } return r; },
-  leave() { TB.cur = null; if (TB.B) { tbDestroy(TB.B); TB.B = null; } },
-  plan() { return TB.B && !TB.B.dead ? TB.B.plan : null; } // the bubble on show (a test's and a walk's look at it)
+  done() { const c = TBTALK.cur; return !c || c.st.done; },
+  now() { const c = TBTALK.cur, l = c && otLine(c.st); return l ? { beat: c.st.beat, i: c.st.i, who: l.who, key: l.key, text: l.text, t: c.st.t, read: otRead0(l), full: otFull(l), gap: l.gap || 0 } : null; },
+  key(code) { const c = TBTALK.cur; if (!c) return false; const r = otKey(c.st, code); if (r) { try { tbmPaint(); } catch (e) { if (TBTALK.B) TBTALK.B.dead = true; } } return r; },
+  leave() { TBTALK.cur = null; if (TBTALK.B) { tbDestroy(TBTALK.B); TBTALK.B = null; } },
+  plan() { return TBTALK.B && !TBTALK.B.dead ? TBTALK.B.plan : null; } // the bubble on show (a test's and a walk's look at it)
 };
 function talkBubbleTalk() { return talkBubbleOn() && typeof otNew === 'function' ? TALKBUBBLE : (typeof OPENTALK === 'object' ? OPENTALK : null); }
 if (typeof window !== 'undefined') window.TALKBUBBLE = TALKBUBBLE;
