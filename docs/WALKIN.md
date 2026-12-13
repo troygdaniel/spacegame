@@ -42,6 +42,10 @@ Every name (ship, pilots, commander) comes from the game's content tables (`CAMP
 - One switch turns the whole walk off: `?walkin=0` (0, off, no, false; 1, on, yes, true turn it on, the same reading as every address switch, `tests/addrswitch.mjs`) or the N panel row "Walk-in scenes" (`CAMP.flags.walkin`, ON for a player). Off, the ready room (`src/camphubscene.js`) and the briefing are what they were.
 - The walk is ON for every browser, a driven one too (the player-looks Chrome batch runs on what Troy plays; it was off for a driven browser for the first hours). The node harness (`nodeGame`) has the flag off unless it is given `walkin: 'table'`. A Chrome test that needs the old flow says `?walkin=0`.
 
+## The ship's bed: what you hear aboard (12 Dec 2026; play lane only)
+
+Troy, 12 Dec, at a silent corridor scene: "the agentboard sound effects for background.. that would be good to hear when we get into the ship". With `CAMP.flags.shipbed` on (the default; `?shipbed=0`: no bed, as before) the walk's scenes aboard the cruiser play a quiet bed: the ready room and its wall screen, a corridor scene, the briefing, the crew scene, and the opening from the moment its camera is inside the ship (`SHIPBED.steps`, `shipBedKind` in `src/audio.js`). The launch, the landing and the flight have none of it. It is the ambient bed of Troy's agentboard page, part for part: a low engine rumble that breathes, a faint high air, a slow throb (two sines at 55 and 55.6 Hz) and, every 4 to 11 seconds, one or two short far console notes. It is a pad like the station's (`startAmbient('ship')`, level `AMB_LEVEL.ship`): one at a time, through the master gain, so the volume, M, the Effects volume and the pause dip apply, and it fades out when the walk goes on to the launch. The `WalkIn` scene's frame asks for it (`shipBedTick`, wired in `installAudio`); no walk scene's own file knows of it. Nobody but Troy has heard it: the levels were set by arithmetic (about 3 dB under the station pad as the ear weighs them). `tests/shipbed.mjs`.
+
 ## The ways in (all behind the switch)
 
 - the title's Campaign door (`campaignStart` in `src/campaignscene.js`) > `walkGo(s, 'start')`
