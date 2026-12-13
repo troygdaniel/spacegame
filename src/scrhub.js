@@ -54,7 +54,7 @@ function scrHubRefitModel(P, H, o) {
 function scrHubRankModel(P) {
   const r = campHubRank(P), k = typeof campRank === 'function' ? campRank(P) : { at: 0 };
   const frac = r.next == null ? 1 : Math.max(0, Math.min(1, (r.points - k.at) / Math.max(1, r.next - k.at)));
-  const head = r.ranked ? scrRowN([scrRingN(frac, 'gold', r.n, '4.6em'), scrColN([scrTextN('lab', uiText('scr.hub.rankof', { n: r.n, of: r.of }), 'gold'), scrTextN('t1', r.name), scrTextN('sm', r.next != null ? uiText('scr.hub.togo', { n: scrNum(Math.max(0, r.next - r.points)), name: r.nextName }) : uiText('scr.hub.top'))], { gap: 0.2 })], { gap: 1.2 }) : scrTextN('t2', uiText('scr.hub.points', { n: scrNum(r.points) }));
+  const head = r.ranked ? scrRowN([scrRingN(frac, 'gold', r.n, '4.6em'), scrColN([scrTextN('lab', uiText(typeof haleWord === 'function' ? haleWord('scr.hub.rankof') : 'scr.hub.rankof', { n: r.n, of: r.of }), 'gold'), scrTextN('t1', r.name), scrTextN('sm', r.next != null ? uiText('scr.hub.togo', { n: scrNum(Math.max(0, r.next - r.points)), name: r.nextName }) : uiText(typeof haleWord === 'function' ? haleWord('scr.hub.top') : 'scr.hub.top'))], { gap: 0.2 })], { gap: 1.2 }) : scrTextN('t2', uiText('scr.hub.points', { n: scrNum(r.points) }));
   return scrScreenN('rank', [scrCardN('rank', { w: 44, top: 20, gap: 1.1 }, [head,
     r.ladder.length ? scrRowN(r.ladder.map(l => scrTileN([scrTextN('sm', l.name), scrTextN('t3', uiText('scr.hub.plus', { n: l.fighters }))], { on: l.here, ctr: true, grow: 1 })), { gap: 0.5 }) : null,
     scrRowN([scrTextN('sm', uiText('scr.hub.wingnote'), 'dim'), scrKeyWordN('close', uiText('scr.hub.back'))], { just: 'sp' })])]);

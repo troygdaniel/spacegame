@@ -75,8 +75,9 @@ function scrPauseModel(C, o) { // o: { mission: a mission has a restart, debug: 
 // ---- the mission won card (the debrief) ----
 function scrRankGroup(P) { // the rank as a ring (the way to the next rank, the number inside) and its name; Promoted when this mission took the pilot up
   try {
+    const hw = key => (typeof haleWord === 'function' ? haleWord(key) : key); // (the wing's standing, not a promotion of the admiral, with CAMP.flags.admiral on: src/halerank.js)
     const s = campRankStatus(P), k = campRank(P), frac = s.next === null ? 1 : Math.max(0, Math.min(1, (s.points - k.at) / Math.max(1, s.next - k.at)));
-    return scrRowN([scrRingN(frac, 'gold', s.n, '2.6em'), scrColN([scrTextN('lab', uiText(P && P.promo ? 'scr.card.promoted' : 'scr.card.rank'), 'gold'), scrTextN('t3', s.name)], { gap: 0 })], { push: true });
+    return scrRowN([scrRingN(frac, 'gold', s.n, '2.6em'), scrColN([scrTextN('lab', uiText(hw(P && P.promo ? 'scr.card.promoted' : 'scr.card.rank')), 'gold'), scrTextN('t3', typeof haleRankShown === 'function' ? haleRankShown(s.name, s) : s.name)], { gap: 0 })], { push: true });
   } catch (e) { return null; }
 }
 function scrWonModel(C, P, o) { // o: { chat: the exchange's lines (scrChatN), sc: the score, title: the mission's name, replay: { first, improved, best } | null, tuned: true for a tuned run, mdone: the level is done (the level card is next) }

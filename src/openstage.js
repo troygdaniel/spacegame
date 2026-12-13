@@ -129,7 +129,7 @@ OPENSTAGE.drawRoom = (ctx, o) => {
 OPENSTAGE.drawTag = (ctx, x) => {
   const S = OPENSTAGE, A = OPENART, s = S.st, on = s.phase === 'in' && ['room', 'seen', 'order'].indexOf(s.beat) >= 0 && (!s.mv || s.beat !== 'room' || s.mv.t / s.mv.ms > 0.8);
   s.tag = (s.tag || 0) + ((on ? 1 : 0) - (s.tag || 0)) * 0.08; if (s.tag < 0.02) return;
-  const h = A.INT.crew[0], px = h.x - x, py = A.FEET - A.TALL - 30, word = S.word('scr.open.hale');
+  const h = A.INT.crew[0], px = h.x - x, py = A.FEET - A.TALL - 30, word = S.word(typeof haleWord === 'function' ? haleWord('scr.open.hale') : 'scr.open.hale'); // (ADMIRAL HALE with CAMP.flags.admiral on: src/halerank.js)
   ctx.save(); ctx.globalAlpha = s.tag; ctx.font = '700 12px ui-monospace,Menlo,monospace'; const w = ctx.measureText(word).width + 2 * word.length + 26;
   A.rr(ctx, px - w / 2, py - 13, w, 26, 5); ctx.fillStyle = 'rgba(3,10,16,0.88)'; ctx.fill(); ctx.strokeStyle = '#ffb454'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#ffb454'; ctx.beginPath(); ctx.moveTo(px - 6, py + 13); ctx.lineTo(px + 6, py + 13); ctx.lineTo(px, py + 21); ctx.fill();
   A.text(ctx, word, px, py + 1, '700 12px ui-monospace,Menlo,monospace', '#ffe2b0', 2); ctx.restore();

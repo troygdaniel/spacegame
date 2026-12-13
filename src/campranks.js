@@ -30,7 +30,7 @@ function campRankLine(P, sc) {
   const s = campRankStatus(P);
   if (P && P.promo) { // set by the scene when this mission's score took the pilot up (and cleared when the next mission begins)
     const r = CAMP.ranks[P.promo.to], flavour = uiText('camp.rank.' + r.id + '.promo');
-    return uiText('camp.ui.promoted', { name: s.name, fighters: s.wing.fighters }) + (/^camp\./.test(flavour) ? '' : '\n' + flavour);
+    return uiText(typeof haleWord === 'function' ? haleWord('camp.ui.promoted') : 'camp.ui.promoted', { name: s.name, fighters: s.wing.fighters, n: s.n, of: s.of }) + (/^camp\./.test(flavour) ? '' : '\n' + flavour);
   }
   return s.next === null ? uiText('camp.ui.ranktop', { name: s.name, points: campNum(s.points) }) : uiText('camp.ui.rank', { name: s.name, points: campNum(s.points), next: s.nextName, at: campNum(s.next) });
 }

@@ -15,7 +15,7 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 700) + ')' : ''}`); } };
-const g = nodeGame();
+const g = nodeGame(); g.run('CAMP.flags.admiral = false;'); // (the ladder in its own words, as with ?admiral=0: with the switch on it is worded as the wing's standing, which tests/halerank.mjs pins)
 const J = e => JSON.parse(g.run(`(() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })()`));
 const src = f => readFileSync(join(ROOT, f), 'utf8');
 const code = f => src(f).split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n').replace(/\s\/\/ .*$/gm, '');
