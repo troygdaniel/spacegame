@@ -58,11 +58,23 @@ function avbShow(scene, S, line, silent) {
   if (A.g) { // the frame: the speaker's own colour, as the name has
     const col = parseInt(String(P.color).slice(1), 16), f = L.portrait, p = 3;
     A.g.clear(); A.g.fillStyle(AVBDRAW.ink, 1); A.g.fillRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); A.g.lineStyle(2, col, 1); A.g.strokeRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2);
+    A.g.y = 0; A.gy = L.band.y; // (avbFollow moves the frame with the box)
   }
+  return true;
+}
+// THE BOX FOLLOWS ITS PLACE WHILE A LINE IS UP (h28, 13 Dec 2026; the watch-through's shot d-06): the place was asked only as a line began, so at a mission's start the first line's box was put where a goal panel with one row leaves room,
+// the panel's hint row came up a moment later, and the panel lay over the box's top until the next line. Asked every frame now: when the place has changed the whole box (band, portrait and its frame, name, role, words) goes there; the words typed so far stay. Picture only.
+function avbFollow(scene, S) {
+  const A = S && S.av; if (!A || !A.on || !A.L || S.low !== false || typeof m1sceneSubYNow !== 'function') return false;
+  const sy = m1sceneSubYNow(scene, S); if (!(sy > 0) || sy === A.L.band.y) return false;
+  const L = A.L = avbLayout(W, H, S.sy = sy);
+  S.band.setPosition(L.band.x, L.band.y); S.name.setPosition(L.name.x, L.name.y); S.txt.setPosition(L.words.x, L.words.y);
+  if (A.role) A.role.setPosition(A.role.x, L.role.y); if (A.img) A.img.setPosition(L.portrait.x, L.portrait.y); if (A.g) A.g.y = L.band.y - (A.gy != null ? A.gy : L.band.y);
   return true;
 }
 function avbFrame(scene, S, dt) {
   const A = S && S.av; if (!A) return false;
+  avbFollow(scene, S);
   const vis = A.on && !!S.cur && S.band.alpha > 0.01;
   [A.img, A.role, A.g].forEach(o => { if (o && o.setAlpha) o.setAlpha(vis ? 1 : 0); });
   if (!vis || A.shown >= A.len) return vis;

@@ -61,7 +61,7 @@ M1SCENE.io = {
 };
 const m1sceneSubY = low => low ? H - M1SCENE.bar - 8 - 48 : 134; // the middle of the words' band: low, its foot is a little over the lower bar; high (a radio scene over the flight and its HUD), under the goal panel
 // The box over the flight sits lower when the goal panel has its second line (the hint), so the panel's lower edge is not over it (Troy, 12 Dec 2026; critic row polish-12dec 9): M1SCENE_DROP px. ?talkdrop=0 keeps it where it was.
-const M1SCENE_DROP = 26;
+const M1SCENE_DROP = 38; // (h28, 13 Dec 2026: 26 left the panel's last 6 px over the box at 1280 by 633; the panel with its hint row ends 110 px down, the box's top is now at 116. The box follows the row while a line is up: avbFollow, src/avatarboxdraw.js)
 function m1sceneSubYNow(scene, S) {
   const base = S && S.low === false ? m1sceneSubY(false) : (S && S.sy) || m1sceneSubY(true); if (!S || S.low !== false) return base;
   try { if (typeof location === 'object' && location && /[?&]talkdrop=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) return base; } catch (e) { /* no address */ }
