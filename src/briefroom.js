@@ -84,6 +84,6 @@ function briefRoomWhere(st, m) { // the head on the frame now, for the talk box'
 // for the speech bubble (src/talkbubble.js): the head where it really is on the frame (null until they show), and what a bubble stays off: the wall screen between the two, which has the map on it
 function briefRoomHead(st, m) {
   const p = briefRoomSpot(briefRoomView(st.cam), m.who), tall = typeof OPENART === 'object' ? OPENART.TALL : 312; if (!p || p.a < 0.5 || typeof tbHead !== 'function') return null;
-  return tbHead(p.x, p.y, tall * p.q); // (the room's view has the lift in it)
+  return tbHead(p.x, p.y, tbTall(m.who, tall * p.q)); // (the room's view has the lift in it)
 }
 function briefRoomKeep(st) { try { const r = openRoomScreenRect(briefRoomView(st.cam)); return r ? [{ x: r.x - 10, y: r.y - 10, w: r.w + 20, h: r.h + 20 }] : []; } catch (e) { return []; } }

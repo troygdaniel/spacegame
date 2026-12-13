@@ -242,14 +242,14 @@ function corrHead(st, who) {
   if (!m) { if (who === 'arjun' && st.scene.comm && A) { const I = A.INT; return { panel: { x: I.comm.x - A.FW * c.x, y: I.comm.y - c.oy, w: I.comm.w, h: I.comm.h } }; } return null; }
   const x = st.at + m.x - c.x; if (x < -40 || x > 1320 || typeof tbHead !== 'function') return null;
   const tall = A ? A.TALL : 312, feet = A ? A.FEET : 600, k = m.back ? CORRIDOR.back.k : 1;
-  return tbHead(x, feet + (m.back ? CORRIDOR.back.dy : 0) - c.oy, tall * k);
+  return tbHead(x, feet + (m.back ? CORRIDOR.back.dy : 0) - c.oy, tbTall(who, tall * k));
 }
 const corrHeads = st => st.cast.map(m => corrHead(st, m.who)).filter(h => h && !h.panel); // everyone standing in the picture
-function corrKeep(st) { // what a bubble stays off: a room's own list; in the corridor the comm screen (where it is: the lockers) and Pim's poster (src/openhook.js) when they are in the picture
+function corrKeep(st) { // what a bubble stays off: a room's own list; in the corridor the comm screen once it is lit (where it is: the lockers) and Pim's poster (src/openhook.js) when they are in the picture
   if (st.room) return typeof st.room.keep === 'function' ? st.room.keep(st) : [];
   const A = typeof OPENART === 'object' ? OPENART : null, c = st.cam, out = []; if (!A) return out;
   const wall = r => ({ x: r.x - A.FW * c.x, y: r.y - c.oy, w: r.w, h: r.h }), seen = r => r.x < 1280 && r.x + r.w > 0;
-  if (st.scene.comm) { const r = wall(A.INT.comm); if (seen(r)) out.push(r); }
+  if (st.scene.comm && st.commOn) { const r = wall(A.INT.comm); if (seen(r)) out.push(r); } // (the comm screen once it is lit: dark, it is a blank wall)
   try { if (typeof openHookPosterRect === 'function' && typeof openHookOn === 'function' && openHookOn()) { const r = wall(openHookPosterRect()); if (seen(r)) out.push({ x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12 }); } } catch (e) { /* no poster */ }
   return out;
 }

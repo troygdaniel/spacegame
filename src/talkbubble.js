@@ -12,6 +12,7 @@
 // SWITCH  CAMP.flags.talkbubble (on), ?talkbubble=0: the band at the foot, exactly as before.
 // THE PURE HALF (no Phaser, no canvas: tests/talkbubble.mjs)
 //   talkBubbleOn()                     the address, then the table's switch
+//   tbTall(who, tall)                  the height that person is painted at (their own size in the room)
 //   tbHead(x, feetY, tall)             a standing figure's head on the frame, from its feet and its height (src/crewbody.js's proportions): { x, y (the face), hw (half its width), top, sh (the shoulders' y) }
 //   tbLines(text, m)                   the words in rows: two or three for anything long, the rows near one length
 //   tbSize(lines, person, m, face)     the bubble's size for those rows, the name and the role (face: with a portrait)
@@ -32,10 +33,10 @@ const TALKBUBBLE_CFG = {
   nameFont: 15, roleFont: 13, cwName: 9.03, cwRole: 7.83,
   wrap: [216, 408, 564], rows: 3,                             // the words' width: never narrower, the widest for a line of up to `rows` rows, and the most it may widen to keep to `rows`
   pad: { x: 16, top: 10, bottom: 12 }, nameH: 24, r: 13, minW: 150,
-  head: { face: 0.86, hw: 0.115, top: 1.0, sh: 0.72 },        // a figure's head as shares of its height above its feet: the face's middle, half the head's width, the crown, the shoulders
+  head: { face: 0.87, hw: 0.12, top: 1.02, sh: 0.73 },         // a figure's head as shares of its height above its feet: the face's middle, half the head's width, the crown with its hair, the shoulders (measured on the painted figures, 13 Dec: the same shares for all eight once the person's own size is in the height)
   headPad: 7,                                                 // a head's box is kept clear by this much more
   gap: 10, rise: 48, pgap: 34,                                          // beside a head: the bubble's near edge this far from the head's side, its foot this far above the face; pgap: its gap to a comm screen
-  lifts: [20, 62, 104],                                       // over a head: the bubble's foot this far above the crown (the second and third clear a name plate)
+  lifts: [20, 62, 104, 146],                                  // over a head: the bubble's foot this far above the crown (the higher ones clear a name plate, or a poster and a screen on the wall behind)
   lean: 22,                                                   // over a head: how far the bubble's near end reaches back across the head's middle
   tail: { half: 10, tip: 0.92, max: 170, panel: 6, lean: 64 },          // the tail: half its base, its tip at this share of the head's half width from the face's middle, its longest; panel: the gap to a comm screen's edge
   foot: 96,                                                   // a box with nowhere to point: its middle this far above the frame's foot (the band's own place)
@@ -54,6 +55,7 @@ function talkBubbleOn() { // the address (?talkbubble=0 or =1), then the table's
   return typeof campFlag === 'function' && !!campFlag(TALKBUBBLE_CFG.addr);
 }
 // ---- the pure half ----
+const tbTall = (who, tall) => { const p = typeof CREWLOOK === 'object' && CREWLOOK && CREWLOOK.BYID ? CREWLOOK.BYID[who] : null; return tall * ((p && p.size) || 1); }; // a person's own height in the room (src/crewlook.js `size`: Vance 1.1, Pim 0.86), which the figure painter draws them at
 function tbHead(x, feetY, tall) { const K = TALKBUBBLE_CFG.head; return { x, y: feetY - tall * K.face, hw: tall * K.hw, top: feetY - tall * K.top, sh: feetY - tall * K.sh }; }
 const tbHeadBox = h => { const p = TALKBUBBLE_CFG.headPad; return { x: h.x - h.hw - p, y: h.top - p, w: 2 * (h.hw + p), h: h.sh - h.top + p }; }; // the head, from over the crown to the shoulders
 const tbHit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -95,13 +97,14 @@ function tbPlace(spec) {
   const K = TALKBUBBLE_CFG, F = spec.frame || K.frame, e = K.edge, S = spec.size, w = S.w, h = S.h, head = spec.head || null, panel = !head && spec.panel ? spec.panel : null, heads = spec.heads || [];
   const clampBox = (x, y) => ({ x: Math.round(Math.max(F.x + e, Math.min(F.x + F.w - e - w, x))), y: Math.round(Math.max(F.y + e, Math.min(F.y + F.h - e - h, y))), w, h });
   const hint = tbHintBox(), keep = (spec.keep || []).filter(Boolean), faces = heads.map(tbHeadBox);
-  if (!head && !panel) { const b = clampBox(F.x + F.w / 2 - w / 2, F.y + F.h - K.foot - h / 2); return Object.assign(b, { side: 0, variant: 'foot', tail: null, comm: true }); } // nowhere to point: the band's place, no tail
+  if (!head && !panel) { const b = clampBox(F.x + F.w / 2 - w / 2, F.y + F.h - K.foot - h / 2); return Object.assign(b, { side: 0, variant: 'foot', tail: null, comm: true, clear: true }); } // nowhere to point: the band's place, no tail
   const T = head ? { x: head.x, y: head.y } : { x: panel.x + panel.w / 2, y: panel.y + panel.h / 2 };
   const own = head ? tbHeadBox(head) : { x: panel.x - 4, y: panel.y - 4, w: panel.w + 8, h: panel.h + 8 };
   const solid = faces.concat([own, hint]), soft = keep;
-  // which side: the speaker's own side of the group (the right one of two has it on the right); alone, the side they stand on; a comm screen: away from the people
+  // which side: the side with more room to the next head or the frame's edge, which is the speaker's own side of the group (the right one of two has it on the right, and it is never laid over the neighbour); a comm screen: away from the people
   const others = heads.filter(q => Math.abs(q.x - T.x) > 1), mean = others.length ? others.reduce((s, q) => s + q.x, 0) / others.length : F.x + F.w / 2;
-  const side0 = spec.side === 1 || spec.side === -1 ? spec.side : (T.x === mean ? 1 : T.x > mean ? 1 : -1);
+  const roomL = T.x - Math.max.apply(null, [F.x].concat(others.filter(q => q.x < T.x).map(q => q.x))), roomR = Math.min.apply(null, [F.x + F.w].concat(others.filter(q => q.x > T.x).map(q => q.x))) - T.x; // the room each way: to the next head, or to the frame's edge
+  const side0 = spec.side === 1 || spec.side === -1 ? spec.side : head && roomL !== roomR ? (roomR > roomL ? 1 : -1) : (T.x >= mean ? 1 : -1);
   const cands = [];
   [side0, -side0].forEach(s => {
     if (head) {
@@ -139,9 +142,11 @@ function tbPerson(who) { // { name, role, color, id }: the opening's own reading
 }
 // one line's bubble, whole (PURE: what the painter draws and what the tests check): d { who, text, head, panel, heads, keep, prev, face }, m: the type as measured (or nothing)
 function tbPlan(d, m) {
-  const P = d.person || tbPerson(d.who), comm = !d.head, face = !!(comm && d.face), lines = tbLines(d.text, m), size = tbSize(lines, { name: String(P.name).toUpperCase(), role: P.role }, m, face);
-  const box = tbPlace({ size, head: d.head || null, panel: d.panel || null, heads: d.heads || [], keep: d.keep || [], side: d.side, prev: d.prev, frame: d.frame });
-  return { who: d.who, person: P, lines, face, fw: size.fw, box, name: String(P.name).toUpperCase(), role: P.role || '' };
+  const K = TALKBUBBLE_CFG, P = d.person || tbPerson(d.who), comm = !d.head, face = !!(comm && d.face), name = String(P.name).toUpperCase();
+  const put = lines => { const size = tbSize(lines, { name, role: P.role }, m, face); return { lines, size, box: tbPlace({ size, head: d.head || null, panel: d.panel || null, heads: d.heads || [], keep: d.keep || [], side: d.side, prev: d.prev, frame: d.frame }) }; };
+  let r = put(tbLines(d.text, m));
+  if (!r.box.clear && r.lines.length < K.rows) { const t = String(d.text).trim(), n = r.lines.length + 1; let alt = null; for (let c = Math.max(8, Math.ceil(t.length / n)); c < t.length && !alt; c++) { const l = tbWrapAt(t, c); if (l.length <= n) alt = l; } if (alt && alt.length === n) { const r2 = put(alt); if (r2.box.clear) r = r2; } } // (no clean place for it at its own shape: one row more makes it narrower, and that may fit beside the head)
+  return { who: d.who, person: P, lines: r.lines, face, fw: r.size.fw, box: r.box, name, role: P.role || '' };
 }
 
 // ---------- the painter ----------
@@ -209,14 +214,14 @@ function tbStageHead(c, sx, tall, feet) { const z = c.z > 0 ? c.z : 1; return tb
 function tbStageWall(c, r) { const A = OPENART, z = c.z > 0 ? c.z : 1; return { x: c.cx + z * (r.x - A.FW * c.x - c.cx), y: c.cy + z * (r.y - c.cy) - (c.oy || 0), w: r.w * z, h: r.h * z }; } // a thing on the far wall, on the frame
 function tbOpeningHead(who) {
   const c = tbStageCam(); if (!c) return null; const A = OPENART, I = A.INT;
-  if (I.crew.some(q => q.id === who)) { const a = OPENSTAGE.at(who); return a && isFinite(a.x) && a.x > -40 && a.x < 1320 ? tbStageHead(c, a.x, A.TALL, A.FEET) : null; }
+  if (I.crew.some(q => q.id === who)) { const a = OPENSTAGE.at(who); return a && isFinite(a.x) && a.x > -40 && a.x < 1320 ? tbStageHead(c, a.x, tbTall(who, A.TALL), A.FEET) : null; }
   if (who === 'arjun') return { panel: tbStageWall(c, I.comm) };
   return null; // (the ship: the talk falls back to the point the stage gives, OPENING.at)
 }
 function tbOpeningHeads() { const c = tbStageCam(); return c ? OPENART.INT.crew.map(q => tbOpeningHead(q.id)).filter(Boolean) : []; }
 function tbOpeningKeep() {
   const c = tbStageCam(), out = []; if (!c) return out; const seen = r => r.x < 1280 && r.x + r.w > 0 && r.y < 720 && r.y + r.h > 0;
-  const comm = tbStageWall(c, OPENART.INT.comm); if (seen(comm)) out.push(comm);
+  const comm = tbStageWall(c, OPENART.INT.comm); if (OPENSTAGE.st.commOn && seen(comm)) out.push(comm); // (the comm screen once it is lit: dark, it is a blank wall)
   try { if (typeof openHookPosterRect === 'function' && typeof openHookOn === 'function' && openHookOn()) { const r = tbStageWall(c, openHookPosterRect()); if (seen(r)) out.push({ x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12 }); } } catch (e) { /* no poster */ }
   return out;
 }
