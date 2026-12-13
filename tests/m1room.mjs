@@ -1,4 +1,4 @@
-// smoke: Pim gives them room (src/m1room.js, card space-game-pim-gives-room-ships-differ): in the story's mission 1.1, when Hale's "Give him room." is said, Pim's place in the formation moves 130 px further out, AWAY FROM HALE AND THE TRANSPORT under every order (Q 1, Q 2, Q 3, a guard's place), he eases there with no overshoot and holds it, he fights when sent and comes back to the wider place; the switch off is the old place
+// smoke: Pim gives them room (src/m1room.js, card space-game-pim-gives-room-ships-differ): in the story's mission 1.1, when Hale's "Give him room." is said, Pim's place in the formation moves 130 px further out, AWAY FROM HALE AND THE TRANSPORT under every order (Q 1, Q 2, Q 3, a guard's place), he eases there with no overshoot and holds it, he fights when sent and comes back to the wider place; on Hale's later "Tighten up." he eases back in and stays in (switch pimtighten); the switch off is the old place
 // Run: node tests/m1room.mjs   (exit code 1 on a failed check)
 // Troy, 12 Dec 2026, on a picture of 1.1 just after the launch: "after hale asks pim to give him room move him". The line is in the scene on the road (src/m1flow.js): it was only words.
 // Seen in the browser the same day: under Q 1 with the transport abreast of the cruiser on Pim's side and Hale between them, "further out from the cruiser" was toward Hale (156 px from him against 190 with the switch off). Part A flies that picture.
@@ -57,6 +57,7 @@ function gain(name, on, off, needH, needT) {
   check(`${name}: he is over no ship: 60 px or more clear of every other hull from the line on`, Math.min(...on.after.map(r => r.clr)) >= 60, r1(Math.min(...on.after.map(r => r.clr))));
 }
 const OFF = 'CAMP.flags.pimroom = false;';
+const on0 = t => t.J(`(() => { const r = C.m1.room, F = C.m1.flow, e = F.endAt.fight3; C.m1.room = null; F.endAt.road = F.endAt.road == null ? 1 : F.endAt.road; delete F.endAt.fight3; const a = m1roomK(C); F.endAt.fight3 = 1; const b = m1roomK(C); if (e == null) delete F.endAt.fight3; else F.endAt.fight3 = e; C.m1.room = r; return [a, b]; })()`).join() === '1,0';
 
 console.log('A. Q 1 (the V on the cruiser, Hale beside the transport): the order the mission starts on');
 for (const seed of [3, 7, 11, 19]) {
@@ -102,6 +103,25 @@ check('sent at a raider he leaves his place and goes for it (over 150 px from th
 check('formed up again, his place is the wider one: 130 px from the old one, as far from Hale as before the fight', ce.p && Math.abs(ce.out - 130) < 8 && ce.v < 6 && Math.abs(ce.dH - c.end.dH) < 25, JSON.stringify([ce, r1(c.end.dH)]));
 const er = c.J(`(() => { const p = __pim(), c = C.carrier, was = C.m1.pim ? Object.assign({}, C.m1.pim) : null; C.m1.pim = { st: 'away', id: p.id }; const q = campFlightSlot(C, p, c); C.m1.pim.st = 'back'; const o = campFlightSlot(C, p, c); C.m1.pim = was; return Math.hypot(q.x - o.x, q.y - o.y); })()`);
 check('on his errand to the miner his place is the old one (130 px from the one he has when he is back)', Math.abs(er - 130) < 0.01, er);
+
+console.log('C2. "Left is ours. Tighten up.": Pim comes back in, as smoothly as he went out, and stays in');
+{ const t = fly(3, { order: 'go', nominer: 1, secs: 14 }), J = t.J;
+  check('the line is in the story with its order, in both wordings (warm and cold), words unchanged; nothing else in the table gives it', J(`(() => { const sc = M1FLOW.scenes.find(s => s.id === 'fight3'), a = sc.lines[sc.lines.length - 1], b = sc.cold[sc.cold.length - 1]; return [a.who, a.text, a.do, b.who, b.text, b.do, M1FLOW.scenes.filter(s => (s.lines || []).concat(s.cold || []).some(l => l.do === 'tighten')).length]; })()`).join('|') === 'Hale|Left is ours. Tighten up.|tighten|Hale|Left is ours. Tighten up.|tighten|1', JSON.stringify(J(`typeof M1FLOW`)));
+  check('before it he holds the wider place (130 px out)', Math.abs(t.end.out - 130) < 4 && J('m1roomK(C)') === 1);
+  t.g.run(`{ window.__rec = []; window.__gave = [m1flowDo(C, { do: 'tighten' }), C.cues.pimtight === C.t, m1roomTighten(C)]; __tick(60 * 12); }`);
+  const R = J('__rec'), outs = R.map(r => r.out), lv = R.map(r => r.lv), up = outs.reduce((m, x, i) => (i ? Math.max(m, x - outs[i - 1]) : 0), 0), home = outs.findIndex(x => x < 8) / 60;
+  let flips = 0; for (let i = 2; i < lv.length; i++) { const d0 = lv[i - 1] - lv[i - 2], d1 = lv[i] - lv[i - 1]; if (Math.abs(d0) > 0.02 && Math.abs(d1) > 0.02 && Math.sign(d0) !== Math.sign(d1)) flips++; }
+  check('the line gives the order once (the story\'s cue pimtight)', J('__gave[1]') === true && J('__gave[2]') === false);
+  check('he eases back in: never a step back out, never past his own place, one push and one easing off (at most 2 turns), never fast (under 110 px/s), home in 2 to 6 s', up < 0.05 && Math.min(...outs) > -0.01 && flips <= 2 && Math.min(...lv) > -110 && home > 2 && home < 6, JSON.stringify({ up: +up.toFixed(3), flips, top: r1(Math.min(...lv)), home: r1(home) }));
+  const last = R.slice(-300);
+  check('then he holds the formation\'s own place: within 4 px of it at its speed (within 3 px/s) for the last five seconds, 100 px to the cruiser\'s right again', last.every(r => r.out < 4 && r.v < 3) && Math.abs(last[last.length - 1].p.rt - 100) < 6, JSON.stringify(last[0]));
+  t.g.run('{ __tick(60 * 20); }');
+  check('and stays in for the rest of the mission (20 s on, and the room is not given a second time)', J('__rec[__rec.length - 1].out') < 4 && J('m1roomK(C)') === 0 && J('m1roomGive(C)') === false);
+  const o = fly(3, { order: 'go', nominer: 1, secs: 14, tune: 'CAMP.flags.pimtighten = false;' }); o.g.run(`{ m1flowDo(C, { do: 'tighten' }); window.__rec = []; __tick(60 * 12); }`);
+  check('CAMP.flags.pimtighten off: the line is only words, as before: he keeps the wider place', o.J('__rec.every(r => Math.abs(r.out - 130) < 4)') === true && o.J('C.cues.pimtight === undefined') === true);
+  check('the address ?pimtighten=0 is the switch too', o.J(`(() => { CAMP.flags.pimtighten = true; const was = location; location = { search: '?preview=1&pimtighten=0' }; const v = [m1roomTightOn(), m1roomTighten(C)]; location = was; return v.concat([m1roomTightOn()]); })()`).join() === 'false,false,true');
+  check('a game put on past that scene (the line never spoken): he is in; past the road only: he has his room', on0(t));
+}
 
 console.log('D. the switch, one number, and what is left alone');
 const off = fly(3, { order: 'go', nominer: 1, tune: OFF });

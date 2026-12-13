@@ -48,7 +48,7 @@ M2STORY.flow = {
   },
   scenes: [
     { id: 'ceres', when: { t: 3 }, lines: [{ who: 'Vance', text: 'Admiral. I ran this past the President.', offer: true }, { who: 'Vance', text: 'My ship is yours. She is the new mark of the one you flew in the war.', gap: 0.5, offer: true }, { who: 'Hale', text: "It's been a long time since I flew one of these.", gap: 0.9 }, { who: 'Pim', text: 'You fly every single day.', gap: 0.4 }, { who: 'Vance', text: 'Not like this one, sir. She can lock six at once.', gap: 0.6 }, { who: 'Hale', text: 'Does she still rattle at high Gs?', gap: 1.4 }, { who: 'Vance', text: 'No, sir. They fixed it. Because of your reports.', gap: 0.9 }, { who: 'Pim', text: 'So? Does she rattle?', gap: 1.2 }, { who: 'Hale', text: 'Give her time.', gap: 0.3 }, { who: 'Vance', text: 'Hold the trigger and she locks six. Every shot you reload costs ore.', gap: 0.3 }, { who: 'Noor', text: "So we're looking after the miners now.", gap: 0.4 }, { who: 'Hale', text: 'We were always looking after the miners.', gap: 0.3 }, { who: 'Hale', text: "You're not flying with us?", gap: 0.8 }, { who: 'Vance', text: 'I stay with her. She moves when her friends are ready.', gap: 0.4 }] },
-    { id: 'raid', when: { after: 'ceres', secs: 14 }, go: 'm2raid', lines: [{ who: 'Foreman', text: "Raiders on the east claim! They're all over us!" }, { who: 'Hale', text: 'Noor, left. Pim, with me.', gap: 0.5 }, { who: 'Pim', text: 'Show us the six, old man.', gap: 0.4 }] },
+    { id: 'raid', when: { after: 'ceres', secs: 14 }, go: 'm2raid', lines: [{ who: 'Foreman', text: "Raiders on the east claim! They're all over us!" }, { who: 'Hale', text: 'Noor, left. Pim, with me.', gap: 0.5, do: 'wing' }, { who: 'Pim', text: 'Show us the six, old man.', gap: 0.4 }] },
     { id: 'volley', when: { after: 'raid', test: 'volley', secs: 1 }, lines: [{ who: 'Pim', text: 'Okay. That was rude.' }] },
     { id: 'clue1', when: { after: 'volley', test: 'loading', secs: 1 }, lines: [{ who: 'Noor', text: "They're not shooting at the miners. They're loading up." }] },
     { id: 'clue2', when: { after: 'clue1', clear: true, secs: 1.5 }, lines: [{ who: 'Foreman', text: 'Took the whole haul and never touched a soul.' }, { who: 'Noor', text: 'Hale, that last one had no cockpit.', gap: 0.6 }, { who: 'Arjun', text: "Like the wreck. I'm logging it.", gap: 0.5 }] },
@@ -131,6 +131,69 @@ function m2storyDo(C, line) {
   else if (d === 'sato') m2storySato(C);
   else if (d === 'runner') m2storyRunner(C);
   else if (d === 'end') { M.endAt = C.t; }
+  else if (d === 'wing') m2storyWing(C);                                                                                                 // "Noor, left. Pim, with me.": the wing goes to the raid (below)
+}
+// ---------- "NOOR, LEFT. PIM, WITH ME." IS AN ORDER (Troy's status page, 12 Dec 2026 evening). It was only words: nobody moved, and with no hand on the stick the raid, 3,000 px east, played out off the screen and the mission
+// was won with no shot fired. Now the line does what it says, with the orders the wing already has (nothing new is flown):
+//   Noor   guards a POINT on the LEFT FLANK of the raid (M2STORY.wing.flank px to the left of the miners' claim as Hale looks at it): the pilots' own Guard, so she flies there, fights what is within its reach and holds there
+//   Pim    guards HALE (the order "With me" gives a pilot): in formation on him, meeting what comes near him
+//   Hale   ONLY while the fleet code is flying him (a Q order holds him in his place: his hand is off the stick; not while a click order of the player's flies him): he flies to the claim and attacks the raiders there one
+//          after another, by the CLICK ORDERS' own go and attack (src/campclickord.js campClickOrdHaleGive: the pilots' own Hold and Attack fly him, with their dashed line and their red one). A raider that has run more than
+//          M2STORY.wing.chase px from the claim is let go. With the stick in the player's hand Hale is the player's: only Noor and Pim obey. A flight key at any moment ends it for good, as it ends any click order.
+// When no raider is left at the claim (dead, gone, or running and out of reach) the wing FORMS UP again: Noor and Pim guard the cruiser (if the order they have is still the line's: an order the player gave since stands),
+// and Hale goes back to the Q order that had him (if the line's orders are still what flies him).
+// Only where the fleet orders are on (the lab and the lane pages, which is where the story is played): the story run bare (tests/m2story.mjs) flies as it did, and no pinned fight moves.
+// Switch: CAMP.flags.m2wing (on), the address ?m2wing=0. Off: the line is only words, as before.
+M2STORY.wing = { flank: 420, after: 4, chase: 1600, short: 260 };   // flank: px from the claim to Noor's point; after: s after the line before the raid can be called over (the raiders are on their way in); chase: px from the claim past which a raider that runs is let go; short: px short of the claim Hale's go stops (he arrives facing it)
+function m2storyWingOn(C) {
+  let on = typeof campFlag === 'function' && campFlag('m2wing') && typeof campFleetQOn === 'function' && campFleetQOn(C);
+  try { if (on && typeof location === 'object' && location && /[?&]m2wing=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) on = false; } catch (e) { /* no address */ }
+  return on;
+}
+const m2storyRaiders = (C, cl) => C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.m2 && u.m2.raider && (!cl || !(u.m2hold && u.m2hold.st === 'run') || Math.hypot(u.x - cl.x, u.y - cl.y) <= M2STORY.wing.chase));   // (with cl: those still AT the claim: on their way in, loading, or running but not yet out of reach)
+const m2storyWingLift = C => { const S = C.fq, I = C.cockpit && C.cockpit.input; if (S && I && S.wrote !== '') { I.turn = 0; I.thrust = 0; I.brake = false; I.boost = false; I.strafe = 0; I.fire = false; I.reverse = false; } if (S) S.wrote = ''; };   // (the hand the autopilot had on his stick is lifted, as campFleetQDo lifts it)
+function m2storyWingHale(C, W) {   // the next order of Hale's part: attack the nearest raider at the claim, else fly to the claim; false when it could not be given
+  const f = typeof campFleetQHale === 'function' ? campFleetQHale(C) : null; if (!f || typeof campClickOrdHaleGive !== 'function') return false;
+  const t = campNearest(m2storyRaiders(C, W.cl).filter(u => Math.hypot(u.x - W.cl.x, u.y - W.cl.y) <= M2STORY.wing.chase), f);
+  const a = Math.atan2(W.cl.y - f.y, W.cl.x - f.x), d = Math.hypot(W.cl.x - f.x, W.cl.y - f.y), k = Math.max(0, d - M2STORY.wing.short);
+  if (!t && W.went) return false;   // (he is at the claim and none is in reach yet: he holds, and the pilots' Hold fires at what comes into range)
+  const r = t ? campClickOrdHaleGive(C, { kind: 'hostile', id: t.id, unit: t, x: t.x, y: t.y, name: typeof campClickOrdUnitName === 'function' ? campClickOrdUnitName(t) : t.id })
+    : campClickOrdHaleGive(C, { kind: 'point', id: '', unit: null, x: Math.round(f.x + Math.cos(a) * k), y: Math.round(f.y + Math.sin(a) * k), name: '' });
+  if (!r || !r.ok) return false;
+  if (!t) W.went = true; W.ord = C.clickord.hale; W.tg = t ? t.id : ''; return true;
+}
+function m2storyWing(C) {
+  const M = C.m1; if (!M || M.wing || !m2storyWingOn(C)) return false;
+  const hale = typeof campFleetQHale === 'function' ? campFleetQHale(C) : null, noor = typeof m1storyUnit === 'function' ? m1storyUnit(C, 'Noor') : null, pim = m2storyPim(C), ref = hale || C.carrier;
+  const ms = C.ships.filter(x => x.kind === 'miner' && x.hp > 0), cl = ms.length ? { x: ms.reduce((a, u) => a + u.x, 0) / ms.length, y: ms.reduce((a, u) => a + u.y, 0) / ms.length } : { x: M2STORY.claim[0], y: M2STORY.claim[1] };
+  const a = Math.atan2(cl.y - ref.y, cl.x - ref.x), W = M.wing = { t: C.t, noor: '', pim: '', hale: false, was: '', done: false, cl, at: { x: Math.round(cl.x + Math.sin(a) * M2STORY.wing.flank), y: Math.round(cl.y - Math.cos(a) * M2STORY.wing.flank) } };   // (left of the way there: the port side, the screen's y runs down)
+  const give = (u, o) => { if (!u || u === hale || u.cockpit || !(u.hp > 0) || u.docked) return ''; u.order = o; u.move = null; return JSON.stringify(o); };
+  W.noor = give(noor, { type: 'guard', at: { kind: 'point', x: W.at.x, y: W.at.y } });
+  if (hale) W.pim = give(pim, { type: 'guard', at: { kind: 'ship', id: hale.id } });
+  const S = C.fq;
+  if (hale && S && S.home && !S.docked && !(C.clickord && C.clickord.hale) && typeof campClickOrdOn === 'function' && campClickOrdOn(C)) {   // the fleet code is flying him: he goes too
+    const was = S.home, I = C.cockpit && C.cockpit.input; m2storyWingLift(C);
+    if (!(I && typeof CAMPFLEETQKEYS === 'function' && CAMPFLEETQKEYS(I)) && m2storyWingHale(C, W)) { W.hale = true; W.was = was; } else S.home = S.home || was;
+  }
+  C.cues.m2wing = C.t; C.events.push({ type: 'm2wing', stage: 'go', hale: W.hale });
+  return true;
+}
+function m2storyWingStep(C) {   // each tick: Hale's next raider; the raid is over, the wing forms up
+  const M = C.m1, W = M && M.wing; if (!W || W.done) return;
+  const I = C.cockpit && C.cockpit.input, S = C.fq, O = C.clickord ? C.clickord.hale : null;
+  if (W.hale && ((I && typeof CAMPFLEETQKEYS === 'function' && CAMPFLEETQKEYS(I)) || !C.cockpit || (S && (S.home || S.docked)) || (O && O !== W.ord))) W.hale = false;   // HIS HAND (a flight key), or another order of the player's (a Q order, a click): Hale is the player's from here on
+  const left = m2storyRaiders(C, W.cl), over = (C.t - W.t) / 1000 >= M2STORY.wing.after && M.raiders > 0 && !left.length;
+  if (W.hale && !over) {
+    const t = W.tg ? C.by[W.tg] : null, lost = W.tg && O === W.ord && (!t || left.indexOf(t) < 0);   // the raider he was sent at has run out of reach: it is let go
+    if (lost && typeof campClickOrdEnd === 'function') campClickOrdEnd(C, 'hale', 'done');
+    if (!C.clickord.hale || (!W.tg && left.some(u => Math.hypot(u.x - W.cl.x, u.y - W.cl.y) <= M2STORY.wing.chase))) m2storyWingHale(C, W);   // the order is done (or he was only on his way and one is at the claim now): the next
+  }
+  if (!over) return;
+  W.done = true;
+  const back = (u, was) => { if (u && was && u.hp > 0 && !u.docked && JSON.stringify(u.order || null) === was) { u.order = { type: 'guard', at: { kind: 'carrier' } }; u.move = null; } };
+  back(typeof m1storyUnit === 'function' ? m1storyUnit(C, 'Noor') : null, W.noor); back(m2storyPim(C), W.pim);
+  if (W.hale && S) { if (C.clickord.hale && typeof campClickOrdEnd === 'function') campClickOrdEnd(C, 'hale', 'done'); m2storyWingLift(C); S.home = W.was || 'go'; }   // back to the Q order that had him
+  C.events.push({ type: 'm2wing', stage: 'back' });
 }
 function m2storyAmbushHold(C) { // the ambush has come: her ship stops (it does not fly on down the road into the fight, nor out of it)
   const f = m2storyPresident(C); if (f) { if (f.m2v == null) f.m2v = f.vmax; f.vmax = 0.5; }
@@ -196,6 +259,7 @@ function m2storyStep(C, dt) {
   { const P = m2storyPresident(C); if (P && !P.deathless) P.deathless = true; }   // (the envoy cannot be lost: she is hit and shown hit, and the scenes and the fight go on round her)
   if (M.m2t.raid == null && C.cues.m2raid != null) M.m2t.raid = m2storyClock(C);
   if (typeof m1flowStep === 'function') m1flowStep(C, dt);
+  m2storyWingStep(C);   // (the raid over: the wing the line sent forms up again)
   if (M.burn === 'queued' && !(C.m1scene && !C.m1scene.done)) m2storyBurnBegin(C);   // (the scene's last line is said: now the burn)
   if (M.act === 'm2burn') m2storyBurnStep(C, dt);
   if (M.endAt != null && !M.over && (C.t - M.endAt) / 1000 >= 3 && !(C.m1scene && !C.m1scene.done)) m2storyWin(C);

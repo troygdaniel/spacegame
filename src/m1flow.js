@@ -24,8 +24,8 @@ const M1FLOW = {
     { id: 'fight1', when: { fight: true, secs: 5 }, lines: [{ who: 'Blake', text: 'Escort two, I have a boat on me!' }, { who: 'Hale', text: 'Pim, go. Get that boat off Blake.', gap: 0.5 }] },
     { id: 'fight2', when: { after: 'fight1', secs: 10 }, trust: 'kills', lines: [{ who: 'Blake', text: 'Nice shot. I owe you.' }],   // (the thanks are for a pilot who has helped; one who has not been seen to fire gets a cooler word, which has no recording yet)
       cold: [{ who: 'Blake', text: 'Thanks, contractor. Stay close.' }] },
-    { id: 'fight3', when: { after: 'fight2', secs: 8 }, trust: 'kills', lines: [{ who: 'Vance', text: 'Contractor, can you take our left?' }, { who: 'Pim', text: 'Contractor. He asked nicely. We are practically family.', gap: 0.4 }, { who: 'Hale', text: 'Left is ours. Tighten up.', gap: 0.4 }],
-      cold: [{ who: 'Vance', text: 'Contractor, hold our left.' }, { who: 'Pim', text: 'He did not even say please.', gap: 0.4 }, { who: 'Hale', text: 'Left is ours. Tighten up.', gap: 0.4 }] }
+    { id: 'fight3', when: { after: 'fight2', secs: 8 }, trust: 'kills', lines: [{ who: 'Vance', text: 'Contractor, can you take our left?' }, { who: 'Pim', text: 'Contractor. He asked nicely. We are practically family.', gap: 0.4 }, { who: 'Hale', text: 'Left is ours. Tighten up.', gap: 0.4, do: 'tighten' }],
+      cold: [{ who: 'Vance', text: 'Contractor, hold our left.' }, { who: 'Pim', text: 'He did not even say please.', gap: 0.4 }, { who: 'Hale', text: 'Left is ours. Tighten up.', gap: 0.4, do: 'tighten' }] }
   ]
 };
 const m1flowT = C => (C && C.m1 && C.m1.table) || M1FLOW;   // the scene table of the mission that is on: Mission 1's, or the one a mission of the story hands the flow (Mission 2: src/m2story.js)
@@ -64,6 +64,7 @@ function m1flowDo(C, line) {
   if (!line || !line.do) return;
   if (C.m1 && C.m1.m2) { if (typeof m2storyDo === 'function') m2storyDo(C, line); return; }   // (Mission 2's orders are its own)
   if (line.do === 'pim' && typeof m1storyPimGo === 'function') m1storyPimGo(C); else if (line.do === 'bite' && typeof m1storyBite === 'function') m1storyBite(C); else if (line.do === 'escort' && typeof m1storyPimEscort === 'function') m1storyPimEscort(C); else if (line.do === 'pair' && typeof m1storyPair === 'function') m1storyPair(C);
+  else if (line.do === 'tighten' && typeof m1roomTighten === 'function') m1roomTighten(C);   // (Hale's "Tighten up.": Pim comes back in from the wider place, src/m1room.js)
   else if (line.do === 'room' && typeof m1roomGive === 'function') m1roomGive(C);   // (Hale's "Give him room.": Pim's place in a formation is further out from now on, src/m1room.js)
 }
 function m1flowGive(C, d) { // the orders of the line that is up now, once each; with `all`, those of lines not yet reached (the scene is over, cut short or not)

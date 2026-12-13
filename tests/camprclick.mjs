@@ -90,6 +90,28 @@ console.log('D. RIGHT orders the cruiser');
   check('6 mission 1.2, right on a rock: she flies to it (mine)', J('[__r.verb, C.nav.kind, C.nav.ref === RK.id]').join() === 'mine,rock,true', JSON.stringify(J('__r')));
 }
 
+console.log('D2. RIGHT on empty space with a WING PILOT selected: go there');
+{ const { g, J, run } = mk();
+  run('campSelHold(C, N.squad); window.M = C.ships.find(u => u.team === "earth" && u.kind === "fighter" && u !== F && u !== N && u.hp > 0); window.P = { x: N.x + 900, y: N.y - 500 }; window.__o = JSON.stringify(M.order); window.__r = R(P.x, P.y);');
+  check('1 the pilot picked by the W key, right on empty space: he is sent to that spot by the pilots\' own Hold (the order Hale\'s go is), and only he', J('[__r.used, __r.ok, __r.verb, N.order.type, N.order.at.x === Math.round(P.x), N.order.at.y === Math.round(P.y), JSON.stringify(M.order) === __o, hale()]').join() === 'true,true,go,hold,true,true,true,', JSON.stringify(J('[__r, N.order]')));
+  check('2 the toast names him and the point, as Hale\'s go does; he stays the selection', /^\S+ {2}\S+/.test(J('__r.say')) && J('__r.say').indexOf(J('campRClickSel(C).name')) === 0 && J('campRClickSel(C).unit === N'), J('__r.say'));
+  check('3 the picture: the same dashed line and cross as a go (one row of the click orders\' own list, kind go, from him to the point)', J('(() => { const l = campClickOrdShow(C).list; return [l.length, l[0].who, l[0].kind, l[0].unit === N, l[0].to.x === N.order.at.x, l[0].to.r, l[0].at === C.t]; })()').join() === '1,pilot,go,true,true,0,true');
+  run('for (let i = 0; i < 60 * 25; i++) __tick(1);');
+  check('4 he flies there and holds: within 160 px of the spot 25 s on, slow (under 40 px/s), the order and its line still standing', J('[dist(N, P) < 160, Math.hypot(N.vx, N.vy) < 40, N.order.type, campClickOrdShow(C).list.length]').join() === 'true,true,hold,1', JSON.stringify(J('[dist(N, P), Math.hypot(N.vx, N.vy)]')));
+  run('window.P2 = { x: N.x - 700, y: N.y + 300 }; window.__r = R(P2.x, P2.y);');
+  check('5 a second right click, no new selection: the new spot replaces the old (one line)', J('[__r.verb, N.order.at.x === Math.round(P2.x), campClickOrdShow(C).list.length, campClickOrdShow(C).list[0].to.x === Math.round(P2.x)]').join() === 'go,true,1,true');
+  run('window.X = campSpawn(C, "gunship", N.x + 600, N.y); X.hp = X.maxHp = 1e6; X.hold = true; window.__r = R(X.x, X.y);');
+  check('6 right on a THING with a pilot selected keeps its meaning: not a click order (the old order key\'s click), and no go', J('[__r.used, N.order.type]').join() === 'false,hold');
+  run("campFleetQDo(C, 'go', 'key'); __tick(2);");
+  check('7 another order (the fleet re-formed by Q 1) ends it: he guards the cruiser again and the line is gone', J('[N.order.type, campClickOrdShow(C).list.length, Object.keys(C.clickord.wing).length]').join() === 'guard,0,0');
+  run('campSelClear(C); window.__a = R(P.x, P.y);');
+  check('8 nobody selected: a right click on empty space is the old click, as before', J('[__a.used, N.order.type]').join() === 'false,guard');
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+  const off = mk(0, '?preview=1&winggo=0'), fl = mk(0, '?preview=1', 'CAMP.flags.winggo = false;');
+  check('9 ?winggo=0 and the flag off: the right click with a pilot selected is the old order key\'s, exactly (not used, no order written)', [off, fl].map(m => m.J('(() => { campSelHold(C, N.squad); const o = JSON.stringify(N.order), r = R(N.x + 900, N.y - 500); return [r.used, JSON.stringify(N.order) === o, !C.clickord.wing]; })()').join()).join(' ') === 'false,true,true false,true,true');
+  check('10 ON in the table (CAMP.flags.winggo)', J('CAMP.flags.winggo') === true);
+}
+
 console.log('E. Control + left is the right click; the browser\'s menu; the old way back');
 { const drag = readFileSync(ROOT + '/src/campdrag.js', 'utf8'), scene = readFileSync(ROOT + '/src/campaignscene.js', 'utf8');
   check('1 the pointer code turns a Control + left press into the right click, at once and with no drag, only while the switch is on', /if \(p\.event && p\.event\.ctrlKey && typeof campRClickOn === 'function' && campRClickOn\(s\.camp\) && campDragCanStart\(s, campPX\(p\), campPY\(p\)\)\) \{ shipClick\(campPX\(p\), campPY\(p\), 'right'\); return; \}/.test(drag));
