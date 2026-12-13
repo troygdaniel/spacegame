@@ -66,7 +66,7 @@ function walkinBriefUpdate(s, time, dt) {
     const p = plan.places[id]; if (!p || p.hidden) return; const q = pt(p.x, p.y); if (q.x < F.x + 8 || q.x > F.x + F.w - 8 || q.y < F.y + 8 || q.y > F.y + F.h - 8) return;
     const star = p.kind === 'star', r = Math.max(star ? 6 : 4, (p.r || 60) * v.s), col = star ? L.star : L.place;
     g.fillStyle(col, 0.85).fillCircle(q.x, q.y, r); g.lineStyle(1, col, 0.45).strokeCircle(q.x, q.y, r + 4);
-    if (ni < w.names.length) { const t = w.names[ni++]; t.setText(String(p.name).toUpperCase()).setPosition(q.x, q.y + r + 12).setVisible(true).setColor(star ? '#ffe29a' : '#d9b36a'); }
+    if (ni < w.names.length) { const t = w.names[ni++]; t.setText(String(p.name).toUpperCase()).setPosition(q.x, q.y + (typeof tidyBriefNameDy === 'function' ? tidyBriefNameDy(r, tidyBriefOnStart(q, n.marks, pt)) : r + 12)).setVisible(true).setColor(star ? '#ffe29a' : '#d9b36a'); }
   });
   for (; ni < w.names.length; ni++) w.names[ni].setVisible(false);
   // the road: a faint dashed guide the whole way, and the line drawn out to where it has got to
