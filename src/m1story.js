@@ -226,7 +226,7 @@ function m1storyBegin(C, f) { // the quiet is over: the cinematic starts
   H.fleet.forEach((kind, i) => { const p = m1storyMerc(C, i), u = p ? campSpawn(C, kind, p.x, p.y) : null; if (!u) return; u.rot = p.face; u.hp = u.maxHp = (u.maxHp || u.hp) * M1STORY.night.tough; u.farContact = true; u.untargetable = true; u.goal = H.goal; u.m1hold = { kind: 'merc', slot: i }; M.fleet.push(u.id); if (i === 0) M.contact = u.id; });
   const w = m1storyWing(C), away = M.pim && (M.pim.st === 'away' || M.pim.st === 'escort') ? M.pim.id : ''; w.forEach((u, i) => { if (u.id !== away) u.m1hold = m1storyStationHold(C, u, i, w.length); });   // (Pim, if he is still with the miner, is called in by Hale's line: m1storyPimBack)
   M.fv0 = f.vmax; f.vmax = f.vmax * H.pace; // the transport cruises on at half her speed while they talk
-  C.ceasefire = true; C.m1scene = { id: 'hail', lines: H.lines.slice(), done: false }; C.m1cine = { on: true }; M.hail = 'scene';
+  C.ceasefire = true; C.m1scene = { id: 'hail', lines: (typeof storyfixHail === 'function' ? storyfixHail(H.lines, C) : H.lines).slice(), done: false }; C.m1cine = { on: true }; M.hail = 'scene';   // (THE STORY FIXES, src/storyfix.js storyfixHail: the hail without the decoy line; off, the table's own lines)
 }
 function m1storyClose(C) { m1storyGuards(C).forEach(u => { u.m1hold = { kind: 'station', ox: M1STORY.hail.close.ox, oy: ((u.slot | 0) % 2 ? 1 : -1) * M1STORY.hail.close.oy, weave: 0, w: 1, ph: 0 }; }); } // the escorts close up round the transport's nose
 function m1storyRelease(C) { // the scene is over: the mercenaries are hostile ships that can be shot, everyone's fire is let go, and every ship flies its own flight again

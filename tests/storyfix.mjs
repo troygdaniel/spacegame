@@ -40,6 +40,13 @@ check('on: after 1.1 is won the ready room\'s line is one of the two sober ones 
 check('off: the room says "Clean run. That\'s how it\'s done." as before; and on, after any later mission, or coming in from the title, the room\'s own pools', J(`__off(() => wroomModel(__won('1.1'), { last: { hull: 590, lost: 0 }, n: 0 }).line.key)`) === 'scr.room.clean.1' && room(`__won('1.1', '1.2')`, `{ last: { hull: 590, lost: 0 }, n: 0 }`).key === 'scr.room.clean.1' && room(`__won('1.1')`, `{ last: null, n: 0 }`).key === 'scr.room.hello.1');
 check('on: the hub\'s "Clean run. Nobody scratched." exchange is not shown after 1.1; off it is, and on after 1.2 it is', P(`chatxSet(true); const a = chatxhReady(__won('1.1')), b = __off(() => chatxhReady(__won('1.1'))), c = chatxhReady(__won('1.1', '1.2')); chatxSet(null); return [a === null, b && b[0].text, c && c[0].text];`).join('|') === 'true|Clean run. Nobody scratched.|Clean run. Nobody scratched.');
 
+console.log('2. question 17: the decoy line is not said');
+g.run(`window.__hail = () => { campQuickAddr('?lab=1&quick=1&beat=hail'); const C = campNew(1, [], { seed: 1 }); campQuickApply(C, campQuickBeats().findIndex(b => b.id === 'hail')); for (let i = 0; i < 30 * 40 && !(C.m1scene && C.m1scene.id === 'hail'); i++) campStep(C, 1 / 30); campQuickAddr(''); return C.m1scene && C.m1scene.id === 'hail' ? C.m1scene.lines.filter(l => l.text).map(l => l.who + ': ' + l.text) : null; };`);
+const hailOn = J('__hail()'), hailOff = J('__off(__hail)'), DECOY = "Pim: The hold's empty. It was a decoy.";
+check('off: the hail is the table\'s fifteen lines, the decoy line among them', hailOff && hailOff.join('|') === J(`M1STORY.hail.lines.filter(l => l.text).map(l => l.who + ': ' + l.text)`).join('|') && hailOff.includes(DECOY), JSON.stringify(hailOff));
+check('on: the same hail without that one line: Pim says "On my way back." and Hale hails the unknown ship next', hailOn && !hailOn.includes(DECOY) && hailOn.length === hailOff.length - 1 && hailOn.join('|') === hailOff.filter(l => l !== DECOY).join('|') && hailOn[hailOn.indexOf('Pim: On my way back.') + 1].startsWith('Hale: Unknown ship'), JSON.stringify(hailOn));
+check('the line stays in the story\'s table (its recording is not orphaned by a deleted word)', J(`M1STORY.hail.lines.some(l => l.text === STORYFIX.decoy)`));
+
 console.log('Z. what no new line may say');
 const BAD = /stenton|new rim|free guard|\bgates?\b|\baliens?\b|\bdrones?\b|mercenar|\bpa(y|id|ys) (them|the merc)/, isBad = t => BAD.test(t.toLowerCase()) || /\bAIs?\b/.test(t);
 const all = WORDS().map(w => [w[0], w[2], w[1]]).concat(KEYS().map(k => [k[0], k[1], '']));

@@ -10,6 +10,7 @@
 const STORYFIX = {
   addr: 'storyfix',
   lines: {},   // the story's spoken lines, by fix: id -> { who, text } (each fix below adds its own)
+  decoy: "The hold's empty. It was a decoy.",   // FIX 2 (question 17): Pim's line in the middle of the hail, which nobody answers and which says the opposite of his "Miner's safe. I'm walking him back toward Earth.": not said (the line and its recording stay in src/m1story.js)
   // FIX 1 (question 16): mission 1.1's own debrief and ready-room line. The card said "Transport's in. Three out, three back." / "Three berths filled. Thank you." and the room "Clean run. That's how it's done." after Blake's death.
   won: { '1.1': [['hale', 'sf.won11.1'], ['arjun', 'sf.won11.2']] },   // the won card's exchange, in the shape of a row of src/campxchatdata.js (who, key); never in the voice pack's list (the rows of CHATX_EXCHANGES are; these are not rows of it)
   room11: [['hale', 'sf.room11.1'], ['noor', 'sf.room11.2']]           // the line a pilot says in the ready room when 1.1 has just been won (one of them, by the visit's number, as the room's own pools)
@@ -36,3 +37,10 @@ function storyfixAfter11(P) {
   const nx = campHubNext(P); return nx.level === 1 && nx.i === 1;
 }
 const storyfixRoomPool = (P, how) => (how && storyfixAfter11(P) ? STORYFIX.room11 : null);   // src/walkinroom.js wroomLine asks: after a WIN only (how), never as you come in from the title
+
+// ---- FIX 2 (question 17): the decoy line is not said ----
+// the hail's lines for this battle (src/m1story.js m1storyBegin asks): the table's own, without Pim's decoy line. Troy: "remove the decoy comment, or fix it". Nothing else of the hail moves: the line before it and the line after it keep their own gaps
+function storyfixHail(lines, C) {
+  if (!storyfixM1()) return lines;
+  return lines.filter(l => l.text !== STORYFIX.decoy);
+}
