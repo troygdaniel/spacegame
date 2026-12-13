@@ -221,6 +221,7 @@ Troy, 13 Dec, at a corridor scene: "its not obvious who is speaking.. maybe the 
 - the ship's spoken welcome is a box with no portrait whose tail ends at the edge of the SHIP panel (`openPanelRect`, the panel's own rectangle); with no panel in the picture (`?airlockclose=0`) it is a box at the foot with no tail;
 - a bubble is only up while the camera is still (the scene starts a beat's talk when the stage has settled), so during the pull-back there is none; the first one after it is placed on the room's own frame;
 - Pim between the lit comm screen and his poster has one more place to try, last (`high`: over both, its tail down the gap);
+- the plate over Hale in the room (HALE  -  YOU) is kept clear, so his own order's bubble is beside it, farther out (`wide`, another last place); both last places cost more than any clean usual place, so no corridor scene's bubble moved;
 - after 1.1 in the ready room Pim's two lines are bubbles at his head made from the room's own answers (`rrlBubble`), in the room's layers, with their typing speeds (slow, then fast); the ship has no place in that room, so its line is a box at the foot.
 
 **Switch**: `CAMP.flags.talkbubble` (on); `?talkbubble=0` is the band at the foot exactly as before. Tests: `tests/talkbubble.mjs` (every line of every corridor version, the room after the briefing, every line the ready room has by each of the three).

@@ -37,12 +37,14 @@ const TALKBUBBLE_CFG = {
   headPad: 7,                                                 // a head's box is kept clear by this much more
   gap: 10, rise: 48, pgap: 34,                                          // beside a head: the bubble's near edge this far from the head's side, its foot this far above the face; pgap: its gap to a comm screen
   lifts: [20, 62, 104, 146],                                  // over a head: the bubble's foot this far above the crown (the higher ones clear a name plate, or a poster and a screen on the wall behind)
+  wide: 44, late: 50,                                         // the last places tried: beside the head this much farther out; what a last place costs (under one thing covered, over any clean place of the usual ones)
   high: 156,                                                  // the last place tried: the bubble's foot this far above the crown
   lean: 22,                                                   // over a head: how far the bubble's near end reaches back across the head's middle
   tail: { half: 10, tip: 0.92, max: 170, panel: 6, lean: 64, near: 80 },          // the tail: half its base, its tip at this share of the head's half width from the face's middle, its longest; panel: the gap to a comm screen's edge; lean: how far its base goes to one side to pass a name plate; near: a tail no longer than this is a bubble right by the head
   foot: 96,                                                   // a box with nowhere to point: its middle this far above the frame's foot (the band's own place)
   hint: { x: 1090, y: 708, w: 420, h: 20 },                   // the key line: its right end and its foot, and the room kept clear for it
   face: { w: 52, h: 64, gap: 12 },                            // a comm box's portrait
+  plate: { w: 150, h: 36 },                                   // the opening's name plate over Hale (src/openstage.js drawTag): its room with the small mark under it, in the people's units
   prompt: { w: 124, up: 34, h: 26 },                          // the opening's prompt over the ship's panel or its screen (src/openhook.js openHookPrompt): its room, in the wall's units, measured from the panel's upper right corner
   dim: 0.82,                                                  // a listener's brightness while someone in the room speaks (1: as lit as the speaker)
   depth: 500, fill: 0x050f18, alpha: 0.95,
@@ -118,7 +120,7 @@ function tbPlace(spec) {
   });
   if (head) K.lifts.forEach((up, i) => cands.push({ s: side0, v: 'mid' + i, x: head.x - w / 2, y: head.top - up - h }));
   else { cands.push({ s: side0, v: 'over0', x: T.x - w / 2, y: panel.y - K.pgap - h }); cands.push({ s: side0, v: 'under0', x: T.x - w / 2, y: panel.y + panel.h + K.pgap }); }
-  if (head) cands.push({ s: side0, v: 'high', x: head.x - w / 2, y: head.top - K.high - h }); // the last resort, after every other place: well over the head, its tail down a gap between two things kept clear (Pim in the opening, between the lit comm screen and his poster); its tail is long, so it never wins over a clean place
+  if (head) { [side0, -side0].forEach(sd => cands.push({ s: sd, v: 'wide', pen: K.late, x: sd > 0 ? head.x + head.hw + K.gap + K.wide : head.x - head.hw - K.gap - K.wide - w, y: head.y - K.rise - h })); cands.push({ s: side0, v: 'high', pen: K.late, x: head.x - w / 2, y: head.top - K.high - h }); } // the LAST places, tried after every other and only better than an unclean one (pen): beside the head but farther out (Hale in the opening, whose own name plate is over his head), and well over the head, its tail down a gap between two things kept clear (Pim in the opening, between the lit comm screen and his poster); its tail is long, so it never wins over a clean place
   const P = spec.prev; if (P && P.variant) { const i = cands.findIndex(c => c.v === P.variant && c.s === P.side); if (i > 0) cands.unshift(cands.splice(i, 1)[0]); } // the same speaker's next line: the same corner first
   const tipR = head ? head.hw * K.tail.tip : 0;
   const tryOne = c => {
@@ -136,7 +138,7 @@ function tbPlace(spec) {
   };
   // every place is tried; the best is the cleanest, then the earliest in the order above, with a long tail counted against it (a bubble right by the head on the other side beats one far over the head on this side)
   let best = null;
-  cands.forEach((c, i) => { const r = tryOne(c); r.cost = r.score * 100 + i * 0.5 + (r.tail ? Math.max(0, r.tail.len - K.tail.near) * 0.1 : 0); if (!best || r.cost < best.cost) best = r; });
+  cands.forEach((c, i) => { const r = tryOne(c); r.cost = r.score * 100 + (c.pen || 0) + i * 0.5 + (r.tail ? Math.max(0, r.tail.len - K.tail.near) * 0.1 : 0); if (!best || r.cost < best.cost) best = r; });
   return Object.assign(best.b, { side: best.c.s, variant: best.c.v, tail: best.tail ? { a: best.tail.a, b: best.tail.b, tip: best.tail.tip } : null, comm: !head, clear: best.score === 0, reach: best.tail ? Math.round(best.tail.len) : 0 });
 }
 const tbSpeakerLit = (who, speaker) => (!speaker || who === speaker ? 1 : TALKBUBBLE_CFG.dim);
@@ -231,6 +233,7 @@ function tbOpeningKeep() {
   const c = tbStageCam(), out = []; if (!c) return out; const s = OPENSTAGE.st, seen = r => r.x < 1280 && r.x + r.w > 0 && r.y < 720 && r.y + r.h > 0, add = (r, p) => { if (seen(r)) out.push({ x: r.x - p, y: r.y - p, w: r.w + 2 * p, h: r.h + 2 * p }); };
   if (s.commOn) add(tbStageWall(c, OPENART.INT.comm), 0); // (the comm screen once it is lit: dark, it is a blank wall)
   try { if (typeof openHookPosterRect === 'function' && typeof openHookOn === 'function' && openHookOn()) add(tbStageWall(c, openHookPosterRect()), 6); } catch (e) { /* no poster */ }
+  if (['room', 'poster', 'seen', 'order'].indexOf(s.beat) >= 0) { const A = OPENART, P = TALKBUBBLE_CFG.plate, z = c.z > 0 ? c.z : 1, zx = v => c.cx + z * (v - c.cx), zy = v => c.cy + z * (v - c.cy) - (c.oy || 0), px = A.INT.crew[0].x - c.x, py = A.FEET - A.TALL - 30; add({ x: zx(px - P.w / 2), y: zy(py - 13), w: P.w * z, h: P.h * z }, 2); } // the plate over Hale in the room (OPENSTAGE.drawTag: HALE  -  YOU, the one place the player is told which of them he is): his own bubble goes over it, its tail round it
   try { if (tbStageShip(s) && typeof openPanelBox === 'function') { // the SHIP panel, the screen it throws up over itself (src/open13.js) and the prompt over that ("Enter  fix it")
     const B = openPanelBox(), holo = typeof open13On === 'function' && open13On() && typeof open13Holo === 'function' ? open13Holo() : null, top = holo || B, P = TALKBUBBLE_CFG.prompt;
     add(tbStageWall(c, B), 4); if (holo) add(tbStageWall(c, holo), 4); add(tbStageWall(c, { x: top.x + top.w + 7 - P.w, y: top.y - P.up, w: P.w, h: P.h }), 0);
