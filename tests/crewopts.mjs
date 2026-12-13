@@ -9,5 +9,11 @@ check('the cast is varied: ages from the early twenties (Pim is 23: Troy, 12 Dec
 let ok = true, total = 0;
 [...CREWLOOK.STYLES, ...CREWLOOK.TOONS, ...CREWLOOK.TOONS4, ...CREWLOOK.TOONS5, ...CREWLOOK.TOONS6, ...CREWLOOK.TOONS7, ...CREWLOOK.TOONS8, ...CREWLOOK.TOONS9].forEach(st => CREWLOOK.CAST.forEach(p => { try { const c = mkctx(); CREWLOOK.portrait(c, st, p, 0, 0, 1); CREWLOOK.figure(c, st, p, 50, 50, 400, Math.PI / 2); total += c.__calls.n; } catch (e) { ok = false; console.log(st.id, p.id, e.message); } }));
 check('every style draws every person, portrait and room figure, without an error (' + total + ' calls)', ok && total > 5000);
+{ // the grey hair of the two older men (Troy, 13 Dec 2026: "is that their hair? it looks like a cap")
+  const B = CREWLOOK.BYID, sk = CREWLOOK.skull(40, 1, 103, 0.5, 2.5), ink = []; const c = mkctx(); c.stroke = () => ink.push([c.strokeStyle, c.lineWidth]);
+  CREWLOOK.hairFront(c, CREWLOOK.TOONS9[1], B.hale, 40, 1);
+  check('Hale and Arjun have hair styles of their own (greycrop, greypart) in their old greys and at 55 and 60; nobody else has them; the old cap styles are still in the painter', B.hale.hair.style === 'greycrop' && B.hale.hair.color === '#cfd3d6' && B.hale.age === 55 && B.arjun.hair.style === 'greypart' && B.arjun.hair.color === '#9ea4a8' && B.arjun.age === 60 && CREWLOOK.CAST.filter(p => CREWLOOK.GREY[p.hair.style]).length === 2 && /case 'crop':/.test(String(CREWLOOK.hairFront)) && /case 'side':/.test(String(CREWLOOK.hairFront)));
+  check('the grey hair sits on the skull (at most 3 above the crown, mirrored foot above the ear\'s middle) and its hairline is a thin grey line, not the ink', sk.length > 10 && Math.min(...sk.map(q => q[1])) >= 55 && sk[0][1] <= 103 && sk[0][0] < 75 && ink.length >= 3 && ink[0][0] !== CREWLOOK.TOONS9[1].ink && ink[0][1] < CREWLOOK.TOONS9[1].line * 0.6 && ink[ink.length - 1][0] === CREWLOOK.TOONS9[1].ink);
+}
 check('colour helpers', CREWLOOK.mix('#000000', '#ffffff', 0.5) === '#808080' && CREWLOOK.shade('#808080', -1) !== '#808080');
 console.log(failed ? '\nCREWOPTS FAIL (' + failed + ')' : '\nCREWOPTS PASS'); process.exit(failed ? 1 : 0);
