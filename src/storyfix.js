@@ -27,7 +27,8 @@ const STORYFIX = {
     'q23.ally': { who: 'President', text: 'One ally, out on the Rim. We meet alone, and in secret.' },                     // fix 8: who her "friends" are, as far as she says
     'q23.odd': { who: 'President', text: 'Ships out there keep seeing things nobody can explain. I mean to listen.' },  // fix 8: and why she goes
     'q24.lift': { who: 'Ceres', text: 'Guard is lifting now. Two ships.' },                     // fix 9: Ceres answers Hale's call with ships (it was "Twelve minutes out.", and nobody ever came)
-    'q24.go': { who: 'Foreman', text: 'I see them. Go.' }                                       // fix 9: the Foreman's answer in the moment, after Hale's "I'm leaving you Ceres. Hold tight."
+    'q24.go': { who: 'Foreman', text: 'I see them. Go.' },                                      // fix 9: the Foreman's answer in the moment, after Hale's "I'm leaving you Ceres. Hold tight."
+    'q25.out': { who: 'Noor', text: "It's not running for the belt. That heading is outward." }   // fix 10: Noor notices where the runner is going: the heading, and nothing else. Nobody answers for a second
   },   // the story's spoken lines, by fix: id -> { who, text } (each fix below adds its own)
   decoy: "The hold's empty. It was a decoy.",   // FIX 2 (question 17): Pim's line in the middle of the hail, which nobody answers and which says the opposite of his "Miner's safe. I'm walking him back toward Earth.": not said (the line and its recording stay in src/m1story.js)
   // FIX 3 (question 18): the miner can die, and then nothing later said so unless Pim was with him at that moment
@@ -51,8 +52,12 @@ const STORYFIX = {
   // FIX 9 (question 24): Hale asked Ceres for a guard on the east claim, Ceres said "Twelve minutes out.", nobody came and the Foreman's "You're leaving us?" was never answered. Now two guard ships lift from Ceres as he asks
   guard: { scene: 'mayday', call: 'Ceres, I need a guard on the east claim. Now.', old: 'Twelve minutes out.', lift: 'q24.lift', after: "I'm leaving you Ceres. Hold tight.", go: 'q24.go', gap: 0.5,   // the old lines the fix hangs on, and the new ones
     kind: 'patrol', n: 2, name: 'Ceres Guard', off: 260, apart: 70, r: 320, tid: 'sfguard' },   // the ships: the traffic table's armed patrol, this many, named so, lifting this far from Ceres on the claim's side and this far apart, ranging this far round the claim
+  // FIX 10 (question 25, and Troy on 13 Dec: "the runner heads to the new rim, noor notices"): the end of 1.2. The ship with no cockpit runs OUTWARD: straight away from the Sun (the line from the Sun through the runner, on the flight
+  // screen and on the Tab map alike: at Ceres the Sun is far to the upper left, so outward is to the right and a little down). Noor says the heading after Arjun's old line, and nobody speaks for a second. The won card's two lines close it
+  runner: { scene: 'runner', after: 'One still running. No cockpit. Heading deep into the belt.', id: 'q25.out', gap: 0.6, hold: 1.0, far: 40000, stand: 900 },   // the old line Noor's follows, the silence after hers (s), how far out the point it runs for is (px: never reached), and how far from the President it stands off while it waits for its line (px, on her outward side)
   // FIX 1 (question 16): mission 1.1's own debrief and ready-room line. The card said "Transport's in. Three out, three back." / "Three berths filled. Thank you." and the room "Clean run. That's how it's done." after Blake's death.
-  won: { '1.1': [['hale', 'sf.won11.1'], ['arjun', 'sf.won11.2']] },   // the won card's exchange, in the shape of a row of src/campxchatdata.js (who, key); never in the voice pack's list (the rows of CHATX_EXCHANGES are; these are not rows of it)
+  won: { '1.1': [['hale', 'sf.won11.1'], ['arjun', 'sf.won11.2']], '1.2': [['arjun', 'sf.won12.1'], ['hale', 'sf.won12.2']] },   // (1.2: fix 10)
+    // the won card's exchange, in the shape of a row of src/campxchatdata.js (who, key); never in the voice pack's list (the rows of CHATX_EXCHANGES are; these are not rows of it)
   room11: [['hale', 'sf.room11.1'], ['noor', 'sf.room11.2']]           // the line a pilot says in the ready room when 1.1 has just been won (one of them, by the visit's number, as the room's own pools)
 };
 function storyfixOn() {
@@ -227,3 +232,27 @@ function storyfixGuard(C) {
 STORYFIX.m2fix.push(T => { const G = STORYFIX.guard;
   const T2 = Object.assign({}, T, { scenes: T.scenes.map(sc => (sc.id !== G.scene ? sc : Object.assign({}, sc, { lines: sc.lines.map(l => (l.text === G.call ? Object.assign({}, l, { do: 'sfguard' }) : l.text === G.old ? Object.assign({}, l, STORYFIX.lines[G.lift]) : l)) }))) });
   return storyfixM2Put(T2, G.scene, G.after, [storyfixLine(G.go, { gap: G.gap })]); });
+
+// ---- FIX 10 (question 25): the end of 1.2: the runner runs outward, Noor notices, and the won card closes the mission ----
+// where the runner runs (src/m2story.js m2storyRunner asks as it turns to flee): a point far out on the line from the Sun through the runner, or null (the switch off, or a level with no Sun: the table's own point)
+function storyfixRunnerTo(C, r) {
+  if (!storyfixM2() || !C || !r || typeof campWorldFit !== 'function') return null;
+  const W = campWorldFit(C.L || CAMP.levels[C.level]), S = W && W.S; if (!S) return null;
+  const dx = r.x - S.x, dy = r.y - S.y, d = Math.hypot(dx, dy); if (!(d > 0)) return null;
+  r.untargetable = false;   // (running, the player may lock it again; it stays out of the others' lists, as the old runner's hits never counted but the player's own)
+  return [r.x + dx / d * STORYFIX.runner.far, r.y + dy / d * STORYFIX.runner.far];
+}
+// THE RUNNER LIVES TO RUN. Found while testing this fix: the runner is the first ship of the ambush, a small one, and nothing kept it alive: flown headless (and so, as a rule, in play) the President's escorts hurt it in the
+// first seconds of the ambush and it ran from the battle (a hurt pirate's own way), long before Arjun's "One still running.", and at the end nothing ran. With the switch on the story does not lose it: it fights as before, but a hit leaves it at its last hit point (the rule the
+// bodyguards have), and once it is hurt enough to turn and run (a pirate's own way, which took it out of the battle in seconds), or every other ambusher is down, it breaks off and stands off the President's ship on her outward side, guns quiet, until Arjun's line turns it to run. Off: as before.
+function storyfixRunnerMark(C, u) { if (!storyfixM2() || !u) return; u.deathless = true; u.m2hold = { kind: 'sfrun' }; }
+function storyfixRunnerHold(C, u, dt) {
+  const h = u.m2hold, KP = CAMP.pirate;
+  if (u.running) { u.running = null; u.runAng = null; if (KP && KP.run > 0) { u.vmax /= KP.run; u.accel /= KP.run; } h.st = 'stand'; }   // (hurt, a pirate turns to run and is out of the battle in seconds: this one is taken in hand instead, and waits)
+  if (!h.st && C.ships.some(x => x.team === 'alien' && x.hp > 0 && !x.farContact && x !== u)) return false;   // (unhurt and the fight is on: it fights, by its own ways)
+  h.st = 'stand'; u.untargetable = true; u.sfQuiet = true;   // (while it waits it is nobody's target: not in the player's list (the story's own flag, as the pirates that stand off the miner in 1.1), and the turrets, the pilots, the bodyguards and the patrols do not pick it: src/campaign.js campFoes, src/camppirates.js campHostiles)
+  const p = typeof m2storyPresident === 'function' ? m2storyPresident(C) : null, W = typeof campWorldFit === 'function' ? campWorldFit(C.L || CAMP.levels[C.level]) : null, S = W && W.S; if (!p || !S) { campSeek(u, u.x, u.y, dt); return true; }
+  const dx = p.x - S.x, dy = p.y - S.y, d = Math.hypot(dx, dy) || 1, K = STORYFIX.runner;
+  campSeek(u, p.x + dx / d * K.stand, p.y + dy / d * K.stand, dt, Math.atan2(dy, dx)); return true;
+}
+STORYFIX.m2fix.push(T => { const R = STORYFIX.runner; return storyfixM2Put(T, R.scene, R.after, [storyfixLine(R.id, { gap: R.gap }), { pause: R.hold, beat: 'held' }]); });

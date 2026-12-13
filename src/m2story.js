@@ -205,14 +205,14 @@ function m2storySato(C) { // Sato is hit; Pim covers her
   const pim = m2storyPim(C); if (pim && s) { pim.order = { type: 'escort', target: s.id, slot: 0 }; pim.move = null; }
 }
 function m2storyPim(C) { return typeof m1storyUnit === 'function' ? m1storyUnit(C, 'Pim') : null; }
-function m2storyRunner(C) { const r = C.ships.find(u => u.m2 && u.m2.runner && u.hp > 0); if (r) { r.m2hold = { kind: 'flee', slot: 0 }; r.deathless = true; } }
+function m2storyRunner(C) { const r = C.ships.find(u => u.m2 && u.m2.runner && u.hp > 0); if (r) { r.m2hold = { kind: 'flee', slot: 0 }; r.deathless = true; if (typeof storyfixRunnerTo === 'function') { const to = storyfixRunnerTo(C, r); if (to) r.m2hold.to = to; } } }   // (THE STORY FIXES, src/storyfix.js fix 10: it runs OUTWARD, straight away from the Sun; off, to the table's point)
 // ---------- the raiders and the ambushers: ships of the waves the story marks as its own ----------
 function m2storyMark(C) {
   const M = C.m1, ri = C.L.waves.findIndex(w => w.on && w.on.cue === 'm2raid'), ai = C.L.waves.findIndex(w => w.on && w.on.cue === 'm2ambush');
   C.ships.forEach(u => {
     if (u.team !== 'alien' || u.hp <= 0 || u.m2) return;
     if (u.wave === ri && ri >= 0) { u.m2 = { raider: true, slot: M.raiders++ }; u.m2hold = { kind: 'loot', st: 'in', t: 0, slot: u.m2.slot }; if (u.m2.slot === 3) { u.m2.nocockpit = true; u.m2look = u.kind + '0'; } }   // (the last of them, which loads longest and runs last, is the one with no cockpit: Noor sees it go)
-    else if (u.wave === ai && ai >= 0) { u.m2 = { ambusher: true, slot: M.amb = (M.amb || 0) + 1 }; if (u.m2.slot === 1) { u.m2.runner = true; u.m2.nocockpit = true; u.m2look = u.kind + '0'; } }   // (the first of them is the runner)
+    else if (u.wave === ai && ai >= 0) { u.m2 = { ambusher: true, slot: M.amb = (M.amb || 0) + 1 }; if (u.m2.slot === 1) { u.m2.runner = true; u.m2.nocockpit = true; u.m2look = u.kind + '0'; if (typeof storyfixRunnerMark === 'function') storyfixRunnerMark(C, u); } }   // (the first of them is the runner)
   });
 }
 function m2storyClaimPoint(C, u) { const ms = C.ships.filter(x => x.kind === 'miner' && x.hp > 0), m = ms.length ? campNearest(ms, u) : null; return m ? { x: m.x, y: m.y } : { x: M2STORY.claim[0], y: M2STORY.claim[1] }; }
@@ -226,8 +226,9 @@ function m2storyHold(C, u, dt) {
     else { campSeek(u, R.flee[0], R.flee[1], dt); if (Math.hypot(u.x - M2STORY.claim[0], u.y - M2STORY.claim[1]) > R.gone && typeof campPirateGone === 'function') campPirateGone(C, u); }
     return true;
   }
+  if (h.kind === 'sfrun') return typeof storyfixRunnerHold === 'function' && storyfixRunnerHold(C, u, dt);   // (THE STORY FIXES, src/storyfix.js fix 10: the runner lives to run)
   if (h.kind === 'flee') {
-    const w = typeof m1storyWing === 'function' ? m1storyWing(C)[0] : null, K = M2STORY.runner; campSeek(u, K.flee[0], K.flee[1], dt);
+    const w = typeof m1storyWing === 'function' ? m1storyWing(C)[0] : null, K = M2STORY.runner, to = h.to || K.flee; campSeek(u, to[0], to[1], dt);
     if (w && Math.hypot(u.x - w.x, u.y - w.y) > K.gone && typeof campPirateGone === 'function') { u.deathless = false; campPirateGone(C, u); }
     return true;
   }

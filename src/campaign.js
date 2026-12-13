@@ -1282,7 +1282,7 @@ const campAlive = C => C.ships.filter(u => u.hp > 0);
 const campAliens = C => C.ships.filter(u => u.team === 'alien' && u.hp > 0);
 // the aliens the cruiser's turrets and the AI pilots pick as a foe: every one but THE GUARD THAT RUNS while it runs (u.runner, campRunner; card space-game-b12-c6-22-runner-stake, BRIEF 12 chunk 6; Troy, 27 Nov 2026: yes). It is the flown fighter's to stop:
 // the turrets let it go and no pilot chases it (campHurt takes no hit on it from any ship but the one the player flies, so a stray shot does nothing either). campAliens stays every alien: the win, the sight and the flown fighter's aim count it.
-const campFoes = C => C.ships.filter(u => u.team === 'alien' && u.hp > 0 && !u.runner);
+const campFoes = C => C.ships.filter(u => u.team === 'alien' && u.hp > 0 && !u.runner && !u.sfQuiet);   // (sfQuiet: a ship the story has taken out of the fight until its line, src/storyfix.js fix 10, play lane only)
 const campWing = (C, kind) => C.ships.filter(u => u.team === 'earth' && u.hp > 0 && (kind ? u.kind === kind : u.kind === 'fighter'));
 const campConvoys = C => C.ships.filter(u => u.kind === 'freighter' && u.hp > 0);
 function campNearest(list, p, max) { let best = null, bd = max == null ? Infinity : max; list.forEach(u => { const d = campDist(u, p); if (d < bd) { bd = d; best = u; } }); return best; }

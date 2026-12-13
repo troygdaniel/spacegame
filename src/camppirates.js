@@ -173,7 +173,7 @@ function campNeutralLost(C, u) {
   C.events.push({ type: 'neutral', stage: 'lost', id: u.id, kind: u.kind, name: u.cname || u.kind, x: u.x, y: u.y });
   campSay(C, 'camp.say.neutral.lost', { name: u.cname || u.kind });
 }
-const campHostiles = C => C.ships.filter(s => s.hp > 0 && s.team === 'alien');
+const campHostiles = C => C.ships.filter(s => s.hp > 0 && s.team === 'alien' && !s.sfQuiet);   // (sfQuiet: a ship the story has taken out of the fight until its line, src/storyfix.js fix 10, play lane only)
 
 function campTrafficAI(C, u, dt) {
   if (u.kind === 'patrol') return campPatrolAI(C, u, dt);

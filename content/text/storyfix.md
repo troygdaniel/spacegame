@@ -10,3 +10,5 @@ The shown words of the story fixes of 13 Dec 2026 (card space-game-story-fixes-1
 | sf.won11.2 | Three berths filled. Vance flies on alone. |
 | sf.room11.1 | We got her to Ceres. Blake paid for it. Rest. |
 | sf.room11.2 | Quiet ride in. Nobody felt like talking. |
+| sf.won12.1 | The President is safe. The runner got away, heading outward. |
+| sf.won12.2 | Somebody wants this war. I want to know who. |
