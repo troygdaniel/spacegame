@@ -23,7 +23,9 @@ const STORYFIX = {
     'q21.slot': { who: 'Pim', text: 'Big slot to fill.' },                                      // fix 6: Pim's answer
     'q22.ship': { who: 'Arjun', text: "One change. Hale flies Vance's ship today." },           // fix 7: the new ship, in the 1.2 briefing (when Vance has handed her over in the corridor)
     'q22.room': { who: 'Hale', text: "She's new to me. Give me room on the first pass." },      // fix 7: Hale's answer
-    'q22.word': { who: 'Arjun', text: 'Vance wants a word once we launch. About his ship.' }    // fix 7: the same beat when the hand-over has not been seen (Vance makes the offer on the radio at Ceres)
+    'q22.word': { who: 'Arjun', text: 'Vance wants a word once we launch. About his ship.' },   // fix 7: the same beat when the hand-over has not been seen (Vance makes the offer on the radio at Ceres)
+    'q23.ally': { who: 'President', text: 'One ally, out on the Rim. We meet alone, and in secret.' },                     // fix 8: who her "friends" are, as far as she says
+    'q23.odd': { who: 'President', text: 'Ships out there keep seeing things nobody can explain. I mean to listen.' }   // fix 8: and why she goes
   },   // the story's spoken lines, by fix: id -> { who, text } (each fix below adds its own)
   decoy: "The hold's empty. It was a decoy.",   // FIX 2 (question 17): Pim's line in the middle of the hail, which nobody answers and which says the opposite of his "Miner's safe. I'm walking him back toward Earth.": not said (the line and its recording stay in src/m1story.js)
   // FIX 3 (question 18): the miner can die, and then nothing later said so unless Pim was with him at that moment
@@ -42,6 +44,8 @@ const STORYFIX = {
   brief: { sato: { after: 'Her two bodyguards stay with her. When she goes, she goes quietly.', ids: ['q21.sato', 'q21.slot'] },
     ship: { after: 'Her two bodyguards stay with her. When she goes, she goes quietly.', ids: ['q22.ship', 'q22.room'], needs: () => typeof corrHanded === 'function' && corrHanded('m2ship') },
     word: { after: 'Her two bodyguards stay with her. When she goes, she goes quietly.', ids: ['q22.word'], needs: () => !(typeof corrHanded === 'function' && corrHanded('m2ship')) } },
+  // FIX 8 (question 23): "My friends are waiting for me" never said who, or why the President of Earth slips away with two escorts. Two lines of hers, said after this old line of the scene in which she leaves (found by its words)
+  why: { scene: 'leaves', after: 'More than two looks like an army.', ids: ['q23.ally', 'q23.odd'], gap: 0.6 },
   // FIX 1 (question 16): mission 1.1's own debrief and ready-room line. The card said "Transport's in. Three out, three back." / "Three berths filled. Thank you." and the room "Clean run. That's how it's done." after Blake's death.
   won: { '1.1': [['hale', 'sf.won11.1'], ['arjun', 'sf.won11.2']] },   // the won card's exchange, in the shape of a row of src/campxchatdata.js (who, key); never in the voice pack's list (the rows of CHATX_EXCHANGES are; these are not rows of it)
   room11: [['hale', 'sf.room11.1'], ['noor', 'sf.room11.2']]           // the line a pilot says in the ready room when 1.1 has just been won (one of them, by the visit's number, as the room's own pools)
@@ -191,3 +195,11 @@ function storyfixBriefLines(lines) {
   lines.forEach(l => { out.push(l); Object.keys(B).forEach(k => { const f = B[k]; if (f.after !== l.text || (f.needs && !f.needs())) return; f.ids.forEach(id => out.push(Object.assign({ tpl: l.tpl, sf: id }, STORYFIX.lines[id]))); }); });
   return out;
 }
+
+// ---- FIX 8 (question 23): the President says whom she is going to meet, and why ----
+// a helper of the 1.2 fixes: the table with `add` lines put into scene `id` after the old line whose words are `after` (or at the scene's end when the line is not found: never dropped)
+function storyfixM2Put(T, id, after, add) {
+  return Object.assign({}, T, { scenes: T.scenes.map(sc => { if (sc.id !== id) return sc; const i = sc.lines.findIndex(l => l.text === after), lines = sc.lines.slice(); lines.splice(i < 0 ? lines.length : i + 1, 0, ...add); return Object.assign({}, sc, { lines }); }) });
+}
+STORYFIX.m2fix = [];   // the parts the fixes add to Mission 1.2's table, in order (storyfixM2Table runs them)
+STORYFIX.m2fix.push(T => { const W = STORYFIX.why; return storyfixM2Put(T, W.scene, W.after, W.ids.map(id => storyfixLine(id, { gap: W.gap }))); });

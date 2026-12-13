@@ -115,6 +115,12 @@ check('on, Vance has handed her over in the corridor: Arjun says Hale flies Vanc
 check('on, the hand-over has not been seen (Vance offers her on the radio at Ceres): one line that points at the radio and does not make the offer for him', bOn.includes(SHIP[2]) && !bOn.includes(SHIP[0]) && !bOn.includes(SHIP[1]) && bOn.length === 11 && !/yours|flies|gave/.test(SHIP[2]), JSON.stringify(bOn));
 check('off: no ship beat either way', J(`__off(() => __handed(true, () => m2briefPlan(1, 1).beats.length))`) === 8 && bOff.every(l => !SHIP.includes(l)));
 
+console.log('8. question 23: the President says whom she is going to meet, and why');
+const lv = sceneOf('m2storyTable()', 'leaves'), lvOff = sceneOf('__off(m2storyTable)', 'leaves'), WHY = J(`STORYFIX.why.ids.map(id => STORYFIX.lines[id].who + ': ' + STORYFIX.lines[id].text)`);
+check('on: two lines, both hers, right after "More than two looks like an army.": one ally, out on the Rim, met alone and in secret; things seen out there that nobody can explain', WHY.length === 2 && WHY.every(l => /^President: /.test(l)) && lv.indexOf(WHY[0]) === lv.indexOf('President: More than two looks like an army.') + 1 && lv[lv.indexOf(WHY[0]) + 1] === WHY[1] && /\bally\b/.test(WHY[0]) && /the Rim/.test(WHY[0]) && /alone/.test(WHY[0]) && /secret/.test(WHY[0]) && /explain/.test(WHY[1]) && lv.filter(l => !WHY.includes(l)).join('|') === lvOff.join('|'), JSON.stringify(lv));
+check('they name nobody and nothing: no name, no "New Rim", no planet, no gate, no word for what is seen', WHY.every(l => !/New Rim|Saturn|Jupiter|Titan|Neptune|Uranus|\bgates?\b|anomal|signal|alien|machine/i.test(l)));
+check('off: the scene is the six old lines', lvOff.length === 6 && lvOff[0] === 'President: Admiral. My friends are waiting for me. Thank you for getting me this far.');
+
 console.log('Z. what no new line may say');
 const BAD = /stenton|new rim|free guard|\bgates?\b|\baliens?\b|\bdrones?\b|mercenar|\bpa(y|id|ys) (them|the merc)/, isBad = t => BAD.test(t.toLowerCase()) || /\bAIs?\b/.test(t);
 const all = WORDS().map(w => [w[0], w[2], w[1]]).concat(KEYS().map(k => [k[0], k[1], '']));
