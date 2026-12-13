@@ -2347,6 +2347,13 @@ const UI_TEXT = {
   'open.comm.4': 'Yes.',
   'open.order.1': 'You heard him. Pim, Noor, briefing room. Arjun\'s waiting.',
   'open.order.2': 'Go, Pim. Not like that. Turn it round.',
+  'open.hook.ship1': 'Service record found. Welcome aboard, Admiral-',
+  'open.hook.hale1': 'Commander.',
+  'open.hook.ship2': 'Record sealed.',
+  'open.hook.prompt': 'Enter  correct it',
+  'open.hook.plate': 'HALE  -  YOU',
+  'open.hook.back1': 'Welcome aboard, Admiral.',
+  'open.hook.back2': 'The SHIP knew?',
 };
 function uiText(key, vars) { return contentFill(CT_HAS(UI_TEXT, key) ? UI_TEXT[key] : key, vars); }
 function ctTextKeys() { // every string the game reads: key -> { get, set }

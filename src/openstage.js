@@ -110,6 +110,7 @@ OPENSTAGE.drawRoom = (ctx, o) => {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#02060a'; ctx.fillRect(0, 0, VW * K, 720 * K);
   S.tf(ctx, Z, c.cx - Z * c.cx, c.cy - Z * c.cy - (c.oy || 0));
   ctx.drawImage(L.far, VL - 20 - 0.15 * (x - I.camA), 0, S.farW, 720);
+  if (typeof openHookWindow === 'function') openHookWindow(ctx, s, x, t); // THE HOOK (src/openhook.js): the two escorts come alongside, seen through the corridor's window
   ctx.drawImage(L.wall, wx, 0, wallW, 720);
   if (RV && RV.X0 > VL - 200 && RV.X0 < VL + VW + 200) { S.tf(ctx, 1, 0, 0); openRoomDraw(ctx, RV, t, S.roomLay(), { x: VL, w: VW }); S.tf(ctx, Z, c.cx - Z * c.cx, c.cy - Z * c.cy - (c.oy || 0)); } // the briefing room, seen through its door
   const g = ctx.createLinearGradient(0, A.WALLB, 0, 720); g.addColorStop(0, '#0e2a35'); g.addColorStop(0.4, '#081a22'); g.addColorStop(1, '#02070a'); ctx.fillStyle = g; ctx.fillRect(VL, A.WALLB, VW, 720 - A.WALLB + 80);

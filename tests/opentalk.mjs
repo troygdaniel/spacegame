@@ -22,7 +22,7 @@ const script = J('OPENTALK_SCRIPT');
 const used = Object.keys(script).flatMap(b => script[b].map(l => l[1]));
 check('five beats, in the order of the walk: airlock, room, seen, comm, order', JSON.stringify(J('OPENTALK_CFG.order')) === JSON.stringify(['airlock', 'room', 'seen', 'comm', 'order']) && J('Object.keys(OPENTALK_SCRIPT)').length === 5);
 check('every line of the script is a key of the file, and the table has the same words', used.every(k => rows.some(r => r[0] === k)) && used.every(k => J(`uiText(${JSON.stringify(k)})`) === rows.find(r => r[0] === k)[1].replace(/\\'/g, "'")));
-check('every key of the file is used by the script, or is a label (the ship\'s name, the hint)', rows.every(r => used.includes(r[0]) || ['open.who.ship', 'open.hint', 'open.hint.keys'].includes(r[0])));
+check('every key of the file is used by the script, or is a label (the ship\'s name, the hint)', rows.every(r => used.includes(r[0]) || ['open.who.ship', 'open.hint', 'open.hint.keys'].includes(r[0]) || /^open\.hook\./.test(r[0])));  // (the hook's keys, src/openhook.js: tests/openhook.mjs)
 check('no line is over 12 words (ship-voice rule) and none is empty', used.every(k => { const t = rows.find(r => r[0] === k)[1]; return t.trim().length > 0 && t.trim().split(/\s+/).length <= 12; }), used.filter(k => rows.find(r => r[0] === k)[1].trim().split(/\s+/).length > 12).join());
 check('the keys are ruled shown-only by the voice pack (they are text until Troy records the voices)', J(`VOICEPACK_FAMILIES.some(f => f.re.test('open.room.1') && !f.spoken)`) && J(`VOICEPACK_FAMILIES.filter(f => f.re.test('open.room.1')).length === 1`));
 const who = Object.keys(script).flatMap(b => script[b].map(l => [b, l[0]]));

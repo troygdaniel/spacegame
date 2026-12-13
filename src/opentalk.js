@@ -29,10 +29,12 @@ const OPENTALK_ELEVEN = { // the ElevenLabs voice of each character (ids are pub
 };
 function otVoiceLines() { // the characters' lines for the pack's catalogue: [{ key, text, voice, eleven: { id, model, say } }] (the ship's welcome is a family of its own: open.airlock., said in the ship's voice)
   const out = [];
-  OPENTALK_CFG.order.forEach(b => OPENTALK_SCRIPT[b].forEach(([who, key]) => {
+  const add = ([who, key]) => {
     const c = OPENTALK_ELEVEN[who], text = typeof UI_TEXT === 'object' ? UI_TEXT[key] : '';
     if (c && OPENTALK_VOICE[who] && typeof text === 'string' && text) out.push({ key, text, voice: OPENTALK_VOICE[who], eleven: { id: c.id, model: c.model, say: '' } });
-  }));
+  };
+  OPENTALK_CFG.order.forEach(b => OPENTALK_SCRIPT[b].forEach(add));
+  if (typeof openHookCast === 'function') openHookCast().forEach(add); // the hook's own lines of the cast (src/openhook.js): in the list only while its switch is on
   return out;
 }
 if (typeof voicePackSource === 'function') voicePackSource({ id: 'opening.talk', voice: 'cast', lines: otVoiceLines });
@@ -45,17 +47,22 @@ function otBeat(b) { // 1 to 5, or the name, to the name; null for anything else
 }
 function otLines(beat) { // the beat's lines: { who, key, text }
   const n = otBeat(beat); if (!n) return [];
-  return OPENTALK_SCRIPT[n].map(([who, key]) => ({ who, key, text: typeof uiText === 'function' ? String(uiText(key)) : key }));
+  const rows = (typeof openHookScript === 'function' && openHookScript(n)) || OPENTALK_SCRIPT[n]; // THE HOOK (src/openhook.js, CAMP.flags.openhook): the airlock's exchange, and a held second after Arjun's second line; off, the table above
+  return rows.map(([who, key, opt]) => otOpt({ who, key, text: typeof uiText === 'function' ? String(uiText(key)) : key }, opt));
 }
-const otFull = line => (line ? line.text.length / OPENTALK_CFG.cps : 0); // seconds to type it
-const otRead = line => (line ? otFull(line) + OPENTALK_CFG.hold.base + OPENTALK_CFG.hold.per * line.text.length : 0); // seconds the line stays up in all
+// a line's own timing, where a script gives one (none of the table's lines does): wait: seconds it stays once its words are up, in place of the time to read it; gap: seconds held after it has been read (and after its voice);
+// pauseAt, pause: the typing stops at this character for this many seconds
+const otOpt = (l, o) => { if (o && typeof o === 'object') ['wait', 'gap', 'pauseAt', 'pause'].forEach(k => { if (typeof o[k] === 'number' && isFinite(o[k]) && o[k] >= 0) l[k] = o[k]; }); return l; };
+const otFull = line => (line ? line.text.length / OPENTALK_CFG.cps + (line.pause || 0) : 0); // seconds to type it
+const otRead0 = line => (line ? otFull(line) + (line.wait != null ? line.wait : OPENTALK_CFG.hold.base + OPENTALK_CFG.hold.per * line.text.length) : 0); // seconds until it has been read
+const otRead = line => (line ? otRead0(line) + (line.gap || 0) : 0); // seconds the line stays up in all
 function otNew(beat) {
-  if (beat && typeof beat === 'object' && Array.isArray(beat.lines)) { const ls = beat.lines.map(l => ({ who: l.who, key: l.key, text: String(l.text) })); return { beat: String(beat.id || 'scene'), lines: ls, i: 0, t: 0, done: !ls.length, hold: beat.hold === true }; } // a talk given as DATA (the corridor scenes, src/corrscene.js): { id, lines: [{ who, key, text }], at(who) }; the opening's beats are the names below, as ever
+  if (beat && typeof beat === 'object' && Array.isArray(beat.lines)) { const ls = beat.lines.map(l => otOpt({ who: l.who, key: l.key, text: String(l.text) }, l)); return { beat: String(beat.id || 'scene'), lines: ls, i: 0, t: 0, done: !ls.length, hold: beat.hold === true }; } // a talk given as DATA (the corridor scenes, src/corrscene.js): { id, lines: [{ who, key, text }], at(who) }; the opening's beats are the names below, as ever
   const n = otBeat(beat), lines = otLines(beat);
   return { beat: n, lines, i: 0, t: 0, done: !n || !lines.length };
 }
 const otLine = st => (st && !st.done && st.lines[st.i]) || null;
-const otShownN = st => { const l = otLine(st); return l ? Math.min(l.text.length, Math.floor(st.t * OPENTALK_CFG.cps + 1e-9)) : 0; }; // characters of the line that are up
+const otShownN = st => { const l = otLine(st); if (!l) return 0; const c = OPENTALK_CFG.cps; let t = st.t; if (l.pause > 0 && l.pauseAt >= 0) { const tp = l.pauseAt / c; t = t <= tp ? t : Math.max(tp, t - l.pause); } return Math.min(l.text.length, Math.floor(t * c + 1e-9)); }; // characters of the line that are up
 function otGo(st, d) { // to the line d steps on (the last one's end is the beat's end); the clock of the new line starts again
   if (!st || st.done) return false;
   const j = st.i + d;
@@ -167,7 +174,7 @@ const OPENTALK = {
     try { otPaint(); } catch (e) { if (OT.o) OT.o.dead = true; } // (the scene is gone under it: the clock goes on, the drawing stops)
   },
   done() { const c = OT.cur; return !c || c.st.done; },
-  now() { const c = OT.cur, l = c && otLine(c.st); return l ? { beat: c.st.beat, i: c.st.i, who: l.who, key: l.key, text: l.text, t: c.st.t, read: otRead(l) } : null; }, // the line on show and its clock, for the voice (src/openvoice.js, 9-GEN): null when the beat is done
+  now() { const c = OT.cur, l = c && otLine(c.st); return l ? { beat: c.st.beat, i: c.st.i, who: l.who, key: l.key, text: l.text, t: c.st.t, read: otRead0(l), full: otFull(l), gap: l.gap || 0 } : null; }, // the line on show and its clock, for the voice (src/openvoice.js, 9-GEN): null when the beat is done
   key(code) { const c = OT.cur; if (!c) return false; const r = otKey(c.st, code); if (r) { try { otPaint(); } catch (e) { if (OT.o) OT.o.dead = true; } } return r; },
   leave() { OT.cur = null; otDestroy(); }
 };
