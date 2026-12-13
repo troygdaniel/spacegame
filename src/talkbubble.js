@@ -23,7 +23,7 @@
 //   tbMake(scene, { layer, depth, free, hint })   the bubble's objects, once     tbShow(B, d)   a line's bubble (d: { who, text, head, panel, heads, keep }), its words not yet typed     tbWords(B, n)   n characters of them     tbAll(B)   every object, for a fade
 // THE TALK (the shape of OPENTALK)
 //   TALKBUBBLE.enter(h, beat) / update(dtMs) / done() / now() / key(code) / leave()
-//   beat is a talk given as DATA ({ id, lines, hold, follow, hint, head(who), heads(), keep() }: the corridor scenes') or one of the opening's beat names; for a beat name the scene is asked through OPENING.head(who), OPENING.heads(), OPENING.keep()
+//   beat is a talk given as DATA ({ id, lines, hold, follow, hint, head(who), heads(), keep(), make: tbMake's own options }: the corridor scenes') or one of the opening's beat names; for a beat name the scene is asked through OPENING.head(who), OPENING.heads(), OPENING.keep()
 //   tbOpeningHead(who) / tbOpeningHeads() / tbOpeningKeep()   the opening's stage read for a beat-name talk, until OPENING has its own answers
 //   talkBubbleTalk()                   the talk a standing scene uses now: TALKBUBBLE with the switch on, OPENTALK with it off
 const TALKBUBBLE_CFG = {
@@ -37,11 +37,13 @@ const TALKBUBBLE_CFG = {
   headPad: 7,                                                 // a head's box is kept clear by this much more
   gap: 10, rise: 48, pgap: 34,                                          // beside a head: the bubble's near edge this far from the head's side, its foot this far above the face; pgap: its gap to a comm screen
   lifts: [20, 62, 104, 146],                                  // over a head: the bubble's foot this far above the crown (the higher ones clear a name plate, or a poster and a screen on the wall behind)
+  high: 156,                                                  // the last place tried: the bubble's foot this far above the crown
   lean: 22,                                                   // over a head: how far the bubble's near end reaches back across the head's middle
   tail: { half: 10, tip: 0.92, max: 170, panel: 6, lean: 64, near: 80 },          // the tail: half its base, its tip at this share of the head's half width from the face's middle, its longest; panel: the gap to a comm screen's edge; lean: how far its base goes to one side to pass a name plate; near: a tail no longer than this is a bubble right by the head
   foot: 96,                                                   // a box with nowhere to point: its middle this far above the frame's foot (the band's own place)
   hint: { x: 1090, y: 708, w: 420, h: 20 },                   // the key line: its right end and its foot, and the room kept clear for it
   face: { w: 52, h: 64, gap: 12 },                            // a comm box's portrait
+  prompt: { w: 124, up: 34, h: 26 },                          // the opening's prompt over the ship's panel or its screen (src/openhook.js openHookPrompt): its room, in the wall's units, measured from the panel's upper right corner
   dim: 0.82,                                                  // a listener's brightness while someone in the room speaks (1: as lit as the speaker)
   depth: 500, fill: 0x050f18, alpha: 0.95,
   memo: { s: null, v: null }
@@ -116,6 +118,7 @@ function tbPlace(spec) {
   });
   if (head) K.lifts.forEach((up, i) => cands.push({ s: side0, v: 'mid' + i, x: head.x - w / 2, y: head.top - up - h }));
   else { cands.push({ s: side0, v: 'over0', x: T.x - w / 2, y: panel.y - K.pgap - h }); cands.push({ s: side0, v: 'under0', x: T.x - w / 2, y: panel.y + panel.h + K.pgap }); }
+  if (head) cands.push({ s: side0, v: 'high', x: head.x - w / 2, y: head.top - K.high - h }); // the last resort, after every other place: well over the head, its tail down a gap between two things kept clear (Pim in the opening, between the lit comm screen and his poster); its tail is long, so it never wins over a clean place
   const P = spec.prev; if (P && P.variant) { const i = cands.findIndex(c => c.v === P.variant && c.s === P.side); if (i > 0) cands.unshift(cands.splice(i, 1)[0]); } // the same speaker's next line: the same corner first
   const tipR = head ? head.hw * K.tail.tip : 0;
   const tryOne = c => {
@@ -214,17 +217,25 @@ function tbDestroy(B) { if (!B) return; tbAll(B).forEach(o => { try { if (o.dest
 function tbStageCam() { const S = typeof OPENSTAGE === 'object' ? OPENSTAGE : null, s = S && S.st; return s && s.phase === 'in' && s.cam && typeof OPENART === 'object' ? s.cam : null; }
 function tbStageHead(c, sx, tall, feet) { const z = c.z > 0 ? c.z : 1; return tbHead(sx, c.cy + z * (feet - c.cy) - (c.oy || 0), tall * z); } // sx: the feet's x on the frame; the camera's nearness scales the figure about (cx, cy)
 function tbStageWall(c, r) { const A = OPENART, z = c.z > 0 ? c.z : 1; return { x: c.cx + z * (r.x - A.FW * c.x - c.cx), y: c.cy + z * (r.y - c.cy) - (c.oy || 0), w: r.w * z, h: r.h * z }; } // a thing on the far wall, on the frame
+const tbStageAir = s => !!(s && s.close && typeof openPanelWho === 'function' && openPanelWho(s) === 'air'); // the first shot: Hale alone is drawn (src/openpanel.js; the opening of 13 Dec, src/open13.js: where he stands for the whole scene, the camera near)
+const tbStageShip = s => !!(s && s.close && s.beat === 'airlock' && typeof openPanelRect === 'function'); // the SHIP panel on the bulkhead is in this shot
 function tbOpeningHead(who) {
-  const c = tbStageCam(); if (!c) return null; const A = OPENART, I = A.INT;
-  if (I.crew.some(q => q.id === who)) { const a = OPENSTAGE.at(who); return a && isFinite(a.x) && a.x > -40 && a.x < 1320 ? tbStageHead(c, a.x, tbTall(who, A.TALL), A.FEET) : null; }
+  const c = tbStageCam(); if (!c) return null; const A = OPENART, I = A.INT, s = OPENSTAGE.st;
+  if (I.crew.some(q => q.id === who)) { if (who !== 'hale' && tbStageAir(s)) return null; const a = OPENSTAGE.at(who); return a && isFinite(a.x) && a.x > -40 && a.x < 1320 ? tbStageHead(c, a.x, tbTall(who, A.TALL), A.FEET) : null; } // (Pim and Noor are not drawn in the first shot)
   if (who === 'arjun') return { panel: tbStageWall(c, I.comm) };
-  return null; // (the ship: the talk falls back to the point the stage gives, OPENING.at)
+  if (who === 'ship' && tbStageShip(s)) return { panel: openPanelRect(c) }; // the ship's spoken line: a box whose tail goes to the panel's edge
+  return null; // (no panel in the picture: a box at the foot with no tail)
 }
 function tbOpeningHeads() { const c = tbStageCam(); return c ? OPENART.INT.crew.map(q => tbOpeningHead(q.id)).filter(Boolean) : []; }
 function tbOpeningKeep() {
-  const c = tbStageCam(), out = []; if (!c) return out; const seen = r => r.x < 1280 && r.x + r.w > 0 && r.y < 720 && r.y + r.h > 0;
-  const comm = tbStageWall(c, OPENART.INT.comm); if (OPENSTAGE.st.commOn && seen(comm)) out.push(comm); // (the comm screen once it is lit: dark, it is a blank wall)
-  try { if (typeof openHookPosterRect === 'function' && typeof openHookOn === 'function' && openHookOn()) { const r = tbStageWall(c, openHookPosterRect()); if (seen(r)) out.push({ x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12 }); } } catch (e) { /* no poster */ }
+  const c = tbStageCam(), out = []; if (!c) return out; const s = OPENSTAGE.st, seen = r => r.x < 1280 && r.x + r.w > 0 && r.y < 720 && r.y + r.h > 0, add = (r, p) => { if (seen(r)) out.push({ x: r.x - p, y: r.y - p, w: r.w + 2 * p, h: r.h + 2 * p }); };
+  if (s.commOn) add(tbStageWall(c, OPENART.INT.comm), 0); // (the comm screen once it is lit: dark, it is a blank wall)
+  try { if (typeof openHookPosterRect === 'function' && typeof openHookOn === 'function' && openHookOn()) add(tbStageWall(c, openHookPosterRect()), 6); } catch (e) { /* no poster */ }
+  try { if (tbStageShip(s) && typeof openPanelBox === 'function') { // the SHIP panel, the screen it throws up over itself (src/open13.js) and the prompt over that ("Enter  fix it")
+    const B = openPanelBox(), holo = typeof open13On === 'function' && open13On() && typeof open13Holo === 'function' ? open13Holo() : null, top = holo || B, P = TALKBUBBLE_CFG.prompt;
+    add(tbStageWall(c, B), 4); if (holo) add(tbStageWall(c, holo), 4); add(tbStageWall(c, { x: top.x + top.w + 7 - P.w, y: top.y - P.up, w: P.w, h: P.h }), 0);
+    if (tbStageAir(s)) { const h = tbOpeningHead('hale'); if (h) add({ x: h.x - h.hw * 1.6, y: h.sh, w: h.hw * 3.2, h: 720 - h.sh }, 0); } // (the camera is near: the man fills a third of the frame, and the ship's box does not lie across his chest)
+  } } catch (e) { /* no panel */ }
   return out;
 }
 
@@ -244,6 +255,7 @@ function tbAskLine(c, l) { // PURE: what a line's bubble is made from (tbShow's 
 function tbmShow() { // the line on show: its bubble
   const c = TBTALK.cur, B = TBTALK.B, l = c && typeof otLine === 'function' ? otLine(c.st) : null; if (!c || !B || B.dead) return false;
   if (!l) { tbHide(B); return false; }
+  if (l.mute) { tbHide(B); B.plan = null; B.full = ''; B.shown = -1; c.i = c.st.i; return true; } // (a line with NO bubble: something else on the screen has the clock, the ship's screen of src/open13.js)
   const d = tbAskLine(c, l), p = tbShow(B, d);
   c.last = { who: l.who, at: d.at, variant: p.box.variant, side: p.box.side }; c.i = c.st.i; return true;
 }
@@ -258,10 +270,10 @@ const TALKBUBBLE = {
   enter(h, beat) {
     const data = beat && typeof beat === 'object' ? beat : null, O = !data && typeof OPENING === 'object' && OPENING ? OPENING : null, src = data || O || {};
     const own = k => (typeof src[k] === 'function' ? src[k] : null), st = otNew(beat); // (a talk given as data says where its people are; the opening's beats: the opening's own answers, else the stage read above)
-    TBTALK.cur = { st, h, i: -1, last: null, head: own('head') || (data ? null : tbOpeningHead), heads: own('heads') || (data ? null : tbOpeningHeads), keep: own('keep') || (data ? null : tbOpeningKeep), at: own('at'), follow: !!(data && data.follow === true) };
+    TBTALK.cur = { st, h, i: -1, last: null, head: own('head') || (data ? null : tbOpeningHead), heads: own('heads') || (data ? null : tbOpeningHeads), keep: own('keep') || (data ? null : tbOpeningKeep), at: data || own('head') ? own('at') : null, follow: !!(data && data.follow === true) };
     if (TBTALK.B) { tbDestroy(TBTALK.B); TBTALK.B = null; }
     if (st.done) return false;
-    try { const hint = data && typeof data.hint === 'string' && data.hint ? data.hint : (typeof uiText === 'function' ? String(uiText('open.hint')) : ''); TBTALK.B = tbMake(h && h.scene, { layer: h && h.layer, hint }); if (!TBTALK.B) return false; tbmShow(); } catch (e) { if (TBTALK.B) TBTALK.B.dead = true; return false; } // (a scene that cannot draw it: the words are not shown and the beat is still its time; the walk does not hang)
+    try { const hint = data && typeof data.hint === 'string' && data.hint ? data.hint : (typeof uiText === 'function' ? String(uiText('open.hint')) : ''); TBTALK.B = tbMake(h && h.scene, Object.assign({ layer: h && h.layer, hint }, data && data.make && typeof data.make === 'object' ? data.make : null)); if (!TBTALK.B) return false; tbmShow(); } catch (e) { if (TBTALK.B) TBTALK.B.dead = true; return false; } // (a scene that cannot draw it: the words are not shown and the beat is still its time; the walk does not hang)
     return true;
   },
   update(dt) {

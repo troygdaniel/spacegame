@@ -219,13 +219,15 @@ function openHookBackLines() { // the two lines, as a talk given as data (src/op
 }
 // the ready room's own scene (src/readyroomlook.js): rrlEnter asks openHookBackDue and leaves the pilot's line out; rrlTick calls this each frame with how much of the room's foot is on show (a: 0 when a page is open or the door is taken)
 function openHookBackTick(sc, R, time, a) {
-  const X = R && R.hookBack, T = typeof window !== 'undefined' ? window.OPENTALK : null; if (!X || X.over || !T) return false;
+  const X = R && R.hookBack, bub = typeof talkBubbleOn === 'function' && talkBubbleOn() && typeof talkBubbleTalk === 'function' && typeof TALKBUBBLE === 'object', T = bub ? talkBubbleTalk() : typeof window !== 'undefined' ? window.OPENTALK : null; if (!X || X.over || !T) return false; // (bub: THE SPEECH BUBBLE, src/talkbubble.js: each line by its speaker's head; ?talkbubble=0: the band, as before)
   const dt = X.at == null ? 0 : Math.max(0, Math.min(100, time - X.at)); X.at = time; X.t = (X.t || 0) + dt;
   const end = () => { X.over = true; if (X.on) { try { T.leave(); } catch (e) {} if (typeof openVoiceEnd === 'function') { try { openVoiceEnd(); } catch (e) {} } } X.on = false; };
   if (a < 0.999) { if (X.on || X.t > 0) end(); return false; } // he has gone on (a page, the door): it is not said over that; said in full another time unless Pim's line had come up
   if (!X.on) {
     if (X.t < OPENHOOK.back.delay) return false;
-    const who = R.who || {}, lines = openHookBackLines(); X.n = lines.length; const ok = T.enter({ scene: sc, layer: null }, { id: 'hookback', lines, hint: ' ', at: w => (who[w] ? { x: Math.max(240, Math.min(1040, who[w].x)), y: 540 } : null) }); // (a short mark at the band's end toward one who stands past it, as the room's own line has)
+    const who = R.who || {}, lines = openHookBackLines(); X.n = lines.length; const talk = { id: 'hookback', lines, hint: ' ', at: w => (who[w] ? { x: Math.max(240, Math.min(1040, who[w].x)), y: 540 } : null) };
+    if (bub && T === TALKBUBBLE && R.rrl && R.rrl.L && typeof rrlBubble === 'function') { const L = R.rrl.L, ask = w => rrlBubble(L, { who: w, name: '', text: '' }), D = typeof RRLOOK === 'object' ? RRLOOK.depth + 0.3 : 79.7; Object.assign(talk, { head: w => ask(w).head, heads: () => ask('').heads, keep: () => ask('').keep, at: null, make: { depth: D, step: 0.005, free: true, hint: false } }); } // (the room's own answers for a bubble, and its own layers: the ship has no place in this room, so its box is at the foot with no tail)
+    const ok = T.enter({ scene: sc, layer: null }, talk); // (a short mark at the band's end toward one who stands past it, as the room's own line has)
     if (!ok) { X.over = true; return false; } X.on = true;
   }
   let d = dt; if (typeof openVoiceStep === 'function' && typeof T.now === 'function') { try { d = openVoiceStep(T.now(), dt, typeof performance !== 'undefined' ? performance.now() : time); } catch (e) { d = dt; } }

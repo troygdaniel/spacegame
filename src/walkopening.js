@@ -60,7 +60,9 @@ function openingTitleKey(s, e) {
 function openingTitleUpdate(s, dt) { if (s.openTitle && openingOn()) openingPaint(s.openTitle, dt); } // (still on: a test turns the switch off after the title was made)
 
 // ---- the shot: the walk-in scene 'opening' ----
-function openingTalk() { return typeof window !== 'undefined' && window.OPENTALK && typeof window.OPENTALK.enter === 'function' ? window.OPENTALK : null; }
+function openingTalk() { // THE SPEECH BUBBLE (src/talkbubble.js, CAMP.flags.talkbubble): a line is by the speaker's head, the ship's at its panel; ?talkbubble=0: the band at the foot (OPENTALK), as before
+  const B = typeof talkBubbleOn === 'function' && talkBubbleOn() && typeof talkBubbleTalk === 'function' ? talkBubbleTalk() : null; if (B && typeof B.enter === 'function') return B;
+  return typeof window !== 'undefined' && window.OPENTALK && typeof window.OPENTALK.enter === 'function' ? window.OPENTALK : null; }
 function openingVoiceDt(T, dt) { // the voice of the line on show (src/openvoice.js): it starts with the box, and the box waits for it; no voice file, no wait
   if (typeof openVoiceStep !== 'function' || typeof T.now !== 'function') return dt;
   try { return openVoiceStep(T.now(), dt, performance.now()); } catch (e) { return dt; }
