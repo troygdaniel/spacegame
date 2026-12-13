@@ -91,7 +91,7 @@ function m1sceneBegin(scene, S, line, cut, silent) { // a line starts: its words
   const lead = h ? h.lead || 0 : 0, dur = h ? h.dur : m1sceneRead(line), speechEnd = S.t + lead + dur;
   S.cur = { line, startT: S.t, h, lead, dur, speechEnd, end: speechEnd + (h ? M1SCENE.tail : 0) }; // speechEnd: the voice's last sound; end: the radio's closing click after it
   const col = M1SCENE.color[line.who] || '#ffffff';
-  S.name.setText(String(line.who).toUpperCase()).setColor(col).setAlpha(1); S.txt.setText(line.text).setAlpha(1); S.band.setAlpha(0.6);
+  S.name.setText(String(line.who).toUpperCase()).setColor(col).setAlpha(1); S.txt.setText(line.text).setAlpha(1); S.band.setAlpha(typeof tidyBandAlpha === 'function' ? tidyBandAlpha(S.low !== false) : 0.6); // (over the flight the box is nearly solid: a station showed through the words; src/tidy12.js)
   if (typeof avbShow === 'function') avbShow(scene, S, line, silent); // (the box for a speaker with a face: the words wait to be typed; a line the pause stepped to has them all up)
 }
 function m1sceneNextAt(S, cur) { // when the next line is due: after this one's end and the next one's gap; a break-in is due so that its VOICE starts that much before this one's last sound

@@ -13,6 +13,7 @@ function campKeyHintPaint(s) {
   const half = Math.max((u.r || 20) + 10, 34 / 2 / z, drawn > 0 ? drawn / 2 + 10 : 0); // the ship's bracket's half size, in world px: the chip stands above it
   if (t.text !== hint.key) t.setText(hint.key);
   const w = Math.max(t.width, K.font) + K.pad * 2, h = K.font + K.pad * 2, cx = u.x, cy = u.y - half - (K.lift + h / 2) / z;
+  if (typeof tidyLabelCovered === 'function' && s.tidyCover && s.cameras && s.cameras.main && typeof campCamMid === 'function' && tidyLabelCovered(s, cx, cy, campCamMid(s.cameras.main), z, s.cameras.main.width, s.cameras.main.height, w / 2, h / 2)) { t.setVisible(false); return; } // (not under the speaker's box or the radio note: src/tidy12.js)
   t.setPosition(cx, cy).setScale(1 / z).setAlpha(hint.alpha).setVisible(true);
   g.fillStyle(K.color, 0.85 * hint.alpha).fillRoundedRect(cx - w / 2 / z, cy - h / 2 / z, w / z, h / z, 5 / z);
   g.lineStyle(1.5 / z, K.edge, hint.alpha).strokeRoundedRect(cx - w / 2 / z, cy - h / 2 / z, w / z, h / z, 5 / z);
