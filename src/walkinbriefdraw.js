@@ -17,7 +17,7 @@ function walkinBriefOpen(s, level, i, onDone, into) { // into (optional): a cont
   const L = WALKINBRIEFLOOK, K = WALKINBRIEF, objs = [], own = (o, d) => { o.setScrollFactor(into ? 1 : 0).setDepth(d); objs.push(o); return o; }; // (in a container the screen's own place carries it: a scroll factor of 0 there put the briefing at the window's corner when the window is wider than the frame and the camera is scrolled)
   const txt = (t, size, color, d, extra) => own(s.add.text(0, 0, t, uiFont(size, color, extra)), d);
   const w = {
-    plan, st: walkinBriefNew(plan), objs, into: into || null, onDone, clock: 0, lastBeat: -1, over: false,
+    plan, lastHint: walkinBriefLastHint(level, i), st: walkinBriefNew(plan), objs, into: into || null, onDone, clock: 0, lastBeat: -1, over: false,
     g: own(s.add.graphics(), L.depth), ui: own(s.add.graphics(), L.depth + 2),
     names: Array.from({ length: L.maxNames }, () => txt('', 11, '#ffb454', L.depth + 1).setOrigin(0.5).setVisible(false)),
     labels: Array.from({ length: L.maxLabels }, () => txt('', 12, '#ffd37a', L.depth + 1, { fontStyle: 'bold' }).setOrigin(0.5).setVisible(false)),
@@ -32,6 +32,8 @@ function walkinBriefOpen(s, level, i, onDone, into) { // into (optional): a cont
   s.wbm = w; walkinBriefUpdate(s, 0, 0);
   return true;
 }
+// the last beat's key hint (h28, 13 Dec 2026: it said "Enter: launch" in Mission 1.1, where the two lines in the briefing room come first, src/briefroom.js): "Enter: launch" only when the launch is next, else "Enter: continue". PURE
+function walkinBriefLastHint(level, i) { let room = false; try { room = typeof briefRoomDue === 'function' && !!briefRoomDue(level, i); } catch (e) { room = false; } return room ? 'walkin.brief.hint.go' : 'walkin.brief.hint.last'; }
 const walkinBriefIsOpen = s => !!(s && s.wbm && !s.wbm.over);
 function walkinBriefClose(s) {
   const w = s && s.wbm; if (!w) return; if (typeof m1briefStop === 'function') m1briefStop(s); w.over = true; w.objs.forEach(o => { try { o.destroy(); } catch (e) { /* already gone */ } }); s.wbm = null;
@@ -101,7 +103,7 @@ function walkinBriefUpdate(s, time, dt) {
   w.words.setText(n.beat.text.slice(0, n.chars));
   const last = st.i >= plan.beats.length - 1; plan.beats.forEach((b, k) => { const x = 60 + k * 22; ui.fillStyle(k === st.i ? 0xe9b872 : k < st.i ? 0x4d7a96 : 0x1c3b52, 1).fillCircle(x, 700, k === st.i ? 5 : 3.5); });
   const wait = last && st.t >= n.beat.hold, blink = wait ? 0.55 + 0.45 * Math.sin(w.clock * 5) : 1;
-  w.hint.setText(uiText(last ? 'walkin.brief.hint.last' : 'walkin.brief.hint.next') + '     ' + uiText('walkin.brief.hint.skip')).setAlpha(blink);
+  w.hint.setText(uiText(last ? w.lastHint || 'walkin.brief.hint.last' : 'walkin.brief.hint.next') + '     ' + uiText('walkin.brief.hint.skip')).setAlpha(blink);
 }
 
 // THE WALK-IN'S SCENE (src/walkin.js: walkRegister({ id, enter, update, skip, done, leave }); src/walkbriefing.js registers this one for id 'briefing'): the walk hands it the mission that is next (w.ctx.level, w.ctx.mission) and the host
