@@ -138,7 +138,7 @@ OPENSTAGE.drawRoom = (ctx, o) => {
 };
 // who the man at the left is: the player. A small plate over Hale while the camera is in the ready room (the frame's units, under the room's own zoom)
 OPENSTAGE.drawTag = (ctx, x) => {
-  const S = OPENSTAGE, A = OPENART, s = S.st, on = s.phase === 'in' && ['room', 'seen', 'order'].indexOf(s.beat) >= 0 && (!s.mv || s.beat !== 'room' || s.mv.t / s.mv.ms > 0.8);
+  const S = OPENSTAGE, A = OPENART, s = S.st, on = s.phase === 'in' && ['room', 'poster', 'seen', 'order'].indexOf(s.beat) >= 0 && (!s.mv || s.beat !== 'room' || s.mv.t / s.mv.ms > 0.8);
   s.tag = (s.tag || 0) + ((on ? 1 : 0) - (s.tag || 0)) * 0.08; if (s.tag < 0.02) return;
   const h = A.INT.crew[0], px = h.x - x, py = A.FEET - A.TALL - 30, word = S.word(typeof haleWord === 'function' ? haleWord('scr.open.hale') : 'scr.open.hale'); // (ADMIRAL HALE with CAMP.flags.admiral on: src/halerank.js)
   ctx.save(); ctx.globalAlpha = s.tag; ctx.font = '700 12px ui-monospace,Menlo,monospace'; const w = ctx.measureText(word).width + 2 * word.length + 26;

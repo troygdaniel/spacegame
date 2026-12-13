@@ -222,7 +222,7 @@ function openHookBackTick(sc, R, time, a) {
   if (a < 0.999) { if (X.on || X.t > 0) end(); return false; } // he has gone on (a page, the door): it is not said over that; said in full another time unless Pim's line had come up
   if (!X.on) {
     if (X.t < OPENHOOK.back.delay) return false;
-    const who = R.who || {}, ok = T.enter({ scene: sc, layer: null }, { id: 'hookback', lines: openHookBackLines(), hint: ' ', at: w => (who[w] ? { x: who[w].x, y: 540 } : null) });
+    const who = R.who || {}, ok = T.enter({ scene: sc, layer: null }, { id: 'hookback', lines: openHookBackLines(), hint: ' ', at: w => (who[w] ? { x: Math.max(240, Math.min(1040, who[w].x)), y: 540 } : null) }); // (a short mark at the band's end toward one who stands past it, as the room's own line has)
     if (!ok) { X.over = true; return false; } X.on = true;
   }
   let d = dt; if (typeof openVoiceStep === 'function' && typeof T.now === 'function') { try { d = openVoiceStep(T.now(), dt, typeof performance !== 'undefined' ? performance.now() : time); } catch (e) { d = dt; } }
