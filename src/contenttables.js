@@ -2373,7 +2373,7 @@ const UI_TEXT = {
   'open.map.1': 'The slip-drive made the planets minutes apart.',
   'open.map.2': 'Earth and Mars held the centre. The Rim wanted its own way.',
   'open.map.3': 'There was a war. Then a peace, and one fleet to keep it.',
-  'open.map.4': 'That was twenty years ago.',
+  'open.map.4': 'That was nineteen years ago.',
   'open.map.inners': 'THE INNERS',
   'open.map.belt': 'THE BELT',
   'open.map.rim': 'THE RIM',

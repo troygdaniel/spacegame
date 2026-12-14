@@ -26,7 +26,7 @@ g.run(`
     } finally { openingPaint = keepPaint; S.build = keepBuild; }
     return { lines, lit, end: +(t / 1000).toFixed(2), how, map: O.map, paints, ztMap, zt: S.st.zt, firstPaint, phase: S.st.phase, said: c.said }; };
 `);
-const KEYS = ['open.map.1', 'open.map.2', 'open.map.3', 'open.map.4'], WORDS = ['The slip-drive made the planets minutes apart.', 'Earth and Mars held the centre. The Rim wanted its own way.', 'There was a war. Then a peace, and one fleet to keep it.', 'That was twenty years ago.'];
+const KEYS = ['open.map.1', 'open.map.2', 'open.map.3', 'open.map.4'], WORDS = ['The slip-drive made the planets minutes apart.', 'Earth and Mars held the centre. The Rim wanted its own way.', 'There was a war. Then a peace, and one fleet to keep it.', 'That was nineteen years ago.'];
 
 console.log('A. the switch: ON in the table (Troy, 13 Dec 2026: yes); the address still wins');
 check('the switch is ON in the table; ?openmap=1 turns it on and ?openmap=0 off, whatever the table says (both tables are then put OFF for the rest of this file: the sections below turn the map and the hook on by the address)', /\n    openmap: true, /.test(src('src/campaign.js')) && /\n    openhook: true, /.test(src('src/campaign.js')) && J('openMapOn()') === true && J('__on(openMapOn)') === true && P(`const r = []; CAMP.flags.openmap = true; r.push(__at('', openMapOn)); r.push(__at('?x=1&openmap=0', openMapOn)); CAMP.flags.openmap = false; return r;`).join() === 'true,false');
