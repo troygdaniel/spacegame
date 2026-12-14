@@ -845,6 +845,14 @@ console.log('W. the cockpit (card space-game-fly-fighter-l1-scene): the fighter\
   g.run(`CAMP.flags.cockpit = false; CAMP.flags.pagehud = false;`);
   check('the style: a small tag over two meters for the cruiser he left; the hull meter takes the warning colour when it warns (no new colour)', /\.ph-cruiser \{ display: flex; flex-direction: column/.test(src('src/camppagehud.css')) && /\.ph-cruiser\.warn \.ph-fill\.ph-hull \{ background: var\(--ph-warn\)/.test(src('src/camppagehud.css')));
 }
+{ // the bottom key row fits the window (night 13 Dec: at 1440 by 800, with Tab and E added, it ran past the left edge and cut the Q chip)
+  const F = J(`[campPageHudRowFit(1200, 1400, 8, 16), campPageHudRowFit(1419, 1400, 8, 16), campPageHudRowFit(1650, 1400, 9, 16), campPageHudRowFit(1650, 1236, 9, 14.3)]`);
+  check('key row: a row that fits keeps its gap and size', F[0].gap === 1.2 && F[0].scale === 1, JSON.stringify(F[0]));
+  check('key row: a little too wide closes the gap only (the words keep their size)', F[1].scale === 1 && F[1].gap < 1.2 && F[1].gap >= 0.55 && 1419 - 8 * 16 * (1.2 - F[1].gap) <= 1400, JSON.stringify(F[1]));
+  check('key row: much too wide closes the gap, then scales the row to fit', F[2].gap === 0.55 && F[2].scale < 1 && (1650 - 9 * 16 * 0.65) * F[2].scale <= 1400, JSON.stringify(F[2]));
+  check('key row: at 1280 by 633 the same row fits too', (1650 - 9 * 14.3 * 0.65) * F[3].scale <= 1236 && F[3].scale >= 0.6, JSON.stringify(F[3]));
+  check('key row: the view fits it after each paint and scales it from its bottom right corner', /campPageHudPaint\(R, campPageModel\(C, view\), document\);\s*campPageHudRowFitPaint\(R, r\.width, fs\)/.test(src('src/camppagehud.js')) && /\.ph-first \{[^}]*transform-origin: 100% 100%/.test(src('src/camppagehud.css')));
+}
 check('no image files, no libraries: no img tag, no data: URL, no script src in the HUD code', !/<img|data:image|createElement\(['"]script/.test(src('src/camppagehud.js')));
 check('the game logged no error', g.errors.length === 0, g.errors.join(' | '));
 

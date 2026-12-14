@@ -171,7 +171,7 @@
 .ph-lf1.why { color: var(--ph-warn); }
 .ph-lf2 { font-size: .78em; color: var(--ph-mute); padding: 0 .3em; }
 /* the first-minute chips of mission 1.1 (card space-game-page-hud-first-minute-chips): one dim row at the bottom centre, where the canvas's bottom key line was (it is left out while the page HUD is on); the script fades it out */
-.ph-first { right: 1.1em; bottom: 1.1em; display: flex; align-items: center; gap: 1.2em; padding: .4em 1em; border-radius: 2em; white-space: nowrap; opacity: .72; }
+.ph-first { right: 1.1em; bottom: 1.1em; display: flex; align-items: center; gap: 1.2em; padding: .4em 1em; border-radius: 2em; white-space: nowrap; opacity: .72; transform-origin: 100% 100%; } /* the script closes the gap and scales the row from its bottom right corner when it would be wider than the window (campPageHudRowFit) */
 .ph-fc { display: flex; align-items: center; gap: .45em; }
 .ph-first .ph-lab { font-size: .68em; }
 /* the keys drawn as KEYCAPS (card space-game-lab-keys-row-keycaps; Troy, 5 Dec 2026: "make the keys look like keys so they are easier to read (like SHIFT, SPACE, Z)"): the row sits at the bottom RIGHT; each key is a raised, rounded cap with its label in capitals and a darker lip under it, the action's word beside it */

@@ -255,6 +255,22 @@ function campPageHudTalkRect(s, sox, soy) {
   const S = s && s.m1s, b = S && S.band; if (!S || S.low !== false || !b || !(b.alpha > 0.01) || !(b.displayWidth > 0) || !(b.displayHeight > 0)) return null;
   return { x: b.x + (sox || 0), y: b.y + (soy || 0), w: b.displayWidth, h: b.displayHeight };
 }
+// the bottom key row kept inside the window (night 13 Dec, a watch-through at 1440 by 800: with the teaching chips added, Tab, E and their notes, the row ran past the window's left edge and cut the Q chip): the spacing between the chips closes first
+// (from gap to minGap, em), then the whole row is drawn smaller (scale, never under minScale), anchored at its bottom right corner where it stands. Nothing it says is changed. Pure: w is the row's width in px with the full gap and no scale, avail the px it may take, gaps the spaces between its chips, em the row's font size in px
+const CAMP_PAGEHUD_ROWFIT = { gap: 1.2, minGap: 0.55, minScale: 0.6, edge: 1.1 }; // gap is .ph-first's own (src/camppagehud.css); edge: the row's margin from each side of the window, em (its right: 1.1em)
+function campPageHudRowFit(w, avail, gaps, em) {
+  const F = CAMP_PAGEHUD_ROWFIT; if (!(w > avail) || !(avail > 0)) return { gap: F.gap, scale: 1 };
+  const per = gaps > 0 && em > 0 ? gaps * em : 0, need = w - avail;
+  if (per && F.gap - need / per >= F.minGap) return { gap: Math.floor((F.gap - need / per) * 100) / 100, scale: 1 };
+  const tight = w - (per ? per * (F.gap - F.minGap) : 0);
+  return { gap: per ? F.minGap : F.gap, scale: Math.max(F.minScale, Math.floor(avail / tight * 1000) / 1000) };
+}
+function campPageHudRowFitPaint(R, width, fs) { // the view: the row's layout width (offsetWidth: the scale is a transform, it does not change it) brought back to the full gap, then fitted
+  const el = R && R.first && R.first.el; if (!el || el.style.display === 'none' || !(el.offsetWidth > 0) || !(fs > 0)) return;
+  const F = CAMP_PAGEHUD_ROWFIT, gaps = Math.max(0, R.first.items.filter(it => it.el.style.display !== 'none').length - 1), cur = el._ph && el._ph.gap ? parseFloat(el._ph.gap) : F.gap;
+  const fit = campPageHudRowFit(el.offsetWidth + gaps * (F.gap - cur) * fs, width - 2 * F.edge * fs - 2, gaps, fs);
+  campPageHudSet(el, 'gap', fit.gap + 'em'); campPageHudSet(el, 'transform', fit.scale < 1 ? 'scale(' + fit.scale + ')' : '');
+}
 // the bottom key row's top, game px from the canvas's top (the pills' floor: campPageHudEdgeFit); 0 when the row is not up
 function campPageHudKeyRowTop(R, r, k) {
   const el = R && R.first && R.first.el; if (!el || (el.style && el.style.display === 'none') || typeof el.getBoundingClientRect !== 'function' || !(k > 0)) return 0;
@@ -580,6 +596,7 @@ function campPageHudSync(s, now) {
   set(R.root, 'left', Math.round(r.left) + 'px'); set(R.root, 'top', Math.round(r.top) + 'px'); set(R.root, 'width', Math.round(r.width) + 'px'); set(R.root, 'height', Math.round(r.height) + 'px'); set(R.root, 'fontSize', Math.round(fs * 100) / 100 + 'px');
   const view = cam ? { x: cam.scrollX + (typeof fillHalfX === 'function' ? fillHalfX() : 0), y: cam.scrollY + (typeof fillHalfY === 'function' ? fillHalfY() : 0), zoom: cam.zoom, was: R.was || {}, pulse: s.momPulse || null, now: typeof performance !== 'undefined' ? performance.now() : 0 } : null; // was: which edge pills showed at the last look (a pill stays until its ship is well inside the screen)
   campPageHudPaint(R, campPageModel(C, view), document);
+  campPageHudRowFitPaint(R, r.width, fs);
   const Pn = s.pn, fa = Pn && typeof campPanelFade === 'function' && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPanelFade(Pn, t) : 1, LM = Pn && fa >= 0 && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPageHudListModel(Pn, C, t) : null; // the open Q list (the fade first: a list that nothing touches closes)
   const QR = LM && LM.id === 'cruiser' && !LM.pick && CAMP.orderLine && CAMP.orderLine.row ? LM : null, LMV = QR ? null : LM, flown = !!(C.cockpit && typeof campCockpitFlown === 'function' && campCockpitFlown(C)); // the top level of the cruiser's list is a ROW beside the left panel (card space-game-orders-f2-q-row); a target sub-list is still the panel under it
   campPageHudListPaint(R, LMV, fa); campPageHudQrowPaint(R, QR, fa, flown);
