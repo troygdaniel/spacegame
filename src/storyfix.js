@@ -65,7 +65,7 @@ const STORYFIX = {
   // FIX 12 (question 27): the board's second line for 1.1 still said "Pirates lie in wait." (the old campaign's ambush, told before the flight). The key of the old line -> the key of the words shown in its place
   text: { 'camp.m.1.1.b2': 'sf.m11.b2' },
   // FIX 1 (question 16): mission 1.1's own debrief and ready-room line. The card said "Transport's in. Three out, three back." / "Three berths filled. Thank you." and the room "Clean run. That's how it's done." after Blake's death.
-  won: { '1.1': [['hale', 'sf.won11.1'], ['arjun', 'sf.won11.2']], '1.2': [['arjun', 'sf.won12.1'], ['hale', 'sf.won12.2']] },   // (1.2: fix 10)
+  won: { '1.1': [['hale', 'sf.won11.1'], ['arjun', 'sf.won11.2'], ['arjun', 'sf.won11.3']], '1.2': [['arjun', 'sf.won12.1'], ['hale', 'sf.won12.2']] },   // (1.2: fix 10)
     // the won card's exchange, in the shape of a row of src/campxchatdata.js (who, key); never in the voice pack's list (the rows of CHATX_EXCHANGES are; these are not rows of it)
   room11: [['hale', 'sf.room11.1'], ['noor', 'sf.room11.2']]           // the line a pilot says in the ready room when 1.1 has just been won (one of them, by the visit's number, as the room's own pools)
 };

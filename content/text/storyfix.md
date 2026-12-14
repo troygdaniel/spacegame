@@ -8,6 +8,7 @@ The shown words of the story fixes of 13 Dec 2026 (card space-game-story-fixes-1
 |---|---|
 | sf.won11.1 | She's safe. Blake paid for it. |
 | sf.won11.2 | Our three are back aboard. Vance flies on alone. |
+| sf.won11.3 | Those are not hired escort ships, Hale. |
 | sf.room11.1 | We got her to Ceres. Blake paid for it. Rest. |
 | sf.room11.2 | Quiet ride in. Nobody felt like talking. |
 | sf.room12.pim | Outward. Who runs outward? |
