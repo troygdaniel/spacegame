@@ -50,7 +50,7 @@ function bscrListPaint(bs) {
   const g = bs.g, L = BSCRLOOK, st = bs.st, pulse = 0.55 + 0.45 * Math.sin(bs.clock * 4);
   g.clear(); g.fillStyle(L.bg, 1).fillRect(0, 0, BSCR.W, BSCR.H); g.fillStyle(L.panel, 1).fillRect(0, 64, BSCR.W, 586);
   g.lineStyle(1, L.line, 0.9).lineBetween(0, 64, BSCR.W, 64).lineBetween(0, 650, BSCR.W, 650); g.lineStyle(2, L.cyan, 0.5).lineBetween(40, 54, 120, 54);
-  bs.L.heads.forEach(h => { g.lineStyle(1, L.line, 0.7).lineBetween(h.x, h.y + 20, h.x + 200, h.y + 20); });
+  bs.L.heads.forEach(h => { g.lineStyle(1, L.line, 0.7).lineBetween(h.x, h.y + 20, h.x + (h.rule || 200), h.y + 20); });   // (h.rule: the story fixes' one heading of the older missions is ruled the row's whole width, src/storyfix.js)
   bs.tiles.forEach(q => {
     const t = q.t, live = t.state === 'done' || t.state === 'passed' || t.state === 'next', look = bscrTileLook(st, t, bs.hover);
     g.fillStyle(look !== 'plain' ? L.lit : live ? (t.state === 'done' ? L.done : L.tile) : L.panel, 1).fillRect(t.x, t.y, t.w, t.h);

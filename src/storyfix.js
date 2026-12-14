@@ -58,6 +58,7 @@ const STORYFIX = {
   runner: { scene: 'runner', after: 'One still running. No cockpit. Heading deep into the belt.', id: 'q25.out', gap: 0.6, hold: 1.0, far: 40000, stand: 900 },   // the old line Noor's follows, the silence after hers (s), how far out the point it runs for is (px: never reached), and how far from the President it stands off while it waits for its line (px, on her outward side)
   // FIX 11 (question 26): after 1.2 the board went straight on into the old campaign (1.3 "Haulers home", then Alpha Centauri and the aliens), as if it were the story's next chapter
   story: ['1.1', '1.2'],                      // the missions of the story so far; every other mission is an older one
+  section: { room: 28, foot: 642 },           // (Troy, 13 Dec, option A) the older missions' ONE heading: the room it takes above the first older row, and the lowest a tile may reach (px of the 1280x720 picture: the panel ends at 650)
   // FIX 12 (question 27): the board's second line for 1.1 still said "Pirates lie in wait." (the old campaign's ambush, told before the flight). The key of the old line -> the key of the words shown in its place
   text: { 'camp.m.1.1.b2': 'sf.m11.b2' },
   // FIX 1 (question 16): mission 1.1's own debrief and ready-room line. The card said "Transport's in. Three out, three back." / "Three berths filled. Thank you." and the room "Clean run. That's how it's done." after Blake's death.
@@ -274,7 +275,7 @@ STORYFIX.m2fix.push(T => { const R = STORYFIX.runner; return storyfixM2Put(T, R.
 
 // ---- FIX 11 (question 26): the board says where the story so far ends, and the older missions are a section of their own ----
 // On while both stories are on (and the switch). THE BOARD (the mission list on the briefing room's centre screen, src/briefscreen.js): the first row is the story (1.1, 1.2) and, once both are flown, a card that is not a mission:
-// "END / The story so far ends here. / More to come." Under it every other mission is in rows headed "OLDER MISSIONS, FROM BEFORE THE NEW STORY" (then the level, as before); the older mission that is next to fly carries the
+// "END / The story so far ends here. / More to come." Under it every other mission is in rows under ONE heading "OLDER MISSIONS, FROM BEFORE THE NEW STORY" (each row headed by its level, as before); the older mission that is next to fly carries the
 // small words "older mission", not "next". Nothing is deleted and every rule of what can be picked is the hub's own: the older missions are flown exactly as before, from their own section. Enter on a list with nothing lit,
 // once the story is flown, lights the mission and says where the story ends (it opened the next mission at once: that fell into 1.3). THE READY ROOM: the wall board shows the story's missions and, when they are flown, the
 // END tile in place of the older mission; the next-mission card says the story so far ends here and that the mission on it is an older one.
@@ -286,10 +287,12 @@ function storyfixBoard(P) {   // the board's layout (src/briefscreen.js bscrLayo
   const K = BSCR, T = K.tile, word = k => (typeof uiText === 'function' ? uiText(k) : k), board = campHubBoard(P).filter(r => !r.head), sel = typeof campHubSelectable === 'function' ? campHubSelectable(P) : [];
   const groups = [{ level: 1, older: false, rows: board.filter(r => storyfixIsStory(r.level, r.n)) }];
   bscrLevels().forEach(lv => { const rows = board.filter(r => r.level === lv && !storyfixIsStory(r.level, r.n)); if (rows.length) groups.push({ level: lv, older: true, rows }); });
-  const pitch = Math.min(K.pitchMax, Math.floor((K.H - K.top - 70) / Math.max(1, groups.length))), heads = [], tiles = [], ended = storyfixEnded(P), wide = 3 * T.w + 2 * T.gap, x0 = Math.round((K.W - wide) / 2);
+  const S = STORYFIX.section, sec = groups.length > 1 ? S.room : 0;   // (Troy, 13 Dec, option A: the words "older missions, from before the new story" ONCE, a heading of their own above the first older row; each older row's heading is its level and name, as before)
+  const pitch = Math.min(K.pitchMax, Math.floor((S.foot - K.top - sec - T.headGap - T.h) / Math.max(1, groups.length - 1))), heads = [], tiles = [], ended = storyfixEnded(P), wide = 3 * T.w + 2 * T.gap, x0 = Math.round((K.W - wide) / 2);
   groups.forEach((G, row) => {
-    const y0 = K.top + row * pitch, name = String((CAMP.levels[G.level] && CAMP.levels[G.level].name) || '');
-    heads.push(G.older ? { level: G.level, name, x: x0, y: y0, older: true, label: word('sf.board.older') + '   ' + G.level + '   ' + name } : { level: G.level, name, x: x0, y: y0 });
+    const y0 = K.top + row * pitch + (G.older ? sec : 0), name = String((CAMP.levels[G.level] && CAMP.levels[G.level].name) || '');
+    if (G.older && row === 1) heads.push({ level: 0, name: '', x: x0, y: y0 - sec, older: true, section: true, rule: wide, label: word('sf.board.older') });
+    heads.push(G.older ? { level: G.level, name, x: x0, y: y0, older: true } : { level: G.level, name, x: x0, y: y0 });
     G.rows.forEach((r, k) => tiles.push({ level: r.level, i: r.i, n: r.n, id: r.level + '.' + r.n, title: r.title, state: r.state, score: r.score | 0, x: x0 + k * (T.w + T.gap), y: y0 + T.headGap, w: T.w, h: T.h, cur: sel.findIndex(s => s.level === r.level && s.i === r.i), older: G.older }));
     if (!G.older && ended) tiles.push({ level: 0, i: -1, n: 0, id: word('sf.board.endid'), title: word('sf.board.end'), note: word('sf.board.more'), state: 'end', score: 0, x: x0 + G.rows.length * (T.w + T.gap), y: y0 + T.headGap, w: T.w, h: T.h, cur: -1, end: true });
   });
