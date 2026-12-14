@@ -58,7 +58,7 @@ const STORYFIX = {
   runner: { scene: 'runner', after: 'One still running. No cockpit. Heading deep into the belt.', id: 'q25.out', gap: 0.6, hold: 1.0, far: 40000, stand: 900 },   // the old line Noor's follows, the silence after hers (s), how far out the point it runs for is (px: never reached), and how far from the President it stands off while it waits for its line (px, on her outward side)
   // FIX 10b (Troy, 13 Dec 2026, option B): the RUNNER FIRST. The fight ended, the runner then sat ~40 s through the President's scene before Arjun saw it. Now Arjun's scene comes first, then the President's, opened by her
   // "Ships out there keep seeing things nobody can explain." (moved from her leaving: order only, no word changed). A sub-switch under this one: the address ?sforder=0 is the old order with every other fix on
-  order: { addr: 'sforder', first: 'runner', then: 'safe', move: 'q23.odd', from: 'leaves' },
+  order: { addr: 'sforder', first: 'runner', then: 'safe', move: 'q23.odd', from: 'leaves', after: 'Somebody wants this war' },   // the moved line comes as her answer to Hale's line that starts so (ORCH's pick, Troy agreed 13 Dec 2026); not found: it opens her scene
   // FIX 11 (question 26): after 1.2 the board went straight on into the old campaign (1.3 "Haulers home", then Alpha Centauri and the aliens), as if it were the story's next chapter
   story: ['1.1', '1.2'],                      // the missions of the story so far; every other mission is an older one
   // FIX 12 (question 27): the board's second line for 1.1 still said "Pirates lie in wait." (the old campaign's ambush, told before the flight). The key of the old line -> the key of the words shown in its place
@@ -265,7 +265,8 @@ function storyfixM2Order(T) {
   const odd = STORYFIX.lines[O.move], moved = !!odd && T.scenes.some(s => s.id === O.from && s.lines.some(l => l.text === odd.text));
   const endA = a.lines.find(l => l.do === 'end'), noEnd = l => { const c = Object.assign({}, l); delete c.do; return c; };
   const A = Object.assign({}, a, { when: Object.assign({}, b.when), lines: a.lines.map(l => (l === endA ? noEnd(l) : l)) });
-  const bl = (moved ? [storyfixLine(O.move)] : []).concat(b.lines), last = bl.length - 1;
+  const at = O.after ? b.lines.findIndex(l => typeof l.text === 'string' && l.text.indexOf(O.after) === 0) : -1;
+  const bl = !moved ? b.lines.slice() : at >= 0 ? b.lines.slice(0, at + 1).concat([storyfixLine(O.move)], b.lines.slice(at + 1)) : [storyfixLine(O.move)].concat(b.lines), last = bl.length - 1;
   const B = Object.assign({}, b, { when: { after: O.first, clear: true, secs: a.when && a.when.secs != null ? a.when.secs : 3 }, lines: bl.map((l, i) => (i === last && endA ? Object.assign({}, l, { do: 'end' }) : l)) });
   const scenes = [];
   T.scenes.forEach(s => { if (s.id === O.first) return; if (s.id === O.then) { scenes.push(A, B); return; } scenes.push(moved && s.id === O.from ? Object.assign({}, s, { lines: s.lines.filter(l => l.text !== odd.text) }) : s); });
