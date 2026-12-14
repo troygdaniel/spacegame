@@ -32,7 +32,7 @@ function campWorldFit(L) {
   if (!sd || !W_.fit) return null;
   const pk = sd.bodies.find(b => b.id === W_.fit.pack), at = pl && pl[W_.fit.place];
   if (!pk || !at || !(pk.orbit > 0)) return null;
-  const ang = campWorldRad(pk.angle || 0), R = pk.orbit * K.scale;
+  const ang = campWorldRad((pk.angle || 0) + (W_.fit.shift || 0)), R = pk.orbit * K.scale; // fit.shift (degrees, default 0): the fit place sits this much further round its own ring than the pack has it, the other bodies where they were (src/ceresfar.js: Ceres far from Earth)
   let S = null;
   if (Array.isArray(W_.star)) S = { x: W_.star[0], y: W_.star[1] };
   else if (typeof W_.star === 'string' && pl[W_.star]) S = { x: pl[W_.star].x, y: pl[W_.star].y };

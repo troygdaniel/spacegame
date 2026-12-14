@@ -72,7 +72,7 @@ const SKILLS = { sharp: { gain: 3, thr: 0.15, noise: 0 }, steady: { gain: 2, thr
 const KEYLEASH = Number(arg('leash', 3000));                  // --leash N: with --keys, the pilots are sent only at a threat this near the cruiser (px) and called back from a chase past it (card space-game-12-keys-lose-miners)
 const OLD = process.argv.includes('--old');
 const SETS = process.argv.map((a, i) => a === '--set' ? process.argv[i + 1] : null).filter(Boolean); // --set alien.hpScale=2 --set alien.damageScale=2: change the table before the run (what-if)
-const g = nodeGame();
+const g = nodeGame(process.argv.includes('--ceresfar') ? { ceresfar: 'table' } : {}); // --ceresfar: level 1 with Ceres far from Earth (src/ceresfar.js), as the page has it
 if (process.argv.includes('--m2')) g.run('CAMP.flags.m1story = true; CAMP.flags.m2story = true;'); // --m2: Mission 2 of the new story (src/m2story.js, play lane) stands where 1.2 stood; fly it with --level 1 --mission 2
 if (!process.argv.includes('--live-sizes')) g.run('campSizeAll(22, 27.5, 32);'); // the bots fly the 2 Dec sizes (the tables of the balance were made at them); --live-sizes flies the sizes in src/campsizes.js (card space-game-ship-sizes-second-cut: the balance there is not measured)
 if (process.argv.includes('--look3d')) g.run('look3dSet(true)'); // --look3d: the sim as ?look3d=1 plays it (the Sloop's turret places and the launch mouth, src/look3d.js; every other number is the table's): the proof that the look only draws

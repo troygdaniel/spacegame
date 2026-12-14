@@ -116,7 +116,7 @@ function m1actClear(C, only) { // hostile ships and torpedoes are gone (only: a 
 //   m1actSlipSpool(C)     the count begins: the engines spool (C.m1fx, nothing moves)            m1actSlipGo(C)   the go: the run is planned and begins (C.cues.slip)            m1actSlipSnap(C)   the run is over at once (a skip, the end of the acts)
 const m1actSS = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / ((b - a) || 1))); return u * u * (3 - 2 * u); };
 function m1actTransitPlan(D) {
-  const K = M1ACTS.slip, up = K.up, down = K.down, v0 = Math.max(K.vTop[0], Math.min(K.vTop[1], D / ((up + down) / 2 + K.hold)));
+  const K = M1ACTS.slip, up = K.up, down = K.down, v0 = Math.max(K.vTop[0], Math.min(K.vTop[1] * (typeof ceresfarK === 'function' ? ceresfarK() : 1), D / ((up + down) / 2 + K.hold))); // (the top speed is higher by as much as the road to Ceres is longer: src/ceresfar.js, 1 while its switch is off)
   const hold = Math.max(K.holdMin, D / v0 - (up + down) / 2), V = D > 0 ? D / ((up + down) / 2 + hold) : 0;
   return { D, up, down, hold, V, total: up + hold + down };
 }
