@@ -56,6 +56,9 @@ const STORYFIX = {
   // FIX 10 (question 25, and Troy on 13 Dec: "the runner heads to the new rim, noor notices"): the end of 1.2. The ship with no cockpit runs OUTWARD: straight away from the Sun (the line from the Sun through the runner, on the flight
   // screen and on the Tab map alike: at Ceres the Sun is far to the upper left, so outward is to the right and a little down). Noor says the heading after Arjun's old line, and nobody speaks for a second. The won card's two lines close it
   runner: { scene: 'runner', after: 'One still running. No cockpit. Heading deep into the belt.', id: 'q25.out', gap: 0.6, hold: 1.0, far: 40000, stand: 900 },   // the old line Noor's follows, the silence after hers (s), how far out the point it runs for is (px: never reached), and how far from the President it stands off while it waits for its line (px, on her outward side)
+  // FIX 10b (Troy, 13 Dec 2026, option B): the RUNNER FIRST. The fight ended, the runner then sat ~40 s through the President's scene before Arjun saw it. Now Arjun's scene comes first, then the President's, opened by her
+  // "Ships out there keep seeing things nobody can explain." (moved from her leaving: order only, no word changed). A sub-switch under this one: the address ?sforder=0 is the old order with every other fix on
+  order: { addr: 'sforder', first: 'runner', then: 'safe', move: 'q23.odd', from: 'leaves' },
   // FIX 11 (question 26): after 1.2 the board went straight on into the old campaign (1.3 "Haulers home", then Alpha Centauri and the aliens), as if it were the story's next chapter
   story: ['1.1', '1.2'],                      // the missions of the story so far; every other mission is an older one
   // FIX 12 (question 27): the board's second line for 1.1 still said "Pirates lie in wait." (the old campaign's ambush, told before the flight). The key of the old line -> the key of the words shown in its place
@@ -247,6 +250,35 @@ function storyfixGuard(C) {
 STORYFIX.m2fix.push(T => { const G = STORYFIX.guard;
   const T2 = Object.assign({}, T, { scenes: T.scenes.map(sc => (sc.id !== G.scene ? sc : Object.assign({}, sc, { lines: sc.lines.map(l => (l.text === G.call ? Object.assign({}, l, { do: 'sfguard' }) : l.text === G.old ? Object.assign({}, l, STORYFIX.lines[G.lift]) : l)) }))) });
   return storyfixM2Put(T2, G.scene, G.after, [storyfixLine(G.go, { gap: G.gap })]); });
+
+// ---- FIX 10b (Troy, 13 Dec 2026, option B): the runner first, then the President ----
+// The flow's conditions are swapped, no line is said twice: the runner's scene takes the old President's scene's `when` (after Sato's hit, no hostile but the runner, 2 s), the President's scene comes 3 s after it (the gap
+// that stood between them), and the mission's end (`do: 'end'`, Hale's "Then why is it in such a hurry?") moves to her scene's last line, so the debrief still waits on everything. Her "Ships out there..." leaves her
+// leaving scene (where fix 8 put it) and opens her scene, right after the player has watched the runner go. Off (?sforder=0, or the switch): the old order.
+function storyfixOrderOn() {
+  if (!storyfixM2()) return false;
+  try { const m = typeof location !== 'undefined' && location && new RegExp('[?&]' + STORYFIX.order.addr + '=([^&#]*)').exec(String(location.search || '')); if (m && typeof addrSwitch === 'function' && addrSwitch(m[1]) === false) return false; } catch (e) { /* no address */ }
+  return true;
+}
+function storyfixM2Order(T) {
+  const O = STORYFIX.order, a = T.scenes.find(s => s.id === O.first), b = T.scenes.find(s => s.id === O.then); if (!storyfixOrderOn() || !a || !b) return T;
+  const odd = STORYFIX.lines[O.move], moved = !!odd && T.scenes.some(s => s.id === O.from && s.lines.some(l => l.text === odd.text));
+  const endA = a.lines.find(l => l.do === 'end'), noEnd = l => { const c = Object.assign({}, l); delete c.do; return c; };
+  const A = Object.assign({}, a, { when: Object.assign({}, b.when), lines: a.lines.map(l => (l === endA ? noEnd(l) : l)) });
+  const bl = (moved ? [storyfixLine(O.move)] : []).concat(b.lines), last = bl.length - 1;
+  const B = Object.assign({}, b, { when: { after: O.first, clear: true, secs: a.when && a.when.secs != null ? a.when.secs : 3 }, lines: bl.map((l, i) => (i === last && endA ? Object.assign({}, l, { do: 'end' }) : l)) });
+  const scenes = [];
+  T.scenes.forEach(s => { if (s.id === O.first) return; if (s.id === O.then) { scenes.push(A, B); return; } scenes.push(moved && s.id === O.from ? Object.assign({}, s, { lines: s.lines.filter(l => l.text !== odd.text) }) : s); });
+  return Object.assign({}, T, { scenes });
+}
+STORYFIX.m2fix.push(storyfixM2Order);   // (after fix 8 put her lines in: it moves one of them)
+// the quick loop's beats (src/m2story.js m2storyJump asks): the scenes marked said for a beat. With the runner first each beat still lands on its own scene: "the runner" right after Sato's hit (the runner, then the
+// President, then the end), "safe" with the runner behind it (her scene, then the end); off, the table's lists
+function storyfixBeatScenes(id, scenes) {
+  if (!storyfixOrderOn() || !Array.isArray(scenes)) return scenes;
+  const O = STORYFIX.order, base = scenes.filter(s => s !== O.first && s !== O.then);
+  return id === 'm2runner' ? base : id === 'm2safe' ? base.concat([O.first]) : scenes;
+}
 
 // ---- FIX 10 (question 25): the end of 1.2: the runner runs outward, Noor notices, and the won card closes the mission ----
 // where the runner runs (src/m2story.js m2storyRunner asks as it turns to flee): a point far out on the line from the Sun through the runner, or null (the switch off, or a level with no Sun: the table's own point)
