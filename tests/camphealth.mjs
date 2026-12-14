@@ -1,7 +1,8 @@
 // smoke: health on the HUD: the bars' rows for a fighter and the cruiser, their places at the bottom (centre and left, clear of each other), the hit flash fade, the old rings off while the bars are on, the N rows
+import { readFileSync } from 'node:fs';
 // Card space-game-hud-health-bars (src/camphealth.js; Troy, 4 Dec 2026). Plain Node; the look is a picture and was not seen in Chrome.
 // Run: node tests/camphealth.mjs   (exit code 1 on a failed check)
-import { nodeGame } from './nodegame.mjs';
+import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 300) + ')' : ''}`); } };
 const g = nodeGame();
@@ -32,5 +33,15 @@ const FIT = J(`(() => { const mk = w => ({ text: '', width: 0, setText(t) { this
   const G0 = { fillStyle() {}, fillRect() {}, lineStyle() {}, strokeRect() {} }, G = campHealthGeom(1, 'left'), run = (name, sh, hp) => { const tx = { n: mk(8), v: mk(8) }; campHealthBars(G0, tx, G, { name, shield: sh ? { share: 1, now: sh, max: sh } : null, hull: { share: 1, now: hp, max: hp } }, null, 0); return tx.v.text; };
   return { long: run('Carrier', 150, 600), short: run('Hale', 15, 216), w: G.w }; })()`);
 check('"Carrier" with S 150/150 and H 600/600 does not fit in the block: the numbers lose their maximums; "Hale" with S 15/15 and H 216/216 fits and is as it was', FIT.long === 'S 150  H 600' && FIT.short === 'S 15/15  H 216/216', JSON.stringify(FIT));
+{ // h35 (night 13 Dec, a watch-through: at the launch the cruiser passed under Hale's bars and they were drawn over her)
+  const U = J(`(() => { const R = { x: 640, y: 622, w: 200, h: 43 }; return [campHealthUnder(R, [{ x: 717, y: 598, r: 22 }]), campHealthUnder(R, [{ x: 640, y: 360, r: 10 }]), campHealthUnder(R, [{ x: 760, y: 622, r: 10 }]), campHealthUnder(R, [{ x: 760, y: 622, r: 25 }]), campHealthUnder(null, [{ x: 640, y: 622, r: 5 }]), campHealthUnder(R, [])]; })()`);
+  check('h35 a ship under the bar block is seen (its middle inside, or its edge over the block\'s edge); one in the middle of the screen, or just clear of the side, is not', U.join() === 'true,false,false,true,false,false', U.join());
+  const F = J(`(() => { const mk = () => ({ a: 1, setAlpha(v) { this.a = v; return this; } }), V = { g: mk(), tl: { n: mk(), v: mk() } }, T = { g: mk(), tx: { n: mk(), v: mk() }, none: mk() }, cr = { id: 'carrier-1', x: 0, y: 0, r: 30, hp: 100 }, me = { id: 'me', x: 0, y: 0, hp: 50 };
+    const sc = { camp: { ships: [cr, me] }, hud: { tbars: T }, mode: 'play' }, cam = { worldView: { x: 0, y: 0 }, zoom: 1 }, keep = window.campPageHudBarsRect; window.campPageHudBarsRect = () => ({ x: 0, y: 0, w: 200, h: 40 });
+    try { const out = []; campHealthUnderFade(sc, V, cam, me, 0); out.push(V.g.a); campHealthUnderFade(sc, V, cam, me, 90); out.push(V.g.a); campHealthUnderFade(sc, V, cam, me, 400); out.push(V.g.a, V.tl.n.a, V.tl.v.a, T.g.a, T.tx.v.a);
+      cr.x = 900; campHealthUnderFade(sc, V, cam, me, 500); out.push(V.g.a); campHealthUnderFade(sc, V, cam, me, 900); out.push(V.g.a); sc.camp.ships = [me]; me.x = 0; campHealthUnderFade(sc, V, cam, me, 1000); out.push(V.g.a); return out; } finally { window.campPageHudBarsRect = keep; } })()`);
+  check('h35 while the cruiser is under them the bars, their words and the target\'s block fade to ' + J('CAMPHEALTH_UNDER.a') + ' in about ' + J('CAMPHEALTH_UNDER.ms') + ' ms, and come back once she has passed; the ship he flies, under them or not, never fades them', F[0] === 0.3 && F.slice(2, 7).every(a => a === 0.3) && F[7] > 0.3 && F[7] < 1 && F[8] === 1 && F[9] === 1, JSON.stringify(F));
+  check('h35 the scene asks for it once a frame, after the bars are drawn (picture only)', /\} else hide\(\);\n  campHealthUnderFade\(scene, V, cam, mine, now\);/.test(readFileSync(ROOT + '/src/camphealth.js', 'utf8')));
+}
 console.log(failed ? `\nHEALTH FAIL (${failed})` : '\nHEALTH PASS');
 process.exit(failed ? 1 : 0);

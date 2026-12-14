@@ -53,6 +53,21 @@ function campHealthDrops(M, id, rows, now) { // the block's memory: which ship i
   if (sh != null && M.s != null && sh < M.s - 1e-4) { M.sw = M.s; M.st = now; } if (hu < M.h - 1e-4) { M.hw = M.h; M.ht = now; }
   M.s = sh; M.h = hu; return M;
 }
+// THE BARS STEP BACK FROM A SHIP UNDER THEM (h35, night 13 Dec; a watch-through: at the launch the cruiser passed under Hale's bars at the foot of the screen and they were drawn over her): while any ship but the one he flies is under the
+// bar block (his bars and the target's under them: src/camppagehud.js campPageHudBarsRect, the page's game px), the block fades to CAMPHEALTH_UNDER.a, and comes back when it has passed. Drawing only: nothing is read by the sim.
+const CAMPHEALTH_UNDER = { a: 0.3, ms: 180 }; // the block's strength while a ship is under it; how long the fade takes
+function campHealthUnder(R, pts) { // PURE: is any point { x, y, r } (a ship on the screen, its radius in px) inside the rectangle R { x, y, w, h } (its centre and size)
+  if (!R || !pts) return false;
+  return pts.some(p => p && Math.abs(p.x - R.x) < R.w / 2 + (p.r || 0) && Math.abs(p.y - R.y) < R.h / 2 + (p.r || 0));
+}
+function campHealthUnderFade(scene, V, cam, mine, now) { // the view: where the ships are on the screen now, the block's strength eased toward its aim, given to the bars, their words and the target's block
+  const C = scene.camp, R = typeof campPageHudBarsRect === 'function' ? campPageHudBarsRect(scene, typeof fillOx === 'function' ? fillOx() : 0, typeof fillOy === 'function' ? fillOy() : 0) : null, wv = cam && cam.worldView, z = cam && cam.zoom > 0 ? cam.zoom : 1;
+  const pts = R && wv ? (C.ships || []).filter(u => u && u !== mine && u.hp > 0 && !u.gone && !u.docked).map(u => ({ x: (u.x - wv.x) * z, y: (u.y - wv.y) * z, r: (u.r || 14) * z })) : null;
+  const K = CAMPHEALTH_UNDER, aim = campHealthUnder(R, pts) ? K.a : 1, dt = V.ut != null ? Math.max(0, now - V.ut) : 1e9; V.ut = now;
+  const a = V.ua == null ? aim : V.ua + Math.sign(aim - V.ua) * Math.min(Math.abs(aim - V.ua), (1 - K.a) * dt / K.ms); if (a === 1 && V.ua === 1) return; V.ua = a; // (given every frame while faded: the target's block may be made after the fade began)
+  const T = scene.hud && scene.hud.tbars, set = o => { if (o && typeof o.setAlpha === 'function') o.setAlpha(a); };
+  [V.g, V.tl && V.tl.n, V.tl && V.tl.v, T && T.g, T && T.tx && T.tx.n, T && T.tx && T.tx.v, T && T.none].forEach(set);
+}
 function campHealthSync(scene) {
   const C = scene && scene.camp, cam = scene && scene.cameras && scene.cameras.main; if (!C || !cam || !scene.add || !scene.hud) return;
   const K = CAMPHEALTH, V = scene.hud.health || (scene.hud.health = { g: scene.add.graphics().setScrollFactor(0).setDepth(K.depth), r: scene.add.graphics().setDepth(K.ringDepth), tc: null, tl: null, mc: {}, ml: {}, m: {} });
@@ -75,6 +90,7 @@ function campHealthSync(scene) {
     const mr = mine ? campHealthRows(C, mine) : null;
     if (mr) campHealthBars(V.g, V.tl, campHealthGeom(size, 'left'), mr, campHealthDrops(V.ml, mine.id, mr, now), now); else off(V.tl);
   } else hide();
+  campHealthUnderFade(scene, V, cam, mine, now);
   const tint = typeof campFlag === 'function' ? campFlag('hitflash') : false, ringOn = typeof campFlag === 'function' ? campFlag('hitring') : false;
   if (tint) (C.ships || []).forEach(u => { const m = V.m[u.id]; if (m && m.t0 === now && typeof scene.flash === 'function' && scene.sp && scene.sp[u.id] && typeof scene.sp[u.id].setTint === 'function') scene.flash(u.id); }); // a hit shows as a quick tint on the ship itself (the scene's flash)
   if (ringOn && campHealthBarsOn()) {
