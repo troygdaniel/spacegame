@@ -93,7 +93,7 @@ function campBriefRoute(Y) {
 // ---- the words: the walkthrough is data ----
 function campBriefWalk(level, i) {
   const steps = [];
-  for (let k = 1; k <= CAMPBRIEF.walkMax; k++) { const key = 'camp.bf.' + level + '.' + (i + 1) + '.w' + k; if (!Object.prototype.hasOwnProperty.call(UI_TEXT, key)) break; steps.push(uiText(key, Object.assign({}, typeof campBeatKeys === 'function' ? campBeatKeys() : {}, typeof campMissionDigits === 'function' ? campMissionDigits(level, i) : {}))); } // (the keys of the panels and the map come from the key table: src/campbeats.js)
+  for (let k = 1; k <= CAMPBRIEF.walkMax; k++) { const key = 'camp.bf.' + level + '.' + (i + 1) + '.w' + k; if (!Object.prototype.hasOwnProperty.call(UI_TEXT, key)) break; if (typeof storyfixWalkSkip === 'function' && storyfixWalkSkip(level, i, 'w' + k)) continue; steps.push(uiText(key, Object.assign({}, typeof campBeatKeys === 'function' ? campBeatKeys() : {}, typeof campMissionDigits === 'function' ? campMissionDigits(level, i) : {}))); } // (the keys of the panels and the map come from the key table: src/campbeats.js)
   return steps.length ? { steps, data: true } : { steps: [uiText('camp.bf.nowalk')], data: false };
 }
 const CAMPBRIEF_ORDER = ['skiff', 'cutter', 'brute', 'tboat', 'lancer', 'pirateleader', 'raider', 'drone', 'gunship', 'guard', 'tower', 'mother'];

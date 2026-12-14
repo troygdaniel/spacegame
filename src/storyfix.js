@@ -407,3 +407,21 @@ function storyfixText() {
   Object.keys(S.text).forEach(k => { if (!(k in S.was)) S.was[k] = UI_TEXT[k]; if (on && UI_TEXT[S.text[k]] != null) UI_TEXT[k] = UI_TEXT[S.text[k]]; else if (S.was[k] === undefined) delete UI_TEXT[k]; else UI_TEXT[k] = S.was[k]; });
   S.textOn = on;
 }
+
+// ---- 1.1's briefing walk without the pirate leader (Troy, 13 Dec 2026): the story's 1.1 has no pirate leader (src/m1story.js takes the row's rival and its bonus out of the battle), so its stop is not shown ----
+// The old keys stay (their words and recordings are the old campaign's): a listed key is skipped. The walkthrough lines (camp.bf.1.1.w1 ..., src/campbrief.js campBriefWalk) lose w3, and the stepped map walk (src/campbriefwalk.js campWalkPlan) its stop s5.
+// Only with the switch AND Mission 1's story on (storyfixM1): ?storyfix=0, or the old campaign's 1.1 (which has the leader), keeps every stop
+// The walk-in's beat b5 (the leader near Ceres, src/walkinbrief.js) is skipped too: the story's own talk (src/m1brief.js) stands in place of every beat and never shows it, but its mark is the rival, which the row no longer has (below)
+STORYFIX.walk11 = { '1.1': ['w3', 's5', 'b5'] };   // mission -> the keys of its briefing's stops that are skipped
+const storyfixWalkSkip = (level, i, key) => { const L = STORYFIX.walk11[level + '.' + ((i | 0) + 1)]; return !!L && L.indexOf(key) >= 0 && storyfixM1(); };
+// EVERY BRIEFING OF THE STORY'S 1.1 AGREES (ORCH, 13 Dec 2026): the mission's row (src/campaign.js campMissionRow, which every briefing reads) has no rival and no bonus for killing one, as src/m1story.js m1storyDo makes the battle's.
+// So the one-page briefing has no "Pirate leader" moment (its place is the rival: it is nowhere and left out) and no "Destroy the pirate leader" pill, and the "Expect" list no leader (nor the two skiffs that came with it).
+// The battle is as it was (m1storyDo strips the same); an old result's leader bonus is kept (campReplayDone keeps the ids the row does not list)
+function storyfixRow(level, i, row) {
+  if (level !== 1 || (i | 0) !== 0 || !row || !storyfixM1()) return row;
+  row.rivals = []; row.bonus = (row.bonus || []).filter(b => b.type !== 'rival');   // (row is campMissionRow's own copy: the level's table is not changed)
+  return row;
+}
+// the words of a stop of the stepped walk: s6 keeps its stop and loses its second sentence ("The pirate leader is a bonus."): the key sf.walk.s6 is its first sentence alone
+STORYFIX.walkText = { 'camp.bf.1.1.s6': 'sf.walk.s6' };
+const storyfixWalkKey = key => (STORYFIX.walkText[key] && storyfixM1() && typeof UI_TEXT === 'object' && UI_TEXT[STORYFIX.walkText[key]] != null ? STORYFIX.walkText[key] : key);

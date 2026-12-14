@@ -15,7 +15,7 @@ const TAG = process.env.TAG || 'b';
 const HUB = `game.scene.getScene('CampHub')`, CS = `game.scene.getScene('Campaign')`;
 const VK = { KeyK: 75, KeyL: 76, Enter: 13, Escape: 27, ArrowLeft: 37, Equal: 187, Minus: 189 };
 let bad = 0;
-const t = await launch('?screens=1', ROOT);
+const t = await launch('?screens=1&storyfix=0', ROOT); // (?storyfix=0: the old 1.1, with its pirate leader; the story fixes take the leader's stop and moment out: src/storyfix.js, tests/campbriefwalk.mjs F)
 const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`));
 const key = async code => { const k = { windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code], code, key: code.replace(/^(Key|Digit)/, '').toLowerCase() }; await t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyDown' }, k)); await t.run(50); await t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyUp' }, k)); await t.run(250); };
 const snap = async name => { for (let i = 0; i < 2; i++) { const r = await t.send('Page.captureScreenshot', { format: 'png' }, { retry: true }); if (i) writeFileSync(join(OUT, `${TAG}-brief-${name}.png`), Buffer.from(r.data, 'base64')); await t.run(34); } console.log('  picture', name); };

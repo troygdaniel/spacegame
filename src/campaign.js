@@ -1109,7 +1109,7 @@ function campMissionRow(level, i) {
     if (row.hunt) row.hunt = Object.assign({}, row.hunt, { from: sh(row.hunt.from) }); // (the hunting parties' side, as a wave's)
     if (row.objectives) row.objectives = row.objectives.map(o => o.type === 'scan' ? Object.assign({}, o, { points: o.points.map(q => Object.assign({}, q, { at: sh(q.at) })) }) : o);
   }
-  return row;
+  return typeof storyfixRow === 'function' ? storyfixRow(level, at, row) : row; // (the story's 1.1 has no pirate leader: src/storyfix.js, play lane only)
 }
 // seconds since the mission began in earnest: since the cruiser arrived at the mission's place (a mission with no place begins at once)
 const campMissionClock = C => C.arrivedAt == null ? 0 : Math.max(0, (C.t - C.arrivedAt) / 1000);

@@ -68,11 +68,12 @@ function campWalkPlan(level, i) {
   const road = campWalkRoad(level, i, D); if (!road) return null;
   const ctx = { L: campMissionRow(level, i), pl: campPlaces(level), road }, F = CAMPWALK.frame, vars = campWalkVars(road), steps = [];
   for (const st of D.steps) {
+    if (typeof storyfixWalkSkip === 'function' && storyfixWalkSkip(level, i, st.key)) continue; // a stop the story does not have (src/storyfix.js: 1.1's pirate leader)
     const at = campWalkWhere(st.at, ctx), key = 'camp.bf.' + level + '.' + (i + 1) + '.' + st.key; if (!at || !Object.prototype.hasOwnProperty.call(UI_TEXT, key)) return null; // a stop that is nowhere, or has no words: no walk (the mission keeps the three-screen briefing)
     const page = Math.max(0, Math.min(CAMPWALK.pages - 1, st.page | 0)); if (steps.length && page < steps[steps.length - 1].page) return null; // the pages come in order
     const w = {}; Object.keys(st.with || {}).forEach(id => { const p = campWalkWhere(st.with[id], ctx); if (p) w[id] = p; });
     const marks = (st.marks || []).map(m => { const p = campWalkWhere(m.at, ctx); return p ? { step: steps.length, kind: String(m.kind), x: p.x, y: p.y, r: +m.r || 400, label: m.label || '' } : null; }).filter(Boolean), bounds = campWalkBounds(st.zoom, ctx, at);
-    steps.push({ n: steps.length, page, key, text: uiText(key, vars), at, with: w, marks, bounds, fit: campMapFit(bounds, F, CAMPWALK.pad) });
+    steps.push({ n: steps.length, page, key, text: uiText(typeof storyfixWalkKey === 'function' ? storyfixWalkKey(key) : key, vars), at, with: w, marks, bounds, fit: campMapFit(bounds, F, CAMPWALK.pad) });
   }
   return { level, i, road, vars, steps, pages: CAMPWALK.pages };
 }
