@@ -218,9 +218,12 @@ function storyfixM2Table(T) {
 function storyfixBriefLines(lines) {
   if (!storyfixM2() || !Array.isArray(lines)) return lines;
   const B = STORYFIX.brief, out = [];
-  lines.forEach(l => { out.push(l); Object.keys(B).forEach(k => { const f = B[k]; if (f.after !== l.text || (f.needs && !f.needs())) return; f.ids.forEach(id => out.push(Object.assign({ tpl: l.tpl, sf: id }, STORYFIX.lines[id]))); }); });
+  lines.forEach(l => { if (STORYFIX.salute.indexOf(l.text) >= 0) return; out.push(l); Object.keys(B).forEach(k => { const f = B[k]; if (f.after !== l.text || (f.needs && !f.needs())) return; f.ids.forEach(id => out.push(Object.assign({ tpl: l.tpl, sf: id }, STORYFIX.lines[id]))); }); });
   return out;
 }
+// SALUTE ONCE (Troy, 13 Dec 2026, "u pick"; ORCH picked): Pim asked about saluting twice. The ready room after 1.1 keeps his "Uh... oh! Admiral Hale!! Do we salute you now??" (open.hook.back.pim2, Troy's own words);
+// the 1.2 briefing drops its pair (found by their words; Hale's answer does not stand without the question). Off, both are said as before
+STORYFIX.salute = ['Do we salute you now, Admiral?', 'No. You fly where I tell you, same as before.'];
 
 // ---- FIX 8 (question 23): the President says whom she is going to meet, and why ----
 // a helper of the 1.2 fixes: the table with `add` lines put into scene `id` after the old line whose words are `after` (or at the scene's end when the line is not found: never dropped)
