@@ -18,6 +18,7 @@ try {
   await t.waitFor(`!!(window.game && game.scene.isActive('Title'))`, 30000, 'the title'); await t.clock(); await t.run(900);
   await t.ev(`localStorage.setItem('longhaul.campaign', JSON.stringify({ level: 1, mission: 0, techs: [], ore: 0, bonus: { fighters: 0, escorts: 0 }, results: {} }))`);
   await t.ev(`CAMP.flags.cruisertitle = false`); // this test is about the walk's OWN briefing scene (approach, ready room, briefing): with the cruiser title on, the title's door is the one move (src/walkoneshot.js) and the briefing plays on the centre screen instead (tests/briefscreen.mjs, tests/walkoneshot.mjs)
+  await t.ev(`CAMP.flags.meetcrew = false`); // (and without the crew's intro, one step more between the briefing and the launch on the first start, as tests/walkin.mjs and tests/walkoneshot.mjs run: tests/avatarbox.mjs pins it)
   await t.ev(`walkGo(game.scene.getScene('Title'), 'start', { level: 1, mission: 0, techs: [], replay: false })`); // the way the title's Campaign door goes in: the title fades out and the WalkIn scene starts
   check('the walk starts (the WalkIn scene is active)', await (async () => { await t.run(1400); return j(`game.scene.isActive('WalkIn') && !game.scene.isActive('Title')`); })());
   const step = () => j(`(() => { const w = game.scene.getScene('WalkIn').w; return w.steps[w.i] || ''; })()`);
