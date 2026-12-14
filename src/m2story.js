@@ -288,8 +288,9 @@ function m2storyJump(C, id) { // the game put at the beat: false when the game i
   const clock = () => m2storyClock(C), step = n => { for (let i = 0; i < n; i++) campStep(C, 1 / 30); };
   if (C.arrivedAt == null) C.arrivedAt = C.t; C.arrivedAt = Math.min(C.arrivedAt, C.t - 40000);   // (the mission has been on for forty seconds: the first scene is past)
   const F = M.flow || (M.flow = { done: {}, endAt: {}, fired: {}, q: [], cur: '', def: null, last: 0 }), sec = clock();
-  B.scenes.forEach(sc => { F.done[sc] = true; F.endAt[sc] = sec - 30; }); F.last = sec; F.q.length = 0; F.cur = ''; C.m1scene = { id: 'x', lines: [], done: true };
-  const last = B.scenes[B.scenes.length - 1];
+  const scs = typeof storyfixBeatScenes === 'function' ? storyfixBeatScenes(id, B.scenes) : B.scenes;   // (THE STORY FIXES, src/storyfix.js fix 10b: with the runner first, the scenes behind the last two beats are not the same)
+  scs.forEach(sc => { F.done[sc] = true; F.endAt[sc] = sec - 30; }); F.last = sec; F.q.length = 0; F.cur = ''; C.m1scene = { id: 'x', lines: [], done: true };
+  const last = scs[scs.length - 1];
   if (id === 'm2raid') { F.endAt.ceres = sec - M2STORY.flow.scenes[1].when.secs - 1; return true; }   // (the raid is due at once)
   if (B.scenes.indexOf('raid') >= 0) { C.cues.m2raid = C.t; if (C.waves[0]) { C.waves[0].started = true; C.waves[0].at = sec; } M.m2t.raid = sec - 40; M.raiders = 4; M.loaded = 4; }   // (the raid is behind: no raider is left)
   F.endAt[last] = sec - (id === 'm2leaves' ? M2STORY.flow.scenes.find(s => s.id === 'leaves').when.secs + 1 : 30);
@@ -310,7 +311,7 @@ function m2storyJump(C, id) { // the game put at the beat: false when the game i
   m2storySato(C);   // (Sato is hit, Pim covers her) and the fight is nearly over: all but the runner are dead
   C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && u.m2 && !u.m2.runner) { u.hp = 0; } });
   F.done.swoop1 = true; F.done.swoop2 = true; F.endAt.swoop1 = F.endAt.swoop2 = sec - 30; step(1);
-  if (id === 'm2runner') { F.done.safe = true; F.endAt.safe = sec - 30; }
+  if (id === 'm2runner' && scs.indexOf('safe') >= 0) { F.done.safe = true; F.endAt.safe = sec - 30; }
   return true;
 }
 function m2storyQuick(C, beat) { const B = typeof CAMPQUICK === 'object' ? CAMPQUICK.beats[beat | 0] : null; return !!B && !!C && !!C.m1 && C.m1.m2 && m2storyJump(C, B.id); }
