@@ -67,13 +67,23 @@ function rrlLayout(M) {
   return { cam: rrlCam(), door, glass, screen: { x: glass.x, y: glass.y - K.lift, w: glass.w, h: glass.h }, tiles, crew, card, place: { x: glass.x + G.pad, y: glass.y + K.place.y - K.lift }, feet: A.FEET - K.lift };
 }
 // ---- the painter (a real canvas) ----
-function rrlCrewLayer(L, S, lit) { // the three on a layer of their own, as the opening's (OPENART.putCrew), where this room has them; lit: the one who speaks in a bubble (the others a little darker), or nobody
+function rrlCrewLayer(L, S, lit, alt) { // the three on a layer of their own, as the opening's (OPENART.putCrew), where this room has them; lit: the one who speaks in a bubble (the others a little darker), or nobody; alt: { who: a picture of them } in place of the opening's (one who has turned)
   const A = OPENART, I = A.INT, ox = I.camR - 140, ppl = [];
-  L.crew.forEach(c => { if (!c.look) return; let P = (S.L.people || []).find(q => q.who && q.who.id === c.who); if (!P) return; ppl.push({ c: P.c, b: P.b, K: P.K, who: Object.assign({}, P.who, { x: I.camO + c.x }) }); });
+  L.crew.forEach(c => { if (!c.look) return; let P = (alt && alt[c.who]) || (S.L.people || []).find(q => q.who && q.who.id === c.who); if (!P) return; ppl.push({ c: P.c, b: P.b, K: P.K, who: Object.assign({}, P.who, { x: I.camO + c.x }) }); });
   const cv = A.mk(1560 * S.K, 720 * S.K), x = cv.getContext('2d'); x.scale(S.K, S.K);
   if (!lit || typeof tbSpeakerLit !== 'function') A.putCrew(x, ppl, ox);
   else ppl.forEach(p => { const k = tbSpeakerLit(p.who.id, lit); x.filter = k < 1 ? 'brightness(' + k + ')' : 'none'; A.putCrew(x, [p], ox); x.filter = 'none'; });
   return cv;
+}
+// one of them turns to face AWAY from another (the story fixes' beat after 1.2, src/storyfix.js: Noor turns from Pim): their picture is painted again mirrored when it faces that one now, and the layer is made again. True when they turned
+function rrlTurn(R, who, from) {
+  try {
+    const X = R && R.rrl, S = OPENSTAGE, L = X && X.L, me = L && L.crew.find(p => p.who === who), him = L && L.crew.find(p => p.who === from), P = (S.L.people || []).find(q => q.who && q.who.id === who); if (!me || !him || !P || !me.look) return false;
+    const faces = d => (P.who.flip ? -1 : 1) * d > 0, away = me.x > him.x ? 1 : -1; // (the figure faces +x unmirrored: CREWBODY draws a flip as a mirror about the feet)
+    if (faces(away)) return false; // (already facing away)
+    X.alt = Object.assign({}, X.alt, { [who]: OPENART.person(Object.assign({}, P.who, { flip: !P.who.flip }), P.K) });
+    X.crew = rrlCrewLayer(L, S, X.lit || null, X.alt); return true;
+  } catch (e) { return false; }
 }
 function rrlText(c, s, x, y, font, col, w) { c.font = font; c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'middle'; if (w) c.fillText(s, x, y, w); else c.fillText(s, x, y); }
 function rrlBoardPaint(c, L, t) { // the wall screen, in the frame of the briefing room's centre screen (src/openroom.js): the bezel, its top edge's light, the lit tab under it, the dark glass; then the heading and the level's tiles as the board's own (src/briefscreendraw.js)
@@ -133,6 +143,7 @@ function rrlEnter(sc) {
     if (!S.L.ready || !S.L.people) return false;
     const M = wroomModel(sc.P, { last: sc.d && sc.d.last ? sc.d.last : null, n: wroomVisit() }), L = rrlLayout(M);
     const hookBack = typeof openHookBackDue === 'function' && openHookBackDue(sc.P); if (hookBack) M.line = null; // THE HOOK'S BOOKEND (src/openhook.js): once, after 1.1 is won, the ship greets him as what he is and Pim answers, in place of the pilot's line
+    const sf12 = !hookBack && typeof storyfixRoom12Due === 'function' && storyfixRoom12Due(sc.P); if (sf12) M.line = null; // THE STORY FIXES (src/storyfix.js): once, after 1.2 is won, Pim asks and Noor does not answer, in place of the pilot's line (never on a visit the bookend below is due)
     const w = Math.round((1280 + 2 * S.OX) * S.K), h = Math.round(720 * S.K), tex = sc.textures.exists(K.key) ? sc.textures.get(K.key) : sc.textures.createCanvas(K.key, w, h);
     const R = { M, objs: made, born: null, said: false, who: {}, col: {}, rrl: { L, tex, ctx: tex.context || tex.getContext('2d'), crew: null, go: 0, st: { phase: 'in', t: 0, sel: 0, lit: [0, 0, 0, 0], ui: 0, cam: rrlCam(), mv: { hold: true }, beat: 'after', comm: 0, commOn: false, bloom: 0, dark: 0, tag: 0, roomAt: 0 } } };
     L.crew.forEach(p => { const P = typeof avbPerson === 'function' ? avbPerson(p.who) : null, sq = typeof CAMP === 'object' && CAMP.wing && CAMP.wing.squadColor ? CAMP.wing.squadColor[p.squad] : null; R.col[p.who] = P && P.color ? P.color : sq != null ? '#' + (sq >>> 0).toString(16).padStart(6, '0') : '#9fe9ff'; R.who[p.who] = { x: p.x, y: L.feet, top: p.head - K.lift }; });
@@ -165,6 +176,7 @@ function rrlEnter(sc) {
     R.hintT = put(sc.add.text(hx, hy, cut > 0 ? hint.slice(cut).trim() : hint, uiFont(14, '#ffd37a')).setOrigin(1, 0.5), 0.33);
     R.rrl.keys = [R.hintT]; if (cut > 0) R.rrl.keys.push(put(sc.add.text(hx - R.hintT.width - 10, hy, hint.slice(0, cut), uiFont(14, '#02101c', { fontStyle: 'bold' })).setOrigin(1, 0.5).setPadding(6, 2, 6, 2).setBackgroundColor('#ffd37a'), 0.33));
     if (hookBack) R.hookBack = { t: 0 };
+    if (sf12) R.sf12 = { t: 0 };
     sc.wroom = R; rrlPaint(sc, R, 0);
     if (sc.events && typeof sc.events.once === 'function') sc.events.once('shutdown', () => { rrlDom(sc, false); sc.wroom = null; });
     return true;
@@ -195,6 +207,7 @@ function rrlTick(sc, R, time) {
   const a = (1 - X.go) * (open ? 0 : 1) * (1 - Math.min(1, pg * 3)), sa = a * Math.max(0, Math.min(1, (t - K.say.delay) / K.say.fade));
   if (X.say && sa !== X.sayA) { X.sayA = sa; X.say.forEach(o => o.setAlpha(sa)); }
   if (R.hookBack && typeof openHookBackTick === 'function') openHookBackTick(sc, R, time, a);
+  if (R.sf12 && typeof storyfixRoom12Tick === 'function') storyfixRoom12Tick(sc, R, time, a);
   if (a !== X.keyA) { X.keyA = a; X.keys.forEach(o => o.setAlpha(a)); }
   if (X.dim && X.dim.visible !== (open && !wall)) X.dim.setVisible(open && !wall);
   rrlDom(sc, !R.going); if (R.going && sc.scrHub && sc.scrHub.el && sc.scrHub.el.style) sc.scrHub.el.style.opacity = String(Math.max(0, 1 - X.go));

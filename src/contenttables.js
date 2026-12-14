@@ -2390,6 +2390,8 @@ const UI_TEXT = {
   'sf.won11.2': 'Our three are back aboard. Vance flies on alone.',
   'sf.room11.1': 'We got her to Ceres. Blake paid for it. Rest.',
   'sf.room11.2': 'Quiet ride in. Nobody felt like talking.',
+  'sf.room12.pim': 'Outward. Who runs outward?',
+  'sf.room12.noor': '...',
   'sf.won12.1': 'The President is safe. The runner ran outward.',
   'sf.won12.2': 'Somebody wants this war. I want to know who.',
   'sf.board.endid': 'END',

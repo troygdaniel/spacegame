@@ -98,6 +98,49 @@ function storyfixAfter12(P) {
 }
 const storyfixRoomQuiet = (P, how) => !!how && storyfixAfter12(P);   // src/walkinroom.js wroomLine asks: no line after that win
 const storyfixRoomPool = (P, how) => (how && storyfixAfter11(P) ? STORYFIX.room11 : null);   // src/walkinroom.js wroomLine asks: after a WIN only (how), never as you come in from the title
+// THE BEAT AFTER 1.2 (card sg-run-h32-readyroom; Troy, 13 Dec 2026, his words for Pim: "Outward. Who runs outward?", and for Noor: "make the silence clear"). Once, the first time in the ready room after 1.2 is won: Pim asks it,
+// a short pause, then Noor's own bubble shows only "..." with her name, held, and she turns away from him. No caption. Then quiet: nothing after it. In place of the room's line on that visit (after the win it has none: the
+// LEFTOVER above; from the title, the hello line is not said that once). Never with the bookend after 1.1 due (src/openhook.js): that one goes first, and this waits for the next visit. Remembered in a key of its own beside the save, as the bookend is;
+// a campaign begun again (1.2 not won) forgets it. Pim's line is spoken in his recorded voice once Troy records it (the voice pack's source storyfix.room, below); Noor's "..." is text only, never in the pack's list.
+// Drawn only in the ready room of the opening's look (src/readyroomlook.js); the old flat room (?readyroom=0) stays quiet as before.
+STORYFIX.room12 = { keys: { pim: 'sf.room12.pim', noor: 'sf.room12.noor' }, store: 'longhaul.campaign.storyfix.room12', delay: 1200, pause: 0.9, hold: 2.5, turn: 'noor', from: 'pim' };   // delay: ms in the room before Pim speaks; pause: s after his line is read before Noor's bubble; hold: s her "..." stays; turn: who turns away from whom
+const storyfixRoom12Seen = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(STORYFIX.room12.store) === '1'; } catch (e) { return false; } };
+function storyfixRoom12Mark() { try { localStorage.setItem(STORYFIX.room12.store, '1'); return true; } catch (e) { return false; } }
+function storyfixRoom12Due(P) {   // is the beat due for this save (src/readyroomlook.js rrlEnter asks)
+  if (!(P && P.results && P.results['1.2'])) { try { if (typeof localStorage !== 'undefined' && localStorage.getItem(STORYFIX.room12.store) !== null) localStorage.removeItem(STORYFIX.room12.store); } catch (e) { /* storage is optional */ } return false; }
+  return storyfixAfter12(P) && !storyfixRoom12Seen();
+}
+function storyfixRoom12Lines() {   // the two lines, as a talk given as data (src/opentalk.js otNew): Pim at the typing's own speed, then the pause; Noor's "..." held
+  const K = STORYFIX.room12, tx = k => (typeof uiText === 'function' ? String(uiText(k)) : k);
+  return [{ who: 'pim', key: K.keys.pim, text: tx(K.keys.pim), gap: K.pause }, { who: 'noor', key: K.keys.noor, text: tx(K.keys.noor), wait: K.hold }];
+}
+// every frame of the ready room (src/readyroomlook.js rrlTick): R.sf12 is { t } when the beat is due; a: how much of the room's foot is on show (0 when a page is open or the door is taken). The bookend's own way (src/openhook.js openHookBackTick)
+function storyfixRoom12Tick(sc, R, time, a) {
+  const X = R && R.sf12, bub = typeof talkBubbleOn === 'function' && talkBubbleOn() && typeof talkBubbleTalk === 'function' && typeof TALKBUBBLE === 'object', T = bub ? talkBubbleTalk() : typeof window !== 'undefined' ? window.OPENTALK : null; if (!X || X.over || !T) return false;
+  const dt = X.at == null ? 0 : Math.max(0, Math.min(100, time - X.at)); X.at = time; X.t = (X.t || 0) + dt;
+  const end = () => { X.over = true; if (X.on) { try { T.leave(); } catch (e) {} if (typeof openVoiceEnd === 'function') { try { openVoiceEnd(); } catch (e) {} } } X.on = false; };
+  if (a < 0.999) { if (X.on || X.t > 0) end(); return false; }   // (he has gone on: a page, the door. Not said over that; said in full another time unless Noor's "..." had come up)
+  if (!X.on) {
+    if (X.t < STORYFIX.room12.delay) return false;
+    const who = R.who || {}, lines = storyfixRoom12Lines(); X.n = lines.length; const talk = { id: 'sfroom12', lines, hint: ' ', at: w => (who[w] ? { x: Math.max(240, Math.min(1040, who[w].x)), y: 540 } : null) };
+    if (bub && T === TALKBUBBLE && R.rrl && R.rrl.L && typeof rrlBubble === 'function') { const L = R.rrl.L, ask = w => rrlBubble(L, { who: w, name: '', text: '' }), D = typeof RRLOOK === 'object' ? RRLOOK.depth + 0.3 : 79.7; Object.assign(talk, { head: w => ask(w).head, heads: () => ask('').heads, keep: () => ask('').keep, at: null, make: { depth: D, step: 0.005, free: true, hint: false } }); }   // (each line by its speaker's head, in the room's own layers)
+    if (!T.enter({ scene: sc, layer: null }, talk)) { X.over = true; return false; } X.on = true;
+  }
+  let d = dt; if (typeof openVoiceStep === 'function' && typeof T.now === 'function') { try { d = openVoiceStep(T.now(), dt, typeof performance !== 'undefined' ? performance.now() : time); } catch (e) { d = dt; } }   // (Pim's recording, once there is one; "..." has none)
+  T.update(d);
+  const now = typeof T.now === 'function' ? T.now() : null;
+  if (!X.turned && now && now.key === STORYFIX.room12.keys.noor) { X.turned = true; if (typeof rrlTurn === 'function') X.turn = rrlTurn(R, STORYFIX.room12.turn, STORYFIX.room12.from); }   // Noor turns away from Pim as her silence comes up, and stays so
+  if (!X.marked && (T.done() || (now && now.i >= (X.n || 2) - 1))) { X.marked = true; storyfixRoom12Mark(); }   // once her "..." is up it has been said
+  if (T.done()) end();
+  return true;
+}
+// the voice pack's list (src/voicepack.js): Pim's line, in his own recorded voice (the opening's ElevenLabs voice of him, src/opentalk.js). Always listed, switch or not: it is what Troy records (node tools/voicepack.mjs --only storyfix.room)
+function storyfixVoiceLines() {
+  const out = [], K = STORYFIX.room12.keys, who = 'pim', text = typeof UI_TEXT === 'object' ? UI_TEXT[K.pim] : '', c = typeof OPENTALK_ELEVEN === 'object' ? OPENTALK_ELEVEN[who] : null, v = typeof OPENTALK_VOICE === 'object' ? OPENTALK_VOICE[who] : null;
+  if (c && v && typeof text === 'string' && text) out.push({ key: K.pim, text, voice: v, eleven: { id: c.id, model: c.model, say: '' } });
+  return out;
+}
+if (typeof voicePackSource === 'function') voicePackSource({ id: 'storyfix.room', voice: 'cast', lines: storyfixVoiceLines });
 
 // ---- FIX 2 (question 17): the decoy line is not said ----
 // the hail's lines for this battle (src/m1story.js m1storyBegin asks): the table's own, without Pim's decoy line. Troy: "remove the decoy comment, or fix it". Nothing else of the hail moves: the line before it and the line after it keep their own gaps
