@@ -133,5 +133,16 @@ check('the voice pack knows them: the stops\' lines and the map\'s names are sho
 check('the pure half has no Phaser in it (it is plain Node), the table is data and nothing else, and the drawing names no key of its own: every key goes by campZoomKey and the nav of the pure half', !/this\.add|Phaser|scene\.|\.add\./.test(srcOf('src/campbriefwalk.js').replace(/\/\/.*$/gm, '')) && !/function|=>/.test(srcOf('src/data_briefwalk.js').replace(/\/\/.*$/gm, '')) && !/code === '(?:Key|Digit)/.test(srcOf('src/campbriefwalkdraw.js')));
 check('no error in the game scripts', g.errors.length === 0, g.errors.join(' | '));
 
+// ---- F. the story's 1.1 has no pirate leader (Troy, 13 Dec 2026; src/storyfix.js storyfixWalkSkip): with the story fixes and Mission 1's story on, the walkthrough has three stops (w1 transport, w2 the pirates in the rocks, w4 the miner) and the
+// stepped walk no leader stop; ?storyfix=0 (or the old campaign's 1.1, the story off) keeps all four and the leader's stop. The old keys stay in the content file
+const gs = nodeGame({ storyfix: 'table', m1story: 'table' }), JS = e => JSON.parse(gs.run(`JSON.stringify(${e}) ?? 'null'`)), T = k => JS(`uiText('${k}')`);
+gs.run(`window.__at = (search, f) => { const keep = location; location = { search }; try { return f(); } finally { location = keep; } };`);
+const on = JS('campBriefWalk(1, 0).steps'), off = JS(`__at('?storyfix=0', () => campBriefWalk(1, 0).steps)`), old = JS('(() => { CAMP.flags.m1story = false; const w = campBriefWalk(1, 0).steps; CAMP.flags.m1story = true; return w; })()');
+check('F1. story fixes on: 1.1\'s walkthrough has three stops, w1 w2 w4 in order, and none says "pirate leader"', on.length === 3 && on.join('|') === [T('camp.bf.1.1.w1'), T('camp.bf.1.1.w2'), T('camp.bf.1.1.w4')].join('|') && on.every(t => !/pirate leader/i.test(t)), JSON.stringify(on));
+check('F2. ?storyfix=0 and the story off: the four stops as before (w3, the leader, third), and the old key is still in the content', off.length === 4 && off[2] === T('camp.bf.1.1.w3') && /pirate leader/i.test(off[2]) && old.length === 4 && JS(`Object.prototype.hasOwnProperty.call(UI_TEXT, 'camp.bf.1.1.w3')`) === true, JSON.stringify([off, old]));
+const sOn = JS('campWalkPlan(1, 0).steps.map(s => s.key.split(".").pop())'), sOff = JS(`__at('?storyfix=0', () => campWalkPlan(1, 0).steps.map(s => s.key.split(".").pop()))`);
+check('F3. the stepped map walk: no leader stop (s5) and no leader mark with the fixes on; all six stops with ?storyfix=0; the other missions keep their briefings', sOn.join() === 's1,s2,s3,s4,s6' && JS('campWalkPlan(1, 0).steps.every(s => s.marks.every(m => m.label !== "camp.bw.m.leader"))') === true && sOff.join() === 's1,s2,s3,s4,s5,s6' && JSON.stringify(JS('campBriefWalk(1, 1).steps')) === JSON.stringify(JS(`__at('?storyfix=0', () => campBriefWalk(1, 1).steps)`)), JSON.stringify([sOn, sOff]));
+check('F4. no error in the game scripts with the story on', gs.errors.length === 0, gs.errors.join(' | '));
+
 console.log(failed ? `\nBRIEFING WALK FAIL (${failed} of ${n})` : `\nBRIEFING WALK PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);

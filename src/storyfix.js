@@ -328,3 +328,9 @@ function storyfixText() {
   Object.keys(S.text).forEach(k => { if (!(k in S.was)) S.was[k] = UI_TEXT[k]; if (on && UI_TEXT[S.text[k]] != null) UI_TEXT[k] = UI_TEXT[S.text[k]]; else if (S.was[k] === undefined) delete UI_TEXT[k]; else UI_TEXT[k] = S.was[k]; });
   S.textOn = on;
 }
+
+// ---- 1.1's briefing walk without the pirate leader (Troy, 13 Dec 2026): the story's 1.1 has no pirate leader (src/m1story.js takes the row's rival and its bonus out of the battle), so its stop is not shown ----
+// The old keys stay (their words and recordings are the old campaign's): a listed key is skipped. The walkthrough lines (camp.bf.1.1.w1 ..., src/campbrief.js campBriefWalk) lose w3, and the stepped map walk (src/campbriefwalk.js campWalkPlan) its stop s5.
+// Only with the switch AND Mission 1's story on (storyfixM1): ?storyfix=0, or the old campaign's 1.1 (which has the leader), keeps every stop
+STORYFIX.walk11 = { '1.1': ['w3', 's5'] };   // mission -> the keys of its briefing's stops that are skipped
+const storyfixWalkSkip = (level, i, key) => { const L = STORYFIX.walk11[level + '.' + ((i | 0) + 1)]; return !!L && L.indexOf(key) >= 0 && storyfixM1(); };
