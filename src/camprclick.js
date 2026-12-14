@@ -10,6 +10,10 @@
 //          (or Control + left: a Mac's pad)     a ship of yours guarded, empty space flown to; Hale on the cruiser docks, the cruiser on Hale guards him. The selection STAYS.
 //          with a pilot selected, empty space   GO THERE (Troy, 12 Dec 2026 evening): that pilot flies to the point and holds there until another order or a form-up, by the pilots' own Hold (campWingOrder: the same
 //                                               order Hale's "go" is), with the same dashed line and cross. Switch: CAMP.flags.winggo, ?winggo=0 (off: the old order key, as before)
+//          with a pilot selected, on a ship     GUARD IT (Troy, 14 Dec 2026: "select a fighter (pim, noor, hale or cruiser). and then right clicking another friendly should let me ask the first to guard the second"):
+//          of yours (another pilot's fighter,   that pilot guards it by the pilots' own Guard (campWingOrder: the order the E key gives on a friendly, and the one Hale's click is), in the words of Hale's
+//          Hale, the cruiser, a ship you        guard ("Noor  guard  Pim") and with its dashed line and ring. On the cruiser he forms up on her (her guard is where a pilot rests). On HIMSELF: nothing new.
+//          protect)                             He stays the selection. Switch: CAMP.flags.rguard, ?rguard=0 (off: the old click, as before)
 //          with a pilot selected, on a thing    what it always was (src/campclick.js campClickAct): the thing is held and the order key is pressed for who is picked
 //          with nobody selected                 what it always was (the order key for all of them)
 // Selecting Hale or the cruiser puts WHO back on All pilots, and the W key picking a pilot lets Hale or the cruiser go: there is ONE selection, whichever hand made it.
@@ -24,6 +28,7 @@
 function campRClickAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]rclick=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const campRClickOn = C => typeof campClickOrdOn === 'function' && campClickOrdOn(C) && typeof campFlag === 'function' && campFlag('rclick') && !campRClickAddrOff();
 function campRClickWingGoOn() { let on = typeof campFlag === 'function' && campFlag('winggo'); try { if (on && typeof location !== 'undefined' && location && /[?&]winggo=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) on = false; } catch (e) { /* no address */ } return on; }
+function campRClickGuardOn() { let on = typeof campFlag === 'function' && campFlag('rguard'); try { if (on && typeof location !== 'undefined' && location && /[?&]rguard=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) on = false; } catch (e) { /* no address */ } return on; }
 const campRClickPilot = C => { const e = C && C.sel && typeof campSelList === 'function' ? campSelList(C).find(x => x.kind === 'pilot' && x.id === C.sel) : null; return e || null; }; // the pilot who is WHO (null: All pilots)
 function campRClickSync(C) { const S = C && C.clickord; if (S && S.sel && campRClickPilot(C)) S.sel = ''; return S; } // the W key picked a pilot since: he is the selection now
 const campRClickSaid = name => (typeof uiText === 'function' ? uiText('camp.sel.picked', { name }) : name + ' selected');
@@ -52,6 +57,15 @@ function campRClickClick(C, wx, wy, zoom, button) {
       (S.wing || (S.wing = {}))[e.unit.id] = { x: hit.x, y: hit.y, at: C.t }; S.n++; // (for the picture: the dashed line and the cross of a go, src/campclickorddraw.js)
       C.events.push({ type: 'clickord', who: 'pilot', id: e.unit.id, stage: 'give', verb: 'go', target: '' });
       return { used: true, ok: true, say: [e.name, hit.name].filter(Boolean).join('  '), verb: 'go' }; // (the words of Hale's go: "Noor  Waypoint")
+    }
+    const p = (hit.kind === 'friend' || hit.kind === 'hale' || hit.kind === 'cruiser') && campRClickGuardOn() ? campRClickPilot(C) : null;
+    if (p && p.unit && p.unit.hp > 0 && hit.unit && hit.unit.hp > 0 && hit.unit !== p.unit && !(hit.kind === 'hale' && C.fq && C.fq.docked) && typeof campWingOrder === 'function') { // A WING PILOT SELECTED, A SHIP OF YOURS: GUARD IT (the pilots' own Guard: nothing is forked)
+      const r = campWingOrder(C, p.squad, 'guard', hit.unit.id, 'key');
+      if (!r || !r.ok) return { used: true, ok: false, say: '' };
+      (S.wing || (S.wing = {}))[p.unit.id] = { guard: hit.unit.id, order: p.unit.order, at: C.t }; S.n++; // (for the picture: the dashed line and the ring of a guard, src/campclickorddraw.js; it stands while this very order is his)
+      if (hit.kind === 'friend' && hit.ward && typeof campFriShip === 'function') campFriShip(C, hit.ward); // a ship you protect is the target held, as a click on it always made it
+      C.events.push({ type: 'clickord', who: 'pilot', id: p.unit.id, stage: 'give', verb: 'guard', target: hit.unit.id });
+      return { used: true, ok: true, say: [p.name, campClickOrdWord('guard'), hit.name].filter(Boolean).join('  '), verb: 'guard' }; // (the words of Hale's guard: "Noor  guard  Transport")
     }
     return none; // the right click is the old one (the order key for who is picked)
   }
