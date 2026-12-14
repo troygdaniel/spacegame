@@ -34,7 +34,7 @@ try {
   check('K opens the ready room of the rim run', await settle(`game.scene.isActive('CampHub') && ${HUB}.player`));
   await t.run(900);
   if (scr) {
-    await key('Digit1'); await t.run(200); await key('Enter'); await t.run(700); await key('Enter'); await t.run(900); // 1 puts the light on Missions (the room opens on the next-mission card: card space-game-b13-a1-a2-enter-flow); the pick opens, Enter on mission 1.1 opens its one-page briefing
+    await key('Digit1'); await t.run(200); await key('Enter'); await t.run(700); await key('Enter'); await t.run(300); await key('Enter'); await t.run(900); // 1 puts the light on Missions (the room opens on the next-mission card: card space-game-b13-a1-a2-enter-flow); the pick opens with nothing lit (card space-game-m1-polish: the first Enter lights the mission), Enter on mission 1.1 opens its one-page briefing
     const a = await page(), moms = await j(`campBriefMoments(1, 0).map(m => m.text)`), goal = await j(`scrGoalLine(1, 0)`);
     check('Enter on Missions, then on mission 1.1: the one-page briefing opens (no stepped walk, no three pages): headed Mission 1, the goal line, the four numbered moments of the walk table, the Launch chip and the Left Right Step chips', await j(`campBriefIsOpen(${HUB}) && !!${HUB}.bf && !${HUB}.bf.wk`) && a.some(x => /^(Next \u00b7 )?[Mm]ission 1 \u00b7 /.test(x)) && a.indexOf(goal) >= 0 && moms.length === 4 && moms.every(x => a.indexOf(x) >= 0) && ['1', '2', '3', '4'].every(d => a.indexOf(d) >= 0) && /^Enter$/.test(a[a.indexOf('Launch') - 1]) && a.indexOf('Step') > 0, JSON.stringify(a).slice(0, 400));
     await snap('1-one-page');
@@ -51,7 +51,7 @@ try {
     await key('KeyL');
     check('L on the briefing launches the mission: the Campaign scene starts on 1.1', await settle(`game.scene.isActive('Campaign') && game.scene.getScene('Campaign').camp && game.scene.getScene('Campaign').camp.mission === 0`, 60));
   } else {
-    await key('Enter'); await t.run(700); await key('Enter'); await t.run(700);
+    await key('Enter'); await t.run(700); await key('Enter'); await t.run(300); await key('Enter'); await t.run(700);
     const a = await words();
     check('Enter on the board, then on mission 1.1: the briefing opens on the walk (the plan is there, the first stop is the first of six), headed MISSION 1, the three pages named, and the first line of words under the map', await j(`campBriefIsOpen(${HUB}) && !!${HUB}.bf.plan && ${HUB}.bf.wk.i === 0`) && a.some(x => /^MISSION 1\s+-\s+/.test(x)) && ['WHERE AND WHY', 'WHAT TO DO', 'HOW'].every(n => a.some(x => x.includes(n))) && a.some(x => /^The transport must reach Ceres: .* km, about \d minutes\. A patrol sees her off\.$/.test(x)), JSON.stringify(a).slice(0, 300));
     await snap('1-leave-luna');
