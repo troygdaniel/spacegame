@@ -71,13 +71,14 @@ check('docked with no key held: the turrets fire at a raider in reach and hit it
 g.run('campNavGo(C, campNavFind(C, "the objective").row, false); __tick(3);');
 check('docked, a spot picked on the map is flown in a burn', J('C.nav && C.nav.on && C.nav.fast === true && C.nav.burn > 1'), J('C.nav'));
 check('the cruiser\'s own autopilot steering is not taken for a key: Hale is still aboard while it burns', J('C.fq.docked === true'), J('[C.fq.docked, C.input]'));
-g.run('C.input.thrust = 1; __tick(3);');
-check('a flight key launches Hale at once, whole, and he has the stick', J('C.fq.docked === false && C.cockpit !== null && !!campCockpitFlown(C)'), J('[C.fq.docked, !!C.cockpit]'));
+// (key 0's checks, CAMP.flags.dock0 since 14 Dec 2026, are the way out of the bay now and a flight key does not launch him: tests/campdock0.mjs; these two are the old way, with the switch off)
+g.run('CAMP.flags.dock0 = false; C.input.thrust = 1; __tick(3); CAMP.flags.dock0 = true;');
+check('a flight key launches Hale at once (with key 0\'s checks off), whole, and he has the stick', J('C.fq.docked === false && C.cockpit !== null && !!campCockpitFlown(C)'), J('[C.fq.docked, !!C.cockpit]'));
 
 console.log('G2. everyone comes back out of the bay');
 g.run('window.__n0 = C.ships.filter(u => u.team === "earth" && u.kind === "fighter" && u.hp > 0).length; __mk(true); __tick(2); window.__n0 = C.ships.filter(u => u.team === "earth" && u.kind === "fighter" && u.hp > 0).length; campFleetQDo(C, "dock", "key"); __tick(30 * 60);');
 check('everyone docked: the pilots and Hale are all in the bay', J('C.ships.filter(u => u.team === "earth" && u.kind === "fighter" && u.hp > 0 && !u.docked).length') === 0 && J('C.fq.docked') === true, J('[C.bay.fighters, C.fq.docked]'));
-g.run('C.input.thrust = 1; __tick(3); C.input.thrust = 0; __tick(30 * 6);');
+g.run('CAMP.flags.dock0 = false; C.input.thrust = 1; __tick(3); CAMP.flags.dock0 = true; C.input.thrust = 0; __tick(30 * 6);');
 check('a flight key launches Hale AND the wing, and the dock order\'s upkeep does not call them in again', J('C.ships.filter(u => u.team === "earth" && u.kind === "fighter" && u.hp > 0 && !u.docked).length') === J('__n0') && J('C.fq.mode') !== 'dock', J('[C.ships.filter(u => u.team === "earth" && u.kind === "fighter" && u.hp > 0 && !u.docked).length, __n0, C.fq.mode]'));
 g.run('__mk(true); __tick(2); campFleetQDo(C, "dock", "key"); __tick(30 * 60); campFleetQDo(C, "with", "key"); __tick(30 * 6);');
 check('order 2 from the bay launches everyone too (Hale has the stick, the pilots guard him)', J('!!campCockpitFlown(C) && C.ships.filter(u => u.team === "earth" && u.kind === "fighter" && u.hp > 0 && !u.docked).length') === J('__n0') && J('C.fq.docked') === false);

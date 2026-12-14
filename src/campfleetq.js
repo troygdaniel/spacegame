@@ -212,7 +212,7 @@ function campFleetQDo(C, mode, how, dry) {
 function campFleetQBefore(C, dt) {
   if (!campFleetQOn(C)) return; const S = campFleetQState(C), I = C.input;
   const now = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0));
-  if (S.docked && !C.cockpit && (I.fire || (CAMPFLEETQKEYS(I) && now !== S.ap))) campFleetQLaunch(C); // a key of the stick launches Hale: the quick way back into the action (what the AUTOPILOT left in the stick last tick, S.ap, is not a key)
+  if (S.docked && !C.cockpit && !(typeof campDock0Holds === 'function' && campDock0Holds(C)) && (I.fire || (CAMPFLEETQKEYS(I) && now !== S.ap))) campFleetQLaunch(C); // a key of the stick launches Hale: the quick way back into the action (with key 0's checks on, src/campdock0.js, the checks launch him and a flight key does not) (what the AUTOPILOT left in the stick last tick, S.ap, is not a key)
   CAMPFLEETQ.keys.forEach(k => { if (k !== 'fire' && (typeof I[k] === 'number' || typeof I[k] === 'boolean')) I[k] = typeof I[k] === 'boolean' ? false : 0; }); // the cruiser is never hand-flown: the autopilot (campNavDrive, next) is the only thing that writes its stick
 }
 function campFleetQStep(C, dt) {

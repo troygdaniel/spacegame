@@ -126,6 +126,7 @@ const CAMP_KEYS = {
   help: { k: 'H', codes: ['KeyH'] }, settings: { k: 'S', codes: ['KeyS'] }, restart: { k: 'Backspace', codes: ['Backspace'] }, pause: { k: 'Esc', codes: ['Escape'] }, // restart: the pause card's restart of the mission, a key that means nothing in flight (card space-game-pause-restart-key; it was R, which queues a missile in play, so a stray R after Esc lost the run).  // S: Settings, from the pause card only (card space-game-keys6-enter: mute lives there, M fires a missile in a battle)
   focus: { k: 'F', codes: ['KeyF'] },                                                // look at the selected ship: the camera glides to it and follows (src/campfocus.js); S comes back
   tune: { k: 'N', codes: ['KeyN'] },                                                 // the tuning panel (card space-game-tuning-panel, src/camptunedraw.js): in flight and in the ready room; numbers and switches, changed live. Nothing else uses N
+  dock0: { k: '0', codes: ['Digit0', 'Numpad0'] },                                    // HALE ASKS TO DOCK, AND HIS CHECKS BEFORE HE LAUNCHES (Troy, 14 Dec 2026; src/campdock0.js): in flight 0 asks the cruiser for the bay and the autopilot flies him in; docked, each press does the next check and the fourth launches. No digit was 0 in flight (the bare numbers are 1 to 6); D slides his fighter
   ready: { k: 'L', codes: ['KeyL'], room: 1 }                                               // the READY ROOM's L (card space-game-ready-l-briefing-first, Troy, 25 Nov 2026): in the hall the first L opens the briefing of the mission Launch flies, the next L (in the briefing) launches it; in a dock L undocks, as ever. Src/camphub.js, src/campbrief.js and src/campbriefwalk.js read the code here, every hint of it the cap ({keyready})
 };
 // THE KEYS OF THE MENUS AND THE CARDS (card space-game-screens-f-foundation, landing F of the new screens; Troy, 25 Nov 2026: "every key chip is read from the key table"). The title, the ready room, the briefing, the cards and the keys
@@ -343,7 +344,8 @@ const CONTROLS = [
     { k: ['Enter'], t: 'Cards: begin, continue, try again', sub: 'ON A CARD' },
     { k: ['1-3'], t: 'Tech card: pick a technology', sub: 'ON A CARD' }, // after a level, not in flight
     { k: ['4'], t: 'Refit card: buy a fighter', sub: 'ON A CARD' },
-    { k: ['K'], t: 'Pause card: the ready room', sub: 'ON A CARD' } // (card space-game-b13-a3-a9-pause-settings: Enter resumes there, as Esc does; last in the group so the short words of the rows above keep their numbers)
+    { k: ['K'], t: 'Pause card: the ready room', sub: 'ON A CARD' }, // (card space-game-b13-a3-a9-pause-settings: Enter resumes there, as Esc does; last in the group so the short words of the rows above keep their numbers)
+    { k: [CAMP_KEYS.dock0.k], t: 'Hale: dock; docked: launch checks', sub: 'FLY AND FIRE' } // key 0 (src/campdock0.js; CAMP.flags.dock0, ?dock0=0): on a lab or lane page; added last so the short words of the rows above keep their numbers
   ] },
   { id: 'panels', title: 'LISTS', scene: 'Campaign', rows: campPanelKeyRows() }, // the Campaign's order lists, made from CAMP_PANELS above (the H page puts them first)
   { id: 'readyroom', title: 'READY ROOM', scene: 'CampHub', rows: [ // the ready room between missions (src/camphub.js keys, src/camphubscene.js); the Campaign's H page lists them last, and H opens it in the room
