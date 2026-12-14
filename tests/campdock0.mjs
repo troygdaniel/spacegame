@@ -1,4 +1,4 @@
-// smoke: key 0 (Troy, 14 Dec 2026): in flight near the cruiser Hale asks to dock, Arjun clears him, the autopilot flies him into the bay with small gas jets and any flight key hands the stick back; docked, four presses of 0 are the checks (refuel, rearm, lower, launch) in order and a flight key no longer launches him; ?dock0=0 is the old way
+// smoke: key 0 (Troy, 14 Dec 2026): in flight near the cruiser Hale asks to dock, Arjun clears him, the autopilot flies him into the bay with small gas jets and any flight key hands the stick back; docked, the checks each have a key in any order (7 refuel, 8 rearm, 9 lower, 0 launch, which needs 9); the view eases in on the dock and back and a flight key no longer launches him; ?dock0=0 is the old way
 // Run: node tests/campdock0.mjs   (exit code 1 on a failed check)
 // The real rules (campStep at 60 a second) on the lane's mission 1.1. Pure: no browser.
 import { nodeGame } from './nodegame.mjs';
@@ -21,11 +21,12 @@ function mk(addr = '?preview=1', tune = '') {
 
 console.log('A. the key and the switch');
 { const { g, J } = mk();
+  check('1b the checks\' keys in the bay are the table\'s: 7 refuel, 8 rearm, 9 lower', J('[CAMP_KEYS.dockfuel.k, CAMP_KEYS.dockarm.k, CAMP_KEYS.docklower.k, CAMP_KEYS.dockfuel.codes.join()]').join('|') === '7|8|9|Digit7,Numpad7');
   check('1 the key table: 0 (Digit0, Numpad0), and no other key of the Campaign has those codes', J('[CAMP_KEYS.dock0.k, CAMP_KEYS.dock0.codes.join(), Object.keys(CAMP_KEYS).filter(k => k !== "dock0" && CAMP_KEYS[k].codes.some(x => x === "Digit0" || x === "Numpad0")).length, CAMP_PANELS.panels.some(p => p.code === "Digit0")]').join('|') === '0|Digit0,Numpad0|0|false');
-  check('2 the keys page has its row, read from the table, with its short word on the Controls tab', J(`(() => { const rows = controlsGroup('campaign').rows, i = rows.findIndex(r => r.k.join() === '0'); return [i === rows.length - 1, rows[i].t.length <= 36, rows[i].sub, uiText('scr.ctl.campaign.' + i)]; })()`).join('|') === 'true|true|FLY AND FIRE|Dock, launch checks');
+  check('2 the keys page has its row, read from the table, with its short word on the Controls tab', J(`(() => { const rows = controlsGroup('campaign').rows, i = rows.findIndex(r => r.k.join() === '7,8,9,0'); return [i === rows.length - 1, rows[i].t.length <= 36, rows[i].sub, uiText('scr.ctl.campaign.' + i)]; })()`).join('|') === 'true|true|FLY AND FIRE|Dock, launch checks');
   check('3 ON in the table (CAMP.flags.dock0) on the lane; Hale is flying', J('[CAMP.flags.dock0, campDock0On(C), !!F, St()]').join() === 'true,true,true,');
   check('4 off by ?dock0=0, by the flag, and where the fleet orders are off (a plain node battle): the key is not used', [mk('?preview=1&dock0=0').J('[campDock0On(C), campDock0Press(C).used]').join(), mk('?preview=1', 'CAMP.flags.dock0 = false;').J('[campDock0On(C), campDock0Press(C).used]').join(), J('(() => { CAMP.cockpit.fleetq = 0; const r = [campDock0On(C), campDock0Press(C).used]; CAMP.cockpit.fleetq = 1; return r; })()').join()].join('|') === 'false,false|false,false|false,false');
-  check('5 every word is in the content tables, and none is spoken yet (a shown-only rule)', J(`['ask','clear.1','clear.2','clear.3','far','lapse','cancel.stick','cancel.key','docked','say.fuel','say.arm','say.lower','say.launch','row.fuel','row.arm','row.lower','row.launch','panel.dock','panel.checks','hint.asked','hint.cleared','hint.flying','hint.cancelled','hint.next','hint.run'].every(k => typeof UI_TEXT['dock0.' + k] === 'string' && uiText('dock0.' + k, { key: '0', step: 'x' }).indexOf('{') < 0 && !!voicePackFamily('dock0.' + k) && !!voicePackFamily('dock0.' + k).why)`) === true);
+  check('5 every word is in the content tables, and none is spoken yet (a shown-only rule)', J(`['ask','clear.1','clear.2','clear.3','far','lapse','cancel.stick','cancel.key','docked','need.lower','say.fuel','say.arm','say.lower','say.launch','row.fuel','row.arm','row.lower','row.launch','panel.dock','panel.checks','hint.asked','hint.cleared','hint.flying','hint.cancelled','hint.next','hint.run'].every(k => typeof UI_TEXT['dock0.' + k] === 'string' && uiText('dock0.' + k, { key: '0', step: 'x', lower: '9' }).indexOf('{') < 0 && !!voicePackFamily('dock0.' + k) && !!voicePackFamily('dock0.' + k).why)`) === true);
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 
@@ -70,29 +71,46 @@ console.log('D. the stick back');
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 
-console.log('E. docked: the checks before the launch');
+console.log('E. docked: the checks before the launch, each its own key, in any order');
 { const { g, J, run } = mk();
-  run('far(500); campDock0Press(C); until(() => C.fq.docked, 3600); __tick(2); window.ids = () => campDock0Checks(C).map(r => r.id + ":" + r.state).join();');
-  check('1 docked: four checks in order, the first is next, the rest wait', J('ids()') === 'fuel:next,arm:wait,lower:wait,launch:wait', J('ids()'));
+  run('far(500); campDock0Press(C); until(() => C.fq.docked, 3600); __tick(2); window.ids = () => campDock0Checks(C).map(r => r.key + r.id + ":" + r.state).join(); window.K = code => { const w = campDock0Code(C, code); return w ? campDock0Press(C, w) : { used: false }; };');
+  check('1 docked: four checks, each with its key (7 8 9 0); the first three are open, Launch waits for the bay', J('ids()') === '7fuel:open,8arm:open,9lower:open,0launch:wait', J('ids()'));
   run('C.input.thrust = 1; C.input.turn = 1; C.input.fire = true; __tick(30); C.input.thrust = 0; C.input.turn = 0; C.input.fire = false; __tick(2);');
   check('2 a flight key (and the gun) no longer launches him: he is still aboard', J('[C.fq.docked, !C.cockpit, campDock0Holds(C)]').join() === 'true,true,true');
-  run('C.events.length = 0; window.__r = campDock0Press(C);');
-  check('3 0: the first check is being done (one press), and a second press during it is dropped', J('[__r.ok, __r.step, ids(), campDock0Press(C).ok, ids()]').join('|') === 'true|fuel|fuel:run,arm:wait,lower:wait,launch:wait|false|fuel:run,arm:wait,lower:wait,launch:wait');
-  run('window.__k = until(() => campDock0Checks(C)[0].state === "done", 120);');
-  check('4 it is done in under a second, the deck says so, and the next is Rearm', J('[__k < 60, ids(), said().join()]').join('|') === 'true|fuel:done,arm:next,lower:wait,launch:wait|dock0.say.fuel', JSON.stringify(J('[__k, ids(), said()]')));
-  run('campDock0Press(C); __tick(40); window.__a = ids(); window.__s2 = campDock0Press(C).step; __tick(10); window.__p = campDock0Puffs(C).map(q => q.kind).join(); __tick(30);');
-  check('5 Rearm, then Lower to the launch bay (gas at the cruiser\'s door as the deck comes down); still aboard after three', J('[__a, __s2, __p, ids(), C.fq.docked]').join('|') === 'fuel:done,arm:done,lower:next,launch:wait|lower|bay,bay|fuel:done,arm:done,lower:done,launch:next|true', JSON.stringify(J('[__a, __s2, __p, ids()]')));
-  check('6 the panel: PRE-LAUNCH CHECKS, four numbered rows, and the hint names the key and the next check', J('(() => { const M = campDock0Panel(C); return [M.head, M.rows.length, M.rows[3].text, M.rows[3].state, M.hint]; })()').join('|') === 'PRE-LAUNCH CHECKS|4|4  Launch|next|0: Launch');
-  run('window.__s4 = campDock0Press(C).step; __tick(40);');
-  check('7 the fourth press is LAUNCH: Hale is out with the stick, Arjun says the door is open, and the jets of the way out are drawn', J('[__s4, C.fq.docked, !!C.cockpit, St(), said().slice(-1)[0], campDock0Checks(C)]').join('|') === 'launch|false|true|out|dock0.say.launch|' && J('(() => { let k = 0; for (let i = 0; i < 20; i++) { k = Math.max(k, campDock0Puffs(C).filter(q => q.kind === "out").length); __tick(1); } return k; })()') === 2, JSON.stringify(J('[__s4, C.fq.docked, St(), said()]')));
-  run('__tick(90);'); check('8 a second later nothing stands and no jet is drawn; the panel is gone', J('[St(), campDock0Puffs(C).length, campDock0Panel(C)]').join('|') === '|0|');
+  run('C.events.length = 0; window.__r = K("Digit0"); __tick(40);');
+  check('3 0 before the bay is lowered: one line of the deck that names 9, and nothing happens', J('[__r.used, __r.ok, __r.need, ids(), said().join(), C.fq.docked, uiText("dock0.need.lower", C.events.find(e => e.key === "dock0.need.lower").vars)]').join('|') === 'true|false|lower|7fuel:open,8arm:open,9lower:open,0launch:wait|dock0.need.lower|true|Deck. Not yet. Lower to the launch bay first: 9.', JSON.stringify(J('[__r, ids(), said()]')));
+  run('C.events.length = 0; window.__r = K("Digit8");');
+  check('4 any order: 8 first. It is being done (one press), and another key during it is dropped', J('[__r.ok, __r.step, ids(), K("Digit7").ok, ids()]').join('|') === 'true|arm|7fuel:open,8arm:run,9lower:open,0launch:wait|false|7fuel:open,8arm:run,9lower:open,0launch:wait');
+  run('window.__k = until(() => campDock0Checks(C)[1].state === "done", 120);');
+  check('5 it is done in under a second and stays ticked; the deck says so; 8 again does nothing', J('[__k < 60, ids(), said().join(), K("Digit8").ok]').join('|') === 'true|7fuel:open,8arm:done,9lower:open,0launch:wait|dock0.say.arm|false', JSON.stringify(J('[__k, ids(), said()]')));
+  run('window.__s2 = K("Numpad9").step; __tick(10); window.__p = campDock0Puffs(C).map(q => q.kind).join(); __tick(30);');
+  check('6 9 lowers him to the launch bay (gas at the cruiser\'s door); Launch is open now, with Refuel never done: 7 and 8 are his to leave', J('[__s2, __p, ids(), C.fq.docked]').join('|') === 'lower|bay,bay|7fuel:open,8arm:done,9lower:done,0launch:open|true', JSON.stringify(J('[__s2, __p, ids()]')));
+  check('7 the panel: PRE-LAUNCH CHECKS, four rows with their keys, and the hint is the way out', J('(() => { const M = campDock0Panel(C); return [M.head, M.rows.length, M.rows[0].text, M.rows[3].text, M.rows[3].state, M.hint]; })()').join('|') === 'PRE-LAUNCH CHECKS|4|7  Refuel|0  Launch|open|0: Launch');
+  run('window.__s4 = K("Digit0").step; __tick(40);');
+  check('8 0 is LAUNCH: Hale is out with the stick, Arjun says the door is open, and the jets of the way out are drawn', J('[__s4, C.fq.docked, !!C.cockpit, St(), said().slice(-1)[0], campDock0Checks(C)]').join('|') === 'launch|false|true|out|dock0.say.launch|' && J('(() => { let k = 0; for (let i = 0; i < 20; i++) { k = Math.max(k, campDock0Puffs(C).filter(q => q.kind === "out").length); __tick(1); } return k; })()') === 2, JSON.stringify(J('[__s4, C.fq.docked, St(), said()]')));
+  check('9 in flight 7, 8 and 9 are not ours (the friends pick and the lists keep them); 0 is', J('[campDock0Code(C, "Digit7"), campDock0Code(C, "Digit8"), campDock0Code(C, "Digit9"), campDock0Code(C, "Digit0"), campDock0Press(C, "fuel").used]').join('|') === '|||launch|false');
+  run('__tick(120);'); check('10 a moment later nothing stands and no jet is drawn; the panel is gone', J('[St(), campDock0Puffs(C).length, campDock0Panel(C)]').join('|') === '|0|');
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+}
+
+console.log('G. the view: in on the dock, and back to his own zoom');
+{ const { g, J, run } = mk();
+  check('1 nothing asked: the view is his own', J('campDock0Zoom(C, 0.3)') === 0);
+  run('far(2000); campDock0Press(C); __tick(50); window.__z0 = campDock0Zoom(C, 0.05); window.__zo = campDock0Zoom(C, 0.9); F.x = c.x + 300; F.y = c.y; window.__z1 = campDock0Zoom(C, 0.05); F.x = c.x + 20; window.__z2 = campDock0Zoom(C, 0.3);');
+  check('2 while the autopilot flies him in: closer as he nears (the way left to the bay stays on the screen), up to CAMPDOCK0.zoom.max at the bay; never further out than his own zoom', J('[St() === "flying", __z0 > 0.05 && __z0 < __z1, __z1 < __z2, __z2 === CAMPDOCK0.zoom.max, __zo]').join() === 'true,true,true,true,0', JSON.stringify(J('[__z0, __z1, __z2, __zo]')));
+  run('until(() => C.fq.docked, 3600); __tick(2);');
+  check('3 docked: his own again, until the bay is lowered; from then, through Launch and until he is clear, close in; then his own', J('(() => { const a = campDock0Zoom(C, 0.3); campDock0Press(C, "lower"); const b = campDock0Zoom(C, 0.3); __tick(40); const c2 = campDock0Zoom(C, 0.3); campDock0Press(C, "launch"); __tick(40); const d = [St(), campDock0Zoom(C, 0.3)]; __tick(120); return [a, b, c2, d.join(":"), St(), campDock0Zoom(C, 0.3)]; })()').join('|') === '0|1.3|1.3|out:1.3||0');
+  check('4 the ease: from his zoom toward the dock\'s, most of the way in a second, never past it', J('(() => { const Z = {}; let w = 0.335, at1 = 0; for (let i = 0; i < 120; i++) { w = campDock0ZoomEase(Z, 1.3, w, 1000 / 60); if (i === 59) at1 = w; } return [Z.back, at1 > 1.2 && at1 < 1.3, w <= 1.3 && w > 1.29]; })()').join() === '0.335,true,true');
+  check('5 the dock over: it eases back and ends on his own zoom exactly, then leaves the camera alone', J('(() => { const Z = {}; let w = 0.5; for (let i = 0; i < 90; i++) w = campDock0ZoomEase(Z, 1.3, w, 1000 / 60); let n = 0, r = w; while (Z.on && n < 600) { r = campDock0ZoomEase(Z, 0, w, 1000 / 60); if (r != null) w = r; n++; } return [w, Z.on, n < 240, campDock0ZoomEase(Z, 0, w, 16)]; })()').join('|') === '0.5|false|true|');
+  check('6 a zoom key he presses meanwhile is his: the view is let go at once and nothing is put back after', J('(() => { const Z = {}; let w = 0.5; for (let i = 0; i < 30; i++) w = campDock0ZoomEase(Z, 1.3, w, 1000 / 60); const a = campDock0ZoomEase(Z, 1.3, 0.8, 16), b = campDock0ZoomEase(Z, 1.3, 0.8, 16), c2 = campDock0ZoomEase(Z, 0, 0.8, 16); return [a, b, c2, Z.on]; })()').join('|') === '|||false');
+  check('7 with ?dock0=0 there is no view of ours', mk('?preview=1&dock0=0').J('(() => { C.dock0 = { st: "flying" }; return campDock0Zoom(C, 0.3); })()') === 0);
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 
 console.log('F. the other ways into and out of the bay, and the others');
 { const { g, J, run } = mk();
   run('far(600); __tick(2); window.__r = campClickOrdHaleGive(C, { kind: "cruiser", id: c.id, unit: c, x: c.x, y: c.y, name: "" }); until(() => C.fq.docked, 3600); __tick(2);');
-  check('1 docked by the right click\'s own order: the checks are the way out all the same', J('[__r.ok, C.fq.docked, St(), campDock0Checks(C)[0].state]').join() === 'true,true,docked,next');
+  check('1 docked by the right click\'s own order: the checks are the way out all the same', J('[__r.ok, C.fq.docked, St(), campDock0Checks(C)[0].state]').join() === 'true,true,docked,open');
   run('campFleetQDo(C, "with", "key"); __tick(2);');
   check('2 an order of the Q list that sends the fleet out still launches him, as it did', J('[C.fq.docked, !!C.cockpit, St()]').join() === 'false,true,out');
   check('3 the panel while it flies him: DOCKING and how to take the stick back', J('(() => { __tick(120); const f = C.by[C.cockpit.id]; f.x = c.x + 900; f.y = c.y; C.cockpit.input.turn = 0; C.cockpit.input.thrust = 0; campDock0Press(C); __tick(50); const M = campDock0Panel(C); return [St(), M.head, M.rows.length, M.hint]; })()').join('|') === 'flying|DOCKING|0|Autopilot. 0 or any flight key: your stick');

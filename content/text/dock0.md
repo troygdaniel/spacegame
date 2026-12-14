@@ -18,6 +18,7 @@ Key 0: Hale asks to dock and runs his own checks before he launches (Troy, 14 De
 | dock0.say.fuel | Deck. Tanks are full. |
 | dock0.say.arm | Deck. Guns loaded. The hull is sound. |
 | dock0.say.lower | Deck. You are on the launch deck. |
+| dock0.need.lower | Deck. Not yet. Lower to the launch bay first: {lower}. |
 | dock0.say.launch | Arjun actual. Door open. You are clear to leave. |
 | dock0.row.fuel | Refuel |
 | dock0.row.arm | Rearm and repair |
