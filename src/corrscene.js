@@ -251,6 +251,7 @@ function corrKeep(st) { // what a bubble stays off: a room's own list; in the co
   const wall = r => ({ x: r.x - A.FW * c.x, y: r.y - c.oy, w: r.w, h: r.h }), seen = r => r.x < 1280 && r.x + r.w > 0;
   if (st.scene.comm && st.commOn) { const r = wall(A.INT.comm); if (seen(r)) out.push(r); } // (the comm screen once it is lit: dark, it is a blank wall)
   try { if (typeof openHookPosterRect === 'function' && typeof openHookOn === 'function' && openHookOn()) { const r = wall(openHookPosterRect()); if (seen(r)) out.push({ x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12 }); } } catch (e) { /* no poster */ }
+  if (typeof A.signRects === 'function') { const r = wall(A.signRects().ring); if (seen(r)) out.push({ x: r.x - 4, y: r.y - 4, w: r.w + 8, h: r.h + 8 }); } // the READY ROOM plate on the wall (src/openart.js OPENART.signs; night 13 Dec, a watch-through: at the stores Hale's bubble lay over it)
   return out;
 }
 const corrSpeaker = st => { const l = st && st.phase === 'talk' ? st.lines[st.line] : null; return l && corrMember(st, l.who) ? l.who : null; }; // the one in the picture who speaks now (null: nobody, or a voice on the comm)

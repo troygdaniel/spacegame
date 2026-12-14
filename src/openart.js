@@ -34,6 +34,10 @@ OPENART.INT = (() => {
     ]
   };
 })();
+// the name plates on the corridor's far wall (AIRLOCK 2, C-02 STORES, READY ROOM: the painter's sign(), below), wall x as OPENART.INT: { x, y (the plate's middle), w, h }. The painter draws them here, and the speech bubble keeps off them
+// (src/corrscene.js corrKeep, src/talkbubble.js tbOpeningKeep; night 13 Dec, a watch-through: in the corridor scene at the stores Hale's bubble lay over READY ROOM and the stores' plate)
+OPENART.signs = () => { const I = OPENART.INT, a = I.air; return { air: { x: a.x + a.w / 2, y: a.y - 50, w: 132, h: 24 }, stores: { x: I.stores.x + I.stores.w / 2, y: I.stores.y - 34, w: 150, h: 24 }, ring: { x: I.ring.x + I.ring.w + 96, y: 178, w: 140, h: 24 } }; };
+OPENART.signRects = () => { const S = OPENART.signs(), o = {}; Object.keys(S).forEach(k => { o[k] = { x: S[k].x - S[k].w / 2, y: S[k].y - S[k].h / 2, w: S[k].w, h: S[k].h }; }); return o; }; // as rectangles, wall x, by the same names
 
 // ---------- the crew: one lit picture each, with the light of the place on it ----------
 OPENART.person = (who, K) => {
@@ -80,7 +84,7 @@ OPENART.wall = ctx => {
   // the ribs: deep frames that stand out of the wall, lit on one edge
   const rib = (x, w) => { g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#2a6878'); g.addColorStop(0.16, '#184553'); g.addColorStop(1, '#071820'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 26, T); ctx.quadraticCurveTo(x, T + 26, x, T + 70); ctx.lineTo(x, B); ctx.lineTo(x + w, B); ctx.lineTo(x + w, T + 70); ctx.quadraticCurveTo(x + w, T + 26, x + w + 26, T); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(170,255,245,0.4)'; ctx.fillRect(x, T + 70, 2, B - T - 70); for (let y = 250; y < 540; y += 72) { ctx.fillStyle = '#0a1f28'; ctx.beginPath(); ctx.arc(x + w / 2, y, 5, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(160,240,235,0.3)'; ctx.beginPath(); ctx.arc(x + w / 2 - 1, y - 1, 2, 0, 7); ctx.fill(); } ctx.save(); ctx.filter = 'blur(8px)'; ctx.fillStyle = 'rgba(0,4,8,0.5)'; ctx.fillRect(x + w, T + 40, 22, B - T - 40); ctx.restore(); };
   I.ribs.forEach(x => rib(x, 44));
-  const sign = (s, x, y, col, w) => { A.rr(ctx, x - w / 2, y - 12, w, 24, 4); ctx.fillStyle = '#071a22'; ctx.fill(); ctx.strokeStyle = 'rgba(150,240,235,0.25)'; ctx.lineWidth = 1; ctx.stroke(); A.text(ctx, s, x, y + 1, '600 13px ui-monospace,Menlo,monospace', col, 2); };
+  const SG = A.signs(), sign = (s, x, y, col, w) => { A.rr(ctx, x - w / 2, y - 12, w, 24, 4); ctx.fillStyle = '#071a22'; ctx.fill(); ctx.strokeStyle = 'rgba(150,240,235,0.25)'; ctx.lineWidth = 1; ctx.stroke(); A.text(ctx, s, x, y + 1, '600 13px ui-monospace,Menlo,monospace', col, 2); };
   const doorFrame = (x, y, ww, lit) => { A.rr(ctx, x - 16, y - 18, ww + 32, B - y + 18, 16); ctx.fillStyle = '#215868'; ctx.fill(); ctx.fillStyle = 'rgba(180,255,248,0.32)'; ctx.fillRect(x - 12, y - 18, ww + 24, 2.5); A.rr(ctx, x - 5, y - 6, ww + 10, B - y + 6, 10); ctx.fillStyle = '#040c11'; ctx.fill(); ctx.fillStyle = lit; ctx.fillRect(x + ww * 0.2, y - 14, ww * 0.6, 4); };
   const shut = (a, lit) => { doorFrame(a.x, a.y, a.w, lit); g = ctx.createLinearGradient(a.x, 0, a.x + a.w, 0); g.addColorStop(0, '#1b4856'); g.addColorStop(0.5, '#245c6c'); g.addColorStop(1, '#163c48'); ctx.fillStyle = g; ctx.fillRect(a.x, a.y, a.w, B - a.y); ctx.fillStyle = '#040c11'; ctx.fillRect(a.x + a.w / 2 - 1.5, a.y, 3, B - a.y); [0.25, 0.75].forEach(k => { panel(a.x + a.w * k - 26, a.y + 30, 52, 86, '#143845', 8); panel(a.x + a.w * k - 26, a.y + 140, 52, B - a.y - 170, '#11323e', 8); }); ctx.fillStyle = lit; ctx.fillRect(a.x + a.w / 2 - 20, a.y + 128, 40, 4); glow(ctx, a.x + a.w / 2, a.y - 12, 90, 40, lit, 0.45); };
   // the airlock's inner door: heavier, a round port in it, warning marks on its frame
@@ -90,10 +94,10 @@ OPENART.wall = ctx => {
     ctx.fillStyle = '#0a1f28'; ctx.beginPath(); ctx.arc(cx, a.y + 100, 62, 0, 7); ctx.fill(); ctx.fillStyle = '#2f7486'; ctx.beginPath(); ctx.arc(cx, a.y + 100, 56, 0, 7); ctx.fill(); g = ctx.createRadialGradient(cx - 12, a.y + 88, 4, cx, a.y + 100, 46); g.addColorStop(0, '#0d2b3c'); g.addColorStop(1, '#02070c'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, a.y + 100, 44, 0, 7); ctx.fill();
     ctx.save(); ctx.beginPath(); ctx.arc(cx, a.y + 100, 44, 0, 7); ctx.clip(); ctx.globalAlpha = 0.16; ctx.fillStyle = '#dffffb'; ctx.beginPath(); ctx.moveTo(cx - 30, a.y + 50); ctx.lineTo(cx - 6, a.y + 50); ctx.lineTo(cx - 40, a.y + 150); ctx.lineTo(cx - 64, a.y + 150); ctx.fill(); ctx.restore();
     for (let i = 0; i < 10; i++) { const t = i / 10 * 6.283; ctx.fillStyle = '#0a1f28'; ctx.beginPath(); ctx.arc(cx + Math.cos(t) * 56, a.y + 100 + Math.sin(t) * 56, 3, 0, 7); ctx.fill(); }
-    ctx.fillStyle = '#7dffc0'; ctx.fillRect(cx - 34, a.y + 172, 68, 5); glow(ctx, cx, a.y + 174, 70, 26, '#7dffc0', 0.6); sign('AIRLOCK 2', cx, a.y - 50, '#bffcf6', 132); glow(ctx, cx, a.y - 30, 150, 50, '#ffb454', 0.25); }
-  shut(I.stores, '#35d8cc'); sign('C-02  STORES', I.stores.x + I.stores.w / 2, I.stores.y - 34, 'rgba(190,255,250,0.75)', 150);
+    ctx.fillStyle = '#7dffc0'; ctx.fillRect(cx - 34, a.y + 172, 68, 5); glow(ctx, cx, a.y + 174, 70, 26, '#7dffc0', 0.6); sign('AIRLOCK 2', SG.air.x, SG.air.y, '#bffcf6', SG.air.w); glow(ctx, cx, a.y - 30, 150, 50, '#ffb454', 0.25); }
+  shut(I.stores, '#35d8cc'); sign('C-02  STORES', SG.stores.x, SG.stores.y, 'rgba(190,255,250,0.75)', SG.stores.w);
   // where the ready room begins: a heavy frame, its name on a plate
-  { const r = I.ring; rib(r.x, r.w); sign('READY ROOM', r.x + r.w + 96, 178, '#ffd9a0', 140); }
+  { const r = I.ring; rib(r.x, r.w); sign('READY ROOM', SG.ring.x, SG.ring.y, '#ffd9a0', SG.ring.w); }
   // the lockers: tall doors with vents and name plates, helmets on the shelf above
   { const k = I.lockers, w = k.w / k.n; A.rr(ctx, k.x - 8, k.y - 8, k.w + 16, B - k.y - 6, 8); ctx.fillStyle = '#0a2029'; ctx.fill();
     for (let i = 0; i < k.n; i++) { const x = k.x + i * w; g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#2b6c7c'); g.addColorStop(1, '#1b4c5a'); A.rr(ctx, x + 2, k.y, w - 4, B - k.y - 22, 5); ctx.fillStyle = g; ctx.fill(); ctx.fillStyle = 'rgba(190,255,250,0.2)'; ctx.fillRect(x + 2, k.y, w - 4, 2); for (let v = 0; v < 4; v++) { ctx.fillStyle = 'rgba(0,6,10,0.55)'; ctx.fillRect(x + 10, k.y + 16 + v * 9, w - 20, 4); } ctx.fillStyle = i === 1 ? '#ffb454' : '#bfeee8'; ctx.globalAlpha = 0.85; ctx.fillRect(x + 10, k.y + 62, w - 20, 9); ctx.globalAlpha = 1; ctx.fillStyle = '#08181f'; ctx.fillRect(x + w - 13, k.y + 150, 4, 26); }
