@@ -15,7 +15,7 @@ let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
 const VK = { Digit1: 49, KeyQ: 81, Equal: 187, Minus: 189, Backspace: 8, KeyS: 83, KeyK: 75, KeyL: 76, KeyM: 77, Enter: 13, Escape: 27, ArrowRight: 39, ArrowLeft: 37 };
 
-const t = await launch('', ROOT);
+const t = await launch('?storyfix=0', ROOT); // (?storyfix=0: the old 1.1, with its pirate leader; the story fixes take the leader's stop and moment out: src/storyfix.js, tests/campbriefwalk.mjs F)
 try {
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)), HUB = `game.scene.getScene('CampHub')`;
   const zr = async () => (await j(`campKeyCodes('zoomreset')[0] || ''`)) || 'KeyQ'; // the key that puts the zoom and the view back and opens the cruiser list, read from the key table (Q since card space-game-keys5-qwe; it was S)

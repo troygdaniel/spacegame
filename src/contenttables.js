@@ -2392,6 +2392,7 @@ const UI_TEXT = {
   'sf.room11.2': 'Quiet ride in. Nobody felt like talking.',
   'sf.won12.1': 'The President is safe. The runner ran outward.',
   'sf.won12.2': 'Somebody wants this war. I want to know who.',
+  'sf.walk.s6': 'Get her into {to} and the mission is won.',
   'sf.board.endid': 'END',
   'sf.board.end': 'The story so far ends here.',
   'sf.board.more': 'More to come.',

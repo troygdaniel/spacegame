@@ -51,6 +51,7 @@ function walkinBriefPlan(level, i) {
   const road = campWalkRoad(level, i, { convoy: D.convoy }); if (!road) return null;
   const ctx = { L: campMissionRow(level, i), pl: campPlaces(level), road }, vars = campWalkVars(road), K = WALKINBRIEF, F = K.frame, who = uiText('walkin.brief.who'), beats = [];
   for (const b of D.beats) {
+    if (typeof storyfixWalkSkip === 'function' && storyfixWalkSkip(level, i, b.key)) continue; // a beat the story does not have (src/storyfix.js: 1.1's pirate leader)
     const key = 'walkin.brief.' + level + '.' + (i + 1) + '.' + b.key; if (!Object.prototype.hasOwnProperty.call(UI_TEXT, key)) return null; // a beat with no words: no moving briefing
     const marks = []; for (const m of (b.show || [])) {
       if (m.kind === 'route' || m.kind === 'home') { marks.push({ kind: m.kind, x: road.a.x, y: road.a.y, r: 0, label: m.label || '' }); continue; }

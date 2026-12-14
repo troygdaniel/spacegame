@@ -73,7 +73,7 @@ function campWalkPlan(level, i) {
     const page = Math.max(0, Math.min(CAMPWALK.pages - 1, st.page | 0)); if (steps.length && page < steps[steps.length - 1].page) return null; // the pages come in order
     const w = {}; Object.keys(st.with || {}).forEach(id => { const p = campWalkWhere(st.with[id], ctx); if (p) w[id] = p; });
     const marks = (st.marks || []).map(m => { const p = campWalkWhere(m.at, ctx); return p ? { step: steps.length, kind: String(m.kind), x: p.x, y: p.y, r: +m.r || 400, label: m.label || '' } : null; }).filter(Boolean), bounds = campWalkBounds(st.zoom, ctx, at);
-    steps.push({ n: steps.length, page, key, text: uiText(key, vars), at, with: w, marks, bounds, fit: campMapFit(bounds, F, CAMPWALK.pad) });
+    steps.push({ n: steps.length, page, key, text: uiText(typeof storyfixWalkKey === 'function' ? storyfixWalkKey(key) : key, vars), at, with: w, marks, bounds, fit: campMapFit(bounds, F, CAMPWALK.pad) });
   }
   return { level, i, road, vars, steps, pages: CAMPWALK.pages };
 }
