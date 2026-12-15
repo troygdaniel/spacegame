@@ -1,39 +1,80 @@
 ---
 type: text
 ---
-The words of the intro film (src/introfilm.js, docs/INTRO.md; Troy, 15 Dec 2026: "we need an intro movie that explains the timeline", "the first war was with the New Rim against the Up"). Eight cards over the solar system's map before the opening: a heading (.h) and two or three lines a card. Cards 1 and 4 to 8 are Troy's six approved beats. DRAFTS for Troy to edit: every heading, cards 2 and 3 (the factions), intro.6.b (who the cruiser serves), the map's two names. Shown only, never recorded. Switch: CAMP.flags.intro (?intro=0 off).
+The words of the intro film (src/introfilm.js, docs/INTRO.md; Troy, 15 Dec 2026: he watched the first film and said "its wrong", and gave the true timeline). A wartime newsreel that tells the official legend, proud and loud, from 2060 to 2200; then quiet for "nineteen years later", a card for each of the four aboard, and the cruiser's name. Fifteen beats: a year (.y, shown big), a heading (.h) and two or three lines (.a .b .c). The lines .a .b .c are THE NARRATOR'S: written to be read aloud, shown as text until a voice is chosen (not recorded yet: src/voicepack.js says how to switch it on). The timeline, the sides and the four cards are Troy's; the wording of every line is ORCH's DRAFT for him to edit. The film tells only the official story of Ceres. Switch: CAMP.flags.intro (?intro=0 off).
 
 ## Strings
 | key | text |
 |---|---|
 | intro.hint | Enter  next     Left  back     Esc  skip |
-| intro.name.up | THE UP |
-| intro.name.newrim | THE NEW RIM |
-| intro.1.h | THE SPREAD |
-| intro.1.a | People spread out from Earth: the Moon, Mars, the mining works at Ceres. |
-| intro.1.b | Out on the rim, the law barely reaches. |
-| intro.2.h | THE UP |
-| intro.2.a | Earth, the Moon and Mars are the inner worlds: the old powers. |
-| intro.2.b | They sit up the Sun's well. The rim calls them the Up. |
-| intro.3.h | THE NEW RIM |
-| intro.3.a | The belt, Ceres and the miners are the outer colonies. |
-| intro.3.b | They named themselves the New Rim. |
-| intro.4.h | THE WAR |
-| intro.4.a | Then the war: the New Rim against the Up. |
-| intro.4.b | One pilot turned it: Halon Stenton. |
-| intro.4.c | His posters say STENTON STANDS FOR US. |
-| intro.5.h | AFTER THE WAR |
-| intro.5.a | Stenton rose to Admiral. Then his record was sealed. |
-| intro.5.b | Today he flies as plain Commander Hale. Only the ship knows. |
-| intro.6.h | THE PEACE |
-| intro.6.a | Peace, on paper. Pirates raid the rim miners. |
-| intro.6.b | One fleet keeps the peace. Arjun's cruiser flies for it. |
-| intro.6.c | That fleet is stretched thin. |
-| intro.7.h | LATELY |
-| intro.7.a | The raiders grow bolder. |
-| intro.7.b | Some of their ships run outward, away from the Sun. |
-| intro.7.c | Someone wants this war. |
-| intro.8.h | TODAY |
-| intro.8.a | Hale comes back aboard Arjun's cruiser. |
-| intro.8.b | Two new pilots are waiting: Pim and Noor. |
-| intro.8.c | First job: escort a transport from the Moon to Ceres, with Vance and Blake. |
+| intro.map.inners | EARTH AND MARS |
+| intro.map.ceres | CERES |
+| intro.map.republic | THE RIM REPUBLIC |
+| intro.map.newrim | THE NEW RIM |
+| intro.name.united | THE UNITED PLANETS |
+| intro.1.y | 2060 |
+| intro.1.h | THE DRONES GO FIRST |
+| intro.1.a | First, we sent the drones. |
+| intro.1.b | They did the dangerous work, out where nothing could live. |
+| intro.1.c | They built the colonies before a single settler arrived. |
+| intro.2.y | 2099 |
+| intro.2.h | THE RIM REPUBLIC |
+| intro.2.a | Then the people came, out to the moons of Jupiter. |
+| intro.2.b | They founded the Rim Republic. |
+| intro.2.c | It governs itself, and stands with Earth and Mars. |
+| intro.3.y | 2129 |
+| intro.3.h | LOST BEYOND SATURN |
+| intro.3.a | The drones pushed on, out past Saturn. |
+| intro.3.b | Then they were lost. Every one. |
+| intro.4.y | 2139 |
+| intro.4.h | THE SLIP-DRIVE |
+| intro.4.a | Ten years on, one drone came home. |
+| intro.4.b | It brought back the slip-drive. |
+| intro.4.c | Now the planets lie minutes apart. |
+| intro.5.y | 2149 |
+| intro.5.h | THE NEW RIM |
+| intro.5.a | The slip-drive opened the moons of Saturn. |
+| intro.5.b | Settlers named them the New Rim. |
+| intro.5.c | Newer. Poorer. Farther out. |
+| intro.6.y | 2195 |
+| intro.6.h | WAR |
+| intro.6.a | Then the New Rim reached for all of it. |
+| intro.6.b | It tried to tear the whole Rim away from the inner worlds, by force. |
+| intro.6.c | The Rim Republic stood with Earth and Mars. |
+| intro.7.y | 2200 |
+| intro.7.h | THE BATTLE OF CERES |
+| intro.7.a | Five years of war came down to one day at Ceres. |
+| intro.7.b | The New Rim's fleet met the fleet of the inner worlds. |
+| intro.7.c | It was the last battle of the war. |
+| intro.8.y | 2200 |
+| intro.8.h | STENTON |
+| intro.8.a | One pilot won it: Stenton. |
+| intro.8.b | A legend from that day on. |
+| intro.8.c | STENTON STANDS FOR US. |
+| intro.9.y | 2200 |
+| intro.9.h | THE UNITED PLANETS |
+| intro.9.a | Then, peace. |
+| intro.9.b | Earth, Mars and the Republic became the United Planets. |
+| intro.9.c | One shared fleet to keep it. |
+| intro.10.y | 2219 |
+| intro.10.h | NOW |
+| intro.10.a | Nineteen years later. |
+| intro.10.b | A cruiser holds off the Moon, flying for hire. |
+| intro.10.c | Protection. Odd jobs. |
+| intro.11.h | CAPTAIN HALE |
+| intro.11.a | Flies for hire. |
+| intro.11.b | Does not talk about the war. |
+| intro.12.h | ARJUN |
+| intro.12.a | Flies with Hale. |
+| intro.12.b | Keeps the ship. |
+| intro.13.h | PIM |
+| intro.13.a | Pilot, hired by Hale. Twenty-three. |
+| intro.13.b | The military turned him down. |
+| intro.13.c | Stenton is his hero. |
+| intro.14.h | NOOR |
+| intro.14.a | Pilot, hired by Hale. |
+| intro.14.b | Keeps Pim straight. |
+| intro.14.c | Says little about home. |
+| intro.15.h | LONG HAUL |
+| intro.15.a | The cruiser is their own. |
+| intro.15.b | Her name is the Long Haul. |
