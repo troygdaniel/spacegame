@@ -84,8 +84,8 @@ console.log('D. Hale: a ship of yours is guarded; empty space is flown to and he
   check('a wing pilot is a ship of yours too: guard, and WHO (the W pick) is not changed by it', J('[__r.verb, hale(), F.order.at.id, C.sel || "all"]').join() === 'guard,guard,fighter-6,all', JSON.stringify(J('[__r, C.sel]')));
   run('window.P = { x: F.x + 1500, y: F.y - 400 }; click(F.x, F.y); window.__r = click(P.x, P.y); __tick(60 * 15);');
   check('empty space: he flies there and holds (the pilots\' Hold), within 60 px and still, until a key', J('[__r.verb, hale(), F.order.type, dist(F, P) < 60, Math.hypot(F.vx, F.vy) < 5]').join() === 'go,go,hold,true,true', JSON.stringify(J('[dist(F, P), Math.hypot(F.vx, F.vy)]')));
-  run('click(F.x, F.y); window.__r = click(C.carrier.x, C.carrier.y - 5); window.__h = [hale(), C.fq.home]; for (let i = 0; i < 60 * 40 && !C.fq.docked; i++) __tick(1); __tick(3);');
-  check('the cruiser: he docks, by the Q list\'s own way home; docked, the order is over', J('[__r.verb, __h.join(), C.fq.docked, hale(), /dock$/.test(__r.say)]').join() === 'dock,dock,dock,true,,true', JSON.stringify(J('[__r, __h, C.fq.docked, hale()]')));
+  run('click(F.x, F.y); window.__r = click(C.carrier.x, C.carrier.y - 5); window.__h = [hale(), C.fq.home]; for (let i = 0; i < 60 * 40 && campDock0State(C) !== "deck"; i++) __tick(1); __tick(3);');
+  check('the cruiser: he docks, by the Q list\'s own way home, on the flight deck (src/campdock0.js); there, the order is over', J('[__r.verb, __h.join(), campDock0State(C) === "deck" && !C.fq.docked, hale(), /dock$/.test(__r.say)]').join() === 'dock,dock,dock,true,,true', JSON.stringify(J('[__r, __h, C.fq.docked, hale()]')));
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 { const { g, J, run } = mk();

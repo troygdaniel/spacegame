@@ -62,8 +62,8 @@ console.log('C. RIGHT orders Hale, and the selection stays');
   check('7 right on himself: no order fits, nothing happens', J('(() => { const r = R(F.x, F.y); return [r.used, r.ok, hale()]; })()').join() === 'true,false,');
   run('window.__r = R(N.x, N.y);');
   check('8 right on a wing pilot: Hale guards that pilot', J('[__r.verb, hale(), C.clickord.hale.target === N.id]').join() === 'guard,guard,true');
-  run('F.x = c.x + 1500; F.y = c.y; window.__r = R(c.x, c.y - 5); window.__h = C.fq.home; for (let i = 0; i < 60 * 40 && !C.fq.docked; i++) __tick(1);');
-  check('9 right on the cruiser: he docks (the Q list\'s own way home)', J('[__r.verb, __h, C.fq.docked]').join() === 'dock,dock,true');
+  run('F.x = c.x + 1500; F.y = c.y; window.__r = R(c.x, c.y - 5); window.__h = C.fq.home; for (let i = 0; i < 60 * 40 && campDock0State(C) !== "deck"; i++) __tick(1);');
+  check('9 right on the cruiser: he docks (the Q list\'s own way home), on the flight deck (src/campdock0.js), where the panel does not say he has the stick', J('[__r.verb, __h, campDock0State(C), C.fq.docked, campRClickDoing(C, campRClickSel(C) || { who: "hale" })]').join() === 'dock,dock,deck,false,');
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 { const { g, J, run } = mk(1);
