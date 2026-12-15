@@ -225,14 +225,15 @@ console.log('L. every way out of the hangar is the lift and the deck: the orders
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 
-console.log('M. his hull is mended, and the rack loaded, only in the hangar');
+console.log('M. beside her in flight the slow mend runs, without the rack; on the deck nothing mends; the hangar does it all');
 { const { g, J, run } = mk(); run(HELP + `calm(); window.heal = k => { const f = Fl(); f.hp = f.maxHp * 0.5; const h = f.hp; __tick(k); return [+(Fl().hp - h).toFixed(6), C.cockpit.mending || 0]; };`);
   check('1 the cruiser\'s slow mend has a number above 0 and a reach, so these checks see something', J('[CAMP.cockpit.mend > 0, CAMP.mend.range]').join() === 'true,700');
-  check('2 beside her in flight: no mend, no tether', J('(() => { far(300); return heal(60); })()').join() === '0,0');
+  check('2 beside her in flight: the slow mend runs (Troy, 27 Nov 2026), with its tether', J('(() => { far(300); const r = heal(60); return [r[0] > 0, r[1] > 0]; })()').join() === 'true,true');
+  check('2b and it does not load the rack when he is whole: that is the hangar\'s', J('(() => { far(300); C.magazine = Math.max(1, C.magazine || 0); C.missiles = 0; C.reloadAt = 1e12; C.ore = 500; const f = Fl(); f.hp = f.maxHp - 0.05; __tick(60); return [Fl().hp >= Fl().maxHp - 1e-6, C.missiles, C.ore]; })()').join() === 'true,0,500', JSON.stringify(J('[Fl().hp, Fl().maxHp, C.missiles, C.ore]')));
   run('land();'); check('3 on the flight deck: no mend, no tether; his shield still fills', J('(() => { F.fsh = 0; const r = heal(60); return r.concat([F.fsh > 0]); })()').join() === '0,0,true');
   check('4 nor does the repair field tech reach him there (it does a pilot beside her, and him in flight)', J('(() => { C.techs.push("repair"); const p = campFleetQPilots(C)[0]; p.x = c.x + 50; p.y = c.y; p.hp = p.maxHp * 0.5; F.hp = F.maxHp * 0.5; const h = F.hp, q = p.hp; campRepair(C, 1); const a = [F.hp === h, p.hp > q]; const st = C.dock0.st; C.dock0.st = ""; campRepair(C, 1); a.push(F.hp > h); C.dock0.st = st; C.techs.pop(); return a; })()').join() === 'true,true,true');
   check('5 in the HANGAR he is made whole: hurt on the deck, down the lift, Rearm and repair (the rack loads, for its ore), up again', J('(() => { F.hp = F.maxHp * 0.3; C.magazine = Math.max(1, C.magazine || 0); C.missiles = 0; C.reloadAt = 0; C.ore = 500; K("Digit0"); K("ArrowDown"); K("Enter"); until(() => St() === "hangar", 300); const before = C.missiles; K("Digit0"); K("ArrowDown"); K("Enter"); until(() => C.dock0.did.arm, 120); const after = C.missiles; K("Digit0"); K("ArrowUp"); K("ArrowUp"); while (campDock0Menu(C).rows.find(r => r.state === "sel").id !== "raise") K("ArrowDown"); K("Enter"); until(() => St() === "deck", 300); const f = Fl(); return [before, after === Math.min(C.magazine, CAMP.missile.max), C.ore < 500 || campMissileCost() <= 0, f.hp === f.maxHp]; })()').join() === '0,true,true,true', JSON.stringify(J('[C.missiles, C.magazine, C.ore, St()]')));
-  check('6 one number gives the mend back in flight (never on the deck)', J('(() => { CAMPDOCK0.mendBeside = 1; const a = campDock0Mends(C); oo(); __tick(120); far(300); const b = heal(60)[0] > 0; CAMPDOCK0.mendBeside = 0; return [a, b]; })()').join() === 'false,true');
+  check('6 one number takes the mend out of flight too (it is never on the deck)', J('(() => { const a = campDock0Mends(C); CAMPDOCK0.mendBeside = 0; oo(); __tick(120); far(300); const b = heal(60)[0] > 0; CAMPDOCK0.mendBeside = 1; return [a, b]; })()').join() === 'false,false');
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 { const { g, J } = mk('?preview=1&dock0=0');

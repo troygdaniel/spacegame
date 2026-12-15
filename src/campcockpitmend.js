@@ -12,7 +12,7 @@ const CAMP_COCKPIT_MENDDRAW = { line: 1.5, alpha: 0.55, pulse: 0.2, color: 0x9fe
 
 const campCockpitMendRate = C => {
   const S = C && C.cockpit, r = +CAMP.cockpit.mend || 0;
-  if (typeof campDock0Mends === 'function' && !campDock0Mends(C)) return 0; // key 0 is on (lab and lane pages): his mending is the hangar's (src/campdock0.js; CAMPDOCK0.mendBeside 1 gives it back in flight)
+  if (typeof campDock0Mends === 'function' && !campDock0Mends(C)) return 0; // key 0 is on (lab and lane pages): never on the flight deck (src/campdock0.js; CAMPDOCK0.mendBeside 0: not in flight either)
   return S && r > 0 && C.carrier && C.carrier.hp > 0 && !C.result ? r : 0;
 };
 
@@ -27,7 +27,7 @@ function campCockpitMendTick(C, dt) {
   const r = campCockpitMendRate(C), u = r > 0 ? campCockpitMendNear(C) : null;
   if (!u) { S.mending = 0; return; }
   const give = Math.min(u.maxHp - u.hp, u.maxHp * r / 100 * dt);
-  u.hp += give; S.mending = give / u.maxHp; if (u.hp >= u.maxHp - 1e-6 && typeof campMissileFillNow === 'function') campMissileFillNow(C); // whole: the rack loads at once (card space-game-recharge-missiles-instant)
+  u.hp += give; S.mending = give / u.maxHp; if (u.hp >= u.maxHp - 1e-6 && typeof campMissileFillNow === 'function' && !(typeof campDock0On === 'function' && campDock0On(C))) campMissileFillNow(C); // whole: the rack loads at once (card space-game-recharge-missiles-instant); with key 0 on it loads only in the hangar (src/campdock0.js)
 }
 
 // the scene's half: one thin pale-blue line from the cruiser to the fighter while it mends. It breathes slowly (alpha) so it reads as a flow, and holds still under reduced motion. Only while a fighter is flown.

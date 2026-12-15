@@ -11,8 +11,8 @@
 //   THE HANGAR    Lower to hangar ('lowering'): he sinks into her hull (CAMPDOCK0.sinkMs: his own picture smaller and fading, no doors, nothing drawn on her); then he is 'hangar', which IS the fleet orders' docked state
 //                 (campFleetQDocked): the cruiser's shield and hull and his pulses refill there, as they did when he was "docked". Menu: Refuel / Rearm and repair / Raise to flight deck (the first one not done is
 //                 lit, then Raise). Raise to flight deck ('raising') is the same played back: he comes up out of her hull; then the deck and its menu.
-//                 A flight key does not launch him from the hangar (campDock0Holds: campFleetQBefore asks). ALL OF HIS MENDING, REFUEL AND REARM IS HERE (ORCH, 15 Dec 2026): the cruiser's slow mend of the fighter he flies
-//                 (src/campcockpitmend.js) and the rack it loads when he is whole are off outside it (campDock0Mends), the repair field tech does not reach him on the deck, and Rearm and repair loads the rack.
+//                 A flight key does not launch him from the hangar (campDock0Holds: campFleetQBefore asks). REFUEL AND REARM ARE ONLY HERE (Troy, 14 Dec 2026), and nothing mends his hull on the deck: the cruiser's slow mend of the fighter he flies
+//                 (src/campcockpitmend.js; Troy, 27 Nov 2026) still runs beside her in flight but no longer loads the rack, and stops on the deck (campDock0Mends), the repair field tech does not reach him on the deck, and Rearm and repair loads the rack.
 //   EVERY WAY IN AND OUT IS THIS ONE (15 Dec 2026). IN: the right click "Hale on the cruiser" and the Q list's Dock are the same autopilot, from any distance and with no wait for an answer (the order is the request: Arjun clears him
 //                 as it starts), and end on the flight deck, not in the bay. OUT: an order of the Q list that sends the fleet out (campDock0Go) raises him from the hangar, stands him CAMPDOCK0.orderMs on the deck and lifts him
 //                 off by itself, then flies him as the order says; on the deck it lifts him off; half way down the lift turns round. Noor, Pim and the cruiser do their part of both orders at once, as they always did: under the
@@ -47,7 +47,7 @@ const CAMPDOCK0 = {
   sinkMs: 1100,                                 // ms: Lower to hangar (he sinks into her hull) and Raise to flight deck (he comes up out of it)
   stepMs: 450,                                  // ms: Refuel, Rearm and repair
   orderMs: 400,                                 // ms: an order of the Q list that launches him: he stands this long on the deck, then lifts off by himself
-  mendBeside: 0,                                // the cruiser's slow mend of the fighter he flies within 700 px of her (CAMP.cockpit.mend): 0, only the hangar mends him; 1, it runs in flight as it did (never on the deck)
+  mendBeside: 1,                                // the cruiser's slow mend of the fighter he flies within 700 px of her (CAMP.cockpit.mend; Troy's yes, 27 Nov 2026): 1, it runs in flight as it did (never on the deck); 0, only the hangar mends him
   outMs: 1400,                                  // ms: the jets of the way out; the view stays in this long after the launch
   kick: 120,                                    // px/s: the speed a launch off the deck gives him, along the cruiser's nose
   clears: 3,                                    // dock0.clear.1 to .3: the clearance lines, in turn
