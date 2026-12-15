@@ -104,6 +104,7 @@ walkRegister({
     const s = h.scene, S = OPENSTAGE, O = w.op = { phase: 'zoom', bi: -1, talk: false, held: 0, skip: !!(w.ctx && w.ctx.openSkip), bs: null, over: false, fadeT: 0, took: false, keys: null, m: null };
     O.seq = typeof openHookBeats === 'function' ? openHookBeats(OPENING.beats) : OPENING.beats; // THE HOOK (src/openhook.js, CAMP.flags.openhook): the camera stops at the corridor's window on its way to the ready room; off, the five beats
     O.map = typeof openMapStart === 'function' ? openMapStart(w, O) : null; // THE MAP INTRO (src/openmap.js, CAMP.flags.openmap): a new game sees the solar system's map first; off, or not due, null and the shot as ever
+    O.film = typeof introFilmStart === 'function' ? introFilmStart(w, O) : null; // THE INTRO FILM (src/introfilm.js, CAMP.flags.intro): a new campaign sees the timeline's cards first, in the map intro's place; off, null and nothing is touched
     if (!S.st || S.st.phase === 'in') S.reset();
     if (S.st.phase === 'title') { if (!w.fromTitle) S.st.ui = 0; S.startZoom(O.skip); }
     O.m = openingMount(s); if (h.layer && typeof h.layer.add === 'function') h.layer.add(O.m.img);
@@ -111,6 +112,7 @@ walkRegister({
     O.keys = Object.prototype.hasOwnProperty.call(s, 'onKey') ? s.onKey : null; O.took = true;
     s.onKey = e => {
       if (!e || s.leaving || e.repeat) return;
+      if (O.film && typeof introFilmKey === 'function' && introFilmKey(O.film, e.code)) return; // the intro film's keys: Enter, Space or Right the next card, Left the one before, Esc the whole film (not the shot)
       if (O.map && typeof openMapKey === 'function' && openMapKey(O.map, e.code)) return; // the map intro's keys: Enter the next line, Esc the whole intro (not the shot)
       if (O.phase === 'brief') { if (O.bs && O.fadeT >= OPENING.fade * 0.6) bscrKeyDown(O.bs, e.code); return; }
       if (walkAllKey(e.code)) { openingSkip(w, h); return; } // Esc: straight to the mission board, a clean cut, the voice stops
@@ -126,6 +128,7 @@ walkRegister({
   },
   update(w, h, dt) {
     const O = w.op, S = OPENSTAGE, st = S.st, T = openingTalk(); if (!O || !st) return;
+    if (O.film && typeof introFilmFrame === 'function' && introFilmFrame(O, dt)) return; // the intro film has the frame: the stage's clock stands still until it is over
     if (O.map && typeof openMapFrame === 'function' && openMapFrame(O, dt)) return; // the map intro has the frame: the stage's clock stands still until it is over
     if (O.phase === 'brief') { O.fadeT += dt; const k = Math.min(1, O.fadeT / OPENING.fade), R = openingScreen(true);
       if (R) { st.dark = 0; st.bloom = 0; if (O.bs) { bscrPlaceAt(O.bs, R.rect, 1); bscrUpdate(O.bs, w.t, dt); } } // the board is the room's centre screen: no dark ground, no fade
