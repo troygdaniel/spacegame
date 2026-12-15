@@ -241,7 +241,7 @@ function campFleetQHurt(C, dmg) { // what the cruiser takes of a hit: a fraction
 
 const campFleetQNoMe = () => campFleetQAddr() || CAMPFLEETQ.noMe === true; // (the E list leaves ME out on a lab lane address: camptarget.js campFriMeOn asks)
 function campFleetQDoing(C, u) { // what a ship of yours is doing
-  if (!u) return ''; const name = id => { const x = C.by && C.by[id]; return x ? (typeof campNavUnitName === 'function' ? campNavUnitName(x) : x.id) : 'a ship'; };
+  if (!u) return ''; const name = id => { const x = C.by && C.by[id]; return x ? ((typeof campPilotName === 'function' && campPilotName(x)) || (typeof campNavUnitName === 'function' ? campNavUnitName(x) : x.id)) : 'a ship'; }; // (a pilot by his name: "guarding Pim", not "Fighter 7")
   if (u.repair) return 'flying home to be mended';
   const o = u.order; if (!o) return u.kind === 'carrier' ? 'on autopilot' : u.cord === 'hold' ? 'holding' : 'under way';
   if (o.type === 'guard') { const at = o.at || { kind: 'carrier' }; return 'guarding ' + (at.kind === 'carrier' ? 'the cruiser' : at.kind === 'place' ? 'a place' : name(at.id)); }

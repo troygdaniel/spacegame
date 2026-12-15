@@ -101,6 +101,7 @@ g.run('window.__P = null; { const P = campPanelNew(); window.__P = P; campFleetQ
 check('nothing picked: the top-left panel has no ship to show', J('campFleetQPick(C)') === null);
 g.run('campSelPick(C, "pilot:green", "key");');
 check('a W pilot picked: the panel shows the pilot (Noor in the game), her hull and what she is doing (guarding the cruiser)', J('campFleetQPick(C) && campFleetQPick(C).name === campSelNow(C).name && /guarding the cruiser/.test(campFleetQPick(C).doing) && campFleetQPick(C).hull > 0.9'), JSON.stringify(J('campFleetQPick(C)')));
+check('a pilot guarding another pilot: the panel names him by his name, not "Fighter 7"', J(`(() => { const P = C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && campPilotName(u)), b = P[P.length - 1]; return !!b && campFleetQDoing(C, { kind: 'fighter', order: { type: 'guard', at: { kind: 'ship', id: b.id } } }) === 'guarding ' + campPilotName(b) && !/fighter/i.test(campPilotName(b)); })()`));
 g.run('campFriJump(C, 2, "key");');
 check('an E ship picked: the panel shows her (the miner) instead, with her hull', J('campFleetQPick(C) && campFleetQPick(C).name === "Miner" && campFleetQPick(C).hull > 0'), J('campFleetQPick(C)'));
 g.run('{ const P = campPanelNew(); window.__r = campPanelKey(P, C, "Enter", 2000); }');
