@@ -91,6 +91,8 @@ console.log('C. what it is doing');
   g.run(`window.F2 = campSpawn(C, 'fighter', C.carrier.x + 300, C.carrier.y); F2.team = 'earth';`);
   const ord = o => { g.run(`F2.repair = false; F2.order = ${JSON.stringify(o)};`); return J('__doing(F2)'); };
   check('a fighter\'s orders: guard, attack the nearest, hold, mine, recall, fetch (the Scout order went with the escort ship)', ord({ type: 'guard' }) === 'guarding the cruiser' && ord({ type: 'attack', target: '' }) === 'attacking the nearest hostile' && ord({ type: 'hold' }) === 'holding position' && ord({ type: 'mine' }) === 'mining ore' && ord({ type: 'recall' }) === 'returning to the bay' && ord({ type: 'fetch' }) === 'fetching ore');
+  g.run(`window.TR = campSpawn(C, 'freighter', C.carrier.x + 500, C.carrier.y);`);
+  check('a guard of one ship names that ship, not the cruiser; of a place or of a ship that is gone, as before', J('(F2.order = { type: "guard", at: { kind: "ship", id: TR.id } }, __doing(F2) === "guarding " + campTdispWho(C, TR))') && ord({ type: 'guard', at: { kind: 'carrier' } }) === 'guarding the cruiser' && ord({ type: 'guard', at: { kind: 'ship', id: 'gone' } }) === 'guarding the cruiser', J('__doing(F2)'));
   g.run(`window.T2 = C.ships.find(u => u.kind === 'freighter');`);
   check('attack a named ship, escort a ship: by its name', ord({ type: 'attack', target: J('T2.id') }) === 'attacking ' + J('campTdispName(T2)') && ord({ type: 'escort', target: J('T2.id') }) === 'escorting ' + J('campTdispName(T2)'));
   g.run(`F2.repair = true;`); check('a fighter flying home to be mended: "going home to mend"', J('__doing(F2)') === 'going home to mend');

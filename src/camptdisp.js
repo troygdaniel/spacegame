@@ -92,7 +92,10 @@ function campTdispDoing(C, u) {
     case 'mine': return t('mine');
     case 'recall': return t('recall');
     case 'fetch': return t('fetch');
-    default: return t('guard');
+    default: { // a guard of one ship names it ("guarding Pim"); of the cruiser or a place, as before
+      const w = o.type === 'guard' && o.at && o.at.id && o.at.kind !== 'carrier' && o.at.kind !== 'place' ? C.by[o.at.id] : null;
+      return w && w.hp > 0 && w !== C.carrier ? uiText('camp.sel.do.guard', { who: campTdispWho(C, w) }) : t('guard');
+    }
   }
 }
 // the hull as numbers: both rounded UP, so a live ship never reads 0 and a full one reads now = most (a skiff of 19.4 hit points read 20 / 19: bug day, 1 Dec 2026)
