@@ -48,6 +48,24 @@ console.log('while a line is up');
   check('a panel that grows makes the box narrower once, every piece moved together, the words wrapped again with as many up as there were', !R.a && R.b && !R.again && R.x[0] === R.want[0] && R.x[1] === R.want[1] && R.dx.every(v => v === R.dx[0] && v > 80) && R.text.length === 50 && R.full.startsWith(R.text) && R.full.replace(/\n/g, ' ') === R.T && R.ls === -3, JSON.stringify(R));
   check('one that shrinks does not move the words again under the reader, and a cinematic keeps its own place', R.back === false && R.low === false);
 }
+console.log('a speaker with no portrait (the miner): the plain band');
+{ const plain = J(`(() => { const out = [], seen = new Set(), walk = (o, d) => { if (!o || typeof o !== 'object' || seen.has(o) || d > 9) return; seen.add(o); if (typeof o.who === 'string' && typeof o.text === 'string' && !avbWho(o.who)) out.push(o.text); Object.keys(o).forEach(k => walk(o[k], d + 1)); }; [M1STORY, M1FLOW, M1ACTS, M2STORY, STORYFIX].forEach(o => walk(o, 0)); return out; })()`).sort((a, b) => b.length - a.length);
+  check('the story has such lines', plain.length > 3, plain.length);
+  for (const P of SEEN) {
+    const own = b => [b[0] / P.k - P.ox, b[1] / P.k, b[2] / P.k - P.ox, b[3] / P.k], panels = [P.ship, P.sent, P.stock, P.goal].map(own);
+    const R = J(`(() => { const o = () => ({ x: 640, y: 0, setPosition(a, b) { this.x = a; this.y = b; return this; }, setDisplaySize(w, h) { this.w = w; this.h = h; return this; }, setWordWrapWidth(w) { this.wrap = w; return this; } }), was = campPageHudHint;
+      const S = { low: false, sy: 134, cur: { line: { who: 'Miner' } }, av: { on: false }, band: o(), name: o(), txt: o() }, sc = { camp: {}, pageCols: campPageHudCols({ ship: ${el(P.ship)}, sent: ${el(P.sent)}, stock: ${el(P.stock)} }, { left: 0, top: 0, width: ${P.w} }, ${P.k}, ${P.ox}, 0) };
+      const at = () => ({ band: { x: S.band.x, y: S.band.y, w: S.band.w, h: S.band.h }, name: [S.name.x, S.name.y], txt: [S.txt.x, S.txt.y, S.txt.wrap], sy: S.sy }); let a, b, c, moved, again;
+      try { campPageHudHint = () => null; m1sceneBandFollow(sc, S, true); a = at(); campPageHudHint = () => ({ text: 'Stay' }); moved = m1sceneBandFollow(sc, S, false); b = at(); again = m1sceneBandFollow(sc, S, false); c = m1lookCommRect(b.band, sc.pageCols.left); } finally { campPageHudHint = was; }
+      const off = { low: false, sy: 134, cur: {}, band: o(), name: o(), txt: o() }, low = { low: true, sy: 500, cur: {}, band: o(), name: o(), txt: o() }; return { a, b, c, moved, again, off: m1sceneBandFollow({ camp: {}, pageCols: null }, off, true), low: m1sceneBandFollow(sc, low, true), offY: off.band.y }; })()`);
+    const band = mid(R.b.band), name = [R.b.name[0] - 40, R.b.name[1] - 10, R.b.name[0] + 40, R.b.name[1] + 10], bare = [P.goal[0], P.goal[1], P.goal[2], 64 / 633 * P.h];
+    check(`${P.name}: the hint row comes up while the line is on: the band, the name and the words go down together, once, and no panel lies on them`, R.moved && !R.again && R.b.band.y - R.a.band.y === J('M1SCENE_DROP') && R.b.name[1] - R.a.name[1] === J('M1SCENE_DROP') && R.b.txt[1] - R.a.txt[1] === J('M1SCENE_DROP') && R.b.sy === R.b.band.y && panels.every(p => !hit(p, band) && !hit(p, name)), JSON.stringify([R, panels]));
+    check(`${P.name}: with no hint it is clear of the goal panel, the ship panel and the stock too`, !hit(own(bare), mid(R.a.band)) && [P.ship, P.stock].map(own).every(p => !hit(p, mid(R.a.band))), JSON.stringify(R.a));
+    check(`${P.name}: the ship window is beside it and clear of the panels and of the band`, !!R.c && [...panels, band].every(p => !hit(p, tl(R.c))), JSON.stringify(R.c));
+    check(`${P.name}: every line of such a speaker is inside the band`, plain.every(s => R.b.txt[1] + tall(wrap(s, R.b.txt[2]).length) <= band[3]), plain[0]);
+    check(`${P.name}: ?talkroom=0 (no columns) and a cinematic leave the band alone`, R.off === false && R.low === false && R.offY === 0);
+  }
+}
 check('no panels known (the canvas HUD, the opening\'s scenes) or ?talkroom=0: the box is as it was', J(`avbRoom(null, null)`) === null && J(`avbLayout(W, H, 134).band`).w === 920 && J(`(() => { const was = location; location = { search: '?talkroom=0' }; const r = campPageHudCols({}, { left: 0, top: 0, width: 1280 }, 1, 0, 0); location = was; return r; })()`) === null);
 check('with no room over the foot of the screen the window is not shown', J(`m1lookCommRect({ x: 640, y: 172, w: 730, h: 112 }, [[-69, 18, 265, 560]])`) === null);
 check('the game was quiet', g.errors.length === 0, g.errors.join(' | '));

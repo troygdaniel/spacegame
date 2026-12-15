@@ -68,6 +68,16 @@ function m1sceneSubYNow(scene, S) {
   let hint = null; try { hint = scene && scene.camp && typeof campPageHudHint === 'function' ? campPageHudHint(scene.camp) : null; } catch (e) { hint = null; }
   return hint && hint.text ? base + M1SCENE_DROP : base;
 }
+// THE PLAIN BAND (a speaker with no portrait: the miner, the mercenaries) FOLLOWS ITS PLACE TOO (15 Dec 2026, a screen walk): it stayed at its first height when the goal panel had its hint row, and the panel lay over the speaker's name. Over the flight it now goes down by the same drop as the box
+// with a portrait, also when the row comes up while the line is on, and is as wide as the room between the side panels (scene.pageCols: src/camppagehud.js campPageHudCols, null with ?talkroom=0: the band is where it was). fresh: a line has begun. Picture only.
+function m1sceneBandRect(sy, room) { const x0 = room ? Math.max(W / 2 - 410, room.l + 8) : W / 2 - 410, w = room ? Math.max(600, Math.min(W / 2 + 410, room.r - 8) - x0) : 820; return { x: x0 + w / 2, y: sy, w, h: 96, nameY: sy - 36, wordsY: sy - 22, wrap: w - 40 }; }
+function m1sceneBandFollow(scene, S, fresh) {
+  if (!scene || !S || S.low !== false || !S.cur || (S.av && S.av.on) || typeof avbRoom !== 'function') return false;
+  const room = avbRoom(scene.pageCols, fresh ? null : S.room); S.room = room; if (!room) return false;
+  const B = m1sceneBandRect(m1sceneSubYNow(scene, S), room), was = fresh ? null : S.bandAt; if (was && was.x === B.x && was.y === B.y && was.w === B.w) return false;
+  S.bandAt = B; S.sy = B.y; S.band.setPosition(B.x, B.y); S.band.setDisplaySize(B.w, B.h); S.name.setPosition(B.x, B.nameY); S.txt.setPosition(B.x, B.wordsY); if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(B.wrap);
+  return true;
+}
 function m1sceneStart(scene, def) {
   if (!scene || !def || !scene.add || scene.m1s) return false;
   if (scene.camp) scene.camp.m1engine = true; // (the story's watchdog gives a scene that has an engine its own time)
@@ -94,6 +104,7 @@ function m1sceneBegin(scene, S, line, cut, silent) { // a line starts: its words
   const col = M1SCENE.color[line.who] || '#ffffff';
   S.name.setText(String(line.who).toUpperCase()).setColor(col).setAlpha(1); S.txt.setText(line.text).setAlpha(1); S.band.setAlpha(typeof tidyBandAlpha === 'function' ? tidyBandAlpha(S.low !== false) : 0.6); // (over the flight the box is nearly solid: a station showed through the words; src/tidy12.js)
   if (typeof avbShow === 'function') avbShow(scene, S, line, silent); // (the box for a speaker with a face: the words wait to be typed; a line the pause stepped to has them all up)
+  S.bandAt = null; m1sceneBandFollow(scene, S, true);
 }
 function m1sceneNextAt(S, cur) { // when the next line is due: after this one's end and the next one's gap; a break-in is due so that its VOICE starts that much before this one's last sound
   const nx = S.lines[S.i + 1]; if (!nx) return cur.end + 0.4;
@@ -115,6 +126,7 @@ function m1sceneFrame(scene, ms) {
   if (!S.loaded) S.loaded = m1scenePrep(S.def.lines); // (the index may come after the scene starts)
   m1sceneSettle(scene, S);
   if (typeof avbFrame === 'function') avbFrame(scene, S, dt); // (the portrait follows the band; the words are typed at the voice's rate, all up while held)
+  m1sceneBandFollow(scene, S, false);
   if (S.held) { m1sceneMarks(scene, S); m1sceneLabel(scene, S); return; } // held (Space, or the game's own pause): the clock, the lines and the voices stand still; the camera, the bars and the marks go on
   S.t += dt;
   if (S.cutting && S.t >= S.cutting.at) { try { S.cutting.h.stop(); } catch (e) { /* over */ } S.cutting = null; } // the break-in's voice has started: the one it broke in on stops dead
@@ -185,7 +197,7 @@ function m1sceneMarks(scene, S) {
   const sy = S.sy || m1sceneSubY(true), top = S.low === false ? sy + 90 : M1SCENE.bar + 24, foot = S.low === false ? H - 70 : sy - 60; // (the picture's room: under the upper bar, over the words)
   const ai = typeof avbIconX === 'function' ? avbIconX(S) : null;
   if (ai) m1sceneIcon(g, ai.x, ai.y, col, t, 1); // (with a portrait the name is at the left: the icon is by it, between the face and the name)
-  else if (S.name && S.name.width) m1sceneIcon(g, W / 2 - S.name.width / 2 - 20, sy - 36, col, t, 1); // by the name in the strip
+  else if (S.name && S.name.width) m1sceneIcon(g, (S.bandAt ? S.bandAt.x : W / 2) - S.name.width / 2 - 20, sy - 36, col, t, 1); // by the name in the strip
   const u = typeof m1storyUnit === 'function' ? m1storyUnit(C, line.who) : null; if (!u) return;
   let p = typeof camzoomScreen === 'function' && scene._cz ? camzoomScreen(scene, u.x, u.y) : { x: u.x - scene.cameras.main.scrollX, y: u.y - scene.cameras.main.scrollY };
   const z = scene._cz ? scene.cameras.main.zoom : 1, inside = p.x > 40 && p.x < W - 40 && p.y > top && p.y < foot;
