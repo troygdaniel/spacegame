@@ -23,7 +23,7 @@ function campKeysPage(ids) { // ids: the groups of the table to list (the ready 
   (room ? ids : CAMPKEYS.groups).forEach(id => {
     const g = typeof controlsGroup === 'function' ? controlsGroup(id) : null;
     (g ? g.rows : []).forEach(r => {
-      let grp = out[out.length - 1]; if (!grp || grp.title !== (r.sub || '')) { grp = { title: r.sub || '', rows: [] }; out.push(grp); }
+      let grp = out[out.length - 1]; if (!grp || grp.title !== (r.sub || '')) { grp = (r.sub && out.find(o => o.title === r.sub)) || null; if (!grp) { grp = { title: r.sub || '', rows: [] }; out.push(grp); } } // a row filed last under an earlier heading (key 0, FLY AND FIRE) joins that group: no second heading
       grp.rows.push({ caps: r.k.slice(), t: r.t });
     });
   });
