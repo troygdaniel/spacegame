@@ -78,7 +78,8 @@ const CAMPFLEETQFLY = { ease: 80, band: 6, gain: 0.9, coastK: 0.92, run: 1.5, ov
 const campFleetQTurn = (err, wr) => Math.max(-1, Math.min(1, (Math.max(-2.5, Math.min(2.5, err * 1.5)) - wr) / 3.6 * 0.8)); // the turn key for a heading error and the turn he has already (rad/s): smooth, no swinging past
 function campFleetQHome(C, dt) {
   const S = C.fq, f = campFleetQHale(C); if (!S.home || !f) return false;
-  const I = C.cockpit.input, now = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0));
+  const I = C.cockpit.input; let now = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0));
+  if (S.home === 'dock' && now !== S.wrote && typeof campDock0Held === 'function') { campDock0Held(C, I, S.wrote === ''); now = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0)); } // one button docking (src/campdock0.js): a key he was holding as the dock began is not read until he lets it go
   if (S.wrote !== '' && now !== S.wrote && CAMPFLEETQKEYS(I)) { S.home = ''; S.wrote = ''; C.events.push({ type: 'fqhome', stage: 'end' }); return false; } // a key: the stick is his again
   if (S.wrote === '' && CAMPFLEETQKEYS(I)) { S.home = ''; return false; }
   if (S.wrote === '') S.fly = null; const K = CAMPFLEETQFLY, Y = S.fly || (S.fly = { ph: 'run', brk: false, bo: false, hold: false }), wrote = () => { S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(x => I[x] || 0)); return true; }, cl01 = x => Math.max(0, Math.min(1, x)); // (a new order or a new flight starts the way's own memory again)
@@ -166,7 +167,7 @@ function campFleetQDocked(C, f) {
   S.haleKind = f.kind; S.haleSquad = f.squad || ''; S.haleId = f.id; S.haleOrder = null;
   return true;
 }
-function campFleetQLaunch(C) { // any key of the stick while docked: Hale is out at once (no queue, no delay), whole, with the stick
+function campFleetQLaunch(C, alone) { // any key of the stick while docked: Hale is out at once (no queue, no delay), whole, with the stick
   const S = C.fq; S.docked = false; C.nextLaunch = 0;
   const k = S.haleKind || 'fighter'; let u = S.haleId && C.by && C.by[S.haleId] && C.by[S.haleId].docked ? C.by[S.haleId] : null;
   const before = new Set(C.ships.map(x => x.id));
@@ -174,6 +175,7 @@ function campFleetQLaunch(C) { // any key of the stick while docked: Hale is out
   if (!o) return false; if (u) { C.ships = C.ships.filter(x => x !== u); delete C.by[u.id]; } if (C.bay.fighters > 0) C.bay.fighters--;
   if (typeof campCockpitTake === 'function') campCockpitTake(C, o.id);
   C.events.push({ type: 'fqdock', stage: 'out' });
+  if (alone) return true; // (the crew raises him by itself, src/campdock0.js: nobody else leaves, and the dock order stands)
   if (S.mode === 'dock') { S.mode = 'go'; S.nextOrders = 0; } // the dock order is over: its upkeep (recall) must not call them in again
   if (typeof campWingOrder === 'function' && (C.bay.fighters | 0) > 0) campWingOrder(C, 'all', 'guard', null, 'key'); // the rest of the wing leaves the bay too, guarding the cruiser
   return true;
@@ -231,7 +233,7 @@ function campFleetQStep(C, dt) {
   }
   if (!(typeof campDock0OnPad === 'function' && campDock0OnPad(C))) campFleetQHome(C, dt); // (on the flight deck or the lift no order flies him: src/campdock0.js)
   S.ap = JSON.stringify(CAMPFLEETQ.keys.map(k => C.input[k] || 0)); // what the autopilot has just set on the cruiser's stick (the next tick's Before knows it from a key)
-  if (S.docked || (S.mode === 'dock' && typeof campDock0OnPad === 'function' && campDock0OnPad(C))) { campFleetQRefill(C, dt); if (C.nav && C.nav.on && !C.nav.fast && typeof campNavBurn === 'function') { C.nav.fast = true; C.nav.burn = campNavBurn(Math.hypot(C.nav.x - c.x, C.nav.y - c.y), true); } } // docked, a spot picked on the map is flown in a burn (order 4 with Hale on the flight deck is docked too: the cruiser's part of it is as it was)
+  if (S.docked || (S.mode === 'dock' && typeof campDock0OnPad === 'function' && campDock0OnPad(C)) || (typeof campDock0Refills === 'function' && campDock0Refills(C))) { campFleetQRefill(C, dt); if (C.nav && C.nav.on && !C.nav.fast && typeof campNavBurn === 'function') { C.nav.fast = true; C.nav.burn = campNavBurn(Math.hypot(C.nav.x - c.x, C.nav.y - c.y), true); } } // docked, a spot picked on the map is flown in a burn (order 4 with Hale on the flight deck is docked too: the cruiser's part of it is as it was)
 }
 function campFleetQHurt(C, dmg) { // what the cruiser takes of a hit: a fraction (fqTough); the screen says CRUISER UNDER ATTACK at the first hit and again every five seconds it goes on
   if (!campFleetQOn(C)) return dmg; const S = campFleetQState(C);

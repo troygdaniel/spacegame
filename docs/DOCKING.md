@@ -1,5 +1,18 @@
 # Docking
 
+## One button (Troy, 15 Dec 2026: "the docking/undocking seems clunky. too many buttons to push")
+
+This is how it plays now (`CAMP.flags.dockone`; `?dockone=0` is the menu described further down).
+
+| When | Press | What happens |
+|---|---|---|
+| in flight, any distance | `0` (or the right click on the cruiser, or the Q list's Dock) | the autopilot flies Hale home and lands him |
+| on the way in | a new flight key, or `0` again | the stick is his; a key still held from before does not count |
+| aboard | nothing | the crew lowers, fuels, arms, mends and raises him, if he needs it (under 5 s) |
+| aboard, any moment | `0` or `Up` | he launches by the shortest way, the stick his |
+
+Rearming pays its ore by itself, as far as the ore goes. A second `0` within 0.6 s and an `Enter` within 1.5 s of `0` do nothing, so the old habit (`0` then `Enter`) is harmless.
+
 ## The Campaign: Hale on the cruiser (Troy's design, 14 Dec 2026; every way in and out since 15 Dec 2026)
 
 On a lab or lane page, with the switch `CAMP.flags.dock0` on (`?dock0=0` in the address is the old way, to the number). The rules are `src/campdock0.js`, the picture `src/campdock0draw.js`, the tests `tests/campdock0.mjs`.

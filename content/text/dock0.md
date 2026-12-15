@@ -46,3 +46,5 @@ Key 0: Hale's menu for the cruiser, the flight deck and the hangar (Troy, 14 Dec
 | dock0.hint.lowering | Lowering to hangar |
 | dock0.hint.raising | Raising to flight deck |
 | dock0.hint.run | {step}... |
+| dock0.one.out | {key} or Up: launch |
+| dock0.one.leaving | Launching |
