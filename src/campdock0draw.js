@@ -11,7 +11,7 @@
 // A piece of src/campjuice.js for its frame hook only: nothing is written to the sim. Off with the switch (CAMP.flags.dock0, ?dock0=0) and with ?juice=0.
 //   campDock0DrawList(C)        PURE: every shape this file draws in the world now: [{ shape: 'jet', kind, x, y, a, len, w, alpha }] (jets only)
 //   campDock0PanelRect(rows)    PURE: the panel's rectangle { x, y, w, h } (its corner), in the bar block's numbers (the 1280 by 720 screen)
-const CAMPDOCK0DRAW = { color: 0xd8f0ff, tip: 0x9fd8ff, w: 392, rowH: 18, pad: 9, above: 14, depth: 40, shipDepth: 6, ink: 0x04101c, edge: 0xc9a3ff, head: '#c9a3ff', done: '#6dff9c', run: '#ffd37a', open: '#b9cbd8', sel: '#ffffff', hint: '#9fe9ff' }; // (w: the menu's line of keys is 360 px long and must stay inside the box; above: px kept clear between the panel's foot and the top of his bar block)
+const CAMPDOCK0DRAW = { color: 0xd8f0ff, tip: 0x9fd8ff, w: 400, rowH: 18, pad: 9, above: 14, depth: 40, shipDepth: 6, ink: 0x04101c, edge: 0xc9a3ff, head: '#c9a3ff', done: '#6dff9c', run: '#ffd37a', open: '#b9cbd8', sel: '#ffffff', hint: '#9fe9ff' }; // (w: the menu's line of keys is 360 px long and must stay inside the box; above: px kept clear between the panel's foot and the top of his bar block)
 const campDock0DrawList = C => (typeof campDock0Puffs === 'function' ? campDock0Puffs(C) : []).map(p => Object.assign({ shape: 'jet' }, p));
 function campDock0PanelRect(rows) {
   const K = CAMPDOCK0DRAW, h = K.pad * 2 + K.rowH * ((rows | 0) + 2), Wd = typeof W === 'number' ? W : 1280, Hd = typeof H === 'number' ? H : 720;
