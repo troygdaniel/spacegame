@@ -255,6 +255,14 @@ function campPageHudTalkRect(s, sox, soy) {
   const S = s && s.m1s, b = S && S.band; if (!S || S.low !== false || !b || !(b.alpha > 0.01) || !(b.displayWidth > 0) || !(b.displayHeight > 0)) return null;
   return { x: b.x + (sox || 0), y: b.y + (soy || 0), w: b.displayWidth, h: b.displayHeight };
 }
+// where the panels at the top left (the ship panel, the sentence line under it, the open Q list) and at the top right (the stock, the hostiles) stand, in the safe area's numbers: { l, r: where the room between them starts and ends, left: [[x0, y0, x1, y1]] the left ones }. The speaker's box
+// stands in that room (src/avatarboxdraw.js avbFollow) and the window beside it goes under the left ones (src/m1look.js m1lookCommRect): those are canvas pictures and these panels lie over the canvas (15 Dec 2026, a screen walk). ?talkroom=0 leaves both where they were. Picture only.
+function campPageHudCols(R, r, k, sox, soy) {
+  try { if (typeof location === 'object' && location && /[?&]talkroom=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) return null; } catch (e) { /* no address */ }
+  const box = P => { const el = P && P.el; if (!el || (el.style && el.style.display === 'none') || typeof el.getBoundingClientRect !== 'function') return null; const b = el.getBoundingClientRect(), x0 = (b.left - r.left) / k - sox, y0 = (b.top - r.top) / k - soy; return b.width > 0 && b.width < r.width * 0.6 ? [x0, y0, x0 + b.width / k, y0 + b.height / k].map(v => Math.round(v)) : null; };
+  const left = [R.ship, R.sent, R.list].map(box).filter(Boolean), right = [R.stock, R.foes].map(box).filter(Boolean);
+  return { l: Math.max(-sox, ...left.map(b => b[2])), r: Math.min(W + sox, ...right.map(b => b[0])), left };
+}
 // the bottom key row kept inside the window (night 13 Dec, a watch-through at 1440 by 800: with the teaching chips added, Tab, E and their notes, the row ran past the window's left edge and cut the Q chip): the spacing between the chips closes first
 // (from gap to minGap, em), then the whole row is drawn smaller (scale, never under minScale), anchored at its bottom right corner where it stands. Nothing it says is changed. Pure: w is the row's width in px with the full gap and no scale, avail the px it may take, gaps the spaces between its chips, em the row's font size in px
 const CAMP_PAGEHUD_ROWFIT = { gap: 1.2, minGap: 0.55, minScale: 0.6, edge: 1.1 }; // gap is .ph-first's own (src/camppagehud.css); edge: the row's margin from each side of the window, em (its right: 1.1em)
@@ -562,7 +570,7 @@ function campPageHudSlide(el, dir) { // the pill slides in from the edge (angle 
 }
 function campPageHudDrop(s) { // the HUD is taken away; the canvas rows and lists are where they were
   const R = s && s.pageHud; if (R && R.root && R.root.parentNode) R.root.parentNode.removeChild(R.root);
-  if (s) { s.pageHud = null; s.pageHudHeld = false; s.pageHudOn = false; s.pageListGeo = null; s.pageQrowGeo = null; }
+  if (s) { s.pageHud = null; s.pageHudHeld = false; s.pageHudOn = false; s.pageListGeo = null; s.pageQrowGeo = null; s.pageCols = null; }
   if (typeof CAMP_CORNER_SHIFT === 'object') { CAMP_CORNER_SHIFT.tl = 0; CAMP_CORNER_SHIFT.bl = 0; CAMP_CORNER_SHIFT.tr = 0; }
   if (typeof CAMP_CORNER_SHIFTX === 'object') { CAMP_CORNER_SHIFTX.tl = 0; CAMP_CORNER_SHIFTX.bl = 0; CAMP_CORNER_SHIFTX.tr = 0; }
   if (s) { s.pageHudStack = 0; campPageHudHideLines(s, false); if (R && R.backAlpha !== undefined && s.hudBack && s.hudBack.setAlpha) s.hudBack.setAlpha(R.backAlpha); }
@@ -624,6 +632,7 @@ function campPageHudSync(s, now) {
       R.qrowBot = gr && gr.width > 0 ? ((rc.bottom != null ? rc.bottom : rc.top + rc.height) - r.top) + 0.5 * fs : 0; // (the radio panel stands under the open row: campPageHudRadioPaint)
     } else { s.pageQrowGeo = null; R.qrowBot = 0; }
     if (OL) { const sb = R.ship.el.getBoundingClientRect(); set(R.sent.el, 'left', Math.round(sb.left - r.left) + 'px'); set(R.sent.el, 'top', Math.round((shipB + gap) * k * 10) / 10 + 'px'); }
+    s.pageCols = campPageHudCols(R, r, k, typeof fillOx === 'function' ? fillOx() : 0, soy); // (for the speaker's box and the window beside it)
     // the rows of the canvas that the panels replace keep their PLACE (the lists and the details open under it): the Q CRUISER row's under the ship panel; the FRIENDLIES row's under the friend panel (which slides down with the Q list); the HOSTILES row's under the lowest of the stock and hostiles panels
     CAMP_CORNER_SHIFT.tl = Math.round(shipB - soy - th - A.tl.y); // (the canvas rows are in the safe area: its top is soy below the canvas's)
     if (typeof CAMP_CORNER_SHIFTX === 'object') { const sox = typeof fillOx === 'function' ? fillOx() : 0; CAMP_CORNER_SHIFTX.tl = -sox; CAMP_CORNER_SHIFTX.bl = -sox; CAMP_CORNER_SHIFTX.tr = sox; } // and its left edge sox right of the canvas's: the rows go out to the panels at the window's corners

@@ -34,22 +34,27 @@ function avbMake(scene, S) {
 }
 function avbOld(S) { // the old band, as the scene made it
   const A = S.av, o = A && A.old; if (!o) return;
+  if (S.txt.setLineSpacing) S.txt.setLineSpacing(0);
   if (o.band) { S.band.setPosition(o.band.x, o.band.y); S.band.setDisplaySize(o.band.w, o.band.h); }
   if (o.name) S.name.setOrigin(o.name.ox, o.name.oy).setPosition(o.name.x, o.name.y);
   if (o.txt) { S.txt.setOrigin(o.txt.ox, o.txt.oy).setPosition(o.txt.x, o.txt.y); if (S.txt.setAlign) S.txt.setAlign('center'); if (o.wrap && S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(o.wrap); }
   A.on = false; A.shown = -1;
 }
+function avbWrap(S, text) { // the words wrapped to the box's width (three rows stand 3 px closer, so the last is inside the box: 33 px down, 28 px a row, the box 112)
+  const rows = typeof S.txt.getWrappedText === 'function' ? S.txt.getWrappedText(text) : [text]; if (S.txt.setLineSpacing) S.txt.setLineSpacing(rows.length > 2 ? -3 : 0);
+  return rows.join('\n');
+}
 function avbShow(scene, S, line, silent) {
   const A = S && S.av; if (!A || !line) return false;
   const id = avbWho(line.who), key = id && avbOn() ? avbFaceKey(scene, id) : null;
   if (!key) { if (A.on) avbOld(S); A.on = false; return false; } // (a voice with no face: the old band)
-  const P = avbPerson(id), L = A.L = avbLayout(W, H, S.sy = (typeof m1sceneSubYNow === 'function' ? m1sceneSubYNow(scene, S) : S.sy)), text = String(line.text == null ? '' : line.text);
+  const P = avbPerson(id), L = A.L = avbLayout(W, H, S.sy = (typeof m1sceneSubYNow === 'function' ? m1sceneSubYNow(scene, S) : S.sy), A.room = S.low === false ? avbRoom(scene.pageCols, null) : null), text = String(line.text == null ? '' : line.text);
   A.on = true; A.key = key;
   S.band.setPosition(L.band.x, L.band.y); S.band.setDisplaySize(L.band.w, L.band.h);
   S.name.setOrigin(0, 0.5).setPosition(L.name.x, L.name.y);
   S.txt.setOrigin(0, 0).setPosition(L.words.x, L.words.y); if (S.txt.setAlign) S.txt.setAlign('left'); if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(L.words.w);
-  A.full = typeof S.txt.getWrappedText === 'function' ? S.txt.getWrappedText(text).join('\n') : text; // (wrapped before it is typed, so a word does not jump to the next row as its last letters come)
-  A.len = A.full.length; A.shown = silent ? A.len : -1;
+  A.full = avbWrap(S, text); // (wrapped before it is typed, so a word does not jump to the next row as its last letters come)
+  A.text = text; A.len = A.full.length; A.shown = silent ? A.len : -1;
   const dur = S.cur ? Math.max(0.1, S.cur.speechEnd - S.cur.startT) : 3; A.rate = avbRate(A.len, dur);
   S.txt.setText(silent ? A.full : '');
   A.role.setText(P.role).setPosition(S.name.x + (S.name.width || 40) + 12, L.role.y).setColor(AVBDRAW.roleColor);
@@ -58,18 +63,25 @@ function avbShow(scene, S, line, silent) {
   if (A.g) { // the frame: the speaker's own colour, as the name has
     const col = parseInt(String(P.color).slice(1), 16), f = L.portrait, p = 3;
     A.g.clear(); A.g.fillStyle(AVBDRAW.ink, 1); A.g.fillRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2); A.g.lineStyle(2, col, 1); A.g.strokeRect(f.x - f.w / 2 - p, f.y - f.h / 2 - p, f.w + p * 2, f.h + p * 2);
-    A.g.y = 0; A.gy = L.band.y; // (avbFollow moves the frame with the box)
+    A.g.x = 0; A.gx = f.x; A.g.y = 0; A.gy = L.band.y; // (avbFollow moves the frame with the box)
   }
   return true;
 }
 // THE BOX FOLLOWS ITS PLACE WHILE A LINE IS UP (h28, 13 Dec 2026; the watch-through's shot d-06): the place was asked only as a line began, so at a mission's start the first line's box was put where a goal panel with one row leaves room,
 // the panel's hint row came up a moment later, and the panel lay over the box's top until the next line. Asked every frame now: when the place has changed the whole box (band, portrait and its frame, name, role, words) goes there; the words typed so far stay. Picture only.
+// AND IT STANDS BETWEEN THE SIDE PANELS (15 Dec 2026, a screen walk): with a pilot picked the ship panel at the top left is taller and wider and lay over the portrait (at 1440 by 800: 94 px of it), and the box's right end was under the stock's column. scene.pageCols (src/camppagehud.js campPageHudCols) says
+// where those panels end; the box is as wide as the room between them (avbLayout). A panel that grows while a line is up makes the box narrower at once, its words wrapped again; one that shrinks gives the room back at the next line, so the words do not jump twice.
 function avbFollow(scene, S) {
   const A = S && S.av; if (!A || !A.on || !A.L || S.low !== false || typeof m1sceneSubYNow !== 'function') return false;
-  const sy = m1sceneSubYNow(scene, S); if (!(sy > 0) || sy === A.L.band.y) return false;
-  const L = A.L = avbLayout(W, H, S.sy = sy);
+  const sy = m1sceneSubYNow(scene, S), room = avbRoom(scene.pageCols, A.room), was = A.L; if (!(sy > 0)) return false;
+  const L = avbLayout(W, H, sy, room); if (sy === was.band.y && L.band.x === was.band.x && L.band.w === was.band.w) return false;
+  A.L = L; A.room = room; S.sy = sy;
+  if (L.band.w !== was.band.w) { // (another width: the words are wrapped again, as many of them up as there were)
+    S.band.setDisplaySize(L.band.w, L.band.h); if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(L.words.w);
+    const all = A.shown >= A.len; A.full = avbWrap(S, A.text); A.len = A.full.length; if (all) A.shown = A.len; S.txt.setText(avbShown(A.full, A.shown));
+  }
   S.band.setPosition(L.band.x, L.band.y); S.name.setPosition(L.name.x, L.name.y); S.txt.setPosition(L.words.x, L.words.y);
-  if (A.role) A.role.setPosition(A.role.x, L.role.y); if (A.img) A.img.setPosition(L.portrait.x, L.portrait.y); if (A.g) A.g.y = L.band.y - (A.gy != null ? A.gy : L.band.y);
+  if (A.role) A.role.setPosition(A.role.x + L.name.x - was.name.x, L.role.y); if (A.img) A.img.setPosition(L.portrait.x, L.portrait.y); if (A.g) { A.g.y = L.band.y - (A.gy != null ? A.gy : L.band.y); A.g.x = L.portrait.x - (A.gx != null ? A.gx : L.portrait.x); }
   return true;
 }
 function avbFrame(scene, S, dt) {

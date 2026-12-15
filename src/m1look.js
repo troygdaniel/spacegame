@@ -18,7 +18,8 @@
 //   m1lookEmerge(q, u, hull, s, w, sec, rot)   PURE: the comm window's picture of a ship coming out from behind its rock q, `sec` s after the window opened on it: { cx, cy, x, y, s, rot, q } (the window's middle, the ship's place and heading
 //                                    in it, px of the window a world px is), or null when it is over (the window is then on the ship as it is)
 //   m1lookSubject(C, id, i, line)    PURE: the ship a line shows: { u, about (true: not the speaker) } or null
-//   m1lookCommRect(band)             PURE: the window's rectangle { x, y, w, h } (top left, the HUD's numbers) for the speaker's band { x, y, w, h } (its middle)
+//   m1lookCommRect(band, left)       PURE: the window's rectangle { x, y, w, h } (top left, the HUD's numbers) for the speaker's band { x, y, w, h } (its middle); left: the page HUD's panels at the top left, [x0, y0, x1, y1] each: the window is
+//                                    level with the band, or under the lowest of those that would lie on it; null when there is no room over the foot of the screen
 //   m1lookCommScale(hull, w, h)      PURE: px of the window a world px is, for a hull that long in a window w by h
 //   m1lookFlares(C)                  PURE: the drives that are lighting now: [{ id, x, y, rot, k (0..1), hot (0..1) }]
 //   m1lookFrame(scene, dt)           once a frame (src/campaignscene.js update)       m1lookCommPageRect(s, sox, soy)   the window as a panel for the page HUD's pills to keep clear of, or null
@@ -29,7 +30,7 @@ const M1LOOK = {
   far: { at: 3750, x: 380, y: 40, par: 0.3, r: 46, turn: 0.32, depth: -7.87, a: 0.6, hull: 0x2b3948, lit: 0x5d7088, lamp: 0xffe2b0, blink: 2.4, lane: { n: 5, len: 520, v: 7, off: 15, r: 1.3, a: 0.5 } }, // the bare middle of the road (50 s to the ambush): a far station, dark and small, that slides up the right of the sky as the convoy passes it (it is where `x`, `y` px from the view's middle when `at` px of road are flown, and moves by `par` of the world's motion: nearer than the Moon), and `n` small lamps of its traffic creeping along a lane `len` px long at `v` px/s. No name, no ring, no side's colour: scenery, not a contact
   emerge: { slide: 1.3, pull: 0.9, s: 0.5, rim: 0.2, back: 1.3 }, // the comm window at "Contacts in the rocks": for `slide` s the boat is shown coming out from behind its rock (the window stands at the rock's rim, at `s` of the close-up's scale, the rim `rim` of the window's width from its middle; the boat starts `back` hulls inside the rim), then over `pull` s the window closes in on the boat where it really is
   earth: { r: 36, out: 500, par: 0.035, depth: -7.85, alpha: 0.92, near: [1450, 1750] }, // out: px from the view's middle at the launch, toward where Earth is from Luna; near: its picture goes as the camera comes this near the true Earth (px, gone to whole)
-  comm: { w: 164, gap: 8, res: 2, fill: 0.56, tall: 1.2, sMin: 0.3, sMax: 3, more: 1.25, depth: 60, ink: '#04101c', stars: 18, drift: 0.35, max: 14, shots: 60, flame: [0.25, 0.6], bucket: [32, 512] }, // fill: the share of the window's width the ship's hull has; more: it is shown only if it is this many times the flight view's own size, or the ship is off the screen
+  comm: { w: 164, gap: 8, foot: 90, res: 2, fill: 0.56, tall: 1.2, sMin: 0.3, sMax: 3, more: 1.25, depth: 60, ink: '#04101c', stars: 18, drift: 0.35, max: 14, shots: 60, flame: [0.25, 0.6], bucket: [32, 512] }, // fill: the share of the window's width the ship's hull has; more: it is shown only if it is this many times the flight view's own size, or the ship is off the screen
   about: { road: { 0: ['Pim', 'Vance'], 1: ['Noor', 'Vance'] }, miner: { 0: ['Arjun', 'Miner'] }, ambush: { 0: ['Arjun', '@ambush'] } }, // scene id > line > [who must be speaking, whose ship is shown]: the line is about that ship
   flare: { step: 0.22, rise: 0.14, life: 1.1, hot: 5.5, r: 30, depth: 2.8, color: 0xff9ec8, core: 0xffffff, rays: 4 } // the ships light one after another, `step` s apart: a flash (`rise`, then gone at `life` s) and a hot stern that cools over `hot` s
 };
@@ -137,7 +138,13 @@ function m1lookSubject(C, id, i, line) {
   if (!u && who !== line.who) { u = alive(typeof m1storyUnit === 'function' ? m1storyUnit(C, line.who) : null); return u ? { u, about: false } : null; } // (what the line is about is gone: the speaker's own ship)
   return u ? { u, about: who !== line.who } : null;
 }
-function m1lookCommRect(b) { const K = M1LOOK.comm; return b && b.w > 0 && b.h > 0 ? { x: b.x - b.w / 2 - K.gap - K.w, y: b.y - b.h / 2, w: K.w, h: b.h } : null; }
+// (15 Dec 2026, a screen walk: with a pilot picked the ship panel has his line and the sentence line ("Noor form up Hale") stands under it, and both lay over this window, Noor's ship half hidden. It goes down under them now.)
+function m1lookCommRect(b, left) {
+  const K = M1LOOK.comm; if (!b || !(b.w > 0) || !(b.h > 0)) return null;
+  const x = b.x - b.w / 2 - K.gap - K.w; let y = b.y - b.h / 2;
+  (left || []).slice().sort((p, q) => p[1] - q[1]).forEach(p => { if (p[0] < x + K.w && p[2] > x && p[1] < y + b.h + K.gap && p[3] + K.gap > y) y = p[3] + K.gap; });
+  return y + b.h <= H - K.foot ? { x, y, w: K.w, h: b.h } : null;
+}
 const m1lookCommScale = (hull, w, h) => { const K = M1LOOK.comm; return Math.max(K.sMin, Math.min(K.sMax, K.fill * Math.min(w, (h > 0 ? h : w) * K.tall) / Math.max(8, +hull || 0))); };
 const m1lookHull = (sp, u) => (sp && sp._l3 === true && typeof look3dSpriteLen === 'function' ? look3dSpriteLen(sp, u) : sp ? Math.max(sp.displayWidth || 0, sp.displayHeight || 0) : 0) || 2 * ((u && u.r) || 14);
 function m1lookEmerge(q, u, hull, s, w, sec, rot) {
@@ -200,7 +207,9 @@ function m1lookCommDraw(scene, V, k) {
   const up = k > 0.5 && !!line && !!b && b.alpha > 0.01 && scene.mode === 'play' && !scene.mp, sub = up ? m1lookSubject(C, S.def && S.def.id, S.i, line) : null, sp = sub && scene.sp ? scene.sp[sub.u.id] : null;
   let show = false, s = 0, rect = null;
   if (sub && sp && sp.texture && sp.frame) {
-    rect = m1lookCommRect({ x: b.x, y: b.y, w: b.displayWidth, h: b.displayHeight }); s = rect ? m1lookCommScale(m1lookHull(sp, sub.u), rect.w, rect.h) : 0;
+    rect = m1lookCommRect({ x: b.x, y: b.y, w: b.displayWidth, h: b.displayHeight }, scene.pageCols && scene.pageCols.left);
+    if (V.commCur !== cur) { V.commCur = cur; V.commTop = 0; } if (rect) rect.y = V.commTop = Math.max(V.commTop, rect.y); // (once down it stays there for the line: the sentence line fades in a few seconds)
+    s = rect ? m1lookCommScale(m1lookHull(sp, sub.u), rect.w, rect.h) : 0;
     const main = scene.cameras.main, z = main.zoom > 0 ? main.zoom : 1, mid = main.midPoint || { x: sub.u.x, y: sub.u.y }, R = typeof fillR === 'function' ? fillR() : 1, off = Math.abs(sub.u.x - mid.x) * z > (main.width || 1280) / 2 / R || Math.abs(sub.u.y - mid.y) * z > (main.height || 720) / 2 / R;
     show = !!rect && (off || s >= z * K.more); // (a ship the flight view already shows as large is not shown again, smaller)
   }

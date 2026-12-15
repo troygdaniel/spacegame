@@ -94,10 +94,12 @@ function campQuickKey(s, e) {
   if (c === K.beat) { const n = (campQuickBeatNow() + 1) % CAMPQUICK.beats.length; CAMPQUICK.beat = n; if (CAMP.cockpit) CAMP.cockpit.quickBeat = n; return say('Start at: ' + CAMPQUICK.beats[n].name + ' (P restarts there)'); }
   return false;
 }
+// Two short rows over the place of the "Noor selected" card (src/campselpanel.js), at its left edge: as one long row at the foot of the view it ran under that card and, with the teaching chips lit, under the key row (15 Dec 2026, a screen walk).
 function campQuickStrip(s) {
   if (!s || !s.add || typeof s.add.text !== 'function') return;
   if (!s.quick || s.mp) { if (s.quickStrip) s.quickStrip.setVisible(false); return; }
-  if (!s.quickStrip) s.quickStrip = s.add.text(12, H - 36, '', { fontFamily: 'monospace', fontSize: '12px', color: '#9fc4d8' }).setScrollFactor(0).setDepth(60);
-  const B = CAMPQUICK.beats[campQuickBeatNow()], want = 'QUICK MISSION 1   P restart at: ' + B.name + '   U next beat   G checkpoint   B back to it' + (CAMPQUICK.saved ? '  (saved)' : '');
+  if (!s.quickStrip) s.quickStrip = s.add.text(12, H - 90, '', { fontFamily: 'monospace', fontSize: '12px', color: '#9fc4d8', stroke: '#02060d', strokeThickness: 3 }).setScrollFactor(0).setDepth(60);
+  const B = CAMPQUICK.beats[campQuickBeatNow()], want = 'QUICK MISSION 1   P restart at: ' + B.name + '\nU next beat   G checkpoint   B back to it' + (CAMPQUICK.saved ? '  (saved)' : '');
   if (s.quickStrip.text !== want) s.quickStrip.setText(want); s.quickStrip.setVisible(true);
+  if (typeof campSelPanelRect === 'function' && s.quickStrip.setOrigin && s.quickStrip.setPosition) { const R = campSelPanelRect(typeof fillOx === 'function' ? fillOx() : 0, typeof fillOy === 'function' ? fillOy() : 0); s.quickStrip.setOrigin(0, 1).setPosition(R.x, R.y - 8); }
 }
