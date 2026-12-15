@@ -7,7 +7,7 @@ const { launch, sleep } = await import('./cdp.mjs');
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
 const VK = { KeyW: 87, KeyE: 69, Digit2: 50, Digit1: 49, Tab: 9, Enter: 13, KeyQ: 81, Digit3: 51, Digit4: 52, ArrowUp: 38, ArrowLeft: 37 };
-const t = await launch('?lab=1&quick=1', ROOT);
+const t = await launch('?lab=1&quick=1&dock0=0', ROOT);
 try {
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)), S = `game.scene.getScene('Campaign')`;
   const kd = code => ({ windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code], code, key: code });
