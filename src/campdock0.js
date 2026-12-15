@@ -1,172 +1,262 @@
-// ---------- KEY 0: HALE ASKS TO DOCK, AND RUNS HIS OWN CHECKS BEFORE HE LAUNCHES (Troy, 14 Dec 2026) ----------
-// Troy: "click to dock and it autopilots ... the air puffs to take off and dock. same for undocking ... flight checks before u launch.. not long ... fuel up, lower launch bay, raise launch bay, undock."
-// ONE KEY, 0 (CAMP_KEYS.dock0; D is taken: it slides his fighter). Only the fighter HE flies (Hale); Noor and Pim dock and launch as they always did.
-//   IN FLIGHT   0 near the cruiser: Hale asks to come aboard ('asked'). Arjun answers in CAMPDOCK0.answer ms ('cleared'). The moment no flight key is down the AUTOPILOT has him ('flying'): it is the fleet
-//               orders' own way home into the bay (src/campfleetq.js campFleetQHome, the very thing the right click "Hale on the cruiser" gives: nothing is forked), so it turns, slows and lines up as that does,
-//               and the small gas jets of campDock0Puffs are drawn on his hull as it does. ANY FLIGHT KEY hands the stick back ('cancelled', one line); so does 0 again. In the bay he is 'docked'.
-//               Too far from the cruiser (CAMPDOCK0.near px): she says so, and nothing starts. A flight key still held CAMPDOCK0.release ms after the clearance: the clearance lapses.
-//   DOCKED      the pre-launch checks, EACH ITS OWN KEY, in any order (Troy, 14 Dec 2026, later: "the menu should allow me to do any of those actions.. 7-0"), CAMPDOCK0.stepMs ms each: 7 Refuel, 8 Rearm and repair,
-//               9 Lower to the launch bay, 0 Launch. Launch needs the bay lowered (9): before that 0 says so in one line and nothing happens. 7 and 8 are his to do or to leave. A check that is done stays done (ticked).
-//               (7, 8 and 9 are ours only while he is docked with no list open: E then a digit is still the friends pick, and 7 is still the tune kit's under ?debug=1.)
-//   THE VIEW    while the autopilot flies him in the camera eases in on him and the bay (campDock0Zoom: closer as he nears, up to CAMPDOCK0.zoom.max), and again from the bay lowered until he is clear of it;
-//               then it eases back to the zoom he had (campDock0ZoomEase). A zoom key he presses meanwhile is his: the view is let go and not put back.
-//               A flight key no longer launches him while this is on (campDock0Holds: src/campfleetq.js campFleetQBefore asks); an order of the Q list that sends the fleet out still does, as it did.
-//               However he came to be docked (0, the right click, the Q list's Dock) the checks are the way out.
+// ---------- KEY 0: HALE'S MENU FOR THE CRUISER: THE FLIGHT DECK AND THE HANGAR (Troy, 14 Dec 2026) ----------
+// Troy: "click to dock and it autopilots ... the air puffs to take off and dock"; then, having flown it: "0 to bring up the options.. 0 to confirm", "no need to use 789", and "stay zoomed while i land into the cruiser".
+// ONE KEY, 0 (CAMP_KEYS.dock0). It opens a small menu of what he can do now; Up and Down move the highlight; 0 confirms; the likeliest choice is lit first, so 0 then 0 does the obvious thing. Esc, or a flight
+// key, closes it. Only the fighter HE flies (Hale); Noor and Pim dock and launch as they always did.
+//   IN FLIGHT     Request docking (lit) / Cancel. Hale asks ('asked'), Arjun answers in CAMPDOCK0.answer ms ('cleared'), and the moment no flight key is down the AUTOPILOT has him ('flying'): the fleet orders' own
+//                 way home (src/campfleetq.js campFleetQHome, the thing the right click "Hale on the cruiser" gives: nothing is forked), with the gas jets of campDock0Puffs. ANY FLIGHT KEY hands the stick back
+//                 ('cancelled'). On the way the menu is Continue approach (lit) / Break off. Too far out (CAMPDOCK0.near px) she says so.
+//   THE FLIGHT DECK   the way home ends ON THE DECK, a lit pad on top of the cruiser's hull (campDock0Pad), not in the bay: 'landing' (CAMPDOCK0.landMs: he is eased onto the pad, nose with hers), then 'deck'.
+//                 He sits there, alive and in his seat, carried by the cruiser; the stick does nothing. ON THE DECK HIS SHIELD FILLS FAST (campDock0DeckBenefit: the ONE place for what a stop on the deck is
+//                 worth; hull and ammunition need the hangar). Menu: Launch (lit) / Lower to hangar. Launch: he lifts off with the jets ('out'), no lift.
+//   THE HANGAR    Lower to hangar ('lowering'): the pad sinks into the hull with him (CAMPDOCK0.sinkMs), then the hull doors slide shut over it (doorMs); then he is 'hangar', which IS the fleet orders' docked state
+//                 (campFleetQDocked): the cruiser's shield and hull and his pulses refill there, as they did when he was "docked". Menu: Refuel / Rearm and repair / Raise to flight deck (the first one not done is
+//                 lit, then Raise). Raise to flight deck ('raising') is the same played back: the doors open, the pad rises with him; then the deck and its menu.
+//                 A flight key does not launch him from the hangar (campDock0Holds: campFleetQBefore asks). The right click's dock and the Q list's Dock still take him straight to the hangar (the fleet's own
+//                 dock, untouched); an order of the Q list that sends the fleet out still launches him from it.
+//   THE VIEW      the camera eases in on him as the autopilot brings him home and STAYS in through the landing, the deck, the lift and the hangar, until he has launched and is clear (campDock0Zoom); then it
+//                 eases back to the zoom he had (campDock0ZoomEase). A zoom key he presses meanwhile is his.
 // PURE (no Phaser): the picture is src/campdock0draw.js; tests/campdock0.mjs. Words: content/text/dock0.md (dock0.*), shown, not said.
-// Switch: CAMP.flags.dock0 (on), ?dock0=0 in the address. Off: no key 0, and a flight key launches Hale from the bay, exactly as before. Only where the fleet orders are on (campFleetQOn: lab and lane pages),
-// so no node suite's fight and no bot table moves.
-//   campDock0On(C)            is it on for this battle
-//   campDock0Code(C, code)    the check (or '0') a KeyboardEvent.code means now: 'fuel' | 'arm' | 'lower' | 'launch' | ''
-//   campDock0Press(C, which)  the key (which: a check's id; none: 0, the request in flight and Launch in the bay): { used, ok } (used false: the key is not ours); what is said comes as events { type: 'dock0', key, vars, who: 'hale' | 'arjun' | 'deck', sfx }
-//   campDock0Step(C, dt)      once a tick, after the fleet orders' own step
-//   campDock0State(C)         '' | 'asked' | 'cleared' | 'flying' | 'cancelled' | 'docked' | 'out' (out: just launched, the jets of the way out)
-//   campDock0Holds(C)         docked with the checks to do: a flight key does not launch him
-//   campDock0Checks(C)        the checklist: [{ id, key, state: 'done' | 'run' | 'open' | 'wait' }] (open: its key does it now; wait: Launch before the bay is lowered); null when he is not docked
-//   campDock0Zoom(C, own)     the zoom the view should have now for the dock (own: his own zoom), or 0 when it should be his own
-//   campDock0ZoomEase(Z, target, want, dtMs)   one frame of the view's ease: Z is its memory ({} at first), want the camera's wished zoom now; the wished zoom to set, or null to leave it alone
-//   campDock0Puffs(C)         the gas jets to draw now: [{ x, y, a, len, w, alpha, kind }] (world px; a: the way the gas goes; kind: 'turn' | 'brake' | 'slide' | 'settle' | 'out' | 'bay')
-//   campDock0Panel(C)         the small panel's words: { head, rows: [{ text, state }], hint, key } or null
+// Switch: CAMP.flags.dock0 (on), ?dock0=0 in the address. Off: no key 0, no deck, and a flight key launches Hale from the bay, exactly as before. Only where the fleet orders are on (campFleetQOn: lab and lane pages).
+//   campDock0On(C)              is it on for this battle
+//   campDock0KeyCode(C, code)   every key the scene gets: { used } (0: open the menu, or confirm; with the menu open Up and Down move it, Esc closes it (used), a flight key closes it (not used: it still flies))
+//   campDock0Press(C)           0 itself: { used, ok, menu: true (it opened) | did: '<choice>' }
+//   campDock0Menu(C)            the open menu: { where: 'flight' | 'approach' | 'deck' | 'hangar', i, rows: [{ id, state: 'sel' | 'open' | 'done' }] } or null
+//   campDock0MenuOpen(C)        is the menu up (the scene: the arrows are the menu's, the ship coasts)
+//   campDock0Step(C, dt)        once a tick, after the fleet orders' own step;  campDock0Glue(C)  once a tick after the cockpit's: he is where the pad is
+//   campDock0Land(C, f)         the fleet orders' way home asks as it reaches the cruiser: true when he lands on the deck (it was asked by 0), false: the bay, as ever
+//   campDock0State(C)           '' | 'asked' | 'cleared' | 'flying' | 'cancelled' | 'landing' | 'deck' | 'lowering' | 'hangar' | 'raising' | 'out'
+//   campDock0Holds(C)           in the hangar: a flight key does not launch him
+//   campDock0Pad(C)             the pad: { x, y, rot, r, sink (0 on the deck to 1 down), doors (0 open to 1 shut), lit, on: is he on it } or null
+//   campDock0Puffs(C)           the gas jets to draw now: [{ x, y, a, len, w, alpha, kind }] (kind: 'turn' | 'brake' | 'slide' | 'settle' | 'out')
+//   campDock0Panel(C)           the small panel's words: { head, rows: [{ text, state }], hint, key } or null
+//   campDock0Zoom(C, own)       the zoom the view should have now (own: his own zoom), or 0 for his own;  campDock0ZoomEase(Z, target, want, dtMs)  one frame of the ease
 const CAMPDOCK0 = {
   near: 2600,                                   // px: the cruiser takes a request from inside this
   answer: 700,                                  // ms: Arjun's answer comes this long after the request
   release: 6000,                                // ms: a flight key still down this long after the clearance: it lapses
   linger: 1500,                                 // ms: 'cancelled' stands this long (the panel says so), then nothing
-  steps: ['fuel', 'arm', 'lower', 'launch'],    // the checks: a key each (CAMP_KEYS dockfuel, dockarm, docklower, dock0)
-  keys: { fuel: 'dockfuel', arm: 'dockarm', lower: 'docklower', launch: 'dock0' },
-  zoom: { max: 1.3, fit: 0.36, rate: 3, eps: 0.01 }, // the view of the dock: as close as this zoom; on the way in, the zoom at which the way left to the bay is this share of the screen's height; the ease closes this share of the gap a second (about a second to be there); within eps of his own zoom on the way back it is let go
-  stepMs: 450,                                  // ms: a check takes this long (the next press is taken when it is done)
-  outMs: 1400,                                  // ms: the jets of the way out, after the launch
+  menuMs: 8000,                                 // ms: a menu nobody touches closes by itself
+  landMs: 900,                                  // ms: from the end of the way home onto the pad
+  sinkMs: 900, doorMs: 700,                     // ms: the pad sinks (or rises); the hull doors slide shut (or open). Lower to hangar is sink then doors, Raise to flight deck doors then rise
+  stepMs: 450,                                  // ms: Refuel, Rearm and repair
+  outMs: 1400,                                  // ms: the jets of the way out; the view stays in this long after the launch
+  kick: 120,                                    // px/s: the speed a launch off the deck gives him, along the cruiser's nose
   clears: 3,                                    // dock0.clear.1 to .3: the clearance lines, in turn
-  puff: { turn: 0.08, slide: 0.08, beat: 240, on: 150, len: 16, lenBrake: 20, w: 2.2, settle: 240, bayLen: 26 } // the stick's turn and slide past which a jet shows; ms of a jet's on-off beat and how much of it is on; px of a jet at full, of a braking jet; its width; px from the bay inside which the four corner jets settle him; px of a jet at the bay's door
+  pad: { fw: -0.3, rt: 0, r: 1.6, rMin: 18, shrink: 0.24, dark: 0.4 }, // the pad on the hull: where (shares of CAMP.bay.dockAt along her nose and to her right: a little aft of her middle), its half size (times his radius, at least rMin px); how much smaller and darker he is at the bottom of the lift
+  deck: { shield: 5 },                          // ON THE DECK: his shield fills at this many times its rate in flight, with no wait after a hit (src/campfshield.js). The one number of the deck's benefit
+  menus: { flight: ['request', 'cancel'], approach: ['keep', 'abort'], deck: ['launch', 'lower'], hangar: ['fuel', 'arm', 'raise'] },
+  flightCodes: ['ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyA', 'KeyD'], // a flight key that closes the menu (Up and Down are the menu's while it is up)
+  zoom: { max: 1.3, fit: 0.36, rate: 3, eps: 0.01 }, // the view of the dock: as close as this zoom; on the way in, the zoom at which the way left to the cruiser is this share of the screen's height; the ease closes this share of the gap a second; within eps of his own zoom on the way back it is let go
+  puff: { turn: 0.08, slide: 0.08, beat: 240, on: 150, len: 16, lenBrake: 20, w: 2.2, settle: 240, lift: 500 } // the stick's turn and slide past which a jet shows; ms of a jet's on-off beat and how much of it is on; px of a jet at full, of a braking jet; its width; px from the cruiser inside which the four corner jets settle him; ms of the corner jets as he lifts off
 };
 function campDock0AddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]dock0=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const campDock0On = C => !!C && !!C.carrier && typeof campFlag === 'function' && campFlag('dock0') && !campDock0AddrOff() && typeof campFleetQOn === 'function' && campFleetQOn(C);
 const campDock0Key = () => (typeof CAMP_KEYS === 'object' && CAMP_KEYS && CAMP_KEYS.dock0 ? CAMP_KEYS.dock0.k : '0');
-const campDock0S = C => C.dock0 || (C.dock0 = { st: '', at: 0, n: 0, did: {}, run: -1, until: 0 });
-const campDock0KeyOf = id => { const k = typeof CAMP_KEYS === 'object' && CAMP_KEYS ? CAMP_KEYS[CAMPDOCK0.keys[id]] : null; return k ? k.k : ''; };
-function campDock0Code(C, code) { // 0 is ours whenever the switch is on; 7, 8 and 9 only while he is docked
-  if (!campDock0On(C) || typeof campKeyIs !== 'function') return '';
-  if (campKeyIs('dock0', code)) return 'launch';
-  if (!campDock0Holds(C)) return '';
-  return ['fuel', 'arm', 'lower'].find(id => campKeyIs(CAMPDOCK0.keys[id], code)) || '';
-}
+const campDock0S = C => C.dock0 || (C.dock0 = { st: '', at: 0, n: 0, did: {}, run: '', until: 0, menu: null });
 const campDock0Hale = C => (typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null);
 const campDock0Say = (C, key, who, sfx, vars) => { C.events.push({ type: 'dock0', key, vars: Object.assign({ key: campDock0Key() }, vars || {}), who: who || 'arjun', sfx: sfx || '' }); };
 const campDock0State = C => (C && C.dock0 ? C.dock0.st : '');
 const campDock0Holds = C => campDock0On(C) && !!C.fq && !!C.fq.docked;
 const campDock0Stick = C => { const I = C.cockpit && C.cockpit.input; return !!I && typeof CAMPFLEETQKEYS === 'function' && CAMPFLEETQKEYS(I); }; // a flight key is down on his stick
+const campDock0SS = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / ((b - a) || 1))); return u * u * (3 - 2 * u); };
+const campDock0Aboard = st => st === 'landing' || st === 'deck' || st === 'lowering' || st === 'raising'; // he is on the pad, alive: the cruiser carries him
 
-function campDock0Lift(C) { // the autopilot's hand is lifted off his stick (what it wrote last would stand until a new frame of keys)
+function campDock0HandsOff(C) { // the autopilot's hand is lifted off his stick (what it wrote last would stand until a new frame of keys)
   const Q = C.fq, I = C.cockpit && C.cockpit.input; if (!Q) return;
   if (I && Q.wrote !== '') { I.turn = 0; I.thrust = 0; I.brake = false; I.boost = false; I.strafe = 0; I.fire = false; I.reverse = false; }
   if (Q.home === 'dock') Q.home = ''; Q.wrote = '';
 }
-function campDock0Engage(C) { // the way home into the bay starts: the click orders' own "Hale on the cruiser" where they are on (the selection's panel and the line know it), else the fleet orders' way home itself
+function campDock0Engage(C) { // the way home starts: the click orders' own "Hale on the cruiser" where they are on (the selection's panel and the line know it), else the fleet orders' way home itself
   const Q = campFleetQState(C), f = campDock0Hale(C), c = C.carrier; if (!f || !c || !(c.hp > 0) || Q.docked) return false;
   if (typeof campClickOrdOn === 'function' && campClickOrdOn(C) && typeof campClickOrdHaleGive === 'function') {
     const r = campClickOrdHaleGive(C, { kind: 'cruiser', id: c.id, unit: c, x: c.x, y: c.y, name: '' }); if (r && r.ok) return true;
   }
   Q.home = 'dock'; Q.wrote = ''; return true;
 }
-function campDock0Press(C, which) {
-  if (!campDock0On(C) || C.result) return { used: false };
-  const D = campDock0S(C), Q = campFleetQState(C), K = CAMPDOCK0;
-  if (Q.docked) { // THE CHECKS: one press, one check, in order
-    if (D.st !== 'docked') { D.st = 'docked'; D.did = {}; D.run = -1; }
-    const id = K.steps.indexOf(which) >= 0 ? which : 'launch';
-    if (D.run >= 0 || D.did[id]) return { used: true, ok: false }; // one is being done, or this one is done: the press is dropped
-    if (id === 'launch' && !D.did.lower) { campDock0Say(C, 'dock0.need.lower', 'deck', '', { lower: campDock0KeyOf('lower') }); return { used: true, ok: false, need: 'lower' }; } // the bay is not lowered: one line, and nothing happens
-    D.run = K.steps.indexOf(id); D.until = C.t + K.stepMs; D.n++;
-    C.events.push({ type: 'dock0', key: '', vars: {}, who: 'deck', sfx: K.steps[D.run] === 'launch' ? 'thrusters' : 'dock', step: K.steps[D.run], stage: 'start' });
-    return { used: true, ok: true, step: K.steps[D.run] };
-  }
-  if (which && which !== 'launch') return { used: false }; // 7, 8 and 9 are the bay's keys only
-  const f = campDock0Hale(C), c = C.carrier; if (!f || !(f.hp > 0)) return { used: false };
-  if (D.st === 'asked' || D.st === 'cleared' || D.st === 'flying') { // 0 again: he stays out
-    if (D.st === 'flying') campDock0Lift(C);
-    D.st = 'cancelled'; D.at = C.t; D.n++; campDock0Say(C, 'dock0.cancel.key', 'hale');
-    return { used: true, ok: true, cancel: true };
-  }
-  if (!c || !(c.hp > 0)) return { used: true, ok: false };
-  if (Math.hypot(f.x - c.x, f.y - c.y) > K.near) { campDock0Say(C, 'dock0.far'); return { used: true, ok: false, far: true }; }
-  D.st = 'asked'; D.at = C.t; D.n++; campDock0Say(C, 'dock0.ask', 'hale');
-  return { used: true, ok: true };
+
+// ---- the pad ----
+function campDock0PadAt(C, f) { // where the pad is now, in the world: { x, y, rot, r }
+  const c = C.carrier, P = CAMPDOCK0.pad, L = (typeof CAMP === 'object' && CAMP.bay && +CAMP.bay.dockAt) || 40, h = Number.isFinite(c.rot) ? c.rot : 0, ci = Math.cos(h), si = Math.sin(h), fw = P.fw * L, rt = P.rt * L;
+  return { x: c.x + ci * fw - si * rt, y: c.y + si * fw + ci * rt, rot: h, r: Math.max(P.rMin, ((f && f.r) || 12) * P.r) };
 }
-function campDock0Step(C, dt) {
-  if (!C || !C.dock0 && !(C.fq && C.fq.docked)) return; if (!campDock0On(C)) { if (C.dock0) C.dock0.st = ''; return; }
+function campDock0Lift(C) { // the lift now: { sink, doors } (0, 0 on the deck; 1, 1 in the hangar)
+  const D = C.dock0, K = CAMPDOCK0, t = D ? C.t - D.at : 0;
+  if (!D) return { sink: 0, doors: 0 };
+  if (D.st === 'lowering') return { sink: campDock0SS(0, K.sinkMs, t), doors: campDock0SS(K.sinkMs, K.sinkMs + K.doorMs, t) };
+  if (D.st === 'raising') return { sink: 1 - campDock0SS(K.doorMs, K.doorMs + K.sinkMs, t), doors: 1 - campDock0SS(0, K.doorMs, t) };
+  if (D.st === 'hangar' || (C.fq && C.fq.docked)) return { sink: 1, doors: 1 };
+  return { sink: 0, doors: 0 };
+}
+function campDock0Pad(C) {
+  if (!C || !campDock0On(C) || !C.carrier || !(C.carrier.hp > 0) || C.result) return null;
+  const st = campDock0State(C), f = campDock0Hale(C), p = campDock0PadAt(C, f), L = campDock0Lift(C);
+  return { x: p.x, y: p.y, rot: p.rot, r: p.r, sink: L.sink, doors: L.doors, lit: st === 'flying' || st === 'landing' || st === 'raising' || st === 'out', on: campDock0Aboard(st), id: campDock0Aboard(st) && f ? f.id : '' };
+}
+function campDock0Land(C, f) { // the way home has reached the cruiser: asked by 0, he lands ON THE DECK (true); any other dock is the bay's, as ever (false)
+  if (!campDock0On(C) || !C.dock0 || C.dock0.st !== 'flying' || !f || !(f.hp > 0)) return false;
+  const D = C.dock0, Q = C.fq, c = C.carrier, h = Number.isFinite(c.rot) ? c.rot : 0, ci = Math.cos(h), si = Math.sin(h), dx = f.x - c.x, dy = f.y - c.y;
+  campDock0HandsOff(C); if (Q) { Q.home = ''; Q.wrote = ''; }
+  D.st = 'landing'; D.at = C.t; D.menu = null; D.from = { fw: dx * ci + dy * si, rt: -dx * si + dy * ci, rot: (typeof campAimWrap === 'function' ? campAimWrap(f.rot - h) : f.rot - h) };
+  C.events.push({ type: 'dock0', key: '', vars: {}, who: 'deck', sfx: 'thrusters', stage: 'land' });
+  return true;
+}
+function campDock0Hold(C) { // on the pad the stick does nothing, and no order flies him off it
+  const Q = C.fq, I = C.cockpit && C.cockpit.input; if (Q) { Q.home = ''; Q.wrote = ''; }
+  if (I) { I.turn = 0; I.thrust = 0; I.brake = false; I.boost = false; I.strafe = 0; I.fire = false; I.reverse = false; if ('zv' in I) I.zv = false; }
+  if (C.cockpit) C.cockpit.settle = false;
+  if (C.clickord && C.clickord.hale && typeof campClickOrdEnd === 'function') campClickOrdEnd(C, 'hale', 'replaced'); // (a click order given to him on the pad: he is not flying)
+}
+function campDock0Glue(C) { // after the cockpit's own step: he is where the pad is, at the cruiser's speed, his nose with hers
+  const D = C && C.dock0; if (!D || !campDock0Aboard(D.st) || !campDock0On(C)) return;
+  const f = campDock0Hale(C), c = C.carrier; if (!f || !(f.hp > 0) || !c) return;
+  const p = campDock0PadAt(C, f); let x = p.x, y = p.y, rot = p.rot;
+  if (D.st === 'landing' && D.from) { const u = campDock0SS(0, CAMPDOCK0.landMs, C.t - D.at), ci = Math.cos(p.rot), si = Math.sin(p.rot), sx = c.x + ci * D.from.fw - si * D.from.rt, sy = c.y + si * D.from.fw + ci * D.from.rt; x = sx + (p.x - sx) * u; y = sy + (p.y - sy) * u; rot = p.rot + D.from.rot * (1 - u); }
+  f.x = x; f.y = y; f.vx = c.vx || 0; f.vy = c.vy || 0; f.rot = rot;
+}
+// WHAT A STOP ON THE DECK IS WORTH (Troy, 14 Dec 2026: "his shields recharge" on the deck, a quick top-up; hull and ammunition still need the hangar). The one place: another benefit of the deck is added here.
+function campDock0DeckBenefit(C, f, dt) {
+  const K = typeof CAMP === 'object' ? CAMP.fshield : null; if (!f || !K || !(+K.max > 0) || typeof campFShieldOn !== 'function' || !campFShieldOn(C, f)) return 0;
+  const was = f.fsh === undefined ? +K.max : f.fsh; if (was >= K.max) return 0;
+  f.fsh = Math.min(+K.max, was + K.rate * CAMPDOCK0.deck.shield * dt); return f.fsh - was;
+}
+
+// ---- the menu ----
+function campDock0Where(C) { // which menu 0 opens now ('' for none: a lift is moving, a check is being done, he is landing or just out)
+  const D = campDock0S(C), Q = campFleetQState(C), f = campDock0Hale(C);
+  if (Q.docked) return D.run ? '' : 'hangar';
+  if (!f || !(f.hp > 0)) return '';
+  if (D.st === 'deck') return 'deck';
+  if (D.st === 'asked' || D.st === 'cleared' || D.st === 'flying') return 'approach';
+  if (D.st === '' || D.st === 'cancelled') return 'flight';
+  return '';
+}
+function campDock0First(C, where) { const D = campDock0S(C), ids = CAMPDOCK0.menus[where] || []; if (where !== 'hangar') return 0; const i = ids.findIndex(id => id !== 'raise' && !D.did[id]); return i >= 0 ? i : ids.indexOf('raise'); } // the likeliest: in the hangar the first check not done, then Raise; elsewhere the first row
+const campDock0MenuOpen = C => !!(C && C.dock0 && C.dock0.menu) && campDock0On(C);
+function campDock0Menu(C) {
+  if (!campDock0MenuOpen(C)) return null; const D = C.dock0, M = D.menu, ids = CAMPDOCK0.menus[M.where] || [];
+  return { where: M.where, i: M.i, rows: ids.map((id, i) => ({ id, state: i === M.i ? 'sel' : D.did[id] && M.where === 'hangar' ? 'done' : 'open', done: !!(D.did[id] && M.where === 'hangar') })) };
+}
+function campDock0MenuMove(C, dir) { const D = C && C.dock0, M = D && D.menu; if (!M) return false; const n = (CAMPDOCK0.menus[M.where] || []).length; if (!n) return false; M.i = ((M.i + (dir < 0 ? -1 : 1)) % n + n) % n; M.at = C.t; return true; }
+function campDock0MenuClose(C) { const D = C && C.dock0; if (!D || !D.menu) return false; D.menu = null; return true; }
+function campDock0Do(C, id) { // a choice confirmed
   const D = campDock0S(C), Q = campFleetQState(C), K = CAMPDOCK0, f = campDock0Hale(C), c = C.carrier;
-  if (Q.docked) {
-    if (D.st !== 'docked') { const mine = D.st === 'flying'; D.st = 'docked'; D.at = C.t; D.did = {}; D.run = -1; campDock0Say(C, 'dock0.docked', 'arjun', mine ? 'dock' : ''); } // (by 0, by the right click or by the Q list's Dock: the checks are the way out)
-    if (D.run >= 0 && C.t >= D.until) {
-      const id = K.steps[D.run]; D.run = -1;
-      if (id === 'launch') { const ok = typeof campFleetQLaunch === 'function' && campFleetQLaunch(C); if (ok) { D.st = 'out'; D.at = C.t; D.did = {}; campDock0Say(C, 'dock0.say.launch', 'arjun'); } } // (a bay that could not let him go this tick: Launch is asked again)
-      else { D.did[id] = true; campDock0Say(C, 'dock0.say.' + id, 'deck'); }
-    }
+  if (id === 'cancel' || id === 'keep') return true;
+  if (id === 'request') {
+    if (!f || !c || !(c.hp > 0)) return false;
+    if (Math.hypot(f.x - c.x, f.y - c.y) > K.near) { campDock0Say(C, 'dock0.far'); return false; }
+    D.st = 'asked'; D.at = C.t; D.n++; campDock0Say(C, 'dock0.ask', 'hale'); return true;
+  }
+  if (id === 'abort') { if (D.st === 'flying') campDock0HandsOff(C); D.st = 'cancelled'; D.at = C.t; D.n++; campDock0Say(C, 'dock0.cancel.key', 'hale'); return true; }
+  if (id === 'launch') { // off the deck, on his own jets
+    if (D.st !== 'deck' || !f || !c) return false;
+    const h = Number.isFinite(c.rot) ? c.rot : 0; f.vx = (c.vx || 0) + Math.cos(h) * K.kick; f.vy = (c.vy || 0) + Math.sin(h) * K.kick; f.launchAt = C.t;
+    D.st = 'out'; D.at = C.t; D.n++; campDock0Say(C, 'dock0.say.launch', 'arjun', 'thrusters'); return true;
+  }
+  if (id === 'lower') { if (D.st !== 'deck') return false; D.st = 'lowering'; D.at = C.t; D.n++; campDock0Say(C, 'dock0.say.lower', 'deck', 'dock'); return true; }
+  if (id === 'fuel' || id === 'arm') { if (!Q.docked || D.run || D.did[id]) return false; D.run = id; D.until = C.t + K.stepMs; D.n++; C.events.push({ type: 'dock0', key: '', vars: {}, who: 'deck', sfx: 'dock', step: id, stage: 'start' }); return true; }
+  if (id === 'raise') { // out of the fleet's docked state, onto the pad under the shut doors; then the doors open and the pad comes up
+    if (!Q.docked || D.run) return false;
+    D.st = 'raising'; D.at = C.t; // (set first: the step must not read the fleet's launch as an order that sent him out)
+    if (!(typeof campFleetQLaunch === 'function' && campFleetQLaunch(C)) || !campDock0Hale(C)) { D.st = 'hangar'; return false; }
+    D.n++; campDock0Hold(C); campDock0Glue(C); campDock0Say(C, 'dock0.say.raise', 'deck', 'dock'); return true;
+  }
+  return false;
+}
+function campDock0Press(C) {
+  if (!campDock0On(C) || C.result) return { used: false };
+  const D = campDock0S(C);
+  if (D.menu) { const ids = CAMPDOCK0.menus[D.menu.where] || [], id = ids[D.menu.i], same = campDock0Where(C) === D.menu.where; D.menu = null; return { used: true, ok: same && !!id && campDock0Do(C, id), did: id || '' }; }
+  const where = campDock0Where(C);
+  if (!where) return { used: !!campDock0Hale(C) || !!(C.fq && C.fq.docked), ok: false };
+  D.menu = { where, i: campDock0First(C, where), at: C.t };
+  return { used: true, ok: true, menu: true };
+}
+function campDock0KeyCode(C, code) {
+  if (!campDock0On(C) || typeof campKeyIs !== 'function') return { used: false };
+  if (campKeyIs('dock0', code)) return campDock0Press(C);
+  if (!campDock0MenuOpen(C)) return { used: false };
+  if (code === 'ArrowUp' || code === 'ArrowDown') { campDock0MenuMove(C, code === 'ArrowUp' ? -1 : 1); return { used: true, moved: true }; }
+  if (code === 'Escape') { campDock0MenuClose(C); return { used: true, closed: true }; }
+  if (CAMPDOCK0.flightCodes.indexOf(code) >= 0) { campDock0MenuClose(C); return { used: false, closed: true }; } // a flight key: the menu is gone and the key still flies
+  return { used: false };
+}
+
+function campDock0Step(C, dt) {
+  if (!C || (!C.dock0 && !(C.fq && C.fq.docked))) return; if (!campDock0On(C)) { if (C.dock0) { C.dock0.st = ''; C.dock0.menu = null; } return; }
+  const D = campDock0S(C), Q = campFleetQState(C), K = CAMPDOCK0, f = campDock0Hale(C), c = C.carrier;
+  if (D.menu && (C.t - D.menu.at >= K.menuMs || campDock0Where(C) !== D.menu.where)) D.menu = null; // a menu nobody touches, or one whose moment has passed
+  if (Q.docked) { // THE HANGAR (the fleet orders' docked state: its refill runs there, src/campfleetq.js campFleetQRefill)
+    if (D.st !== 'hangar') { D.st = 'hangar'; D.at = C.t; D.did = {}; D.run = ''; D.menu = null; campDock0Say(C, 'dock0.hangar', 'deck'); } // (by the lift, or straight in by the right click's or the Q list's dock)
+    if (D.run && C.t >= D.until) { const id = D.run; D.run = ''; D.did[id] = true; campDock0Say(C, 'dock0.say.' + id, 'deck'); }
     return;
   }
-  if (D.st === 'docked') { D.st = 'out'; D.at = C.t; D.did = {}; D.run = -1; return; } // an order of the Q list sent him out: the jets of the way out, no checks
+  if (D.st === 'hangar') { D.st = 'out'; D.at = C.t; D.did = {}; D.run = ''; return; } // an order of the Q list sent him out of it: the jets of the way out
   if (D.st === 'out') { if (C.t - D.at >= K.outMs) D.st = ''; return; }
   if (D.st === 'cancelled') { if (C.t - D.at >= K.linger) D.st = ''; return; }
   if (!D.st) return;
-  if (!f || !(f.hp > 0) || !c || !(c.hp > 0) || C.result) { if (D.st === 'flying') campDock0Lift(C); D.st = ''; return; } // he or the cruiser is gone: nothing to say
+  if (!f || !(f.hp > 0) || !c || !(c.hp > 0) || C.result) { if (D.st === 'flying') campDock0HandsOff(C); D.st = ''; D.menu = null; return; } // he or the cruiser is gone: nothing to say
   if (D.st === 'asked') { if (C.t - D.at >= K.answer) { D.st = 'cleared'; D.at = C.t; D.clear = (D.clear | 0) % K.clears + 1; campDock0Say(C, 'dock0.clear.' + D.clear); } return; }
   if (D.st === 'cleared') {
     if (!campDock0Stick(C)) { if (campDock0Engage(C)) { D.st = 'flying'; D.at = C.t; C.events.push({ type: 'dock0', key: '', vars: {}, who: 'deck', sfx: 'thrusters', stage: 'fly' }); } else D.st = ''; }
     else if (C.t - D.at >= K.release) { D.st = 'cancelled'; D.at = C.t; campDock0Say(C, 'dock0.lapse'); }
     return;
   }
-  if (D.st === 'flying' && Q.home !== 'dock') { D.st = 'cancelled'; D.at = C.t; campDock0Say(C, 'dock0.cancel.stick'); } // a flight key: the stick is his (the way home ended itself, src/campfleetq.js)
-}
-function campDock0Checks(C) {
-  if (!campDock0Holds(C)) return null; const D = campDock0S(C), did = D.st === 'docked' ? D.did || {} : {}, run = D.st === 'docked' ? D.run : -1;
-  return CAMPDOCK0.steps.map((id, i) => ({ id, key: campDock0KeyOf(id), state: did[id] ? 'done' : i === run ? 'run' : id === 'launch' && !did.lower ? 'wait' : 'open' }));
+  if (D.st === 'flying') { if (Q.home !== 'dock') { D.st = 'cancelled'; D.at = C.t; campDock0Say(C, 'dock0.cancel.stick'); } return; } // a flight key: the stick is his (the way home ended itself, src/campfleetq.js)
+  campDock0Hold(C); // landing, deck, lowering, raising: he is on the pad
+  const t = C.t - D.at;
+  if (D.st === 'landing') { if (t >= K.landMs) { D.st = 'deck'; D.at = C.t; campDock0Say(C, 'dock0.deck', 'arjun', 'dock'); } return; }
+  if (D.st === 'deck') { campDock0DeckBenefit(C, f, dt); return; }
+  if (D.st === 'lowering') { if (t >= K.sinkMs + K.doorMs && typeof campFleetQDocked === 'function') { campDock0Glue(C); campFleetQDocked(C, f); D.st = 'hangar'; D.at = C.t; D.did = {}; D.run = ''; campDock0Say(C, 'dock0.hangar', 'deck'); } return; }
+  if (D.st === 'raising') { if (t >= K.doorMs + K.sinkMs) { D.st = 'deck'; D.at = C.t; campDock0Say(C, 'dock0.raised', 'deck'); } }
 }
 
 // ---- the gas jets ----
 // A jet leaves the hull at a point (fw px along the nose, rt px to his right) and goes the way `da` from his heading. Turning right (the screen's y runs down: a positive turn) the nose is pushed right by a jet
-// that leaves its LEFT side and the tail left by one on its right; braking, two jets go forward from the nose; sliding right, two go left from his left side; close to the bay four corner jets settle him.
+// that leaves its LEFT side and the tail left by one on its right; braking, two jets go forward from the nose; sliding right, two go left from his left side; settling onto the pad and lifting off it, four corner jets.
 function campDock0Puffs(C) {
   const out = []; if (!C || !C.dock0 || !campDock0On(C)) return out;
-  const D = C.dock0, P = CAMPDOCK0.puff, f = campDock0Hale(C), c = C.carrier, t = C.t;
+  const D = C.dock0, P = CAMPDOCK0.puff, f = campDock0Hale(C), c = C.carrier, t = C.t, R = Math.PI / 2;
   const jet = (u, fw, rt, da, len, kind, alpha) => { const h = Number.isFinite(u.rot) ? u.rot : 0, ci = Math.cos(h), si = Math.sin(h); out.push({ x: u.x + ci * fw - si * rt, y: u.y + si * fw + ci * rt, a: h + da, len, w: P.w, alpha: alpha == null ? 0.85 : alpha, kind }); };
   const beat = off => ((t + (off || 0)) % P.beat) < P.on; // short bursts, not a flame
-  if (D.st === 'flying' && f && f.hp > 0 && C.cockpit && C.cockpit.input) {
-    const I = C.cockpit.input, r = Math.max(8, f.r || 14), tn = +I.turn || 0, sl = +I.strafe || 0, R = Math.PI / 2;
+  if (!f || !(f.hp > 0)) return out;
+  const r = Math.max(8, f.r || 14), corners = (kind, a) => [[1, -1], [1, 1], [-1, -1], [-1, 1]].forEach(q => jet(f, q[0] * r * 0.7, q[1] * r * 0.45, q[1] * R * 0.8 + (q[0] < 0 ? q[1] * 0.5 : -q[1] * 0.5), P.len * 0.6, kind, a));
+  if (D.st === 'flying' && C.cockpit && C.cockpit.input) {
+    const I = C.cockpit.input, tn = +I.turn || 0, sl = +I.strafe || 0;
     if (Math.abs(tn) > P.turn && beat(0)) { const s = Math.sign(tn), L = P.len * (0.5 + 0.5 * Math.min(1, Math.abs(tn))); jet(f, r * 0.8, -s * r * 0.35, -s * R, L, 'turn'); jet(f, -r * 0.8, s * r * 0.35, s * R, L, 'turn'); }
     if (I.brake && beat(60)) { jet(f, r, -r * 0.3, -0.35, P.lenBrake, 'brake'); jet(f, r, r * 0.3, 0.35, P.lenBrake, 'brake'); }
     if (Math.abs(sl) > P.slide && beat(120)) { const s = Math.sign(sl), L = P.len * (0.5 + 0.5 * Math.min(1, Math.abs(sl))); jet(f, r * 0.5, -s * r * 0.5, -s * R, L, 'slide'); jet(f, -r * 0.5, -s * r * 0.5, -s * R, L, 'slide'); }
-    if (c && Math.hypot(f.x - c.x, f.y - c.y) < P.settle && beat(180)) [[1, -1], [1, 1], [-1, -1], [-1, 1]].forEach(q => jet(f, q[0] * r * 0.7, q[1] * r * 0.45, q[1] * R * 0.8 + (q[0] < 0 ? q[1] * 0.5 : -q[1] * 0.5), P.len * 0.6, 'settle', 0.6));
+    if (c && Math.hypot(f.x - c.x, f.y - c.y) < P.settle && beat(180)) corners('settle', 0.6);
   }
-  if (D.st === 'out' && f && f.hp > 0) { // the way out: two jets back and outward from his tail, fading
-    const k = Math.max(0, 1 - (t - D.at) / CAMPDOCK0.outMs), r = Math.max(8, f.r || 14);
+  if (D.st === 'landing' && beat(0)) corners('settle', 0.75 * (1 - campDock0SS(0, CAMPDOCK0.landMs, t - D.at) * 0.6)); // onto the pad
+  if (D.st === 'out') { // off the deck: the four corner jets lift him, then two jets back and outward from his tail, fading
+    const k = Math.max(0, 1 - (t - D.at) / CAMPDOCK0.outMs);
+    if (t - D.at < P.lift && beat(120)) corners('settle', 0.8);
     if (k > 0 && beat(0)) { jet(f, -r * 0.8, -r * 0.4, Math.PI - 0.5, P.len * (0.6 + 0.6 * k), 'out', 0.9 * k); jet(f, -r * 0.8, r * 0.4, Math.PI + 0.5, P.len * (0.6 + 0.6 * k), 'out', 0.9 * k); }
   }
-  if (D.st === 'docked' && D.run >= 0 && c && c.hp > 0) { const id = CAMPDOCK0.steps[D.run]; if (id === 'lower' || id === 'launch') { // the launch bay: gas at the door as the deck comes down and as it opens
-    const m = (typeof CAMP === 'object' && CAMP.bay && CAMP.bay.mouth) || [0, 0], k = Math.max(0, Math.min(1, (D.until - t) / CAMPDOCK0.stepMs));
-    [-1, 1].forEach(s => jet(c, m[0], s * (m[1] + 4), s * Math.PI / 2 * (id === 'launch' ? 0.35 : 1), P.bayLen * (0.4 + 0.6 * k), 'bay', 0.5 + 0.4 * k)); } }
   return out;
 }
 
 // ---- the panel's words ----
 function campDock0Panel(C) {
   if (!C || !campDock0On(C) || C.result || typeof uiText !== 'function') return null;
-  const D = C.dock0, st = D ? D.st : '', key = campDock0Key(), list = campDock0Checks(C);
-  if (list) {
-    const rn = list.find(r => r.state === 'run'), la = list.find(r => r.id === 'launch'), nx = la.state === 'open' ? la : list.find(r => r.id === 'lower' && r.state === 'open'); // the hint: what is being done, else the way out (Launch, or the bay first)
-    const rows = list.map(r => ({ text: r.key + '  ' + uiText('dock0.row.' + r.id), state: r.state }));
-    const hint = rn ? uiText('dock0.hint.run', { step: uiText('dock0.row.' + rn.id) }) : nx ? uiText('dock0.hint.next', { key: nx.key, step: uiText('dock0.row.' + nx.id) }) : '';
-    return { head: uiText('dock0.panel.checks'), rows, hint, key: 'c|' + list.map(r => r.state[0]).join('') };
+  const D = C.dock0, st = D ? D.st : '', key = campDock0Key(), M = campDock0Menu(C), T = k => uiText(k, { key });
+  if (M) return { head: T('dock0.head.' + M.where), rows: M.rows.map(r => ({ text: T('dock0.menu.' + r.id), state: r.state, done: r.done })), hint: T('dock0.hint.menu'), key: 'm|' + M.where + '|' + M.i + '|' + M.rows.map(r => (r.done ? 1 : 0)).join('') };
+  if (!D || !st) return null;
+  if (st === 'hangar') {
+    const rows = ['fuel', 'arm'].map(id => ({ text: T('dock0.menu.' + id), state: D.did[id] ? 'done' : D.run === id ? 'run' : 'open', done: !!D.did[id] }));
+    return { head: T('dock0.head.hangar'), rows, hint: D.run ? uiText('dock0.hint.run', { step: T('dock0.menu.' + D.run) }) : T('dock0.hint.open'), key: 'h|' + rows.map(r => r.state[0]).join('') };
   }
-  if (st === 'asked' || st === 'cleared' || st === 'flying' || st === 'cancelled') return { head: uiText('dock0.panel.dock'), rows: [], hint: uiText('dock0.hint.' + st, { key }), key: 'd|' + st };
-  return null;
+  if (st === 'deck') return { head: T('dock0.head.deck'), rows: [], hint: T('dock0.hint.open'), key: 'k' };
+  if (st === 'out') return null;
+  return { head: T('dock0.head.' + (st === 'lowering' || st === 'raising' ? 'lift' : 'approach')), rows: [], hint: T('dock0.hint.' + st), key: 's|' + st };
 }
 
 // ---- the view ----
 function campDock0Zoom(C, own) {
   if (!C || !C.dock0 || !campDock0On(C) || C.result) return 0;
   const D = C.dock0, Z = CAMPDOCK0.zoom, f = campDock0Hale(C), c = C.carrier, o = own > 0 ? own : 0;
-  if (D.st === 'flying' && f && c) { const d = Math.hypot(f.x - c.x, f.y - c.y) + (c.r || 0), z = Math.min(Z.max, (typeof H === 'number' ? H : 720) * Z.fit / Math.max(1, d)); return z > o ? z : 0; } // closer as he nears: he and the bay are both on the screen all the way in; never further out than his own zoom
-  if (D.st === 'out' || (D.st === 'docked' && C.fq && C.fq.docked && ((D.did && D.did.lower) || (D.run >= 0 && CAMPDOCK0.steps[D.run] === 'lower')))) return Z.max > o ? Z.max : 0; // from the bay lowered until he is clear of it
+  if (D.st === 'flying' && f && c) { const d = Math.hypot(f.x - c.x, f.y - c.y) + (c.r || 0), z = Math.min(Z.max, (typeof H === 'number' ? H : 720) * Z.fit / Math.max(1, d)); return z > o ? z : 0; } // closer as he nears: he and the cruiser are both on the screen all the way in; never further out than his own zoom
+  if (campDock0Aboard(D.st) || D.st === 'hangar' || D.st === 'out') return Z.max > o ? Z.max : 0; // the landing, the deck, the lift, the hangar, and until he is clear after the launch
   return 0;
 }
 function campDock0ZoomEase(Z, target, want, dtMs) {
