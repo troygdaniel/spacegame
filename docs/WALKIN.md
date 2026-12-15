@@ -169,6 +169,10 @@ Troy, playing: "the intro .. take out the battle ships. it doesnt feel connected
 
 Tests: `tests/open13.mjs`.
 
+## The intro film: how we got here, before the opening (Troy, 15 Dec 2026; play lane only; ON)
+
+Troy: "we need an intro movie that explains the timeline... things that took place to get where we are." A new story campaign starts with eight title cards over a slow pan across the map below (about 47 s), before the airlock. While its switch `CAMP.flags.intro` is on it takes the place of the map intro; `?intro=0` is the start exactly as the next section describes it, and `?intro=1` plays the film again. The cards, which words are Troy's and which are drafts, the keys and how to undo are in `docs/INTRO.md`. All of it is `src/introfilm.js`; test `tests/introfilm.mjs`.
+
 ## The map intro: where things are, before the opening (card `space-game-map-intro`, 12 Dec 2026; play lane only; ON since 13 Dec)
 
 Troy: "a quick intro.. of some sort, to help understand the universe.. solar system... without giving anything away", and "want the player to have a mental model". With `CAMP.flags.openmap` on (**on** in the table since 13 Dec 2026, Troy: "yes"; `?openmap=0` turns it off) a new game's opening begins with a map of the solar system for about 15 seconds, before the push in through the cruiser's window. Off, the opening is exactly as before. All of it is `src/openmap.js`; the scene (`src/walkopening.js`) asks it in three lines (`openMapStart`, `openMapKey`, `openMapFrame`).

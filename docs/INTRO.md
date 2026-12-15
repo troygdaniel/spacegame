@@ -65,6 +65,6 @@ To switch the film off without undoing anything: `intro: false` in `src/campaign
 2. the words (`content/text/intro.md`, `src/contenttables.js`, `src/voicepack.js`, the sealed pack)
 3. the film and its wiring (`src/introfilm.js`, `index.html`, `src/campaign.js`, `src/walkopening.js`, `tests/nodegame.mjs`)
 4. the test and this file (`tests/introfilm.mjs`, `docs/INTRO.md`)
-5. the notes in `docs/WALKIN.md` and `PROJECT_STATUS.md`
+5. a fix to one check of the test, and the pointer in `docs/WALKIN.md` (`PROJECT_STATUS.md` is not changed: it has no word of the play lane's opening)
 
 Not looked at in Chrome: the picture is the map intro's own with another camera, and the card is drawn by the same calls; the layout of the lines at the foot wants one look by eye.
