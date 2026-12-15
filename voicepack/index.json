@@ -199,6 +199,14 @@
    "model": "eleven_v4",
    "vid": "nPczCjzI2devNBz1zQrb"
   },
+  "eleven-brian-16f0ed02ac7306": {
+   "text": "Commander.",
+   "voice": "eleven-brian",
+   "bytes": 17597,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
   "eleven-george-00753bf3cfc2db": {
    "text": "Three scans, three fighters aboard. I counted anyway.",
    "voice": "eleven-george",
@@ -463,6 +471,22 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-077186a4ddea2c": {
+   "text": "Flight suits aren't reversible. You've flown training three times dressed like that.",
+   "voice": "eleven-jessica",
+   "bytes": 79037,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-079201c8a5a0f5": {
+   "text": "Welcome back, Commander.",
+   "voice": "eleven-jessica",
+   "bytes": 30554,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-07cb26c54eca8b": {
    "text": "Not today you didn't.",
    "voice": "eleven-jessica",
@@ -599,6 +623,14 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-1508759444a1f6": {
+   "text": "You failed the drill. That's why there was a third.",
+   "voice": "eleven-jessica",
+   "bytes": 53541,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-1529bc43d10138": {
    "text": "Then we're first. I like first.",
    "voice": "eleven-jessica",
@@ -671,6 +703,14 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-1c04f73b453b25": {
+   "text": "He ATE your snacks.",
+   "voice": "eleven-jessica",
+   "bytes": 30554,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-1d3daee88ea8c9": {
    "text": "That one parted my hair.",
    "voice": "eleven-jessica",
@@ -695,6 +735,14 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[uneasy] That was not the end of it, was it?"
+  },
+  "eleven-liam-0020158a06da3c": {
+   "text": "The SHIP knew?",
+   "voice": "eleven-liam",
+   "bytes": 17597,
+   "source": "opening.talk",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
   },
   "eleven-liam-0064f2258ee64a": {
    "text": "...Can he see me?",
@@ -739,6 +787,14 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[quietly] You let me."
+  },
+  "eleven-liam-074f5d7f46f243": {
+   "text": "Twice. One was just a drill.",
+   "voice": "eleven-liam",
+   "bytes": 26792,
+   "source": "opening.talk",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
   },
   "eleven-liam-0867398d3703ed": {
    "text": "Two suns. Nobody at home will believe me.",
