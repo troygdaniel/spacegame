@@ -2452,6 +2452,8 @@ const UI_TEXT = {
   'intro.map.republic': 'THE RIM REPUBLIC',
   'intro.map.newrim': 'THE NEW RIM',
   'intro.name.united': 'THE UNITED PLANETS',
+  'intro.title': 'THE STORY OF OUR SYSTEM',
+  'intro.title.sub': 'A UNITED PLANETS NEWSREEL',
   'intro.1.y': '2060',
   'intro.1.h': 'THE DRONES GO FIRST',
   'intro.1.a': 'First, we sent the drones.',
