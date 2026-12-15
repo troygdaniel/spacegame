@@ -171,7 +171,7 @@ Tests: `tests/open13.mjs`.
 
 ## The intro film: how we got here, before the opening (Troy, 15 Dec 2026; play lane only; ON)
 
-Troy: "we need an intro movie that explains the timeline... things that took place to get where we are." A new story campaign starts with eight title cards over a slow pan across the map below (about 47 s), before the airlock. While its switch `CAMP.flags.intro` is on it takes the place of the map intro; `?intro=0` is the start exactly as the next section describes it, and `?intro=1` plays the film again. The cards, which words are Troy's and which are drafts, the keys and how to undo are in `docs/INTRO.md`. All of it is `src/introfilm.js`; test `tests/introfilm.mjs`.
+Troy: "we need an intro movie that explains the timeline... things that took place to get where we are." A new story campaign starts with a film of about two minutes before the airlock: a wartime newsreel of the true timeline (2060 to 2200) in comic panels, then nineteen years later, a card for each of the four aboard and the cruiser's name (rebuilt 15 Dec after Troy's "its wrong": `docs/INTRO.md`). While its switch `CAMP.flags.intro` is on it takes the place of the map intro; `?intro=0` is the start exactly as the next section describes it, and `?intro=1` plays the film again. The cards, which words are Troy's and which are drafts, the keys and how to undo are in `docs/INTRO.md`. All of it is `src/introfilm.js`; test `tests/introfilm.mjs`.
 
 ## The map intro: where things are, before the opening (card `space-game-map-intro`, 12 Dec 2026; play lane only; ON since 13 Dec)
 
