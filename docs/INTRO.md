@@ -4,9 +4,13 @@ Troy, 15 Dec 2026, after watching the first film (eight title cards over the map
 
 He watched that one too: "its good.. not great. the first slide.. we need to start at earth.. sending out the ai drones. make the drones look better. continue with other improvements." The second pass (the same day) is described under each heading below.
 
-A new story campaign starts with the film, BEFORE the opening's airlock scene. Fifteen beats, one drawn scene each (the first has two) in a comic panel (a bold black border on a paper page, the year slammed on at the top left, a yellow caption box for each of the narrator's lines, halftone dots, a slow camera move). The newsreel's pictures have film grain, a flicker and now and then a scratch; the war's pictures come in on a white hard cut, the others through a dissolve (slower into the peace and into "now"); the quiet beats have none of the print. Left alone it runs **130 seconds**; then it dips to dark and the opening's own picture comes up as ever.
+He watched that one too: "the intro is really good. now, make it amazing. add in voices... war time radio style.. and any other changes to improve it." The third pass (the same day): **the narrator has a voice** (a wartime radio, made live; see The narrator), the film follows his clips, there are sounds under the pictures, and the pictures named weakest were drawn again (the war, the peace, Stenton, the four cards, Earth's land, the drones leaving, the last shot and its hand-off).
 
-All of it is `src/introfilm.js`; the scene (`src/walkopening.js`) asks it in three lines. The words are `content/text/intro.md` (family `intro.`). Test: `node tests/introfilm.mjs`.
+A new story campaign starts with the film, BEFORE the opening's airlock scene. Fifteen beats, one drawn scene each (the first has two) in a comic panel (a bold black border on a paper page, the year slammed on at the top left, a yellow caption box for each of the narrator's lines, halftone dots, a slow camera move). The newsreel's pictures have film grain, a flicker and now and then a scratch; the war's pictures come in on a white hard cut, the others through a dissolve (slower into the peace and into "now"); the quiet beats have none of the print. Left alone and not recorded it runs **130 seconds**; once the narrator is recorded every line holds for its clip, and it runs about **150 to 170 seconds** (a guess from the letters, at 12 to 15 a second; the real figure is the clips'). At the end the last picture is the opening's own first frame: the panel opens to the whole frame, the veil only dims, and the opening goes on (Esc is still a quick dip to dark).
+
+All of the film is `src/introfilm.js`; the narrator is `src/introvoice.js`.
+
+The scene (`src/walkopening.js`) asks it in three lines. The words are `content/text/intro.md` (family `intro.`). Test: `node tests/introfilm.mjs`.
 
 ## What is Troy's and what is a DRAFT
 
@@ -18,7 +22,7 @@ All of it is `src/introfilm.js`; the scene (`src/walkopening.js`) asks it in thr
 
 The year is shown big; the heading is the small box under it; the lines are the narrator's, one caption box each, coming up one after another.
 
-| # | year | heading | the narrator's lines | s |
+| # | year | heading | the narrator's lines | s (written) |
 |---|---|---|---|---|
 | 1 | 2060 | THE DRONES GO FIRST | (the title card, 3 s) First, we sent the drones. / They did the dangerous work, out where nothing could live. / (the second picture) They built the colonies before a single settler arrived. | 14 |
 | 2 | 2099 | THE RIM REPUBLIC | Then the people came, out to the moons of Jupiter. / They founded the Rim Republic. / It governs itself, and stands with Earth and Mars. | 9 |
@@ -36,9 +40,9 @@ The year is shown big; the heading is the small box under it; the lines are the 
 | 14 | | NOOR | Pilot, hired by Hale. / Keeps Pim straight. / Says little about home. | 7 |
 | 15 | | LONG HAUL | The cruiser is their own. / Her name is the Long Haul. | 8.4 |
 
-No line's words changed in the second pass. One line moved in time: the third line of 2060 ("They built the colonies...") now comes with the second picture, the domes, 9.5 s into the beat.
+No line's words changed in the second pass or the third. One line moved in time: the third line of 2060 ("They built the colonies...") now comes with the second picture, the domes, 9.5 s into the beat.
 
-On the war's map: EARTH AND MARS, CERES, THE RIM REPUBLIC, THE NEW RIM. On the peace's banner: THE UNITED PLANETS.
+On the war's picture (small labels): EARTH AND MARS, CERES, THE RIM REPUBLIC, THE NEW RIM. On the peace's banner: THE UNITED PLANETS.
 
 ### What it may not say (the test fails on these)
 
@@ -53,37 +57,61 @@ Drawn in code on the opening's own canvas (`INTROART.scenes`), in the comic's lo
 
 | beat | picture | reused from the game |
 |---|---|---|
-| 2060 | **first: Earth** (oceans, land, cloud, a thin blue air, city lights on the night side, the Moon small beyond) and the drones leaving it in waves, streams of lights fanning out as the camera pulls back; **then** the drones building domes on a bare moon | |
+| 2060 | **first: Earth** (the Americas in the light, Europe and Africa going into the night with their cities lit, ice, cloud in bands and two storms, a thin blue air, the Moon small beyond) and the drones leaving it in waves from launch fires on its edge, under power with their fins swept back, three of them going by close as the camera pulls back; **then** the drones building domes on a bare moon | |
 | 2099 | Jupiter, its four moons lighting up one by one, lanes between them | |
 | 2129 | Saturn (its rings' shadow on it); a line of drones going into the dark, their lamps going out | |
 | 2139 | the one drone that came home, close and scarred (burnt, scratched, a vane torn, its eye gone amber), the slip-drive's light behind it; a bolt through four planets | |
 | 2149 | Saturn and its rings over Titan in its haze, a shanty with a few dim lamps, one tired hauler coming down | |
-| 2195 | a newsreel's map: red arrows from the New Rim, blue from Earth and Mars, the Republic turning blue | |
+| 2195 | **a scene, not a map**: the New Rim's fleet leaves Saturn in three columns and comes on, small and far then large; the Rim tears in two down the picture; the Republic's ships hold the line at Jupiter, and with the third line Earth's and Mars's come up beside them; the first shots cross the tear; far off, the sun, the inner worlds and Ceres | |
 | 2200 | the Battle of Ceres in depth: far lines of both fleets, the big ships trading beams, tracer both ways, 28 fighters turning, wreckage, a New Rim ship burning, the sky lit by the big guns, a dark piece of hull near us | |
-| 2200 | the Stenton poster, large, on a sunburst | **Pim's poster itself** (`openHookPosterPaint`, `src/openhook.js`) |
-| 2200 | Earth, Mars and Jupiter in one gold ring, one fleet, the banner | |
+| 2200 | **the poster goes up everywhere**: a square at night under searchlights, the great poster on the hall and six more slapped up one after another on every wall, a crowd with arms up and hats in the air, ticker tape (legend only: no face in the crowd is anyone) | **Pim's poster itself** (`openHookPosterPaint`, `src/openhook.js`), painted once and hung many times |
+| 2200 | **dawn**: the sun coming up over Earth's edge, nine ships of three peoples (Earth's blue, Mars's red, the Republic's cream) flying in from three sides into one V, the banner flying over them | |
 | 2219 | the cruiser, small, alone off the Moon | the opening's cruiser (the stage's layer) |
-| the four cards | a portrait in a panel of its own, the name, the lines | **the crew look's portraits** (`CREWLOOK.portrait`, `src/crewlook.js`: the faces the comic used) |
-| LONG HAUL | the cruiser close, the Moon beyond, her name on the hull and as the title | **the opening's own picture**: its sky, stars, limb and cruiser, in the same place, so the film ends where the opening begins |
+| the four cards | **splash cards**: the portrait large in a frame of the person's own colour (Hale gold on navy, Arjun sea-green, Pim yellow on orange, Noor pink on purple), the name on a black plate edged in it, and behind them what they fly: a fighter in their colour going by for the three pilots, the cruiser for Arjun | **the crew look's portraits** (`CREWLOOK.portrait`, `src/crewlook.js`: the faces the comic used) |
+| LONG HAUL | it starts on her stern, dark: **her engines light** (a flare that settles into the opening's own burn, her ports come on); the camera pulls back along her to the whole ship; her name is on a plate on her hull; with the second line the title **slams** on (a blink of white, a shake, a blow in the sound) | **the opening's own picture**: its sky, stars, limb, far patrol, cruiser and lit bridge window, in the same place, so the film's last frame is the opening's first and the hand-off is one move |
 
-**The drone** is one machine wherever it is seen (`INTROART.drone`): a faceted body lit from above, one glowing eye, two solar vanes, two working arms, an aerial, a thruster with a thin trail; in several sizes for depth, with a gentle sway.
+**The drone** is one machine wherever it is seen (`INTROART.drone`): a faceted body lit from above, one glowing eye, two solar vanes, two working arms, an aerial, a thruster with a thin trail; in several sizes for depth, with a gentle sway. Leaving Earth it is under power: the vanes are swept-back metal fins, so it reads as a machine and not a satellite.
 
 **Cost a frame:** every world (Earth, Mars, Jupiter, Saturn, Titan, the moons) is painted once into a picture of its own and drawn as an image after that (`INTROART.world`); a dissolve keeps one copy of the frame before it; the grain is the stage's own tile. Only the moving things are drawn each frame.
 
-The comic's pictures on Troy's disk (the cruiser's cover, the portraits) are renders of these same things, so the film draws them from the game and copies no file. Looked at in Chrome as stills of every beat (both passes; the first beat at four moments, the slip-drive and Ceres at two); the dissolves, the flicker and the motion have not been watched from the Campaign door.
+The comic's pictures on Troy's disk (the cruiser's cover, the portraits) are renders of these same things, so the film draws them from the game and copies no file. Looked at in Chrome as stills (every beat in the first two passes; in the third: 2060 at two moments, the war, Stenton, the peace, Hale's, Arjun's, Pim's and Noor's cards, the last shot at four moments and twice as the panel opens); the dissolves, the flicker and the motion have not been watched from the Campaign door, and the film's last frame was not laid beside the opening's first.
 
-## The narrator (not recorded yet)
+## The narrator: a wartime radio
 
-The lines `.a .b .c` of every beat are written to be read aloud (`INTROFILM.narr`, 41 lines, no digits in them). No voice is chosen, so they are text only: `src/voicepack.js` classes them "not recorded yet" and they are not in the pack's list. To switch a voice on: choose the voice; change that rule to a spoken one (`{ re: /^intro\.\d+\.[abc]$/, spoken: 'intro.narr', voice }`, or give the film a source of its own as `storyfixVoiceLines` does); Troy records them with his own tool; `introFilmFrame` then asks `openVoiceStep` for the line that is up.
+The lines `.a .b .c` of every beat (`INTROFILM.narr`, **41 lines**, no digits in them) are read aloud by one narrator, and the captions stay on the screen with him. All of it is `src/introvoice.js`.
+
+**The voice (ORCH's pick, for Troy to change):** ElevenLabs' stock voice **Daniel**, the British news presenter, as `eleven-daniel` (voice id `onwK4e9ZLuTAKqWW03F9`, written from memory: check it against the voice library before recording), on the model `eleven_v3`, the one that takes direction. Each line is sent with a direction before its words: `[1940s newsreel announcer, proud, brisk, clipped]` for the 26 lines of the years, `[quiet, close, unhurried]` for the 15 from "now" on. To change the voice, the model or the direction, edit `INTROVOICE` at the top of the file; a changed direction or model records the lines again.
+
+**To record him (Troy, in a terminal, with his own key; an agent never runs this):**
+
+    export ELEVENLABS_API_KEY=...
+    node tools/voicepack.mjs --only intro.narr --dry-run     # the plan: 41 lines, 3,044 characters sent (1,354 of words, the rest direction), about $0.67
+    node tools/voicepack.mjs --only intro.narr               # asks "type yes", then records the 41 clips into voicepack/
+
+Nothing else is recorded by that command and no existing recording is touched. A line whose words change later is a new clip: run it again and only that line is recorded.
+
+**Until he is recorded** the film is exactly as it was: the lines are shown, every beat keeps its written times (130 s), and nothing is fetched.
+
+**Once he is recorded** a line's clip plays as its caption comes up, and **the film follows the audio** (`introFilmPlan`): the next line waits until the clip has ended and 0.45 s more, and the beat stays until its last clip has ended and 1.2 s more. A beat is never shorter than its written time. The first beat's second picture moves with its line; the music's held notes stretch to the beat's new end and the war's drums go on. Enter, Left and Esc cut the clip at once (a 20 ms fade, no click). While he speaks the music is at 0.42 of itself (`INTROFILM.sound.duck`).
+
+**The radio is made live, in the game's own audio; nothing is baked into the files.** For the newsreel (2060 to 2200) the voice goes through: two high-passes at 300 Hz and two low-passes at 3.4 kHz (a telephone's band), a 5 dB lift at 1.75 kHz (the nasal middle of an old set), a soft-clip drive, a compressor (threshold -26 dB, 8 to 1), then the master volume. Under the whole newsreel, with or without clips, is a quiet bed: static (noise in a band round 2.4 kHz), a crackle like an old record (a three-second loop of small pops, made once), and a faint 60 Hz hum with two overtones.
+
+**From "now" (2219) on, the same narrator is CLEAN AND CLOSE** (ORCH's choice over no narrator: the drop from a crackling set to a voice in the room is the film's turn from legend to people, and the four cards carry facts worth hearing). No band, no bed, a little lower.
+
+**Honoured:** the game's volume and mute, the ship voice's switch (Settings > Sound), the radio voices' level (Settings > Sound), and `?introsound=0` (no voice, no bed, no notes; the film keeps its written times). Numbers: `INTROVOICE.radio`, `INTROVOICE.level`, `INTROFILM.voice`.
 
 ## The sound
 
-The game has synthesised audio and no sound files, so the film has a small score of its own on that audio (`introFilmScore`, played by `introFilmSound` through the game's master volume and mute): a low drone that builds over the years, drum hits and a tense chord for the war and Ceres (the loudest), a bright chord for Stenton, a warm one for the peace, then nearly nothing: one bell for "now", one soft bell a card, a low swell for her name. **Nobody has heard it yet.** `?introsound=0` plays the film silent; `INTROFILM.sound.on = false` turns it off for good.
+The game has synthesised audio and no sound files, so the film has a small score of its own on that audio (`introFilmScore`, played by `introFilmSound` through the game's master volume and mute): a low drone that builds over the years, drum hits and a tense chord for the war and Ceres (the loudest), a bright chord for Stenton, a warm one for the peace, then nearly nothing: one bell for "now", one soft bell a card, a low swell for her name.
+
+**Sounds under the pictures (the third pass), made the same way:** a rumble that climbs under the launch and three waves going by; a small light for each of Jupiter's moons; the lost drones' signal, a ping fainter each time; the slip-drive's CRACK on its flash (a snap of white noise, its roll, a thump); a thin wind at Titan; the fleet's engines under the war's drums; at Ceres quick falling zaps and the roll of the three big guns; a crowd for Stenton (three bands of noise that swell and fall); the crowd far off for the peace; a ship's hum and air for "now"; her engines lighting and the blow of her name.
+
+**Nobody has heard any of it yet** (the score, the sounds, the radio): it was built in a muted browser to check that it runs. `?introsound=0` plays the film silent; `INTROFILM.sound.on = false` turns it off for good.
 
 ## Keys
 
-- **Enter, Space or Right**: the next beat at once (on the last: the dip to dark).
-- **Left**: the beat before.
+- **Enter, Space or Right**: the next beat at once (on the last: the hand-off to the opening). The narrator's clip is cut.
+- **Left**: the beat before (the clip is cut; that beat's first line is said again).
 - **Esc**: the whole film is over and the opening begins (the opening's shot has its own Esc, as before).
 - The hint in the gutter says so (`intro.hint`); fifteen small marks at its left show which beat is up.
 
@@ -132,5 +160,6 @@ To switch the film off without undoing anything: `intro: false` in `src/campaign
 5. **Captain Hale**: one commit of its own; reverting it alone brings back Commander and the eleven recordings
 6. this file and the pointer in `docs/WALKIN.md`
 7. the second pass (Earth first, the drone, the worlds painted once, Ceres, the print and the dissolves, the title card's two words; then its test and this file): revert these alone and the first pass is back
+8. the third pass (the narrator and his radio in `src/introvoice.js`, its script tag in `index.html` and the one rule in `src/voicepack.js`; the clock that follows the clips, the sounds, the new pictures and the hand-off in `src/introfilm.js`; then its test and this file): revert these alone and the second pass is back. To keep the pictures and lose only the voice: delete the script tag of `src/introvoice.js`
 
 Under them are the six commits of the first film (the map's optional camera in `src/openmap.js`, the first words, the first film and its wiring in `index.html`, `src/walkopening.js` and `tests/nodegame.mjs`, its test and page). Reverting 1 to 4 and 6 brings the first film back; the wiring is theirs and is not changed by the rebuild.
