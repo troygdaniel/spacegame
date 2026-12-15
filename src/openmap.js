@@ -102,8 +102,9 @@ const openMapLineA = st => (st.phase === 'lines' ? Math.max(0, Math.min(1, st.t 
 // ---- the picture ----
 const openMapRnd = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 // the whole map, on the opening's canvas (ctx; S: the stage, for its frame). vx: how much wider than the 1280 frame the window shows on each side
-function openMapDraw(ctx, st, vx) {
-  const M = OPENMAP, S = OPENSTAGE, A = OPENART, word = k => String(typeof uiText === 'function' ? uiText(k) : k), c = openMapCam(st), Y = M.y, VL = -S.OX, VW = 1280 + 2 * S.OX, t = st.T;
+// o (optional; the intro film's, src/introfilm.js): { cam: its own camera, names: { region id: the name's key, or null for no name }, bare: true for no line and no hint }. Without it the map is the map intro's own
+function openMapDraw(ctx, st, vx, o) {
+  const M = OPENMAP, S = OPENSTAGE, A = OPENART, word = k => String(typeof uiText === 'function' ? uiText(k) : k), c = (o && o.cam) || openMapCam(st), Y = M.y, VL = -S.OX, VW = 1280 + 2 * S.OX, t = st.T;
   const mono = px => '600 ' + px + 'px ui-monospace,Menlo,monospace';
   S.tf(ctx, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = M.bg; ctx.fillRect(VL, 0, VW, 720);
   // the stars: far, they hardly move with the camera
@@ -120,7 +121,7 @@ function openMapDraw(ctx, st, vx) {
     const g = ctx.createLinearGradient(0, B.y0, 0, B.y1); g.addColorStop(0, 'rgba(' + R.col + ',' + (0.015 + 0.15 * k).toFixed(3) + ')'); g.addColorStop(0.5, 'rgba(' + R.col + ',' + (0.008 + 0.06 * k).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + R.col + ',' + (0.015 + 0.12 * k).toFixed(3) + ')');
     A.rr(ctx, R.x0, B.y0, w, h, 14); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(' + R.col + ',' + (0.07 + 0.4 * k).toFixed(3) + ')'; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.fillStyle = 'rgba(' + R.col + ',' + (0.1 + 0.8 * k).toFixed(3) + ')'; ctx.fillRect(R.x0 + 14, B.y0 - 1.5, 26, 3); // a short bright mark at the band's corner, as the title's rules have
-    A.text(ctx, word(R.key).toUpperCase(), (R.x0 + R.x1) / 2, B.name, mono(13), 'rgba(' + R.col + ',' + (0.14 + 0.86 * k).toFixed(3) + ')', 3); });
+    const nk = o && o.names && Object.prototype.hasOwnProperty.call(o.names, R.id) ? o.names[R.id] : R.key; if (nk) A.text(ctx, word(nk).toUpperCase(), (R.x0 + R.x1) / 2, B.name, mono(13), 'rgba(' + R.col + ',' + (0.14 + 0.86 * k).toFixed(3) + ')', 3); });
   // the belt: small rocks in a strip round the Sun
   { const G = M.belt, k = st.lit.belt || 0; for (let i = 0; i < G.n; i++) { const a = (openMapRnd(i + 40) * 2 - 1) * G.half, u = (openMapRnd(i + 300) + openMapRnd(i + 700)) / 2, r = G.r0 + (G.r1 - G.r0) * u, x = sun.x + Math.cos(a) * r, y = Y + Math.sin(a) * r, s = 0.7 + openMapRnd(i + 77) * 1.5; if (y < B.y0 + 8 || y > B.y1 - 8) continue; ctx.fillStyle = 'rgba(190,172,140,' + ((0.3 + 0.35 * k) * (0.5 + 0.5 * openMapRnd(i + 9))).toFixed(3) + ')'; ctx.fillRect(x, y, s, s); } }
   // the Sun
@@ -144,6 +145,7 @@ function openMapDraw(ctx, st, vx) {
   // on the screen itself: the line, low and centred, and the hint
   S.tf(ctx, 1, 0, 0);
   { const sh = ctx.createLinearGradient(0, 520, 0, 720); sh.addColorStop(0, 'rgba(2,4,11,0)'); sh.addColorStop(0.45, 'rgba(2,4,11,0.82)'); sh.addColorStop(1, 'rgba(2,4,11,0.94)'); ctx.fillStyle = sh; ctx.fillRect(VL, 520, VW, 200); } // (the foot is dark under the words whatever the camera shows there)
+  if (o && o.bare) return true;
   const L = M.lines[Math.min(st.i, M.lines.length - 1)], a = openMapLineA(st), C = M.caption;
   ctx.save(); ctx.globalAlpha = a; A.text(ctx, word(L.key), 640, C.y + (1 - a) * 6, C.font, C.col, 0.3); ctx.restore();
   ctx.save(); ctx.font = M.hint.font; ctx.fillStyle = M.hint.col; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.fillText(word(M.hint.key), 1280 + Math.max(0, Math.min(S.OX, +vx || 0)) - 24, 720 - 22); ctx.restore();
