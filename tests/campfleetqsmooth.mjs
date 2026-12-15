@@ -13,7 +13,7 @@ function fly(order, far, secs, tune = '') {
   const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
   g.run(`{ location = { search: '?preview=1', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; ${tune}
     const C = window.C = campNew(1, [], { seed: 3 }); campCockpitStartPilot(C); window.__rec = [];
-    window.__tick = (k, rec) => { for (let i = 0; i < k && !(C.fq && C.fq.docked); i++) { campStep(C, 1 / 60); if (rec && C.cockpit) { const f = C.by[C.cockpit.id], I = C.cockpit.input, c = C.carrier, q = campFleetQSlotAt(C, 'hale', 0), p = campFleetQPilots(C)[0];
+    window.__tick = (k, rec) => { for (let i = 0; i < k && !(C.fq && C.fq.docked) && campDock0State(C) !== 'deck'; i++) { campStep(C, 1 / 60); if (rec && C.cockpit) { const f = C.by[C.cockpit.id], I = C.cockpit.input, c = C.carrier, q = campFleetQSlotAt(C, 'hale', 0), p = campFleetQPilots(C)[0];
       __rec.push({ t: C.t, sp: Math.hypot(f.vx, f.vy), th: +I.thrust || 0, br: I.brake ? 1 : 0, bo: I.boost ? 1 : 0, fl: C.cockpit.boost.th, d: q ? Math.hypot(q.x - f.x, q.y - f.y) : -1, dc: Math.hypot(c.x - f.x, c.y - f.y), csp: Math.hypot(c.vx, c.vy), wsp: p ? Math.hypot(p.vx, p.vy) : -1 }); } } };
     __tick(360);
     ${far ? `{ const f = C.by[C.cockpit.id], c = C.carrier; f.x = c.x - Math.cos(c.rot) * ${far}; f.y = c.y - Math.sin(c.rot) * ${far} + ${far} * 0.3; f.vx = 0; f.vy = 0; }` : ''}
@@ -24,7 +24,7 @@ function fly(order, far, secs, tune = '') {
   const R = J('__rec'), t0 = R[0].t, flips = (key, on) => { let c = 0; for (let i = 1; i < R.length; i++) if (on(R[i][key]) !== on(R[i - 1][key])) c++; return c; };
   const last = R.filter(r => r.t >= R[R.length - 1].t - 10000), band = key => [Math.min(...last.map(r => r[key])), Math.max(...last.map(r => r[key]))], arr = R.find(r => r.d >= 0 && r.d < 40);
   return { on: J('__on'), did: J('__did'), secs: (R[R.length - 1].t - t0) / 1000, thrust: flips('th', v => v > 0.02), brake: flips('br', v => v > 0), boost: flips('bo', v => v > 0), flame: flips('fl', v => v > 0.04), arrive: arr ? (arr.t - t0) / 1000 : Infinity,
-    sp: band('sp'), csp: band('csp'), wsp: band('wsp'), d: band('d'), gap: Math.max(...last.map(r => Math.abs(r.sp - r.csp))), docked: J('C.fq.docked'), home: J('C.fq.home'), errors: g.errors, g, J };
+    sp: band('sp'), csp: band('csp'), wsp: band('wsp'), d: band('d'), gap: Math.max(...last.map(r => Math.abs(r.sp - r.csp))), docked: J('C.fq.docked || campDock0State(C) === "deck"'), home: J('C.fq.home'), errors: g.errors, g, J };
 }
 const show = r => JSON.stringify({ thrust: r.thrust, brake: r.brake, boost: r.boost, flame: r.flame, arrive: +r.arrive.toFixed(2), sp: r.sp.map(x => +x.toFixed(1)), csp: r.csp.map(x => +x.toFixed(1)), d: r.d.map(x => +x.toFixed(1)), gap: +r.gap.toFixed(1), secs: r.secs });
 
@@ -52,7 +52,7 @@ console.log('C. the other rows that fly him use the same hand');
 const c3 = fly('defend', 3000, 30);
 check('3 (defend): he flies home, the thrust changes at most 10 times (27), and the stick is his again', c3.thrust <= 10 && c3.brake <= 4 && c3.home === '' && c3.arrive < 9, show(c3) + ' ' + c3.home);
 const c4 = fly('dock', 3000, 30);
-check('4 (dock): he docks in under 9.5 s (it was 7.0 s; now 7.8 s), the thrust and the brake no longer turn about (164 each): at most 14 and 4', c4.docked === true && c4.secs < 9.5 && c4.thrust <= 14 && c4.brake <= 4, show(c4) + ' ' + c4.docked);
+check('4 (dock): he docks (on the flight deck, the landing too: src/campdock0.js) in under 9.5 s (it was 7.0 s; 7.8 s into the bay), the thrust and the brake no longer turn about (164 each): at most 14 and 4', c4.docked === true && c4.secs < 9.5 && c4.thrust <= 14 && c4.brake <= 4, show(c4) + ' ' + c4.docked);
 const cc = fly('near', 3000, 30);
 check('C (fly to the cruiser): the thrust changes at most 20 times and the brake 4 (they were 271 and 230)', cc.did === true && cc.thrust <= 20 && cc.brake <= 4 && cc.home === 'near', show(cc));
 
