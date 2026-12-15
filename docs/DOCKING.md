@@ -1,4 +1,28 @@
-# Docking: how Elite Dangerous does it, and a simple 2D version
+# Docking
+
+## The Campaign: Hale on the cruiser (Troy's design, 14 Dec 2026; every way in and out since 15 Dec 2026)
+
+On a lab or lane page, with the switch `CAMP.flags.dock0` on (`?dock0=0` in the address is the old way, to the number). The rules are `src/campdock0.js`, the picture `src/campdock0draw.js`, the tests `tests/campdock0.mjs`.
+
+**In, always the same:** the autopilot flies Hale home with short gas jets, the view eases in, and he lands on the **flight deck** on top of the cruiser, drawn small. Any flight key on the way hands the stick back.
+
+| He docks by | What starts it |
+|---|---|
+| `0`, then `Enter` | a request, inside 2600 px of the cruiser; Arjun clears him |
+| the right click on the cruiser, Hale selected | at once, from any distance; Arjun clears him as it starts |
+| the Q list's Dock | the same; Noor and Pim are called home to the bay too |
+
+**On the flight deck** his shield fills fast, and nothing else does. `0`: Launch / Lower to hangar. **In the hangar** (down the lift): Refuel / Rearm and repair / Raise to flight deck.
+
+**Out, always by the deck:** Launch on the deck; from the hangar, Raise and then Launch. An order of the Q list that sends the fleet out (Fly to the goal, With me, Defend the cruiser) does both by itself: the lift brings him up, he stands on the deck for `CAMPDOCK0.orderMs` (0.4 s) and lifts off, then flies as the order says. On the deck it lifts him off; half way down, the lift turns round; Dock again before he has left keeps him on the deck.
+
+**Mending, refuel and rearm are the hangar's alone.** The cruiser's old slow mend of the fighter he flies within 700 px of her (`CAMP.cockpit.mend`, which also loaded the missile rack when he was whole) is off outside the hangar, in flight too; `CAMPDOCK0.mendBeside: 1` gives it back in flight, never on the deck. He comes up from the hangar whole; Rearm and repair loads the rack for its ore. The repair field, a tech the player buys, still mends him in flight beside the cruiser, not on the deck. His pulses still trickle back as he flies.
+
+**What did not change:** Noor, Pim and the cruiser. Under the Q list's Dock the pilots go to the bay, the cruiser's shield and hull refill once Hale is on the deck, and a spot picked on the map is flown in a burn; after the right click or `0` the cruiser refills with him in the hangar, not on the deck. The pilots come out of the bay when he launches or at once with a Q order.
+
+**Nothing waits on a dock.** No mission of the Campaign has Hale's docking as a step or a win condition (the sale of ore in the old mission 1.2 is the CRUISER's dock at an outpost, `src/campoutpost.js`). On the deck and on the lift he can be hit, and lost, as in flight; a film of the story that takes the stick ends the dock and gives him back in flight.
+
+# How Elite Dangerous does it, and a simple 2D version (Long Haul)
 
 Research by TaskMaster-1, 2026-11-12. The Elite facts come from community guides, not Frontier, so the numbers are approximate. Sources: [roguey.co.uk docking guide](https://roguey.co.uk/elite-dangerous/help/docking), [Elite Dangerous wiki on docking and access corridors](https://elite-dangerous.fandom.com/wiki/Access_Corridor), [gamepressure manual docking guide](https://www.gamepressure.com/elitedangerous/manual-docking/zc7399), and [BBC Elite on the original docking computer](https://www.bbcelite.com/deep_dives/the_docking_computer.html).
 
