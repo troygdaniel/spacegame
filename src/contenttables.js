@@ -788,7 +788,7 @@ const UI_TEXT = {
   'dock0.head.deck': 'FLIGHT DECK',
   'dock0.head.lift': 'LIFT',
   'dock0.head.hangar': 'HANGAR',
-  'dock0.hint.menu': '{key}: confirm   Up, Down: choose   Esc: close',
+  'dock0.hint.menu': 'Enter: confirm   Up, Down: choose   Esc: close',
   'dock0.hint.open': '{key}: options',
   'dock0.hint.asked': 'Waiting for Arjun',
   'dock0.hint.cleared': 'Cleared: release the stick',

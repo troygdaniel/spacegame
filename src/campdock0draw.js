@@ -1,7 +1,8 @@
 // ---------- Key 0, the picture: his fighter on the cruiser, the gas jets and the small panel (Troy, 14 Dec 2026; the rules are src/campdock0.js) ----------
 // NOTHING IS DRAWN ON OR ROUND THE CRUISER (Troy, 14 Dec 2026, on the lit pad and the doors this file once drew: "this is ugly... never this"): no pad, no box, no outline, no cross, no lamp, no door, no veil.
 // She looks exactly as she did before this file. What it draws in the world is campDock0DrawList: the gas jets on HIS hull, and no other shape.
-// HIS FIGHTER ON HER: his own sprite is put over her picture while he is on the deck (a fighter of ours is drawn under the cruiser otherwise) and, on the lift, is drawn smaller and fades as he sinks into her
+// HIS FIGHTER ON HER: his own sprite is put over her picture (a fighter of ours is drawn under the cruiser otherwise) and drawn SMALL, a fifth of her picture's length (CAMPDOCK0.deckLen: a fighter on a carrier;
+// eased in over the last of the way home and back out as he clears her: campDock0SpriteScale, from the two pictures' own lengths); on the lift it is drawn smaller and fades as he sinks into her
 // hull (campDock0Sprite: its scale and alpha); coming up it is the same played back. His sprite is given back as it was (its layer, its size, its alpha) the moment he is off her.
 // THE JETS: each of campDock0Puffs is a short white-blue line that leaves his hull and thins out, with a dot of gas at its end.
 // THE PANEL: the menu (its heading, its rows with the lit one marked, the keys), or one line of where he is. It stands ABOVE the bar block of the ship he flies (the S and H bars in the middle of the foot of the
@@ -34,8 +35,11 @@ campJuicePart({
     const S = play && typeof campDock0Sprite === 'function' ? campDock0Sprite(C) : null, sp = S && s.sp ? s.sp[S.id] : null, Q = s.juice.dock0sp;
     if (Q && (!sp || Q.id !== S.id)) this.giveBack(s);
     if (sp && sp.setScale && sp.setAlpha && sp.setDepth) {
-      const B = s.juice.dock0sp || (s.juice.dock0sp = { id: S.id, depth: sp.depth, sx: sp.scaleX, sy: sp.scaleY, alpha: sp.alpha });
-      sp.setDepth(K.shipDepth); sp.setScale(B.sx * S.scale, B.sy * S.scale); sp.setAlpha(B.alpha * Math.max(0, S.alpha));
+      const B = s.juice.dock0sp || (s.juice.dock0sp = { id: S.id, depth: sp.depth, sx: sp.scaleX, sy: sp.scaleY, alpha: sp.alpha, mx: null });
+      if (B.mx !== null && Math.abs(sp.scaleX - B.mx) > 1e-9) { B.sx = sp.scaleX; B.sy = sp.scaleY; } // the scene put his sprite back at its own scale this frame (a look that sizes it every frame, a zoom step): that is the size to start from
+      const her = s.sp && C.carrier ? s.sp[C.carrier.id] : null, len = o => (o ? Math.max(Math.abs(o.width * o.scaleX) || 0, Math.abs(o.height * o.scaleY) || 0) : 0);
+      const k = campDock0SpriteScale(S, Math.max(Math.abs(sp.width * B.sx) || 0, Math.abs(sp.height * B.sy) || 0), len(her)); // a fighter on a carrier: his picture is CAMPDOCK0.deckLen of hers
+      sp.setDepth(K.shipDepth); sp.setScale(B.sx * k, B.sy * k); B.mx = sp.scaleX; sp.setAlpha(B.alpha * Math.max(0, S.alpha));
     }
     if (play && g && typeof g.lineBetween === 'function') { // the jets, in the world: the only shapes
       const z = campJuiceUnit(s);

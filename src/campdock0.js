@@ -1,7 +1,7 @@
 // ---------- KEY 0: HALE'S MENU FOR THE CRUISER: THE FLIGHT DECK AND THE HANGAR (Troy, 14 Dec 2026) ----------
 // Troy: "click to dock and it autopilots ... the air puffs to take off and dock"; then, having flown it: "0 to bring up the options.. 0 to confirm", "no need to use 789", and "stay zoomed while i land into the cruiser".
-// ONE KEY, 0 (CAMP_KEYS.dock0). It opens a small menu of what he can do now; Up and Down move the highlight; 0 confirms; the likeliest choice is lit first, so 0 then 0 does the obvious thing. Esc, or a flight
-// key, closes it. Only the fighter HE flies (Hale); Noor and Pim dock and launch as they always did.
+// 0 (CAMP_KEYS.dock0) OPENS a small menu of what he can do now; Up and Down move the highlight; ENTER confirms (Troy, 14 Dec 2026, later: "hitting 0-enter should work... not 0-0"); the likeliest choice is lit first, so
+// 0 then Enter does the obvious thing. Esc, a flight key, or 0 again closes it. While it is open Enter is the menu's: it is not the order key (attack, guard, form up) until the menu is shut. Only the fighter HE flies (Hale); Noor and Pim dock and launch as they always did.
 //   IN FLIGHT     Request docking (lit) / Cancel. Hale asks ('asked'), Arjun answers in CAMPDOCK0.answer ms ('cleared'), and the moment no flight key is down the AUTOPILOT has him ('flying'): the fleet orders' own
 //                 way home (src/campfleetq.js campFleetQHome, the thing the right click "Hale on the cruiser" gives: nothing is forked), with the gas jets of campDock0Puffs. ANY FLIGHT KEY hands the stick back
 //                 ('cancelled'). On the way the menu is Continue approach (lit) / Break off. Too far out (CAMPDOCK0.near px) she says so.
@@ -18,8 +18,8 @@
 // PURE (no Phaser): the picture is src/campdock0draw.js; tests/campdock0.mjs. Words: content/text/dock0.md (dock0.*), shown, not said.
 // Switch: CAMP.flags.dock0 (on), ?dock0=0 in the address. Off: no key 0, no deck, and a flight key launches Hale from the bay, exactly as before. Only where the fleet orders are on (campFleetQOn: lab and lane pages).
 //   campDock0On(C)              is it on for this battle
-//   campDock0KeyCode(C, code)   every key the scene gets: { used } (0: open the menu, or confirm; with the menu open Up and Down move it, Esc closes it (used), a flight key closes it (not used: it still flies))
-//   campDock0Press(C)           0 itself: { used, ok, menu: true (it opened) | did: '<choice>' }
+//   campDock0KeyCode(C, code)   every key the scene gets: { used } (0: open the menu, or close it; with the menu open Enter confirms, Up and Down move it, Esc closes it (all used), a flight key closes it (not used: it still flies))
+//   campDock0Press(C)           0 itself: { used, ok, menu: true (it opened) | closed: true };   campDock0Confirm(C)   Enter on the open menu: { used, ok, did: '<choice>' }
 //   campDock0Menu(C)            the open menu: { where: 'flight' | 'approach' | 'deck' | 'hangar', i, rows: [{ id, state: 'sel' | 'open' | 'done' }] } or null
 //   campDock0MenuOpen(C)        is the menu up (the scene: the arrows are the menu's, the ship coasts)
 //   campDock0Step(C, dt)        once a tick, after the fleet orders' own step;  campDock0Glue(C)  once a tick after the cockpit's: he is where the pad is
@@ -27,7 +27,7 @@
 //   campDock0State(C)           '' | 'asked' | 'cleared' | 'flying' | 'cancelled' | 'landing' | 'deck' | 'lowering' | 'hangar' | 'raising' | 'out'
 //   campDock0Holds(C)           in the hangar: a flight key does not launch him
 //   campDock0Pad(C)             the deck spot (a place, never a picture): { x, y, rot, sink (0 on the deck to 1 down in the hull), on: is he on it, id } or null
-//   campDock0Sprite(C)          his own sprite on the deck and the lift: { id, scale, alpha, over } or null
+//   campDock0Sprite(C)          his own sprite at the cruiser: { id, deck (0 his own size to 1 the deck's small one), sink, lift, alpha, over } or null;  campDock0SpriteScale(S, hisLen, herLen)  the factor for his sprite's scale
 //   campDock0Puffs(C)           the gas jets to draw now: [{ x, y, a, len, w, alpha, kind }] (kind: 'turn' | 'brake' | 'slide' | 'settle' | 'out')
 //   campDock0Panel(C)           the small panel's words: { head, rows: [{ text, state }], hint, key } or null
 //   campDock0Zoom(C, own)       the zoom the view should have now (own: his own zoom), or 0 for his own;  campDock0ZoomEase(Z, target, want, dtMs)  one frame of the ease
@@ -43,6 +43,8 @@ const CAMPDOCK0 = {
   outMs: 1400,                                  // ms: the jets of the way out; the view stays in this long after the launch
   kick: 120,                                    // px/s: the speed a launch off the deck gives him, along the cruiser's nose
   clears: 3,                                    // dock0.clear.1 to .3: the clearance lines, in turn
+  deckLen: 0.2,                                 // ON THE CRUISER HE IS DRAWN SMALL (Troy, 14 Dec 2026: "fighter too big.. way smaller"): his picture is this share of HER picture's length, a fighter on a carrier (one fifth). The picture only: his hit circle, his speed and every rule are as they were
+  deckNear: 520,                                // px from the deck spot inside which his picture eases from its own size to the deck's on the way in (no pop); on the way out it eases back over outMs
   pad: { fw: -0.3, rt: 0, shrink: 0.4, fade: 1 }, // the deck spot on her hull: where (shares of CAMP.bay.dockAt along her nose and to her right: a little aft of her middle); how much smaller his picture is at the bottom of the lift, and how much of it has faded there (1: gone into the hull)
   deck: { shield: 5 },                          // ON THE DECK: his shield fills at this many times its rate in flight, with no wait after a hit (src/campfshield.js). The one number of the deck's benefit
   menus: { flight: ['request', 'cancel'], approach: ['keep', 'abort'], deck: ['launch', 'lower'], hangar: ['fuel', 'arm', 'raise'] },
@@ -162,19 +164,25 @@ function campDock0Do(C, id) { // a choice confirmed
   }
   return false;
 }
-function campDock0Press(C) {
+function campDock0Press(C) { // 0: the menu opens; open already, it closes
   if (!campDock0On(C) || C.result) return { used: false };
   const D = campDock0S(C);
-  if (D.menu) { const ids = CAMPDOCK0.menus[D.menu.where] || [], id = ids[D.menu.i], same = campDock0Where(C) === D.menu.where; D.menu = null; return { used: true, ok: same && !!id && campDock0Do(C, id), did: id || '' }; }
+  if (D.menu) { D.menu = null; return { used: true, ok: true, closed: true }; }
   const where = campDock0Where(C);
   if (!where) return { used: !!campDock0Hale(C) || !!(C.fq && C.fq.docked), ok: false };
   D.menu = { where, i: campDock0First(C, where), at: C.t };
   return { used: true, ok: true, menu: true };
 }
+function campDock0Confirm(C) { // Enter on the open menu: the lit row is done
+  if (!campDock0MenuOpen(C) || C.result) return { used: false };
+  const D = C.dock0, ids = CAMPDOCK0.menus[D.menu.where] || [], id = ids[D.menu.i], same = campDock0Where(C) === D.menu.where; D.menu = null;
+  return { used: true, ok: same && !!id && campDock0Do(C, id), did: id || '' };
+}
 function campDock0KeyCode(C, code) {
   if (!campDock0On(C) || typeof campKeyIs !== 'function') return { used: false };
   if (campKeyIs('dock0', code)) return campDock0Press(C);
   if (!campDock0MenuOpen(C)) return { used: false };
+  if (code === 'Enter' || code === 'NumpadEnter') return campDock0Confirm(C); // (used: Enter is not the order key while the menu is up)
   if (code === 'ArrowUp' || code === 'ArrowDown') { campDock0MenuMove(C, code === 'ArrowUp' ? -1 : 1); return { used: true, moved: true }; }
   if (code === 'Escape') { campDock0MenuClose(C); return { used: true, closed: true }; }
   if (CAMPDOCK0.flightCodes.indexOf(code) >= 0) { campDock0MenuClose(C); return { used: false, closed: true }; } // a flight key: the menu is gone and the key still flies
@@ -271,8 +279,20 @@ function campDock0ZoomEase(Z, target, want, dtMs) {
 }
 
 // ---- his picture on the lift ----
-// What the picture does to HIS OWN sprite, and nothing else: { id, scale, alpha, over } (over: drawn above the cruiser's picture, a fighter of ours being under it otherwise), or null when he is not on her.
+// What the picture does to HIS OWN sprite, and nothing else (over: drawn above the cruiser's picture, a fighter of ours being under it otherwise); null when he is not at her.
 function campDock0Sprite(C) {
-  const P = campDock0Pad(C); if (!P || !P.on || !P.id) return null;
-  const K = CAMPDOCK0.pad; return { id: P.id, scale: 1 - K.shrink * P.sink, alpha: 1 - K.fade * P.sink, over: true };
+  if (!C || !C.dock0 || !campDock0On(C) || !C.carrier || !(C.carrier.hp > 0) || C.result) return null;
+  const D = C.dock0, K = CAMPDOCK0, f = campDock0Hale(C); if (!f || !(f.hp > 0)) return null;
+  let deck = 0; // how much of the deck's small size he has: 0 his own size, 1 the deck's
+  if (campDock0Aboard(D.st)) deck = 1;
+  else if (D.st === 'flying') { const p = campDock0PadAt(C, f); deck = 1 - campDock0SS(((typeof CAMP === 'object' && CAMP.bay && +CAMP.bay.dockAt) || 40) * 1.4, K.deckNear, Math.hypot(f.x - p.x, f.y - p.y)); } // the last of the way in
+  else if (D.st === 'out') deck = 1 - campDock0SS(0, K.outMs, C.t - D.at); // clearing her after the launch
+  if (!(deck > 0)) return null;
+  const sink = campDock0Aboard(D.st) ? campDock0Lift(C) : 0;
+  return { id: f.id, deck, sink, lift: 1 - K.pad.shrink * sink, alpha: 1 - K.pad.fade * sink, over: true };
+}
+// the factor his sprite's own scale is multiplied by: hisLen and herLen are the two pictures' lengths on the screen at their own scales (px). On the deck his is CAMPDOCK0.deckLen of hers; never drawn BIGGER than his own
+function campDock0SpriteScale(S, hisLen, herLen) {
+  if (!S) return 1; const full = hisLen > 0 && herLen > 0 ? Math.min(1, CAMPDOCK0.deckLen * herLen / hisLen) : 1;
+  return (1 + (full - 1) * S.deck) * S.lift;
 }
