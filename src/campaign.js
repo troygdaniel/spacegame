@@ -1866,7 +1866,7 @@ function campEarth(C, dt) {
 function campRepair(C, dt) {
   if (!campHas(C, 'repair') || C.carrier.hp <= 0) return;
   const t = CAMP.tech.repair;
-  C.ships.forEach(u => { if (u.team === 'earth' && u.hp > 0 && u.hp < u.maxHp && campDist(u, C.carrier) <= t.reach) u.hp = Math.min(u.maxHp, u.hp + t.rate * dt); });
+  C.ships.forEach(u => { if (u.team === 'earth' && u.hp > 0 && u.hp < u.maxHp && campDist(u, C.carrier) <= t.reach && !(typeof campDock0OnPad === 'function' && campDock0OnPad(C, u))) u.hp = Math.min(u.maxHp, u.hp + t.rate * dt); }); // (Hale on the flight deck is mended in the hangar: src/campdock0.js)
 }
 
 // ---------- the ships fly ----------

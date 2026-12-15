@@ -12,6 +12,7 @@ const CAMP_COCKPIT_MENDDRAW = { line: 1.5, alpha: 0.55, pulse: 0.2, color: 0x9fe
 
 const campCockpitMendRate = C => {
   const S = C && C.cockpit, r = +CAMP.cockpit.mend || 0;
+  if (typeof campDock0Mends === 'function' && !campDock0Mends(C)) return 0; // key 0 is on (lab and lane pages): his mending is the hangar's (src/campdock0.js; CAMPDOCK0.mendBeside 1 gives it back in flight)
   return S && r > 0 && C.carrier && C.carrier.hp > 0 && !C.result ? r : 0;
 };
 

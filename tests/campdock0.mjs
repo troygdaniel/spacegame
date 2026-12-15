@@ -1,4 +1,4 @@
-// smoke: key 0, Hale's menu for the cruiser (Troy, 14 Dec 2026): 0 opens a menu and Enter confirms the lit row (Up, Down move it; Esc, a flight key or 0 closes it; Enter is not the order key meanwhile); on her he is drawn a fifth of her length; Request docking, the clearance, the autopilot with gas jets, the landing on the FLIGHT DECK (his shield fills there), Launch or Lower to hangar; the lift (his own sprite sinking into her hull: nothing is drawn on the cruiser); the HANGAR (the fleet's docked state) with Refuel, Rearm and repair, Raise to flight deck; the view held in through all of it and given back after the launch; 7 8 9 are no keys; ?dock0=0 is the old way
+// smoke: key 0, Hale's menu for the cruiser (Troy, 14 Dec 2026): 0 opens a menu and Enter confirms the lit row (Up, Down move it; Esc, a flight key or 0 closes it; Enter is not the order key meanwhile); on her he is drawn a fifth of her length; Request docking, the clearance, the autopilot with gas jets, the landing on the FLIGHT DECK (his shield fills there), Launch or Lower to hangar; the lift (his own sprite sinking into her hull: nothing is drawn on the cruiser); the HANGAR (the fleet's docked state) with Refuel, Rearm and repair, Raise to flight deck; the view held in through all of it and given back after the launch; the right click and the Q list's Dock land him on the same deck, and an order of the Q list out of the hangar goes by the lift and the deck; his hull is mended only in the hangar; 7 8 9 are no keys; ?dock0=0 is the old way
 // Run: node tests/campdock0.mjs   (exit code 1 on a failed check)
 // The real rules (campStep at 60 a second) on the lane's mission 1.1. Pure: no browser.
 import { nodeGame } from './nodegame.mjs';
@@ -164,18 +164,95 @@ console.log('J. Enter confirms, 0 does not; Enter is not the order key while the
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 
-console.log('H. the other ways into and out of the hangar, and the old way');
+console.log('H. the old way');
 { const { g, J, run } = mk();
-  run('far(600); __tick(2); window.__r = campClickOrdHaleGive(C, { kind: "cruiser", id: c.id, unit: c, x: c.x, y: c.y, name: "" }); until(() => C.fq.docked, 3600); __tick(2);');
-  check('1 the right click\'s own dock order still takes him straight into the bay: that is the HANGAR, with its menu', J('(() => { K("Digit0"); const m = menu(); K("Escape"); return [__r.ok, C.fq.docked, St(), m]; })()').join('|') === 'true|true|hangar|hangar:fuel*,arm,raise');
-  run('campFleetQDo(C, "with", "key"); __tick(2);');
-  check('2 an order of the Q list that sends the fleet out still launches him from it, as it did', J('[C.fq.docked, !!C.cockpit, St()]').join() === 'false,true,out');
-  check('3 7, 8 and 9 do nothing of ours anywhere', J('(() => { __tick(120); const a = ["Digit7", "Digit8", "Digit9", "Numpad7"].map(k => K(k).used).join(); return [a, menu(), St()]; })()').join('|') === 'false,false,false,false||');
+  check('1 7, 8 and 9 do nothing of ours anywhere', J('(() => { __tick(120); const a = ["Digit7", "Digit8", "Digit9", "Numpad7"].map(k => K(k).used).join(); return [a, menu(), St()]; })()').join('|') === 'false,false,false,false||');
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 { const { g, J, run } = mk('?preview=1&dock0=0');
   run('far(600); campClickOrdHaleGive(C, { kind: "cruiser", id: c.id, unit: c, x: c.x, y: c.y, name: "" }); until(() => C.fq.docked, 3600); __tick(2); window.__d = C.fq.docked; C.input.thrust = 1; __tick(3);');
-  check('4 with ?dock0=0: the dock is the bay and a flight key launches him from it at once, as before; no state, no pad, no jets, no panel, no line of ours', J('[__d, C.fq.docked, !!C.cockpit, !C.dock0 || !C.dock0.st, campDock0Pad(C), campDock0Puffs(C).length, campDock0Panel(C), C.events.some(e => e.type === "dock0"), campDock0Sprite(C), campDock0DrawList(C).length]').join('|') === 'true|false|true|true||0||false||0');
+  check('2 with ?dock0=0: the dock is the bay and a flight key launches him from it at once, as before; no state, no pad, no jets, no panel, no line of ours', J('[__d, C.fq.docked, !!C.cockpit, !C.dock0 || !C.dock0.st, campDock0Pad(C), campDock0Puffs(C).length, campDock0Panel(C), C.events.some(e => e.type === "dock0"), campDock0Sprite(C), campDock0DrawList(C).length]').join('|') === 'true|false|true|true||0||false||0');
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+}
+
+console.log('K. every way in lands on the flight deck: the right click and the Q list\'s Dock, as 0 does');
+const RIGHT = 'campClickOrdHaleGive(C, { kind: "cruiser", id: c.id, unit: c, x: c.x, y: c.y, name: "" })', QDOCK = 'campFleetQDo(C, "dock", "key")', HELP = `
+  window.wing = () => C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && !u.cockpit).length;
+  window.trail = (f, max) => { const out = []; let last = null; for (let i = 0; i < max; i++) { const s = St(); if (s !== last) { out.push(s); last = s; } if (f()) break; __tick(1); } return out.join('>'); };
+  window.calm = () => { C.ships.filter(u => u.team === 'alien').forEach(u => { u.hp = 0; u.docked = true; }); C.ships = C.ships.filter(u => u.team !== 'alien'); C.waves.forEach(w => { w.started = true; }); C.bullets.length = 0; };`;
+[['the right click on the cruiser', RIGHT], ['the Q list\'s Dock', QDOCK]].forEach(([name, order], i) => {
+  const { g, J, run } = mk(); run(HELP + `far(3600); window.__r = ${order}; __tick(2);`);
+  check(`${i + 1}a ${name}, from further out than 0's request reaches: FLYING at once (the order is the request), Arjun clears him, the panel says DOCKING, no "too far"`, J('[__r.ok, St(), C.fq.home, said().join(), campDock0Panel(C).head]').join('|') === 'true|flying|dock|dock0.clear.3|DOCKING', JSON.stringify(J('[__r, St(), C.fq.home, said()]')));
+  run('window.__j = 0; window.__z = 0; window.__t = trail(() => { __j += campDock0Puffs(C).length; __z = Math.max(__z, campDock0Zoom(C, 0.05)); return St() === "deck"; }, 7200); __tick(3);');
+  check(`${i + 1}b the same way in: the jets, the view eased in, the landing, the FLIGHT DECK; he is not in the bay`, J('[__t, __j > 0, __z > 1, C.fq.docked, Fl() === F, campDock0Sprite(C).deck, said().slice(-1)[0], C.clickord ? !!C.clickord.hale : false]').join('|') === 'flying>landing>deck|true|true|false|true|1|dock0.deck|false', JSON.stringify(J('[__t, __j, __z, said()]')));
+  check(`${i + 1}c with its menu: Launch / Lower to hangar; the lift takes him to the HANGAR; Raise and Launch bring him out`, J('(() => { K("Digit0"); const m = menu(); K("ArrowDown"); K("Enter"); const a = trail(() => St() === "hangar", 300); const dk = C.fq.docked; K("Digit0"); K("ArrowUp"); K("Enter"); __tick(1); const b = trail(() => St() === "deck", 300); oo(); const d = trail(() => St() === "", 300); return [m, a, dk, b, d, !!Fl(), C.fq.docked, C.fq.mode === "dock"]; })()').join('|') === 'deck:launch*,lower|lowering>hangar|true|raising>deck|out>|true|false|false');
+  run(`__tick(60); far(1500); ${order}; __tick(40); C.cockpit.input.turn = C.cockpit.input.turn > 0 ? -1 : 1; __tick(2);`);
+  check(`${i + 1}d a flight key on the way hands the stick back, and says so`, J('[St(), C.fq.home, C.fq.docked, said().slice(-1)[0]]').join('|') === 'cancelled||false|dock0.cancel.stick');
+  run(`C.cockpit.input.turn = 0; __tick(120); C.events.length = 0; ${order}; __tick(30); campFleetQDo(C, "defend", "key"); __tick(2);`);
+  check(`${i + 1}e another order on the way flies him instead: no "your stick", nothing of ours stands`, J('[St(), C.fq.home, said().join()]').join('|') === '|defend|dock0.clear.3', JSON.stringify(J('[St(), C.fq.home, said()]')));
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+});
+{ const { g, J, run } = mk(); run(HELP + `calm(); far(300); window.__w0 = wing(); ${QDOCK}; __tick(2); window.__rec = campFleetQPilots(C).every(u => u.order && u.order.type === 'recall'); C.carrier.hp = C.carrier.maxHp * 0.3; C.shield = 0; until(() => St() === "deck" && wing() === 0, 7200); __tick(300);`);
+  check('3 the Q list\'s Dock: the rest is as it was: the pilots are recalled and go into the bay, and the cruiser\'s shield and hull refill with him on the deck', J('[__w0, __rec, wing(), C.bay.fighters, St(), C.fq.docked, C.carrier.hp >= C.carrier.maxHp - 0.5, C.shield >= campShieldMax(C) - 0.5]').join() === '2,true,0,2,deck,false,true,true', JSON.stringify(J('[__w0, __rec, wing(), C.bay.fighters, St(), C.carrier.hp, C.shield]')));
+  run(`${QDOCK}; __tick(30);`); check('4 told to dock again where he sits: he sits there, no second landing', J('[St(), C.fq.home]').join('|') === 'deck|');
+  run('campNavGo(C, campNavFind(C, "the objective").row, false); window.__x = c.x; window.__y = c.y; __tick(120);');
+  check('5 a spot picked on the map is flown in a burn, as it was, and the cruiser carries him on the deck', J('(() => { const P = campDock0Pad(C); return [C.nav && C.nav.fast, Math.hypot(c.x - __x, c.y - __y) > 50, St(), Math.hypot(F.x - P.x, F.y - P.y) < 0.01]; })()').join() === 'true,true,deck,true', JSON.stringify(J('[C.nav, St()]')));
+  run('C.nav = null; __tick(60); oo(); __tick(240);');
+  check('6 Launch off the deck ends the Dock order: the pilots come out of the bay with him and are not called in again', J('[wing(), C.fq.mode, !!Fl(), campFleetQPilots(C).every(u => u.order && u.order.type === "guard")]').join() === '2,go,true,true', JSON.stringify(J('[wing(), C.fq.mode, C.bay.fighters]')));
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+}
+
+console.log('L. every way out of the hangar is the lift and the deck: the orders of the Q list');
+[['go', 'go'], ['with', ''], ['defend', 'defend']].forEach(([mode, home], i) => {
+  const { g, J, run } = mk(); run(HELP + `calm(); far(300); ${QDOCK}; until(() => St() === "deck" && wing() === 0, 7200); __tick(5); K("Digit0"); K("ArrowDown"); K("Enter"); until(() => St() === "hangar", 300); __tick(30); C.events.length = 0; C.nav = null; window.__r = campFleetQDo(C, '${mode}', 'key'); window.__w = wing(); window.__d0 = C.fq.docked;`);
+  check(`${i + 1}a "${mode}" from the hangar: the pilots leave the bay at once, as they did; Hale is on the lift, not out in space`, J('[__r.ok, __w, __d0, St(), campDock0Pad(C).on, campDock0Pad(C).sink > 0.95]').join() === 'true,2,false,raising,true,true', JSON.stringify(J('[__r, __w, __d0, St()]')));
+  run('window.__t = trail(() => St() === "out", 300); window.__h = C.fq.home; window.__k = campDock0Puffs(C).length;');
+  check(`${i + 1}b he comes up, stands on the flight deck a moment and lifts off BY HIMSELF (no 0, no Enter); ${home ? 'the order flies him from there' : 'the stick is his'}`, J('[__t, __h, C.fq.mode, C.fq.docked, !!Fl(), said().join()]').join('|') === `raising>deck>out|${home}|${mode}|false|true|dock0.say.raise,dock0.say.launch`, JSON.stringify(J('[__t, __h, C.fq.mode, said()]')));
+  run('__tick(150);');
+  check(`${i + 1}c then nothing of ours stands, he is clear of her, whole, the wing is out`, J('(() => { const P = campDock0Pad(C), f = Fl(); return [St(), Math.hypot(f.x - P.x, f.y - P.y) > 60, f.hp === f.maxHp, wing(), C.dock0.go]; })()').join('|') === '|true|true|2|false', JSON.stringify(J('[St(), wing(), C.dock0]')));
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+});
+{ const { g, J, run } = mk(); run(HELP + `calm(); land(); campFleetQDo(C, 'defend', 'key'); window.__t = trail(() => St() === 'out', 300);`);
+  check('4 the same order as he sits on the DECK lifts him off', J('[__t, C.fq.home]').join('|') === 'deck>out|defend', JSON.stringify(J('[__t, C.fq.home]')));
+  run(`__tick(120); land(); K('Digit0'); K('ArrowDown'); K('Enter'); __tick(30); window.__s0 = campDock0Pad(C).sink; campFleetQDo(C, 'defend', 'key'); window.__s1 = campDock0Pad(C).sink; window.__t = trail(() => St() === 'out', 300);`);
+  check('5 half way down the lift turns round where it is (no jump) and he leaves', J('[__s0 > 0.2 && __s0 < 0.8, Math.abs(__s0 - __s1) < 1e-6, __t]').join('|') === 'true|true|raising>deck>out', JSON.stringify(J('[__s0, __s1, __t]')));
+  run(`__tick(120); far(700); oo(); until(() => St() === 'landing', 3600); campFleetQDo(C, 'defend', 'key'); window.__t = trail(() => St() === 'out', 300);`);
+  check('6 given as he lands: he lands, then leaves', J('__t') === 'landing>deck>out', J('__t'));
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+}
+{ const { g, J, run } = mk(); run(HELP + `calm(); land(); K('Digit0'); K('ArrowDown'); K('Enter'); until(() => St() === 'hangar', 300); __tick(2); oo(); campFleetQDo(C, 'defend', 'key'); __tick(3); ${QDOCK}; until(() => St() === 'deck', 300); __tick(120);`);
+  check('7 an order in the middle of Refuel does not wait for it; and Dock again before he is up keeps him on the deck', J('[St(), C.dock0.go, C.fq.mode]').join() === 'deck,false,dock', JSON.stringify(J('[St(), C.dock0, C.fq, said()]')));
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+}
+
+console.log('M. his hull is mended, and the rack loaded, only in the hangar');
+{ const { g, J, run } = mk(); run(HELP + `calm(); window.heal = k => { const f = Fl(); f.hp = f.maxHp * 0.5; const h = f.hp; __tick(k); return [+(Fl().hp - h).toFixed(6), C.cockpit.mending || 0]; };`);
+  check('1 the cruiser\'s slow mend has a number above 0 and a reach, so these checks see something', J('[CAMP.cockpit.mend > 0, CAMP.mend.range]').join() === 'true,700');
+  check('2 beside her in flight: no mend, no tether', J('(() => { far(300); return heal(60); })()').join() === '0,0');
+  run('land();'); check('3 on the flight deck: no mend, no tether; his shield still fills', J('(() => { F.fsh = 0; const r = heal(60); return r.concat([F.fsh > 0]); })()').join() === '0,0,true');
+  check('4 nor does the repair field tech reach him there (it does a pilot beside her, and him in flight)', J('(() => { C.techs.push("repair"); const p = campFleetQPilots(C)[0]; p.x = c.x + 50; p.y = c.y; p.hp = p.maxHp * 0.5; F.hp = F.maxHp * 0.5; const h = F.hp, q = p.hp; campRepair(C, 1); const a = [F.hp === h, p.hp > q]; const st = C.dock0.st; C.dock0.st = ""; campRepair(C, 1); a.push(F.hp > h); C.dock0.st = st; C.techs.pop(); return a; })()').join() === 'true,true,true');
+  check('5 in the HANGAR he is made whole: hurt on the deck, down the lift, Rearm and repair (the rack loads, for its ore), up again', J('(() => { F.hp = F.maxHp * 0.3; C.magazine = Math.max(1, C.magazine || 0); C.missiles = 0; C.reloadAt = 0; C.ore = 500; K("Digit0"); K("ArrowDown"); K("Enter"); until(() => St() === "hangar", 300); const before = C.missiles; K("Digit0"); K("ArrowDown"); K("Enter"); until(() => C.dock0.did.arm, 120); const after = C.missiles; K("Digit0"); K("ArrowUp"); K("ArrowUp"); while (campDock0Menu(C).rows.find(r => r.state === "sel").id !== "raise") K("ArrowDown"); K("Enter"); until(() => St() === "deck", 300); const f = Fl(); return [before, after === Math.min(C.magazine, CAMP.missile.max), C.ore < 500 || campMissileCost() <= 0, f.hp === f.maxHp]; })()').join() === '0,true,true,true', JSON.stringify(J('[C.missiles, C.magazine, C.ore, St()]')));
+  check('6 one number gives the mend back in flight (never on the deck)', J('(() => { CAMPDOCK0.mendBeside = 1; const a = campDock0Mends(C); oo(); __tick(120); far(300); const b = heal(60)[0] > 0; CAMPDOCK0.mendBeside = 0; return [a, b]; })()').join() === 'false,true');
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+}
+{ const { g, J } = mk('?preview=1&dock0=0');
+  check('7 with ?dock0=0 the cruiser mends him beside her, as before', J('(() => { far(300); const f = Fl(); f.hp = f.maxHp * 0.5; const h = f.hp; C.ships = C.ships.filter(u => u.team !== "alien"); __tick(60); return f.hp > h; })()') === true);
+}
+
+console.log('N. nothing gets stuck: shot at, shot down, the story\'s films, the end');
+{ const { g, J, run } = mk(); run(HELP + `calm(); far(900); ${QDOCK}; __tick(30); F.hp = 0; __tick(3);`);
+  check('1 shot down on the way in: nothing of ours stands, nobody flies a wreck', J('[St(), !!Fl(), C.fq.docked, campDock0Menu(C), campDock0Panel(C)]').join('|') === '|false|false||');
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+}
+['deck', 'lowering', 'raising'].forEach((at, i) => { const { g, J, run } = mk();
+  run(HELP + `calm(); land(); ${at === 'deck' ? '' : `K('Digit0'); K('ArrowDown'); K('Enter'); __tick(20);`} ${at === 'raising' ? `campFleetQDo(C, 'defend', 'key'); __tick(2);` : ''} window.__at = St(); window.__pod = campHurt(C, F, 1e6); __tick(3); window.__s = [St(), C.dock0.go, !!C.cockpit, C.result || '']; __tick(60 * 25); if (!C.cockpit) campCockpitTake(C, null); __tick(2);`);
+  check(`${i + 2} shot down on her (${at}): he is lost as anywhere, nothing of ours stands; the stick taken again later can ask to dock`, J('(() => { const a = [__at, __s.join()]; if (!Fl()) return a.concat(["no pilot"]); far(700); oo(); until(() => St() === "deck", 3600); return a.concat([St()]); })()').join('|') === `${at}|,false,false,|deck`, JSON.stringify(J('[__at, __s, !!Fl(), St(), C.result]')));
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+});
+{ const { g, J, run } = mk(); run(HELP + `calm(); land(); window.__id = F.id; campCockpitGive(C, 'cine'); __tick(120); window.__s = St(); campCockpitTake(C, __id, true); __tick(2);`);
+  check('5 a film of the story takes the stick as he sits on the deck and gives it back: he is in flight, the stick his, and 0 asks again', J('[__s, Fl() === F, St(), oo().ok, St()]').join('|') === '|true||true|asked');
+  run(`until(() => St() === 'deck', 3600); C.result = 'won'; __tick(5);`);
+  check('6 the mission ends with him on the deck: no menu, no panel, nothing thrown', J('[campDock0Panel(C), campDock0Pad(C), K("Digit0").used]').join('|') === '||false');
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 

@@ -84,7 +84,7 @@ function campFleetQHome(C, dt) {
   if (S.wrote === '') S.fly = null; const K = CAMPFLEETQFLY, Y = S.fly || (S.fly = { ph: 'run', brk: false, bo: false, hold: false }), wrote = () => { S.wrote = JSON.stringify(CAMPFLEETQ.keys.map(x => I[x] || 0)); return true; }, cl01 = x => Math.max(0, Math.min(1, x)); // (a new order or a new flight starts the way's own memory again)
   const nt = S.home === 'near' ? (S.near && C.by[S.near] && C.by[S.near].hp > 0 && !C.by[S.near].docked ? C.by[S.near] : C.carrier) : null; // (L: the picked target, else the cruiser)
   const k = S.home === 'dock' || S.home === 'near' ? null : campFleetQSlotAt(C, 'hale', 0), c = nt || (k ? { x: k.x, y: k.y, vx: k.vx, vy: k.vy, r: 0 } : C.carrier), d = campDist(f, c), stop = S.home === 'dock' ? CAMP.bay.dockAt : nt ? 170 + (nt.r || 0) + (f.r || 0) : k ? 30 : (+CAMP.nav.stopFriend || 120) + (C.carrier.r || 0) + (f.r || 0) + 60; // (his slot in the formation of the order; the cruiser itself when there is none)
-  if (S.home === 'dock' && d < CAMP.bay.dockAt) return (typeof campDock0Land === 'function' && campDock0Land(C, f)) || campFleetQDocked(C, f); // (asked by key 0 he lands on the flight deck, src/campdock0.js; any other dock is the bay's)
+  if (S.home === 'dock' && d < CAMP.bay.dockAt) return (typeof campDock0Land === 'function' && campDock0Land(C, f)) || campFleetQDocked(C, f); // (he lands on the flight deck, whoever sent him, src/campdock0.js; with that switched off it is the bay)
   const rx = f.vx - (c.vx || 0), ry = f.vy - (c.vy || 0), v = Math.hypot(rx, ry); // his speed relative to the cruiser
   // the settle's turn: the wish is one and a half times the error a second, within the ship's turn rate (about 3.6 rad/s), less what it turns already
   const wr = campAimWrap(f.rot - (S.fr == null ? f.rot : S.fr)) / Math.max(dt, 1e-3); S.fr = f.rot; // how fast his nose is turning now (rad/s): the settle brakes the turn so the nose does not swing past
@@ -178,6 +178,8 @@ function campFleetQLaunch(C) { // any key of the stick while docked: Hale is out
   if (typeof campWingOrder === 'function' && (C.bay.fighters | 0) > 0) campWingOrder(C, 'all', 'guard', null, 'key'); // the rest of the wing leaves the bay too, guarding the cruiser
   return true;
 }
+// an order that sends the fleet out: aboard, Hale leaves by the lift and the flight deck (src/campdock0.js campDock0Go); with that switched off he is out of the bay at once
+function campFleetQOut(C) { if (typeof campDock0Go === 'function' && campDock0Go(C)) return; if (C.fq.docked) campFleetQLaunch(C); }
 function campFleetQRefill(C, dt) { // docked: the cruiser's shield and hull, and Hale's pulses, fill by themselves in fqRefill seconds
   const c = C.carrier, secs = Math.max(0.5, campFqNum('fqRefill', 4)), k = Math.min(1, dt / secs);
   if (c.hp < c.maxHp) c.hp = Math.min(c.maxHp, c.hp + c.maxHp * k);
@@ -192,14 +194,14 @@ function campFleetQDo(C, mode, how, dry) {
   if (mode === 'go') {
     const r = campNavCheck(C, 'the objective'), f0 = campNavFind(C, 'the objective');
     if (!r.ok && f0 && f0.row && f0.row.moving && C.nav == null) { // the goal is a ship that MOVES (the freighter) and the cruiser is already beside her: Fly to the goal is to keep with her, not "you are there"
-      if (dry) return { ok: true, say: '' }; campNavGo(C, f0.row, false); S.mode = 'go'; S.wrote = ''; if (S.docked) campFleetQLaunch(C); campFleetQSetOrders(C, { type: 'guard', at: { kind: 'carrier' } }); S.home = campFleetQHale(C) ? 'go' : ''; return { ok: true, say: 'Keeping with ' + f0.row.name };
+      if (dry) return { ok: true, say: '' }; campNavGo(C, f0.row, false); S.mode = 'go'; S.wrote = ''; campFleetQOut(C); campFleetQSetOrders(C, { type: 'guard', at: { kind: 'carrier' } }); S.home = campFleetQHale(C) ? 'go' : ''; return { ok: true, say: 'Keeping with ' + f0.row.name };
     }
     if (!r.ok || !r.row) return r; if (dry) return { ok: true, say: '' };
     const auto = campNavAuto(C, Math.hypot(r.row.x - C.carrier.x, r.row.y - C.carrier.y)), g = campNavFly(C, r.row, !!r.fast || auto, how || 'key'); if (!g.ok) return g;
-    if (C.nav) C.nav.auto = auto; S.mode = 'go'; S.home = campFleetQHale(C) ? 'go' : ''; S.wrote = ''; if (S.docked) campFleetQLaunch(C); campFleetQSetOrders(C, { type: 'guard', at: { kind: 'carrier' } }); if (campFleetQHale(C)) S.home = 'go'; return { ok: true, say: auto ? uiText('camp.nav.gofast', { name: r.row.name }) : g.say || r.say };
+    if (C.nav) C.nav.auto = auto; S.mode = 'go'; S.home = campFleetQHale(C) ? 'go' : ''; S.wrote = ''; campFleetQOut(C); campFleetQSetOrders(C, { type: 'guard', at: { kind: 'carrier' } }); if (campFleetQHale(C)) S.home = 'go'; return { ok: true, say: auto ? uiText('camp.nav.gofast', { name: r.row.name }) : g.say || r.say };
   }
   if (dry) return { ok: true, say: '' };
-  if (S.docked && mode !== 'dock') campFleetQLaunch(C); // an order out of the bay launches everyone, Hale first
+  if (mode !== 'dock') campFleetQOut(C); // an order out of the bay launches everyone, Hale first
   if (mode === 'with') { S.mode = 'with'; S.home = ''; S.wrote = ''; S.nextOrders = 0; S.force = true; if (f) campCockpitCome(C, how || 'key'); return { ok: true, say: 'With me: the fleet follows Hale' }; }
   if (mode === 'defend') { S.mode = 'defend'; C.nav = null; campFleetQSetOrders(C, { type: 'guard', at: { kind: 'carrier' } }); S.home = f ? 'defend' : ''; S.wrote = ''; return { ok: true, say: 'Defend the cruiser: Hale is flying home' }; }
   if (mode === 'dock') {
@@ -227,9 +229,9 @@ function campFleetQStep(C, dt) {
     S.mAt = C.t + 1000; const tg = typeof campMissileTarget === 'function' ? campMissileTarget(C, c) : null;
     if (tg && typeof campFire === 'function') { C.fqFire = true; try { if (campFire(C, tg)) C.orders.missiles = (C.orders.missiles || 0) + 1; } finally { C.fqFire = false; } }
   }
-  campFleetQHome(C, dt);
+  if (!(typeof campDock0OnPad === 'function' && campDock0OnPad(C))) campFleetQHome(C, dt); // (on the flight deck or the lift no order flies him: src/campdock0.js)
   S.ap = JSON.stringify(CAMPFLEETQ.keys.map(k => C.input[k] || 0)); // what the autopilot has just set on the cruiser's stick (the next tick's Before knows it from a key)
-  if (S.docked) { campFleetQRefill(C, dt); if (C.nav && C.nav.on && !C.nav.fast && typeof campNavBurn === 'function') { C.nav.fast = true; C.nav.burn = campNavBurn(Math.hypot(C.nav.x - c.x, C.nav.y - c.y), true); } } // docked, a spot picked on the map is flown in a burn
+  if (S.docked || (S.mode === 'dock' && typeof campDock0OnPad === 'function' && campDock0OnPad(C))) { campFleetQRefill(C, dt); if (C.nav && C.nav.on && !C.nav.fast && typeof campNavBurn === 'function') { C.nav.fast = true; C.nav.burn = campNavBurn(Math.hypot(C.nav.x - c.x, C.nav.y - c.y), true); } } // docked, a spot picked on the map is flown in a burn (order 4 with Hale on the flight deck is docked too: the cruiser's part of it is as it was)
 }
 function campFleetQHurt(C, dmg) { // what the cruiser takes of a hit: a fraction (fqTough); the screen says CRUISER UNDER ATTACK at the first hit and again every five seconds it goes on
   if (!campFleetQOn(C)) return dmg; const S = campFleetQState(C);

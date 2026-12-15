@@ -87,7 +87,7 @@ function campRClickDoing(C, sel) {
   const S = C.clickord || {}, T = id => { const u = id && C.by ? C.by[id] : null; return u && u.hp > 0 ? (typeof campTdispWho === 'function' ? campTdispWho(C, u) : String(u.id)) : ''; };
   if (sel.who === 'pilot') return sel.unit && typeof campTdispDoing === 'function' ? campTdispDoing(C, sel.unit) : '';
   const O = sel.who === 'hale' ? S.hale : S.cruiser;
-  if (!O) return sel.who === 'hale' && !(C.fq && (C.fq.home || C.fq.docked)) ? uiText('camp.sel.do.stick') : ''; // (a Q order that flies him, or the bay: not his hand, and no words of ours)
+  if (!O) return sel.who === 'hale' && !(C.fq && (C.fq.home || C.fq.docked)) && !(typeof campDock0OnPad === 'function' && campDock0OnPad(C)) ? uiText('camp.sel.do.stick') : ''; // (a Q order that flies him, the bay or the flight deck: not his hand, and no words of ours)
   if (O.kind === 'attack') { const w = T(O.target); return w ? uiText('camp.tdisp.do.attack', { who: w }) : ''; }
   if (O.kind === 'guard') { const w = T(O.target); return w ? uiText('camp.sel.do.guard', { who: w }) : ''; }
   if (O.kind === 'mine') return uiText('camp.tdisp.do.mine');
