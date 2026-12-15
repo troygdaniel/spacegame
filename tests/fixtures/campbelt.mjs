@@ -71,7 +71,7 @@ export const BELT_WORDS = {
  "camp.bf.1.1.w2": "Any ship of yours inside a ring scans it: 8 seconds.",
  "camp.bf.1.1.w3": "Aliens answer your scans. Keep the wing close.",
  "camp.bf.1.1.w4": "Finish by destroying every alien that comes.",
- "camp.bf.1.1.n1": "Welcome aboard, Commander. The three rings to scan are on the map: Tab opens it in flight.",
+ "camp.bf.1.1.n1": "Welcome aboard, Captain. The three rings to scan are on the map: Tab opens it in flight.",
  "camp.bf.1.1.n2": "Any ship of ours inside a ring scans it. Raiders will answer, so keep the wing close and shoot what comes.",
  "camp.bf.1.1.n3": "The arrow keys fly the cruiser. Hold Space to fire the turrets. {keywho} picks who, {keyorder} gives the order. Tab opens the map.",
  "camp.bf.1.2.w1": "3 haulers leave Vesta for Ceres, 15 seconds apart.",

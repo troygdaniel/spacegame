@@ -15,4 +15,4 @@ The words on the four doors of the opening's title (card space-game-amazing-open
 | scr.open.door.opt | OPTIONS |
 | scr.open.door.opt.sub | Sound, controls, display |
 | scr.open.door.hint | Left / Right to choose     Enter to go in |
-| scr.open.hale | COMMANDER HALE  -  YOU |
+| scr.open.hale | CAPTAIN HALE  -  YOU |

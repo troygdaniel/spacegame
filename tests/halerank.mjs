@@ -1,5 +1,5 @@
 // smoke: Hale is an admiral on the screen and nobody promotes him to Ensign (play lane only, src/halerank.js): the switch, the opening's name plate, the debrief's ring as the wing's standing, the Rank page's heading, the classic debrief line; with the switch off every word is the old one; no spoken line changed
-// Card space-game-roll-in-12dec-evening (Troy, 12 Dec 2026). The story calls him an admiral; the opening's plate said COMMANDER HALE and the debrief said PROMOTED: Ensign.
+// Card space-game-roll-in-12dec-evening (Troy, 12 Dec 2026). The story calls him an admiral; the opening's plate said CAPTAIN HALE and the debrief said PROMOTED: Ensign.
 // Run: node tests/halerank.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
 import { nodeGame } from './nodegame.mjs';
@@ -24,8 +24,8 @@ check('the page loads the file', /<script src="src\/halerank\.js"><\/script>/.te
 console.log('B. the opening\'s name plate');
 check('the hook is on in the table, so the plate as shipped is HALE - YOU with no rank (tests/openhook.mjs); the checks below are the admiral\'s plate, which is what shows with ?openhook=0', J('__plate()').join('|') === 'HALE  -  YOU');
 g.run('CAMP.flags.openhook = false;');
-check('the plate over the man the player flies says ADMIRAL HALE (drawn by the opening\'s own painter), and never Commander', J('__plate()').join('|') === 'ADMIRAL HALE  -  YOU', JSON.stringify(J('__plate()')));
-check('with ?admiral=0 it is COMMANDER HALE, as it was', J('__off(__plate)').join('|') === 'COMMANDER HALE  -  YOU');
+check('the plate over the man the player flies says ADMIRAL HALE (drawn by the opening\'s own painter), and never Captain', J('__plate()').join('|') === 'ADMIRAL HALE  -  YOU', JSON.stringify(J('__plate()')));
+check('with ?admiral=0 it is CAPTAIN HALE, as it was', J('__off(__plate)').join('|') === 'CAPTAIN HALE  -  YOU');
 
 console.log('C. the debrief');
 const up = J(`__won(__P(1200, { promo: { from: 0, to: 1 } }))`), flat = J(`__won(__P(1200))`);
@@ -42,7 +42,7 @@ check('at the top it says The highest standing; with ?admiral=0 the page says Ra
 
 console.log('E. words');
 check('the new words are in the file and the table, the same, and shown only (the family of the screens\' words: never said, never recorded)', (() => { const rows = src('content/text/scradmiral.md').split('\n').map(l => /^\| (scr\.adm\.[a-z.]+) \| (.*) \|$/.exec(l)).filter(Boolean); return rows.length === 7 && rows.every(r => J(`UI_TEXT[${JSON.stringify(r[1])}]`) === r[2] && J(`uiText(${JSON.stringify(r[1])}, { n: 2, of: 6 })`).length > 0 && J(`(voicePackFamily(${JSON.stringify(r[1])}) || {}).spoken || null`) === null); })());
-check('no spoken or recorded line was touched: the opening\'s and the old keys\' words are the ones that were recorded', J(`UI_TEXT['open.airlock.1']`) === 'Welcome aboard, Commander Hale.' && J(`UI_TEXT['open.comm.1']`) === 'Arjun actual. Commander, you fly them. I keep the ship.' && J(`UI_TEXT['scr.open.hale']`) === 'COMMANDER HALE  -  YOU' && J(`UI_TEXT['camp.ui.promoted']`) === 'PROMOTED: {name}. Your pilots fly stronger ships.' && J(`UI_TEXT['camp.rank.ensign']`) === 'Ensign');
+check('no spoken or recorded line was touched: the opening\'s and the old keys\' words are the ones that were recorded', J(`UI_TEXT['open.airlock.1']`) === 'Welcome aboard, Captain Hale.' && J(`UI_TEXT['open.comm.1']`) === 'Arjun actual. Captain, you fly them. I keep the ship.' && J(`UI_TEXT['scr.open.hale']`) === 'CAPTAIN HALE  -  YOU' && J(`UI_TEXT['camp.ui.promoted']`) === 'PROMOTED: {name}. Your pilots fly stronger ships.' && J(`UI_TEXT['camp.rank.ensign']`) === 'Ensign');
 check('the game was quiet', g.errors.length === 0, g.errors.join(' | '));
 
 console.log(`\n${n - failed} of ${n} checks passed`);

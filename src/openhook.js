@@ -3,8 +3,8 @@
 // The story's secret (Hale is a retired admiral; only Arjun knows; the crew learn it when the President says it on the radio at the end of 1.1; the two "escorts" are her bodyguards in warships painted grey) is now
 // SHOWN in the first half minute, and nobody explains it:
 //   THE AIRLOCK   the ship's panel reads him: "Service record found. Welcome aboard, Admiral-". A prompt by the panel says "Enter  correct it": the PLAYER cuts the ship off (or, after OPENHOOK.wait seconds, Hale does it
-//                 himself): "Commander." A held beat: the panel's voice stops dead, its light drops, the ship's bed dips to near silence. Then "Record sealed." and the old welcome, word for word and in its own
-//                 recording: "Welcome aboard, Commander Hale." The plate over him has no rank (HALE  -  YOU).
+//                 himself): "Captain." A held beat: the panel's voice stops dead, its light drops, the ship's bed dips to near silence. Then "Record sealed." and the old welcome, word for word and in its own
+//                 recording: "Welcome aboard, Captain Hale." The plate over him has no rank (HALE  -  YOU).
 //   THE CORRIDOR  on its way to the ready room the camera slows and holds on the corridor's window: two ships come alongside, too big and too clean, flat grey paint rolled over a crest that still shows. No word.
 //   ARJUN         his picture stays up a second longer after "Please arrive dressed correctly."
 //   PIM'S POSTER  (Troy, 12 Dec: "yes.. pim idolizes stenton. build it. love the poster idea.") Hale is the war's famous fighter ace, Halon Stenton; the propaganda made him a hero; Pim idolizes Stenton and has no idea

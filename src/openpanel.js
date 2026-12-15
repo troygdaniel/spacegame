@@ -1,7 +1,7 @@
 // ---------- THE OPENING STARTS CLOSE ON HALE, AND THE SHIP SPEAKS FROM A PANEL (card space-game-roll-in-12dec-evening; Troy, 12 Dec 2026, watching the opening). PLAY LANE ONLY, NOT FOR MAIN ----------
 // Troy: "the welcome aboard command hale.. zoom in.. to see comander hale. no need to scroll over from empty space. dont show pim and noor though initially. and have some kind of screen, or ui in the corridor to show the ship tlking to hm"
 // Before: the camera came through the window onto the EMPTY airlock, the ship's welcome played to nobody, and the camera then slid the length of the corridor to find Hale in the ready room.
-// Now:   the camera comes through the window CLOSE ON HALE, who stands at the airlock's inner door; a small comm panel on the bulkhead beside him wakes while the ship says "Welcome aboard, Commander Hale."
+// Now:   the camera comes through the window CLOSE ON HALE, who stands at the airlock's inner door; a small comm panel on the bulkhead beside him wakes while the ship says "Welcome aboard, Captain Hale."
 //        (a soft glow, a ring that pulses, a voice trace that moves, the speaker's name: the talk box's own, open.who.ship) and goes quiet when the line ends. The talk box's tail points at the panel, not at a person.
 //        Pim and Noor are not in the picture: the ready room's people are not drawn at all until the camera is well down the corridor (OPENPANEL.swap), and Hale at the airlock is not drawn after it.
 //        The crew are still pictures, as ever: the man at the airlock is the same picture of Hale, stood there; the camera's move down the corridor ends on him by the ready room's frame, as before.

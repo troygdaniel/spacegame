@@ -64,7 +64,7 @@ The words of the big briefing in the ready room (card space-game-campaign-briefi
 | camp.bf.1.1.w2 | Pirates wait in the rocks ahead. Shoot the torpedo boats first. |
 | camp.bf.1.1.w3 | A pirate leader waits near Ceres. Kill it, or get her past. |
 | camp.bf.1.1.w4 | A miner is jumped on the way. Send the pilots. |
-| camp.bf.1.1.n1 | Welcome aboard, Commander. The transport is ours to bring to Ceres. A patrol sees her off, then she is on her own. |
+| camp.bf.1.1.n1 | Welcome aboard, Captain. The transport is ours to bring to Ceres. A patrol sees her off, then she is on her own. |
 | camp.bf.1.1.n2 | Pirates lie in wait ahead, with torpedo boats. Cover the transport: pick them ({keynear}), then {keyorder}. |
 | camp.bf.1.1.n3 | The arrows fly the cruiser. {keywho} picks who, {keyorder} gives the order. |
 | camp.bf.1.2.w1 | Mine the rock fields: W a pilot, E a field, then Enter. |

@@ -29,7 +29,7 @@ check('the keys are ruled shown-only by the voice pack (they are text until Troy
 const who = Object.keys(script).flatMap(b => script[b].map(l => [b, l[0]]));
 check('the speakers are the ship and the four aboard (each has a face but the ship)', who.every(([, w]) => w === 'ship' || J(`!!avbPerson(${JSON.stringify(w)})`)) && who.some(([, w]) => w === 'noor') && who.some(([, w]) => w === 'pim') && who.some(([, w]) => w === 'arjun'));
 check('Hale, the player, speaks only in the last beat; the ship only in the first', who.filter(([, w]) => w === 'hale').every(([b]) => b === 'order') && who.filter(([, w]) => w === 'ship').every(([b]) => b === 'airlock') && who.filter(([, w]) => w === 'hale').length >= 1);
-check('the first thing said is the ship\'s welcome to Commander Hale', script.airlock[0][0] === 'ship' && /Welcome aboard, Commander Hale/.test(J(`uiText('open.airlock.1')`)));
+check('the first thing said is the ship\'s welcome to Captain Hale', script.airlock[0][0] === 'ship' && /Welcome aboard, Captain Hale/.test(J(`uiText('open.airlock.1')`)));
 const code = srcOf('src/opentalk.js').split('\n').filter(l => !/^\s*\/\//.test(l)).map(l => l.replace(/\s\/\/.*$/, '')).join('\n'); // (the code, with its comments off)
 check('no one\'s name is written in the code (a name comes from the avatar box\'s people)', !/\b(Hale|Noor|Pim|Arjun|Vance|Sato|Blake|President)\b/.test(code.replace(/'(hale|noor|pim|arjun)'/g, '')));
 check('nobody who is not aboard is in the opening (the President, Vance, Blake and Sato are met later)', !who.some(([, w]) => ['president', 'vance', 'blake', 'sato'].includes(w)));

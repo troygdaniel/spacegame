@@ -21,7 +21,7 @@ The characters' exchanges, the rest of their words (card space-game-chatter-cont
 | camp.xc.c13-aliens.3 | Hale to wing. Then we learn fast. Close up. |
 | camp.xc.c13-near-noor.1 | That one parted my hair. |
 | camp.xc.c13-near-noor.2 | You wear a helmet. |
-| camp.xc.c13-take-noor.1 | Fine. Don't scratch her, Commander. |
+| camp.xc.c13-take-noor.1 | Fine. Don't scratch her, Captain. |
 | camp.xc.c13-won.1 | I lost a convoy on this lane once. |
 | camp.xc.c13-won.2 | Not today you didn't. |
 | camp.xc.c21-quiet.1 | Two suns. Nobody at home will believe me. |
@@ -37,7 +37,7 @@ The characters' exchanges, the rest of their words (card space-game-chatter-cont
 | camp.xc.c22-runner.3 | Hale to Noor. Take Pim. Nobody chases alone. |
 | camp.xc.c22-hull60.1 | Arjun actual. Hull at sixty percent. I would prefer more. |
 | camp.xc.c22-hull60.2 | Hale to Arjun. So would we. Pulling in. |
-| camp.xc.c22-take-hale.1 | Your stick, Commander. She pulls a little left. |
+| camp.xc.c22-take-hale.1 | Your stick, Captain. She pulls a little left. |
 | camp.xc.c22-won.1 | Pim caught the runner. Not me. |
 | camp.xc.c22-won.2 | You let me. |
 | camp.xc.c22-won.3 | Prove it. |
@@ -87,10 +87,10 @@ The characters' exchanges, the rest of their words (card space-game-chatter-cont
 | camp.xc.t32.1 | Outer ring is down. Hale said good flying. Twice. |
 | camp.xc.t33.1 | That was not the end of it, was it? |
 | camp.xc.ready-perfect.1 | Clean run. Nobody scratched. |
-| camp.xc.ready-perfect.2 | Say it louder, Hale. The Commander is listening. |
+| camp.xc.ready-perfect.2 | Say it louder, Hale. The Captain is listening. |
 | camp.xc.ready-lostpilot.1 | Hangar is one short. I counted twice. |
 | camp.xc.ready-lostpilot.2 | Berths filled: fewer than I would like. |
 | camp.xc.ready-loss.1 | Back at the dock. Next time, closer together. |
-| camp.xc.ready-loss.2 | Sorry, Commander. We will do better. |
+| camp.xc.ready-loss.2 | Sorry, Captain. We will do better. |
 | camp.xc.ready-win.1 | Back at the dock. Who flies first? |
-| camp.xc.ready-win.2 | Can I? Sorry. If the Commander allows. |
+| camp.xc.ready-win.2 | Can I? Sorry. If the Captain allows. |

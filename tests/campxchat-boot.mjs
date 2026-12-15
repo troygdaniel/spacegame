@@ -49,7 +49,7 @@ try {
   check('the battle is in play (1.3)', (await j(`${S}.mode`)) === 'play' && (await j(`${S}.camp.level + '.' + (${S}.camp.mission + 1)`)) === '1.3');
   await t.ev(`(() => { chatxFire(${S}.chx, 'take', { who: 'noor', n: 1 }); return 1; })()`); // (a moment of the engine's own, fired by hand; the clock is the sim's, so it is not moved)
   let seen = null; for (let i = 0; i < 40 && !seen; i++) { await t.run(200); seen = await j(`(() => { const v = chatxTick ? CHATX.view : null; return v && { name: v.name, text: v.text }; })()`); }
-  check('an exchange is up with the speaker\'s name: Noor\'s "Fine. Don\'t scratch her, Commander."', !!seen && seen.name === 'Noor' && /Don.t scratch her/.test(seen.text), JSON.stringify(seen));
+  check('an exchange is up with the speaker\'s name: Noor\'s "Fine. Don\'t scratch her, Captain."', !!seen && seen.name === 'Noor' && /Don.t scratch her/.test(seen.text), JSON.stringify(seen));
   const strip = await j(`${S}.children.list.filter(o => typeof o.text === 'string' && o.visible && /scratch her|^Noor$/i.test(o.text)).map(o => ({ t: o.text, y: Math.round(o.y), a: +o.alpha.toFixed(2) }))`);
   check('and the radio strip at the top of the screen (the scene\'s text objects) has her name and the words', strip.some(o => /^Noor$/i.test(o.t)) && strip.some(o => /scratch her/.test(o.t)), JSON.stringify(strip));
   await snap('flight');

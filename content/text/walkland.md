@@ -7,7 +7,7 @@ The words of the walk-in's landing (card space-game-walkin-landing-and-loss; Tro
 | key | text |
 |---|---|
 | walk.land.tower | Flight control |
-| walk.land.call | Commander |
+| walk.land.call | Captain |
 | walk.land.ship | the cruiser |
 | walk.land.tc.clear | {tower}: Cleared in, {call}. |
 | walk.land.cap.approach | APPROACH |

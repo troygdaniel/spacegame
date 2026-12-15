@@ -7,7 +7,7 @@ How Pim says his lines (card space-game-chatter-voices-elevenlabs; Troy, 28 Nov 
 | key | text |
 |---|---|
 | camp.xc.say.c11-quiet.1 | [curious] Pim to Hale. Is it always this quiet? |
-| camp.xc.say.c11-take-pim.1 | [sheepish] Oh. Your stick, Commander. [nervous] Sorry, hands off. |
+| camp.xc.say.c11-take-pim.1 | [sheepish] Oh. Your stick, Captain. [nervous] Sorry, hands off. |
 | camp.xc.say.c12-distress.1 | [worried] That's Tavi's rig. [quietly] I grew up on that rock. |
 | camp.xc.say.c12-pim-hit.1 | [panicked] I'm hit! [sheepish] Sorry. I'm fine. Sorry. |
 | camp.xc.say.c12-won.1 | [relieved] They're all still digging. Every rig. |
@@ -25,5 +25,5 @@ How Pim says his lines (card space-game-chatter-voices-elevenlabs; Troy, 28 Nov 
 | camp.xc.say.ending.2 | [quietly] Then we go again. [warmly] Together. |
 | camp.xc.say.t12.1 | [softly] Tavi sent word. Every rig is still digging. |
 | camp.xc.say.t33.1 | [uneasy] That was not the end of it, was it? |
-| camp.xc.say.ready-loss.2 | [sheepish] Sorry, Commander. We will do better. |
-| camp.xc.say.ready-win.2 | [hopeful] Can I? [sheepish] Sorry. If the Commander allows. |
+| camp.xc.say.ready-loss.2 | [sheepish] Sorry, Captain. We will do better. |
+| camp.xc.say.ready-win.2 | [hopeful] Can I? [sheepish] Sorry. If the Captain allows. |

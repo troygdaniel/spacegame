@@ -67,7 +67,7 @@ check('?airlockclose=0: the camera starts and stays at the empty airlock with th
 check('... the ship\'s box has no tail (its old place), the room\'s people are the ones drawn, there is no panel and no Hale at the airlock', JSON.stringify(off.ship) === JSON.stringify({ x: 640, y: 130 }) && off.who === 'crew' && off.say === false && off.said.indexOf(label) < 0 && off.seen.indexOf('haleAir') < 0, JSON.stringify(off));
 check('the room beat\'s camera is the same with the switch on or off', JSON.stringify(off.room) === JSON.stringify(J(`OPENSTAGE.target('room')`)));
 check('another scene\'s stage state (the ready room after a mission, a corridor scene: no `close`) is drawn as ever, wherever its camera is', P(`const st = { phase: 'in', beat: 'airlock', cam: { x: -100, z: 1, cx: 640, cy: 360, oy: 0, d: 0 } }; return openPanelWho(st) === 'crew';`));
-check('no spoken word changed: the welcome and the ship\'s label are the recorded ones', J(`UI_TEXT['open.airlock.1']`) === 'Welcome aboard, Commander Hale.' && J(`UI_TEXT['open.who.ship']`) === 'Ship');
+check('no spoken word changed: the welcome and the ship\'s label are the recorded ones', J(`UI_TEXT['open.airlock.1']`) === 'Welcome aboard, Captain Hale.' && J(`UI_TEXT['open.who.ship']`) === 'Ship');
 
 console.log(failed ? `\n${failed} of ${n} checks failed` : `\nOPENPANEL PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);

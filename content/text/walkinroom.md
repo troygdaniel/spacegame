@@ -6,9 +6,9 @@ The words of the walk-in's ready room (card space-game-walkin-ready-room; Troy, 
 ## Strings
 | key | text |
 |---|---|
-| scr.room.hello.1 | Commander on deck. The board's up. |
+| scr.room.hello.1 | Captain on deck. The board's up. |
 | scr.room.hello.2 | Coffee's cold again. Briefing's through that door. |
-| scr.room.hello.3 | Commander! I checked my guns. Three times. Sorry. Four. |
+| scr.room.hello.3 | Captain! I checked my guns. Three times. Sorry. Four. |
 | scr.room.hello.4 | Haulers are fuelled. Say the word and we walk. |
 | scr.room.hello.5 | The new one's been staring at that board for an hour. |
 | scr.room.hello.6 | Is it today? It's today. Okay. I'm ready. |

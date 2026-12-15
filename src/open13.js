@@ -8,7 +8,7 @@
 //                    until the frame is the ready room's own and Pim and Noor are in it. In the close shot only Hale is drawn (so in no window, however wide, are Pim and Noor in the first shot).
 //   C. ON THE SCREEN the ship does not SAY "Admiral". Its screen (a display thrown up over the small SHIP panel on the bulkhead beside him) types, with no voice and no talk box:
 //                    SERVICE RECORD FOUND / WELCOME ABOARD, ADMIRAL HALE. Hale says, in his own talk box: "How many times do I have to fix this." A prompt by the screen says "Enter  fix it" (Enter: at once;
-//                    left alone he does it after OPEN13.wait s). The screen then shows him doing it: ADMIRAL is selected, deleted letter by letter, COMMANDER typed in its place with a cursor, then
+//                    left alone he does it after OPEN13.wait s). The screen then shows him doing it: ADMIRAL is selected, deleted letter by letter, CAPTAIN typed in its place with a cursor, then
 //                    RECORD UPDATED. Then the ship's old welcome under its own key (open.airlock.1), so its recording plays: it now reads as the corrected greeting.
 // The words are ORCH's drafts for Troy to change (content/text/opening.md, open.hook.fix.*); the screen's are shown only, Hale's line has no recording yet. The hook's three spoken lines of the airlock
 // (open.hook.ship1, .hale1, .ship2) are not used with this on. The plate (HALE  -  YOU), the poster and its short hold, Arjun's held second, the look after the last line and the bookend after 1.1 are the hook's, unchanged.

@@ -90,7 +90,7 @@ try {
     await key('Enter'); await t.run(400); await snap('6-replay-what-to-do'); await key('Enter'); await t.run(300); await snap('7-replay-how');
     await key('Escape'); await lightList(); await key('ArrowUp'); await key('KeyR'); await t.run(600);
     const m1 = await bf(), note = () => j(`${HUB}.bf.text.filter(o => o.text).map(o => o.text).filter(x => /^SHIP:/.test(x))`);
-    check('mission 1 (the belt survey) carries the ship\'s lines over its three screens, the basics in the story\'s voice: the map and the rings, the scan, then fly, who takes the order and the one order key', (await note()).some(x => /Welcome aboard, Commander/.test(x)));
+    check('mission 1 (the belt survey) carries the ship\'s lines over its three screens, the basics in the story\'s voice: the map and the rings, the scan, then fly, who takes the order and the one order key', (await note()).some(x => /Welcome aboard, Captain/.test(x)));
     await snap('8-tutorial-1');
     await key('Enter'); await t.run(300); await snap('8-tutorial-2'); const n2 = await note();
     await key('Enter'); await t.run(300); await snap('8-tutorial-3'); const n3 = await note();
