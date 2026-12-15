@@ -1,7 +1,7 @@
 ---
 type: text
 ---
-The words of the intro film (src/introfilm.js, docs/INTRO.md; Troy, 15 Dec 2026: he watched the first film and said "its wrong", and gave the true timeline). A wartime newsreel that tells the official legend, proud and loud, from 2060 to 2200; then quiet for "nineteen years later", a card for each of the four aboard, and the cruiser's name. Fifteen beats: a year (.y, shown big), a heading (.h) and two or three lines (.a .b .c). The lines .a .b .c are THE NARRATOR'S: written to be read aloud, shown as text until a voice is chosen (not recorded yet: src/voicepack.js says how to switch it on). The timeline, the sides and the four cards are Troy's; the wording of every line is ORCH's DRAFT for him to edit. The film tells only the official story of Ceres. Switch: CAMP.flags.intro (?intro=0 off).
+The words of the intro film (src/introfilm.js, docs/INTRO.md; Troy, 15 Dec 2026: the first film was wrong, and he gave the true timeline). A wartime newsreel of the official legend, 2060 to 2200, then quiet: nineteen years later, a card for each of the four aboard, the cruiser's name. Fifteen beats: a year (.y), a heading (.h), two or three NARRATOR'S lines (.a .b .c: text until a voice is chosen, see src/voicepack.js). The timeline, the sides and the cards are Troy's; every line's wording is ORCH's DRAFT. Only the official story of Ceres. Switch: CAMP.flags.intro (?intro=0 off).
 
 ## Strings
 | key | text |
