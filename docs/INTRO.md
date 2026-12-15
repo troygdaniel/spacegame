@@ -2,7 +2,9 @@
 
 Troy, 15 Dec 2026, after watching the first film (eight title cards over the map): "its wrong". It went against his own backstory. He gave the true timeline and asked for an opening that feels EPIC: a wartime newsreel that tells the official legend, proud and loud, in pictures like his comic; then quiet for "nineteen years later".
 
-A new story campaign starts with the film, BEFORE the opening's airlock scene. Fifteen beats, one drawn scene each in a comic panel (a bold black border on a paper page, the year slammed on at the top left, a yellow caption box for each of the narrator's lines, halftone dots, a slow push-in). Left alone it runs **124 seconds**; then it dips to dark and the opening's own picture comes up as ever.
+He watched that one too: "its good.. not great. the first slide.. we need to start at earth.. sending out the ai drones. make the drones look better. continue with other improvements." The second pass (the same day) is described under each heading below.
+
+A new story campaign starts with the film, BEFORE the opening's airlock scene. Fifteen beats, one drawn scene each (the first has two) in a comic panel (a bold black border on a paper page, the year slammed on at the top left, a yellow caption box for each of the narrator's lines, halftone dots, a slow camera move). The newsreel's pictures have film grain, a flicker and now and then a scratch; the war's pictures come in on a white hard cut, the others through a dissolve (slower into the peace and into "now"); the quiet beats have none of the print. Left alone it runs **130 seconds**; then it dips to dark and the opening's own picture comes up as ever.
 
 All of it is `src/introfilm.js`; the scene (`src/walkopening.js`) asks it in three lines. The words are `content/text/intro.md` (family `intro.`). Test: `node tests/introfilm.mjs`.
 
@@ -10,7 +12,7 @@ All of it is `src/introfilm.js`; the scene (`src/walkopening.js`) asks it in thr
 
 **Troy's (15 Dec 2026):** the years (2060, 2099, 2129, about 2139, 2149, 2195 to 2200, 2200, 2219) and what happened in each; the sides of the war (the New Rim tried to drag the whole Rim out from under the inner worlds by force; the Rim Republic sided with Earth and Mars); the official story of Ceres (Stenton won it) and "STENTON STANDS FOR US"; the United Planets and its one shared fleet; that Hale and Arjun fly for hire in their own cruiser, the LONG HAUL; the facts on the four cards; that everyone calls Hale Captain.
 
-**DRAFT (ORCH's wording, for Troy to edit):** the wording of every line below, and every heading. Nothing in a line adds a fact to his timeline, with these small choices of words to check: "It governs itself, and stands with Earth and Mars" (his: self-running, tied to Earth and Mars like a Commonwealth country); "Ten years on" (his: about 2139); "A legend from that day on"; "Flies with Hale" on Arjun's card; "Pilot, hired by Hale" on Pim's and Noor's; the map's name EARTH AND MARS for the inner worlds.
+**DRAFT (ORCH's wording, for Troy to edit):** the newsreel's title card over the first picture, **THE STORY OF OUR SYSTEM** / **A UNITED PLANETS NEWSREEL** (`intro.title`, `intro.title.sub`; shown 3 s, not narrated); the wording of every line below, and every heading. Nothing in a line adds a fact to his timeline, with these small choices of words to check: "It governs itself, and stands with Earth and Mars" (his: self-running, tied to Earth and Mars like a Commonwealth country); "Ten years on" (his: about 2139); "A legend from that day on"; "Flies with Hale" on Arjun's card; "Pilot, hired by Hale" on Pim's and Noor's; the map's name EARTH AND MARS for the inner worlds.
 
 ## The film (final text)
 
@@ -18,7 +20,7 @@ The year is shown big; the heading is the small box under it; the lines are the 
 
 | # | year | heading | the narrator's lines | s |
 |---|---|---|---|---|
-| 1 | 2060 | THE DRONES GO FIRST | First, we sent the drones. / They did the dangerous work, out where nothing could live. / They built the colonies before a single settler arrived. | 9 |
+| 1 | 2060 | THE DRONES GO FIRST | (the title card, 3 s) First, we sent the drones. / They did the dangerous work, out where nothing could live. / (the second picture) They built the colonies before a single settler arrived. | 14 |
 | 2 | 2099 | THE RIM REPUBLIC | Then the people came, out to the moons of Jupiter. / They founded the Rim Republic. / It governs itself, and stands with Earth and Mars. | 9 |
 | 3 | 2129 | LOST BEYOND SATURN | The drones pushed on, out past Saturn. / Then they were lost. Every one. | 7.5 |
 | 4 | 2139 | THE SLIP-DRIVE | Ten years on, one drone came home. / It brought back the slip-drive. / Now the planets lie minutes apart. | 9 |
@@ -32,7 +34,9 @@ The year is shown big; the heading is the small box under it; the lines are the 
 | 12 | | ARJUN | Flies with Hale. / Keeps the ship. | 6 |
 | 13 | | PIM | Pilot, hired by Hale. Twenty-three. / The military turned him down. / Stenton is his hero. | 7 |
 | 14 | | NOOR | Pilot, hired by Hale. / Keeps Pim straight. / Says little about home. | 7 |
-| 15 | | LONG HAUL | The cruiser is their own. / Her name is the Long Haul. | 7.5 |
+| 15 | | LONG HAUL | The cruiser is their own. / Her name is the Long Haul. | 8.4 |
+
+No line's words changed in the second pass. One line moved in time: the third line of 2060 ("They built the colonies...") now comes with the second picture, the domes, 9.5 s into the beat.
 
 On the war's map: EARTH AND MARS, CERES, THE RIM REPUBLIC, THE NEW RIM. On the peace's banner: THE UNITED PLANETS.
 
@@ -49,20 +53,24 @@ Drawn in code on the opening's own canvas (`INTROART.scenes`), in the comic's lo
 
 | beat | picture | reused from the game |
 |---|---|---|
-| 2060 | drones building domes on a bare moon | |
+| 2060 | **first: Earth** (oceans, land, cloud, a thin blue air, city lights on the night side, the Moon small beyond) and the drones leaving it in waves, streams of lights fanning out as the camera pulls back; **then** the drones building domes on a bare moon | |
 | 2099 | Jupiter, its four moons lighting up one by one, lanes between them | |
-| 2129 | Saturn; a line of drones going into the dark, their lamps going out | |
-| 2139 | one drone in the flash of the slip-drive; a bolt through four planets | |
-| 2149 | Saturn and its rings over Titan, a shanty with a few dim lamps | |
+| 2129 | Saturn (its rings' shadow on it); a line of drones going into the dark, their lamps going out | |
+| 2139 | the one drone that came home, close and scarred (burnt, scratched, a vane torn, its eye gone amber), the slip-drive's light behind it; a bolt through four planets | |
+| 2149 | Saturn and its rings over Titan in its haze, a shanty with a few dim lamps, one tired hauler coming down | |
 | 2195 | a newsreel's map: red arrows from the New Rim, blue from Earth and Mars, the Republic turning blue | |
-| 2200 | two fleets and their guns over Ceres | the opening's small craft (`OPENART.craft`) |
+| 2200 | the Battle of Ceres in depth: far lines of both fleets, the big ships trading beams, tracer both ways, 28 fighters turning, wreckage, a New Rim ship burning, the sky lit by the big guns, a dark piece of hull near us | |
 | 2200 | the Stenton poster, large, on a sunburst | **Pim's poster itself** (`openHookPosterPaint`, `src/openhook.js`) |
 | 2200 | Earth, Mars and Jupiter in one gold ring, one fleet, the banner | |
 | 2219 | the cruiser, small, alone off the Moon | the opening's cruiser (the stage's layer) |
 | the four cards | a portrait in a panel of its own, the name, the lines | **the crew look's portraits** (`CREWLOOK.portrait`, `src/crewlook.js`: the faces the comic used) |
 | LONG HAUL | the cruiser close, the Moon beyond, her name on the hull and as the title | **the opening's own picture**: its sky, stars, limb and cruiser, in the same place, so the film ends where the opening begins |
 
-The comic's pictures on Troy's disk (the cruiser's cover, the portraits) are renders of these same things, so the film draws them from the game and copies no file. Looked at once in Chrome as stills of every beat; not yet watched in motion from the Campaign door.
+**The drone** is one machine wherever it is seen (`INTROART.drone`): a faceted body lit from above, one glowing eye, two solar vanes, two working arms, an aerial, a thruster with a thin trail; in several sizes for depth, with a gentle sway.
+
+**Cost a frame:** every world (Earth, Mars, Jupiter, Saturn, Titan, the moons) is painted once into a picture of its own and drawn as an image after that (`INTROART.world`); a dissolve keeps one copy of the frame before it; the grain is the stage's own tile. Only the moving things are drawn each frame.
+
+The comic's pictures on Troy's disk (the cruiser's cover, the portraits) are renders of these same things, so the film draws them from the game and copies no file. Looked at in Chrome as stills of every beat (both passes; the first beat at four moments, the slip-drive and Ceres at two); the dissolves, the flicker and the motion have not been watched from the Campaign door.
 
 ## The narrator (not recorded yet)
 
@@ -123,5 +131,6 @@ To switch the film off without undoing anything: `intro: false` in `src/campaign
 4. the words file's note, shortened
 5. **Captain Hale**: one commit of its own; reverting it alone brings back Commander and the eleven recordings
 6. this file and the pointer in `docs/WALKIN.md`
+7. the second pass (Earth first, the drone, the worlds painted once, Ceres, the print and the dissolves, the title card's two words; then its test and this file): revert these alone and the first pass is back
 
 Under them are the six commits of the first film (the map's optional camera in `src/openmap.js`, the first words, the first film and its wiring in `index.html`, `src/walkopening.js` and `tests/nodegame.mjs`, its test and page). Reverting 1 to 4 and 6 brings the first film back; the wiring is theirs and is not changed by the rebuild.
