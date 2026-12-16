@@ -27,7 +27,7 @@ check('5 every mote starts at the pickup and ends on her outline, from any side 
 check('6 none is ever inside her outline, and they gather speed as they near her', arcs.inside === 0 && arcs.slow === 0, JSON.stringify(arcs));
 check('7 the outline holds her whole picture (every corner of the cruiser\'s shape is inside it)', J(`SLOOK.K.carrier.p.every(q => Math.hypot(q[0] / CAMPOREFLY.hull[0], q[1] / CAMPOREFLY.hull[1]) < 1)`) === true);
 check('8 with her off the screen the way ends at the window\'s border on her side; on the screen, or with the pickup off it too, it ends at her', J(`[campOreClip(0, 0, { x: 1000, y: 100 }, { x0: -200, y0: -100, x1: 200, y1: 100 }), campOreClip(0, 0, { x: 50, y: 20 }, { x0: -200, y0: -100, x1: 200, y1: 100 }), campOreClip(-900, 0, { x: 1000, y: 100 }, { x0: -200, y0: -100, x1: 200, y1: 100 })].map(p => [p.x, p.y, p.cut].join())`).join('|') === '200,20,true|50,20,false|1000,100,false');
-check('9 three to six motes by the amount, at most three in a far view', J('[4, 12, 20, 40, 500].map(v => campOreCount(v, 1))').join() === '3,4,5,6,6' && J('[4, 20, 500].map(v => campOreCount(v, 0.1))').join() === '3,3,3');
+check('9 three to six motes by the amount, at most two in a far view, and those smaller and at about half the strength', J('[4, 12, 20, 40, 500].map(v => campOreCount(v, 1))').join() === '3,4,5,6,6' && J('[4, 20, 500].map(v => campOreCount(v, 0.1))').join() === '2,2,2' && J('[campOreLight(1), campOreLight(0.1)].map(v => [v.a, v.r].join())').join('|') === '1,1|' + J('[CAMPOREFLY.light.a, CAMPOREFLY.light.r].join()'));
 
 console.log('C. the number');
 g.run(`CAMP.flags.oreshot = true; window.beeps = [];

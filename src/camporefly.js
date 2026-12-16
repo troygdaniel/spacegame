@@ -11,6 +11,7 @@
 //   campOreFlyOn()                          is it on (the scene asks it: the old blip at the pickup is not played as well)
 //   campOreShown(C)                         the ore the HUD says: C.ore, less what is in the air while the flight runs
 //   campOreCount(n, z)                      PURE: how many motes n ore makes at a zoom z (fewer in a far view)
+//   campOreLight(z)                         PURE: how strong and how big the motes are at a zoom z: { a, r }, shares of the close view's
 //   campOreHull(c, L)                       PURE: the outline the motes keep out of: { x, y, rot, a, b }, an ellipse just outside the cruiser's picture, L her drawn length
 //   campOreEdge(H, th, k)                   PURE: the point of that outline that faces the bearing th, k along it (-1 to 1) for the spread of the motes
 //   campOreOut(H, p)                        PURE: the point p, or when it is inside the outline the nearest way out from her middle (p is changed and returned)
@@ -22,7 +23,8 @@ const CAMPOREFLY = {
   ms: [760, 1150], far: 1800,                // a flight takes this long from close by, and from `far` px and over
   gap: 55,                                   // ms between two motes of a burst
   n: [3, 6], per: 8,                         // motes: the least and the most, one more for each `per` ore
-  zFar: 0.35, nFar: 3,                       // under this zoom at most nFar
+  zFar: 0.35, nFar: 2,                       // under this zoom at most nFar
+  light: { z: [0.6, 0.25], a: 0.55, r: 0.8 }, // the view going out from the first zoom to the second: their strength and size fall to these shares (the fighters' trails are what that view is for)
   fling: [26, 46],                           // screen px they are thrown out by (never under as many world px)
   fan: 1.75,                                 // rad each side of "away from her" the throw is spread over
   bow: [0.1, 130],                           // the arc's bend: this share of the way, at most this many screen px
@@ -48,6 +50,7 @@ const CAMPOREFLY_BY = new WeakMap(); // a battle (C) to its scene's note: the HU
 
 // ---- the rules (pure) ----
 function campOreCount(n, z) { const K = CAMPOREFLY, k = Math.max(K.n[0], Math.min(K.n[1], K.n[0] + Math.floor((+n || 0) / K.per))); return z > 0 && z < K.zFar ? Math.min(K.nFar, k) : k; }
+const campOreLight = z => { const L = CAMPOREFLY.light, t = Math.max(0, Math.min(1, (L.z[0] - z) / (L.z[0] - L.z[1]))); return { a: 1 + (L.a - 1) * t, r: 1 + (L.r - 1) * t }; };
 const campOreHull = (c, L) => ({ x: c.x, y: c.y, rot: c.rot || 0, a: L * CAMPOREFLY.hull[0], b: L * CAMPOREFLY.hull[1] });
 function campOreEdge(H, th, k) {
   const t = th - H.rot, e = Math.atan2(Math.sin(t) / H.b, Math.cos(t) / H.a) + (k || 0) * 0.3, lx = Math.cos(e) * H.a, ly = Math.sin(e) * H.b, c = Math.cos(H.rot), s = Math.sin(H.rot);
@@ -124,19 +127,19 @@ function campOreFlySpot(g, x, y, r, a, k) { // k: how far the glow spreads (1: a
   g.fillStyle(CAMPOREFLY.core, 0.9 * a).fillCircle(x, y, r * 0.6);
 }
 function campOreFlyDraw(s, Q, g) {
-  const K = CAMPOREFLY, C = s.camp, cam = s.cameras && s.cameras.main, wv = cam && cam.worldView, u = campJuiceUnit(s), L = typeof slookMarkLen === 'function' ? slookMarkLen(s, C.carrier) : 100, H = campOreHull(C.carrier, L), pad = K.inset * u;
+  const K = CAMPOREFLY, C = s.camp, cam = s.cameras && s.cameras.main, wv = cam && cam.worldView, u = campJuiceUnit(s), L = typeof slookMarkLen === 'function' ? slookMarkLen(s, C.carrier) : 100, H = campOreHull(C.carrier, L), pad = K.inset * u, Z = campOreLight(cam && cam.zoom > 0 ? cam.zoom : 1);
   const V = wv && wv.width > 0 ? { x0: wv.x + pad, y0: wv.y + pad, x1: wv.x + wv.width - pad, y1: wv.y + wv.height - pad } : null;
   for (let i = 0; i < Q.B.length; i++) {
     const b = Q.B[i];
     for (let j = 0; j < b.k; j++) {
       const m = b.M[j], age = Q.t - b.t0 - j * K.gap; if (age < 0 || age >= b.ms + K.glint) continue;
-      const E0 = campOreEdge(H, b.th, m.w), E = V ? campOreClip(m.x, m.y, E0, V) : E0, r = K.r * m.s * u;
+      const E0 = campOreEdge(H, b.th, m.w), E = V ? campOreClip(m.x, m.y, E0, V) : E0, r = K.r * m.s * Z.r * u;
       if (age >= b.ms) { // the glint at her edge: a small soft star in space that closes
         if (E.cut) continue;
-        const q = (age - b.ms) / K.glint, a = (1 - q) * (1 - q), l = r * (2.2 + 2.6 * q); campOreFlySpot(g, E.x, E.y, r * (0.9 - 0.4 * q), 0.8 * a, 1 + 0.8 * q);
+        const q = (age - b.ms) / K.glint, a = Z.a * (1 - q) * (1 - q), l = r * (2.2 + 2.6 * q); campOreFlySpot(g, E.x, E.y, r * (0.9 - 0.4 * q), 0.8 * a, 1 + 0.8 * q);
         g.lineStyle(0.8 * u, K.core, 0.45 * a).lineBetween(E.x - l, E.y, E.x + l, E.y); g.lineStyle(0.8 * u, K.core, 0.45 * a).lineBetween(E.x, E.y - l, E.x, E.y + l); continue;
       }
-      const q = age / b.ms, p = campOreOut(H, campOreAt(m, q, E, u)), al = Math.min(1, age / 70) * (E.cut && q > K.fade ? 1 - (q - K.fade) / (1 - K.fade) : 1); if (!(al > 0.01)) continue;
+      const q = age / b.ms, p = campOreOut(H, campOreAt(m, q, E, u)), al = Z.a * Math.min(1, age / 70) * (E.cut && q > K.fade ? 1 - (q - K.fade) / (1 - K.fade) : 1); if (!(al > 0.01)) continue;
       let x = p.x, y = p.y, len = 0; // the tail: the way it came, thinner and fainter to its end
       for (let h = 1; h <= K.seg; h++) {
         const t = campOreOut(H, campOreAt(m, q - K.tail * h / K.seg, E, u)), f = 1 - h / (K.seg + 1); let d = Math.hypot(t.x - x, t.y - y), tx = t.x, ty = t.y; if (!(d > 0)) break;
