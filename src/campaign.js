@@ -2037,6 +2037,7 @@ function campPursuit(C, u, tgt) {
   if (C.gates && C.gates.length && campQuiet(C, car) && (tgt === car || (!tgt && !C.earth))) { if (!u.lost) u.lostN = (u.lostN || 0) + 1; u.lost = true; u.seenAt = null; return true; } // the cruiser is in a gate's ring: a hostile that was after it has lost it, and breaks off (src/campgate.js); it hunts again when the cruiser leaves the ring (the leash rule below) // an alien fighting something else (a convoy, the ship that hit it, one of your ships in reach) is not chasing the carrier
   const d = campDist(u, car), onCar = tgt === car || (!tgt && !C.earth), leash = ((u.def && u.def.range) || 520) * K.leashOf; // with no Earth in the level an alien with nothing near comes for the carrier
   if (onCar && d <= leash) { u.seenAt = C.t; u.lost = false; return false; } // on the carrier and within the leash
+  if (onCar && !u.lost && u.seenAt != null && u.ace && campAceOn() && C.t - u.ace.at < 200 && d <= leash * 1.6 && Math.hypot(car.vx, car.vy) < u.vmax * 0.75) { u.seenAt = C.t; return false; } // in ace flight it attacks in runs and swings wide between two of them: that is not a ship left behind (src/aceflight.js)
   if (u.lost) return true;
   if (u.seenAt == null || d <= leash || C.t - u.seenAt < K.loseAfter) return false;
   u.lost = true; u.seenAt = null; u.lostN = (u.lostN || 0) + 1; // lostN: how many times it has lost you
