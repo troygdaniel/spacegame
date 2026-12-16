@@ -21,6 +21,7 @@ const M1ACTS = {
   shots: {                                                                      // the acts' shots (like the hail's: at, z from and to, t seconds, pan); every zoom is also the hail table's `wider` share
     torp: { at: 'torp', z: [0.8, 0.8], t: 6, pan: 3 }, blake: { at: 'blake', z: [1.0, 1.3], t: 5, pan: 4 }, blake2: { at: 'blake', z: [1.3, 1.6], t: 4, pan: 4 }, blake3: { at: 'blake', z: [1.6, 1.1], t: 6, pan: 3 },
     vance: { at: 'vance', z: [1.0, 1.25], t: 6, pan: 3 }, blast: { at: 'blast', z: [0.9, 0.6], t: 8, pan: 1.5 }, sky: { at: 'carrier', z: [0.7, 0.5], t: 16, pan: 0.7 }, hale: { at: 'hale', z: [0.9, 1.15], t: 8, pan: 1.6 },
+    board: { at: 'carrier', z: [0.85, 1.0], t: 5, pan: 2 },   // (the fighters go aboard before the count, src/slipdock.js: near enough to see them go in, far enough to see them come)
     spool: { at: 'carrier', z: [0.7, 0.6], t: 5, pan: 1.6 }, rush: { at: 'carrier', z: [0.55, 0.36], t: 6, pan: 3.2 }, arrive: { at: 'carrier', z: [0.38, 0.6], t: 8, pan: 2.6 }, noorgo: { at: 'noor', z: [0.8, 0.9], t: 6, pan: 4.5 },   // (the slip transit's: the camera is held close on a party that goes at hundreds of px a second, so its pan is the quick one)
     vship: { at: 'vance', z: [1.1, 0.95], t: 12, pan: 1.2 }, window: { at: 'carrier', z: [1.2, 0.7], t: 7, pan: 0.8 }, pim: { at: 'pim', z: [1.1, 1.0], t: 5, pan: 2.4 }, noor: { at: 'noor', z: [1.1, 1.25], t: 5, pan: 2.4 }
   },
@@ -33,7 +34,7 @@ const M1ACTS = {
       { who: 'Blake', text: 'Pim. Consider us square. See you on the other side.', gap: 0.6, shot: 'blake3', do: 'go' },
       { pause: 3.2, shot: 'blast' },
       { who: 'Vance', text: '...Get her out of here. Please.', shot: 'vance' },
-      { who: 'Hale', text: 'All wing, on me. We are not wasting that.', gap: 0.8, shot: 'hale' }] },
+      { who: 'Hale', text: 'All wing, on me. We are not wasting that.', gap: 0.8, shot: 'hale', do: 'board' }] },   // (board: the fighters start for the cruiser on it, src/slipdock.js; with its switch off it is only a line)
     jump: { shot: 'spool', next: 'president', lines: [
       { who: 'Arjun', text: 'Slip drive is hot. Three. Two. One.', shot: 'spool', do: 'spool' },
       { pause: 0.3, do: 'slip', shot: 'rush' },
@@ -87,6 +88,7 @@ function m1actDo(C, line) { // a line's order (do) and effect (fx), when it begi
   if (line.do === 'torp') m1actTorp(C);
   else if (line.do === 'block') { if (blake) blake.m1hold = { kind: 'block' }; C.cues.blakeram = C.t; }
   else if (line.do === 'go') { M.torpGo = true; M.goT = 0; if (blake) { blake.deathless = false; blake.hp = Math.min(blake.hp, 1); } }
+  else if (line.do === 'board') { if (typeof slipdockBoard === 'function') slipdockBoard(C); }
   else if (line.do === 'spool') m1actSlipSpool(C);
   else if (line.do === 'slip') m1actSlipGo(C);
   else if (line.do === 'still') { C.m1fx = { kind: 'still', at: C.t, k: line.fx || 0 }; }
@@ -139,6 +141,7 @@ function m1actSlipSpool(C) { // "Three. Two. One.": the engines spool: the strea
   return M.slip;
 }
 function m1actSlipGo(C) { // the go: the road to Ceres is the run; the party that goes is the cruiser, the transport and every friendly ship that flies
+  if (C.m1 && !(C.m1.slip && C.m1.slip.go != null) && typeof slipdockWait === 'function' && slipdockWait(C)) return;   // (the fighters are still going aboard: she goes by herself when the last is in, src/slipdock.js)
   const M = C.m1, S = M.slip || m1actSlipSpool(C), K = M1ACTS.slip, O = M.slipOpts || {}, f = m1actSlipAnchor(C); if (S.go != null) return;
   S.go = C.t; M.slipped = false; C.cues.slip = C.t; S.anchor = f ? f.id : null; S.keep = !!O.keep;
   const d = f && f.hp > 0 && m1actSlipDest(C, f);
@@ -151,6 +154,7 @@ function m1actSlipGo(C) { // the go: the road to Ceres is the run; the party tha
 }
 function m1actSlipPlace(C, S, age, dt) { // the party at `age` seconds into the run; returns the run's state there
   const K = M1ACTS.slip, at = m1actTransitAt(S.plan, age), turn = dt > 0 ? 1 - Math.exp(-dt * 4) : 1, pull = m1actSS(0, S.plan.up, age);
+  if (typeof slipdockLate === 'function') slipdockLate(C, S, id => 1 - (1 - S.c[id]) * pull);
   S.ids.forEach(id => {
     const u = id === (C.carrier && C.carrier.id) ? C.carrier : C.by[id]; if (!u || !(u.hp > 0)) return;
     const o = S.o0[id], k = 1 - (1 - S.c[id]) * pull;
@@ -175,11 +179,12 @@ function m1actsAfter(C, dt) { // the end of each tick (src/campaign.js campTick)
   if (at.done) { S.phase = 'done'; C.cues.slipend = C.t; if (!M.slipped) { m1actClear(C); M.slipped = true; } C.m1fx = null; S.ids.forEach(id => { const u = C.by[id] || (C.carrier && C.carrier.id === id ? C.carrier : null); if (u) { u.vx = 0; u.vy = 0; } }); }
 }
 function m1actSlipSnap(C) { // the run is over at once (Enter skipped the act, or the acts are over): the party is where it would have stopped, the hostiles are gone
-  const M = C.m1; if (!M) return; if (!M.slip || M.slip.go == null) m1actSlipGo(C);
-  const S = M.slip; if (!S || S.phase === 'done') return;
+  const M = C.m1; if (!M) return; const dock = typeof slipdockOn === 'function' && slipdockOn(); if (dock) slipdockAll(C); if (!M.slip || M.slip.go == null) m1actSlipGo(C);
+  const S = M.slip; if (!S || S.phase === 'done') { if (dock) slipdockFree(C); return; }
   if (S.plan) m1actSlipPlace(C, S, S.plan.total + 1, 0);
   if (!M.slipped) { if (!S.keep) m1actClear(C); M.slipped = true; }
   S.phase = 'done'; C.cues.slipend = C.t; C.m1fx = null; S.ids.forEach(id => { const u = C.by[id] || (C.carrier && C.carrier.id === id ? C.carrier : null); if (u) { u.vx = 0; u.vy = 0; } });
+  if (dock) slipdockFree(C);   // (and the fighters are out, beside her)
 }
 function m1actResolve(C, id) { // an act that was skipped: what it was for is done at once
   const M = C.m1;
@@ -192,19 +197,22 @@ function m1actBegin(C, id) {
   M.act = id; M.actAt = C.t; M.shot = act.shot; M.shotAt = C.t; M.nowSeen = null;
   if (!C.m1cine || !C.m1cine.on) { // the first act: the stick is taken, the bars come in, the fire is held
     M.stick = C.cockpit ? C.cockpit.id : M.stick || '';
+    if (typeof slipdockKeep === 'function') slipdockKeep(C);
     if (C.cockpit && typeof campCockpitGive === 'function') campCockpitGive(C, 'cine');
     C.m1cine = { on: true };
   }
   C.ceasefire = true;
   if (id === 'cost') { const f = C.by['freighter-t1']; if (f && M.fv1 == null) { M.fv1 = f.vmax; f.vmax = 0.5; } // (the transport holds where she is for the cost and the jump: the road does not go on under the acts)
      ['Blake', 'Vance'].forEach((who, k) => { const u = m1actUnit(C, who); if (f && u && Math.hypot(u.x - f.x, u.y - f.y) > 1500) { const g = f.rot || 0, s = k ? 1 : -1; u.x = f.x + Math.cos(g) * 160 - Math.sin(g) * 110 * s; u.y = f.y + Math.sin(g) * 160 + Math.cos(g) * 110 * s; u.vx = f.vx || 0; u.vy = f.vy || 0; } }); } // (a game put down the road by the quick loop's beats has left the escorts at the base: they are set beside the transport)
-  C.m1scene = { id, lines: (typeof storyfixActLines === 'function' ? storyfixActLines(C, id, act.lines) : act.lines).slice(), done: false };   // (THE STORY FIXES, src/storyfix.js fix 4: Blake says "Consider us square" only to a Pim who pulled the boat off him)
+  let lines = (typeof storyfixActLines === 'function' ? storyfixActLines(C, id, act.lines) : act.lines).slice(); if (typeof slipdockLines === 'function') lines = slipdockLines(C, lines);   // (an act that spools the slip drive: the fighters go aboard first, src/slipdock.js)
+  C.m1scene = { id, lines, done: false };   // (THE STORY FIXES, src/storyfix.js fix 4: Blake says "Consider us square" only to a Pim who pulled the boat off him)
   if (typeof m1scenePrep === 'function') m1scenePrep(act.lines);
   return true;
 }
 function m1actFinish(C) { // the last act is over: the bars lift, the stick comes back, and the transport is delivered (the mission is won as a delivery is)
-  const M = C.m1; if (M.slip && M.slip.phase !== 'done') m1actSlipSnap(C); C.m1cam = null; C.m1cine = { on: false }; C.ceasefire = false; C.m1fx = null; M.act = 'done';
+  const M = C.m1; if (M.slip && M.slip.phase !== 'done') m1actSlipSnap(C); if (M.dock) slipdockFree(C); C.m1cam = null; C.m1cine = { on: false }; C.ceasefire = false; C.m1fx = null; M.act = 'done';
   if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);
+  if (M.kept) slipdockPulses(C);
   const f = C.by['freighter-t1'];
   if (f && f.hp > 0) { f.hp = 0; f.arrived = true; if (f.cid != null) C.lane[f.cid] = 1; C.delivered = Math.max(C.delivered || 0, 1); } // (not through the arrival: its radio line and picture are for a landing at Ceres)
 }
@@ -224,7 +232,7 @@ function m1actsStep(C, dt) {
   if (!(typeof m1storyShotView === 'function')) return;
   const v = m1storyShotView(C); if (v) C.m1cam = v;
   if (C.m1scene && C.m1scene.done) {
-    if (C.m1scene.skipped) m1actResolve(C, id);
+    if (C.m1scene.skipped) m1actResolve(C, id); else if (M.dock && slipdockMissed(C, act)) m1actSlipSnap(C);
     if (act.next) m1actBegin(C, act.next); else m1actFinish(C);
   }
 }

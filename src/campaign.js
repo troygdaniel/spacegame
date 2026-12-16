@@ -111,6 +111,7 @@ const CAMP = {
     rguard: true,                          // A WING PILOT GUARDS THE SHIP OF YOURS YOU RIGHT CLICK (Troy, 14 Dec 2026, src/camprclick.js): with Noor or Pim selected a right click on another pilot's fighter, Hale, the cruiser or a ship you protect orders that pilot to guard it (the pilots' own Guard), with the words and the dashed line of Hale's guard. Off: the old click, as before; ?rguard=0
     dock0: true,                           // KEY 0: HALE ASKS TO DOCK, AND RUNS HIS CHECKS BEFORE HE LAUNCHES (Troy, 14 Dec 2026, src/campdock0.js): in flight near the cruiser 0 asks to come aboard, Arjun clears him and the autopilot flies him into the bay with small gas jets (any flight key takes the stick back); it lands him on the FLIGHT DECK, a spot on her hull (nothing is drawn on her) (his shield fills fast there); 0 opens a menu and 0 confirms: Launch or Lower to hangar; in the HANGAR (the fleet's docked state) Refuel, Rearm and repair, Raise to flight deck, and a flight key no longer launches him. Off: no key 0, a flight key launches him, as before; ?dock0=0
     dockone: true,                         // ONE BUTTON DOCKING (Troy, 15 Dec 2026: "too many buttons to push"; src/campdock0.js): 0 docks him from anywhere, the crew refuels, rearms and mends him by itself, 0 or Up launches him; no menu. Off: dock0's menu (0, Up, Down, Enter), as before; ?dockone=0
+    slipdock: true,                        // THE FIGHTERS GO ABOARD BEFORE THE SLIP (Troy, 15 Dec 2026: "have the ships dock before the cruiser uses slip drive"; src/slipdock.js; play lane's story, 1.1 and 1.2): before the count Hale, Noor and Pim fly home and sink into the cruiser's hull (about five seconds), she makes the trip without them round her, and they come out again as she stops, hull, shield and pulses as they were. Off: the wing flies beside her through the slip, as before; ?slipdock=0
     haledefend: true,                      // HALE DEFENDS HIMSELF WHILE THE FLEET CODE FLIES HIM (Troy, 12 Dec 2026 evening, src/campfleetq.js): held in his place by a Q order (or by C or X), he turns to a hostile within his gun range and fires, as a pilot holding a point does, and does not leave the place; any flight key takes the stick. Lab and lane pages only. Off: he never fires, as before; ?haledefend=0
     q1guard: true,                         // UNDER ORDER 1 THE CRUISER STILL GUARDS THE TRANSPORT (found 12 Dec 2026 evening, src/m1story.js m1storyQ1Guard; play lane's story, mission 1.1): while Q 1 keeps the cruiser with the transport and a hostile is near her, the story's keeper puts the cruiser between them and her, as it does when no order was given. Off: under Q 1 she stays 300 px off the transport's side whatever comes (the mission was then lost on 7 seeds of 8 with no hand on the stick); ?q1guard=0
     m2wing: true,                          // IN 1.2 THE WING GOES TO THE RAID ON HALE'S ORDER (Troy, 12 Dec 2026 evening, src/m2story.js m2storyWing; play lane's story): on "Noor, left. Pim, with me." Noor guards the raid's left flank, Pim forms on Hale, and Hale, while a Q order is flying him, flies to the claim and attacks the raiders; they form up again when the raid is over. Off: the line is only words; ?m2wing=0
@@ -1504,8 +1505,10 @@ function campTick(C, dt) {
   if (typeof campCockpitStep === 'function') campCockpitStep(C, dt); // the fighter the player has taken, if one (src/campcockpit.js)
   if (typeof campDock0Glue === 'function') campDock0Glue(C); // key 0: on the flight deck's pad the cruiser carries him (src/campdock0.js)
   if (typeof campDogOrdered === 'function') campDogOrdered(C); // while an order flies the fighter he flies, the hostile fighters fight it as a wingman (src/campdogfight.js)
-  campLaunch(C);
-  campRepairTick(C); // the fighters mended in the bay are whole again (src/camprepair.js)
+  if (!(C.m1 && C.m1.dock && typeof slipdockAction === 'function' && slipdockAction(C))) { // (nobody leaves the bay during a slip: src/slipdock.js)
+    campLaunch(C);
+    campRepairTick(C); // the fighters mended in the bay are whole again (src/camprepair.js)
+  }
   campDogPair(C); // the fighters and the raiders pair off, one on one (src/campdogfight.js)
   campFightPace(C); // a small ship near a foe flies and fires at the fight pace (card space-game-slower-fights)
   if (typeof campWingGuardStep === 'function') campWingGuardStep(C); // a squad guarding a ship that is lost or safe goes back to the cruiser, and says so (src/campwing.js)
@@ -1535,6 +1538,7 @@ function campTick(C, dt) {
   if (typeof campFriRegister === 'function') campFriRegister(C); // every ship you protect has its number before the dead leave (card space-game-keys8-e-digit: a number is the ship's for the whole mission)
   campSupplyStep(C, dt); // the supply ship: its arrival, its stay, its guns (src/campsupply.js)
   if (C.m1 && C.m1.slip && typeof m1actsAfter === 'function') m1actsAfter(C, dt); // the new story's slip run: the party is carried along the road to Ceres once everything has moved (src/m1acts.js, play lane only: C.m1 is set only when the overlay is on)
+  if (C.m1 && C.m1.dock && typeof slipdockStep === 'function') slipdockStep(C, dt); // the fighters on their way into the cruiser before a slip, aboard her, and out again (src/slipdock.js): after the run has moved her
   C.ships = C.ships.filter(u => u.hp > 0 || (delete C.by[u.id], false)); // the dead leave the list (the scene was told by the boom event)
 }
 
@@ -1893,6 +1897,7 @@ function campSeek(u, px, py, dt, face) {
   campMove(u, Math.atan2(ey, ex), face == null ? (d > 40 ? ang : u.rot) : face, dt, Math.min(1, Math.hypot(ex, ey) / 120));
 }
 function campAI(C, u, dt) {
+  if (u.slipin) return; // a fighter going aboard for a slip, or coming out of it (src/slipdock.js flies it)
   if (u.m2hold && typeof m2storyHold === 'function' && m2storyHold(C, u, dt)) return; // a ship Mission 2's story flies (the raiders that load ore and run, the runner: src/m2story.js, play lane only)
   if (u.m1hold && typeof m1storyHold === 'function' && m1storyHold(C, u, dt)) return; // a ship that flies to the place the new story's hail gave it (src/m1story.js, play lane only)
   if (u.kind === 'tower') return campTowerAI(C, u, dt);

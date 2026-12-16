@@ -142,6 +142,7 @@ const m1storyFleet = C => ((C.m1 && C.m1.fleet) || []).map(id => C.by[id]).filte
 const m1storyCenter = list => list.length ? { x: list.reduce((a, u) => a + u.x, 0) / list.length, y: list.reduce((a, u) => a + u.y, 0) / list.length } : null;
 function m1storyUnit(C, who) {
   const M = C && C.m1; if (!M) return null;
+  if (M.dock && typeof slipdockWho === 'function') { const u = slipdockWho(C, who); if (u !== undefined) return u; }   // (aboard the cruiser for a slip: a voice with no ship on the screen, src/slipdock.js)
   if (M.m2 && typeof m2storyUnit === 'function') { const u = m2storyUnit(C, who); if (u !== undefined) return u; }   // (Mission 2's cast: the President, Vance and Sato; the voices with no ship)
   if (who === 'Mercs') { const l = C.by[M.contact]; return l && l.hp > 0 ? l : m1storyFleet(C)[0] || null; }
   if (who === 'Pim' && M.pim && M.pim.id && C.by[M.pim.id] && C.by[M.pim.id].hp > 0) return C.by[M.pim.id];   // the pilot that went to the miner stays Pim
@@ -160,7 +161,7 @@ function m1storyAt(C, at) { // where a shot looks: a ship or a point (both sides
   if (at === 'carrier') return C.carrier;
   if (at === 'torp') { const t = C.by[C.m1.torp]; return t && !t.dead ? t : C.m1.blast || C.by[C.m1.blastOf] || null; }  // (the torpedo that comes, then where it went off)
   if (at === 'blast') return C.m1.blast || m1storyUnit(C, 'Blake') || null;
-  return m1storyUnit(C, at === 'hale' ? 'Hale' : at === 'noor' ? 'Noor' : at === 'pim' ? 'Pim' : at === 'vance' ? 'Vance' : at === 'blake' ? 'Blake' : '');
+  return m1storyUnit(C, at === 'hale' ? 'Hale' : at === 'noor' ? 'Noor' : at === 'pim' ? 'Pim' : at === 'vance' ? 'Vance' : at === 'blake' ? 'Blake' : '') || (typeof slipdockAt === 'function' ? slipdockAt(C, at) : null);
 }
 function m1storyShotView(C) { // the view the shot wants now: where, how near (the zoom runs from the shot's first number to its second over its time), how fast the camera follows
   const M = C.m1, H = M1STORY.hail, sh = H.shots[M.shot] || (typeof M1ACTS === 'object' ? M1ACTS.shots[M.shot] : null); if (!sh) return null;

@@ -247,12 +247,14 @@ function m2storyBurnStep(C, dt) {
   if (typeof m1storyShotView === 'function') { const v = m1storyShotView(C); if (v) C.m1cam = v; }
   const S = M.slip, d = C.m1scene;
   if (S && S.phase === 'done' && d && !d.done) d.done = true;                      // (she has stopped: the long pause of the act is over)
-  if (d && d.done) { if (d.skipped) m1actSlipSnap(C); m2storyBurnEnd(C); }
+  if (d && d.done) { if (d.skipped || (M.dock && !(S && S.phase === 'done'))) m1actSlipSnap(C); m2storyBurnEnd(C); }   // (M.dock: nobody is left aboard because the order to go was stepped over, src/slipdock.js)
 }
 function m2storyBurnEnd(C) { // the bars lift, the stick comes back, the fight is the player's again
   const M = C.m1; M.act = ''; M.burn = 'done'; M.hail = 'off'; M.m2t.arrived = m2storyClock(C);
   C.m1cam = null; C.m1cine = { on: false }; C.ceasefire = false; C.m1fx = null;
+  if (M.dock && M.stick) slipdockFree(C, M.stick);   // (Hale is out of the hull, in his place, before the stick is his: the others are half a second behind him)
   if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);
+  if (M.kept) slipdockPulses(C);
   const f = m2storyPresident(C); if (f && f.m2v != null) f.vmax = 0.5;          // (she stays where she is until it is over)
 }
 // ---------- the step ----------
