@@ -1,0 +1,73 @@
+// smoke: Pim's victory roll (src/campvictoryroll.js): OFF by default; on, after a won battle only, his fighter flies a closed way past Hale's, rolls once and is back in his place before the card; picture only: the same battle with the switch on and off
+// Card orch-victory-roll (15 Dec 2026). Plain Node: the pure parts are asked directly and the frame is run against a stand-in scene that counts what is made and drawn.
+// Run: node tests/campvictoryroll.mjs   (exit code 1 on a failed check)
+import { readFileSync } from 'node:fs';
+import { nodeGame, ROOT } from './nodegame.mjs';
+let failed = 0, n = 0;
+const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
+const g = nodeGame({ m1story: 'table', storyfix: 'table' });
+const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
+const src = f => readFileSync(ROOT + '/' + f, 'utf8'), code = src('src/campvictoryroll.js').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n'), scene = src('src/campaignscene.js');
+const at = (search, e) => J(`(() => { const was = location; try { location = { search: ${JSON.stringify(search)} }; return ${e}; } finally { location = was; } })()`);
+
+console.log('A. the switch');
+check('OFF in the table, so off for every player', J('[CAMP.flags.victoryroll, campRollOn()]').join() === 'false,false' && /\n    victoryroll: false, /.test(src('src/campaign.js')));
+check('?victoryroll=1 turns it on, =0 and any other word do not', at('?preview=1&victoryroll=1', 'campRollOn()') === true && at('?victoryroll=0', 'campRollOn()') === false && at('?victoryroll=maybe', 'campRollOn()') === false);
+check('?victoryroll=0 turns it off when the table says on', at('?victoryroll=0', '(() => { CAMP.flags.victoryroll = true; const r = campRollOn(); CAMP.flags.victoryroll = false; return r; })()') === false);
+check('the page loads the file; the scene starts it on a won end only and draws it once a frame, after the ships\' sprites', /<script src="src\/campvictoryroll\.js"><\/script>/.test(src('index.html')) && /e\.type === 'end' && e\.result === 'won' && typeof campRollStart === 'function'\) campRollStart\(this\)/.test(scene) && (scene.match(/campRollSync\(this, dt\)/g) || []).length === 1 && scene.indexOf('campRollSync(this, dt)') > scene.indexOf('this.sync(); if (this.hudHides())'));
+
+console.log('B. the way he flies');
+g.run(`window.U = (x, y, rot) => ({ x, y, rot }); window.V0 = { x0: -2200, y0: -1280, x1: 2200, y1: 1280 };
+  window.plan = (p, h, keep, view, z) => { const L = 50, big = campRollBig(L, z || 1), P = campRollPlan(p, h, L * big / CAMPROLL.lift, keep || [], view === undefined ? V0 : view); if (P) { P.L = L; P.big = big; } return P; };
+  window.cases = [['on his wing', U(0, 0, 0), U(0, -200, 0)], ['behind him', U(-150, 120, 0.2), U(0, 0, 0.2)], ['ahead of him', U(300, 60, -0.2), U(0, 0, -0.9)], ['facing him', U(300, 40, 3), U(0, 0, 0)]];`);
+const ways = J(`[0.28, 0.56, 1].reduce((o, z) => o.concat(cases.map(([name, p, h]) => { const P = plan(p, h, [], undefined, z); if (!P) return { name, z, none: true }; let jump = 0, turn = 0, near = 1e9, prev = null;
+  for (let t = 0; t <= CAMPROLL.ms; t += 5) { const A = campRollAt(P, t); if (prev) { jump = Math.max(jump, Math.hypot(A.x - prev.x, A.y - prev.y)); turn = Math.max(turn, Math.abs(A.rot - prev.rot)); } prev = A; near = Math.min(near, Math.hypot(A.x - h.x, A.y - h.y)); }
+  const a = campRollAt(P, 0), b = campRollAt(P, CAMPROLL.ms), m = campRollAt(P, P.r0 + CAMPROLL.roll / 2); return { name, z, start: [a.x - p.x, a.y - p.y, Math.sin(a.rot - p.rot), a.wide, a.lift], end: [b.x - p.x, b.y - p.y, Math.sin(b.rot - p.rot), b.wide, b.lift, Math.cos(b.rot - p.rot)], jump, turn, near, len: P.len, roll: Math.hypot(m.x - h.x, m.y - h.y) * z, r0: P.r0 }; })), [])`);
+check('there is a way from every place near Hale, at every zoom', ways.length === 12 && ways.every(w => !w.none), JSON.stringify(ways.filter(w => w.none)));
+check('it begins and ends exactly in his own place, on his own heading, wings level, at his own size', ways.every(w => Math.abs(w.start[0]) + Math.abs(w.start[1]) + Math.abs(w.start[2]) < 1e-6 && Math.abs(w.end[0]) + Math.abs(w.end[1]) + Math.abs(w.end[2]) < 1e-6 && w.end[5] > 0.999 && [w.start[3], w.start[4], w.end[3], w.end[4]].every(v => Math.abs(v - 1) < 1e-6)), JSON.stringify(ways.map(w => [w.start, w.end])));
+check('no jump in place or heading on the way (5 ms steps)', ways.every(w => w.jump < w.len * 0.006 && w.turn < 0.16), JSON.stringify(ways.map(w => [w.name, w.z, +(w.jump / w.len).toFixed(4), +w.turn.toFixed(3)])));
+check('he never flies through Hale, and the roll\'s middle is near him (within 100 px on the screen)', ways.every(w => w.near > 30 && w.roll < 100), JSON.stringify(ways.map(w => [w.name, w.z, Math.round(w.near), Math.round(w.roll)])));
+check('too far from Hale, on top of him, or Hale out of the view: none', J(`[plan(U(0, 0, 0), U(0, -600, 0)), plan(U(0, 5, 0), U(0, 0, 0)), plan(U(0, 0, 0), U(0, -200, 0), [], { x0: -300, y0: -150, x1: 300, y1: 300 })].every(x => x === null)`) === true);
+const hull = J(`(() => { const car = { x: -100, y: -100, rot: 0, a: 46, b: 26, k: 1 }, P = plan(U(0, 0, 0), U(0, -200, 0), [car]), r = []; if (!P) return null; for (let t = P.r0; t <= P.r0 + CAMPROLL.roll; t += 20) { const A = campRollAt(P, t); r.push(Math.abs(A.x - car.x) < 46 && Math.abs(A.y - car.y) < 26); } return r; })()`);
+check('the roll is never under the cruiser', hull && hull.every(x => x === false), JSON.stringify(hull));
+
+console.log('C. the roll');
+const R = J(`(() => { const P = plan(U(0, 0, 0), U(0, -200, 0)), o = []; for (let i = 0; i <= 40; i++) o.push(campRollAt(P, P.r0 + CAMPROLL.roll * i / 40)); return { w: o.map(a => a.wide), phi: o.map(a => a.phi), lift: o.map(a => a.lift), r0: P.r0, K: CAMPROLL }; })()`);
+check('one whole turn, always the same way: the wings\' width goes 1, 0, -1 (the belly), 0, 1', R.phi[0] === 0 && Math.abs(R.phi[40] - 2 * Math.PI) < 1e-9 && R.phi.every((p, i) => !i || p > R.phi[i - 1]) && Math.min(...R.w) < -0.99 && R.w.filter((w, i) => i && Math.sign(w) !== Math.sign(R.w[i - 1])).length === 2, R.w.map(w => w.toFixed(2)).join(' '));
+check('it fits: over well before the flight is, and the whole flight before the card (1800 ms, which is not moved)', R.r0 >= R.K.keepIn && R.r0 + R.K.roll <= R.K.ms - R.K.keepIn + 1e-9 && R.K.ms + 50 < 1800 && /delayedCall\(1800, \(\) => this\.missionWon\(\)\)/.test(scene));
+check('he comes up toward you for it: larger, and in a far view large enough to see (48 px of hull at zoom 0.28)', Math.max(...R.lift) > 1.25 && J('campRollBig(50, 1)') === R.K.lift && Math.abs(J('campRollBig(50, 0.28)') * 50 * 0.28 - 48) < 1e-6);
+check('the belly is darker than the back', J('[campRollMix(1), campRollMix(-1)]').join() === [0xffffff, R.K.belly].join());
+const T = J(`(() => { const P = plan(U(0, 0, 0), U(0, -200, 0)), m = P.r0 + CAMPROLL.roll * 0.6, a = campRollTrail(P, m); return { zero: campRollTrail(P, 0).length, n: a.length, same: JSON.stringify(a) === JSON.stringify(campRollTrail(P, m)), ok: a.every(s => [s.x0, s.y0, s.x1, s.y1, s.w, s.a].every(Number.isFinite) && s.a >= 0 && s.a <= 1 && s.w > 0), colors: [...new Set(a.map(s => s.color))].length }; })()`);
+check('the light: none at the start, two ribbons and the engine in the roll, no broken number, the same for the same moment', T.zero === 0 && T.n > 30 && T.n < 80 && T.same && T.ok && T.colors === 3, JSON.stringify(T));
+
+console.log('D. in the scene');
+g.run(`window.__scene = C => { const made = [], ops = { n: 0 }; const img = (x, y, key) => { const o = { x, y, visible: true, depth: 0, scaleX: 1, scaleY: 1, originX: 0.5, originY: 0.5, rotation: 0, texture: { key }, dead: false, clear() { return o; }, lineStyle() { return o; }, lineBetween() { ops.n++; return o; }, setBlendMode() { return o; }, setDepth(d) { o.depth = d; return o; }, setVisible(v) { o.visible = v; return o; }, setOrigin() { return o; }, setPosition(a, b) { o.x = a; o.y = b; return o; }, setRotation(r) { o.rotation = r; return o; }, setScale(a, b) { o.scaleX = a; o.scaleY = b === undefined ? a : b; return o; }, setTint(t) { o.tint = t; return o; }, setTexture(k) { o.texture.key = k; return o; }, destroy() { o.dead = true; } }; return o; };
+    const eye = () => C.ships.find(u => u.pilot === 'wedge') || C.carrier, s = { camp: C, mode: 'play', made, ops, sp: {}, add: { image: (x, y, k) => { const o = img(x, y, k); made.push(o); return o; }, graphics: () => { const o = img(0, 0, ''); made.push(o); return o; } }, cameras: { main: { zoom: 0.5, width: 1280, height: 720, get midPoint() { return { x: eye().x, y: eye().y }; } } } };
+    s.sync = () => { C.ships.forEach(u => { if (!s.sp[u.id]) s.sp[u.id] = img(u.x, u.y, 'p-' + u.kind); s.sp[u.id].setPosition(u.x, u.y).setRotation(u.rot); }); }; return s; };
+  window.__won = (pre, res) => { const C = campNew(1, [], { seed: 1, mission: 1 }); for (let i = 0; i < 30 * 12; i++) campStep(C, 1 / 30); const h = C.ships.find(u => u.pilot === 'wedge'), p = C.ships.find(u => u.pilot === 'apollo'); p.x = h.x + 40; p.y = h.y + 160; C.carrier.x = h.x - 600; C.carrier.y = h.y - 300; const s = __scene(C); if (pre) pre(s, C, p, h); s.sync(); C.result = res || 'won'; return { s, C, p, h, go: campRollStart(s) }; };`);
+const on = e => J(`(() => { CAMP.flags.victoryroll = true; try { return ${e}; } finally { CAMP.flags.victoryroll = false; } })()`);
+const run = on(`(() => { const W = __won(), s = W.s, sp = s.sp[W.p.id], b = JSON.stringify(W.C.ships), o = { go: W.go, again: campRollStart(s), seen: 0, far: 0, both: 0, thin: 9, dark: 0, depth: [] }; let t = 0; while (t < 1800) { t += 16.67; s.sync(); campRollSync(s, 16.67); const im = s.made[0]; if (!im.dead) { o.seen++; if (im.visible && sp.visible) o.both++; o.far = Math.max(o.far, Math.hypot(im.x - W.p.x, im.y - W.p.y)); o.thin = Math.min(o.thin, Math.abs(im.scaleY / im.scaleX)); if (im.scaleY < 0 && im.tint !== 0xffffff) o.dark++; } else if (!o.over) o.over = t; }
+  o.depth = s.made.map(m => m.depth); o.made = s.made.length; o.dead = s.made.every(m => m.dead); o.back = sp.visible; o.same = JSON.stringify(W.C.ships) === b; o.ops = s.ops.n; return o; })()`);
+check('a won battle: it begins once, flies, and is over before the card with everything given back', run.go === true && run.again === false && run.seen > 90 && run.over < 1750 && run.dead && run.back === true && run.made === 2, JSON.stringify(run));
+check('he goes out and comes round; his own sprite is hidden while the stand-in flies (never two of him); edge-on he is a sliver, and the belly is seen', run.far > 80 && run.both === 0 && run.thin < 0.2 && run.thin > 0.1 && run.dark > 8 && run.ops > 1000, JSON.stringify(run));
+check('all of it is under the cruiser\'s layer (5) and under Hale\'s (4.4)', run.depth.every(d => d > 0 && d < J('CAMPFLOWNTOP.depth')), run.depth.join());
+check('the ships of the sim are not touched', run.same === true);
+const no = on(`({ lost: __won(null, 'lost').go, dead: __won((s, C, p) => { p.hp = 0; }).go, docked: __won((s, C, p) => { p.docked = true; }).go, haleDocked: __won((s, C, p, h) => { h.docked = true; }).go, far: __won((s, C, p, h) => { p.x = h.x + 3000; }).go, map: __won(s => { s.mp = {}; }).go, cine: __won((s, C) => { C.m1cine = { on: true }; }).go, card: __won(s => { s.mode = 'debrief'; }).go })`);
+check('nothing when it is lost, when Pim or Hale is dead, docked or far away, with the map open, in a cinematic or under a card', Object.values(no).every(v => v === false), JSON.stringify(no));
+const cut = on(`['debrief', 'pause'].map(m => { const W = __won(), s = W.s; for (let i = 0; i < 30; i++) { s.sync(); campRollSync(s, 16.67); } const mid = s.sp[W.p.id].visible; s.mode = m; s.sync(); campRollSync(s, 16.67); return [mid, s.sp[W.p.id].visible, s.made.every(x => x.dead)]; })`);
+check('a card or the pause in the middle of it: he is back in his place in that same frame', cut.every(c => c[0] === false && c[1] === true && c[2] === true), JSON.stringify(cut));
+check('the switch off: it does not begin and nothing is made or drawn', J(`(() => { const W = __won(), s = W.s; for (let i = 0; i < 60; i++) campRollSync(s, 16.67); return [W.go, s.made.length, s.ops.n, !!s.vroll, s.sp[W.p.id].visible]; })()`).join() === 'false,0,0,false,true');
+
+console.log('E. the battle is the same with it on and off');
+g.run(`window.__battle = flag => { CAMP.flags.victoryroll = flag; CAMP.cockpit.fleetq = 1; const C = campNew(1, [], { seed: 1, mission: 1 }), tr = [], s = __scene(C), rnd = Math.random; let rolls = 0, flew = 0, end = 0; C.god = true; campCockpitStartPilot(C); Math.random = () => { rolls++; return rnd(); };
+  try { for (let i = 0; i < 30 * 900 && end < 70; i++) { campStep(C, 1 / 30); s.sync(); C.events.splice(0).forEach(e => { if (e.type === 'end' && e.result === 'won') campRollStart(s); }); campRollSync(s, 1000 / 30); if (s.vroll && !s.vroll.over) flew++; if (C.result) end++; if (i % 30 === 0 || C.result) tr.push(C.t + '|' + C.score + '|' + C.ships.map(u => [u.id, u.x, u.y, u.vx, u.vy, u.rot, u.hp, u.docked || 0].join()).join(' ')); } } finally { Math.random = rnd; CAMP.flags.victoryroll = false; }
+  return { tr: tr.join('\\n'), rows: tr.length, sec: C.t / 1000, res: C.result, rest: JSON.stringify([C.score, C.kills, C.lost, C.ore, C.bullets.length, C.cues, C.nextId]), flew, rolls, made: s.made.length, ops: s.ops.n }; };`);
+const A = J('__battle(true)'), B = J('__battle(false)');
+check(`mission 1.2 flown to its win (${Math.round(A.sec)} s): on, the roll was flown after it; off, nothing was made`, A.res === 'won' && B.res === 'won' && A.flew > 40 && A.made === 2 && B.flew === 0 && B.made === 0 && B.ops === 0, JSON.stringify([A.res, A.flew, A.made, B.flew, B.made]));
+check(`the trace is the same to the last digit (${A.rows} rows), the score and the rest too, and no random number more was drawn`, A.tr === B.tr && A.rest === B.rest && A.sec === B.sec && A.rolls === B.rolls, JSON.stringify([A.rest, B.rest, A.rolls, B.rolls]));
+
+console.log('F. the file');
+check('it writes nothing of the battle, draws no random number, makes no sound and says no word', !/\b(C|who\.\w+|pim|hale|u|c)\.[A-Za-z0-9_.]+\s*(=(?!=)|\+=|-=|\+\+|--)/.test(code) && !/Math\.random|campStep|campSpawn|campHurt|sfx\(|beep\(|shipcompSay|uiText|add\.text|localStorage|delayedCall/.test(code));
+check('the game was quiet', g.errors.length === 0, g.errors.join(' | '));
+console.log(failed ? `\n${failed} of ${n} FAILED` : `\nall ${n} passed`);
+process.exit(failed ? 1 : 0);

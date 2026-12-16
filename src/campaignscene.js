@@ -592,6 +592,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campJuiceFrame === 'function') campJuiceFrame(this, dt); // the feel pieces' marks and sounds, each behind its own switch (src/campjuice.js)
     if (typeof m1rocksFrame === 'function') m1rocksFrame(this, dt); // the rocks the ambush of 1.1 hides in, and its ships coming out of them (src/m1rocks.js; picture only; switch: m1rocks)
     if (typeof m1lookFrame === 'function') m1lookFrame(this, dt); // the first part of 1.1: the Moon's limb and the far Earth, the comm window, the ambush's drives (src/m1look.js; picture only; switch: m1look)
+    if (typeof campRollSync === 'function') campRollSync(this, dt); // a won battle: Pim's roll past Hale before the card (src/campvictoryroll.js; picture only; switch: victoryroll, off)
     if (this.mp) campMapPaint(this, time);
   }
   arrowKeep() { return CAMP.nav.arrow.keep; } // the places the edge arrow's label keeps out of: the table's (the target display's corner is one of them: its box, campTdispBox, is inside it)
@@ -612,6 +613,7 @@ class Campaign extends Phaser.Scene {
     if (this.chx && typeof chatxHear === 'function') chatxHear(this.chx, this.camp, e); // and so do the characters' exchanges (src/campxchat.js): a kill, a hit, a stick taken, a wave, the computer's lines
     if (typeof campMomentsNote === 'function') campMomentsNote(this, e); // where the last kill, loss and arrival were, and the beat when the mission ends (src/campmoments.js)
     if (typeof campJuiceEvent === 'function') campJuiceEvent(this, e); // the feel pieces hear every event too and change nothing of it (src/campjuice.js)
+    if (e.type === 'end' && e.result === 'won' && typeof campRollStart === 'function') campRollStart(this); // Pim's victory roll, in the time before the card (src/campvictoryroll.js; picture only; switch: victoryroll, off)
     if (e.type === 'say') this.radioShow(campSayOffer(this.sayR || (this.sayR = campSayNew()), (this.time && this.time.now) || 0, { text: uiText(e.key, e.vars), keep: campSayKeep(e.key) })); // a radio line: shown at once, or after the kept line that is up (src/campsayhold.js)
     else if (e.type === 'boost') { if (e.stage === 'dry' && typeof sfx === 'function') sfx('empty'); } // the store ran dry: the boost is locked until a quarter is back (the Long Haul's own dry click)
     else if (e.type === 'nav') { toast(this, uiText(e.key, e.vars), '#7fe9ff'); if (e.key === 'camp.nav.go' || e.key === 'camp.nav.arrived') beep(e.key === 'camp.nav.go' ? 520 : 660, 0.07, 'triangle', 0.04, 160); } // the autopilot's own lines (src/campnav.js)
