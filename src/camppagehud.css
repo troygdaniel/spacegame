@@ -84,6 +84,8 @@
 .ph-fill.ph-good { background: var(--ph-good); }
 /* top right: the stock; the ore as a meter, the missiles as one pip each and the reload key's chip */
 .ph-stock { right: 1.3em; top: 1.3em; width: 17.5em; display: flex; flex-direction: column; gap: .65em; }
+.ph-oren { flex: none; min-width: 2.5em; text-align: right; font-size: .86em; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ph-ore) calc(var(--w, 0) * 100%), var(--ph-ink)); text-shadow: 0 0 .7em rgba(255, 199, 102, calc(var(--w, 0) * .75)); } /* the ore as a number, warm gold for a moment as ore lands (--w; src/camporefly.js) */
+.ph-oreg { flex: none; min-width: 2.3em; margin-right: -.5em; text-align: right; font-size: .74em; font-weight: 600; line-height: 1; opacity: 0; font-variant-numeric: tabular-nums; color: #ffd68c; transform: translateY(calc(.55em - var(--up, 0) * 1.1em)); } /* "+12": rises and fades beside it */
 .ph-pips { display: flex; gap: .28em; flex: 1; }
 .ph-pip { flex: 1; height: .36em; border-radius: 1em; background: rgba(255, 255, 255, .09); }
 .ph-pip.on { background: var(--ph-ink); }

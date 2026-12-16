@@ -32,7 +32,7 @@ function campCruiserStatus(C) {
   return {
     shield: { frac: sf, n: Math.max(0, Math.round(C.shield)), warn: sf <= K.low },
     hull: { frac: hf, n: Math.max(0, Math.round(c.hp)), warn: hf <= K.low },
-    ore: { n: Math.floor(C.ore), cap: CAMP.ore.cap, full: C.ore >= CAMP.ore.cap, cash: C.cash > 0 ? Math.floor(C.cash) : 0, mends: C.mends ? C.mends.length : 0 },
+    ore: { n: Math.floor(typeof campOreShown === 'function' ? campOreShown(C) : C.ore), cap: CAMP.ore.cap, full: C.ore >= CAMP.ore.cap, cash: C.cash > 0 ? Math.floor(C.cash) : 0, mends: C.mends ? C.mends.length : 0 },
     missiles: campMissileState(C)
   };
 }
