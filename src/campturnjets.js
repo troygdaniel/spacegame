@@ -55,6 +55,7 @@ function campTurnJetsSync(scene) {
   const list = campTurnJetsList(C), seen = {};
   list.forEach(u => {
     const m = V.m[u.id] || (V.m[u.id] = { prev: null, rate: 0 }); m.rate = campTurnJetsRate(m.prev, u.rot || 0, dt, m.rate); m.prev = u.rot || 0; seen[u.id] = 1;
+    if (typeof campAceBanks === 'function' && campAceBanks(scene, u)) return; // a fighter in ace flight banks into its turn (src/campacelook.js): no side jets beside a rolled hull
     const kind = u.kind || (u === C.carrier ? 'carrier' : ''), hull = typeof campZoomHull === 'function' && kind ? campZoomHull(kind, 0) : 0, L0 = hull > 0 ? hull * (typeof campZoomShipScale === 'function' ? campZoomShipScale(z, hull) : 1) : (campTurnJetsAll() ? K.unknown : 2) * (u.r || 14); // (a kind with no row in CAMP.size, an alien: its hit circle is about 0.4 of its length)
     const least = campTurnJetsAll() ? campTurnJetsLeast(L0 * z, z) : null, L = least ? L0 : Math.max(L0, K.minPx * 4 / z); // never a speck: the jets' own least size on the screen. A small ship's jets get their size from `least` and sit on ITS OWN hull (L0): placed by the least length they stood a hull's length off a 10 px raider
     campTurnJetsShapes(u.x, u.y, u.rot || 0, L, m.rate, size, least).forEach(o => { g.fillStyle(K.color, o.a); g.fillTriangle(o.pts[0], o.pts[1], o.pts[2], o.pts[3], o.pts[4], o.pts[5]); });

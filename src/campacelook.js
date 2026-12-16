@@ -7,7 +7,7 @@
 // PICTURE ONLY: the sim is read (u.ace, places, headings) and never written; no random number, no sound, no word. The stream is under the ships, and under the cruiser. Nothing here is drawn for the ship whose stick he holds: the frame he takes it, the roll, the
 // height and the length are gone (its own look, src/look3d.js, goes on). With no motion wanted the ships only bank in a turn: no roll right round, no height, no ribbons.
 // The switch is the flight's own (campAceOn, src/campace.js). Off: nothing is made and nothing is drawn.
-//   campAceWant(C, u)              PURE: what the manoeuvre looks like now: { roll (rad, right wing down is +), len (1: level, toward 0: on its tail), h (-1 to 1), hard (0 to 1), burn (0 to 1), snap (the belly turned over at the steepest: no roll between) }, or null
+//   campAceWant(C, u)              PURE: what the manoeuvre looks like now: { roll (rad, right wing down is +), len (1: level, toward 0: on its tail), h (-1 to 1), hard (0 to 1), burn (0 to 1), snap (the belly turned over at the steepest: no roll between), axis (where his right wing points over a loop: it does not turn, the nose does) }, or null
 //   campAceEase(s, want, dt)       PURE: one ship's picture state s { roll, len, h, hard, burn } eased toward it over dt ms
 //   campAceLookStep(scene, u)      the state of one ship this frame, or null; asked by the painter and by campAceLookShip, stepped once a frame
 //   campAceLookRoll(scene, u, st, o)   from look3dSync (src/look3dpaint.js): the roll, the flaps, the flame and the shadow of Troy's own fighters
@@ -29,7 +29,7 @@ const CAMPACELOOK = {
 const campAceSmooth = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 function campAceWant(C, u) {
   const A = u && u.ace, K = CAMP.ace, L = CAMPACELOOK; if (!A || C.t - A.at > 120) return null;
-  const s = (C.t - A.t0) / 1000, p = A.dur > 0 ? Math.max(0, Math.min(1, s * 1000 / A.dur)) : 0, full = Math.max(0.1, (A.nums ? A.nums.turn : u.turn) * K.turn), w = Math.max(-1.6, Math.min(1.6, (A.w || 0) / full)), o = { roll: Math.max(-1, Math.min(1, w / 1.15)) * L.bank, len: 1, h: 0, hard: Math.max(0, Math.min(1, (Math.abs(w) - 0.75) * 1.6)), burn: 0, snap: false };
+  const s = (C.t - A.t0) / 1000, p = A.dur > 0 ? Math.max(0, Math.min(1, s * 1000 / A.dur)) : 0, full = Math.max(0.1, (A.nums ? A.nums.turn : u.turn) * K.turn), w = Math.max(-1.6, Math.min(1.6, (A.w || 0) / full)), o = { roll: Math.max(-1, Math.min(1, w / 1.15)) * L.bank, len: 1, h: 0, hard: Math.max(0, Math.min(1, (Math.abs(w) - 0.75) * 1.6)), burn: 0, snap: false, axis: null };
   const mv = A.mv, sd = A.side || 1;
   if (mv === 'break' || mv === 'hook') { o.roll = Math.max(-1, Math.min(1, w / 1.1)) * L.hardBank; o.hard = Math.max(o.hard, Math.min(1, Math.abs(w))); }
   else if (mv === 'roll') { const e = 0.55 * campAceSmooth(p) + 0.45 * p; o.roll = sd * 2 * Math.PI * e; o.h = 0.45 * Math.sin(Math.PI * p); o.hard = 1; }
@@ -37,7 +37,7 @@ function campAceWant(C, u) {
   else if (mv === 'yoyo') { const q = Math.min(1, p / 0.75); o.roll = sd * 2.3 * Math.sin(Math.PI * q); o.h = 0.8 * Math.sin(Math.PI * Math.min(1, p / 0.85)); o.len = 1 - 0.3 * Math.sin(Math.PI * Math.min(1, p / 0.45)) * (p < 0.45 ? 1 : 0); o.hard = 0.8; }
   else if (mv === 'scissors') { o.roll = Math.max(-1, Math.min(1, w / 0.9)) * L.hardBank; o.h = 0.35 * sd * Math.sin(Math.PI * s / K.scissorT); o.hard = 0.9; }
   else if (mv === 'merge') { const M = A.mate ? C.by[A.mate] : null, d = M ? Math.hypot(M.x - u.x, M.y - u.y) : 1e9; if (d < 230) { o.roll = L.hardBank * campAceSmooth((230 - d) / 120); o.hard = 0.7; } }
-  else if (mv === 'flip') { o.burn = s > 0.25 ? 1 : 0; o.roll = sd * 0.5 * Math.sin(Math.PI * Math.min(1, s / 0.5)); o.hard = 0.5; }
+  else if (mv === 'flip') { o.burn = s > 0.25 ? 1 : 0; o.roll = sd * 0.5 * Math.sin(Math.PI * Math.min(1, s / 0.5)); o.hard = 0; } // (the tail goes round: a ribbon would be a knot)
   else if (mv === 'dive') { o.burn = 0.45; o.hard = Math.max(o.hard, 0.5); }
   else if (mv === 'extend') o.burn = 0.35;
   else if (mv === 'immel' || mv === 'split' || mv === 'loop') { // the circle of campAceFly: a is how far round it he is
@@ -47,14 +47,16 @@ function campAceWant(C, u) {
     else if (mv === 'immel') { const r = Math.max(0, s - A.loop) / K.half; if (r > 0) { o.roll = Math.PI + sd * Math.PI * campAceSmooth(r); o.h = 1 - 0.25 * r; } else { o.roll = c < 0 ? Math.PI : 0; o.h = up; o.snap = true; } } // upright again at the top
     else if (s < K.half) { o.roll = sd * Math.PI * campAceSmooth(s / K.half); o.h = 0.15 * Math.sin(Math.PI * s / K.half); }                        // on its back, then down
     else { o.roll = c > 0 ? Math.PI : 0; o.h = -up; o.snap = true; }
+    if (o.snap) o.axis = A.h0 + (mv === 'split' ? -1 : 1) * Math.PI / 2;
   }
   return o;
 }
 function campAceEase(s, want, dt) {
   const L = CAMPACELOOK, h = Math.max(0, Math.min(250, dt)) / 1000, kq = 1 - Math.exp(-L.quick * h), ks = 1 - Math.exp(-L.slow * h), wr = a => Math.atan2(Math.sin(a), Math.cos(a));
-  s.roll = want.snap ? want.roll : wr(s.roll + wr(want.roll - s.roll) * kq); s.len += (want.len - s.len) * (want.snap ? 1 : kq); s.h += (want.h - s.h) * (want.snap ? Math.max(ks, 0.4) : ks); s.hard += (want.hard - s.hard) * kq; s.burn += (want.burn - s.burn) * kq;
+  const jump = want.snap && Math.abs(wr(want.roll - s.roll)) > 2.2; s.roll = jump ? want.roll : wr(s.roll + wr(want.roll - s.roll) * kq); s.len += (want.len - s.len) * (want.snap ? 1 : kq); s.h += (want.h - s.h) * (want.snap ? Math.max(ks, 0.4) : ks); s.hard += (want.hard - s.hard) * kq; s.burn += (want.burn - s.burn) * kq;
   return s;
 }
+const campAceBanks = (scene, u) => { const s = scene && scene._ace && u && scene._ace.by[u.id]; return !!(s && s.on && s.flies); }; // is he drawn banking by this file now? (src/campturnjets.js asks)
 const campAceLookKeep = scene => scene._ace || (scene._ace = { by: {}, g: null, drawn: false });
 function campAceLookStep(scene, u) {
   if (!scene || !scene.camp || typeof campAceOn !== 'function' || !campAceOn() || !u || CAMP.ace.kinds.indexOf(u.kind) < 0) return null;
@@ -67,7 +69,8 @@ function campAceLookStep(scene, u) {
   if (!want) want = { roll: Math.max(-1, Math.min(1, s.rate / Math.max(0.5, u.turn * 1.3))) * 0.8, len: 1, h: 0, hard: 0, burn: 0, snap: false };  // flying something else (a formation, an attack on his own ship): it banks with its turn
   if (still) want = { roll: Math.max(-0.7, Math.min(0.7, flies ? (u.ace.w || 0) / 4 : want.roll)), len: 1, h: 0, hard: 0, burn: 0, snap: false };
   if (!s.on) { s.on = true; s.roll = 0; s.len = 1; s.h = 0; }
-  campAceEase(s, want, dt > 0 ? dt : 16); s.flies = flies; return s;
+  campAceEase(s, want, dt > 0 ? dt : 16); s.flies = flies; const ax = typeof want.axis === 'number', k = s.wx === undefined ? 1 : 1 - Math.exp(-28 * Math.min(250, dt) / 1000), tx = ax ? Math.cos(want.axis) : -Math.sin(u.rot) * Math.cos(s.roll), ty = ax ? Math.sin(want.axis) : Math.cos(u.rot) * Math.cos(s.roll);
+  s.wx = (s.wx || 0) + (tx - (s.wx || 0)) * k; s.wy = (s.wy || 0) + (ty - (s.wy || 0)) * k; return s; // (wx, wy: the way his right wing points, as seen from above: the ribbons come off its two ends)
 }
 function campAceLookRoll(scene, u, st, o) {
   const s = u.kind === 'fighter' ? campAceLookStep(scene, u) : null; if (!s || !(u.order || u.ace)) return;
@@ -97,8 +100,8 @@ function campAceLookFrame(scene) {
   Object.keys(Q.by).forEach(id => {
     const s = Q.by[id], u = C.by[id], sp = scene.sp[id], P = s.pts; let tail = null;
     if (u && u.hp > 0 && !u.docked && sp && sp.visible !== false && s.on && s.flies && (u.team === 'earth' || typeof campSeen !== 'function' || campSeen(C, u))) {
-      const len = campAceLen(scene, u, sp), lift = 1 + (s.h > 0 ? L.up : L.down) * s.h, c = Math.cos(u.rot), q = Math.sin(u.rot), v = Math.hypot(u.vx, u.vy), bx = u.x - c * len * L.tail * lift * s.len, by = u.y - q * len * L.tail * lift * s.len, ty = len * L.tip * lift * Math.cos(s.roll), tx = -len * 0.16 * lift * s.len;
-      tail = { x: bx, y: by, lx: u.x + tx * c - ty * q, ly: u.y + tx * q + ty * c, rx: u.x + tx * c + ty * q, ry: u.y + tx * q - ty * c, t: C.t, k: Math.max(0, Math.min(1, (v - L.min) / 120)), hard: s.hard };
+      const len = campAceLen(scene, u, sp), lift = 1 + (s.h > 0 ? L.up : L.down) * s.h, c = Math.cos(u.rot), q = Math.sin(u.rot), v = Math.hypot(u.vx, u.vy), bx = u.x - c * len * L.tail * lift * s.len, by = u.y - q * len * L.tail * lift * s.len, ty = len * L.tip * lift, tx = -len * 0.16 * lift * s.len, wc = s.wx, ws = s.wy, back = v > 20 ? len * L.tail * lift * s.len * Math.max(0, (u.vx * c + u.vy * q) / v) / v : 0; // (back: the stream leaves him along his path, so it has no kink when he spins round)
+      tail = { x: u.x - u.vx * back, y: u.y - u.vy * back, lx: u.x + tx * c + ty * wc, ly: u.y + tx * q + ty * ws, rx: u.x + tx * c - ty * wc, ry: u.y + tx * q - ty * ws, t: C.t, k: Math.max(0, Math.min(1, (v - L.min) / 120)), hard: s.hard };
       const e = P[P.length - 1]; if (e && Math.hypot(e.x - bx, e.y - by) > L.jump) P.length = 0;
       if (!P.length || C.t - P[P.length - 1].t >= L.step) P.push(tail);
       s.color = typeof campJuiceTrailColor === 'function' ? campJuiceTrailColor(u) : 0x6fd6ff; s.tipC = u.team === 'earth' ? L.tips[u.pilot] || 0xd8f4ff : L.foeTip;

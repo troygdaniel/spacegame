@@ -50,7 +50,7 @@ CAMP.ace = {
   rollT: 1.0, rollW: 78,                 // the barrel roll: s, and px it swings aside
   flipT: 1.35, flipEvery: 9, flipTurn: 8.5, flipPush: 3.2, // the flip and burn: s, at most once in this many s, rad/s of the spin, the burn times its accel
   scissorT: 0.85, scissorN: 3, scissorA: 0.95,  // the scissors: s a leg, the legs, rad off the line they fly along
-  hunt: { secs: [4, 7], sway: 0.55, home: 460, off: 700, after: 1.7, turn: 0.85, gain: 1.22, hard: 1.5, rest: [0.9, 1.7] }, // THE CHASE: a fighter with a hostile on its tail runs for it for this long (s), curving left and right (rad), back toward the middle of the fight when it is this far from it (px), one move every `rest` s, then
+  hunt: { secs: [4, 7], sway: 0.55, home: 330, pull: 0.85, off: 700, after: 1.7, turn: 0.85, gain: 1.22, hard: 1.5, rest: [0.9, 1.7] }, // THE CHASE: a fighter with a hostile on its tail runs for it for this long (s), curving left and right (rad), back toward the middle of the fight when it is this far from it (px), one move every `rest` s, then
                                          // turns the tables or is lost; over when the hunter is `off` px away. after: rad two that turn for each other's tails turn before the one that is losing runs. turn: the prey's turn rate, gain and hard: the hunter's speed and turn until it has closed up, times
   mergeEvery: 5,                         // s between two head-on passes of one ship: the rest of the time it turns for the other's tail
   circle: 6.2,                           // rad the line between two fighters may turn round one way before one breaks the circle off
@@ -180,7 +180,7 @@ function campAceSteer(C, u, tgt, bs) {
   const H = K.hunt, O = tgt.ace, hunter = O && O.hunted > t && O.hunter === u.id; // it runs from him
   if (campAceHunted(C, u)) { // HUNTED: he runs, curving, and does not turn back onto it: one ship streaming after another
     const c = campAceMiddle(C), cd = Math.hypot(c.x - u.x, c.y - u.y), in1 = cd > H.home ? campWrap(Math.atan2(c.y - u.y, c.x - u.x) - u.rot) : 0;
-    return out('hunted', false, { head: u.rot + Math.sin(t / 520 + (A.n + u.side) * 2.1) * H.sway + Math.max(-0.5, Math.min(0.5, in1)), hard: H.turn, thr: 1.1, sway: true });
+    return out('hunted', false, { head: u.rot + Math.sin(t / 520 + (A.n + u.side) * 2.1) * H.sway + Math.max(-H.pull, Math.min(H.pull, in1)), hard: H.turn, thr: 1.1, sway: true });
   }
   // THE CHASE: onto its tail. Far off he flies at where it will be; near, at the gun's lead; on its side he comes round for the place behind it
   const off = campWrap(aim - u.rot), tr = tgt.rot || 0, behind = Math.abs(campWrap(Math.atan2(-dy, -dx) - (tr + Math.PI))), tsp = Math.hypot(tgt.vx || 0, tgt.vy || 0); // behind: how far off dead astern of it he is (0: on its tail)
@@ -206,7 +206,7 @@ function campAceFly(C, u, A, tgt, aim, th, d, top, dt) {
   if (A.mv === 'break') return { head: u.rot + A.side * 1.4, hard: K.hard, thr: 0.86 };
   if (A.mv === 'hook') { const off = campWrap(aim - u.rot); if (s > 0.3 && Math.abs(off) < 0.3) { campAceEnd(C, A); return null; } return { head: Math.abs(off) > 2.2 ? u.rot + A.side * 1.4 : aim, hard: K.hard, thr: 0.85, fire: true }; }
   if (A.mv === 'weave') return { head: A.h0 + A.side * 0.85 * (s < 0.4 || s > 1.15 ? 1 : -1), hard: 1.45, thr: 1.05 };
-  if (A.mv === 'extend') return { head: s < 0.5 ? th + Math.PI : u.rot, hard: 1.2, thr: 1.25 };
+  if (A.mv === 'extend') { const c = campAceMiddle(C), far = Math.hypot(c.x - u.x, c.y - u.y) > K.hunt.home; return { head: far ? Math.atan2(c.y - u.y, c.x - u.x) + A.side * 0.6 : s < 0.5 ? th + Math.PI : u.rot, hard: 1.2, thr: 1.25 }; }
   if (A.mv === 'dive') { if (d < 150 || Math.abs(campWrap(th - u.rot)) > 2) { campAceEnd(C, A); return null; } return { head: aim, hard: 1.35, thr: 1.35, fire: true }; }
   if (A.mv === 'yoyo') { // up (over the ground he slows, and swings wide), then down across the corner, quick, onto the lead
     if (p < 0.42) return { head: aim - A.side * 0.5, hard: 0.8, thr: 0.62 };
