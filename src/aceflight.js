@@ -51,7 +51,7 @@ CAMP.ace = {
   rollT: 1.15, rollW: 78,                // the barrel roll: s, and px it swings aside
   flipT: 1.35, flipEvery: 9, flipTurn: 8.5, flipPush: 3.2, // the flip and burn: s, at most once in this many s, rad/s of the spin, the burn times its accel
   scissorT: 0.85, scissorN: 3, scissorA: 0.95,  // the scissors: s a leg, the legs, rad off the line they fly along
-  hunt: { secs: [4, 7], sway: 0.35, home: 330, pull: 0.85, off: 700, after: 1.1, turn: 0.75, gain: 1.22, hard: 1.5, rest: [0.9, 1.7], run: 0.7, tether: { fetch: 350, guard: 600, escort: 600 } }, // THE CHASE: a fighter with a hostile on its tail runs for it for this long (s), curving left and right (rad), back toward the middle of the fight when it is this far from it (px), one move every `rest` s, then
+  hunt: { secs: [4, 7], sway: 0.35, home: 230, pull: 0.85, off: 700, after: 1.1, turn: 0.75, gain: 1.22, hard: 1.5, rest: [0.9, 1.7], run: 0.7, tether: { fetch: 250, guard: 600, escort: 600 } }, // THE CHASE: a fighter with a hostile on its tail runs for it for this long (s), curving left and right (rad), back toward the middle of the fight when it is this far from it (px), one move every `rest` s, then
                                          // turns the tables or is lost; over when the hunter is `off` px away. after: rad two that turn for each other's tails turn before the one that is losing runs. turn: the prey's turn rate, gain and hard: the hunter's speed and turn until it has closed up, times; run: how often a hostile at its attack run gives it up for this; tether: px from what he fetches or guards past which he chases no farther
   mergeEvery: 5,                         // s between two head-on passes of one ship: the rest of the time it turns for the other's tail
   circle: 6.2,                           // rad the line between two fighters may turn round one way before one breaks the circle off
@@ -125,7 +125,7 @@ function campAceBegin(C, u, A, mv, o) {
   if (mv === 'immel' || mv === 'split') { A.r = Math.max(K.loopR[0], Math.min(K.loopR[1], A.v0 * K.loopT / Math.PI)); A.loop = Math.PI * A.r / A.v0; A.dur = (A.loop + K.half) * 1000; }
   else if (mv === 'loop') { A.r = Math.max(K.loopR[0], Math.min(K.loopR[1], A.v0 * K.loopT * 0.85 / Math.PI)); A.loop = 2 * Math.PI * A.r / A.v0; A.dur = A.loop * 1000; }
   else if (mv === 'roll') { A.dur = K.rollT * 1000; A.cut = !!(o && o.cut); }
-  else if (mv === 'flip') { A.dur = K.flipT * 1000; A.flipAt = t; A.fvx = u.vx; A.fvy = u.vy; }
+  else if (mv === 'flip') { A.dur = K.flipT * 1000; A.flipAt = t; A.spin = 0; A.fvx = u.vx; A.fvy = u.vy; }
   else if (mv === 'scissors') { A.axis = o.axis; A.dur = K.scissorT * K.scissorN * 1000; A.keep = o.keep; }
   else if (mv === 'weave') A.dur = 1500;
   else if (mv === 'yoyo') A.dur = 1500;
@@ -268,13 +268,13 @@ function campAceClear(C, u) {
 function campAceMove(C, u, m, dt) {
   const K = CAMP.ace, A = u.ace, g = m.go, N = campAceNums(C, u), top = N.top; let sp = Math.hypot(u.vx, u.vy);
   if (g.spin !== undefined) { // THE FLIP AND BURN: the way it goes is kept, the nose spins, the engine burns along the nose
-    const e = campWrap(g.spin - u.rot), step = K.flipTurn * dt; u.rot = Math.abs(e) <= step ? g.spin : u.rot + (Math.abs(e) > 3 ? A.side : Math.sign(e)) * step; A.w = 0;
+    const e = campWrap(g.spin - u.rot); A.spin = Math.min(K.flipTurn, (A.spin || 0) + K.flipTurn * 7 * dt, 1 + Math.sqrt(2 * K.flipTurn * 7 * Math.abs(e))); const step = A.spin * dt; /* (it winds up and is caught: no snap at either end) */ u.rot = Math.abs(e) <= step ? g.spin : u.rot + (Math.abs(e) > 3 ? A.side : Math.sign(e)) * step; A.w = 0;
     const a = N.accel * K.flipPush * g.burn; u.vx += Math.cos(u.rot) * a * dt; u.vy += Math.sin(u.rot) * a * dt; sp = Math.hypot(u.vx, u.vy); if (sp > top * 1.1) { u.vx *= top * 1.1 / sp; u.vy *= top * 1.1 / sp; }
     u.x += u.vx * dt; u.y += u.vy * dt; return;
   }
   if (g.vx !== undefined) { // a path given: eased onto it, and the nose is the path's own heading
-    const k = Math.min(1, (K.pull + 8) * dt), was = u.rot; u.vx += (g.vx - u.vx) * k; u.vy += (g.vy - u.vy) * k;
-    const want = Math.hypot(u.vx, u.vy) > 4 ? Math.atan2(u.vy, u.vx) : u.rot; u.rot = campRot(u.rot, want, 12 * dt); A.w = Math.max(-6, Math.min(6, campWrap(u.rot - was) / dt));
+    const k = Math.min(1, (K.pull + 8) * dt); u.vx += (g.vx - u.vx) * k; u.vy += (g.vy - u.vy) * k;
+    const want = Math.hypot(u.vx, u.vy) > 4 ? Math.atan2(u.vy, u.vx) : u.rot; const we = Math.max(-12, Math.min(12, campWrap(want - u.rot) * 22)), wd = 120 * dt; A.w += Math.max(-wd, Math.min(wd, we - A.w)); u.rot = campWrap(u.rot + A.w * dt); /* (the nose swings onto the path, it does not jump to it) */
     u.x += u.vx * dt; u.y += u.vy * dt; return;
   }
   // a turn onto a heading: the turn rate builds up and dies away (no corner in the path), slower ships turn a little tighter, a turn costs speed and a straight wins it back

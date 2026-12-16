@@ -61,11 +61,12 @@ function campAceWant(C, u) {
   }
   return o;
 }
-function campAceFollow(s, W, key, dt) { // what he is doing gives an attitude W that is right at every moment; only where one thing gives way to another is there a step, and that step (s.e, with its speed s.ev) is what dies away, with the craft's weight
+function campAceFollow(s, W, key, dt, hr) { // hr: how fast the ship itself is turning now (rad/s)
+  // what he is doing gives an attitude W that is right at every moment; only where one thing gives way to another is there a step, and that step (s.e, with its speed s.ev) is what dies away, with the craft's weight
   const turn = (A, B) => campBodyLog(campBodyDiff(A, B)), far = v => Math.hypot(v[0], v[1], v[2]), w = CAMPACELOOK.settle;
   if (!s.m || !s.W) { s.m = s.W = W; s.e = [0, 0, 0]; s.ev = [0, 0, 0]; s.key = key; return s; }
   const step = far(turn(s.W, W)), was = s.m;
-  if (step > 20 * dt + 0.2 || (key !== s.key && step > 14 * dt + 0.06)) { s.e = turn(W, s.m); const v = s.wv || [0, 0, 0], n = Math.max(1, far(v) / 7); s.ev = [v[0] / n, v[1] / n, v[2] / n]; }
+  if (step > 20 * dt + 0.2 || (key !== s.key && step > 0.01)) { s.e = turn(W, s.m); const q = s.m, v = (s.wv || [0, 0, 0]).map((x, i) => x - (hr || 0) * q[2 + i * 3]), n = Math.max(1, far(v) / 7); s.ev = [v[0] / n, v[1] / n, v[2] / n]; }
   const x = Math.exp(-w * dt); for (let i = 0; i < 3; i++) { const j = s.ev[i] + w * s.e[i]; s.e[i] = (s.e[i] + j * dt) * x; s.ev[i] = (s.ev[i] - w * j * dt) * x; }
   s.W = W; s.key = key; s.m = far(s.e) > 1e-4 ? campBodyMul(W, campBodyExp(s.e)) : W; const v = turn(was, s.m); if (dt > 0) s.wv = [v[0] / dt, v[1] / dt, v[2] / dt]; return s;
 }
@@ -85,7 +86,7 @@ function campAceLookStep(scene, u, own) { // own: the bank his own picture has n
   const C = scene.camp, Q = campAceLookKeep(scene), L = CAMPACELOOK; let s = Q.by[u.id];
   if (campDogByHand(u)) { if (s) { s.on = false; s.m = null; } return null; }       // his hand: at once
   if (!s) s = Q.by[u.id] = { m: null, roll: 0, len: 1, h: 0, hv: 0, hard: 0, burn: 0, b: 0, bv: 0, t: C.t, on: false, rot: u.rot, rate: 0, pts: [] };
-  const dt = C.t - s.t; if (dt <= 0 && s.t === C.t && s.seen) return s.on ? s : null; s.seen = true;
+  const dt = C.t - s.t, r0 = s.rot; if (dt <= 0 && s.t === C.t && s.seen) return s.on ? s : null; s.seen = true;
   const still = typeof campJuiceStill === 'function' && campJuiceStill(), d = Math.atan2(Math.sin(u.rot - s.rot), Math.cos(u.rot - s.rot)); if (dt > 0) s.rate += (d / (dt / 1000) - s.rate) * Math.min(1, dt / 90); s.rot = u.rot; s.t = C.t;
   let want = campAceWant(C, u); const flies = !!want, calm = typeof own === 'number';
   if (!want) want = { roll: calm ? own : Math.max(-1, Math.min(1, s.rate / Math.max(0.5, u.turn * 1.3))) * 0.8, len: 1, h: 0, hard: 0, burn: 0, soft: !calm, pitch: 0, arc: null };  // flying something else (a formation, an attack on his own ship): it banks with its turn
@@ -93,7 +94,7 @@ function campAceLookStep(scene, u, own) { // own: the bank his own picture has n
   if (!s.on) { s.on = true; s.m = null; s.h = 0; s.hv = 0; s.b = want.soft ? want.roll : 0; s.bv = 0; }
   const h = Math.max(0, Math.min(250, dt)) / 1000, key = still ? 'still' : flies ? (want.soft ? 'bank' : u.ace.mv + u.ace.t0) : 'calm', wr = a => Math.atan2(Math.sin(a), Math.cos(a));
   if (want.soft) { if (!s.soft && s.m) { s.b = Math.max(-L.hardBank, Math.min(L.hardBank, wr(campBodyAngles(s.m).r))); s.bv = 0; } const n = Math.max(1, Math.ceil(h / 0.01)), hh = h / n; for (let i = 0; i < n; i++) { s.bv += (L.bankW * L.bankW * (want.roll - s.b) - 2 * L.bankZ * L.bankW * s.bv) * hh; s.b += s.bv * hh; } want.roll = s.b; } // the bank has the craft's weight
-  s.soft = !!want.soft; campAceFollow(s, want.arc || campBodyFrom(u.rot, want.pitch || 0, want.roll), key, h); campAceEase(s, want, dt > 0 ? dt : 16);
+  s.soft = !!want.soft; campAceFollow(s, want.arc || campBodyFrom(u.rot, want.pitch || 0, want.roll), key, h, h > 0 ? wr(u.rot - r0) / h : 0); campAceEase(s, want, dt > 0 ? dt : 16);
   const M = s.m; s.flies = flies; s.roll = campBodyAngles(M).r; s.len = Math.hypot(M[0], M[1]); if (s.len > 0.99999) s.len = 1; s.wx = M[3]; s.wy = M[4]; return s; // (wx, wy: the way his right wing points, as seen from above: the ribbons come off its two ends)
 }
 function campAceLookRoll(scene, u, st, o) {
