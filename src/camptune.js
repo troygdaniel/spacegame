@@ -242,6 +242,7 @@ const CAMP_TUNE = {
     { id: 'healthsize', group: 'view', root: 'CAMP', path: 'healthbars.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
     { id: 'shieldback', kind: 'flag', group: 'view', flag: 'shieldback', when: 'now' },   // Ring when my shield is back (card space-game-night-critic2-12dec, src/campjuiceback.js)
     { id: 'alwaysring', kind: 'flag', group: 'view', flag: 'alwaysring', when: 'now' },
+    { id: 'oreshot', kind: 'flag', group: 'view', flag: 'oreshot', when: 'now' },   // Ore flies to the cruiser (card run-ore-shot, src/camporefly.js)
     { id: 'wingtrails', kind: 'flag', group: 'view', flag: 'wingtrails', when: 'now' },   // Engine trails behind every fighter (card space-game-critic3-12dec, src/campjuicetrail.js)
     { id: 'shieldring', group: 'view', root: 'CAMP', path: 'heading.ring', min: 0, max: 2, step: 1, when: 'now' },
     { id: 'orderping', kind: 'flag', group: 'view', flag: 'orderping', when: 'now' },   // Ring on ships that take my order (card space-game-night-critic2-12dec, src/campjuiceping.js)
