@@ -92,6 +92,7 @@ function look3dPaint(ctx, S, o) {
 }
 function look3dFrame(ctx, kind, st, o) { // a ship's canvas, cleared and painted: o { t, alt, sh, parked, lit }, st the ship's state (look3dStep)
   const S = (o && o.design) || L3D.designs[kind], z = look3dSize(kind); // (o.design: a pilot's own paint on the kind's hull, src/camppilotlooks.js)
+  if (kind !== 'carrier' && typeof campBodyFrame === 'function' && campBodyFrame(ctx, S, z, st, o || {})) return z; // ace flight: a fighter is a solid shape (src/aceflightbody.js)
   ctx.clearRect(0, 0, z.w, z.h);
   look3dPaint(ctx, S, { x: z.px, y: z.py, rot: 0, L: z.L, roll: st.roll || 0, thrust: st.thrust === undefined ? L3D.idle : st.thrust, turn: st.turn || 0, t: o.t || 0, alt: o.alt === undefined ? 1 : o.alt, sh: o.sh, head: o.head || 0, parked: o.parked || null, lit: o.lit || null });
   return z;

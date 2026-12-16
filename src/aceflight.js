@@ -46,6 +46,7 @@ CAMP.ace = {
   rest: [0.5, 1.1],                      // s between two moves: he flies the chase
   lean: 0.46,                            // rad a loop leans to its side: the hairpin's width, and how short the ship is drawn at the steepest
   loopT: 1.45, loopR: [60, 130],         // s a half loop takes, and the least and most radius it has (px)
+  loopEase: 0.14,                        // the share of a loop's time in which its turning builds up, and the same at its end
   half: 0.4,                             // s a half roll takes
   rollT: 1.0, rollW: 78,                 // the barrel roll: s, and px it swings aside
   flipT: 1.35, flipEvery: 9, flipTurn: 8.5, flipPush: 3.2, // the flip and burn: s, at most once in this many s, rad/s of the spin, the burn times its accel
@@ -198,6 +199,9 @@ function campAceMiddle(C) { // the middle of the fight: of every fighter that is
   if (C.aceMid && C.aceMid.t === C.t) return C.aceMid; let x = 0, y = 0, n = 0; for (const s of C.ships) if (s.hp > 0 && !s.docked && !s.running && CAMP.ace.kinds.indexOf(s.kind) >= 0) { x += s.x; y += s.y; n++; }
   return (C.aceMid = { t: C.t, x: n ? x / n : 0, y: n ? y / n : 0 });
 }
+function campAceAngle(A, s) { // PURE: how far round the circle of a loop he is, s seconds into the move: it begins and ends softly (the picture asks too: src/aceflightlook.js)
+  const q = Math.max(0, Math.min(1, (s - (A.mv === 'split' ? CAMP.ace.half : 0)) / (A.loop || 1))), e = CAMP.ace.loopEase, r = 1 / (1 - e), g = q < e ? r * q * q / (2 * e) : q > 1 - e ? 1 - r * (1 - q) * (1 - q) / (2 * e) : r * (q - e / 2); return g * (A.mv === 'loop' ? 2 : 1) * Math.PI;
+}
 // one tick of a move that is on; null when it has just ended (the chase goes on this very tick)
 function campAceFly(C, u, A, tgt, aim, th, d, top, dt) {
   const K = CAMP.ace, s = (C.t - A.t0) / 1000, p = Math.min(1, s * 1000 / A.dur), M = A.mate ? C.by[A.mate] : null;
@@ -227,7 +231,7 @@ function campAceFly(C, u, A, tgt, aim, th, d, top, dt) {
     return { vx: c * v - n * lat, vy: n * v + c * lat };
   }
   if (A.mv === 'immel' || A.mv === 'split' || A.mv === 'loop') { // a circle stood on its edge, leaning to one side: seen from above, a hairpin
-    const q0 = A.mv === 'split' ? K.half : 0, q = Math.max(0, Math.min(1, (s - q0) / A.loop)), a = q * (A.mv === 'loop' ? 2 : 1) * Math.PI, v = A.v0 * (A.mv === 'split' ? 1 + 0.2 * Math.sin(a) : 1 - 0.12 * Math.sin(a / (A.mv === 'loop' ? 2 : 1)));
+    const a = campAceAngle(A, s), v = A.v0 * (A.mv === 'split' ? 1 + 0.2 * Math.sin(a) : 1 - 0.12 * Math.sin(a / (A.mv === 'loop' ? 2 : 1)));
     const f = Math.cos(a), l = Math.sin(a) * Math.sin(K.lean) * A.side, c = Math.cos(A.h0), n = Math.sin(A.h0);
     return { vx: (c * f - n * l) * v, vy: (n * f + c * l) * v, loop: true };
   }
