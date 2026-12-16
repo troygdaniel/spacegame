@@ -664,6 +664,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.fightradio': 'Quick radio calls in a dogfight',
   'camp.ui.tune.row.fightvoice': 'Hear the quick radio calls',
   'camp.ui.tune.row.missionmusic': 'Music in a mission',
+  'camp.ui.clicksound': 'Click for sound',
   'camp.ui.tune.row.dockslow': 'Slow to dock',
   'camp.ui.tune.row.enginehum': 'Engine hum and brake hiss',
   'camp.ui.tune.row.fluidglide': 'Fluid: glide curve (0 plain)',

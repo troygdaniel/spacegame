@@ -12,11 +12,12 @@
 const MMUSIC = {
   addr: 'missionmusic',
   tracks: {
-    fly: { file: 'music/machina-flying.mp3', level: 0.5, up: 1.6, down: 1.1 },      // up, down: s (time constants) to come up and to go when the other takes over
-    fight: { file: 'music/juggernaut-fight.mp3', level: 0.62, up: 0.35, down: 2.2 }
+    fly: { file: 'music/machina-flying.mp3', level: 0.34, up: 1.6, down: 1.1 },      // (Troy, 16 Dec, on 0.5 and 0.62: "a bit too loud") up, down: s (time constants) to come up and to go when the other takes over
+    fight: { file: 'music/juggernaut-fight.mp3', level: 0.4, up: 0.35, down: 2.2 }
   },
   near: 1000, start: 0.5, stay: 8, again: 25,
   duck: { pause: 0.3, voice: 0.42, call: 0.75 }, dive: 0.15, rise: 0.8,               // what is left under each; s to go under, and to come back
+  first: 0.12, note: 'camp.ui.clicksound',                                            // s to come up the very first time; the words of the note
   look: 150,                                                                         // ms between two looks
   bad: {}, on: {}, fight: false, seen: -1e9, from: null, over: -1e9, lookAt: -1e9, scene: null, duckAt: 1, timer: null
 };
@@ -54,16 +55,21 @@ function missionMusicSet(id, to, tc) { // bring a track to a level; a track at n
 MMUSIC.clock = () => performance.now() / 1000;
 function missionMusicTick() { // the levels now; also while the battle stands still under a page of its own (the timer)
   const M = MMUSIC, s = M.scene; if (!s || typeof Audio !== 'function') return false;
-  if (!missionMusicOn() || !musicUsable() || (typeof document === 'object' && document.hidden)) { Object.keys(M.on).forEach(id => missionMusicSet(id, 0, 0.3)); return false; }
-  if (!AUD.gesture || !audioReady() || AC.state !== 'running') return false;
+  if (!missionMusicOn() || !musicUsable() || (typeof document === 'object' && document.hidden)) { missionMusicNote(false); Object.keys(M.on).forEach(id => missionMusicSet(id, 0, 0.3)); return false; }
+  missionMusicNote(!AUD.gesture); if (!AUD.gesture || !audioReady() || AC.state !== 'running') return false;
   const was = M.fight, fight = missionMusicSense(M, s.camp, M.clock()), duck = missionMusicDuck(s), moved = duck !== M.duckAt, tcD = duck < M.duckAt ? M.dive : M.rise; M.duckAt = duck;
-  Object.keys(M.tracks).forEach(id => { const K = M.tracks[id], to = missionMusicLevel(id, { fight, duck }) * MUSIC.vol, m = M.on[id], flip = !m || was !== fight || (to > 0) !== (m.to > 0); missionMusicSet(id, to, flip ? (to > 0 ? K.up : K.down) : moved ? tcD : 0.3); });
+  Object.keys(M.tracks).forEach(id => { const K = M.tracks[id], to = missionMusicLevel(id, { fight, duck }) * MUSIC.vol, m = M.on[id], flip = !m || was !== fight || (to > 0) !== (m.to > 0); missionMusicSet(id, to, flip ? (to > 0 ? (M.begun ? K.up : M.first) : K.down) : moved ? tcD : 0.3); }); M.begun = true;
   return true;
+}
+// A browser lets no page sound before the first click or key (Troy, 16 Dec 2026: "why do i need to lick first?"). A battle that starts by itself (the dogfight to watch) says so, small, until it has one
+function missionMusicNote(on) {
+  const M = MMUSIC; if (typeof document !== 'object' || !document.createElement || !document.body || !document.body.appendChild) return; if (!on) { if (M.tag) { M.tag.remove(); M.tag = null; } return; } if (M.tag) return;
+  const e = M.tag = document.createElement('div'); e.textContent = uiText(M.note); e.style.cssText = 'position:fixed;left:50%;top:16%;transform:translateX(-50%);padding:8px 18px;border-radius:18px;background:rgba(8,16,26,.82);border:1px solid #3d6a86;color:#cfeaff;font:600 16px system-ui,sans-serif;pointer-events:none;z-index:20'; document.body.appendChild(e);
 }
 function missionMusicFrame(scene) { // src/campaignscene.js, once a frame
   const M = MMUSIC; if (typeof Audio !== 'function') return false;
   if (M.scene !== scene) { M.scene = scene; M.fight = false; M.from = null; M.seen = -1e9; scene.events.once('shutdown', () => { if (M.scene === scene) missionMusicStop(); }); if (!M.timer) M.timer = setInterval(missionMusicTick, M.look); }
   return true;
 }
-function missionMusicStop() { const M = MMUSIC; clearInterval(M.timer); M.timer = null; M.scene = null; if (M.fight) M.over = M.clock(); M.fight = false; M.from = null; Object.keys(M.on).forEach(id => { if (AC) missionMusicSet(id, 0, 0.5); }); }
+function missionMusicStop() { const M = MMUSIC; clearInterval(M.timer); M.timer = null; M.scene = null; missionMusicNote(false); if (M.fight) M.over = M.clock(); M.fight = false; M.from = null; Object.keys(M.on).forEach(id => { if (AC) missionMusicSet(id, 0, 0.5); }); }
 if (typeof window !== 'undefined') window.MMUSIC = MMUSIC;
