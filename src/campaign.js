@@ -1487,6 +1487,7 @@ function campStep(C, sec) {
 }
 function campTick(C, dt) {
   if (C.m1 && typeof m1storyStep === 'function') m1storyStep(C, dt); // the new story's hail (src/m1story.js, play lane only: C.m1 is set only when the overlay is on)
+  if (C.lab && typeof campAceWatchTick === 'function') campAceWatchTick(C); // ?lab=1&watch=1: a dogfight to watch, nobody at the stick (src/campacewatch.js)
   if (C.lab && typeof campLabTick === 'function') campLabTick(C); // the Flight Lab keeps the cruiser whole and takes a fighter again (src/camplab.js)
   C.t += dt * 1000; C.dt = dt; C.laserNow.length = 0;
   if (typeof campFShieldStep === 'function') campFShieldStep(C, dt);

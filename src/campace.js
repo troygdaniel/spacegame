@@ -88,7 +88,12 @@ function campAceState(C, u, tgt) { // the ship's flight, made when it first need
 }
 function campAceEnd(C, A) { if (A.mv) { A.last = A.mv; A.endAt = C.t; } A.mv = ''; A.mate = ''; }
 function campAceTick(C) { if (!campAceOn()) return; const f = C.cockpit && C.by[C.cockpit.id]; if (f && f.ace && campDogByHand(f)) { f.ace = null; } } // his hand: at once
-const campAceTop = u => Math.min(u.vmax * CAMP.ace.fast, (u.base ? u.base.vmax * (u.fp > 0 ? u.vmax / (u.base.vmax * u.fp) : 1) : u.vmax) * CAMP.ace.fastMax); // the most it flies at now
+// what the ship can do now, at the fight's pace: { top (the most it flies at), accel, turn }. Hale under an order is left out of the fight pace (src/campaign.js campFightPace: the stick's ship), so his own is worked out here by the same rule: he flies as Noor and Pim fly
+function campAceNums(C, u) {
+  const K = CAMP.ace, P = CAMP.pace, A = u.ace; if (A && A.nums && A.nums.t === C.t) return A.nums; let vm = u.vmax, ac = u.accel, tn = u.turn, calm = u.vmax / (u.fp > 0 ? u.fp : 1);
+  if (u.byOrder && u.base) { let d = 1e9; for (const s of C.ships) if (s.team === 'alien' && s.hp > 0 && !s.running) d = Math.min(d, Math.hypot(s.x - u.x, s.y - u.y)); const F = C.fightOn ? Math.max(0.05, +P.fight || 1) : 1, f = C.pace * (F + (1 - F) * Math.max(0, Math.min(1, (d - P.engage[0]) / Math.max(1, P.engage[1] - P.engage[0])))); vm = u.base.vmax * f; ac = u.base.accel * f; tn = u.base.turn * f; calm = u.base.vmax * C.pace; }
+  const N = { t: C.t, top: Math.min(vm * K.fast, calm * K.fastMax), accel: ac, turn: tn }; if (A) A.nums = N; return N;
+}
 const campAceStyle = u => (u.team === 'earth' && CAMP.ace.pilots[u.pilot]) || null;
 
 // who is on u's tail: the nearest enemy with its nose on him, behind him
@@ -114,7 +119,7 @@ function campAcePick(C, u, table, ok) {
 }
 // a move begins: what it needs to know is written once, here
 function campAceBegin(C, u, A, mv, o) {
-  const K = CAMP.ace, t = C.t, sp = Math.hypot(u.vx, u.vy), top = campAceTop(u);
+  const K = CAMP.ace, t = C.t, sp = Math.hypot(u.vx, u.vy), top = campAceNums(C, u).top;
   A.mv = mv; A.t0 = t; A.n++; A.h0 = u.rot; A.v0 = Math.max(top * 0.62, Math.min(top * 1.1, sp)); A.side = o && o.side ? o.side : C.rng() < 0.5 ? -1 : 1; A.mate = (o && o.mate) || ''; A.leg = 0;
   if (mv === 'immel' || mv === 'split') { A.r = Math.max(K.loopR[0], Math.min(K.loopR[1], A.v0 * K.loopT / Math.PI)); A.loop = Math.PI * A.r / A.v0; A.dur = (A.loop + K.half) * 1000; }
   else if (mv === 'loop') { A.r = Math.max(K.loopR[0], Math.min(K.loopR[1], A.v0 * K.loopT * 0.85 / Math.PI)); A.loop = 2 * Math.PI * A.r / A.v0; A.dur = A.loop * 1000; }
@@ -168,7 +173,7 @@ function campAceSteer(C, u, tgt, bs) {
   if (!big) { A.wind = A.wind * Math.max(0, 1 - 0.14 * dt) + (A.los === null ? 0 : campWrap(th - A.los)); A.los = th; }
   if (A.mv && t >= A.t0 + A.dur) { const was = A.mv; campAceEnd(C, A); if (was === 'extend') campAceBegin(C, u, A, campAcePick(C, u, { immel: 2, hook: 2, split: 1 }), { side: Math.sign(campWrap(th - u.rot)) || 1 }); }
   if (!A.mv) campAceChoose(C, u, A, tgt, big);
-  const aim = campDogLead(u, tgt, bs, K.lead[u.team] || 0.8), top = campAceTop(u), range = u.kind === 'fighter' ? CAMP.fighter.range : u.def.range, nose = Math.abs(campWrap(aim - u.rot)) < K.gun.on;
+  const aim = campDogLead(u, tgt, bs, K.lead[u.team] || 0.8), top = campAceNums(C, u).top, range = u.kind === 'fighter' ? CAMP.fighter.range : u.def.range, nose = Math.abs(campWrap(aim - u.rot)) < K.gun.on;
   const out = (mode, fire, go) => ({ ace: true, _: A.mode = mode, mode, fire: !!fire && nose && d < range * K.gun.far + (tgt.r || 0), aim, burst: big ? (u.team === 'earth' ? K.burst.run : K.burst.runFoe) : K.burst[u.team] || 1, go });
   if (A.mv) { const go = campAceFly(C, u, A, tgt, aim, th, d, top, dt); if (go) return out(A.mv, go.fire, go); }
   if (big) return campAceRun(C, u, A, tgt, aim, th, d, out);
@@ -248,10 +253,10 @@ function campAceClear(C, u) {
   return -(a === 0 ? (u.id < b.id ? 1 : -1) : Math.sign(a)) * 0.9 * (1 - bd / (K.clear * 1.7));
 }
 function campAceMove(C, u, m, dt) {
-  const K = CAMP.ace, A = u.ace, g = m.go, top = campAceTop(u); let sp = Math.hypot(u.vx, u.vy);
+  const K = CAMP.ace, A = u.ace, g = m.go, N = campAceNums(C, u), top = N.top; let sp = Math.hypot(u.vx, u.vy);
   if (g.spin !== undefined) { // THE FLIP AND BURN: the way it goes is kept, the nose spins, the engine burns along the nose
     const e = campWrap(g.spin - u.rot), step = K.flipTurn * dt; u.rot = Math.abs(e) <= step ? g.spin : u.rot + (Math.abs(e) > 3 ? A.side : Math.sign(e)) * step; A.w = 0;
-    const a = u.accel * K.flipPush * g.burn; u.vx += Math.cos(u.rot) * a * dt; u.vy += Math.sin(u.rot) * a * dt; sp = Math.hypot(u.vx, u.vy); if (sp > top * 1.1) { u.vx *= top * 1.1 / sp; u.vy *= top * 1.1 / sp; }
+    const a = N.accel * K.flipPush * g.burn; u.vx += Math.cos(u.rot) * a * dt; u.vy += Math.sin(u.rot) * a * dt; sp = Math.hypot(u.vx, u.vy); if (sp > top * 1.1) { u.vx *= top * 1.1 / sp; u.vy *= top * 1.1 / sp; }
     u.x += u.vx * dt; u.y += u.vy * dt; return;
   }
   if (g.vx !== undefined) { // a path given: eased onto it, and the nose is the path's own heading
@@ -260,10 +265,10 @@ function campAceMove(C, u, m, dt) {
     u.x += u.vx * dt; u.y += u.vy * dt; return;
   }
   // a turn onto a heading: the turn rate builds up and dies away (no corner in the path), slower ships turn a little tighter, a turn costs speed and a straight wins it back
-  const lean = g.sway ? campAceClear(C, u) : 0, err = campWrap(g.head + lean - u.rot), wm = u.turn * K.turn * (g.hard || 1) * Math.max(0.85, Math.min(1.35, 1.5 - 0.5 * sp / (top || 1)));
+  const lean = g.sway ? campAceClear(C, u) : 0, err = campWrap(g.head + lean - u.rot), wm = N.turn * K.turn * (g.hard || 1) * Math.max(0.85, Math.min(1.35, 1.5 - 0.5 * sp / (top || 1)));
   const want = Math.sign(err) * Math.min(wm, Math.sqrt(2 * K.swing * 0.55 * Math.abs(err))), ds = K.swing * (g.hard > 1.4 ? 1.5 : 1) * dt; A.w += Math.max(-ds, Math.min(ds, want - A.w));
   u.rot += A.w * dt; if (u.rot > Math.PI) u.rot -= 2 * Math.PI; else if (u.rot < -Math.PI) u.rot += 2 * Math.PI;
-  const goal = top * Math.max(K.slow, g.thr == null ? 1 : g.thr), a = u.accel * K.push * dt; sp += Math.max(-a, Math.min(a, goal - sp)); sp *= 1 - K.bleed * Math.min(1.6, Math.abs(A.w) / (u.turn * K.turn || 1)) * dt;
+  const goal = top * Math.max(K.slow, g.thr == null ? 1 : g.thr), a = N.accel * K.push * dt; sp += Math.max(-a, Math.min(a, goal - sp)); sp *= 1 - K.bleed * Math.min(1.6, Math.abs(A.w) / (N.turn * K.turn || 1)) * dt;
   let vd = Math.atan2(u.vy, u.vx); const to = u.rot - Math.max(-K.slipMax, Math.min(K.slipMax, A.w * K.slip)), e = campWrap(to - vd); // the path: just behind the nose
   if (Math.hypot(u.vx, u.vy) < 8) vd = u.rot; else { vd += e * Math.min(1, K.pull * dt); const lag = Math.abs(campWrap(u.rot - vd)); if (lag > 0.5) sp *= 1 - Math.min(0.3, (lag - 0.5) * 4 * dt); } // (a ship that came in sideways from another kind of flight loses speed as its path comes round)
   u.vx = Math.cos(vd) * sp; u.vy = Math.sin(vd) * sp; u.x += u.vx * dt; u.y += u.vy * dt;
@@ -287,6 +292,6 @@ function campAceHome(C, u, home, dt) {
   if (!campAceOn() || u.kind !== 'fighter' || u.team !== 'earth' || u.tow > 1 || u.cockpit) return false;
   const dx = home.x - u.x, dy = home.y - u.y, d = Math.hypot(dx, dy), near = CAMP.flight.catchUp * 1.5, A = u.ace; if (d < near) return false;
   if (!A || C.t - A.at > 400) u.ace = campAceNew(C, u); const B = u.ace; B.at = C.t; if (B.mv) campAceEnd(C, B); B.tgt = ''; B.order = u.order;
-  const hv = Math.hypot(home.vx || 0, home.vy || 0), t = d / Math.max(80, campAceTop(u)), head = Math.atan2(dy + (home.vy || 0) * t, dx + (home.vx || 0) * t), off = Math.abs(campWrap(head - u.rot)); // at where the place will be
-  campAceMove(C, u, { go: { head, hard: off > 1 ? 1.3 : 1, thr: off > 1.4 && d < 700 ? 0.6 : Math.min(1, (hv + (d - near * 0.5) * 1.2) / campAceTop(u)), sway: true } }, dt); return true;
+  const hv = Math.hypot(home.vx || 0, home.vy || 0), t = d / Math.max(80, campAceNums(C, u).top), head = Math.atan2(dy + (home.vy || 0) * t, dx + (home.vx || 0) * t), off = Math.abs(campWrap(head - u.rot)); // at where the place will be
+  campAceMove(C, u, { go: { head, hard: off > 1 ? 1.3 : 1, thr: off > 1.4 && d < 700 ? 0.6 : Math.min(1, (hv + (d - near * 0.5) * 1.2) / campAceNums(C, u).top), sway: true } }, dt); return true;
 }

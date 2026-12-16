@@ -37,7 +37,7 @@ function l3dBand(ctx, base, w, roll, flat) { // the light across the hull's widt
 }
 function l3dSilhouette(ctx, S, roll) { S.parts.forEach(q => l3dSides(q).forEach(sd => { ctx.save(); ctx.translate(0, q.h * Math.sin(roll) * 0.1); l3dPath(ctx, q.p, sd, q.s); ctx.fill(); ctx.restore(); })); }
 function look3dPaint(ctx, S, o) {
-  const L = o.L, roll = o.roll || 0, th = o.thrust || 0, turn = o.turn || 0, t = o.t || 0, k = Math.cos(roll), C = L3D.C;
+  const L = o.L, roll = o.roll || 0, th = o.thrust || 0, turn = o.turn || 0, t = o.t || 0, k0 = Math.cos(roll), k = Math.abs(k0) < 0.12 ? (k0 < 0 ? -0.12 : 0.12) : k0, under = k0 < 0, C = L3D.C; // (under: rolled past a quarter turn, only in ace flight (src/campacelook.js): the belly, no canopy, no stripes; never thinner than a sliver)
   // the soft shadow: the outline drawn far off the canvas, its blurred shadow thrown back to where it belongs (the offset is in the canvas's own frame: the picture turns with the ship, the light does not, look3dShadow)
   if (o.shadow !== false) {
     const sh = o.sh || L3DP.zero;
@@ -55,13 +55,13 @@ function look3dPaint(ctx, S, o) {
   }));
   ctx.scale(L, L * k);
   // flaps: the trailing edge of each wing; the one on the inside of the turn goes up (short and light), the other down (long and dark)
-  (S.flaps || []).forEach(f => [1, -1].forEach(sd => {
+  if (!under) (S.flaps || []).forEach(f => [1, -1].forEach(sd => {
     const d = turn * sd, len = 0.03 * (1 + 0.7 * d); ctx.save(); ctx.translate(0, 0.2 * Math.sin(roll) * 0.1);
     ctx.beginPath(); ctx.moveTo(f[0], f[1] * sd); ctx.lineTo(f[2], f[3] * sd); ctx.lineTo(f[2] - len, f[3] * sd); ctx.lineTo(f[0] - len, f[1] * sd); ctx.closePath();
     ctx.fillStyle = l3dMix(C.metalDk, d > 0 ? '#000000' : '#ffffff', Math.min(0.6, Math.abs(d) * 0.6)); ctx.fill(); ctx.restore();
   }));
   const rr = l3dRnd(S.seed);
-  S.parts.forEach(q => l3dSides(q).forEach(sd => {
+  S.parts.forEach(q => under && q.flat ? null : l3dSides(q).forEach(sd => {
     ctx.save(); ctx.translate(0, q.h * Math.sin(roll) * 0.1); l3dPath(ctx, q.p, sd, q.s);
     ctx.fillStyle = l3dBand(ctx, q.c, S.w, roll, q.flat); ctx.fill(); ctx.lineWidth = Math.max(0.006, 0.9 / L); ctx.strokeStyle = 'rgba(5,8,14,.85)'; ctx.stroke();
     if (!q.flat) { // worn metal: a few scuffs, kept inside the part
@@ -85,7 +85,7 @@ function look3dPaint(ctx, S, o) {
     D.spots.forEach(sp => { ctx.save(); ctx.translate(sp[0], sp[1] + 0.45 * Math.sin(roll) * 0.1); ctx.strokeStyle = 'rgba(207,230,255,.3)'; ctx.lineWidth = 0.003; ctx.beginPath(); ctx.arc(0, 0, 0.03, 0, 7); ctx.stroke(); ctx.restore(); });
   }
   // glass: the canopy or the bridge windows, with a glint that slides as she rolls
-  const G = S.canopy || S.bridge; if (G) { ctx.save(); ctx.translate(0, (S.canopy ? 0.7 : 1) * Math.sin(roll) * 0.1); ctx.fillStyle = C.glass; ctx.beginPath(); ctx.ellipse(G[0], G[1], G[2], G[3], 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(190,230,255,.75)'; ctx.beginPath(); ctx.ellipse(G[0] + G[2] * 0.25, G[1] - G[3] * (0.25 + 0.5 * Math.sin(roll)), G[2] * 0.45, G[3] * 0.28, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  const G = S.canopy || S.bridge; if (G && !under) { ctx.save(); ctx.translate(0, (S.canopy ? 0.7 : 1) * Math.sin(roll) * 0.1); ctx.fillStyle = C.glass; ctx.beginPath(); ctx.ellipse(G[0], G[1], G[2], G[3], 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(190,230,255,.75)'; ctx.beginPath(); ctx.ellipse(G[0] + G[2] * 0.25, G[1] - G[3] * (0.25 + 0.5 * Math.sin(roll)), G[2] * 0.45, G[3] * 0.28, 0, 0, 7); ctx.fill(); ctx.restore(); }
   ctx.restore();
   // the fighters parked on the deck (drawn after the hull, in the hull's frame)
   if (S.deck && o.parked) { const D2 = S.deck; D2.spots.forEach((sp, i) => { if (o.parked[i]) { const c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0), px = sp[0] * L, py = (sp[1] + 0.45 * Math.sin(roll) * 0.1) * L * k; look3dPaint(ctx, o.parked[i], { x: o.x + px * c - py * s, y: o.y + px * s + py * c, rot: (o.rot || 0) + (D2.rot || 0) + (D2.park || 0), L: L * L3D_FIGHTER_BERTH, roll, thrust: 0, t, alt: 0, sh: look3dShadow(o.head || 0, 0, L * L3D_FIGHTER_BERTH, false) }); } }); }
@@ -183,6 +183,7 @@ function look3dSync(scene, u, sp, F) {
   }
   o.alt = alt;
   st.dz = o.design = kind === 'fighter' && dk === 'fighter' && typeof campPilotLooksDesign === 'function' ? campPilotLooksDesign(u, L3D.designs.fighter) : null; // Noor's and Pim's own paint (src/camppilotlooks.js; null: the kind's own picture, as before)
+  if (typeof campAceLookRoll === 'function') campAceLookRoll(scene, u, st, o); // a fighter that flies itself rolls right round (src/campacelook.js; switch: aceflight)
   look3dFrame(cv.ctx, dk, st, o); cv.tex.refresh();
   if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); } // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
   // THE LEAST SIZE (card space-game-look3d-min-size): zoomed out his ship is drawn up so its hull is at least look3d's 40 px (a pilot) or 110 px (the cruiser) long; the Campaign's own least-size rule is overridden for his ships only (the picture only: the hit circles, the sim and the turrets' places are the sim's)
