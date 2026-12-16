@@ -18,18 +18,18 @@ g.run(`window.__load = raw => { const k = CAMP.store, had = localStorage.getItem
 console.log('A. the save');
 {
   const cap = J('CAMP.ore.cap');
-  check('the store is 500 (this card does not change it)', cap === 500, String(cap));
+  check('the store is 2,500 (500 until 16 Dec 2026)', cap === 2500, String(cap));
   check('a new campaign has no ore and no credits', J('campProgressNew().ore') === 0 && J('campProgressNew().credits') === 0, JSON.stringify(J('[campProgressNew().ore, campProgressNew().credits]')));
   const rt = J(`__round(Object.assign(campProgressNew(), { ore: 310, credits: 1392 }))`);
   check('credits are saved beside the ore and read back, with no cap on them', rt.raw.ore === 310 && rt.raw.credits === 1392 && rt.back.ore === 310 && rt.back.credits === 1392, JSON.stringify([rt.raw.ore, rt.raw.credits, rt.back.ore, rt.back.credits]));
   const big = J(`__round(Object.assign(campProgressNew(), { ore: 500, credits: 250000 }))`);
   check('a quarter of a million credits are kept whole', big.back.credits === 250000 && big.back.ore === 500, JSON.stringify([big.back.ore, big.back.credits]));
-  const old = J(`__load({ level: 1, mission: 2, techs: [], ore: 1392, results: {} })`);
-  check('an OLD save (no credits field) with 1,392 "ore", the cash of a sale: 500 stays ore and 892 becomes credits, nothing is lost', old.ore === 500 && old.credits === 892 && old.level === 1 && old.mission === 2, JSON.stringify([old.ore, old.credits]));
+  const old = J(`__load({ level: 1, mission: 2, techs: [], ore: 3392, results: {} })`);
+  check('an OLD save (no credits field) with 3,392 "ore", the cash of sales: 2,500 stays ore and 892 becomes credits, nothing is lost', old.ore === 2500 && old.credits === 892 && old.level === 1 && old.mission === 2, JSON.stringify([old.ore, old.credits]));
   const oldSmall = J(`__load({ level: 2, mission: 0, techs: [], ore: 120, results: {} })`);
   check('an old save under the store is as it was, with no credits', oldSmall.ore === 120 && oldSmall.credits === 0, JSON.stringify([oldSmall.ore, oldSmall.credits]));
-  const both = J(`__load({ level: 1, mission: 2, techs: [], ore: 900, credits: 40, results: {} })`);
-  check('a save that has credits and still more ore than the store (it cannot be written by the game): the ore over the store joins the credits', both.ore === 500 && both.credits === 440, JSON.stringify([both.ore, both.credits]));
+  const both = J(`__load({ level: 1, mission: 2, techs: [], ore: 2900, credits: 40, results: {} })`);
+  check('a save that has credits and still more ore than the store (it cannot be written by the game): the ore over the store joins the credits', both.ore === 2500 && both.credits === 440, JSON.stringify([both.ore, both.credits]));
   const bad = J(`[__load({ ore: 100, credits: -5 }), __load({ ore: 100, credits: 'lots' }), __load({ ore: 100, credits: 12.9 }), __load({ ore: 100, credits: null }), __load('not json'), __load(undefined)].map(P => [P.ore, P.credits])`);
   check('a bad credits number is no credits, a fraction is cut down, a broken or missing save is a new campaign', JSON.stringify(bad) === JSON.stringify([[100, 0], [100, 0], [100, 12], [100, 0], [0, 0], [0, 0]]), JSON.stringify(bad));
 }
@@ -37,13 +37,13 @@ console.log('A. the save');
 console.log('B. a mission');
 {
   const st = J(`(() => { const C = campNew(1, [], { seed: 1, mission: 1, ore: 310, credits: 1392 }); const D = campNew(1, [], { seed: 1, mission: 1, ore: 9999, credits: 7 }); const E = campNew(1, [], { seed: 1, mission: 1 }); return [[C.ore, C.cash], [D.ore, D.cash], [E.cash]]; })()`);
-  check('a mission starts with the save\'s ore in the store (500 at the most) and its credits as the cruiser\'s cash; with none given there is none', st[0][0] === 310 && st[0][1] === 1392 && st[1][0] === 500 && st[1][1] === 7 && st[2][0] === 0, JSON.stringify(st));
+  check('a mission starts with the save\'s ore in the store (2,500 at the most) and its credits as the cruiser\'s cash; with none given there is none', st[0][0] === 310 && st[0][1] === 1392 && st[1][0] === 2500 && st[1][1] === 7 && st[2][0] === 0, JSON.stringify(st));
   const r = J(`(() => { const C = campNew(1, [], { seed: 1, mission: 1, ore: 0, credits: 100 }); for (let i = 0; i < 30; i++) campStep(C, 1 / 30); C.ore = 464; const o = campOutposts(C.level).find(o => o.market); const sold = campSell(C, o);
     C.ore = 37.6; const P = Object.assign(campProgressNew(), { ore: 5, credits: 5 }); campCarryOut(P, C); return { sold, cash: C.cash, P: [P.ore, P.credits], funds: campFunds(C) }; })()`);
   check('a sale of 464 ore pays 1,392 credits on top of the 100 the cruiser had, and empties the store', r.sold.cash === 1392 && r.cash === 1492, JSON.stringify(r));
   check('what goes on from the mission: the ore left in the store (whole numbers) and ALL the credits; nothing is cut', r.P[0] === 37 && r.P[1] === 1492, JSON.stringify(r.P));
-  const over = J(`(() => { const C = campNew(1, [], { seed: 1, mission: 1 }); C.ore = 500; C.cash = 3000.4; const P = campProgressNew(); campCarryOut(P, C); return [P.ore, P.credits]; })()`);
-  check('a full store and 3,000 credits both go on', over[0] === 500 && over[1] === 3000, JSON.stringify(over));
+  const over = J(`(() => { const C = campNew(1, [], { seed: 1, mission: 1 }); C.ore = 2500; C.cash = 3000.4; const P = campProgressNew(); campCarryOut(P, C); return [P.ore, P.credits]; })()`);
+  check('a full store and 3,000 credits both go on', over[0] === 2500 && over[1] === 3000, JSON.stringify(over));
   const full = J(`(() => { const C = campNew(1, [], { seed: 1, mission: 1, ore: 0, credits: 0 }); for (let i = 0; i < 30; i++) campStep(C, 1 / 30); C.ore = 464; campSell(C, campOutposts(C.level).find(o => o.market)); const P = campProgressNew(); campCarryOut(P, C); const rt = __round(P); const N = campNew(1, [], { seed: 1, mission: 2, ore: rt.back.ore, credits: rt.back.credits }); return [rt.back.ore, rt.back.credits, N.ore, N.cash]; })()`);
   check('the case of the hunt, end to end: sell 464 ore in 1.2, save, load, start 1.3: the 1,392 is all there', JSON.stringify(full) === '[0,1392,0,1392]', JSON.stringify(full));
 }
@@ -61,8 +61,8 @@ console.log('C. paying at a station from the save');
   check('then ore, for what the credits do not cover', r[3] === true && JSON.stringify(r[4]) === '[270,0]', JSON.stringify(r.slice(3, 5)));
   check('a price over both together is refused whole: nothing is taken', r[5] === false && JSON.stringify(r[6]) === '[270,0]', JSON.stringify(r.slice(5, 7)));
   check('exactly what there is can be spent, and a price of nothing or less takes nothing', r[7] === true && JSON.stringify(r[8]) === '[0,0]' && r[9] === true && r[10] === false && r[11] === 0, JSON.stringify(r.slice(7)));
-  const give = J(`(() => { const P = Object.assign(campProgressNew(), { ore: 490, credits: 0 }); campRefund(P, 45); const Q = Object.assign(campProgressNew(), { ore: 100, credits: 7 }); campRefund(Q, 45); campRefund(Q, 0); campRefund(Q, -9); return [[P.ore, P.credits], [Q.ore, Q.credits]]; })()`);
-  check('money given back at a station (a refit item returned) fills the store first, since ore is what a repair in flight can spend, and the rest is credits: 490 and 45 back is 500 ore and 35 credits, nothing is cut', JSON.stringify(give) === '[[500,35],[145,7]]', JSON.stringify(give));
+  const give = J(`(() => { const P = Object.assign(campProgressNew(), { ore: 2490, credits: 0 }); campRefund(P, 45); const Q = Object.assign(campProgressNew(), { ore: 100, credits: 7 }); campRefund(Q, 45); campRefund(Q, 0); campRefund(Q, -9); return [[P.ore, P.credits], [Q.ore, Q.credits]]; })()`);
+  check('money given back at a station (a refit item returned) fills the store first, since ore is what a repair in flight can spend, and the rest is credits: 2,490 and 45 back is 2,500 ore and 35 credits, nothing is cut', JSON.stringify(give) === '[[2500,35],[145,7]]', JSON.stringify(give));
 }
 check('the game made no error', g.errors.length === 0, g.errors.join(' | '));
 console.log(failed ? `\nCREDITS FAIL (${failed} of ${n})` : `\nCREDITS PASS (${n} checks)`);

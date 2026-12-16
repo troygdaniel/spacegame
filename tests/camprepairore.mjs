@@ -140,7 +140,7 @@ check('a price set on the panel is the price the order takes at once ("now")', (
 // ---- G. the wing and the ore ----
 console.log('G. the wing and the ore');
 check('a new mission starts with the whole wing of the level, however many were lost in the last one (nothing is built, so nothing is owed)', (() => { R('const a = campNew(1, [], { seed: 3, mission: 0 }); window.__f0 = a.bay.fighters; const b = campNew(1, [], { seed: 4, mission: 0 }); window.__f1 = b.bay.fighters;'); return J('__f0') === J('__f1') && J('__f0') > 0; })());
-check('the ore bay still holds 500 and 1.2\'s goal is still 450 (spending ore on repairs does not undo the goal: the best the store held counts)', J('CAMP.ore.cap') === 500 && /450/.test(read('src/campaign.js')) && /oreBest/.test(read('src/campaign.js')));
+check('the ore bay holds 2,500 (500 until 16 Dec 2026) and 1.2\'s goal is still 450 (spending ore on repairs does not undo the goal: the best the store held counts)', J('CAMP.ore.cap') === 2500 && /450/.test(read('src/campaign.js')) && /oreBest/.test(read('src/campaign.js')));
 check('a retreat note, the hints and the voice no longer tell the pilot to dock to build', !/to build|dock to build|build there/i.test(read('content/text/campoutpost.md')));
 check('no errors in the game scripts', g.errors.length === 0, g.errors.join(' | '));
 console.log(failed ? `REPAIR WITH ORE FAIL (${failed} of ${n})` : `REPAIR WITH ORE PASS (${n} checks)`);
