@@ -105,6 +105,7 @@ const CAMP_TUNE = {
     { id: 'labbars', kind: 'flag', group: 'cockpit', flag: 'labbars', when: 'now' },   // the same, in the Flight Lab (off)
     { id: 'wingtalk', kind: 'flag', group: 'cockpit', flag: 'wingtalk', when: 'now' },   // card space-game-wingmen-talk-back: Noor and Pim talk back, in every battle and the ready room (off until Troy says yes)
     { id: 'labwings', kind: 'flag', group: 'cockpit', flag: 'labwings', when: 'now' },   // the same, in the Flight Lab (on)
+    { id: 'fightradio', kind: 'flag', group: 'cockpit', flag: 'fightradio', when: 'now' },   // card orch-fight-radio: quick calls in a dogfight, shown only (src/campfightradio.js)
     { id: 'weapontiers', kind: 'flag', group: 'cockpit', flag: 'weapontiers', when: 'now' },   // card space-game-weapon-ladder: the gun ladder in every battle (off until Troy says yes)
     { id: 'labtiers', kind: 'flag', group: 'cockpit', flag: 'labtiers', when: 'now' },   // the gun ladder in the Flight Lab (off)
     { id: 'ladderstep', group: 'cockpit', root: 'CAMP', path: 'ladder.step', min: 1, max: 4, step: 0.1, unit: 'x', when: 'now' },
@@ -202,6 +203,7 @@ const CAMP_TUNE = {
     { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
     { id: 'killconfirm', kind: 'flag', group: 'systems', flag: 'killconfirm', when: 'now' },   // Kill confirm: notes, kick and streak pips (card space-game-night-feel-12dec, src/campjuicekill.js)
     { id: 'reticles', kind: 'flag', group: 'view', flag: 'reticles', when: 'now' },
+    { id: 'fightmarks', kind: 'flag', group: 'view', flag: 'fightmarks', when: 'now' },   // card orch-fight-radio: no corner boxes round the ships that leave a stream in a dogfight (src/campfightmarks.js)
     { id: 'turnjets', kind: 'flag', group: 'view', flag: 'turnjets', when: 'now' },
     { id: 'turnjetsize', group: 'view', root: 'CAMP', path: 'turnjets.size', min: 0.5, max: 2, step: 0.1, when: 'now' },
     { id: 'wreckage', kind: 'flag', group: 'view', flag: 'wreckage', when: 'now' },   // Wreckage when a ship dies (card space-game-night-round4-12dec, src/campjuicewreck.js)

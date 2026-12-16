@@ -73,6 +73,7 @@ Quiet: the first 8 s of a battle (the launch), and heavy fire (five hull hits on
 
 ## Where things are
 
+- In a dogfight these lines give way to the quick calls of two to five words (`src/campfightradio.js`, card `orch-fight-radio`, switch `fightradio`); they are still heard at a fight's start and end.
 - `src/campbarks.js` the pure engine (no Phaser; tests/campbarks.mjs runs it in Node): the switch, the moments, the budget, the picker.
 - `src/campxchat.js` calls it from the exchanges' own once-a-frame and once-an-event doors (`chatxHear`, `chatxTick`) and shows a bark through the same radio strip.
 - `content/text/campbarks.md` (and `src/contenttables.js`) the words; `src/voicepack.js` says they are shown only.

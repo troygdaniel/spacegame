@@ -76,5 +76,6 @@ function campOrderLineTipSync(scene) {
   if (!t || (t.active === false && !t.scene)) t = V.orderTip = scene.add.text(0, 0, '', uiFont(11, '#e6edf7', { stroke: '#02060d', strokeThickness: 3 })).setOrigin(0.5, 1).setDepth(9);
   const z = cam.zoom > 0 ? cam.zoom : 1, word = L.tip.text + (L.check ? ' ✓' : '');
   if (typeof campLabel === 'function') campLabel(t, word, '#e6edf7'); else if (t.text !== word) t.setText(word);
-  t.setScale(1 / z).setAlpha(L.a).setPosition(u.x, u.y - ((L.tip.at ? 0 : (u.r || 14)) + 18) / z).setVisible(true); // the same size on the screen at any zoom, above the ship
+  const aside = typeof campFightCalm === 'function' && campFightFlown(C, u) ? 1 - campFightCalm(scene, u) : 1; // far out in a dogfight, and that attack is being flown already: no words over the ship (src/campfightmarks.js)
+  t.setScale(1 / z).setAlpha(L.a * aside).setPosition(u.x, u.y - ((L.tip.at ? 0 : (u.r || 14)) + 18) / z).setVisible(true); // the same size on the screen at any zoom, above the ship
 }

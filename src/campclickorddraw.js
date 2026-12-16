@@ -28,7 +28,7 @@ campJuicePart({
       if (!red) campClickOrdDashes(o.unit.x, o.unit.y, o.to.x, o.to.y, K.dash * z, K.gap * z, r0, r1).forEach(d => g.lineBetween(d[0], d[1], d[2], d[3]));
       g.lineStyle(K.w * z, K.color, K.ringA);
       if (o.kind === 'go' && !(o.to.r > 0)) { const c = K.cross * z; g.lineBetween(o.to.x - c, o.to.y, o.to.x + c, o.to.y); g.lineBetween(o.to.x, o.to.y - c, o.to.x, o.to.y + c); }
-      else g.strokeCircle(o.to.x, o.to.y, r1);
+      else { const aside = typeof campFightCalm === 'function' ? 1 - campFightCalm(s, o.to) : 1; if (aside > 0.01) { g.lineStyle(K.w * z, K.color, K.ringA * aside); g.strokeCircle(o.to.x, o.to.y, r1); } } // (far out in a dogfight a hostile has one mark: src/campfightmarks.js)
       if (o.at != null && C.t - o.at >= 0 && typeof campJuicePingAt === 'function') { const A = campJuicePingAt(C.t - o.at); if (A) { g.lineStyle(K.w * z, K.color, A.a); g.strokeCircle(o.unit.x, o.unit.y, R(o.unit) * (still ? 1 : A.k)); } } // the answer: the fleet orders' own ring, once
     });
     if (V.selUnit && V.selUnit.hp > 0) { // the pick

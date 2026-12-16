@@ -32,7 +32,8 @@ function chatxSyncMake(s) {
 function chatxHide(V) { [V.bg, V.mark, V.ship].forEach(g => { if (g && g.visible) { g.clear(); g.setVisible(false); } }); [V.name, V.text].forEach(t => { if (t && t.visible) t.setVisible(false); }); }
 function campxchatSync(s) {
   if (!s || !s.hud || !s.add) return;
-  const v = typeof chatxOn === 'function' && chatxOn() && s.chx && s.mode === 'play' && !s.mp ? CHATX.view : null; // not on a card, in the pause or with the Tab map open
+  const v = typeof chatxOn === 'function' && chatxOn() && s.chx && s.mode === 'play' && !s.mp && !(CHATX.view && CHATX.view.quick) ? CHATX.view : null; // (a quick call of a dogfight has its own place and look: src/campfightradiodraw.js)
+  // not on a card, in the pause or with the Tab map open
   let V = s.hud.chx; if (!v) { if (V) chatxHide(V); return; }
   if (!V) V = s.hud.chx = chatxSyncMake(s);
   const K = CHATXDRAW.strip, C = s.camp, cam = s.cameras && s.cameras.main, z = cam && cam.zoom > 0 ? cam.zoom : 1, now = C ? C.t : 0;

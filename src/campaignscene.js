@@ -551,11 +551,13 @@ class Campaign extends Phaser.Scene {
       chatterOrderDiff(this.orderSeen, C.orders).forEach(ev => chatterPush(this.radio, ev, now, chatterOrderWho(C))); this.orderSeen = Object.assign({}, C.orders); // the answer is the voice of the pilot who was ordered (the leader's for All pilots)
       const out = typeof campSelList === 'function' ? campSelList(C).filter(e => e.kind === 'pilot' && e.unit).map(e => e.squad) : null; // the pilots with a ship out: the radio's turns skip the others
       const spoken = (typeof voiceSpeaking === 'function' && voiceSpeaking()) || !!this.m1s; // (a radio scene of the new story is a voiced line to the wing's radio and the exchanges: src/m1scene.js)
+      if (this.chx && typeof campFrAir === 'function') { this.chx.air = campFrAir(this, spoken, now); this.chx.airKnown = true; } // what else is on the radio, for the quick calls of a dogfight: they give way to all of it (src/campfightradiodraw.js)
       if (this.chx && typeof campXchatWatch === 'function') campXchatWatch(this.chx, C); // the moments the content card watches for (src/campxchathooks.js): a guard seen, the runner, a scout, a tower's lock, a near miss
       if (this.chx && typeof chatxTick === 'function') { const xv = chatxTick(this.chx, C, spoken || this.chatUntil > now); if (xv && typeof chatxVoiceWatch === 'function') chatxVoiceWatch(this.chx, xv); } // an exchange starts only when no voiced line and none of today's calls is up (src/campxchat.js: the budget)
       const line = chatterTick(this.radio, now, spoken || (this.chx && typeof chatxUp === 'function' && chatxUp(this.chx)), out); if (line) this.chatShow(line, now); // today's short calls never start while an exchange is up
     }
     const bs = this.mode === 'play' ? campBeamState(C) : null; beamHum(bs ? bs.level : 0, bs ? bs.rise : 0); // the beam hum (src/audio.js): the Beam turrets firing, or a laser on a rock
+    if (typeof campFrSync === 'function') campFrSync(this); // the quick calls of a dogfight (src/campfightradiodraw.js; switch: fightradio)
     if (typeof campxchatSync === 'function') campxchatSync(this); // the radio mark over the speaker and the words in the radio strip (src/campxchatdraw.js)
     if (this.hud.chat) { const left = this.chatUntil - performance.now(); this.hud.chat.setAlpha(this.mode === 'play' && left > 0 ? Math.min(1, left / 500) : 0); } // the line fades; a card, the pause and the map hide it
     if (C.lab && typeof campLabLinkNote === 'function') campLabLinkNote(C, C.events); // the Flight Lab's short log of hits and kills (src/camplablink.js)

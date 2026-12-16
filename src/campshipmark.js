@@ -18,10 +18,11 @@ function campShipMarksSync(s) {
   const g = s.shipMarkG, K = CAMPSHIPMARK, z = s.cameras.main.zoom > 0 ? s.cameras.main.zoom : 1, C = s.camp; g.clear();
   if (s.mode === 'intro' || s.mp) return;
   const side = typeof slookSideOf === 'function' ? u => slookSideOf(C, u) : u => (u.team === 'earth' ? 'friend' : 'foe'), col = typeof slookColor === 'function' ? sd => (typeof slookInt === 'function' ? slookInt(slookColor(sd)) : 0xffffff) : () => 0xffffff, own = typeof SLOOK === 'object' && SLOOK.C ? parseInt(String(SLOOK.C.friendHi).replace('#', ''), 16) : 0x6fd6ff;
+  const calm = typeof campFightMarksOn === 'function' && campFightMarksOn(); if (calm) campFightGlow(s, g, z); // in a dogfight a small ship with a stream has a soft glow at its head, and no chevron (src/campfightmarks.js)
   C.ships.forEach(u => {
     if (!(u.hp > 0) || u.docked || u.kind === 'torpedo' || u.kind === 'tower') return;
     const len = campShipMarkHull(u); if (!(len > 0)) return;
-    const a = campShipMarkAlpha(len * z) * K.alpha; if (a <= 0.01) return;
+    const a = campShipMarkAlpha(len * z) * K.alpha; if (a <= 0.01 || (calm && campFightTrail(s, u))) return;
     if (typeof m1rocksHid === 'function' && m1rocksHid(C, u)) return; // (src/m1rocks.js: a ship of 1.1's ambush that is still in its rock has no mark at its true place yet)
     const p = campShipMarkPoints(u.x, u.y, u.rot, z), c = u.team === 'earth' ? own : col(side(u));
     g.lineStyle(K.width / z, c, a); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); g.lineTo(p[4], p[5]); g.closePath(); g.strokePath();

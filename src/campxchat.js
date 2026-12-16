@@ -95,9 +95,9 @@ function chatxCheck(rows, text) {
 
 // ---- the state: once a mission ----
 function chatxNew() {
-  return { bark: typeof campBarkNew === 'function' ? campBarkNew() : null, used: {}, q: null, cur: null, view: null, lastEnd: -1e9, hold: -1e9, waveAt: -1e9, startAt: null, hostileAt: -1e9, quietAt: -1e9, drawn: 0, dropped: 0, shown: 0, count: { kill: {}, hit: {}, take: {}, give: {} }, hull: [], hullSeen: {}, C: null, now: 0 };
+  return { fr: typeof campFrNew === 'function' ? campFrNew() : null, air: 0, bark: typeof campBarkNew === 'function' ? campBarkNew() : null, used: {}, q: null, cur: null, view: null, lastEnd: -1e9, hold: -1e9, waveAt: -1e9, startAt: null, hostileAt: -1e9, quietAt: -1e9, drawn: 0, dropped: 0, shown: 0, count: { kill: {}, hit: {}, take: {}, give: {} }, hull: [], hullSeen: {}, C: null, now: 0 };
 }
-const chatxUp = S => !!(S && S.cur);
+const chatxUp = S => !!(S && (S.cur || (S.fr && typeof campFrTalks === 'function' && campFrTalks(S.fr)))); // (a quick call of a dogfight just begun holds today's short calls too: src/campfightradio.js)
 const chatxSpeaking = () => (chatxOn() && CHATX.view ? CHATX.view.squad : ''); // the squad whose fighter speaks now ('' for the cruiser's voice or nobody): the W row and the page HUD's ring light for it (src/campcorner.js, src/camppagehud.js)
 // a hash for the draw: the same mission and the same count give the same pick, and the sim's random numbers are never used
 function chatxHash(s) { let h = 2166136261; String(s).split('').forEach(ch => { h = Math.imul(h ^ ch.charCodeAt(0), 16777619); }); return h >>> 0; }
@@ -137,7 +137,8 @@ function chatxFire(S, name, ctx, delay) {
 // one sim event -> the moments the game fires: a kill by a pilot's fighter, a hit on one, the stick taken or given back, a wave, a line of the computer's (which also holds the radio)
 function chatxHear(S, C, e) {
   if (!S || !C || !e || !chatxOn()) return;
-  if (S.bark && typeof campBarkHear === 'function') campBarkHear(S.bark, C, e); // the wingmen's own moments (src/campbarks.js): off unless their switch is on
+  const fr = S.fr && typeof campFrHear === 'function' ? S.fr : null, quick = !!fr && campFrFight(fr, C); if (fr) campFrHear(fr, C, e); // the quick calls of a dogfight (src/campfightradio.js): while one is on they stand in for the wingmen's longer lines, but for those of its start and its end
+  if (S.bark && typeof campBarkHear === 'function' && !(quick && e.type !== 'wave' && e.type !== 'end')) campBarkHear(S.bark, C, e); // the wingmen's own moments (src/campbarks.js): off unless their switch is on
   S.C = C; S.now = C.t;
   const squadOf = id => { const u = id && C.by ? C.by[id] : null; return u && u.team === 'earth' && u.kind === 'fighter' && u.squad ? chatxRoleOf(u.squad) : ''; };
   const bump = (k, who) => { S.count[k][who] = (S.count[k][who] | 0) + 1; return S.count[k][who]; };
@@ -179,10 +180,12 @@ const chatxLines = ex => ex.lines.map(l => ({ who: l[0], name: chatxName(l[0]), 
 
 // once a frame: the exchange up now, or null. It also keeps the watches the moments need (the cruiser's hull, a hostile seen, a quiet stretch) and starts the exchange that waits when the budget allows
 function chatxTick(S, C, busy) { // an exchange first; when none is up, a wingman's own line (src/campbarks.js), which waits while an exchange is up or waiting and keeps an exchange waiting while it is up
-  if (C && C.m1) { if (S) { S.view = null; S.q = null; } CHATX.view = null; return null; } // Mission 1's new story (play lane, C.m1) has its own talk, on its own timeline (src/m1flow.js, card space-game-m1-timing): no cross-chat and no wingman's bark comes in it
+  const fr = S && S.fr && typeof campFrTick === 'function' ? S.fr : null, air = fr ? Math.max(S.air | 0, busy && !S.airKnown ? 2 : 0) : 0; // (air: what else is on the radio, from the scene: campFrAir, src/campfightradiodraw.js)
+  if (C && C.m1) { if (S) { S.view = null; S.q = null; } return (CHATX.view = fr ? campFrTick(fr, C, typeof m1flowBusy === 'function' && (m1flowBusy(C) || C.m1.hail === 'quiet' || (C.m1.flow && C.m1.flow.q.length)) ? 2 : air) : null); } // (the quick calls give way to every scene of it) // Mission 1's new story (play lane, C.m1) has its own talk, on its own timeline (src/m1flow.js, card space-game-m1-timing): no cross-chat and no wingman's bark comes in it
   const bk = S && S.bark && typeof campBarkTick === 'function' ? S.bark : null;
-  let v = chatxTick0(S, C, busy || (!!bk && campBarkUp(bk)));
-  if (!v && bk) v = campBarkTick(bk, C, busy || chatxUp(S) || !!S.q);
+  let v = chatxTick0(S, C, busy || (!!bk && campBarkUp(bk)) || (!!fr && fr.rows.length > 0));
+  if (fr) { const q = campFrTick(fr, C, v || (bk && campBarkUp(bk)) ? 2 : air); if (!v) v = q; }
+  if (!v && bk) v = campBarkTick(bk, C, busy || chatxUp(S) || !!S.q || (!!fr && campFrFight(fr, C)));
   CHATX.view = v; return v;
 }
 function chatxTick0(S, C, busy) {
