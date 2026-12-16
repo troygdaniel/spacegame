@@ -22,7 +22,7 @@ const CAMPFR = {
   who: ['hale', 'noor', 'pim'], names: ['hale', 'noor', 'pim'],
   own: ['tail', 'onme', 'brk', 'brkl', 'brkr', 'shook', 'over', 'near', 'kill', 'got', 'last', 'clear'], to: ['warn', 'good', 'thanks'], lead: ['order', 'orderl', 'orderr'],
   show: 1800, air: 900,                   // ms a line is up; ms a call takes: the next one, an answer too, starts no sooner
-  gap: [2100, 3700], help: 1500, answer: 950, rest: 900, quiet: 1.4, // ms between the starts of two calls (from, to); a call for help may come this soon; an answer comes this long after; after an answer the next gap is this much longer; Quiet: times
+  gap: [2100, 3700], help: 1500, answer: 950, rest: 900, quiet: 1.25, // ms between the starts of two calls (from, to); a call for help may come this soon; an answer comes this long after; after an answer the next gap is this much longer; Quiet: times
   late: 900,                              // ms a call may wait for a clear radio: then it is dropped
   same: 24000, again: { tail: 14000, onme: 7000, warn: 7000, brk: 6000, shook: 4000, over: 4000, near: 12000, kill: 0, good: 6000, last: 0, clear: 0 }, // ms before the same words are heard again, whoever says them; before the same pilot makes the same call again
   prio: { onme: 8, warn: 8, clear: 10, kill: 10, over: 7, shook: 7, brk: 6, last: 6, good: 5, near: 4, tail: 4 }, // who goes first when more than one thing is happening
