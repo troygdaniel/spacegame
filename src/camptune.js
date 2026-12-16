@@ -106,7 +106,8 @@ const CAMP_TUNE = {
     { id: 'labbars', kind: 'flag', group: 'cockpit', flag: 'labbars', when: 'now' },   // the same, in the Flight Lab (off)
     { id: 'wingtalk', kind: 'flag', group: 'cockpit', flag: 'wingtalk', when: 'now' },   // card space-game-wingmen-talk-back: Noor and Pim talk back, in every battle and the ready room (off until Troy says yes)
     { id: 'labwings', kind: 'flag', group: 'cockpit', flag: 'labwings', when: 'now' },   // the same, in the Flight Lab (on)
-    { id: 'fightradio', kind: 'flag', group: 'cockpit', flag: 'fightradio', when: 'now' },   // card orch-fight-radio: quick calls in a dogfight, shown only (src/campfightradio.js)
+    { id: 'fightradio', kind: 'flag', group: 'cockpit', flag: 'fightradio', when: 'now' },   // card orch-fight-radio: quick calls in a dogfight (src/campfightradio.js)
+    { id: 'fightvoice', kind: 'flag', group: 'cockpit', flag: 'fightvoice', when: 'now' },   // card run-fight-voices: the same calls in the pilots' recorded voices (src/campfightvoice.js)
     { id: 'weapontiers', kind: 'flag', group: 'cockpit', flag: 'weapontiers', when: 'now' },   // card space-game-weapon-ladder: the gun ladder in every battle (off until Troy says yes)
     { id: 'labtiers', kind: 'flag', group: 'cockpit', flag: 'labtiers', when: 'now' },   // the gun ladder in the Flight Lab (off)
     { id: 'ladderstep', group: 'cockpit', root: 'CAMP', path: 'ladder.step', min: 1, max: 4, step: 0.1, unit: 'x', when: 'now' },

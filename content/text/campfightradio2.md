@@ -1,7 +1,7 @@
 ---
 type: text
 ---
-FIGHT RADIO, 2 of 2: what the pilots say to one another (card orch-fight-radio; the first half and the rules are in campfightradio.md). DRAFT WORDS for Troy to look over. SHOWN ONLY. Key: camp.fr.<who>.<call>.<to whom>.<n>. The calls: warn (a hostile is behind that pilot), good (that pilot made a kill), thanks (that pilot shot down the one behind him), order, orderl and orderr (Hale only: that pilot breaks as he says it: no side said, left, right).
+FIGHT RADIO, 2 of 2: what the pilots say to one another (card orch-fight-radio; the first half and the rules are in campfightradio.md). DRAFT WORDS for Troy to look over. Shown, and spoken once recorded (src/campfightvoice.js). Key: camp.fr.<who>.<call>.<to whom>.<n>. The calls: warn (a hostile is behind that pilot), good (that pilot made a kill), thanks (that pilot shot down the one behind him), order, orderl and orderr (Hale only: that pilot breaks as he says it: no side said, left, right).
 
 ## Strings
 | key | text |

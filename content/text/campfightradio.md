@@ -1,7 +1,7 @@
 ---
 type: text
 ---
-FIGHT RADIO, 1 of 2: what a pilot says of himself in a dogfight (card orch-fight-radio). DRAFT WORDS for Troy. Two to five words, each tied to something really happening (src/campfightradio.js). SHOWN ONLY, nothing spoken. Noor is calm and dry, Pim eager, Hale steady. Key: camp.fr.<who>.<call>.<n>. The calls: tail (he gets behind a hostile), onme (one gets behind him), brk, brkl, brkr (he breaks: no side, left, right), shook (a roll or loop shook it off), over (it flew past him), near (a shot just missed), kill, got (he goes for the one behind a friend), last (one left), clear (none left).
+FIGHT RADIO, 1 of 2: what a pilot says of himself in a dogfight (card orch-fight-radio). DRAFT WORDS for Troy. Two to five words, each tied to something really happening (src/campfightradio.js). Spoken once recorded. Noor is calm and dry, Pim eager, Hale steady. Key: camp.fr.<who>.<call>.<n>. The calls: tail (he gets behind a hostile), onme (one gets behind him), brk, brkl, brkr (he breaks: no side, left, right), shook (a roll or loop shook it off), over (it flew past him), near (a shot just missed), kill, got (he goes for the one behind a friend), last (one left), clear (none left).
 
 ## Strings
 | key | text |
