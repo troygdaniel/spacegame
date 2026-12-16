@@ -19,7 +19,7 @@
 // ORDERS WIN: the foe is the one the order names (campWingAI, src/campaign.js), and a new order, a recall, a guard's leash or the boarding before a slip ends a manoeuvre the same tick. Only a pilot with no named target leaves his foe to clear a friend's tail.
 // Deterministic: only the battle's own seeded numbers (C.rng), and none is read with the switch off. No hull, damage or range is changed; a pass is short, so the guns fire in quicker bursts (CAMP.ace.burst), set so that fights are won and last as before.
 // THE PILOTS have a light character, by numbers only (CAMP.ace.pilots): Hale is bold (the head-on pass, the flip and burn), Noor is precise (quick to answer, the yo-yo, close on a tail), Pim is flashy (rolls and loops).
-// The switch: CAMP.flags.aceflight: false in the table (the plain Node tests and the bots), ON where Troy plays (campLanePage, below), the N panel's row 'Fighters fly like aces'; the address ?aceflight=0 is the old flying, ?aceflight=1 the new anywhere.
+// The switch: CAMP.flags.aceflight: false in the table (the plain Node tests and the bots), ON where Troy plays (campLanePage, below), the N panel's row 'Ace flying'; the address ?aceflight=0 is the old flying, ?aceflight=1 the new anywhere.
 //   campAceOn()                        the switch
 //   campAceIs(u)                       a fighter that flies itself: the wing's, or a hostile fighter (never the ship whose stick he holds)
 //   campAceTakes(C, u, tgt)            does u fly this fight this way
@@ -87,7 +87,7 @@ function campAceState(C, u, tgt) { // the ship's flight, made when it first need
   A.at = C.t; return A;
 }
 function campAceEnd(C, A) { if (A.mv) { A.last = A.mv; A.endAt = C.t; } A.mv = ''; A.mate = ''; }
-function campAceTick(C) { if (!campAceOn()) return; const f = C.cockpit && C.by[C.cockpit.id]; if (f && f.ace && campDogByHand(f)) { f.ace = null; } } // his hand: at once
+function campAceTick(C) { if (!campAceOn()) return; const f = C.cockpit && C.by[C.cockpit.id]; if (f && f.ace && campDogByHand(f)) { f.ace = null; } for (const u of C.ships) if (u.ace && u.ace.mv && C.t - u.ace.at > 100) campAceEnd(C, u.ace); } // his hand: at once; and a ship that flies something else now (it is recalled, it docks, it runs) is in no manoeuvre
 // what the ship can do now, at the fight's pace: { top (the most it flies at), accel, turn }. Hale under an order is left out of the fight pace (src/campaign.js campFightPace: the stick's ship), so his own is worked out here by the same rule: he flies as Noor and Pim fly
 function campAceNums(C, u) {
   const K = CAMP.ace, P = CAMP.pace, A = u.ace; if (A && A.nums && A.nums.t === C.t) return A.nums; let vm = u.vmax, ac = u.accel, tn = u.turn, calm = u.vmax / (u.fp > 0 ? u.fp : 1);
