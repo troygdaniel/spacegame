@@ -39,20 +39,20 @@ CAMP.ace = {
   slow: 0.5,                             // the least share of its top speed it flies at (it never stops in a fight)
   lead: { earth: 0.9, alien: 0.6 },      // how much of the lead the nose takes
   trail: 170,                            // px: how far behind a tail it sits
-  gun: { on: 0.26, far: 1.0, settle: { earth: 0, alien: 0 } }, // rad: it fires with the nose this near the aim; within this share of its gun's range; settle: in a duel the nose must have been on him this long (s) before the first shot, so a hard turn out of the line saves a ship
-  burst: { earth: 1.3, alien: 1.25, run: 0.3, runFoe: 1.6 }, // times the wait between shots (a burst while the nose is on): in a duel, the wing's and the hostiles'; in an attack run, the same two
+  gun: { on: 0.26, far: 1.0, settle: { earth: 0.35, alien: 0.2 } }, // rad: it fires with the nose this near the aim; within this share of its gun's range; settle: in a duel the nose must have been on him this long (s) before the first shot, so a hard turn out of the line saves a ship
+  burst: { earth: 1.8, alien: 1.6, run: 0.3, runFoe: 1.6 }, // times the wait between shots (a burst while the nose is on): in a duel, the wing's and the hostiles'; in an attack run, the same two
   tail: { range: 430, nose: 0.5, behind: 1.5 }, // a ship is ON HIS TAIL when it is this near (px), its nose is within this of him (rad), and it is more than this off his nose (rad)
-  react: [0.25, 0.7],                    // s after someone is on his tail before a pilot answers
+  react: [0.15, 0.45],                   // s after someone is on his tail before a pilot answers
   rest: [0.5, 1.1],                      // s between two moves: he flies the chase
   lean: 0.46,                            // rad a loop leans to its side: the hairpin's width, and how short the ship is drawn at the steepest
-  loopT: 1.45, loopR: [60, 130],         // s a half loop takes, and the least and most radius it has (px)
+  loopT: 1.55, loopR: [60, 130],         // s a half loop takes, and the least and most radius it has (px)
   loopEase: 0.14,                        // the share of a loop's time in which its turning builds up, and the same at its end
   half: 0.4,                             // s a half roll takes
-  rollT: 1.0, rollW: 78,                 // the barrel roll: s, and px it swings aside
+  rollT: 1.15, rollW: 78,                // the barrel roll: s, and px it swings aside
   flipT: 1.35, flipEvery: 9, flipTurn: 8.5, flipPush: 3.2, // the flip and burn: s, at most once in this many s, rad/s of the spin, the burn times its accel
   scissorT: 0.85, scissorN: 3, scissorA: 0.95,  // the scissors: s a leg, the legs, rad off the line they fly along
-  hunt: { secs: [4, 7], sway: 0.35, home: 330, pull: 0.85, off: 700, after: 1.1, turn: 0.75, gain: 1.22, hard: 1.5, rest: [0.9, 1.7], run: 0.7 }, // THE CHASE: a fighter with a hostile on its tail runs for it for this long (s), curving left and right (rad), back toward the middle of the fight when it is this far from it (px), one move every `rest` s, then
-                                         // turns the tables or is lost; over when the hunter is `off` px away. after: rad two that turn for each other's tails turn before the one that is losing runs. turn: the prey's turn rate, gain and hard: the hunter's speed and turn until it has closed up, times; run: how often a hostile at its attack run gives it up for this
+  hunt: { secs: [4, 7], sway: 0.35, home: 330, pull: 0.85, off: 700, after: 1.1, turn: 0.75, gain: 1.22, hard: 1.5, rest: [0.9, 1.7], run: 0.7, tether: { fetch: 350, guard: 600, escort: 600 } }, // THE CHASE: a fighter with a hostile on its tail runs for it for this long (s), curving left and right (rad), back toward the middle of the fight when it is this far from it (px), one move every `rest` s, then
+                                         // turns the tables or is lost; over when the hunter is `off` px away. after: rad two that turn for each other's tails turn before the one that is losing runs. turn: the prey's turn rate, gain and hard: the hunter's speed and turn until it has closed up, times; run: how often a hostile at its attack run gives it up for this; tether: px from what he fetches or guards past which he chases no farther
   mergeEvery: 5,                         // s between two head-on passes of one ship: the rest of the time it turns for the other's tail
   circle: 6.2,                           // rad the line between two fighters may turn round one way before one breaks the circle off
   clear: 62,                             // px two fighters keep between them where they can
@@ -189,9 +189,11 @@ function campAceSteer(C, u, tgt, bs) {
   let head = aim, thr = 1;
   if (behind > 1.1 && d > 120 && d < 520 && Math.abs(off) > 0.5) { const px = tgt.x - Math.cos(tr) * K.trail - u.x, py = tgt.y - Math.sin(tr) * K.trail - u.y; head = Math.atan2(py, px); }
   if (behind < 1.2 && Math.abs(off) < 1.0 && d < 600) thr = Math.max(K.slow + 0.1, Math.min(1.15, (tsp + (d - K.trail) * 0.9) / top)); else if (Math.abs(off) > 1.3) thr = 0.82; // sits behind it at its speed; eases off to turn tighter
+  const job = u.team === 'earth' && u.order ? H.tether[u.order.type] : 0; if (job) { const c = campAceCentre(C, u, tgt), cd = Math.hypot(c.x - u.x, c.y - u.y); if (cd > job && Math.hypot(c.x - tgt.x, c.y - tgt.y) > cd) return out('chase', true, { head: Math.atan2(c.y - u.y, c.x - u.x), hard: 1.1, thr: 1, sway: true }); } // he has a job to keep to: he does not follow a runner away from it, he turns back and lets it come
   return out('chase', true, { head, hard: hunter && d > K.trail * 1.3 ? H.hard : Math.abs(off) > 1.2 ? 1.25 : 1, thr: hunter && d > K.trail * 1.5 ? H.gain : thr, sway: true });
 }
 function campAceCentre(C, u, tgt) { // what a fight stays near: the ship or the place a guarding or escorting pilot looks after (and the hostile he fights is drawn there with him), else the middle of the fight
+  if (u.team === 'alien' && !campAceIs(tgt)) return tgt; // a hostile chased off its attack run stays about the ship it came for
   const p = u.team === 'earth' ? u : tgt, o = p && p.team === 'earth' && p.order; if (o && o.type === 'fetch') return campWingLive(C, o.tg) || campAceMiddle(C); // (what he was sent to fetch)
   if (!o || (o.type !== 'guard' && o.type !== 'escort')) return campAceMiddle(C);
   const at = o.type === 'escort' ? { id: o.target } : o.at || { kind: 'carrier' }, s = at.kind === 'carrier' ? C.carrier : at.kind === 'place' ? campPlaces(C.level)[at.id] : at.kind === 'point' ? at : C.by[at.id]; return s && typeof s.x === 'number' ? s : C.carrier;
