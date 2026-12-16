@@ -117,29 +117,35 @@ function campSelLabel(id) { // a stop's words in the fleet pick and the corner: 
   const sq = String(id).replace(CAMP_SELPILOT, ''), p = (CAMP.pilots || []).find(q => q.squad === sq);
   return p ? (p.call ? p.call + ' ' : '') + ((typeof chatxNameOf === 'function' && chatxNameOf(p.squad)) || p.name) : sq; // (the shown name: the characters' under ?chatter=1, src/campxchat.js)
 }
-const campSelIs = (C, id) => !!C && (id === CAMP_SELALL ? !C.sel || C.sel === CAMP_SELALL : C.sel === id); // is that stop the WHO now (nothing picked is All pilots)
+const campSelIs = (C, id) => !!C && (typeof campHalePicked === 'function' && campHalePicked(C) ? id === CAMP_SELPILOT + campHalePickSquad(C) : id === CAMP_SELALL ? !C.sel || C.sel === CAMP_SELALL : C.sel === id); // is that stop the WHO now (nothing picked is All pilots)
 function campSelPick(C, id, how) { // a row of the fleet pick (W, then a digit): that pilot, or All pilots, is WHO. No order is given; a pilot who is lost (and has nothing in the bay) is no stop
   if (!C || !C.carrier) return campNo('what');
+  if (typeof campHalePickTake === 'function' && campHalePickTake(C, id)) { campMarkTouch(C, true, false); return { ok: true, say: '', who: id }; } // the one he flies (or has in the hangar): picked as a left click picks him (src/camphalepick.js)
   const e = campSelList(C).find(x => x.id === id); if (!e) { const fl = typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null; if (fl && id === CAMP_SELPILOT + fl.squad) return { ok: false, code: 'flying', say: uiText('camp.corner.flying', { name: campSelLabel(id) }) }; return campNo('nopilot'); } // the pilot whose fighter he flies is no stop: said in words (shown, not spoken), nothing is picked
-  C.sel = e.id; campMarkTouch(C, true, false); return { ok: true, say: '', who: e.id };
+  C.sel = e.id; if (typeof campHalePickSet === 'function') campHalePickSet(C, e.id === CAMP_SELALL); campMarkTouch(C, true, false); return { ok: true, say: '', who: e.id };
 }
-function campSelAll(C) { if (C && C.carrier) { C.sel = CAMP_SELALL; campMarkTouch(C, true, false); } return C ? C.sel : ''; } // the first stop of Q: WHO is all three pilots
+function campSelAll(C) { if (C && C.carrier) { C.sel = CAMP_SELALL; if (typeof campHalePickSet === 'function') campHalePickSet(C, true); campMarkTouch(C, true, false); } return C ? C.sel : ''; } // the first stop of Q: WHO is all three pilots (picked by hand, so the one he flies too: src/camphalepick.js)
 function campSelNow(C) { // WHO now: never null with a cruiser; '' (nothing picked), or a pilot who was lost or is home, is All pilots
   if (!C || !C.carrier) return null;
+  const own = typeof campHalePicked === 'function' && campHalePicked(C) ? campHalePickStop(C, CAMP_SELPILOT + campHalePickSquad(C)) : null; if (own) return own; // the one he flies is WHO (src/camphalepick.js)
   const list = campSelList(C), e = list.find(x => x.id === C.sel);
   if (!e) { C.sel = CAMP_SELALL; return list[0]; }
   return e;
 }
 function campSelStep(C, dir) { // the next who (-1: the last), round at the ends (All pilots, Wedge, Kara, Apollo, All pilots...): no key steps it since card space-game-keys5-qwe (the fleet pick, W and a digit), the code and the tests keep it
+  if (C && C.carrier && typeof campHalePickOn === 'function' && campHalePickOn(C)) { // all, Noor, Pim, Hale: the order of the digits (src/camphalepick.js)
+    const st = campHalePickStops(C), on = campSelNow(C).id, e = st[(Math.max(0, st.findIndex(x => x.id === on)) + (dir < 0 ? -1 : 1) + st.length) % st.length];
+    if (e.id === CAMP_SELALL) campSelAll(C); else campSelPick(C, e.id); return e;
+  }
   const list = campSelList(C); if (!list.length) { if (C) C.sel = CAMP_SELALL; return null; }
   const at = Math.max(0, list.findIndex(e => e.id === C.sel)), d = dir < 0 ? -1 : 1, i = (at + d + list.length) % list.length;
   C.sel = list[i].id; campMarkTouch(C, true, false); return list[i];
 }
 function campSelHold(C, squad) { // a click on a pilot's ship (card space-game-click-target): that pilot is WHO, as Q would step to it; the entry of the list, or null when that pilot is not a stop (lost, home)
   const e = campSelList(C).find(x => x.kind === 'pilot' && x.squad === squad); if (!e) return null;
-  C.sel = e.id; campMarkTouch(C, true, false); return e;
+  C.sel = e.id; if (typeof campHalePickSet === 'function') campHalePickSet(C, false); campMarkTouch(C, true, false); return e;
 }
-function campSelClear(C) { const had = !!(C && C.sel && C.sel !== CAMP_SELALL); if (C) C.sel = CAMP_SELALL; return had; } // WHO back to All pilots
+function campSelClear(C) { const had = !!(C && C.sel && C.sel !== CAMP_SELALL); if (C) { C.sel = CAMP_SELALL; if (typeof campHalePickSet === 'function') campHalePickSet(C, false); } return had; } // WHO back to All pilots
 function campFriList(C) { // the stops of [: the SHIPS you protect (the transport, a miner, a hauler), nearest the cruiser first (no outpost or planet: a click on the Tab map holds one, campFriHold): [{ id, kind: 'ward', unit (the ship), name, x, y, r }]
   if (!C || !C.carrier || typeof campPickGuardees !== 'function') return [];
   return campPickGuardees(C).filter(i => i.what !== 'post').map(i => ({ id: i.id, kind: 'ward', unit: C.by[i.id] || null, name: i.name, x: i.x, y: i.y, r: i.r })).filter(e => e.unit && e.unit.hp > 0);
@@ -236,16 +242,17 @@ function campHeldNow(C) { // the ONE target held now: the enemy (C.tgt) or the f
   const f = campFriNow(C); return f ? { kind: 'friendly', id: f.id, name: f.name, unit: f.unit || null, post: f.kind === 'post' ? f : null } : null;
 }
 function campSelUnits(C) { // the ships picked now: hostile (the enemy), friendly (a ship you protect, null for an outpost: friendlyPost is it), who (the one pilot's ship; null for All pilots), whoShips (the ships WHO is: the three for All pilots)
-  const w = campSelNow(C), f = campFriNow(C);
-  return { hostile: campTgtNow(C), friendly: f ? f.unit : null, friendlyPost: f && f.kind === 'post' ? f : null, who: w && w.kind === 'pilot' ? w.unit : null, whoShips: w ? w.units : [] };
+  const w = campSelNow(C), f = campFriNow(C), hp = typeof campHalePicked === 'function' && campHalePicked(C); // hp: the one he flies is WHO (src/camphalepick.js): the camera is on him already and the click orders draw his ring (src/campclickorddraw.js)
+  return { hostile: campTgtNow(C), friendly: f ? f.unit : null, friendlyPost: f && f.kind === 'post' ? f : null, who: w && w.kind === 'pilot' && !hp ? w.unit : null, whoShips: w ? w.units : [] };
 }
 const CAMP_MARKS = new WeakMap(); // C -> { who, held (the time each square was brought back), whoKey, heldKey, n (what was seen last) }: a new C (the next mission) starts with the squares shown
 const campMarkClock = C => +(C && C.t) || 0; // (a scene stand-in in a test may have no clock: 0)
-function campMarkState(C) { let m = CAMP_MARKS.get(C); if (!m) { m = { who: campMarkClock(C), held: campMarkClock(C), whoKey: String(C.sel || ''), heldKey: String(C.tgt || '') + '|' + String(C.fsel || ''), n: campMarkOrders(C) }; CAMP_MARKS.set(C, m); } return m; }
-function campMarkOrders(C) { return C && C.orders ? CAMP.mark.verbs.reduce((n, k) => n + (C.orders[k] | 0), 0) : 0; } // the pilots' orders carried out so far (launch, attack, escort, guard, recall, mine: each is counted once in C.orders when it is carried out, from a key, the strip, the voice or the map)
+function campMarkState(C) { let m = CAMP_MARKS.get(C); if (!m) { m = { who: campMarkClock(C), held: campMarkClock(C), whoKey: campSelKey(C), heldKey: String(C.tgt || '') + '|' + String(C.fsel || ''), n: campMarkOrders(C) }; CAMP_MARKS.set(C, m); } return m; }
+const campSelKey = C => (typeof campHalePickKey === 'function' ? campHalePickKey(C) : String((C && C.sel) || '')); // WHO as one string, for whoever watches it change
+function campMarkOrders(C) { return C && C.orders ? CAMP.mark.verbs.reduce((n, k) => n + (C.orders[k] | 0), 0) + (C.halepick ? C.halepick.n | 0 : 0) : 0; } // the pilots' orders carried out so far (launch, attack, escort, guard, recall, mine: each is counted once in C.orders when it is carried out, from a key, the strip, the voice or the map)
 function campMarkTouch(C, who, held) { if (!C || typeof C !== 'object') return; const m = campMarkState(C), t = campMarkClock(C); if (who) m.who = t; if (held) m.held = t; } // a pick was made (the pick functions call it, so picking what is picked already brings the square back too)
 function campMarkNow(C) { // the strength of the squares now: what changed since the last look brings its square back (a pick by a path that is not a pick function, an order from anywhere), then the age decides
-  const K = CAMP.mark, m = campMarkState(C), t = campMarkClock(C), wk = String(C.sel || ''), hk = String(C.tgt || '') + '|' + String(C.fsel || ''), n = campMarkOrders(C);
+  const K = CAMP.mark, m = campMarkState(C), t = campMarkClock(C), wk = campSelKey(C), hk = String(C.tgt || '') + '|' + String(C.fsel || ''), n = campMarkOrders(C);
   if (m.who > t || m.held > t) { m.who = Math.min(m.who, t); m.held = Math.min(m.held, t); } // a clock that went back
   if (wk !== m.whoKey) { m.whoKey = wk; m.who = t; }
   if (hk !== m.heldKey) { m.heldKey = hk; m.held = t; }
@@ -258,12 +265,13 @@ function campMarkNow(C) { // the strength of the squares now: what changed since
 // nothing picked, your own ship (me), the cruiser (E1 where no ship is on the row: guard and escort are the same there), an outpost: no second. CAMP_ENTER holds, per game, { key (who|enemy|friendly), at (the sim clock of the last Enter taken), twice (the second was given) }. Returns { key, second: { verb, who, run(how, dry) } | null, armed, given 0 | 1 | 2 }.
 const CAMP_ENTER = new WeakMap();
 function campEnterTwice(C, h, fr) {
-  const key = String(C.sel || '') + '|' + String(C.tgt || '') + '|' + String(C.fsel || ''), t = campMarkClock(C), last = CAMP_ENTER.get(C), same = !!last && last.key === key && t - last.at >= 0;
+  const key = campSelKey(C) + '|' + String(C.tgt || '') + '|' + String(C.fsel || ''), t = campMarkClock(C), last = CAMP_ENTER.get(C), same = !!last && last.key === key && t - last.at >= 0;
   const grp = () => { const f = campSelNow(C); return f && f.kind === 'pilot' ? f.squad : 'fighters'; };
+  const hale = typeof campHalePicked === 'function' && campHalePicked(C), give = (verb, tid, how, dry) => hale ? campHalePickGive(C, verb, dry) : (r => (typeof campHalePickBoth === 'function' ? campHalePickBoth(C, verb, dry, r) : r))(campWingOrder(C, grp(), verb, tid, how || 'key', dry)); // the one he flies: alone, or with the others when W picked all (src/camphalepick.js)
   let second = null;
   if (h) { if (grp() !== 'fighters') second = { verb: 'attack', who: 'wing', run: (how, dry) => campWingOrder(C, 'fighters', 'attack', h.id, how || 'key', dry) }; } // the whole wing attacks it
-  else if (fr && fr.field) second = { verb: 'guard', who: '', run: (how, dry) => campWingOrder(C, grp(), 'guard', { x: fr.x, y: fr.y, r: fr.r, name: fr.name }, how || 'key', dry) }; // the field is a point to hold
-  else if (fr && !fr.me && !fr.cruiser && fr.kind === 'ward') second = { verb: 'escort', who: '', run: (how, dry) => campWingOrder(C, grp(), 'escort', fr.id, how || 'key', dry) };
+  else if (fr && fr.field) second = { verb: 'guard', who: '', run: (how, dry) => give('guard', { x: fr.x, y: fr.y, r: fr.r, name: fr.name }, how, dry) }; // the field is a point to hold
+  else if (fr && !fr.me && !fr.cruiser && fr.kind === 'ward') second = { verb: 'escort', who: '', run: (how, dry) => give('escort', fr.id, how, dry) };
   return { key, second, armed: !!second && same && !last.twice && t - last.at <= CAMP.orderLine.twice, given: same ? (last.twice ? 2 : 1) : 0 };
 }
 function campSelOrder(C, verb, how, dry) { // 'engage' is E, the one order key (card space-game-keys2-orders): an enemy picked, attack it; a friendly picked, guard it; nothing picked, form up on the cruiser. 'attack' and 'guard' are its two halves (the target boxes' dry runs ask them); there is no recall (the pilots stay out; the Fast burn recalls them itself)
@@ -286,6 +294,13 @@ function campSelOrder(C, verb, how, dry) { // 'engage' is E, the one order key (
     if (!dry && r && r.ok) CAMP_ENTER.set(C, { key: E.key, at: t, twice: false }); // a refused Enter arms nothing
     return Object.assign({}, r, info);
   }
+  if (verb !== 'formup' && typeof campHalePicked === 'function') { // the one he flies (src/camphalepick.js): picked alone he takes it alone; all three picked by W, the others' order and his
+    if (campHalePicked(C)) return campHalePickGive(C, verb, dry);
+    if (campHalePickAll(C)) return campHalePickBoth(C, verb, dry, campSelOrderWing(C, verb, how, dry));
+  }
+  return campSelOrderWing(C, verb, how, dry);
+}
+function campSelOrderWing(C, verb, how, dry) { // the halves of the order for the pilots who fly themselves: one of them, or all that are out
   const f = campSelNow(C), group = f && f.kind === 'pilot' ? f.squad : 'fighters';
   if (verb !== 'attack' && verb !== 'guard' && verb !== 'formup' && verb !== 'mine') return campNo('what');
   if (!campWing(C, 'fighter').length && !campWingDocked(C, group).length) return campNo(C.launchQ.length ? 'launching' : 'nofighters'); // pilots in the bay take an order by launching (card space-game-keys-orders)

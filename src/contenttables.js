@@ -757,6 +757,7 @@ const UI_TEXT = {
   'camp.sel.do.go': 'flying to the point',
   'camp.sel.do.dock': 'docking',
   'camp.sel.do.stick': 'you have the stick',
+  'camp.sel.aboard': '{name} is aboard. Launch him first.',
   'camp.sel.hint': 'Right click: order. On a trackpad: two fingers, or Control + click.',
   'dock0.ask': 'Hale to Arjun. Coming aboard.',
   'dock0.clear.1': 'Arjun actual. The deck is clear. Release the stick.',

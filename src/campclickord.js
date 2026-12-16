@@ -79,6 +79,7 @@ function campClickOrdHaleGive(C, hit) {
   else if (hit.kind === 'friend') { verb = 'guard'; tg = wingT(hit.id); }
   else if (hit.kind === 'cruiser') verb = 'dock';
   else if (hit.kind === 'place' || hit.kind === 'point') { verb = 'hold'; const x = hit.kind === 'place' ? hit.px : hit.x, y = hit.kind === 'place' ? hit.py : hit.y; tg = wingT({ x: Math.round(x), y: Math.round(y) }); }
+  const asked = hit.order || ''; if (asked === 'escort' && verb === 'guard') verb = 'escort'; else if (asked === 'guard' && verb === 'hold') { verb = 'guard'; tg = wingT(hit.kind === 'place' ? hit.id : { x: hit.x, y: hit.y, r: hit.r || 0, name: hit.name }); } // Enter's own orders where a click's is another (src/camphalepick.js): a ship, twice: escort; a place or a field, guard it
   if (!verb) return { ok: false, none: true };
   if (verb !== 'dock' && (!tg || (CAMP.wing.verbs[verb].kinds || []).indexOf(tg.kind) < 0)) return { ok: false, none: true }; // a pair the pilots' own table does not take is left out: nothing happens
   campClickOrdEnd(C, 'hale', 'replaced');
@@ -88,7 +89,7 @@ function campClickOrdHaleGive(C, hit) {
   if (verb === 'dock') { Q.home = 'dock'; S.hale = { id: f.id, kind: 'dock', target: C.carrier.id, at: C.t, base, was: null }; } // the Q list's own way home into the bay (src/campfleetq.js campFleetQHome: smooth, and any key of the stick ends it)
   else {
     const o = CAMPWING_ORDER[verb](C, f, tg, 0); o.tg = { kind: tg.kind, id: tg.id, ref: tg.ref, name: tg.name, x: tg.x, y: tg.y };
-    S.hale = { id: f.id, kind: verb === 'hold' ? 'go' : verb, target: hit.unit ? hit.unit.id : hit.kind === 'rock' ? hit.id : '', to: verb === 'hold' ? { x: tg.x, y: tg.y } : null, at: C.t, base, was: f.order || null, order: o };
+    S.hale = { id: f.id, kind: verb === 'hold' || (verb === 'guard' && !hit.unit) ? 'go' : verb === 'escort' ? 'guard' : verb, target: hit.unit ? hit.unit.id : hit.kind === 'rock' ? hit.id : '', to: verb === 'hold' || (verb === 'guard' && !hit.unit) ? { x: tg.x, y: tg.y } : null, at: C.t, base, was: f.order || null, order: o };
     f.order = o; f.run = null; f.move = null;
     if (hit.kind === 'hostile' && typeof campTgtHold === 'function') campTgtHold(C, hit.id); // it is THE target held, as a click on a hostile always made it (the bracket, the display)
     else if (hit.kind === 'friend' && hit.ward && typeof campFriShip === 'function') campFriShip(C, hit.ward);
@@ -148,6 +149,7 @@ function campClickOrdCruiserGive(C, hit) {
 }
 function campClickOrdDrive(C, dt) {
   const S = C && C.clickord; if (!S) return;
+  if (S.sel && typeof campHalePickSync === 'function') campHalePickSync(C); // (Hale picked, and the stick given up or taken again: the pick goes with him, src/camphalepick.js)
   if (S.hale && (!C.cockpit || C.cockpit.id !== S.hale.id || (S.hale.kind === 'dock' && (!C.fq || C.fq.home !== 'dock')))) { if (S.hale.kind === 'dock') { const dk = !!(C.fq && C.fq.docked); S.hale = null; C.events.push({ type: 'clickord', who: 'hale', stage: 'end', why: dk ? 'done' : 'stick' }); } else campClickOrdEnd(C, 'hale', 'lost'); } // (his order's upkeep when the cockpit's step no longer asks: he docked, was lost, or the stick moved to another ship)
   if (!S.cruiser) return;
   const N = C.nav; if (!N || !N.on || !N.click || N.id !== S.cruiser.nav) { campClickOrdEnd(C, 'cruiser', 'done'); return; } // the trip is over, or another took its place (a Q order, the map): so is the order

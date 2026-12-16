@@ -35,7 +35,7 @@ const campRClickSaid = name => (typeof uiText === 'function' ? uiText('camp.sel.
 function campRClickClick(C, wx, wy, zoom, button) {
   const none = { used: false };
   if ((button !== 'left' && button !== 'right') || !C || C.result) return none;
-  const S = campClickOrdState(C); campRClickSync(C);
+  const S = campClickOrdState(C); campRClickSync(C); if (typeof campHalePickSync === 'function') campHalePickSync(C);
   const hit = campClickOrdHit(C, wx, wy, zoom); if (!hit) return none;
   if (button === 'left') {
     if (hit.kind === 'hale' || hit.kind === 'cruiser') {
@@ -70,13 +70,14 @@ function campRClickClick(C, wx, wy, zoom, button) {
     return none; // the right click is the old one (the order key for who is picked)
   }
   if (hit.kind === S.sel) return { used: true, ok: false, say: '' }; // on itself: no order fits
+  if (S.sel === 'hale' && typeof campHalePickOn === 'function' && campHalePickOn(C) && campHalePickAboard(C)) return { used: true, ok: false, say: campHalePickNo(C).say }; // he is aboard: said, not silent (src/camphalepick.js)
   const r = campClickOrdGive(C, S.sel, hit);
   if (!r.ok) return { used: true, ok: false, say: '' }; // a pair that is left out: nothing happens
   return { used: true, ok: true, say: r.say, verb: r.verb }; // and the selection stands for the next order
 }
 function campRClickSel(C) {
   if (!campRClickOn(C)) return null;
-  const S = campRClickSync(C), f = campClickOrdHale(C), c = C.carrier;
+  const S = (typeof campHalePickSync === 'function' && campHalePickSync(C)) || campRClickSync(C), f = campClickOrdHale(C), c = C.carrier;
   if (S && S.sel === 'hale' && f && f.hp > 0) return { who: 'hale', unit: f, name: campClickOrdName(C, 'hale'), squad: f.squad || '' };
   if (S && S.sel === 'cruiser' && c && c.hp > 0) return { who: 'cruiser', unit: c, name: campClickOrdName(C, 'cruiser'), squad: '' };
   const e = campRClickPilot(C);

@@ -44,7 +44,7 @@ function campClickAct(P, C, hit, button, now) {
   if (button !== 'right') return none;
   if (hit && hit.kind === 'pilot') return campClickPick(C, hit) ? { used: true } : none; // your own pilot: who, and no order fits it
   if (hit && !campClickPick(C, hit)) return none; // a ship that was lost between the look and the click
-  if (typeof campKeyCodes !== 'function' || typeof campPanelKey !== 'function' || (typeof campPanelOpen === 'function' && campPanelOpen(P))) return hit ? { used: true } : none; // the order key is the door's: with a list open the keys are the list's
+  if (typeof campKeyCodes !== 'function' || typeof campPanelKey !== 'function' || (typeof campPanelOpen === 'function' && campPanelOpen(P) && !(campPanelOpen(P) === 'fleet' && typeof campHalePickOn === 'function' && campHalePickOn(C)))) return hit ? { used: true } : none; // the order key is the door's: with a list open the keys are the list's (but for the W pick, still up after W on its own: Enter orders through it, and so does the click: src/camphalepick.js)
   const code = campKeyCodes('order')[0]; if (!code) return hit ? { used: true } : none;
   return Object.assign({}, campPanelKey(P, C, code, now || 0), { used: true });
 }

@@ -200,7 +200,7 @@ const campKeyIs = (id, code) => campKeyCodes(id).indexOf(code) >= 0;
 // the most rows a list can have (the rows not switched off, whatever the level or the tech; 9 at most: the digits stop there). The H page's chip and the pause card say a numbered list's digits from this, not from a number typed in (card space-game-s-list-eight-rows: they said 1-7 while the Q list had eight rows, the warp blink the eighth). The foot says the live length (the view's `last`: a level with no outpost or no blink tech has fewer).
 // the digits the keys page and the Controls tab say for the W pick and the Q list ({nwho}, {nlist}): the lists' own counts, so the words cannot go stale (bug day 1 Dec 2026: they said 1 to 4 and 1 to 7 for 3 and 6 rows)
 const campPanelDigits = () => ({ nwho: campPanelMost('fleet'), nlist: campPanelMost('cruiser') });
-const campPanelMost = id => { const p = CAMP_PANELS.panels.find(x => x.id === id); return p ? Math.min(9, p.rows.filter(r => !r.off).length) : 0; };
+const campPanelMost = id => { const p = CAMP_PANELS.panels.find(x => x.id === id); return p ? Math.min(9, p.rows.filter(r => !r.off && !(r.when === 'halepick' && !(typeof campHalePickOn === 'function' && campHalePickOn(null)))).length) : 0; }; // (W 3, Hale, only while his switch is on: src/camphalepick.js)
 // the rows the H page and Settings list for the lists: each list's key and what it is, then the keys every open list shares
 function campPanelKeyRows() {
   const sub = 'THE ORDER LISTS', what = { cruiser: 'Cruiser: open the order list', fleet: 'Fleet: pick who takes the orders', friends: 'Friends: pick a ship you protect', convoy: 'Convoy: tuck in, run, hold, carry on', yard: 'Dock, repair the hull and our ships' };
