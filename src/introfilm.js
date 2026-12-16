@@ -690,7 +690,7 @@ function introFilmDraw(ctx, st, vx) {
   const left = VL + Math.max(0, S.OX - Math.max(0, Math.min(S.OX, +vx || 0))) + F.pips.x, right = 1280 + Math.max(0, Math.min(S.OX, +vx || 0)) - 34;
   F.cards.forEach((q, j) => { ctx.fillStyle = j === st.i && on ? '#c2402e' : 'rgba(13,13,16,' + (j < st.i || !on ? 0.8 : 0.22) + ')'; ctx.fillRect(left + j * (F.pips.w + F.pips.gap), F.pips.y, F.pips.w, F.pips.h); });
   ctx.save(); ctx.font = F.hint.font; ctx.fillStyle = 'rgba(13,13,16,0.72)'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.fillText(word(F.hint.key), right, 720 - 30);
-  if (on && st.i === 0 && typeof introMusicOn === 'function' && introMusicOn()) { ctx.textAlign = 'left'; ctx.fillText(word(INTROMUSIC.credit), left + F.cards.length * (F.pips.w + F.pips.gap) + 18, 720 - 30); }   // (the music's credit: the condition of its licence)
+  if (on && st.i === 0 && typeof introMusicOn === 'function' && introMusicOn()) { ctx.textAlign = 'left'; ctx.fillText(word(INTROMUSIC.credit), left, 720 - 14); }   // (the music's credit: the condition of its licence)
   ctx.restore(); ctx.restore();
   return true;
 }
