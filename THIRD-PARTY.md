@@ -75,4 +75,4 @@ The pictures are renders of these Sketchfab models (the model files are not in t
 
 ## Music
 
-- 'Legionnaire' (2022 Remaster) and 'Titan' by Scott Buckley, both released under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). www.scottbuckley.com.au. Cuts of them play under the intro film: the files in `music/` (what was changed: `music/README.md`).
+- 'Legionnaire' (2022 Remaster) , 'Titan', 'Machina' and 'Juggernaut' by Scott Buckley, all released under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). www.scottbuckley.com.au. Cuts of them play under the intro film and in the missions: the files in `music/` (what was changed: `music/README.md`).

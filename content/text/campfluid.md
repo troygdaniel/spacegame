@@ -23,4 +23,5 @@ The words of the fluid flight rows in the N panel (card space-game-fluid-flight;
 | camp.ui.tune.row.fightmarks | Quiet marks in a dogfight |
 | camp.ui.tune.row.fightradio | Quick radio calls in a dogfight |
 | camp.ui.tune.row.fightvoice | Hear the quick radio calls |
+| camp.ui.tune.row.missionmusic | Music in a mission |
 | camp.ui.tune.row.dockslow | Slow to dock |
