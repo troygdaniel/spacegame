@@ -20,3 +20,4 @@ The words of the fluid flight rows in the N panel (card space-game-fluid-flight;
 | camp.ui.tune.row.halesize | Hale's ship: size |
 | camp.ui.tune.row.foedog | Enemy fighters dogfight me |
 | camp.ui.tune.row.aceflight | Ace flying |
+| camp.ui.tune.row.dockslow | Slow to dock |

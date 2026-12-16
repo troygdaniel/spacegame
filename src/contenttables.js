@@ -659,6 +659,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.foetell': 'Glint before a hostile fires at me',
   'camp.ui.tune.row.foedog': 'Enemy fighters dogfight me',
   'camp.ui.tune.row.aceflight': 'Ace flying',
+  'camp.ui.tune.row.dockslow': 'Slow to dock',
   'camp.ui.tune.row.enginehum': 'Engine hum and brake hiss',
   'camp.ui.tune.row.fluidglide': 'Fluid: glide curve (0 plain)',
   'camp.ui.tune.row.cockpitaim': 'Auto-target cone (degrees, 0 is off)',
