@@ -109,9 +109,13 @@ function campAceLookShip(scene, u, sp) {
   if (sp._fz) { if (sp._ace) campAceLookBack(u, sp, flat); return; }                 // far out a ship is its sign: no roll
   const lift = s ? 1 + (s.h > 0 ? L.up : L.down) * s.h : 1, level = !s || (s.m[8] > 0.992 && Math.abs(s.m[2]) < 0.06);
   if (!s || (Math.abs(lift - 1) < 0.004 && (level || !flat))) { if (sp._ace) campAceLookBack(u, sp, flat); return; }
-  sp._ace = true; let solid = !flat;
+  sp._ace = true; let solid = !flat; if (flat) campAceLeast(scene, u, sp);
   if (flat) { const b = campAceBase(u, sp); solid = !level && typeof campBodySprite === 'function' && campBodySprite(scene, u, sp, s.m, b * lift); if (!solid) { campBodyBack(sp); sp.setScale(b * lift * Math.max(0.45, s.len), b * lift * (Math.cos(s.roll) < 0 ? -1 : 1) * campAceWide(s)); } } else sp.setScale(sp.scaleX * lift, sp.scaleY * lift); // (his own fighters are painted turned: src/aceflightbody.js)
   if (sp.setTint && (!flat || sp._sl)) { const t = campAceShade(s, solid); if (t !== 0xffffff) { sp.setTint(t); sp._aceT = true; } else if (sp._aceT) { sp.clearTint(); sp._aceT = false; } }
+}
+function campAceLeast(scene, u, sp) { // zoomed far out a ship is drawn no smaller than its least size, by its LEVEL picture's length: while the sprite wears a picture from another side (wider or narrower) the scene's rule would read that one, so it is told again here
+  if (!sp._aceV || !(sp._aceW > 0) || typeof campZoomShipScale !== 'function' || !scene.cameras || !scene.cameras.main) return; const look = campLookOf(u.kind), w = sp._aceW * (sp._ls || look.scale);
+  sp._k = campZoomShipScale(scene.cameras.main.zoom, typeof campZoomHull === 'function' ? campZoomHull(u.kind, w) : w);
 }
 const campAceBase = (u, sp) => { const look = (typeof campLookOf === 'function' && campLookOf(u.kind)) || { scale: 1 }; return (sp._ls || look.scale) * (sp._k > 1 ? sp._k : 1); }; // the scale the other looks gave it
 function campAceLookBack(u, sp, flat) { sp._ace = false; campBodyBack(sp); if (flat) sp.setScale(campAceBase(u, sp)); if (sp._aceT) { sp.clearTint(); sp._aceT = false; } }

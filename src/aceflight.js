@@ -40,7 +40,7 @@ CAMP.ace = {
   lead: { earth: 0.9, alien: 0.6 },      // how much of the lead the nose takes
   trail: 170,                            // px: how far behind a tail it sits
   gun: { on: 0.26, far: 1.0, settle: { earth: 0.35, alien: 0.2 } }, // rad: it fires with the nose this near the aim; within this share of its gun's range; settle: in a duel the nose must have been on him this long (s) before the first shot, so a hard turn out of the line saves a ship
-  burst: { earth: 2.0, alien: 1.6, run: 0.22, runFoe: 0.8 }, // times the wait between shots (a burst while the nose is on): in a duel, the wing's and the hostiles'; in an attack run, the same two
+  burst: { earth: 2.0, alien: 1.6, run: 0.22, runFoe: 1.4 }, // times the wait between shots (a burst while the nose is on): in a duel, the wing's and the hostiles'; in an attack run, the same two
   tail: { range: 430, nose: 0.5, behind: 1.5 }, // a ship is ON HIS TAIL when it is this near (px), its nose is within this of him (rad), and it is more than this off his nose (rad)
   react: [0.15, 0.45],                   // s after someone is on his tail before a pilot answers
   rest: [0.5, 1.1],                      // s between two moves: he flies the chase

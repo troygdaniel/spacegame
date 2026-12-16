@@ -168,6 +168,6 @@ function campBodySprite(scene, u, sp, M, b) { // b: the scale of her level pictu
   const L = Math.round(slookBakeL(u.kind) * K.bake), w = Math.ceil(L * K.room); let x = K.size[key];
   if (!x || !scene.textures.exists(key)) { const c = scene.textures.createCanvas(key, w, w); if (!c) return false; const A = campBodyFrom(0, pi * K.pitch * D, ri * K.roll * D); campBodyPaint(c.getContext(), m, A, { x: w / 2, y: w / 2, L }); c.refresh(); const e = campBodyExtent(m, A); x = K.size[key] = { w: e.x1 - e.x0, h: e.y1 - e.y0 }; }
   const e = campBodyExtent(m, campBodyFrom(0, Q.p, Math.abs(Q.r))), s = b * slookBakeL(u.kind) / L;
-  if (sp.texture.key === sp._sl) sp._aceW = sp.width; if (sp.texture.key !== key) sp.setTexture(key); sp._aceV = key; /* (_aceW: the level picture's width, which the least-size rule goes by: src/campaignscene.js) */ sp.setRotation(Q.h); sp.setScale(s * (e.x1 - e.x0) / x.w, (fl ? -1 : 1) * s * (e.y1 - e.y0) / x.h); return true;
+  if (sp.texture.key === sp._sl) sp._aceW = sp.width; if (sp.texture.key !== key) sp.setTexture(key); sp._aceV = key; /* (_aceW: her level picture's width: campAceLeast, src/aceflightlook.js) */ sp.setRotation(Q.h); sp.setScale(s * (e.x1 - e.x0) / x.w, (fl ? -1 : 1) * s * (e.y1 - e.y0) / x.h); return true;
 }
 function campBodyBack(sp) { if (sp._aceV) { if (sp.texture && sp.texture.key === sp._aceV && sp._sl) sp.setTexture(sp._sl); sp._aceV = ''; } } // the level picture again
