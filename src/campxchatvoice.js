@@ -10,7 +10,7 @@
 //   chatxVoiceWatch(S, view)  once a line when it comes up in the strip: says it
 const CHATXV = {
   cast: {
-    hale: { voice: 'eleven-george', id: 'JBFqnCBsd6RMkjVDRZzb', model: 'eleven_v4' },
+    hale: { voice: 'eleven-brian', id: 'nPczCjzI2devNBz1zQrb', model: 'eleven_v4' },   // Troy, 16 Dec 2026, having heard both: Brian, as in the opening (src/opentalk.js). His fight calls follow this (src/campfightvoice.js)
     noor: { voice: 'eleven-jessica', id: 'cgSgspJ2msm6clMCkdW9', model: 'eleven_v4' },
     pim: { voice: 'eleven-liam', id: 'TX3LPaxmHKxFdv7VOQHJ', model: 'eleven_v3' }, // directed: the only voice that takes tags
     arjun: { voice: 'eleven-alice', id: 'Xb7hH8MSUJpSbSDYk0k2', model: 'eleven_v4' }

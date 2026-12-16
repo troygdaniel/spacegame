@@ -19,7 +19,7 @@ const KEY = ['fake', 'eleven', 'key', 'for', 'this', 'test'].join('-'); // built
 
 // ---- A. the cast ----
 const cast = J('CHATXV.cast');
-check('four voices: Hale is George, Noor is Jessica, Pim is Liam and Arjun is Alice, with the ids of the card', cast.hale.voice === 'eleven-george' && cast.hale.id === 'JBFqnCBsd6RMkjVDRZzb' && cast.noor.voice === 'eleven-jessica' && cast.noor.id === 'cgSgspJ2msm6clMCkdW9' && cast.pim.voice === 'eleven-liam' && cast.pim.id === 'TX3LPaxmHKxFdv7VOQHJ' && cast.arjun.voice === 'eleven-alice' && cast.arjun.id === 'Xb7hH8MSUJpSbSDYk0k2');
+check('four voices: Hale is Brian (Troy, 16 Dec 2026), Noor is Jessica, Pim is Liam and Arjun is Alice, with the ids of the card', cast.hale.voice === 'eleven-brian' && cast.hale.id === 'nPczCjzI2devNBz1zQrb' && cast.noor.voice === 'eleven-jessica' && cast.noor.id === 'cgSgspJ2msm6clMCkdW9' && cast.pim.voice === 'eleven-liam' && cast.pim.id === 'TX3LPaxmHKxFdv7VOQHJ' && cast.arjun.voice === 'eleven-alice' && cast.arjun.id === 'Xb7hH8MSUJpSbSDYk0k2');
 check('Pim is on eleven_v3 (directed); the other three are on eleven_v4', cast.pim.model === 'eleven_v3' && ['hale', 'noor', 'arjun'].every(w => cast[w].model === 'eleven_v4'));
 check('the cast is the engine\'s cast: the same four speakers', J('Object.keys(CHATX.cast).sort().join()') === Object.keys(cast).sort().join());
 
@@ -63,7 +63,7 @@ check('a refused key stops it after the first line and says ElevenLabs refused i
 
 // ---- E. playback ----
 const play = nodeGame(), P = e => JSON.parse(play.run(`JSON.stringify(${e}) ?? 'null'`));
-const lineP = cx.find(l => l.voice === 'eleven-liam'), lineH = cx.find(l => l.voice === 'eleven-george'), idP = lineP.id, idH = lineH.id;
+const lineP = cx.find(l => l.voice === 'eleven-liam'), lineH = cx.find(l => l.voice === 'eleven-brian'), idP = lineP.id, idH = lineH.id;
 play.run(`
   window.__calls = []; window.__played = [];
   fetch = async (url) => { __calls.push(String(url)); return { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(777) }; };
