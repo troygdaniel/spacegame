@@ -19,7 +19,7 @@ const CAMPJPING = {
   color: 0x7af0c8                            // the mint of the player's own marks (the hit mark, the kill's ticks)
 };
 function campJuicePingAt(age) { const K = CAMPJPING; if (!(age >= 0) || age >= K.ms) return null; const q = age / K.ms; return { a: K.a * (1 - q), k: K.from + (K.to - K.from) * (1 - (1 - q) * (1 - q)) }; }
-const campJuicePingKey = fq => (fq && fq.mode ? String(fq.mode) + (fq.home && fq.home !== 'near' ? '+hale' : '') : '');
+const campJuicePingKey = fq => (fq && fq.mode ? String(fq.mode) + (fq.home && fq.home !== 'near' && fq.home !== 'auto' ? '+hale' : '') : '');
 function campJuicePingNew(was, now) {
   if (!now || was === undefined || was === null || was === now) return false; // (the first look at a battle tells nothing: the order it starts with was not given by him)
   const m0 = String(was).split('+')[0], m1 = now.split('+')[0];

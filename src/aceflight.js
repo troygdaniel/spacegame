@@ -39,7 +39,7 @@ CAMP.ace = {
   slow: 0.5,                             // the least share of its top speed it flies at (it never stops in a fight)
   lead: { earth: 0.9, alien: 0.6 },      // how much of the lead the nose takes
   trail: 170,                            // px: how far behind a tail it sits
-  gun: { on: 0.26, far: 1.0 },           // rad: it fires with the nose this near the aim; within this share of its gun's range
+  gun: { on: 0.26, far: 1.0, settle: { earth: 0, alien: 0 } }, // rad: it fires with the nose this near the aim; within this share of its gun's range; settle: in a duel the nose must have been on him this long (s) before the first shot, so a hard turn out of the line saves a ship
   burst: { earth: 1.3, alien: 1.25, run: 0.3, runFoe: 1.6 }, // times the wait between shots (a burst while the nose is on): in a duel, the wing's and the hostiles'; in an attack run, the same two
   tail: { range: 430, nose: 0.5, behind: 1.5 }, // a ship is ON HIS TAIL when it is this near (px), its nose is within this of him (rad), and it is more than this off his nose (rad)
   react: [0.25, 0.7],                    // s after someone is on his tail before a pilot answers
@@ -51,8 +51,8 @@ CAMP.ace = {
   rollT: 1.0, rollW: 78,                 // the barrel roll: s, and px it swings aside
   flipT: 1.35, flipEvery: 9, flipTurn: 8.5, flipPush: 3.2, // the flip and burn: s, at most once in this many s, rad/s of the spin, the burn times its accel
   scissorT: 0.85, scissorN: 3, scissorA: 0.95,  // the scissors: s a leg, the legs, rad off the line they fly along
-  hunt: { secs: [4, 7], sway: 0.35, home: 330, pull: 0.85, off: 700, after: 1.1, turn: 0.75, gain: 1.22, hard: 1.5, rest: [0.9, 1.7] }, // THE CHASE: a fighter with a hostile on its tail runs for it for this long (s), curving left and right (rad), back toward the middle of the fight when it is this far from it (px), one move every `rest` s, then
-                                         // turns the tables or is lost; over when the hunter is `off` px away. after: rad two that turn for each other's tails turn before the one that is losing runs. turn: the prey's turn rate, gain and hard: the hunter's speed and turn until it has closed up, times
+  hunt: { secs: [4, 7], sway: 0.35, home: 330, pull: 0.85, off: 700, after: 1.1, turn: 0.75, gain: 1.22, hard: 1.5, rest: [0.9, 1.7], run: 0.7 }, // THE CHASE: a fighter with a hostile on its tail runs for it for this long (s), curving left and right (rad), back toward the middle of the fight when it is this far from it (px), one move every `rest` s, then
+                                         // turns the tables or is lost; over when the hunter is `off` px away. after: rad two that turn for each other's tails turn before the one that is losing runs. turn: the prey's turn rate, gain and hard: the hunter's speed and turn until it has closed up, times; run: how often a hostile at its attack run gives it up for this
   mergeEvery: 5,                         // s between two head-on passes of one ship: the rest of the time it turns for the other's tail
   circle: 6.2,                           // rad the line between two fighters may turn round one way before one breaks the circle off
   clear: 62,                             // px two fighters keep between them where they can
@@ -84,7 +84,7 @@ function campAceNew(C, u) { return { at: C.t, mv: '', t0: 0, dur: 0, side: 1, w:
 function campAceState(C, u, tgt) { // the ship's flight, made when it first needs one, and begun again after a rest (it flew something else for a while)
   let A = u.ace; if (!A || C.t - A.at > 400) A = u.ace = campAceNew(C, u);
   if (A.order !== u.order) { A.order = u.order; if (u.team === 'earth') campAceEnd(C, A); }           // a new order: whatever he was doing is over
-  if (A.tgt !== tgt.id) { A.tgt = tgt.id; A.wind = 0; A.los = null; if (A.mv && A.mv !== 'dive') campAceEnd(C, A); }
+  if (A.tgt !== tgt.id) { A.tgt = tgt.id; A.onAt = 0; A.wind = 0; A.los = null; if (A.mv && A.mv !== 'dive') campAceEnd(C, A); }
   A.at = C.t; return A;
 }
 function campAceEnd(C, A) { if (A.mv) { A.last = A.mv; A.endAt = C.t; } A.mv = ''; A.mate = ''; }
@@ -145,7 +145,7 @@ function campAceChoose(C, u, A, tgt, big) {
   const T = campAceThreat(C, u); // someone behind him, nose on him
   if (!T) A.thr = ''; else if (A.thr !== T.id) { A.thr = T.id; A.thrAt = t + campDogDraw(C, K.react[0], K.react[1]) * 1000 * react; }
   const flipOk = !big && campAceIs(tgt) && t - A.flipAt >= K.flipEvery * 1000 && !(u.team === 'alien' && T && campDogByHand(T));
-  const J = !big && campAceHunted(C, u); if (J) { // he is hunted: one move after another, and the last of them turns the tables
+  const J = campAceHunted(C, u); if (J) { // he is hunted: one move after another, and the last of them turns the tables
     if (t < A.next) return; const jd = Math.hypot(J.x - u.x, J.y - u.y), side = Math.sign(campWrap(Math.atan2(J.y - u.y, J.x - u.x) - u.rot)) || 1, m = J.ace, can = campAceIs(J) && !!m && t - m.at < 100 && !m.mv && Math.abs(campWrap(J.rot - u.rot)) < 1.1;
     const mv = jd < 210 ? campAcePick(C, u, K.close, { scissors: can }) : campAcePick(C, u, K.mid, { flip: flipOk });
     if (mv === 'scissors') campAceBoth(C, u, J, side); else campAceBegin(C, u, A, mv, { side, cut: jd < 210 }); if (['roll', 'weave', 'break'].indexOf(mv) < 0) A.hunted = 0; else A.next = t + A.dur + campDogDraw(C, K.hunt.rest[0], K.hunt.rest[1]) * 1000; return;
@@ -153,7 +153,7 @@ function campAceChoose(C, u, A, tgt, big) {
   if (T && t >= A.thrAt && t >= A.next) { // he answers the one behind him
     const td = Math.hypot(T.x - u.x, T.y - u.y), side = Math.sign(campWrap(Math.atan2(T.y - u.y, T.x - u.x) - u.rot)) || 1, hand = campDogByHand(T), m = T.ace, can = !hand && campAceIs(T) && !!m && t - m.at < 100 && !m.mv && m.tgt === u.id && Math.abs(campWrap(T.rot - u.rot)) < 1.1;
     const mv = big || hand ? campAcePick(C, u, K.small) : td < 190 ? campAcePick(C, u, K.close, { scissors: can }) : campAcePick(C, u, K.mid, { flip: flipOk });
-    if (!hand && campAceIs(T) && !campAceHunted(C, u)) campAceHunt(C, u, T);
+    if (!hand && campAceIs(T) && !campAceHunted(C, u) && (!big || (u.team === 'alien' && C.rng() < K.hunt.run))) campAceHunt(C, u, T); // (a hostile at its attack run that has one of yours on its tail breaks the run off and has to be chased)
     if (mv === 'scissors') return campAceBoth(C, u, T, side);
     campAceBegin(C, u, A, mv, { side, cut: td < 200 }); return;
   }
@@ -175,14 +175,15 @@ function campAceSteer(C, u, tgt, bs) {
   if (A.mv && t >= A.t0 + A.dur) { const was = A.mv; campAceEnd(C, A); if (was === 'extend') campAceBegin(C, u, A, campAcePick(C, u, { immel: 2, hook: 2, split: 1 }), { side: Math.sign(campWrap(th - u.rot)) || 1 }); }
   if (!A.mv) campAceChoose(C, u, A, tgt, big);
   const aim = campDogLead(u, tgt, bs, K.lead[u.team] || 0.8), top = campAceNums(C, u).top, range = u.kind === 'fighter' ? CAMP.fighter.range : u.def.range, nose = Math.abs(campWrap(aim - u.rot)) < K.gun.on;
-  const out = (mode, fire, go) => ({ ace: true, _: A.mode = mode, mode, fire: !!fire && nose && d < range * K.gun.far + (tgt.r || 0), aim, burst: big ? (u.team === 'earth' ? K.burst.run : K.burst.runFoe) : K.burst[u.team] || 1, go });
+  if (!nose || d > range * 1.15) A.onAt = 0; else if (!A.onAt) A.onAt = t; const ready = big || (nose && t - A.onAt >= (K.gun.settle[u.team] || 0) * 1000);
+  const out = (mode, fire, go) => ({ ace: true, _: A.mode = mode, mode, fire: !!fire && nose && ready && d < range * K.gun.far + (tgt.r || 0), aim, burst: big ? (u.team === 'earth' ? K.burst.run : K.burst.runFoe) : K.burst[u.team] || 1, go });
   if (A.mv) { const go = campAceFly(C, u, A, tgt, aim, th, d, top, dt); if (go) return out(A.mv, go.fire, go); }
-  if (big) return campAceRun(C, u, A, tgt, aim, th, d, out);
   const H = K.hunt, O = tgt.ace, hunter = O && O.hunted > t && O.hunter === u.id; // it runs from him
   if (campAceHunted(C, u)) { // HUNTED: he runs, curving, and does not turn back onto it: one ship streaming after another
     const c = campAceCentre(C, u, tgt), cd = Math.hypot(c.x - u.x, c.y - u.y), in1 = cd > H.home ? campWrap(Math.atan2(c.y - u.y, c.x - u.x) - u.rot) : 0;
     return out('hunted', false, { head: u.rot + Math.sin(t / 520 + (A.n + u.side) * 2.1) * H.sway + Math.max(-H.pull, Math.min(H.pull, in1)), hard: H.turn, thr: 1.1, sway: true });
   }
+  if (big) return campAceRun(C, u, A, tgt, aim, th, d, out);
   // THE CHASE: onto its tail. Far off he flies at where it will be; near, at the gun's lead; on its side he comes round for the place behind it
   const off = campWrap(aim - u.rot), tr = tgt.rot || 0, behind = Math.abs(campWrap(Math.atan2(-dy, -dx) - (tr + Math.PI))), tsp = Math.hypot(tgt.vx || 0, tgt.vy || 0); // behind: how far off dead astern of it he is (0: on its tail)
   let head = aim, thr = 1;

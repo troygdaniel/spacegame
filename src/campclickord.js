@@ -19,6 +19,10 @@
 // Noor's and Pim's are (for that one call he is not "the flown ship", so the dogfight rules take him as a pilot). No key is written: his stick is the player's hand alone, which is how a key is known to be his.
 // HOW THE CRUISER IS FLOWN: the trip is the autopilot's (campNavGo); on a trip a click gave, her speed is EASED to the speed the way left asks for (campClickOrdDrive, the same rule as mission 1.1's keeper and Hale's
 // Q 1): the engine burns once as a share, no key is tapped. Beside a ship that moves the fleet orders' own cruise control (campFleetQDrive) has her, as under Q 1.
+// HE STAYS ON AUTO (Troy, 16 Dec 2026: "for hale .. once i attack .. and kill a target.. keep him on auto"; with ace flight only, src/aceflight.js; off: the order ends and the stick is free, as before). When the hostile of an ATTACK order the
+// player gave (a click, or Enter) is dead, gone, or ran past the leash, the order does not end: he takes the next one (campClickOrdNext: what a guarding pilot would meet, or one near him in the fight he is in; a hostile on Noor's or Pim's tail
+// first, by the wing's own rule, campAceCover), and with none left he flies to his place by the cruiser and keeps it (the way home of Q 1, src/campfleetq.js: C.fq.home is 'auto'), and goes for what comes near; with nothing hostile about he fetches the ore of wrecks first, as Noor and Pim do. It lasts until another order or a flight
+// key. Nothing is said and no event is sent for a new target; the red line goes to it. The story's own orders to him (campClickOrdHaleGive called by a level) end as they did.
 // Only where the fleet orders are on (the lab and the lane pages: campFleetQOn). Switch: CAMP.flags.clickord (the N panel), ?clickord=0 in the address. Off: nothing here runs, every click is what it was.
 // Pure (no Phaser): tests/campclickord.mjs, tests/campclickordsmooth.mjs. The picture is src/campclickorddraw.js.
 //   campClickOrdOn(C)                      is it on for this battle
@@ -33,6 +37,7 @@
 const CAMPCLICKORD = {
   keys: ['turn', 'thrust', 'brake', 'boost', 'fire', 'strafe', 'reverse', 'zv'],   // the flight keys of the fighter's stick: any of them is his hand
   selMs: 10000,                                                                     // a pick with no second click is let go after this
+  auto: { next: 1200, stop: ['tower', 'mother'], back: 0.8 },                         // on auto: px, the next hostile this near him is taken while he is in a fight; never one of these kinds unless it comes to him or the cruiser; past the leash he goes home, and fights again inside this share of it
   cruiser: { gain: 0.35, ease: 4, burn: 0.03, line: 0.6, back: 40, turn: 0.6 }      // her eased flying: the speed asked is the target's plus `gain` of the way left; what she is short of is closed at `ease` times itself a second, never quicker than her engine; a speeding-up along the nose of `burn` of the engine's push or more is the engine's own (a share); the nose within `line` rad; `back`: px/s she may back off at when too near; `turn`: of the autopilot's steer
 };
 function campClickOrdAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]clickord=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
@@ -63,6 +68,7 @@ function campClickOrdEnd(C, who, why) {
   const S = C && C.clickord; if (!S) return false;
   if (who === 'cruiser') { const had = !!S.cruiser; S.cruiser = null; return had; }
   const O = S.hale; if (!O) return false; S.hale = null;
+  if (C.fq && C.fq.home === 'auto') { if (why !== 'stick') campClickOrdLift(C); C.fq.home = ''; C.fq.wrote = ''; } // (on auto, on his way to his place: the hand that flew him there lets go)
   const f = C.by && C.by[O.id];
   if (f && O.kind !== 'dock') { f.order = O.was || null; f.run = null; f.move = null; f.tow = f.tow > 1 ? 1 : f.tow; if (f.tow === 1 && typeof campPaceShip === 'function') campPaceShip(C, f); } // the pilot's own order is back for the day the stick is handed on
   if (C.cockpit && f && C.cockpit.id === f.id) { const K = C.cockpit; K.vmax = Math.max(+K.vmax || 0, Math.hypot(f.vx || 0, f.vy || 0)); K.settle = false; K.tw = 0; } // the stick takes him as he flies: his speed is his top for now and fades to the stick's own (no wall), his heading his
@@ -70,6 +76,7 @@ function campClickOrdEnd(C, who, why) {
   C.events.push({ type: 'clickord', who: 'hale', stage: 'end', why: why || '' });
   return true;
 }
+const campClickOrdLift = C => { const I = C.cockpit && C.cockpit.input; if (I) { I.turn = 0; I.thrust = 0; I.brake = false; I.boost = false; I.strafe = 0; I.fire = false; I.reverse = false; } };
 function campClickOrdHaleGive(C, hit) {
   const f = campClickOrdHale(C), S = campClickOrdState(C), Q = typeof campFleetQState === 'function' ? campFleetQState(C) : null; if (!f || !Q || Q.docked || C.result) return { ok: false, none: true };
   const wingT = spec => (typeof campWingTarget === 'function' ? campWingTarget(C, spec) : null);
@@ -104,25 +111,52 @@ function campClickOrdHaleOver(C, O, f) { // is the order done by itself
   if (O.kind === 'mine') return !(C.pickups && C.pickups.length) && !(C.rocks || []).some(r => r.hp > 0);
   return false; // go: he holds there until a key
 }
+// ---- he stays on auto (the top of this file) ----
+function campClickOrdNext(C, O, u) { // the hostile he goes for now, or null: what comes within a guard's reach of the cruiser or of him, else, in a fight, the nearest within `next` of him
+  const K = CAMPCLICKORD.auto, F = CAMP.flight, c = C.carrier, foes = campFoes(C).filter(t => !t.docked), out = campDist(u, c);
+  if (F.leash > 0) { if (out > F.leash) O.back = true; else if (out < F.leash * K.back) O.back = false; if (O.back) return null; }
+  return campNearest(foes, c, F.reach) || campNearest(foes, u, F.self) || (!O.fight ? null : campNearest(foes.filter(t => !t.running && K.stop.indexOf(t.kind) < 0 && !(F.leash > 0 && campDist(t, c) > F.leash)), u, K.next));
+}
+function campClickOrdAutoStep(C, O, u, down) { // true: the pilots' own flying has him this tick; false: the way to his place has (or the order is over)
+  const Q = campFleetQState(C), I = C.cockpit.input;
+  if (!O.auto) { O.auto = true; O.homing = false; O.fight = true; O.order = { type: 'attack', target: '' }; u.run = null; }
+  if (O.homing) {
+    if (Q.home !== 'auto') { O.homing = false; campClickOrdEnd(C, 'hale', Q.home ? 'replaced' : 'stick'); return false; } // a key of the stick (the way home read it), or a Q order
+    if (I.zv || (Q.wrote !== '' && CAMPFLEETQKEYS(I) && JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0)) !== Q.wrote)) { campClickOrdEnd(C, 'hale', 'stick'); return false; } // HIS HAND, this very tick
+  }
+  if (typeof campAutoCollectWatch === 'function') campAutoCollectWatch(C, u); // (when his hull last fell: he runs no errand under fire, on his way home either)
+  const t = campClickOrdNext(C, O, u), ore = !t && !down && !O.back && typeof campAutoCollect === 'function' ? campAutoCollect(C, u, campFoes(C), C.carrier) : null; // ORE A WRECK LEFT (Troy, 16 Dec 2026): no hostile to meet, so he fetches it by Noor's and Pim's own rule (src/campautocollect.js), then goes home
+  O.fight = !!t;
+  if (!t && !ore && !down) {
+    if (!O.homing) { O.homing = true; O.kind = 'guard'; O.target = ''; u.order = O.order = { type: 'guard', at: { kind: 'carrier' } }; u.move = null; campClickOrdLift(C); Q.home = 'auto'; Q.wrote = ''; }
+    return false;
+  }
+  if (O.homing) { O.homing = false; campClickOrdLift(C); Q.home = ''; Q.wrote = ''; O.base = JSON.stringify(CAMPCLICKORD.keys.map(() => 0)); }
+  if (!t) { O.kind = ore ? 'fetch' : 'guard'; O.target = ''; if (O.order.type !== 'guard') O.order = { type: 'guard', at: { kind: 'carrier' } }; } // the pilots' Guard flies the errand (or a key is still down from before the order: Guard until it is let go)
+  else { if (O.order.type !== 'attack') O.order = { type: 'attack', target: '' }; O.kind = 'attack'; O.target = t.id; O.order.target = campNearest(campFoes(C), u) === t ? '' : t.id; } // ('' is the pilots' own choice: the nearest, their partner, or the one on a friend's tail)
+  u.order = O.order; return true;
+}
 function campClickOrdFlies(C, u, dt) {
   const S = C && C.clickord, O = S && S.hale; if (!O) return false;
   if (!u || O.id !== u.id || !campClickOrdOn(C)) { campClickOrdEnd(C, 'hale', 'lost'); return false; }
   const I = C.cockpit.input, now = JSON.stringify(CAMPCLICKORD.keys.map(k => I[k] || 0)), Q = C.fq;
   if (O.kind === 'dock') return false; // (the way home is the Q list's: it flies him and reads the keys itself; campClickOrdDrive sees it end)
-  if (Q && Q.home) { campClickOrdEnd(C, 'hale', 'replaced'); return false; } // a Q order, C or X flies him now
+  if (Q && Q.home && !(O.homing && Q.home === 'auto') && !(O.homing && !Q.home)) { campClickOrdEnd(C, 'hale', 'replaced'); return false; } // a Q order, C or X flies him now
   const down = CAMPCLICKORD.keys.some(k => !!I[k]);
-  if (down && now !== O.base) { campClickOrdEnd(C, 'hale', 'stick'); return false; } // HIS HAND: the order is over and the stick is his, this very tick
+  if (down && now !== O.base && !O.homing) { campClickOrdEnd(C, 'hale', 'stick'); return false; } // HIS HAND: the order is over and the stick is his, this very tick
   if (!down) O.base = now; // (a key that was down as the order was given has been let go: the next press is his hand)
-  if (campClickOrdHaleOver(C, O, u) || !u.order || u.order !== O.order) { campClickOrdEnd(C, 'hale', 'done'); return false; } // done (or the pilots' rules ended it themselves: a runner past the leash)
+  if (O.auto || (O.keep && O.kind === 'attack' && typeof campAceOn === 'function' && campAceOn() && (campClickOrdHaleOver(C, O, u) || !u.order || u.order !== O.order))) { if (!campClickOrdAutoStep(C, O, u, down && !O.homing)) return false; } // he stays on auto
+  else if (campClickOrdHaleOver(C, O, u) || !u.order || u.order !== O.order) { campClickOrdEnd(C, 'hale', 'done'); return false; } // done (or the pilots' rules ended it themselves: a runner past the leash)
   const fl = C.flights, rep = CAMP.flags.repair, K = C.cockpit;
   K.settle = false; u.cockpit = false; CAMP.flags.repair = false; // for this one call he is a pilot of the wing (the dogfight takes him as one), and he does not break off to be mended: the player decides that
   try { campWingAI(C, u, dt); } finally { u.cockpit = true; CAMP.flags.repair = rep; if (C.flights !== fl) C.flights = fl || null; } // (the flights' list of this tick is the other pilots': he is not in it for them)
-  u.repair = false;
+  u.repair = false; if (O.auto && O.kind === 'attack' && u.ace && u.ace.at === C.t && u.ace.tgt && C.by[u.ace.tgt]) O.target = u.ace.tgt; // (the one he really went for: the picture's line goes to it)
   const B = K.boost; if (B) { B.on = false; if (C.t >= B.until) B.en = Math.min(CAMP.cockpit.store.max, B.en + CAMP.cockpit.store.regen * dt); if (B.locked && B.en >= CAMP.cockpit.store.max * CAMP.cockpit.store.back) B.locked = false; B.flare = Math.max(0, B.flare - dt * 3); B.th += (0 - B.th) * Math.min(1, dt * 8); B.fx += (0 - B.fx) * Math.min(1, dt * 10); } // the boost store fills as it does with the key up
   if (typeof campCockpitMendTick === 'function') campCockpitMendTick(C, dt);
   if (K.aim) K.aim = null; // (the stick's own gun marker: the pilots' aim is not it)
   return true;
 }
+const campClickOrdAuto = (C, u) => { const O = C && C.clickord && C.clickord.hale; return !!O && !!O.auto && !!u && O.id === u.id; }; // he is on auto: nobody has the stick (the order ends the tick a key is touched)
 const campClickOrdFlying = C => { const O = C && C.clickord && C.clickord.hale; return !!O && O.kind !== 'dock' && !!C.cockpit && C.cockpit.id === O.id; };
 
 // ---- the cruiser ----
@@ -170,7 +204,7 @@ function campClickOrdDrive(C, dt) {
 }
 
 // ---- the click ----
-function campClickOrdGive(C, who, hit) { return who === 'hale' ? campClickOrdHaleGive(C, hit) : who === 'cruiser' ? campClickOrdCruiserGive(C, hit) : { ok: false, none: true }; }
+function campClickOrdGive(C, who, hit) { if (who === 'hale') { const r = campClickOrdHaleGive(C, hit); if (r.ok && r.verb === 'attack') C.clickord.hale.keep = true; return r; } return who === 'cruiser' ? campClickOrdCruiserGive(C, hit) : { ok: false, none: true }; }
 function campClickOrdClick(C, wx, wy, zoom, button) {
   const none = { used: false };
   if (typeof campRClickOn === 'function' && campRClickOn(C)) return campRClickClick(C, wx, wy, zoom, button); // LEFT SELECTS, RIGHT ORDERS (src/camprclick.js; CAMP.flags.rclick): the selection stays, and the order is this file's own campClickOrdGive
