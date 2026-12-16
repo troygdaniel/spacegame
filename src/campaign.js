@@ -85,6 +85,7 @@ const CAMP = {
     labtiers: false,                       // the weapon ladder in the Flight Lab: five gun tiers for the fighter he flies, unlocked by his own kills, each a different look and sound
     nearmiss: true,                  // A SHOT THAT JUST MISSES YOU (card space-game-night-feel-12dec, src/campjuicemiss.js): a hostile shot that passes the fighter he flies within a wing's width whooshes and leaves a pale streak beside him. Sound and picture only; off: a miss says nothing, as before
     starthale: true,                       // START AS HALE (card space-game-start-as-hale-launch-from-cruiser; Troy, 5 Dec 2026): a battle begins with Troy flying Hale, just launched from the cruiser (src/campcockpit.js campCockpitStartPilot, called by the scene); off: he starts in the cruiser as before. C still takes any craft
+    aceflight: false,                // THE FIGHTERS THAT FLY THEMSELVES FLY LIKE ACES (card orch-ace-flight, src/campace.js, src/campacelook.js; Troy, 16 Dec 2026: "make the flying AMAZING.. especially when im not manuslly flying"): paths that follow the nose, real manoeuvres that are answered, rolls and loops seen from above. Off in the table (Node tests, bots); src/campace.js turns it on on the page Troy plays; ?aceflight=0 is the old flying
     foedog: false,                         // THE HOSTILE FIGHTERS FLY LIKE FIGHTERS AT THE SHIP HE FLIES (card space-game-fluid-flight; Troy, 11 Dec 2026; src/campdogfight.js campDogFlown): attack runs, break-aways, loops back, jinks and extends at the flown fighter, with their momentum and turn limits, not the ring steer. OFF until Troy says; the N panel's Foes group has the switch
     fluid: false,                          // FLUID FLIGHT (card space-game-fluid-flight; Troy, 11 Dec 2026): the flown fighter's turn and thrust ease in and out, a heavier nose at speed, a softer glide (src/campfluid.js; the knobs are CAMP.fluid, the N panel's feel group). OFF: the flight is exactly as it was
     matchspeed: false,                     // MATCH TARGET SPEED (card space-game-match-target-speed; Troy, 5 Dec 2026: "automatically match the speed of the enemy that im targeting"; src/campcockpit.js campCockpitMatch): the fighter he flies eases its velocity to the targeted hostile's while his nose is within CAMP.cockpit.matchAngle of the way it is going; towers and fixed targets never; DOWN and the brake win; the N panel's switch
@@ -1510,6 +1511,7 @@ function campTick(C, dt) {
     campLaunch(C);
     campRepairTick(C); // the fighters mended in the bay are whole again (src/camprepair.js)
   }
+  if (typeof campAceTick === 'function') campAceTick(C); // ace flight: a ship in his own hand has no manoeuvre (src/campace.js)
   campDogPair(C); // the fighters and the raiders pair off, one on one (src/campdogfight.js)
   campFightPace(C); // a small ship near a foe flies and fires at the fight pace (card space-game-slower-fights)
   if (typeof campWingGuardStep === 'function') campWingGuardStep(C); // a squad guarding a ship that is lost or safe goes back to the cruiser, and says so (src/campwing.js)
@@ -1908,9 +1910,9 @@ function campAI(C, u, dt) {
   if (u.kind === 'mother') return campMotherAI(C, u, dt);
   if (u.rival) return campRivalAI(C, u, dt); // a rival ship fights in phases (src/camprival.js)
   if (u.boat) return campTorpedoBoatAI(C, u, dt);
-  if (u.faction === 'pirate') { campPirateAI(C, u, dt); campFoeNose(u, dt); return; } // (foedog: the path follows the nose, src/campdogfight.js)
+  if (u.faction === 'pirate') { campPirateAI(C, u, dt); if (!campAceFlew(C, u)) campFoeNose(u, dt); return; } // (foedog: the path follows the nose, src/campdogfight.js)
   if (u.team === 'neutral') return campTrafficAI(C, u, dt);
-  if (u.team === 'alien') { campAlienAI(C, u, dt); campFoeNose(u, dt); return; }
+  if (u.team === 'alien') { campAlienAI(C, u, dt); if (!campAceFlew(C, u)) campFoeNose(u, dt); return; } // (ace flight, src/campace.js, has its own nose rule)
   return campWingAI(C, u, dt);
 }
 function campConvoyAI(C, u, dt) {
@@ -1955,12 +1957,12 @@ function campAlienAI(C, u, dt) {
   }
   const isEarth = !tgt && !!C.earth; if (!tgt) tgt = C.earth || C.carrier; // nothing near and no Earth in this level: it comes for the carrier
   const dx = tgt.x - u.x, dy = tgt.y - u.y, dist = Math.hypot(dx, dy), target = Math.atan2(dy, dx), tv = isEarth ? { x: 0, y: 0 } : { x: tgt.vx || 0, y: tgt.vy || 0 };
-  const dog = !isEarth && campDogOn(C, u, tgt), m = dog ? campDogSteer(C, u, tgt, def.bullet * C.shot) : campBreakSteer(C, u, campSteer(C, u, def, dist, target, u.vx - tv.x, u.vy - tv.y)); // a raider against a fighter is a dogfight (src/campdogfight.js); with the player's flown fighter on its tail it breaks (src/campbreak.js)
+  const ace = !isEarth && campAceTakes(C, u, tgt), dog = ace || (!isEarth && campDogOn(C, u, tgt)), m = ace ? campAceSteer(C, u, tgt, def.bullet * C.shot) : dog ? campDogSteer(C, u, tgt, def.bullet * C.shot) : campBreakSteer(C, u, campSteer(C, u, def, dist, target, u.vx - tv.x, u.vy - tv.y)); // a raider against a fighter is a dogfight (src/campdogfight.js); with the player's flown fighter on its tail it breaks (src/campbreak.js)
   const lead = !dog && !isEarth && m.fire && m.face === target ? campLeadAt(C, u, tgt, def.bullet * C.shot, target) : target; // at the fighter the player flies it aims where that fighter will be (src/campbreak.js campLeadAt); at the rest, where it is
   if (lead !== target) m.face = lead;
-  if (dog) campDogMove(C, u, m, dt); else if (campEnemyFlies(u)) campDogMove(C, u, { ang: m.ang, face: m.face, thrust: m.thrust == null ? 1 : m.thrust, snap: false }, dt); else campMove(u, m.ang, m.face, dt); // Enemy flight (src/campenemyfly.js): the hostile fighters fly with the engine along the nose, as the player's does
+  if (ace) campAceMove(C, u, m, dt); else if (dog) campDogMove(C, u, m, dt); else if (campEnemyFlies(u)) campDogMove(C, u, { ang: m.ang, face: m.face, thrust: m.thrust == null ? 1 : m.thrust, snap: false }, dt); else campMove(u, m.ang, m.face, dt); // Enemy flight (src/campenemyfly.js): the hostile fighters fly with the engine along the nose, as the player's does
   if (m.fire && dist < def.range + (isEarth ? C.earth.r : 0) && C.t > u.nextShot && Math.abs(campWrap((dog ? m.aim : lead) - u.rot)) < def.aim) {
-    u.nextShot = C.t + campFightGap(u, campBetween(C, def.shot[0], def.shot[1]));
+    u.nextShot = C.t + campFightGap(u, campBetween(C, def.shot[0], def.shot[1])) * (ace ? m.burst : 1);
     const n = def.spread || 1;
     for (let i = 0; i < n; i++) campBullet(C, u, u.rot + (i - (n - 1) / 2) * 0.17, def.bullet * C.shot, def.dmg * C.dmgS, 1800, 'alien', 14);
   }
@@ -1985,9 +1987,9 @@ function campRelicAlien(C, u, dt) {
   const dx = tgt.x - u.x, dy = tgt.y - u.y, dist = Math.hypot(dx, dy), target = Math.atan2(dy, dx), tv = { x: tgt.vx || 0, y: tgt.vy || 0 };
   let fire = true; aim = target;
   if (!out) { // on the ring: it fights as every alien does (a raider against a fighter is a dogfight)
-    const dog = campDogOn(C, u, tgt), m = dog ? campDogSteer(C, u, tgt, def.bullet * C.shot) : campSteer(C, u, def, dist, target, u.vx - tv.x, u.vy - tv.y);
+    const ace = campAceIs(tgt) && campAceTakes(C, u, tgt), dog = ace || campDogOn(C, u, tgt), m = ace ? campAceSteer(C, u, tgt, def.bullet * C.shot) : dog ? campDogSteer(C, u, tgt, def.bullet * C.shot) : campSteer(C, u, def, dist, target, u.vx - tv.x, u.vy - tv.y);
     if (!dog && m.fire && m.face === target) { aim = campLeadAt(C, u, tgt, def.bullet * C.shot, target); m.face = aim; } // the flown fighter is led (src/campbreak.js campLeadAt)
-    if (dog) campDogMove(C, u, m, dt); else campMove(u, m.ang, m.face, dt);
+    if (ace) campAceMove(C, u, m, dt); else if (dog) campDogMove(C, u, m, dt); else campMove(u, m.ang, m.face, dt);
     fire = !!m.fire; if (dog) aim = m.aim;
   }
   if (fire && dist < def.range && C.t > u.nextShot && Math.abs(campWrap(aim - u.rot)) < def.aim) {
@@ -2108,13 +2110,14 @@ function campWingAI(C, u, dt) {
     foe = null; home = campFlightSlot(C, u, anchor);
     if (o.type === 'attack') u.order = { type: 'guard', at: { kind: 'carrier' } }; // the attack order was on a runner: it is over, or it would send the pilot out again the next frame
   }
+  if (foe && (o.type === 'attack' || o.type === 'guard' || o.type === 'escort')) foe = campAceCover(C, u, foe); // a hostile on a friend's tail goes first, when the order names no target (src/campace.js)
   if (foe) {
     const dx = foe.x - u.x, dy = foe.y - u.y, dist = Math.hypot(dx, dy), target = Math.atan2(dy, dx);
-    const dog = campDogOn(C, u, foe), m = dog ? campDogSteer(C, u, foe, k.bullet * C.shot) : campStrafe(C, u, foe, dist, target); // a duel is flown as a dogfight (src/campdogfight.js), a bigger ship is strafed in runs (src/campflight.js), neither goes round it
-    if (dog) campDogMove(C, u, m, dt); else campMove(u, m.ang, m.face, dt, m.thrust);
+    const ace = campAceTakes(C, u, foe), dog = ace || campDogOn(C, u, foe), m = ace ? campAceSteer(C, u, foe, k.bullet * C.shot) : dog ? campDogSteer(C, u, foe, k.bullet * C.shot) : campStrafe(C, u, foe, dist, target); // a duel is flown as a dogfight (src/campdogfight.js), a bigger ship is strafed in runs (src/campflight.js), neither goes round it
+    if (ace) campAceMove(C, u, m, dt); else if (dog) campDogMove(C, u, m, dt); else campMove(u, m.ang, m.face, dt, m.thrust);
     if (campWingFire(C, u, k, foe, dist, dog ? m.aim : target, m.fire) && m.burst) u.nextShot = C.t + (u.nextShot - C.t) * m.burst; // the guns fire in a burst on a run in
     u.move = u.move || null;
-  } else if (home) { if (home.fly) campStation(u, home, dt, campDist(u, home) > CAMP.flight.catchUp ? null : home.face); else campSeek(u, home.x + (home.vx || 0) * 0.2, home.y + (home.vy || 0) * 0.2, dt); } // a slot of a flight is flown to at its own speed, the nose its way
+  } else if (home) { if (campAceHome(C, u, home, dt)) return; if (home.fly) campStation(u, home, dt, campDist(u, home) > CAMP.flight.catchUp ? null : home.face); else campSeek(u, home.x + (home.vx || 0) * 0.2, home.y + (home.vy || 0) * 0.2, dt); } // a slot of a flight is flown to at its own speed, the nose its way
 }
 
 // one shot of a fighter, if it may fire, the gun is on the target and in range
