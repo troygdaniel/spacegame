@@ -85,7 +85,7 @@ const CAMP = {
     labtiers: false,                       // the weapon ladder in the Flight Lab: five gun tiers for the fighter he flies, unlocked by his own kills, each a different look and sound
     nearmiss: true,                  // A SHOT THAT JUST MISSES YOU (card space-game-night-feel-12dec, src/campjuicemiss.js): a hostile shot that passes the fighter he flies within a wing's width whooshes and leaves a pale streak beside him. Sound and picture only; off: a miss says nothing, as before
     starthale: true,                       // START AS HALE (card space-game-start-as-hale-launch-from-cruiser; Troy, 5 Dec 2026): a battle begins with Troy flying Hale, just launched from the cruiser (src/campcockpit.js campCockpitStartPilot, called by the scene); off: he starts in the cruiser as before. C still takes any craft
-    aceflight: false,                // THE FIGHTERS THAT FLY THEMSELVES FLY LIKE ACES (card orch-ace-flight, src/campace.js, src/campacelook.js; Troy, 16 Dec 2026: "make the flying AMAZING.. especially when im not manuslly flying"): paths that follow the nose, real manoeuvres that are answered, rolls and loops seen from above. Off in the table (Node tests, bots); src/campace.js turns it on on the page Troy plays; ?aceflight=0 is the old flying
+    aceflight: false,                // THE FIGHTERS THAT FLY THEMSELVES FLY LIKE ACES (card orch-ace-flight, src/aceflight.js, src/aceflightlook.js; Troy, 16 Dec 2026: "make the flying AMAZING.. especially when im not manuslly flying"): paths that follow the nose, real manoeuvres that are answered, rolls and loops seen from above. Off in the table (Node tests, bots); src/aceflight.js turns it on on the page Troy plays; ?aceflight=0 is the old flying
     foedog: false,                         // THE HOSTILE FIGHTERS FLY LIKE FIGHTERS AT THE SHIP HE FLIES (card space-game-fluid-flight; Troy, 11 Dec 2026; src/campdogfight.js campDogFlown): attack runs, break-aways, loops back, jinks and extends at the flown fighter, with their momentum and turn limits, not the ring steer. OFF until Troy says; the N panel's Foes group has the switch
     fluid: false,                          // FLUID FLIGHT (card space-game-fluid-flight; Troy, 11 Dec 2026): the flown fighter's turn and thrust ease in and out, a heavier nose at speed, a softer glide (src/campfluid.js; the knobs are CAMP.fluid, the N panel's feel group). OFF: the flight is exactly as it was
     matchspeed: false,                     // MATCH TARGET SPEED (card space-game-match-target-speed; Troy, 5 Dec 2026: "automatically match the speed of the enemy that im targeting"; src/campcockpit.js campCockpitMatch): the fighter he flies eases its velocity to the targeted hostile's while his nose is within CAMP.cockpit.matchAngle of the way it is going; towers and fixed targets never; DOWN and the brake win; the N panel's switch
@@ -1487,7 +1487,7 @@ function campStep(C, sec) {
 }
 function campTick(C, dt) {
   if (C.m1 && typeof m1storyStep === 'function') m1storyStep(C, dt); // the new story's hail (src/m1story.js, play lane only: C.m1 is set only when the overlay is on)
-  if (C.lab && typeof campAceWatchTick === 'function') campAceWatchTick(C); // ?lab=1&watch=1: a dogfight to watch, nobody at the stick (src/campacewatch.js)
+  if (C.lab && typeof campAceWatchTick === 'function') campAceWatchTick(C); // ?lab=1&watch=1: a dogfight to watch, nobody at the stick (src/aceflightwatch.js)
   if (C.lab && typeof campLabTick === 'function') campLabTick(C); // the Flight Lab keeps the cruiser whole and takes a fighter again (src/camplab.js)
   C.t += dt * 1000; C.dt = dt; C.laserNow.length = 0;
   if (typeof campFShieldStep === 'function') campFShieldStep(C, dt);
@@ -1512,7 +1512,7 @@ function campTick(C, dt) {
     campLaunch(C);
     campRepairTick(C); // the fighters mended in the bay are whole again (src/camprepair.js)
   }
-  if (typeof campAceTick === 'function') campAceTick(C); // ace flight: a ship in his own hand has no manoeuvre (src/campace.js)
+  if (typeof campAceTick === 'function') campAceTick(C); // ace flight: a ship in his own hand has no manoeuvre (src/aceflight.js)
   campDogPair(C); // the fighters and the raiders pair off, one on one (src/campdogfight.js)
   campFightPace(C); // a small ship near a foe flies and fires at the fight pace (card space-game-slower-fights)
   if (typeof campWingGuardStep === 'function') campWingGuardStep(C); // a squad guarding a ship that is lost or safe goes back to the cruiser, and says so (src/campwing.js)
@@ -1913,7 +1913,7 @@ function campAI(C, u, dt) {
   if (u.boat) return campTorpedoBoatAI(C, u, dt);
   if (u.faction === 'pirate') { campPirateAI(C, u, dt); if (!campAceFlew(C, u)) campFoeNose(u, dt); return; } // (foedog: the path follows the nose, src/campdogfight.js)
   if (u.team === 'neutral') return campTrafficAI(C, u, dt);
-  if (u.team === 'alien') { campAlienAI(C, u, dt); if (!campAceFlew(C, u)) campFoeNose(u, dt); return; } // (ace flight, src/campace.js, has its own nose rule)
+  if (u.team === 'alien') { campAlienAI(C, u, dt); if (!campAceFlew(C, u)) campFoeNose(u, dt); return; } // (ace flight, src/aceflight.js, has its own nose rule)
   return campWingAI(C, u, dt);
 }
 function campConvoyAI(C, u, dt) {
@@ -2111,7 +2111,7 @@ function campWingAI(C, u, dt) {
     foe = null; home = campFlightSlot(C, u, anchor);
     if (o.type === 'attack') u.order = { type: 'guard', at: { kind: 'carrier' } }; // the attack order was on a runner: it is over, or it would send the pilot out again the next frame
   }
-  if (foe && (o.type === 'attack' || o.type === 'guard' || o.type === 'escort')) foe = campAceCover(C, u, foe); // a hostile on a friend's tail goes first, when the order names no target (src/campace.js)
+  if (foe && (o.type === 'attack' || o.type === 'guard' || o.type === 'escort')) foe = campAceCover(C, u, foe); // a hostile on a friend's tail goes first, when the order names no target (src/aceflight.js)
   if (foe) {
     const dx = foe.x - u.x, dy = foe.y - u.y, dist = Math.hypot(dx, dy), target = Math.atan2(dy, dx);
     const ace = campAceTakes(C, u, foe), dog = ace || campDogOn(C, u, foe), m = ace ? campAceSteer(C, u, foe, k.bullet * C.shot) : dog ? campDogSteer(C, u, foe, k.bullet * C.shot) : campStrafe(C, u, foe, dist, target); // a duel is flown as a dogfight (src/campdogfight.js), a bigger ship is strafed in runs (src/campflight.js), neither goes round it

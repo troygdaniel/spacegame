@@ -87,7 +87,7 @@ function campLabFeel(C) { // every hostile ship takes the feel numbers: its own 
   });
 }
 function campLabTick(C) {
-  if (!C || !C.lab) return; const c = C.carrier; if (!c) return; if (!C.lab.watch) campLabFeel(C); /* (a fight to watch, src/campacewatch.js, flies at the missions' own pace: the feel numbers hold a hostile's speed at what it was made with) */
+  if (!C || !C.lab) return; const c = C.carrier; if (!c) return; if (!C.lab.watch) campLabFeel(C); /* (a fight to watch, src/aceflightwatch.js, flies at the missions' own pace: the feel numbers hold a hostile's speed at what it was made with) */
   if (c.hp > 0 && c.hp < (c.maxHp || c.hp) * CAMPLAB.wholeBelow) { c.hp = c.maxHp || c.hp; C.shield = typeof campShieldMax === 'function' ? campShieldMax(C) : C.shield; C.events.push({ type: 'say', key: 'camp.lab.whole' }); }
   if (C.cockpit) C.lab.took = true; // THE LAB NO LONGER TAKES THE STICK BY ITSELF (card space-game-control-changes-clear; Troy, 4 Dec 2026): only the first fighter, a moment after the lab opens as a fighter; after one is lost he stays in the cruiser until he presses C or F2 (the banner says so)
   if (!C.lab.took && C.lab.fly === 'fighter' && !C.cockpit && typeof campCockpitTake === 'function') {

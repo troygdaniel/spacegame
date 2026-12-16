@@ -592,7 +592,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campJuiceFrame === 'function') campJuiceFrame(this, dt); // the feel pieces' marks and sounds, each behind its own switch (src/campjuice.js)
     if (typeof m1rocksFrame === 'function') m1rocksFrame(this, dt); // the rocks the ambush of 1.1 hides in, and its ships coming out of them (src/m1rocks.js; picture only; switch: m1rocks)
     if (typeof m1lookFrame === 'function') m1lookFrame(this, dt); // the first part of 1.1: the Moon's limb and the far Earth, the comm window, the ambush's drives (src/m1look.js; picture only; switch: m1look)
-    if (typeof campAceLookFrame === 'function') campAceLookFrame(this); // the streams, the wing tip ribbons and the flames of the fighters that fly themselves (src/campacelook.js; picture only; switch: aceflight)
+    if (typeof campAceLookFrame === 'function') campAceLookFrame(this); // the streams, the wing tip ribbons and the flames of the fighters that fly themselves (src/aceflightlook.js; picture only; switch: aceflight)
     if (typeof campRollSync === 'function') campRollSync(this, dt); // a won battle: Pim's roll past Hale before the card (src/campvictoryroll.js; picture only; switch: victoryroll, off)
     if (this.mp) campMapPaint(this, time);
   }
@@ -702,7 +702,7 @@ class Campaign extends Phaser.Scene {
       if (typeof slookSync === 'function') slookSync(this, u, sp, F); // the new ship look (src/shiplookdraw.js): its texture and base scale while the switch is on, today's picture when it is off
       if (typeof campZoomShipScale === 'function' && this.cameras && this.cameras.main && sp.width) { const look = campLookOf(u.kind), k = campZoomShipScale(this.cameras.main.zoom, typeof campZoomHull === 'function' ? campZoomHull(u.kind, sp.width * (sp._ls || look.scale)) : sp.width * (sp._ls || look.scale)); if (sp._k !== k) { sp._k = k; sp.setScale((sp._ls || look.scale) * k); } } // zoomed far out a ship is drawn no smaller than its least size (CAMPZOOM.view.leastSmall and leastBig, src/campzoom.js; the hull's length, campZoomHull)
       if (typeof look3dSync === 'function') look3dSync(this, u, sp, F); // ?look3d=1: Troy's own ships take the 3D-from-above look (src/look3dpaint.js); nothing without the address
-      if (typeof campAceLookShip === 'function') campAceLookShip(this, u, sp); // a fighter in a manoeuvre is drawn rolled, shortened, nearer or farther (src/campacelook.js; switch: aceflight)
+      if (typeof campAceLookShip === 'function') campAceLookShip(this, u, sp); // a fighter in a manoeuvre is drawn rolled, shortened, nearer or farther (src/aceflightlook.js; switch: aceflight)
       if (typeof artSprite === 'function') artSprite(this, u, sp); // src/artpics.js: Troy's cruiser picture on the carrier, over the other looks
     });
     Object.keys(this.sp).forEach(id => { if (!seen[id]) { this.sp[id].destroy(); delete this.sp[id]; } });

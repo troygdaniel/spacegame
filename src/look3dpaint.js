@@ -37,7 +37,7 @@ function l3dBand(ctx, base, w, roll, flat) { // the light across the hull's widt
 }
 function l3dSilhouette(ctx, S, roll) { S.parts.forEach(q => l3dSides(q).forEach(sd => { ctx.save(); ctx.translate(0, q.h * Math.sin(roll) * 0.1); l3dPath(ctx, q.p, sd, q.s); ctx.fill(); ctx.restore(); })); }
 function look3dPaint(ctx, S, o) {
-  const L = o.L, roll = o.roll || 0, th = o.thrust || 0, turn = o.turn || 0, t = o.t || 0, k0 = Math.cos(roll), k = Math.abs(k0) < 0.12 ? (k0 < 0 ? -0.12 : 0.12) : k0, under = k0 < 0, C = L3D.C; // (under: rolled past a quarter turn, only in ace flight (src/campacelook.js): the belly, no canopy, no stripes; never thinner than a sliver)
+  const L = o.L, roll = o.roll || 0, th = o.thrust || 0, turn = o.turn || 0, t = o.t || 0, k0 = Math.cos(roll), k = Math.abs(k0) < 0.12 ? (k0 < 0 ? -0.12 : 0.12) : k0, under = k0 < 0, C = L3D.C; // (under: rolled past a quarter turn, only in ace flight (src/aceflightlook.js): the belly, no canopy, no stripes; never thinner than a sliver)
   // the soft shadow: the outline drawn far off the canvas, its blurred shadow thrown back to where it belongs (the offset is in the canvas's own frame: the picture turns with the ship, the light does not, look3dShadow)
   if (o.shadow !== false) {
     const sh = o.sh || L3DP.zero;
@@ -183,7 +183,7 @@ function look3dSync(scene, u, sp, F) {
   }
   o.alt = alt;
   st.dz = o.design = kind === 'fighter' && dk === 'fighter' && typeof campPilotLooksDesign === 'function' ? campPilotLooksDesign(u, L3D.designs.fighter) : null; // Noor's and Pim's own paint (src/camppilotlooks.js; null: the kind's own picture, as before)
-  if (typeof campAceLookRoll === 'function') campAceLookRoll(scene, u, st, o); // a fighter that flies itself rolls right round (src/campacelook.js; switch: aceflight)
+  if (typeof campAceLookRoll === 'function') campAceLookRoll(scene, u, st, o); // a fighter that flies itself rolls right round (src/aceflightlook.js; switch: aceflight)
   look3dFrame(cv.ctx, dk, st, o); cv.tex.refresh();
   if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); } // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
   // THE LEAST SIZE (card space-game-look3d-min-size): zoomed out his ship is drawn up so its hull is at least look3d's 40 px (a pilot) or 110 px (the cruiser) long; the Campaign's own least-size rule is overridden for his ships only (the picture only: the hit circles, the sim and the turrets' places are the sim's)

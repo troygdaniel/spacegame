@@ -1,4 +1,4 @@
-// smoke: ace flight (src/campace.js, the look src/campacelook.js, the fight to watch src/campacewatch.js): OFF in the table and then nothing changes and no random number is read; on, the fighters that fly themselves fly along their noses, do real manoeuvres that last, answer each other, obey orders at once, and are his the moment he takes the stick; the look writes nothing to the sim
+// smoke: ace flight (src/aceflight.js, the look src/aceflightlook.js, the fight to watch src/aceflightwatch.js): OFF in the table and then nothing changes and no random number is read; on, the fighters that fly themselves fly along their noses, do real manoeuvres that last, answer each other, obey orders at once, and are his the moment he takes the stick; the look writes nothing to the sim
 // Card orch-ace-flight (16 Dec 2026). Plain Node.
 // Run: node tests/campace.mjs   (exit code 1 on a failed check; about 15 s)
 import { readFileSync } from 'node:fs';
@@ -11,11 +11,11 @@ const at = (search, e) => J(`(() => { const was = location; try { location = { s
 console.log('A. the switch');
 check('OFF in the table (the plain tests and the bots fly as they did)', J('[CAMP.flags.aceflight, campAceOn()]').join() === 'false,false');
 check('?aceflight=1 turns it on, ?aceflight=0 turns it off when the table says on', at('?aceflight=1', 'campAceOn()') === true && at('?aceflight=0', '(() => { CAMP.flags.aceflight = true; const r = campAceOn(); CAMP.flags.aceflight = false; return r; })()') === false);
-check('ON where Troy plays: the page sets it as it sets the enemies\' flying (campLanePage)', /if \(typeof campLanePage === 'function' && campLanePage\(\)\) CAMP\.flags\.aceflight = true;/.test(src('src/campace.js')));
+check('ON where Troy plays: the page sets it as it sets the enemies\' flying (campLanePage)', /if \(typeof campLanePage === 'function' && campLanePage\(\)\) CAMP\.flags\.aceflight = true;/.test(src('src/aceflight.js')));
 check('the N panel has the row, with a word', J("CAMP_TUNE.rows.some(r => r.id === 'aceflight' && r.kind === 'flag' && r.flag === 'aceflight')") === true && J("uiText('camp.ui.tune.row.aceflight')") === 'Ace flying');
 const html = src('index.html');
-check('the page loads the three files, and the cruiser page the sim one', ['campace', 'campacelook', 'campacewatch'].every(f => html.includes(`<script src="src/${f}.js"></script>`)) && src('cruiser-options.html').includes('src/campace.js'));
-check('no clock and no Math.random in any of them; the look and the watch read no sim random number', ['src/campace.js', 'src/campacelook.js', 'src/campacewatch.js'].every(f => !/Math\.random|Date\.now|performance\.now/.test(code(f))) && !/\.rng\b|campDogDraw|campBetween/.test(code('src/campacelook.js') + code('src/campacewatch.js')));
+check('the page loads the three files, and the cruiser page the sim one', ['aceflight', 'aceflightlook', 'aceflightwatch'].every(f => html.includes(`<script src="src/${f}.js"></script>`)) && src('cruiser-options.html').includes('src/aceflight.js'));
+check('no clock and no Math.random in any of them; the look and the watch read no sim random number', ['src/aceflight.js', 'src/aceflightlook.js', 'src/aceflightwatch.js'].every(f => !/Math\.random|Date\.now|performance\.now/.test(code(f))) && !/\.rng\b|campDogDraw|campBetween/.test(code('src/aceflightlook.js') + code('src/aceflightwatch.js')));
 
 g.run(`CAMP.enemyFly.on = 1; campLabEnsure(); CAMP.cockpit.fleetq = 1; CAMP.cockpit.fqShip = 1;
   window.mk = (seed, foes, on) => { CAMP.flags.aceflight = !!on; const C = campNew('lab', [], { seed, pace: 'normal' }); C.lab = null; C.carrier.x = -2200; C.carrier.y = 0;

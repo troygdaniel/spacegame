@@ -11,7 +11,7 @@
 //     yoyo       the target turns inside him: he pulls up, rolls, and cuts down across the corner                                  extend   an endless circle is broken off: straight out on full burn, then round for a new pass
 //     flip       the FLIP AND BURN, the one move that does not follow the nose: the ship spins end for end at speed, fires at the one behind it, and burns against its own way (Battlestar's Vipers). Rare on purpose; a hostile does it only at a fighter that flies itself
 //     dive       a wingman leaves his own foe to clear a friend's tail: flat out, straight at the hostile behind the friend
-//   A loop is read from above by what a camera straight up would see: the path over the ground slows, narrows to a hairpin and comes back, and the ship's picture is shortened as it stands on its tail (src/campacelook.js draws it; the loop here is flown leaning to a
+//   A loop is read from above by what a camera straight up would see: the path over the ground slows, narrows to a hairpin and comes back, and the ship's picture is shortened as it stands on its tail (src/aceflightlook.js draws it; the loop here is flown leaning to a
 //   side by CAMP.ace.lean, so the path is a narrow hairpin and the nose never jumps).
 //   ATTACK RUNS  at a ship that is no fighter (a transport, the cruiser, a gunship) the same flight is flown in runs: in on the nose firing, off to a side over it, out, and round again (campAceRun). It was a ring round the target with the nose held on it, sliding sideways.
 // WHO: the wing's fighters while a pilot or an order flies them (Hale too, under a click order, src/campclickord.js), and the hostile fighters (CAMP.ace.kinds), except against the ship whose stick Troy holds: there every enemy flies as before. HIS OWN HAND IS NOT TOUCHED:
@@ -289,7 +289,7 @@ function campAceCover(C, u, foe) {
 }
 // a fighter that is far from its place in the formation flies to it as it fights, the path behind the nose; near it the formation's own station keeping takes over (src/campaign.js campStation)
 function campAceHome(C, u, home, dt) {
-  if (!campAceOn() || u.kind !== 'fighter' || u.team !== 'earth' || u.tow > 1 || u.cockpit) return false;
+  if (!campAceOn() || u.kind !== 'fighter' || u.team !== 'earth' || u.tow > 1 || u.cockpit || !home.fly) return false; // (a slot of a flight only: a rock, ore and a wreck are flown to as before)
   const dx = home.x - u.x, dy = home.y - u.y, d = Math.hypot(dx, dy), near = CAMP.flight.catchUp * 1.5, A = u.ace; if (d < near) return false;
   if (!A || C.t - A.at > 400) u.ace = campAceNew(C, u); const B = u.ace; B.at = C.t; if (B.mv) campAceEnd(C, B); B.tgt = ''; B.order = u.order;
   const hv = Math.hypot(home.vx || 0, home.vy || 0), t = d / Math.max(80, campAceNums(C, u).top), head = Math.atan2(dy + (home.vy || 0) * t, dx + (home.vx || 0) * t), off = Math.abs(campWrap(head - u.rot)); // at where the place will be

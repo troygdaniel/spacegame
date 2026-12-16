@@ -1,4 +1,4 @@
-// ---------- ACE FLIGHT, THE LOOK (card orch-ace-flight; Troy, 16 Dec 2026: "make the flying AMAZING"): the manoeuvres of src/campace.js as a camera straight above sees them ----------
+// ---------- ACE FLIGHT, THE LOOK (card orch-ace-flight; Troy, 16 Dec 2026: "make the flying AMAZING"): the manoeuvres of src/aceflight.js as a camera straight above sees them ----------
 // Seen from straight above a ship has three things that say what it is doing, and all three follow the manoeuvre the sim says it is in:
 //   ROLL     the wings' width goes with the cosine of the roll (edge-on it is a sliver), right round: past a quarter turn the belly shows, darker and with no canopy. A turn banks him, a break turn puts him nearly on edge, a barrel roll goes right round.
 //   LENGTH   standing on its tail or diving on its nose in a loop the hull is drawn short: it shortens, shows its belly and comes out long again the other way.
@@ -6,7 +6,7 @@
 // And what he leaves behind: a long thin stream in his side's colour, so a chase reads as one line after another; in a hard move a ribbon off EACH WING TIP, so a roll leaves two strands wound round each other; and in the flip and burn one long flame.
 // PICTURE ONLY: the sim is read (u.ace, places, headings) and never written; no random number, no sound, no word. The stream is under the ships, and under the cruiser. Nothing here is drawn for the ship whose stick he holds: the frame he takes it, the roll, the
 // height and the length are gone (its own look, src/look3d.js, goes on). With no motion wanted the ships only bank in a turn: no roll right round, no height, no ribbons.
-// The switch is the flight's own (campAceOn, src/campace.js). Off: nothing is made and nothing is drawn.
+// The switch is the flight's own (campAceOn, src/aceflight.js). Off: nothing is made and nothing is drawn.
 //   campAceWant(C, u)              PURE: what the manoeuvre looks like now: { roll (rad, right wing down is +), len (1: level, toward 0: on its tail), h (-1 to 1), hard (0 to 1), burn (0 to 1), snap (the belly turned over at the steepest: no roll between), axis (where his right wing points over a loop: it does not turn, the nose does) }, or null
 //   campAceEase(s, want, dt)       PURE: one ship's picture state s { roll, len, h, hard, burn } eased toward it over dt ms
 //   campAceLookStep(scene, u)      the state of one ship this frame, or null; asked by the painter and by campAceLookShip, stepped once a frame
