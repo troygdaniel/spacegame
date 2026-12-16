@@ -56,8 +56,12 @@ function campAceEase(s, want, dt) {
   const jump = want.snap && Math.abs(wr(want.roll - s.roll)) > 2.2; s.roll = jump ? want.roll : wr(s.roll + wr(want.roll - s.roll) * kq); s.len += (want.len - s.len) * (want.snap ? 1 : kq); s.h += (want.h - s.h) * (want.snap ? Math.max(ks, 0.4) : ks); s.hard += (want.hard - s.hard) * kq; s.burn += (want.burn - s.burn) * kq;
   return s;
 }
-const campAceBanks = (scene, u) => { const s = scene && scene._ace && u && scene._ace.by[u.id]; return !!(s && s.on && s.flies); }; // is he drawn banking by this file now? (src/campturnjets.js asks)
-const campAceLookKeep = scene => scene._ace || (scene._ace = { by: {}, g: null, drawn: false });
+const campAceBanks = (scene, u) => { const s = scene && scene._ace && scene._ace.ok === true && u && scene._ace.by[u.id]; return !!(s && s.on && s.flies); }; // is he drawn banking by this file now? (src/campturnjets.js asks)
+function campAceLookKeep(scene) { // the picture's own state, made new for a new battle; the Graphics is kept while its scene lives (ok: made here; a test's stand-in scene that answers every name with itself has no true)
+  let Q = scene._ace; if (Q && Q.ok === true && Q.C === scene.camp) return Q;
+  const g = Q && Q.ok === true && Q.g && Q.g.scene ? Q.g : null; if (g) g.clear();
+  Q = scene._ace = { ok: true, C: scene.camp, by: {}, g, drawn: false }; return Q;
+}
 function campAceLookStep(scene, u) {
   if (!scene || !scene.camp || typeof campAceOn !== 'function' || !campAceOn() || !u || CAMP.ace.kinds.indexOf(u.kind) < 0) return null;
   const C = scene.camp, Q = campAceLookKeep(scene); let s = Q.by[u.id];
@@ -95,7 +99,7 @@ function campAceLookFrame(scene) {
   if (!scene || !scene.camp || !scene.sp || !scene.add || typeof campAceOn !== 'function') return;
   const C = scene.camp, L = CAMPACELOOK, Q = campAceLookKeep(scene), off = !campAceOn() || scene.mode !== 'play' || scene.mp || (typeof campJuiceStill === 'function' && campJuiceStill());
   if (off) { if (Q.g && Q.drawn) { Q.g.clear(); Q.drawn = false; } if (!campAceOn()) { Q.by = {}; } else Object.keys(Q.by).forEach(id => { Q.by[id].pts.length = 0; }); return; }
-  if (!Q.g) { const g = scene.add.graphics(); if (!g || typeof g.lineBetween !== 'function') return; g.setDepth(L.depth); if (g.setBlendMode) g.setBlendMode('ADD'); Q.g = g; }
+  if (!Q.g || (Q.g.active === false && !Q.g.scene)) { const g = scene.add.graphics(); if (!g || typeof g.lineBetween !== 'function') return; g.setDepth(L.depth); if (g.setBlendMode) g.setBlendMode('ADD'); Q.g = g; }
   const g = Q.g, cam = scene.cameras && scene.cameras.main, z = cam && cam.zoom > 0 ? cam.zoom : 1, px = z < 1 ? 1 / z : 1; g.clear(); Q.drawn = true; let n = 0;
   Object.keys(Q.by).forEach(id => {
     const s = Q.by[id], u = C.by[id], sp = scene.sp[id], P = s.pts; let tail = null;
