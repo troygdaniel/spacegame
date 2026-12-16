@@ -190,7 +190,8 @@ function campAceSteer(C, u, tgt, bs) {
   return out('chase', true, { head, hard: hunter && d > K.trail * 1.3 ? H.hard : Math.abs(off) > 1.2 ? 1.25 : 1, thr: hunter && d > K.trail * 1.5 ? H.gain : thr, sway: true });
 }
 function campAceCentre(C, u, tgt) { // what a fight stays near: the ship or the place a guarding or escorting pilot looks after (and the hostile he fights is drawn there with him), else the middle of the fight
-  const p = u.team === 'earth' ? u : tgt, o = p && p.team === 'earth' && p.order; if (!o || (o.type !== 'guard' && o.type !== 'escort')) return campAceMiddle(C);
+  const p = u.team === 'earth' ? u : tgt, o = p && p.team === 'earth' && p.order; if (o && o.type === 'fetch') return campWingLive(C, o.tg) || campAceMiddle(C); // (what he was sent to fetch)
+  if (!o || (o.type !== 'guard' && o.type !== 'escort')) return campAceMiddle(C);
   const at = o.type === 'escort' ? { id: o.target } : o.at || { kind: 'carrier' }, s = at.kind === 'carrier' ? C.carrier : at.kind === 'place' ? campPlaces(C.level)[at.id] : at.kind === 'point' ? at : C.by[at.id]; return s && typeof s.x === 'number' ? s : C.carrier;
 }
 function campAceMiddle(C) { // the middle of the fight: of every fighter that is flying (worked out once a tick)
@@ -246,7 +247,7 @@ function campAceRun(C, u, A, tgt, aim, th, d, out) {
   else if (A.run === 'out' && d > r + far) { A.run = 'in'; A.runSide = -A.runSide; if (C.t >= A.next && Math.abs(off) > 2) { campAceBegin(C, u, A, campAcePick(C, u, { immel: 1.4, split: 1, hook: 2 }), { side: Math.sign(off) || 1 }); } }
   if (A.run === 'peel') return out('peel', false, { head: A.runH, hard: 1.3, thr: 1.1 });
   if (A.run === 'out') return out('out', false, { head: A.runH, hard: 0.7, thr: 1.15 });
-  if (u.team === 'alien' && fl > u.vmax * 0.5 && (tgt.vx * Math.cos(th) + tgt.vy * Math.sin(th)) > fl * 0.5 && d > r + R.in * 2) return out('in', true, { head: aim, hard: 1, thr: R.behind * u.vmax / campAceNums(C, u).top, sway: true }); // a ship that runs from him on full burn: he has a little less than his plain top speed, so it can still be outrun ("Lost them.")
+  if (u.team === 'alien' && u.vmax > 0 && fl > u.vmax * 0.5 && (tgt.vx * Math.cos(th) + tgt.vy * Math.sin(th)) > fl * 0.5 && d > r + R.in * 2) return out('in', true, { head: aim, hard: 1, thr: R.behind * u.vmax / campAceNums(C, u).top, sway: true }); // a ship that runs from him on full burn: he has a little less than his plain top speed, so it can still be outrun ("Lost them.")
   return out('in', true, { head: aim, hard: Math.abs(off) > 1.2 ? 1.3 : 1, thr: u.team === 'alien' && d > r + R.out + 100 ? R.come : d < 420 ? 0.9 : 1.1, sway: d > 320 });
 }
 
