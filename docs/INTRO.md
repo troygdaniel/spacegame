@@ -100,6 +100,15 @@ Nothing else is recorded by that command and no existing recording is touched. A
 
 **Honoured:** the game's volume and mute, the ship voice's switch (Settings > Sound), the radio voices' level (Settings > Sound), and `?introsound=0` (no voice, no bed, no notes; the film keeps its written times). Numbers: `INTROVOICE.radio`, `INTROVOICE.level`, `INTROFILM.voice`.
 
+## The music
+
+Troy, 16 Dec 2026: "love the intro.. is there free music we can add?" He picked **'Legionnaire' (2022 Remaster) by Scott Buckley, CC BY 4.0, www.scottbuckley.com.au**. The licence allows use in a game, changed or not, **as long as he is credited**: the credit is drawn under the film's first picture (`intro.music.credit`) and stands in `music/README.md`. Keep both.
+
+- The player is `src/intromusic.js`; the file is `music/legionnaire-cut.mp3`, the track from 1:14.8 (a bar line) to its end. With the recorded narrator the newsreel runs 106.8 s and the track's last chord falls at 105.2 s, so it ends as the peace does and "nineteen years later" begins in the quiet.
+- It plays under the newsreel's nine beats, taller at the war, at about a third of itself while the narrator speaks, and fades at "now".
+- While it plays the film's own notes and drums (below) are left out; the sounds under the pictures stay.
+- `?intromusic=0`: no track, the film's own notes. `?introsound=0`: silent, as before. The levels are `INTROMUSIC.level`, `.lift` and `.duck`.
+
 ## The sound
 
 The game has synthesised audio and no sound files, so the film has a small score of its own on that audio (`introFilmScore`, played by `introFilmSound` through the game's master volume and mute): a low drone that builds over the years, drum hits and a tense chord for the war and Ceres (the loudest), a bright chord for Stenton, a warm one for the peace, then nearly nothing: one bell for "now", one soft bell a card, a low swell for her name.

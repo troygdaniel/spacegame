@@ -72,3 +72,7 @@ The pictures are renders of these Sketchfab models (the model files are not in t
 - `art/ship-basic.png`: "Futuristic Airfighter CGPT-14" by Jungle Jim, https://sketchfab.com/3d-models/futuristic-airfighter-cgpt-14-465f02d3fbb94410bf51a92c5514cd31
 - `art/ship-enemy.png`: "EAS Badger" by Chris Clark, https://sketchfab.com/3d-models/eas-badger-5b143079f74e4722a654b9dd798ca24a (the maker's take on a Babylon 5 ship: for private play only; replace before the game is published)
 - `art/ship-military.png`: "Heavy VTOL gunship" by Kai Xiang, https://sketchfab.com/3d-models/heavy-vtol-gunship-86d336e0fa6f40329de8cda4a71d8a17
+
+## Music
+
+- 'Legionnaire' (2022 Remaster) by Scott Buckley, released under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). www.scottbuckley.com.au. A cut of it plays under the intro film: `music/legionnaire-cut.mp3` (what was changed: `music/README.md`).

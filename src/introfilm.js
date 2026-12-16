@@ -9,6 +9,7 @@
 // THE PICTURES are drawn here, in code, on the opening's own canvas (INTROART.scenes): nothing is loaded. Reused from the game: Pim's poster (openHookPosterPaint, src/openhook.js), the crew's
 //         portraits (CREWLOOK.portrait, src/crewlook.js, the same faces the comic used), and for the last shot the opening's own cruiser, sky and limb (the stage's layers), so the film ends on the
 //         picture the opening begins with.
+// THE MUSIC under the newsreel is a recorded track with a credit (src/intromusic.js); the notes below are what plays without it.
 // THE SOUND is a few soft synthesised notes a beat on the game's own audio (src/audio.js; no file): a slow build that swells at the war and drops to one bell for "now"; and sounds under the pictures made the
 //         same way (a launch, the slip-drive's crack, guns, a crowd, a hum). The notes go under the narrator while he speaks. ?introsound=0: none of it, and no voice.
 // THE PACE is the narrator's: a line with a recording holds until its clip has ended (introFilmPlan); with none, the written times. Left alone and unrecorded it runs introFilmSecs() seconds.
@@ -225,7 +226,8 @@ function introFilmSound(st) {
     if (typeof resumeAudio === 'function') resumeAudio(); if (typeof syncMaster === 'function') syncMaster();
     const k = INTROFILM.sound.level * (typeof fxScale === 'function' ? fxScale() : 1), now = AC.currentTime + 0.03, out = AC.createGain(), list = []; out.gain.value = st.ducked ? INTROFILM.sound.duck : 1; out.connect(AUD.master);
     const bus = { out, list, send: typeof revSend === 'function' ? revSend(out, INTROFILM.sound.send) : null };
-    introFilmScore(introFilmCard(st).id, introFilmP(st)).forEach(n => {
+    const track = typeof introMusicCovers === 'function' && introMusicCovers(introFilmCard(st)), id = introFilmCard(st).id;   // (the recorded music plays: only the pictures' own sounds are made here)
+    introFilmScore(id, introFilmP(st)).filter(n => !track || introMusicKeeps(id, n)).forEach(n => {
       const g = AC.createGain(), t0 = now + n.at, t1 = t0 + n.dur; g.gain.setValueAtTime(0.0001, t0); g.connect(out);
       if (n.hit) { // a drum: a short thump of low noise
         const s = AC.createBufferSource(), f = AC.createBiquadFilter(); s.buffer = typeof noiseBuf === 'function' ? noiseBuf() : null; if (!s.buffer) return; f.type = 'lowpass'; f.frequency.value = n.f; s.connect(f); f.connect(g);
@@ -687,7 +689,9 @@ function introFilmDraw(ctx, st, vx) {
   if (open >= 1) return true; ctx.save(); ctx.globalAlpha = 1 - open;
   const left = VL + Math.max(0, S.OX - Math.max(0, Math.min(S.OX, +vx || 0))) + F.pips.x, right = 1280 + Math.max(0, Math.min(S.OX, +vx || 0)) - 34;
   F.cards.forEach((q, j) => { ctx.fillStyle = j === st.i && on ? '#c2402e' : 'rgba(13,13,16,' + (j < st.i || !on ? 0.8 : 0.22) + ')'; ctx.fillRect(left + j * (F.pips.w + F.pips.gap), F.pips.y, F.pips.w, F.pips.h); });
-  ctx.save(); ctx.font = F.hint.font; ctx.fillStyle = 'rgba(13,13,16,0.72)'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.fillText(word(F.hint.key), right, 720 - 30); ctx.restore(); ctx.restore();
+  ctx.save(); ctx.font = F.hint.font; ctx.fillStyle = 'rgba(13,13,16,0.72)'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.fillText(word(F.hint.key), right, 720 - 30);
+  if (on && st.i === 0 && typeof introMusicOn === 'function' && introMusicOn()) { ctx.textAlign = 'left'; ctx.fillText(word(INTROMUSIC.credit), left + F.cards.length * (F.pips.w + F.pips.gap) + 18, 720 - 30); }   // (the music's credit: the condition of its licence)
+  ctx.restore(); ctx.restore();
   return true;
 }
 function introFilmVeilDraw(ctx, a) { if (!(a > 0.002)) return; const S = OPENSTAGE; S.tf(ctx, 1, 0, 0); ctx.save(); ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = INTROFILM.bg; ctx.fillRect(-S.OX, 0, 1280 + 2 * S.OX, 720); ctx.restore(); }
@@ -705,15 +709,15 @@ function introFilmStart(w, O) {
 function introFilmFrame(O, dt) {
   const st = O && O.film; if (!st) return false;
   introFilmStep(st, Math.max(0, Math.min(100, +dt || 0)) / 1000);
-  try { introFilmSound(st); if (typeof introVoiceFrame === 'function') introVoiceFrame(st); } catch (e) { /* audio is optional */ }
+  try { introFilmSound(st); if (typeof introVoiceFrame === 'function') introVoiceFrame(st); if (typeof introMusicFrame === 'function') introMusicFrame(st); } catch (e) { /* audio is optional */ }
   if (st.phase !== 'cards' && !st.marked) { st.marked = true; introFilmMark(); } // seen: it ran to its end, or Esc ended it
-  if (st.over) { introFilmSoundEnd(st); if (typeof introVoiceEnd === 'function') introVoiceEnd(st); O.film = null; return false; }
+  if (st.over) { introFilmSoundEnd(st); if (typeof introVoiceEnd === 'function') introVoiceEnd(st); if (typeof introMusicEnd === 'function') introMusicEnd(st); O.film = null; return false; }
   const S = OPENSTAGE, m = O.m, v = introFilmVeil(st);
   try {
     if (v.under === 'stage') { if (!st.bare && S.st) { st.bare = true; S.st.ui = 0; } /* (the title's name and doors do not come back for a moment: the cruiser alone comes up out of the dark) */ if (typeof openingPaint === 'function') openingPaint(m, dt); introFilmVeilDraw(m.ctx, v.a); }
     else { S.vx = typeof fillOx === 'function' ? Math.max(0, +fillOx() || 0) : 0; S.build(1); introFilmDraw(m.ctx, st, S.vx); introFilmVeilDraw(m.ctx, v.a); }
     if (m.tex && typeof m.tex.refresh === 'function') m.tex.refresh();
-  } catch (e) { introFilmSoundEnd(st); if (typeof introVoiceEnd === 'function') introVoiceEnd(st); O.film = null; return false; } // (a picture that cannot be drawn: no film, the opening goes on)
+  } catch (e) { introFilmSoundEnd(st); if (typeof introVoiceEnd === 'function') introVoiceEnd(st); if (typeof introMusicEnd === 'function') introMusicEnd(st); O.film = null; return false; } // (a picture that cannot be drawn: no film, the opening goes on)
   return true;
 }
 if (typeof window !== 'undefined') { window.INTROFILM = INTROFILM; window.INTROART = INTROART; }

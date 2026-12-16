@@ -27,7 +27,7 @@ g.run(`
 `);
 const IDS = ['drones', 'republic', 'lost', 'slip', 'newrim', 'war', 'ceres', 'stenton', 'peace', 'now', 'hale', 'arjun', 'pim', 'noor', 'longhaul'];
 const md = src('content/text/intro.md'), rows = [...md.matchAll(/^\| (intro\.[\w.]+) \| (.*) \|$/gm)].map(m => [m[1], m[2]]), text = Object.fromEntries(rows);
-const cards = J('INTROFILM.cards'), names = J('Object.values(INTROFILM.names)'), used = cards.flatMap(c => [c.head, ...(c.year ? [c.year] : []), ...c.lines]).concat(['intro.hint', 'intro.title', 'intro.title.sub'], names);
+const cards = J('INTROFILM.cards'), names = J('Object.values(INTROFILM.names)'), used = cards.flatMap(c => [c.head, ...(c.year ? [c.year] : []), ...c.lines]).concat(['intro.hint', 'intro.title', 'intro.title.sub', J('INTROMUSIC.credit')], names);
 const all = k => cards[k].lines.map(x => text[x]).join(' '), film = cards.flatMap(c => [text[c.head], ...c.lines.map(k => text[k])]).concat(names.map(k => text[k])).join(' ');
 
 console.log('A. the switch: ON in the table; the address wins');
@@ -95,6 +95,11 @@ check('a clip is said when its line comes up and CUT by Enter, Left and Esc; the
   introFilmStep(st, 1); introVoiceFrame(st); const v2 = fake(st); introFilmKey(st, 'ArrowLeft'); introVoiceFrame(st); a.push(v2.stopped, st.vo);
   introFilmStep(st, 4); introVoiceFrame(st); const v3 = fake(st); introFilmKey(st, 'Escape'); introVoiceFrame(st); a.push(v3.stopped, st.vo, introVoiceTag(st)); introVoiceEnd(st); return a;`).join() === '0:-,0:0,0,1,,false,1:-,1,,1,,');
 check('docs/INTRO.md says how to record him (the one command, for Troy), the count, and what the film does until then', /node tools\/voicepack\.mjs --only intro\.narr/.test(doc) && /41 lines/.test(doc) && /eleven-daniel/.test(doc) && /ELEVENLABS_API_KEY/.test(doc) && /written times/.test(doc));
+
+console.log('C3. the music: a recorded track under the newsreel, with its credit');
+check('the track and its credit: the file is there, the credit names the composer and the licence and is drawn under the first picture, and the page loads the player last', (() => { const f = readFileSync(new URL('../' + J('INTROMUSIC.file'), import.meta.url)), c = text[J('INTROMUSIC.credit')]; return f.length > 1e6 && /Scott Buckley/.test(c) && /CC BY 4\.0/.test(c) && /scottbuckley\.com\.au/.test(c) && /INTROMUSIC\.credit/.test(src('src/introfilm.js')) && /Scott Buckley/.test(src('music/README.md')) && /introvoice\.js"><\/script>\n<script src="src\/intromusic\.js"><\/script>/.test(src('index.html')); })());
+check('it plays under the newsreel only, taller at the war, well under the narrator, and is silent from now on', P(`const st = introFilmNew(), l = INTROFILM.cards.map((c, i) => { st.i = i; st.ducked = false; const a = introMusicLevel(st); st.ducked = true; return [c.tone, a, introMusicLevel(st)]; }); return [l.every(x => (x[0] === 'reel') === (x[1] > 0)), l[5][1] > l[0][1] && l[6][1] > l[0][1], l.every(x => x[1] <= 0.7 && x[2] <= x[1] * 0.4)];`).every(Boolean));
+check('under the track only the pictures\' own sounds are made (and the slip-drive\'s crack); with no track, or ?intromusic=0, the film has its own notes as before', P(`const q = id => introFilmScore(id).filter(n => introMusicKeeps(id, n)); window.Audio = function () {}; const on = introMusicOn(), off = __at('?intromusic=0', introMusicOn), mute = __at('?introsound=0', introMusicOn), cov = INTROFILM.cards.map(c => introMusicCovers(c) ? 1 : 0).join(''); delete window.Audio; return [q('war').length > 0 && q('war').every(n => n.nz || n.fx), q('slip').some(n => n.hit), q('stenton').length >= 3, on, off, mute, cov, introMusicOn()];`).join() === 'true,true,true,true,false,false,111111111000000,false');
 
 console.log('D. the keys');
 check('the press that took the Campaign door is not the film\'s first Enter; every key is the film\'s while it is up', P(`const st = introFilmNew(); introFilmStep(st, 0.1); const a = introFilmKey(st, 'Enter'), i0 = st.i; introFilmStep(st, 0.3); const b = introFilmKey(st, 'KeyQ'); return [a, i0, b, st.i];`).join() === 'true,0,true,0');
