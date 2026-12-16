@@ -39,7 +39,8 @@ function campTurnJetsAll() {
 }
 function campTurnJetsList(C) {
   const all = campTurnJetsAll(), still = CAMPJETS.still;
-  return [C.carrier].concat((C.ships || []).filter(u => (u.team === 'earth' && u.kind === 'fighter') || (typeof campEnemyFlies === 'function' && campEnemyFlies(u)) || (all && !!u.kind && still.indexOf(u.kind) < 0 && (u.team === 'earth' || typeof campSeen !== 'function' || campSeen(C, u))))).filter(u => u && u.hp > 0 && !u.docked && !u.gone); // (a hostile past the sensors is not drawn: its jets must not give it away)
+  return [C.carrier].concat((C.ships || []).filter(u => (u.team === 'earth' && u.kind === 'fighter') || (typeof campEnemyFlies === 'function' && campEnemyFlies(u)) || (all && !!u.kind && still.indexOf(u.kind) < 0 && (u.team === 'earth' || typeof campSeen !== 'function' || campSeen(C, u))))).filter(u => u && u.hp > 0 && !u.docked && !u.gone && !(u.slipin && typeof slipdockNoJets === 'function' && slipdockNoJets(C, u))); // (a fighter on the cruiser's deck for a slip shows none: full size beside its small picture they looked like the cruiser's, src/slipdock.js)
+  // (a hostile past the sensors is not drawn: its jets must not give it away)
 }
 // A SMALL SHIP'S JETS CAN BE SEEN (night card space-game-night-polish-12dec): a raider, a drone or a skiff has no row in CAMP.size and is about 26 px long, so at the flight's zoom (0.70) its jets were 4 px long and a hairline 1.4 px wide:
 // nothing a player could see. A ship drawn shorter than `small` screen px gets jets no shorter than seeOut and no thinner than seeWid screen px at a full turn (PURE; z the camera's zoom, Lpx the hull's length on the screen). A bigger

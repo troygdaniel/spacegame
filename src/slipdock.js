@@ -21,15 +21,17 @@
 //   slipdockLate(C, S, k)       the run: a fighter that came out of the bay in spite of it all is carried too
 //   slipdockKeep(C) / slipdockPulses(C)   his pulses as the stick is taken / given back (a take starts them full: the trip is not a reload)
 //   slipdockWho(C, who)         the fighter that speaks as Hale, Noor or Pim: null while it is in the hull, undefined: not ours to say      slipdockAt(C, at)   where a shot of one of them looks meanwhile: the cruiser
-//   slipdockSprites(C)          [{ id, deck, sink, lift, alpha }] as campDock0Sprite's, for each fighter on its way in or out               slipdockPuffs(C)   their gas jets
+//   slipdockNoJets(C, u)        a fighter on its way in or out shows no turn jets now (src/campturnjets.js asks)
+//   slipdockSprites(C)          [{ id, deck, sink, lift, alpha }] as campDock0Sprite's, for each fighter on its way in or out               slipdockPuffs(C)   their gas jets (none while it is over her)
 const SLIPDOCK = {
   fly: 3, sink: 0.9, gap: 0.35, rest: 0.2,      // s: the way home; into the hull; between one ship and the next; after the last (three ships: 4.8 s)
   far: 2600,                                    // px: a ship further out than this comes in from here (it is far off the picture)
   early: 1.25, out: 1.2, outGap: 0.2,            // s: they begin to come out this long before she has stopped; the way out; between one and the next
   turn: 6,                                      // rad/s: the most a ship turns on the way
   land: 60, kick: 200,                          // px/s along her nose: the speed he comes onto the deck with, and leaves it with
-  spots: [[-0.3, 0], [0.9, 0], [-1.5, 0]],      // where on her they set down (shares of CAMP.bay.dockAt, along her nose and to her right)
-  slots: [[110, -150], [-10, 190], [-110, -210]], // their places when they are out (px along her nose and to her right, from her hull's circle): Hale, then the others; more than three: further back, side by side
+  spots: [[-0.2, 0], [0.07, 0], [0.3, 0]],      // where on her they set down: shares of HER DRAWN LENGTH (CAMP.size.carrier.len: 92 px, 180 in 1.1) along her nose and to her right, all on the hull (it runs from -0.5 to 0.5)
+  body: [0.56, 0.32],                           // half her length and half her width with the fins, as shares of her length: over this, and as near it as a jet is long, a fighter's jets are off (nothing may look like a jet or a light of hers)
+  slots: [[110, -150], [-150, 190], [-110, -210]], // their places when they are out (px along her nose and to her right, from her hull's circle): Hale, then the others; more than three: further back, side by side
   near: 260                                     // px from the spot inside which the settling jets fire
 };
 function slipdockOn() {
@@ -42,7 +44,11 @@ const slipdockSS = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / ((
 const slipdockWrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const slipdockInS = n => (n > 0 ? (n - 1) * SLIPDOCK.gap + SLIPDOCK.fly + SLIPDOCK.sink + SLIPDOCK.rest : 0);
 function slipdockPut(C, fw, rt) { const c = C.carrier, h = Number.isFinite(c.rot) ? c.rot : 0, ci = Math.cos(h), si = Math.sin(h); return { x: ci * fw - si * rt, y: si * fw + ci * rt }; } // a place in her own frame, as px from her middle
-function slipdockSpot(C, i) { const K = SLIPDOCK.spots, s = K[i % K.length], L = +CAMP.bay.dockAt || 40; return slipdockPut(C, s[0] * L, s[1] * L); }
+// the game's own turn jets (src/campturnjets.js) are as long as the fighter's full hull: none while it is over her, or drawn small for her deck
+function slipdockNoJets(C, u) { const S = slipdockSprites(C).find(x => x.id === u.id); return slipdockOver(C, u, 40) || (!!S && S.deck > 0.25); }
+const slipdockLen = () => (CAMP.size && CAMP.size.carrier && +CAMP.size.carrier.len) || 32; // her drawn length now, px (src/campsizes.js; not CAMP.bay.dockAt, which is half of it and a fixed run more)
+function slipdockOver(C, u, reach) { const c = C.carrier, h = c.rot || 0, x = u.x - c.x, y = u.y - c.y, L = slipdockLen(), B = SLIPDOCK.body; return Math.abs(Math.cos(h) * x + Math.sin(h) * y) < B[0] * L + reach && Math.abs(-Math.sin(h) * x + Math.cos(h) * y) < B[1] * L + reach; } // is it over her, or nearer than `reach`
+function slipdockSpot(C, i) { const K = SLIPDOCK.spots, s = K[i % K.length], L = slipdockLen(); return slipdockPut(C, s[0] * L, s[1] * L); }
 function slipdockSlot(C, i) { const K = SLIPDOCK.slots, n = K.length, s = K[i] || [K[n - 1][0] - 90 * (1 + Math.floor((i - n) / 2)), (i % 2 ? 1 : -1) * 150], r = C.carrier.r || 0; return slipdockPut(C, s[0], s[1] + Math.sign(s[1]) * r); }
 // a smooth way from p0 (leaving at v0 px/s) to p1 (coming in at v1) in T seconds, at the share u of it: a cubic, so the speed is even at both ends
 function slipdockWay(p0, v0, p1, v1, T, u) {
@@ -134,7 +140,7 @@ function slipdockStep(C, dt) {
     if (!D.list.some(L => L.st === 'in') && slipdockLeft(C) <= 0) { D.st = 'aboard'; if (D.go) { D.go = false; if (S && !C.m1fx) C.m1fx = { kind: 'slip', at: C.t, k: 0, sp: 0, s: 0, ang: S.ang, D: 0 }; m1actSlipGo(C); } }
   }
   D.list.forEach(L => { if (L.st === 'aboard') { const u = C.by[L.id]; u.x = c.x; u.y = c.y; u.vx = c.vx || 0; u.vy = c.vy || 0; u.rot = c.rot; } });
-  if (D.st === 'aboard' && S && S.go != null && (S.phase === 'done' || (S.plan && S.plan.total - (C.t - S.go) / 1000 <= K.early))) { D.st = 'out'; D.list.forEach((L, i) => { L.at = C.t + i * K.outGap * 1000; }); if (!D.list.length) { slipdockDone(C); return; } }
+  if (D.st === 'aboard' && S && S.go != null && (S.phase === 'done' || (S.plan && S.plan.total - (C.t - S.go) / 1000 <= K.early))) { D.st = 'out'; slipdockLaunchShot(C); D.list.forEach((L, i) => { L.at = C.t + i * K.outGap * 1000; }); if (!D.list.length) { slipdockDone(C); return; } }
   if (D.st !== 'out') return;
   D.list.forEach(L => {
     if (L.st === 'out' || C.t < L.at) return; if (L.st === 'aboard') slipdockRise(C, L);
@@ -143,6 +149,9 @@ function slipdockStep(C, dt) {
   });
   slipdockDone(C);
 }
+// the act's own launch shot, if it names one (1.1's jump): a little nearer, and HELD when the next act would begin with the wide shot of the same cruiser, so the camera never goes in and straight out again
+function slipdockLaunchShot(C) { const M = C.m1, A = typeof M1ACTS === 'object' ? M1ACTS.acts[M.act] : null; if (A && A.launch) { M.shot = A.launch; M.shotAt = C.t; } }
+const slipdockHoldShot = (C, shot) => { const M = C.m1; return !!M && !!M.dock && M.shot === 'launch' && shot === 'arrive'; };
 function slipdockLate(C, S, k) { // k(id): the share of its first offset a ship of the run has now
   if (!slipdockOn() || S.phase !== 'run') return; const c = C.carrier, o = S.o0[c.id]; if (!o) return;
   C.ships.forEach(u => { if (u.team !== 'earth' || u.kind !== 'fighter' || !(u.hp > 0) || u.docked || u.slipin || S.o0[u.id]) return; S.ids.push(u.id); S.o0[u.id] = { x: o.x * k(c.id) + u.x - c.x, y: o.y * k(c.id) + u.y - c.y }; S.c[u.id] = 1; });
@@ -172,8 +181,8 @@ function slipdockPuffs(C) { // key 0's corner jets, on THEIR hulls: settling ont
   D.list.forEach(L => {
     const u = C.by[L.id], t = (C.t - L.at) / 1000; if (!u || (L.st !== 'in' && L.st !== 'rise') || ((C.t + L.i * 70) % P.beat) >= P.on) return;
     const q = slipdockSpot(C, L.i), on = L.st === 'in' ? t > 0 && t < SLIPDOCK.fly + 0.15 && Math.hypot(u.x - c.x - q.x, u.y - c.y - q.y) < SLIPDOCK.near : t > 0.15 && t < 0.15 + P.lift / 1000; if (!on) return;
-    const r = Math.max(8, u.r || 14), ci = Math.cos(u.rot), si = Math.sin(u.rot), R = Math.PI / 2;
-    [[1, -1], [1, 1], [-1, -1], [-1, 1]].forEach(k => { const fw = k[0] * r * 0.7, rt = k[1] * r * 0.45; out.push({ x: u.x + ci * fw - si * rt, y: u.y + si * fw + ci * rt, a: u.rot + k[1] * R * 0.8 + (k[0] < 0 ? k[1] * 0.5 : -k[1] * 0.5), len: P.len * 0.6, w: P.w, alpha: 0.7, kind: 'settle' }); });
+    const r = Math.max(8, u.r || 14); if (slipdockOver(C, u, r + P.len * 0.6)) return; const ci = Math.cos(u.rot), si = Math.sin(u.rot), R = Math.PI / 2;
+    [[1, -1], [1, 1], [-1, -1], [-1, 1]].forEach(k => { const fw = k[0] * r * 0.7, rt = k[1] * r * 0.45; out.push({ id: u.id, cx: u.x, cy: u.y, x: u.x + ci * fw - si * rt, y: u.y + si * fw + ci * rt, a: u.rot + k[1] * R * 0.8 + (k[0] < 0 ? k[1] * 0.5 : -k[1] * 0.5), len: P.len * 0.6, w: P.w, alpha: 0.7, kind: 'settle' }); });
   });
   return out;
 }

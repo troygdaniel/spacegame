@@ -21,7 +21,7 @@ const M1ACTS = {
   shots: {                                                                      // the acts' shots (like the hail's: at, z from and to, t seconds, pan); every zoom is also the hail table's `wider` share
     torp: { at: 'torp', z: [0.8, 0.8], t: 6, pan: 3 }, blake: { at: 'blake', z: [1.0, 1.3], t: 5, pan: 4 }, blake2: { at: 'blake', z: [1.3, 1.6], t: 4, pan: 4 }, blake3: { at: 'blake', z: [1.6, 1.1], t: 6, pan: 3 },
     vance: { at: 'vance', z: [1.0, 1.25], t: 6, pan: 3 }, blast: { at: 'blast', z: [0.9, 0.6], t: 8, pan: 1.5 }, sky: { at: 'carrier', z: [0.7, 0.5], t: 16, pan: 0.7 }, hale: { at: 'hale', z: [0.9, 1.15], t: 8, pan: 1.6 },
-    board: { at: 'carrier', z: [0.85, 1.0], t: 5, pan: 2 },   // (the fighters go aboard before the count, src/slipdock.js: near enough to see them go in, far enough to see them come)
+    board: { at: 'carrier', z: [0.95, 1.6], t: 3.6, pan: 2.4 }, launch: { at: 'carrier', z: [0.5, 0.72], t: 5, pan: 2.6 },   // (the fighters go aboard before the count, src/slipdock.js: wide enough to see them come, then near enough to see them go in; and come out of her at Ceres)
     spool: { at: 'carrier', z: [0.7, 0.6], t: 5, pan: 1.6 }, rush: { at: 'carrier', z: [0.55, 0.36], t: 6, pan: 3.2 }, arrive: { at: 'carrier', z: [0.38, 0.6], t: 8, pan: 2.6 }, noorgo: { at: 'noor', z: [0.8, 0.9], t: 6, pan: 4.5 },   // (the slip transit's: the camera is held close on a party that goes at hundreds of px a second, so its pan is the quick one)
     vship: { at: 'vance', z: [1.1, 0.95], t: 12, pan: 1.2 }, window: { at: 'carrier', z: [1.2, 0.7], t: 7, pan: 0.8 }, pim: { at: 'pim', z: [1.1, 1.0], t: 5, pan: 2.4 }, noor: { at: 'noor', z: [1.1, 1.25], t: 5, pan: 2.4 }
   },
@@ -35,7 +35,7 @@ const M1ACTS = {
       { pause: 3.2, shot: 'blast' },
       { who: 'Vance', text: '...Get her out of here. Please.', shot: 'vance' },
       { who: 'Hale', text: 'All wing, on me. We are not wasting that.', gap: 0.8, shot: 'hale', do: 'board' }] },   // (board: the fighters start for the cruiser on it, src/slipdock.js; with its switch off it is only a line)
-    jump: { shot: 'spool', next: 'president', lines: [
+    jump: { shot: 'spool', launch: 'launch', next: 'president', lines: [
       { who: 'Arjun', text: 'Slip drive is hot. Three. Two. One.', shot: 'spool', do: 'spool' },
       { pause: 0.3, do: 'slip', shot: 'rush' },
       { pause: 4.4, shot: 'rush' },
@@ -194,7 +194,7 @@ function m1actResolve(C, id) { // an act that was skipped: what it was for is do
 }
 function m1actBegin(C, id) {
   const M = C.m1, act = M1ACTS.acts[id]; if (!act) return false;
-  M.act = id; M.actAt = C.t; M.shot = act.shot; M.shotAt = C.t; M.nowSeen = null;
+  M.act = id; M.actAt = C.t; if (!(typeof slipdockHoldShot === 'function' && slipdockHoldShot(C, act.shot))) { M.shot = act.shot; M.shotAt = C.t; } M.nowSeen = null;
   if (!C.m1cine || !C.m1cine.on) { // the first act: the stick is taken, the bars come in, the fire is held
     M.stick = C.cockpit ? C.cockpit.id : M.stick || '';
     if (typeof slipdockKeep === 'function') slipdockKeep(C);
@@ -227,7 +227,7 @@ function m1actsStep(C, dt) {
   }
   const id = M.act, act = M1ACTS.acts[id], f = C.by['freighter-t1'];
   const now = C.m1scene && C.m1scene.now;
-  if (now && now !== M.nowSeen) { M.nowSeen = now; if (now.shot) { M.shot = now.shot; M.shotAt = C.t; } m1actDo(C, now); if (now.do === 'close' && typeof m1storyClose === 'function') m1storyClose(C); }
+  if (now && now !== M.nowSeen) { M.nowSeen = now; if (now.shot && !(typeof slipdockHoldShot === 'function' && slipdockHoldShot(C, now.shot))) { M.shot = now.shot; M.shotAt = C.t; } m1actDo(C, now); if (now.do === 'close' && typeof m1storyClose === 'function') m1storyClose(C); }
   m1actTick(C, dt, id);
   if (!(typeof m1storyShotView === 'function')) return;
   const v = m1storyShotView(C); if (v) C.m1cam = v;
