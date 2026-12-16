@@ -9,7 +9,7 @@
 // THE PICTURES are drawn here, in code, on the opening's own canvas (INTROART.scenes): nothing is loaded. Reused from the game: Pim's poster (openHookPosterPaint, src/openhook.js), the crew's
 //         portraits (CREWLOOK.portrait, src/crewlook.js, the same faces the comic used), and for the last shot the opening's own cruiser, sky and limb (the stage's layers), so the film ends on the
 //         picture the opening begins with.
-// THE MUSIC under the newsreel is a recorded track with a credit (src/intromusic.js); the notes below are what plays without it.
+// THE MUSIC is recorded, two pieces with a credit (src/intromusic.js); the notes below are what plays without it.
 // THE SOUND is a few soft synthesised notes a beat on the game's own audio (src/audio.js; no file): a slow build that swells at the war and drops to one bell for "now"; and sounds under the pictures made the
 //         same way (a launch, the slip-drive's crack, guns, a crowd, a hum). The notes go under the narrator while he speaks. ?introsound=0: none of it, and no voice.
 // THE PACE is the narrator's: a line with a recording holds until its clip has ended (introFilmPlan); with none, the written times. Left alone and unrecorded it runs introFilmSecs() seconds.
@@ -690,7 +690,7 @@ function introFilmDraw(ctx, st, vx) {
   const left = VL + Math.max(0, S.OX - Math.max(0, Math.min(S.OX, +vx || 0))) + F.pips.x, right = 1280 + Math.max(0, Math.min(S.OX, +vx || 0)) - 34;
   F.cards.forEach((q, j) => { ctx.fillStyle = j === st.i && on ? '#c2402e' : 'rgba(13,13,16,' + (j < st.i || !on ? 0.8 : 0.22) + ')'; ctx.fillRect(left + j * (F.pips.w + F.pips.gap), F.pips.y, F.pips.w, F.pips.h); });
   ctx.save(); ctx.font = F.hint.font; ctx.fillStyle = 'rgba(13,13,16,0.72)'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.fillText(word(F.hint.key), right, 720 - 30);
-  if (on && st.i === 0 && typeof introMusicOn === 'function' && introMusicOn()) { ctx.textAlign = 'left'; ctx.fillText(word(INTROMUSIC.credit), left, 720 - 14); }   // (the music's credit: the condition of its licence)
+  if (on && typeof introMusicOn === 'function' && introMusicOn() && INTROMUSIC.creditOn.includes(L.id)) { ctx.textAlign = 'left'; ctx.fillText(word(INTROMUSIC.credit), left, 720 - 14); }   // (the music's credit: the condition of its licence)
   ctx.restore(); ctx.restore();
   return true;
 }

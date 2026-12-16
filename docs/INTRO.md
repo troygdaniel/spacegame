@@ -105,9 +105,10 @@ Nothing else is recorded by that command and no existing recording is touched. A
 Troy, 16 Dec 2026: "love the intro.. is there free music we can add?" He picked **'Legionnaire' (2022 Remaster) by Scott Buckley, CC BY 4.0, www.scottbuckley.com.au**. The licence allows use in a game, changed or not, **as long as he is credited**: the credit is drawn under the film's first picture (`intro.music.credit`) and stands in `music/README.md`. Keep both.
 
 - The player is `src/intromusic.js`; the file is `music/legionnaire-cut.mp3`, the track from 1:14.8 (a bar line) to its end. With the recorded narrator the newsreel runs 106.8 s and the track's last chord falls at 105.2 s, so it ends as the peace does and "nineteen years later" begins in the quiet.
-- It plays under the newsreel's nine beats, taller at the war, at about a third of itself while the narrator speaks, and fades at "now".
+- **The second piece** (Troy, the same evening: "2219 .. do we need another piece .. titan perhaps?") is **'Titan' by Scott Buckley**, the same licence. `music/titan-cards.mp3` runs under "nineteen years later" and the four cards: eleven seconds of almost nothing, then the cellos come in as Hale's card does. `music/titan-name.mp3` is its last great chord with the 2.5 s swell before it, started so that the chord falls where LONG HAUL slams on; it rings out over the opening.
+- The first piece plays under the newsreel's nine beats, taller at the war, at about a third of itself while the narrator speaks, and fades at "now".
 - While it plays the film's own notes and drums (below) are left out; the sounds under the pictures stay.
-- `?intromusic=0`: no track, the film's own notes. `?introsound=0`: silent, as before. The levels are `INTROMUSIC.level`, `.lift` and `.duck`.
+- `?intromusic=0`: no track, the film's own notes. `?introsound=0`: silent, as before. The levels are in `INTROMUSIC.tracks`.
 
 ## The sound
 
