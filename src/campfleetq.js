@@ -255,13 +255,13 @@ function campFleetQDoing(C, u) { // what a ship of yours is doing
   return o.type;
 }
 function campFleetQPick(C) { // the ship the top-left panel shows: the E pick (a ship you protect, or the cruiser), else the W pilot; null when nothing is picked
-  if (!campFleetQOn(C)) return null; let name = '', u = null, cruiser = false;
+  if (!campFleetQOn(C)) return null; let name = '', u = null, cruiser = false, hale = false; // hale: the one he flies is picked (W 3, src/camphalepick.js): what he does is the click orders' line (you have the stick, attacking ...)
   const fr = C.fsel && typeof campFriNumbered === 'function' ? campFriNumbered(C).find(e => e.id === C.fsel && e.alive && e.unit) : null;
   if (fr) { name = fr.name; u = fr.unit; cruiser = !!fr.cruiser || u === C.carrier; }
-  else { const w = typeof campSelNow === 'function' ? campSelNow(C) : null; if (w && w.kind === 'pilot' && w.unit && w.unit.hp > 0) { name = w.label || (typeof campSelLabel === 'function' ? campSelLabel(w.id) : '') || w.name; u = w.unit; } }
+  else { const w = typeof campSelNow === 'function' ? campSelNow(C) : null; if (w && w.kind === 'pilot' && w.unit && w.unit.hp > 0) { name = w.label || (typeof campSelLabel === 'function' ? campSelLabel(w.id) : '') || w.name; u = w.unit; hale = !!w.hale; } }
   if (!u) return null;
   const hull = u.maxHp > 0 ? Math.max(0, Math.min(1, u.hp / u.maxHp)) : 0, mx = cruiser && typeof campShieldMax === 'function' ? campShieldMax(C) : 0;
-  return { name, doing: cruiser ? 'on autopilot' : campFleetQDoing(C, u), hull, hullN: Math.round(u.hp), shield: mx > 0 ? Math.max(0, Math.min(1, C.shield / mx)) : typeof campFShieldOn === 'function' && campFShieldOn(C, u) ? campFShieldFrac(u) : null }; // (a wing fighter's own small shield, lab and lane: src/campfshield.js)
+  return { name, doing: cruiser ? 'on autopilot' : hale ? campRClickDoing(C, { who: 'hale', unit: u }) : campFleetQDoing(C, u), hull, hullN: Math.round(u.hp), shield: mx > 0 ? Math.max(0, Math.min(1, C.shield / mx)) : typeof campFShieldOn === 'function' && campFShieldOn(C, u) ? campFShieldFrac(u) : null }; // (a wing fighter's own small shield, lab and lane: src/campfshield.js)
 }
 
 // the lab / lane address swaps the Q list's rows for the four, and takes Wedge (Hale) out of the W pick (the node suites have no address, so they keep the old lists; a test passes force)
@@ -269,7 +269,7 @@ function campFleetQInstall(force) {
   try {
     if (!(force === true || campFleetQAddr()) || typeof CAMP_PANELS !== 'object' || !CAMP_PANELS || !Array.isArray(CAMP_PANELS.panels)) return false;
     const p = CAMP_PANELS.panels.find(x => x.id === 'cruiser'); if (p) p.rows = campFleetQRows();
-    const w = CAMP_PANELS.panels.find(x => x.id === 'fleet'); if (w) w.rows = w.rows.filter(r => r.id !== 'whowedge'); // W 1 is Noor, W 2 is Pim: Hale (the first pilot) is the one you fly
+    const w = CAMP_PANELS.panels.find(x => x.id === 'fleet'); if (w) w.rows = w.rows.filter(r => r.id !== 'whowedge'); // W 1 is Noor, W 2 is Pim: Hale (the first pilot) is the one you fly; src/camphalepick.js puts him back as W 3 (CAMP.flags.halepick)
     if (force === true) CAMPFLEETQ.noMe = true;
     return true;
   } catch (e) { return false; /* the old lists stay */ }

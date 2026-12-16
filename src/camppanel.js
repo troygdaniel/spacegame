@@ -43,6 +43,7 @@ function campPanelWhen(C, row) {
   if (!row.when || !C) return true;
   if (row.when === 'convoy') return campFlag('convoyorders') && !!((C.L && C.L.convoys && C.L.convoys.length) || (typeof campConvoyShips === 'function' && campConvoyShips(C).length));
   if (row.when === 'blink') return campHas(C, 'blink');
+  if (row.when === 'halepick') return typeof campHalePickOn === 'function' && campHalePickOn(C); // W 3, Hale (src/camphalepick.js)
   if (row.when === 'outpost') return typeof campAboard !== 'function' || !campAboard(C) || (typeof campSupplyRow === 'function' && !!campSupplyRow(C)); // the dock row: not in a level with no outpost to dock at (card space-game-repair-with-ore: the hull is mended anywhere), unless the supply ship can come there (switch on): then the row stays, grey until the tender is on station, so no digit moves when it arrives (bug day, 1 Dec 2026)
   return true;
 }
@@ -284,7 +285,7 @@ function campPanelRowState(C, row) {
   const ok = () => ({ ok: true, state: campPanelState(C, row), short: campPanelShortState(C, row) }), no = (why, sh) => ({ ok: false, state: CAMP_PANELS.why[why] || CAMP_PANELS.why.what, short: CAMP_PANELS.shortWhy[sh || why] || CAMP_PANELS.shortWhy.what });
   if (row.fq) { const r = campFleetQDo(C, row.fq, 'key', true); return r.ok ? ok() : { ok: false, state: campPanelWhy(r), short: campPanelShortWhy(r) }; } // a fleet order
   if (row.open) return ok(); // a part's row is always open to go into
-  if (row.who) { if (campSelList(C).some(e => e.id === row.who)) return ok(); const fl = typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null; return fl && row.who === CAMP_SELPILOT + fl.squad ? no('flying') : no('nopilot'); } // a pilot who is lost or home is no stop of the pick; the one whose fighter he flies is no stop either, and the row says so (the digits do not move)
+  if (row.who) { if (campSelList(C).some(e => e.id === row.who) || (typeof campHalePickStop === 'function' && campHalePickStop(C, row.who))) return ok(); const fl = typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null; return fl && row.who === CAMP_SELPILOT + fl.squad ? no('flying') : no('nopilot'); } // a pilot who is lost or home is no stop of the pick; the one whose fighter he flies is no stop either, and the row says so (the digits do not move)
   if (row.fri) { const e = campFriNumbered(C).find(x => x.number === row.fri); return e && e.alive ? ok() : e ? no('nofriend') : no('what'); } // a ship that is lost: its number is dark and the row says gone; a number no ship has taken yet (1.1's Transport at 2 s) says only that it cannot be done now (card space-game-b14-c16-11-miner-gone)
   if (row.formup && typeof campCockpitFlown === 'function' && campCockpitFlown(C)) { const r = campCockpitCome(C, 'key', true); return r.ok ? ok() : { ok: false, state: campPanelWhy(r), short: campPanelShortWhy(r) }; }
   if (row.formup) { const r = campSelOrder(C, 'formup', 'key', true); return r.ok ? ok() : { ok: false, state: campPanelWhy(r), short: campPanelShortWhy(r) }; }

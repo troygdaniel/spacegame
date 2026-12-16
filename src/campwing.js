@@ -242,7 +242,7 @@ function campWingOrder(C, group, verb, target, how, dry) {
   if (!C || C.result) return campNo('over');
   const V = CAMP.wing.verbs[verb]; if (!V) return campNo('what');
   const gid = campWingGroupId(C, group); if (gid === null) return campWingNo('wnogroup');
-  const id = gid || V.group, ships = campWingShips(C, id), docked = verb === 'recall' ? [] : campWingDocked(C, id); // an order other than Recall reaches the pilots in the bay too: it launches them (card space-game-keys-orders)
+  const id = gid || V.group, ships = campWingShips(C, id), docked = verb === 'recall' ? [] : campWingDocked(C, id).filter(d => !(typeof campHalePickInBay === 'function' && campHalePickInBay(C, d.squad))); // (not the fighter he is sitting in, in the hangar: src/camphalepick.js) // an order other than Recall reaches the pilots in the bay too: it launches them (card space-game-keys-orders)
   const empty = { fighters: 'nofighters', all: 'nowing', red: 'nosquad', green: 'nosquad', yellow: 'nosquad' }[id] || 'nowing';
   if (!ships.length && !docked.length) return campNo(C.launchQ.length ? 'launching' : empty);
   const tg = campWingTarget(C, target);

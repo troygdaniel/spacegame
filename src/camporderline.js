@@ -18,7 +18,7 @@ function campOrderLine(C) {
   const w = campSelNow(C), h = typeof campHeldNow === 'function' ? campHeldNow(C) : null, e = campSelOrder(C, 'engage', 'key', true) || {}; // (the dry run: today's real Enter; nothing is carried out)
   const kind = e.formup ? 'formup' : e.verb === 'attack' ? 'attack' : e.verb === 'mine' ? 'mine' : 'guard';
   const verb = uiText(kind === 'attack' ? 'camp.corner.enter.attack' : kind === 'guard' ? 'camp.corner.enter.guard' : kind === 'mine' ? 'camp.corner.enter.mine' : 'camp.corner.formup');
-  const f = kind === 'formup' && typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null; // flying a fighter, nothing picked: the others form up on HIM
+  const f = kind === 'formup' && !(w && w.hale) && typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null; // (Hale himself picked, W 3: he forms up on the cruiser) // flying a fighter, nothing picked: the others form up on HIM
   const target = kind === 'formup' ? (f ? { t: typeof campSelLabel === 'function' && f.squad ? campSelLabel(CAMP_SELPILOT + f.squad) : f.kind, ghost: true, kind: 'fighter' } : { t: campOrderLineCruiser(), ghost: true, kind: 'cruiser' }) : { t: h ? h.name : '', ghost: false, kind: h ? (h.post && h.post.field ? 'field' : h.kind) : 'friendly' };
   let who = { t: w ? String(w.label || w.name || '') : '', ghost: !w || w.kind !== 'pilot' }, vb = { t: campOrderLineLower(verb), kind };
   // ENTER TWICE (card space-game-orders-f4-enter-twice, mock F): the secondary action is the line's small dim "\u23ce\u23ce escort" before the second Enter; once it was given the line swaps (the secondary is the verb, the first is the dim one)
@@ -31,7 +31,7 @@ function campOrderLine(C) {
   }
   // A CLICK ORDER TO HALE ALONE (src/campclickord.js; card space-game-tidy-12dec-afternoon): his order holds its target as THE target, so with no pilot picked the line read "All pilots  guard  Transport" and the tip "All pilots will guard"
   // when only he was sent. While his order stands on the target held, and WHO is still only the game's default, the line names him and what he was told, in the click's own words. A pilot picked with W is the Enter's sentence again.
-  const co = who.ghost && h && C.clickord && C.clickord.hale && typeof campClickOrdOn === 'function' && campClickOrdOn(C) ? C.clickord.hale : null;
+  const co = who.ghost && !(typeof campHalePickAll === 'function' && campHalePickAll(C)) && h && C.clickord && C.clickord.hale && typeof campClickOrdOn === 'function' && campClickOrdOn(C) ? C.clickord.hale : null;
   if (co && (((co.kind === 'attack' || co.kind === 'guard') && h.unit && h.unit.id === co.target) || (co.kind === 'mine' && h.post && h.post.field))) { who = { t: campClickOrdName(C, 'hale'), ghost: false }; vb = { t: campClickOrdWord(co.kind), kind: co.kind }; alt = null; e.ok = true; }
   return { who, verb: vb, target, ok: e.ok !== false, why: e.ok === false && e.say ? String(e.say) : '', pick: !who.ghost || !!h, alt, swapped: co ? false : swapped, clickord: !!co && !who.ghost,
     tip: h && (h.unit || (h.post && h.post.field)) && e.ok !== false ? { id: h.unit ? h.unit.id : h.id, text: uiText('camp.corner.orderline.tip', { who: who.t, verb: vb.t }), at: h.unit ? null : { x: h.post.x, y: h.post.y, r: h.post.r } } : { id: '', text: '' } };
@@ -53,7 +53,7 @@ function campOrderRowShort(id, flown) { const k = 'camp.corner.qrow.' + (id === 
 function campOrderLineNow(C, P) {
   const L = campOrderLine(C); if (!L) return null;
   const t = typeof campMarkClock === 'function' ? campMarkClock(C) : +(C && C.t) || 0, n = typeof campMarkOrders === 'function' ? campMarkOrders(C) : 0;
-  const wk = String(C.sel || ''), hk = String(C.tgt || '') + '|' + String(C.fsel || '');
+  const wk = typeof campSelKey === 'function' ? campSelKey(C) : String(C.sel || ''), hk = String(C.tgt || '') + '|' + String(C.fsel || '');
   let st = CAMP_ORDERLINE_STATE.get(C); if (!st) { st = { n, gaveAt: -1e9, wk, hk, pickAt: -1e9, sig: undefined, q: null }; CAMP_ORDERLINE_STATE.set(C, st); }
   if (n > st.n) st.gaveAt = t; st.n = n; // an order was carried out since the last look
   if (wk !== st.wk || hk !== st.hk) { st.wk = wk; st.hk = hk; st.pickAt = t; } // a pick since the last look
