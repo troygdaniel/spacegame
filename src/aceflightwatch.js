@@ -25,6 +25,7 @@ function campAceWatchTick(C) {
   }
   if (!foes.length) return;
   C.ships.forEach(u => { if (u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && u !== f && !u.repair && (!u.order || u.order.type === 'guard')) u.order = { type: 'attack', target: '' }; }); // Noor and Pim: attack what comes
-  if (!f || f.hp <= 0 || W.hand || (C.clickord && C.clickord.hale) || typeof campClickOrdGive !== 'function') return;
+  // (on auto he finds the next one himself, src/campclickord.js: an order only when he has turned for home with hostiles still about)
+  if (!f || f.hp <= 0 || W.hand || (C.clickord && C.clickord.hale && !C.clickord.hale.homing) || typeof campClickOrdGive !== 'function') return;
   const t = campNearest(foes, f); if (t) campClickOrdGive(C, 'hale', { kind: 'hostile', id: t.id, unit: t, x: t.x, y: t.y, name: campClickOrdUnitName(t) });
 }

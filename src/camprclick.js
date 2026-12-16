@@ -90,8 +90,9 @@ function campRClickDoing(C, sel) {
   const O = sel.who === 'hale' ? S.hale : S.cruiser;
   if (!O) return sel.who === 'hale' && !(C.fq && (C.fq.home || C.fq.docked)) && !(typeof campDock0OnPad === 'function' && campDock0OnPad(C)) ? uiText('camp.sel.do.stick') : ''; // (a Q order that flies him, the bay or the flight deck: not his hand, and no words of ours)
   if (O.kind === 'attack') { const w = T(O.target); return w ? uiText('camp.tdisp.do.attack', { who: w }) : ''; }
-  if (O.kind === 'guard') { const w = T(O.target); return w ? uiText('camp.sel.do.guard', { who: w }) : ''; }
+  if (O.kind === 'guard') { const w = T(O.target || (O.auto ? C.carrier.id : '')); return w ? uiText('camp.sel.do.guard', { who: w }) : ''; }
   if (O.kind === 'mine') return uiText('camp.tdisp.do.mine');
+  if (O.kind === 'fetch') return uiText('camp.tdisp.do.fetch'); // (on auto, at the ore of a wreck)
   if (O.kind === 'dock') return uiText('camp.sel.do.dock');
   if (O.kind === 'go') return uiText('camp.sel.do.go');
   return '';

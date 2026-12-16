@@ -2,7 +2,7 @@
 // A fighter on its own (guard, the default: no attack, escort, come-here or fetch order) that is NOT under fire flies to ore a destroyed ship left, takes it (the same ore total as when Troy collects it: campPickups), and goes back to its slot.
 //   Not under fire = no hostile within CAMP.autoCollect.threat of it, and its hull has not fallen in the last CAMP.autoCollect.calm seconds (a shot that landed). Fire starting on the trip ends it: the next tick it is a guard again (campWingAI fights or holds its slot).
 //   The trip is limited: the ore must be within CAMP.autoCollect.range px of the fighter AND of what it guards (the cruiser), so no one wanders far from her or the fight. 0 turns it off (the N panel's row Auto-collect range).
-//   The fighter Troy flies is never taken over; a full ore bay sends no one; ore a hostile sits near (CAMP.ore.danger or the threat range) is left alone; each wreck is claimed by one fighter at a time.
+//   The fighter Troy flies is never taken over (Hale on auto after his click attack is nobody's: he goes, and the first flight key ends it); a full ore bay sends no one; ore a hostile sits near (CAMP.ore.danger or the threat range) is left alone; each wreck is claimed by one fighter at a time.
 //   campAutoCollectWatch(C, u)                   once a tick from campWingAI: remember when this fighter's hull fell
 //   campAutoCollect(C, u, aliens, anchor)        the wreck to fly to, or null (pure: no Phaser). tests/autocollect.mjs.
 function campAutoCollectWatch(C, u) {
@@ -11,7 +11,7 @@ function campAutoCollectWatch(C, u) {
 }
 function campAutoCollect(C, u, aliens, anchor) {
   const K = CAMP.autoCollect;
-  if (!K || !(K.range > 0) || !u || u.hp <= 0 || (C.cockpit && C.cockpit.id === u.id)) return null;
+  if (!K || !(K.range > 0) || !u || u.hp <= 0 || (C.cockpit && C.cockpit.id === u.id && !(typeof campClickOrdAuto === 'function' && campClickOrdAuto(C, u)))) return null; // (Hale on auto after a click attack, src/campclickord.js: nobody has his stick)
   if (u.acHurt != null && C.t - u.acHurt < K.calm * 1000) return null; // it was hit a moment ago
   if (C.ore >= CAMP.ore.cap) return null; // the bay is full: nothing to fetch for
   const near = (a, p, r) => Math.hypot(a.x - p.x, a.y - p.y) < r;

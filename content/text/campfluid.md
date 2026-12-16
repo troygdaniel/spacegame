@@ -22,3 +22,4 @@ The words of the fluid flight rows in the N panel (card space-game-fluid-flight;
 | camp.ui.tune.row.aceflight | Ace flying |
 | camp.ui.tune.row.fightmarks | Quiet marks in a dogfight |
 | camp.ui.tune.row.fightradio | Quick radio calls in a dogfight |
+| camp.ui.tune.row.dockslow | Slow to dock |
