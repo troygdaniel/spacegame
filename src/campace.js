@@ -55,7 +55,7 @@ CAMP.ace = {
   mergeEvery: 5,                         // s between two head-on passes of one ship: the rest of the time it turns for the other's tail
   circle: 6.2,                           // rad the line between two fighters may turn round one way before one breaks the circle off
   clear: 62,                             // px two fighters keep between them where they can
-  run: { in: 120, side: 0.95, out: 430, peel: 0.75 }, // an attack run at a big ship: it breaks off this near it (px, past its radius), this far off the line (rad), and turns in again this far out (px)
+  run: { in: 120, side: 0.95, out: 430, peel: 0.75, come: 0.7 }, // come: the share of its speed a HOSTILE comes in at until it is there, so the help has the time it had to get there first; an attack run at a big ship: it breaks off this near it (px, past its radius), this far off the line (rad), and turns in again this far out (px)
   cover: { range: 900, every: 4, mine: 260 }, // a pilot clears the tail of a friend this near (px), at most once in this many s, and not while his own foe is this near in front of him
   // what is done, by what is happening: the chances, side by side (a pilot's own numbers multiply them)
   close: { roll: 3, scissors: 3, break: 2, loop: 1.4 },           // on his tail and near
@@ -242,7 +242,7 @@ function campAceRun(C, u, A, tgt, aim, th, d, out) {
   else if (A.run === 'out' && d > r + R.out) { A.run = 'in'; A.runSide = -A.runSide; if (C.t >= A.next && Math.abs(off) > 2) { campAceBegin(C, u, A, campAcePick(C, u, { immel: 1.4, split: 1, hook: 2 }), { side: Math.sign(off) || 1 }); } }
   if (A.run === 'peel') return out('peel', false, { head: A.runH, hard: 1.3, thr: 1.1 });
   if (A.run === 'out') return out('out', false, { head: A.runH, hard: 0.7, thr: 1.15 });
-  return out('in', true, { head: aim, hard: Math.abs(off) > 1.2 ? 1.3 : 1, thr: d < 420 ? 0.9 : 1.1, sway: d > 320 });
+  return out('in', true, { head: aim, hard: Math.abs(off) > 1.2 ? 1.3 : 1, thr: u.team === 'alien' && d > r + R.out + 100 ? R.come : d < 420 ? 0.9 : 1.1, sway: d > 320 });
 }
 
 // two fighters do not fly through one another: the heading leans away from the nearest one that is close and coming closer
@@ -293,5 +293,5 @@ function campAceHome(C, u, home, dt) {
   const dx = home.x - u.x, dy = home.y - u.y, d = Math.hypot(dx, dy), near = CAMP.flight.catchUp * 1.5, A = u.ace; if (d < near) return false;
   if (!A || C.t - A.at > 400) u.ace = campAceNew(C, u); const B = u.ace; B.at = C.t; if (B.mv) campAceEnd(C, B); B.tgt = ''; B.order = u.order;
   const hv = Math.hypot(home.vx || 0, home.vy || 0), t = d / Math.max(80, campAceNums(C, u).top), head = Math.atan2(dy + (home.vy || 0) * t, dx + (home.vx || 0) * t), off = Math.abs(campWrap(head - u.rot)); // at where the place will be
-  campAceMove(C, u, { go: { head, hard: off > 1 ? 1.3 : 1, thr: off > 1.4 && d < 700 ? 0.6 : Math.min(1, (hv + (d - near * 0.5) * 1.2) / campAceNums(C, u).top), sway: true } }, dt); return true;
+  campAceMove(C, u, { go: { head, hard: off > 1 ? 1.3 : 1, thr: Math.min(off > 1.4 && d < 700 ? 0.6 : 1, (hv + (d - near * 0.5) * 1.2) / campAceNums(C, u).top), sway: true } }, dt); return true;
 }
