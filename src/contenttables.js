@@ -662,6 +662,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.aceflight': 'Ace flying',
   'camp.ui.tune.row.fightmarks': 'Quiet marks in a dogfight',
   'camp.ui.tune.row.fightradio': 'Quick radio calls in a dogfight',
+  'camp.ui.tune.row.fightvoice': 'Hear the quick radio calls',
   'camp.ui.tune.row.dockslow': 'Slow to dock',
   'camp.ui.tune.row.enginehum': 'Engine hum and brake hiss',
   'camp.ui.tune.row.fluidglide': 'Fluid: glide curve (0 plain)',
@@ -1696,7 +1697,7 @@ const UI_TEXT = {
   'camp.xc.ready-loss.2': 'Sorry, Captain. We will do better.',
   'camp.xc.ready-win.1': 'Back at the dock. Who flies first?',
   'camp.xc.ready-win.2': 'Can I? Sorry. If the Captain allows.',
-  // FIGHT RADIO (card orch-fight-radio, content/text/campfightradio.md and campfightradio2.md): quick calls in a dogfight, DRAFT words, shown only (src/campfightradio.js)
+  // FIGHT RADIO (card orch-fight-radio, content/text/campfightradio.md and campfightradio2.md): quick calls in a dogfight, DRAFT words (src/campfightradio.js; their voices: src/campfightvoice.js)
   'camp.fr.noor.tail.1': 'On his six.',
   'camp.fr.noor.tail.2': 'I\'m on his tail.',
   'camp.fr.noor.tail.3': 'Right behind him.',

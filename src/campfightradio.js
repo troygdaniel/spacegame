@@ -1,5 +1,5 @@
 // ---------- THE FIGHT RADIO: quick calls in a dogfight (card orch-fight-radio; Troy, 16 Dec 2026, watching the new dogfights: "quick radio chatter would be amazing to reflect whats going on.. not long sentences") ----------
-// Hale, Noor and Pim call what is happening, in two to five words, while it happens: "He's on me!"  "Got your six."  "Shook him!"  "Splash one." SHOWN ONLY (src/campfightradiodraw.js): no recording, nothing spoken, no voice service.
+// Hale, Noor and Pim call what is happening, in two to five words, while it happens: "He's on me!"  "Got your six."  "Shook him!"  "Splash one." Shown here (src/campfightradiodraw.js); heard, once Troy has recorded them, through src/campfightvoice.js: nothing in this file speaks.
 // The words are content/text/campfightradio.md (what a pilot says of himself: camp.fr.<who>.<call>.<n>) and campfightradio2.md (what they say to one another: camp.fr.<who>.<call>.<to>.<n>); Troy has the last word on them.
 // TRUE OR NOT SAID. A call has a test of its own (`ok`) that is asked again in the very moment it would be shown: is the hostile still on his tail, is the friend still going for it, did the ship behind really fly past. If not, or if it is more than a second late, it is dropped; nothing
 // is queued up. Left and right are said only when they are right both for the pilot and on the screen (campFrSide), else the break is called with no side.
@@ -162,7 +162,7 @@ function campFrLine(R, C, o) { // the words: of the pool's lines the ones not he
 function campFrSay(R, C, o) {
   const key = campFrLine(R, C, o); if (!key) return false; const t = C.t, text = uiText(key), c = CHATX.cast[o.who]; R.n++;
   R.said[text] = t; R.calls[o.who + ':' + o.kind] = t; R.kinds[o.kind === 'warn' ? 'onme' : o.kind] = t; R.spoke[o.who] = t; R.lastAt = t; R.last = o; const g = CAMPFR.gap; R.wait = g[0] + campFrHash(R, C, 'gap') % (g[1] - g[0]) + (o.answer ? CAMPFR.rest : 0);
-  R.rows.push({ who: o.who, name: typeof chatxName === 'function' ? chatxName(o.who) : o.who, squad: c ? c.squad : '', text, t0: t, answer: !!o.answer }); if (R.rows.length > 2) R.rows.shift();
+  R.rows.push({ who: o.who, name: typeof chatxName === 'function' ? chatxName(o.who) : o.who, squad: c ? c.squad : '', text, key, t0: t, answer: !!o.answer }); if (R.rows.length > 2) R.rows.shift();
   R.log.push({ t, who: o.who, call: o.call + (o.side || ''), to: o.to || '', key, text, why: o.why || '', answer: !!o.answer, late: Math.max(0, t - o.from) }); if (R.log.length > 400) R.log.shift();
   R.reply = o.then ? { at: t + CAMPFR.answer, until: t + CAMPFR.answer + 450, then: o.then, by: o.who } : null;
   const v = R.rows[R.rows.length - 1]; R.view = { id: 'fr:' + R.n, i: 0, n: 1, who: v.who, name: v.name, squad: v.squad, ship: false, text, t0: t, bark: true, quick: true }; return true;
@@ -182,13 +182,15 @@ function campFrWorth(R, C, q) { // what a waiting call is worth now: its kind, a
 const campFrRows = (R, C) => (R && C ? R.rows.filter(r => C.t - r.t0 < CAMPFR.show && C.t >= r.t0) : []);
 const campFrFight = (R, C) => !!(R && C && !C.result && campFrOn() && C.t - R.fightAt < CAMPFR.fight);
 const campFrTalks = R => !!(R && R.rows.length && campFrOn() && R.now - R.lastAt < CAMPFR.air && R.now >= R.lastAt);
-function campFrHush(R) { R.rows.length = 0; R.view = null; R.reply = null; }
+function campFrHush(R) { R.rows.length = 0; R.view = null; R.reply = null; R.hush = (R.hush | 0) + 1; } // (hush: how often it gave way; its voice goes with it, src/campfightvoice.js)
 function campFrTick(R, C, air) {
   if (!R || !C) return null; if (!campFrOn()) { if (R.q.length || R.rows.length) { R.q.length = 0; campFrHush(R); } return null; }
   const t = R.now = C.t, mode = typeof chatterMode === 'function' ? chatterMode() : 'on'; campFrWatch(R, C);
   R.rows = campFrRows(R, C); if (!R.rows.length) R.view = null; if (air > 1 || C.result || mode === 'off') campFrHush(R);
   R.q = R.q.filter(q => { if (t <= q.until) return true; R.dropped++; return false; });      // late: dropped, never kept for later
-  if (air || C.result || mode === 'off' || t < R.hold) return R.view; const k = mode === 'quiet' ? CAMPFR.quiet : 1;
+  if (air || C.result || mode === 'off' || t < R.hold) return R.view;
+  if (R.talk) { if (R.reply) { R.reply.at = Math.max(R.reply.at, t); R.reply.until = Math.max(R.reply.until, t + 450); } return R.view; } // a call is being heard (src/campfightvoice.js): none over it; its answer comes right after, if it is true then
+  const k = mode === 'quiet' ? CAMPFR.quiet : 1;
   if (R.reply && t >= R.reply.at) { const a = campFrAnswer(R, C); if (a) { a.answer = true; a.kind = a.kind || (a.call === 'got' ? 'got' : 'good'); a.from = R.reply.at; a.prio = 9; const P = R.reply; if (campFrSay(R, C, a)) return R.view; R.reply = P; } if (t > R.reply.until) R.reply = null; }
   if (R.reply && R.reply.then.on && t < R.reply.until) return R.view;                          // an answer to a call for help is on its way
   const since = t - R.lastAt, list = R.q.filter(q => { if (t < q.from) return false; q.worth = campFrWorth(R, C, q); return since >= (q.prio >= CAMPFR.urgent || q.worth >= CAMPFR.urgent || q.kind === 'last' || (q.kind === 'brk' && q.worth >= CAMPFR.prio.brk) ? Math.min(CAMPFR.help, R.wait) : R.wait) * k; }).sort((a, b) => b.worth - a.worth || b.from - a.from);

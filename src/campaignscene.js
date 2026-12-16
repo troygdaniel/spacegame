@@ -558,6 +558,7 @@ class Campaign extends Phaser.Scene {
     }
     const bs = this.mode === 'play' ? campBeamState(C) : null; beamHum(bs ? bs.level : 0, bs ? bs.rise : 0); // the beam hum (src/audio.js): the Beam turrets firing, or a laser on a rock
     if (typeof campFrSync === 'function') campFrSync(this); // the quick calls of a dogfight (src/campfightradiodraw.js; switch: fightradio)
+    if (typeof campFrVoiceFrame === 'function') campFrVoiceFrame(this, performance.now()); // and their recorded voices (src/campfightvoice.js; switch: fightvoice)
     if (typeof campxchatSync === 'function') campxchatSync(this); // the radio mark over the speaker and the words in the radio strip (src/campxchatdraw.js)
     if (this.hud.chat) { const left = this.chatUntil - performance.now(); this.hud.chat.setAlpha(this.mode === 'play' && left > 0 ? Math.min(1, left / 500) : 0); } // the line fades; a card, the pause and the map hide it
     if (C.lab && typeof campLabLinkNote === 'function') campLabLinkNote(C, C.events); // the Flight Lab's short log of hits and kills (src/camplablink.js)
