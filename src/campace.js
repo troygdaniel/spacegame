@@ -40,7 +40,7 @@ CAMP.ace = {
   lead: { earth: 0.9, alien: 0.6 },      // how much of the lead the nose takes
   trail: 170,                            // px: how far behind a tail it sits
   gun: { on: 0.26, far: 1.0 },           // rad: it fires with the nose this near the aim; within this share of its gun's range
-  burst: { earth: 1.2, alien: 1, run: 0.62, runFoe: 0.8 }, // times the wait between shots (a burst while the nose is on): in a duel, the wing's and the hostiles'; in an attack run, the same two
+  burst: { earth: 1.2, alien: 1, run: 0.25, runFoe: 1.3 }, // times the wait between shots (a burst while the nose is on): in a duel, the wing's and the hostiles'; in an attack run, the same two
   tail: { range: 430, nose: 0.5, behind: 1.5 }, // a ship is ON HIS TAIL when it is this near (px), its nose is within this of him (rad), and it is more than this off his nose (rad)
   react: [0.25, 0.7],                    // s after someone is on his tail before a pilot answers
   rest: [0.5, 1.1],                      // s between two moves: he flies the chase
@@ -55,7 +55,7 @@ CAMP.ace = {
   mergeEvery: 5,                         // s between two head-on passes of one ship: the rest of the time it turns for the other's tail
   circle: 6.2,                           // rad the line between two fighters may turn round one way before one breaks the circle off
   clear: 62,                             // px two fighters keep between them where they can
-  run: { in: 120, side: 0.95, out: 560, peel: 0.75 }, // an attack run at a big ship: it breaks off this near it (px, past its radius), this far off the line (rad), and turns in again this far out (px)
+  run: { in: 120, side: 0.95, out: 430, peel: 0.75 }, // an attack run at a big ship: it breaks off this near it (px, past its radius), this far off the line (rad), and turns in again this far out (px)
   cover: { range: 900, every: 4, mine: 260 }, // a pilot clears the tail of a friend this near (px), at most once in this many s, and not while his own foe is this near in front of him
   // what is done, by what is happening: the chances, side by side (a pilot's own numbers multiply them)
   close: { roll: 3, scissors: 3, break: 2, loop: 1.4 },           // on his tail and near
