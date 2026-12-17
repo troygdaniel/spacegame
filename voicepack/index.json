@@ -1,11 +1,37 @@
 {
  "v": 1,
  "lines": {
+  "athena-06f95ae311a230": {
+   "text": "Welcome aboard, Captain Hale.",
+   "voice": "aura-athena-en",
+   "bytes": 11598,
+   "source": "opening.ship"
+  },
+  "athena-0c3a34e49ee0f1": {
+   "text": "Service record found. Welcome aboard, Admiral Hale.",
+   "voice": "aura-athena-en",
+   "bytes": 19592,
+   "source": "opening.ship"
+  },
   "athena-1684f923f0cbd3": {
    "text": "Welcome aboard, Commander Hale.",
    "voice": "aura-athena-en",
    "bytes": 12225,
    "source": "opening.ship"
+  },
+  "athena-1f0c769c005eb2": {
+   "text": "Welcome aboard, Admiral.",
+   "voice": "aura-athena-en",
+   "bytes": 9090,
+   "source": "opening.ship"
+  },
+  "eleven-adam-04a3f2271824c8": {
+   "text": "Arjun actual. Captain, you fly them. I keep the ship.",
+   "voice": "eleven-adam",
+   "bytes": 66498,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "pNInz6obpgDQGcFmaJgB"
   },
   "eleven-adam-05aa0ef18cb232": {
    "text": "Yes.",
@@ -191,6 +217,54 @@
    "model": "eleven_v4",
    "vid": "Xb7hH8MSUJpSbSDYk0k2"
   },
+  "eleven-brian-0005f79b98610e": {
+   "text": "Close one.",
+   "voice": "eleven-brian",
+   "bytes": 16343,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-00453cfb750885": {
+   "text": "Staying on him.",
+   "voice": "eleven-brian",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0057babc15d5ae": {
+   "text": "Three ships. I count so it stays three.",
+   "voice": "eleven-brian",
+   "bytes": 53541,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0067979880c397": {
+   "text": "Pim, turn hard!",
+   "voice": "eleven-brian",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-007ada73890c53": {
+   "text": "I'm behind him.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-009a9e7103b32a": {
+   "text": "You wear a helmet.",
+   "voice": "eleven-brian",
+   "bytes": 21358,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
   "eleven-brian-00a014383871cc": {
    "text": "You heard him. Pim, Noor, briefing room. Arjun's waiting.",
    "voice": "eleven-brian",
@@ -199,11 +273,979 @@
    "model": "eleven_v4",
    "vid": "nPczCjzI2devNBz1zQrb"
   },
+  "eleven-brian-00a04f33f46620": {
+   "text": "I've got company.",
+   "voice": "eleven-brian",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-00b17efc77570b": {
+   "text": "I lost a convoy on this lane once.",
+   "voice": "eleven-brian",
+   "bytes": 38077,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-00c960e3273a73": {
+   "text": "I'm on him.",
+   "voice": "eleven-brian",
+   "bytes": 16343,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-00db71a5ba66fb": {
+   "text": "Noor, break now!",
+   "voice": "eleven-brian",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-00dcef0322989a": {
+   "text": "Hale to wing. Then we learn fast. Close up.",
+   "voice": "eleven-brian",
+   "bytes": 69006,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-00f7ce374a18b1": {
+   "text": "He's down.",
+   "voice": "eleven-brian",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0104fe53c67638": {
+   "text": "Hangar is one short. I counted twice.",
+   "voice": "eleven-brian",
+   "bytes": 48526,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-012eb41ef3066f": {
+   "text": "On his tail.",
+   "voice": "eleven-brian",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-014dcc84211688": {
+   "text": "All clear.",
+   "voice": "eleven-brian",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-01b6411d5be3c6": {
+   "text": "Good work. Expensive work. We mend and go again.",
+   "voice": "eleven-brian",
+   "bytes": 72767,
+   "source": "walkin.room",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-01fd6a71f98231": {
+   "text": "Watch your six, Pim.",
+   "voice": "eleven-brian",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-02225b8bad6b5a": {
+   "text": "Left, Pim! Left!",
+   "voice": "eleven-brian",
+   "bytes": 35569,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-02becc80389df7": {
+   "text": "Pim, go left!",
+   "voice": "eleven-brian",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-02ca789528d2cb": {
+   "text": "Got your six.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-02d32bc8147e48": {
+   "text": "We got her to Ceres. Blake paid for it. Rest.",
+   "voice": "eleven-brian",
+   "bytes": 56049,
+   "source": "walkin.room",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-04fd4170204abd": {
+   "text": "Shake him, Pim!",
+   "voice": "eleven-brian",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-051d47b665f4cf": {
+   "text": "Pim, break right!",
+   "voice": "eleven-brian",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-052c6c4accffb6": {
+   "text": "Shake him, Noor!",
+   "voice": "eleven-brian",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-054e909d0ad8da": {
+   "text": "Breaking left.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-05a2ccd363892d": {
+   "text": "Hale to Pim. Quiet is the job going right.",
+   "voice": "eleven-brian",
+   "bytes": 61065,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-05ed0ae011c530": {
+   "text": "I owe you, Pim.",
+   "voice": "eleven-brian",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-06054b2d43cab4": {
+   "text": "Break right, Pim!",
+   "voice": "eleven-brian",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-06daf5b8d72d41": {
+   "text": "Good shooting, Pim.",
+   "voice": "eleven-brian",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-071a6bc5b0b0e4": {
+   "text": "Lost him.",
+   "voice": "eleven-brian",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-07793864106180": {
+   "text": "That was close.",
+   "voice": "eleven-brian",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0787fd536871f8": {
+   "text": "Good kill, Noor.",
+   "voice": "eleven-brian",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-078de4949b1bd0": {
+   "text": "Pim, break left!",
+   "voice": "eleven-brian",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-07b9b8bbd4241b": {
+   "text": "Hale to all. We fall back. All of us. Now.",
+   "voice": "eleven-brian",
+   "bytes": 67752,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-07e82785cef9e7": {
+   "text": "Clean run. Nobody scratched.",
+   "voice": "eleven-brian",
+   "bytes": 39331,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-07fdc5e5df368e": {
+   "text": "He's overshot.",
+   "voice": "eleven-brian",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-081c6b2c2ca8a1": {
+   "text": "Noor, go left!",
+   "voice": "eleven-brian",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-08905bf17f230c": {
+   "text": "Right turn.",
+   "voice": "eleven-brian",
+   "bytes": 16343,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0891f95c20e33e": {
+   "text": "One down.",
+   "voice": "eleven-brian",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-08c4429544b42e": {
+   "text": "One on my tail.",
+   "voice": "eleven-brian",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-08ec06b2e861e0": {
+   "text": "Shook him.",
+   "voice": "eleven-brian",
+   "bytes": 16343,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-097cc3b798cb90": {
+   "text": "We made it. Barely. Next time, earlier.",
+   "voice": "eleven-brian",
+   "bytes": 65244,
+   "source": "walkin.room",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-09b785daa5f516": {
+   "text": "Going left.",
+   "voice": "eleven-brian",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-09c5eceb4915c1": {
+   "text": "Break left, Pim!",
+   "voice": "eleven-brian",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-09f067615f5fc0": {
+   "text": "Hard right.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0a03d48872161b": {
+   "text": "He's in front now.",
+   "voice": "eleven-brian",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0a33e49e8bb77d": {
+   "text": "Noor, break left!",
+   "voice": "eleven-brian",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0a6ff145a5f1d6": {
+   "text": "One left.",
+   "voice": "eleven-brian",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0aaeb223f1dff5": {
+   "text": "First lane's behind us. Don't get comfortable.",
+   "voice": "eleven-brian",
+   "bytes": 44764,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0aaf556892856e": {
+   "text": "Nobody has flown here and come back.",
+   "voice": "eleven-brian",
+   "bytes": 40585,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0af21dbafc6d0a": {
+   "text": "Hard left.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0b04a1c0f0586e": {
+   "text": "I owe you, Noor.",
+   "voice": "eleven-brian",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0b5c2100cf3bb4": {
+   "text": "Break left, Noor!",
+   "voice": "eleven-brian",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0b672e02a264f6": {
+   "text": "Noor, go right!",
+   "voice": "eleven-brian",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0b7932978a152c": {
+   "text": "Hale to wing. You heard her. Wall up.",
+   "voice": "eleven-brian",
+   "bytes": 52287,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0b852db32ee053": {
+   "text": "Splash one.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0b906346e2f834": {
+   "text": "Going right.",
+   "voice": "eleven-brian",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0ba22ab2383b6e": {
+   "text": "Hale to Pim. Then we keep it flying. Go.",
+   "voice": "eleven-brian",
+   "bytes": 53541,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0c3594d11be78f": {
+   "text": "My turn.",
+   "voice": "eleven-brian",
+   "bytes": 13835,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0c74445a7b0c72": {
+   "text": "Holds are full. Good, careful work.",
+   "voice": "eleven-brian",
+   "bytes": 48526,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0d0045ea1e59b4": {
+   "text": "Right, Pim! Right!",
+   "voice": "eleven-brian",
+   "bytes": 31807,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0e30e5f5e7346b": {
+   "text": "Hale to Pim. Good eyes. Come back slow.",
+   "voice": "eleven-brian",
+   "bytes": 56049,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0e6ba29a90e854": {
+   "text": "Left, Noor! Left!",
+   "voice": "eleven-brian",
+   "bytes": 33061,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0ec724500ae66d": {
+   "text": "Noor, turn hard!",
+   "voice": "eleven-brian",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0f6a2c4151c3d8": {
+   "text": "That's the count that matters.",
+   "voice": "eleven-brian",
+   "bytes": 29300,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-0fefdb44be859e": {
+   "text": "Just missed me.",
+   "voice": "eleven-brian",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-106a2aeebeaf17": {
+   "text": "Just him left.",
+   "voice": "eleven-brian",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-106b9c8a37667c": {
+   "text": "I've got this one.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-10b090acf50e1b": {
+   "text": "One more to go.",
+   "voice": "eleven-brian",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-10cd7e606fdcfb": {
+   "text": "Your stick, Captain. She pulls a little left.",
+   "voice": "eleven-brian",
+   "bytes": 51034,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-10fa623cb24ff6": {
+   "text": "Check six, Noor.",
+   "voice": "eleven-brian",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1167ae863578a5": {
+   "text": "Hale to Noor. You are. Stay with the transport.",
+   "voice": "eleven-brian",
+   "bytes": 59811,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-117260df9257e5": {
+   "text": "Break right, Noor!",
+   "voice": "eleven-brian",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-11cbd5eab01427": {
+   "text": "Good shooting, Noor.",
+   "voice": "eleven-brian",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-11e23f10ff09f7": {
+   "text": "Left turn.",
+   "voice": "eleven-brian",
+   "bytes": 16343,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-127080b8989bf3": {
+   "text": "Noor, behind you.",
+   "voice": "eleven-brian",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1270ba9a6c65ae": {
+   "text": "He's off me.",
+   "voice": "eleven-brian",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-12f1a2478b81da": {
+   "text": "Good save, Pim.",
+   "voice": "eleven-brian",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-137d3a63441174": {
+   "text": "Hale to wing. Twelve towers. We clear one side, together.",
+   "voice": "eleven-brian",
+   "bytes": 80291,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-13805123337849": {
+   "text": "Breaking right.",
+   "voice": "eleven-brian",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-139881be71d1df": {
+   "text": "That's a kill.",
+   "voice": "eleven-brian",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-13abeaffdc475b": {
+   "text": "On my way.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1401f4eba5eea2": {
+   "text": "Thanks, Noor.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-143cb31ee82e23": {
+   "text": "Noor, break right!",
+   "voice": "eleven-brian",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-145a417c030ae1": {
+   "text": "Pim, on your tail.",
+   "voice": "eleven-brian",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-14a746632f740f": {
+   "text": "We're clear.",
+   "voice": "eleven-brian",
+   "bytes": 15089,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-14dfd102d5270d": {
+   "text": "Transport's in. Three out, three back.",
+   "voice": "eleven-brian",
+   "bytes": 48526,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-150b8836fba586": {
+   "text": "Captain on deck. The board's up.",
+   "voice": "eleven-brian",
+   "bytes": 36823,
+   "source": "walkin.room",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-15645cb16d3dfb": {
+   "text": "Clear. Good work.",
+   "voice": "eleven-brian",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1592535d8cf633": {
+   "text": "Outer ring is down. Noor, good flying.",
+   "voice": "eleven-brian",
+   "bytes": 52287,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-162848a6e0bf77": {
+   "text": "Hold on, coming.",
+   "voice": "eleven-brian",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-16485716e92a84": {
+   "text": "Check six, Pim.",
+   "voice": "eleven-brian",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-168319a536f362": {
+   "text": "Haulers are fuelled. Say the word and we walk.",
+   "voice": "eleven-brian",
+   "bytes": 57303,
+   "source": "walkin.room",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-16930b38482717": {
+   "text": "Hale to Noor. Ten seconds, then you break. That's an order.",
+   "voice": "eleven-brian",
+   "bytes": 77783,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-16a131984c7f83": {
+   "text": "First time you've said that.",
+   "voice": "eleven-brian",
+   "bytes": 25538,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-16b0603f4825db": {
+   "text": "Pim, break now!",
+   "voice": "eleven-brian",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-16d47ced69a47d": {
+   "text": "Nice work, Pim.",
+   "voice": "eleven-brian",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
   "eleven-brian-16f0ed02ac7306": {
    "text": "Commander.",
    "voice": "eleven-brian",
    "bytes": 17597,
    "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-16fbe261d5a1be": {
+   "text": "Good save, Noor.",
+   "voice": "eleven-brian",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1760d25cc341e0": {
+   "text": "Three scans, three fighters aboard. I counted anyway.",
+   "voice": "eleven-brian",
+   "bytes": 62318,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-182c52e4d14635": {
+   "text": "Nice work, Noor.",
+   "voice": "eleven-brian",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-18efaf6578a3c1": {
+   "text": "Hard turn.",
+   "voice": "eleven-brian",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-190a1792ee2a94": {
+   "text": "Pim, go right!",
+   "voice": "eleven-brian",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-19bd5991322210": {
+   "text": "Watch your six, Noor.",
+   "voice": "eleven-brian",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-19ec7926fdafbe": {
+   "text": "Noor, on your tail.",
+   "voice": "eleven-brian",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1a2c202065e6ef": {
+   "text": "Last one.",
+   "voice": "eleven-brian",
+   "bytes": 16343,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1a3c976440fb4a": {
+   "text": "He's on my six.",
+   "voice": "eleven-brian",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1ab2e37d4591a0": {
+   "text": "How many times do I have to fix this.",
+   "voice": "eleven-brian",
+   "bytes": 40585,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1b127faa7f96d3": {
+   "text": "I'll take him.",
+   "voice": "eleven-brian",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1b2c951cbdff62": {
+   "text": "He went past me.",
+   "voice": "eleven-brian",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1b7724330c99ff": {
+   "text": "Thanks, Pim.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1be3557798c320": {
+   "text": "Breaking hard.",
+   "voice": "eleven-brian",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1c6e5619b2b825": {
+   "text": "Near miss.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1cb4d551c87eeb": {
+   "text": "Breaking now.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1cca8dc56dca7b": {
+   "text": "I'm clear.",
+   "voice": "eleven-brian",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1d0b31523c538f": {
+   "text": "He's behind me.",
+   "voice": "eleven-brian",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1d10c8431a9802": {
+   "text": "Pim, behind you.",
+   "voice": "eleven-brian",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1d551787b96e04": {
+   "text": "Hale to Arjun. So would we. Pulling in.",
+   "voice": "eleven-brian",
+   "bytes": 57303,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1d7280c31b762e": {
+   "text": "Good kill, Pim.",
+   "voice": "eleven-brian",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1d831f4782903f": {
+   "text": "Back at the dock. Next time, closer together.",
+   "voice": "eleven-brian",
+   "bytes": 53541,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1db484d74411c9": {
+   "text": "Turning into him.",
+   "voice": "eleven-brian",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1de5f0915b0373": {
+   "text": "Hale to Pim. Good call. Short and clear.",
+   "voice": "eleven-brian",
+   "bytes": 54795,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1e21d90b8021ca": {
+   "text": "That's all of them.",
+   "voice": "eleven-brian",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1ea1b11b0a1ef8": {
+   "text": "Right, Noor! Right!",
+   "voice": "eleven-brian",
+   "bytes": 33061,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1ea3cc615efb30": {
+   "text": "Clean run. That's how it's done.",
+   "voice": "eleven-brian",
+   "bytes": 41838,
+   "source": "walkin.room",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1ef9f7fd533f3c": {
+   "text": "Hale to Noor. Take Pim. Nobody chases alone.",
+   "voice": "eleven-brian",
+   "bytes": 63990,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1efc31ab024227": {
+   "text": "Got him.",
+   "voice": "eleven-brian",
+   "bytes": 13835,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "nPczCjzI2devNBz1zQrb"
+  },
+  "eleven-brian-1f8aeeae717653": {
+   "text": "So are we. Nobody leaves her.",
+   "voice": "eleven-brian",
+   "bytes": 43510,
+   "source": "campaign.chatterx",
    "model": "eleven_v4",
    "vid": "nPczCjzI2devNBz1zQrb"
   },
@@ -369,6 +1411,15 @@
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[1940s newsreel announcer, proud, brisk, clipped] First, we sent the drones."
   },
+  "eleven-daniel-0d1c87bad29eeb": {
+   "text": "Captain Hale. Flies for hire.",
+   "voice": "eleven-daniel",
+   "bytes": 40585,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[quiet, close, unhurried] Captain Hale. Flies for hire."
+  },
   "eleven-daniel-0e6db2090913f9": {
    "text": "It governs itself, and stands with Earth and Mars.",
    "voice": "eleven-daniel",
@@ -377,6 +1428,15 @@
    "model": "eleven_v3",
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[1940s newsreel announcer, proud, brisk, clipped] It governs itself, and stands with Earth and Mars."
+  },
+  "eleven-daniel-0ebc7441b7e401": {
+   "text": "Pim. Pilot, hired by Hale. Twenty-three.",
+   "voice": "eleven-daniel",
+   "bytes": 75275,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[quiet, close, unhurried] Pim. Pilot, hired by Hale. Twenty-three."
   },
   "eleven-daniel-0f29a2d3fc0f38": {
    "text": "It brought back the slip-drive.",
@@ -486,6 +1546,15 @@
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[quiet, close, unhurried] A cruiser holds off the Moon, flying for hire."
   },
+  "eleven-daniel-16b57ddb84a239": {
+   "text": "Arjun. Flies with Hale.",
+   "voice": "eleven-daniel",
+   "bytes": 39331,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[quiet, close, unhurried] Arjun. Flies with Hale."
+  },
   "eleven-daniel-17431cd29e281e": {
    "text": "They did the dangerous work, out where nothing could live.",
    "voice": "eleven-daniel",
@@ -539,6 +1608,15 @@
    "model": "eleven_v3",
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[quiet, close, unhurried] Does not talk about the war."
+  },
+  "eleven-daniel-1a6c8e24c3ce04": {
+   "text": "Noor. Pilot, hired by Hale.",
+   "voice": "eleven-daniel",
+   "bytes": 53541,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[quiet, close, unhurried] Noor. Pilot, hired by Hale."
   },
   "eleven-daniel-1a7fec811acc31": {
    "text": "Stenton is his hero.",
@@ -808,6 +1886,54 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-00da81f74891ce": {
+   "text": "I'm on his tail.",
+   "voice": "eleven-jessica",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-00f16463d6821d": {
+   "text": "Breaking now.",
+   "voice": "eleven-jessica",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-00f8f7d5362d59": {
+   "text": "He's down.",
+   "voice": "eleven-jessica",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-01131d4f1f3dd8": {
+   "text": "On my way.",
+   "voice": "eleven-jessica",
+   "bytes": 16343,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-024533e1bd9966": {
+   "text": "Thank you, Pim.",
+   "voice": "eleven-jessica",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-02c752ec57d61a": {
+   "text": "Too close.",
+   "voice": "eleven-jessica",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-02df750e04abda": {
    "text": "So did I.",
    "voice": "eleven-jessica",
@@ -816,11 +1942,131 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-02e74df4c357db": {
+   "text": "Sky's clear.",
+   "voice": "eleven-jessica",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-030d06cc0e1398": {
+   "text": "Only him left.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-033be86ed8c410": {
+   "text": "I'm on him.",
+   "voice": "eleven-jessica",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-037c49109b7a83": {
+   "text": "That was close.",
+   "voice": "eleven-jessica",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0383c0be01520b": {
+   "text": "Lost him.",
+   "voice": "eleven-jessica",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-03f7ad2c7cf2f1": {
+   "text": "Behind you, Hale.",
+   "voice": "eleven-jessica",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-040275cff12403": {
+   "text": "Pim, one behind you.",
+   "voice": "eleven-jessica",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-0420e80956b640": {
    "text": "Pim caught the runner. I'm not bitter. Much.",
    "voice": "eleven-jessica",
    "bytes": 54795,
    "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-042e2737780156": {
+   "text": "He's off me.",
+   "voice": "eleven-jessica",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0475631c1826f4": {
+   "text": "I have a tail.",
+   "voice": "eleven-jessica",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-04e00698034891": {
+   "text": "On your tail, Hale.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-04f2bef4ad058a": {
+   "text": "Just missed me.",
+   "voice": "eleven-jessica",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-04f52d2700d7f1": {
+   "text": "Neat work, Hale.",
+   "voice": "eleven-jessica",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-05fadb86a209dc": {
+   "text": "Breaking hard.",
+   "voice": "eleven-jessica",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-06b1db06325c32": {
+   "text": "He couldn't follow.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-06b26efd0066f1": {
+   "text": "He's overshot.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
@@ -840,6 +2086,22 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-070df86f09c5e0": {
+   "text": "He's on my tail.",
+   "voice": "eleven-jessica",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-075676e58b38cc": {
+   "text": "Right, hard.",
+   "voice": "eleven-jessica",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-077186a4ddea2c": {
    "text": "Flight suits aren't reversible. You've flown training three times dressed like that.",
    "voice": "eleven-jessica",
@@ -853,6 +2115,22 @@
    "voice": "eleven-jessica",
    "bytes": 30554,
    "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-07a00a582e52fb": {
+   "text": "Hale, check your tail.",
+   "voice": "eleven-jessica",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-07aa5ae001e59b": {
+   "text": "Nobody left.",
+   "voice": "eleven-jessica",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
@@ -872,6 +2150,22 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-0804dccff1e3e6": {
+   "text": "Just one left.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-080a995a8062a0": {
+   "text": "Pim, check your tail.",
+   "voice": "eleven-jessica",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-080dd9f03d42a3": {
    "text": "He ate your snacks.",
    "voice": "eleven-jessica",
@@ -888,11 +2182,59 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-086026690b0f28": {
+   "text": "Much obliged, Hale.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0868afe6e58985": {
+   "text": "Textbook. I'll pretend I'm not impressed.",
+   "voice": "eleven-jessica",
+   "bytes": 51034,
+   "source": "walkin.room",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-08908be3ccfbfc": {
+   "text": "Fine. Don't scratch her, Captain.",
+   "voice": "eleven-jessica",
+   "bytes": 49780,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-08e0dbafee2aec": {
+   "text": "Last one.",
+   "voice": "eleven-jessica",
+   "bytes": 16343,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-09f4a4ca831ace": {
    "text": "Don't frighten it.",
    "voice": "eleven-jessica",
    "bytes": 24284,
    "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0a6a5bea179229": {
+   "text": "Much obliged, Pim.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0b61ca7c1af3ed": {
+   "text": "That's the lot.",
+   "voice": "eleven-jessica",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
@@ -912,6 +2254,22 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-0c379b0f147af8": {
+   "text": "Thank you, Hale.",
+   "voice": "eleven-jessica",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0c41bd7306076b": {
+   "text": "Good kill, Hale.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-0c6ad5ef728104": {
    "text": "Noor to wing. I'm hit. It's mostly fine.",
    "voice": "eleven-jessica",
@@ -928,11 +2286,59 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-0c9155e8fcfea1": {
+   "text": "Someone's behind me.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0caeaccd741865": {
+   "text": "Hold on, coming.",
+   "voice": "eleven-jessica",
+   "bytes": 30554,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0cc12ce4467551": {
+   "text": "Hard left.",
+   "voice": "eleven-jessica",
+   "bytes": 16343,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0ce638b740b1d1": {
+   "text": "He's in front now.",
+   "voice": "eleven-jessica",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-0d2c7d010fbffe": {
    "text": "Say it louder, Hale. The Commander is listening.",
    "voice": "eleven-jessica",
    "bytes": 53541,
    "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0d33a9e9963bad": {
+   "text": "Tail is clear.",
+   "voice": "eleven-jessica",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0d3446b283b000": {
+   "text": "Breaking left.",
+   "voice": "eleven-jessica",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
@@ -952,6 +2358,22 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-0d87e53cab88bf": {
+   "text": "Target down.",
+   "voice": "eleven-jessica",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0e740f23bb461e": {
+   "text": "Neat work, Pim.",
+   "voice": "eleven-jessica",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-0e839ff436a9d3": {
    "text": "Hale. That convoy you lost.",
    "voice": "eleven-jessica",
@@ -960,11 +2382,107 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-0ea133f8981cc4": {
+   "text": "This one's mine.",
+   "voice": "eleven-jessica",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0eb758fce34b05": {
+   "text": "All clear.",
+   "voice": "eleven-jessica",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0ee3c382428c3a": {
+   "text": "He flew right past.",
+   "voice": "eleven-jessica",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0efe49d35f228b": {
+   "text": "Behind you, Pim.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0f0243d35ae0af": {
+   "text": "Welcome back, Captain.",
+   "voice": "eleven-jessica",
+   "bytes": 29300,
+   "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0f66fccb7e3d07": {
+   "text": "Going for him.",
+   "voice": "eleven-jessica",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0f6e8b5be25184": {
+   "text": "On his six.",
+   "voice": "eleven-jessica",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0fed21d1eec338": {
+   "text": "Breaking right.",
+   "voice": "eleven-jessica",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-0ff6a0af036198": {
+   "text": "That's a kill.",
+   "voice": "eleven-jessica",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-10a9c7f06b2829": {
+   "text": "Splash one.",
+   "voice": "eleven-jessica",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-10bc24702f5421": {
    "text": "Only the edge, then. So there's more.",
    "voice": "eleven-jessica",
    "bytes": 47272,
    "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-10e6c12147c816": {
+   "text": "Right behind him.",
+   "voice": "eleven-jessica",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1109f2bd41d416": {
+   "text": "One less.",
+   "voice": "eleven-jessica",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
@@ -984,6 +2502,54 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-1290eed562df1e": {
+   "text": "One to go.",
+   "voice": "eleven-jessica",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-12a3d913f6cf61": {
+   "text": "Got your six.",
+   "voice": "eleven-jessica",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-12d6b9480bcf63": {
+   "text": "Shook him off.",
+   "voice": "eleven-jessica",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-12ee9da19fa08d": {
+   "text": "Hard turn.",
+   "voice": "eleven-jessica",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-13323ffe9d7196": {
+   "text": "The new one's been staring at that board for an hour.",
+   "voice": "eleven-jessica",
+   "bytes": 51034,
+   "source": "walkin.room",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-144629324e5c08": {
+   "text": "Very close.",
+   "voice": "eleven-jessica",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-1463792049b39a": {
    "text": "The drill is why there was a third.",
    "voice": "eleven-jessica",
@@ -997,6 +2563,14 @@
    "voice": "eleven-jessica",
    "bytes": 53541,
    "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1509f4aa7659cb": {
+   "text": "Going right.",
+   "voice": "eleven-jessica",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
@@ -1016,6 +2590,14 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-16488ba25fee54": {
+   "text": "Nicely done, Pim.",
+   "voice": "eleven-jessica",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-164fcd5fd761ec": {
    "text": "Noor to Pim. That one's yours. Take it.",
    "voice": "eleven-jessica",
@@ -1029,6 +2611,30 @@
    "voice": "eleven-jessica",
    "bytes": 71514,
    "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-16b0bd8b8fbe94": {
+   "text": "That's everyone.",
+   "voice": "eleven-jessica",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-16d8fd5f55b411": {
+   "text": "I owe you, Pim.",
+   "voice": "eleven-jessica",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-17008df1ce6dbe": {
+   "text": "That hull was paper by the end. Too close.",
+   "voice": "eleven-jessica",
+   "bytes": 59811,
+   "source": "walkin.room",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
@@ -1056,6 +2662,62 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-180ae687db691c": {
+   "text": "One behind me.",
+   "voice": "eleven-jessica",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-185a059d78d379": {
+   "text": "Left, hard.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-18eab656c7b991": {
+   "text": "Hard right.",
+   "voice": "eleven-jessica",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-199e86f59f5fbe": {
+   "text": "On your tail, Pim.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-19c1e4283f40a9": {
+   "text": "We won. It cost us. Let's not pay that twice.",
+   "voice": "eleven-jessica",
+   "bytes": 63990,
+   "source": "walkin.room",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1a96b6b2907f4c": {
+   "text": "Went right past me.",
+   "voice": "eleven-jessica",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1adb9662b4ce69": {
+   "text": "Lining him up.",
+   "voice": "eleven-jessica",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-1af857aa0ddb04": {
    "text": "Your flight suit is not reversible, Pim. Two sorties in it.",
    "voice": "eleven-jessica",
@@ -1072,11 +2734,67 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-1b553289fcf349": {
+   "text": "Got him.",
+   "voice": "eleven-jessica",
+   "bytes": 16343,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1bba43aa97a884": {
+   "text": "Say it louder, Hale. The Captain is listening.",
+   "voice": "eleven-jessica",
+   "bytes": 53541,
+   "source": "campaign.chatterx",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1bd50d3942f586": {
+   "text": "Quiet ride in. Nobody felt like talking.",
+   "voice": "eleven-jessica",
+   "bytes": 52287,
+   "source": "walkin.room",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-1c04f73b453b25": {
    "text": "He ATE your snacks.",
    "voice": "eleven-jessica",
    "bytes": 30554,
    "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1c4fe00dca0adc": {
+   "text": "Good kill, Pim.",
+   "voice": "eleven-jessica",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1c6f3db9676434": {
+   "text": "Turning hard.",
+   "voice": "eleven-jessica",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1cd6cb6016be53": {
+   "text": "Going left.",
+   "voice": "eleven-jessica",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1cec335db12728": {
+   "text": "Coffee's cold again. Briefing's through that door.",
+   "voice": "eleven-jessica",
+   "bytes": 49780,
+   "source": "walkin.room",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
@@ -1088,11 +2806,51 @@
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
+  "eleven-jessica-1d7cca9f111958": {
+   "text": "Hale, one behind you.",
+   "voice": "eleven-jessica",
+   "bytes": 30554,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1ddbe353cfa047": {
+   "text": "Help would be nice.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1e8e16e1c1d0e8": {
+   "text": "I owe you, Hale.",
+   "voice": "eleven-jessica",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1f005f7ca22694": {
+   "text": "My turn.",
+   "voice": "eleven-jessica",
+   "bytes": 13835,
+   "source": "campaign.fightradio",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
   "eleven-jessica-1fbc5e1e2587be": {
    "text": "Go, Pim. Not like that. Turn it round.",
    "voice": "eleven-jessica",
    "bytes": 54795,
    "source": "opening.talk",
+   "model": "eleven_v4",
+   "vid": "cgSgspJ2msm6clMCkdW9"
+  },
+  "eleven-jessica-1fca3eb3f4ca3f": {
+   "text": "Nicely done, Hale.",
+   "voice": "eleven-jessica",
+   "bytes": 30554,
+   "source": "campaign.fightradio",
    "model": "eleven_v4",
    "vid": "cgSgspJ2msm6clMCkdW9"
   },
@@ -1113,6 +2871,24 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ"
   },
+  "eleven-liam-002e34403b30fd": {
+   "text": "Breaking hard!",
+   "voice": "eleven-liam",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Breaking hard!"
+  },
+  "eleven-liam-004e969c989a43": {
+   "text": "That's all of them!",
+   "voice": "eleven-liam",
+   "bytes": 34315,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] That's all of them!"
+  },
   "eleven-liam-0064f2258ee64a": {
    "text": "...Can he see me?",
    "voice": "eleven-liam",
@@ -1120,6 +2896,69 @@
    "source": "opening.talk",
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "eleven-liam-00e13c3dc7ffc4": {
+   "text": "Behind you, Noor!",
+   "voice": "eleven-liam",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Behind you, Noor!"
+  },
+  "eleven-liam-012b9cae95f9cc": {
+   "text": "Can't lose him!",
+   "voice": "eleven-liam",
+   "bytes": 41838,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[panicked] Can't lose him!"
+  },
+  "eleven-liam-013816eb4ad1d2": {
+   "text": "Whoa, close!",
+   "voice": "eleven-liam",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[shaky] Whoa, close!"
+  },
+  "eleven-liam-0176a34b48aea0": {
+   "text": "One on my tail!",
+   "voice": "eleven-liam",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[panicked] One on my tail!"
+  },
+  "eleven-liam-0218be811ca5cb": {
+   "text": "Noor, look out!",
+   "voice": "eleven-liam",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Noor, look out!"
+  },
+  "eleven-liam-02efe1d1048b3a": {
+   "text": "Sorry, Captain. We will do better.",
+   "voice": "eleven-liam",
+   "bytes": 40585,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[sheepish] Sorry, Captain. We will do better."
+  },
+  "eleven-liam-02f19c0d5ef5b7": {
+   "text": "You saved me, Hale!",
+   "voice": "eleven-liam",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] You saved me, Hale!"
   },
   "eleven-liam-033e6d1cdf341a": {
    "text": "Pim to Hale. Close one. I'm all right.",
@@ -1130,6 +2969,33 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[shaky] Pim to Hale. Close one. [steadier] I'm all right."
   },
+  "eleven-liam-03e685eb044d50": {
+   "text": "I'm coming!",
+   "voice": "eleven-liam",
+   "bytes": 31807,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] I'm coming!"
+  },
+  "eleven-liam-03f2d632487b05": {
+   "text": "Left! Left! Left!",
+   "voice": "eleven-liam",
+   "bytes": 34315,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Left! Left! Left!"
+  },
+  "eleven-liam-040bd90d69bf8a": {
+   "text": "Can I? Sorry. If the Captain allows.",
+   "voice": "eleven-liam",
+   "bytes": 75275,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[hopeful] Can I? [sheepish] Sorry. If the Captain allows."
+  },
   "eleven-liam-045139c1e006c1": {
    "text": "Then we go again. Together.",
    "voice": "eleven-liam",
@@ -1138,6 +3004,24 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[quietly] Then we go again. [warmly] Together."
+  },
+  "eleven-liam-052af3abfe0d91": {
+   "text": "Last one!",
+   "voice": "eleven-liam",
+   "bytes": 30554,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[focused] Last one!"
+  },
+  "eleven-liam-053c4f772263a9": {
+   "text": "Nobody left!",
+   "voice": "eleven-liam",
+   "bytes": 31807,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] Nobody left!"
   },
   "eleven-liam-054f8a86a6d149": {
    "text": "Oh. Your stick, Commander. Sorry, hands off.",
@@ -1148,6 +3032,33 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[sheepish] Oh. Your stick, Commander. [nervous] Sorry, hands off."
   },
+  "eleven-liam-0551b55855e272": {
+   "text": "He's down!",
+   "voice": "eleven-liam",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] He's down!"
+  },
+  "eleven-liam-05562051ec1948": {
+   "text": "Get him off me!",
+   "voice": "eleven-liam",
+   "bytes": 31807,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[panicked] Get him off me!"
+  },
+  "eleven-liam-058e3f5900f157": {
+   "text": "Got him!",
+   "voice": "eleven-liam",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] Got him!"
+  },
   "eleven-liam-05ba58d6b14d63": {
    "text": "You let me.",
    "voice": "eleven-liam",
@@ -1157,6 +3068,59 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[quietly] You let me."
   },
+  "eleven-liam-05e26f842d7401": {
+   "text": "Captain! I checked my guns. Three times. Sorry. Four.",
+   "voice": "eleven-liam",
+   "bytes": 79037,
+   "source": "walkin.room",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "eleven-liam-060f0c3a76663e": {
+   "text": "Breaking right!",
+   "voice": "eleven-liam",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Breaking right!"
+  },
+  "eleven-liam-0631f0232e030d": {
+   "text": "Lost him!",
+   "voice": "eleven-liam",
+   "bytes": 40585,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] Lost him!"
+  },
+  "eleven-liam-06674ae0cb40c3": {
+   "text": "He's off me!",
+   "voice": "eleven-liam",
+   "bytes": 31807,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] He's off me!"
+  },
+  "eleven-liam-06b3c24a57cdfe": {
+   "text": "He overshot!",
+   "voice": "eleven-liam",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] He overshot!"
+  },
+  "eleven-liam-07030f3e9fa73b": {
+   "text": "Hard turn! Hard turn!",
+   "voice": "eleven-liam",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Hard turn! Hard turn!"
+  },
   "eleven-liam-074f5d7f46f243": {
    "text": "Twice. One was just a drill.",
    "voice": "eleven-liam",
@@ -1164,6 +3128,33 @@
    "source": "opening.talk",
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "eleven-liam-0828ce958d0940": {
+   "text": "Stay still, you!",
+   "voice": "eleven-liam",
+   "bytes": 30554,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[focused] Stay still, you!"
+  },
+  "eleven-liam-0843a2ad7e7db6": {
+   "text": "Hale, look out!",
+   "voice": "eleven-liam",
+   "bytes": 35569,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Hale, look out!"
+  },
+  "eleven-liam-085d3b175aa4a4": {
+   "text": "Too fast, buddy!",
+   "voice": "eleven-liam",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] Too fast, buddy!"
   },
   "eleven-liam-0867398d3703ed": {
    "text": "Two suns. Nobody at home will believe me.",
@@ -1182,6 +3173,77 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ"
   },
+  "eleven-liam-08b1c20c440a80": {
+   "text": "We lost a ship out there. I keep seeing it.",
+   "voice": "eleven-liam",
+   "bytes": 46018,
+   "source": "walkin.room",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "eleven-liam-09617edd51e261": {
+   "text": "Nice one, Hale!",
+   "voice": "eleven-liam",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] Nice one, Hale!"
+  },
+  "eleven-liam-0967b6db38d8d5": {
+   "text": "Wow, Hale!",
+   "voice": "eleven-liam",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] Wow, Hale!"
+  },
+  "eleven-liam-09892fa349b477": {
+   "text": "Too close! Too close!",
+   "voice": "eleven-liam",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[shaky] Too close! Too close!"
+  },
+  "eleven-liam-09eaec6cc74a76": {
+   "text": "We did it!",
+   "voice": "eleven-liam",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] We did it!"
+  },
+  "eleven-liam-0a080b675ecc12": {
+   "text": "Going left!",
+   "voice": "eleven-liam",
+   "bytes": 16343,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Going left!"
+  },
+  "eleven-liam-0a4b1997feb27e": {
+   "text": "Hale, he's on you!",
+   "voice": "eleven-liam",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Hale, he's on you!"
+  },
+  "eleven-liam-0aa6b1fd8d41a2": {
+   "text": "Just one more!",
+   "voice": "eleven-liam",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[focused] Just one more!"
+  },
   "eleven-liam-0ac74b77f6c866": {
    "text": "Was that praise?",
    "voice": "eleven-liam",
@@ -1199,6 +3261,60 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ"
   },
+  "eleven-liam-0b6980da8e4c0f": {
+   "text": "Behind you, Hale!",
+   "voice": "eleven-liam",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Behind you, Hale!"
+  },
+  "eleven-liam-0bbc88eb807ca0": {
+   "text": "Coming! Coming!",
+   "voice": "eleven-liam",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Coming! Coming!"
+  },
+  "eleven-liam-0be31787c66d22": {
+   "text": "On my way!",
+   "voice": "eleven-liam",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] On my way!"
+  },
+  "eleven-liam-0c1b824a2b8ec4": {
+   "text": "That nearly hit me!",
+   "voice": "eleven-liam",
+   "bytes": 30554,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[shaky] That nearly hit me!"
+  },
+  "eleven-liam-0c1fcec8ac09d8": {
+   "text": "Only one left!",
+   "voice": "eleven-liam",
+   "bytes": 34315,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[focused] Only one left!"
+  },
+  "eleven-liam-0c51c950f86de7": {
+   "text": "Turning hard!",
+   "voice": "eleven-liam",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Turning hard!"
+  },
   "eleven-liam-0cd916ba5d6ff7": {
    "text": "Pim to Noor. Turn left.",
    "voice": "eleven-liam",
@@ -1207,6 +3323,15 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[urgent] Pim to Noor. Turn left."
+  },
+  "eleven-liam-0d047034844266": {
+   "text": "Hale, behind you!",
+   "voice": "eleven-liam",
+   "bytes": 30554,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Hale, behind you!"
   },
   "eleven-liam-0d3e58e16f52ea": {
    "text": "I'm hit! Sorry. I'm fine. Sorry.",
@@ -1217,6 +3342,50 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[panicked] I'm hit! [sheepish] Sorry. I'm fine. Sorry."
   },
+  "eleven-liam-0d5115e2da7b19": {
+   "text": "Thanks, Hale!",
+   "voice": "eleven-liam",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] Thanks, Hale!"
+  },
+  "eleven-liam-0d6687f77dfc0d": {
+   "text": "One left!",
+   "voice": "eleven-liam",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[focused] One left!"
+  },
+  "eleven-liam-0de57e0c279be3": {
+   "text": "Thanks, Noor!",
+   "voice": "eleven-liam",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] Thanks, Noor!"
+  },
+  "eleven-liam-0e4f2e3421cb17": {
+   "text": "On his tail!",
+   "voice": "eleven-liam",
+   "bytes": 31807,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[focused] On his tail!"
+  },
+  "eleven-liam-0ed54290e67b71": {
+   "text": "Is it today? It's today. Okay. I'm ready.",
+   "voice": "eleven-liam",
+   "bytes": 43510,
+   "source": "walkin.room",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
   "eleven-liam-0ee89da71b7a7f": {
    "text": "Got one! I got one!",
    "voice": "eleven-liam",
@@ -1226,6 +3395,76 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[excited] Got one! I got one!"
   },
+  "eleven-liam-0f00cccdaf7d7d": {
+   "text": "I'll get him!",
+   "voice": "eleven-liam",
+   "bytes": 36823,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] I'll get him!"
+  },
+  "eleven-liam-100764635958b8": {
+   "text": "Breaking left!",
+   "voice": "eleven-liam",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Breaking left!"
+  },
+  "eleven-liam-1008fcef358046": {
+   "text": "I can't believe Blake...",
+   "voice": "eleven-liam",
+   "bytes": 24284,
+   "source": "opening.talk",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "eleven-liam-12d446c30bed50": {
+   "text": "Right! Right! Right!",
+   "voice": "eleven-liam",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Right! Right! Right!"
+  },
+  "eleven-liam-1328f1b202ee67": {
+   "text": "He flew past me!",
+   "voice": "eleven-liam",
+   "bytes": 30554,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] He flew past me!"
+  },
+  "eleven-liam-1398ef528e6012": {
+   "text": "You saved me, Noor!",
+   "voice": "eleven-liam",
+   "bytes": 43510,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] You saved me, Noor!"
+  },
+  "eleven-liam-13b05eba7d5ee9": {
+   "text": "Wow, Noor!",
+   "voice": "eleven-liam",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] Wow, Noor!"
+  },
+  "eleven-liam-13e4cd4a808e54": {
+   "text": "Captain! You're back. I kept your seat warm. Also your snacks.",
+   "voice": "eleven-liam",
+   "bytes": 71514,
+   "source": "opening.talk",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
   "eleven-liam-13f4c5da5b3cb3": {
    "text": "Commander! You're back. I kept your seat warm. Also your snacks.",
    "voice": "eleven-liam",
@@ -1233,6 +3472,32 @@
    "source": "opening.talk",
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "eleven-liam-146cfbcb2473b9": {
+   "text": "Not a scratch! Did you see that? Sorry. Loud.",
+   "voice": "eleven-liam",
+   "bytes": 63990,
+   "source": "walkin.room",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "eleven-liam-147eaa3f210a68": {
+   "text": "Ha! Missed me!",
+   "voice": "eleven-liam",
+   "bytes": 25538,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[shaky] Ha! Missed me!"
+  },
+  "eleven-liam-14e1425bc16c74": {
+   "text": "Oh. Your stick, Captain. Sorry, hands off.",
+   "voice": "eleven-liam",
+   "bytes": 75275,
+   "source": "campaign.chatterx",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[sheepish] Oh. Your stick, Captain. [nervous] Sorry, hands off."
   },
   "eleven-liam-15368f7eee7ee2": {
    "text": "Sorry, Commander. We will do better.",
@@ -1243,6 +3508,32 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[sheepish] Sorry, Commander. We will do better."
   },
+  "eleven-liam-1541cb4add940c": {
+   "text": "Breaking! Breaking!",
+   "voice": "eleven-liam",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Breaking! Breaking!"
+  },
+  "eleven-liam-155e09efea6cbf": {
+   "text": "My hands are still shaking. Is that normal?",
+   "voice": "eleven-liam",
+   "bytes": 36823,
+   "source": "walkin.room",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "eleven-liam-15c52bad4c79f7": {
+   "text": "Noor, behind you!",
+   "voice": "eleven-liam",
+   "bytes": 34315,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Noor, behind you!"
+  },
   "eleven-liam-15c5bb40e2fd28": {
    "text": "Splash. I stopped counting, by the way.",
    "voice": "eleven-liam",
@@ -1252,6 +3543,78 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[grinning] Splash. I stopped counting, by the way."
   },
+  "eleven-liam-15ccb628604402": {
+   "text": "Hang on!",
+   "voice": "eleven-liam",
+   "bytes": 11327,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Hang on!"
+  },
+  "eleven-liam-16298ecad7ae92": {
+   "text": "Great shot, Noor!",
+   "voice": "eleven-liam",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] Great shot, Noor!"
+  },
+  "eleven-liam-168aab968c82e7": {
+   "text": "I'm on him!",
+   "voice": "eleven-liam",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[focused] I'm on him!"
+  },
+  "eleven-liam-16bac9c72afab8": {
+   "text": "Noor, he's on you!",
+   "voice": "eleven-liam",
+   "bytes": 21358,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Noor, he's on you!"
+  },
+  "eleven-liam-16cb31d63b1a97": {
+   "text": "Shook him!",
+   "voice": "eleven-liam",
+   "bytes": 39331,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] Shook him!"
+  },
+  "eleven-liam-171d32e9c3ab61": {
+   "text": "Hard right! Hard right!",
+   "voice": "eleven-liam",
+   "bytes": 35569,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Hard right! Hard right!"
+  },
+  "eleven-liam-1781d0d9ae3bc0": {
+   "text": "He's on me!",
+   "voice": "eleven-liam",
+   "bytes": 20105,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[panicked] He's on me!"
+  },
+  "eleven-liam-179ca5dbeff42b": {
+   "text": "Little help here!",
+   "voice": "eleven-liam",
+   "bytes": 41838,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[panicked] Little help here!"
+  },
   "eleven-liam-1804bba7133542": {
    "text": "Three. One was a drill.",
    "voice": "eleven-liam",
@@ -1259,6 +3622,77 @@
    "source": "opening.talk",
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "eleven-liam-1855389492b430": {
+   "text": "He's in front now!",
+   "voice": "eleven-liam",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] He's in front now!"
+  },
+  "eleven-liam-188fe577315239": {
+   "text": "Yikes, close one!",
+   "voice": "eleven-liam",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[shaky] Yikes, close one!"
+  },
+  "eleven-liam-18954d0e6abd88": {
+   "text": "All clear!",
+   "voice": "eleven-liam",
+   "bytes": 30554,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] All clear!"
+  },
+  "eleven-liam-18c86cbb317ffa": {
+   "text": "Great shot, Hale!",
+   "voice": "eleven-liam",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] Great shot, Hale!"
+  },
+  "eleven-liam-18faf0550c361b": {
+   "text": "Going right!",
+   "voice": "eleven-liam",
+   "bytes": 18851,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Going right!"
+  },
+  "eleven-liam-19605bc282804b": {
+   "text": "Did you see that?",
+   "voice": "eleven-liam",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] Did you see that?"
+  },
+  "eleven-liam-19faf1a3e2b74b": {
+   "text": "Uh... oh! Admiral Hale!! Do we salute you now??",
+   "voice": "eleven-liam",
+   "bytes": 53541,
+   "source": "opening.talk",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "eleven-liam-1a85d773ba6254": {
+   "text": "Sky's clear!",
+   "voice": "eleven-liam",
+   "bytes": 35569,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] Sky's clear!"
   },
   "eleven-liam-1acbd6f6c62a23": {
    "text": "That's Tavi's rig. I grew up on that rock.",
@@ -1287,6 +3721,24 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[softly] Tavi sent word. Every rig is still digging."
   },
+  "eleven-liam-1c53335e939ddc": {
+   "text": "I got one!",
+   "voice": "eleven-liam",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] I got one!"
+  },
+  "eleven-liam-1c864c33c98d6a": {
+   "text": "Phew! Shook him!",
+   "voice": "eleven-liam",
+   "bytes": 29300,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] Phew! Shook him!"
+  },
   "eleven-liam-1c98ff87a24d23": {
    "text": "Pim to Arjun. What is that thing saying?",
    "voice": "eleven-liam",
@@ -1305,6 +3757,51 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[focused] Pim to Hale. Ring two has four waiting. Marking them."
   },
+  "eleven-liam-1de26281ad4edd": {
+   "text": "Hard left! Hard left!",
+   "voice": "eleven-liam",
+   "bytes": 30554,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[urgent] Hard left! Hard left!"
+  },
+  "eleven-liam-1e1be8b9372ed0": {
+   "text": "He's mine!",
+   "voice": "eleven-liam",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[focused] He's mine!"
+  },
+  "eleven-liam-1e2e5fecff63cb": {
+   "text": "I owe you, Hale!",
+   "voice": "eleven-liam",
+   "bytes": 24284,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] I owe you, Hale!"
+  },
+  "eleven-liam-1e5a1aec3dff75": {
+   "text": "I owe you, Noor!",
+   "voice": "eleven-liam",
+   "bytes": 26792,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] I owe you, Noor!"
+  },
+  "eleven-liam-1e5e7efd2247ce": {
+   "text": "Yes! Splash one!",
+   "voice": "eleven-liam",
+   "bytes": 36823,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] Yes! Splash one!"
+  },
   "eleven-liam-1e7b9ee62af110": {
    "text": "Pim copies. On your wing.",
    "voice": "eleven-liam",
@@ -1314,6 +3811,42 @@
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[steady] Pim copies. On your wing."
   },
+  "eleven-liam-1e857177fa6c26": {
+   "text": "My turn now!",
+   "voice": "eleven-liam",
+   "bytes": 17597,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] My turn now!"
+  },
+  "eleven-liam-1e90258c3d5635": {
+   "text": "Nice one, Noor!",
+   "voice": "eleven-liam",
+   "bytes": 28046,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] Nice one, Noor!"
+  },
+  "eleven-liam-1e90eff751870a": {
+   "text": "He lost me!",
+   "voice": "eleven-liam",
+   "bytes": 34315,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[relieved] He lost me!"
+  },
+  "eleven-liam-1e9a3baae5f859": {
+   "text": "He's behind me!",
+   "voice": "eleven-liam",
+   "bytes": 35569,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[panicked] He's behind me!"
+  },
   "eleven-liam-1eafdad08d22a3": {
    "text": "They're all still digging. Every rig.",
    "voice": "eleven-liam",
@@ -1322,6 +3855,15 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[relieved] They're all still digging. Every rig."
+  },
+  "eleven-liam-1f582744befd24": {
+   "text": "I'm behind him!",
+   "voice": "eleven-liam",
+   "bytes": 36823,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[focused] I'm behind him!"
   },
   "eleven-liam-1f73adc2b561c9": {
    "text": "Pim to Hale. Is it always this quiet?",
@@ -1340,6 +3882,15 @@
    "model": "eleven_v3",
    "vid": "TX3LPaxmHKxFdv7VOQHJ",
    "say": "[warmly] You always count us."
+  },
+  "eleven-liam-1fa7ecfbf54ebf": {
+   "text": "Boom! Got him!",
+   "voice": "eleven-liam",
+   "bytes": 23030,
+   "source": "campaign.fightradio",
+   "model": "eleven_v3",
+   "vid": "TX3LPaxmHKxFdv7VOQHJ",
+   "say": "[excited] Boom! Got him!"
   }
  }
 }
