@@ -4,7 +4,7 @@
 // and it ends back in today. This is the try-out, on its own page (cutscene.html): the game does not start it yet.
 // KYLE'S DEATH IS TOLD IN THREE STEPS (Troy, 17 Dec: "how kyle dies, that would be good to weave in.. the war.. etc." / "yes, set it at ceres and start arjun's"):
 // 1. HALE'S, after Mission 4: the Battle of Ceres; Kyle is joking, a flash, and he is gone. It may NOT say why, or that Hale gave the order.
-// 2. ARJUN'S, after Mission 5: the same morning. Arjun says it is a trap; Hale sends them in; his last words to Kyle are "Shut up and fly." It stops as the trap closes.
+// 2. ARJUN'S, after Mission 5: the same morning. Over the map, Arjun never says the word trap (Troy, 17 Dec: "too on the nose. a convo about the approach"): he asks why the way in is open, and for an hour; Hale sends them in; his last words to Kyle are "Shut up and fly." It stops as the trap closes.
 // 3. Mission 6: Ceres again.
 // The same framing three times (two ships, one ship, two again) is the film: keep MEMFILM.place the same in 'two', 'gone' and 'beside'.
 // THE WORDS are ORCH's DRAFT until Troy says so (story/cutscenes-draft.md in his story folder). When a film joins the game they move to content/text.
@@ -27,11 +27,11 @@ const MEMFILM = {
     },
     arjun: {
       title: 'THE WAY IN', card: "ARJUN'S MEMORY", credit: "Music: 'The Old Ones' by Scott Buckley. CC BY 4.0, scottbuckley.com.au",
-      music: [{ file: 'music/the-old-ones-gate.mp3', from: 239, at: 0, to: 49.5, level: 0.5, up: 1.6, down: 0.03 }],   // (its last build; the film cuts to black on its loudest moment)
+      music: [{ file: 'music/the-old-ones-gate.mp3', from: 235.5, at: 0, to: 53, level: 0.5, up: 1.6, down: 0.03 }],   // (its last build; the film cuts to black on its loudest moment)
       shots: [
-        { id: 'dawn', s: 6.5, year: '19 YEARS AGO', place: 'CERES, THAT MORNING', lines: [[2.6, 'The way in was too clear.']], cam: [[640, 360, 1.12], [670, 350, 1.02]] },
-        { id: 'map', s: 9, mix: 0.6, lines: [[1.6, 'I told him it was a trap.']], cam: [[640, 360, 1.02], [670, 350, 1.1]] },
-        { id: 'argue', s: 7, mix: 0.5, cam: [[640, 360, 1], [640, 360, 1.05]] },
+        { id: 'dawn', s: 6.5, year: '19 YEARS AGO', place: 'CERES, THAT MORNING', cam: [[640, 360, 1.12], [670, 350, 1.02]] },
+        { id: 'map', s: 11, mix: 0.6, cam: [[640, 360, 1.02], [670, 350, 1.1]] },
+        { id: 'argue', s: 8.5, mix: 0.5, cam: [[640, 360, 1], [640, 360, 1.05]] },
         { id: 'room', s: 7, mix: 0.6, lines: [[0.9, 'They would have followed him anywhere.']], cam: [[640, 360, 1], [640, 340, 1.1]] },
         { id: 'sure', s: 8.5, mix: 0.6, cam: [[640, 360, 1], [640, 360, 1.05]] },
         { id: 'lane', s: 7.5, mix: 0.5, lines: [[0.9, 'So they did.']], cam: [[640, 360, 1.02], [700, 350, 1.14]] },
@@ -191,11 +191,15 @@ MEMART.scenes = {
     const go = memEase((t - 6) / 1.9), fx = 250 + 420 * go; for (let i = 0; i < 6; i++) { const x = fx - Math.floor(i / 3) * 44 - (i % 3 === 1 ? 0 : 18), y = 345 + (i % 3 - 1) * 27; ctx.beginPath(); ctx.moveTo(x + 24, y); ctx.lineTo(x - 12, y - 12); ctx.lineTo(x - 4, y); ctx.lineTo(x - 12, y + 12); ctx.closePath(); ctx.fillStyle = '#8fd0ff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = I.ink; ctx.stroke(); }
     ctx.restore(); const P = MEMART.people(), k = (a, b) => memEase((t - a) / b), ax = 1150 - 440 * k(1.3, 0.9) - 10 * k(3.1, 0.6) + 420 * k(5.4, 0.8), ay = 900 - 690 * k(1.3, 0.9) + 310 * k(3.1, 0.6) + 420 * k(5.4, 0.8), tap = Math.max(0, 1 - Math.abs(t - 2.4) / 0.16) + Math.max(0, 1 - Math.abs(t - 3.9) / 0.16);
     MEMART.hand(ctx, ax + 6 * tap, ay + 8 * tap, -2.3, P.arjun.skin, P.arjun.uni); MEMART.hand(ctx, fx - 84 - 500 * (1 - k(5.1, 0.8)), 345 + 330 * (1 - k(5.1, 0.8)), -0.42, P.halon.skin, P.halon.uni);
+    // what they say over it: Arjun at his hand's side, Hale at his. One at a time
+    const say = (s, x, tx, a, b) => { const w = s.length * 14.5 + 70; MEMART.bubble(ctx, x, 608, w, 90, tx, 740, Math.min((t - a) / 0.2, (b - t) / 0.3), 1, s); };
+    say("They've left the way in wide open.", 900, 1120, 0.6, 2.3); say('Room to hide either side, though.', 900, 1120, 2.5, 4.9); say("Then we're through before they use it.", 380, 140, 5.3, 8.3); say('Why would they leave it open, Hal?', 900, 1120, 8.6, 11.5);
   },
   argue: (ctx, t) => {
-    const P = MEMART.people(), E = CREWLOOK.EX8; INTROART.bg(ctx, '#e9dfc4', '#e9dfc4'); E.arjunThen.look = 0.8; E.arjunThen.brow = 'stern'; E.halon.look = -0.75 + 1.4 * memEase((t - 4.8) / 0.4); E.halon.mouth = 'flat'; E.halon.eye = 'half'; E.halon.brow = 'stern';   // (and then he looks away, at the door)
+    const P = MEMART.people(), E = CREWLOOK.EX8; INTROART.bg(ctx, '#e9dfc4', '#e9dfc4'); E.arjunThen.look = 0.8; E.arjunThen.brow = 'stern'; E.halon.look = -0.75 + 1.4 * memEase((t - 6.6) / 0.4); E.halon.mouth = 'flat'; E.halon.eye = 'half'; E.halon.brow = 'stern';   // (and then he looks away, at the door)
     MEMART.room(ctx, t, 60, 20, 566, 660, P.arjun, { cx: 0.46, k: 0.86 }); MEMART.room(ctx, t, 654, 20, 566, 660, P.halon, { cx: 0.54, k: 0.86, top: '#274a6e' });
-    MEMART.bubble(ctx, 330, 112, 290, 92, 330, 250, (t - 0.9) / 0.2, 1, "It's a trap, Hal."); MEMART.bubble(ctx, 950, 112, 270, 92, 950, 250, (t - 3) / 0.2, 1, "It's a way in.");
+    const say = (s, x, a, b) => MEMART.bubble(ctx, x, 112, s.length * 14.5 + 70, 92, x, 250, Math.min((t - a) / 0.2, (b - t) / 0.3), 1, s);
+    say("Because they're tired.", 950, 0.7, 3.2); say('Give me an hour. One scout.', 330, 2.9, 8.6); say("In an hour, it's shut.", 950, 5.0, 8.6);
   },
   room: (ctx, t) => {   // the pilots, from behind. Every one of them is looking at him
     const P = MEMART.people(), E = CREWLOOK.EX8, I = INTROART; I.bg(ctx, '#12243a', '#0a1220'); ctx.fillStyle = '#1d4d66'; ctx.fillRect(330, 40, 620, 350); ctx.lineWidth = 8; ctx.strokeStyle = I.ink; ctx.strokeRect(330, 40, 620, 350); MEMART.ceres(ctx, 800, 190, 92); I.arrow(ctx, [380, 300], [520, 250], [690, 200], 1, 22, '#8fd0ff');
