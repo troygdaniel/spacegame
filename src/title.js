@@ -107,6 +107,7 @@ class Title extends Phaser.Scene {
     this.settingsChip();
 
     const start = () => this.startLongHaul();
+    if (typeof m5storyStart === 'function' && m5storyStart(this)) return; // ?mission5=1: straight to Mission 5's start (src/m5story.js)
     if (typeof m4storyStart === 'function' && m4storyStart(this)) return; // ?mission4=1: straight to Mission 4's start (src/m4story.js)
     if (typeof m3storyStart === 'function' && m3storyStart(this)) return; // ?mission3=1: straight to Mission 3's start (src/m3story.js)
     if (typeof campQuickAddr === 'function' && !CAMP_ADDR.used) { const q = campQuickAddr(); if (q) { CAMP_ADDR.used = true; CAMPQUICK.beat = q.beat; if (typeof CAMP === 'object' && CAMP.cockpit && !(CAMP.cockpit.quickBeat > 0)) CAMP.cockpit.quickBeat = q.beat; this.leaving = true; this.scene.start('Campaign', { level: 1, mission: ((CAMPQUICK.beats[q.beat] || {}).mission | 0), techs: [], via: 'retry', quick: true }); return; } } // ?lab=1&quick=1: Mission 1 at once, flown as Hale (src/campquick.js)

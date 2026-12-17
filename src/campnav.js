@@ -38,6 +38,7 @@ function campNavGoal(C) {
       if (type === 'ore') { const r = near((C.rocks || []).filter(q => q.hp > 0)); return r ? { id: 'rock:' + r.id, kind: 'rock', name: uiText('camp.nav.rock', { n: String(r.id).replace(/^rock-/, '') }), x: r.x, y: r.y, r: r.r || 0, ref: r.id } : null; }
       const w = campOutposts(C.level).find(x => x.market); return w ? { id: 'place:' + w.id, kind: 'place', name: w.name, x: w.x, y: w.y, r: w.r } : null;
     };
+    const m5g = typeof m5storyGoal === 'function' ? m5storyGoal(C) : null; if (m5g) return m5g; // mission 5 of the story (src/m5story.js)
     const m4g = typeof m4storyGoal === 'function' ? m4storyGoal(C) : null; if (m4g) return m4g; // mission 4 of the story (src/m4story.js)
     const m3g = typeof m3storyGoal === 'function' ? m3storyGoal(C) : null; if (m3g) return m3g; // mission 3 of the story: each part has its own (src/m3story.js)
     const m2g = typeof m2storyGoal === 'function' ? m2storyGoal(C) : null; if (m2g) return m2g; // mission 2 of the story: the miners' claim, until the President calls for help (src/m2story.js)
@@ -77,6 +78,7 @@ function campNavRows(C) {
   const posts = C.level != null && CAMP.levels[C.level] && CAMP.levels[C.level].outposts || {}; // the friendly outposts of the level: a place in the list that is one says so (the map marks it with a station)
   Object.keys(pl).forEach(id => { const p = pl[id]; if (!p.hidden) add({ id: 'place:' + id, kind: 'place', group: 'places', name: String(p.name), x: p.x, y: p.y, r: p.r || 60, far: !!p.far, star: p.kind === 'star', outpost: !!posts[id], moon: !!p.moon }); });
   if (typeof m4storyRows === 'function') m4storyRows(C).forEach(r => add(r)); // the two marks of Mission 4's choice (src/m4story.js)
+  if (typeof m5storyRows === 'function') m5storyRows(C).forEach(r => add(r)); // the two marks of Mission 5's choice (src/m5story.js)
   if (typeof m3storyRows === 'function') m3storyRows(C).forEach(r => add(r)); // the marks of Mission 3's plan and of its choice (src/m3story.js)
   if (typeof campWpRow === 'function') { const w = campWpRow(C); if (w) add(w); } // the waypoint a click on empty space set (src/campwaypoint.js)
   if (typeof campRouteRows === 'function') campRouteRows(C).forEach(r => add(r)); // the lanes of a fork in the road, to scout and to pick (src/camproute.js)
@@ -100,6 +102,7 @@ function campNavRows(C) {
 // what a row is now (a moving thing moves): { x, y, r } or null when it is gone (a ship dead, a cache taken)
 function campNavTarget(C, N) {
   const id = N.of || N.id, kind = N.kind;
+  if (C.m1 && C.m1.m5 && String(id).startsWith('place:m5')) return m5storyAt(C, id); // (Mission 5's marks: src/m5story.js)
   if (C.m1 && C.m1.m4 && String(id).startsWith('place:m4')) return m4storyAt(C, id); // (Mission 4's marks: src/m4story.js)
   if (kind === 'place') { const p = campPlaces(C.level)[String(id).slice(6)] || (typeof m2storyGoal === 'function' && id === 'place:claim' ? M2STORY.claimAt(C) : null) || (typeof m3storyAt === 'function' && String(id).startsWith('place:m3') ? m3storyAt(C, id) : null); return p ? { x: p.x, y: p.y, r: p.r || 60 } : null; }
   if (kind === 'wp') return C.wp && typeof campWpOn === 'function' && campWpOn() ? { x: C.wp.x, y: C.wp.y, r: 0 } : null; // the flag: a new click moves it, and a trip to it follows
@@ -153,7 +156,7 @@ function campNavClear(C, why) {
   C.nav = null; if ((why === 'arrived' || why === 'mission') && C.carrier) C.carrier.park = true; // the autopilot lets go AT the place: the cruiser then settles to a stop by itself (campCarrier), as the old drag did; a trip ended by a key or by X is left drifting (card space-game-endless-drift)
   if (N.kind === 'wp' && why === 'arrived' && typeof campWpDone === 'function') campWpDone(C); // the flag is gone at arrival (src/campwaypoint.js)
   const key = { key: 'camp.nav.tripoff', clear: 'camp.nav.cleared', arrived: 'camp.nav.arrived', lost: 'camp.nav.lost' }[why]; // key: a steering key took the wheel (the scene, src/campaignscene.js): one short line, once, with the way back
-  if (key && !(why === 'arrived' && /^place:m[34]/.test(String(N.id)))) C.events.push({ type: 'nav', key, vars: why === 'key' ? campNavResume(C, N) : { name: N.name } }); // (Mission 3's own marks say nothing as they are reached: src/m3story.js)
+  if (key && !(why === 'arrived' && /^place:m[345]/.test(String(N.id)))) C.events.push({ type: 'nav', key, vars: why === 'key' ? campNavResume(C, N) : { name: N.name } }); // (Mission 3's own marks say nothing as they are reached: src/m3story.js)
   return true;
 }
 
@@ -301,6 +304,7 @@ function campNavLabelAt(x, y, w, h, keep, W_, H_) {
 }
 // the arrow at the goal: scroll { x, y }: the camera's top left in the world. null when the goal is on the screen, near, or there is none. { x, y, angle, dist, name, kind, ref }
 function campNavArrow(C, scroll, W_, H_, zoom) { // zoom: the camera's (1 when it has none): a point is (its offset from the middle of the view) times the zoom from the middle of the screen
+  if (C && C.m1 && C.m1.m5) return null; // (Mission 5 draws its own marks too: src/m5storydraw.js)
   if (C && C.m1 && C.m1.m4) return null; // (Mission 4 draws its own marks, with Hale's distance: src/m4storydraw.js)
   if (C && C.m1 && C.m1.m3 && C.m1.ph === 'choice') return null; // (Mission 3's choice has two marks of its own at the edge: src/m3storydraw.js)
   const g = campNavGoal(C); if (!g || !C.carrier) return null;

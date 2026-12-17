@@ -164,6 +164,7 @@ function m1storyUnit(C, who) {
   return who === 'Hale' ? hale : who === 'Noor' ? rest[0] || null : who === 'Pim' ? rest[1] || rest[0] || null : null;
 }
 function m1storyAt(C, at) { // where a shot looks: a ship or a point (both sides: the middle of the two, and how far apart they are)
+  if (C.m1 && C.m1.m5) { const p = m5storySpot(C, at); if (p) return p; }   // (a shot of Mission 5's own)
   if (C.m1 && C.m1.m4) { const p = m4storySpot(C, at); if (p) return p; }   // (a shot of Mission 4's own)
   if (C.m1 && C.m1.m3 && typeof m3storySpot === 'function') { const p = m3storySpot(C, at); if (p) return p; }   // (a shot of Mission 3's own)
   const f = C.by['freighter-t1'], fl = m1storyCenter(m1storyFleet(C));
@@ -260,6 +261,7 @@ function m1storyEnd(C) { // the bars lift, the HUD returns, the camera goes home
 }
 function m1storyStep(C, dt) {
   const M = C && C.m1; if (!M || C.result) return;
+  if (M.m5) { m5storyStep(C, dt); return; }   // (Mission 5: src/m5story.js)
   if (M.m4) { m4storyStep(C, dt); return; }   // (Mission 4: src/m4story.js)
   if (M.m3) { if (typeof m3storyStep === 'function') m3storyStep(C, dt); return; }   // (and Mission 3: src/m3story.js)
   if (M.m2) { if (typeof m2storyStep === 'function') m2storyStep(C, dt); return; }   // (Mission 2 has its own story: src/m2story.js)
