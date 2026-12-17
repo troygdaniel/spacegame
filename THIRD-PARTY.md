@@ -75,4 +75,4 @@ The pictures are renders of these Sketchfab models (the model files are not in t
 
 ## Music
 
-- 'Legionnaire' (2022 Remaster) , 'Titan', 'Machina', 'Juggernaut' and 'The Fury' by Scott Buckley, all released under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). www.scottbuckley.com.au. Cuts of them play under the intro film and in the missions: the files in `music/` (what was changed: `music/README.md`).
+- 'Legionnaire' (2022 Remaster) , 'Titan', 'Machina', 'Juggernaut', 'The Fury', 'Decoherence', 'The Old Ones', 'Starfire' and 'Eyes In The Void' by Scott Buckley, all released under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). www.scottbuckley.com.au. Cuts of them play under the intro film and in the missions: the files in `music/` (what was changed: `music/README.md`).

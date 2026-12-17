@@ -15,4 +15,13 @@
 - `the-fury-fight.mp3`: 'The Fury' by Scott Buckley, released under CC BY 4.0. www.scottbuckley.com.au
   - Page: https://www.scottbuckley.com.au/library/the-fury/ . Changed: from 1:08.1 to 6:06, fades, encoded again at 160 kbit/s.
 
-The credit for all five is shown in the game, under the intro film's first picture and under "nineteen years later". Keep it there: it is the condition of use.
+- `decoherence-sad.mp3`: 'Decoherence' by Scott Buckley, released under CC BY 4.0. www.scottbuckley.com.au
+  - Page: https://www.scottbuckley.com.au/library/decoherence/ . Changed: from 0:17 to 3:58, fades, encoded again at 128 kbit/s.
+- `the-old-ones-gate.mp3`: 'The Old Ones' by Scott Buckley, released under CC BY 4.0. www.scottbuckley.com.au
+  - Page: https://www.scottbuckley.com.au/library/the-old-ones/ . Changed: from 0:08, a fade at the start, encoded again at 128 kbit/s.
+- `starfire-hope.mp3`: 'Starfire' by Scott Buckley, released under CC BY 4.0. www.scottbuckley.com.au
+  - Page: https://www.scottbuckley.com.au/library/starfire/ . Changed: encoded again at 128 kbit/s.
+- `eyes-in-the-void-stakes.mp3`: 'Eyes In The Void' by Scott Buckley, released under CC BY 4.0. www.scottbuckley.com.au
+  - Page: https://www.scottbuckley.com.au/library/eyes-in-the-void/ . Changed: encoded again at 128 kbit/s.
+
+The credit for all nine is shown in the game, under the intro film's first picture and under "nineteen years later". Keep it there: it is the condition of use.

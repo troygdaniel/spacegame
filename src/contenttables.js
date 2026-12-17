@@ -2708,7 +2708,7 @@ const UI_TEXT = {
   'sf.hub.older': 'Older mission, before the new story.',
   'sf.m11.b2': 'A routine run, on paper. Keep your pilots close to her.',
   'intro.hint': 'Enter  next     Left  back     Esc  skip',
-  'intro.music.credit': 'Music: \'Legionnaire\', \'Titan\', \'Machina\', \'Juggernaut\' and \'The Fury\' by Scott Buckley, CC BY 4.0, scottbuckley.com.au',
+  'intro.music.credit': 'Music by Scott Buckley: \'Legionnaire\', \'Titan\', \'Machina\', \'Juggernaut\', \'The Fury\', \'Decoherence\', \'The Old Ones\', \'Starfire\', \'Eyes In The Void\'. CC BY 4.0, scottbuckley.com.au',
   'intro.map.inners': 'EARTH AND MARS',
   'intro.map.ceres': 'CERES',
   'intro.map.republic': 'THE RIM REPUBLIC',

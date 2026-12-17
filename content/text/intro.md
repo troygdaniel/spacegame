@@ -7,7 +7,7 @@ The words of the intro film (src/introfilm.js, docs/INTRO.md; Troy, 15 Dec 2026:
 | key | text |
 |---|---|
 | intro.hint | Enter  next     Left  back     Esc  skip |
-| intro.music.credit | Music: 'Legionnaire', 'Titan', 'Machina', 'Juggernaut' and 'The Fury' by Scott Buckley, CC BY 4.0, scottbuckley.com.au |
+| intro.music.credit | Music by Scott Buckley: 'Legionnaire', 'Titan', 'Machina', 'Juggernaut', 'The Fury', 'Decoherence', 'The Old Ones', 'Starfire', 'Eyes In The Void'. CC BY 4.0, scottbuckley.com.au |
 | intro.map.inners | EARTH AND MARS |
 | intro.map.ceres | CERES |
 | intro.map.republic | THE RIM REPUBLIC |
