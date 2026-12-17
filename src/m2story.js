@@ -176,12 +176,18 @@ function m2storyWingHale(C, W) {   // the next order of Hale's part: attack the 
   if (!r || !r.ok) return false;
   if (!t) W.went = true; W.ord = C.clickord.hale; W.tg = t ? t.id : ''; return true;
 }
+// AN ORDER THE PLAYER GAVE BEFORE THE LINE STANDS (Troy, 16 Dec 2026, playing: "selecting attack in the mission with the miners didn't engage them", "when asking the fighters to mine.. it doesn't work"): the line came about five seconds into the
+// raid and put its own Guard over an Attack or a Mine given before it, without a word, and the pilot flew back to Hale. Now the line moves only a pilot who rests (guarding the cruiser, an order that is over, or the Guard the upkeep of Q 2 itself wrote).
+function m2storyOwnOrder(C, u) {
+  const o = u && u.order; if (!o || JSON.stringify(o) === u.fqWrote || typeof campWingBusy !== 'function') return false;
+  return campWingBusy(C, o) || (o.type === 'attack' && campFoes(C).length > 0);   // (an Attack whose named target is dead goes on to the next hostile: it is still his order)
+}
 function m2storyWing(C) {
   const M = C.m1; if (!M || M.wing || !m2storyWingOn(C)) return false;
   const hale = typeof campFleetQHale === 'function' ? campFleetQHale(C) : null, noor = typeof m1storyUnit === 'function' ? m1storyUnit(C, 'Noor') : null, pim = m2storyPim(C), ref = hale || C.carrier;
   const ms = C.ships.filter(x => x.kind === 'miner' && x.hp > 0), cl = ms.length ? { x: ms.reduce((a, u) => a + u.x, 0) / ms.length, y: ms.reduce((a, u) => a + u.y, 0) / ms.length } : { x: M2STORY.claim[0], y: M2STORY.claim[1] };
   const a = Math.atan2(cl.y - ref.y, cl.x - ref.x), W = M.wing = { t: C.t, noor: '', pim: '', hale: false, was: '', done: false, cl, at: { x: Math.round(cl.x + Math.sin(a) * M2STORY.wing.flank), y: Math.round(cl.y - Math.cos(a) * M2STORY.wing.flank) } };   // (left of the way there: the port side, the screen's y runs down)
-  const give = (u, o) => { if (!u || u === hale || u.cockpit || !(u.hp > 0) || u.docked) return ''; u.order = o; u.move = null; return JSON.stringify(o); };
+  const give = (u, o) => { if (!u || u === hale || u.cockpit || !(u.hp > 0) || u.docked || m2storyOwnOrder(C, u)) return ''; u.order = o; u.move = null; return JSON.stringify(o); };
   W.noor = give(noor, { type: 'guard', at: { kind: 'point', x: W.at.x, y: W.at.y } });
   if (hale) W.pim = give(pim, { type: 'guard', at: { kind: 'ship', id: hale.id } });
   const S = C.fq;
@@ -214,7 +220,7 @@ function m2storyAmbushHold(C) { // the ambush has come: her ship stops (it does 
 }
 function m2storySato(C) { // Sato is hit; Pim covers her
   const s = m2storyEscort(C, 'Sato'), M = C.m1; if (s) { s.hp = Math.max(1, s.maxHp * M2STORY.sato); s.hurtAt = C.t; }
-  const pim = m2storyPim(C); if (pim && s) { pim.order = { type: 'escort', target: s.id, slot: 0 }; pim.move = null; }
+  const pim = m2storyPim(C); if (pim && s && !m2storyOwnOrder(C, pim)) { pim.order = { type: 'escort', target: s.id, slot: 0 }; pim.move = null; }
 }
 function m2storyPim(C) { return typeof m1storyUnit === 'function' ? m1storyUnit(C, 'Pim') : null; }
 function m2storyRunner(C) { const r = C.ships.find(u => u.m2 && u.m2.runner && u.hp > 0); if (r) { r.m2hold = { kind: 'flee', slot: 0 }; r.deathless = true; if (typeof storyfixRunnerTo === 'function') { const to = storyfixRunnerTo(C, r); if (to) r.m2hold.to = to; } } }   // (THE STORY FIXES, src/storyfix.js fix 10: it runs OUTWARD, straight away from the Sun; off, to the table's point)

@@ -115,14 +115,18 @@ function campClickOrdHaleOver(C, O, f) { // is the order done by itself
   return false; // go: he holds there until a key
 }
 // ---- he stays on auto (the top of this file) ----
-function campClickOrdNext(C, O, u) { // the hostile he goes for now, or null: what comes within a guard's reach of the cruiser or of him, else, in a fight, the nearest within `next` of him
-  const K = CAMPCLICKORD.auto, F = CAMP.flight, c = C.carrier, foes = campFoes(C).filter(t => !t.docked), out = campDist(u, c);
+// `sent` is where his target was when he was sent, and its wave: THAT FIGHT IS HIS UNTIL IT IS OVER (Troy, 16 Dec 2026, playing 1.2: "selecting attack in the mission with the miners didn't engage them, and hale was docked, i don't recall asking for that").
+// With his first raider dead he flew home and stood by the cruiser while the others still loaded ore: they were more than `next` from where the chase had ended, or the fight itself (3,300 px from Ceres) was past the leash, which was always measured from the
+// cruiser. Now the rest of the wave he was sent at is next however far the chase took him, and the leash is measured from there as well as from the cruiser.
+function campClickOrdNext(C, O, u) { // the hostile he goes for now, or null: what comes within a guard's reach of the cruiser or of him, else, in a fight, the nearest within `next` of him, else the rest of the wave he was sent at
+  const K = CAMPCLICKORD.auto, F = CAMP.flight, c = C.carrier, foes = campFoes(C).filter(t => !t.docked), W = O.sent, a = W || c, out = Math.min(campDist(u, c), campDist(u, a));
   if (F.leash > 0) { if (out > F.leash) O.back = true; else if (out < F.leash * K.back) O.back = false; if (O.back) return null; }
-  return campNearest(foes, c, F.reach) || campNearest(foes, u, F.self) || (!O.fight ? null : campNearest(foes.filter(t => !t.running && K.stop.indexOf(t.kind) < 0 && !(F.leash > 0 && campDist(t, c) > F.leash)), u, K.next));
+  const on = foes.filter(t => !t.running && K.stop.indexOf(t.kind) < 0 && !(F.leash > 0 && Math.min(campDist(t, c), campDist(t, a)) > F.leash));
+  return campNearest(foes, c, F.reach) || campNearest(foes, u, F.self) || (O.fight ? campNearest(on, u, K.next) : null) || (W && W.wave != null ? campNearest(on.filter(t => t.wave === W.wave), u) : null);
 }
 function campClickOrdAutoStep(C, O, u, down) { // true: the pilots' own flying has him this tick; false: the way to his place has (or the order is over)
   const Q = campFleetQState(C), I = C.cockpit.input;
-  if (!O.auto) { O.auto = true; O.homing = false; O.fight = true; O.order = { type: 'attack', target: '' }; u.run = null; }
+  if (!O.auto) { O.auto = true; O.homing = false; O.fight = true; if (O.sent && C.by[O.target] && C.by[O.target].hp > 0 && C.by[O.target].running) O.sent = null; /* (he let a runner go at the leash: that fight is over) */ O.order = { type: 'attack', target: '' }; u.run = null; }
   if (O.homing) {
     if (Q.home !== 'auto') { O.homing = false; campClickOrdEnd(C, 'hale', Q.home ? 'replaced' : 'stick'); return false; } // a key of the stick (the way home read it), or a Q order
     if (I.zv || (Q.wrote !== '' && CAMPFLEETQKEYS(I) && JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0)) !== Q.wrote)) { campClickOrdEnd(C, 'hale', 'stick'); return false; } // HIS HAND, this very tick
@@ -207,7 +211,7 @@ function campClickOrdDrive(C, dt) {
 }
 
 // ---- the click ----
-function campClickOrdGive(C, who, hit) { if (who === 'hale') { const r = campClickOrdHaleGive(C, hit); if (r.ok && r.verb === 'attack') C.clickord.hale.keep = true; return r; } return who === 'cruiser' ? campClickOrdCruiserGive(C, hit) : { ok: false, none: true }; }
+function campClickOrdGive(C, who, hit) { if (who === 'hale') { const r = campClickOrdHaleGive(C, hit); if (r.ok && r.verb === 'attack') { const H = C.clickord.hale, t = hit.unit; H.keep = true; H.sent = t ? { x: t.x, y: t.y, wave: t.wave } : null; } return r; } return who === 'cruiser' ? campClickOrdCruiserGive(C, hit) : { ok: false, none: true }; }
 function campClickOrdClick(C, wx, wy, zoom, button) {
   const none = { used: false };
   if (typeof campRClickOn === 'function' && campRClickOn(C)) return campRClickClick(C, wx, wy, zoom, button); // LEFT SELECTS, RIGHT ORDERS (src/camprclick.js; CAMP.flags.rclick): the selection stays, and the order is this file's own campClickOrdGive

@@ -80,7 +80,10 @@ function campFleetQSlotFor(C, u, P) {
 //  and under holdV px/s (and stays so out to holdOut); holdGain, holdCap, holdRate: there his speed is the place's plus holdGain of the gap (at most holdCap px/s), closed at holdRate a second; nearMid: px inside the stop
 //  distance he holds at beside a thing C or X sent him to; lead, dockLead: px/s he may still close at as he reaches his slot, the bay; boostOn, boostOff: px/s under which the boost starts on a long way, and at which it ends)
 const CAMPFLEETQFLY = { ease: 80, band: 6, gain: 0.9, coastK: 0.92, run: 1.5, over: 30, hold: 70, holdOut: 130, holdV: 90, holdGain: 1.5, holdCap: 90, holdRate: 4, nearMid: 75, lead: 45, dockLead: 30, boostOn: 380, boostOff: 500, past: 45, wait: 2.5, round: 0.12, rate: 2.2, wide: 125, back: 40, carrot: 95, pace: 130 };
-const campFleetQTurn = (err, wr) => Math.max(-1, Math.min(1, (Math.max(-2.5, Math.min(2.5, err * 1.5)) - wr) / 3.6 * 0.8)); // the turn key for a heading error and the turn he has already (rad/s): smooth, no swinging past
+const campFleetQTurn = (err, wr, top) => Math.max(-1, Math.min(1, (Math.max(-2.5, Math.min(2.5, err * 1.5)) - wr) / (top > 0 ? top : 3.6) * 0.8)); // the turn key for a heading error and the turn he has already (rad/s): smooth, no swinging past
+// `top`: how fast the ship he flies turns with the key full down (rad/s). Troy, 16 Dec 2026, of Hale guarding the President's ship: "hale's ship shivers, not sure why". It was 3.6 for every ship, and Hale's new ship turns at 4.9 (CAMP.hale): each
+// tick's correction came out 1.09 times the one before it, the other way, so his nose never came to rest: 4.7 degrees left and right every tick, a side jet puffing on each side
+const campFleetQTurnTop = (C, f) => (typeof m1storyHaleShip === 'function' && CAMP.hale && m1storyHaleShip(C, f) ? CAMP.hale.turn : CAMP.cockpit.turn) || 3.6; // (as campCockpitStep picks it)
 function campFleetQHome(C, dt) {
   const S = C.fq, f = campFleetQHale(C); if (!S.home || !f) return false;
   const I = C.cockpit.input; let now = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0));
@@ -105,7 +108,7 @@ function campFleetQHome(C, dt) {
     const to = k ? d : d - stop + K.nearMid, g = Math.max(-K.holdCap, Math.min(K.holdCap, to * K.holdGain)), ux = d > 1e-6 ? (c.x - f.x) / d : 0, uy = d > 1e-6 ? (c.y - f.y) / d : 0, kk = Math.min(1, K.holdRate * dt);
     f.vx += ((c.vx || 0) + ux * g - f.vx) * kk; f.vy += ((c.vy || 0) + uy * g - f.vy) * kk;
     const fe = k ? campAimWrap(k.face - f.rot) : campAimWrap(Math.atan2(c.y - f.y, c.x - f.x) - f.rot), still = Math.abs(fe) <= 0.1 && Math.abs(wr) <= 0.25; // the nose settles on the formation's heading (or on the thing he holds beside)
-    I.thrust = 0; I.brake = false; I.boost = false; I.strafe = 0; I.fire = false; I.reverse = false; I.turn = still ? 0 : campFleetQTurn(fe, wr);
+    I.thrust = 0; I.brake = false; I.boost = false; I.strafe = 0; I.fire = false; I.reverse = false; I.turn = still ? 0 : campFleetQTurn(fe, wr, campFleetQTurnTop(C, f));
     if (campFleetQDefend(C, f, I, wr)) return wrote(); // a hostile in his reach: he turns to it and fires from his place (below), and the stick is not handed back while he does
     if (S.home === 'defend' && still && d <= stop && v < 15) { S.home = ''; S.wrote = ''; I.turn = 0; return false; } // order 3 gives him the stick once he is in his slot (order 1 keeps him there until a key)
     return wrote();
@@ -125,7 +128,7 @@ function campFleetQHome(C, dt) {
     }
   } else Y.round = 0;
   if (k && d < 420 && S.home !== 'dock') { // NEAR THE SLOT (card space-game-m1-rapid-loop, Troy: Hale wiggled left and right getting centred): the nose turns to the formation's heading, and the last of the way is STRAFED and thrust in the slot's own frame, as a pilot would
-    const fe = campAimWrap(k.face - f.rot); I.turn = campFleetQTurn(fe, wr); I.fire = false; I.reverse = false; I.boost = false; I.thrust = 0; I.brake = false; I.strafe = 0; Y.bo = false;
+    const fe = campAimWrap(k.face - f.rot); I.turn = campFleetQTurn(fe, wr, campFleetQTurnTop(C, f)); I.fire = false; I.reverse = false; I.boost = false; I.thrust = 0; I.brake = false; I.strafe = 0; Y.bo = false;
     const cl = d > 1 ? (rx * (k.x - f.x) + ry * (k.y - f.y)) / d : 0, lim = gC * d + K.lead; // how fast he closes on the slot, and how fast he may for the way left (lead: he comes into his place still moving, and is eased to a stop there)
     Y.brk = Y.brk ? cl > lim : cl > lim + K.over; // too fast for the way left: ONE pull of the brake down to that speed (it slows him whichever way the nose points), then the coast and a little thrust
     if (Y.brk) I.brake = true;
@@ -144,10 +147,10 @@ function campFleetQHome(C, dt) {
   if (Y.ph === 'run' && cl > K.run * room) { Y.ph = 'arrive'; Y.brk = true; }
   const lead = S.home === 'dock' ? K.dockLead : k ? K.lead : 0; // (the bay is flown INTO, not up to)
   if (Y.ph === 'arrive') Y.brk = Y.brk ? cl > g * room + lead : cl > g * room + lead + K.over;
-  if (Y.brk || (room <= 0 && v > 20) || (nt && cl < -60 && v > 80)) { I.thrust = 0; I.brake = true; I.boost = false; Y.bo = false; I.turn = nt ? campFleetQTurn(err, wr) : 0; } // too fast for the room, or (L) flying past or away from the thing he is to hold close to: brake, and come round
+  if (Y.brk || (room <= 0 && v > 20) || (nt && cl < -60 && v > 80)) { I.thrust = 0; I.brake = true; I.boost = false; Y.bo = false; I.turn = nt ? campFleetQTurn(err, wr, campFleetQTurnTop(C, f)) : 0; } // too fast for the room, or (L) flying past or away from the thing he is to hold close to: brake, and come round
   else {
     const lim = Math.min(900, (Y.ph === 'run' ? K.run : g) * room + lead);
-    I.brake = false; I.turn = Math.abs(err) > 0.6 && Math.abs(wr) < 2.5 ? Math.sign(err) : campFleetQTurn(err, wr); I.thrust = Math.abs(err) < 0.7 && (room > 0 || S.home === 'dock') ? cl01((lim - K.band - cl) / K.ease) : 0;
+    I.brake = false; I.turn = Math.abs(err) > 0.6 && Math.abs(wr) < 2.5 ? Math.sign(err) : campFleetQTurn(err, wr, campFleetQTurnTop(C, f)); I.thrust = Math.abs(err) < 0.7 && (room > 0 || S.home === 'dock') ? cl01((lim - K.band - cl) / K.ease) : 0;
     Y.bo = d > 1800 && Math.abs(err) < 0.3 && v < (Y.bo ? K.boostOff : K.boostOn) && I.thrust >= 1; I.boost = Y.bo; // the boost is one push up to speed at the start of a long way, not on and off about a line
   }
   return wrote();
@@ -164,7 +167,7 @@ function campFleetQDefend(C, f, I, wr) { // true while a hostile is in his reach
   const k = CAMP[f.kind]; if (!k || !(k.range > 0)) return false;
   const fo = campNearest(campFoes(C), f, k.range + 40); if (!fo) return false;
   const face = Math.atan2(fo.y - f.y, fo.x - f.x);
-  I.turn = campFleetQTurn(campAimWrap(face - f.rot), wr);
+  I.turn = campFleetQTurn(campAimWrap(face - f.rot), wr, campFleetQTurnTop(C, f));
   campWingFire(C, f, k, fo, campDist(f, fo), face, true);
   return true;
 }
