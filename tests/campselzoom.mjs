@@ -129,6 +129,8 @@ check('and the way home ends as a peek does: the camera follows the cruiser', J(
 console.log('G. what ends it');
 g.run(`var S = __mk(0.5); window.R1 = __foe(2500, 0); C.tgt = R1.id; campSelPeek(S); __f(3); CAMZOOM.want = campZoomDefault(); window.__def = CAMZOOM.want; window.__r = campViewRecentre(S);`);
 check('S (the zoom reset, then the way back: campViewRecentre) ends the peek: the camera follows the cruiser, and the zoom is the reset\'s, not put back to 0.5', J('__r') === true && J('S.peek') === null && J('CAM.follows') === 1 && near(J('CAMZOOM.want'), J('__def')));
+g.run(`var S = __mk(0.5); window.R1 = __foe(2500, 0); C.tgt = R1.id; campSelPeek(S); __f(3); window.__peekz = CAMZOOM.want; campZoomPress(S, { dir: 0, reset: true }, false);`);
+check('Q in a peek ends it and gives back the zoom he had, 0.5 (Troy, 17 Dec 2026)', J('__peekz') !== 0.5 && J('S.peek') === null && near(J('CAMZOOM.want'), 0.5), J('CAMZOOM.want'));
 check('with no peek, S\'s recentre is as it was (nothing to end, nothing to recentre)', J('campViewRecentre(S)') === false && J('campPeekEnd(S)') === false);
 g.run(`var S = __mk(0.5); window.R1 = __foe(2500, 0); C.tgt = R1.id; campSelPeek(S); __f(6);`);
 check('no steering key: the peek runs on', J('S.peek.phase') === 'hold');

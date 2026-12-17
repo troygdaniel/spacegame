@@ -76,7 +76,7 @@ console.log('C. Enter with Hale picked: each order, for him alone');
   run('stop(); C.tgt = ""; campFriHoldMe(C); window.__r = campSelOrder(C, "engage", "key");');
   is('10 himself: refused in the game\'s own words, the stick his', J('[__r.ok, __r.say === campNo("what").say, sit()]').join('|'), 'false|true|stick');
   run('C.fsel = ""; R(c.x, c.y - c.r * 0.5);');
-  is('11 the right click, with W 3: the click orders as they were (the cruiser: dock)', J('sit()'), 'dock');
+  is('11 the right click, with W 3, a raider about: the cruiser is guarded (Troy, 17 Dec 2026; with no fight, dock)', J('sit()'), 'guard');
   quiet(g); }
 
 console.log('D. W on its own, and W never pressed');
@@ -103,7 +103,7 @@ console.log('D. W on its own, and W never pressed');
 
 console.log('E. aboard, mending, lost, and no fighter flown');
 { const { g, J, run } = mk('?preview=1&dock0=0');
-  run('window.X = foe(); F.x = c.x + 300; F.y = c.y; campClickOrdHaleGive(C, { kind: "cruiser", id: c.id, unit: c, x: c.x, y: c.y, name: "" }); for (let i = 0; i < 60 * 60 && !C.fq.docked; i++) __tick(1);');
+  run('window.X = foe(); X.docked = true; F.x = c.x + 300; F.y = c.y; campClickOrdHaleGive(C, { kind: "cruiser", id: c.id, unit: c, x: c.x, y: c.y, name: "" }); for (let i = 0; i < 60 * 60 && !C.fq.docked; i++) __tick(1); X.docked = false;');
   is('1 he is in the hangar: his circle is there, resting; W 3 picks him', J('[C.fq.docked, !!C.cockpit, campPageModel(C, null).pilots.items[2].on, Wk(3).ok, lit(), campHalePicked(C)]').join('|'), 'true|false|false|true|001|true');
   run('C.tgt = X.id; window.__n = JSON.stringify([N.order, M.order]); window.__q = C.launchQ.length; window.__r = En(); __tick(30);');
   is('2 an order is refused in words, sent to nobody, and does not launch him', J('[__r.ok, __r.say, JSON.stringify([N.order, M.order]) === __n, C.launchQ.length === __q, C.fq.docked, C.ships.filter(u => u.squad === "red" && u.hp > 0).length]').join('|'), 'false|' + J('campSelLabel("pilot:red")') + ' is aboard. Launch him first.|true|true|true|0');
@@ -114,7 +114,7 @@ console.log('E. aboard, mending, lost, and no fighter flown');
   is('5 launched: the pick is still his, the stick his', J('[campHalePicked(C), lit(), sit(), !!campCockpitFlown(C)]').join('|'), 'true|001|stick|true');
   quiet(g); }
 { const { g, J, run } = mk();
-  run('window.X = foe(); F.x = c.x + 300; F.y = c.y; Wk(3); R(c.x, c.y - c.r * 0.5); for (let i = 0; i < 60 * 60 && !campDock0OnPad(C); i++) __tick(1); C.tgt = X.id; window.__r = En(); window.__k = sit();');
+  run('window.X = foe(); X.docked = true; F.x = c.x + 300; F.y = c.y; Wk(3); R(c.x, c.y - c.r * 0.5); for (let i = 0; i < 60 * 60 && !campDock0OnPad(C); i++) __tick(1); X.docked = false; C.tgt = X.id; window.__r = En(); window.__k = sit();');
   is('5b with key 0\'s flight deck: on the pad an order is refused the same way', J('[campDock0OnPad(C), __r.ok, __r.say, __k, campHalePicked(C)]').join('|'), 'true|false|' + J('campSelLabel("pilot:red")') + ' is aboard. Launch him first.|stick|true');
   quiet(g); }
 { const { g, J, run } = mk();

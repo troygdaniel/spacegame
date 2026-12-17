@@ -113,7 +113,6 @@ function m2storyApply(C) {
   m2storyKind();
   C.L = Object.assign({}, C.L, { convoys: C.L.convoys.map(c => Object.assign({}, c)), waves: C.L.waves.slice() }); C.waves = C.L.waves.map(() => ({ started: false, at: 0 }));   // (a copy: the story starts her road by changing her `at`)
   C.m1 = { m2: true, table: m2storyTable(), hail: 'off', t: 0, m2t: {}, burn: '', raiders: 0, loaded: 0, act: '' };
-  if (typeof m1storySizes === 'function') m1storySizes(true);   // (the bigger cruiser and escorts of the story hold in this mission, as they did in 1.1)
   C.ore = Math.max(C.ore || 0, M2STORY.burn.ore);
   return true;
 }

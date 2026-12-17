@@ -101,7 +101,8 @@ function campZoomPress(s, zk, repeat) {
   if (!zk) return false;
   const mp = s.mp, R = CAMPZOOM.map;
   if (mp) { mp.zWant = zk.reset ? 1 : campMapZoomKey(mp.zWant, zk.dir, repeat, campMapZLo(mp), R.max); if (zk.reset && mp.panned && typeof campMapRecentre === 'function') { campMapRecentre(mp, CAMPMAP.frame); mp.namesZ = -1; } } // Backspace: the zoom back to the level fitted, and the map back on it (card space-game-drag-view)
-  else { CAMZOOM.want = zk.reset ? campZoomDefault() : campViewKey(CAMZOOM.want, zk.dir, repeat); if (zk.reset && typeof campViewRecentre === 'function') campViewRecentre(s); } // ... and the flight view back on the cruiser
+  else if (zk.reset) { if (typeof campPeekZoomBack === 'function') campPeekZoomBack(s); if (typeof campViewRecentre === 'function') campViewRecentre(s); } // ... and the flight view back on the cruiser. THE ZOOM IS LEFT AS HE HAS IT (Troy, 17 Dec 2026: Q for the orders snapped it back to the start zoom); one that a peek or F took is given back first
+  else CAMZOOM.want = campViewKey(CAMZOOM.want, zk.dir, repeat);
   return true;
 }
 // the wheel over the open map
