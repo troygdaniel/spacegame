@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Long Haul: Hale's memory</title>
+<style>html,body{margin:0;height:100%;background:#0d0d10;overflow:hidden}canvas{display:block;width:100vw;height:100vh;cursor:pointer}</style></head><body><canvas id="c"></canvas>
+<script src="src/crewlook.js"></script><script src="src/introfilm.js"></script><script src="src/memoryfilm.js"></script>
+<script>
+// THE TRY-OUT PAGE of a memory film (src/memoryfilm.js): cutscene.html?film=hale. Enter or a click starts it; nothing is saved and the game is not touched.
+const q = new URLSearchParams(location.search), F = MEMFILM.films[q.get('film')] || MEMFILM.films.hale, cv = document.getElementById('c'), ctx = cv.getContext('2d'), st = {}; let t = 0, on = false, pause = false, over = false, last = 0, els = null;
+function size() { const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); st.shot = null; } addEventListener('resize', size); size();
+function frameTf() { const k = Math.min(cv.width / 1280, cv.height / 720); ctx.setTransform(k, 0, 0, k, (cv.width - 1280 * k) / 2, (cv.height - 720 * k) / 2); }
+function music(dt) { if (!els) return; const L = memFilmLevel(F, t); F.music.forEach((m, i) => { const e = els[i], to = over || pause ? 0 : L[i], tc = to > e.v ? m.up : pause || over ? 0.15 : m.down; e.v += (to - e.v) * Math.min(1, dt / tc); if (to > 0 && !e.a.started) { e.a.started = true; e.a.currentTime = m.from; } e.a.volume = memC01(e.v); if (to > 0 && e.a.paused) e.a.play().catch(() => {}); if (to === 0 && e.v < 0.004 && !e.a.paused) e.a.pause(); }); }
+function start() { if (els) els.forEach(e => e.a.pause()); els = F.music.map(m => { const a = new Audio(m.file); a.preload = 'auto'; a.volume = 0; return { a, v: 0 }; }); t = 0; on = true; pause = over = false; st.shot = null; }
+function card(s, sub) { frameTf(); ctx.fillStyle = '#0d0d10'; ctx.fillRect(-900, -900, 3080, 2520); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f2b632'; ctx.font = '900 64px Impact,"Arial Narrow Bold",system-ui,sans-serif'; ctx.fillText(s, 640, 330); ctx.fillStyle = 'rgba(243,236,216,0.8)'; ctx.font = '600 20px system-ui,sans-serif'; ctx.fillText(sub, 640, 400); }
+function tick(now) { const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now; if (on && !pause && !over && !window.__hold) t += dt; if (on && t >= memFilmSecs(F)) over = true; music(dt);
+  if (!on) card("HALE'S MEMORY", 'Press Enter to watch. Sound on.'); else if (over) card('THE END', 'Press Enter to watch it again.'); else { frameTf(); memFilmDraw(ctx, F, t, st); } requestAnimationFrame(tick); }
+addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey) return; if (e.code === 'Enter' && (!on || over)) start(); else if (e.code === 'KeyR') start(); else if (e.code === 'Space') { e.preventDefault(); if (!on || over) start(); else pause = !pause; } else if (e.code === 'Escape' && on) over = true; });
+cv.addEventListener('click', () => { if (!on || over) start(); }); requestAnimationFrame(tick);
+window.__at = v => { on = true; over = false; window.__hold = true; t = v; frameTf(); memFilmDraw(ctx, F, t, st); return JSON.stringify(memFilmAt(F, t).L.id); };
+</script></body></html>
