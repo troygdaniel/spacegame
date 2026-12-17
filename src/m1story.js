@@ -43,11 +43,21 @@ function m1storyKind() {
 // the bigger ships of the story (note 5): the transport (the escort size, which the friendly miners share) and the cruiser are made bigger through the size panel's own numbers while 1.1 runs, and given back when any other mission starts
 function m1storySizes(on) {
   if (typeof CAMPSIZE !== 'object' || typeof campSizeSet !== 'function') return;
+  if (on && M1STORY.was && M1STORY.was.look) m1storySizes(false);   // (from Mission 2's: given back first)
   if (on && !M1STORY.was) { M1STORY.was = { escort: CAMPSIZE.live.escort, cruiser: CAMPSIZE.live.cruiser }; campSizeSet('escort', M1STORY.big.escort); campSizeSet('cruiser', M1STORY.big.cruiser); M1STORY.was.stopFriend = CAMP.nav.stopFriend; CAMP.nav.stopFriend = M1STORY.big.stopFriend; }   // (stopFriend: how near a trip to a friend ends: the bigger hulls would touch at the old 130)
   else if (!on && M1STORY.was) { campSizeSet('escort', M1STORY.was.escort); campSizeSet('cruiser', M1STORY.was.cruiser); CAMP.nav.stopFriend = M1STORY.was.stopFriend; M1STORY.was = null; }
 }
+// MISSION 2 (Troy, 17 Dec 2026: the cruiser is the same size in every mission): she is DRAWN as long as in 1 and 3 there. A change of the look only: her hit circle, the docking distance, the launch mouth and the turrets' table stay the numbers Mission 2
+// was made and played with (the whole of m1storySizes there moved the fights), and so do the escorts and the miners. Given back by m1storySizes(false) when another mission starts.
+function m1storyCruiserLook() {
+  if (typeof CAMPSIZE !== 'object' || typeof campSizeSet !== 'function') return;
+  m1storySizes(false); M1STORY.was = { escort: CAMPSIZE.live.escort, cruiser: CAMPSIZE.live.cruiser, stopFriend: CAMP.nav.stopFriend, look: true };
+  const hit = CAMP.size.carrier.hit, B = CAMP.bay, at = B.dockAt, mouth = B.mouth, mounts = CAMP.carrier.mounts, slots = CAMP.convoyOrders.slots;
+  campSizeSet('cruiser', M1STORY.big.cruiser);
+  CAMP.size.carrier.hit = hit; B.dockAt = at; B.mouth = mouth; CAMP.carrier.mounts = mounts; CAMP.convoyOrders.slots = slots;
+}
 function m1storyApply(C) {
-  const r = m1storyDo(C); m1storySizes(r || !!(C && C.m1 && C.m1.m2)); return r;   // (Mission 2 asks for the same sizes just before this: not given back there, or the cruiser is half as long as in 1 and 3; Troy, 17 Dec 2026)
+  const r = m1storyDo(C), m2 = !!(C && C.m1 && C.m1.m2); m1storySizes(r); if (m2) m1storyCruiserLook(); return r;
 }
 function m1storyDo(C) {
   if (!m1storyOn() || !C || !C.L || C.level !== 1 || C.L.id !== 'escort' || !(C.L.traffic || []).some(t => t.kind === 'patrol')) return false;
