@@ -65,7 +65,8 @@ function m4drawBuild(scene, C) {
   V.num = scene.add.text(W / 2, 190, '', uiFont(92, '#ff5c50', { fontStyle: 'bold', stroke: '#02060d', strokeThickness: 8 })).setOrigin(0.5).setScrollFactor(0).setDepth(D.marks).setVisible(false); V.all.push(V.num);
   return V;
 }
-function m4drawBeam(g, x, y, a, reach, half, col, k) { [1, 0.6, 0.3].forEach(w => { const h = half * w; g.fillStyle(col, 0.1 * k).fillTriangle(x, y, x + Math.cos(a - h) * reach, y + Math.sin(a - h) * reach, x + Math.cos(a + h) * reach, y + Math.sin(a + h) * reach); }); }
+// a searchlight fades out along its way: five lengths of it over one another, each with a round end (one length had a hard square edge where it stopped)
+function m4drawBeam(g, x, y, a, reach, half, col, k) { [1, 0.6, 0.3].forEach(w => [0.3, 0.5, 0.68, 0.84, 1].forEach(l => { g.fillStyle(col, 0.026 * k); g.slice(x, y, reach * l, a - half * w, a + half * w, false); g.fillPath(); })); }
 function m4drawMark(scene, V, i, p, name, col, h) { const d = m3D(p, h); m3drawMark(scene, V, i, p, name, col, true, d); const t = V.txt[i]; if (t && !/ km$/.test(String(t.text))) t.setText(name + '  ' + campKmText(d) + ' km'); }   // (its distance is told when it is on the screen too)
 function m4storyFrame(scene, dt) {
   const C = scene && scene.camp; if (!C || !C.m1 || C.m1.m4 !== true || !scene.hud || !scene.add || !scene.textures || !scene.cameras) return; let V = scene.hud.m4; if (!V || V.C !== C) { if (V) m4drawDrop(V); V = scene.hud.m4 = m4drawBuild(scene, C); }
