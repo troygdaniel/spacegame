@@ -88,7 +88,7 @@ M3STORY.talks = {
       { who: 'arjun', to: 'hale', text: 'Patrols watch the open road. That leaves the rings.' }, { who: 'pim', to: 'arjun', text: 'Through them?' }, { who: 'noor', to: 'pim', text: "It's not so bad. Keep left of the big ones." }, { who: 'noor', eyes: 'noor', text: 'Probably.' }] },
   after: { id: 'm3.after', after: '1.3', before: '1.4', place: 'lockers',
     cast: [{ who: 'noor', x: 380, face: 'left', pose: 'stand' }, { who: 'pim', x: 640, face: 'left', pose: 'stand' }, { who: 'hale', x: 920, face: 'left', pose: 'stand' }],
-    beats: [{ who: 'pim', to: 'noor', text: 'Did you see that place? Tape on the airlocks.' }, { who: 'pim', to: 'noor', text: 'Poor Noor. You look worse than it did.' }, { who: 'noor', to: 'pim', text: 'People live there, Pim.' }, { who: 'pim', to: 'hale', text: 'What did I say?', act: { who: 'noor', do: 'walk', to: -240 } }, { who: 'hale', to: 'pim', text: 'Give her some room.' }] },
+    beats: [{ who: 'pim', to: 'noor', text: 'Did you see that place?' }, { who: 'pim', to: 'noor', text: 'Tape on the airlocks. Who\'d live in a place like that?' }, { who: 'noor', to: 'pim', text: 'People live there, Pim.' }, { who: 'pim', to: 'hale', text: 'What did I say?', act: { who: 'noor', do: 'walk', to: -240 } }, { who: 'hale', to: 'pim', text: 'Give her some room.' }] },
   door: { id: 'm3.door', after: '1.3', before: '1.4', place: 'stores', cast: [{ who: 'noor', x: -160, face: 'right', pose: 'stand', off: true }], beats: [], play: m3storyDoor }
 };
 function m3storyDoor(st, dt) { // she comes along the corridor, stops outside the shut door, and goes on. true: it is over
