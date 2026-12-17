@@ -127,7 +127,8 @@ function m3storyBoardCur(P, H) { // a save that is further on, in the older miss
   const L = H && m3storyBoard(P); if (!L) return; const can = L.tiles.filter(t => t.cur >= 0); if (can.length && !can.some(t => t.cur === (H.cur | 0))) H.cur = can[can.length - 1].cur;
 }
 function m3storyStays(P, C) { // Mission 3 won in the joined story: the older campaign's level story, pick and next level do not follow it. true: the level is not over
-  if (!P || !C || !C.L || !C.L.m3 || !m3storyJoined()) return false; P.levelDone = 0; P.level = M3STORY.level; P.mission = M3STORY.at; return true;
+  if (C && C.L && (C.L.m4 || C.L.m5)) return false;   // (Missions 4 and 5 fly on this mission's engine and carry its word: won, they must not put the save back on Mission 3)
+  if (!P || !C || !C.L || C.L.m3 !== true || !m3storyJoined()) return false; P.levelDone = 0; P.level = M3STORY.level; P.mission = M3STORY.at; return true;
 }
 M3STORY.text = {
   'camp.m.1.1.title': 'The Escort', 'sf.board.say': 'The story so far ends here. More to come.',
@@ -185,7 +186,7 @@ function m3storyOreNew() { const K = M3STORY.lane, out = []; for (let i = 0; i <
 const m3storyOreAt = (C, o) => { const p = m3Line(M3STORY.lane.pts, o.s); return { x: C.m1.T.x + p.x, y: C.m1.T.y + p.y, rot: p.rot }; };
 const m3storyLast = C => { const o = C.m1.ore.find(q => q.last); return o ? Object.assign(m3storyOreAt(C, o), { o }) : null; };
 function m3storyAt(C, id) { // where a goal is now: { x, y, r }, or null
-  const M = C && C.m1; if (!M || !M.m3) return null; const K = M3STORY, k = String(id).replace(/^place:m3/, ''), at = (p, r) => Object.assign(m3P(C, p), { r });
+  const M = C && C.m1; if (!M || M.m3 !== true) return null; const K = M3STORY, k = String(id).replace(/^place:m3/, ''), at = (p, r) => Object.assign(m3P(C, p), { r });   // (m3 is 'm4' or 'm5' in the missions that fly on this engine: they have marks of their own, and none of this mission's places)
   if (/^w\d+$/.test(k)) { const p = m3storyPath(C)[+k.slice(1)]; return p ? at(p, 60) : null; }
   if (/^k[1-3]$/.test(k)) return at(K.under[+k.slice(1) - 1], 60);
   if (k === 'hide') return at(K.hide.at, 40); if (k === 'station') return at([0, 0], K.station.r); if (k === 'look') return at(K.lookout, 40); if (k === 'trap') return at(K.trap, 200);
@@ -197,7 +198,7 @@ function m3storyAt(C, id) { // where a goal is now: { x, y, r }, or null
 }
 const m3Goal = (C, k, name) => { const p = m3storyAt(C, 'place:m3' + k); return p ? { id: 'place:m3' + k, kind: 'place', name, x: p.x, y: p.y, r: p.r } : null; };
 function m3storyGoal(C) { // what Q then 1, the arrow and the goal's distance take
-  const M = C && C.m1, W = M3STORY.marks; if (!M || !M.m3 || C.result) return null; const ph = M.ph;
+  const M = C && C.m1, W = M3STORY.marks; if (!M || M.m3 !== true || C.result) return null; const ph = M.ph;   // (Missions 4 and 5 have a 'lane' and a 'choice' of their own: asked here with no goal of theirs, they were given this mission's, and Mission 5 has no ore ships to look for)
   if (ph === 'ring1' || ph === 'ring2' || ph === 'exit') {
     const pts = m3storyPath(C), h = m3storyHale(C), s = m3Along(C, pts, h); let run = 0, i = 1; for (; i < pts.length - 1; i++) { run += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (run > s + 260) break; }
     if (ph === 'exit' && m3D(h, m3P(C, pts[0])) > 700 && s < 10) i = 0;
@@ -218,7 +219,7 @@ function m3storyRows(C) { // the marks of the map besides the goal: the three ma
   return out.filter(Boolean).map(g => Object.assign(g, { group: 'places' }));
 }
 function m3storyWords(C) {
-  const M = C && C.m1, W = M3STORY.words; if (!M || !M.m3) return ''; const ph = M.ph;
+  const M = C && C.m1, W = M3STORY.words; if (!M || M.m3 !== true) return ''; const ph = M.ph;   // (this mission's words are never the answer in Mission 4 or 5, which have a 'lane', a 'choice' and an 'over' too)
   if (ph === 'hide') return M.hs === 'fight' ? W.seen : M.hid || M.hs === 'end' ? W.hid : W.hide;
   if (ph === 'station') return M.f.station ? W.look : W.station; if (ph === 'lane') return M.f.lane ? W.watch : W.lane; if (ph === 'plan') return W.plan.replace('{n}', M.mark + 1);
   return W[ph] || '';
@@ -487,7 +488,7 @@ function m3storyActEnd(C) { // the bars lift and the stick comes back
 // ---------- the walk: the talk before, the talk after, the corridor's last moment, and (a try-out) the end card ----------
 const m3storyNext = ctx => !!ctx && (ctx.level | 0) === M3STORY.level && (ctx.mission | 0) === M3STORY.at;
 function m3storyWalk(ev, steps, ctx) { // walkNew asks (through corridorSteps): the walk's steps with this mission's talks, or null: not ours
-  if (!m3storyOn() || typeof CORRIDOR !== 'object') return null; const id = CORRIDOR.step, won = ev === 'won' && ctx.camp && ctx.camp.L && ctx.camp.L.m3;
+  if (!m3storyOn() || typeof CORRIDOR !== 'object') return null; const id = CORRIDOR.step, won = ev === 'won' && ctx.camp && ctx.camp.L && ctx.camp.L.m3 === true;   // (true: Mission 3 itself. Missions 4 and 5 carry the word 'm4' and 'm5')
   if (won) { const saved = ctx.camp.m1 && ctx.camp.m1.choice === 'save', L = steps.indexOf('landing') >= 0 ? ['landing'] : []; ctx.m3talks = ['after'].concat(saved ? ['door'] : []); if (!m3storyTry() && !m3storyJoined()) return L.concat(ctx.m3talks.map(() => id), steps.filter(s => s !== 'landing')); m3storyEndScene(); return L.concat(ctx.m3talks.map(() => id), ['m3end']); }
   if (!m3storyNext(ctx)) return null;
   if (ev === 'start' && ctx.m3try) { ctx.m3talks = ['before']; return [id, 'launch']; }
@@ -506,6 +507,6 @@ function m3storyStart(scene) { // the title asks, once a page (src/title.js): tr
   const P = typeof campProgressLoad === 'function' ? campProgressLoad() : null; scene.scene.start('WalkIn', { event: 'start', ctx: { level: M3STORY.level, mission: M3STORY.at, techs: P && Array.isArray(P.techs) ? P.techs.slice() : [], m3try: true } }); return true;
 }
 function m3storyWon(scene) { // the try-out's flight is won: nothing is written to the save, the walk after begins. false: not a try-out
-  const C = scene && scene.camp; if (!C || !C.L || !C.L.m3 || !m3storyTry() || typeof walkGo !== 'function') return false;
+  const C = scene && scene.camp; if (!C || !C.L || C.L.m3 !== true || !m3storyTry() || typeof walkGo !== 'function') return false;   // (true: Mission 3 itself, not a mission that flies on its engine)
   walkGo(scene, 'won', { level: M3STORY.level, mission: M3STORY.at, techs: (scene.P && scene.P.techs) || [], camp: C, P: scene.P, replay: false }); return true;
 }
