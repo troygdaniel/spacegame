@@ -9,6 +9,7 @@ const M1FX = {
   streaks: 90, rocks: 16, layers: [0.35, 0.6, 1.0, 1.7], rockLayer: 2.4, span: 1700,   // the star streaks (and which layers: how much faster each moves), the rocks of the belt (nearer than the stars), and how far the pattern repeats along the road (px of screen)
   still: { dark: 0.9, fade: 1.6 },
   wreck: [[210, 0], [150, -28], [66, -44], [30, -92], [-54, -98], [-110, -62], [-152, -74], [-204, -30], [-188, -4], [-130, 6], [-104, 38], [-66, 62], [-22, 52], [8, 30], [64, 40], [132, 30], [182, 12]],   // a hull broken at the stern and torn at the nose
+  readAt: { y: 405, step: 24 },   // where the readouts stand, px: under the hull, all four over the speaker's box (from 452 down the last two lay under Arjun's words about them)
   reads: ['', 'HULL SHAPE       MERC', 'WELDS            NONE', 'MAKER            NONE', 'METAL            NOT ON FILE'],
   color: { steel: 0x8aa4bd, dim: 0x3a4a5c, scan: 0x6ef0a8, text: '#9fe9ff', warn: '#ffb454', streak: 0xcfe8ff, glow: 0x7fd0ff, rock: 0x1d2733, rim: 0x4a5a6c }
 };
@@ -35,7 +36,7 @@ function m1fxMake(scene, St, kind) {
   if (kind === 'slip') o.rg = scene.add.graphics().setScrollFactor(0).setDepth(3.2);   // (the rocks of the belt go by UNDER the ships)
   if (kind === 'still') {
     o.title = scene.add.text(W / 2, 134, 'WRECKAGE SCAN', uiFont(15, M1FX.color.text, { fontStyle: 'bold', letterSpacing: 3 })).setOrigin(0.5).setScrollFactor(0).setDepth(56).setAlpha(0);
-    o.reads = M1FX.reads.map((t, i) => i ? scene.add.text(W / 2 - 150, 452 + i * 24, t, uiFont(15, i === 4 ? M1FX.color.warn : M1FX.color.text, { fontStyle: 'bold' })).setOrigin(0, 0.5).setScrollFactor(0).setDepth(56).setAlpha(0) : null);
+    o.reads = M1FX.reads.map((t, i) => i ? scene.add.text(W / 2 - 150, M1FX.readAt.y + i * M1FX.readAt.step, t, uiFont(15, i === 4 ? M1FX.color.warn : M1FX.color.text, { fontStyle: 'bold' })).setOrigin(0, 0.5).setScrollFactor(0).setDepth(56).setAlpha(0) : null);
   }
   St.fx = o; return o;
 }

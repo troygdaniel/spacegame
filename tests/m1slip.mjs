@@ -97,4 +97,9 @@ const E = J(`(() => {
   C.m1fx = null; m1fxFrame(scene, 16); o.cleared = gs.every(x => x.destroyed === true);
   return o; })()`);
 check('the frame draws the run: two graphics (the streaks and the glow over, the rocks under), a line for the stars, the glow at the edge, the rocks of the belt at speed; at a crawl there are no streaks and no rocks; when the picture is cleared both are given back', E.made === 2 && E.lines >= 60 && E.glow && E.rocks === true && E.restLines === 0 && E.restRocks === false && E.cleared === true, JSON.stringify(E));
+// the wreck's scan: what it found is read while Arjun says it, so no line of it is under his words
+const sc = J(`(() => { const ys = [], o = () => new Proxy({}, { get: (t, k) => k === 'then' ? undefined : (...a) => o() }), any = o(), C = { t: 5000, m1fx: { kind: 'still', at: 1000, k: 4 } }, txt = (x, y, t) => { const q = { t, y }; ys.push(q); const p = new Proxy(q, { get: (z, k) => (k in z ? z[k] : () => p) }); return p; };
+  const scene = { camp: C, cameras: { main: { zoom: 0.4 } }, add: { graphics: () => { const g = new Proxy({}, { get: () => () => g }); return g; }, text: txt } }; m1fxFrame(scene, 16);
+  return { foot: Math.max(...ys.map(q => q.y)) + 9, top: Math.min(...ys.slice(1).map(q => q.y)) - 9, n: ys.length, box: m1sceneSubY(true) - AVBOX.band.h / 2, hull: H / 2 - 36 + 62 * 1.35 }; })()`);
+check("the wreck's scan: its four readouts stand under the hull and over the speaker's box", sc.n === 5 && sc.foot <= sc.box && sc.top >= sc.hull, JSON.stringify(sc));
 process.exit(failed ? 1 : 0);
