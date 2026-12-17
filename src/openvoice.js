@@ -6,7 +6,7 @@
 //   openVoiceStep(line, dt, now) every frame of a beat that talks; line = OPENTALK.now() ({ beat, i, who, key, text, t, read }) or null. Starts the voice of a new line, and returns the dt the talk's clock may have:
 //                                dt as given, or 0 while the voice is still on this line and its time to be read is over (the box waits)
 //   openVoiceStop()              cut what the opening is saying, at once; true when there was something
-const OPENVOICE = { tail: 350, edge: 0.03, cur: null, at: null, said: 0, says: { 'open.hook.fix.found': ['ship', 'open.airlock.record'] } }; // tail: ms the box stays after the voice ends; edge: s before the line's end where the clock is held
+const OPENVOICE = { late: 2500, tail: 350, edge: 0.03, cur: null, at: null, said: 0, says: { 'open.hook.fix.found': ['ship', 'open.airlock.record'] } }; // tail: ms the box stays after the voice ends; edge: s before the line's end where the clock is held
 function openVoiceOf(who) {
   const T = typeof OPENTALK_VOICE === 'object' && OPENTALK_VOICE ? OPENTALK_VOICE[who] : null;
   if (typeof T === 'string' && T) return T;
@@ -14,8 +14,20 @@ function openVoiceOf(who) {
   const c = typeof CHATXV === 'object' && CHATXV && CHATXV.cast ? CHATXV.cast[who] : null;
   return c && c.voice ? c.voice : null;
 }
-function openVoiceLive() { const c = OPENVOICE.cur; return !!(c && typeof VOICE === 'object' && VOICE.playing && VOICE.cur && VOICE.cur.text === c.text && VOICE.cur.meta && VOICE.cur.meta.kind === 'opening'); }
+// THE STORY'S OWN RECORDINGS (Troy, 16 Dec 2026, of Vance's talk by the ship: "no audio"): a line of the corridor's talks is looked for first in the untracked folder m1voices/ (window.M1AUDIO, 'Speaker|words'; src/m1scene.js loads and decodes it),
+// and played plain (they are in the room). Not decoded yet: it is waited for, up to OPENVOICE.late ms, then the line is only read. None: the voice pack, as before
+function openVoiceStoryFile(line) {
+  if (!line || !line.who || typeof line.text !== 'string' || typeof m1sceneIndex !== 'function' || typeof AC === 'undefined' || !AC || AC.state !== 'running') return null;
+  const A = m1sceneIndex(); return (A && A[line.who[0].toUpperCase() + line.who.slice(1) + '|' + line.text]) || null;
+}
+function openVoiceStoryLive(c) { // is the recording on (or on its way); started here, once, when it is decoded
+  if (c.h) return Date.now() < c.h.until;
+  const b = M1SCENE.bufs[c.m1]; if (!b) { if (M1SCENE.bad[c.m1] || Date.now() - c.asked > OPENVOICE.late) return false; m1sceneLoad(c.m1); return true; }
+  try { const fx = radiofxPlay(AC, (typeof AUD === 'object' && AUD.master) || AC.destination, b, c.who, 0); c.h = { stop: () => fx.stop(), until: Date.now() + b.duration * 1000 }; return true; } catch (e) { c.h = { stop() {}, until: 0 }; return false; }
+}
+function openVoiceLive() { const c = OPENVOICE.cur; if (c && c.m1) return openVoiceStoryLive(c); return !!(c && typeof VOICE === 'object' && VOICE.playing && VOICE.cur && VOICE.cur.text === c.text && VOICE.cur.meta && VOICE.cur.meta.kind === 'opening'); }
 function openVoiceStop() {
+  const own = OPENVOICE.cur; if (own && own.m1) { OPENVOICE.cur = null; const on = !!own.h && Date.now() < own.h.until; if (on) { try { own.h.stop(); } catch (e) { /* over */ } } return on; }
   const live = openVoiceLive(); OPENVOICE.cur = null;
   if (live && typeof voiceStop === 'function') { try { voiceStop('opening'); } catch (e) { /* the voice must never break the opening */ } }
   return live;
@@ -24,6 +36,7 @@ function openVoiceStop() {
 function openVoiceSay(line) { // true when a recording of the line has been started
   openVoiceStop(); const own = line && OPENVOICE.says[line.key]; if (own && typeof uiText === 'function') line = { key: line.key, who: own[0], text: String(uiText(own[1])) };
   try {
+    const file = openVoiceStoryFile(line); if (file) { OPENVOICE.cur = { key: line.key, text: line.text, who: line.who, m1: file, asked: Date.now(), h: null, endAt: 0 }; OPENVOICE.said++; openVoiceLive(); return true; }
     const voice = line && openVoiceOf(line.who), text = line && line.text;
     if (!voice || typeof text !== 'string' || !text || typeof voiceSay !== 'function' || typeof voicePackPick !== 'function' || typeof VOICE !== 'object') return false;
     if (!voicePackPick(text, voice, typeof voiceShip === 'function' ? voiceShip() : voice, !!VOICE.key)) return false; // no recording: shown only (never a live call)

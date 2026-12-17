@@ -43,11 +43,11 @@ function m1briefEarly() { // the recordings of the talk are fetched and decoded 
 function m1briefStop(s) { const w = s && s.wbm; if (w) w.m1want = null; if (w && w.m1voice) { try { w.m1voice.stop(); } catch (e) { /* gone */ } w.m1voice = null; } }
 function m1briefBeat(s, w, beat) { // a beat has begun: its voice (plain, no radio: they are in the room), the one before stopped
   m1briefStop(s); if (!w || !beat || !w.plan || !w.plan.m1) return;
-  if (typeof m1scenePrep === 'function') m1scenePrep(M1BRIEF.lines); // (asked again at every beat: the index may have come after the plan was made; each recording is fetched and decoded once)
+  if (typeof m1scenePrep === 'function') m1scenePrep(M1BRIEF.lines.concat(beat)); // (this line too: Mission 2's briefing is played here. Asked again at every beat: the index may have come after the plan was made; each recording is fetched and decoded once)
   const A = typeof window !== 'undefined' ? window.M1AUDIO : null, file = A ? A[beat.who + '|' + beat.text] : null, b = file && typeof M1SCENE === 'object' ? M1SCENE.bufs[file] : null;
   const sound = typeof AC !== 'undefined' && AC && AC.state === 'running' && typeof radiofxPlay === 'function';
   if (!b && sound && !M1SCENE.bad.index && (!A || (file && !M1SCENE.bad[file]))) { // on its way: the voice begins when it is there, if this line is still the one on show; the line is held as much longer
-    const want = w.m1want = { t: Date.now() }, look = () => { if (w.m1want !== want || w.over) return; const late = (Date.now() - want.t) / 1000, I = window.M1AUDIO, f = I && I[beat.who + '|' + beat.text]; if ((I && !f) || late > M1BRIEF.late) { w.m1want = null; return; } m1scenePrep(M1BRIEF.lines); if (f && M1SCENE.bufs[f]) { if (beat.hold) beat.hold += late; m1briefBeat(s, w, beat); return; } setTimeout(look, 50); }; setTimeout(look, 50); return;
+    const want = w.m1want = { t: Date.now() }, look = () => { if (w.m1want !== want || w.over) return; const late = (Date.now() - want.t) / 1000, I = window.M1AUDIO, f = I && I[beat.who + '|' + beat.text]; if ((I && !f) || late > M1BRIEF.late) { w.m1want = null; return; } m1scenePrep([beat]); if (f && M1SCENE.bufs[f]) { if (beat.hold) beat.hold += late; m1briefBeat(s, w, beat); return; } setTimeout(look, 50); }; setTimeout(look, 50); return;
   }
   if (!b || !sound) return; // (no recording, or no sound yet: this line is only read)
   try { const fx = radiofxPlay(AC, (typeof AUD === 'object' && AUD.master) || AC.destination, b, String(beat.who).toLowerCase(), 0); w.m1voice = { stop: () => fx.stop() }; } catch (e) { w.m1voice = null; }
