@@ -16,7 +16,8 @@ const M3STORY = {
   off: [1500, -2600],                                        // the station, px from Saturn's middle. Every point below is px from the STATION
   path1: [[-16300, 60], [-14900, -340], [-13500, 240], [-12100, -380], [-10700, 260], [-9300, -320], [-7900, 220], [-6600, -260], [-5300, -130]],   // Noor's way through the ice, to the hiding place
   path2: [[-5300, -130], [-4100, -420], [-2900, 120], [-1700, -260], [-760, -80]],                                  // and on to the station
-  exit: [[-700, -900], [-2300, -420], [-3300, -1000], [-4300, -450], [-5400, -1000], [-6600, -650]],                // the quick way out
+  exit: [[-700, -900], [-1900, -420], [-3000, -950]],      // the quick way out (Troy, 17 Dec 2026: "now we're flying .. and ther is just silence for too long. feels like a bug": it went on to -6600, 45 s with nobody speaking)
+  exitore: [[4300, 1500], [3000, 500], [1900, -700], [700, -1300]],   // the same after the ore: he is at the far end of the lane then, and the old way out was 80 s long
   big: [[-14880, 60, 180], [-13450, 640, 150], [-12050, 10, 190], [-10650, 640, 180], [-9250, 60, 170], [-7900, 620, 200], [-4050, -40, 180], [-2850, 510, 170], [-1650, 130, 150],     // the big ones: always on your right (she said keep left of them): x, y, r
     [-5300, 190, 235], [-7000, 330, 230],                                                                           // the one he hides behind (hide.rock), and the cruiser's. Any of the big ones hides him, and any that size
     [1390, -10, 85], [1180, -30, 60], [1020, -240, 70], [1480, -300, 80],                                           // the ice he watches the lane from
@@ -24,7 +25,7 @@ const M3STORY = {
   hide: { at: [-5300, -130], rock: 9, cover: 230, least: 150, slow: 190, wait: 24, see: 1050, grace: 0.9, carrier: [-7000, -20], line: [[-1700, 900], [-9300, 860]], speed: 520, n: 3, fight: 40 },
   station: { r: 340, near: 900 }, lookout: [1250, -190],
   lane: { pts: [[420, 80], [1300, 170], [2600, 640], [4200, 1500], [5800, 2400]], n: 9, gap: 680, speed: 120, side: 105, lights: 340 },
-  voice: { from: [-330, -420], to: [3300, -1700], v2: [3000, -3150], speed: 330, home: 135 },
+  voice: { from: [-330, -420], to: [3300, -1700], v2: [3000, -3150], speed: 330, home: 230 },
   under: [[2200, -240], [3450, -460], [4350, -1150]],        // the three marks, in order
   noise: [1500, -2300], trap: [3000, -1130], foes: { skiff: 3, cutter: 2 },
   near: { path: 520, mark: 400, look: 430, choose: 820, ore: 1000 },
@@ -177,7 +178,8 @@ function m3Along(C, pts, u) { // how far along the line the ship is (the nearest
   for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy), k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (d * d))), e = Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k); if (e < best) { best = e; at = run + k * d; } run += d; }
   return at;
 }
-const m3storyPath = C => (C.m1.ph === 'ring1' || C.m1.ph === 'hide' ? M3STORY.path1 : C.m1.ph === 'exit' ? M3STORY.exit : M3STORY.path2);
+const m3storyPath = C => (C.m1.ph === 'ring1' || C.m1.ph === 'hide' ? M3STORY.path1 : C.m1.ph === 'exit' || C.m1.ph === 'slip' ? m3storyOut(C) : M3STORY.path2);
+const m3storyOut = C => (C.m1.choice === 'ore' ? M3STORY.exitore : M3STORY.exit);
 // the ships of the lane: not ships of the battle (nothing can shoot at them or be shot by them): a place along the lane each. The last one, in the choice, is the one to follow
 function m3storyOreNew() { const K = M3STORY.lane, out = []; for (let i = 0; i < K.n; i++) out.push({ s: i * K.gap, last: false, gone: 0 }); return out; }
 const m3storyOreAt = (C, o) => { const p = m3Line(M3STORY.lane.pts, o.s); return { x: C.m1.T.x + p.x, y: C.m1.T.y + p.y, rot: p.rot }; };
@@ -282,7 +284,7 @@ const m3Form = (ox, oy) => ({ kind: 'form', ref: 'hale', ox, oy });
 function m3storyPost(C) {
   const M = C.m1, K = M3STORY, P = p => Object.assign(m3P(C, p), { r: 0 }), ph = M.ph;
   if (ph === 'ring1' || ph === 'ring2') { const pts = m3storyPath(C), q = m3Line(pts, Math.max(0, m3Along(C, pts, m3storyHale(C)) - 950)); return ph === 'ring2' && q.x < K.hide.carrier[0] ? P(K.hide.carrier) : P([q.x, q.y]); }
-  if (ph === 'hide') return P(K.hide.carrier); if (ph === 'station') return P([-900, -620]); if (ph === 'save' || ph === 'home') return P(K.carrier.meet); if (ph === 'ore') return P(K.carrier.ore); if (ph === 'exit' || ph === 'slip') return P(K.exit[K.exit.length - 1]);
+  if (ph === 'hide') return P(K.hide.carrier); if (ph === 'station') return P([-900, -620]); if (ph === 'save' || ph === 'home') return P(K.carrier.meet); if (ph === 'ore') return P(K.carrier.ore); if (ph === 'exit' || ph === 'slip') return P(m3storyOut(C).slice(-1)[0]);
   return P(K.carrier.look);
 }
 function m3storyCarrier(C) {
@@ -375,7 +377,7 @@ function m3storyStep(C, dt) {
     const v = m3storyVoice(C); if (v) { m3storyWing(C, 'Noor', 'left', { kind: 'form', ref: v.id, ox: -10, oy: -120 }); m3storyWing(C, 'Pim', 'right', { kind: 'form', ref: v.id, ox: -120, oy: 110 }); }
     if (v && !M.f.aboard && m3storyBoards(C, v, dt, late)) { M.f.aboard = C.t; m3storyGone(C, v); m3storySay(C, 'She is aboard'); } if (M.f.aboard && m3storySaid(C, 'save', 1)) m3storyExit(C);
   } else if (ph === 'ore') { m3storyWing(C, 'Noor', 'st', m3Form(-90, -150)); m3storyWing(C, 'Pim', 'tail', m3Form(-170, 130)); if (m3storySaid(C, 'ore2', 1)) m3storyExit(C); }
-  else if (ph === 'exit') { const c = C.carrier, e = m3P(C, K.exit[K.exit.length - 1]); if (m3storySaid(C, 'exit', 0.5) && ((m3D(hale, c) < 900 && m3D(c, e) < 900 && !turn) || late)) m3storyAct(C, 'm3slip', 'slip'); }
+  else if (ph === 'exit') { const c = C.carrier, e = m3P(C, m3storyOut(C).slice(-1)[0]); if (m3storySaid(C, 'exit', 0.5) && ((m3D(hale, c) < 900 && m3D(c, e) < 900 && !turn) || late)) m3storyAct(C, 'm3slip', 'slip'); }
   else if (ph === 'over') { if (age > 1.2) { C.ceasefire = false; campEnd(C, 'won', 'story'); } return; }
   if (C.m1.ph === ph || !M.act) { m3storyIdle(C); m3storyCarrier(C); }
 }
@@ -453,7 +455,7 @@ function m3storyOreStep(C, dt) { // the lane goes on: each ship along it, and of
 }
 // THE WAY OUT, with everything behind him
 function m3storyExit(C) {
-  const h = m3storyHale(C), K = M3STORY, M = C.m1, v = m3storyVoice(C), e = m3P(C, K.exit[0]), a = Math.atan2(h.y - e.y, h.x - e.x); C.ships.forEach(u => { if (u.m3h && u.hp > 0 && u.sfQuiet) m3storyGone(C, u); }); if (v) m3storyGone(C, v); M.burning = false; M.oreStop = true;
+  const h = m3storyHale(C), K = M3STORY, M = C.m1, v = m3storyVoice(C), e = m3P(C, m3storyOut(C)[0]), a = Math.atan2(h.y - e.y, h.x - e.x); C.ships.forEach(u => { if (u.m3h && u.hp > 0 && u.sfQuiet) m3storyGone(C, u); }); if (v) m3storyGone(C, v); M.burning = false; M.oreStop = true;
   for (let i = 0; i < 5; i++) { const u = m3storySpawn(C, i === 2 ? 'cutter' : 'skiff', { x: h.x + Math.cos(a) * 1300 - Math.sin(a) * (i - 2) * 190, y: h.y + Math.sin(a) * 1300 + Math.cos(a) * (i - 2) * 190 }); if (u) u.rot = a + Math.PI; }
   m3storyGo(C, 'exit'); C.nav = null;
 }
