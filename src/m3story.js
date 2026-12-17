@@ -265,7 +265,18 @@ function m3storyHold(C, u, dt) {
 const m3storyOwn = (C, u) => { const o = u.order, h = m3storyHale(C); if (!o || o.m3) return false; if (o.type === 'guard' || o.type === 'escort') { const a = o.at || {}, id = a.id || o.target || ''; return !(a.kind === 'carrier' || (id && (id === (h && h.id) || id === (C.carrier && C.carrier.id)))); } return true; };
 function m3storyWing(C, who, key, h) { const u = m1storyUnit(C, who); if (!u || u === C.carrier || u.cockpit || u.docked || !(u.hp > 0)) return; u.deathless = true; if (!h || m3storyOwn(C, u)) { m3storyFree(u); return; } if (!u.m3hold || u.m3hold.key !== key) m3storySet(u, Object.assign({ key }, h)); }
 // in a fight the story's order is the plain "go and attack"; the pilot's own order comes back after it
-function m3storyFight(C, on) { ['Noor', 'Pim'].forEach(w => { const u = m1storyUnit(C, w); if (!u || u === C.carrier || u.cockpit) return; if (on) { if (u.order && u.order.m3) return; m3storyWing(C, w, '', null); if (m3storyOwn(C, u)) return; u.m3was = u.order || null; u.order = { type: 'attack', m3: true }; } else if (u.order && u.order.m3) { if (u.m3was) u.order = u.m3was; else delete u.order; u.m3was = null; } }); }
+function m3storyFight(C, on) { m3storyHaleIn(C, on); ['Noor', 'Pim'].forEach(w => { const u = m1storyUnit(C, w); if (!u || u === C.carrier || u.cockpit) return; if (on) { if (u.order && u.order.m3) return; m3storyWing(C, w, '', null); if (m3storyOwn(C, u)) return; u.m3was = u.order || null; u.order = { type: 'attack', m3: true }; } else if (u.order && u.order.m3) { if (u.m3was) u.order = u.m3was; else delete u.order; u.m3was = null; } }); }
+// HALE GOES IN WITH THEM when the fleet code is flying him (Q 1, or the story's own autopilot), as he does in Mission 2's raid (src/m2story.js m2storyWing). He kept his place by the cruiser, which waits while they fight: "Hit them from behind" stood there for
+// 50 s with him 1,300 px off, and the same on the way out. Once a fight, and only while the way of Q 1 or 3 has him: his own hand, a click, With me or Dock stands, and a Q order given in the fight is the player's (but Q 1, Fly to the goal, is
+// the fight itself while one is on: the story goes no further until it is over). The fight over, he is back under the order he had
+function m3storyHaleIn(C, on) {
+  const M = C.m1, S = C.fq, f = m3storyHale(C), O = C.clickord && C.clickord.hale, H = M.hin; if (!S || typeof campClickOrdGive !== 'function') return;
+  if (!on) { if (!H) return; M.hin = null; if (H.ord && O === H.ord && !S.docked) { campClickOrdEnd(C, 'hale', 'done'); S.home = H.was; S.wrote = ''; } return; }
+  if (H) { if (H.ord && O !== H.ord) H.ord = null; if (H.ord || S.home !== 'go') return; }
+  if (O || !C.cockpit || !f || f.id !== C.cockpit.id || S.docked || (S.home !== 'go' && S.home !== 'defend')) return;
+  const t = campNearest(m3storyFoes(C), f); if (!t) return; const was = S.home, r = campClickOrdGive(C, 'hale', { kind: 'hostile', id: t.id, unit: t, x: t.x, y: t.y, name: typeof campClickOrdUnitName === 'function' ? campClickOrdUnitName(t) : t.id });
+  if (r && r.ok) M.hin = { was, ord: C.clickord.hale }; else if (!S.home) S.home = was;
+}
 const m3Form = (ox, oy) => ({ kind: 'form', ref: 'hale', ox, oy });
 // ---------- the cruiser: she flies herself behind him, from post to post; an order of the player's (With me, a click) stands ----------
 function m3storyPost(C) {
@@ -298,7 +309,8 @@ const m3storySay = (C, t) => { C.m1.say = t; C.m1.sayAt = C.t; };               
 // ---------- the phases ----------
 function m3storyGo(C, ph) { const M = C.m1; M.log.push([ph, Math.round(C.t / 100) / 10]); M.ph = ph; M.phAt = C.t; M.keyAt = Math.max(M.keyAt, C.t - 8000); C.events.push({ type: 'm3', ph }); }
 const m3storySaid = (C, id, secs) => { const F = C.m1.flow, at = F && F.endAt[id]; return at != null && m1flowClock(C) - at >= (secs || 0); };
-function m3storySpawn(C, kind, p, o) { const u = campSpawn(C, kind, p.x, p.y); if (u) Object.assign(u, o || {}); return u; }
+// `wave`: the ships of one fight belong together, as a wave's do in Missions 1 and 2: Hale sent at one of them goes on to the rest (src/campclickord.js campClickOrdNext). With none he flew home past the ones still fighting, his first one dead
+function m3storySpawn(C, kind, p, o) { const u = campSpawn(C, kind, p.x, p.y); if (u) Object.assign(u, u.team === 'alien' ? { wave: 'm3' } : null, o || {}); return u; }
 const m3Quiet = { sfQuiet: true, untargetable: true, deathless: true };
 // THE CHASE (Troy, 16 Dec 2026: "the fighting.. didnt seem to engage with the enemy"): on the way out Noor and Pim flew for the exit with the ships behind them still shooting. Now they turn on any that come within `on` px of one of the three, and lead
 // the way out again when none is within `off`
@@ -311,9 +323,14 @@ function m3storyChased(C, hale) {
 // or the cruiser is within `harry` px (and Arjun has said his plan); true while that fight goes on (the wing attacks, the cruiser waits). Beaten early, others take their place from out of sight when the choice comes, so the choice is still one
 M3STORY.harry = 1000;
 function m3storyLoose(C) { C.ships.forEach(u => { if (u.m3h && u.hp > 0) { m3storyFree(u); u.sfQuiet = u.untargetable = u.deathless = false; u.hp = u.maxHp || u.hp; } }); }
+// HIS GUNS ARE AN ANSWER: he fires at one of the ships round her, near it and with his nose on it, and they are real at once, whatever is still being said. (Troy's picture again: up to 16 s of his shots went through them while Arjun gave the plan, 14 s in the choice)
+function m3storyShoots(C, hale) {
+  const I = C.cockpit && C.cockpit.input; if (!I || !I.fire || !hale) return false;
+  return C.ships.some(u => { if (!u.m3h || !(u.hp > 0) || !u.sfQuiet || m3D(hale, u) > 700) return false; const a = Math.atan2(u.y - hale.y, u.x - hale.x) - (hale.rot || 0); return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.35; });
+}
 function m3storyHarried(C, hale) {
   const H = C.ships.filter(u => u.m3h && u.hp > 0), us = [hale, C.carrier].filter(u => u && u.hp > 0);
-  if (m3storySaid(C, 'plan', 0.3) && H.some(u => u.sfQuiet && us.some(x => m3D(x, u) < M3STORY.harry))) m3storyLoose(C);
+  if (m3storyShoots(C, hale) || m3storySaid(C, 'plan', 0.3) && H.some(u => u.sfQuiet && us.some(x => m3D(x, u) < M3STORY.harry))) m3storyLoose(C);
   return (C.m1.turned = H.some(u => !u.sfQuiet && !u.running && us.some(x => m3D(x, u) < M3STORY.chase.off)));
 }
 function m3storyHarriers(C, dist) {                                          // three of them round her: the missing ones come from behind her
@@ -370,7 +387,8 @@ function m3storyPatrol(C, back) {
 function m3storyHide(C, dt, hale, age) {
   const M = C.m1, K = M3STORY.hide, pat = (M.pat || []).map(id => C.by[id]).filter(u => u && u.hp > 0), st = M.hs, v = Math.hypot(hale.vx || 0, hale.vy || 0), go = s => { M.hs = s; M.hsAt = C.t; }, t = (C.t - (M.hsAt == null ? M.phAt : M.hsAt)) / 1000;
   M.hid = (C.fq && C.fq.home ? m3D(hale, m3P(C, K.carrier)) < 1000 : v < K.slow) && (!!(C.fq && C.fq.home) || M3STORY.big.some(q => q[2] >= K.least && m3D(hale, m3P(C, q)) < q[2] + K.cover));   // (the autopilot holds him at the cruiser's side, and she is behind ice of her own)
-  m3storyWing(C, 'Noor', 'hide', { kind: 'form', ref: 'm3none', ox: 0, oy: 0 }); m3storyWing(C, 'Pim', 'hide', { kind: 'form', ref: 'm3none', ox: 0, oy: 0 });
+  m3storyFight(C, st === 'fight');                                                                    // (seen: Noor and Pim fight too. They sat in their hiding places beside him with the patrol shooting)
+  if (st !== 'fight') { m3storyWing(C, 'Noor', 'hide', { kind: 'form', ref: 'm3none', ox: 0, oy: 0 }); m3storyWing(C, 'Pim', 'hide', { kind: 'form', ref: 'm3none', ox: 0, oy: 0 }); }
   [['Noor', -150, -150], ['Pim', 170, -90]].forEach(([w, dx, dy]) => { const u = m1storyUnit(C, w); if (u && u.m3hold && u.m3hold.key === 'hide') { const p = m3P(C, K.at); u.m3hold = { key: 'hide', kind: 'fly', x: p.x + dx, y: p.y + dy, v: 430 }; } });   // (they tuck in on each side of his place)
   C.ceasefire = st !== 'fight';                                                                       // (guns quiet while they hide)
   if (st === 'in') { if ((M.hid && t > 2) || t > K.wait) { go('p1'); m3storyPatrol(C, false); } return; }
@@ -398,8 +416,9 @@ function m3storyTrap(C) {
   const v = m3storyVoice(C); if (v && v.m3hold) v.m3hold.st = 'bolt'; m3storyGo(C, 'trap'); M.f.burst = C.t;
 }
 // THE CHOICE: he flies to one, or sends a ship to one
+// (the ships round her can be picked from here on: a right click on one, or the list, is an order to save her, m3storySent. It was a click on empty space: Noor and Pim answered "guard our fighter" and stayed)
 function m3storyChoiceBegin(C) {
-  const M = C.m1, L = m3Len(M3STORY.lane.pts); M.turned = false; m3storyHarriers(C, 1500); M.f.choice = C.t; M.oreStop = true; M.burning = true;
+  const M = C.m1, L = m3Len(M3STORY.lane.pts); M.turned = false; m3storyHarriers(C, 1500); C.ships.forEach(u => { if (u.m3h && u.hp > 0) u.untargetable = false; }); M.f.choice = C.t; M.oreStop = true; M.burning = true;
   M.ore = M.ore.filter(o => o.s > L * 0.4); if (!M.ore.length) M.ore.push({ s: L * 0.45, last: false, gone: 0 }); const last = M.ore.slice().sort((a, b) => a.s - b.s)[0]; last.last = true; last.s = Math.min(last.s, L * 0.48);
   M.was = JSON.stringify(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter').map(u => [u.id, u.order || null])); const ck = C.clickord && C.clickord.hale; M.wasHale = ck ? ck.at : null; if (C.nav && /^place:m3/.test(String(C.nav.id))) C.nav = null;
 }
@@ -412,8 +431,11 @@ function m3storySent(C) { // an order given since the choice began that sends a 
   return '';
 }
 function m3storyChoose(C, hale, late) {
-  const M = C.m1, F = M.flow; if (!F || !m3storySaid(C, 'choice', 0.2)) return; const v = m3storyVoice(C), o = m3storyLast(C), by = v && m3D(hale, v) < M3STORY.near.choose ? 'save' : o && m3D(hale, o) < M3STORY.near.choose ? 'ore' : ''; if (M.by !== by) { M.byAt = M.by === undefined ? C.t + 5000 : C.t; M.by = by; }
-  let w = by && C.t >= M.byAt ? by : m3storySent(C);                          // (the fight may have left him beside one of them: then he has 5 s to fly off before it counts)
+  // AN ORDER IS READ WHEN IT IS GIVEN, the lines still going: Hale sent to the ore by a click on it stopped where it had been, it flew on, and ten seconds later, with the lines over, he was near neither: the story sent him to save her. It counts until he is sent
+  // elsewhere, or takes the stick back from the order it was
+  const M = C.m1, F = M.flow, H = C.clickord && C.clickord.hale, ask = m3storySent(C); if (ask) M.sent = { w: ask, hale: H && H.at !== M.wasHale ? H.at : null }; else if (M.sent && M.sent.hale != null && !(H && H.at === M.sent.hale)) M.sent = null;
+  const shoots = m3storyShoots(C, hale); if (!F || !(shoots || m3storySaid(C, 'choice', 0.2))) return; const v = m3storyVoice(C), o = m3storyLast(C), by = v && m3D(hale, v) < M3STORY.near.choose ? 'save' : o && m3D(hale, o) < M3STORY.near.choose ? 'ore' : ''; if (M.by !== by) { M.byAt = M.by === undefined ? C.t + 5000 : C.t; M.by = by; }
+  let w = shoots ? 'save' : by && C.t >= M.byAt ? by : M.sent ? M.sent.w : '';                          // (the fight may have left him beside one of them: then he has 5 s to fly off before it counts)
   if (!w && late) { w = 'save'; M.f.noorGoes = C.t; m3storySay(C, 'Noor has gone to her'); } if (!w) return;   // (nobody chose: Noor does)
   M.choice = w; C.m1choice = w;
   if (w === 'save') { m3storyLoose(C); if (v) for (let i = 0; i < 2; i++) m3storySpawn(C, 'skiff', { x: v.x + (i ? 900 : -900), y: v.y - 900 }); m3storyGo(C, 'save'); }

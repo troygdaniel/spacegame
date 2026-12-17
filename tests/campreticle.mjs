@@ -44,6 +44,8 @@ if (far) {
   check('far out the ships wear boxes (eight lines each) and it is cleared once a frame', far.lines >= 8 && far.lines % 8 === 0 && far.clears === 2, JSON.stringify(far));
   check('the same frame again draws the same boxes (nothing builds up)', far.again === far.lines, JSON.stringify(far));
   check('the switch off draws nothing', off.lines === 0 && off.clears === 2, JSON.stringify(off));
+  const fx = k => mk(0.2, `CAMP.flags.tidy12 = true; C.m1fx = { kind: '${k}', at: 0 };`), still = fx('still'), slip = fx('slip');
+  check("while the wreck's scan is the picture no ship behind it has a box on it; during the slip run they have them", still.lines === 0 && still.clears === 2 && slip.lines === far.lines, JSON.stringify([still, slip]));
   check('near (zoom 1) the ships need no box: fewer lines than far out', near1.lines < far.lines, JSON.stringify([near1, far]));
 }
 

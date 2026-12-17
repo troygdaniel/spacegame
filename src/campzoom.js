@@ -71,9 +71,12 @@ function campZoomRange(on, floor) {
 // the default zoom of the flight view: where six presses of - from 1 end (CAMPZOOM.view.startPresses; 0.335 at the steps of 1.2). Every flight starts there and Backspace goes back to it
 // THE RANGE HOLDS FOR THE WHOLE FLIGHT (Troy, 16 Dec 2026, in Mission 3: "im not able to zoom out enough", "its limited to how far i can zoom out"): his view stopped at the Long Haul's 0.4, not the mission's 0.11: something had given the range back
 // while the flight was on. The flight asks for it again on every frame; true when it had to (said once in the console, so that what took it can be found)
-function campZoomRangeHold(floor) {
-  const want = floor > 0 ? floor : CAMPZOOM.view.min; if (!(CAMZOOM.min > want + 1e-9)) return false;
-  campZoomRange(true, want); if (!CAMPZOOM.kept && typeof console !== 'undefined' && console.warn) console.warn('[zoom] the range of the flight had been given back; taken again at ' + want); CAMPZOOM.kept = (CAMPZOOM.kept || 0) + 1; return true;
+// AND IT IS THE SAME RANGE IN HALE'S SHIP (16 Dec 2026, what he met): the closer view of a flown fighter (src/campfeel.js campFeelCockpitK) multiplies the whole zoom, its far end too, so with the stick in his hand the mission's 0.111 was 0.273 in Mission 3: a
+// third of the width the mission gives, and half of what Mission 2 had let him see a minute before. `k` is that multiplier now: the far end is divided by it, so the farthest view is the mission's whoever flies; the stick handed back, the zoom he set is lifted with it
+function campZoomRangeHold(floor, k) {
+  const far = floor > 0 ? floor : CAMPZOOM.view.min, want = far / Math.max(1, k > 0 ? k : 1), lost = CAMZOOM.min > far + 1e-9;
+  if (lost) { campZoomRange(true, far); if (!CAMPZOOM.kept && typeof console !== 'undefined' && console.warn) console.warn('[zoom] the range of the flight had been given back; taken again at ' + far); CAMPZOOM.kept = (CAMPZOOM.kept || 0) + 1; }
+  CAMZOOM.min = want; if (CAMZOOM.want < want) CAMZOOM.want = want; return lost;
 }
 function campZoomPresses() { let z = 1; for (let i = 0; i < CAMPZOOM.view.startPresses; i++) z = campViewStep(z, -1); return z; } // where six presses of - from 1 end (0.335 at the steps of 1.2): the start zoom until startShipPx
 // the zoom at which the cruiser is px long on the screen, from its own length (CAMP.size.carrier.len; walkBayShipLen counts the least size a far view draws it at): the smallest zoom that gives px, found by halving, else px over the length

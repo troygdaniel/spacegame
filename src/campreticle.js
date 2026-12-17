@@ -35,6 +35,7 @@ function campReticleSync(scene) {
   const V = scene.hud.ret, g = V.g, z = cam.zoom > 0 ? cam.zoom : 1; g.clear(); let n = 0;
   const hide = () => { for (let i = n; i < V.t.length; i++) V.t[i].setVisible(false); };
   if (!campReticleOn() || scene.mode !== 'play' || scene.mp || scene.mode === 'intro') return hide();
+  if (typeof tidyScanMarks === 'function' && !tidyScanMarks(C.m1fx)) return hide(); // (the wreck's scan is the picture: the box of the President's ship, behind it, stood on its first line; src/tidy12.js)
   const sx = x => (x - camzoomSX(cam) - W / 2) * z + W / 2, sy = y => (y - camzoomSY(cam) - H / 2) * z + H / 2;
   const x0 = typeof fillX0 === 'function' ? fillX0() : 0, x1 = typeof fillX1 === 'function' ? fillX1() : W, y0 = typeof fillY0 === 'function' ? fillY0() : 0, y1 = typeof fillY1 === 'function' ? fillY1() : H;
   const inside = (x, y) => x >= x0 + K.edge && x <= x1 - K.edge && y >= y0 + K.edge && y <= y1 - K.keep;
