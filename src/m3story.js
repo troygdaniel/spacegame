@@ -276,7 +276,7 @@ function m3storyPost(C) {
 }
 function m3storyCarrier(C) {
   const M = C.m1, c = C.carrier, S = C.fq, N = C.nav; if (!c || !(c.hp > 0) || M.act || M.ph === 'choice' || M.ph === 'trap') return; const out = M.ph === 'exit';
-  if (out && M.turned) { if (N && N.on && N.id === 'place:m3post' && typeof campNavClear === 'function') { campNavClear(C, 'story'); c.park = true; } return; }   // (the chase is being fought: she waits. A far trip of hers takes the wing along at her speed, orders or not, 9,000 px from the fight)
+  if (M.turned) { if (N && N.on && (out ? N.id === 'place:m3post' : /^place:m3/.test(String(N.id)) && !N.click) && typeof campNavClear === 'function') { campNavClear(C, 'story'); c.park = true; } return; }   // (the chase is being fought: she waits. A far trip of hers takes the wing along at her speed, orders or not, 9,000 px from the fight)
   if (!out && ((S && (S.mode === 'with' || S.docked)) || (N && N.on && !/^place:m3/.test(String(N.id))) || (N && N.on && N.click))) return;
   if (!C.cockpit && C.input && (C.input.thrust || C.input.turn || C.input.brake)) M.steerAt = C.t; if (M.steerAt != null && C.t - M.steerAt < 8000) return;   // (he steers her himself)
   const auto = !out && ((S && S.home === 'go') || !C.cockpit) && M.ph !== 'hide', g = auto ? m3storyGoal(C) : null, id = g ? g.id : 'place:m3post', p = m3storyAt(C, id); if (!p) return;
@@ -288,7 +288,7 @@ function m3storyCarrier(C) {
 function m3storyIdle(C) {
   const M = C.m1, S = C.fq, I = C.cockpit && C.cockpit.input; if (!I || M.act || typeof campFleetQDo !== 'function') return; const own = S && (S.home || S.docked || (C.clickord && C.clickord.hale));
   if (own || (typeof CAMPFLEETQKEYS === 'function' && CAMPFLEETQKEYS(I))) { M.keyAt = C.t; return; }
-  if (['call', 'trap', 'choice', 'slip', 'over'].indexOf(M.ph) >= 0 || (M.ph === 'exit' && M.turned)) return; const g = m3storyGoal(C), h = m3storyHale(C);
+  if (['call', 'trap', 'choice', 'slip', 'over'].indexOf(M.ph) >= 0 || M.turned) return; const g = m3storyGoal(C), h = m3storyHale(C);
   if (!g || m3D(g, h) < 600 + (g.r || 0)) { if (M.ph !== 'save') M.keyAt = Math.max(M.keyAt, C.t - 6000); return; }
   if (C.t - M.keyAt < M3STORY.idle * 1000) return; M.keyAt = C.t; const n0 = C.events.length, r = campFleetQDo(C, 'go', 'key');
   for (let i = C.events.length - 1; i >= n0; i--) if (C.events[i].type === 'nav') C.events.splice(i, 1);
@@ -307,6 +307,19 @@ M3STORY.chase = { on: 1500, off: 2400 };
 function m3storyChased(C, hale) {
   const M = C.m1, K = M3STORY.chase, us = [hale, m1storyUnit(C, 'Noor'), m1storyUnit(C, 'Pim')].filter(u => u && u.hp > 0), far = M.turned ? K.off : K.on;
   return (M.turned = m3storyFoes(C).some(f => us.some(u => m3D(u, f) < far)));
+}
+// THE SHIPS ROUND HER (Troy, 16 Dec 2026, a picture from the third mark: "they dont engage"): the three that chase her were only for show until he chose her, untouchable and never shooting, with the fleet beside them. Now they turn and fight once Hale
+// or the cruiser is within `harry` px (and Arjun has said his plan); true while that fight goes on (the wing attacks, the cruiser waits). Beaten early, others take their place from out of sight when the choice comes, so the choice is still one
+M3STORY.harry = 1000;
+function m3storyLoose(C) { C.ships.forEach(u => { if (u.m3h && u.hp > 0) { m3storyFree(u); u.sfQuiet = u.untargetable = u.deathless = false; u.hp = u.maxHp || u.hp; } }); }
+function m3storyHarried(C, hale) {
+  const H = C.ships.filter(u => u.m3h && u.hp > 0), us = [hale, C.carrier].filter(u => u && u.hp > 0);
+  if (m3storySaid(C, 'plan', 0.3) && H.some(u => u.sfQuiet && us.some(x => m3D(x, u) < M3STORY.harry))) m3storyLoose(C);
+  return (C.m1.turned = H.some(u => !u.sfQuiet && !u.running && us.some(x => m3D(x, u) < M3STORY.chase.off)));
+}
+function m3storyHarriers(C, dist) {                                          // three of them round her: the missing ones come from behind her
+  const v = m3storyVoice(C); if (!v) return; const have = C.ships.filter(u => u.m3h && u.hp > 0 && u.sfQuiet).length;
+  for (let i = have; i < 3; i++) { const u = m3storySpawn(C, i ? 'skiff' : 'cutter', { x: v.x - dist - i * 90, y: v.y - (have ? 300 : dist) + i * 110 }, m3Quiet); if (u) { m3storySet(u, { kind: 'harry', i }); u.m3h = true; } }
 }
 function m3storyStep(C, dt) {
   const M = C.m1; if (!M || !M.m3 || C.result) return; const K = M3STORY, ph = M.ph, age = m3storyAge(C), hale = m3storyHale(C), late = age > (K.wait[ph] || 1e9);
@@ -327,11 +340,11 @@ function m3storyStep(C, dt) {
     m3storyWing(C, 'Noor', 'st', m3Form(-90, -150)); m3storyWing(C, 'Pim', 'tail', m3Form(-170, 130));
     if (!M.f.lane && (m3D(hale, m3P(C, K.lookout)) < K.near.look || late)) M.f.lane = C.t; if (m3storySaid(C, 'lane', 3)) m3storyCall(C);
   } else if (ph === 'plan') {
-    m3storyWing(C, 'Noor', 'noise', { kind: 'noise', ph: 0 }); m3storyWing(C, 'Pim', 'noise', { kind: 'noise', ph: 3.1 });
+    const live = m3storyHarried(C, hale); m3storyFight(C, live); if (!live) { m3storyWing(C, 'Noor', 'noise', { kind: 'noise', ph: 0 }); m3storyWing(C, 'Pim', 'noise', { kind: 'noise', ph: 3.1 }); }
     if (M.mark < 3 && m3D(hale, m3P(C, K.under[M.mark])) < K.near.mark) { M.mark++; if (M.mark < 3) m3storySay(C, 'Mark ' + M.mark + '. Go to mark ' + (M.mark + 1)); }
     if (m3storySaid(C, 'plan', 0.5) && (M.mark >= 3 || late)) m3storyTrap(C);
   } else if (ph === 'trap') { // the wing is let go as the trap shuts on nothing: they fight as they always do
-    if (age > 2.5) m3storyFight(C, true);
+    m3storyHarried(C, hale); if (age > 2.5) m3storyFight(C, true);
     if (m3storySaid(C, 'now', 0.5) && age > 4 && (!m3storyFoes(C).length || late)) { C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && !u.sfQuiet && !u.running) campPirateBreakOne(C, u, 'cue'); }); m3storyFight(C, false); m3storyGo(C, 'choice'); m3storyChoiceBegin(C); }
   } else if (ph === 'choice') { m3storyWing(C, 'Noor', 'st', m3Form(-90, -150)); m3storyWing(C, 'Pim', 'tail', m3Form(-170, 130)); m3storyChoose(C, hale, late); }
   else if (ph === 'save') { if (!m3storyFoes(C).length || late) { C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && !u.running) campPirateBreakOne(C, u, 'cue'); }); const v = m3storyVoice(C); if (v) v.m3hold.st = 'home'; M.f.saved = C.t; m3storyFight(C, false); m3storyGo(C, 'home'); } else m3storyFight(C, true); }
@@ -381,7 +394,7 @@ function m3storyTrap(C) {
 }
 // THE CHOICE: he flies to one, or sends a ship to one
 function m3storyChoiceBegin(C) {
-  const M = C.m1, L = m3Len(M3STORY.lane.pts); M.f.choice = C.t; M.oreStop = true; M.burning = true;
+  const M = C.m1, L = m3Len(M3STORY.lane.pts); M.turned = false; m3storyHarriers(C, 1500); M.f.choice = C.t; M.oreStop = true; M.burning = true;
   M.ore = M.ore.filter(o => o.s > L * 0.4); if (!M.ore.length) M.ore.push({ s: L * 0.45, last: false, gone: 0 }); const last = M.ore.slice().sort((a, b) => a.s - b.s)[0]; last.last = true; last.s = Math.min(last.s, L * 0.48);
   M.was = JSON.stringify(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter').map(u => [u.id, u.order || null])); const ck = C.clickord && C.clickord.hale; M.wasHale = ck ? ck.at : null; if (C.nav && /^place:m3/.test(String(C.nav.id))) C.nav = null;
 }
@@ -401,7 +414,7 @@ function m3storyChoose(C, hale, late) {
   let w = by && C.t >= M.byAt ? by : M.sent ? M.sent.w : '';                          // (the fight may have left him beside one of them: then he has 5 s to fly off before it counts)
   if (!w && late) { w = 'save'; M.f.noorGoes = C.t; m3storySay(C, 'Noor has gone to her'); } if (!w) return;   // (nobody chose: Noor does)
   M.choice = w; C.m1choice = w;
-  if (w === 'save') { C.ships.forEach(u => { if (u.m3h && u.hp > 0) { m3storyFree(u); u.sfQuiet = u.untargetable = u.deathless = false; u.hp = u.maxHp || u.hp; } }); if (v) for (let i = 0; i < 2; i++) m3storySpawn(C, 'skiff', { x: v.x + (i ? 900 : -900), y: v.y - 900 }); m3storyGo(C, 'save'); }
+  if (w === 'save') { m3storyLoose(C); if (v) for (let i = 0; i < 2; i++) m3storySpawn(C, 'skiff', { x: v.x + (i ? 900 : -900), y: v.y - 900 }); m3storyGo(C, 'save'); }
   else { let i = 0; C.ships.filter(u => u.m3h && u.hp > 0).forEach(u => { if (i > 1) m3storySet(u, { kind: 'fly', x: u.x + 3000, y: u.y - 2500, v: 420, gone: true }); else m3storySet(u, { kind: 'tow', i }); i++; }); if (v) v.m3hold.st = 'taken'; m3storyGo(C, 'ore'); }
 }
 function m3storyOreStep(C, dt) { // the lane goes on: each ship along it, and off in a slip at its end
