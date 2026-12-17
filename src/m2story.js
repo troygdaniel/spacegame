@@ -269,6 +269,14 @@ function m2storyBurnEnd(C) { // the bars lift, the stick comes back, the fight i
   const f = m2storyPresident(C); if (f && f.m2v != null) f.vmax = 0.5;          // (she stays where she is until it is over)
 }
 // ---------- the step ----------
+// THE ONES WHO SHOUT ARE THERE TO BE SHOT (Troy, 16 Dec 2026: "for the free moons" the ship is no where to be seen): the escorts and the wing shot the ambush to pieces while everybody talked, so the raider's line, and Hale's order after it, came with
+// nobody left but the runner. Now none of the ambushers goes under half its hull (so none dies, and none breaks off and runs) until Hale says "Shoot the ones shooting."; from that line on they are ships like any other
+M2STORY.stand = 0.5;
+function m2storyStand(C) {
+  const M = C.m1; if (M.amb === undefined || M.stood) return; const now = C.m1scene && !C.m1scene.done && C.m1scene.id === 'swoop1' ? C.m1scene.now : null, F = M.flow;
+  const over = !!(now && now.who === 'Hale') || !!(F && F.endAt && F.endAt.swoop1 != null); if (over) M.stood = true;
+  C.ships.forEach(u => { if (!u.m2 || !u.m2.ambusher || u.m2.runner || !(u.hp > 0)) return; if (over) { if (u.m2.stood) { u.deathless = false; u.m2.stood = false; } return; } u.m2.stood = true; u.deathless = true; u.hp = Math.max(u.hp, Math.ceil(u.maxHp * M2STORY.stand)); });
+}
 function m2storyStep(C, dt) {
   const M = C.m1; if (!M || !M.m2 || C.result) return;
   if (C.arrivedAt == null) return;
@@ -276,6 +284,7 @@ function m2storyStep(C, dt) {
   { const P = m2storyPresident(C); if (P && !P.deathless) P.deathless = true; }   // (the envoy cannot be lost: she is hit and shown hit, and the scenes and the fight go on round her)
   if (M.m2t.raid == null && C.cues.m2raid != null) M.m2t.raid = m2storyClock(C);
   if (typeof m1flowStep === 'function') m1flowStep(C, dt);
+  m2storyStand(C);      // (the ambushers stay to be shot until Hale says so)
   m2storyWingStep(C);   // (the raid over: the wing the line sent forms up again)
   if (M.burn === 'queued' && !(C.m1scene && !C.m1scene.done)) m2storyBurnBegin(C);   // (the scene's last line is said: now the burn)
   if (M.act === 'm2burn') m2storyBurnStep(C, dt);
