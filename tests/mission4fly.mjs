@@ -2,7 +2,7 @@
 import { nodeGame } from './nodegame.mjs';
 let bad = 0, n = 0; const check = (name, ok, note) => { n++; if (!ok) bad++; console.log((ok ? '  ok   ' : '  FAIL ') + name + (ok || note === undefined ? '' : '  (' + String(note).slice(0, 900) + ')')); };
 const M_GUNS = 30, DEBUG = process.argv.includes('--log');
-const g = nodeGame({ m1story: 'table', storyfix: 'table', store: new Map() });
+const g = nodeGame({ m1story: 'table', storyfix: 'table', slipdock: 'table', store: new Map() });
 const P = e => JSON.parse(g.run(`JSON.stringify((() => { ${e} })()) ?? 'null'`));
 // the pilot at the stick. 'power' and 'guns' fly to what the goal says (and to their own pick in the choice); 'guns' looks where the rings are and goes round them, 'straight' does not; 'none' touches nothing; 'lost' holds the key and flies in a circle
 const fly = (how, open, seed) => P(`location = { search: '?preview=1&mission4=${open}', pathname: '/x' }; CAMP.cockpit.fleetq = 1; const how = '${how}', C = window.C = campNew(1, [], { seed: ${seed}, mission: 3 }); campCockpitStartPilot(C);
@@ -25,7 +25,7 @@ const fly = (how, open, seed) => P(`location = { search: '?preview=1&mission4=${
     if (C.ceasefire && !C.m1.act && ['choice', 'power', 'guns', 'dark'].includes(C.m1.ph)) o.held[C.m1.ph] = 1; const hh = m3storyHale(C); C.ships.forEach(u => { if (u.team !== 'alien' || !(u.hp > 0) || (u.id === C.m1.station && !u.untargetable)) return; o.foe = Math.max(o.foe, 1); if ((u.untargetable || u.deathless || u.sfQuiet) && Math.hypot(u.x - hh.x, u.y - hh.y) < 1500) o.show++; });
     if (C.m1.ph === 'guns' && !C.m1.f.quiet) { o.low = Math.min(o.low == null ? 1 : o.low, hh.hp / hh.maxHp); o.hits = C.m1.hits - (o.h0 == null ? (o.h0 = C.m1.hits) : o.h0); o.secs = Math.round(m3storyAge(C)); } C.events.length = 0;
   }
-  Object.assign(o, { t: Math.round(C.t / 1000), result: C.result, log: C.m1.log, choice: C.m1.choice, seen: C.m1.seen, auto: C.m1.auto || 0, ph: C.m1.ph, shots: C.m1.shotN, six: !!C.m1.f.six, dark: M4STORY.domes.map((d, i) => m4Dome(C, i)).filter(k => k === 0).length, off: Object.keys(C.m1.off).length, wing: C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0).length }); location = { search: '', pathname: '/x' }; campMissions(1); return o;`);
+  Object.assign(o, { t: Math.round(C.t / 1000), result: C.result, log: C.m1.log, choice: C.m1.choice, seen: C.m1.seen, auto: C.m1.auto || 0, ph: C.m1.ph, shots: C.m1.shotN, six: !!C.m1.f.six, dark: M4STORY.domes.map((d, i) => m4Dome(C, i)).filter(k => k === 0).length, off: Object.keys(C.m1.off).length, wing: new Set(C.ships.concat(C.m1.dock ? C.m1.dock.list.map(L => C.by[L.id]).filter(Boolean) : []).filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0)).size, stayed: slipdockStayed(C) }); location = { search: '', pathname: '/x' }; campMissions(1); return o;`);
 const A = s => s.trim().split('\n').map(x => x.trim());
 const COMMON = A(`Pim: It's lying on its side.
   Noor: So would you be, this far out.
@@ -108,7 +108,7 @@ for (const [k, open, s] of [['power', '1', 3], ['guns', '1', 4], ['power', 'ore'
   check(`${what}: no part hangs`, part.every(p => p[1] <= 112), JSON.stringify(part.filter(p => p[1] > 112)));
   const i = got.indexOf("Noor: Moon control, this is the Commander's daughter. I'm coming home."); check(`${what}: the count goes down from ten and stops at three as Noor speaks`, o.count.join() === '10,9,8,7,6,5,4,3' && o.said[i].count === 3, o.count.join() + ' ' + (o.said[i] || {}).count);
   check(`${what}: no fire is held once the guns are open, and no hostile near him is only for show`, Object.keys(o.held).length === 0 && o.show === 0, JSON.stringify([o.held, o.show]));
-  check(`${what}: ${k === 'power' ? 'all forty domes go dark' : 'every dome stays lit, and every gun goes quiet'}${open === 'ore' ? '; she is let out at dock six' : ''}`, (k === 'power' ? o.dark === 40 : o.dark === 0 && o.off === M_GUNS) && o.six === (open === 'ore') && o.wing === 3, JSON.stringify([o.dark, o.off, o.six, o.wing]));
+  check(`${what}: ${k === 'power' ? 'all forty domes go dark' : 'every dome stays lit, and every gun goes quiet'}${open === 'ore' ? '; she is let out at dock six' : ''}`, (k === 'power' ? o.dark === 40 : o.dark === 0 && o.off === M_GUNS) && o.six === (open === 'ore') && o.wing === 3 && o.stayed, JSON.stringify([o.dark, o.off, o.six, o.wing]));
 }
 check('a whole flight is 5 to 9 minutes for a pilot who knows the way', ['power1', 'guns1', 'powerore', 'gunsore'].every(k => runs[k].t > 300 && runs[k].t < 540), ['power1', 'guns1', 'powerore', 'gunsore'].map(k => runs[k].t).join());
 check('nobody at the stick: he is carried in, then the autopilot takes him', runs.none1.auto >= 1, runs.none1.auto);

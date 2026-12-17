@@ -311,7 +311,7 @@ function m4Choose(C, hale, late) {
 // ---------- the cinematics (as Mission 3's: src/m3story.js m3storyAct to ActEnd) ----------
 function m4Act(C, id, next) {
   const M = C.m1; if (M.act) return; M.next = next; if (C.fq && C.fq.home) { M.homeWas = C.fq.home; C.fq.home = ''; C.fq.wrote = ''; } else M.homeWas = '';
-  if (id === 'm4slip') { M.slipOpts = { anchor: C => C.carrier, dest: C => m3P(C, M4STORY.slip), stop: 0, party: C => [C.carrier].concat(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked)) }; ['Noor', 'Pim'].forEach(w => { const u = m1storyUnit(C, w); if (u && u !== C.carrier) m3storyFree(u); }); m3storyGo(C, 'slip'); }
+  if (id === 'm4slip') { C.nav = null; if (C.carrier) C.carrier.park = true; M.slipOpts = { anchor: C => C.carrier, dest: C => m3P(C, M4STORY.slip), stop: 0, stay: true, party: C => [C.carrier].concat(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked)) }; ['Noor', 'Pim'].forEach(w => { const u = m1storyUnit(C, w); if (u && u !== C.carrier) m3storyFree(u); }); m3storyGo(C, 'slip'); }
   M.hail = 'scene'; m1actBegin(C, id); C.ceasefire = true; M.count = null;
   const h = m1storyUnit(C, 'Hale'), go = id === 'm4rise' ? 1500 : 0; if (h && id !== 'm4slip' && !h.docked) { h.m3park = true; m3storySet(h, { kind: 'fly', x: h.x + go, y: h.y + go * 0.06, v: 260 }); }   // (nobody is at his stick: he stays where he is; while the moon comes round he drifts on)
 }
@@ -328,7 +328,7 @@ function m4ActEnd(C) { // the bars lift and the stick comes back; what a skipped
   if (id === 'm4rise') M.f.rise = Math.min(M.f.rise, C.t - M4STORY.moon.secs * 1000); if (id === 'm4hail') { M.f.lights = M.f.lights || C.t; M.f.letin = M.f.letin || C.t; } if (id === 'm4father') M.f.guns = M.f.guns || C.t;
   C.ships.forEach(u => { if (u.m3park) { u.m3park = null; m3storyFree(u); } });
   if (M.dock && M.stick) slipdockFree(C, M.stick);
-  if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);
+  if (M.stick && !C.cockpit && !(typeof slipdockStayed === 'function' && slipdockStayed(C)) && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);
   if (M.kept) slipdockPulses(C); m4Hands(C); if (id !== 'm4slip') { M.keyAt = C.t - 6000; if (M.homeWas && C.fq) { C.fq.home = M.homeWas; C.fq.wrote = ''; } } else M.prog = 1;
   m3storyGo(C, M.next);
 }
