@@ -351,7 +351,8 @@ function m3storyPatrol(C, back) {
 function m3storyHide(C, dt, hale, age) {
   const M = C.m1, K = M3STORY.hide, pat = (M.pat || []).map(id => C.by[id]).filter(u => u && u.hp > 0), st = M.hs, v = Math.hypot(hale.vx || 0, hale.vy || 0), go = s => { M.hs = s; M.hsAt = C.t; }, t = (C.t - (M.hsAt == null ? M.phAt : M.hsAt)) / 1000;
   M.hid = (C.fq && C.fq.home ? m3D(hale, m3P(C, K.carrier)) < 1000 : v < K.slow) && (!!(C.fq && C.fq.home) || M3STORY.big.some(q => q[2] >= K.least && m3D(hale, m3P(C, q)) < q[2] + K.cover));   // (the autopilot holds him at the cruiser's side, and she is behind ice of her own)
-  m3storyWing(C, 'Noor', 'hide', { kind: 'form', ref: 'm3none', ox: 0, oy: 0 }); m3storyWing(C, 'Pim', 'hide', { kind: 'form', ref: 'm3none', ox: 0, oy: 0 });
+  m3storyFight(C, st === 'fight');                                                                    // (seen: Noor and Pim fight too. They sat in their hiding places beside him with the patrol shooting)
+  if (st !== 'fight') { m3storyWing(C, 'Noor', 'hide', { kind: 'form', ref: 'm3none', ox: 0, oy: 0 }); m3storyWing(C, 'Pim', 'hide', { kind: 'form', ref: 'm3none', ox: 0, oy: 0 }); }
   [['Noor', -150, -150], ['Pim', 170, -90]].forEach(([w, dx, dy]) => { const u = m1storyUnit(C, w); if (u && u.m3hold && u.m3hold.key === 'hide') { const p = m3P(C, K.at); u.m3hold = { key: 'hide', kind: 'fly', x: p.x + dx, y: p.y + dy, v: 430 }; } });   // (they tuck in on each side of his place)
   C.ceasefire = st !== 'fight';                                                                       // (guns quiet while they hide)
   if (st === 'in') { if ((M.hid && t > 2) || t > K.wait) { go('p1'); m3storyPatrol(C, false); } return; }

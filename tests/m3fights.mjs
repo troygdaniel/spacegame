@@ -16,4 +16,13 @@ const trap = seed => J(`(() => { const C = __m3(${seed}), red = C.by[C.cockpit.i
   o.n = rest.length; o.near = Math.round(Math.min(...rest.map(u => __D(u, red)))); return o; })()`);
 for (const s of [3, 5]) { const a = trap(s); check(`seed ${s}: the first one dead, he goes on to the next while one is left, and is never sent home`, a.got && a.ok && a.n >= 3 && a.lost === 0 && a.near < 500 && a.shots > 0, JSON.stringify(a)); }
 
+console.log('B. the patrol saw you');
+const seen = J(`(() => { const C = __m3(3), red = C.by[C.cockpit.id], o = { got: __to(C, 'hide', 400), shots: {}, held: 0, n: 0 }; C.fq.home = '';
+  for (let i = 0; i < 60 * 120 && C.m1.hs !== 'fight'; i++) { const p = (C.m1.pat || []).map(id => C.by[id]).find(u => u && u.hp > 0); red.x = p ? p.x + 300 : C.carrier.x + 600; red.y = p ? p.y - 350 : C.carrier.y - 500; red.vx = red.vy = 0; C.fq.home = ''; C.clickord && (C.clickord.hale = null); C.m1.keyAt = C.t; __t(C, 1); }
+  o.seen = C.m1.seen; const W = ['Noor', 'Pim'].map(w => m1storyUnit(C, w)); let j = 0;
+  for (; j < 60 * 40 && C.m1.hs === 'fight'; j++) { __t(C, 1, e => { if (e.type === 'wingshot') { const u = C.by[e.id]; if (W.indexOf(u) >= 0) o.shots[u.id] = (o.shots[u.id] || 0) + 1; } }); if (j > 30 && C.m1.hs === 'fight') { o.n++; W.forEach(u => { if (u.m3hold) o.held++; }); } }
+  o.secs = j / 60; __t(C, 60); o.back = W.every(u => !(u.order && u.order.m3)); o.hs = C.m1.hs; return o; })()`);
+check('Noor and Pim leave their hiding places and fight the ships that saw you', seen.got && seen.seen === 2 && seen.n > 0 && seen.held === 0 && Object.keys(seen.shots).length >= 1, JSON.stringify(seen));
+check('the fight over, they have their own orders again', seen.back && seen.hs !== 'fight', JSON.stringify(seen));
+
 done();
