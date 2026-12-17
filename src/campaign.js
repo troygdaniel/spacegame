@@ -132,6 +132,7 @@ const CAMP = {
     pagedigit: true,                       // the page HUD's rings (card space-game-page-hud-3; Troy, 25 Nov 2026: the DIGIT inside the ring, for the pilots and the ships you protect, and the name under the ring only while its list is open): true; false puts the initial inside the ring and "1 Wedge" under it (a row of the N panel)
     laneall: true,                         // THE NIGHT BUILD (ORCH 8 Dec 2026): every feature that is on only in the lab or on a lane address (?lab=1, ?preview=1) is on in the normal page too: the campEffortLane / campLanePage / campFleetQAddr gates read it. Browser only (no location in a node suite: the suites are unchanged)
     m2story: true,                         // MISSION 2 OF THE NEW STORY, THE ENVOY (card space-game-m2-envoy; Troy, 8 Dec 2026): it replaces mission 1.2 "Mine and defend" (src/m2story.js). PLAY LANE ONLY: not for main (the story is private); off, mission 1.2 is as shipped
+    m3story: false,                        // MISSION 3 OF THE NEW STORY, POOR NOOR (Troy, 16 Dec 2026: a try-out, to play the draft and judge it): it replaces 1.3 "Haulers home" (src/m3story.js). OFF. The address ?mission3=1 turns it on for the page and goes straight to it. PLAY LANE ONLY: not for main (the story is private)
     m2brief: true,                         // THE ENVOY'S BRIEFING (card space-game-12-briefing-in-walkin, src/m2brief.js; Troy, 12 Dec 2026; PLAY LANE ONLY): with the new story's Mission 2 on, the walk's briefing for 1.2 is a talk of the crew over a map of Ceres and the miners' east claim (a draft: Troy records the lines). ?m2brief=0: no briefing for 1.2, as before
     avatarbox: true,                       // THE AVATAR BOX (card space-game-meet-the-crew; Troy, 10 Dec 2026: "top-down is not enough, I want the crew seen"): a person who speaks in a radio scene or a briefing has a portrait, a name and a role beside the words (src/avatarbox.js, src/avatarboxdraw.js; the faces are src/crewlook.js, style D or F). PLAY LANE ONLY: not for main (the story is private); off, the old band of name and words
     meetcrew: true,                        // MEET THE CREW (the same card): one short moment before Mission 1's first briefing, a card for each of the four aboard (portrait, name, role, one line), once per save; Esc skips it. Needs avatarbox. PLAY LANE ONLY: not for main
@@ -1103,7 +1104,7 @@ const campSay = (C, key, vars) => { if (C.m1 && typeof m1flowSilence === 'functi
 // A level is a run of missions (docs/CAMPAIGN.md, Missions). CAMP.levels[n].missions is a list of rows; a row names its kind (recon, escort, attack, defend, waves), its objectives and bonus
 // objectives, its briefing words, and may lay its own data over the level's (waves, convoys, rocks, guards, towers, caches, relic, defend ...). campMissionRow gives the level row with mission i
 // laid over it: this is what a battle reads (C.L). A level with no missions is one mission of its own (kind 'waves'), so the old rows still work.
-function campMissions(level) { const L = CAMP.levels[level]; const ms = !L ? [] : L.missions && L.missions.length ? L.missions : [{ id: 'level', kind: 'waves' }]; return typeof m2storyMissions === 'function' ? m2storyMissions(level, ms) : ms; } // (the new story's Mission 2 stands where 1.2 stood: src/m2story.js, play lane only)
+function campMissions(level) { const L = CAMP.levels[level]; const ms = !L ? [] : L.missions && L.missions.length ? L.missions : [{ id: 'level', kind: 'waves' }]; const m2 = typeof m2storyMissions === 'function' ? m2storyMissions(level, ms) : ms; return typeof m3storyMissions === 'function' ? m3storyMissions(level, m2) : m2; } // (the new story's Mission 2 stands where 1.2 stood: src/m2story.js, play lane only)
 function campMissionRow(level, i) {
   const base = CAMP.levels[level]; if (!base) return null;
   const ms = campMissions(level), at = Math.max(0, Math.min(ms.length - 1, i | 0)), row = Object.assign({}, base, ms[at]);
@@ -1229,6 +1230,7 @@ function campNew(level, techs, opts) {
   (L.guards || []).forEach(g => { const a = campSpawn(C, g.kind, g.at[0], g.at[1]); if (a) { a.hold = true; a.guard = true; a.goal = 'carrier'; a.post = { x: g.at[0], y: g.at[1] }; } }); // guard: a kill objective 'guards' counts them; a guard's post: where it goes back to when it loses you
   if (typeof m2storyApply === 'function') m2storyApply(C); // the new story's Mission 2 (src/m2story.js, play lane only, behind CAMP.flags.m2story): its story state and the copy of the row it starts her road in
   if (typeof m1storyApply === 'function') m1storyApply(C); // the new story's overlay (src/m1story.js, play lane only, behind CAMP.flags.m1story): Mission 1.1's patrol becomes two bodyguards
+  if (typeof m3storyApply === 'function') m3storyApply(C); // the new story's Mission 3 (src/m3story.js, play lane only, behind CAMP.flags.m3story or ?mission3=1)
   if (typeof campTrafficNew === 'function') campTrafficNew(C); // the neutral ships of the level: patrols and other miners (src/camppirates.js)
   if (typeof campTorpedoNew === 'function') campTorpedoNew(C); // the torpedoes in flight and their counts (src/camptorpedo.js)
   if (typeof campGateNew === 'function') campGateNew(C); // the ancient gates and their quiet rings (src/campgate.js), behind CAMP.flags.gates
@@ -1909,6 +1911,7 @@ function campSeek(u, px, py, dt, face) {
 }
 function campAI(C, u, dt) {
   if (u.slipin) return; // a fighter going aboard for a slip, or coming out of it (src/slipdock.js flies it)
+  if (u.m3hold && typeof m3storyHold === 'function' && m3storyHold(C, u, dt)) return; // a ship Mission 3's story flies (src/m3story.js, play lane only)
   if (u.m2hold && typeof m2storyHold === 'function' && m2storyHold(C, u, dt)) return; // a ship Mission 2's story flies (the raiders that load ore and run, the runner: src/m2story.js, play lane only)
   if (u.m1hold && typeof m1storyHold === 'function' && m1storyHold(C, u, dt)) return; // a ship that flies to the place the new story's hail gave it (src/m1story.js, play lane only)
   if (u.kind === 'tower') return campTowerAI(C, u, dt);
@@ -2368,6 +2371,7 @@ const campObjKey = (o, flying) => 'camp.o.' + o.type + (o.type === 'kill' ? '.' 
 function campObjective(C) {
   const L = C.L, win = L.win;
   if (L.place && C.arrivedAt == null) { const p = campMissionPlace(C); return uiText('camp.o.travel', { name: p ? p.name : '', km: p ? campKmText(Math.hypot(C.carrier.x - p.x, C.carrier.y - p.y)) : '0' }); } // the trip first
+  if (C.m1 && C.m1.m3 && typeof m3storyWords === 'function') { const w = m3storyWords(C); if (w) return w; } // (Mission 3 of the story says what to do next, part by part: src/m3story.js)
   if (L.objectives) { // a mission: the first objective that is not done yet
     const o = campObjectives(C).find(x => !x.done); if (!o) return uiText('camp.o.done');
     if (o.type === 'deliver' && C.delivered >= o.need) return uiText('camp.o.deliverleft', { n: C.delivered, left: campConvoys(C).length + C.L.convoys.filter((cv, k) => !C.convoys[k].started).length }); // the haulers needed are home but the mission waits for the rest of them: say so (it read "0 of 1" with two haulers home; card space-game-night-hunt-l1-rim)

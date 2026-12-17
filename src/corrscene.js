@@ -110,6 +110,7 @@ function corrDue(ctx, opts) {
 function corrRoomExit(next) { return next === CORRIDOR.step && CORRIDOR.roomExit === 'fade'; } // the ready room asks (src/readyroomlook.js rrlTick): `next` is the walk's scene after it
 function corridorSteps(ev, steps, ctx) {
   try {
+    if (typeof m3storyWalk === 'function') { const m3 = m3storyWalk(ev, steps, ctx); if (m3) return m3; } // Mission 3's own talks (src/m3story.js)
     const id = CORRIDOR.step, put = (arr, before) => { const i = arr.indexOf(before); if (i >= 0) arr.splice(i, 0, id); return arr; };
     if (ev === 'start') { const pv = corrPreview(); if (!pv) return steps; ctx.corrPreview = pv.id; return [id, 'briefing', 'launch']; } // the preview: the scene at once, then the briefing as after any scene
     if (ev !== 'won' || !corrDue(ctx)) return steps;
@@ -122,6 +123,7 @@ function corridorSteps(ev, steps, ctx) {
 // the scene a walk's corridor step plays as it begins (asked again here: the ready room may have picked another mission since walkNew), and it is remembered; null: the step passes at once
 function corrBegin(w) {
   const ctx = (w && w.ctx) || {};
+  if (typeof m3storyTalk === 'function') { const m3 = m3storyTalk(w); if (m3 !== undefined) return m3; }
   if (ctx.corrPreview) { const s = corrScene(ctx.corrPreview); ctx.corrPreview = null; return s && !corrCheck(s).length ? s : null; } // (once: the preview is not remembered)
   if (!w || w.event !== 'won') return null;
   const shown = w.corrShown || (w.corrShown = []), s = corrDue(ctx, { not: shown }); if (!s) return null;
@@ -185,6 +187,7 @@ function corrFace(st, who, toward) { // who turns to face a side or a person
 function corrBeat(st, i) { // line i begins: its action, and the speaker and the one spoken to turn to each other
   const b = st.scene.beats[i]; if (!b) return; st.line = i;
   const a = b.act, m = a ? corrMember(st, a.who) : null;
+  if (b.eyes) st.cast.forEach(c => { if (c.who !== b.eyes) corrFace(st, c.who, b.eyes); }); // everyone turns to one of them
   if (m && a.do === 'walk') { m.tx = a.to; if (m.tx !== m.x) { m.face = m.tx > m.x ? 'right' : 'left'; m.moving = true; st.dirty = true; } }
   if (m && a.do === 'turn') corrFace(st, a.who, a.to);
   if (b.to != null) { if (!(m && a.do === 'walk' && a.who === b.who)) corrFace(st, b.who, b.to); corrFace(st, b.to, b.who); } // (one who walks as they speak looks where they go)
@@ -204,11 +207,12 @@ function corrTick(st, dt, T, h, vdt) {
     const R = st.room, from = st.hurry ? st.hurryX : R ? 1 : st.at - K.lead, p = st.hurry ? (st.t - st.hurryAt) / (R ? R.hurryMs : K.hurryMs) : st.t / (R ? R.inMs : K.inMs); // (Enter: on from where the camera is, quicker, with no jump)
     if (R) { st.cam.d = from + (R.d - from) * corrEase(p); st.cam.oy = R.lift * Math.max(0, Math.min(1, (1 - st.cam.d) / (1 - R.d))); st.dark = 0; } // a room: the pull-back, and the picture is lifted as it comes (the feet clear the talk box at the end; nothing is lifted while the glass is the frame)
     else { st.cam.x = from + (st.at - from) * corrEase(p); st.dark = Math.max(0, 1 - st.t / K.fade); }
-    if (p >= 1) { st.cam.x = st.at; if (R) { st.cam.d = R.d; st.cam.oy = R.lift; } st.dark = 0; st.phase = 'talk'; let ok = false; if (T && typeof T.enter === 'function') { try { const key = corrAdvance() === 'key'; st.advance = key ? 'key' : 'auto'; T.enter(h || {}, Object.assign(key ? { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who), hold: true, follow: true, hint: corrHint() } : { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who) }, { head: who => corrHead(st, who), heads: () => corrHeads(st), keep: () => corrKeep(st) })); /* (head, heads, keep: for the speech bubble, src/talkbubble.js; the band does not read them) */ ok = true; } catch (e) { ok = false; } } st.talkOk = ok; if (!ok) corrOut(st); else corrBeat(st, 0); }
+    if (p >= 1) { st.cam.x = st.at; if (R) { st.cam.d = R.d; st.cam.oy = R.lift; } st.dark = 0; st.phase = 'talk'; if (st.scene.play) { st.talkOk = true; return st; } let ok = false; if (T && typeof T.enter === 'function') { try { const key = corrAdvance() === 'key'; st.advance = key ? 'key' : 'auto'; T.enter(h || {}, Object.assign(key ? { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who), hold: true, follow: true, hint: corrHint() } : { id: st.scene.id, lines: st.lines, at: who => corrWhere(st, who) }, { head: who => corrHead(st, who), heads: () => corrHeads(st), keep: () => corrKeep(st) })); /* (head, heads, keep: for the speech bubble, src/talkbubble.js; the band does not read them) */ ok = true; } catch (e) { ok = false; } } st.talkOk = ok; if (!ok) corrOut(st); else corrBeat(st, 0); }
     return st;
   }
   if (st.phase === 'talk') {
     let done = true;
+    if (st.scene.play) { try { done = !!st.scene.play(st, dt); } catch (e) { done = true; } if (done) corrOut(st); return st; } // a moment with no words
     try { T.update(typeof vdt === 'function' ? vdt(dt) : dt); done = !!T.done(); const n = !done && typeof T.now === 'function' ? T.now() : null; if (n && n.i !== st.line) corrBeat(st, n.i); } catch (e) { done = true; }
     if (done) corrOut(st);
     return st;
@@ -222,7 +226,7 @@ function corrKey(st, code, T) {
   if (!st || st.over) return '';
   if (typeof walkAllKey === 'function' ? walkAllKey(code) : code === 'Escape') { st.skipped = true; corrOut(st, true); if (st.phase === 'out') st.outMs = Math.min(st.outMs, CORRIDOR.cam.skipMs); return 'skip'; }
   if (st.phase === 'in') { if ((typeof walkSkipKey === 'function' && walkSkipKey(code)) || code === 'ArrowRight') { if (!st.hurry) { st.hurry = true; st.hurryAt = st.t; st.hurryX = st.room ? st.cam.d : st.cam.x; } return 'hurry'; } return ''; }
-  if (st.phase === 'talk' && T && typeof T.key === 'function') { let used = false; try { used = !!T.key(code); } catch (e) { used = false; } if (used) { try { const n = !T.done() && typeof T.now === 'function' ? T.now() : null; if (n && n.i !== st.line) corrBeat(st, n.i); } catch (e) { /* the clock's next tick sorts it */ } return 'talk'; } }
+  if (st.phase === 'talk' && !st.scene.play && T && typeof T.key === 'function') { let used = false; try { used = !!T.key(code); } catch (e) { used = false; } if (used) { try { const n = !T.done() && typeof T.now === 'function' ? T.now() : null; if (n && n.i !== st.line) corrBeat(st, n.i); } catch (e) { /* the clock's next tick sorts it */ } return 'talk'; } }
   return '';
 }
 // where someone's head is on the frame now, for the talk box's tail (Arjun on the comm screen: the screen's middle); null when they are not in the picture

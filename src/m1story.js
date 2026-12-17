@@ -109,7 +109,7 @@ function m1storyKeep(C, q1, st) { // q1: called by m1storyQ1Guard (below) while 
 // cruise control has her, as before; when the hostiles are gone the keeper first flies her back to the place beside the transport the order had her in (within `back` px), then lets go. Switch: CAMP.flags.q1guard (on), the address ?q1guard=0. Off: as before.
 function m1storyQ1GuardOn() { let on = typeof campFlag === 'function' && campFlag('q1guard'); try { if (on && typeof location === 'object' && location && /[?&]q1guard=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) on = false; } catch (e) { /* no address */ } return on; }
 function m1storyQ1Guard(C) { // from campFleetQDrive, each tick: true when the keeper flew the cruiser this tick (the order's own drive then stands aside)
-  const N = C && C.nav; if (!N || !N.on || !N.moving || N.click || N.fast || !C.fq || C.fq.mode !== 'go' || !C.m1 || C.m1.m2 || !m1storyQ1GuardOn()) return false;
+  const N = C && C.nav; if (!N || !N.on || !N.moving || N.click || N.fast || !C.fq || C.fq.mode !== 'go' || !C.m1 || C.m1.m2 || C.m1.m3 || !m1storyQ1GuardOn()) return false;
   const f = C.by ? C.by['freighter-t1'] : null; if (!f || !(f.hp > 0) || (N.ref || String(N.of || N.id).replace(/^[a-z]+:/, '')) !== f.id) return false;
   const c = C.carrier, M = C.m1, t = m1storyStation(C), inp = C.input, h = f.rot || 0, ch = Math.cos(h), sh = Math.sin(h);
   const lift = () => { inp.thrust = 0; inp.brake = false; inp.strafe = 0; inp.boost = false; inp.reverse = false; }; // (the autopilot's own hand this tick is lifted: the keeper writes hers)
@@ -143,6 +143,7 @@ const m1storyCenter = list => list.length ? { x: list.reduce((a, u) => a + u.x, 
 function m1storyUnit(C, who) {
   const M = C && C.m1; if (!M) return null;
   if (M.dock && typeof slipdockWho === 'function') { const u = slipdockWho(C, who); if (u !== undefined) return u; }   // (aboard the cruiser for a slip: a voice with no ship on the screen, src/slipdock.js)
+  if (M.m3 && typeof m3storyUnit === 'function') { const u = m3storyUnit(C, who); if (u !== undefined) return u; }   // (Mission 3's)
   if (M.m2 && typeof m2storyUnit === 'function') { const u = m2storyUnit(C, who); if (u !== undefined) return u; }   // (Mission 2's cast: the President, Vance and Sato; the voices with no ship)
   if (who === 'Mercs') { const l = C.by[M.contact]; return l && l.hp > 0 ? l : m1storyFleet(C)[0] || null; }
   if (who === 'Pim' && M.pim && M.pim.id && C.by[M.pim.id] && C.by[M.pim.id].hp > 0) return C.by[M.pim.id];   // the pilot that went to the miner stays Pim
@@ -153,6 +154,7 @@ function m1storyUnit(C, who) {
   return who === 'Hale' ? hale : who === 'Noor' ? rest[0] || null : who === 'Pim' ? rest[1] || rest[0] || null : null;
 }
 function m1storyAt(C, at) { // where a shot looks: a ship or a point (both sides: the middle of the two, and how far apart they are)
+  if (C.m1 && C.m1.m3 && typeof m3storySpot === 'function') { const p = m3storySpot(C, at); if (p) return p; }   // (a shot of Mission 3's own)
   const f = C.by['freighter-t1'], fl = m1storyCenter(m1storyFleet(C));
   if (at === 'fleet') return fl;
   if (at === 'two') return fl && f ? { x: (fl.x + f.x) / 2, y: (fl.y + f.y) / 2, d: Math.hypot(fl.x - f.x, fl.y - f.y) } : null;
@@ -247,6 +249,7 @@ function m1storyEnd(C) { // the bars lift, the HUD returns, the camera goes home
 }
 function m1storyStep(C, dt) {
   const M = C && C.m1; if (!M || C.result) return;
+  if (M.m3) { if (typeof m3storyStep === 'function') m3storyStep(C, dt); return; }   // (and Mission 3: src/m3story.js)
   if (M.m2) { if (typeof m2storyStep === 'function') m2storyStep(C, dt); return; }   // (Mission 2 has its own story: src/m2story.js)
   m1storyNight(C, dt);   // Pim's errand and the formations (night of 8 Dec), in every phase
   if (typeof m1longStep === 'function') m1longStep(C);   // the ambush and the mercenaries come in two parts (src/m1long.js, switch m1longfights)

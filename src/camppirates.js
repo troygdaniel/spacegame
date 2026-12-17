@@ -68,7 +68,7 @@ function campPirateTarget(C, u) {
   if (u.goal && u.goal.indexOf('convoy:') === 0) { const f = C.by['freighter-' + u.goal.slice(7)]; if (f && f.hp > 0) return f; }
   if (u.hitBy && u.distractedUntil > C.t) { const h = C.by[u.hitBy]; if (h && h.hp > 0) return h; }
   const lg = campPirateGuarded(C, u); // a raid that leaves a hauler alone while a fighter of yours is near her (card space-game-fighter-job-13): she is not prey now
-  const all = C.ships.filter(s => s.hp > 0 && (s.team === 'earth' || s.team === 'neutral') && s !== lg && !campPirateMinerGuarded(C, s)); // (and a neutral miner with the flown fighter close: minerGuard)
+  const all = C.ships.filter(s => s.hp > 0 && (s.team === 'earth' || s.team === 'neutral') && s !== lg && !s.m3safe && !campPirateMinerGuarded(C, s)); // (and a neutral miner with the flown fighter close: minerGuard; m3safe: the small ship of Mission 3, which only the story may touch, src/m3story.js)
   const want = u.prey || 'any';
   let pool = want === 'any' ? all : all.filter(s => campPreyOf(want, campPreyKind(s)));
   if (!pool.length) pool = all;

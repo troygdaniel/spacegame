@@ -25,7 +25,7 @@ function m1longSpawn(C, ships, at, spread, each) { // the second group: its ship
   return out;
 }
 function m1longStep(C) {
-  const M = C && C.m1; if (!M || M.m2 || C.result || !m1longOn(C)) return;
+  const M = C && C.m1; if (!M || M.m2 || M.m3 || C.result || !m1longOn(C)) return;
   const L = M.long || (M.long = { amb0: 0, amb: null, split: null, front0: 0, merc: null, clearAt: null }), f = C.by['freighter-t1']; if (!f || f.hp <= 0) return;
   // the ambush: its second part, when the first is nearly down
   if (L.amb == null && M.hail === 'wait' && M.amb >= 0 && C.waves[M.amb] && C.waves[M.amb].started) {
@@ -54,7 +54,7 @@ function m1longStep(C) {
   if (C.ships.some(u => u.team === 'alien' && u.hp > 0 && !u.farContact)) L.clearAt = null; else if (L.clearAt == null) L.clearAt = C.t;   // since when no hostile is alive
 }
 function m1longCost(C, sec) { // is the cost (the torpedo only Blake can stop) due: by the old clock with the switch off; with it on, after the second group, `lull` s after the last hostile is down, `costAt` s into the fight at the latest
-  const M = C.m1, old = sec >= M.fightAt + M1ACTS.costAt; if (!old || M.m2 || !m1longOn(C)) return old;   // (Mission 2 has no cost of its own to wait)
+  const M = C.m1, old = sec >= M.fightAt + M1ACTS.costAt; if (!old || M.m2 || M.m3 || !m1longOn(C)) return old;   // (Mission 2 has no cost of its own to wait)
   const L = M.long, K = M1LONG.mercs; if (sec >= M.fightAt + K.costAt) return true;
   return !!L && L.merc != null && L.clearAt != null && (C.t - L.clearAt) / 1000 >= K.lull;
 }

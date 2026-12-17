@@ -62,6 +62,7 @@ function m1flowReady(C) { // the scenes that gate the hail ('safe': Pim's report
 // the orders a line gives (its `do`): the miner's errand, in src/m1story.js
 function m1flowDo(C, line) {
   if (!line || !line.do) return;
+  if (C.m1 && C.m1.m3) { if (typeof m3storyDo === 'function') m3storyDo(C, line); return; }   // (Mission 3's)
   if (C.m1 && C.m1.m2) { if (typeof m2storyDo === 'function') m2storyDo(C, line); return; }   // (Mission 2's orders are its own)
   if (line.do === 'pim' && typeof m1storyPimGo === 'function') m1storyPimGo(C); else if (line.do === 'bite' && typeof m1storyBite === 'function') m1storyBite(C); else if (line.do === 'escort' && typeof m1storyPimEscort === 'function') m1storyPimEscort(C); else if (line.do === 'pair' && typeof m1storyPair === 'function') m1storyPair(C);
   else if (line.do === 'sfsave' && typeof storyfixSave === 'function') storyfixSave(C);   // (THE STORY FIXES, src/storyfix.js fix 4: Hale's "Get that boat off Blake." is an order: a boat is on Blake and Pim goes for it)
