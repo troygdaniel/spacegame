@@ -5,7 +5,7 @@
 //              line so that the blast comes with the silence. The fire is held on all sides for the length of it (a ceasefire), as in the hail.
 //   jump       the slip drive is a FAST TRIP, not a jump (card space-game-slip-transit-soft-dock; Troy, 8 Dec 2026): the count, the engines spool, the cruiser, the transport and the wing gather speed hard along the road to Ceres, the stars streak and the belt rushes by, the
 //              mercenaries fall behind and are gone ("they did not follow"), and the whole party slows and stops short of Ceres; the President's call plays on the way in and on arrival
-//   president  the radio: a voice no one expected; a long silence; the crew       wreck   the last word, over a still of what Arjun scanned: no cockpit, no seat, no air
+//   president  the radio: a voice no one expected; a long silence; the crew       wreck   the last word, over a still of what Arjun scanned: the shape of a merc, and a metal nobody knows
 // After the last act the bars lift, the stick comes back, and the mission is won the way a delivery is (the transport is delivered): the won card, the debrief, and the chain to Mission 1.2.
 //   m1actsStep(C, dt)   each tick the fight is on (from m1storyStep)      m1actBegin(C, id)   an act starts      m1actDo(C, line)   a line's order (do) and effect (fx)      m1actBlock(C)   where Blake stands      m1actFinish(C)   the end
 const M1ACTS = {
@@ -56,9 +56,12 @@ const M1ACTS = {
       { who: 'Hale', text: 'Did you know who was in that freighter?', shot: 'hale' },
       { who: 'Arjun', text: 'No. The contract came through an old friend. I should have asked which one.', gap: 1.0, shot: 'sky' },
       { who: 'Arjun', text: 'One more thing. I scanned the wreckage.', gap: 1.2, do: 'still', fx: 0 },
-      { who: 'Arjun', text: 'One of those ships has no cockpit. No seat. No air.', gap: 0.9, fx: 3 },
-      { who: 'Hale', text: 'Remote piloted.', gap: 1.0, fx: 3 },
-      { who: 'Arjun', text: 'No signal went to it. Nobody was flying it from anywhere.', gap: 0.8, fx: 4 },
+      // (Troy, 16 Dec 2026: "it having no seat, no air.. may give it away that its ai.  maybe instead, even though it looked like a merc.. the tech/material ws not.. something odd. about that.  hale brushes it off". The missing cockpit is first said in Mission 2, by Noor)
+      { who: 'Arjun', text: 'One of them looked like a merc. Same shape. Same bad paint.', gap: 0.8, fx: 1 },
+      { who: 'Arjun', text: "The metal is wrong. No welds. No maker's mark. It is not on any file I have.", gap: 0.9, fx: 4 },
+      { who: 'Hale', text: 'Mercs fly whatever they can steal, Arjun.', gap: 0.8, fx: 4 },
+      { who: 'Arjun', text: 'Steal from who?', gap: 0.9, fx: 4 },
+      { who: 'Hale', text: 'Not tonight. Take us in.', gap: 1.4, fx: 4 },
       { pause: 2.6, fx: 4 }] }
   }
 };

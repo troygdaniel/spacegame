@@ -143,7 +143,7 @@ const PADS = {
 // THE SWITCH: CAMP.flags.shipbed (on), the address ?shipbed=0 = no bed there, as before (those scenes had no pad at all).
 const SHIPBED = {
   addr: 'shipbed',
-  steps: ['readyroom', 'corridor', 'briefing', 'crew'],   // the walk's scenes aboard the cruiser (src/walkin.js ids); 'opening' joins once its camera is inside the ship (shipBedInside)
+  steps: ['readyroom', 'corridor', 'briefing', 'briefroom', 'crew'],   // the walk's scenes aboard the cruiser (src/walkin.js ids); 'opening' joins once its camera is inside the ship (shipBedInside)
   rumble: { f: 140, q: 0.4, gain: 0.02, breath: 0.07, depth: 0.007 },   // the engine: low-pass Hz and Q, level, how fast it breathes (Hz) and by how much
   air: { f: 2600, q: 0.8, gain: 0.0035 },                               // the air: band Hz and Q, level
   throb: { f: [55, 55.6], gain: 0.008 },                                // the throb: the two sines and the level of each

@@ -3,7 +3,7 @@
 // (art/bay-fighter-out.png nose out for the launch, art/bay-fighter-in.png tail out for the docking), moved by code along the path the render measured (src/artpics.js ART_BAYPATH: where the fighter's middle and its wingspan are on the picture at a few
 // places along the bay). So it plays itself like an autodock: calm, eased, one after another; Enter, Space, Escape or a click skips (a short fade, then the next scene). Without the pictures (a Node test, a failed file) nothing here runs and the old
 // launch and docking play as before. The pure part (bayViewPath, bayViewPlan) has a Node test (tests/bayview.mjs); BayView is the Phaser scene.
-//   bayViewOn()                   the switch: the pictures are loaded and ?bayview=0 is not asked
+//   bayViewOn()                   the switch: ?bayview=1 asks for it and the pictures are loaded (off since 16 Dec 2026)
 //   bayViewPath(q)                where the fighter is at q (0 the back of the bay, 1 well past the stern): { y, u, v, w } on the picture (u, v, w as shares of it)
 //   bayViewPlan(form)             'launch' | 'short' | 'dock': { total, fade, lanes: [{ at, dur }] } in ms; q of a lane at t: bayViewQ(plan, i, t)
 //   bayViewStart(scene, form, ctx)  from a Campaign scene: the docking after a win (ctx: the walk's own); true when it took the screen
@@ -19,7 +19,8 @@ const BAYVIEW = {
   depth: 6, skip: ['Enter', 'NumpadEnter', 'Space', 'Escape']
 };
 const bayViewAddrOff = () => typeof location !== 'undefined' && /[?&]bayview=(0|off|false|no)(?:&|$)/.test(location.search || '');
-const bayViewOn = () => !bayViewAddrOff() && typeof ART_BAYREADY !== 'undefined' && ART_BAYREADY === true; // (src/artpics.js: artMark sets it when the bay's three pictures came)
+const bayViewAsked = () => typeof location !== 'undefined' && /[?&]bayview=(1|on|true|yes)(?:&|$)/.test(location.search || ''); // OFF unless the address asks (Troy, 16 Dec 2026, playing: "the side view.. think we need to take that out.. just top down"): the launch and the docking are the top-down ones (src/rearbay.js)
+const bayViewOn = () => bayViewAsked() && !bayViewAddrOff() && typeof ART_BAYREADY !== 'undefined' && ART_BAYREADY === true; // (src/artpics.js: artMark sets it when the bay's three pictures came)
 const bayViewEase = x => { x = Math.max(0, Math.min(1, +x || 0)); return x * x * x * (x * (x * 6 - 15) + 10); };
 function bayViewPath(q) { // the fighter's middle along the path of the render (a straight line through the measured places, y along the bay)
   const P = ART_BAYPATH, y = BAYVIEW.yEnd[0] + Math.max(0, Math.min(1, +q || 0)) * (BAYVIEW.yEnd[1] - BAYVIEW.yEnd[0]);

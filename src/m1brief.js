@@ -4,6 +4,7 @@
 // The recordings are Troy's (the untracked folder m1voices/, src/m1scene.js decodes them); plain, not through the radio: they are in the room. A beat with no recording is only text. Enter goes to the next line (and stops the voice), Esc skips the briefing, as ever.
 //   m1briefPlan(plan, level, i)   the plan of the walk-in's briefing with the script's lines for its beats, or null (the walk-in's own beats stand)       m1briefBeat(s, w, beat)   a beat has begun: its voice is begun, the one before it stopped       m1briefStop(s)   the voice is stopped
 const M1BRIEF = {
+  late: 4,                               // s: a line waits this long for a recording that is still on its way
   quick: 0.12,   // s: when the words of a line begin after Enter where the camera does not move (the map's own lead is about a second: the name stood over a blank line that long). The picture only: how long a line is held is not changed
   lines: [
     { who: 'Arjun', text: 'Today is simple. One freighter, the Meridian, Lunar Base to Ceres.', tpl: 0 },
@@ -34,12 +35,20 @@ function m1briefPlan(plan, level, i) {
   if (typeof m1scenePrep === 'function') m1scenePrep(M1BRIEF.lines); // (the recordings are fetched and decoded while the first lines are typed)
   return Object.assign({}, plan, { beats, secs: beats.reduce((a, b) => a + b.hold, 0), m1: true });
 }
-if (typeof document !== 'undefined' && typeof setTimeout === 'function') setTimeout(() => { if (typeof m1sceneIndex === 'function' && m1briefOn()) m1sceneIndex(); }, 0); // (the index of the recordings is asked for as the page loads, so it is there when the briefing opens, seconds later)
-function m1briefStop(s) { const w = s && s.wbm; if (w && w.m1voice) { try { w.m1voice.stop(); } catch (e) { /* gone */ } w.m1voice = null; } }
+if (typeof document !== 'undefined' && typeof setTimeout === 'function') setTimeout(() => { if (typeof m1sceneIndex === 'function' && m1briefOn()) { m1sceneIndex(); m1briefEarly(); } }, 0); // (the index of the recordings is asked for as the page loads, so it is there when the briefing opens, seconds later)
+function m1briefEarly() { // the recordings of the talk are fetched and decoded as soon as the page has sound and the index (the title, the film, the ready room), so the FIRST line has its voice (Troy, 16 Dec 2026: "arjun not talking": the first two lines are his, and were asked for only as they began)
+  const on = typeof window !== 'undefined' && window.M1AUDIO && typeof AC !== 'undefined' && AC && AC.state === 'running'; if (on && typeof m1scenePrep === 'function') { m1scenePrep(M1BRIEF.lines); return; }
+  if (typeof M1SCENE === 'object' && M1SCENE.bad.index) return; const h = setTimeout(m1briefEarly, 500); if (h && h.unref) h.unref();
+}
+function m1briefStop(s) { const w = s && s.wbm; if (w) w.m1want = null; if (w && w.m1voice) { try { w.m1voice.stop(); } catch (e) { /* gone */ } w.m1voice = null; } }
 function m1briefBeat(s, w, beat) { // a beat has begun: its voice (plain, no radio: they are in the room), the one before stopped
   m1briefStop(s); if (!w || !beat || !w.plan || !w.plan.m1) return;
-  if (typeof m1scenePrep === 'function') m1scenePrep(M1BRIEF.lines); // (asked again at every beat: the index may have come after the plan was made; each recording is fetched and decoded once)
+  if (typeof m1scenePrep === 'function') m1scenePrep(M1BRIEF.lines.concat(beat)); // (this line too: Mission 2's briefing is played here. Asked again at every beat: the index may have come after the plan was made; each recording is fetched and decoded once)
   const A = typeof window !== 'undefined' ? window.M1AUDIO : null, file = A ? A[beat.who + '|' + beat.text] : null, b = file && typeof M1SCENE === 'object' ? M1SCENE.bufs[file] : null;
-  if (!b || typeof AC === 'undefined' || !AC || AC.state !== 'running' || typeof radiofxPlay !== 'function') return; // (not decoded yet, or no sound yet: this line is only read)
+  const sound = typeof AC !== 'undefined' && AC && AC.state === 'running' && typeof radiofxPlay === 'function';
+  if (!b && sound && !M1SCENE.bad.index && (!A || (file && !M1SCENE.bad[file]))) { // on its way: the voice begins when it is there, if this line is still the one on show; the line is held as much longer
+    const want = w.m1want = { t: Date.now() }, look = () => { if (w.m1want !== want || w.over) return; const late = (Date.now() - want.t) / 1000, I = window.M1AUDIO, f = I && I[beat.who + '|' + beat.text]; if ((I && !f) || late > M1BRIEF.late) { w.m1want = null; return; } m1scenePrep([beat]); if (f && M1SCENE.bufs[f]) { if (beat.hold) beat.hold += late; m1briefBeat(s, w, beat); return; } setTimeout(look, 50); }; setTimeout(look, 50); return;
+  }
+  if (!b || !sound) return; // (no recording, or no sound yet: this line is only read)
   try { const fx = radiofxPlay(AC, (typeof AUD === 'object' && AUD.master) || AC.destination, b, String(beat.who).toLowerCase(), 0); w.m1voice = { stop: () => fx.stop() }; } catch (e) { w.m1voice = null; }
 }

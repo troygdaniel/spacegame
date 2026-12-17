@@ -90,7 +90,7 @@ function campPirateAI(C, u, dt) {
     if (!campNearest(C.ships.filter(s => s.team === 'earth' && s.hp > 0), u, u.def.engage * 0.9)) { const keep = Math.pow(0.5, dt); u.vx *= keep; u.vy *= keep; u.x += u.vx * dt; u.y += u.vy * dt; return; }
     u.hold = false;
   }
-  if (u.hp < u.maxHp * (u.breakAt != null ? u.breakAt : K.breakHp) && !campPirateStays(C, u)) { campPirateBreakOne(C, u, 'hurt'); return campPirateRun(C, u, dt); }
+  if (u.hp < u.maxHp * (u.breakAt != null ? u.breakAt : K.breakHp) && !u.unmanned && !campPirateStays(C, u)) { campPirateBreakOne(C, u, 'hurt'); return campPirateRun(C, u, dt); }
   const def = u.def, tgt0 = campPirateTarget(C, u) || C.carrier, tgt = tgt0 && campDogFoe(C, u, tgt0); // a skiff that picked one of your fighters flies at its partner (src/campdogfight.js)
   if (u.wave != null && tgt0 && C.waves[u.wave] && !C.waves[u.wave].told) { // THE ALONE LINES (card space-game-13-alone-lines-guarded; Troy, 26 Nov 2026: yes): 1.3's two rear raids' VOICED lines ("Pirates on the last hauler. She is alone back there." and "More of them, on the last hauler again.") play only when a pirate of the raid really goes for her: it has picked the hauler the row names (`along`), and that happens only while no fighter of yours is within `guard` px of her (campPirateGuarded). A raid that finds her guarded says nothing (no new line, no rewording); one that comes on her later, when the fighter has left, says it then, once.
     const W = C.L.waves[u.wave]; if (W && W.say && W.guard > 0 && W.along && tgt0.id === 'freighter-' + W.along) { C.waves[u.wave].told = true; campSay(C, W.say, { n: u.wave + 1 }); }
@@ -110,7 +110,7 @@ function campPirateAI(C, u, dt) {
 
 // one pirate turns to run: faster, no more shooting (campPirateAI hands it to campPirateRun)
 function campPirateBreakOne(C, u, why) {
-  if (u.running) return;
+  if (u.running || u.unmanned) return; // (the unmanned ship of Mission 1's story does not run: src/m1story.js)
   const K = CAMP.pirate;
   u.running = { since: C.t, why }; u.hold = false; u.runAng = null;
   u.vmax *= K.run; u.accel *= K.run;

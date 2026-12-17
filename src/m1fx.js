@@ -3,13 +3,13 @@
 // so a held (paused) flight holds the picture too. Nothing here is a file: shapes and lines drawn with Phaser's Graphics.
 //   slip   the run's own picture (there is no flash). The story keeps C.m1fx.sp (the party's speed over its top speed, 0 to 1), .s (the road gone, px) and .ang (the road's heading); the stars are streaks along the road that move back as the road is gone (four layers, the near ones faster), longer the faster
 //          the run; a belt of dark rocks rushes past in the middle of the road (under the ships); a pale glow comes up at the screen's edge with the speed, and throbs while the engines spool
-//   still  the dark comes down and a wreck is drawn in outline with a sweep going over it, and the readouts of the scan come up as the lines say (k): no cockpit, no seat, no life support, no signal in
+//   still  the dark comes down and a wreck is drawn in outline with a sweep going over it, and the readouts of the scan come up as the lines say (k): the shape of a merc, no welds, no maker, a metal that is not on file
 //   m1fxFrame(scene, ms)   the frame      m1fxSlip(sp, age)   PURE: { glow, streak }      m1fxStreak(i, travel, sp, zoom) / m1fxRock(i, travel, zoom) / m1fxBelt(prog, sp)   PURE: where a star's streak and a rock of the belt are, and how thick the belt is      m1fxWreck()   PURE: the points of the wreck's outline
 const M1FX = {
   streaks: 90, rocks: 16, layers: [0.35, 0.6, 1.0, 1.7], rockLayer: 2.4, span: 1700,   // the star streaks (and which layers: how much faster each moves), the rocks of the belt (nearer than the stars), and how far the pattern repeats along the road (px of screen)
   still: { dark: 0.9, fade: 1.6 },
   wreck: [[210, 0], [150, -28], [66, -44], [30, -92], [-54, -98], [-110, -62], [-152, -74], [-204, -30], [-188, -4], [-130, 6], [-104, 38], [-66, 62], [-22, 52], [8, 30], [64, 40], [132, 30], [182, 12]],   // a hull broken at the stern and torn at the nose
-  reads: ['', 'COCKPIT          NONE', 'SEAT             NONE', 'LIFE SUPPORT     NONE', 'SIGNAL IN        NONE'],
+  reads: ['', 'HULL SHAPE       MERC', 'WELDS            NONE', 'MAKER            NONE', 'METAL            NOT ON FILE'],
   color: { steel: 0x8aa4bd, dim: 0x3a4a5c, scan: 0x6ef0a8, text: '#9fe9ff', warn: '#ffb454', streak: 0xcfe8ff, glow: 0x7fd0ff, rock: 0x1d2733, rim: 0x4a5a6c }
 };
 const m1fxSS = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / ((b - a) || 1))); return u * u * (3 - 2 * u); };
@@ -70,7 +70,7 @@ function m1fxFrame(scene, ms) {
   const k = fx.k | 0, cx = W / 2 + 20, cy = H / 2 - 36, sc = 1.35, pts = m1fxWreck().map(p => ({ x: cx + p[0] * sc, y: cy + p[1] * sc })), a = m1fxSS(0.4, 1.8, age);
   g.fillStyle(0x0e1722, 0.95 * a); g.lineStyle(2, M1FX.color.steel, a); g.beginPath(); g.moveTo(pts[0].x, pts[0].y); pts.slice(1).forEach(p => g.lineTo(p.x, p.y)); g.closePath(); g.fillPath(); g.strokePath();
   g.lineStyle(1, M1FX.color.dim, 0.9 * a); [[-110, -40, -150, -40], [-60, 10, 130, 10], [-30, -60, 60, -60]].forEach(l => { g.beginPath(); g.moveTo(cx + l[0] * sc, cy + l[1] * sc); g.lineTo(cx + l[2] * sc, cy + l[3] * sc); g.strokePath(); }); // the plating
-  g.lineStyle(2, 0xffb454, 0.85 * a * (0.5 + 0.5 * Math.sin(age * 3))); g.strokeRect(cx + 38 * sc, cy - 26 * sc, 62 * sc, 36 * sc); // the place where a cockpit would be: bare plating
+  g.lineStyle(2, 0xffb454, 0.85 * a * (0.5 + 0.5 * Math.sin(age * 3))); g.strokeRect(cx + 38 * sc, cy - 26 * sc, 62 * sc, 36 * sc); // the piece the scan stops on
   const sw = ((age * 0.45) % 1), sx = cx - 215 * sc + sw * 430 * sc; g.lineStyle(2, M1FX.color.scan, 0.8 * a); g.beginPath(); g.moveTo(sx, cy - 120 * sc); g.lineTo(sx, cy + 90 * sc); g.strokePath(); g.fillStyle(M1FX.color.scan, 0.08 * a).fillRect(sx - 26, cy - 120 * sc, 26, 210 * sc);
   if (o.title) o.title.setAlpha(a);
   (o.reads || []).forEach((t, i) => { if (t) t.setAlpha(k >= i ? m1fxSS(0, 0.6, age) : 0); });

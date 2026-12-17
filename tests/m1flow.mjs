@@ -11,7 +11,7 @@ const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 
 console.log('A. the scenes are data');
 const SC = J('M1FLOW.scenes');
-check('the radio scenes are the launch, the road, the miner, the ambush, the report of Pim, Pim\'s word when the miner dies and the three of the fight, in order', SC.map(s => s.id).join() === 'launch,road,miner,ambush,safe,minerlost,fight1,fight2,fight3', SC.map(s => s.id).join());
+check('the radio scenes are the launch, the road, the miner, the ambush, the report of Pim, Pim\'s word when the miner dies and the three of the fight, in order', SC.map(s => s.id).join() === 'launch,road,miner,ambush,safe,minerlost,fight1,unmanned,fight2,fight3', SC.map(s => s.id).join());
 check('every line has a speaker and words, and a gap (when it has one) is a number of seconds; the speakers are the cast of the script', SC.every(s => s.lines.length >= 1 && s.lines.every(l => typeof l.who === 'string' && typeof l.text === 'string' && l.text.length > 3 && (l.gap == null || typeof l.gap === 'number'))) && SC.every(s => s.lines.every(l => ['Arjun', 'Hale', 'Noor', 'Pim', 'Vance', 'Blake', 'Miner', 'Mercs', 'President'].indexOf(l.who) >= 0)));
 const voices = new URL('../m1voices/index.js', import.meta.url).pathname;
 check('every line has a recording in the index when the folder is there (it is untracked: absent on a clean checkout, and then the lines are read)', !existsSync(voices) || (() => { const A = JSON.parse(readFileSync(voices, 'utf8').slice('window.M1AUDIO='.length).replace(/;\s*$/, '')); return SC.filter(s => !s.noRec).every(s => s.lines.every(l => A[l.who + '|' + l.text])); })()); // (a scene with noRec is newer than the recordings: text only until Troy records it)

@@ -5,6 +5,8 @@
 //          with a stripe of the uniform's deeper teal down the spine, nose to tail; her wings are plain
 //          (12 Dec, seen in the game twice: the stripe alone could not be made out at flight size, and with the pods and canards teal she was still too like Hale; Pim's orange wings read at once. Now the whole body is teal)
 //   Pim    orange across the WINGS: the outer two thirds of both wings
+//   16 Dec 2026 (Troy, playing: "noors and pims.. make them more colorfully differnt"): each WHOLE ship is painted now, wings and body, in a brighter paint of the same colour, with the bright trim of the pilot's own uniform:
+//          Noor all teal, her deep stripe, PINK wing tips; Pim all orange, a broad PALE YELLOW band across both wings
 //   Hale   as he was: the one small blue patch on the right wing (his uniform is blue, and it is the hull's own stripe colour). He is the ship the player flies, and from mission 1.2 on his ship is the escort's, half
 //          as long again (src/m1story.js m1storyHaleShip): that picture is not touched here.
 // The same ship, the same size, the same blue engines (blue is "yours"): only painted parts of the hull differ. Where the fighter is painted, it wears the look: the 3D-from-above picture (src/look3dpaint.js: the flight,
@@ -19,7 +21,9 @@
 const PILOTLOOKS = {
   cast: { red: { who: 'hale', cue: 'patch' }, green: { who: 'noor', cue: 'spine' }, yellow: { who: 'pim', cue: 'wings' } },   // by squad (the pilot's one ship): who it is in the cast, and the shape of the sign
   spine: [[.44, 0], [.34, .022], [.1, .036], [-.36, .036]],                    // Noor's stripe: one side of it, in units of the hull's length, nose at +x (the fuselage is .074 wide a side: the stripe is half of it)
-  along: [1, 2, 3], tint: 0.8,                                                  // and the parts of the fighter's design that are TINTED her colour: the canards, the engine pods and the fuselage (L3D.designs.fighter.parts): the metal mixed `tint` of the way to her teal, still painted as worn metal (the light band, the scuffs, the panel lines over it), so it is the same class of ship with a teal hull
+  along: [0, 1, 2, 3], tint: 0.85, paint: { noor: '#0cdca6', pim: '#ff8420' },
+  tips: [[-.109, .235], [-.16, .3], [-.27, .3], [-.264, .235]],                 // Noor's pink wing tips
+                                                  // and the parts of the fighter's design that are TINTED her colour: the canards, the engine pods and the fuselage (L3D.designs.fighter.parts): the metal mixed `tint` of the way to her teal, still painted as worn metal (the light band, the scuffs, the panel lines over it), so it is the same class of ship with a teal hull
   wings: [[-.043, .15], [-.16, .3], [-.27, .3], [-.257, .15]],                  // Pim's: the outer two thirds of a wing, from its leading edge to its trailing edge
   flat: { spine: [.42, -.36], wings: [-.17, .28], w: 0.07, wSpine: 0.14, a: 0.95, aSpine: 0.8, depth: 4.45, minPx: 14 },   // the flat picture's strokes: Noor's from x .42 to -.36 along the nose, as wide as the fuselage (wSpine) and a little see-through (aSpine: the picture's lines show); Pim's at x -.17, .28 out to each side; w: its width, of the hull; not drawn under minPx on the screen
   memo: {}
@@ -34,13 +38,14 @@ function campPilotLook(u) {
   const c = PILOTLOOKS.cast[u.squad]; if (!c) return null;
   const P = typeof CREWLOOK === 'object' && CREWLOOK && CREWLOOK.CAST ? CREWLOOK.CAST.find(p => p.id === c.who) : null; if (!P || !P.uni) return null;
   const own = c.cue !== 'patch'; // (Hale's sign is the patch his hull has always had, in the hull's own stripe blue: his uniform's blue is its neighbour)
-  return { who: c.who, color: own || typeof L3D !== 'object' ? P.uni.light : L3D.C.stripe, deep: P.uni.main, cue: c.cue, own };
+  return { who: c.who, trim: P.uni.trim, color: own || typeof L3D !== 'object' ? P.uni.light : L3D.C.stripe, deep: P.uni.main, cue: c.cue, own };
 }
 const campPilotLooksMix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(String(a).substr(i, 2), 16) * (1 - t) + parseInt(String(b).substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join(''); // PURE: colour a mixed t of the way to colour b
 function campPilotLooksDesign(u, base) {
   const k = campPilotLook(u); if (!k || !k.own || !base || !base.parts) return null;
   const key = k.who + '|' + (base.name || '') + '|' + k.color, M = PILOTLOOKS.memo; if (M[key] && M[key].base === base) return M[key].d;
-  const parts = base.parts.map((q, i) => (k.cue === 'spine' && PILOTLOOKS.along.indexOf(i) >= 0 ? Object.assign({}, q, { c: campPilotLooksMix(q.c, k.color, PILOTLOOKS.tint) }) : q)).filter(q => !(q.one && q.flat)).concat([{ p: PILOTLOOKS[k.cue], c: k.cue === 'spine' ? k.deep : k.color, h: k.cue === 'spine' ? .56 : .22, flat: 1 }]); // (the one blue patch goes: the pilot's own sign takes its place, on both sides. Noor's hull is tinted, so her spine stripe is the deeper teal of the same uniform: a line that still shows on it)
+  const paint = PILOTLOOKS.paint[k.who] || k.color, sign = k.cue === 'spine' ? [{ p: PILOTLOOKS.tips, c: k.trim, h: .22, flat: 1 }, { p: PILOTLOOKS.spine, c: k.deep, h: .56, flat: 1 }] : [{ p: PILOTLOOKS[k.cue], c: k.trim, h: .22, flat: 1 }];
+  const parts = base.parts.map((q, i) => (PILOTLOOKS.along.indexOf(i) >= 0 ? Object.assign({}, q, { c: campPilotLooksMix(q.c, paint, PILOTLOOKS.tint) }) : q)).filter(q => !(q.one && q.flat)).concat(sign); // (the whole ship is painted, still as worn metal; the one blue patch goes: the pilot's own sign takes its place, on both sides)
   const d = Object.assign({}, base, { parts, pilot: k.who }); M[key] = { base, d }; return d;
 }
 function campPilotLooksStrokes(u, L, look) {
