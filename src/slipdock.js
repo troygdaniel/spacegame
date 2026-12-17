@@ -110,8 +110,12 @@ function slipdockDone(C) {
   const D = C.m1.dock; if (!D || D.st === 'done' || D.list.some(L => L.st !== 'out')) return; D.st = 'done';
   if (D.wing && !C.result && typeof campWingOrder === 'function') campWingOrder(C, 'all', 'guard', null, 'key');
 }
+// THEY STAY ABOARD when the mission ends with the slip (slipOpts.stay: Mission 3; Troy, 16 Dec 2026: "she comes out of slip drive.. we undock.. and redock.  lets just stay docked"): nobody comes out, the stick is not given back, and the win's docking film is not
+// played (src/walkin.js walkGo asks slipdockStayed)
+const slipdockStay = C => !!(C && C.m1 && C.m1.slipOpts && C.m1.slipOpts.stay && slipdockOn() && C.m1.dock);
+const slipdockStayed = C => slipdockStay(C) && C.m1.dock.st === 'aboard';
 function slipdockFree(C, id) {
-  const D = slipdockD(C); if (!D || D.st === 'done') return; if (!id) D.st = 'out';
+  const D = slipdockD(C); if (!D || D.st === 'done' || slipdockStayed(C)) return; if (!id) D.st = 'out';
   D.list.forEach(L => { if (!id || L.id === id) slipdockLoose(C, L); }); slipdockDone(C);
 }
 function slipdockMissed(C, act) { // an act that was to make the run is over and the run never began (its order was stepped over with the arrow keys)
@@ -140,7 +144,7 @@ function slipdockStep(C, dt) {
     if (!D.list.some(L => L.st === 'in') && slipdockLeft(C) <= 0) { D.st = 'aboard'; if (D.go) { D.go = false; if (S && !C.m1fx) C.m1fx = { kind: 'slip', at: C.t, k: 0, sp: 0, s: 0, ang: S.ang, D: 0 }; m1actSlipGo(C); } }
   }
   D.list.forEach(L => { if (L.st === 'aboard') { const u = C.by[L.id]; u.x = c.x; u.y = c.y; u.vx = c.vx || 0; u.vy = c.vy || 0; u.rot = c.rot; } });
-  if (D.st === 'aboard' && S && S.go != null && (S.phase === 'done' || (S.plan && S.plan.total - (C.t - S.go) / 1000 <= K.early))) { D.st = 'out'; slipdockLaunchShot(C); D.list.forEach((L, i) => { L.at = C.t + i * K.outGap * 1000; }); if (!D.list.length) { slipdockDone(C); return; } }
+  if (D.st === 'aboard' && !slipdockStay(C) && S && S.go != null && (S.phase === 'done' || (S.plan && S.plan.total - (C.t - S.go) / 1000 <= K.early))) { D.st = 'out'; slipdockLaunchShot(C); D.list.forEach((L, i) => { L.at = C.t + i * K.outGap * 1000; }); if (!D.list.length) { slipdockDone(C); return; } }
   if (D.st !== 'out') return;
   D.list.forEach(L => {
     if (L.st === 'out' || C.t < L.at) return; if (L.st === 'aboard') slipdockRise(C, L);

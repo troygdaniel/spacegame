@@ -256,7 +256,7 @@ function m3storyHold(C, u, dt) {
   if (h.kind === 'burst') { h.t += dt; to(u.x + Math.cos(h.a) * 600, u.y + Math.sin(h.a) * 600, 300); if (h.t >= h.secs) m3storyFree(u); return true; }              // out of the ice, the wrong way
   if (h.kind === 'harry' || h.kind === 'tow') { const v = m3storyVoice(C); if (!v) { m3storyGone(C, u); return true; } const a = h.kind === 'tow' ? (v.rot || 0) + (h.i ? -2.3 : 2.3) : C.t / 1000 * 0.9 + h.i * 2.1, r = h.kind === 'tow' ? 70 : 260; to(v.x + Math.cos(a) * r, v.y + Math.sin(a) * r, 420, Math.atan2(v.y - u.y, v.x - u.x)); return true; }
   if (h.kind === 'voice') { // the small ship
-    const c = C.carrier; if (h.st === 'run' || h.st === 'bolt') { const p = m3P(C, h.st === 'run' ? M3STORY.voice.to : M3STORY.voice.v2); to(p.x, p.y, M3STORY.voice.speed); } else if (h.st === 'home') to(c.x, c.y, M3STORY.voice.home); else if (h.st === 'taken') to(u.x + 800, u.y - 500, 150); else to(u.x, u.y, 60);
+    const c = C.carrier; if (h.st === 'run' || h.st === 'bolt') { const p = m3P(C, h.st === 'run' ? M3STORY.voice.to : M3STORY.voice.v2); to(p.x, p.y, M3STORY.voice.speed); } else if (h.st === 'home') to(c.x, c.y, M3STORY.voice.home); else if (h.st === 'in') { const k = Math.min(1, dt * 1.9); u.rot = Math.atan2(c.y - u.y, c.x - u.x); u.x += (c.x - u.x) * k + (c.vx || 0) * dt; u.y += (c.y - u.y) * k + (c.vy || 0) * dt; u.vx = u.vy = 0; } else if (h.st === 'taken') to(u.x + 800, u.y - 500, 150); else to(u.x, u.y, 60);
     return true;
   }
   return false;
@@ -326,6 +326,13 @@ function m3storyHarriers(C, dist) {                                          // 
   const v = m3storyVoice(C); if (!v) return; const have = C.ships.filter(u => u.m3h && u.hp > 0 && u.sfQuiet).length;
   for (let i = have; i < 3; i++) { const u = m3storySpawn(C, i ? 'skiff' : 'cutter', { x: v.x - dist - i * 90, y: v.y - (have ? 300 : dist) + i * 110 }, m3Quiet); if (u) { m3storySet(u, { kind: 'harry', i }); u.m3h = true; } }
 }
+// SHE GOES ABOARD where he can see it (Troy, 16 Dec 2026: "after saving her.. the ship disappears.. did it explode?"): her ship was taken off the screen 190 px from the cruiser, still burning. Now the fire is out, and she flies in under the hull (her
+// picture is below the cruiser's) and gets smaller on the way (src/m3storydraw.js reads v.m3in, 0 to 1). True when she is in
+M3STORY.aboard = { near: 190, secs: 2.6 };
+function m3storyBoards(C, v, dt, late) {
+  const K = M3STORY.aboard, c = C.carrier, d = m3D(v, c); if (v.m3in == null) { if (d >= K.near) return !!late; v.m3in = 0; C.m1.burning = false; if (v.m3hold) v.m3hold.st = 'in'; }
+  v.m3in = Math.min(1, v.m3in + dt / K.secs); return v.m3in >= 1;
+}
 function m3storyStep(C, dt) {
   const M = C.m1; if (!M || !M.m3 || C.result) return; const K = M3STORY, ph = M.ph, age = m3storyAge(C), hale = m3storyHale(C), late = age > (K.wait[ph] || 1e9);
   if (C.carrier) C.carrier.deathless = true; const own = m1storyUnit(C, 'Hale'); if (own) own.deathless = true;
@@ -355,7 +362,7 @@ function m3storyStep(C, dt) {
   else if (ph === 'save') { if (!m3storyFoes(C).length || late) { C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && !u.running) campPirateBreakOne(C, u, 'cue'); }); const v = m3storyVoice(C); if (v) v.m3hold.st = 'home'; M.f.saved = C.t; m3storyFight(C, false); m3storyGo(C, 'home'); } else m3storyFight(C, true); }
   else if (ph === 'home') {
     const v = m3storyVoice(C); if (v) { m3storyWing(C, 'Noor', 'left', { kind: 'form', ref: v.id, ox: -10, oy: -120 }); m3storyWing(C, 'Pim', 'right', { kind: 'form', ref: v.id, ox: -120, oy: 110 }); }
-    if (v && !M.f.aboard && (m3D(v, C.carrier) < 190 || late)) { M.f.aboard = C.t; m3storyGone(C, v); m3storySay(C, 'She is aboard'); } if (M.f.aboard && m3storySaid(C, 'save', 1)) m3storyExit(C);
+    if (v && !M.f.aboard && m3storyBoards(C, v, dt, late)) { M.f.aboard = C.t; m3storyGone(C, v); m3storySay(C, 'She is aboard'); } if (M.f.aboard && m3storySaid(C, 'save', 1)) m3storyExit(C);
   } else if (ph === 'ore') { m3storyWing(C, 'Noor', 'st', m3Form(-90, -150)); m3storyWing(C, 'Pim', 'tail', m3Form(-170, 130)); if (m3storySaid(C, 'ore2', 1)) m3storyExit(C); }
   else if (ph === 'exit') { const c = C.carrier, e = m3P(C, K.exit[K.exit.length - 1]); if (m3storySaid(C, 'exit', 0.5) && ((m3D(hale, c) < 900 && m3D(c, e) < 900 && !turn) || late)) m3storyAct(C, 'm3slip', 'slip'); }
   else if (ph === 'over') { if (age > 1.2) { C.ceasefire = false; campEnd(C, 'won', 'story'); } return; }
@@ -442,7 +449,8 @@ function m3storyExit(C) {
 function m3storyAct(C, id, next) {
   const M = C.m1; if (M.act) return; M.next = next;
   if (C.fq && C.fq.home) { M.homeWas = C.fq.home; C.fq.home = ''; C.fq.wrote = ''; } else M.homeWas = '';
-  if (id === 'm3slip') M.slipOpts = { anchor: C => C.carrier, dest: C => m3P(C, M3STORY.slip), stop: 0, party: C => [C.carrier].concat(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked)) };
+  if (id === 'm3slip') M.slipOpts = { anchor: C => C.carrier, dest: C => m3P(C, M3STORY.slip), stop: 0, stay: true, party: C => [C.carrier].concat(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked)) };
+  if (id === 'm3slip') { C.nav = null; if (C.carrier) C.carrier.park = true; }   // (her own fast trip is over first: its streaks looked like the slip, with nobody aboard yet)
   if (id === 'm3slip') ['Noor', 'Pim'].forEach(w => { const u = m1storyUnit(C, w); if (u && u !== C.carrier) m3storyFree(u); });
   m3storyGo(C, id === 'm3call' ? 'call' : id === 'm3slip' ? 'slip' : M.ph); M.hail = 'scene'; m1actBegin(C, id); C.ceasefire = true;
   const h = m1storyUnit(C, 'Hale'); if (h && id !== 'm3slip' && !h.docked) { h.m3park = { x: h.x, y: h.y }; m3storySet(h, { kind: 'fly', x: h.x, y: h.y, v: 300 }); }   // (nobody is at his stick: he stays where he is)
@@ -457,7 +465,7 @@ function m3storyActEnd(C) { // the bars lift and the stick comes back
   const M = C.m1, id = M.act; M.act = ''; M.hail = 'off'; C.m1cam = null; C.m1cine = { on: false }; C.ceasefire = false; C.m1fx = null;
   C.ships.forEach(u => { if (u.m3park) { u.m3park = null; m3storyFree(u); } });
   if (M.dock && M.stick) slipdockFree(C, M.stick);
-  if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);
+  if (M.stick && !C.cockpit && !(typeof slipdockStayed === 'function' && slipdockStayed(C)) && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);   // (in the hull to the end: no stick)
   if (M.kept) slipdockPulses(C); if (id === 'm3look' || id === 'm3call') C.by[M.stick] && (M.keyAt = C.t - 6000); if (M.homeWas && C.fq && id !== 'm3slip') { C.fq.home = M.homeWas; C.fq.wrote = ''; }
   if (id === 'm3slip') M.prog = 1; m3storyGo(C, id === 'm3slip' ? 'over' : M.next);
 }
