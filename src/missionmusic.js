@@ -1,6 +1,6 @@
 // ---------- MUSIC IN A MISSION (card run-mission-music; Troy, 16 Dec 2026: "now, what about music during a mission?", then, having heard four: "2. Machina for flying , for fighting 4. Juggernaut") ----------
 // The battles of the Campaign had no music at all (src/music.js plays in the old game's space only). Now two recorded pieces: one under the flying, and one that comes up when a fight starts and goes a while after it ends.
-// THE CREDIT IS THE PRICE: 'Machina' and 'Juggernaut' by Scott Buckley, CC BY 4.0, www.scottbuckley.com.au: named in the game under the intro film's first picture (intro.music.credit), in music/README.md and in THIRD-PARTY.md. Keep all three.
+// THE CREDIT IS THE PRICE: 'Machina', 'Juggernaut' and 'The Fury' by Scott Buckley, CC BY 4.0, www.scottbuckley.com.au: named in the game under the intro film's first picture (intro.music.credit), in music/README.md and in THIRD-PARTY.md. Keep all three.
 //   fly    Machina's first 3:15, before its drums: it plays on from where it was, from battle to battle, so it is not the same first minute every time
 //   fight  Juggernaut from the bar where the strings dig in, to its end. A fight that starts within MMUSIC.again s of the last one goes on where that one was; else it starts on its first bar
 // A FIGHT is: a hostile fighter he could see within MMUSIC.near px of one of his own ships that flies (a fighter or the cruiser), for MMUSIC.start s; it is over MMUSIC.stay s after the last such moment, so a pass that goes wide does not stop it.
@@ -13,8 +13,10 @@ const MMUSIC = {
   addr: 'missionmusic',
   tracks: {
     fly: { file: 'music/machina-flying.mp3', level: 0.23, up: 1.6, down: 1.1 },      // (Troy, 16 Dec, on 0.5 and 0.62: "a bit too loud"; on 0.34 and 0.4: "sounds great.. a little too loud") up, down: s (time constants) to come up and to go when the other takes over
-    fight: { file: 'music/juggernaut-fight.mp3', level: 0.27, up: 0.35, down: 2.2 }
+    fight: { file: 'music/juggernaut-fight.mp3', level: 0.27, up: 0.35, down: 2.2 },
+    fury: { file: 'music/the-fury-fight.mp3', level: 0.28, up: 0.35, down: 2.2 }      // the second fight piece: see fights
   },
+  fights: ['fight', 'fury'], from3: 2, is: 'fight', turn: 0,                          // the fight pieces, which take turns from the third mission of the campaign on (Troy, 16 Dec 2026: The Fury "as an option to mix things up"; missions 1 and 2 may repeat)
   near: 1000, start: 0.5, stay: 8, again: 25,
   duck: { pause: 0.3, voice: 0.42, call: 0.75 }, dive: 0.15, rise: 0.8,               // what is left under each; s to go under, and to come back
   first: 0.12, note: 'camp.ui.clicksound',                                            // s to come up the very first time; the words of the note
@@ -36,7 +38,12 @@ function missionMusicSense(M, C, now) { // now: s
   else { M.from = null; if (M.fight && now - M.seen > M.stay) { M.fight = false; M.over = now; } }
   return M.fight;
 }
-const missionMusicLevel = (id, o) => ((id === 'fight') === !!o.fight ? MMUSIC.tracks[id].level * (o.duck === undefined ? 1 : o.duck) : 0);
+// which fight piece: the one of the last fight when this one follows it closely, else the next in turn; before the third mission always the first
+function missionMusicPick(M, C, now) {
+  const late = !!C && ((C.level | 0) > 1 || (C.mission | 0) >= M.from3); if (!late) return (M.is = M.fights[0]);
+  if (now - M.over > M.again) M.is = M.fights[M.turn++ % M.fights.length]; return M.is;
+}
+const missionMusicLevel = (id, o) => ((o.fight ? o.is || 'fight' : 'fly') === id ? MMUSIC.tracks[id].level * (o.duck === undefined ? 1 : o.duck) : 0);
 function missionMusicDuck(s) {
   const D = MMUSIC.duck; if ((typeof AUD === 'object' && AUD.ducked) || (s && s.mode === 'pause')) return D.pause;
   if ((typeof voiceSpeaking === 'function' && voiceSpeaking()) || (s && s.m1s)) return D.voice;
@@ -48,7 +55,7 @@ function missionMusicMake(id) {
 }
 function missionMusicSet(id, to, tc) { // bring a track to a level; a track at nothing is stopped once it has faded
   const M = MMUSIC; let m = M.on[id]; if (M.bad[id]) return; if (!m) m = missionMusicMake(id); if (Math.abs(to - m.to) < 1e-4) return; const now = AC.currentTime;
-  if (to > 0 && m.to === 0) { clearTimeout(m.off); m.off = 0; if (id === 'fight' && M.clock() - M.over > M.again && m.el.currentTime > 0) { try { m.el.currentTime = 0; } catch (e) { /* not loaded yet */ } } const p = m.el.paused ? m.el.play() : null; if (p && p.catch) p.catch(() => { m.to = 0; }); }   // (the browser refused: the next look asks again)
+  if (to > 0 && m.to === 0) { clearTimeout(m.off); m.off = 0; if (id !== 'fly' && M.clock() - M.over > M.again && m.el.currentTime > 0) { try { m.el.currentTime = 0; } catch (e) { /* not loaded yet */ } } const p = m.el.paused ? m.el.play() : null; if (p && p.catch) p.catch(() => { m.to = 0; }); }   // (the browser refused: the next look asks again)
   m.g.gain.cancelScheduledValues(now); m.g.gain.setTargetAtTime(Math.max(0.0001, to), now, tc); m.to = to;
   if (to === 0) { clearTimeout(m.off); m.off = setTimeout(() => { try { m.el.pause(); } catch (e) { /* gone */ } }, tc * 5000); }
 }
@@ -57,8 +64,8 @@ function missionMusicTick() { // the levels now; also while the battle stands st
   const M = MMUSIC, s = M.scene; if (!s || typeof Audio !== 'function') return false;
   if (!missionMusicOn() || !musicUsable() || (typeof document === 'object' && document.hidden)) { missionMusicNote(false); Object.keys(M.on).forEach(id => missionMusicSet(id, 0, 0.3)); return false; }
   missionMusicNote(!AUD.gesture); if (!AUD.gesture || !audioReady() || AC.state !== 'running') return false;
-  const was = M.fight, fight = missionMusicSense(M, s.camp, M.clock()), duck = missionMusicDuck(s), moved = duck !== M.duckAt, tcD = duck < M.duckAt ? M.dive : M.rise; M.duckAt = duck;
-  Object.keys(M.tracks).forEach(id => { const K = M.tracks[id], to = missionMusicLevel(id, { fight, duck }) * MUSIC.vol, m = M.on[id], flip = !m || was !== fight || (to > 0) !== (m.to > 0); missionMusicSet(id, to, flip ? (to > 0 ? (M.begun ? K.up : M.first) : K.down) : moved ? tcD : 0.3); }); M.begun = true;
+  const was = M.fight, fight = missionMusicSense(M, s.camp, M.clock()), duck = missionMusicDuck(s), moved = duck !== M.duckAt; if (fight && !was) missionMusicPick(M, s.camp, M.clock()); const tcD = duck < M.duckAt ? M.dive : M.rise; M.duckAt = duck;
+  Object.keys(M.tracks).forEach(id => { const K = M.tracks[id], to = missionMusicLevel(id, { fight, duck, is: M.is }) * MUSIC.vol, m = M.on[id], flip = !m || was !== fight || (to > 0) !== (m.to > 0); missionMusicSet(id, to, flip ? (to > 0 ? (M.begun ? K.up : M.first) : K.down) : moved ? tcD : 0.3); }); M.begun = true;
   return true;
 }
 // A browser lets no page sound before the first click or key (Troy, 16 Dec 2026: "why do i need to lick first?"). A battle that starts by itself (the dogfight to watch) says so, small, until it has one

@@ -12,4 +12,7 @@
 - `juggernaut-fight.mp3`: 'Juggernaut' by Scott Buckley, released under CC BY 4.0. www.scottbuckley.com.au
   - Page: https://www.scottbuckley.com.au/library/juggernaut/ . Changed: from 0:31.7 to its end, encoded again at 160 kbit/s.
 
-The credit for all four is shown in the game, under the intro film's first picture and under "nineteen years later". Keep it there: it is the condition of use.
+- `the-fury-fight.mp3`: 'The Fury' by Scott Buckley, released under CC BY 4.0. www.scottbuckley.com.au
+  - Page: https://www.scottbuckley.com.au/library/the-fury/ . Changed: from 1:08.1 to 6:06, fades, encoded again at 160 kbit/s.
+
+The credit for all five is shown in the game, under the intro film's first picture and under "nineteen years later". Keep it there: it is the condition of use.
