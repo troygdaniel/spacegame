@@ -65,7 +65,8 @@ console.log('E. after the last fight the transport is parked: the cruiser does n
   check('1 the picture: the mercenaries\' fight is over, the transport parked for the scene, order 1 still the order', on.J('[C.m1.hail, quiet >= 60 * 20, C.fq.mode, C.nav.on]').join() === 'fight,true,go,true', JSON.stringify(on.J('[C.m1.hail, quiet, C.fq.mode, Math.round(C.t / 1000)]')));
   check('2 from 12 s after the quiet began the cruiser is never nearer the transport than 250 px (her picture clear of the transport\'s), and at 20 s she is at the order\'s own 300 px (within 25), let go by the keeper', on.J('minD') > 250 && Math.abs(on.J('side().d') - 300) < 25 && on.J('C.m1.q1g === null'), JSON.stringify(on.J('[minD, side().d, C.m1.q1g]')));
   check('3 she slid there on the keeper\'s eased side jets: no step of her speed over 1.5 engine steps', on.J('jump <= 1.5 * CAMP.carrier.accel * campPowerFx(C).accel / 60 + 1e-6'), on.J('jump'));
-  check('4 with `still` 0 it is as it was found: she sits under 120 px from the transport, the keeper still holding her', old.J('minD') < 120 && old.J('C.m1.q1g !== null'), JSON.stringify(old.J('[minD, side().d]')));
+  // (how near she ends is the fight's luck: 44 to 215 px on seeds 1 to 6, so it is held to check 2's own 250, not to one seed's number)
+  check('4 with `still` 0 it is as it was found: she sits nearer the transport than the 250 px of check 2, the keeper still holding her', old.J('minD') < 250 && old.J('C.m1.q1g !== null'), JSON.stringify(old.J('[minD, side().d]')));
   check('nothing was thrown', on.g.errors.length === 0 && old.g.errors.length === 0, on.g.errors.concat(old.g.errors).join(' | '));
 }
 
