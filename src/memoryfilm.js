@@ -133,6 +133,15 @@ MEMART.doodle = (ctx, x, y, k, rot, old, holder) => {
   ctx.restore();
 };
 
+// Kyle's ship goes (Troy, 17 Dec: "kyels ship needs to obviously explode"): the guns' fire finds it, a white core, a fireball, his ship in pieces going outwards, smoke left where he was. u: s since the hit
+MEMART.boom = (ctx, x, y, u) => {
+  const I = INTROART, C = MEMART.COL.kyle; if (u < 0 || u > 7) return; ctx.save(); ctx.lineJoin = 'round';
+  for (let i = 0; i < 9; i++) { const a = I.rnd(i + 700) * 6.28, v = 0.6 + I.rnd(i + 710), q = 30 + 150 * v * (1 - Math.exp(-u * 0.9)); ctx.globalAlpha = 0.55 * memC01(1 - u / 6.5) * memC01(u / 0.3); I.disc(ctx, x + Math.cos(a) * q, y + Math.sin(a) * q * 0.7 - u * 6, 26 + 40 * v + u * 9, '#5a5d6e', 0); }
+  for (let i = 0; i < 16; i++) { const a = I.rnd(i + 600) * 6.28, v = 70 + 230 * I.rnd(i + 620), d = v * (1 - Math.exp(-u * 1.4)) + u * 14, sz = 9 + 20 * I.rnd(i + 640); ctx.globalAlpha = memC01(1 - u / 6.8); ctx.save(); ctx.translate(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8); ctx.rotate(u * (2 * I.rnd(i + 660) - 1) * 4 + i); ctx.beginPath(); ctx.moveTo(-sz, -sz * 0.4); ctx.lineTo(sz * 0.8, -sz * 0.7); ctx.lineTo(sz, sz * 0.5); ctx.lineTo(-sz * 0.4, sz * 0.6); ctx.closePath(); ctx.fillStyle = i % 3 ? C[1] : C[0]; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = I.ink; ctx.stroke(); if (u < 1.6 && i % 2) { ctx.globalAlpha *= memC01(1 - u / 1.6); I.disc(ctx, -sz, 0, 7, '#ffb347', 0); } ctx.restore(); }
+  const f = memC01(1 - u / 1.5); if (f > 0) { ctx.globalAlpha = f; I.burst(ctx, x, y, 50 + 190 * memEase(u / 0.55), 11, u * 0.6, '#ff7a3a', '#ffd35a'); I.burst(ctx, x, y, 30 + 110 * memEase(u / 0.4), 9, 1 - u * 0.4, '#ffd35a', '#fff6c8'); }
+  const w = memC01(1 - u / 0.35); if (w > 0) { ctx.globalAlpha = w; I.disc(ctx, x, y, 40 + 160 * u, '#fffdf4', 0); }
+  ctx.restore();
+};
 MEMART.scenes = {
   two: (ctx, t) => { MEMART.sky(ctx, t); MEMART.wing(ctx, t, true, 'kyle'); },
   faces: (ctx, t) => {
@@ -157,8 +166,9 @@ MEMART.scenes = {
   },
   gone: (ctx, t, L) => {
     const u = t - L.lost; MEMART.sky(ctx, t, u > 0 ? Math.min(0.75, 0.3 + u * 0.1) : 0); MEMART.guns(ctx, t, 1030 - t * 1.2, 660, 420, -2.75, -1.3, 15, (u + 0.9) / 1.1); MEMART.wing(ctx, t, u < 0, 'kyle');
-    if (u < 0) MEMART.bubble(ctx, 960, 300, 190, 88, 860, 420, (t - 1.2) / 0.2, 40, null, (t - 1.2) / 1.7);   // (cut off in the middle of it)
-    else { ctx.save(); ctx.fillStyle = 'rgba(6,8,20,' + (0.62 * memEase(u / 3)).toFixed(3) + ')'; ctx.fillRect(-400, -300, 2100, 1400); ctx.restore(); MEMART.wing(ctx, t, false, 'kyle');
+    if (u < 0) { MEMART.bubble(ctx, 960, 300, 190, 88, 860, 420, (t - 1.2) / 0.2, 40, null, (t - 1.2) / 1.7);   // (cut off in the middle of it)
+      const P = MEMFILM.place.b; [[1340, 230, 1.1], [1340, 560, 0.75], [1280, 780, 0.4]].forEach(([gx, gy, d]) => { const v = memC01((u + d) / d); if (v <= 0 || v >= 1) return; const bx = gx + (P.x - gx) * v, by = gy + (P.y - gy) * v; ctx.save(); ctx.strokeStyle = '#ff5a3a'; ctx.lineCap = 'round'; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + (gx - P.x) * 0.24, by + (gy - P.y) * 0.24); ctx.stroke(); ctx.strokeStyle = '#fff0d8'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }); }   // (the guns' fire, on its way to him)
+    else { ctx.save(); ctx.fillStyle = 'rgba(6,8,20,' + (0.62 * memEase(u / 3)).toFixed(3) + ')'; ctx.fillRect(-400, -300, 2100, 1400); ctx.restore(); MEMART.wing(ctx, t, false, 'kyle'); MEMART.boom(ctx, MEMFILM.place.b.x, MEMFILM.place.b.y, u);
       MEMART.bubble(ctx, 400, 190, 130, 74, 530, 270, Math.min((u - 2.6) / 0.25, (4.6 - u) / 0.4), 1, 'Kyle?'); MEMART.bubble(ctx, 385, 180, 230, 84, 530, 270, Math.min((u - 5.8) / 0.25, (8.4 - u) / 0.4), 1, 'Say something.'); }   // (he used to tell him to shut up. Nobody answers. His stays empty; the colour goes out of everything but Hale's own ship)
   },
   today: (ctx, t) => {   // the drawing is still on his panel. Then the radio
@@ -233,7 +243,7 @@ function memFilmDraw(ctx, F, t, st) {
   const past = !L.now && at.i < F.shots.findIndex(q => q.year === 'TODAY'); if (past) { ctx.fillStyle = 'rgba(255,196,110,0.1)'; ctx.fillRect(P.x, P.y, P.w, P.h); }     // (the past is warm)
   const v = ctx.createRadialGradient(640, 338, 380, 640, 338, 800); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,6,0.5)'); ctx.fillStyle = v; ctx.fillRect(P.x, P.y, P.w, P.h);
   if (st.mixOn && L.mix && u < L.mix) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - u / L.mix; ctx.drawImage(I.snap, 0, 0); ctx.restore(); }
-  if (L.lost && u >= L.lost && u < L.lost + 0.9) { ctx.fillStyle = 'rgba(255,253,246,' + Math.pow(1 - (u - L.lost) / 0.9, 1.6).toFixed(3) + ')'; ctx.fillRect(P.x, P.y, P.w, P.h); }
+  if (L.lost && u >= L.lost && u < L.lost + 0.6) { ctx.fillStyle = 'rgba(255,253,246,' + (0.5 * Math.pow(1 - (u - L.lost) / 0.6, 1.6)).toFixed(3) + ')'; ctx.fillRect(P.x, P.y, P.w, P.h); }
   const end = memFilmSecs(F), dark = Math.max(L.cut ? 1 - u / 1.1 : 0, L.out ? (u - (L.s - 1.2)) / 1.1 : 0, 1 - t / 1.2, (t - (end - 1.6)) / 1.4); if (dark > 0) { ctx.fillStyle = 'rgba(3,4,10,' + memC01(dark).toFixed(3) + ')'; ctx.fillRect(P.x, P.y, P.w, P.h); }
   ctx.restore(); ctx.lineWidth = P.lw; ctx.strokeStyle = K.ink; ctx.lineJoin = 'miter'; ctx.strokeRect(P.x, P.y, P.w, P.h);
   // the date, slammed on as in the intro
