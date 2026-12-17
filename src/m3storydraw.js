@@ -32,7 +32,7 @@ function m3drawOre(scene) { // an ore ship with no cockpit: a blind hull, two ar
   });
 }
 function m3drawSmall() { // PURE: the small pieces, [x, y, r, variant, turn, drift]: none on Noor's way, on the lane or in the station
-  const K = M3DRAW.small, r = m1rocksRng(K.seed), ways = [M3STORY.path1, M3STORY.path2, M3STORY.exit, M3STORY.lane.pts], out = [], near = (x, y) => { let d = Math.hypot(x, y) - M3STORY.station.r; ways.forEach(w => { for (let i = 1; i < w.length; i++) { const a = w[i - 1], b = w[i], dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))); d = Math.min(d, Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k)); } }); return d; };
+  const K = M3DRAW.small, r = m1rocksRng(K.seed), ways = [M3STORY.path1, M3STORY.path2, M3STORY.exit, M3STORY.exitore, M3STORY.lane.pts], out = [], near = (x, y) => { let d = Math.hypot(x, y) - M3STORY.station.r; ways.forEach(w => { for (let i = 1; i < w.length; i++) { const a = w[i - 1], b = w[i], dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))); d = Math.min(d, Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k)); } }); return d; };
   for (let i = 0; i < K.n; i++) { const x = K.x[0] + r() * (K.x[1] - K.x[0]), y = (r() * 2 - 1) * K.y * (0.35 + 0.65 * r()), q = K.r[0] + (K.r[1] - K.r[0]) * Math.pow(r(), 2.4), v = (r() * M3DRAW.ice.n) | 0, t = r() * 6.28, f = r() * 2 - 1; if (near(x, y) > K.clear + q) out.push([x, y, q, v, t, f]); }
   return out;
 }
