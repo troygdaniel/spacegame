@@ -65,6 +65,7 @@ function campTdispDoing(C, u) {
   const t = (k, v) => uiText('camp.tdisp.do.' + k, v);
   if (u.team === 'alien') {
     if (u.running) return t('run');
+    if (u.sfQuiet && C.m1 && C.m1.m3) return t('patrol');   // (Mission 3's patrol and chasers until their line: they attack nobody yet, src/m3story.js)
     if (u.hold) return t('hold');
     if (u.rival) return t('rival.' + (u.rival.ph || 'stalk'));
     if (u.kind === 'tower') return t('tower');
