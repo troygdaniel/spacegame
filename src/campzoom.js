@@ -69,6 +69,12 @@ function campZoomRange(on, floor) {
   else if (m.lhMin != null) { CAMZOOM.min = m.lhMin; CAMZOOM.labelMax = m.lhLabel; CAMZOOM.max = m.lhMax; m.lhMin = null; m.lhLabel = null; m.lhMax = null; }
 }
 // the default zoom of the flight view: where six presses of - from 1 end (CAMPZOOM.view.startPresses; 0.335 at the steps of 1.2). Every flight starts there and Backspace goes back to it
+// THE RANGE HOLDS FOR THE WHOLE FLIGHT (Troy, 16 Dec 2026, in Mission 3: "im not able to zoom out enough", "its limited to how far i can zoom out"): his view stopped at the Long Haul's 0.4, not the mission's 0.11: something had given the range back
+// while the flight was on. The flight asks for it again on every frame; true when it had to (said once in the console, so that what took it can be found)
+function campZoomRangeHold(floor) {
+  const want = floor > 0 ? floor : CAMPZOOM.view.min; if (!(CAMZOOM.min > want + 1e-9)) return false;
+  campZoomRange(true, want); if (!CAMPZOOM.kept && typeof console !== 'undefined' && console.warn) console.warn('[zoom] the range of the flight had been given back; taken again at ' + want); CAMPZOOM.kept = (CAMPZOOM.kept || 0) + 1; return true;
+}
 function campZoomPresses() { let z = 1; for (let i = 0; i < CAMPZOOM.view.startPresses; i++) z = campViewStep(z, -1); return z; } // where six presses of - from 1 end (0.335 at the steps of 1.2): the start zoom until startShipPx
 // the zoom at which the cruiser is px long on the screen, from its own length (CAMP.size.carrier.len; walkBayShipLen counts the least size a far view draws it at): the smallest zoom that gives px, found by halving, else px over the length
 function campZoomShipPx(px) {
