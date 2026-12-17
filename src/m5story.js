@@ -28,7 +28,7 @@ const M5STORY = {
   fire: { r: 125, lead: 1.25, wall: 1.55, dmg: 16, knock: 150, every: [1.7, 1.0], slow: 2.6, mercy: 0.3 },   // a shot: how wide, how long its ring is seen before it lands (s), what it takes of the hull (Hale cannot die), the shove, the seconds between shots from the start of the run to its end, and in the wait after
   cut: { at: 0.28, secs: 13, pim: 2.5, back: 8, near: 900 },   // Noor is cut off this far into the run (or after this many seconds), Pim turns back this long after, they come on again this long after
   race: { r: 150, show: 1.5, ahead: 1100, every: 1.7, dmg: 6, lead: 2, hit: 0.5 },   // the road, raced: a ring's size, how long it is seen, how far ahead it starts, the seconds between them, the hull and the lead (km) one takes
-  hold: { secs: 32, waves: [[1.5, 3], [14, 3]], from: 2600 },   // the relay: how long the warning takes; when the chase comes in (s), how many each time, and from how far
+  hold: { secs: 28, waves: [[1.5, 3], [12, 3]], from: 2600 },   // the relay: how long the warning takes; when the chase comes in (s), how many each time, and from how far
   near: { home: 1100, post: 900 }, idle: 18,
   wait: { dark: 95, bend: 75, gate: 80, edge: 60, under: 45, run: 85, clear: 50, choice: 60, warn: 25, hold: 75, race: 50 },   // s: the most each part may take before the story goes on by itself
   words: {                                                   // the goal panel
@@ -36,7 +36,7 @@ const M5STORY = {
     run: 'Run. Under the big hulls: they stop the shots', clear: 'Get to the Long Haul', slip: 'Slip', choice: 'Steer {a}: stop at the relay and warn Ceres. Steer {b}: race them home', warn: 'Stopping at the relay',
     hold: 'Hold them off the relay. Warning sent: {n}%', race: 'Race them home. Steer out of the red rings', home: 'Ceres', over: 'Home'
   },
-  marks: { trail: 'The ore trail', ring: 'The ring', m1: 'The first mark', m2: 'The second mark', m3: 'The last mark', home: 'The Long Haul', run: 'Clear of the ring', relay: 'STOP AT THE RELAY', road: 'RACE THEM HOME', rel: 'The relay', ceres: 'Ceres' },
+  marks: { trail: 'The ore trail', ring: 'The ring', m1: 'The first mark', m2: 'The second mark', m3: 'The last mark', home: 'The Long Haul', hold: 'Hold here', run: 'Clear of the ring', relay: 'STOP AT THE RELAY', road: 'RACE THEM HOME', rel: 'The relay', ceres: 'Ceres' },
   music: 'gate',                                             // THE OLD ONES (Scott Buckley): the piece the script names is in the repo already, as the track 'gate' of src/missionmusic.js. It begins with the ring (the cue m5gate); before it there is none
   color: { "Pim's voice": '#8ff0a4' }
 };
@@ -97,7 +97,7 @@ const m5storyIdx = () => (typeof campMissions === 'function' ? campMissions(M5ST
 M5STORY.text = n => { const o = {}, b = 'Follow the ore out past Neptune.'; o['camp.m.1.' + n + '.title'] = 'The Door'; o['camp.m.1.' + n + '.b1'] = b; o['camp.m.1.' + n + '.b2'] = 'Lights off. Stay together.'; o['scr.m.1.' + n + '.goal'] = b; o['camp.o.story5'] = b; return o; };
 function m5storyText(n) { // the words of the slot (n: its number, 0: off), put on with it and taken off with it; a key somebody else has written since is left alone
   if (typeof UI_TEXT !== 'object' || !UI_TEXT) return; n = n | 0; if ((M5STORY.textN | 0) === n) return; const was = M5STORY.was || {};
-  if (M5STORY.textN) { const t = M5STORY.text(M5STORY.textN); Object.keys(t).forEach(k => { if (UI_TEXT[k] !== t[k]) return; if (was[k] === undefined) delete UI_TEXT[k]; else UI_TEXT[k] = was[k]; }); }
+  if (M5STORY.textN) { const t = M5STORY.text(M5STORY.textN), w4 = typeof M4STORY === 'object' && M4STORY && M4STORY.textOn && M4STORY.was ? M4STORY.was : null; Object.keys(t).forEach(k => { if (UI_TEXT[k] !== t[k]) { if (w4 && w4[k] === t[k]) w4[k] = was[k]; return; } if (was[k] === undefined) delete UI_TEXT[k]; else UI_TEXT[k] = was[k]; }); }   // (Mission 4, put on over these words, kept them to put back: it is given what was there before them)
   M5STORY.was = {}; if (n) { const t = M5STORY.text(n); Object.keys(t).forEach(k => { M5STORY.was[k] = Object.prototype.hasOwnProperty.call(UI_TEXT, k) ? UI_TEXT[k] : undefined; UI_TEXT[k] = t[k]; }); } M5STORY.textN = n;
 }
 function m5storyMusic(n) { // The Old Ones from the ring on, and NO music before it (a piece that is not a track is silence: src/missionmusic.js); n: the mission's place in the level, -1: off
@@ -126,7 +126,7 @@ function m5storyMissions(level, ms) { // the level's missions with this one afte
   const out = ms.some(m => m.m5) ? ms : ms.concat([M5STORY.row]), at = out.findIndex(m => m.m5); m5storyText(at + 1); m5storyMusic(at); return out;
 }
 function m5storyApply(C) {
-  if (!C || !C.L || !C.L.m5 || !m5storyOn()) return false; m5storyKind(); const K = M5STORY, rng = campRng(5505); C.L = Object.assign({}, C.L, { m3: 'm5' });   // (what asks for a mission of the story by that word, Hale's Z volley and the outposts' offers, has this one too)
+  if (!C || !C.L || !C.L.m5 || !m5storyOn()) return false; m5storyKind(); const K = M5STORY, rng = campRng(5505 + ((C.rng() * 1e6) | 0)); C.L = Object.assign({}, C.L, { m3: 'm5' });   // (what asks for a mission of the story by that word, Hale's Z volley and the outposts' offers, has this one too)
   C.m1 = { m3: 'm5', m5: true, table: K.flow, hail: 'off', t: 0, act: '', ph: 'dark', phAt: 0, prog: 0, f: {}, choice: '', keyAt: 0, T: Object.assign({}, K.T), shots: [], hits: 0, stops: 0, shotN: 0, mk: 0, msg: 0, lead: K.race.lead, rr: [], rhits: 0, steer: 0, rng, fleet: m5FleetNew(rng), log: [] };
   if (typeof m1storySizes === 'function') m1storySizes(true);
   if (C.carrier) { C.carrier.deathless = true; C.carrier.rot = K.out; }
@@ -150,16 +150,16 @@ function m5FleetNew(rng) {
   }
   return out;
 }
-function m5Hull(C, h) { // one of them now: { x, y, u, v, len, wide, k (how far out of the dark it is) }, or null: not out yet, or gone by
-  const M = C.m1, K = M5STORY.hull, t = M.f.out == null ? -1 : (C.t - M.f.out) / 1000 - h.t; if (t < 0) return null; const u = h.u0 + h.sp * t; if (u > K.end) return null; let v = h.v; const c = C.carrier;
+function m5Hull(C, h, at) { // one of them now (or at the time `at`, ms): { x, y, u, v, len, wide, k (how far out of the dark it is) }, or null: not out yet, or gone by
+  const M = C.m1, K = M5STORY.hull, t = M.f.out == null ? -1 : ((at == null ? C.t : at) - M.f.out) / 1000 - h.t; if (t < 0) return null; const u = h.u0 + h.sp * t; if (u > K.end) return null; let v = h.v; const c = C.carrier;
   if (c) { const q = m5Loc(C, c), du = Math.abs(q.u - u), need = h.wide / 2 + K.keep - Math.abs(q.v - v); if (need > 0 && du < h.len / 2 + 1500) v += (q.v >= v ? -1 : 1) * need * (1 - m1actSS(h.len / 2 + 300, h.len / 2 + 1500, du)); }
   return Object.assign(m5Map(C, u, v), { u, v, len: h.len, wide: h.wide, k: Math.min(1, t / 2.5) });
 }
-function m5Under(C, p) { const M = C.m1; if (M.f.out == null) return false; const l = m5Loc(C, p); return M.fleet.some(h => { const q = m5Hull(C, h); return !!q && Math.abs(l.u - q.u) < q.len * 0.46 && Math.abs(l.v - q.v) < q.wide * 0.42; }); }   // is this point under one of them
+function m5Under(C, p, at) { const M = C.m1; if (M.f.out == null) return false; const l = m5Loc(C, p); return M.fleet.some(h => { const q = m5Hull(C, h, at); return !!q && Math.abs(l.u - q.u) < q.len * 0.46 && Math.abs(l.v - q.v) < q.wide * 0.42; }); }   // is this point under one of them (at: at that time, as a shot's ring asks: will a hull be over it when it lands)
 function m5storyAt(C, id) { // where a goal is now: { x, y, r }, or null
   const M = C && C.m1; if (!M || !M.m5) return null; const K = M5STORY, k = String(id).replace(/^place:m5/, ''), c = C.carrier;
   if (/^w\d+$/.test(k)) { const pts = K.w[m5Path(C)], p = pts && pts[+k.slice(1)]; return p ? Object.assign(m3P(C, p), { r: 60 }) : null; }
-  if (k === 'home') return c ? { x: c.x, y: c.y, r: 120 } : null; if (k === 'relay') return m5Relay(C); if (k === 'road') return m5RoadMark(C); if (k === 'ceres') return { x: K.home.x, y: K.home.y, r: K.home.r }; if (k === 'post') return m5Post(C);
+  if (k === 'home') return c ? { x: c.x, y: c.y, r: 120 } : null; if (k === 'hold') return M.hold ? { x: M.hold.x, y: M.hold.y, r: 150 } : null; if (k === 'relay') return m5Relay(C); if (k === 'road') return m5RoadMark(C); if (k === 'ceres') return { x: K.home.x, y: K.home.y, r: K.home.r }; if (k === 'post') return m5Post(C);
   return null;
 }
 const m5Goal = (C, k, name) => { const p = m5storyAt(C, 'place:m5' + k); return p ? { id: 'place:m5' + k, kind: 'place', name, x: p.x, y: p.y, r: p.r } : null; };
@@ -170,6 +170,7 @@ function m5storyGoal(C) {
     const pts = M5STORY.w[key], h = m3storyHale(C), s = m3Along(C, pts, h); let run = 0, i = 1; for (; i < pts.length - 1; i++) { run += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (run > s + 320) break; }
     if (m3D(h, m3P(C, pts[0])) > 700 && s < 10) i = 0; return m5Goal(C, 'w' + i, ph === 'gate' ? W.ring : ph === 'edge' ? W['m' + Math.min(3, M.mk + 1)] : ph === 'run' ? W.run : W.trail);
   }
+  if (ph === 'under') return m5Goal(C, 'hold', W.hold) || m5Goal(C, 'home', W.home);                    // (where he was when they came out: nothing to fly to)
   if (ph === 'choice') return m5Frac(C) > 0.5 ? m5Goal(C, 'relay', W.relay) : m5Goal(C, 'road', W.road);   // the lane she is nearer to
   if (ph === 'warn' || ph === 'hold') return m5Goal(C, 'relay', W.rel); if (ph === 'race' || ph === 'home' || ph === 'over' || M.act === 'm5slip2' || M.act === 'm5home') return m5Goal(C, 'ceres', W.ceres);
   return m5Goal(C, 'home', W.home) || m5Goal(C, 'ceres', W.ceres);
@@ -246,7 +247,7 @@ function m5Fire(C, hale, run) { // the next shots at him. run: in the run, harde
 // NOOR IS CUT OFF, AND PIM TURNS BACK: the story flies the two of them (unless the player has given one an order of his own: then that pilot does that)
 function m5Wing(C, hale, age) {
   const M = C.m1, K = M5STORY.cut, f = M.f, noor = m1storyUnit(C, 'Noor'), pim = m1storyUnit(C, 'Pim'), tight = M.ph === 'run' || M.ph === 'clear' ? 1.5 : 1, out = u => !!u && u !== C.carrier && u.hp > 0 && !u.docked;
-  if (M.ph === 'run' && !f.cut && m3storySaid(C, 'run', 0.3) && (M.prog > K.at || age > K.secs)) { f.cut = C.t; if (out(noor)) { M.cutAt = { x: noor.x - M5STORY.e.x * 500, y: noor.y - M5STORY.e.y * 500 }; m3storySay(C, 'Noor is cut off behind you'); } }
+  if ((M.ph === 'run' || M.ph === 'clear') && !f.cut && m3storySaid(C, 'run', 0.3) && (M.ph === 'clear' || M.prog > K.at || age > K.secs)) { f.cut = C.t; if (out(noor)) { M.cutAt = { x: noor.x - M5STORY.e.x * 500, y: noor.y - M5STORY.e.y * 500 }; m3storySay(C, 'Noor is cut off behind you'); } }
   if (f.cut && !f.pim && C.t - f.cut > K.pim * 1000) { f.pim = C.t; if (out(pim) && out(noor)) m3storySay(C, 'Pim has turned back for her'); }
   if (f.cut && !f.rejoin && (C.t - f.cut > K.back * 1000 || !out(noor) || !out(pim))) f.rejoin = C.t;
   if (f.rejoin && !f.back && (C.t - f.rejoin > 7000 || [noor, pim].every(u => !out(u) || m3D(u, hale) < K.near))) f.back = C.t;
@@ -273,13 +274,14 @@ function m5storyStep(C, dt) {
   else if (ph === 'gate') { if (M.prog > 0.97 || late) go('edge'); }
   else if (ph === 'edge') { M.mk = K.mkAt.filter(s => M.prog * m5Len('edge') > s - 160).length; if (m5Said(C, 'ore', 0.8) && (M.prog > 0.96 || late)) m5Act(C, 'm5open', 'under'); }
   else if (ph === 'under') { if (m5Said(C, 'over', 1) || late) { M.f.turn = C.t; m5Hunt(C); go('run'); } }                                     // (then a few of them turn around)
-  else if (ph === 'run') { m5Fire(C, hale, true); if (m5Said(C, 'back', 0.5) && (M.prog > 0.96 || late)) go('clear'); }
-  else if (ph === 'clear') { m5Fire(C, hale, false); if (hale.hp < (hale.maxHp || 0)) hale.hp = Math.min(hale.maxHp, hale.hp + hale.maxHp * 0.06 * dt); if (m5Said(C, 'back', 0.5) && ((m3D(hale, c) < K.near.home && m3D(c, m3P(C, K.w.post)) < K.near.post) || late)) m5Act(C, 'm5slip', 'choice'); }
+  else if (ph === 'run') { m5Fire(C, hale, true); if (M.prog > 0.96 || late) go('clear'); }                                                    // (clear of the ring: the hard fire stops there, whoever is still behind him)
+  else if (ph === 'clear') { if (!M.f.back) m5Fire(C, hale, false); if (hale.hp < (hale.maxHp || 0)) hale.hp = Math.min(hale.maxHp, hale.hp + hale.maxHp * 0.06 * dt); if (m5Said(C, 'back', 0.5) && ((m3D(hale, c) < K.near.home && m3D(c, m3P(C, K.w.post)) < K.near.post) || late)) m5Act(C, 'm5slip', 'choice'); }
   else if (ph === 'choice') m5Choose(C, age, late);
   else if (ph === 'warn') m5Stop(C, late);
   else if (ph === 'hold') m5Hold(C, age, late);
   else if (ph === 'race') m5Race(C, age, late);
   else if (ph === 'over') { if (age > 1.2) { C.ceasefire = false; campEnd(C, 'won', 'story'); } return; }
+  if (!M.act) C.ceasefire = M.ph === 'under';
   if (!M.act) { m5Idle(C); m5Carrier(C); }
 }
 // ---------- THE ROAD HOME. The slip engine (src/m1acts.js) counts, takes the fighters aboard (src/slipdock.js) and gives the go; from the go the road is this file's own, because it is STEERED and because it stops at the relay or does not ----------
@@ -359,7 +361,7 @@ function m5ActEnd(C) { // the bars lift; what a skipped line would have done is 
   if (id === 'm5open') { M.f.hush = M.f.hush || C.t; M.f.light = M.f.light || C.t; m5Out(C); M.f.out = Math.min(M.f.out, C.t - 14500); }   // (skipped or not: they are over him now)
   if (id === 'm5home') { M.f.arrive = M.f.arrive || C.t; M.f.black = M.f.black || C.t; if (R && R.on) { R.s = R.D; R.v = 0; R.on = false; } C.m1fx = null; }
   C.ships.forEach(u => { if (u.m3park) { u.m3park = null; m3storyFree(u); } });
-  if (id === 'm5open') { if (M.dock && M.stick) slipdockFree(C, M.stick); if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true); if (M.kept) slipdockPulses(C); m5Hands(C); M.keyAt = C.t - 6000; if (M.homeWas && C.fq) { C.fq.home = M.homeWas; C.fq.wrote = ''; } }
+  if (id === 'm5open') { const u = m1storyUnit(C, 'Hale') || C.carrier; if (u) M.hold = { x: u.x, y: u.y }; if (M.dock && M.stick) slipdockFree(C, M.stick); if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true); if (M.kept) slipdockPulses(C); m5Hands(C); M.keyAt = C.t - 6000; if (M.homeWas && C.fq) { C.fq.home = M.homeWas; C.fq.wrote = ''; } }
   if (M.next === 'home') { M.next = 'over'; m5Act(C, 'm5home', 'over'); return; }
   m3storyGo(C, M.next);
 }
