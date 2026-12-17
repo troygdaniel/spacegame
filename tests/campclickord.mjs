@@ -93,6 +93,13 @@ console.log('D. Hale: a ship of yours is guarded; empty space is flown to and he
   check('a flight key on the way to the bay ends the dock order, as it ends the Q list\'s', J('[hale(), C.fq.home, C.fq.docked]').join() === ',,false');
 }
 
+{ const { g, J, run } = mk(); // Troy, 17 Dec 2026: in a fight the cruiser is GUARDED, not docked at
+  run('F.x = C.carrier.x + 900; F.y = C.carrier.y; window.R = campSpawn(C, "raider", C.carrier.x + 1800, C.carrier.y + 300); R.hp = R.maxHp = 1e6; click(F.x, F.y); window.__r = click(C.carrier.x, C.carrier.y - 5); window.__h = [hale(), C.fq.home]; __tick(60 * 5);');
+  check('a raider near: a click on the cruiser is guard her; he stays out, and the words say so', J('[__r.verb, __h.join(), hale(), F.order.at.kind, campDock0State(C) !== "deck" && !C.fq.docked, /guard/i.test(__r.say)]').join() === 'guard,guard,,guard,carrier,true,true', JSON.stringify(J('[__r, __h, hale(), F.order]')));
+  run('R.running = true; window.__a = campClickOrdFight(C, F); R.running = false; R.x = C.carrier.x + 9000; window.__b = campClickOrdFight(C, F); R.hp = 0; click(F.x, F.y); window.__r = click(C.carrier.x, C.carrier.y - 5);');
+  check('one that runs, or is far away, is no fight; with the fight over the same click docks him', J('[__a, __b, __r.verb, hale()]').join() === 'false,false,dock,dock', JSON.stringify(J('[__a, __b, __r]')));
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+}
 console.log('E. Hale: a rock is mined (mission 1.2)');
 { const { g, J, run } = mk(1);
   run('window.RK = C.rocks.slice().sort((a, b) => dist(a, F) - dist(b, F))[0]; window.__ore = C.ore; window.__hp = RK.hp; click(F.x, F.y); window.__r = click(RK.x, RK.y); for (let i = 0; i < 60 * 60 && C.rocks.indexOf(RK) >= 0 && RK.hp > 0; i++) __tick(1); __tick(60 * 8);');

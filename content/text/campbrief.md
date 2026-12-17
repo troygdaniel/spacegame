@@ -50,7 +50,7 @@ The words of the big briefing in the ready room (card space-game-campaign-briefi
 | camp.bf.key.fly | Thrust, turn and brake (the arrow keys) |
 | camp.bf.key.fire | Hold: the turrets fire at ships in reach |
 | camp.bf.key.map | Open the map; click a place, Enter flies |
-| camp.bf.key.zoom | Zoom the view or the map; {keyzoomreset} resets |
+| camp.bf.key.zoom | Zoom the view or the map; {keyzoomreset} recentres |
 | camp.bf.key.attack | The pilots attack the picked enemy |
 | camp.bf.key.escort | The pilots guard the picked friendly |
 | camp.bf.key.missile | Fire a homing missile at the target |

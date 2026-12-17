@@ -7,7 +7,7 @@
 //          a rock field
 //          on empty space                       with a ship selected: NOTHING (no order, and the selection stands: a stray click loses nothing). With none: what it was (the waypoint flag)
 //   RIGHT  with Hale or the cruiser selected    THE ORDER, by what is under the pointer, through the click orders' own door (campClickOrdGive: nothing is forked): a hostile is attacked, a rock mined,
-//          (or Control + left: a Mac's pad)     a ship of yours guarded, empty space flown to; Hale on the cruiser docks, the cruiser on Hale guards him. The selection STAYS.
+//          (or Control + left: a Mac's pad)     a ship of yours guarded, empty space flown to; Hale on the cruiser docks (in a fight he guards her), the cruiser on Hale guards him. The selection STAYS.
 //          with a pilot selected, empty space   GO THERE (Troy, 12 Dec 2026 evening): that pilot flies to the point and holds there until another order or a form-up, by the pilots' own Hold (campWingOrder: the same
 //                                               order Hale's "go" is), with the same dashed line and cross. Switch: CAMP.flags.winggo, ?winggo=0 (off: the old order key, as before)
 //          with a pilot selected, on a ship     GUARD IT (Troy, 14 Dec 2026: "select a fighter (pim, noor, hale or cruiser). and then right clicking another friendly should let me ask the first to guard the second"):

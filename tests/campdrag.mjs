@@ -107,8 +107,8 @@ check('a flying key with the view on the cruiser does nothing', J('__s.cameras.m
 R(`window.__s = __scene(0.5); campViewPan(__s, 100, 0); __s.mode = 'debrief'; campDragFrame(__s, 16, false);`);
 check('the battle ending (a card over it) brings the view back by itself', J('__s.panned') === false && J('__s.cameras.main.following') === true);
 // S is the zoom reset of campZoomPress: it recentres too, the flight's and the map's
-R(`window.__s = __scene(0.5); campViewPan(__s, 100, 0); campZoomPress(__s, { dir: 0, reset: true }, false);`);
-check('S (the zoom reset) recentres the flight view too', J('__s.panned') === false && J('__s.cameras.main.following') === true && near(J('CAMZOOM.want'), J('campZoomDefault()')));
+R(`window.__s = __scene(0.5); campViewPan(__s, 100, 0); CAMZOOM.want = 0.53; window.__zw = CAMZOOM.want; campZoomPress(__s, { dir: 0, reset: true }, false);`);
+check('Q recentres the flight view, and the zoom is left as he has it (Troy, 17 Dec 2026)', J('__s.panned') === false && J('__s.cameras.main.following') === true && near(J('CAMZOOM.want'), J('__zw')));
 check('and a zoom key that is not the reset leaves the pan alone', (() => { R(`window.__s = __scene(0.5); campViewPan(__s, 100, 0); campZoomPress(__s, { dir: -1, reset: false }, false);`); return J('__s.panned') === true; })());
 
 // ---- D. the map ----
@@ -151,7 +151,7 @@ console.log('F. the words and the wiring');
 const mark = J('uiText("camp.hud.recentre")');
 check('the mark says RECENTRE and names the key from the table, not a letter written into the words', /recentre/i.test(mark) && mark.includes(J('CAMP_KEYS.zoomreset.k')) && !/\{/.test(mark), mark);
 const rows = J("(CONTROLS.find(c => c.id === 'campaign') || { rows: [] }).rows.map(r => r.k.join(' ') + ' ' + r.t)");
-check('the H page says that a drag pans, in the row of the zoom, where Q is named (a row of its own did not fit the page)', rows.some(r => /drag/i.test(r) && /Q resets/.test(r)), JSON.stringify(rows.filter(r => /drag|Q resets/i.test(r))));
+check('the H page says that a drag pans, in the row of the zoom, where Q is named (a row of its own did not fit the page)', rows.some(r => /drag/i.test(r) && /Q recentres/.test(r)), JSON.stringify(rows.filter(r => /drag|Q resets/i.test(r))));
 const html = read('index.html'), scene = read('src/campaignscene.js'), mapdraw = read('src/campmapdraw.js'), zoom = read('src/campzoom.js'), cz = read('src/camzoom.js');
 check('the script is in the page, after the map and the zoom it uses', /<script src="src\/campdrag\.js"><\/script>/.test(html) && html.indexOf('src/campdrag.js') > html.indexOf('src/campzoom.js'));
 check('the scene installs it once and ticks it every frame', /campDragInstall\(this\)/.test(scene) && /campDragFrame\(this/.test(scene));

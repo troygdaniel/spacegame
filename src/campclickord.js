@@ -6,7 +6,7 @@
 //   a hostile            attack it: the pilots' own attack (campWingAI: the dogfight, the runs)  close to turret range of it and keep with it (her guns and missiles fire by themselves)
 //   a rock               mine that rock, then the rest of what lies about (the pilots' Mine)      fly to it: her lasers cut what is in their reach
 //   a ship of yours      guard it: in formation beside it, meeting what comes near (Guard)       guard it: alongside it, at its speed, until another order (Hale too: "guard me")
-//   the cruiser / Hale   Hale: DOCK (the Q list's own way home into the bay)                      the cruiser on Hale: guard him
+//   the cruiser / Hale   Hale: DOCK (the Q list's own way home into the bay); in a fight, GUARD   the cruiser on Hale: guard him
 //   a place              fly to that point and hold there                                        fly to the place
 //   empty space          fly to that point and hold there (the pilots' Hold)                     fly there (the waypoint flag, as a click on nothing always set it)
 //   the ship picked      the pick is let go (no order)
@@ -36,6 +36,7 @@
 //   campClickOrdShow(C)                    what the picture draws: { sel, list: [{ who, unit, kind, to: { x, y, r }, at }] }
 const CAMPCLICKORD = {
   keys: ['turn', 'thrust', 'brake', 'boost', 'fire', 'strafe', 'reverse', 'zv'],   // the flight keys of the fighter's stick: any of them is his hand
+  fight: 3000,                                                                      // px: a hostile this near the cruiser or Hale is a fight: an order on the cruiser is then GUARD her, not dock
   selMs: 10000,                                                                     // a pick with no second click is let go after this
   auto: { next: 1200, stop: ['tower', 'mother'], back: 0.8 },                         // on auto: px, the next hostile this near him is taken while he is in a fight; never one of these kinds unless it comes to him or the cruiser; past the leash he goes home, and fights again inside this share of it
   cruiser: { gain: 0.35, ease: 4, burn: 0.03, line: 0.6, back: 40, turn: 0.6 }      // her eased flying: the speed asked is the target's plus `gain` of the way left; what she is short of is closed at `ease` times itself a second, never quicker than her engine; a speeding-up along the nose of `burn` of the engine's push or more is the engine's own (a share); the nose within `line` rad; `back`: px/s she may back off at when too near; `turn`: of the autopilot's steer
@@ -80,6 +81,8 @@ function campClickOrdEnd(C, who, why) {
   return true;
 }
 const campClickOrdLift = C => { const I = C.cockpit && C.cockpit.input; if (I) { I.turn = 0; I.thrust = 0; I.brake = false; I.boost = false; I.strafe = 0; I.fire = false; I.reverse = false; } };
+// IS THERE A FIGHT, for an order on the cruiser (Troy, 17 Dec 2026: a right click on her in a fight sent Hale into the bay; "guard her"): a hostile that flies, out of its bay and not running away, within `fight` px of her or of him. A tower or a mothership far from both is no fight.
+function campClickOrdFight(C, f) { const c = C.carrier, K = CAMPCLICKORD; return campFoes(C).some(t => !t.docked && !t.running && K.auto.stop.indexOf(t.kind) < 0 && Math.min(campDist(t, c), campDist(t, f)) < K.fight); }
 function campClickOrdHaleGive(C, hit) {
   const f = campClickOrdHale(C), S = campClickOrdState(C), Q = typeof campFleetQState === 'function' ? campFleetQState(C) : null; if (!f || !Q || Q.docked || C.result) return { ok: false, none: true };
   const wingT = spec => (typeof campWingTarget === 'function' ? campWingTarget(C, spec) : null);
@@ -87,7 +90,7 @@ function campClickOrdHaleGive(C, hit) {
   if (hit.kind === 'hostile') { verb = 'attack'; tg = wingT(hit.id); }
   else if (hit.kind === 'rock') { verb = 'mine'; tg = wingT(hit.id); }
   else if (hit.kind === 'friend') { verb = 'guard'; tg = wingT(hit.id); }
-  else if (hit.kind === 'cruiser') verb = 'dock';
+  else if (hit.kind === 'cruiser') { verb = campClickOrdFight(C, f) ? 'guard' : 'dock'; if (verb === 'guard') { tg = wingT(hit.id); name = campClickOrdName(C, 'cruiser'); } } // (in a fight he guards her, else he docks)
   else if (hit.kind === 'place' || hit.kind === 'point') { verb = 'hold'; const x = hit.kind === 'place' ? hit.px : hit.x, y = hit.kind === 'place' ? hit.py : hit.y; tg = wingT({ x: Math.round(x), y: Math.round(y) }); }
   const asked = hit.order || ''; if (asked === 'escort' && verb === 'guard') verb = 'escort'; else if (asked === 'guard' && verb === 'hold') { verb = 'guard'; tg = wingT(hit.kind === 'place' ? hit.id : { x: hit.x, y: hit.y, r: hit.r || 0, name: hit.name }); } // Enter's own orders where a click's is another (src/camphalepick.js): a ship, twice: escort; a place or a field, guard it
   if (!verb) return { ok: false, none: true };
