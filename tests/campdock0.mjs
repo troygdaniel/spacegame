@@ -8,7 +8,7 @@ const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   
 function mk(addr = '?preview=1', tune = '') {
   const g = nodeGame({ m1story: 'table', store: new Map() });
   const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
-  g.run(`{ location = { search: '${addr}', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; CAMP.flags.dockone = false; ${tune}
+  g.run(`{ location = { search: '${addr}', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; CAMP.flags.dockone = false; window.__zoomOn = CAMPDOCK0.zoom.on; CAMPDOCK0.zoom.on = 1; ${tune}
     const C = window.C = campNew(1, [], { seed: 3, mission: 0 }); campCockpitStartPilot(C);
     window.__tick = k => { for (let i = 0; i < k; i++) campStep(C, 1 / 60); };
     window.said = () => C.events.filter(e => e.type === 'dock0' && e.key).map(e => e.key);
@@ -124,6 +124,7 @@ console.log('F. the lift and the hangar');
 
 console.log('G. the view: in on the dock, held through all of it, and back after the launch');
 { const { g, J, run } = mk();
+  check('0 as it ships the close view is off: the simple docking, his own zoom all the way (Troy, 16 Dec 2026)', J('__zoomOn') === 0 && J('(() => { const a = C.dock0; C.dock0 = { st: "deck" }; CAMPDOCK0.zoom.on = 0; const z = campDock0Zoom(C, 0.3); CAMPDOCK0.zoom.on = 1; C.dock0 = a; return z; })()') === 0);
   check('1 nothing asked: the view is his own', J('campDock0Zoom(C, 0.3)') === 0);
   run('far(2000); oo(); __tick(50); window.__z0 = campDock0Zoom(C, 0.05); window.__zo = campDock0Zoom(C, 0.9); F.x = c.x + 300; F.y = c.y; window.__z1 = campDock0Zoom(C, 0.05);');
   check('2 while the autopilot flies him in: closer as he nears, never further out than his own zoom', J('[St() === "flying", __z0 > 0.05 && __z0 < __z1, __z1 <= CAMPDOCK0.zoom.max, __zo]').join() === 'true,true,true,0', JSON.stringify(J('[__z0, __z1, __zo]')));

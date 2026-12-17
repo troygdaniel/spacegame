@@ -56,6 +56,9 @@ function campClickOrdHit(C, wx, wy, zoom) {
   const h = typeof campClickHit === 'function' ? campClickHit(C, wx, wy, z) : null;
   if (h && h.kind === 'hostile' && h.unit) return { kind: 'hostile', id: h.unit.id, unit: h.unit, x: h.unit.x, y: h.unit.y, name: campClickOrdUnitName(h.unit) };
   if (h && (h.kind === 'friendly' || h.kind === 'pilot') && h.unit && h.unit !== c) return { kind: 'friend', id: h.unit.id, unit: h.unit, x: h.unit.x, y: h.unit.y, name: campClickOrdUnitName(h.unit), ward: h.kind === 'friendly' ? h.id : '', pilot: h.kind === 'pilot' };
+  // AN ALLY WHO FLIES WITH YOU and is not on the list of ships you protect: the two escorts of 1.1 (Troy, 16 Dec 2026: "clicking pim (or noor) .. and right clicking blake or his peer.. doesnt allow me to guard blake with pim")
+  const al = h ? null : C.ships.filter(u => u.kind === 'bodyguard' && u.hp > 0 && near(u, u.r)).sort((a, b) => Math.hypot(a.x - wx, a.y - wy) - Math.hypot(b.x - wx, b.y - wy))[0];
+  if (al) { const nm = typeof M1STORY === 'object' && M1STORY.bodyguards && M1STORY.bodyguards.names[al.slot | 0]; return { kind: 'friend', id: al.id, unit: al, x: al.x, y: al.y, name: nm || campClickOrdUnitName(al), ward: '', pilot: false, ally: true }; }
   if (c.hp > 0 && near(c, c.r)) return { kind: 'cruiser', id: c.id, unit: c, x: c.x, y: c.y, name: campClickOrdName(C, 'cruiser') };
   if (h && h.kind === 'field' && h.rock) return { kind: 'rock', id: h.rock.id, unit: null, x: h.rock.x, y: h.rock.y, r: h.rock.r || 0, name: typeof uiText === 'function' ? uiText('camp.nav.rock', { n: String(h.rock.id).replace(/^rock-/, '') }) : String(h.rock.id), field: h.id };
   const p = typeof campWpAt === 'function' ? campWpAt(C, wx, wy, z) : null;

@@ -27,13 +27,15 @@ const INTROVOICE = {
   buf: {}, len: {}, want: {}
 };
 const introVoiceTone = key => { const m = /^intro\.(\d+)\./.exec(String(key)), c = m && INTROFILM.cards[+m[1] - 1]; return c ? c.tone : 'reel'; };
-const introVoiceText = key => String(typeof uiText === 'function' ? uiText(key) : '');
+const introVoiceCaption = key => String(typeof uiText === 'function' ? uiText(key) : '');
+// WHAT HE SAYS is the caption; on the first line of a character's card he says the NAME first (Troy, 16 Dec 2026: "the character intros .. say their names"): the card's heading, "Captain Hale. Flies for hire." The caption is as it was, under the heading.
+const introVoiceText = key => { const t = introVoiceCaption(key), c = INTROFILM.cards.find(x => x.kind === 'card' && x.lines[0] === key); return t && c ? introVoiceCaption(c.head).toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()) + '. ' + t : t; };
 function introVoiceLines() {
   const V = INTROVOICE;
   return INTROFILM.narr.map(key => { const text = introVoiceText(key); return text ? { key, text, voice: V.voice, eleven: { id: V.id, model: V.model, say: (V.say[introVoiceTone(key)] || '') + text } } : null; }).filter(Boolean);
 }
 if (typeof voicePackSource === 'function') voicePackSource({ id: INTROVOICE.source, voice: 'cast', lines: introVoiceLines });
-const introVoiceHit = key => (typeof voicePackFind === 'function' ? voicePackFind(introVoiceText(key), INTROVOICE.voice) : null);
+const introVoiceHit = key => (typeof voicePackFind === 'function' ? voicePackFind(introVoiceText(key), INTROVOICE.voice) || voicePackFind(introVoiceCaption(key), INTROVOICE.voice) : null);   // (until the line with the name is recorded: the one without)
 function introVoiceOn() {
   try { return (typeof introFilmSoundOn !== 'function' || introFilmSoundOn()) && typeof voicePlayable === 'function' && !!voicePlayable() && (typeof radiofxGain !== 'function' || radiofxGain('voice') > 0); } catch (e) { return false; }
 }

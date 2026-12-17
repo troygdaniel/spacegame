@@ -11,10 +11,11 @@
 const INTROMUSIC = {
   addr: 'intromusic', on: true, credit: 'intro.music.credit', creditOn: ['drones', 'now'],
   tracks: {
-    reel: { file: 'music/legionnaire-cut.mp3', level: 0.5, duck: 0.36, lift: { war: 1.2, ceres: 1.25, stenton: 1.2 }, fade: 1.1 },
-    cards: { file: 'music/titan-cards.mp3', level: 0.85, duck: 0.45, fade: 0.7 },
-    name: { file: 'music/titan-name.mp3', level: 0.5, duck: 0.6, fade: 0.25, lead: 2.5, ring: 2.4 }      // ring: s (time constant) it takes to go once the film has ended by itself
+    reel: { file: 'music/legionnaire-cut.mp3', level: 0.5, duck: 0.28, lift: { war: 1.2, ceres: 1.25, stenton: 1.2 }, fade: 1.1 },
+    cards: { file: 'music/titan-cards.mp3', level: 0.75, duck: 0.2, fade: 0.7 },
+    name: { file: 'music/titan-name.mp3', level: 0.5, duck: 0.4, fade: 0.25, lead: 2.5, ring: 2.4 }      // ring: s (time constant) it takes to go once the film has ended by itself
   },
+  // (the ducks: Troy, 16 Dec, on 0.36, 0.45 and 0.6: "the music is a bit too loud for the voice over")
   up: 0.9, down: 0.12,                                                       // s (time constants) to come up between lines, and to go under him
   bad: false
 };

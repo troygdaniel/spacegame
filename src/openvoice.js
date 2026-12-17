@@ -6,7 +6,7 @@
 //   openVoiceStep(line, dt, now) every frame of a beat that talks; line = OPENTALK.now() ({ beat, i, who, key, text, t, read }) or null. Starts the voice of a new line, and returns the dt the talk's clock may have:
 //                                dt as given, or 0 while the voice is still on this line and its time to be read is over (the box waits)
 //   openVoiceStop()              cut what the opening is saying, at once; true when there was something
-const OPENVOICE = { tail: 350, edge: 0.03, cur: null, at: null, said: 0 }; // tail: ms the box stays after the voice ends; edge: s before the line's end where the clock is held
+const OPENVOICE = { tail: 350, edge: 0.03, cur: null, at: null, said: 0, says: { 'open.hook.fix.found': ['ship', 'open.airlock.record'] } }; // tail: ms the box stays after the voice ends; edge: s before the line's end where the clock is held
 function openVoiceOf(who) {
   const T = typeof OPENTALK_VOICE === 'object' && OPENTALK_VOICE ? OPENTALK_VOICE[who] : null;
   if (typeof T === 'string' && T) return T;
@@ -20,8 +20,9 @@ function openVoiceStop() {
   if (live && typeof voiceStop === 'function') { try { voiceStop('opening'); } catch (e) { /* the voice must never break the opening */ } }
   return live;
 }
+// says: a line of the SCREEN that the ship says aloud in words of their own (Troy, 16 Dec 2026, of "Welcome aboard, Admiral Hale" on the panel: "no voice. add it"; on 13 Dec it was to be on the screen only): key -> [who says it, the key of the words]
 function openVoiceSay(line) { // true when a recording of the line has been started
-  openVoiceStop();
+  openVoiceStop(); const own = line && OPENVOICE.says[line.key]; if (own && typeof uiText === 'function') line = { key: line.key, who: own[0], text: String(uiText(own[1])) };
   try {
     const voice = line && openVoiceOf(line.who), text = line && line.text;
     if (!voice || typeof text !== 'string' || !text || typeof voiceSay !== 'function' || typeof voicePackPick !== 'function' || typeof VOICE !== 'object') return false;
@@ -48,3 +49,15 @@ function openVoiceStep(line, dt, now) {
   return dt;
 }
 function openVoiceEnd() { OPENVOICE.at = null; return openVoiceStop(); } // the scene is over, or skipped
+
+// ---------- THE READY ROOM'S ONE LINE, SAID (Troy, 16 Dec 2026, of Hale's "Clean run. That's how it's done.": "not audible") ----------
+// The line a pilot says as you come in or after a win (src/walkinroom.js WROOM, and the story's own after 1.1, src/storyfix.js) is said as its words come up (src/readyroomlook.js rrlTick), by the same player and in the same voices as the
+// opening's talk. No recording: the words are shown, as before. Troy records them: node tools/voicepack.mjs --only walkin.room
+//   roomVoiceLines()   every such line for the voice pack's list: [{ key, text, voice, eleven }]
+function roomVoiceLines() {
+  const rows = [], add = l => { if (l && rows.findIndex(r => r[1] === l[1]) < 0) rows.push(l); };
+  if (typeof WROOM === 'object') { WROOM.hello.forEach(add); Object.keys(WROOM.after).forEach(k => WROOM.after[k].forEach(add)); }
+  if (typeof STORYFIX === 'object') (STORYFIX.room11 || []).forEach(add);
+  return rows.map(([who, key]) => { const text = typeof UI_TEXT === 'object' ? UI_TEXT[key] : '', c = OPENTALK_ELEVEN[who], voice = OPENTALK_VOICE[who]; return c && voice && typeof text === 'string' && text ? { key, text, voice, eleven: { id: c.id, model: c.model, say: '' } } : null; }).filter(Boolean);
+}
+if (typeof voicePackSource === 'function') voicePackSource({ id: 'walkin.room', voice: 'cast', lines: roomVoiceLines });

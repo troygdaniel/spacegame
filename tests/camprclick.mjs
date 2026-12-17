@@ -46,6 +46,12 @@ console.log('B. LEFT selects, and never orders');
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 
+console.log('B2. the escorts of 1.1 can be guarded');
+{ const { g, J } = mk();
+  check('a wing pilot picked, a right click on either escort: he guards that one, by name, and flies with him', J(`(() => { campSelHold(C, N.squad); return C.ships.filter(u => u.kind === 'bodyguard').map(b => { const r = R(b.x, b.y), o = N.order; __tick(600); return [r.ok, r.verb, / (Vance|Blake)$/.test(r.say), o.type, o.at.id === b.id, dist(N, b) < 500].join(); }); })()`).join('|') === 'true,guard,true,guard,true,true|true,guard,true,guard,true,true');
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+}
+
 console.log('C. RIGHT orders Hale, and the selection stays');
 { const { g, J, run } = mk();
   check('1 nothing selected: a right click is not a click order (the old right click has it)', J('[R(T.x, T.y).used, R(F.x + 900, F.y + 900).used, hale()]').join() === 'false,false,');

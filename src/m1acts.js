@@ -21,7 +21,7 @@ const M1ACTS = {
   shots: {                                                                      // the acts' shots (like the hail's: at, z from and to, t seconds, pan); every zoom is also the hail table's `wider` share
     torp: { at: 'torp', z: [0.8, 0.8], t: 6, pan: 3 }, blake: { at: 'blake', z: [1.0, 1.3], t: 5, pan: 4 }, blake2: { at: 'blake', z: [1.3, 1.6], t: 4, pan: 4 }, blake3: { at: 'blake', z: [1.6, 1.1], t: 6, pan: 3 },
     vance: { at: 'vance', z: [1.0, 1.25], t: 6, pan: 3 }, blast: { at: 'blast', z: [0.9, 0.6], t: 8, pan: 1.5 }, sky: { at: 'carrier', z: [0.7, 0.5], t: 16, pan: 0.7 }, hale: { at: 'hale', z: [0.9, 1.15], t: 8, pan: 1.6 },
-    board: { at: 'carrier', z: [0.95, 1.6], t: 3.6, pan: 2.4 }, launch: { at: 'carrier', z: [0.5, 0.72], t: 5, pan: 2.6 },   // (the fighters go aboard before the count, src/slipdock.js: wide enough to see them come, then near enough to see them go in; and come out of her at Ceres)
+    board: { at: 'carrier', z: [0.7, 0.7], t: 3.6, pan: 2.4 }, launch: { at: 'carrier', z: [0.5, 0.72], t: 5, pan: 2.6 },   // (the fighters go aboard before the count, src/slipdock.js: one steady view, no move in on her (Troy, 16 Dec 2026: the simple one, "not the zoomed in one"), at the zoom the next shot starts from; and come out of her at Ceres)
     spool: { at: 'carrier', z: [0.7, 0.6], t: 5, pan: 1.6 }, rush: { at: 'carrier', z: [0.55, 0.36], t: 6, pan: 3.2 }, arrive: { at: 'carrier', z: [0.38, 0.6], t: 8, pan: 2.6 }, noorgo: { at: 'noor', z: [0.8, 0.9], t: 6, pan: 4.5 },   // (the slip transit's: the camera is held close on a party that goes at hundreds of px a second, so its pan is the quick one)
     vship: { at: 'vance', z: [1.1, 0.95], t: 12, pan: 1.2 }, window: { at: 'carrier', z: [1.2, 0.7], t: 7, pan: 0.8 }, pim: { at: 'pim', z: [1.1, 1.0], t: 5, pan: 2.4 }, noor: { at: 'noor', z: [1.1, 1.25], t: 5, pan: 2.4 }
   },
@@ -46,7 +46,7 @@ const M1ACTS = {
       { who: 'President', text: 'And I know that voice. Admiral Stenton. It has been a long time, Hale.', gap: 0.9, shot: 'hale' },
       { pause: 3.5, shot: 'hale' },
       { who: 'Pim', text: 'You are a what now, Hale?', shot: 'pim' },
-      { who: 'Noor', text: 'Hale... Stenton? As in Halon Stenton? Ah. Wow. I mean, I knew you were old...', gap: 0.5, shot: 'noor' },
+      { who: 'Noor', text: 'Hale... Stenton? As in Halon Stenton? Wow. I mean, I knew you were old...', gap: 0.5, shot: 'noor' },
       { who: 'Hale', text: 'Knock it off, Noor. Madam President. Former admiral, if you recall. It is a pleasant... well, it is a... surprise.', gap: 0.8, shot: 'hale' },
       { who: 'President', text: 'I know why you left. All the more reason I picked you and your crew for this escort.', gap: 1.1, shot: 'sky' },
       { who: 'Noor', text: 'Arjun. You knew.', gap: 0.9, shot: 'noor' },

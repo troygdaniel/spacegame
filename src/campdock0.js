@@ -66,7 +66,7 @@ const CAMPDOCK0 = {
   deck: { shield: 5 },                          // ON THE DECK: his shield fills at this many times its rate in flight, with no wait after a hit (src/campfshield.js). The one number of the deck's benefit
   menus: { flight: ['request', 'cancel'], approach: ['keep', 'abort'], deck: ['launch', 'lower'], hangar: ['fuel', 'arm', 'raise'] },
   flightCodes: ['ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyA', 'KeyD'], // a flight key that closes the menu (Up and Down are the menu's while it is up)
-  zoom: { max: 1.3, fit: 0.36, rate: 3, eps: 0.01 }, // the view of the dock: as close as this zoom; on the way in, the zoom at which the way left to the cruiser is this share of the screen's height; the ease closes this share of the gap a second; within eps of his own zoom on the way back it is let go
+  zoom: { on: 0, max: 1.3, fit: 0.36, rate: 3, eps: 0.01 }, // the view of the dock: as close as this zoom; on the way in, the zoom at which the way left to the cruiser is this share of the screen's height; the ease closes this share of the gap a second; within eps of his own zoom on the way back it is let go
   puff: { turn: 0.08, slide: 0.08, beat: 240, on: 150, len: 16, lenBrake: 20, w: 2.2, settle: 240, lift: 500 } // the stick's turn and slide past which a jet shows; ms of a jet's on-off beat and how much of it is on; px of a jet at full, of a braking jet; its width; px from the cruiser inside which the four corner jets settle him; ms of the corner jets as he lifts off
 };
 function campDock0AddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]dock0=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
@@ -351,7 +351,7 @@ function campDock0Panel(C) {
 
 // ---- the view ----
 function campDock0Zoom(C, own) {
-  if (!C || !C.dock0 || !campDock0On(C) || C.result) return 0;
+  if (!C || !C.dock0 || !campDock0On(C) || C.result || !CAMPDOCK0.zoom.on) return 0;   // (on 0: the simple view, his own zoom all the way. Troy, 16 Dec 2026: "the ships docking.. do the simple one.. not the zoomed in one"; 1: the close view of 14 Dec)
   const D = C.dock0, Z = CAMPDOCK0.zoom, f = campDock0Hale(C), c = C.carrier, o = own > 0 ? own : 0;
   if (D.st === 'flying' && f && c) { const d = Math.hypot(f.x - c.x, f.y - c.y) + (c.r || 0), z = Math.min(Z.max, (typeof H === 'number' ? H : 720) * Z.fit / Math.max(1, d)); return z > o ? z : 0; } // closer as he nears: he and the cruiser are both on the screen all the way in; never further out than his own zoom
   if (campDock0Aboard(D.st) || D.st === 'hangar' || D.st === 'out') return Z.max > o ? Z.max : 0; // the landing, the deck, the lift, the hangar, and until he is clear after the launch

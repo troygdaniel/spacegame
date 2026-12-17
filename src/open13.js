@@ -56,7 +56,7 @@ function open13State(now) {
   const R = { on: false, stage: '', n: 0, rank: '', sel: false, cursor: false, done: false, prompt: 0, voice: 0 };
   if (!now || !now.key) return R;
   const O = OPEN13, K = O.keys, F = O.fix, W = open13Words(), T = open13Times(), u = +now.t || 0;
-  if (now.key === K.found) { R.on = true; R.stage = 'type'; R.rank = W.old; R.cursor = true; R.n = u >= (now.full != null ? now.full : T.type) - 1e-9 ? T.typed : Math.min(T.typed, Math.floor(u * O.cps + 1e-9)); }
+  if (now.key === K.found) { R.on = true; R.voice = 1; R.stage = 'type'; R.rank = W.old; R.cursor = true; R.n = u >= (now.full != null ? now.full : T.type) - 1e-9 ? T.typed : Math.min(T.typed, Math.floor(u * O.cps + 1e-9)); }
   else if (now.key === K.hale) { R.on = true; R.stage = 'read'; R.rank = W.old; R.n = T.typed; R.prompt = 1; }
   else if (now.key === K.done) {
     R.on = true; R.n = T.typed; R.cursor = true;

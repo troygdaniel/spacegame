@@ -40,7 +40,7 @@ const campFleetQSetOrders = (C, order, soft) => { campFleetQPilots(C).forEach(u 
 //   3 defend: a screen round the cruiser, three places spread round it, Hale on the side of the nearest threat, the pilots a third of the way round each way, noses out
 //   1, when the goal is a ship of yours that MOVES (the transport of 1.1) and the cruiser is keeping with her: HALE FLIES BESIDE HER, ON HER LEFT (card space-game-q1-slot-left-of-transport; Troy, 12 Dec 2026: the point of the V is where
 //      she flies, so he sat dead centre on her). Abreast of her, her radius and his and besideGap px off her port side, at her speed, his nose on her heading; the pilots keep their V on the cruiser. beside: 0 puts him back on the point of the V.
-const CAMPFLEETQFORM = { point: 260, wingBack: 100, wingSide: 100, echBack: 90, echSide: 70, echStep: 1, ring: 260, spread: 2.2, threat: 1800, beside: 1, besideGap: 45 };
+const CAMPFLEETQFORM = { point: 260, wingBack: 100, wingSide: 100, echBack: 90, echSide: 70, echStep: 1, ring: 260, spread: 2.2, threat: 1800, under: 45, still: 20, beside: 1, besideGap: 45 };
 function campFleetQBeside(C) { // Hale's place under order 1 beside the moving ship the cruiser keeps with: { x, y, vx, vy, face } or null (the point of the V then)
   const K = CAMPFLEETQFORM, N = C.nav, c = C.carrier; if (!(K.beside >= 1) || !N || !N.on || !N.moving || typeof campNavStop !== 'function') return null;
   const u = C.by && C.by[N.ref || String(N.of || N.id).replace(/^[a-z]+:/, '')]; if (!u || !(u.hp > 0) || u.docked || u.team === 'alien' || u === c) return null;
@@ -56,6 +56,9 @@ function campFleetQSlotAt(C, who, i) { // who: 'hale' or 'pilot' (i: 0 or 1 of t
   if (m === 'with') { if (!f || who === 'hale') return null; return put(f, -(K.echBack * (1 + i * K.echStep)), K.echSide * (1 + i * K.echStep)); }
   if (m === 'defend') {
     let th = Number.isFinite(c.rot) ? c.rot : 0, bd = K.threat; C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && !u.docked) { const d = campDist(u, c); if (d < bd) { bd = d; th = Math.atan2(u.y - c.y, u.x - c.x); } } });
+    const go = Math.hypot(c.vx || 0, c.vy || 0), st = C.fq; st.under = go > (st.under ? K.still : K.under);   // she is under way
+    // UNDER WAY the screen is a V on her, noses the way she goes (Troy, 16 Dec 2026, playing: "the guard cruiser looks wierd .. the ships formation while the move bakwards or fwds": noses out, the two pilots flew beside her tail first). With a hostile near, or standing still, it is the screen, noses out.
+    if (st.under && bd === K.threat) { const r = (c.r || 0) + K.point; return who === 'hale' ? put(c, r, 0) : put(c, r - K.wingBack, side * K.wingSide); }
     const a = who === 'hale' ? th : th + side * K.spread, R = (c.r || 0) + K.ring;
     return { x: c.x + Math.cos(a) * R, y: c.y + Math.sin(a) * R, vx: c.vx || 0, vy: c.vy || 0, face: a };
   }

@@ -12,8 +12,8 @@
 const MMUSIC = {
   addr: 'missionmusic',
   tracks: {
-    fly: { file: 'music/machina-flying.mp3', level: 0.34, up: 1.6, down: 1.1 },      // (Troy, 16 Dec, on 0.5 and 0.62: "a bit too loud") up, down: s (time constants) to come up and to go when the other takes over
-    fight: { file: 'music/juggernaut-fight.mp3', level: 0.4, up: 0.35, down: 2.2 }
+    fly: { file: 'music/machina-flying.mp3', level: 0.23, up: 1.6, down: 1.1 },      // (Troy, 16 Dec, on 0.5 and 0.62: "a bit too loud"; on 0.34 and 0.4: "sounds great.. a little too loud") up, down: s (time constants) to come up and to go when the other takes over
+    fight: { file: 'music/juggernaut-fight.mp3', level: 0.27, up: 0.35, down: 2.2 }
   },
   near: 1000, start: 0.5, stay: 8, again: 25,
   duck: { pause: 0.3, voice: 0.42, call: 0.75 }, dive: 0.15, rise: 0.8,               // what is left under each; s to go under, and to come back

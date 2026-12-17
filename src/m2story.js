@@ -114,6 +114,14 @@ function m2storyApply(C) {
   C.ore = Math.max(C.ore || 0, M2STORY.burn.ore);
   return true;
 }
+// ---------- the goal (Q then 1, the goal's arrow and its distance) ----------
+// Troy, 16 Dec 2026, playing: "q1 .. follows the pres.. even though we're not assigned her esort yet. that should only happen after they call in for help". Until the mayday the job is the MINERS: the goal is their claim, and the cruiser, whose
+// turrets reach 500 px, stands where the raid comes. From the mayday on it is the President's ship, as the objective says.
+function m2storyGoal(C) {
+  if (!C || !C.m1 || !C.m1.m2 || (C.cues && C.cues.m2ambush != null)) return null; const p = M2STORY.claimAt(C);
+  return { id: 'place:claim', kind: 'place', name: typeof uiText === 'function' ? uiText('scr.bf.1.2.m1') : 'The east claim', x: p.x, y: p.y, r: p.r };
+}
+M2STORY.claimAt = C => { const b = (typeof campPlaces === 'function' ? campPlaces(C.level) : {})[C.L.place] || { x: 0, y: 0 }; return { x: b.x + M2STORY.claim[0], y: b.y + M2STORY.claim[1], r: 60 }; };   // (where the autopilot flies to: src/campnav.js campNavTarget)
 // ---------- the units ----------
 const m2storyPresident = C => C.by['freighter-p1'] && C.by['freighter-p1'].hp > 0 ? C.by['freighter-p1'] : null;
 const m2storyEscort = (C, who) => C.ships.find(u => u.kind === 'bodyguard' && u.cname === who && u.hp > 0) || null;
@@ -121,7 +129,7 @@ function m2storyUnit(C, who) { // the ship that speaks as `who`; null: a voice w
   if (who === 'President') return m2storyPresident(C);
   if (who === 'Vance' || who === 'Sato') return m2storyEscort(C, who);
   if (who === 'Foreman' || who === 'Ceres') return null;
-  if (who === 'Raider') return C.ships.find(u => u.team === 'alien' && u.hp > 0 && u.m2) || null;
+  if (who === 'Raider') { const all = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.m2), f = all.filter(u => !u.m2.runner), p = m2storyPresident(C) || C.carrier; return (f.length ? campNearest(f, p) : all[0]) || null; }   // ("For the free moons!" is said by one that is in the fight, the nearest to her, not by the runner: Troy, 16 Dec 2026)
   return undefined;
 }
 // ---------- the orders a line gives ----------

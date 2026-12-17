@@ -39,7 +39,7 @@ const usd = x => '$' + (x < 0.01 && x > 0 ? '0.01' : x.toFixed(2));
 const MEMO = new Map(); // booting the game takes a second: one catalogue per checkout and voices for the life of the process
 export function loadCatalogue(root, opts) {
   const k = root + '|' + JSON.stringify(opts || {}); if (MEMO.has(k)) return { cat: JSON.parse(JSON.stringify(MEMO.get(k))) };
-  const g = nodeGame({ root }), cat = JSON.parse(g.run(`JSON.stringify(voicePackCatalogue(${JSON.stringify(opts || {})}))`));
+  const g = nodeGame({ root, open13: 'table' }), cat = JSON.parse(g.run(`JSON.stringify(voicePackCatalogue(${JSON.stringify(opts || {})}))`));
   MEMO.set(k, cat); return { cat: JSON.parse(JSON.stringify(cat)) };
 }
 export function readIndexRaw(dir) {

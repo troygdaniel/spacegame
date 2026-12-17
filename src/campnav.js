@@ -38,6 +38,7 @@ function campNavGoal(C) {
       if (type === 'ore') { const r = near((C.rocks || []).filter(q => q.hp > 0)); return r ? { id: 'rock:' + r.id, kind: 'rock', name: uiText('camp.nav.rock', { n: String(r.id).replace(/^rock-/, '') }), x: r.x, y: r.y, r: r.r || 0, ref: r.id } : null; }
       const w = campOutposts(C.level).find(x => x.market); return w ? { id: 'place:' + w.id, kind: 'place', name: w.name, x: w.x, y: w.y, r: w.r } : null;
     };
+    const m2g = typeof m2storyGoal === 'function' ? m2storyGoal(C) : null; if (m2g) return m2g; // mission 2 of the story: the miners' claim, until the President calls for help (src/m2story.js)
     if (L.objectives) { // a mission: the first objective not done yet (src/campaign.js campObjectives)
       const o = campObjectives(C).find(x => !x.done); if (!o) return null;
       if (o.type === 'scan') { const q = near(C.scan.map((p, i) => Object.assign({ i }, p)).filter(p => !p.got)); return q ? { id: 'scan:' + q.i, kind: 'scan', name: uiText('camp.nav.scan', { n: q.i + 1 }), x: q.x, y: q.y, r: 0 } : null; }
@@ -95,7 +96,7 @@ function campNavRows(C) {
 // what a row is now (a moving thing moves): { x, y, r } or null when it is gone (a ship dead, a cache taken)
 function campNavTarget(C, N) {
   const id = N.of || N.id, kind = N.kind;
-  if (kind === 'place') { const p = campPlaces(C.level)[String(id).slice(6)]; return p ? { x: p.x, y: p.y, r: p.r || 60 } : null; }
+  if (kind === 'place') { const p = campPlaces(C.level)[String(id).slice(6)] || (typeof m2storyGoal === 'function' && id === 'place:claim' ? M2STORY.claimAt(C) : null); return p ? { x: p.x, y: p.y, r: p.r || 60 } : null; }
   if (kind === 'wp') return C.wp && typeof campWpOn === 'function' && campWpOn() ? { x: C.wp.x, y: C.wp.y, r: 0 } : null; // the flag: a new click moves it, and a trip to it follows
   if (kind === 'lane') { const l = C.route && C.route.geo.lanes[String(id).slice(5)]; return l ? { x: l.mid.x, y: l.mid.y, r: 0 } : null; } // the middle of a lane (src/camproute.js)
   if (kind === 'cache') { const k = C.caches[+String(id).slice(6)]; return k && !k.got ? { x: k.x, y: k.y, r: 0 } : null; }
