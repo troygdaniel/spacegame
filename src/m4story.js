@@ -26,7 +26,7 @@ const M4STORY = {
   slow: 290,                                                 // px/s: the most anybody flies over the moon, a guest in the lane
   drift: 250,                                                // px/s: what carries him in with the engines off
   visit: { len: 5200, wide: 1300, v: 430 },                  // the visitors' ship
-  dark: { every: 620 },                                      // ms between one dome and the next
+  dark: { every: 250 },                                      // ms between one dome and the next
   near: { mark: 480, end: 900, choose: 820, six: 420 }, idle: 18, silence: 3.8,
   wait: { drift: 110, moon: 60, lane: 75, docks: 45, berth: 50, choice: 40, power: 60, dark: 110, guns: 110, past: 55 },   // s: the most each part may take before the story goes on by itself
   words: {                                                   // the goal panel
@@ -54,7 +54,6 @@ M4STORY.flow = {
       { who: 'Hale', text: 'She just saved all of us. Fly your ships.', gap: 0.9 }, { who: 'Hale', text: 'Noor. Tell me later. Or never. Your choice.', gap: 1.4 }] },
     { id: 'docks', when: { after: 'lane', test: 'docks', secs: 0.8 }, lines: [{ who: 'Arjun', text: "They're not being raided. They're trading." }, { who: 'President', text: 'Trading ore for what?', gap: 0.7 }, { who: 'Arjun', text: 'All of this. The domes. The heat. The air.', gap: 0.8 }] },
     { id: 'choice', when: { after: 'docks', test: 'choice', secs: 0.5 }, lines: [{ who: 'Arjun', text: 'Hit the power and every gun goes dark.' }, { who: 'Noor', text: 'So does everything else.', gap: 0.8 }, { who: 'Arjun', text: "Or we run it. I don't like the numbers.", gap: 0.8 }] },
-    { id: 'dark', when: { after: 'choice', test: 'dark', secs: 2 }, lines: [{ who: 'Arjun', text: "Guns are down. You're clear." }, { who: 'Moon control', text: "Noor, the air's gone off. What did you do?", gap: 6 }] },
     { id: 'hit', when: { after: 'choice', test: 'hit' }, lines: [{ who: 'Pim', text: "I'm hit. I'm fine. I'm hit again.", do: 'pimhit' }] },
     { id: 'quiet', when: { after: 'hit', test: 'quiet', secs: 1 }, lines: [{ who: 'Moon control', text: 'Noor. Go. Before he sees.' }] },
     { id: 'past', when: { after: 'choice', test: 'past', secs: 2 }, lines: [{ who: 'Arjun', text: "The ore isn't staying here. It's going farther out." }, { who: 'President', text: "There's nothing past Neptune.", gap: 0.9 }, { who: 'Arjun', text: "That's what we said about Uranus.", gap: 0.8 }] }
@@ -62,6 +61,8 @@ M4STORY.flow = {
 };
 // the cinematics (the bars, the stick not his, fire held): the moon comes round (no words); the challenge, with its count; the visitors pass over; the Commander; the slip. `count`: the number on the screen goes down to this, one at a time
 M4STORY.acts = {
+  // THE LIGHTS GO OUT, seen (17 Dec 2026, the first flight looked at on screen: he flew off while the domes went dark behind him, off the picture). The whole moon for as long as it takes, with the two lines the script has there
+  m4dark: { shot: 'm4rise', lines: [{ pause: 1.6, shot: 'm4rise' }, { who: 'Arjun', text: "Guns are down. You're clear.", shot: 'm4rise' }, { pause: 5, shot: 'm4rise' }, { who: 'Moon control', text: "Noor, the air's gone off. What did you do?", shot: 'm4rise' }, { pause: 2.6, shot: 'm4rise' }] },
   m4rise: { shot: 'm4rise', lines: [{ pause: M4STORY.moon.secs - 0.8, shot: 'm4rise' }] },
   m4hail: { shot: 'm4lights', lines: [{ pause: 1.3, shot: 'm4lights', do: 'lights' }, { who: 'Moon control', text: 'Unknown ships. Ten seconds. Say who your people are.', shot: 'm4lights', count: 10 }, { who: 'Arjun', text: 'Guns on us. A lot of them.', shot: 'm4lights', count: 8 }, { who: 'Hale', text: 'Ideas?', gap: 0.3, shot: 'm4hale', count: 7 }, { who: 'Arjun', text: 'I have nothing, Hal.', gap: 0.3, shot: 'm4hale', count: 6 },
     { who: 'Vance', text: 'We run. Now.', gap: 0.2, shot: 'm4hale', count: 5 }, { who: 'Noor', text: 'Nobody move.', gap: 0.2, shot: 'm4noor', count: 4 }, { pause: 0.9, shot: 'm4noor', count: 3 }, { who: 'Noor', text: "Moon control, this is the Commander's daughter. I'm coming home.", shot: 'm4noor', count: 3 }, { pause: 3.2, shot: 'm4noorout', count: 3 },
@@ -274,7 +275,7 @@ function m4storyStep(C, dt) {
   else if (ph === 'choice') m4Choose(C, hale, late);
   else if (ph === 'power') {
     m4Fire(C, hale, false); const s = C.by[M.station]; if (age > 14) m3storyFight(C, true); if (s && s.hp > 0 && late) campHurt(C, s, 1e6);   // (he has not done it: after 14 s the wing does)
-    if (!s || !(s.hp > 0)) { m3storyFight(C, false); M.shots = []; M.darkAt = C.t; m3storyGo(C, 'dark'); }
+    if (!s || !(s.hp > 0)) { m3storyFight(C, false); M.shots = []; M.darkAt = C.t; m4Act(C, 'm4dark', 'dark'); }
   } else if (ph === 'dark') { m4SixStep(C, hale, age); if (m4Said(C, 'dark', 1) && (M.prog > 0.96 || late)) m3storyGo(C, 'past'); }
   else if (ph === 'guns') {
     m4SixStep(C, hale, age); if (!m4Six(C) || age > 4) m4Fire(C, hale, !m4Six(C)); if (!m4Six(C) && m4Said(C, 'hit', 0.5) && (M.prog > K.guns.quietAt || age > K.wait.guns - 30)) m4Quiet(C, hale);
@@ -325,7 +326,7 @@ function m4ActStep(C) {
 }
 function m4ActEnd(C) { // the bars lift and the stick comes back; what a skipped line would have done is done
   const M = C.m1, id = M.act; M.act = ''; M.hail = 'off'; M.count = null; C.m1cam = null; C.m1cine = { on: false }; C.ceasefire = false; C.m1fx = null;
-  if (id === 'm4rise') M.f.rise = Math.min(M.f.rise, C.t - M4STORY.moon.secs * 1000); if (id === 'm4hail') { M.f.lights = M.f.lights || C.t; M.f.letin = M.f.letin || C.t; } if (id === 'm4father') M.f.guns = M.f.guns || C.t;
+  if (id === 'm4rise') M.f.rise = Math.min(M.f.rise, C.t - M4STORY.moon.secs * 1000); if (id === 'm4hail') { M.f.lights = M.f.lights || C.t; M.f.letin = M.f.letin || C.t; } if (id === 'm4father') M.f.guns = M.f.guns || C.t; if (id === 'm4dark') { if (M.flow) M.flow.endAt.dark = m1flowClock(C); M.darkAt = Math.min(M.darkAt, C.t - 60000); }   // (skipped or not: every light is out)
   C.ships.forEach(u => { if (u.m3park) { u.m3park = null; m3storyFree(u); } });
   if (M.dock && M.stick) slipdockFree(C, M.stick);
   if (M.stick && !C.cockpit && !(typeof slipdockStayed === 'function' && slipdockStayed(C)) && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);
