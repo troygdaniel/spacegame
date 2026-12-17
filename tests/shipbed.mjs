@@ -59,6 +59,7 @@ console.log('B. the scenes ask for it');
   g.run('__reset(false, 1)');
   check('the switch is on in the table', J('CAMP.flags.shipbed') === true && J('shipBedOn()') === true);
   check('the ready room, a corridor scene, the briefing and the crew scene ask for ship', J("['readyroom', 'corridor', 'briefing', 'crew'].every(s => shipBedKind(s) === 'ship')"));
+  check('the room after the briefing (Hale and Arjun alone, the camera drawing back from the map) has the bed too', J("typeof BRIEFROOM === 'object' && SHIPBED.steps.indexOf(BRIEFROOM.step) >= 0 && shipBedKind(BRIEFROOM.step) === 'ship'"));
   check('the corridor scene\'s own step name is in the list', J("typeof CORRIDOR === 'object' && SHIPBED.steps.indexOf(CORRIDOR.step) >= 0"));
   check('the opening asks for it only once the camera is inside the ship', J("shipBedKind('opening', false) === null && shipBedKind('opening', true) === 'ship'"));
   check('the launch, the landing, the approach and no scene at all ask for nothing: flight keeps its own sound', J("['launch', 'landing', 'approach', 'oneshot', ''].every(s => shipBedKind(s, true) === null)"));
