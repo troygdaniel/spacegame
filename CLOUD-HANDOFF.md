@@ -18,11 +18,13 @@ Start here, then read `CLAUDE.md`. This branch (`story-handoff`) holds Missions 
 - Look changes keep the simulation's numbers. Missions not touched by a change must play the same.
 
 ## Open, waiting for Troy
-1. Right click on the cruiser in a fight: guard her instead of docking?
-2. The cruiser is half as big in Mission 2 as in 1 and 3: same size?
-3. Q for orders also resets the zoom: leave the zoom alone?
-4. Mission 3, after the choice: still 20 to 35 s without talk after saving the ship, about 50 s after the ore. A line or two may be needed, in his words.
-5. A map picture showing the territories, for him to approve before anything is built.
+1. Mission 3, after the choice: still 20 to 35 s without talk after saving the ship, about 50 s after the ore. A line or two may be needed, in his words.
+2. A map picture showing the territories, for him to approve before anything is built.
+
+## Done 17 Dec (Troy said yes)
+- Right click on the cruiser in a fight: Hale guards her; with no fight he docks.
+- The cruiser is drawn the same size in Missions 1 to 3 (in Mission 2 only her picture grew; its fight numbers are as they were).
+- Q for orders leaves the zoom alone; on the map it still resets it.
 
 ## Known flaws
 - Mission 4: the enemy panel says "1 Tower" instead of "Power station"; the "The way out" mark can sit over the talk box.
