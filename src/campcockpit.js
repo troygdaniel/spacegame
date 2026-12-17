@@ -183,7 +183,7 @@ function campCockpitEject(C, u) {
   u.hp = 0; u.docked = true; u.repair = false; u.pod = true;
   const ms = CAMP.repair.time * 1000;
   (C.repairs = C.repairs || []).push({ kind: u.kind, until: C.t + ms, order: u.order || null, squad: u.squad || '', stay: false, paid: true, pod: true });
-  C.podUntil = C.t + ms;
+  C.podUntil = C.t + ms; C.podBack = u.squad || 'red';                             // (podBack: whose stick it was; with the fleet orders on he gets it back by himself: src/campfleetq.js campFleetQPodBack)
   C.events.push({ type: 'boom', x: u.x, y: u.y, big: false, id: u.id, kind: u.kind, team: u.team, pod: true });
   C.events.push({ type: 'pod', id: u.id, x: u.x, y: u.y, name, s: Math.round(ms / 1000), until: C.podUntil });
   return true;

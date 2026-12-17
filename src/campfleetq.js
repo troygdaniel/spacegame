@@ -241,8 +241,17 @@ function campFleetQBefore(C, dt) {
   if (C.dockslow && C.dockslow.on) { let a = []; try { a = JSON.parse(S.ap || '[]'); } catch (e) { a = []; } if (CAMPFLEETQ.keys.some((k, i) => k !== 'fire' && I[k] && I[k] !== a[i])) campDockSlowHand(C); } // his hand on her while she slows for a fighter (src/campdockslow.js)
   CAMPFLEETQ.keys.forEach(k => { if (k !== 'fire' && (typeof I[k] === 'number' || typeof I[k] === 'boolean')) I[k] = typeof I[k] === 'boolean' ? false : 0; }); // the cruiser is never hand-flown: the autopilot (campNavDrive, next) is the only thing that writes its stick
 }
+// SHOT DOWN, AND BACK (16 Dec 2026, found playing Missions 1 and 2 overnight): his pod goes home and 20 s later his fighter is out again, mended (src/campcockpit.js campCockpitEject). C used to take the stick again, but with the fleet orders on C is "fly to the
+// cruiser", so nothing gave it back: he flew as a third pilot of the wing and the player had no ship for the rest of the mission. You fly only Hale here, so the stick is his again as soon as he is out (after a cinematic, when it is over). Under a
+// Dock order he flies home with it
+function campFleetQPodBack(C) {
+  const sq = C.podBack; if (!sq || C.t < (C.podUntil || 0) || C.result || (C.m1 && C.m1.act) || (C.m1cine && C.m1cine.on)) return false; if (C.cockpit || C.fq.docked) { C.podBack = ''; return false; }
+  const u = C.ships.find(x => x.team === 'earth' && x.kind === 'fighter' && x.squad === sq && x.hp > 0 && !x.docked);
+  if (u) { if (!campCockpitTake(C, u.id)) return false; C.podBack = ''; if (C.fq.mode === 'dock') { C.fq.home = 'dock'; C.fq.wrote = ''; } return true; }
+  return false;
+}
 function campFleetQStep(C, dt) {
-  if (!campFleetQOn(C)) return; const S = campFleetQState(C), f = campFleetQHale(C), c = C.carrier;
+  if (!campFleetQOn(C)) return; const S = campFleetQState(C); if (C.podBack) campFleetQPodBack(C); const f = campFleetQHale(C), c = C.carrier;
   if (S.mode === 'with' && C.t >= S.nextOrders) { // the fleet keeps with Hale: the pilots guard him, or go for the target he has picked
     S.nextOrders = C.t + 600; const t = f && C.tgt && C.by[C.tgt] && C.by[C.tgt].team === 'alien' && C.by[C.tgt].hp > 0 ? C.by[C.tgt] : null;
     campFleetQSetOrders(C, t ? { type: 'attack', target: t.id } : f ? { type: 'guard', at: { kind: 'ship', id: f.id } } : { type: 'guard', at: { kind: 'carrier' } }, !S.force); S.force = false;
