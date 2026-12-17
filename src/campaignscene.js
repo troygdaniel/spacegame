@@ -266,6 +266,7 @@ class Campaign extends Phaser.Scene {
     this.say([scoreLine]); // the voice says the score; the replay's comparison is for reading
   }
   missionWon() { // a mission won: its result is kept and the ore comes with the cruiser; the debrief, then the next mission, or after the last one the level's story and the refit
+    if (typeof m4storyWon === 'function' && m4storyWon(this)) return; // Mission 4, a try-out: nothing is written to the save (src/m4story.js)
     if (typeof m3storyWon === 'function' && m3storyWon(this)) return; // a try-out flight of Mission 3: nothing is written to the save (src/m3story.js)
     const C = this.camp; if (!C.L.objectives) { this.showWon(); return; }
     const sc = this.tuned === true ? Object.assign({}, C.score, { score: 0, bonuses: [] }) : C.score; // a tuned run (the tuning panel): the level moves on, the best scores and the rank, which are sums of them, do not (src/camptune.js)
@@ -598,6 +599,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campJuiceFrame === 'function') campJuiceFrame(this, dt); // the feel pieces' marks and sounds, each behind its own switch (src/campjuice.js)
     if (typeof m1rocksFrame === 'function') m1rocksFrame(this, dt); // the rocks the ambush of 1.1 hides in, and its ships coming out of them (src/m1rocks.js; picture only; switch: m1rocks)
     if (typeof m1lookFrame === 'function') m1lookFrame(this, dt); // the first part of 1.1: the Moon's limb and the far Earth, the comm window, the ambush's drives (src/m1look.js; picture only; switch: m1look)
+    if (typeof m4storyFrame === 'function') m4storyFrame(this, dt); // Mission 4's moon, lights, guns and marks (src/m4storydraw.js; picture only)
     if (typeof m3storyFrame === 'function') m3storyFrame(this, dt); // Mission 3's ice, station, ore ships and marks (src/m3storydraw.js; picture only)
     if (typeof campAceLookFrame === 'function') campAceLookFrame(this); // the streams, the wing tip ribbons and the flames of the fighters that fly themselves (src/aceflightlook.js; picture only; switch: aceflight)
     if (typeof campRollSync === 'function') campRollSync(this, dt); // a won battle: Pim's roll past Hale before the card (src/campvictoryroll.js; picture only; switch: victoryroll, off)

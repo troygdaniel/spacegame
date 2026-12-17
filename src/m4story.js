@@ -15,21 +15,22 @@ const M4STORY = {
   off: [13400, -2200],                                       // the moon's middle, px from Uranus on the level's map. Every point below is px from the MOON'S MIDDLE
   uranus: { at: [-13400, 2200], r: 2400 },
   moon: { r: 1750, from: [-13300, 2500], secs: 7 },          // where it is hidden (behind Uranus), and how long it takes to come round
-  path1: [[-20000, -600], [-18200, -760], [-16400, -560], [-14600, -760], [-12800, -580], [-11000, -640]],   // the drift past Uranus
+  path1: [[-20000, -600], [-18200, -760], [-16400, -560], [-14600, -760], [-12800, -580]],   // the drift past Uranus
   lane: [[-6800, -350], [-4800, -450], [-2800, -150], [-1200, -300], [300, 0], [700, 150]],                 // lane one
   docks: [900, 620], berth: [1500, -250], six: [1150, 1000], power: [-700, -1250],
-  way: [[2300, -150], [3900, -350], [5300, 350], [6900, -300], [8300, -1200], [10000, -800], [11700, -1500], [13400, -1700]],   // the only way out, between the guns
-  end: [13900, -1750], post: { end: [13500, -1500], wait: [1700, 1000], docks: [-500, 800] }, slip: [30000, -3200],
-  guns: { n: 18, first: 500, gap: 600, side: 430, reach: 2100, quietAt: 0.68, quietGap: 650 },
+  way: [[2300, -150], [3900, -350], [5300, 350], [6800, -400], [7900, -1600], [9500, -1700], [10700, -600], [12200, -200], [13500, -1200], [14500, -2400], [16100, -2700], [17600, -2000], [19200, -2200]],   // the only way out, between the guns
+  end: [19700, -2250], post: { end: [19300, -2000], wait: [1700, 1000], docks: [-500, 800] }, slip: [36000, -3800],
+  guns: { n: 30, first: 500, gap: 640, side: 430, reach: 2100, r: 62, hp: 60, quietAt: 0.68, quietGap: 650 },
   fire: { r: 125, lead: 1.25, wall: 1.55, dmg: 20, knock: 150, every: [1.5, 0.95], choice: 3.4, mercy: 0.3 },     // a shot: how wide, how long its ring is seen before it lands (s), what it takes of the hull (Hale cannot die), the shove, the seconds between shots from the start of the run to its end
-  lights: { from: -18800, gap: 1150, n: 7, reach: 1700, half: 0.11, swing: 0.75, rate: 0.5, grace: 1.3, hot: 300 },   // the red searchlights: half their width (radians), how long one may hold him, the speed over which the engines are hot
+  lights: { from: -18800, gap: 1050, n: 6, reach: 1700, half: 0.11, swing: 0.75, rate: 0.5, grace: 0.75, hot: 300 },   // the red searchlights: half their width (radians), how long one may hold him, the speed over which the engines are hot
+  slow: 290,                                                 // px/s: the most anybody flies over the moon, a guest in the lane
   drift: 250,                                                // px/s: what carries him in with the engines off
   visit: { len: 5200, wide: 1300, v: 430 },                  // the visitors' ship
   dark: { every: 620 },                                      // ms between one dome and the next
   near: { mark: 480, end: 900, choose: 820, six: 420 }, idle: 18, silence: 3.8,
   wait: { drift: 110, moon: 60, lane: 75, docks: 45, berth: 50, choice: 40, power: 60, dark: 110, guns: 110, past: 55 },   // s: the most each part may take before the story goes on by itself
   words: {                                                   // the goal panel
-    drift: 'Drift in. Engines low, out of the red lights', lit: 'The light has you. Get out of it', moon: 'Go on to the moon', hail: 'Listen', lane: 'Fly the lane in', docks: 'Go to the docks', berth: 'Go to dock one', choice: 'Hit the power, or run the guns',
+    drift: 'Drift in. Engines low, out of the red lights', lit: 'The light has you. Get out of it', moon: 'Go on to the moon, slowly', hail: 'Listen', lane: 'Fly the lane in, slowly', docks: 'Go to the docks', berth: 'Go to dock one', choice: 'Hit the power, or run the guns',
     power: 'Shoot the power station', dark: 'Fly out. The guns are dead', guns: 'Run the guns. Keep out of the red rings', quiet: 'They are letting you go. Fly', six: 'Get her out: go to dock six', past: 'Wait for the Long Haul', slip: 'Slip', over: 'Away'
   },
   marks: { drift: 'Past Uranus', moon: 'The moon', lane: 'Lane one', docks: 'The docks', berth: 'Dock one', power: 'HIT THE POWER', run: 'RUN THE GUNS', station: 'The power station', six: 'Dock six', way: 'The way out', past: 'The Long Haul' },
@@ -192,6 +193,7 @@ function m4Visit(C) { // the visitors' ship begins to pass: over Hale, from behi
 function m4Post(C) {
   const M = C.m1, K = M4STORY, P = p => Object.assign(m3P(C, p), { r: 0 }), ph = M.ph;
   if (ph === 'drift' || ph === 'lane') { const pts = K[m4Path(C)], s = m3Along(C, pts, m3storyHale(C)) - 800; if (s < 0 && ph === 'lane') return P([K.lane[0][0] - 500, K.lane[0][1] + 60]); const q = m3Line(pts, Math.max(0, s)); return P([q.x, q.y]); }
+  if (ph === 'guns' && M.f.quiet) return P(K.post.end);                                                  // (not before: a far trip of hers drags the wing)
   if (ph === 'moon') return P([K.lane[0][0] - 700, K.lane[0][1] + 60]); if (ph === 'docks' || ph === 'berth') return P(K.post.docks);
   return (ph === 'dark' && (M.prog > 0.12 || m3storyAge(C) > 40)) || ph === 'past' || ph === 'slip' ? P(K.post.end) : P(K.post.wait);
 }
@@ -200,7 +202,7 @@ function m4Carrier(C) {
   if (!last && ((S && (S.mode === 'with' || S.docked)) || (N && N.on && !/^place:m4/.test(String(N.id))) || (N && N.on && N.click))) return;
   if (!C.cockpit && C.input && (C.input.thrust || C.input.turn || C.input.brake)) M.steerAt = C.t; if (M.steerAt != null && C.t - M.steerAt < 8000) return;   // (he steers her himself)
   const auto = (S && S.home === 'go') || !C.cockpit, g = auto && !last ? m4storyGoal(C) : null, id = g ? g.id : 'place:m4post', p = m4storyAt(C, id); if (!p || (N && N.on && N.id === id)) return; const d = m3D(c, p); if (d < (g ? 330 : 300) + p.r) return;
-  const n0 = C.events.length; campNavGo(C, { id, kind: 'place', name: g ? g.name : 'Story', x: p.x, y: p.y, r: p.r }, last || M.ph === 'dark' || d > 3200); m4Hush(C, n0);
+  const n0 = C.events.length; campNavGo(C, { id, kind: 'place', name: g ? g.name : 'Story', x: p.x, y: p.y, r: p.r }, last || M.ph === 'dark' || M.ph === 'guns' || d > 3200); m4Hush(C, n0);
 }
 const m4Hush = (C, n0) => { for (let i = C.events.length - 1; i >= n0; i--) if (C.events[i].type === 'nav') C.events.splice(i, 1); };   // (her own flying: no line says it)
 // ---------- his hand off the stick: the autopilot takes him along (as Mission 3's). In the drift with the engines off it leaves him alone: that IS the way to fly it ----------
@@ -216,7 +218,7 @@ function m4Idle(C) {
 function m4Lights(C, dt, hale) {
   const M = C.m1, K = M4STORY.lights, I = C.cockpit && C.cockpit.input, v = Math.hypot(hale.vx || 0, hale.vy || 0); if (C.fq && C.fq.home) { M.inLight = false; return; }   // (the autopilot goes in cold at the cruiser's side)
   let by = -1; for (let i = 0; i < K.n && by < 0; i++) { const L = m4Light(C, i), dx = hale.x - M.T.x - L.x, dy = hale.y - M.T.y - L.y; if (Math.hypot(dx, dy) < K.reach && Math.abs(campWrap(Math.atan2(dy, dx) - L.a)) < K.half) by = i; }
-  M.inLight = by >= 0; const hot = !!I && (I.boost || (I.thrust > 0.2 && v > K.hot)); M.see = by >= 0 ? M.see + dt * (hot ? 2 : 0.7) : Math.max(M.seen ? -2 : 0, M.see - dt * 0.6);
+  M.inLight = by >= 0; const hot = !!I && (I.boost || (I.thrust > 0.2 && v > K.hot)); M.see = by >= 0 ? M.see + dt * (hot ? 2.4 : 0.3) : Math.max(M.seen ? -2 : 0, M.see - dt * 0.6);
   if (by >= 0 && M.see > K.grace) { M.see = -1.5; M.seen++; M.litAt = C.t; M.litBy = by; m3storySay(C, M.seen === 1 ? 'The light has you. Get out of it' : 'Warning shots. Get out of the light'); if (M.seen > 1) for (let i = 0; i < 2; i++) m4Shot(C, hale.x + (hale.vx || 0) * 1.4 + (i ? 190 : -190), hale.y + (hale.vy || 0) * 1.4 + (i ? -150 : 150), 1.4 + i * 0.3, [m4Light(C, by).x, m4Light(C, by).y], 6); }
 }
 // ---------- the guns. A shot is a place and a time: its ring is on the screen from the moment the gun has aimed, and whoever is out of the ring when it lands is not hit ----------
@@ -241,21 +243,27 @@ function m4Fire(C, hale, run) { // the next shots. run: in the run, harder the f
   if (k === 2) { [0, 0.28, 0.56].forEach((o, j) => { const q = at(F.lead + o); m4Shot(C, q[0], q[1], F.lead + o, gun(j)); }); return; }   // three along his course
   const q = at(F.lead); m4Shot(C, q[0], q[1], F.lead, gun(0));                                            // one where he will be if he does not turn
 }
+function m4GunHits(C) { // a gun is not only scenery: the fleet's shots hit it, and one shot out stays out
+  const M = C.m1, K = M4STORY.guns; if (!C.bullets.length) return; const hp = M.gunHp || (M.gunHp = {});
+  for (let i = 0; i < K.n; i++) { if (!m4GunOn(C, i)) continue; const g = m4Gun(i), x = g.x + M.T.x, y = g.y + M.T.y; C.bullets.forEach(b => { if (b.dead || b.team !== 'earth' || Math.hypot(b.x - x, b.y - y) > K.r) return; b.dead = true; hp[i] = (hp[i] == null ? K.hp : hp[i]) - b.dmg; C.events.push({ type: 'hit', x: b.x, y: b.y, id: 'm4gun' + i, hull: true, side: 'own', a: 0 }); if (hp[i] <= 0 && !(M.off[i] <= C.t)) { M.off[i] = C.t; M.shotOut = (M.shotOut || 0) + 1; C.events.push({ type: 'tboom', x, y, r: 90 }); } }); }
+}
 function m4Quiet(C, hale) { // somebody down there turns them off, one by one, the nearest first
   const M = C.m1, K = M4STORY.guns; if (M.f.quiet) return; M.f.quiet = C.t; const d = i => { const g = m4Gun(i); return Math.hypot(g.x + M.T.x - hale.x, g.y + M.T.y - hale.y); };
-  Array.from({ length: K.n }, (_, i) => i).sort((a, b) => d(a) - d(b)).forEach((i, k) => { M.off[i] = C.t + 300 + k * K.quietGap * (k > 7 ? 0.5 : 1); });
+  Array.from({ length: K.n }, (_, i) => i).sort((a, b) => d(a) - d(b)).forEach((i, k) => { if (M.off[i] == null) M.off[i] = C.t + 300 + (Math.min(k, 7) + Math.max(0, k - 7) * 0.4) * K.quietGap; });
 }
 // ---------- the phases ----------
 const m4Said = (C, id, s) => m3storySaid(C, id, s);
 function m4storyStep(C, dt) {
   const M = C.m1; if (!M || !M.m4 || C.result) return; const K = M4STORY, ph = M.ph, age = m3storyAge(C), hale = m3storyHale(C), late = age > (K.wait[ph] || 1e9), to = (p, r) => m3D(hale, m3P(C, p)) < r;
   if (C.carrier) C.carrier.deathless = true; const own = m1storyUnit(C, 'Hale'); if (own) own.deathless = true;
-  if (!M.begun) { M.begun = true; C.ships.forEach(u => { if (u.team === 'earth' && u.kind === 'fighter') { u.rot = 0; u.vx = K.drift; u.vy = 0; } }); }
+  if (!M.begun) { M.begun = true; if (C.cockpit) C.cockpit.settle = false; C.ships.forEach(u => { if (u.team === 'earth' && u.kind === 'fighter') { u.rot = 0; u.vx = K.drift; u.vy = 0; } }); }
   if (typeof m1flowStep === 'function') m1flowStep(C, dt);
-  m4ShotsStep(C, hale); if (M.act) { m4ActStep(C); return; }
+  m4ShotsStep(C, hale); if (M.f.guns && !M.act) m4GunHits(C); if (M.act) { m4ActStep(C); return; }
+  if (C.fq && (ph === 'choice' || ph === 'guns' || (ph === 'power' && age < 14))) C.fq.mAt = C.t + 1500;   // (the cruiser fires no missile of her own at the station: the choice is his)
   const key = m4Path(C); if (key) M.prog = m3Along(C, K[key], hale) / m4Len(key);
   if (ph !== 'power' || age < 14) { const tight = ph === 'guns' ? 1.5 : 1; m3storyWing(C, 'Noor', 'st' + tight, m3Form(-90 * tight, -150 * tight)); m3storyWing(C, 'Pim', 'tail' + tight, m3Form(-170 * tight, 130 * tight)); }
   C.ceasefire = ['moon', 'lane', 'docks', 'berth'].indexOf(ph) >= 0;                                      // (guests: nobody's guns work here)
+  if (ph === 'moon' || ph === 'lane') { const v = Math.hypot(hale.vx || 0, hale.vy || 0); if (v > K.slow && hale !== C.carrier) { const k = Math.max(K.slow / v, 1 - dt * 4); hale.vx *= k; hale.vy *= k; } }
   if (ph === 'drift') {
     m4Lights(C, dt, hale); const I = C.cockpit && C.cockpit.input, v = Math.hypot(hale.vx || 0, hale.vy || 0); if (I && !(I.thrust > 0) && !I.brake && !I.reverse && !(C.fq && C.fq.home) && v > 60 && v < K.drift) { const k = 1 + dt * 0.8; hale.vx *= k; hale.vy *= k; }   // ("Let her carry us in.": the engines off, he is carried)
     if (m4Said(C, 'drift', 0.6) && (M.prog > 0.96 || late)) { M.f.rise = C.t; m4Act(C, 'm4rise', 'moon'); }
@@ -280,11 +288,12 @@ function m4SixStep(C, hale, age) { // after the ore: she is in a small ship at d
 }
 // THE CHOICE: he flies to one, or sends a ship to one (as Mission 3's: src/m3story.js m3storyChoose, m3storySent)
 function m4ChoiceBegin(C) {
-  const M = C.m1, p = m3P(C, M4STORY.power), s = m3storySpawn(C, 'tower', p, Object.assign({ cname: 'Power station', r: 75 }, m3Quiet)); if (s) { s.hp = s.maxHp = 150; M.station = s.id; m3storySet(s, { kind: 'fly', x: p.x, y: p.y, v: 1 }); }   // (a tower the story holds: it never fires)
+  const M = C.m1, p = m3P(C, M4STORY.power), s = m3storySpawn(C, 'tower', p, { cname: 'Power station', r: 75, sfQuiet: true }); if (s) { s.hp = s.maxHp = 150; M.station = s.id; m3storySet(s, { kind: 'fly', x: p.x, y: p.y, v: 1 }); }   // (a tower the story holds: it never fires, but it is REAL from the moment the guns open: it can be picked and shot, and shooting it out is a choice made; only the cruiser's own turrets and missiles leave it alone, so that nobody but him chooses. Troy, 16 Dec 2026, of ships that were only for show: "they dont engage")
   if (M.opening === 'ore') { const q = m3P(C, M4STORY.six), v = m3storySpawn(C, 'miner', q, { deathless: true, m3safe: true, cname: 'Small ship' }); if (v) { M.voice = v.id; m3storySet(v, { kind: 'fly', x: q.x, y: q.y, v: 40 }); } }
   M.f.guns = M.f.guns || C.t; M.f.choice = C.t; M.fireAt = C.t + 2500; M.was = JSON.stringify(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter').map(u => [u.id, u.order || null])); const ck = C.clickord && C.clickord.hale; M.wasHale = ck ? ck.at : null; if (C.nav && /^place:m4/.test(String(C.nav.id))) C.nav = null;
-  if (C.fq && C.fq.home) { C.fq.home = ''; C.fq.wrote = ''; }
+  if (C.fq && C.fq.home) { C.fq.home = ''; C.fq.wrote = ''; } m4Hands(C);
 }
+function m4Hands(C) { const I = C.cockpit && C.cockpit.input; if (I) Object.assign(I, { turn: 0, thrust: 0, brake: false, boost: false }); }   // (what the autopilot left in the stick goes with it)
 function m4Sent(C) { // an order given since the choice began that sends a ship of his to one of the two: 'power', 'guns' or ''
   const M = C.m1, a = m4storyAt(C, 'place:m4power'), b = m4storyAt(C, 'place:m4run'), was = new Map(JSON.parse(M.was || '[]').map(x => [x[0], JSON.stringify(x[1])]));
   const which = (x, y, id) => { if (id && id === M.station) return 'power'; if (!Number.isFinite(x) || !Number.isFinite(y)) return ''; const p = Math.hypot(a.x - x, a.y - y), q = Math.hypot(b.x - x, b.y - y); return Math.min(p, q) > 900 ? '' : p < q ? 'power' : 'guns'; };
@@ -294,10 +303,10 @@ function m4Sent(C) { // an order given since the choice began that sends a ship 
   return '';
 }
 function m4Choose(C, hale, late) {
-  const M = C.m1, n = M4STORY.near.choose; if (!M.f.choice) m4ChoiceBegin(C); m4Fire(C, hale, false); if (!m4Said(C, 'choice', 0.2)) return;
+  const M = C.m1, n = M4STORY.near.choose; if (!M.f.choice) m4ChoiceBegin(C); const s = C.by[M.station], shot = !s || !(s.hp > 0); m4Fire(C, hale, false); if (!shot) { const said = m4Said(C, 'choice', 0.2); s.deathless = !said; if (!said) return; }   // (it takes the hits, and goes out once they have said what it costs)
   const by = m3D(hale, m4storyAt(C, 'place:m4power')) < n ? 'power' : m3D(hale, m4storyAt(C, 'place:m4run')) < n ? 'guns' : ''; if (M.by !== by) { M.byAt = M.by === undefined ? C.t + 5000 : C.t; M.by = by; }
-  let w = by && C.t >= M.byAt ? by : m4Sent(C); if (!w && late) w = 'guns'; if (!w) return;                // (nobody chose: they run. The lights of forty thousand people are not put out by waiting)
-  M.choice = w; C.m1choice = w; const s = C.by[M.station]; if (w === 'power' && s) { s.untargetable = false; s.deathless = false; s.hp = s.maxHp; } m3storyGo(C, w);
+  let w = shot ? 'power' : by && C.t >= M.byAt ? by : m4Sent(C); if (!w && late) w = 'guns'; if (!w) return;                // (nobody chose: they run. The lights of forty thousand people are not put out by waiting)
+  M.choice = w; C.m1choice = w; if (s) { if (w === 'guns') m3storyGone(C, s); else s.sfQuiet = false; } m3storyGo(C, w);
 }
 // ---------- the cinematics (as Mission 3's: src/m3story.js m3storyAct to ActEnd) ----------
 function m4Act(C, id, next) {
@@ -320,7 +329,7 @@ function m4ActEnd(C) { // the bars lift and the stick comes back; what a skipped
   C.ships.forEach(u => { if (u.m3park) { u.m3park = null; m3storyFree(u); } });
   if (M.dock && M.stick) slipdockFree(C, M.stick);
   if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true);
-  if (M.kept) slipdockPulses(C); if (id !== 'm4slip') { M.keyAt = C.t - 6000; if (M.homeWas && C.fq) { C.fq.home = M.homeWas; C.fq.wrote = ''; } } else M.prog = 1;
+  if (M.kept) slipdockPulses(C); m4Hands(C); if (id !== 'm4slip') { M.keyAt = C.t - 6000; if (M.homeWas && C.fq) { C.fq.home = M.homeWas; C.fq.wrote = ''; } } else M.prog = 1;
   m3storyGo(C, M.next);
 }
 // ---------- the walk: the talk before, the talk after, and the end card; the way in and the win, which save nothing ----------

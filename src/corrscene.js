@@ -110,6 +110,7 @@ function corrDue(ctx, opts) {
 function corrRoomExit(next) { return next === CORRIDOR.step && CORRIDOR.roomExit === 'fade'; } // the ready room asks (src/readyroomlook.js rrlTick): `next` is the walk's scene after it
 function corridorSteps(ev, steps, ctx) {
   try {
+    if (typeof m4storyWalk === 'function') { const m4 = m4storyWalk(ev, steps, ctx); if (m4) return m4; } // Mission 4's (src/m4story.js)
     if (typeof m3storyWalk === 'function') { const m3 = m3storyWalk(ev, steps, ctx); if (m3) return m3; } // Mission 3's own talks (src/m3story.js)
     const id = CORRIDOR.step, put = (arr, before) => { const i = arr.indexOf(before); if (i >= 0) arr.splice(i, 0, id); return arr; };
     if (ev === 'start') { const pv = corrPreview(); if (!pv) return steps; ctx.corrPreview = pv.id; return [id, 'briefing', 'launch']; } // the preview: the scene at once, then the briefing as after any scene
@@ -123,6 +124,7 @@ function corridorSteps(ev, steps, ctx) {
 // the scene a walk's corridor step plays as it begins (asked again here: the ready room may have picked another mission since walkNew), and it is remembered; null: the step passes at once
 function corrBegin(w) {
   const ctx = (w && w.ctx) || {};
+  if (typeof m4storyTalk === 'function') { const m4 = m4storyTalk(w); if (m4 !== undefined) return m4; }
   if (typeof m3storyTalk === 'function') { const m3 = m3storyTalk(w); if (m3 !== undefined) return m3; }
   if (ctx.corrPreview) { const s = corrScene(ctx.corrPreview); ctx.corrPreview = null; return s && !corrCheck(s).length ? s : null; } // (once: the preview is not remembered)
   if (!w || w.event !== 'won') return null;
