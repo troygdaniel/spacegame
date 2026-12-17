@@ -27,6 +27,7 @@ check('the docking is the launch played back: 1 before, 0 after', J(`(() => { co
 console.log('C. the switch');
 check('with no pictures the bay is off (a Node page has none)', J(`bayViewOn()`) === false);
 check('the docking asks nothing of a scene while it is off', J(`bayViewStart({ scene: { start() { throw new Error('should not start'); } } }, 'dock', {})`) === false);
+check('the side view is OFF unless the address asks for it, pictures or not (Troy, 16 Dec 2026): the launch is the top-down one', J(`(() => { const was = globalThis.location; const at = q => { globalThis.location = { search: q }; return bayViewAsked(); }; const v = [at(''), at('?preview=1&intro=1'), at('?bayview=1')]; globalThis.location = was; return v; })()`).join() === 'false,false,true' && /bayViewOn = \(\) => bayViewAsked\(\) &&/.test(readFileSync(ROOT + '/src/bayview.js', 'utf8')));
 check('?bayview=0 is the way back to the old launch', /bayview=\(0\|off\|false\|no\)/.test(readFileSync(ROOT + '/src/bayview.js', 'utf8')));
 check('the launch and the way home ask the bay first (and keep the old way when it is off)', /bayViewOn\(\)\) \{ h\.handOff\('BayView'/.test(readFileSync(ROOT + '/src/walklaunch.js', 'utf8')) && /bayViewStart\(scene, 'dock', c\)\) return;/.test(readFileSync(ROOT + '/src/walkin.js', 'utf8')));
 
