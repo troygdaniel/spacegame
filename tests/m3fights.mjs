@@ -1,4 +1,4 @@
-// smoke: in Mission 3 (src/m3story.js) an order to fight is obeyed: Hale sent at one ship of the trap goes on to the rest while one is left, Noor and Pim fight the patrol that saw you, and a click that sends Hale after the ore IS the choice though the ore has flown on when the lines are over
+// smoke: in Mission 3 (src/m3story.js) an order to fight is obeyed: Hale sent at one ship of the trap goes on to the rest while one is left, Noor and Pim fight the patrol that saw you, and a click that sends Hale after the ore IS the choice though the ore has flown on when the lines are over; his shots at the ships round her count from the first
 // Run: node tests/m3fights.mjs   (exit code 1 on a failed check). Flown as Troy plays it: the page's switches on, no browser.
 import { m2Lane } from './m2lane.mjs';
 const { g, check, J, done } = m2Lane();
@@ -36,4 +36,12 @@ for (const s of [3, 5]) {
 }
 const st = pick(3, 'ore', true);
 check('an order he takes back with the stick does not choose for him', st.stick && st.noor && st.choice === 'save', JSON.stringify(st));
+
+console.log('D. the ships round her: his shots count from the first one');
+const shoot = ph => J(`(() => { const C = __m3(3), red = C.by[C.cockpit.id], o = { got: __to(C, '${ph}', 500) }; __t(C, 60 * 2); const H = () => C.ships.filter(u => u.m3h && u.hp > 0), t = H()[0]; o.quiet = !!(t && t.sfQuiet); const t0 = C.t;
+  for (let i = 0; i < 60 * 3 && t.sfQuiet; i++) { C.fq.home = ''; if (C.clickord) C.clickord.hale = null; red.x = t.x - 300; red.y = t.y; red.vx = t.vx; red.vy = t.vy; red.rot = 0; C.cockpit.input.fire = true; __t(C, 1); } C.cockpit.input.fire = false;
+  o.secs = (C.t - t0) / 1000; o.said = m3storySaid(C, '${ph}', 0); o.real = H().every(u => !u.sfQuiet && !u.untargetable && !u.deathless); __t(C, 60 * 4); o.ph = C.m1.ph; o.shot = C.ships.filter(u => u.m3h).some(u => u.running || u.hp < u.maxHp) || o.real; return o; })()`);
+const sp = shoot('plan'), sc = shoot('choice');
+check('while Arjun still gives the plan', sp.got && sp.quiet && !sp.said && sp.real && sp.secs < 0.5, JSON.stringify(sp));
+check('and in the choice, where it is the choice: to save her', sc.got && sc.quiet && !sc.said && sc.real && sc.secs < 0.5 && sc.ph === 'save', JSON.stringify(sc));
 done();

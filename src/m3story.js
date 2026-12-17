@@ -312,9 +312,14 @@ function m3storyChased(C, hale) {
 // or the cruiser is within `harry` px (and Arjun has said his plan); true while that fight goes on (the wing attacks, the cruiser waits). Beaten early, others take their place from out of sight when the choice comes, so the choice is still one
 M3STORY.harry = 1000;
 function m3storyLoose(C) { C.ships.forEach(u => { if (u.m3h && u.hp > 0) { m3storyFree(u); u.sfQuiet = u.untargetable = u.deathless = false; u.hp = u.maxHp || u.hp; } }); }
+// HIS GUNS ARE AN ANSWER: he fires at one of the ships round her, near it and with his nose on it, and they are real at once, whatever is still being said. (Troy's picture again: up to 16 s of his shots went through them while Arjun gave the plan, 14 s in the choice)
+function m3storyShoots(C, hale) {
+  const I = C.cockpit && C.cockpit.input; if (!I || !I.fire || !hale) return false;
+  return C.ships.some(u => { if (!u.m3h || !(u.hp > 0) || !u.sfQuiet || m3D(hale, u) > 700) return false; const a = Math.atan2(u.y - hale.y, u.x - hale.x) - (hale.rot || 0); return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.35; });
+}
 function m3storyHarried(C, hale) {
   const H = C.ships.filter(u => u.m3h && u.hp > 0), us = [hale, C.carrier].filter(u => u && u.hp > 0);
-  if (m3storySaid(C, 'plan', 0.3) && H.some(u => u.sfQuiet && us.some(x => m3D(x, u) < M3STORY.harry))) m3storyLoose(C);
+  if (m3storyShoots(C, hale) || m3storySaid(C, 'plan', 0.3) && H.some(u => u.sfQuiet && us.some(x => m3D(x, u) < M3STORY.harry))) m3storyLoose(C);
   return (C.m1.turned = H.some(u => !u.sfQuiet && !u.running && us.some(x => m3D(x, u) < M3STORY.chase.off)));
 }
 function m3storyHarriers(C, dist) {                                          // three of them round her: the missing ones come from behind her
@@ -410,8 +415,8 @@ function m3storyChoose(C, hale, late) {
   // AN ORDER IS READ WHEN IT IS GIVEN, the lines still going: Hale sent to the ore by a click on it stopped where it had been, it flew on, and ten seconds later, with the lines over, he was near neither: the story sent him to save her. It counts until he is sent
   // elsewhere, or takes the stick back from the order it was
   const M = C.m1, F = M.flow, H = C.clickord && C.clickord.hale, ask = m3storySent(C); if (ask) M.sent = { w: ask, hale: H && H.at !== M.wasHale ? H.at : null }; else if (M.sent && M.sent.hale != null && !(H && H.at === M.sent.hale)) M.sent = null;
-  if (!F || !m3storySaid(C, 'choice', 0.2)) return; const v = m3storyVoice(C), o = m3storyLast(C), by = v && m3D(hale, v) < M3STORY.near.choose ? 'save' : o && m3D(hale, o) < M3STORY.near.choose ? 'ore' : ''; if (M.by !== by) { M.byAt = M.by === undefined ? C.t + 5000 : C.t; M.by = by; }
-  let w = by && C.t >= M.byAt ? by : M.sent ? M.sent.w : '';                          // (the fight may have left him beside one of them: then he has 5 s to fly off before it counts)
+  const shoots = m3storyShoots(C, hale); if (!F || !(shoots || m3storySaid(C, 'choice', 0.2))) return; const v = m3storyVoice(C), o = m3storyLast(C), by = v && m3D(hale, v) < M3STORY.near.choose ? 'save' : o && m3D(hale, o) < M3STORY.near.choose ? 'ore' : ''; if (M.by !== by) { M.byAt = M.by === undefined ? C.t + 5000 : C.t; M.by = by; }
+  let w = shoots ? 'save' : by && C.t >= M.byAt ? by : M.sent ? M.sent.w : '';                          // (the fight may have left him beside one of them: then he has 5 s to fly off before it counts)
   if (!w && late) { w = 'save'; M.f.noorGoes = C.t; m3storySay(C, 'Noor has gone to her'); } if (!w) return;   // (nobody chose: Noor does)
   M.choice = w; C.m1choice = w;
   if (w === 'save') { m3storyLoose(C); if (v) for (let i = 0; i < 2; i++) m3storySpawn(C, 'skiff', { x: v.x + (i ? 900 : -900), y: v.y - 900 }); m3storyGo(C, 'save'); }
