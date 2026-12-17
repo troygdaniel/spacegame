@@ -17,9 +17,9 @@ const MEMFILM = {
       music: [{ file: 'music/decoherence-sad.mp3', from: 100, at: 0, to: 29, level: 0.42, up: 1.6, down: 0.03 }, { file: 'music/decoherence-sad.mp3', from: 0, at: 48.4, to: 58, level: 0.42, up: 2.5, down: 2.2 }],
       shots: [   // (pan: the two seconds the camera moves between, when it holds still before and after)
         { id: 'two', s: 5.5, year: '19 YEARS AGO', place: 'CERES', cam: [[640, 360, 1.16], [660, 356, 1.04]] },
-        { id: 'faces', s: 6, mix: 0.6, lines: [[0.9, 'Kyle talked the whole way out. Every time.']], cam: [[640, 360, 1], [640, 360, 1.05]] },
+        { id: 'faces', s: 6, mix: 0.6, cam: [[640, 360, 1], [640, 360, 1.05]] },
         { id: 'sketch', s: 8.5, mix: 0.4, pan: [3.3, 4.5], cam: [[880, 380, 1.4], [400, 370, 1.4]] },
-        { id: 'roll', s: 6, mix: 0.5, lines: [[1, 'I used to tell him to shut up.']], cam: [[640, 360, 1.02], [650, 350, 1.12]] },
+        { id: 'roll', s: 6, mix: 0.5, cam: [[640, 360, 1.02], [650, 350, 1.12]] },
         { id: 'gone', s: 14, mix: 0.6, lost: 3, out: true, cam: [[650, 356, 1.04], [620, 350, 1.2]] },           // (lost: s into it when there is one ship; the music stops with it)
         { id: 'today', s: 12, cut: true, year: 'TODAY', pan: [2.4, 4.2], cam: [[870, 470, 2.1], [640, 356, 1.04]] },
         { id: 'beside', s: 8, mix: 1.2, credit: true, cam: [[640, 360, 1.16], [660, 356, 1.04]] }
@@ -150,6 +150,7 @@ MEMART.scenes = {
     MEMART.cockpit(ctx, t, 60, 20, 566, 660, P.halon, { ph: 0, cx: 0.46, k: 0.86 }); MEMART.cockpit(ctx, t, 654, 20, 566, 660, P.kyle, { ph: 2, cx: 0.54, k: 0.86, sway: 0.05, top: '#1d5a72', bot: '#0b2434' });
     // his talk: it starts in his own panel and goes on over the line into Hale's
     [[790, 120, 200, 92], [600, 190, 200, 92], [380, 118, 220, 100], [190, 200, 190, 88]].forEach(([x, y, w, h], i) => { const t0 = 0.6 + i * 1.05; MEMART.bubble(ctx, x, y, w, h, 905, 320, (t - t0) / 0.22, i + 3, null, (t - t0) / 0.9); });
+    MEMART.bubble(ctx, 330, 590, 250, 88, 320, 470, (t - 4.7) / 0.2, 1, 'Kyle. Shut up.');   // (Troy, 17 Dec: shown, not narrated. The last thing we hear him say to Kyle in this film; it comes back as "Say something.")
   },
   sketch: (ctx, t) => {   // Kyle holds a drawing of his brother up to the glass. Hale looks exactly like it. Then he nearly smiles
     const P = MEMART.people(), E = CREWLOOK.EX8, I = INTROART; I.bg(ctx, '#e9dfc4', '#e9dfc4'); const soft = t > 6.3;
