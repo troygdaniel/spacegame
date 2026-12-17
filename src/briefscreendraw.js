@@ -26,10 +26,10 @@ function bscrMount(s, o) {
   L.heads.forEach(h => mk(h.x, h.y, (h.label || (h.level + '   ' + h.name)).toUpperCase(), 13, h.older ? '#8a93a0' : '#9fb3c8', { letterSpacing: 2 }));   // (h.label, h.older: the story fixes' section of older missions, src/storyfix.js)
   const tiles = L.tiles.map(t => {
     const live = t.state === 'done' || t.state === 'passed' || t.state === 'next', next = t.state === 'next' && !t.older;   // (t.older, t.end: the story fixes' older missions and the card at the story's end, src/storyfix.js: an older mission is never "next")
-    const id = mk(t.x + 12, t.y + 10, t.id, 13, next ? '#ffd37a' : live ? '#7fe9ff' : '#4d6a86', { fontStyle: 'bold' });
+    const id = mk(t.x + 12, t.y + 10, t.no || t.id, 13, next ? '#ffd37a' : live ? '#7fe9ff' : '#4d6a86', { fontStyle: 'bold' });
     const title = mk(t.x + 12, t.y + 30, t.title, t.end ? 14 : 15, t.end ? '#ffd37a' : live ? '#e8f6ff' : '#6f8aa0', { wordWrap: { width: t.w - 24 } });
-    const sub = t.end ? t.note : t.state === 'done' ? uiText('scr.room.flown') + '  ' + t.score : next ? uiText('scr.room.next') : t.older && t.state === 'next' ? uiText('sf.board.oldtag') : '';
-    const note = mk(t.x + 12, t.y + t.h - 24, sub, 12, t.end || t.older ? '#9fb3c8' : '#ffd37a');
+    const sub = t.end ? t.note : t.soon ? t.note : t.state === 'done' ? uiText('scr.room.flown') + '  ' + t.score : next ? uiText('scr.room.next') : t.older && t.state === 'next' ? uiText('sf.board.oldtag') : '';
+    const note = mk(t.x + 12, t.y + t.h - 24, sub, 12, t.soon ? '#5b7a92' : t.end || t.older ? '#9fb3c8' : '#ffd37a');
     return { t, id, title, note };
   });
   const say = mk(BSCR.W / 2, 664, '', 17, '#ffd37a', { align: 'center' }).setOrigin(0.5, 0);

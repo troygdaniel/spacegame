@@ -24,7 +24,7 @@ const BSCR = {
 const bscrLevels = () => (typeof campHubLevels === 'function' ? campHubLevels() : [1]);
 function bscrNew(P) {
   const H = typeof campHubNew === 'function' ? campHubNew(P, { rows: ['board'], at: 'board' }) : { row: 0, rows: ['board'], open: '', cur: 0, lit: false, pick: null };
-  H.open = 'board'; H.lit = false; // the list opens with NOTHING lit (card space-game-m1-polish): the first arrow lights the one the cursor is on
+  H.open = 'board'; H.lit = false; if (typeof m3storyBoardCur === 'function') m3storyBoardCur(P, H); // the list opens with NOTHING lit (card space-game-m1-polish): the first arrow lights the one the cursor is on
   return { P: P || {}, H, mode: 'list', t: 0, say: null, target: null, pick: null };
 }
 

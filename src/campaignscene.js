@@ -272,7 +272,7 @@ class Campaign extends Phaser.Scene {
       const was0 = typeof campRank === 'function' ? campRank(this.P).i : 0; this.replayRes = campReplayDone(this.P, this.level, this.mi, sc); this.mdone = false; campCarryOut(this.P, C);
       this.P.promo = typeof campRankPromoted === 'function' ? campRankPromoted(was0, this.P) : null; campProgressSave(this.P); this.showDebrief(C.score); return;
     }
-    const was = typeof campRank === 'function' ? campRank(this.P).i : 0, r = campMissionDone(this.P, this.level, this.mi, sc); this.mdone = r.levelDone;
+    const was = typeof campRank === 'function' ? campRank(this.P).i : 0, r = campMissionDone(this.P, this.level, this.mi, sc); this.mdone = r.levelDone && !(typeof m3storyStays === 'function' && m3storyStays(this.P, C)); // (Mission 3 of the new story, joined on: the story goes on, the old level does not end: src/m3story.js)
     campCarryOut(this.P, C); // the ore left in the store comes with the cruiser, and the credits of its sales, whole (card space-game-credits-apart-from-ore: they were one number, cut to the store at the next load)
     this.P.promo = typeof campRankPromoted === 'function' ? campRankPromoted(was, this.P) : null; // the debrief says it (campRankLine)
     campProgressSave(this.P); // the result is kept: the ready room (src/camphub.js) and the next mission read it from the save (these were a trailing comment's, once: tests/campranks.mjs holds them)

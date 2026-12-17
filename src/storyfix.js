@@ -366,6 +366,7 @@ const storyfixStory = () => (typeof m3storyOn === 'function' && m3storyOn() ? ST
 const storyfixIsStory = (level, n) => storyfixStory().indexOf(level + '.' + n) >= 0;
 function storyfixEnded(P) { const R = (P && P.results) || {}; return storyfixBoardOn() && storyfixStory().every(id => !!R[id]); }
 function storyfixBoard(P) {   // the board's layout (src/briefscreen.js bscrLayout asks first), in bscrLayout's own shape with three things more: a head's `label` and `older`, a tile's `older`, and the tile `end` (never picked: cur -1)
+  const st = typeof m3storyBoard === 'function' && storyfixBoardOn() ? m3storyBoard(P) : null; if (st) return st;   // (the story's nine missions, as the storyboard has them: src/m3story.js)
   if (!storyfixBoardOn() || typeof campHubBoard !== 'function') return null;
   const K = BSCR, T = K.tile, word = k => (typeof uiText === 'function' ? uiText(k) : k), board = campHubBoard(P).filter(r => !r.head), sel = typeof campHubSelectable === 'function' ? campHubSelectable(P) : [];
   const groups = [{ level: 1, older: false, rows: board.filter(r => storyfixIsStory(r.level, r.n)) }];
@@ -384,6 +385,7 @@ function storyfixBoard(P) {   // the board's layout (src/briefscreen.js bscrLayo
 function storyfixWall(P, nx, rows) {   // the ready room's wall board (src/walkinroom.js wroomBoard asks): the story's missions of the level and, when they are flown, the END tile; null: the wall as it was (another level, or the switch off)
   if (!storyfixBoardOn() || !nx || !rows.some(r => storyfixIsStory(r.level, r.n))) return null;
   const word = k => (typeof uiText === 'function' ? uiText(k) : k), out = rows.filter(r => storyfixIsStory(r.level, r.n)).map(r => ({ id: r.level + '.' + r.n, n: r.n, title: r.title, state: r.state, score: r.score | 0 }));
+  if (typeof m3storyJoined === 'function' && m3storyJoined()) { out.forEach(r => { r.id = String(r.n); const q = rows.find(x => x.n === r.n && storyfixIsStory(x.level, x.n)); if (q) r.state = m3storyState(q); }); return { level: 1, name: M3STORY.board.rows[0][0], rows: out }; }   // (the storyboard's numbers and its question)
   if (storyfixEnded(P)) out.push({ id: word('sf.board.endid'), n: 0, title: word('sf.board.more'), state: 'end', score: 0 });
   return { level: nx.level, name: String(CAMP.levels[nx.level] ? CAMP.levels[nx.level].name : ''), rows: out };
 }

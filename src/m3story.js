@@ -106,7 +106,30 @@ function m3storyJoined() { // JOINED ON (Troy, 16 Dec 2026, "yes" to "add that e
   try { const q = typeof location !== 'undefined' && location ? String(location.search || '') : ''; return typeof campFlag === 'function' && !!campFlag('m3join') && /[?&]preview=1(?:&|$)/.test(q) && !/[?&]mission3=(?:0|off|no|false)(?:&|$)/i.test(q); } catch (e) { return false; }
 }
 const m3storyOn = () => (typeof campFlag === 'function' && !!campFlag('m3story')) || m3storyTry() || m3storyJoined();
+// THE BOARD IS THE STORYBOARD (Troy, 16 Dec 2026: "lets change this board.. so we are aligned on names.. and it lines up to the storyboard"): the story's nine missions by their storyboard names and numbers, in its three rows, each under
+// its question. The ones not made yet are there, dim, and cannot be picked; the older missions are off the board, not out of the game (?mission3=0 shows the board as it was). The storyboard itself is private: keep the two the same by hand
+M3STORY.board = { soon: 'to come', rows: [['Who is after her?', ['The Escort', 'The Envoy', 'Poor Noor']], ['Who opened the door?', ['The Hidden Moon', 'The Door', 'Ceres, Again']], ['What are they?', ['Ours', 'Through', 'The Long Haul']]] };
+const m3storyState = r => (r.state === 'next' && r.tries > 0 ? 'done' : r.state);   // (Mission 3 flown is flown, though nothing is after it yet)
+function m3storyBoard(P) { // src/storyfix.js storyfixBoard asks first: the layout in bscrLayout's shape, or null: not joined on
+  if (!m3storyJoined() || typeof campHubBoard !== 'function' || typeof campHubSelectable !== 'function') return null;
+  const K = BSCR, T = K.tile, B = M3STORY.board, wide = 3 * T.w + 2 * T.gap, x0 = Math.round((K.W - wide) / 2), rows = campHubBoard(P).filter(r => !r.head && r.level === M3STORY.level), sel = campHubSelectable(P), heads = [], tiles = [];
+  B.rows.forEach(([ask, names], row) => {
+    const y0 = K.top + row * K.pitchMax; heads.push({ level: row + 1, name: ask, label: ask, x: x0, y: y0, rule: wide });
+    names.forEach((title, k) => {
+      const no = row * 3 + k + 1, r = row === 0 ? rows.find(q => q.n === no) : null;
+      tiles.push({ level: r ? r.level : 0, i: r ? r.i : -1, n: no, no: String(no), id: r ? r.level + '.' + r.n : 'm' + no, title, state: r ? m3storyState(r) : 'soon', note: r ? '' : B.soon, score: r ? r.score | 0 : 0, x: x0 + k * (T.w + T.gap), y: y0 + T.headGap, w: T.w, h: T.h, cur: r ? sel.findIndex(s => s.level === r.level && s.i === r.i) : -1, soon: !r });
+    });
+  });
+  return { heads, tiles, sf: true };
+}
+function m3storyBoardCur(P, H) { // a save that is further on, in the older missions: the list's cursor stands on a mission that is on the board
+  const L = H && m3storyBoard(P); if (!L) return; const can = L.tiles.filter(t => t.cur >= 0); if (can.length && !can.some(t => t.cur === (H.cur | 0))) H.cur = can[can.length - 1].cur;
+}
+function m3storyStays(P, C) { // Mission 3 won in the joined story: the older campaign's level story, pick and next level do not follow it. true: the level is not over
+  if (!P || !C || !C.L || !C.L.m3 || !m3storyJoined()) return false; P.levelDone = 0; P.level = M3STORY.level; P.mission = M3STORY.at; return true;
+}
 M3STORY.text = {
+  'camp.m.1.1.title': 'The Escort', 'sf.board.say': 'The story so far ends here. More to come.',
   'camp.m.1.3.title': 'Poor Noor', 'camp.m.1.3.b1': 'Take the President to a station at Saturn.', 'camp.m.1.3.b2': 'Patrols watch the open road. Go through the rings.', 'scr.m.1.3.goal': 'Take the President to a station at Saturn.', 'camp.o.story': 'Follow Noor.'
 };
 function m3storyText(on) { // the words of the mission that stands where 1.3 stood, put on and taken off as Mission 2's are (src/m2story.js m2storyText)
@@ -409,7 +432,7 @@ function m3storyActEnd(C) { // the bars lift and the stick comes back
 const m3storyNext = ctx => !!ctx && (ctx.level | 0) === M3STORY.level && (ctx.mission | 0) === M3STORY.at;
 function m3storyWalk(ev, steps, ctx) { // walkNew asks (through corridorSteps): the walk's steps with this mission's talks, or null: not ours
   if (!m3storyOn() || typeof CORRIDOR !== 'object') return null; const id = CORRIDOR.step, won = ev === 'won' && ctx.camp && ctx.camp.L && ctx.camp.L.m3;
-  if (won) { const saved = ctx.camp.m1 && ctx.camp.m1.choice === 'save', L = steps.indexOf('landing') >= 0 ? ['landing'] : []; ctx.m3talks = ['after'].concat(saved ? ['door'] : []); if (!m3storyTry()) return L.concat(ctx.m3talks.map(() => id), steps.filter(s => s !== 'landing')); m3storyEndScene(); return L.concat(ctx.m3talks.map(() => id), ['m3end']); }
+  if (won) { const saved = ctx.camp.m1 && ctx.camp.m1.choice === 'save', L = steps.indexOf('landing') >= 0 ? ['landing'] : []; ctx.m3talks = ['after'].concat(saved ? ['door'] : []); if (!m3storyTry() && !m3storyJoined()) return L.concat(ctx.m3talks.map(() => id), steps.filter(s => s !== 'landing')); m3storyEndScene(); return L.concat(ctx.m3talks.map(() => id), ['m3end']); }
   if (!m3storyNext(ctx)) return null;
   if (ev === 'start' && ctx.m3try) { ctx.m3talks = ['before']; return [id, 'launch']; }
   if (ev === 'start' || ev === 'won') { const out = steps.filter(s => s !== 'briefing' && s !== id); const i = out.indexOf('launch'); if (i < 0) return null; ctx.m3talks = ['before']; out.splice(i, 0, id); return out; }
@@ -420,7 +443,7 @@ function m3storyTalk(w) { // the scene a corridor step plays, or undefined: not 
 }
 function m3storyEndScene() { // the try-out is over: one card, then the title
   if (typeof walkRegister !== 'function' || WALKIN.scenes.m3end) return; const out = (w, h) => { if (w.m3out) return; w.m3out = true; if (h && typeof h.handOff === 'function') h.handOff('Title', {}); else w.done = true; };
-  walkRegister({ id: 'm3end', enter(w, h) { if (h && typeof h.title === 'function') h.title('POOR NOOR', 'The end of the try-out. Nothing was saved.  Enter: the title.  Reload the page: fly it again.'); }, update() {}, skip(w, h) { out(w, h); return 'stay'; }, done() { return false; }, leave(w, h) { out(w, h); } });
+  walkRegister({ id: 'm3end', enter(w, h) { if (h && typeof h.title === 'function') { if (m3storyTry()) h.title('POOR NOOR', 'The end of the try-out. Nothing was saved.  Enter: the title.  Reload the page: fly it again.'); else h.title('THE STORY SO FAR ENDS HERE', 'More to come.  Enter: the title.'); } }, update() {}, skip(w, h) { out(w, h); return 'stay'; }, done() { return false; }, leave(w, h) { out(w, h); } });
 }
 function m3storyStart(scene) { // the title asks, once a page (src/title.js): true when the try-out has taken the screen
   if (!m3storyTry() || typeof CAMP_ADDR !== 'object' || CAMP_ADDR.used || !scene || !scene.scene) return false; CAMP_ADDR.used = true; campMissions(M3STORY.level); scene.leaving = true;
