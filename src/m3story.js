@@ -102,7 +102,10 @@ function m3storyDoor(st, dt) { // she comes along the corridor, stops outside th
 function m3storyTry() { // the try-out: the page was opened with ?mission3=1
   try { const m = typeof location !== 'undefined' && location && /[?&]mission3(?:=([^&#]*))?(?:[&#]|$)/i.exec(String(location.search || '')); return !!m && (typeof addrSwitch === 'function' ? addrSwitch(m[1] == null ? '' : m[1]) === true : true); } catch (e) { return false; }
 }
-const m3storyOn = () => (typeof campFlag === 'function' && !!campFlag('m3story')) || m3storyTry();
+function m3storyJoined() { // JOINED ON (Troy, 16 Dec 2026, "yes" to "add that ending and join mission 3 on, so it plays straight through"): on the play link (?preview=1) Mission 3 follows Mission 2 by itself; CAMP.flags.m3join, or ?mission3=0, takes it off
+  try { const q = typeof location !== 'undefined' && location ? String(location.search || '') : ''; return typeof campFlag === 'function' && !!campFlag('m3join') && /[?&]preview=1(?:&|$)/.test(q) && !/[?&]mission3=(?:0|off|no|false)(?:&|$)/i.test(q); } catch (e) { return false; }
+}
+const m3storyOn = () => (typeof campFlag === 'function' && !!campFlag('m3story')) || m3storyTry() || m3storyJoined();
 M3STORY.text = {
   'camp.m.1.3.title': 'Poor Noor', 'camp.m.1.3.b1': 'Take the President to a station at Saturn.', 'camp.m.1.3.b2': 'Patrols watch the open road. Go through the rings.', 'scr.m.1.3.goal': 'Take the President to a station at Saturn.', 'camp.o.story': 'Follow Noor.'
 };

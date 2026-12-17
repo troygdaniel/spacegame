@@ -362,8 +362,9 @@ STORYFIX.m2fix.push(T => { const R = STORYFIX.runner; return storyfixM2Put(T, R.
 // once the story is flown, lights the mission and says where the story ends (it opened the next mission at once: that fell into 1.3). THE READY ROOM: the wall board shows the story's missions and, when they are flown, the
 // END tile in place of the older mission; the next-mission card says the story so far ends here and that the mission on it is an older one.
 const storyfixBoardOn = () => storyfixOn() && storyfixM1() && storyfixM2();
-const storyfixIsStory = (level, n) => STORYFIX.story.indexOf(level + '.' + n) >= 0;
-function storyfixEnded(P) { const R = (P && P.results) || {}; return storyfixBoardOn() && STORYFIX.story.every(id => !!R[id]); }
+const storyfixStory = () => (typeof m3storyOn === 'function' && m3storyOn() ? STORYFIX.story.concat(['1.3']) : STORYFIX.story);   // (the missions of the story so far: Mission 3 too, where it is joined on, src/m3story.js)
+const storyfixIsStory = (level, n) => storyfixStory().indexOf(level + '.' + n) >= 0;
+function storyfixEnded(P) { const R = (P && P.results) || {}; return storyfixBoardOn() && storyfixStory().every(id => !!R[id]); }
 function storyfixBoard(P) {   // the board's layout (src/briefscreen.js bscrLayout asks first), in bscrLayout's own shape with three things more: a head's `label` and `older`, a tile's `older`, and the tile `end` (never picked: cur -1)
   if (!storyfixBoardOn() || typeof campHubBoard !== 'function') return null;
   const K = BSCR, T = K.tile, word = k => (typeof uiText === 'function' ? uiText(k) : k), board = campHubBoard(P).filter(r => !r.head), sel = typeof campHubSelectable === 'function' ? campHubSelectable(P) : [];
