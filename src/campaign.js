@@ -2084,7 +2084,7 @@ function campWingAI(C, u, dt) {
   if (towed) { const s = campFlightSlot(C, u, c); return campStation(u, s, dt, campDist(u, s) > CAMP.flight.catchUp ? null : s.face); } // under a burn: in formation on the cruiser, at its speed, whatever the order (it is kept)
   if (o.type === 'attack') {
     foe = o.target && C.by[o.target] && C.by[o.target].hp > 0 ? C.by[o.target] : campFlightCover(C, u) || campDogFoe(C, u, campNearest(aliens, u)); // (a wingman covers its leader first: src/campflight.js) // a named alien is the order's; with none named, a fighter flies at its partner (src/campdogfight.js)
-    if (!foe) home = c; // nothing left to hit: back to the carrier's side
+    if (!foe) home = typeof campFleetQOn === 'function' && campFleetQOn(C) ? campFlightSlot(C, u, c) : c; // nothing left to hit: back to the carrier's side (where the fleet orders are on, to his place beside her: they flew to her very middle and stood on her there, as if docked; Troy, 16 Dec 2026)
   } else if (o.type === 'escort') {
     const cv = C.by[o.target];
     if (!cv || cv.hp <= 0) { u.order = { type: 'guard', at: { kind: 'carrier' } }; return; }
