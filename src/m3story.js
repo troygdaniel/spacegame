@@ -299,7 +299,7 @@ const m3storySay = (C, t) => { C.m1.say = t; C.m1.sayAt = C.t; };               
 function m3storyGo(C, ph) { const M = C.m1; M.log.push([ph, Math.round(C.t / 100) / 10]); M.ph = ph; M.phAt = C.t; M.keyAt = Math.max(M.keyAt, C.t - 8000); C.events.push({ type: 'm3', ph }); }
 const m3storySaid = (C, id, secs) => { const F = C.m1.flow, at = F && F.endAt[id]; return at != null && m1flowClock(C) - at >= (secs || 0); };
 // `wave`: the ships of one fight belong together, as a wave's do in Missions 1 and 2: Hale sent at one of them goes on to the rest (src/campclickord.js campClickOrdNext). With none he flew home past the ones still fighting, his first one dead
-function m3storySpawn(C, kind, p, o) { const u = campSpawn(C, kind, p.x, p.y); if (u) Object.assign(u, u.team === 'alien' ? { wave: 'm3' + C.m1.ph } : null, o || {}); return u; }
+function m3storySpawn(C, kind, p, o) { const u = campSpawn(C, kind, p.x, p.y); if (u) Object.assign(u, u.team === 'alien' ? { wave: 'm3' } : null, o || {}); return u; }
 const m3Quiet = { sfQuiet: true, untargetable: true, deathless: true };
 // THE CHASE (Troy, 16 Dec 2026: "the fighting.. didnt seem to engage with the enemy"): on the way out Noor and Pim flew for the exit with the ships behind them still shooting. Now they turn on any that come within `on` px of one of the three, and lead
 // the way out again when none is within `off`
