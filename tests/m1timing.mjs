@@ -51,7 +51,7 @@ const R = J(`(() => {
 const L = R.log, lines = L.filter(r => r.k === 'line');
 const first = id => lines.find(r => r.scene === id), last = id => lines.filter(r => r.scene === id).pop();
 const seq = []; lines.forEach(r => { if (seq[seq.length - 1] !== r.scene) seq.push(r.scene); });
-check('the scenes come in the order of the script: launch, road, miner, ambush, Pim\'s report, the hail, the fight\'s three, the cost, the jump, the President, the last word (the ship\'s offer is Mission 2\'s first scene now)', seq.join() === 'launch,road,miner,ambush,safe,hail,fight1,fight2,fight3,cost,jump,president,wreck', seq.join());
+check('the scenes come in the order of the script: launch, road, miner, ambush, Pim\'s report, the hail, the fight\'s three, the cost, the jump, the President, the last word (the ship\'s offer is Mission 2\'s first scene now)', seq.join() === 'launch,road,miner,ambush,safe,hail,fight1,unmanned,fight2,fight3,cost,jump,president,wreck', seq.join());
 check('the mission is won at the end of the last word (the run reached the end of the acts)', R.result === 'won' || R.end > 0 && seq[seq.length - 1] === 'wreck', R.result + ' ' + R.end);
 check('no scene was begun while another was on stage (the acts after the hail run on one into the next, by design)', R.cuts === 0, JSON.stringify(R.cutAt));
 check('nothing hostile was in the mission before the miner\'s call: no wave, no ship', R.foesBefore === 0 || R.foesBefore === undefined);
