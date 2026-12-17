@@ -51,4 +51,10 @@ const under = (how, seed) => J(`(() => { const C = __m3(${seed}), red = C.by[C.c
 for (const seed of [3, 5]) { const u = under('go', seed); check(`seed ${seed}: Q 1 in the trap: he fires, is seldom out of their reach, and is back under Q 1 when it is over`, u.got && u.shots >= 1 && u.far < 0.4 && u.ph === 'choice' && u.home === 'go' && !u.ord, JSON.stringify(u)); }
 const hs = under('stick', 3); check('with the stick in his hand nothing takes it', hs.got && hs.shots === 0 && !hs.ord && hs.home === '', JSON.stringify(hs));
 const hw = under('with', 3); check('With me: he is the player\'s', hw.got && hw.shots === 0 && !hw.ord && hw.mode === 'with', JSON.stringify(hw));
+
+console.log('F. the choice: a right click on a ship round her, far off, is an order to save her');
+const far = who => J(`(() => { const C = __m3(3), o = { got: __to(C, 'choice', 400) }, red = campCockpitFlown(C); __t(C, 300); const r = C.ships.find(u => u.m3h && u.hp > 0); o.d = Math.round(__D(red, r)); campSelClear(C); if ('${who}' === 'hale') campSelPick(C, 'pilot:red', 'key');
+  const a = campRClickClick(C, r.x, r.y, 0.14, 'right'); if (!a.used) campClickAct({}, C, campClickHit(C, r.x, r.y, 0.14), 'right', C.t);
+  const W = ['Noor', 'Pim'].map(w => m1storyUnit(C, w)); o.at = '${who}' === 'hale' ? [C.clickord.hale && C.clickord.hale.target === r.id] : W.map(u => !!u.order && u.order.type === 'attack' && u.order.target === r.id); __t(C, 60 * 12); o.choice = C.m1.choice; o.noor = C.m1.f.noorGoes != null; o.real = !r.sfQuiet || !(r.hp > 0); return o; })()`);
+for (const who of ['the pilots', 'hale']) { const f = far(who); check(`${who} sent at it: they go for it, and she is what he chose (it was a click on empty space: "guard our fighter")`, f.got && f.d > 1000 && f.at.every(Boolean) && f.choice === 'save' && !f.noor && f.real, JSON.stringify(f)); }
 done();

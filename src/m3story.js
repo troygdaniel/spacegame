@@ -416,8 +416,9 @@ function m3storyTrap(C) {
   const v = m3storyVoice(C); if (v && v.m3hold) v.m3hold.st = 'bolt'; m3storyGo(C, 'trap'); M.f.burst = C.t;
 }
 // THE CHOICE: he flies to one, or sends a ship to one
+// (the ships round her can be picked from here on: a right click on one, or the list, is an order to save her, m3storySent. It was a click on empty space: Noor and Pim answered "guard our fighter" and stayed)
 function m3storyChoiceBegin(C) {
-  const M = C.m1, L = m3Len(M3STORY.lane.pts); M.turned = false; m3storyHarriers(C, 1500); M.f.choice = C.t; M.oreStop = true; M.burning = true;
+  const M = C.m1, L = m3Len(M3STORY.lane.pts); M.turned = false; m3storyHarriers(C, 1500); C.ships.forEach(u => { if (u.m3h && u.hp > 0) u.untargetable = false; }); M.f.choice = C.t; M.oreStop = true; M.burning = true;
   M.ore = M.ore.filter(o => o.s > L * 0.4); if (!M.ore.length) M.ore.push({ s: L * 0.45, last: false, gone: 0 }); const last = M.ore.slice().sort((a, b) => a.s - b.s)[0]; last.last = true; last.s = Math.min(last.s, L * 0.48);
   M.was = JSON.stringify(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter').map(u => [u.id, u.order || null])); const ck = C.clickord && C.clickord.hale; M.wasHale = ck ? ck.at : null; if (C.nav && /^place:m3/.test(String(C.nav.id))) C.nav = null;
 }
