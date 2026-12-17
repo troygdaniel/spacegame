@@ -47,7 +47,7 @@ function m1storySizes(on) {
   else if (!on && M1STORY.was) { campSizeSet('escort', M1STORY.was.escort); campSizeSet('cruiser', M1STORY.was.cruiser); CAMP.nav.stopFriend = M1STORY.was.stopFriend; M1STORY.was = null; }
 }
 function m1storyApply(C) {
-  const r = m1storyDo(C); m1storySizes(r); return r;
+  const r = m1storyDo(C); m1storySizes(r || !!(C && C.m1 && C.m1.m2)); return r;   // (Mission 2 asks for the same sizes just before this: not given back there, or the cruiser is half as long as in 1 and 3; Troy, 17 Dec 2026)
 }
 function m1storyDo(C) {
   if (!m1storyOn() || !C || !C.L || C.level !== 1 || C.L.id !== 'escort' || !(C.L.traffic || []).some(t => t.kind === 'patrol')) return false;
