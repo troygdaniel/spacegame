@@ -230,7 +230,7 @@ function memFilmDraw(ctx, F, t, st) {
   if (st.shot !== at.i) { st.mixOn = st.shot != null && at.i === st.shot + 1 && !L.cut && I.snapTake(ctx); st.shot = at.i; }
   ctx.fillStyle = K.page; ctx.fillRect(-400, -400, 2080, 1520); ctx.save(); ctx.beginPath(); ctx.rect(P.x, P.y, P.w, P.h); ctx.clip();
   ctx.save(); ctx.translate(P.x + P.w / 2, P.y + P.h / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y); ctx.lineJoin = 'round'; I.camNow = cam; MEMART.scenes[L.id](ctx, u, L); ctx.restore(); ctx.globalAlpha = 1;
-  const past = at.i < F.shots.findIndex(q => q.year === 'TODAY'); if (past) { ctx.fillStyle = 'rgba(255,196,110,0.1)'; ctx.fillRect(P.x, P.y, P.w, P.h); }     // (the past is warm)
+  const past = !L.now && at.i < F.shots.findIndex(q => q.year === 'TODAY'); if (past) { ctx.fillStyle = 'rgba(255,196,110,0.1)'; ctx.fillRect(P.x, P.y, P.w, P.h); }     // (the past is warm)
   const v = ctx.createRadialGradient(640, 338, 380, 640, 338, 800); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,6,0.5)'); ctx.fillStyle = v; ctx.fillRect(P.x, P.y, P.w, P.h);
   if (st.mixOn && L.mix && u < L.mix) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - u / L.mix; ctx.drawImage(I.snap, 0, 0); ctx.restore(); }
   if (L.lost && u >= L.lost && u < L.lost + 0.9) { ctx.fillStyle = 'rgba(255,253,246,' + Math.pow(1 - (u - L.lost) / 0.9, 1.6).toFixed(3) + ')'; ctx.fillRect(P.x, P.y, P.w, P.h); }
