@@ -276,6 +276,7 @@ function m3storyPost(C) {
 }
 function m3storyCarrier(C) {
   const M = C.m1, c = C.carrier, S = C.fq, N = C.nav; if (!c || !(c.hp > 0) || M.act || M.ph === 'choice' || M.ph === 'trap') return; const out = M.ph === 'exit';
+  if (out && M.turned) { if (N && N.on && N.id === 'place:m3post' && typeof campNavClear === 'function') { campNavClear(C, 'story'); c.park = true; } return; }   // (the chase is being fought: she waits. A far trip of hers takes the wing along at her speed, orders or not, 9,000 px from the fight)
   if (!out && ((S && (S.mode === 'with' || S.docked)) || (N && N.on && !/^place:m3/.test(String(N.id))) || (N && N.on && N.click))) return;
   if (!C.cockpit && C.input && (C.input.thrust || C.input.turn || C.input.brake)) M.steerAt = C.t; if (M.steerAt != null && C.t - M.steerAt < 8000) return;   // (he steers her himself)
   const auto = !out && ((S && S.home === 'go') || !C.cockpit) && M.ph !== 'hide', g = auto ? m3storyGoal(C) : null, id = g ? g.id : 'place:m3post', p = m3storyAt(C, id); if (!p) return;
@@ -287,7 +288,7 @@ function m3storyCarrier(C) {
 function m3storyIdle(C) {
   const M = C.m1, S = C.fq, I = C.cockpit && C.cockpit.input; if (!I || M.act || typeof campFleetQDo !== 'function') return; const own = S && (S.home || S.docked || (C.clickord && C.clickord.hale));
   if (own || (typeof CAMPFLEETQKEYS === 'function' && CAMPFLEETQKEYS(I))) { M.keyAt = C.t; return; }
-  if (['call', 'trap', 'choice', 'slip', 'over'].indexOf(M.ph) >= 0) return; const g = m3storyGoal(C), h = m3storyHale(C);
+  if (['call', 'trap', 'choice', 'slip', 'over'].indexOf(M.ph) >= 0 || (M.ph === 'exit' && M.turned)) return; const g = m3storyGoal(C), h = m3storyHale(C);
   if (!g || m3D(g, h) < 600 + (g.r || 0)) { if (M.ph !== 'save') M.keyAt = Math.max(M.keyAt, C.t - 6000); return; }
   if (C.t - M.keyAt < M3STORY.idle * 1000) return; M.keyAt = C.t; const n0 = C.events.length, r = campFleetQDo(C, 'go', 'key');
   for (let i = C.events.length - 1; i >= n0; i--) if (C.events[i].type === 'nav') C.events.splice(i, 1);
@@ -299,13 +300,22 @@ function m3storyGo(C, ph) { const M = C.m1; M.log.push([ph, Math.round(C.t / 100
 const m3storySaid = (C, id, secs) => { const F = C.m1.flow, at = F && F.endAt[id]; return at != null && m1flowClock(C) - at >= (secs || 0); };
 function m3storySpawn(C, kind, p, o) { const u = campSpawn(C, kind, p.x, p.y); if (u) Object.assign(u, o || {}); return u; }
 const m3Quiet = { sfQuiet: true, untargetable: true, deathless: true };
+// THE CHASE (Troy, 16 Dec 2026: "the fighting.. didnt seem to engage with the enemy"): on the way out Noor and Pim flew for the exit with the ships behind them still shooting. Now they turn on any that come within `on` px of one of the three, and lead
+// the way out again when none is within `off`
+M3STORY.chase = { on: 1500, off: 2400 };
+function m3storyChased(C, hale) {
+  const M = C.m1, K = M3STORY.chase, us = [hale, m1storyUnit(C, 'Noor'), m1storyUnit(C, 'Pim')].filter(u => u && u.hp > 0), far = M.turned ? K.off : K.on;
+  return (M.turned = m3storyFoes(C).some(f => us.some(u => m3D(u, f) < far)));
+}
 function m3storyStep(C, dt) {
   const M = C.m1; if (!M || !M.m3 || C.result) return; const K = M3STORY, ph = M.ph, age = m3storyAge(C), hale = m3storyHale(C), late = age > (K.wait[ph] || 1e9);
   if (C.carrier) C.carrier.deathless = true; const own = m1storyUnit(C, 'Hale'); if (own) own.deathless = true;
   if (typeof m1flowStep === 'function') m1flowStep(C, dt);
   m3storyOreStep(C, dt); if (M.act) { m3storyActStep(C); return; }
   const path = ph === 'ring1' || ph === 'ring2' || ph === 'exit';
-  if (path) { const pts = m3storyPath(C); M.prog = m3Along(C, pts, hale) / m3Len(pts); m3storyWing(C, 'Noor', ph, { kind: 'lead', pts, quick: ph === 'exit' }); m3storyWing(C, 'Pim', 'tail', m3Form(-170, 130)); }
+  const turn = ph === 'exit' && m3storyChased(C, hale);
+  if (ph === 'exit') m3storyFight(C, turn);
+  if (path) { const pts = m3storyPath(C); M.prog = m3Along(C, pts, hale) / m3Len(pts); if (!turn) { m3storyWing(C, 'Noor', ph, { kind: 'lead', pts, quick: ph === 'exit' }); m3storyWing(C, 'Pim', 'tail', m3Form(-170, 130)); } }
   if (ph === 'ring1') { if ((m3storySaid(C, 'rings2', 0.5) && (m3D(hale, m3P(C, K.hide.at)) < K.near.path || M.prog > 0.95)) || late) { m3storyGo(C, 'hide'); M.hs = 'in'; } }
   else if (ph === 'hide') m3storyHide(C, dt, hale, age);
   else if (ph === 'ring2') { if (m3D(hale, m3P(C, [0, 0])) < K.station.near || M.prog > 0.97 || late) m3storyGo(C, 'station'); }
@@ -328,7 +338,7 @@ function m3storyStep(C, dt) {
     const v = m3storyVoice(C); if (v) { m3storyWing(C, 'Noor', 'left', { kind: 'form', ref: v.id, ox: -10, oy: -120 }); m3storyWing(C, 'Pim', 'right', { kind: 'form', ref: v.id, ox: -120, oy: 110 }); }
     if (v && !M.f.aboard && (m3D(v, C.carrier) < 190 || late)) { M.f.aboard = C.t; m3storyGone(C, v); m3storySay(C, 'She is aboard'); } if (M.f.aboard && m3storySaid(C, 'save', 1)) m3storyExit(C);
   } else if (ph === 'ore') { m3storyWing(C, 'Noor', 'st', m3Form(-90, -150)); m3storyWing(C, 'Pim', 'tail', m3Form(-170, 130)); if (m3storySaid(C, 'ore2', 1)) m3storyExit(C); }
-  else if (ph === 'exit') { const c = C.carrier, e = m3P(C, K.exit[K.exit.length - 1]); if (m3storySaid(C, 'exit', 0.5) && ((m3D(hale, c) < 900 && m3D(c, e) < 900) || late)) m3storyAct(C, 'm3slip', 'slip'); }
+  else if (ph === 'exit') { const c = C.carrier, e = m3P(C, K.exit[K.exit.length - 1]); if (m3storySaid(C, 'exit', 0.5) && ((m3D(hale, c) < 900 && m3D(c, e) < 900 && !turn) || late)) m3storyAct(C, 'm3slip', 'slip'); }
   else if (ph === 'over') { if (age > 1.2) { C.ceasefire = false; campEnd(C, 'won', 'story'); } return; }
   if (C.m1.ph === ph || !M.act) { m3storyIdle(C); m3storyCarrier(C); }
 }
