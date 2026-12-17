@@ -22,7 +22,7 @@ const M5STORY = {
   way: [[11659, 3454], [14000, 4300], [16500, 2700], [19000, 4500], [21500, 3100], [24000, 4300], [26300, 3500]],          // the run, across the lanes of their ships
   post: [27300, 3300],                                       // where the cruiser waits, clear of the ring
   relay: { side: -900, beside: 400, lanes: 1000, short: 420, brake: 3400 },   // the old relay at Neptune: px to the right of the road home; how far beside it she stops; how far apart the two lanes of the choice are; px short of it she stops; the px she brakes in
-  road: { stop: 1300, v1: 1400, v2: 4600, v3: 9000, steer: 420, edge: 150, brake: 5, cam: 5, z: 0.3 },   // the road home: px short of Ceres she stops; px/s to the relay, past it, and from a stop at it; px/s she slides sideways; how far outside the lanes she may; the seconds of the last braking are twice this; the camera's pan and zoom
+  road: { stop: 1300, v1: 1400, v2: 4600, v3: 9000, steer: 420, edge: 150, brake: 5, cam: 5, z: 0.3, keep: 200, follow: 14 },   // the road home: px short of Ceres she stops; px/s to the relay, past it, and from a stop at it; px/s she slides sideways; how far outside the lanes she may; the seconds of the last braking are twice this; the camera's pan and zoom; in a cinematic on the road the camera may fall behind her by `keep` px of the screen at most (follow: the rate, per second, of the camera's own last step behind the story's point: src/m1scene.js m1camFrame). PICTURE ONLY: keep and follow
   hull: { n: 110, lanes: 13, gap: 1500, first: 4, many: 9.5, every: 1.15, sp: [330, 400], len: [2600, 5400], end: 46000, keep: 240 },   // their ships: how many, their lanes, when the ten and the many come (s after the first), px/s, px long, where they are no longer drawn, how far they keep off the cruiser's picture
   hunt: { n: 3, len: 520, wide: 150, back: 1150, v: 560, off: 420, keep: 520 },   // the few that turn: px long and wide, how far behind him they hang, px/s, px apart, px they keep off the cruiser
   fire: { r: 125, lead: 1.25, wall: 1.55, dmg: 16, knock: 150, every: [1.7, 1.0], slow: 2.6, mercy: 0.3 },   // a shot: how wide, how long its ring is seen before it lands (s), what it takes of the hull (Hale cannot die), the shove, the seconds between shots from the start of the run to its end, and in the wait after
@@ -357,10 +357,17 @@ function m5Act(C, id, next) {
   M.hail = 'scene'; m1actBegin(C, id); C.ceasefire = true;
   const h = m1storyUnit(C, 'Hale'); if (h && id === 'm5open' && !h.docked) { h.m3park = true; m3storySet(h, { kind: 'fly', x: h.x, y: h.y, v: 260 }); }   // (nobody is at his stick: he stays where he is)
 }
+// SHE STAYS IN THE FRAME (ORCH watched it, 17 Dec 2026: in the second slip, at 9,000 px/s, she was out of the picture for about eight seconds). A shot's camera glides to its point at the shot's own pan, so it is behind a ship
+// that moves by her speed over that pan: 2,800 px at the rush shot's 3.2, more than the screen at its zoom. In a cinematic on the road the point is put forward by what would leave her more than `keep` px of the screen ahead of
+// the middle; a shot that already has her nearer than that is as it was (the first slip, the race's way in to Ceres). PICTURE ONLY: C.m1cam is read by the scene's camera and by nothing else
+function m5CamKeep(C, v) {
+  const R = C.m1.road, c = C.carrier, K = M5STORY.road; if (!v || !R || !R.on || !c || !(v.z > 0)) return v;
+  const lag = R.v / (v.pan > 0 ? v.pan : 1) + R.v / K.follow, ahead = (v.x - c.x) * R.dir.x + (v.y - c.y) * R.dir.y, l = Math.max(0, lag - ahead - K.keep / v.z); v.x += R.dir.x * l; v.y += R.dir.y * l; return v;
+}
 function m5ActStep(C) {
   const M = C.m1, d = C.m1scene, now = d && d.now, R = M.road, slip = M.act === 'm5slip' || M.act === 'm5slip2';
   if (now && now !== M.nowSeen) { M.nowSeen = now; if (now.shot) { M.shot = now.shot; M.shotAt = C.t; } if (now.do === 'spool' || now.do === 'slip') m1actDo(C, now); else m5storyDo(C, now); }
-  const v = typeof m1storyShotView === 'function' ? m1storyShotView(C) : null; if (v) C.m1cam = v;
+  const v = typeof m1storyShotView === 'function' ? m1storyShotView(C) : null; if (v) C.m1cam = m5CamKeep(C, v);
   if (M.act === 'm5slip2' && R && R.on && R.leg === 2 && R.s >= R.D - Math.max(R.v, 3000) * M5STORY.road.brake && d && !d.done) d.done = true;   // (Ceres is near: the approach begins)
   if (M.act === 'm5home') m5HomeStop(C);
   if (!d || d.done) { if (slip && !(R && R.on)) { if (typeof slipdockAll === 'function' && slipdockOn()) slipdockAll(C); if (!M.slip) m1actSlipSpool(C); if (M.slip.go == null) m1actSlipGo(C); }   // (skipped before the go: everybody is aboard at once, and she goes)
