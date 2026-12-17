@@ -8,9 +8,13 @@
 const M5DRAW = {
   depth: { disc: 1, sky: 1.02, rim: 1.05, ore: 1.2, nep: 1.3, trail: 2.2, relay: 2.4, shot: 4.5, hunt: 78, shadow: 79, hull: 80, top: 82, marks: 96, black: 300 },
   color: { goal: 0xffd37a, relay: 0x9fe9ff, road: 0xffb454, red: 0xff3b30, mark: 0x9fd8ff, ore: 0xe0ab5c, grey: 0x9aa7b4 },
-  eye: 520,                                                   // px: how far ahead of him the ring's edge seems to be while it is far off
-  slip: [[-2100, 500], [1900, 1200], [-3300, 1900], [3100, 2600], [-2500, 3600], [2300, 4300]],   // their ships beside the road home: px to her right, px ahead of her ("only just ahead")
-  behind: [[-1700, -1500], [1650, -2300], [-2900, -3300], [2700, -4200], [-4000, -5200]]          // and the first of them at Ceres, behind her
+  clockY: 208,                                                // the two clocks, and the radio's line under them: under the band a radio line is said in (src/m1scene.js: its foot is at 182)
+  stars: { cell: 190, n: 2, most: 700, tones: [0xffd9a0, 0xb8ffcf, 0xffffff, 0xffb38a, 0x9dffe6] },   // the other sky's stars: two to a cell of the map, at most `most` cells drawn
+  eye: 330,                                                   // px ON THE SCREEN: how far ahead of him the ring's edge seems to be while it is far off (inside the frame at any zoom)
+  // THEIR SHIPS BESIDE THE ROAD HOME, each [which side of the road, px farther out than the nearest of its side, px ahead of her (its middle: it is about 4000 long, so the nearest two have their noses about level with her: "you're only just ahead")].
+  // The nearest of a side is `off` px outside the farthest she can steer to (her two lanes and their edges), so none is ever over her
+  slip: [[-1, 0, -2100], [1, 0, -1500], [-1, 900, -3300], [1, 950, -2800], [-1, 150, -6900], [1, 100, -6300]], off: 260, relay: 320,
+  behind: [[-1, 0, -2600], [1, 50, -3300], [-1, 1000, -4300], [1, 1000, -5000], [-1, 2000, -6000]]          // and the first of them at Ceres, behind her
 };
 const m5Clamp = v => Math.max(0, Math.min(1, v));
 function m5drawNeptune(scene) { // deep blue, banded, one dark storm
@@ -25,10 +29,18 @@ function m5drawSky(scene) { // the other sky: thick with stars of the wrong colo
   return m3drawCanvas(scene, 'm5sky', 2048, 2048, x => {
     const c = 1024, r = 1000, k = m1rocksRng(505); x.save(); x.beginPath(); x.arc(c, c, r, 0, 7); x.clip(); const g = x.createRadialGradient(c - 200, c + 100, 80, c, c, r); g.addColorStop(0, '#241238'); g.addColorStop(0.55, '#0c1a2a'); g.addColorStop(1, '#03070c'); x.fillStyle = g; x.fillRect(0, 0, 2048, 2048);
     x.save(); x.translate(c, c); x.rotate(-0.5); for (let i = 0; i < 9; i++) { x.fillStyle = 'rgba(150,255,210,' + (0.012 + i * 0.004) + ')'; x.fillRect(-1100, -260 + i * 26, 2200, 520 - i * 52); } x.restore();
-    for (let i = 0; i < 3200; i++) { const a = k() * 6.283, d = Math.sqrt(k()) * r, q = k(), s = q > 0.985 ? 4.5 : q > 0.9 ? 2.6 : 1.4; x.fillStyle = ['#ffd9a0', '#b8ffcf', '#ffffff', '#ffb38a', '#9dffe6'][(k() * 5) | 0]; x.globalAlpha = 0.45 + k() * 0.55; x.fillRect(c + Math.cos(a) * d, c + Math.sin(a) * d, s, s); } x.globalAlpha = 1;
+    for (let i = 0; i < 900; i++) { const a = k() * 6.283, d = Math.sqrt(k()) * r; x.fillStyle = ['#ffd9a0', '#b8ffcf', '#ffffff', '#ffb38a', '#9dffe6'][(k() * 5) | 0]; x.globalAlpha = 0.05 + k() * 0.13; x.beginPath(); x.arc(c + Math.cos(a) * d, c + Math.sin(a) * d, 2 + k() * 7, 0, 7); x.fill(); } x.globalAlpha = 1;   // (a haze of far light: this canvas is drawn twelve times its size, so its stars are not here but in m5drawStars, sharp)
     [[760, 820, 150, 'rgba(255,170,90,'], [850, 900, 80, 'rgba(190,235,255,']].forEach(q => { const h = x.createRadialGradient(q[0], q[1], 4, q[0], q[1], q[2]); h.addColorStop(0, q[3] + '1)'); h.addColorStop(0.25, q[3] + '0.75)'); h.addColorStop(1, q[3] + '0)'); x.fillStyle = h; x.fillRect(q[0] - q[2], q[1] - q[2], q[2] * 2, q[2] * 2); });
     const e = x.createRadialGradient(c, c, r * 0.6, c, c, r); e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(1, 'rgba(0,0,0,0.92)'); x.fillStyle = e; x.fillRect(0, 0, 2048, 2048); x.restore();
   });
+}
+const m5Hash = (a, b, k) => { let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(k, 1013904223)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function m5drawStars(g, C, main, z, lit, t) { // the other sky's stars, sharp at any zoom: the ones of the cells of the map that are in the frame and in the ring (a cell's stars come from its number: the same each time)
+  const T = C.m1.T, R = M5STORY.R * 0.985, S = M5DRAW.stars, cx = main.scrollX + W / 2, cy = main.scrollY + H / 2, hw = W / 2 / z + S.cell, hh = H / 2 / z + S.cell; if (Math.hypot(cx - T.x, cy - T.y) > R + Math.hypot(hw, hh)) return;
+  const i0 = Math.floor((cx - hw - T.x) / S.cell), i1 = Math.floor((cx + hw - T.x) / S.cell), j0 = Math.floor((cy - hh - T.y) / S.cell), j1 = Math.floor((cy + hh - T.y) / S.cell), step = Math.max(1, Math.ceil((i1 - i0 + 1) * (j1 - j0 + 1) / S.most));   // (far out, every `step`th cell: the count is kept down)
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { if (step > 1 && ((i * 7 + j * 13) % step + step) % step) continue; for (let n = 0; n < S.n; n++) {
+    const x = (i + m5Hash(i, j, n * 3 + 1)) * S.cell, y = (j + m5Hash(i, j, n * 3 + 2)) * S.cell, d = Math.hypot(x, y); if (d > R) continue; const q = m5Hash(i, j, n * 3 + 3), r = (0.9 + 2.3 * q * q * q) / z, a = lit * (0.5 + 0.5 * q) * (0.82 + 0.18 * Math.sin(t * (1 + q * 3) + q * 40)) * Math.min(1, (R - d) / 900 + 0.25);
+    g.fillStyle(S.tones[(q * 97 | 0) % S.tones.length], a); if (r * z > 2) g.fillCircle(T.x + x, T.y + y, r); else g.fillRect(T.x + x - r, T.y + y - r, r * 2, r * 2); } }
 }
 function m5drawStock(scene) { // the ore: square stacks in straight rows, far too many of them
   return m3drawCanvas(scene, 'm5stock', 640, 1024, x => {
@@ -44,14 +56,15 @@ function m5drawRelay(scene) { // the old relay: a hub, a dish, two long panels w
 }
 function m5drawBuild(scene, C) {
   const D = M5DRAW.depth, K = M5STORY, T = C.m1.T, V = { C, t: 0, s: null, txt: [], hull: [], hunt: [], slip: [], sf: [], ore: [], pts: [], say: null, all: [] }, im = (key, depth) => { if (!key) return null; const o = scene.add.image(0, 0, key).setDepth(depth); V.all.push(o); return o; }, gr = depth => { const o = scene.add.graphics().setDepth(depth); V.all.push(o); return o; };
-  V.ea = Math.atan2(K.e.y, K.e.x); V.nep = im(m5drawNeptune(scene), D.nep); if (V.nep) V.nep.setPosition(T.x + K.w.nep[0], T.y + K.w.nep[1]).setScale(K.neptune.r / 470).setRotation(V.ea);
+  V.ea = Math.atan2(K.e.y, K.e.x); V.nep = im(m5drawNeptune(scene), D.nep); if (V.nep) V.nep.setPosition(T.x + K.w.nep[0], T.y + K.w.nep[1]).setScale(K.neptune.r / 470).setRotation(V.ea + 0.85);   // (its lit side to the sun)
   V.disc = im(m5drawDisc(scene), D.disc); V.sky = im(m5drawSky(scene), D.sky); if (V.sky) V.sky.setAlpha(0).setRotation(V.ea); V.rim = gr(D.rim); const sk = m5drawStock(scene); for (let i = 0; i < 4; i++) V.ore.push(im(sk, D.ore));
   V.trail = gr(D.trail); V.relay = im(m5drawRelay(scene), D.relay); if (V.relay) V.relay.setPosition(T.x + K.w.relay[0], T.y + K.w.relay[1]).setRotation(V.ea + 0.4); V.shot = gr(D.shot);
   const hk = m4drawVisitors(scene), one = d => im(hk, d); C.m1.fleet.forEach(() => { const a = one(D.shadow), b = one(D.hull); if (a) a.setTint(0x000000).setVisible(false); if (b) b.setVisible(false); V.hull.push({ a, b, al: 1 }); });
   for (let i = 0; i < K.hunt.n; i++) { const o = one(D.hunt); if (o) o.setScale(K.hunt.len / 2048, K.hunt.wide / 512).setTint(0xffc4ba).setVisible(false); V.hunt.push(o); }
-  for (let i = 0; i < M5DRAW.slip.length + M5DRAW.behind.length; i++) { const o = one(D.hull), len = 4200 + (i % 3) * 600; if (o) o.setScale(len / 2048, len * 0.25 / 512).setVisible(false); V.slip.push(o); }
+  for (let i = 0; i < M5DRAW.slip.length + M5DRAW.behind.length; i++) { const o = one(D.hull), len = 3800 + (i % 3) * 400, w = Math.round(len * 0.2); if (o) o.setScale(len / 2048, w / 512).setVisible(false); V.slip.push(o); V.sf.push({ ds: null, w }); }
   V.top = gr(D.top); V.mk = gr(D.marks).setScrollFactor(0); V.hud = gr(D.marks).setScrollFactor(0);
-  V.ck = [0, 1].map(i => { const o = scene.add.text(W / 2 + (i ? 130 : -130), 150, '', uiFont(15, i ? '#ffd166' : '#c9a3ff', { fontStyle: 'bold', stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5).setScrollFactor(0).setDepth(D.marks).setVisible(false); V.all.push(o); return o; });
+  V.ck = [0, 1].map(i => { const o = scene.add.text(W / 2 + (i ? 130 : -130), M5DRAW.clockY, '', uiFont(15, i ? '#ffd166' : '#c9a3ff', { fontStyle: 'bold', stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5).setScrollFactor(0).setDepth(D.marks).setVisible(false); V.all.push(o); return o; });
+  V.rd = scene.add.text(W / 2 - 122, M5DRAW.clockY + 24, 'RADIO', uiFont(12, '#5b7a92', { fontStyle: 'bold', stroke: '#02060d', strokeThickness: 3 })).setOrigin(1, 0.5).setScrollFactor(0).setDepth(D.marks).setVisible(false); V.all.push(V.rd);
   V.black = typeof scene.add.rectangle === 'function' ? scene.add.rectangle(W / 2, H / 2, W * 4, H * 4, 0x000000, 1).setScrollFactor(0).setDepth(D.black).setAlpha(0) : null; if (V.black) V.all.push(V.black);
   const k = m1rocksRng(77); ['dark', 'bend', 'gate'].forEach(key => { const pts = K.w[key], L = m3Len(pts); for (let s = 60; s < L; s += 90 + k() * 90) { const p = m3Line(pts, s); V.pts.push([T.x + p.x + (k() - 0.5) * 70, T.y + p.y + (k() - 0.5) * 70, 2.5 + k() * k() * 6, k()]); } });   // the spilled ore: a speck every hundred px or so
   return V;
@@ -62,14 +75,15 @@ function m5storyFrame(scene, dt) {
   const C = scene && scene.camp; if (!C || !C.m1 || C.m1.m5 !== true || !scene.hud || !scene.add || !scene.textures || !scene.cameras) return; let V = scene.hud.m5; if (!V || V.C !== C) { if (V) m5drawDrop(V); V = scene.hud.m5 = m5drawBuild(scene, C); }
   const M = C.m1, T = M.T, K = M5STORY, D = M5DRAW, f = M.f, main = scene.cameras.main, z = main && main.zoom > 0 ? main.zoom : 1, ms = Math.max(0, Math.min(100, +dt || 0)), t = C.t / 1000, h = m3storyHale(C), ph = M.ph, R = M.road, c = C.carrier, px = n => Math.max(n, n / z); V.t += ms / 1000;
   // THE RING: how big it looks from here, and how much of it is seen yet
-  const far = ph === 'dark' || ph === 'bend' || ph === 'gate', want = far ? D.eye / (Math.max(0, m5Rim(C, h)) + D.eye) : 1; V.s = V.s == null ? want : V.s + (want - V.s) * Math.min(1, ms / (far ? 90 : 900)); const s = V.s, X = p => ({ x: h.x + (p.x - h.x) * s, y: h.y + (p.y - h.y) * s });
+  const far = ph === 'dark' || ph === 'bend' || ph === 'gate', rim = Math.max(0, m5Rim(C, h)), eye = D.eye / z, want = far ? eye / (rim + eye) : 1, near = far ? 0.25 + 0.75 * m5Clamp(1 - rim / 20000) : 1; V.s = V.s == null ? want : V.s + (want - V.s) * Math.min(1, ms / (far ? 90 : 900)); const s = V.s, X = p => ({ x: h.x + (p.x - h.x) * s, y: h.y + (p.y - h.y) * s });
   const seen = ph === 'dark' ? 0 : ph === 'bend' ? m5Clamp((M.prog - 0.5) * 3.5) : 1, o = X(T), lit = f.light ? m5Clamp((C.t - f.light) / 2500) : 0; if (V.disc) V.disc.setPosition(o.x, o.y).setScale(K.R * s / 500).setAlpha(seen).setVisible(seen > 0 && !R); if (V.sky) V.sky.setPosition(o.x, o.y).setScale(K.R * s / 1000).setAlpha(lit).setVisible(lit > 0 && !R);
   const g = V.rim; g.clear();
   if (seen > 0 && !R) {
-    g.lineStyle(Math.max(12 * s, 3 / z), 0x263341, seen).strokeCircle(o.x, o.y, K.R * s); g.lineStyle(Math.max(4 * s, 1.5 / z), 0x61758a, 0.8 * seen).strokeCircle(o.x, o.y, (K.R + 16) * s);
-    const a0 = Math.atan2(h.y - T.y, h.x - T.x), da = 0.0085, n0 = Math.round(a0 / da); g.lineStyle(Math.max(5 * s, 1.5 / z), 0x3c4a59, 0.9 * seen); for (let i = -34; i <= 34; i++) { const a = (n0 + i) * da, q = (n0 + i) % 4 ? 46 : 96, ci = Math.cos(a), si = Math.sin(a); g.lineBetween(o.x + ci * K.R * s, o.y + si * K.R * s, o.x + ci * (K.R + q) * s, o.y + si * (K.R + q) * s); }   // it was built: ribs along the rim, a longer one every fourth
+    g.lineStyle(Math.max(12 * s, 3 / z), 0x263341, seen * near).strokeCircle(o.x, o.y, K.R * s); g.lineStyle(Math.max(4 * s, 1.5 / z), 0x61758a, 0.8 * seen * near).strokeCircle(o.x, o.y, (K.R + 16) * s);   // (far off it is only where the stars are not: its rim comes up as he nears)
+    const mid = far ? h : { x: main.scrollX + W / 2, y: main.scrollY + H / 2 }, a0 = Math.atan2(mid.y - T.y, mid.x - T.x), da = 0.0085, n0 = Math.round(a0 / da); g.lineStyle(Math.max(5 * s, 1.5 / z), 0x3c4a59, 0.9 * seen); for (let i = -34; i <= 34; i++) { const a = (n0 + i) * da, q = (n0 + i) % 4 ? 46 : 96, ci = Math.cos(a), si = Math.sin(a); g.lineBetween(o.x + ci * K.R * s, o.y + si * K.R * s, o.x + ci * (K.R + q) * s, o.y + si * (K.R + q) * s); }   // it was built: ribs along the rim, a longer one every fourth
     K.w.mk.forEach((m, i) => { const p = X(m3P(C, m)), on = f.light ? m5Clamp((C.t - f.light - i * 350) / 600) : 0, b = 0.2 + 0.09 * Math.sin(t * 2 + i * 2.1) + (ph === 'edge' && M.mk > i ? 0.22 : 0); g.fillStyle(0x141b23, seen).fillCircle(p.x, p.y, 52 * s); g.fillStyle(D.color.mark, (b * 0.45 + on * 0.35) * seen).fillCircle(p.x, p.y, (110 + on * 220) * s); g.fillStyle(0xeaf7ff, Math.min(1, b + on) * seen).fillCircle(p.x, p.y, (24 + on * 22) * s); });   // the three marks: faint, a little more as he passes one, all of them full when it answers
   }
+  if (lit > 0 && !R) m5drawStars(g, C, main, z, lit, t);
   V.ore.forEach((im, i) => { if (!im) return; const a = (K.ore.from + (i + 0.5) * (K.ore.to - K.ore.from) / 4) * Math.PI / 180, d = K.R + (K.ore.deep[0] + K.ore.deep[1]) / 2, p = X(m5Map(C, Math.cos(a) * d, Math.sin(a) * d)); im.setVisible(seen > 0 && !R).setAlpha(seen).setPosition(p.x, p.y).setRotation(V.ea + a + Math.PI / 2).setScale(s * 1.12, s * (K.ore.deep[1] - K.ore.deep[0]) / 1024); });
   // the trail of spilled ore; the sun, one bright star behind them (at Ceres: bright again)
   const tr = V.trail; tr.clear(); if (!R) { V.pts.forEach(p => { if (Math.abs(p[0] - h.x) > 2600 || Math.abs(p[1] - h.y) > 2600) return; const a = 0.55 + 0.45 * Math.sin(t * 1.3 + p[3] * 40); tr.fillStyle(D.color.ore, 0.1 * a).fillCircle(p[0], p[1], px(p[2] * 2.6)); tr.fillStyle(p[3] < 0.3 ? 0xc98b3f : D.color.ore, 0.5 + 0.4 * a).fillCircle(p[0], p[1], px(p[2] * 0.6)); }); }
@@ -94,15 +108,16 @@ function m5storyFrame(scene, dt) {
   });
   // THE ROAD HOME: their ships beside her, only just ahead; behind her when she races; gone on ahead when she stops; and the rings of the shots that come up the road
   V.slip.forEach((im, i) => {
-    if (!im) return; if (!R) { im.setVisible(false); return; } const A = i < D.slip.length, L = A ? D.slip[i] : D.behind[i - D.slip.length], e = V.sf[i] || (V.sf[i] = { ds: A ? L[1] + 2600 : -14000 }), warned = M.choice === 'warn', back = -700 - M.lead * 450 - i * 800;
+    if (!im) return; if (!R) { im.setVisible(false); return; } const A = i < D.slip.length, L = A ? D.slip[i] : D.behind[i - D.slip.length], e = V.sf[i], warned = M.choice === 'warn'; if (e.ds == null) e.ds = A ? L[2] : -14000;
+    const out = K.road.edge + D.off + e.w / 2 + L[1] + (L[0] === Math.sign(R.warn - R.race) ? D.relay : 0), lat = L[0] < 0 ? Math.min(R.warn, R.race) - out : Math.max(R.warn, R.race) + out;   // (the relay's side: outside the relay too)
     if (A && warned && !home) e.ds = R.leg === 2 ? 14000 : e.ds + (K.road.v1 - R.v) * ms / 1000; else {   // (she stops: they go on, and are at Ceres before her)
-      const to = !A ? (f.arrive ? L[1] : -14000) : warned ? 2400 + i * 1300 : M.choice === 'race' ? back : L[1]; e.ds += (to - e.ds) * Math.min(1, ms / 1000 * (A ? 0.9 : 1.4)); }
-    const sx = R.s + e.ds; im.setVisible(Math.abs(e.ds) < 12000).setPosition(R.A.x + R.dir.x * sx + R.n.x * L[0], R.A.y + R.dir.y * sx + R.n.y * L[0]).setRotation(R.ang);
+      const to = !A ? (f.arrive ? L[2] : -14000) : warned ? 3000 + i * 1100 : M.choice === 'race' ? L[2] + (2 - M.lead) * 700 : L[2]; e.ds += (to - e.ds) * Math.min(1, ms / 1000 * (A ? 0.9 : 1.4)); }   // (racing: they fall back as her lead grows, and come up beside her as she loses it)
+    const sx = R.s + e.ds; im.setVisible(Math.abs(e.ds) < 12000).setPosition(R.A.x + R.dir.x * sx + R.n.x * lat, R.A.y + R.dir.y * sx + R.n.y * lat).setRotation(R.ang);
   });
   if (R) M.rr.forEach(q => { const p = m5Ring(C, q); if (q.done) { const k = 1 - (C.t - q.done) / 350; sh.fillStyle(0xffd27a, 0.6 * k).fillCircle(p.x, p.y, q.r * (1.1 - 0.4 * k)); return; } sh.fillStyle(D.color.red, 0.1 + 0.22 * p.k).fillCircle(p.x, p.y, q.r); sh.lineStyle(Math.max(4, 2.4 / z), D.color.red, 0.95).strokeCircle(p.x, p.y, q.r); sh.lineStyle(Math.max(3, 1.8 / z), 0xffffff, 0.85).strokeCircle(p.x, p.y, Math.max(4, q.r * (1 - p.k))); });
   // the two clocks, four seconds apart, and the radio: hiss, then nothing
   const ck = !!f.clocks && f.out == null, hud = V.hud; hud.clear(); V.ck.forEach((o, i) => { o.setVisible(ck); if (ck) o.setText((i ? 'HALE  ' : 'LONG HAUL  ') + m5drawClock(t - (i ? 4 : 0))); });
-  if (ph !== 'dark' && f.out == null && !R) { const x0 = W / 2 - 110, y0 = 180, hiss = !f.hush; hud.lineStyle(2, hiss ? 0x8ff0a4 : 0x5b7a92, 0.85).beginPath(); hud.moveTo(x0, y0); for (let i = 1; i <= 44; i++) hud.lineTo(x0 + i * 5, y0 + (hiss ? Math.sin(i * 12.9898 + Math.floor(t * 24) * 78.233) * 43758.5453 % 1 * 7 : 0)); hud.strokePath(); }
+  const radio = ph !== 'dark' && f.out == null && !R; V.rd.setVisible(radio); if (radio) { const x0 = W / 2 - 110, y0 = D.clockY + 24, hiss = !f.hush; hud.lineStyle(2, hiss ? 0x8ff0a4 : 0x5b7a92, 0.85).beginPath(); hud.moveTo(x0, y0); for (let i = 1; i <= 44; i++) hud.lineTo(x0 + i * 5, y0 + (hiss ? Math.sin(i * 12.9898 + Math.floor(t * 24) * 78.233) * 43758.5453 % 1 * 7 : 0)); hud.strokePath(); }
   // what to do next, and the black
   V.mk.clear(); let k = 0; const W_ = K.marks; if (!M.act && !C.result && ph !== 'over') { if (ph === 'choice') { m5drawMark(scene, V, k++, m5Relay(C), W_.relay, D.color.relay, h); m5drawMark(scene, V, k++, m5RoadMark(C), W_.road, D.color.road, h); } else { const p = m5storyGoal(C); if (p) m5drawMark(scene, V, k++, p, p.name, D.color.goal, h); } }
   for (let i = k; i < V.txt.length; i++) V.txt[i].setVisible(false);

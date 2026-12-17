@@ -5,9 +5,9 @@ const DEBUG = process.argv.includes('--log');
 const g = nodeGame({ m1story: 'table', storyfix: 'table', slipdock: 'table', store: new Map() });
 const P = e => JSON.parse(g.run(`JSON.stringify((() => { ${e} })()) ?? 'null'`));
 // the pilot at the stick. 'race' and 'warn' fly to what the goal says, look where the rings are and go round them, and on the road home steer to their lane (and, racing, out of the rings); 'straight' flies at the goal and looks at nothing;
-// 'none' touches nothing; 'lost' holds the key and flies in a circle. order: nobody steers on the road, and the cruiser is sent to that mark from the map's list ('relay' or 'road')
-const fly = (how, seed, order) => P(`location = { search: '?preview=1&mission5=1', pathname: '/x' }; CAMP.cockpit.fleetq = 1; const how = '${how}', order = '${order || ''}', C = window.C = campNew(1, [], { seed: ${seed}, mission: m5storyIdx() }); campCockpitStartPilot(C);
-  const o = { id: C.L.id, said: [], blank: 0, nogoal: 0, held: 0, foe: { early: 0, n: 0, show: 0 }, gap: 1e9, music: [missionMusicStory(C).fly], pile: 0, min: 9, rmin: 9, sides: [] }; let now0 = null, sent = false; const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), seen = new Set();
+// 'none' touches nothing; 'lost' holds the key and flies in a circle. order: nobody steers on the road, and the cruiser is sent to that mark from the map's list ('relay' or 'road'). skip: Enter, that many seconds into every cinematic
+const fly = (how, seed, order, skip) => P(`location = { search: '?preview=1&mission5=1', pathname: '/x' }; CAMP.cockpit.fleetq = 1; const how = '${how}', order = '${order || ''}', C = window.C = campNew(1, [], { seed: ${seed}, mission: m5storyIdx() }); campCockpitStartPilot(C);
+  const skip = ${+skip || 0}; let act0 = '', actAt = 0; const o = { id: C.L.id, skips: [], said: [], blank: 0, nogoal: 0, held: 0, foe: { early: 0, n: 0, show: 0 }, gap: 1e9, music: [missionMusicStory(C).fly], pile: 0, min: 9, rmin: 9, sides: [] }; let now0 = null, sent = false; const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), seen = new Set();
   for (let i = 0; i < 60 * 1500 && !C.result; i++) {
     const S = C.cockpit, I = S && S.input, M = C.m1, h = m3storyHale(C), R = M.road;
     if (I && how !== 'none' && !M.act) {
@@ -21,6 +21,7 @@ const fly = (how, seed, order) => P(`location = { search: '?preview=1&mission5=1
     }
     if (!S && R && R.on && !M.act) { let st = 0; if (how === 'race' || how === 'warn') { if (M.ph === 'choice') { const to = R[how]; st = Math.abs(to - R.side) > 15 ? Math.sign(to - R.side) : 0; } else if (M.ph === 'race') { const hot = M.rr.filter(r => !r.done && Math.abs(R.side - r.side) < r.r + 70)[0], lo = Math.min(R.warn, R.race) - 150, hi = Math.max(R.warn, R.race) + 150; if (hot) { st = R.side >= hot.side ? 1 : -1; const to = R.side + st * 300; if (to > hi || to < lo || M.rr.some(r => !r.done && r !== hot && Math.abs(to - r.side) < r.r)) st = -st; } } } C.input.turn = st; }
     if (order && M.ph === 'choice' && !sent && m3storyAge(C) > 3) { sent = true; const q = m5storyAt(C, 'place:m5' + order); campNavGo(C, { id: 'place:m5' + order, kind: 'place', name: 'x', x: q.x, y: q.y, r: 60 }, false); }
+    if (M.act !== act0) { act0 = M.act; actAt = C.t; } if (skip && M.act && C.m1cine && C.m1cine.on && C.m1scene && !C.m1scene.done && C.t - actAt > skip * 1000) { C.m1scene.skipped = true; C.m1scene.done = true; o.skips.push(M.act); }   // (what Enter does: src/m1scene.js m1sceneSkip)
     campStep(C, 1 / 60); const t = Math.round(C.t) / 1000, now = C.m1scene && C.m1scene.now;
     if (now && now !== now0) { now0 = now; if (now.text) o.said.push({ t, who: now.who, text: now.text, ph: M.ph, act: M.act || '' }); }
     if (!m5storyWords(C)) o.blank++; if (!C.result && !campNavGoal(C) && M.ph !== 'over') o.nogoal++; o.pile = Math.max(o.pile, M.shots.length); if (C.ceasefire && !M.act && ['run', 'clear', 'hold'].includes(M.ph)) o.held++;
@@ -106,6 +107,11 @@ for (const [k, s, order] of [['race', 1], ['warn', 1], ['race', 3], ['warn', 4],
 const flown = ['race1', 'warn1', 'race3', 'warn4', 'race11', 'warn12'];
 check('a whole flight is 4 to 7 minutes for a pilot who knows the way; nobody at the stick is carried through it too', flown.every(k => runs[k].t > 240 && runs[k].t < 420) && runs.none7.t < 480 && runs.none7.auto >= 1, flown.concat(['none7']).map(k => runs[k].t).join());
 check('away from the ring, the reveal and the fight at the relay, no stretch without a word is longer than half a minute', flown.every(k => runs[k].longest < (runs[k].choice === 'warn' ? 60 : 30)), flown.map(k => runs[k].longest).join());
+for (const [k, s, sec] of [['race', 2, 1.5], ['warn', 2, 1.5], ['warn', 5, 7], ['race', 5, 9]]) {
+  const o = fly(k, s, '', sec), want = COMMON.concat(k === 'warn' ? WARN : RACE, HOME), got = o.said.map(l => l.who + ': ' + l.text), part = o.log.map((x, i) => Math.round(((i + 1 < o.log.length ? o.log[i + 1][1] : o.t) - x[1]) * 10) / 10); let at = -1; const inOrder = got.every(l => { const i = want.indexOf(l, at + 1); if (i < 0) return false; at = i; return true; });
+  console.log(`  ${k} ${s}, Enter ${sec} s into each cinematic: ${o.result} in ${Math.floor(o.t / 60)} min ${o.t % 60} s, choice ${o.choice}, skipped ${o.skips.join()}, ${got.length} of ${want.length} lines`);
+  check(`every cinematic skipped ${sec} s in (${k}, seed ${s}): it still ends, won, the way chosen, the lines that were said in order and once, always a goal, nothing hangs, and she is where she would have been: short of Ceres, the three aboard, the black`, o.result === 'won' && o.choice === k && o.kept === k && o.skips.length >= 3 && inOrder && got.length >= 24 && o.blank === 0 && o.nogoal === 0 && Math.max(...part) <= CAP && o.wing === 3 && o.stayed && o.home > 900 && o.home < 1700 && o.arrive && o.black && o.left === 0, JSON.stringify([o.result, o.choice, o.skips, got.length, o.blank, o.nogoal, part, o.wing, o.stayed, o.home, o.arrive, o.black, o.left]));
+}
 check('the chase at the relay is fought: six come, and the wing and the cruiser shoot some of them down', ['warn4', 'warn12', 'none8relay'].every(k => runs[k].foe.n === 6 && runs[k].kills >= 1), ['warn4', 'warn12', 'none8relay'].map(k => runs[k].kills).join());
 
 console.log('D. the shots, the cover and the road');

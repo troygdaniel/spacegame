@@ -22,7 +22,7 @@ const M5STORY = {
   way: [[11659, 3454], [14000, 4300], [16500, 2700], [19000, 4500], [21500, 3100], [24000, 4300], [26300, 3500]],          // the run, across the lanes of their ships
   post: [27300, 3300],                                       // where the cruiser waits, clear of the ring
   relay: { side: -900, beside: 400, lanes: 1000, short: 420, brake: 3400 },   // the old relay at Neptune: px to the right of the road home; how far beside it she stops; how far apart the two lanes of the choice are; px short of it she stops; the px she brakes in
-  road: { stop: 1300, v1: 1400, v2: 4600, v3: 9000, steer: 420, edge: 150, brake: 5, cam: 5, z: 0.36 },   // the road home: px short of Ceres she stops; px/s to the relay, past it, and from a stop at it; px/s she slides sideways; how far outside the lanes she may; the seconds of the last braking are twice this; the camera's pan and zoom
+  road: { stop: 1300, v1: 1400, v2: 4600, v3: 9000, steer: 420, edge: 150, brake: 5, cam: 5, z: 0.3 },   // the road home: px short of Ceres she stops; px/s to the relay, past it, and from a stop at it; px/s she slides sideways; how far outside the lanes she may; the seconds of the last braking are twice this; the camera's pan and zoom
   hull: { n: 110, lanes: 13, gap: 1500, first: 4, many: 9.5, every: 1.15, sp: [330, 400], len: [2600, 5400], end: 46000, keep: 240 },   // their ships: how many, their lanes, when the ten and the many come (s after the first), px/s, px long, where they are no longer drawn, how far they keep off the cruiser's picture
   hunt: { n: 3, len: 520, wide: 150, back: 1150, v: 560, off: 420, keep: 520 },   // the few that turn: px long and wide, how far behind him they hang, px/s, px apart, px they keep off the cruiser
   fire: { r: 125, lead: 1.25, wall: 1.55, dmg: 16, knock: 150, every: [1.7, 1.0], slow: 2.6, mercy: 0.3 },   // a shot: how wide, how long its ring is seen before it lands (s), what it takes of the hull (Hale cannot die), the shove, the seconds between shots from the start of the run to its end, and in the wait after
@@ -294,14 +294,18 @@ function m5RoadGo(C) {
   } else { R.leg = 2; R.want = K.road.v3; R.acc = K.road.v3 / 3; R.stop = null; R.to = null; }
   R.on = true; R.at = C.t; R.ids = S.ids.slice(); R.o0 = {}; R.ids.forEach(id => { const q = S.o0[id] || o; R.o0[id] = { x: q.x - o.x, y: q.y - o.y }; });
 }
+function m5RoadPut(C, dt) { // she, and who is aboard her, are where the road says
+  const R = C.m1.road, c = C.carrier; if (!R || !c || !R.ids) return; const x = R.A.x + R.dir.x * R.s + R.n.x * R.side, y = R.A.y + R.dir.y * R.s + R.n.y * R.side;
+  R.ids.forEach(id => { const u = id === c.id ? c : C.by[id]; if (!u || !(u.hp > 0)) return; const o = R.o0[id] || { x: 0, y: 0 }; u.x = x + o.x; u.y = y + o.y; u.vx = R.dir.x * R.v; u.vy = R.dir.y * R.v; u.rot += Math.atan2(Math.sin(R.ang - u.rot), Math.cos(R.ang - u.rot)) * Math.min(1, dt * 4); });
+}
+function m5HomeStop(C) { const R = C.m1.road; if (R && R.on && R.stop == null) { R.stop = R.D; R.sdec = Math.max(40, R.v * R.v / (2 * Math.max(600, R.D - R.s))); R.to = null; } }   // the approach: she slows all the way in, and stops short of Ceres
 function m5storyAfter(C, dt) { // the end of each tick (src/campaign.js campTick, after the slip engine's own step): she is put where the road says
   const M = C && C.m1; if (!M || !M.m5 || C.result) return; const S = M.slip, c = C.carrier, K = M5STORY; if (!c) return; if (S && S.phase === 'run') m5RoadGo(C); const R = M.road; if (!R || !R.on) return;
   let top = R.want; if (R.stop != null) top = Math.min(top, Math.max(26, Math.sqrt(2 * R.sdec * Math.max(0, R.stop - R.s)))); R.v = Math.min(R.v + R.acc * dt, top); R.s += R.v * dt;
   if (R.stop != null && R.s >= R.stop - 1) { R.s = R.stop; R.v = 0; R.on = false; R.stopped = C.t; }
   const lo = Math.min(R.warn, R.race) - K.road.edge, hi = Math.max(R.warn, R.race) + K.road.edge; let st = M.steer || 0; if (R.to != null && !st) { const d = R.to - R.side; st = Math.abs(d) < 6 ? 0 : Math.sign(d) * Math.min(1, Math.abs(d) / 140); }
   R.sv += (st * K.road.steer - R.sv) * Math.min(1, dt * 5); if (R.v > 60) R.side = Math.max(lo, Math.min(hi, R.side + R.sv * dt));
-  const x = R.A.x + R.dir.x * R.s + R.n.x * R.side, y = R.A.y + R.dir.y * R.s + R.n.y * R.side;
-  R.ids.forEach(id => { const u = id === c.id ? c : C.by[id]; if (!u || !(u.hp > 0)) return; const o = R.o0[id] || { x: 0, y: 0 }; u.x = x + o.x; u.y = y + o.y; u.vx = R.dir.x * R.v; u.vy = R.dir.y * R.v; u.rot += Math.atan2(Math.sin(R.ang - u.rot), Math.cos(R.ang - u.rot)) * Math.min(1, dt * 4); });
+  m5RoadPut(C, dt);
   if (!R.on) { C.m1fx = null; return; } if (!C.m1fx || C.m1fx.kind !== 'slip') C.m1fx = { kind: 'slip', at: R.at, k: 0 }; Object.assign(C.m1fx, { sp: Math.min(1, R.v / K.road.v1), s: R.s, ang: R.ang, D: R.D });
   if (C.ships.some(u => u.team === 'alien' && u.hp > 0)) m1actClear(C, C.t - R.at > 5000 ? null : (u => Math.hypot(u.x - c.x, u.y - c.y) > 2400));   // (the chase is left behind)
 }
@@ -344,7 +348,7 @@ const m5Ring = (C, r) => { const R = C.m1.road, k = Math.max(0, Math.min(1, (C.t
 function m5Act(C, id, next) {
   const M = C.m1, slip = id === 'm5slip' || id === 'm5slip2'; if (M.act) return; M.next = next; if (C.fq && C.fq.home) { M.homeWas = C.fq.home; C.fq.home = ''; C.fq.wrote = ''; } else M.homeWas = '';
   if (slip) { C.nav = null; if (C.carrier) C.carrier.park = true; M.slip = null; M.slipOpts = { anchor: C => C.carrier, dest: () => M5STORY.home, stop: M5STORY.road.stop, stay: true, party: C => [C.carrier].concat(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked)) }; ['Noor', 'Pim'].forEach(w => { const u = m1storyUnit(C, w); if (u && u !== C.carrier) m3storyFree(u); }); m3storyGo(C, 'slip'); }
-  if (id === 'm5home') { const R = M.road; if (R && R.on) { R.stop = R.D; R.sdec = Math.max(40, R.v * R.v / (2 * Math.max(600, R.D - R.s))); R.to = null; } M.rr = []; m3storyGo(C, 'home'); }
+  if (id === 'm5home') { m5HomeStop(C); M.rr = []; m3storyGo(C, 'home'); }
   M.hail = 'scene'; m1actBegin(C, id); C.ceasefire = true;
   const h = m1storyUnit(C, 'Hale'); if (h && id === 'm5open' && !h.docked) { h.m3park = true; m3storySet(h, { kind: 'fly', x: h.x, y: h.y, v: 260 }); }   // (nobody is at his stick: he stays where he is)
 }
@@ -353,13 +357,15 @@ function m5ActStep(C) {
   if (now && now !== M.nowSeen) { M.nowSeen = now; if (now.shot) { M.shot = now.shot; M.shotAt = C.t; } if (now.do === 'spool' || now.do === 'slip') m1actDo(C, now); else m5storyDo(C, now); }
   const v = typeof m1storyShotView === 'function' ? m1storyShotView(C) : null; if (v) C.m1cam = v;
   if (M.act === 'm5slip2' && R && R.on && R.leg === 2 && R.s >= R.D - Math.max(R.v, 3000) * M5STORY.road.brake && d && !d.done) d.done = true;   // (Ceres is near: the approach begins)
+  if (M.act === 'm5home') m5HomeStop(C);
   if (!d || d.done) { if (slip && !(R && R.on)) { if (typeof slipdockAll === 'function' && slipdockOn()) slipdockAll(C); if (!M.slip) m1actSlipSpool(C); if (M.slip.go == null) m1actSlipGo(C); }   // (skipped before the go: everybody is aboard at once, and she goes)
+    if (M.act === 'm5slip2' && d && d.skipped) { if (M.slip && M.slip.phase === 'run') m5RoadGo(C); const Q = M.road; if (Q && Q.on && Q.leg === 2) { Q.v = Math.max(Q.v, 3000); Q.s = Math.max(Q.s, Q.D - Q.v * M5STORY.road.brake); m5RoadPut(C, 1); } }   // (the long road skipped: she is at the approach)
     m5ActEnd(C); }
 }
 function m5ActEnd(C) { // the bars lift; what a skipped line would have done is done. After the answer the stick comes back; on the road home nobody has one: they are aboard
   const M = C.m1, id = M.act, R = M.road; M.act = ''; M.hail = 'off'; C.m1cam = null; C.m1cine = { on: false }; C.ceasefire = false; if (!(R && R.on) && !(M.slip && M.slip.phase === 'run')) C.m1fx = null;
   if (id === 'm5open') { M.f.hush = M.f.hush || C.t; M.f.light = M.f.light || C.t; m5Out(C); M.f.out = Math.min(M.f.out, C.t - 14500); }   // (skipped or not: they are over him now)
-  if (id === 'm5home') { M.f.arrive = M.f.arrive || C.t; M.f.black = M.f.black || C.t; if (R && R.on) { R.s = R.D; R.v = 0; R.on = false; } C.m1fx = null; }
+  if (id === 'm5home') { M.f.arrive = M.f.arrive || C.t; M.f.black = M.f.black || C.t; if (R && R.ids && R.s < R.D) { R.s = R.D; R.v = 0; R.on = false; m5RoadPut(C, 1); } C.m1fx = null; }   // (skipped: she is where she would have stopped)
   C.ships.forEach(u => { if (u.m3park) { u.m3park = null; m3storyFree(u); } });
   if (id === 'm5open') { const u = m1storyUnit(C, 'Hale') || C.carrier; if (u) M.hold = { x: u.x, y: u.y }; if (M.dock && M.stick) slipdockFree(C, M.stick); if (M.stick && !C.cockpit && C.by[M.stick] && C.by[M.stick].hp > 0 && typeof campCockpitTake === 'function') campCockpitTake(C, M.stick, true); if (M.kept) slipdockPulses(C); m5Hands(C); M.keyAt = C.t - 6000; if (M.homeWas && C.fq) { C.fq.home = M.homeWas; C.fq.wrote = ''; } }
   if (M.next === 'home') { M.next = 'over'; m5Act(C, 'm5home', 'over'); return; }
