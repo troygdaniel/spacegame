@@ -394,8 +394,11 @@ function m3storySent(C) { // an order given since the choice began that sends a 
   return '';
 }
 function m3storyChoose(C, hale, late) {
-  const M = C.m1, F = M.flow; if (!F || !m3storySaid(C, 'choice', 0.2)) return; const v = m3storyVoice(C), o = m3storyLast(C), by = v && m3D(hale, v) < M3STORY.near.choose ? 'save' : o && m3D(hale, o) < M3STORY.near.choose ? 'ore' : ''; if (M.by !== by) { M.byAt = M.by === undefined ? C.t + 5000 : C.t; M.by = by; }
-  let w = by && C.t >= M.byAt ? by : m3storySent(C);                          // (the fight may have left him beside one of them: then he has 5 s to fly off before it counts)
+  // AN ORDER IS READ WHEN IT IS GIVEN, the lines still going: Hale sent to the ore by a click on it stopped where it had been, it flew on, and ten seconds later, with the lines over, he was near neither: the story sent him to save her. It counts until he is sent
+  // elsewhere, or takes the stick back from the order it was
+  const M = C.m1, F = M.flow, H = C.clickord && C.clickord.hale, ask = m3storySent(C); if (ask) M.sent = { w: ask, hale: H && H.at !== M.wasHale ? H.at : null }; else if (M.sent && M.sent.hale != null && !(H && H.at === M.sent.hale)) M.sent = null;
+  if (!F || !m3storySaid(C, 'choice', 0.2)) return; const v = m3storyVoice(C), o = m3storyLast(C), by = v && m3D(hale, v) < M3STORY.near.choose ? 'save' : o && m3D(hale, o) < M3STORY.near.choose ? 'ore' : ''; if (M.by !== by) { M.byAt = M.by === undefined ? C.t + 5000 : C.t; M.by = by; }
+  let w = by && C.t >= M.byAt ? by : M.sent ? M.sent.w : '';                          // (the fight may have left him beside one of them: then he has 5 s to fly off before it counts)
   if (!w && late) { w = 'save'; M.f.noorGoes = C.t; m3storySay(C, 'Noor has gone to her'); } if (!w) return;   // (nobody chose: Noor does)
   M.choice = w; C.m1choice = w;
   if (w === 'save') { C.ships.forEach(u => { if (u.m3h && u.hp > 0) { m3storyFree(u); u.sfQuiet = u.untargetable = u.deathless = false; u.hp = u.maxHp || u.hp; } }); if (v) for (let i = 0; i < 2; i++) m3storySpawn(C, 'skiff', { x: v.x + (i ? 900 : -900), y: v.y - 900 }); m3storyGo(C, 'save'); }

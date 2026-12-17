@@ -25,4 +25,15 @@ const seen = J(`(() => { const C = __m3(3), red = C.by[C.cockpit.id], o = { got:
 check('Noor and Pim leave their hiding places and fight the ships that saw you', seen.got && seen.seen === 2 && seen.n > 0 && seen.held === 0 && Object.keys(seen.shots).length >= 1, JSON.stringify(seen));
 check('the fight over, they have their own orders again', seen.back && seen.hs !== 'fight', JSON.stringify(seen));
 
+console.log('C. the choice, given by a right click with Hale, during the lines');
+const pick = (seed, k, then) => J(`(() => { const C = __m3(${seed}), o = { got: __to(C, 'choice', 500) }, t = m3storyAt(C, 'place:m3${k}'); campSelPick(C, 'pilot:red', 'key'); o.ok = campRClickClick(C, t.x, t.y, 0.43, 'right').ok;
+  if (${!!then}) { __t(C, 90); C.cockpit.input.thrust = 1; __t(C, 20); C.cockpit.input.thrust = 0; o.stick = !C.clickord.hale; }
+  const t0 = C.t; for (let i = 0; i < 60 * 40 && C.m1.ph === 'choice'; i++) __t(C, 1); o.choice = C.m1.choice; o.secs = Math.round((C.t - t0) / 1000); o.noor = !!C.m1.f.noorGoes; return o; })()`);
+for (const s of [3, 5]) {
+  const ore = pick(s, 'ore'), her = pick(s, 'her');
+  check(`seed ${s}: sent to the ore, the ore is what he chose (it was overruled 34 s later: "Noor has gone to her")`, ore.got && ore.ok && ore.choice === 'ore' && !ore.noor && ore.secs < 16, JSON.stringify(ore));
+  check(`seed ${s}: sent to her, she is what he chose`, her.got && her.ok && her.choice === 'save' && !her.noor && her.secs < 16, JSON.stringify(her));
+}
+const st = pick(3, 'ore', true);
+check('an order he takes back with the stick does not choose for him', st.stick && st.noor && st.choice === 'save', JSON.stringify(st));
 done();
