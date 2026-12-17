@@ -11,9 +11,10 @@ const M5DRAW = {
   clockY: 208,                                                // the two clocks, and the radio's line under them: under the band a radio line is said in (src/m1scene.js: its foot is at 182)
   stars: { cell: 190, n: 2, most: 700, tones: [0xffd9a0, 0xb8ffcf, 0xffffff, 0xffb38a, 0x9dffe6] },   // the other sky's stars: two to a cell of the map, at most `most` cells drawn
   eye: 330,                                                   // px ON THE SCREEN: how far ahead of him the ring's edge seems to be while it is far off (inside the frame at any zoom)
-  // THEIR SHIPS BESIDE THE ROAD HOME, each [which side of the road, px farther out than the nearest of its side, px ahead of her (its middle: it is about 4000 long, so the nearest two have their noses about level with her: "you're only just ahead")].
-  // The nearest of a side is `off` px outside the farthest she can steer to (her two lanes and their edges), so none is ever over her
-  slip: [[-1, 0, -2100], [1, 0, -1500], [-1, 900, -3300], [1, 950, -2800], [-1, 150, -6900], [1, 100, -6300]], off: 260, relay: 320,
+  // THEIR SHIPS BESIDE THE ROAD HOME, each [which side of her, px farther out than the nearest of its side, px ahead of her (its middle: it is about 4000 long, so the nearest two have their noses just behind her: "you're only just ahead")].
+  // They keep station ON HER, not on the road: the nearest of a side has its edge `off` px from her middle, and when she steers at them the whole side gives way at once (m5storyFrame), so none is ever over her.
+  // relay, ceres: px farther out again on the relay's side once she is stopping there, and on both sides at Ceres when they are there first (their ships are not drawn over the relay or over Ceres)
+  slip: [[-1, 0, -2200], [1, 0, -2300], [-1, 900, -3600], [1, 950, -3400], [-1, 150, -7000], [1, 100, -6600]], off: 260, relay: 320, ceres: 450,
   behind: [[-1, 0, -2600], [1, 50, -3300], [-1, 1000, -4300], [1, 1000, -5000], [-1, 2000, -6000]]          // and the first of them at Ceres, behind her
 };
 const m5Clamp = v => Math.max(0, Math.min(1, v));
@@ -109,9 +110,10 @@ function m5storyFrame(scene, dt) {
   // THE ROAD HOME: their ships beside her, only just ahead; behind her when she races; gone on ahead when she stops; and the rings of the shots that come up the road
   V.slip.forEach((im, i) => {
     if (!im) return; if (!R) { im.setVisible(false); return; } const A = i < D.slip.length, L = A ? D.slip[i] : D.behind[i - D.slip.length], e = V.sf[i], warned = M.choice === 'warn'; if (e.ds == null) e.ds = A ? L[2] : -14000;
-    const out = K.road.edge + D.off + e.w / 2 + L[1] + (L[0] === Math.sign(R.warn - R.race) ? D.relay : 0), lat = L[0] < 0 ? Math.min(R.warn, R.race) - out : Math.max(R.warn, R.race) + out;   // (the relay's side: outside the relay too)
+    const least = D.off + e.w / 2 + L[1], want = least + (warned && home ? D.ceres : warned && L[0] === Math.sign(R.warn - R.race) ? D.relay : 0); e.out = e.out == null ? want : Math.max(least, e.out + (want - e.out) * Math.min(1, ms / 700));
+    const to0 = R.side + L[0] * e.out; e.lat = e.lat == null ? to0 : e.lat + (to0 - e.lat) * Math.min(1, ms / 900); e.lat = L[0] < 0 ? Math.min(e.lat, R.side - least) : Math.max(e.lat, R.side + least); const lat = e.lat;   // (it follows her across the road, a little late; it is never nearer than `least`)
     if (A && warned && !home) e.ds = R.leg === 2 ? 14000 : e.ds + (K.road.v1 - R.v) * ms / 1000; else {   // (she stops: they go on, and are at Ceres before her)
-      const to = !A ? (f.arrive ? L[2] : -14000) : warned ? 3000 + i * 1100 : M.choice === 'race' ? L[2] + (2 - M.lead) * 700 : L[2]; e.ds += (to - e.ds) * Math.min(1, ms / 1000 * (A ? 0.9 : 1.4)); }   // (racing: they fall back as her lead grows, and come up beside her as she loses it)
+      const to = !A ? (f.arrive ? L[2] : -14000) : warned ? 1900 + i * 1100 : M.choice === 'race' ? L[2] + (2 - M.lead) * 700 : L[2]; e.ds += (to - e.ds) * Math.min(1, ms / 1000 * (A ? 0.9 : 1.4)); }   // (racing: they fall back as her lead grows, and come up beside her as she loses it)
     const sx = R.s + e.ds; im.setVisible(Math.abs(e.ds) < 12000).setPosition(R.A.x + R.dir.x * sx + R.n.x * lat, R.A.y + R.dir.y * sx + R.n.y * lat).setRotation(R.ang);
   });
   if (R) M.rr.forEach(q => { const p = m5Ring(C, q); if (q.done) { const k = 1 - (C.t - q.done) / 350; sh.fillStyle(0xffd27a, 0.6 * k).fillCircle(p.x, p.y, q.r * (1.1 - 0.4 * k)); return; } sh.fillStyle(D.color.red, 0.1 + 0.22 * p.k).fillCircle(p.x, p.y, q.r); sh.lineStyle(Math.max(4, 2.4 / z), D.color.red, 0.95).strokeCircle(p.x, p.y, q.r); sh.lineStyle(Math.max(3, 1.8 / z), 0xffffff, 0.85).strokeCircle(p.x, p.y, Math.max(4, q.r * (1 - p.k))); });
