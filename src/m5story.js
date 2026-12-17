@@ -93,7 +93,8 @@ function m5storyAddr() { // what ?mission5= says: true or false
   try { const m = typeof location !== 'undefined' && location && /[?&]mission5(?:=([^&#]*))?(?:[&#]|$)/i.exec(String(location.search || '')); if (!m) return false; const v = String(m[1] == null ? '' : m[1]).toLowerCase(); return typeof addrSwitch === 'function' ? addrSwitch(v) === true : true; } catch (e) { return false; }
 }
 const m5storyTry = () => m5storyAddr();
-const m5storyOn = () => (typeof campFlag === 'function' && !!campFlag('m5story')) || m5storyTry();
+const m5storyIn = () => typeof m5storyJoined === 'function' && m5storyJoined();   // joined on: it follows Mission 4 by itself on the play link, and its win is saved (src/storyjoin.js)
+const m5storyOn = () => (typeof campFlag === 'function' && !!campFlag('m5story')) || m5storyTry() || m5storyIn();
 const m5storyIdx = () => (typeof campMissions === 'function' ? campMissions(M5STORY.level).findIndex(m => m.m5) : -1);   // its slot: after the level's others (the fourth, or the fifth with Mission 4 on too)
 M5STORY.text = n => { const o = {}, b = 'Follow the ore out past Neptune.'; o['camp.m.1.' + n + '.title'] = 'The Door'; o['camp.m.1.' + n + '.b1'] = b; o['camp.m.1.' + n + '.b2'] = 'Lights off. Stay together.'; o['scr.m.1.' + n + '.goal'] = b; o['camp.o.story5'] = b; return o; };
 function m5storyText(n) { // the words of the slot (n: its number, 0: off), put on with it and taken off with it; a key somebody else has written since is left alone
@@ -377,7 +378,7 @@ function m5ActEnd(C) { // the bars lift; what a skipped line would have done is 
 }
 // ---------- the walk: the talk before, and the end card (the script has no talk after: it ends in the black); the way in and the win, which save nothing ----------
 function m5storyWalk(ev, steps, ctx) { // walkNew asks (through corridorSteps), before Missions 4 and 3: the walk's steps, or null: not ours
-  if (!m5storyOn() || typeof CORRIDOR !== 'object' || !ctx) return null; const id = CORRIDOR.step;
+  if (!m5storyOn() || m5storyIn() || typeof CORRIDOR !== 'object' || !ctx) return null; const id = CORRIDOR.step;   // (joined on: the walk is the story's, src/storyjoin.js)
   if (ev === 'won' && ctx.camp && ctx.camp.L && ctx.camp.L.m5) { m5storyEndScene(); return ['m5end']; }
   if (ev === 'start' && ctx.m5try) { ctx.m5talks = ['before']; return [id, 'launch']; }
   return null;
@@ -392,6 +393,7 @@ function m5storyStart(scene) { // the title asks, once a page: true when the try
   const P = typeof campProgressLoad === 'function' ? campProgressLoad() : null; scene.scene.start('WalkIn', { event: 'start', ctx: { level: M5STORY.level, mission: at, techs: P && Array.isArray(P.techs) ? P.techs.slice() : [], m5try: true } }); return true;
 }
 function m5storyWon(scene) { // won: nothing is written to the save, whatever turned the switch on; the end card. false: not this mission
-  const C = scene && scene.camp; if (!C || !C.L || !C.L.m5 || typeof walkGo !== 'function') return false;
+  const C = scene && scene.camp; if (!C || !C.L || !C.L.m5) return false;
+  if (m5storyIn() || typeof walkGo !== 'function') { if (m5storyIn() && typeof storyjoinKeep === 'function' && C.m1) storyjoinKeep('m5', C.m1.choice); return false; }   // (joined on: it is saved as any win is, and which way he chose is kept beside the save for Mission 6)
   walkGo(scene, 'won', { level: M5STORY.level, mission: C.mission, techs: (scene.P && scene.P.techs) || [], camp: C, P: scene.P, replay: false }); return true;
 }

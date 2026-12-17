@@ -96,7 +96,7 @@ function storyfixAfter12(P) {
   if (!storyfixM2() || !P || !P.results || !P.results['1.2'] || typeof campHubNext !== 'function') return false;
   const nx = campHubNext(P); return nx.level === 1 && nx.i === 2;
 }
-const storyfixRoomQuiet = (P, how) => !!how && storyfixAfter12(P);   // src/walkinroom.js wroomLine asks: no line after that win
+const storyfixRoomQuiet = (P, how) => !!how && (storyfixAfter12(P) || (typeof storyjoinQuiet === 'function' && storyjoinQuiet(P)));   // (and after Missions 3 and 4 of the joined story: src/storyjoin.js)   // src/walkinroom.js wroomLine asks: no line after that win
 const storyfixRoomPool = (P, how) => (how && storyfixAfter11(P) ? STORYFIX.room11 : null);   // src/walkinroom.js wroomLine asks: after a WIN only (how), never as you come in from the title
 // THE BEAT AFTER 1.2 (card sg-run-h32-readyroom; Troy, 13 Dec 2026, his words for Pim: "Outward. Who runs outward?", and for Noor: "make the silence clear"). Once, the first time in the ready room after 1.2 is won: Pim asks it,
 // a short pause, then Noor's own bubble shows only "..." with her name, held, and she turns away from him. No caption. Then quiet: nothing after it. In place of the room's line on that visit (after the win it has none: the
@@ -362,7 +362,7 @@ STORYFIX.m2fix.push(T => { const R = STORYFIX.runner; return storyfixM2Put(T, R.
 // once the story is flown, lights the mission and says where the story ends (it opened the next mission at once: that fell into 1.3). THE READY ROOM: the wall board shows the story's missions and, when they are flown, the
 // END tile in place of the older mission; the next-mission card says the story so far ends here and that the mission on it is an older one.
 const storyfixBoardOn = () => storyfixOn() && storyfixM1() && storyfixM2();
-const storyfixStory = () => (typeof m3storyOn === 'function' && m3storyOn() ? STORYFIX.story.concat(['1.3']) : STORYFIX.story);   // (the missions of the story so far: Mission 3 too, where it is joined on, src/m3story.js)
+const storyfixStory = () => (typeof m3storyOn === 'function' && m3storyOn() ? STORYFIX.story.concat(['1.3'], typeof storyjoinStory === 'function' ? storyjoinStory() : []) : STORYFIX.story);   // (the missions of the story so far: Mission 3 too, where it is joined on, src/m3story.js)
 const storyfixIsStory = (level, n) => storyfixStory().indexOf(level + '.' + n) >= 0;
 function storyfixEnded(P) { const R = (P && P.results) || {}; return storyfixBoardOn() && storyfixStory().every(id => !!R[id]); }
 function storyfixBoard(P) {   // the board's layout (src/briefscreen.js bscrLayout asks first), in bscrLayout's own shape with three things more: a head's `label` and `older`, a tile's `older`, and the tile `end` (never picked: cur -1)
@@ -384,8 +384,9 @@ function storyfixBoard(P) {   // the board's layout (src/briefscreen.js bscrLayo
 }
 function storyfixWall(P, nx, rows) {   // the ready room's wall board (src/walkinroom.js wroomBoard asks): the story's missions of the level and, when they are flown, the END tile; null: the wall as it was (another level, or the switch off)
   if (!storyfixBoardOn() || !nx || !rows.some(r => storyfixIsStory(r.level, r.n))) return null;
+  if (typeof storyjoinWall === 'function') { const sj = storyjoinWall(P, nx, rows); if (sj) return sj; }   // (the story joined past Mission 3, and the next mission in the storyboard's second row: that row. src/storyjoin.js)
   const word = k => (typeof uiText === 'function' ? uiText(k) : k), out = rows.filter(r => storyfixIsStory(r.level, r.n)).map(r => ({ id: r.level + '.' + r.n, n: r.n, title: r.title, state: r.state, score: r.score | 0 }));
-  if (typeof m3storyJoined === 'function' && m3storyJoined()) { out.forEach(r => { r.id = String(r.n); const q = rows.find(x => x.n === r.n && storyfixIsStory(x.level, x.n)); if (q) r.state = m3storyState(q); }); return { level: 1, name: M3STORY.board.rows[0][0], rows: out }; }   // (the storyboard's numbers and its question)
+  if (typeof m3storyJoined === 'function' && m3storyJoined()) { out.splice(3); out.forEach(r => { r.id = String(r.n); const q = rows.find(x => x.n === r.n && storyfixIsStory(x.level, x.n)); if (q) r.state = m3storyState(q); }); return { level: 1, name: M3STORY.board.rows[0][0], rows: out }; }   // (the storyboard's numbers and its question)
   if (storyfixEnded(P)) out.push({ id: word('sf.board.endid'), n: 0, title: word('sf.board.more'), state: 'end', score: 0 });
   return { level: nx.level, name: String(CAMP.levels[nx.level] ? CAMP.levels[nx.level].name : ''), rows: out };
 }

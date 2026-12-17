@@ -117,7 +117,7 @@ function m3storyBoard(P) { // src/storyfix.js storyfixBoard asks first: the layo
   B.rows.forEach(([ask, names], row) => {
     const y0 = K.top + row * K.pitchMax; heads.push({ level: row + 1, name: ask, label: ask, x: x0, y: y0, rule: wide });
     names.forEach((title, k) => {
-      const no = row * 3 + k + 1, r = row === 0 ? rows.find(q => q.n === no) : null;
+      const no = row * 3 + k + 1, r = row === 0 || (typeof storyjoinOnBoard === 'function' && storyjoinOnBoard(no)) ? rows.find(q => q.n === no) : null;   // (the first row, and the missions joined on after it: src/storyjoin.js)
       tiles.push({ level: r ? r.level : 0, i: r ? r.i : -1, n: no, no: String(no), id: r ? r.level + '.' + r.n : 'm' + no, title, state: r ? m3storyState(r) : 'soon', note: r ? '' : B.soon, score: r ? r.score | 0 : 0, x: x0 + k * (T.w + T.gap), y: y0 + T.headGap, w: T.w, h: T.h, cur: r ? sel.findIndex(s => s.level === r.level && s.i === r.i) : -1, soon: !r });
     });
   });
@@ -127,7 +127,7 @@ function m3storyBoardCur(P, H) { // a save that is further on, in the older miss
   const L = H && m3storyBoard(P); if (!L) return; const can = L.tiles.filter(t => t.cur >= 0); if (can.length && !can.some(t => t.cur === (H.cur | 0))) H.cur = can[can.length - 1].cur;
 }
 function m3storyStays(P, C) { // Mission 3 won in the joined story: the older campaign's level story, pick and next level do not follow it. true: the level is not over
-  if (C && C.L && (C.L.m4 || C.L.m5)) return false;   // (Missions 4 and 5 fly on this mission's engine and carry its word: won, they must not put the save back on Mission 3)
+  if (C && C.L && (C.L.m4 || C.L.m5)) return typeof storyjoinStays === 'function' && storyjoinStays(P, C);   // (Missions 4 and 5 fly on this mission's engine and carry its word: won, they must not put the save back on Mission 3. src/storyjoin.js)
   if (!P || !C || !C.L || C.L.m3 !== true || !m3storyJoined()) return false; P.levelDone = 0; P.level = M3STORY.level; P.mission = M3STORY.at; return true;
 }
 M3STORY.text = {
@@ -507,6 +507,7 @@ function m3storyStart(scene) { // the title asks, once a page (src/title.js): tr
   const P = typeof campProgressLoad === 'function' ? campProgressLoad() : null; scene.scene.start('WalkIn', { event: 'start', ctx: { level: M3STORY.level, mission: M3STORY.at, techs: P && Array.isArray(P.techs) ? P.techs.slice() : [], m3try: true } }); return true;
 }
 function m3storyWon(scene) { // the try-out's flight is won: nothing is written to the save, the walk after begins. false: not a try-out
-  const C = scene && scene.camp; if (!C || !C.L || C.L.m3 !== true || !m3storyTry() || typeof walkGo !== 'function') return false;   // (true: Mission 3 itself, not a mission that flies on its engine)
+  const C = scene && scene.camp; if (!C || !C.L || C.L.m3 !== true) return false;
+  if (!m3storyTry() || typeof walkGo !== 'function') { if (typeof storyjoinKeep === 'function' && typeof m4storyJoined === 'function' && m4storyJoined() && C.m1) storyjoinKeep('m3', C.m1.choice); return false; }   // (joined on, with Mission 4 after it: the win is saved, and what he chose is kept for Mission 4's opening. src/storyjoin.js)
   walkGo(scene, 'won', { level: M3STORY.level, mission: M3STORY.at, techs: (scene.P && scene.P.techs) || [], camp: C, P: scene.P, replay: false }); return true;
 }

@@ -68,5 +68,6 @@ function chatxhReady(P) {
   if (typeof chatxOn !== 'function' || !chatxOn() || typeof chatxPick !== 'function') return null; const last = chatxhLast(P); if (!last) return null;
   if (typeof storyfixAfter11 === 'function' && storyfixAfter11(P)) return null; // THE STORY FIXES (src/storyfix.js): no "Clean run. Nobody scratched." when mission 1.1 of the new story has just been won (Blake died): the room's own line says it
   if (typeof storyfixAfter12 === 'function' && storyfixAfter12(P)) return null; // (and none of the cheerful ones when 1.2 has just been won: the room is quiet)
+  if (typeof storyjoinQuiet === 'function' && storyjoinQuiet(P)) return null; // (nor after Missions 3 and 4 of the joined story: src/storyjoin.js)
   const r = chatxPick(chatxNew(), 'ready', { ev: 'ready', last, mission: '*' }); return r ? chatxLines(r) : null;
 }

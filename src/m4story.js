@@ -100,8 +100,9 @@ function m4storyAddr() { // what ?mission4= says: 'saved', 'ore' or '' (off)
   } catch (e) { return ''; }
 }
 const m4storyTry = () => !!m4storyAddr();
-const m4storyOn = () => (typeof campFlag === 'function' && !!campFlag('m4story')) || m4storyTry();
-const m4storyOpening = () => m4storyAddr() || 'saved';
+const m4storyIn = () => typeof m4storyJoined === 'function' && m4storyJoined();   // joined on: it follows Mission 3 by itself on the play link, and its win is saved (src/storyjoin.js)
+const m4storyOn = () => (typeof campFlag === 'function' && !!campFlag('m4story')) || m4storyTry() || m4storyIn();
+const m4storyOpening = () => m4storyAddr() || (typeof storyjoinOpening === 'function' && storyjoinOpening()) || 'saved';   // (the try-out: what the address says; joined on: what he chose in Mission 3)
 M4STORY.text = {
   'camp.m.1.4.title': 'The Hidden Moon', 'camp.m.1.4.b1': 'Follow the ore to a moon at Uranus.', 'camp.m.1.4.b2': 'Go in quietly. Keep out of the lights.', 'scr.m.1.4.goal': 'Follow the ore to a moon at Uranus.', 'camp.o.story4': 'Follow the ore to a moon at Uranus.'
 };
@@ -335,7 +336,7 @@ function m4ActEnd(C) { // the bars lift and the stick comes back; what a skipped
 }
 // ---------- the walk: the talk before, the talk after, and the end card; the way in and the win, which save nothing ----------
 function m4storyWalk(ev, steps, ctx) { // walkNew asks (through corridorSteps), before Mission 3's: the walk's steps, or null: not ours
-  if (!m4storyOn() || typeof CORRIDOR !== 'object' || !ctx) return null; const id = CORRIDOR.step;
+  if (!m4storyOn() || m4storyIn() || typeof CORRIDOR !== 'object' || !ctx) return null; const id = CORRIDOR.step;   // (joined on: the walk is the story's, src/storyjoin.js)
   if (ev === 'won' && ctx.camp && ctx.camp.L && ctx.camp.L.m4) { ctx.m4talks = ['after']; m4storyEndScene(); return (steps.indexOf('landing') >= 0 ? ['landing'] : []).concat([id, 'm4end']); }
   if (ev === 'start' && ctx.m4try) { ctx.m4talks = [m4storyOpening()]; return [id, 'launch']; }
   return null;
@@ -350,6 +351,6 @@ function m4storyStart(scene) { // the title asks, once a page: true when the try
   const P = typeof campProgressLoad === 'function' ? campProgressLoad() : null; scene.scene.start('WalkIn', { event: 'start', ctx: { level: M4STORY.level, mission: M4STORY.at, techs: P && Array.isArray(P.techs) ? P.techs.slice() : [], m4try: true } }); return true;
 }
 function m4storyWon(scene) { // won: nothing is written to the save, whatever turned the switch on; the walk after begins. false: not this mission
-  const C = scene && scene.camp; if (!C || !C.L || !C.L.m4 || typeof walkGo !== 'function') return false;
+  const C = scene && scene.camp; if (!C || !C.L || !C.L.m4 || m4storyIn() || typeof walkGo !== 'function') return false;   // (joined on: it is saved as any win is)
   walkGo(scene, 'won', { level: M4STORY.level, mission: M4STORY.at, techs: (scene.P && scene.P.techs) || [], camp: C, P: scene.P, replay: false }); return true;
 }
