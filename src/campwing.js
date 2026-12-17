@@ -63,7 +63,7 @@ function campWingDocked(C, id) {
   const sp = campWingGroupSpec(C, id); if (!sp || sp.ships || !C.bay) return []; // a group of named ships has no ids for the ones in the bay
   const squads = sp.squad ? [sp.squad] : (CAMP.wing.squads || []).slice(), repairs = C.repairs || [], out = []; let free = C.bay.fighters | 0;
   squads.forEach(sq => {
-    if (campWingShips(C, sq).length) return;
+    if (campWingShips(C, sq).length || C.ships.some(u => u.cockpit && u.hp > 0 && u.team === 'earth' && u.squad === sq)) return; // (the one he flies is out too: without him here, the first order after Dock sent a second Hale out of the bay in Pim's place, and Pim was gone)
     if (repairs.some(r => r.kind === 'fighter' && r.squad === sq)) out.push({ squad: sq, how: 'mend' });
     else if (free > 0) { free--; out.push({ squad: sq, how: 'bay' }); }
   });
