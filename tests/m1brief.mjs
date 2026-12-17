@@ -27,6 +27,12 @@ const V = J(`(() => {
   const plain = walkinBriefPlan(1, 1); o.otherPlan = plain && !plain.m1;
   return o; })()`);
 check('a beat\'s voice is played PLAIN (they are in the room: no radio) and the voice of the line before is stopped; Stop stops the voice; with no sound yet the line is only read', V.n === 2 && V.firstStopped.join() === '0' && V.plain && V.afterStop.join() === '0,1' && V.voice === null && V.suspended === 2 && V.who === 'arjun,arjun', JSON.stringify(V));
+g.run(`globalThis.LATE = []; (() => { const plan = walkinBriefPlan(1, 0), b0 = plan.beats[0], b1 = plan.beats[1], f0 = 'late0.mp3', f1 = 'late1.mp3'; LATE.hold = b0.hold;
+  window.M1AUDIO = { [b0.who + '|' + b0.text]: f0, [b1.who + '|' + b1.text]: f1 }; AC = { state: 'running', destination: {} }; m1sceneLoad = () => {}; radiofxPlay = (ac, d, buf) => { LATE.push(buf.n); return { stop() {} }; };
+  const s = { wbm: { plan } }, w = s.wbm; m1briefBeat(s, w, b0); LATE.first = LATE.length; setTimeout(() => { M1SCENE.bufs[f0] = { n: 'zero' }; }, 120); setTimeout(() => { LATE.grew = b0.hold - LATE.hold; m1briefBeat(s, w, b1); m1briefStop(s); M1SCENE.bufs[f1] = { n: 'one' }; }, 400); })()`);
+await new Promise(r => setTimeout(r, 700));
+const L8 = J(`({ said: LATE.slice(), first: LATE.first, grew: LATE.grew })`);
+check('a recording still on its way when its line begins is said when it comes (the first lines are Arjun\'s), the line held as much longer; a line that was left is never said late', L8.first === 0 && L8.said.join() === 'zero' && L8.grew > 0.05 && L8.grew < 1, JSON.stringify(L8));
 check('the drawing asks for the speaker\'s name, colour and voice at each beat and stops the voice when it closes (a line of the existing draw, each)', /m1briefBeat\(s, w, n\.beat\)/.test(src('src/walkinbriefdraw.js')) && /m1briefStop\(s\)/.test(src('src/walkinbriefdraw.js')) && /n\.beat\.who/.test(src('src/walkinbriefdraw.js')) && /m1brief\.js"><\/script>/.test(src('index.html')));
 
 // the words begin with the voice where the camera does not move (night card space-game-night-polish-12dec: after Enter the name stood over a blank line for about a second)
