@@ -68,7 +68,8 @@ function campFleetQSlotAt(C, who, i) { // who: 'hale' or 'pilot' (i: 0 or 1 of t
 function campFleetQSlotFor(C, u, P) {
   if (!campFleetQOn(C) || !C.fq || !P || !u || u.kind !== 'fighter') return null;
   const ref = C.fq.mode === 'with' ? campFleetQHale(C) : C.carrier; if (!ref || P !== ref) return null;
-  const i = Math.min(1, Math.max(0, campFleetQPilots(C).sort((a, b) => (a.id < b.id ? -1 : 1)).indexOf(u))), q = campFleetQSlotAt(C, 'pilot', i);
+  // NOBODY IS FLOWN (a scene of the story: Hale is on his own, and one of the three): the first of them has Hale's place, the others theirs. They were places 0, 1 and 1: in the President's talk of Mission 1 Noor flew exactly under Pim and could not be seen
+  const w = campFleetQPilots(C).sort((a, b) => (a.id < b.id ? -1 : 1)), all = !campFleetQHale(C) && w.length > 2, n = w.indexOf(u) - (all ? 1 : 0), i = Math.min(1, Math.max(0, n)), q = campFleetQSlotAt(C, all && n < 0 ? 'hale' : 'pilot', i);
   return q ? Object.assign(q, { fly: true, rank: i + 1, lead: false }) : null;
 }
 
