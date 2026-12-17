@@ -265,7 +265,18 @@ function m3storyHold(C, u, dt) {
 const m3storyOwn = (C, u) => { const o = u.order, h = m3storyHale(C); if (!o || o.m3) return false; if (o.type === 'guard' || o.type === 'escort') { const a = o.at || {}, id = a.id || o.target || ''; return !(a.kind === 'carrier' || (id && (id === (h && h.id) || id === (C.carrier && C.carrier.id)))); } return true; };
 function m3storyWing(C, who, key, h) { const u = m1storyUnit(C, who); if (!u || u === C.carrier || u.cockpit || u.docked || !(u.hp > 0)) return; u.deathless = true; if (!h || m3storyOwn(C, u)) { m3storyFree(u); return; } if (!u.m3hold || u.m3hold.key !== key) m3storySet(u, Object.assign({ key }, h)); }
 // in a fight the story's order is the plain "go and attack"; the pilot's own order comes back after it
-function m3storyFight(C, on) { ['Noor', 'Pim'].forEach(w => { const u = m1storyUnit(C, w); if (!u || u === C.carrier || u.cockpit) return; if (on) { if (u.order && u.order.m3) return; m3storyWing(C, w, '', null); if (m3storyOwn(C, u)) return; u.m3was = u.order || null; u.order = { type: 'attack', m3: true }; } else if (u.order && u.order.m3) { if (u.m3was) u.order = u.m3was; else delete u.order; u.m3was = null; } }); }
+function m3storyFight(C, on) { m3storyHaleIn(C, on); ['Noor', 'Pim'].forEach(w => { const u = m1storyUnit(C, w); if (!u || u === C.carrier || u.cockpit) return; if (on) { if (u.order && u.order.m3) return; m3storyWing(C, w, '', null); if (m3storyOwn(C, u)) return; u.m3was = u.order || null; u.order = { type: 'attack', m3: true }; } else if (u.order && u.order.m3) { if (u.m3was) u.order = u.m3was; else delete u.order; u.m3was = null; } }); }
+// HALE GOES IN WITH THEM when the fleet code is flying him (Q 1, or the story's own autopilot), as he does in Mission 2's raid (src/m2story.js m2storyWing). He kept his place by the cruiser, which waits while they fight: "Hit them from behind" stood there for
+// 50 s with him 1,300 px off, and the same on the way out. Once a fight, and only while the way of Q 1 or 3 has him: his own hand, a click, With me or Dock stands, and a Q order given in the fight is the player's (but Q 1, Fly to the goal, is
+// the fight itself while one is on: the story goes no further until it is over). The fight over, he is back under the order he had
+function m3storyHaleIn(C, on) {
+  const M = C.m1, S = C.fq, f = m3storyHale(C), O = C.clickord && C.clickord.hale, H = M.hin; if (!S || typeof campClickOrdGive !== 'function') return;
+  if (!on) { if (!H) return; M.hin = null; if (H.ord && O === H.ord && !S.docked) { campClickOrdEnd(C, 'hale', 'done'); S.home = H.was; S.wrote = ''; } return; }
+  if (H) { if (H.ord && O !== H.ord) H.ord = null; if (H.ord || S.home !== 'go') return; }
+  if (O || !C.cockpit || !f || f.id !== C.cockpit.id || S.docked || (S.home !== 'go' && S.home !== 'defend')) return;
+  const t = campNearest(m3storyFoes(C), f); if (!t) return; const was = S.home, r = campClickOrdGive(C, 'hale', { kind: 'hostile', id: t.id, unit: t, x: t.x, y: t.y, name: typeof campClickOrdUnitName === 'function' ? campClickOrdUnitName(t) : t.id });
+  if (r && r.ok) M.hin = { was, ord: C.clickord.hale }; else if (!S.home) S.home = was;
+}
 const m3Form = (ox, oy) => ({ kind: 'form', ref: 'hale', ox, oy });
 // ---------- the cruiser: she flies herself behind him, from post to post; an order of the player's (With me, a click) stands ----------
 function m3storyPost(C) {

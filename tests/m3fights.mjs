@@ -1,4 +1,4 @@
-// smoke: in Mission 3 (src/m3story.js) an order to fight is obeyed: Hale sent at one ship of the trap goes on to the rest while one is left, Noor and Pim fight the patrol that saw you, and a click that sends Hale after the ore IS the choice though the ore has flown on when the lines are over; his shots at the ships round her count from the first
+// smoke: in Mission 3 (src/m3story.js) an order to fight is obeyed: Hale sent at one ship of the trap goes on to the rest while one is left, Noor and Pim fight the patrol that saw you, and a click that sends Hale after the ore IS the choice though the ore has flown on when the lines are over; his shots at the ships round her count from the first; under a standing Q 1 Hale goes in with them
 // Run: node tests/m3fights.mjs   (exit code 1 on a failed check). Flown as Troy plays it: the page's switches on, no browser.
 import { m2Lane } from './m2lane.mjs';
 const { g, check, J, done } = m2Lane();
@@ -44,4 +44,11 @@ const shoot = ph => J(`(() => { const C = __m3(3), red = C.by[C.cockpit.id], o =
 const sp = shoot('plan'), sc = shoot('choice');
 check('while Arjun still gives the plan', sp.got && sp.quiet && !sp.said && sp.real && sp.secs < 0.5, JSON.stringify(sp));
 check('and in the choice, where it is the choice: to save her', sc.got && sc.quiet && !sc.said && sc.real && sc.secs < 0.5 && sc.ph === 'save', JSON.stringify(sc));
+console.log('E. under a standing Q 1 he goes in with Noor and Pim, as in Mission 2, and is back under it afterwards');
+const under = (how, seed) => J(`(() => { const C = __m3(${seed}), red = C.by[C.cockpit.id], o = { got: __to(C, 'trap', 500), shots: 0, far: 0, n: 0 }; __t(C, 60 * 2); const was = C.clickord && C.clickord.hale; if (was) campClickOrdEnd(C, 'hale', 'stick'); C.m1.hin = null;
+  if ('${how}' === 'stick') { C.fq.home = ''; C.fq.wrote = ''; } else campFleetQDo(C, '${how}', 'key'); if ('${how}' === 'defend') { __t(C, 60); }
+  while (C.m1.ph === 'trap' && C.t < 600000) { __t(C, 1, e => { if (e.type === 'wingshot' && e.id === red.id) o.shots++; }); const F = m3storyFoes(C); if (F.length) { o.n++; if (m3D(red, campNearest(F, red)) > 900) o.far++; } } __t(C, 5); o.far = +(o.far / Math.max(1, o.n)).toFixed(2); o.ph = C.m1.ph; o.home = C.fq.home; o.ord = !!(C.clickord && C.clickord.hale); o.mode = C.fq.mode; return o; })()`);
+for (const seed of [3, 5]) { const u = under('go', seed); check(`seed ${seed}: Q 1 in the trap: he fires, is seldom out of their reach, and is back under Q 1 when it is over`, u.got && u.shots >= 1 && u.far < 0.4 && u.ph === 'choice' && u.home === 'go' && !u.ord, JSON.stringify(u)); }
+const hs = under('stick', 3); check('with the stick in his hand nothing takes it', hs.got && hs.shots === 0 && !hs.ord && hs.home === '', JSON.stringify(hs));
+const hw = under('with', 3); check('With me: he is the player\'s', hw.got && hw.shots === 0 && !hw.ord && hw.mode === 'with', JSON.stringify(hw));
 done();
