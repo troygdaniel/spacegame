@@ -36,6 +36,7 @@ const M5STORY = {
     run: 'Run. Under the big hulls: they stop the shots', clear: 'Get to the Long Haul', slip: 'Slip', choice: 'Steer {a}: stop at the relay and warn Ceres. Steer {b}: race them home', warn: 'Stopping at the relay',
     hold: 'Hold them off the relay. Warning sent: {n}%', race: 'Race them home. Steer out of the red rings', home: 'Ceres', over: 'Home'
   },
+  lanes: { warn: 'WARN CERES', race: 'RACE THEM HOME', left: '\u25C0 ', right: ' \u25B6', time: 'Choose: {n}' },
   marks: { trail: 'The ore trail', ring: 'The ring', m1: 'The first mark', m2: 'The second mark', m3: 'The last mark', home: 'The Long Haul', hold: 'Hold here', run: 'Clear of the ring', relay: 'STOP AT THE RELAY', road: 'RACE THEM HOME', rel: 'The relay', ceres: 'Ceres' },
   music: 'gate',                                             // THE OLD ONES (Scott Buckley): the piece the script names is in the repo already, as the track 'gate' of src/missionmusic.js. It begins with the ring (the cue m5gate); before it there is none
   color: { "Pim's voice": '#8ff0a4' }
@@ -176,9 +177,10 @@ function m5storyGoal(C) {
   return m5Goal(C, 'home', W.home) || m5Goal(C, 'ceres', W.ceres);
 }
 const m5storyRows = C => { const M = C && C.m1, W = M5STORY.marks; return M && M.m5 && !C.result && M.ph === 'choice' ? [m5Goal(C, 'relay', W.relay), m5Goal(C, 'road', W.road)].filter(Boolean).map(g => Object.assign(g, { group: 'places' })) : []; };
+const m5WarnLeft = R => !R || (R.warn - R.race) * (R.sx || 1) < 0;   // is the relay's lane the one on the left of the screen
 function m5storyWords(C) {
   const M = C && C.m1, W = M5STORY.words; if (!M || !M.m5) return ''; if (M.act) return M.act === 'm5open' ? W.open : M.act === 'm5home' ? W.home : W.slip;
-  if (M.ph === 'choice') { const R = M.road, left = !R || R.warn < R.race; return W.choice.replace('{a}', left ? 'left' : 'right').replace('{b}', left ? 'right' : 'left'); }
+  if (M.ph === 'choice') { const left = m5WarnLeft(M.road); return W.choice.replace('{a}', left ? 'left' : 'right').replace('{b}', left ? 'right' : 'left'); }
   if (M.ph === 'hold') return W.hold.replace('{n}', Math.round(M.msg * 100)); return W[M.ph] || W.over;
 }
 function m5storySpot(C, at) { // a shot of this mission's own
@@ -263,7 +265,7 @@ function m5storyStep(C, dt) {
   if (c) c.deathless = true; const own = m1storyUnit(C, 'Hale'); if (own) own.deathless = true;
   if (!M.begun) { M.begun = true; if (C.cockpit) C.cockpit.settle = false; C.ships.forEach(u => { if (u.team === 'earth' && u.kind === 'fighter') { u.rot = K.out; u.vx = Math.cos(K.out) * 220; u.vy = Math.sin(K.out) * 220; } }); }
   if (typeof m1flowStep === 'function') m1flowStep(C, dt);
-  const I = C.input || {}; M.steer = M.road && !C.cockpit && !(C.m1cine && C.m1cine.on) ? Math.max(-1, Math.min(1, (+I.turn || 0) + (+I.strafe || 0))) : 0;   // (on the road home the arrows, or A and D, slide the cruiser from lane to lane: read here, before the fleet's orders clear her stick, src/campfleetq.js)
+  const I = C.input || {}; M.steer = M.road && !C.cockpit && !(C.m1cine && C.m1cine.on) ? Math.max(-1, Math.min(1, (+I.turn || 0) + (+I.strafe || 0))) * (M.road.sx || 1) : 0;   // (on the road home the arrows, or A and D, slide the cruiser from lane to lane: read here, before the fleet's orders clear her stick, src/campfleetq.js)
   m5ShotsStep(C, hale); if (M.hunt && !M.act) m5HuntStep(C, dt, hale); if (M.act) { m5ActStep(C); return; }
   const key = m5Path(C); if (key) M.prog = m3Along(C, K.w[key], hale) / m5Len(key);
   if (!M.road) m5Wing(C, hale, age);
@@ -290,6 +292,7 @@ function m5RoadGo(C) {
   if (!R) {
     const dx = z.x - c.x, dy = z.y - c.y, d = Math.hypot(dx, dy) || 1, dir = { x: dx / d, y: dy / d }, n = { x: -dir.y, y: dir.x }, rl = m5Relay(C), rs = (rl.x - c.x) * dir.x + (rl.y - c.y) * dir.y, ro = (rl.x - c.x) * n.x + (rl.y - c.y) * n.y, sg = ro > 0 ? 1 : -1, warn = ro - sg * K.relay.beside;
     R = M.road = { A: { x: c.x, y: c.y }, dir, n, ang: Math.atan2(dy, dx), D: Math.max(4000, d - K.road.stop), s: 0, v: 0, side: 0, sv: 0, rs, warn, race: warn - sg * K.relay.lanes, leg: 1, want: K.road.v1, acc: K.road.v1 / 3.3, stop: null, to: null };
+    R.sx = n.x < 0 ? -1 : 1;                                                                              // LEFT IS THE LEFT OF THE SCREEN: her own left, when she flies down the screen, is the right of it
     R.dec = Math.max(2500, rs - K.relay.short - K.relay.brake);                                           // where the choice is taken: she can still stop beside the relay from here
   } else { R.leg = 2; R.want = K.road.v3; R.acc = K.road.v3 / 3; R.stop = null; R.to = null; }
   R.on = true; R.at = C.t; R.ids = S.ids.slice(); R.o0 = {}; R.ids.forEach(id => { const q = S.o0[id] || o; R.o0[id] = { x: q.x - o.x, y: q.y - o.y }; });
@@ -315,6 +318,7 @@ function m5Choose(C, age, late) {
   if (N && N.on) { const k = /^place:m5(relay|road)$/.exec(String(N.id)); if (k) { M.sent = k[1] === 'relay' ? 'warn' : 'race'; R.to = R[M.sent]; } C.nav = null; }
   if (M.steer) { M.sent = ''; R.to = null; }                                                             // (his hand on her again: the order is over)
   const F = M.flow, at = F && F.endAt.choice, left = at != null ? Math.max(0, 6.5 - (m1flowClock(C) - at)) : Math.max(6.5, 24 - age); R.want = Math.max(900, Math.min(2400, (R.dec - R.s) / Math.max(0.75, left)));   // (she comes to the relay when the three have said what each way costs, and a moment after)
+  M.left = Math.min(M.left == null ? 99 : M.left, (R.dec - R.s) / Math.max(1, R.v));                     // s: how long is left to choose, told on the screen
   if (R.s >= R.dec || late) m5Chosen(C, M.sent || (m5Frac(C) >= 0.8 ? 'warn' : 'race'));
 }
 function m5Chosen(C, w) {

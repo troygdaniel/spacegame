@@ -212,7 +212,8 @@ function m3storyGoal(C) { // what Q then 1, the arrow and the goal's distance ta
   return m3Goal(C, 'home', W.home);
 }
 function m3storyRows(C) { // the marks of the map besides the goal: the three marks of the plan, the two of the choice
-  const M = C && C.m1, W = M3STORY.marks; if (!M || !M.m3 || C.result) return [];
+  const M = C && C.m1, W = M3STORY.marks; if (!M || !M.m3 || M.m4 || M.m5 || C.result) return [];   // (Missions 4 and 5 use this mission's engine and have a 'choice' of their own, with no ore ships: their marks are m4storyRows and m5storyRows. It froze Mission 5, 17 Dec 2026)
+ 
   const out = M.ph === 'plan' ? [1, 2, 3].filter(n => n > M.mark).map(n => m3Goal(C, 'k' + n, W.k.replace('{n}', n))) : M.ph === 'choice' ? [m3Goal(C, 'her', W.her), m3Goal(C, 'ore', W.ore)] : [];
   return out.filter(Boolean).map(g => Object.assign(g, { group: 'places' }));
 }

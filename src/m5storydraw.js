@@ -8,7 +8,7 @@
 const M5DRAW = {
   depth: { disc: 1, sky: 1.02, rim: 1.05, ore: 1.2, nep: 1.3, trail: 2.2, relay: 2.4, shot: 4.5, hunt: 78, shadow: 79, hull: 80, top: 82, marks: 96, black: 300 },
   color: { goal: 0xffd37a, relay: 0x9fe9ff, road: 0xffb454, red: 0xff3b30, mark: 0x9fd8ff, ore: 0xe0ab5c, grey: 0x9aa7b4 },
-  clockY: 208,                                                // the two clocks, and the radio's line under them: under the band a radio line is said in (src/m1scene.js: its foot is at 182)
+  clockY: 560,                                                // the two clocks, and the radio's line under them: low in the middle, over Hale's bars. (At 208, under the radio words, they lay on the arrow and the name of where to go)
   stars: { cell: 190, n: 2, most: 700, tones: [0xffd9a0, 0xb8ffcf, 0xffffff, 0xffb38a, 0x9dffe6] },   // the other sky's stars: two to a cell of the map, at most `most` cells drawn
   eye: 330,                                                   // px ON THE SCREEN: how far ahead of him the ring's edge seems to be while it is far off (inside the frame at any zoom)
   // THEIR SHIPS BESIDE THE ROAD HOME, each [which side of her, px farther out than the nearest of its side, px ahead of her (its middle: it is about 4000 long, so the nearest two have their noses just behind her: "you're only just ahead")].
@@ -72,6 +72,19 @@ function m5drawBuild(scene, C) {
 }
 function m5drawMark(scene, V, i, p, name, col, h) { const d = m3D(p, h); m3drawMark(scene, V, i, p, name, col, true, d); const t = V.txt[i]; if (t && !/ km$/.test(String(t.text))) t.setText(name + '  ' + campKmText(d) + ' km'); }   // (its distance is told when it is on the screen too)
 const m5drawClock = s => { const n = Math.floor(27682 + s), p = v => ('0' + v).slice(-2); return p(Math.floor(n / 3600) % 24) + ':' + p(Math.floor(n / 60) % 60) + ':' + p(n % 60); };
+// THE CHOICE, SEEN (Troy, 17 Dec 2026: he met it frozen, and the two marks lay one on the other): the two lanes are painted on the road either side of her. They stay where they are while she slides, so steering shows; the one she will take is lit, and its words say which key
+function m5drawLanes(scene, V, C, tr, z, main) {
+  const M = C.m1, R = M.road, L = M5STORY.lanes, D = M5DRAW, wl = m5WarnLeft(R), take = m5Frac(C) >= 0.8 ? 'warn' : 'race', at = (s, side) => ({ x: R.A.x + R.dir.x * s + R.n.x * side, y: R.A.y + R.dir.y * s + R.n.y * side });
+  const scr = p => typeof camzoomScreen === 'function' && scene._cz ? camzoomScreen(scene, p.x, p.y) : { x: p.x - main.scrollX, y: p.y - main.scrollY };
+  ['warn', 'race'].forEach((w, i) => {
+    const on = take === w, col = w === 'warn' ? D.color.relay : D.color.road, side = R[w], half = 210, a = at(R.s - 3200, side - half), b = at(R.s + 5200, side - half), c = at(R.s + 5200, side + half), d = at(R.s - 3200, side + half);
+    tr.fillStyle(col, on ? 0.2 : 0.05).fillTriangle(a.x, a.y, b.x, b.y, c.x, c.y).fillTriangle(a.x, a.y, c.x, c.y, d.x, d.y); tr.lineStyle((on ? 4 : 2) / z, col, on ? 0.95 : 0.45).lineBetween(a.x, a.y, b.x, b.y).lineBetween(d.x, d.y, c.x, c.y);
+    for (let n = 0; n < 5; n++) { const s = R.s + 500 + n * 620 + (C.t * 0.5) % 620, p = at(s + 130, side), q = at(s, side - 90), r = at(s, side + 90); tr.lineStyle(5 / z, col, (on ? 0.9 : 0.3) * Math.min(1, (3700 - (s - R.s)) / 900)).lineBetween(q.x, q.y, p.x, p.y).lineBetween(r.x, r.y, p.x, p.y); }
+    const left = (w === 'warn') === wl, t = m3drawText(scene, V, i), q = scr(at(R.s + 60, side)), x = left ? Math.min(q.x - 120, W / 2 - 190) : Math.max(q.x + 120, W / 2 + 190);
+    t.setVisible(true).setColor('#' + ('00000' + col.toString(16)).slice(-6)).setAlpha(on ? 1 : 0.75).setText(left ? L.left + L[w] : L[w] + L.right).setPosition(Math.max(150, Math.min(W - 150, x)), H / 2 + (left ? -20 : 20));
+  });
+  const t = m3drawText(scene, V, 2); t.setVisible(M.left != null && M.left < 30).setColor('#ffffff').setAlpha(1).setText(L.time.replace('{n}', Math.max(0, Math.ceil(M.left || 0)))).setPosition(W / 2, H / 2 + 118); return 3;
+}
 function m5storyFrame(scene, dt) {
   const C = scene && scene.camp; if (!C || !C.m1 || C.m1.m5 !== true || !scene.hud || !scene.add || !scene.textures || !scene.cameras) return; let V = scene.hud.m5; if (!V || V.C !== C) { if (V) m5drawDrop(V); V = scene.hud.m5 = m5drawBuild(scene, C); }
   const M = C.m1, T = M.T, K = M5STORY, D = M5DRAW, f = M.f, main = scene.cameras.main, z = main && main.zoom > 0 ? main.zoom : 1, ms = Math.max(0, Math.min(100, +dt || 0)), t = C.t / 1000, h = m3storyHale(C), ph = M.ph, R = M.road, c = C.carrier, px = n => Math.max(n, n / z); V.t += ms / 1000;
@@ -121,7 +134,7 @@ function m5storyFrame(scene, dt) {
   const ck = !!f.clocks && f.out == null, hud = V.hud; hud.clear(); V.ck.forEach((o, i) => { o.setVisible(ck); if (ck) o.setText((i ? 'HALE  ' : 'LONG HAUL  ') + m5drawClock(t - (i ? 4 : 0))); });
   const radio = ph !== 'dark' && f.out == null && !R; V.rd.setVisible(radio); if (radio) { const x0 = W / 2 - 110, y0 = D.clockY + 24, hiss = !f.hush; hud.lineStyle(2, hiss ? 0x8ff0a4 : 0x5b7a92, 0.85).beginPath(); hud.moveTo(x0, y0); for (let i = 1; i <= 44; i++) hud.lineTo(x0 + i * 5, y0 + (hiss ? Math.sin(i * 12.9898 + Math.floor(t * 24) * 78.233) * 43758.5453 % 1 * 7 : 0)); hud.strokePath(); }
   // what to do next, and the black
-  V.mk.clear(); let k = 0; const W_ = K.marks; if (!M.act && !C.result && ph !== 'over') { if (ph === 'choice') { m5drawMark(scene, V, k++, m5Relay(C), W_.relay, D.color.relay, h); m5drawMark(scene, V, k++, m5RoadMark(C), W_.road, D.color.road, h); } else { const p = m5storyGoal(C); if (p) m5drawMark(scene, V, k++, p, p.name, D.color.goal, h); } }
+  V.mk.clear(); let k = 0; const W_ = K.marks; if (!M.act && !C.result && ph !== 'over') { if (ph === 'choice' && R) k = m5drawLanes(scene, V, C, tr, z, main); else { const p = m5storyGoal(C); if (p) m5drawMark(scene, V, k++, p, p.name, D.color.goal, h); } }
   for (let i = k; i < V.txt.length; i++) V.txt[i].setVisible(false);
   if (V.black) V.black.setAlpha(f.black ? m5Clamp((C.t - f.black) / 350) : 0);
   if (M.say && V.say !== M.sayAt) { V.say = M.sayAt; if (typeof toast === 'function') toast(scene, M.say, '#ffd37a'); }   // (a short note: once each)
