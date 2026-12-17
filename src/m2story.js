@@ -14,6 +14,7 @@
 //   m2storyDo(C, line)   a line's order      m2storyUnit(C, who)   the ship that speaks as `who`      m2storyBeats()   the beats of the quick loop (?lab=1&quick=1&beat=m2raid ...)      m2storyQuick(C, beat)   the game put at a beat
 const m2storyOn = () => typeof campFlag === 'function' && !!campFlag('m2story');
 const M2STORY = {
+  post: [150, 520],                                      // where the cruiser stands for the claim, px from it: clear of its rocks (in among them Hale could not get to his place beside her), the miners in her turrets' reach
   claim: [3300, -300],                                   // the east claim, px from Ceres: the miners work it, the raiders come for its ore
   rdv: { x: 9800, y: -2000, name: 'Rendezvous', hidden: true, kind: 'rock', seed: 17, r: 24 },   // where her friends wait (a place the level has only while this mission runs): the road is about 10,000 px; she flies it at 105 px a second
   road: { speed: 105, ambushLane: 0.62, ambushAhead: 1400 },
@@ -121,7 +122,7 @@ function m2storyGoal(C) {
   if (!C || !C.m1 || !C.m1.m2 || (C.cues && C.cues.m2ambush != null)) return null; const p = M2STORY.claimAt(C);
   return { id: 'place:claim', kind: 'place', name: typeof uiText === 'function' ? uiText('scr.bf.1.2.m1') : 'The east claim', x: p.x, y: p.y, r: p.r };
 }
-M2STORY.claimAt = C => { const b = (typeof campPlaces === 'function' ? campPlaces(C.level) : {})[C.L.place] || { x: 0, y: 0 }; return { x: b.x + M2STORY.claim[0], y: b.y + M2STORY.claim[1], r: 60 }; };   // (where the autopilot flies to: src/campnav.js campNavTarget)
+M2STORY.claimAt = C => { const b = (typeof campPlaces === 'function' ? campPlaces(C.level) : {})[C.L.place] || { x: 0, y: 0 }; return { x: b.x + M2STORY.claim[0] + M2STORY.post[0], y: b.y + M2STORY.claim[1] + M2STORY.post[1], r: 60 }; };   // (where the autopilot flies to: src/campnav.js campNavTarget)
 // ---------- the units ----------
 const m2storyPresident = C => C.by['freighter-p1'] && C.by['freighter-p1'].hp > 0 ? C.by['freighter-p1'] : null;
 const m2storyEscort = (C, who) => C.ships.find(u => u.kind === 'bodyguard' && u.cname === who && u.hp > 0) || null;

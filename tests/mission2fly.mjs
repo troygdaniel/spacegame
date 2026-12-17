@@ -6,7 +6,7 @@ const O = JSON.parse(g.run(`{ location = { search: '?preview=1', pathname: '/x' 
   const o = { goals: [], raidShots: 0, shots: 0, speaker: null, hurt: 0, fought: 0, idle: 0, alone: 0 }; let last = '';
   for (let i = 0; i < 60 * 330 && !C.result; i++) {
     if (i === 120) o.q1 = campFleetQDo(C, 'go', 'key').ok; campStep(C, 1 / 60);
-    const gl = campNavGoal(C), id = gl ? gl.id : '', amb = C.cues.m2ambush != null; if (id !== last) { o.goals.push([id, amb]); last = id; } if (i === 1500) o.at = Math.hypot(C.carrier.x - 3300, C.carrier.y + 300);
+    const gl = campNavGoal(C), id = gl ? gl.id : '', amb = C.cues.m2ambush != null; if (id !== last) { o.goals.push([id, amb]); last = id; } if (i === 1500) { const p = M2STORY.claimAt(C); o.at = Math.hypot(C.carrier.x - p.x, C.carrier.y - p.y); }
     C.events.splice(0).forEach(e => { if (e.type === 'turret') { o.shots++; if (!amb) o.raidShots++; } });
     const now = C.m1scene && C.m1scene.now; if (now && now.who === 'Raider' && !o.speaker) { const u = m2storyUnit(C, 'Raider'); o.speaker = u ? { runner: !!u.m2.runner } : 'none'; }
     const r = C.ships.find(u => u.m2 && u.m2.runner && u.hp > 0); if (r && r.m2hold && r.m2hold.kind === 'sfrun') { if (r.nextShot !== o.ns) { o.fought++; o.ns = r.nextShot; } const more = C.ships.some(x => x !== r && x.team === 'alien' && x.hp > 0 && !x.farContact); if (r.m2hold.hurt && more) { o.hurt++; if (r.m2hold.st) o.idle++; } if (!more && r.m2hold.st) { o.alone++; const p = m2storyPresident(C); if (p) o.out = Math.max(o.out || 0, Math.hypot(r.x - p.x, r.y - p.y)); } }
