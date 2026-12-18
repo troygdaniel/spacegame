@@ -9,6 +9,7 @@
 //   wroomBoard(P)          the mission board: { level, name, rows: [{ id, n, title, state: 'done' | 'next' | 'later' | 'passed', score }] } for the level of the next mission
 //   wroomModel(P, o)       all of it: { pilots, line, board, door, hint }
 const WROOM = {
+  briefLock: 400,                               // ms (real): the room's own briefing, opened on the way out for a mission with no moving briefing, takes no key for this long (wroomBriefLocked)
   hello: [                                      // as you come in from the title (or a dock): one of them looks up
     ['hale', 'scr.room.hello.1'], ['noor', 'scr.room.hello.2'], ['pim', 'scr.room.hello.3'],
     ['hale', 'scr.room.hello.4'], ['noor', 'scr.room.hello.5'], ['pim', 'scr.room.hello.6']
@@ -28,6 +29,9 @@ function wroomPilots() {
   if (out.length) return out;
   return (typeof CAMP === 'object' && Array.isArray(CAMP.pilots) ? CAMP.pilots : []).map(p => ({ who: p.id || p.name, name: p.name, squad: p.squad })); // no cast (a stand-in page): the pilots of the CAMP table
 }
+// A MISSION THE WALK HAS NO MOVING BRIEFING FOR (src/walkinbrief.js walkinBriefPlan: the older missions) is briefed in the room, on its own page, before the door (src/camphubscene.js walkOut; Troy, 18 Dec 2026: "space bar skipped mission briefing")
+const wroomOwnBrief = (level, i) => typeof walkinBriefPlan === 'function' && !walkinBriefPlan(level, i);
+const wroomBriefLocked = (at, now) => typeof at === 'number' && typeof now === 'number' && now >= at && now - at < WROOM.briefLock; // PURE: that page takes no key in its first WROOM.briefLock ms (real ms)
 function wroomHow(last) { // last: the landing's reaction (src/walkland.js: { mood: 'clean' | 'losses' | 'close', ... }, the walk's ctx.reaction), or a run's numbers { hull, lost }
   if (!last || typeof last !== 'object') return '';
   if (last.mood === 'clean' || last.mood === 'close') return last.mood;

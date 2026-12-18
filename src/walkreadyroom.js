@@ -13,7 +13,7 @@ function walkRoomKey(h, e) {
   if (!e || e.repeat || (e.code !== 'Space' && e.code !== 'NumpadEnter')) return false;
   const hub = walkRoomHub(h); if (!hub || typeof wroomOf !== 'function' || !wroomOf(hub) || hub.leaving) return false;
   if ((hub.hub && hub.hub.open) || (typeof hub.modalUp === 'function' && hub.modalUp())) return false; // a page is open in front of the room: the key is that page's
-  return wroomDoor(hub, () => wroomChose(hub));
+  return typeof hub.walkOut === 'function' ? hub.walkOut() : wroomDoor(hub, () => wroomChose(hub)); // (the room's own way out: a mission with no moving briefing shows the room's briefing first, src/camphubscene.js walkOut)
 }
 
 walkRegister({

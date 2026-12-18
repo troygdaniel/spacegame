@@ -75,7 +75,7 @@ function campHubOldLook(sc) { // the switch went off in the middle of the room: 
 
 class CampHub extends Phaser.Scene {
   constructor() { super('CampHub'); }
-  init(d) { this.d = d || {}; this.leaving = false; } // d: the scene data above (all of it optional)
+  init(d) { this.d = d || {}; this.leaving = false; this.walkBriefAt = null; } // d: the scene data above (all of it optional)
   create() {
     if (typeof campTuneLoadOnce === 'function') campTuneLoadOnce(); // the tuning panel's overrides (src/camptune.js): read once per page, before anything here reads the CAMP table
     this.P = this.d.P || campProgressLoad(); if (typeof campReveal === 'function') campReveal(!!this.P.revealed); // after the ending has been seen, level 3 is the outpost on the board too (the Campaign scene did this only when it began: a page loaded after the ending showed the old name)
@@ -290,6 +290,7 @@ class CampHub extends Phaser.Scene {
     if (typeof campTuneIsOpen === 'function' && campTuneIsOpen(this)) { campTuneKey(this, e); return; } // the tuning panel (src/camptunedraw.js) takes every key while it is open, a held arrow too
     if (e.repeat && !(typeof campBriefIsOpen === 'function' && campBriefIsOpen(this) && typeof campZoomKey === 'function' && campZoomKey(e.code))) return; // a held key repeats only for the briefing map's zoom
     if (typeof campKeysIsOpen === 'function' && campKeysIsOpen(this)) { campKeysKey(this, e.code); return; } // the H page of every key is open: any key closes it, and it takes the key
+    if (typeof campBriefIsOpen === 'function' && campBriefIsOpen(this) && typeof wroomBriefLocked === 'function' && wroomBriefLocked(this.walkBriefAt, typeof performance !== 'undefined' ? performance.now() : Date.now())) return; // the briefing the walk's room has just opened takes no key in its first moment (walkOut, below)
     if (typeof campBriefIsOpen === 'function' && campBriefIsOpen(this)) { if (e.code === 'KeyH' && typeof campKeysOpen === 'function') { campKeysOpen(this, CAMPKEYS.room); return; } campBriefKey(this, e.code, e.repeat); if (e.preventDefault) e.preventDefault(); return; } // the big briefing is up (src/campbriefdraw.js): it takes the keys: Enter or L launch, Esc back to the board, Left Right page the walkthrough, M the map's zoom
     if (e.code === 'KeyH' && typeof campKeysOpen === 'function') { campKeysOpen(this, CAMPKEYS.room); return; } // H: the ready room's keys, on one page (src/campkeys.js)
     if (typeof campTuneOpen === 'function' && campKeyIs('tune', e.code) && !this.hub.open) { campTuneOpen(this); return; } // N: the tuning panel (src/camptunedraw.js), at the top of the room (not over an open row)
@@ -309,10 +310,19 @@ class CampHub extends Phaser.Scene {
     if (r.moved) { sfx('tick'); this.stand(false); }
     this.paint();
     const walk = typeof wroomOf === 'function' && wroomOf(this); // the walk-in opened this room (src/walkreadyroom.js): its way out is the door to the walk's briefing, every time (Troy's order: ready room, briefing, launch)
-    if (walk && (r.action === 'launch' || r.action === 'ready' || r.action === 'brief')) { wroomDoor(this, () => wroomChose(this)); return; } // the door slides open, then the walk goes on (the mission picked on the grid is the one it flies)
+    if (walk && (r.action === 'launch' || r.action === 'ready' || r.action === 'brief')) { this.walkOut(); return; } // the door slides open, then the walk goes on (the mission picked on the grid is the one it flies)
     const run = r.action && CAMP_HUBS.run[r.action]; if (run) run(this);
   }
+  // THE WALK'S WAY OUT OF THE ROOM (Troy, 18 Dec 2026: "space bar skipped mission briefing"). The door led to the walk's moving briefing, and a mission that has none (the older missions: 1.3, 2.1 ...) was passed over at once: Space in the room
+  // and he was in the cockpit, unbriefed. Such a mission now shows the room's OWN briefing first (src/campbriefdraw.js, the page the old room opened), and the door opens from there: its Enter or L, a new press, and not in its first
+  // WROOM.briefLock ms on the screen (a real clock: a key held or pressed twice in a hurry does not fly through it). A mission with a moving briefing goes through the door as before. Esc in that briefing is back in the room.
+  walkOut() {
+    const t = campHubTarget(this.P, this.hub);
+    if (typeof wroomOwnBrief === 'function' && wroomOwnBrief(t.level, t.i) && typeof campBriefOpen === 'function' && campBriefOpen(this)) { this.walkBriefAt = typeof performance !== 'undefined' ? performance.now() : Date.now(); return true; }
+    return wroomDoor(this, () => wroomChose(this));
+  }
   launch() {
+    if (typeof wroomOf === 'function' && wroomOf(this)) { wroomDoor(this, () => wroomChose(this)); return; } // in a room the walk opened the way to the flight is the door, from its own briefing too (the walk then launches)
     sfx('dock'); if (typeof interiorLaunch === 'function') interiorLaunch(this); // the bay door rolls up as the cruiser goes
     if (typeof this.d.onLaunch === 'function') { this.d.onLaunch(this); return; } // a dock's own launch (the outposts card): back to the flight it came from
     go(this, 'Campaign', campHubLaunch(this.P, this.hub)); // the mission to fly: the next one, or the replay picked on the board
