@@ -49,7 +49,7 @@ function campCrewTabsPaint(V, M) {
   M.tiles.forEach(t => {
     const T = V.tiles[t.id]; if (!T) return;
     set(T.el, 'cls', 'crt-tile crt-' + t.id + (t.tone ? ' ' + t.tone : '') + (t.sel ? ' sel' : '') + (t.wing ? ' wing' : '') + (t.out ? '' : ' off') + (t.ore && t.ore.low ? ' orelow' : ''));
-    set(T.el, '--c', t.color); set(T.edge, 'background', t.color === t.color2 ? t.color : 'linear-gradient(' + t.color + ' 0 70%, ' + t.color2 + ' 70%)');
+    set(T.el, '--c', t.color); set(T.edge, 'background', t.color); // one solid colour a pilot (Troy 18 Dec: 'the 2-tone color of the left bar.. dont like it.. keep it solid')
     set(T.name, 'text', t.name); set(T.state, 'text', t.state); set(T.chip, 'text', t.chip);
     if (T.ini) set(T.ini, 'text', String(t.name).charAt(0).toUpperCase());
     [['shield', t.shield], ['hull', t.hull], ['ore', t.ore]].forEach(q => {
