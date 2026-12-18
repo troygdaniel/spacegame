@@ -14,6 +14,8 @@
 //         same way (a launch, the slip-drive's crack, guns, a crowd, a hum). The notes go under the narrator while he speaks. ?introsound=0: none of it, and no voice.
 // THE PACE is the narrator's: a line with a recording holds until its clip has ended (introFilmPlan); with none, the written times. Left alone and unrecorded it runs introFilmSecs() seconds.
 // THE END is one move: the last picture is the opening's own first frame, so the panel opens to the whole frame and the veil only dims (introFilmOpen, INTROFILM.dip). Esc is the quick dip to dark.
+// THE NIGHT PASS (Troy, 17 Dec 2026, of "nineteen years later": "that crossover doesn't feel right.. too sudden perhaps?"; docs/night/2026-12-17-intro.md): INTROFILM.night, behind its own switch
+//         CAMP.flags.intronight, ON. The address ?intronight=0 is the film exactly as it was before that night: every number below is read only while the switch is on.
 // SWITCH  CAMP.flags.intro, ON. The address ?intro=0 turns it off: the start is then exactly as before (the map intro and the opening). ?intro=1 plays it again at the next Campaign door, seen or not.
 // WHEN    only where the opening's shot plays (the title's Campaign door; not Esc on the title, not Single Mission), while the save has no mission won, and once: when it has ended or been skipped it is marked seen in
 //         a key of its own beside the save (introfilm.seen). The mark is forgotten when a save with a mission won is met, so a campaign begun again after that sees the film again.
@@ -70,7 +72,21 @@ const INTROFILM = {
   hint: { key: 'intro.hint', font: '600 13px ui-monospace,Menlo,monospace' },
   sound: { addr: 'introsound', on: true, level: 1, fade: 0.35, send: 0.5, duck: 0.42 },   // the film's few notes: on; ?introsound=0 none. level: against the effects' volume; fade: s a beat's notes take to go when the beat changes
   slam: 0.35, ignite: 1.1,                     // the last shot: s after its last line comes up that her name SLAMS on, and s into the beat that her engines light
-  bg: '#02040b'
+  bg: '#02040b',
+  // THE NIGHT PASS (17 Dec 2026): what changes while CAMP.flags.intronight is on (introNightOn; ?intronight=0: none of it). cards: a beat's own numbers in the place of the ones above, by its id
+  //   s, at, cam, mix   in the place of the beat's own;   tail: s the beat stays after its last clip (in the place of voice.tail)
+  //   fadeOut           s at the beat's end in which its whole panel goes to dark (the picture, the year, the captions)
+  //   black             { hold, rise }: the beat begins in the dark, stays there `hold` s, and its picture comes up out of it over `rise` s (no dissolve from the picture before)
+  //   yearAt, yearSoft  s into the beat that its year comes up, and the s it takes to fade up quietly (no slam)
+  // THE CROSSING INTO NOW: the peace holds after its last word while the music comes up, goes to dark, the dark is held for a breath, 2219 comes up slowly out of it, and only then "Nineteen years later."
+  night: { addr: 'intronight', flag: 'intronight', dark: '#02040b',
+    cards: {
+      stenton: { tail: 2.2 }, pim: { tail: 2 },   // (a moment after STENTON STANDS FOR US, and after "Stenton is his hero.": each was cut 1.2 s after its last word)
+      peace: { s: 10.5, tail: 3.6, fadeOut: 1.7 },
+      now: { s: 11.2, at: [3.4, 4.9, 6.4], mix: 0, black: { hold: 0.9, rise: 2.6 }, yearAt: 3.0, yearSoft: 0.9, cam: [[640, 338, 1], [556, 322, 1.22]] }   // cam: a slow push in on the cruiser (it was 1 to 1.05: a still)
+    },
+    now: { ship: 8, stars: 2.6, earth: 0.7 },
+    duck: { hold: 2, more: 0.4 } }   // THE MUSIC STAYS UNDER HIM BETWEEN HIS LINES: when a clip ends and the beat's next line is due within `hold` s, the music does not come up for that gap (it pumped up and was pushed down again every line); it comes up after the beat's last line. more: s past the line's time before the hold lets go by itself (a line with no clip)   // THE QUIET PICTURE MOVES: px a second the cruiser crosses toward the Moon (it was 4), the stars drift behind her, and Earth, slower
 };
 INTROFILM.cards.forEach(c => { const k = 'intro.' + c.n + '.'; c.head = k + 'h'; c.year = c.kind === 'era' || c.kind === 'now' ? k + 'y' : null; c.lines = Array.from({ length: c.lines }, (_, j) => k + 'abc'[j]); });
 INTROFILM.narr = INTROFILM.cards.flatMap(c => c.lines);   // THE NARRATOR'S LINES, in order: what is read aloud once a voice is chosen (text only until then)
@@ -79,6 +95,12 @@ function introFilmAddr() {
   try { const m = typeof location !== 'undefined' && location && /[?&]intro=([^&#]*)/.exec(String(location.search || '')); if (m) return typeof addrSwitch === 'function' ? addrSwitch(m[1]) : null; } catch (e) { /* no address: the table's */ }
   return null;
 }
+// the night pass: its switch (the address wins: ?intronight=0 is the film as it was), and a beat's night numbers (null when it has none, or the switch is off)
+function introNightOn() {
+  try { const m = typeof location !== 'undefined' && location && new RegExp('[?&]' + INTROFILM.night.addr + '=([^&#]*)').exec(String(location.search || '')); if (m && typeof addrSwitch === 'function') { const v = addrSwitch(m[1]); if (v !== null) return v; } } catch (e) { /* no address: the table's */ }
+  return typeof campFlag === 'function' && !!campFlag(INTROFILM.night.flag);
+}
+const introNightOf = L => (L && INTROFILM.night.cards[L.id] && introNightOn() ? INTROFILM.night.cards[L.id] : null);
 function introFilmOn() { const a = introFilmAddr(); return a !== null ? a : typeof campFlag === 'function' && !!campFlag(INTROFILM.addr); }
 function introFilmSeen() { try { return typeof localStorage !== 'undefined' && localStorage.getItem(INTROFILM.store) === '1'; } catch (e) { return false; } }
 function introFilmMark() { try { localStorage.setItem(INTROFILM.store, '1'); return true; } catch (e) { return false; } }
@@ -100,7 +122,7 @@ const introFilmCard = st => INTROFILM.cards[Math.max(0, Math.min(st.i, INTROFILM
 function introFilmPlan(L, dur) {
   const V = INTROFILM.voice, d = k => Math.max(0, +(typeof dur === 'function' ? dur(k) : 0) || 0), at = []; let end = 0, voiced = false;
   L.lines.forEach((k, j) => { const a = introFilmLineAt(L, j), t = j ? Math.max(a, at[j - 1] + V.min, end ? end + V.gap : 0) : a, len = d(k); at.push(t); end = len > 0 ? t + len : 0; if (len > 0) voiced = true; });
-  const n = at.length - 1, s = Math.max(L.s + (at[n] - introFilmLineAt(L, n)), end ? end + V.tail : 0);
+  const N = introNightOf(L), n = at.length - 1, s = Math.max(((N && N.s) || L.s) + (at[n] - introFilmLineAt(L, n)), end ? end + ((N && N.tail) || V.tail) : 0);
   return { at, s, then: L.then ? L.then.at + (at[L.then.line] - introFilmLineAt(L, L.then.line)) : null, voiced };
 }
 function introFilmP(st) { // the plan of the beat the film is on (made when the beat comes up, so a clip that arrives during a beat never moves that beat's lines)
@@ -109,11 +131,12 @@ function introFilmP(st) { // the plan of the beat the film is on (made when the 
 }
 const introFilmSecond = st => { const L = introFilmCard(st); return !!L.then && (st.phase !== 'cards' || st.t >= introFilmP(st).then); };   // is the beat's second picture up (only the first beat has one)
 function introFilmCam(st) { // where the camera is now: a slow, even move from the picture's first framing to its last, over the picture's whole time
-  const L = introFilmCard(st), Q = introFilmP(st), two = introFilmSecond(st), t0 = two ? Q.then : 0, t1 = L.then && !two ? Q.then : Q.s, p = Math.max(0, Math.min(1, st.phase === 'cards' ? (st.t - t0) / (t1 - t0) : 1)), C = two ? L.then.cam : L.cam, a = C[0], b = C[1];
+  const L = introFilmCard(st), Q = introFilmP(st), two = introFilmSecond(st), t0 = two ? Q.then : 0, t1 = L.then && !two ? Q.then : Q.s, p = Math.max(0, Math.min(1, st.phase === 'cards' ? (st.t - t0) / (t1 - t0) : 1)), N = introNightOf(L), C = two ? L.then.cam : (N && N.cam) || L.cam, a = C[0], b = C[1];
   return { x: a[0] + (b[0] - a[0]) * p, y: a[1] + (b[1] - a[1]) * p, z: a[2] + (b[2] - a[2]) * p };
 }
 function introFilmGo(st, d) { // the next beat (d 1) or the one before (d -1); after the last, the dip to dark
   const n = INTROFILM.cards.length;
+  st.duckHold = 0;   // (a hold of the music under the narrator is the beat's own)
   if (d < 0) { if (st.i > 0) { st.i--; st.t = 0; } return; }
   if (st.i < n - 1) { st.i++; st.t = 0; return; }
   st.phase = 'out'; st.o = 0;
@@ -145,7 +168,8 @@ function introFilmVeil(st) {
   if (st.phase === 'out') return { under: 'film', a: introFilmDeep(st) * Math.min(1, st.o / st.out) };
   return { under: 'stage', a: st.over ? 0 : introFilmDeep(st) * Math.max(0, 1 - st.o / INTROFILM.back) };
 }
-const introFilmLineAt = (L, j) => (L.at ? L.at[+j || 0] : INTROFILM.lead + (+j || 0) * (L.gap || INTROFILM.gap[L.tone] || 2));   // when line j of a beat comes up (s into the beat): one after another, at the narrator's pace
+const introFilmLineAt = (L, j) => { const N = introNightOf(L); return N && N.at ? N.at[+j || 0] : introFilmLineAt0(L, j); };
+const introFilmLineAt0 = (L, j) => (L.at ? L.at[+j || 0] : INTROFILM.lead + (+j || 0) * (L.gap || INTROFILM.gap[L.tone] || 2));   // when line j of a beat comes up (s into the beat): one after another, at the narrator's pace
 // how much of line j of the beat is up (0 to 1): up in its turn, all out together at the beat's end
 function introFilmLineA(st, j) {
   if (st.phase !== 'cards') return 0;
@@ -153,10 +177,18 @@ function introFilmLineA(st, j) {
   return up * down;
 }
 const introFilmFlash = st => (st.phase === 'cards' && st.i > 0 && introFilmCard(st).trans === 'flash' ? Math.max(0, 1 - st.t / INTROFILM.cut) : 0);   // the white of a hard cut, going
-const introFilmMixLen = st => { const L = introFilmCard(st); return introFilmSecond(st) ? L.then.mix : L.trans === 'flash' ? 0 : L.mix || INTROFILM.mix; };   // s of the dissolve this picture comes up through (0: a hard cut)
+const introFilmMixLen = st => { const L = introFilmCard(st), N = introNightOf(L); if (N && N.mix != null && !introFilmSecond(st)) return N.mix; return introFilmSecond(st) ? L.then.mix : L.trans === 'flash' ? 0 : L.mix || INTROFILM.mix; };   // s of the dissolve this picture comes up through (0: a hard cut)
 function introFilmMix(st) { // how much of the picture before is still over this one (1 to 0)
   const L = introFilmCard(st), len = introFilmMixLen(st); if (st.phase !== 'cards' || !(len > 0)) return 0;
   const p = Math.max(0, Math.min(1, (st.t - (introFilmSecond(st) ? introFilmP(st).then : 0)) / len)); return 1 - p * p * (3 - 2 * p);
+}
+// THE DARK BETWEEN TWO ERAS (the night pass; pure): how dark the whole panel is, 0 to 1. A beat with fadeOut goes to dark over its last seconds; a beat with black begins there, holds, and comes up out of it
+function introFilmDark(st) {
+  if (!st || st.phase !== 'cards') return 0; const N = introNightOf(introFilmCard(st)); if (!N) return 0;
+  const sm = p => { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); }; let d = 0;
+  if (N.black) d = Math.max(d, st.t <= N.black.hold ? 1 : 1 - sm((st.t - N.black.hold) / N.black.rise));
+  if (N.fadeOut) d = Math.max(d, sm((st.t - (introFilmP(st).s - N.fadeOut)) / N.fadeOut));
+  return d;
 }
 const introFilmSecs = dur => INTROFILM.cards.reduce((a, c) => a + introFilmPlan(c, dur).s, 0) + INTROFILM.out + INTROFILM.back; // left alone, start to the opening's own picture (dur: the clips' seconds; none: the written times)
 
@@ -213,8 +245,11 @@ function introFilmSoundEnd(st) { // the notes that are sounding go, softly
   setTimeout(() => { b.list.forEach(o => { try { o.stop(); } catch (e) { /* stopped */ } }); try { b.out.disconnect(); } catch (e) { /* gone */ } if (b.send) { try { b.send.disconnect(); } catch (e) { /* gone */ } } }, INTROFILM.sound.fade * 1000 + 200);
 }
 // THE MUSIC GOES UNDER THE VOICE: while the narrator speaks (src/introvoice.js) the beat's notes are at sound.duck of themselves, and come back when he stops
+const introFilmDucked = st => !!st && (!!st.ducked || st.duckHold > st.T);   // is the music under the narrator now: he is speaking, or (the night pass) his next line is nearly due
 function introFilmDuck(st, on) {
-  if (!st) return false; st.ducked = !!on; const b = st.bus; if (!b) return false;
+  if (!st) return false; st.ducked = !!on; st.duckHold = 0;
+  if (!on && st.phase === 'cards' && introNightOn()) { const D = INTROFILM.night.duck, next = introFilmP(st).at.find(a => a > st.t - 0.05); if (next != null && next - st.t < D.hold) { st.duckHold = st.T + (next - st.t) + D.more; return false; } }   // (held: the bus stays down too)
+  const b = st.bus; if (!b) return false;
   try { const now = AC.currentTime; b.out.gain.cancelScheduledValues(now); b.out.gain.setTargetAtTime(on ? INTROFILM.sound.duck : 1, now, on ? 0.08 : 0.3); return true; } catch (e) { return false; }
 }
 // every frame: when the beat has changed, the last beat's notes go and this beat's are set on the audio clock, on a small bus of their own into the game's master gain (so the volume and the mute apply)
@@ -581,10 +616,11 @@ INTROART.cruiser = (ctx, x, y, w, t, burn) => {
 };
 // 2219: nineteen years later. A cruiser alone off the Moon. Quiet: no rays, no bursts
 INTROART.scenes.now = (ctx, t) => {
-  const I = INTROART; I.bg(ctx, '#04060c', '#0b1422'); I.stars(ctx, 110, 173, t, 0.75);
-  I.earth(ctx, 236, 190, 30);
+  const I = INTROART, M = typeof introNightOn === 'function' && introNightOn() ? INTROFILM.night.now : null; I.bg(ctx, '#04060c', '#0b1422');
+  if (M) { ctx.save(); ctx.translate(-t * M.stars, 0); I.stars(ctx, 110, 173, t, 0.75); ctx.restore(); } else I.stars(ctx, 110, 173, t, 0.75);   // (the night pass: nothing in the picture stands still)
+  I.earth(ctx, 236 - (M ? t * M.earth : 0), 190, 30);
   I.moon(ctx, 980, 520, 330, '#b4b1a9', -0.7, -0.45);
-  I.cruiser(ctx, 300 + t * 4, 286 + Math.sin(t * 0.5) * 3, 300, t);
+  I.cruiser(ctx, M ? 262 + t * M.ship : 300 + t * 4, 286 + Math.sin(t * 0.5) * 3, 300, t);
 };
 // one of the four aboard, a splash card: the crew look's own portrait (src/crewlook.js), large, in a panel of its own; a colour that is theirs (the card, and the plate their name is on); and behind them what they fly:
 // a fighter for the three pilots, the cruiser for Arjun, who keeps her
@@ -672,8 +708,8 @@ function introFilmDraw(ctx, st, vx) {
       ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(-470 + 9, -96 + 9, 940, 192); ctx.fillStyle = F.ink; ctx.fillRect(-470, -96, 940, 192); ctx.lineWidth = 3; ctx.strokeStyle = F.year.col; ctx.strokeRect(-460, -86, 920, 172); ctx.strokeRect(-452, -78, 904, 156);
       A.text(ctx, word(F.title.key), 0, -16, '900 78px Impact,Haettenschweiler,"Arial Narrow Bold",system-ui,sans-serif', F.year.col, 4); A.text(ctx, word(F.title.sub), 0, 46, '800 19px system-ui,-apple-system,"Segoe UI",sans-serif', '#f3ecd8', 7); ctx.restore(); } }
     // the year, slammed on at the top left over its red shadow, and the heading under it
-    const ty = t - (L.opener || 0);
-    if (L.year && ty > 0) { const Y = F.year, y = word(L.year), u = Math.min(1, ty / Y.slam), k = 1 + 0.7 * (1 - u) * (1 - u), a = Math.min(1, ty / 0.1) * Math.min(1, (Q.s - t) / F.wordOut); ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.font = Y.font; const w = ctx.measureText(y).width + 50, h = 110, x0 = P.x + Y.x, y0 = P.y + Y.y;
+    const NQ = introNightOf(L), soft = NQ && NQ.yearSoft ? NQ.yearSoft : 0, ty = t - (L.opener || 0) - ((NQ && NQ.yearAt) || 0);   // (the night pass: a year that comes up late and quietly)
+    if (L.year && ty > 0) { const Y = F.year, y = word(L.year), u = Math.min(1, ty / (soft || Y.slam)), k = soft ? 1 : 1 + 0.7 * (1 - u) * (1 - u), a = Math.min(1, ty / (soft || 0.1)) * Math.min(1, (Q.s - t) / F.wordOut); ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.font = Y.font; const w = ctx.measureText(y).width + 50, h = 110, x0 = P.x + Y.x, y0 = P.y + Y.y;
       ctx.translate(x0 + w / 2, y0 + h / 2); ctx.rotate(-0.03); ctx.scale(k, k); ctx.fillStyle = '#c2402e'; ctx.fillRect(-w / 2 + 9, -h / 2 + 9, w, h); ctx.fillStyle = F.ink; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.lineWidth = 3; ctx.strokeStyle = Y.col; ctx.strokeRect(-w / 2 + 6, -h / 2 + 6, w - 12, h - 12);
       A.text(ctx, y, 0, 6, Y.font, Y.col, 2); ctx.restore();
       const hd = word(L.head).toUpperCase(), ha = Math.max(0, Math.min(1, (ty - 0.25) / 0.3) * Math.min(1, (Q.s - t) / F.wordOut)); if (ha > 0.002) { ctx.save(); ctx.globalAlpha = ha; ctx.font = F.head.font; try { if ('letterSpacing' in ctx) ctx.letterSpacing = F.head.sp + 'px'; } catch (e) { /* older canvas */ } const hw = ctx.measureText(hd).width + 30, hx = x0 + 4, hy = y0 + h + 16;
@@ -685,6 +721,7 @@ function introFilmDraw(ctx, st, vx) {
     // the narrator's lines, each in its box, in its turn
     const n = L.lines.length, C = F.cap; L.lines.forEach((key, j) => { const a = introFilmLineA(st, j), x = L.kind === 'card' ? C.cardX : P.x + 30, y = L.kind === 'card' ? C.cardY + j * (C.h + C.gap + 4) : L.kind === 'title' ? P.y + 28 + j * (C.h + C.gap) : P.y + P.h - 26 - (n - j) * (C.h + C.gap) + C.gap; introFilmCap(ctx, word(key), x, y, a, L.tone); });
   }
+  { const dk = introFilmDark(st); if (dk > 0.002) { ctx.save(); ctx.globalAlpha = dk; ctx.fillStyle = F.night.dark; ctx.fillRect(P.x + P.lw / 2, P.y + P.lw / 2, P.w - P.lw, P.h - P.lw); ctx.restore(); } }   // (the night pass: the dark between two eras, over the picture and its words, inside the panel's border)
   // the gutter: which beat of the fifteen, and the keys (gone as the panel opens)
   if (open >= 1) return true; ctx.save(); ctx.globalAlpha = 1 - open;
   const left = VL + Math.max(0, S.OX - Math.max(0, Math.min(S.OX, +vx || 0))) + F.pips.x, right = 1280 + Math.max(0, Math.min(S.OX, +vx || 0)) - 34;
