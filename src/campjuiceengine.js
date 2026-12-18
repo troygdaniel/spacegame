@@ -1,4 +1,5 @@
 // ---------- The engine is heard: a hum that builds with the burn, a hiss while Down stops the drift (card space-game-night-feel-12dec; the night feel pass, piece 2) ----------
+// With the flip-and-burn brake on (src/campflipburn.js, Troy 18 Dec: "take the brake hiss out") DOWN makes no hiss: the main engine burn he sees is what he hears.
 // Before: the Campaign's flight was silent. The Long Haul's ship has an engine hum, a braking hiss and a thruster hiss (src/audio.js startEngine, only in its own scene); the Campaign's cruiser and the fighter he
 // flies had the flames, the ribbons and the puffs of that feel (src/campfeel.js) and no sound under them, so thrust and the brake were seen and not felt.
 // Now the ship he flies (campEye: the fighter whose stick he holds, else the cruiser) has the same three, made the same way (a low sawtooth and a sub through a low-pass, a band of rushing noise; a band of noise and
@@ -56,7 +57,7 @@ campJuicePart({
     if (!AC || typeof AC.currentTime !== 'number') return; // no sound context (a test's stand-in): nothing to tune
     const N = E.nodes, u = typeof campEye === 'function' ? campEye(C) : C.carrier, live = can && s.mode === 'play' && !C.result && !AUD.ducked && !!u && u.hp > 0 && !s.mp;
     const inp = typeof campFeelInput === 'function' ? campFeelInput(C) : (C.input || {}), fl = live && typeof campFlameState === 'function' ? campFlameState(C, u) : { th: 0, boost: 0 };
-    const M = campJuiceEngineMix(live ? { th: fl.th, boost: fl.boost, thrust: inp.thrust, brake: inp.brake, turn: inp.turn, strafe: inp.strafe, speed: Math.hypot(u.vx || 0, u.vy || 0), top: typeof campFeelTop === 'function' ? campFeelTop(C, u) : 0, fighter: u !== C.carrier } : null);
+    const M = campJuiceEngineMix(live ? { th: fl.th, boost: fl.boost, thrust: inp.thrust, brake: inp.brake && !(typeof campFlipBurnOn === "function" && campFlipBurnOn(C)), turn: inp.turn, strafe: inp.strafe, speed: Math.hypot(u.vx || 0, u.vy || 0), top: typeof campFeelTop === 'function' ? campFeelTop(C, u) : 0, fighter: u !== C.carrier } : null);
     const t = AC.currentTime, fx = typeof fxScale === 'function' ? fxScale() : 1;
     N.out.gain.setTargetAtTime(M.out * fx, t, 0.12); N.brk.gain.setTargetAtTime(M.brk * fx, t, 0.06); N.rcs.gain.setTargetAtTime(M.rcs * fx, t, 0.04);
     N.saw.frequency.setTargetAtTime(M.f, t, 0.15); N.sub.frequency.setTargetAtTime(M.f / 2, t, 0.15); N.flt.frequency.setTargetAtTime(M.cut, t, 0.15); N.rush.frequency.setTargetAtTime(M.rush, t, 0.15);
