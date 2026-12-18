@@ -38,6 +38,7 @@ function campDragCanStart(s, x, y) {
   if (typeof campKeysIsOpen === 'function' && campKeysIsOpen(s)) return false;
   if (typeof campTuneIsOpen === 'function' && campTuneIsOpen(s)) return false;
   if (typeof campPanelsOver === 'function' && campPanelsOver(s, x, y)) return false;
+  if (typeof campCrewTabsOver === 'function' && campCrewTabsOver(s, x, y)) return false; // a press on a crew tab at the left edge is the tab's (src/campcrewtabsdraw.js): no drag, no click on the ship under it
   return true;
 }
 

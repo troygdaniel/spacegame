@@ -1,0 +1,98 @@
+// ---------- The crew tabs at the left edge: the view (Troy, 17 Dec 2026; the rules are src/campcrewtabs.js, the look src/campcrewtabs.css) ----------
+// Page elements inside the page HUD's own root (src/camppagehud.js: over the canvas, hidden with it under a card, taken away with it), so they are drawn in its look and need no canvas text. The faces are the
+// game's own portraits (CREWLOOK.portrait, src/crewlook.js, in the room's style: one small canvas each, drawn once) and the cruiser is the ships' own picture (slookPicSvg, src/shiplookpic.js): no image files.
+// The root takes no pointer (the canvas has every press), so a click on a tab is found by where the tabs stand (s.crewTabsGeo, in game px from the canvas's top left corner), as the open Q list's rows are:
+// the scene's pointer is asked on a press, and src/campdrag.js starts no drag and no ship click there (campCrewTabsOver). The picture only: nothing is written to the sim but the pick the click makes.
+// A piece of the feel pass's hook (src/campjuice.js), so the scene's code is not changed: on with CAMP.flags.crewtabs, off with ?crewtabs=0 (and ?juice=0).
+//   campCrewTabsOver(s, x, y)     is a point of the safe area (the pointer's campPX, campPY) on the tabs now
+//   campCrewTabsEats(s, code)     the key is E and the mouse is on the tabs: no order is given (nothing is under the mouse to order at)
+//   campCrewTabsBuild(doc)        the elements, made once: { el, tiles: { id: {...refs} }, goto: {...} }
+//   campCrewTabsPaint(V, M)       writes the model into them: only what changed (campPageHudSet)
+const campCrewTabsPointer = s => { // the pointer's place in game px from the canvas's top left corner, or null (it has never moved)
+  const p = s && s.input && s.input.activePointer; if (!p || (!(p.moveTime > 0) && !(p.downTime > 0))) return null;
+  const x = (typeof campPX === 'function' ? campPX(p) : p.x) + (typeof fillOx === 'function' ? fillOx() : 0), y = (typeof campPY === 'function' ? campPY(p) : p.y) + (typeof fillOy === 'function' ? fillOy() : 0);
+  return isFinite(x) && isFinite(y) ? { x, y } : null;
+};
+const campCrewTabsOver = (s, x, y) => !!(s && s.crewTabsGeo && campCrewTabsHit(s.crewTabsGeo, x + (typeof fillOx === 'function' ? fillOx() : 0), y + (typeof fillOy === 'function' ? fillOy() : 0)));
+function campCrewTabsEats(s, code) {
+  if (!s || !s.crewTabsGeo || typeof campKeyIs !== 'function' || !campKeyIs('wingorder', code)) return false;
+  const p = campCrewTabsPointer(s); return !!p && !!campCrewTabsHit(s.crewTabsGeo, p.x, p.y);
+}
+function campCrewTabsFace(doc, id, box) { // the game's portrait on a small canvas of its own; false where there is none (?crew=0, a page with no canvas): the initial is shown instead
+  try {
+    const st = typeof crewLookStyle === 'function' ? crewLookStyle() : null, p = typeof CREWLOOK === 'object' && CREWLOOK && CREWLOOK.BYID ? CREWLOOK.BYID[id] : null; if (!st || !p) return false;
+    const cv = doc.createElement('canvas'); if (!cv || typeof cv.getContext !== 'function') return false;
+    cv.width = CREWLOOK.W; cv.height = CREWLOOK.H; const ctx = cv.getContext('2d'); if (!ctx) return false;
+    ctx.fillStyle = st.toon ? (st.id === 'toon2' ? '#f2b632' : '#2f8fe0') : '#1c2a40'; ctx.fillRect(0, 0, CREWLOOK.W, CREWLOOK.H); // (the ground the selection panel's face stands on: src/avatarboxdraw.js)
+    CREWLOOK.portrait(ctx, st, p, 0, 0, 1);
+    cv.className = 'crt-face'; box.appendChild(cv); return true;
+  } catch (e) { return false; }
+}
+function campCrewTabsBuild(doc) {
+  const mk = campPageHudEl, el = mk(doc, 'div', 'ph-p crt-crew'), V = { el, tiles: {}, goto: null };
+  CAMPCREWTABS.order.forEach(id => {
+    const t = mk(doc, 'div', 'crt-tile crt-' + id, el), T = V.tiles[id] = { el: t, edge: mk(doc, 'i', 'crt-edge', t), chip: mk(doc, 'span', 'crt-chip', t) };
+    const pic = mk(doc, 'span', 'crt-pic', t);
+    if (id === 'cruiser') { const b = mk(doc, 'span', 'crt-face crt-ship', pic); b.innerHTML = typeof slookPicSvg === 'function' ? slookPicSvg('carrier', 'friend') : ''; }
+    else if (!campCrewTabsFace(doc, id, pic)) T.ini = mk(doc, 'span', 'crt-face crt-ini', pic);
+    const mini = mk(doc, 'span', 'crt-mini', pic), info = mk(doc, 'span', 'crt-info', t), hd = mk(doc, 'span', 'crt-hd', info);
+    T.name = mk(doc, 'span', 'crt-nm', hd); T.state = mk(doc, 'span', 'crt-stt', hd);
+    const row = (key, cls, fill) => { const r = mk(doc, 'span', 'crt-row' + cls, info), lab = mk(doc, 'em', '', r), bar = mk(doc, 'span', 'crt-bar', r), o = { el: r, lab, bar, fill: mk(doc, 'b', fill, bar), n: mk(doc, 'u', '', r), mi: mk(doc, 'i', '', mini) }; o.mfill = mk(doc, 'b', fill, o.mi); o.key = key; return o; };
+    T.shield = row('camp.crewtabs.s', '', 'crt-fs'); T.hull = row('camp.crewtabs.h', '', 'crt-fh');
+    if (id === 'cruiser') { T.ore = row('camp.cruiser.ore', ' crt-o', 'crt-fo'); T.res = mk(doc, 'i', 'crt-res', T.ore.bar); T.resl = mk(doc, 'span', 'crt-resl', info); }
+  });
+  const g = mk(doc, 'span', 'crt-goto', el); V.goto = { el: g, label: mk(doc, 'span', '', g), name: mk(doc, 'b', '', g) };
+  return V;
+}
+function campCrewTabsPaint(V, M) {
+  const set = campPageHudSet, pc = f => Math.round(Math.max(0, Math.min(1, f)) * 1000) / 10 + '%';
+  M.tiles.forEach(t => {
+    const T = V.tiles[t.id]; if (!T) return;
+    set(T.el, 'cls', 'crt-tile crt-' + t.id + (t.tone ? ' ' + t.tone : '') + (t.sel ? ' sel' : '') + (t.wing ? ' wing' : '') + (t.out ? '' : ' off') + (t.ore && t.ore.low ? ' orelow' : ''));
+    set(T.el, '--c', t.color); set(T.edge, 'background', t.color === t.color2 ? t.color : 'linear-gradient(' + t.color + ' 0 70%, ' + t.color2 + ' 70%)');
+    set(T.name, 'text', t.name); set(T.state, 'text', t.state); set(T.chip, 'text', t.chip);
+    if (T.ini) set(T.ini, 'text', String(t.name).charAt(0).toUpperCase());
+    [['shield', t.shield], ['hull', t.hull], ['ore', t.ore]].forEach(q => {
+      const B = T[q[0]], d = q[1]; if (!B) return;
+      set(B.el, 'display', d ? '' : 'none'); set(B.mi, 'display', d ? '' : 'none'); if (!d) return;
+      set(B.lab, 'text', typeof uiText === 'function' ? uiText(B.key) : ''); set(B.fill, 'width', pc(d.frac)); set(B.mfill, 'width', pc(d.frac)); set(B.n, 'text', String(d.n));
+    });
+    if (t.ore && T.res) { set(T.res, 'left', pc(t.ore.at)); set(T.resl, 'text', t.ore.line); }
+  });
+  set(V.goto.el, 'cls', 'crt-goto' + (M.goto.one ? ' one' : '')); set(V.goto.label, 'text', M.goto.label); set(V.goto.name, 'text', M.goto.name);
+}
+function campCrewTabsHide(s) { const V = s && s.juice && s.juice.crewtabs; if (s) s.crewTabsGeo = null; if (V && V.view && V.shown) { V.shown = false; campPageHudSet(V.view.el, 'display', 'none'); } }
+campJuicePart({
+  id: 'crewtabs', flag: 'crewtabs',
+  reset(s) { s.juice.crewtabs = { view: null, root: null, shown: false, grown: false, at: -1e9, press: null }; s.crewTabsGeo = null; },
+  idle(s) { campCrewTabsHide(s); },
+  frame(s) {
+    const C = s.camp, R = s.pageHud, V = s.juice.crewtabs, K = CAMPCREWTABS; if (!V) return;
+    const canvas = s.game && s.game.canvas, doc = typeof document !== 'undefined' ? document : null;
+    const on = !!doc && campCrewTabsOn(C) && s.mode === 'play' && !s.mp && !s.leaving && !!R && !!R.root && R.root.style.display !== 'none' && !!canvas && typeof canvas.getBoundingClientRect === 'function' && !(typeof campPanelOpen === 'function' && campPanelOpen(s.pn));
+    if (!on) { campCrewTabsHide(s); return; }
+    if (!V.press && s.input && typeof s.input.on === 'function') { // a press on a tab is the tab's (left button only; the drag and the ship click stand aside: src/campdrag.js campDragCanStart)
+      V.press = p => {
+        if (!s.crewTabsGeo || (typeof p.leftButtonDown === 'function' && !p.leftButtonDown()) || (p.event && p.event.ctrlKey)) return;
+        const q = campCrewTabsPointer(s), id = q ? campCrewTabsHit(s.crewTabsGeo, q.x, q.y) : ''; if (!id) return;
+        const r = campCrewTabsClick(s.camp, id); V.at = -1e9; // (painted at the next frame, not a tenth of a second later)
+        if (r.used && r.say && typeof toast === 'function') toast(s, r.say, '#7af0c8');
+      };
+      s.input.on('pointerdown', V.press);
+      if (typeof sceneGone === 'function') sceneGone(s, () => { try { s.input.off('pointerdown', V.press); } catch (e) { /* gone */ } });
+    }
+    if (!V.view || V.root !== R.root) { V.view = campCrewTabsBuild(doc); V.root = R.root; R.root.appendChild(V.view.el); V.at = -1e9; V.shown = false; } // (the page HUD was made again: so are these)
+    const r = canvas.getBoundingClientRect(), k = r.width / (typeof campPageW === 'function' ? campPageW() : W); if (!(k > 0)) return;
+    const M = campCrewTabsModel(C); if (!M) { campCrewTabsHide(s); return; }
+    const p = campCrewTabsPointer(s), grown = campCrewTabsGrown(V.grown, p ? p.x : null, M.hold), set = campPageHudSet, now = (s.time && s.time.now) || 0;
+    const strip = R.qamb && R.qamb.el && R.qamb.el.style.display !== 'none' && typeof R.qamb.el.getBoundingClientRect === 'function' ? R.qamb.el.getBoundingClientRect() : null, sb = strip && strip.bottom > r.top ? (strip.bottom - r.top) / k + K.gap : 0;
+    const G = s.crewTabsGeo = campCrewTabsGeo(grown, Math.max(K.top, sb), r.height / k);
+    if (grown !== V.grown || !V.shown) { V.grown = grown; V.at = -1e9; }
+    if (now - V.at < CAMP_PAGEHUD.every && now >= V.at) return; // 10 a second at most, as the page HUD
+    V.at = now; V.shown = true;
+    const el = V.view.el; set(el, 'display', '');
+    set(el, 'cls', 'ph-p crt-crew' + (grown ? ' crt-open' : '')); set(el, 'fontSize', Math.round(k * 1000) / 100 + 'px'); set(el, 'top', Math.round(G.y * k) + 'px'); // (1em of the tabs is 10 game px)
+    K.order.forEach(id => set(V.view.tiles[id].el, 'height', G.tile / 10 + 'em'));
+    campCrewTabsPaint(V.view, M);
+  }
+});
