@@ -141,6 +141,7 @@ check('THE MUSIC STAYS UNDER HIM BETWEEN HIS LINES: when a clip ends and the nex
   st = mk(); introFilmStep(st, Q.at[2] + 2.05); introFilmDuck(st, false); a.push(lv(st) === K.level);
   st = mk(); introFilmStep(st, Q.at[0] + 2.1); introFilmDuck(st, false); const held = introFilmDucked(st); introFilmKey(st, 'Enter'); a.push(held, introFilmDucked(st));
   a.push(__at('?intronight=0', () => { const o = mk(); introFilmStep(o, Q.at[0] + 2.1); introFilmDuck(o, false); return lv(o) === K.level && !introFilmDucked(o); })); return a;`).join() === 'true,false,true,true,true,true,false,true');
+check('a moment after the two lines that matter: Stenton\'s beat stays 2.2 s after STENTON STANDS FOR US and Pim\'s card 2 s after "Stenton is his hero." (each was cut 1.2 s after its last word); off, 1.2 s; with no clip, their written times', P(`const F = INTROFILM, tail = id => { const c = F.cards.find(q => q.id === id), p = introFilmPlan(c, () => 4); return +(p.s - p.at[p.at.length - 1] - 4).toFixed(3); }; return [tail('stenton'), tail('pim'), tail('ceres'), __at('?intronight=0', () => [tail('stenton'), tail('pim')]), ['stenton', 'pim'].every(id => { const c = F.cards.find(q => q.id === id); return introFilmPlan(c, null).s === c.s; })];`).join() === '2.2,2,1.2,1.2,1.2,true');
 check('no errors in the game scripts', g.errors.length === 0, g.errors.join(' | '));
 
 console.log(failed ? `\nINTROFILM FAIL: ${failed} of ${n} checks failed` : `INTROFILM OK (${n} checks)`);

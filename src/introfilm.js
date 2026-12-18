@@ -81,6 +81,7 @@ const INTROFILM = {
   // THE CROSSING INTO NOW: the peace holds after its last word while the music comes up, goes to dark, the dark is held for a breath, 2219 comes up slowly out of it, and only then "Nineteen years later."
   night: { addr: 'intronight', flag: 'intronight', dark: '#02040b',
     cards: {
+      stenton: { tail: 2.2 }, pim: { tail: 2 },   // (a moment after STENTON STANDS FOR US, and after "Stenton is his hero.": each was cut 1.2 s after its last word)
       peace: { s: 10.5, tail: 3.6, fadeOut: 1.7 },
       now: { s: 11.2, at: [3.4, 4.9, 6.4], mix: 0, black: { hold: 0.9, rise: 2.6 }, yearAt: 3.0, yearSoft: 0.9, cam: [[640, 338, 1], [556, 322, 1.22]] }   // cam: a slow push in on the cruiser (it was 1 to 1.05: a still)
     },
