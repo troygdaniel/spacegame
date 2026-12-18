@@ -64,8 +64,8 @@ const f4Part = (P, c, h, flat) => { const sym = P[0][1] === 0 && P[P.length - 1]
 const F4 = {
   // the Facet: its corners [x, y, height]. The edge of the ship is at height 0, the spine (Pn, P0, P1, T) and the middle of each wing (Wc) stand up from it, so every plate is a flat facet that catches the light its own way.
   // 1.3 of the old hull long (the nose at .6, the stern at -.7: the old picture was .97), the body .25 wide as it was, the wings out to .36 a side
-  pt: { N: [.6, 0, 0], S0: [.38, .07, 0], S1: [.02, .1, 0], R: [-.5, .125, 0], S3: [-.7, .13, 0], T: [-.7, 0, .04], Pn: [.36, 0, .032], P0: [0, 0, .07], P1: [-.45, 0, .075], W0: [-.36, .36, 0], W1: [-.54, .36, 0], Wc: [-.32, .21, .026] },
-  plates: [['nose', 'N', 'S0', 'Pn'], ['h1', 'Pn', 'S0', 'S1', 'P0'], ['h2', 'P0', 'S1', 'R', 'P1'], ['h3', 'P1', 'R', 'S3', 'T'], ['w1', 'S1', 'W0', 'Wc'], ['tip', 'W0', 'W1', 'Wc'], ['w3', 'W1', 'R', 'Wc'], ['w2', 'R', 'S1', 'Wc']], // the plates of one side: what it is, then its corners
+  pt: { N: [.6, 0, 0], S0: [.38, .07, 0], S1: [.2, .085, 0], R: [-.7, .13, 0], S3: [-.7, .13, 0], T: [-.7, 0, .04], Pn: [.36, 0, .032], P0: [0, 0, .07], P1: [-.45, 0, .075], W0: [-.3, .36, 0], W1: [-.6, .36, 0], Wc: [-.28, .2, .026] },   // (Troy on round 5: "have the wings take up more of the fighter.. extend back to be with the engines.. and move them closer to the nose": the wing's root runs from beside the canopy (S1) to the stern corner by the nozzles (R), a long-chord delta)
+  plates: [['nose', 'N', 'S0', 'Pn'], ['h1', 'Pn', 'S0', 'S1', 'P0'], ['h2', 'P0', 'S1', 'R', 'P1'], ['h3', 'P1', 'R', 'T'], ['w1', 'S1', 'W0', 'Wc'], ['tip', 'W0', 'W1', 'Wc'], ['w3', 'W1', 'R', 'Wc'], ['w2', 'R', 'S1', 'Wc']], // the plates of one side: what it is, then its corners
   spine: [[.6, 0], [.36, .032], [0, .07], [-.45, .075], [-.7, .04]],   // the spine's height along the hull
   can: [.19, .16, .058], eng: [[-.7, .07, .04]],                        // the canopy (its middle, half length, half width: the old one was .075 by .027) and the two engines
   // the Tub: a round hull from ribs [x, half width, height above, depth below], a stubby wing, the old size
