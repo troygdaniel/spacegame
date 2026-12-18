@@ -424,7 +424,7 @@ function campPageHudListModel(P, C, now) {
   const V = campPanelView(P, C); if (!V) return null;
   const cur = V.rows[V.at], flash = typeof CAMP_PANELS === 'object' ? CAMP_PANELS.anim.flash : 160;
   return { id, key: def.key, pick: !!V.pick, title: V.pick ? String(V.title || '') : id === 'cruiser' && C.cockpit && typeof campCockpitFlown === 'function' && campCockpitFlown(C) ? uiText('camp.corner.cruiserauto') : '', below: V.below | 0, // (the cruiser's list is headed Cruiser (auto) while he flies a fighter: card space-game-b7-hud-q-cockpit)
-    rows: V.rows.map((st, i) => ({ id: st.id, num: V.numbers ? (st.num ? String(st.num) : '') : String(st.key || ''), key2: V.numbers && st.key ? String(st.key) : '', label: String(st.label || '') + (st.more ? '  >' : ''), short: String(st.short || ''), ok: !!st.ok, marked: !!st.marked, at: V.at >= 0 && i === V.at, lit: !!(P.lit && P.lit[st.id] != null && now - P.lit[st.id] >= 0 && now - P.lit[st.id] < flash), hull: st.hull >= 0 ? st.hull : -1, band: st.band || '' })),
+    rows: V.rows.map((st, i) => ({ id: st.id, num: V.numbers ? (st.num || st.zero ? String(st.num) : '') : String(st.key || ''), zero: !!st.zero, key2: V.numbers && st.key ? String(st.key) : '', label: String(st.label || '') + (st.more ? '  >' : ''), short: String(st.short || ''), ok: !!st.ok, marked: !!st.marked, at: V.at >= 0 && i === V.at, lit: !!(P.lit && P.lit[st.id] != null && now - P.lit[st.id] >= 0 && now - P.lit[st.id] < flash), hull: st.hull >= 0 ? st.hull : -1, band: st.band || '' })),
     foot: cur && cur.state ? cur.state.charAt(0).toUpperCase() + cur.state.slice(1) : (V.below ? uiText('camp.ui.listmore', { n: V.below }) : ''), why: !!cur && !cur.ok, keys: uiText(V.keys, { key: def.key, last: V.last }) };
 }
 // the sentence line (card space-game-orders-f1-sentence; src/camporderline.js campOrderLineNow): "Wedge  attack  Raider 3  ✓", the words of today's real Enter; a word that is only the game's default (All pilots, the cruiser) is grey; it fades with the pick squares. L: the sentence now, or null (hidden)
@@ -448,7 +448,7 @@ function campPageHudQrowPaint(R, QR, fa, flown) {
   set(Q.el, 'opacity', String(Math.round(Math.max(0, Math.min(1, fa)) * 100) / 100)); set(Q.head, 'text', QR.title); set(Q.head, 'display', QR.title ? '' : 'none');
   Q.chips.forEach((o, i) => {
     const st = QR.rows[i]; set(o.el, 'display', st ? '' : 'none'); if (!st) return;
-    set(o.el, 'cls', 'ph-qc' + (st.ok ? '' : ' no') + (st.lit ? ' lit' : '')); set(o.cap, 'text', st.num);
+    set(o.el, 'cls', 'ph-qc' + (st.zero ? ' zero' : '') + (st.ok ? '' : ' no') + (st.lit ? ' lit' : '')); set(o.cap, 'text', st.num);
     set(o.label, 'text', (typeof campOrderRowShort === 'function' ? campOrderRowShort(st.id, flown) : '') || st.label); set(o.full, 'text', st.label); set(o.state, 'text', st.short);
   });
 }
@@ -458,8 +458,8 @@ function campPageHudQambPaint(R, AM, bright, flown) {
   const we = R.we || null; // (W and E order the wing, src/campwemouse.js: the line is a strip at the top left, always bright, the rows in their full words, the order in force marked)
   set(Q.el, 'cls', 'ph-p ph-qamb' + (we ? ' ph-qwe' : '') + (bright || we ? ' bright' : '')); set(Q.cap, 'text', AM.key || '');
   Q.chips.forEach((o, i) => {
-    const st = AM.rows[i], on = !!st && +st.num >= 1 && +st.num <= most; set(o.el, 'display', on ? '' : 'none'); if (!on) return;
-    set(o.el, 'cls', 'ph-qac' + (st.ok ? '' : ' no') + (we && we.row === st.id ? ' on' : '')); set(o.cap, 'text', st.num); set(o.label, 'text', (we ? '' : typeof campOrderRowShort === 'function' ? campOrderRowShort(st.id, flown) : '') || st.label);
+    const st = AM.rows[i], on = !!st && (st.zero || (+st.num >= 1 && +st.num <= most)); set(o.el, 'display', on ? '' : 'none'); if (!on) return;
+    set(o.el, 'cls', 'ph-qac' + (st.zero ? ' zero' : '') + (st.ok ? '' : ' no') + (we && we.row === st.id ? ' on' : '')); set(o.cap, 'text', st.num); set(o.label, 'text', (we ? '' : typeof campOrderRowShort === 'function' ? campOrderRowShort(st.id, flown) : '') || st.label);
   });
 }
 function campPageHudListPaint(R, LM, fa) {
@@ -467,7 +467,7 @@ function campPageHudListPaint(R, LM, fa) {
   set(L.el, 'opacity', String(Math.round(Math.max(0, Math.min(1, fa)) * 100) / 100)); set(L.head, 'display', LM.title ? '' : 'none'); set(L.head, 'text', LM.title);
   L.rows.forEach((o, i) => {
     const st = LM.rows[i]; set(o.el, 'display', st ? '' : 'none'); if (!st) return;
-    set(o.el, 'cls', 'ph-lr' + (st.at ? ' at' : '') + (st.lit ? ' lit' : '') + (st.ok ? '' : ' no') + (st.marked ? ' mark' : ''));
+    set(o.el, 'cls', 'ph-lr' + (st.zero ? ' zero' : '') + (st.at ? ' at' : '') + (st.lit ? ' lit' : '') + (st.ok ? '' : ' no') + (st.marked ? ' mark' : ''));
     set(o.num, 'text', st.num); set(o.num, 'display', st.num ? '' : 'none'); set(o.label, 'text', st.label); set(o.key2, 'text', st.key2); set(o.key2, 'display', st.key2 ? '' : 'none');
     set(o.bar, 'display', st.hull >= 0 ? '' : 'none'); if (st.hull >= 0) { set(o.fill, 'width', Math.round(st.hull * 100) + '%'); set(o.fill, 'cls', 'ph-fill ph-' + (st.band === 'red' ? 'foe' : st.band === 'amber' ? 'warn' : 'good')); }
     set(o.suffix, 'text', st.short);

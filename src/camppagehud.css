@@ -244,3 +244,6 @@
 .ph-ship.ph-we { top: 4.3em; }
 /* Enter twice (card space-game-orders-f4-enter-twice; mock F): the secondary action after the sentence, small and dim */
 .ph-sa { color: var(--ph-mute); font-weight: 400; font-size: .85em; }
+/* Dock is the 0 key and stands last, a little apart from the rows 1, 2, 3 (Troy, 18 Dec 2026: "3 -dock.. too close to the others.. make it 0-dock") */
+.ph-qc.zero, .ph-qac.zero { margin-left: 1.1em; }
+.ph-lr.zero { margin-top: .55em; }

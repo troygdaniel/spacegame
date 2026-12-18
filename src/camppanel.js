@@ -48,6 +48,8 @@ function campPanelWhen(C, row) {
   return true;
 }
 const campPanelList = (C, id) => { const d = campPanelDef(id); return d ? d.rows.filter(r => campPanelWhen(C, r)) : []; };
+// the row a key of a numbered list means, counted from 1 (0: none; 99: a digit that is no row's): 0 is the Dock row where it is the list's last (src/data_controls.js campKeyZero); the digit of that place is then nothing
+const campPanelDigitAt = (rows, code) => { const z = campKeyZeroAt(rows); if (campKeyZero(code)) return z + 1; const dn = campKeyDigit(code); return dn && dn - 1 === z ? 99 : dn; };
 // the highlight is kept on the screen: the list scrolls by a row when it passes the first or the last one shown
 function campPanelScroll(P, n) {
   const show = Math.max(1, CAMP_PANELS.show | 0);
@@ -91,7 +93,7 @@ const campPanelHeld = (P, now) => !!P && typeof now === 'number' && typeof P.hol
 // list open is that row's order, with the sentence line and the check, as Q then the digit was (it opens the list for that one press: a row that needs a target opens its sub-list, a refused order leaves the list up with its reason said). It is not a bare digit's job
 // while a pick of W or E is on its way: within CAMP_PANELS.bare.window ms of one (P.weAt: its key, or a key in its list), the digit belongs to that pick. The tune kit keeps its own digits (campdebug.js: 6 wins, 7 loses) while ?debug=1 is on.
 function campPanelBareDigit(P, C, code, now) {
-  const dn = campKeyDigit(code), K = CAMP_PANELS.bare; if (!K || !dn || dn > K.most || !C || !P || campPanelOpen(P) || P.pick || P.mapOpen) return 0; // P.mapOpen: the scene says the Tab map is up (a digit is no order over it)
+  const zero = campKeyZero(code), dn = C ? campPanelDigitAt(campPanelList(C, 'cruiser'), code) : 0, K = CAMP_PANELS.bare; if (!K || !dn || (!zero && dn > K.most) || !C || !P || campPanelOpen(P) || P.pick || P.mapOpen) return 0; // P.mapOpen: the scene says the Tab map is up (a digit is no order over it)
   if (campPanelHeld(P, now) || (typeof now === 'number' && now - (P.weAt === undefined ? -1e9 : P.weAt) < K.window)) return 0;
   if (typeof campDebugKey === 'function' && campDebugKey(code)) return 0;
   const d = campPanelDef('cruiser'); if (!d || !d.numbers || dn > campPanelList(C, 'cruiser').length) return 0;
@@ -104,7 +106,7 @@ function campMissionDigits(level, i) {
   const key = level + '.' + (i | 0); if (CAMP_MISSION_DIGITS[key]) return CAMP_MISSION_DIGITS[key];
   const out = {}; try {
     const C = typeof campNew === 'function' ? campNew(level, [], { seed: 1, mission: i | 0 }) : null, most = CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9;
-    if (C) campPanelList(C, 'cruiser').forEach((r, k) => { if (k < most) out['digit' + r.id] = String(k + 1); });
+    if (C) campPanelList(C, 'cruiser').forEach((r, k, all) => { if (k === campKeyZeroAt(all)) { out['digit' + r.id] = '0'; if (r.as) out['digit' + r.as] = '0'; } else if (k < most) out['digit' + r.id] = String(k + 1); });
   } catch (e) { /* a mission that cannot be made names no digits */ }
   return (CAMP_MISSION_DIGITS[key] = out);
 }
@@ -125,7 +127,7 @@ function campPanelKey(P, C, code, now) {
     res.open = campPanelOpen(P); return res;
   }
   if (campPanelBareDigit(P, C, code, now)) campPanelGo(P, C, 'cruiser'); // a bare digit: the cruiser's list opens for this one press and the digit does its row below (card space-game-bare-numbers-q-repeat)
-  const open = campPanelOpen(P), nums = campPanelNumbered(P), dn = nums ? campKeyDigit(code) : 0; // nums: the open list is a numbered one: the digits do its rows, and the arrows and Enter are the ship's (card space-game-s-list-numbers)
+  const open = campPanelOpen(P), nums = campPanelNumbered(P), dn = nums ? (open && !P.pick ? campPanelDigitAt(campPanelList(C, open), code) : campKeyDigit(code)) : 0; // nums: the open list is a numbered one: the digits do its rows, and the arrows and Enter are the ship's (card space-game-s-list-numbers)
   if (open) { // the open list has the arrows, Enter and Esc (a numbered one has the digits and Esc)
     const rows = campPanelList(C, open), def = campPanelDef(open);
     if (P.pick && campPanelPickKey(P, C, code, now, res, def)) return res; // a target sub-list (src/camppick.js) is the one that has the keys
@@ -326,7 +328,7 @@ function campPanelView(P, C) {
     }
     P.pick = null; // none is left: the list it came from
   }
-  const all = campPanelRows(C, id); campPanelScroll(P, all.length);
+  const all = campPanelRows(C, id), list = campPanelList(C, id); campPanelScroll(P, all.length);
   const keys = def.numbers ? 'camp.ui.listnums' : P.trail && P.trail.length ? 'camp.ui.listkeyback' : def.parent ? 'camp.ui.listkeysub' : 'camp.ui.listkeys'; // the foot's words: Esc closes a list its own key opened, and goes back from one a part's row opened; a numbered list says its digits
-  return { id, title: def.title, key: def.key, side: def.side, parent: def.parent || '', pick: false, numbers: !!def.numbers, last: Math.min(9, all.length), keys, rows: all.slice(P.top, P.top + show).map((r, i) => def.numbers && P.top + i < 9 ? Object.assign({}, r, { num: P.top + i + 1 }) : r), at: def.numbers ? -1 : P.at - P.top, first: P.top, total: all.length, above: P.top, below: Math.max(0, all.length - P.top - show) };
+  return { id, title: def.title, key: def.key, side: def.side, parent: def.parent || '', pick: false, numbers: !!def.numbers, last: Math.min(9, all.length), keys, rows: all.slice(P.top, P.top + show).map((r, i) => def.numbers && P.top + i === campKeyZeroAt(list) ? Object.assign({}, r, { num: 0, zero: true }) : def.numbers && P.top + i < 9 ? Object.assign({}, r, { num: P.top + i + 1 }) : r), at: def.numbers ? -1 : P.at - P.top, first: P.top, total: all.length, above: P.top, below: Math.max(0, all.length - P.top - show) };
 }

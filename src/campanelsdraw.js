@@ -66,7 +66,7 @@ function campPanelsPaint(s, now) {
     if (st.marked) { g.fillStyle(at ? 0x02101c : col, 1); g.fillRect(G.x + 4, y + 4, 3, B.row - 8); }
     if (lit > 0) { g.fillStyle(K.flash, 0.85 * lit); g.fillRoundedRect(G.x + 4, y, G.w - 8, B.row, 5); }
     const ink = at && st.ok ? K.rowInk.at : st.ok ? K.rowInk.ok : K.rowInk.no;
-    const lead = V.numbers ? (st.num ? String(st.num) : '') : st.key; // the chip at the left: the key that opens this part directly, or (a numbered list: card space-game-s-list-numbers) the digit that does this row
+    const lead = V.numbers ? (st.num || st.zero ? String(st.num) : '') : st.key; // the chip at the left: the key that opens this part directly, or (a numbered list: card space-game-s-list-numbers) the digit that does this row
     if (lead) { g.fillStyle(at ? 0x02101c : col, 1); g.fillRoundedRect(G.x + 10, y + (B.row - K.cap.h) / 2, K.cap.w, K.cap.h, 4); o.cap.setVisible(true).setPosition(G.x + 10 + K.cap.w / 2, y + B.row / 2).setText(lead).setColor(at ? K.ink[def.side] : '#02101c'); }
     o.name.setVisible(true).setPosition(nx, y + B.row / 2).setText(st.label + (st.more ? '  >' : '')).setColor(ink);
     if (V.numbers && st.key && o.cap2) { const kx = nx + (o.name.width || 110) + 10; g.fillStyle(col, 1); g.fillRoundedRect(kx, y + (B.row - K.cap.h) / 2, K.cap.w, K.cap.h, 4); o.cap2.setVisible(true).setPosition(kx + K.cap.w / 2, y + B.row / 2).setText(st.key).setColor('#02101c'); } // a row with a key of its own as well (Reload missiles: R) shows it in a second chip after its words
