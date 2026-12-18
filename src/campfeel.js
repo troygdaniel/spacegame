@@ -181,6 +181,7 @@ function campFeelCamera(scene) {
   { // the lead: only while the camera follows the ship he flies (not a glide, a focus on another ship, the hand's drag), only with the feel on; it eases to nothing otherwise
     const eye = typeof campEye === 'function' ? campEye(C) : null, esp = typeof campEyeSprite === 'function' ? campEyeSprite(scene) : null, L = st.lead || (st.lead = { x: 0, y: 0 });
     const t = live && eye && esp && cam._follow === esp && cam.zoom > 0 ? campFeelLead(eye.vx, eye.vy, campFeelTop(C, eye), st.z, cam.width / cam.zoom, cam.height / cam.zoom, campFeelLerp(st.z)) : { x: 0, y: 0 };
+    if (live && eye && esp && cam._follow === esp && cam.zoom > 0 && typeof campCamLeadAdd === 'function') campCamLeadAdd(t, C, eye, st.z, cam.width / cam.zoom, cam.height / cam.zoom, campFeelLerp(st.z)); // the view leads the fighter he flies at any speed, not only on the boost (src/campcamlead.js; off: nothing)
     if (L.x !== t.x || L.y !== t.y || scene.camLead) { campFeelLeadStep(L, t.x, t.y, dt); if (scene.camLead || L.x !== 0 || L.y !== 0) campFeelLeadApply(scene, cam, L); }
   }
   if (cam._follow && cam.lerp && typeof cam.lerp.set === 'function') { const l = live || st.z > 0 ? campFeelLerp(st.z) : CAMPFEEL.cam.lag; if (cam.lerp.x !== l) cam.lerp.set(l, l); } // (the scene's own is CAMPFEEL.cam.lag, 0.12: the drag and the focus put it back to the same)
