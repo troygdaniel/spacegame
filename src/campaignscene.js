@@ -45,7 +45,7 @@ const CAMP_PAUSE = { veil: 0.72, lift: 40, bandH: 106, bandAlpha: 0.94, edge: 2,
 const CAMP_ADDR = { used: false }; // the address (?campaign=N, src/title.js) opens the Campaign once per page load: coming back to the title from it must not open it again
 
 // (every start of the ready room passes {}: Phaser starts a scene with the data of its LAST start when it is given none, and the last may have been a dock's, with a battle that is long over in it)
-function campaignStart(s, level) { // the title's K: the ready room (src/camphubscene.js) of the mission the save says is next; a level asked for by number goes straight to that level, as the tune kit does
+function campaignStart(s, level) { if (typeof campFlownClear === 'function') campFlownClear(); /* coming in from the title: no mission was just flown (src/campaign.js) */ // the title's K: the ready room (src/camphubscene.js) of the mission the save says is next; a level asked for by number goes straight to that level, as the tune kit does
   if (!level) { if (typeof walkinOn === 'function' && walkinOn()) { walkGo(s, 'start'); return; } go(s, 'CampHub', {}); return; } // the walk-in (src/walkin.js, card space-game-walkin-spine): the approach, the ready room, the briefing and the launch, then the mission; off, the ready room as it was
   let n = level; while (n > 1 && !CAMP.levels[n]) n--;
   go(s, 'Campaign', { level: n });

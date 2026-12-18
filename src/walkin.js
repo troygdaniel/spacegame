@@ -118,6 +118,7 @@ function walkCtxFor(P) {
 }
 // start the walk from a scene of the game (the title's Campaign door, the won card's way home): the scene fades out and the WalkIn scene starts
 function walkGo(scene, event, ctx) {
+  if (event === 'start' && typeof campFlownClear === 'function') campFlownClear(); // coming in from the title: no mission was just flown (src/campaign.js), so the ctx a caller made before this stands
   const c = ctx || walkCtxFor(typeof campProgressLoad === 'function' ? campProgressLoad() : null);
   if (event === 'won' && c.camp && typeof slipdockStayed === 'function' && slipdockStayed(c.camp)) c.noLanding = true; // the three were in the hull when it ended (src/slipdock.js): no docking to show
   if (event === 'won' && !c.reaction && c.camp && typeof walkLandReaction === 'function') c.reaction = walkLandReaction(c.camp); // how the win went, for the ready room's pilot: the landing scene told it on entering, and the rear dock now plays that step (noLanding), so it is told here, before the walk starts

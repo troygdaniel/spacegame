@@ -85,17 +85,20 @@ function storyfixCard(surface, mission) {
   if (mission === '1.1' ? !storyfixM1() : mission === '1.2' ? !storyfixM2() : true) return null;
   return chatxLines({ lines: rows });
 }
-// has mission 1.1 of the new story just been won (it has a result and 1.2 is the next to fly)? The ready room then has its own sober pool, and no "Clean run" exchange
-function storyfixAfter11(P) {
-  if (!storyfixM1() || !P || !P.results || !P.results['1.1'] || typeof campHubNext !== 'function') return false;
-  const nx = campHubNext(P); return nx.level === 1 && nx.i === 1;
+// has mission 1.1 of the new story just been won? The ready room then has its own sober pool, and no "Clean run" exchange.
+// WHICH MISSION WAS JUST WON (Troy, 18 Dec 2026, in the room after flying 1.1 again with 1.1 to 1.3 done, Hale's "Clean run. That's how it's done.": "it wasnt a clean run .. blake died"): the rule was "1.1 has a result and 1.2 is the
+// next to fly", which a save that is further on never meets. It is now the mission that was flown last in this visit (src/campaign.js campFlownKey: a first run or a replay), whatever is next; only where the page does not know
+// (opened cold in the room) is it the old rule. STORYFIX.dies is the table: the missions in which a named friendly dies by the story, so no line may praise a clean run after them (1.1: Blake). A mission added there needs its own sober pool too.
+STORYFIX.dies = { '1.1': 'Blake' };
+function storyfixJust(P, key, nextI) {   // was `key` the mission just won: the one flown last in this visit, or with none known the one before the next to fly (nextI: that next one's place in level 1)
+  if (!P || !P.results || !P.results[key]) return false;
+  const f = typeof campFlownKey === 'function' ? campFlownKey() : ''; if (f) return f === key;
+  if (typeof campHubNext !== 'function') return false; const nx = campHubNext(P); return nx.level === 1 && nx.i === nextI;
 }
+function storyfixAfter11(P) { return storyfixM1() && !!STORYFIX.dies['1.1'] && storyfixJust(P, '1.1', 1); }
 // LEFTOVER (13 Dec 2026, card space-game-play-tweaks-13dec): the ready room after 1.2 was still cheerful ("Clean run. That's how it's done.", "Who flies first?") after the ambush on the President and "Somebody wants this war".
 // There is no sober line for it yet (the words are Troy's to write), so while 1.2 is the mission just won the room says NOTHING after the win, and the cheerful exchange is not played: silence. The hello lines (coming in from the title) are as they were
-function storyfixAfter12(P) {
-  if (!storyfixM2() || !P || !P.results || !P.results['1.2'] || typeof campHubNext !== 'function') return false;
-  const nx = campHubNext(P); return nx.level === 1 && nx.i === 2;
-}
+function storyfixAfter12(P) { return storyfixM2() && storyfixJust(P, '1.2', 2); }   // (the mission just won, as storyfixAfter11: a replay of 1.2 from further on is quiet too, and a replay of another mission from here is not)
 const storyfixRoomQuiet = (P, how) => !!how && (storyfixAfter12(P) || (typeof storyjoinQuiet === 'function' && storyjoinQuiet(P)));   // (and after Missions 3 and 4 of the joined story: src/storyjoin.js)   // src/walkinroom.js wroomLine asks: no line after that win
 const storyfixRoomPool = (P, how) => (how && storyfixAfter11(P) ? STORYFIX.room11 : null);   // src/walkinroom.js wroomLine asks: after a WIN only (how), never as you come in from the title
 // THE BEAT AFTER 1.2 (card sg-run-h32-readyroom; Troy, 13 Dec 2026, his words for Pim: "Outward. Who runs outward?", and for Noor: "make the silence clear"). Once, the first time in the ready room after 1.2 is won: Pim asks it,

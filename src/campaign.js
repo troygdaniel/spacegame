@@ -2320,6 +2320,13 @@ function campEnding() {
 }
 function campProgressNew() { return { level: 1, mission: 0, levelDone: 0, techs: [], found: [], ore: CAMP.ore.start, credits: 0, bonus: { fighters: 0 }, results: {}, revealed: false }; } // level and mission: the next one to fly; ore: carried into the next level; bonus: the extra ships the Earth refit bought for it; results: { '<level>.<mission>': { score, bonuses: [ids], t, hull, lost, tries } }, one for each mission flown (the best score is kept)
 const campResultKey = (level, i) => level + '.' + ((i | 0) + 1);
+// THE MISSION JUST FLOWN (Troy, 18 Dec 2026: he flew 1.1 again with 1.1 to 1.3 done, and the ready room praised a "clean run" and pointed at 2.1): which mission was won last IN THIS VISIT to the page, its result key ('1.1'), or ''. Kept in memory only, never in the save:
+// a page opened cold has none (the room and the board are then as the save says). Set where a result is kept (campMissionDone, campReplayDone), forgotten when the title's Campaign door is taken (campaignStart, walkGo 'start').
+// The ready room's line (src/storyfix.js) and the mission it offers next (src/camphub.js campHubNext) ask it.
+const CAMPFLOWN = { key: '' };
+const campFlownKey = () => CAMPFLOWN.key;
+function campFlownSet(level, i) { CAMPFLOWN.key = level > 0 && i >= 0 ? campResultKey(level, i) : ''; return CAMPFLOWN.key; }
+function campFlownClear() { CAMPFLOWN.key = ''; }
 // a tech id: a key of the CAMP.tech table itself (a bare CAMP.tech[id] also answers for constructor, toString, __proto__: names a hand-edited save or an address can carry)
 const campIsTech = t => typeof t === 'string' && Object.prototype.hasOwnProperty.call(CAMP.tech, t);
 function campProgressLoad() {
@@ -2347,7 +2354,7 @@ function campMissionDone(P, level, i, sc) {
   const k = campResultKey(level, i), old = P.results[k], res = { score: sc.score, bonuses: sc.bonuses.filter(b => b.ok).map(b => b.id), t: sc.t, hull: sc.hullLeft, lost: sc.shipsLost, tries: (old ? old.tries : 0) + 1 };
   if (old && old.score > res.score) { res.score = old.score; res.bonuses = old.bonuses; res.t = old.t; res.hull = old.hull; res.lost = old.lost; if (old.rank != null) res.rank = old.rank; }
   if (old && old.replays) res.replays = old.replays;
-  P.results[k] = res; if (res.rank == null && typeof campRank === 'function') res.rank = campRank(P).i; // the rank this mission's best run gave (the ranks card: the points are the sum of the best scores)
+  P.results[k] = res; campFlownSet(level, i); if (res.rank == null && typeof campRank === 'function') res.rank = campRank(P).i; // the rank this mission's best run gave (the ranks card: the points are the sum of the best scores)
   const last = i + 1 >= campMissions(level).length;
   if (!last) { P.level = level; P.mission = i + 1; } else { P.mission = 0; P.levelDone = level; } // the level's last mission: the next launch shows its story and the pick (until the scene's next() moves the level on)
   return { levelDone: last };
@@ -2361,7 +2368,7 @@ function campReplayDone(P, level, i, sc) {
   const improved = !old || sc.score > old.score, res = improved ? { score: sc.score, bonuses, t: sc.t, hull: sc.hullLeft, lost: sc.shipsLost, tries: old ? old.tries : 1, replays: (old ? old.replays | 0 : 0) + 1 }
     : { score: old.score, bonuses, t: old.t, hull: old.hull, lost: old.lost, tries: old.tries, replays: (old.replays | 0) + 1 };
   if (old && old.rank != null && !improved) res.rank = old.rank;
-  P.results[k] = res; if (improved && typeof campRank === 'function') res.rank = campRank(P).i;
+  P.results[k] = res; campFlownSet(level, i); if (improved && typeof campRank === 'function') res.rank = campRank(P).i;
   return { old: oldBest, now: sc.score, best: res.score, improved: !!old && improved, first: !old, found: met.filter(x => had.indexOf(x) < 0) };
 }
 // a mission tried and lost: the tries count (the mission is flown again; the level is not lost)
