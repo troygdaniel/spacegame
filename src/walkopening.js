@@ -30,10 +30,11 @@ function openingPaint(m, dt) {
 }
 // ---- the title ----
 function openingTitleMount(s) {
-  const S = OPENSTAGE; S.reset(); S.build(3);
+  const S = OPENSTAGE; if (typeof theatreDoors === 'function') theatreDoors(); /* THE THEATRE (src/theatre.js, CAMP.flags.theatre): a fifth door, CUTSCENES, while its switch is on */ S.reset(); S.build(3);
   const m = openingMount(s), at = p => S.pickAt(p.worldX != null ? p.worldX : p.x, p.worldY != null ? p.worldY : p.y);
-  m.move = p => { if (s.leaving || S.st.phase !== 'title') return; const i = at(p); if (i >= 0) S.st.sel = i; if (s.input.setDefaultCursor) s.input.setDefaultCursor(i >= 0 ? 'pointer' : 'default'); };
-  m.down = p => { if (s.leaving || S.st.phase !== 'title') return; const i = at(p); if (i >= 0) { S.st.sel = i; openingPick(s, S.DOORS[i].id); } };
+  const xy = p => [p.worldX != null ? p.worldX : p.x, p.worldY != null ? p.worldY : p.y], th = (fn, p) => typeof fn === 'function' && fn(s, ...xy(p)); // (the theatre's list is over the doors: the pointer is its own while it is up)
+  m.move = p => { if (s.leaving || S.st.phase !== 'title' || th(typeof theatreMove === 'function' ? theatreMove : null, p)) return; const i = at(p); if (i >= 0) S.st.sel = i; if (s.input.setDefaultCursor) s.input.setDefaultCursor(i >= 0 ? 'pointer' : 'default'); };
+  m.down = p => { if (s.leaving || S.st.phase !== 'title' || th(typeof theatreDown === 'function' ? theatreDown : null, p)) return; const i = at(p); if (i >= 0) { S.st.sel = i; openingPick(s, S.DOORS[i].id); } };
   s.input.on('pointermove', m.move); s.input.on('pointerdown', m.down);
   if (s.events && s.events.once) s.events.once('shutdown', () => { s.input.off('pointermove', m.move); s.input.off('pointerdown', m.down); if (s.input.setDefaultCursor) s.input.setDefaultCursor('default'); });
   return m;
@@ -41,6 +42,7 @@ function openingTitleMount(s) {
 function openingPick(s, id) { // a door of the title
   if (s.leaving || performance.now() - s.born < 500) return;
   if (id === 'options') { if (typeof settingsOpen === 'function') settingsOpen(s, 'sound'); return; }
+  if (id === 'theatre') { if (typeof theatreOpen === 'function') theatreOpen(s); return; } // CUTSCENES: the list of the films, over this picture (src/theatre.js)
   if (typeof beep === 'function') { beep(520, 0.12, 'triangle', 0.05, 300); beep(780, 0.2, 'triangle', 0.04, 200); }
   if (id === 'campaign') { campaignStart(s); return; }
   if (id === 'skip') { walkGo(s, 'start', Object.assign(walkCtxFor(typeof campProgressLoad === 'function' ? campProgressLoad() : null), { openSkip: true, openCut: true })); return; } // Esc on the title: the mission board at once, no shot
@@ -54,10 +56,10 @@ function openingTitleKey(s, e) {
   if (c === 'ArrowLeft' || c === 'ArrowUp') st.sel = (st.sel + n - 1) % n; else if (c === 'ArrowRight' || c === 'ArrowDown') st.sel = (st.sel + 1) % n;
   else if (c === 'Escape') openingPick(s, 'skip');
   else if (TITLE_KEYS.enter.indexOf(c) >= 0) openingPick(s, S.DOORS[st.sel].id);
-  else if (c === 'KeyK') { st.sel = 0; openingPick(s, 'campaign'); } else if (c === 'KeyT') { st.sel = 1; openingPick(s, 'training'); } else if (c === 'KeyS') { st.sel = 3; openingPick(s, 'options'); }
+  else if (c === 'KeyK') { st.sel = 0; openingPick(s, 'campaign'); } else if (c === 'KeyT') { st.sel = 1; openingPick(s, 'training'); } else if (c === 'KeyS') { st.sel = Math.max(0, S.DOORS.findIndex(d => d.id === 'options')); openingPick(s, 'options'); }
   else if (c === 'KeyH') { if (typeof campKeysToggle === 'function') campKeysToggle(s); } else if (c === 'KeyV') voiceOpenSetup(s); else if (c === 'KeyC') chatOpenSetup(s); else if (c === 'KeyO') modsOpenSetup(s);
 }
-function openingTitleUpdate(s, dt) { if (s.openTitle && openingOn()) openingPaint(s.openTitle, dt); } // (still on: a test turns the switch off after the title was made)
+function openingTitleUpdate(s, dt) { if (s.openTitle && openingOn()) { if (typeof theatreFrame === 'function' && theatreFrame(s, dt)) return; /* the theatre has the picture: its list, or a film */ openingPaint(s.openTitle, dt); } } // (still on: a test turns the switch off after the title was made)
 
 // ---- the shot: the walk-in scene 'opening' ----
 function openingTalk() { // THE SPEECH BUBBLE (src/talkbubble.js, CAMP.flags.talkbubble): a line is by the speaker's head, the ship's at its panel; ?talkbubble=0: the band at the foot (OPENTALK), as before

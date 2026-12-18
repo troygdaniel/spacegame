@@ -50,7 +50,7 @@ OPENSTAGE.outReady = () => !!(OPENSTAGE.L.ship && OPENSTAGE.L.planet && OPENSTAG
 
 // ---------- the state ----------
 OPENSTAGE.close = () => typeof airlockCloseOn === 'function' && typeof openPanelCam === 'function' && airlockCloseOn(); // the first shot is close on Hale at the airlock, and the ship speaks from a panel there (src/openpanel.js)
-OPENSTAGE.reset = () => { const I = OPENART.INT; OPENSTAGE.lay = undefined; OPENSTAGE.st = { phase: 'title', t: 0, sel: 0, lit: [0, 0, 0, 0], ui: 1, zt: 0, zdur: OPENSTAGE.ZOOM.dur, cam: { x: I.camA, z: 1, cx: 640, cy: 360, oy: 0, d: 0 }, mv: null, beat: 'airlock', comm: 0, commOn: false, bloom: 0, dark: 0, roomAt: -1 };
+OPENSTAGE.reset = () => { const I = OPENART.INT; OPENSTAGE.lay = undefined; OPENSTAGE.st = { phase: 'title', t: 0, sel: 0, lit: OPENSTAGE.DOORS.map(() => 0), ui: 1, zt: 0, zdur: OPENSTAGE.ZOOM.dur, cam: { x: I.camA, z: 1, cx: 640, cy: 360, oy: 0, d: 0 }, mv: null, beat: 'airlock', comm: 0, commOn: false, bloom: 0, dark: 0, roomAt: -1 };
   if (OPENSTAGE.close()) { const s = OPENSTAGE.st; Object.assign(s.cam, openPanelCam()); s.close = true; s.ship = 0; s.shipOn = false; } // (the room behind the window's glass is already that shot: the camera comes through onto Hale)
   return OPENSTAGE.st; };
 OPENSTAGE.startZoom = fast => { const s = OPENSTAGE.st || OPENSTAGE.reset(); if (s.phase !== 'title') return; s.phase = 'zoom'; s.zt = 0; s.zdur = fast ? OPENSTAGE.ZOOM.fast : OPENSTAGE.ZOOM.dur; };
@@ -73,7 +73,7 @@ OPENSTAGE.hurry = () => { const s = OPENSTAGE.st; if (!s) return; if (s.phase ==
   else if (s.mv) s.mv.ms = Math.min(s.mv.ms, s.mv.t + 500); };
 OPENSTAGE.tick = dt => {
   const S = OPENSTAGE, s = S.st; if (!s) return; dt = Math.max(0, Math.min(100, +dt || 0)); s.t += dt;
-  for (let i = 0; i < 4; i++) s.lit[i] += ((s.phase === 'title' && i === s.sel ? 1 : 0) - s.lit[i]) * Math.min(1, dt / 110);
+  for (let i = 0; i < S.DOORS.length; i++) s.lit[i] = (s.lit[i] || 0) + ((s.phase === 'title' && i === s.sel ? 1 : 0) - (s.lit[i] || 0)) * Math.min(1, dt / 110);
   s.ui += ((s.phase === 'title' ? 1 : 0) - s.ui) * Math.min(1, dt / 260);
   if (s.phase === 'zoom') { s.zt += dt; if (s.zt >= s.zdur && S.L.ready) { s.phase = 'in'; s.mv = null; } }
   if (s.phase === 'in' && s.mv) { const m = s.mv; m.t += dt; const p = m.t / m.ms, e = S.ease(p), a = m.from, b = m.to; ['x', 'z', 'cx', 'cy', 'oy', 'd'].forEach(k => { if (b[k] != null) { const sp = m.span && m.span[k], f = +a[k] || 0; s.cam[k] = f + (b[k] - f) * (sp ? S.ease((p - sp[0]) / (sp[1] - sp[0])) : e); } });

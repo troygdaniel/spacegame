@@ -204,7 +204,7 @@ function shipBedTick(sc, time) {
 // the Title scene's frame (the rise only): on the opening's title, where the cruiser is shown, the bed plays far away. It waits for the first key or click (the browser gives no sound before it),
 // then fades in to the faint level; the title's own sounds are untouched (it has no pad). A title that is leaving keeps it: the opening takes it over, any other scene lets it go (installAudio).
 function shipBedTitleTick(sc, time) {
-  const want = !!sc && !!sc.openTitle && shipBedRiseOn(), on = !!AUD.amb && AUD.amb.kind === 'ship';
+  const want = !!sc && !!sc.openTitle && shipBedRiseOn() && !(typeof theatreQuiet === 'function' && theatreQuiet(sc)), on = !!AUD.amb && AUD.amb.kind === 'ship';
   if (want && !on) { if (sc.leaving || !AUD.gesture) return null; const now = typeof time === 'number' ? time : Date.now(); if (AUD.shipTry === undefined || now < AUD.shipTry || now - AUD.shipTry >= SHIPBED.retry) { AUD.shipTry = now; startAmbient('ship', shipBedRise('title')); } }
   else if (want) shipBedLevel(shipBedRise('title'));
   else if (on) { stopAmbient(); AUD.shipTry = undefined; }

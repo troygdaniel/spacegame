@@ -121,6 +121,7 @@ class Title extends Phaser.Scene {
     this.input.keyboard.on('keydown', e => {
       if (typeof campKeysIsOpen === 'function' && campKeysIsOpen(this)) { campKeysKey(this, e.code); return; }
       if (e.repeat || this.contentUi.handleKey(e)) return;
+      if (typeof theatreKey === 'function' && theatreKey(this, e)) return; // THE THEATRE is up (src/theatre.js): the key is the list's, or the film's
       if (this.openTitle && openingOn()) { openingTitleKey(this, e); return; }
       const r = titleKeyAct({ sel: this.sel, focusAt: this.focusAt }, e, performance.now()); // only a choice does anything (above): not any key, not a modifier, not a key held with one
       if (r.act === 'move') this.pickChoice(r.sel); else if (r.act === 'long') start(); else if (r.act === 'campaign') campaignStart(this);

@@ -18,5 +18,6 @@ function tick(now) { const dt = Math.min(0.1, (now - last) / 1000 || 0); last = 
 addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey) return; if (e.code === 'Enter' && (!on || over)) start(); else if (e.code === 'KeyR') start(); else if (e.code === 'Space') { e.preventDefault(); if (!on || over) start(); else pause = !pause; } else if (e.code === 'Escape' && on) over = true; });
 // (&in: it plays inside another page, so a click there also stops and starts it. &play: it starts at once)
 cv.addEventListener('click', () => { if (!on || over) start(); else if (q.has('in')) pause = !pause; }); requestAnimationFrame(tick); if (q.has('play')) start();
+window.__state = () => ({ on, over, pause, t });   // (the game's theatre, src/theatre.js, asks: over = take the page away)
 window.__at = v => { on = true; over = false; window.__hold = true; t = v; frameTf(); memFilmDraw(ctx, F, t, st); return JSON.stringify(memFilmAt(F, t).L.id); };
 </script></body></html>
