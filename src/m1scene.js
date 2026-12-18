@@ -71,6 +71,10 @@ function m1sceneFootOn() { try { if (typeof location === 'object' && location &&
 function m1sceneFootY(scene, h) {
   const K = M1SCENE_FOOT, hh = h > 0 ? h : K.h; let top = H - 120;
   try { if (typeof campHealthGeom === 'function') top = campHealthGeom(typeof campHealthSize === 'function' ? campHealthSize() : 1, 'left').y; } catch (e) { /* no bars */ }
+  try { const C = scene && scene.camp; if (C && typeof campSpeechLow === 'function' && campSpeechLow(C)) { // LOW ON THE SCREEN (Troy, 18 Dec 2026, src/campspeechlow.js): his bars are not drawn (the crew tabs have them), and the box stands over the row of the edge pills at the foot of the window; over the target's bars where a battle has them
+    top = campSpeechLowTop(scene);
+    if (typeof campTBarsOn === 'function' && campTBarsOn(C) && typeof campTBarsGeom === 'function') top = Math.min(top, campTBarsGeom(typeof campHealthSize === 'function' ? campHealthSize() : 1).y);
+  } } catch (e) { /* as it was */ }
   try { const D = scene && scene.juice && scene.juice.dock0, M = D && D.on && typeof campDock0Panel === 'function' && typeof campDock0PanelRect === 'function' ? campDock0Panel(scene.camp) : null; if (M && M.rows) top = Math.min(top, campDock0PanelRect(M.rows.length).y); } catch (e) { /* no docking panel */ }
   return Math.max(K.top + hh / 2, top - K.gap - hh / 2);
 }

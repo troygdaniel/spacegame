@@ -557,7 +557,7 @@ check('Q the panels\' rectangles are read from the elements: the shown panels on
   check('h28 with the key row\'s top as the floor both pills are whole above it, off the player\'s bars and off each other, and each still points at its ship', bs.every(b => b.y + b.h / 2 <= top - 5 && !hit(b, BR)) && !hit(bs[0], bs[1]) && Math.abs(put.edge.angle - Math.atan2(1200 - put.edge.y, 500 - put.edge.x)) < 1e-9, JSON.stringify(put));
   const el = (cls, l, t, w, h, d) => `{ className: '${cls}', style: { display: '${d || ''}' }, getBoundingClientRect: () => ({ left: ${l}, top: ${t}, width: ${w}, height: ${h} }) }`;
   check('h28 the floor is read from the key row\'s element (its top in game px; 0 when the row is hidden)', J(`campPageHudKeyRowTop({ first: { el: ${el('ph-p ph-first', 110, 520 + 20, 1000, 30)} } }, { left: 10, top: 20 }, 0.5)`) === 1040 && J(`campPageHudKeyRowTop({ first: { el: ${el('ph-p ph-first', 110, 540, 1000, 30, 'none')} } }, { left: 10, top: 20 }, 0.5)`) === 0);
-  check('h28 the sync gives the pills the floor and the bars', /campPageHudBarsRect\(s, [^;]*; if \(BR\) PR\.push\(BR\);/.test(src('src/camppagehud.js')) && /campPageHudEdgesClear\(M, PR, campPageHudKeyRowTop\(R, r, k\)\)/.test(src('src/camppagehud.js')));
+  check('h28 the sync gives the pills the floor and the bars', /campPageHudBarsRect\(s, [^;]*; if \(BR\) PR\.push\(BR\);/.test(src('src/camppagehud.js')) && /const keyTop = campPageHudKeyRowTop\(R, r, k\);/.test(src('src/camppagehud.js')) && /campPageHudEdgesClear\(M, PR, keyTop\)/.test(src('src/camppagehud.js')));
 }
 const wide = J(`campPageHudPanelRects({ root: { children: [
   { className: 'ph-p ph-first', style: { display: '' }, getBoundingClientRect: () => ({ left: 10 + 150, top: 20 + 590, width: 824, height: 27 }) },

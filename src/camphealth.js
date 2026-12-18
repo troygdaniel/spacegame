@@ -68,6 +68,8 @@ function campHealthUnderFade(scene, V, cam, mine, now) { // the view: where the 
   const T = scene.hud && scene.hud.tbars, set = o => { if (o && typeof o.setAlpha === 'function') o.setAlpha(a); };
   [V.g, V.tl && V.tl.n, V.tl && V.tl.v, T && T.g, T && T.tx && T.tx.n, T && T.tx && T.tx.v, T && T.none].forEach(set);
 }
+// HIS OWN BARS ARE NOT DRAWN WHILE THE CREW TABS HAVE THEM (Troy, 18 Dec 2026: "think we can remove the hale shield/hull.. since its on the left"; src/campspeechlow.js, ?speechlow=0): the name, the numbers and both bars. The hit rings, the tint and the target's bars are as they were.
+const campHealthMineShown = C => !(typeof campSpeechLow === 'function' && campSpeechLow(C));
 function campHealthSync(scene) {
   const C = scene && scene.camp, cam = scene && scene.cameras && scene.cameras.main; if (!C || !cam || !scene.add || !scene.hud) return;
   const K = CAMPHEALTH, V = scene.hud.health || (scene.hud.health = { g: scene.add.graphics().setScrollFactor(0).setDepth(K.depth), r: scene.add.graphics().setDepth(K.ringDepth), tc: null, tl: null, mc: {}, ml: {}, m: {} });
@@ -88,7 +90,7 @@ function campHealthSync(scene) {
   Object.keys(V.m).forEach(id => { if (!seen[id]) delete V.m[id]; });
   if (campHealthBarsOn()) {
     const mr = mine ? campHealthRows(C, mine) : null;
-    if (mr) campHealthBars(V.g, V.tl, campHealthGeom(size, 'left'), mr, campHealthDrops(V.ml, mine.id, mr, now), now); else off(V.tl);
+    if (mr && campHealthMineShown(C)) campHealthBars(V.g, V.tl, campHealthGeom(size, 'left'), mr, campHealthDrops(V.ml, mine.id, mr, now), now); else off(V.tl);
   } else hide();
   campHealthUnderFade(scene, V, cam, mine, now);
   const tint = typeof campFlag === 'function' ? campFlag('hitflash') : false, ringOn = typeof campFlag === 'function' ? campFlag('hitring') : false;

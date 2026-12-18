@@ -291,6 +291,7 @@ function campPageHudKeyRowTop(R, r, k) {
 function campPageHudBarsRect(s, sox, soy) {
   if (!s || s.mode !== 'play' || s.mp || typeof campHealthBarsOn !== 'function' || !campHealthBarsOn() || typeof campHealthGeom !== 'function') return null;
   const sz = typeof campHealthSize === 'function' ? campHealthSize() : 1, G = campHealthGeom(sz, 'left'), T = typeof campTBarsOn === 'function' && typeof campTBarsGeom === 'function' && campTBarsOn(s.camp) ? campTBarsGeom(sz) : null;
+  if (typeof campHealthMineShown === 'function' && !campHealthMineShown(s.camp)) return T ? { x: T.x + T.w / 2 + (sox || 0), y: T.y + T.h / 2 + (soy || 0), w: T.w, h: T.h } : null; // (his own are not drawn while the crew tabs have them: src/campspeechlow.js; the target's alone, where a battle has them)
   const x0 = Math.min(G.x, T ? T.x : G.x), x1 = Math.max(G.x + G.w, T ? T.x + T.w : 0), y0 = G.y, y1 = T ? T.y + T.h : G.y + G.h;
   return { x: (x0 + x1) / 2 + (sox || 0), y: (y0 + y1) / 2 + (soy || 0), w: x1 - x0, h: y1 - y0 };
 }
@@ -659,7 +660,8 @@ function campPageHudSync(s, now) {
     s.tidyCover = typeof tidyCoverRects === 'function' ? tidyCoverRects(TR, R.radio && R.radio.el, r, k) : null; // (the speaker's box and the radio note: the canvas's CRUISER AUTO tag and key badge are not drawn under them; src/tidy12.js)
     const SR = typeof campSelPanelPageRect === 'function' ? campSelPanelPageRect(s, soy) : null; if (SR) PR.push(SR); { const LR = typeof m1lookCommPageRect === 'function' ? m1lookCommPageRect(s, typeof fillOx === 'function' ? fillOx() : 0, soy) : null; if (LR) PR.push(LR); } /* (and the comm window beside the speaker's box, src/m1look.js) */ // (and so is the "Hale selected" panel at the bottom left, a canvas panel: src/campselpanel.js; the Miner's pill lay on it)
     { const BR = campPageHudBarsRect(s, typeof fillOx === 'function' ? fillOx() : 0, soy); if (BR) PR.push(BR); } // (and the player's own bars)
-    const PC = campPageHudEdgesClear(M, PR, campPageHudKeyRowTop(R, r, k)), PP = campPageHudPlacesClear(M.places, PR); // the pills are put clear of the panels (and of each other) now that the panels are in place
+    const keyTop = campPageHudKeyRowTop(R, r, k); s.pageKeyTop = keyTop > 0 ? keyTop - soy : 0; // (the key row's top in the safe area's numbers: the speaker's box stands over the pills' row over it, src/campspeechlow.js)
+    const PC = campPageHudEdgesClear(M, PR, keyTop), PP = campPageHudPlacesClear(M.places, PR); // the pills are put clear of the panels (and of each other) now that the panels are in place
     R.pillBoxes = campPageHudPillBoxes(M, PC, PR, typeof fillOx === 'function' ? fillOx() : 0, soy); // where they stand, for the canvas's goal label to keep out of (src/campaignscene.js)
     if (PC.edge) { set(R.edge.el, 'left', Math.round(PC.edge.x * k) + 'px'); set(R.edge.el, 'top', Math.round(PC.edge.y * k) + 'px'); set(R.edge.ic, '--a', String(Math.round(PC.edge.angle * 180 / Math.PI)) + 'deg'); }
     R.fedges.forEach((p, i) => { const f = PC.fedges[i]; if (f) { set(p.el, 'left', Math.round(f.x * k) + 'px'); set(p.el, 'top', Math.round(f.y * k) + 'px'); set(p.ic, '--a', String(Math.round(f.angle * 180 / Math.PI)) + 'deg'); } });
