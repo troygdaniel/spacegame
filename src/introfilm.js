@@ -84,7 +84,8 @@ const INTROFILM = {
       peace: { s: 10.5, tail: 3.6, fadeOut: 1.7 },
       now: { s: 11.2, at: [3.4, 4.9, 6.4], mix: 0, black: { hold: 0.9, rise: 2.6 }, yearAt: 3.0, yearSoft: 0.9, cam: [[640, 338, 1], [556, 322, 1.22]] }   // cam: a slow push in on the cruiser (it was 1 to 1.05: a still)
     },
-    now: { ship: 8, stars: 2.6, earth: 0.7 } }   // THE QUIET PICTURE MOVES: px a second the cruiser crosses toward the Moon (it was 4), the stars drift behind her, and Earth, slower
+    now: { ship: 8, stars: 2.6, earth: 0.7 },
+    duck: { hold: 2, more: 0.4 } }   // THE MUSIC STAYS UNDER HIM BETWEEN HIS LINES: when a clip ends and the beat's next line is due within `hold` s, the music does not come up for that gap (it pumped up and was pushed down again every line); it comes up after the beat's last line. more: s past the line's time before the hold lets go by itself (a line with no clip)   // THE QUIET PICTURE MOVES: px a second the cruiser crosses toward the Moon (it was 4), the stars drift behind her, and Earth, slower
 };
 INTROFILM.cards.forEach(c => { const k = 'intro.' + c.n + '.'; c.head = k + 'h'; c.year = c.kind === 'era' || c.kind === 'now' ? k + 'y' : null; c.lines = Array.from({ length: c.lines }, (_, j) => k + 'abc'[j]); });
 INTROFILM.narr = INTROFILM.cards.flatMap(c => c.lines);   // THE NARRATOR'S LINES, in order: what is read aloud once a voice is chosen (text only until then)
@@ -134,6 +135,7 @@ function introFilmCam(st) { // where the camera is now: a slow, even move from t
 }
 function introFilmGo(st, d) { // the next beat (d 1) or the one before (d -1); after the last, the dip to dark
   const n = INTROFILM.cards.length;
+  st.duckHold = 0;   // (a hold of the music under the narrator is the beat's own)
   if (d < 0) { if (st.i > 0) { st.i--; st.t = 0; } return; }
   if (st.i < n - 1) { st.i++; st.t = 0; return; }
   st.phase = 'out'; st.o = 0;
@@ -242,8 +244,11 @@ function introFilmSoundEnd(st) { // the notes that are sounding go, softly
   setTimeout(() => { b.list.forEach(o => { try { o.stop(); } catch (e) { /* stopped */ } }); try { b.out.disconnect(); } catch (e) { /* gone */ } if (b.send) { try { b.send.disconnect(); } catch (e) { /* gone */ } } }, INTROFILM.sound.fade * 1000 + 200);
 }
 // THE MUSIC GOES UNDER THE VOICE: while the narrator speaks (src/introvoice.js) the beat's notes are at sound.duck of themselves, and come back when he stops
+const introFilmDucked = st => !!st && (!!st.ducked || st.duckHold > st.T);   // is the music under the narrator now: he is speaking, or (the night pass) his next line is nearly due
 function introFilmDuck(st, on) {
-  if (!st) return false; st.ducked = !!on; const b = st.bus; if (!b) return false;
+  if (!st) return false; st.ducked = !!on; st.duckHold = 0;
+  if (!on && st.phase === 'cards' && introNightOn()) { const D = INTROFILM.night.duck, next = introFilmP(st).at.find(a => a > st.t - 0.05); if (next != null && next - st.t < D.hold) { st.duckHold = st.T + (next - st.t) + D.more; return false; } }   // (held: the bus stays down too)
+  const b = st.bus; if (!b) return false;
   try { const now = AC.currentTime; b.out.gain.cancelScheduledValues(now); b.out.gain.setTargetAtTime(on ? INTROFILM.sound.duck : 1, now, on ? 0.08 : 0.3); return true; } catch (e) { return false; }
 }
 // every frame: when the beat has changed, the last beat's notes go and this beat's are set on the audio clock, on a small bus of their own into the game's master gain (so the volume and the mute apply)

@@ -7,6 +7,7 @@
 //   name   Titan's last great chord, with the swell before it (lead s): it starts in the last shot so that the chord falls exactly where her name SLAMS on, and rings out over the opening
 // A track goes well under the narrator while he speaks, comes up slowly between his lines, and fades when its beats are over, wherever a key has jumped to; Left brings it back. While they play the film's own notes and
 // drums are left out; the sounds under the pictures stay (introMusicKeeps).
+// THE NIGHT PASS (17 Dec 2026, CAMP.flags.intronight; src/introfilm.js INTROFILM.night.duck): a track stays under him across the short gap between two lines of a beat (introFilmDucked), and comes up after the beat's last.
 // Honoured: the game's volume and mute (the master gain), the effects' level, ?introsound=0. ?intromusic=0: no tracks, the film's own notes as before. A file that does not load: the same.
 const INTROMUSIC = {
   addr: 'intromusic', on: true, credit: 'intro.music.credit', creditOn: ['drones', 'now'],
@@ -33,11 +34,11 @@ const introMusicSwell = st => { const at = introFilmP(st).at; return Math.max(0,
 // how loud each cut should be now, 0 to 1 (pure)
 function introMusicLevel(st, id) {
   const K = INTROMUSIC.tracks[id], L = st ? introFilmCard(st) : null, X = INTROMUSIC.cross;
-  if (L && id === 'cards' && st.phase === 'cards' && L.id === X.from && st.t >= introFilmP(st).s - X.pre) return K.level * X.soft * (st.ducked ? K.duck : 1);   // (the crossing: Titan under the peace's last seconds)
+  if (L && id === 'cards' && st.phase === 'cards' && L.id === X.from && st.t >= introFilmP(st).s - X.pre) return K.level * X.soft * (introFilmDucked(st) ? K.duck : 1);   // (the crossing: Titan under the peace's last seconds)
   if (!L || introMusicTrack(L) !== id) return 0;
   if (st.phase !== 'cards') return id === 'name' && st.how !== 'skip' ? K.level : 0;     // (the film ended by itself: her chord rings on)
   if (id === 'name' && st.t < introMusicSwell(st)) return 0;
-  return K.level * ((K.lift && K.lift[L.id]) || 1) * (st.ducked ? K.duck : 1);
+  return K.level * ((K.lift && K.lift[L.id]) || 1) * (introFilmDucked(st) ? K.duck : 1);
 }
 // which of a beat's own notes still sound under a track: the sounds of the pictures, the slip-drive's crack, and the blow of her name
 const introMusicKeeps = (id, n) => !!(n.nz || n.fx || (n.hit && (id === 'slip' || id === 'longhaul')));
