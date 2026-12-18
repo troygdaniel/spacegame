@@ -80,5 +80,7 @@ check('23 in the scene: the launch is this one, the fighters are drawn over her 
 check('24 off, the scene plays the old launch: no kick layer, no shake, about 11 s', po.ok && !po.ac && !po.fx && po.shook === 0 && po.mode === 'play' && po.t > 10.5, JSON.stringify(po));
 check('25 the pure file is still pure, and no game logged an error', !/Phaser|document\.|window\.|Date\.now|performance\.now|Math\.random/.test(src('src/rearbay.js').replace(/\/\/.*$/gm, '')) && g.errors.length === 0 && off.errors.length === 0 && none.errors.length === 0, g.errors.concat(off.errors, none.errors).slice(0, 3).join(' | '));
 
+const F4 = J(`(() => { fighters4Set(true); const C = campNew(1, [], { seed: 1 }); campCockpitStartPilot(C); const r = C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter').map(u => [fighters4Who(C, u), !!fighters4Design(C, u)]); fighters4Set(null); return r; })()`), L3 = src('src/look3dpaint.js');
+check('26 fighters4 on: the launch and the docking paint each pilot from his own fighters4 design (the design is set on o before look3dFrame, which the bigger picture goes through)', F4.length > 0 && F4.every(r => r[0] && r[1]) && L3.indexOf('fighters4Design(C, u)') > 0 && L3.indexOf('fighters4Design(C, u)') < L3.indexOf('look3dFrame(cv.ctx, dk, st, o)') && /o\.design/.test(L3) && /S = \(o && o\.design\)/.test(L3), JSON.stringify(F4));
 console.log(failed ? `LAUNCHAC FAIL (${failed} of ${n})` : `LAUNCHAC PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);
