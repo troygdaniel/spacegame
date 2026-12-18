@@ -99,6 +99,9 @@ const CAMP = {
     oreshot: false,                        // ORE TAKEN FLIES TO THE CRUISER (card run-ore-shot, src/camporefly.js; Troy, 16 Dec 2026: "shoot" the ore over to the cruiser, "visually pleasing not too noisy"): a few gold motes curve home to her and the HUD's ore number counts them in. Picture only. Off in the table (Node tests, bots); src/camporefly.js turns it on on the page Troy plays; ?oreshot=0 is as it was
     dockslow: false,                       // THE CRUISER SLOWS FOR FIGHTERS HE CALLS HOME (Troy, 16 Dec 2026: "when asking the fighters to dock, slow the cruiser down or stop it"; src/campdockslow.js). Off in the table (Node tests, bots); that file turns it on on the page Troy plays. ?dockslow=0 or 1
     foedog: false,                         // THE HOSTILE FIGHTERS FLY LIKE FIGHTERS AT THE SHIP HE FLIES (card space-game-fluid-flight; Troy, 11 Dec 2026; src/campdogfight.js campDogFlown): attack runs, break-aways, loops back, jinks and extends at the flown fighter, with their momentum and turn limits, not the ring steer. OFF until Troy says; the N panel's Foes group has the switch
+    nosegrip: true,                        // THE PATH FOLLOWS THE NOSE WHILE THE ENGINE BURNS (night of 17 Dec 2026, src/campnosegrip.js): with UP held the flown fighter's path swings round to where he points, so a turn is a turn and not a long slide; let go of UP and he drifts as before. Where the handling rules are on (CAMP.nosegrip.on). ?nosegrip=0 is today's flight
+    boostkick: true,                       // THE BOOST KICKS (night of 17 Dec 2026, src/campboostkick.js): the moment Shift lights the boost the flown fighter is thrown forward at once, and while it burns the engine gives its whole push (no build-up, no turn penalty); a thump, a small shake and three streaks off the tail. Where the handling rules are on (CAMP.boostkick.on). ?boostkick=0 is today's boost
+    camlead: true,                         // THE VIEW LEADS WHERE YOU FLY (night of 17 Dec 2026, src/campcamlead.js): the middle of the view sits ahead of the fighter he flies, a tenth of the screen at top speed along his flight and a little toward his nose, where it used to trail him unless he boosted. The picture only. ?camlead=0 is the view of before
     fluid: false,                          // FLUID FLIGHT (card space-game-fluid-flight; Troy, 11 Dec 2026): the flown fighter's turn and thrust ease in and out, a heavier nose at speed, a softer glide (src/campfluid.js; the knobs are CAMP.fluid, the N panel's feel group). OFF: the flight is exactly as it was
     matchspeed: false,                     // MATCH TARGET SPEED (card space-game-match-target-speed; Troy, 5 Dec 2026: "automatically match the speed of the enemy that im targeting"; src/campcockpit.js campCockpitMatch): the fighter he flies eases its velocity to the targeted hostile's while his nose is within CAMP.cockpit.matchAngle of the way it is going; towers and fixed targets never; DOWN and the brake win; the N panel's switch
     killconfirm: true,               // YOUR KILL IS CONFIRMED (card space-game-night-feel-12dec, src/campjuicekill.js): a hostile killed by the fighter he flies answers with two rising notes, a short kick of the view and ticks that fly off the wreck; kills in a row climb and show a row of pips. Sound and picture only; off: every kill is alike, as before
@@ -392,6 +395,16 @@ const CAMP = {
   grip: {                                  // TURNING GRIPS THE DRIFT (Troy, 7 Dec 2026; src/campbuild.js): lab and lab or preview pages only
     pull: 1.2,                             // per second at a full turn: the share of the angle between his path and his nose that is closed
     bleed: 0.25,                           // per second at a full turn: the share of his speed that is lost
+  },
+  nosegrip: {                              // THE PATH FOLLOWS THE NOSE WHILE THE ENGINE BURNS (night of 17 Dec 2026, src/campnosegrip.js; behind CAMP.flags.nosegrip): only the fighter he flies
+    on: 1,                                 // 1: the lab and a lab or preview page or the night build; 2: every battle (the bots' measure); 0: off
+    pull: 3.2,                             // per second with UP held: the share (as an exponent) of the angle between his path and his nose that is closed (the turn key's own grip, CAMP.grip.pull, is 1.2 and only while the key is down)
+    min: 30                                // px/s: under it there is no path to turn
+  },
+  boostkick: {                             // THE BOOST KICKS (night of 17 Dec 2026, src/campboostkick.js; behind CAMP.flags.boostkick): only the fighter he flies
+    on: 1,                                 // 1: the lab and a lab or preview page or the night build; 2: every battle (the bots' measure); 0: off
+    kick: 160,                             // px/s along the nose, at once, the moment the boost lights (the boost's top speed, 800, still holds)
+    cool: 1.5                              // s before the next kick (a hammered Shift is one kick)
   },
   enemyFly: {                              // ENEMY FLIGHT (night card space-game-enemies-fly-like-me; src/campenemyfly.js): the pirates fly like the player; ON only on a lab or preview page (set there)
     on: 0,                                 // 1: the pirates fly like the player (a lab or preview page sets it)

@@ -135,7 +135,8 @@ function campCockpitStep(C, dt) {
   const target = (ok ? K.boost : K.speed) * campDriftTop();
   S.vmax = target >= S.vmax ? target : Math.max(target, S.vmax - K.fall * dt); // up at once, down at `fall` px/s each second: letting go is a fade, not a wall
   B.flare = th > 0 && B.th <= 0.02 ? 1 : Math.max(0, B.flare - dt * 3); B.th += (th - B.th) * Math.min(1, dt * 8); B.fx += ((ok ? 1 : 0) - B.fx) * Math.min(1, dt * 10); // the look's own numbers, as the cruiser's boost keeps them
-  const a = accelK * (ok ? K.boostAccel : 1) * thF;
+  if (typeof campBoostKick === 'function') campBoostKick(C, u, S, ok); // the moment the boost lights he is thrown forward (src/campboostkick.js; off: nothing)
+  const a = accelK * (ok ? K.boostAccel : 1) * (typeof campBoostKickPush === 'function' ? campBoostKickPush(C, S, ok, thF, inp.thrust) : thF); // (and while it burns the engine gives the stick's whole push)
   u.vx += Math.cos(u.rot) * a * dt; u.vy += Math.sin(u.rot) * a * dt;
   u.efBrake = typeof campEffortBrake === 'function' ? campEffortBrake(C, u) : 1; // (read by the brake in src/campstrafe.js; not on the input, which is his hand's alone)
   const along0 = u.vx * Math.cos(u.rot) + u.vy * Math.sin(u.rot), rv = FL ? campFluidReverse(S, !!(inp.reverse && inp.brake) && !(+inp.thrust > 0), along0, dt, FL) : 0; // fluid: DOWN held, nearly stopped, backs up (src/campfluid.js)
@@ -147,6 +148,7 @@ function campCockpitStep(C, dt) {
   if (!sr.stop) campCockpitMatch(C, u, S, inp, dt); // the targeted hostile's velocity pulls his (not while DOWN's jets stop him)
   const cap = S.vmax, sp = Math.hypot(u.vx, u.vy); if (sp > cap) { u.vx *= cap / sp; u.vy *= cap / sp; }
   if (typeof campTurnGrip === 'function') campTurnGrip(C, u, tin, dt); // turning grips the drift (src/campbuild.js)
+  if (typeof campNoseGrip === 'function') campNoseGrip(C, u, inp, th, dt); // with UP held his path swings round to his nose (src/campnosegrip.js; off: nothing)
   u.x += u.vx * dt; u.y += u.vy * dt;
   if (typeof campCockpitMendTick === 'function') campCockpitMendTick(C, dt); // the cruiser slowly mends him while he is beside her (src/campcockpitmend.js)
   if (typeof campLadderTick === 'function') campLadderTick(C); // the weapon ladder: a tier that came up says so (src/campladder.js; off: nothing)
