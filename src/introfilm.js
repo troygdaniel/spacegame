@@ -82,8 +82,9 @@ const INTROFILM = {
   night: { addr: 'intronight', flag: 'intronight', dark: '#02040b',
     cards: {
       peace: { s: 10.5, tail: 3.6, fadeOut: 1.7 },
-      now: { s: 11.2, at: [3.4, 4.9, 6.4], mix: 0, black: { hold: 0.9, rise: 2.6 }, yearAt: 3.0, yearSoft: 0.9 }
-    } }
+      now: { s: 11.2, at: [3.4, 4.9, 6.4], mix: 0, black: { hold: 0.9, rise: 2.6 }, yearAt: 3.0, yearSoft: 0.9, cam: [[640, 338, 1], [556, 322, 1.22]] }   // cam: a slow push in on the cruiser (it was 1 to 1.05: a still)
+    },
+    now: { ship: 8, stars: 2.6, earth: 0.7 } }   // THE QUIET PICTURE MOVES: px a second the cruiser crosses toward the Moon (it was 4), the stars drift behind her, and Earth, slower
 };
 INTROFILM.cards.forEach(c => { const k = 'intro.' + c.n + '.'; c.head = k + 'h'; c.year = c.kind === 'era' || c.kind === 'now' ? k + 'y' : null; c.lines = Array.from({ length: c.lines }, (_, j) => k + 'abc'[j]); });
 INTROFILM.narr = INTROFILM.cards.flatMap(c => c.lines);   // THE NARRATOR'S LINES, in order: what is read aloud once a voice is chosen (text only until then)
@@ -128,7 +129,7 @@ function introFilmP(st) { // the plan of the beat the film is on (made when the 
 }
 const introFilmSecond = st => { const L = introFilmCard(st); return !!L.then && (st.phase !== 'cards' || st.t >= introFilmP(st).then); };   // is the beat's second picture up (only the first beat has one)
 function introFilmCam(st) { // where the camera is now: a slow, even move from the picture's first framing to its last, over the picture's whole time
-  const L = introFilmCard(st), Q = introFilmP(st), two = introFilmSecond(st), t0 = two ? Q.then : 0, t1 = L.then && !two ? Q.then : Q.s, p = Math.max(0, Math.min(1, st.phase === 'cards' ? (st.t - t0) / (t1 - t0) : 1)), C = two ? L.then.cam : L.cam, a = C[0], b = C[1];
+  const L = introFilmCard(st), Q = introFilmP(st), two = introFilmSecond(st), t0 = two ? Q.then : 0, t1 = L.then && !two ? Q.then : Q.s, p = Math.max(0, Math.min(1, st.phase === 'cards' ? (st.t - t0) / (t1 - t0) : 1)), N = introNightOf(L), C = two ? L.then.cam : (N && N.cam) || L.cam, a = C[0], b = C[1];
   return { x: a[0] + (b[0] - a[0]) * p, y: a[1] + (b[1] - a[1]) * p, z: a[2] + (b[2] - a[2]) * p };
 }
 function introFilmGo(st, d) { // the next beat (d 1) or the one before (d -1); after the last, the dip to dark
@@ -609,10 +610,11 @@ INTROART.cruiser = (ctx, x, y, w, t, burn) => {
 };
 // 2219: nineteen years later. A cruiser alone off the Moon. Quiet: no rays, no bursts
 INTROART.scenes.now = (ctx, t) => {
-  const I = INTROART; I.bg(ctx, '#04060c', '#0b1422'); I.stars(ctx, 110, 173, t, 0.75);
-  I.earth(ctx, 236, 190, 30);
+  const I = INTROART, M = typeof introNightOn === 'function' && introNightOn() ? INTROFILM.night.now : null; I.bg(ctx, '#04060c', '#0b1422');
+  if (M) { ctx.save(); ctx.translate(-t * M.stars, 0); I.stars(ctx, 110, 173, t, 0.75); ctx.restore(); } else I.stars(ctx, 110, 173, t, 0.75);   // (the night pass: nothing in the picture stands still)
+  I.earth(ctx, 236 - (M ? t * M.earth : 0), 190, 30);
   I.moon(ctx, 980, 520, 330, '#b4b1a9', -0.7, -0.45);
-  I.cruiser(ctx, 300 + t * 4, 286 + Math.sin(t * 0.5) * 3, 300, t);
+  I.cruiser(ctx, M ? 262 + t * M.ship : 300 + t * 4, 286 + Math.sin(t * 0.5) * 3, 300, t);
 };
 // one of the four aboard, a splash card: the crew look's own portrait (src/crewlook.js), large, in a panel of its own; a colour that is theirs (the card, and the plate their name is on); and behind them what they fly:
 // a fighter for the three pilots, the cruiser for Arjun, who keeps her
