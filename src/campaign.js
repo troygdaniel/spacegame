@@ -101,6 +101,7 @@ const CAMP = {
     foedog: false,                         // THE HOSTILE FIGHTERS FLY LIKE FIGHTERS AT THE SHIP HE FLIES (card space-game-fluid-flight; Troy, 11 Dec 2026; src/campdogfight.js campDogFlown): attack runs, break-aways, loops back, jinks and extends at the flown fighter, with their momentum and turn limits, not the ring steer. OFF until Troy says; the N panel's Foes group has the switch
     nosegrip: true,                        // THE PATH FOLLOWS THE NOSE WHILE THE ENGINE BURNS (night of 17 Dec 2026, src/campnosegrip.js): with UP held the flown fighter's path swings round to where he points, so a turn is a turn and not a long slide; let go of UP and he drifts as before. Where the handling rules are on (CAMP.nosegrip.on). ?nosegrip=0 is today's flight
     boostkick: true,                       // THE BOOST KICKS (night of 17 Dec 2026, src/campboostkick.js): the moment Shift lights the boost the flown fighter is thrown forward at once, and while it burns the engine gives its whole push (no build-up, no turn penalty); a thump, a small shake and three streaks off the tail. Where the handling rules are on (CAMP.boostkick.on). ?boostkick=0 is today's boost
+    flipburn: true,                        // FLIP AND BURN (Troy, 18 Dec 2026, src/campflipburn.js): DOWN held turns the flown fighter tail-first to the way he is going and the MAIN engine stops him; no forward braking jet is drawn on any ship; on where he plays (CAMP.flipburn.on, as the other handling rules); ?flipburn=0 is the brake of before, to the number
     camlead: true,                         // THE VIEW LEADS WHERE YOU FLY (night of 17 Dec 2026, src/campcamlead.js): the middle of the view sits ahead of the fighter he flies, a tenth of the screen at top speed along his flight and a little toward his nose, where it used to trail him unless he boosted. The picture only. ?camlead=0 is the view of before
     fluid: false,                          // FLUID FLIGHT (card space-game-fluid-flight; Troy, 11 Dec 2026): the flown fighter's turn and thrust ease in and out, a heavier nose at speed, a softer glide (src/campfluid.js; the knobs are CAMP.fluid, the N panel's feel group). OFF: the flight is exactly as it was
     matchspeed: false,                     // MATCH TARGET SPEED (card space-game-match-target-speed; Troy, 5 Dec 2026: "automatically match the speed of the enemy that im targeting"; src/campcockpit.js campCockpitMatch): the fighter he flies eases its velocity to the targeted hostile's while his nose is within CAMP.cockpit.matchAngle of the way it is going; towers and fixed targets never; DOWN and the brake win; the N panel's switch
@@ -400,6 +401,13 @@ const CAMP = {
     on: 1,                                 // 1: the lab and a lab or preview page or the night build; 2: every battle (the bots' measure); 0: off
     pull: 3.2,                             // per second with UP held: the share (as an exponent) of the angle between his path and his nose that is closed (the turn key's own grip, CAMP.grip.pull, is 1.2 and only while the key is down)
     min: 30                                // px/s: under it there is no path to turn
+  },
+  flipburn: {                              // FLIP AND BURN (Troy, 18 Dec 2026, src/campflipburn.js; behind CAMP.flags.flipburn): only the fighter he flies
+    on: 1,                                 // 1: the lab and a lab or preview page or the night build; 2: every battle (the bots' measure); 0: off
+    turn: 1.3,                             // times his own turn rate while he flips (a little quicker than his hand's)
+    cone: 25,                              // degrees: the engine lights once the tail is within this of the way he is going
+    time: 0.5,                             // s the main engine takes to stop his top cruise speed (the burn alone; the flip comes before it)
+    min: 6                                 // px/s: under it he is stopped (the last of the speed is taken, the engine is out, the nose is his again)
   },
   boostkick: {                             // THE BOOST KICKS (night of 17 Dec 2026, src/campboostkick.js; behind CAMP.flags.boostkick): only the fighter he flies
     on: 1,                                 // 1: the lab and a lab or preview page or the night build; 2: every battle (the bots' measure); 0: off
