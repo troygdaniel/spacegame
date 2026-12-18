@@ -28,7 +28,7 @@ const campFleetQRows = () => [
   { id: 'fq2', fq: 'with', label: 'With me', help: 'The cruiser follows Hale; the pilots guard Hale and attack his target' },
   { id: 'fq3', fq: 'defend', label: 'Defend the cruiser', help: 'The pilots guard the cruiser and Hale flies home to it' },
   { id: 'fq4', fq: 'dock', as: 'dock', label: 'Dock', help: 'Everyone comes home and docks: shields, hull and pulses refill' }
-];
+].filter(r => !(r.fq === 'with' && typeof campWeStatic === 'function' && campWeStatic())); // (With me is the W key where W and E order the wing: src/campwemouse.js; the list is 1 Fly to the goal, 2 Defend the cruiser, 3 Dock)
 const campFleetQBlocks = (C, name) => campFleetQOn(C) && CAMPFLEETQ.gone.indexOf(name) >= 0;
 const campFleetQHale = C => (typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null);
 const campFleetQPilots = C => C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && !u.cockpit);

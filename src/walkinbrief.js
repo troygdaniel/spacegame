@@ -70,11 +70,13 @@ function walkinBriefPlan(level, i) {
 const walkinBriefEase = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 function walkinBriefNew(plan) {
   const wide = campMapFit(campWalkBounds('road', { L: {}, pl: plan.places, road: plan.road }, plan.road.a), WALKINBRIEF.frame, WALKINBRIEF.pad * 2.4); // the opening shot: the whole road from far out, then in to the first beat
-  return { i: 0, t: 0, done: false, v0: { s: wide.s * 0.55, cx: wide.cx, cy: wide.cy } };
+  const st = { i: 0, t: 0, done: false, v0: { s: wide.s * 0.55, cx: wide.cx, cy: wide.cy } };
+  if (typeof briefwideNew === 'function') briefwideNew(plan, st); // (the map opens on the whole system and closes in: src/briefwide.js; off, or a level that is not Sol: as above)
+  return st;
 }
 function walkinBriefNow(plan, st) {
   const b = plan.beats[st.i], K = WALKINBRIEF, k = walkinBriefEase(st.t / K.move), v0 = st.v0, f = b.fit;
-  const view = { s: Math.exp(Math.log(v0.s) + (Math.log(f.s) - Math.log(v0.s)) * k), cx: v0.cx + (f.cx - v0.cx) * k, cy: v0.cy + (f.cy - v0.cy) * k };
+  const view = (st.wide && typeof briefwideView === 'function' && briefwideView(plan, st)) || { s: Math.exp(Math.log(v0.s) + (Math.log(f.s) - Math.log(v0.s)) * k), cx: v0.cx + (f.cx - v0.cx) * k, cy: v0.cy + (f.cy - v0.cy) * k }; // (the opening on the whole system has its own camera until it is in: src/briefwide.js)
   const chars = Math.max(0, Math.min(b.text.length, Math.floor((st.t - (b.lead != null ? b.lead : K.move * 0.5 + K.lead)) * K.type))); // (a beat may say when its own words begin: a line of a talk that the camera does not move for, src/m1brief.js)
   const rb = plan.beats.findIndex(x => x.marks.some(m => m.kind === 'route')), hb = plan.beats.findIndex(x => x.marks.some(m => m.kind === 'home'));
   const grow = (idx, secs) => idx < 0 || st.i < idx ? 0 : st.i > idx ? 1 : walkinBriefEase((st.t - K.move * 0.5) / secs);
@@ -83,6 +85,7 @@ function walkinBriefNow(plan, st) {
 }
 function walkinBriefGo(plan, st, i) {
   i = Math.max(0, Math.min(plan.beats.length - 1, i | 0)); if (i === st.i) return false;
+  if (st.wide && typeof briefwideEnd === 'function') briefwideEnd(plan, st); // (a key during the opening's close-in finishes it at once: the next beat is flown to from the first beat's own view)
   const n = walkinBriefNow(plan, st); st.v0 = n.view; st.i = i; st.t = 0; return true; // the next beat is flown to from where the camera is
 }
 function walkinBriefKey(plan, st, code) {
@@ -99,6 +102,6 @@ function walkinBriefKey(plan, st, code) {
 function walkinBriefTick(plan, st, dt) {
   if (st.done) return false;
   st.t += Math.max(0, Math.min(0.1, dt || 0));
-  const b = plan.beats[st.i]; if (st.i >= plan.beats.length - 1 || st.t < b.hold) return false;
+  const b = plan.beats[st.i]; if (st.i >= plan.beats.length - 1 || st.t < (st.wide && typeof briefwideHold === 'function' ? briefwideHold(st, b) : b.hold)) return false;
   return walkinBriefGo(plan, st, st.i + 1);
 }

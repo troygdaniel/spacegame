@@ -33,8 +33,10 @@ function bscrMount(s, o) {
     return { t, id, title, note };
   });
   const say = mk(BSCR.W / 2, 664, '', 17, '#ffd37a', { align: 'center' }).setOrigin(0.5, 0);
-  mk(BSCR.W / 2, 694, uiText('scr.room.boardkeys'), 13, '#5b7a92', { align: 'center' }).setOrigin(0.5, 0); // the list's keys, small and dim at the foot under the line that says why a mission is locked (night card space-game-night-polish-12dec: the foot was an empty band); it goes with the list when the briefing begins
-  return { s, box, g, st, L, head, tiles, say, list, o, rect: { x: 0, y: 0, w: BSCR.W, h: BSCR.H }, clock: 0, over: false, hover: '' };
+  const foot = mk(BSCR.W / 2, 694, uiText('scr.room.boardkeys'), 13, '#5b7a92', { align: 'center' }).setOrigin(0.5, 0); // the list's keys, small and dim at the foot under the line that says why a mission is locked (night card space-game-night-polish-12dec: the foot was an empty band); it goes with the list when the briefing begins
+  const bs = { s, box, g, st, L, head, tiles, say, foot, list, o, rect: { x: 0, y: 0, w: BSCR.W, h: BSCR.H }, clock: 0, over: false, hover: '' };
+  if (typeof boardComicMount === 'function') boardComicMount(bs);   // THE COMIC'S CONTENTS PAGE (src/boardcomic.js; Troy, 17 Dec 2026): the same layout as one drawn page; off, or with no canvas, the board as it was
+  return bs;
 }
 
 // where the screen is on this frame: the container takes the rectangle (the picture centred in it, never stretched)
@@ -47,6 +49,7 @@ function bscrPlaceAt(bs, rect, a) {
 const bscrMode = bs => (bs && bs.st ? bs.st.mode : 'done');
 
 function bscrListPaint(bs) {
+  if (bs.comic) { boardComicPaint(bs); return; }   // the comic page is one picture: only the halo and the cursor are drawn a frame
   const g = bs.g, L = BSCRLOOK, st = bs.st, pulse = 0.55 + 0.45 * Math.sin(bs.clock * 4);
   g.clear(); g.fillStyle(L.bg, 1).fillRect(0, 0, BSCR.W, BSCR.H); g.fillStyle(L.panel, 1).fillRect(0, 64, BSCR.W, 586);
   g.lineStyle(1, L.line, 0.9).lineBetween(0, 64, BSCR.W, 64).lineBetween(0, 650, BSCR.W, 650); g.lineStyle(2, L.cyan, 0.5).lineBetween(40, 54, 120, 54);
@@ -102,4 +105,5 @@ function bscrUnmount(bs) {
   if (!bs || bs.over) return;
   bs.over = true; if (walkinBriefIsOpen(bs.s)) walkinBriefClose(bs.s);
   try { bs.box.destroy(true); } catch (e) { /* already gone */ }
+  if (bs.comic) boardComicUnmount(bs);
 }

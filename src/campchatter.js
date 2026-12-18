@@ -96,7 +96,7 @@ const chatterHostilesSeen = C => !!C && Array.isArray(C.ships) && typeof campSee
 // the orders given since the last look (C.orders counts each one that was carried out, from a key, the strip or the map): the wing answers the first, a recall with "going home"
 function chatterOrderDiff(seen, orders) {
   const out = [], up = k => seen && orders && (orders[k] | 0) > (seen[k] | 0);
-  if (['launch', 'attack', 'escort', 'guard'].some(up)) out.push('copy');
+  if (['launch', 'attack', 'escort', 'guard', 'hold'].some(up)) out.push('copy'); // (hold too: Troy, 17 Dec 2026: the wing answers the fly-to that E gives on empty space, src/campwemouse.js; a mine order stays quiet, as it was)
   if (up('recall')) out.push('home');
   return out;
 }

@@ -113,7 +113,7 @@ M3STORY.board = { soon: 'to come', rows: [['Who is after her?', ['The Escort', '
 const m3storyState = r => (r.state === 'next' && r.tries > 0 ? 'done' : r.state);   // (Mission 3 flown is flown, though nothing is after it yet)
 function m3storyBoard(P) { // src/storyfix.js storyfixBoard asks first: the layout in bscrLayout's shape, or null: not joined on
   if (!m3storyJoined() || typeof campHubBoard !== 'function' || typeof campHubSelectable !== 'function') return null;
-  const K = BSCR, T = K.tile, B = M3STORY.board, wide = 3 * T.w + 2 * T.gap, x0 = Math.round((K.W - wide) / 2), rows = campHubBoard(P).filter(r => !r.head && r.level === M3STORY.level), sel = campHubSelectable(P), heads = [], tiles = [];
+  const K = BSCR, T = (typeof boardComicTile === 'function' && boardComicTile()) || K.tile, B = M3STORY.board, wide = 3 * T.w + 2 * T.gap, x0 = Math.round((K.W - wide) / 2), rows = campHubBoard(P).filter(r => !r.head && r.level === M3STORY.level), sel = campHubSelectable(P), heads = [], tiles = [];
   B.rows.forEach(([ask, names], row) => {
     const y0 = K.top + row * K.pitchMax; heads.push({ level: row + 1, name: ask, label: ask, x: x0, y: y0, rule: wide });
     names.forEach((title, k) => {

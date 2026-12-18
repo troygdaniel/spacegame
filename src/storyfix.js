@@ -46,8 +46,8 @@ const STORYFIX = {
   // FIX 7 (question 22): the 1.2 briefing said nothing of the ship Hale is about to fly. Two lines when Vance has handed her over in the corridor (version a of the change after 1.1: corrHanded('m2ship'), as the flight's own radio reads it),
   // and one line that only points at the radio when he has not (then Vance's offer at Ceres is still to come, and the briefing must not say it for him)
   brief: { sato: { after: 'Her two bodyguards stay with her. When she goes, she goes quietly.', ids: ['q21.sato', 'q21.slot'] },
-    ship: { after: 'Her two bodyguards stay with her. When she goes, she goes quietly.', ids: ['q22.ship', 'q22.room'], needs: () => typeof corrHanded === 'function' && corrHanded('m2ship') },
-    word: { after: 'Her two bodyguards stay with her. When she goes, she goes quietly.', ids: ['q22.word'], needs: () => !(typeof corrHanded === 'function' && corrHanded('m2ship')) } },
+    ship: { after: 'Her two bodyguards stay with her. When she goes, she goes quietly.', ids: ['q22.ship', 'q22.room'], needs: () => typeof corrHanded === 'function' && corrHanded('m2ship') && !(typeof m2refuseOn === 'function' && m2refuseOn()) },   // (src/m2refuse.js: he does not fly her today, so neither line of this fix is said)
+    word: { after: 'Her two bodyguards stay with her. When she goes, she goes quietly.', ids: ['q22.word'], needs: () => !(typeof corrHanded === 'function' && corrHanded('m2ship')) && !(typeof m2refuseOn === 'function' && m2refuseOn()) } },
   // FIX 8 (question 23): "My friends are waiting for me" never said who, or why the President of Earth slips away with two escorts. Two lines of hers, said after this old line of the scene in which she leaves (found by its words)
   why: { scene: 'leaves', after: 'More than two looks like an army.', ids: ['q23.ally', 'q23.odd'], gap: 0.6 },
   // FIX 9 (question 24): Hale asked Ceres for a guard on the east claim, Ceres said "Twelve minutes out.", nobody came and the Foreman's "You're leaving us?" was never answered. Now two guard ships lift from Ceres as he asks

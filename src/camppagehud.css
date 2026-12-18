@@ -236,5 +236,11 @@
 .ph-qac.no { opacity: .55; }
 .ph-qan { font-weight: 600; color: var(--ph-ink); }
 .ph-qamb:not(.bright) .ph-qan { color: inherit; }
+/* the Q orders as ONE STRIP at the top left, always on show (Troy, 17 Dec 2026: "always.. it makes it obvious"; src/campwemouse.js): the panels' own plate, the rows in their full words, the order in force lit. The picked ship's panel stands under it */
+.ph-qamb.ph-qwe { left: 1.3em; top: 1.3em; gap: 1.1em; padding: .5em .9em; font-size: .82em; opacity: 1; background: var(--ph-panel); border: 1px solid var(--ph-line); border-radius: 1.15em; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 .6em 2em rgba(0, 0, 0, .35); color: var(--ph-ink); }
+.ph-qwe .ph-qan { display: inline-block; min-width: 1.3em; padding: .05em .3em; text-align: center; border: 1px solid var(--ph-line); border-radius: .3em; }
+.ph-qwe .ph-qac.on .ph-qal { color: #7af0c8; }
+.ph-qwe .ph-qac.on .ph-qan { border-color: #7af0c8; color: #7af0c8; }
+.ph-ship.ph-we { top: 4.3em; }
 /* Enter twice (card space-game-orders-f4-enter-twice; mock F): the secondary action after the sentence, small and dim */
 .ph-sa { color: var(--ph-mute); font-weight: 400; font-size: .85em; }

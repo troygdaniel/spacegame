@@ -125,6 +125,8 @@ Troy, 12 Dec: "the intro, that scene... lets do that for every mission change", 
 
 **A hand-over in a scene** (`gives`): version a of the change before 1.2 is Troy's own, and in it Vance gives Hale the ship in person (`gives: 'm2ship'`). Once that version has been shown in this browser (`corrHanded`; `CORRIDOR.handed` is `'seen'`, or `'on'` for whenever the switch is on), Vance's two radio lines of offer at Ceres in 1.2 become one short line (`M2STORY.handed` in `src/m2story.js`, a draft, text only until Troy records it). With the switch off, or before that version has been shown, the old two lines and their recordings play as ever. A 1.2 flown after the hand-over has a Ceres scene one line shorter, so its raid begins a few seconds sooner.
 
+**Hale says no** (Troy, 17 Dec 2026; `src/m2refuse.js`, switch `CAMP.flags.m2refuse`, `?m2refuse=0`): while it is on, version a's last two lines of the hand-over are the refusal (Hale turns the ship down, Vance leaves her in his hangar), `gives: 'm2ship'` means the OFFER has been said in person, and Mission 1.2 is flown in the old fighter (guns only) until the President is ambushed. The hangar beat before the slip (the launch's bay picture held still, Vance's ship and Hale on foot: `src/m2refusedraw.js`) is where he takes her; `M2REFUSE` is the one table of its words and timings. Off, everything above is as written. `tests/m2refuse.mjs`.
+
 ## The evening's roll-in: story and screens (card `space-game-roll-in-12dec-evening`, 12 Dec 2026; play lane only)
 
 Troy read the status page and said "ok roll all that into the game". Six small things, each with a switch, and a seventh he asked for while playing.

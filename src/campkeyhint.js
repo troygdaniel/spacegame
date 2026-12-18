@@ -50,5 +50,6 @@ function campKeyHintNow(C) {
   const near = hs.find(u => u.hp > 0 && campDist(u, eye) <= CAMP_KEYHINT.range);
   if (near) return mk('near', campKeyHintCap('near'), near);
   const fr = (typeof campFriList === 'function' ? campFriList(C) : []).filter(e => e.unit && e.unit.hp > 0);
+  if (typeof campWeOn === 'function' && campWeOn(C)) return null; // (E is no pick there: src/campwemouse.js)
   return fr.length ? mk('friends', campKeyHintCap('friendlies'), fr[0].unit) : null;
 }

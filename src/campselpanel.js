@@ -3,7 +3,7 @@
 // the pilot's PORTRAIT (the radio box's own faces: src/avatarboxdraw.js avbFaceKey, src/crewlook.js), "<Name> selected" in the pilot's own colour, and one line of what that ship is doing ("guarding Transport",
 // "attacking Skiff 3", "docking", "you have the stick"). THE CRUISER has no pilot: she shows ARJUN, who runs the ship and is her voice on the radio, with the name "Cruiser". With no portrait to show (?crew=0, a name
 // the crew look has no face for) the panel is the two lines alone. Nothing selected: no panel.
-// It never lies over the speaker's box: that box is at the top of the screen (src/avatarbox.js avbLayout, dropped 26 px under the goal's hint: tests/talkdrop.mjs) and this is CAMPSELPANEL.h px at the very bottom.
+// It never lies over the speaker's box: that box is over the bar block in the middle of the foot of the screen (src/m1scene.js m1sceneFootY, 17 Dec 2026; at the top with ?talkfoot=0) and ends above this panel's top: this is CAMPSELPANEL.h px at the very bottom.
 // Shown when the corner panels are (campTdispOn: not behind a card, the pause, the keys page or the Tab map). A piece of src/campjuice.js only for its frame hook: it writes nothing to the sim.
 // Switch: the selection's own, CAMP.flags.rclick (?rclick=0); off, or with ?juice=0, there is no panel.
 //   campSelPanelRect(ox, oy)     PURE: the panel's rectangle in the canvas HUD's 1280 by 720 numbers { x, y, w, h } (ox, oy: how far the window's corner is outside the safe area, src/fillwindow.js)

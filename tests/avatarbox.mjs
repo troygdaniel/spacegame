@@ -59,6 +59,7 @@ check('a moment with no one in it (no ids, or ids nobody knows) has no cards and
 check('a bad state is no state: every call is safe', J(`(() => { try { avbIntroKey(null, 'Enter'); avbIntroStep(undefined, 1); return avbIntroDone(null) === false && avbIntroCard(null) === null && avbIntroN(null) === 0; } catch (e) { return false; } })()`));
 
 console.log('D2. the painter on a stand-in scene');
+g.run(`location = { search: '?talkfoot=0' }`); // (17 Dec 2026: over the flight the box stands at the foot of the screen now, tests/talkfoot.mjs; these checks are of its old place at the top, which ?talkfoot=0 keeps)
 g.run(`window.__mk = () => {
   class O { constructor(k, x, y, txt) { this.kind = k; this.x = x || 0; this.y = y || 0; this.alpha = 1; this.text = txt || ''; this.originX = 0.5; this.originY = 0.5; this.displayWidth = 100; this.displayHeight = 50; this.destroyed = false; this.style = { wordWrapWidth: 780 }; this.align = 'center'; this.tex = null; this.log = []; }
     get width() { return Math.max(10, this.text.length * 9); }
