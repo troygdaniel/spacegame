@@ -33,17 +33,17 @@ function rbayStart(scene, form, done) {
     B.post = () => rbayPost(scene); scene.events.on('postupdate', B.post);                                // after the zoom's own (it was installed in create)
     B.click = () => rbaySkip(scene); if (scene.input && scene.input.on) scene.input.on('pointerdown', B.click);
     if (REARBAY.front && REARBAY.front.on) {   // the lifts lie ON her deck (she stays whole): the hatches over her, the fighters over the hatches
-      B.g.setDepth(5.4); if (typeof rbSharp === 'function' && rbSharp() && form === 'dock') B.well = scene.add.graphics().setDepth(5.9); B.depths = {}; pilots.forEach(p => { const s = scene.sp && scene.sp[p.id]; if (s && s.setDepth) { B.depths[p.id] = s.depth; s.setDepth(5.8); } });
+      B.g.setDepth(5.4); if (typeof rbSharp === 'function' && rbSharp() && form === 'dock') B.well = scene.add.graphics().setDepth(5.9); if (typeof rbAc === 'function' && rbAc() && form !== 'dock') { B.fx = scene.add.graphics().setDepth(5.9); if (B.fx.setBlendMode) B.fx.setBlendMode('ADD'); } B.depths = {}; pilots.forEach(p => { const s = scene.sp && scene.sp[p.id]; if (s && s.setDepth) { B.depths[p.id] = s.depth; s.setDepth(5.8); } }); // (docksharp: the well's shade over a fighter going down; launchac: the catapult's flash over the fighters)
     }
     rbayFrame(scene, 0);
-    if (form === 'long' && typeof hangarStart === 'function') hangarStart(scene, B); // the bay from the side first: the ships there from the first frame, the ceiling opening (src/hangarplay.js, play lane only)
+    if (form === 'long' && typeof hangarStart === 'function' && !(typeof rbAc === 'function' && rbAc())) hangarStart(scene, B); // the bay from the side first: the ships there from the first frame, the ceiling opening (src/hangarplay.js, play lane only)
     return true;
   } catch (e) { return false; }
 }
 function rbayZEnd(scene) { return typeof campZoomStart === 'function' ? campZoomStart() : 0.8; }
 function rbayDockStarts(scene, B) { const C = scene.camp, c = C.carrier, cs = Math.cos(c.rot), sn = Math.sin(c.rot); return B.pilots.map(p => { const u = p.u, dx = u.x - c.x, dy = u.y - c.y; return { slot: p.slot, x: (dx * cs + dy * sn) / B.L, y: (-dx * sn + dy * cs) / B.L, rot: u.rot - c.rot, vx: ((u.vx || 0) * cs + (u.vy || 0) * sn) / B.L, vy: (-(u.vx || 0) * sn + (u.vy || 0) * cs) / B.L }; }); }
 function rbayCompute(scene, B) {
-  const o = { zEnd: rbayZEnd(scene), L: B.L };
+  const o = { zEnd: rbayZEnd(scene), L: B.L }; if (typeof launchAcWho === 'function') o.who = B.pilots.map(p => launchAcWho(p.u));
   if (B.form === 'dock') { if (!B.starts) B.starts = rbayDockStarts(scene, B); return rbDock(B.t, B.starts, o); }
   return rbLaunch(B.t, B.form, o);
 }
@@ -79,11 +79,12 @@ function rbayPost(scene) {
   else { const k = 1 - rbSmooth(rbPlan(B.form).total - RBAY.seam, rbPlan(B.form).total, B.t); a = rbCamBlend(own, want, k); } // and eases back to the flight's own at the end
   if (typeof cam.stopFollow === 'function') cam.stopFollow();
   cam.setZoom(a.z); if (cz) cz.out = cam.zoom;
-  const sx = a.x - W / 2, sy = a.y - H / 2; cam.setScroll(typeof camzoomPutX === 'function' ? camzoomPutX(sx) : sx, typeof camzoomPutY === 'function' ? camzoomPutY(sy) : sy); if (cz && cz.bg) cz.bg.setScroll(cam.scrollX, cam.scrollY);
+  const sx = a.x - W / 2 + (f.shake ? f.shake.x / a.z : 0), sy = a.y - H / 2 + (f.shake ? f.shake.y / a.z : 0); // (launchac: the catapult's small shake)
+  cam.setScroll(typeof camzoomPutX === 'function' ? camzoomPutX(sx) : sx, typeof camzoomPutY === 'function' ? camzoomPutY(sy) : sy); if (cz && cz.bg) cz.bg.setScroll(cam.scrollX, cam.scrollY);
   const X = typeof campCamState === 'function' ? campCamState(scene) : null; if (X) { X.tagA = 0; if (X.tag) X.tag.setVisible(false); }   // the CRUISER AUTO pill waits
   (scene.placeSets || []).forEach(e => { if (e.nm && e.nm.setVisible) e.nm.setVisible(false); if (e.pb && e.pb.setVisible) e.pb.setVisible(false); });   // the places' names are not part of this picture
   if (sp) sp.setAlpha(1 - 0.9 * f.open);                                                      // the cruiser's top goes see-through: the fighters under her show
-  rbayDraw(scene, B, f); if (B.well && typeof dockSharpWell === 'function') dockSharpWell(B.well, f, (x, y) => rbayFrameOf(c, L, x, y));
+  rbayDraw(scene, B, f); if (f.ac && typeof launchAcDraw === 'function') launchAcDraw(B.g, B.fx, f, (x, y) => rbayFrameOf(c, L, x, y), L); if (B.well && typeof dockSharpWell === 'function') dockSharpWell(B.well, f, (x, y) => rbayFrameOf(c, L, x, y));
   rbayCover(scene, B, f);                                                                      // a fighter down inside her is seen only through its hatch's opening
   if (B.hangar && typeof hangarPost === 'function') hangarPost(scene, B);
 }
@@ -155,7 +156,7 @@ function rbayEnd(scene) {
   else rbayUncover(scene, B);
   if (B.hangar && typeof hangarEnd === 'function') hangarEnd(scene, B);
   B.over = true; try { if (scene.events && scene.events.off) scene.events.off('postupdate', B.post); if (scene.input && scene.input.off) scene.input.off('pointerdown', B.click); } catch (e) { /* the scene is going */ }
-  [B.g, B.well, B.band, B.tower, B.txt, B.hint].forEach(o => { if (o && o.destroy) o.destroy(); }); (B.hidden || []).forEach(o => { if (o && o.active !== false && o.setVisible) o.setVisible(true); });
+  [B.g, B.well, B.fx, B.band, B.tower, B.txt, B.hint].forEach(o => { if (o && o.destroy) o.destroy(); }); (B.hidden || []).forEach(o => { if (o && o.active !== false && o.setVisible) o.setVisible(true); });
   const C = scene.camp, c = C && C.carrier, sp = c && scene.sp ? scene.sp[c.id] : null, S = scene._l3;
   if (sp) sp.setAlpha(1);
   if (B.depths) B.pilots.forEach(p => { const s = scene.sp && scene.sp[p.id]; if (s && s.setDepth && B.depths[p.id] !== undefined) s.setDepth(B.depths[p.id]); });

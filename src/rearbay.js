@@ -79,7 +79,8 @@ const rbLerp = (a, b, t) => a + (b - a) * t;
 const rbWrap = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
 function rearBayOn() { return typeof campFlag === 'function' && campFlag('rearbay') && typeof look3dOn === 'function' && look3dOn() && typeof L3D === 'object' && !!L3D.designs; }
 function rbPlan(form, starts) {
-  const F = REARBAY.front; if (F && F.on) { if (form === 'dock') return { total: starts ? rbDockPlanF(starts).total : F.dock.total, k: 1 }; const kk = form === 'short' ? REARBAY.short.k : 1; return { total: F.total * kk, k: kk }; }
+  const F = REARBAY.front; if (F && F.on && form !== 'dock' && rbAc()) { const kk = form === 'short' ? REARBAY.short.k : 1; return { total: REARBAY.ac.total * kk, k: kk }; }
+  if (F && F.on) { if (form === 'dock') return { total: starts ? rbDockPlanF(starts).total : F.dock.total, k: 1 }; const kk = form === 'short' ? REARBAY.short.k : 1; return { total: F.total * kk, k: kk }; }
   if (form === 'dock') return { total: starts ? rbDockPlan(starts).total : REARBAY.dock.total, k: 1 };
   const k = form === 'short' ? REARBAY.short.k : 1; return { total: REARBAY.launch.total * k, k };
 }
@@ -116,6 +117,7 @@ function rbPuffs(u, t) {
     const f = ph(i), age = f * P.life, r = P.r0 + P.r1 * f, wob = 0.01 * Math.sin(i * 5.3 + u.slot * 2.9);
     if (push > P.min) out.push({ x: u.x - c * (P.tail + Math.max(0, u.v) * age + P.spread * age) - s * wob, y: u.y - s * (P.tail + Math.max(0, u.v) * age + P.spread * age) + c * wob, r, a: push * P.a * (1 - f) * gust, rcs: false });
     else if (push < -P.min && u.main) out.push({ x: u.x - c * (P.tail + P.spread * age) - s * wob, y: u.y - s * (P.tail + P.spread * age) + c * wob, r, a: -push * P.a * (1 - f) * gust, rcs: false }); // (docksharp: it has turned about and brakes with its MAIN engine, tail first: the puffs leave its tail, none from the nose)
+    else if (push < -P.min && u.coast) { /* (launchac: thrown off the deck he coasts to his place: no forward braking jets) */ }
     else if (push < -P.min) out.push({ x: u.x + c * (P.nose + P.spread * age) - s * wob, y: u.y + s * (P.nose + P.spread * age) + c * wob, r, a: -push * P.a * (1 - f) * gust, rcs: false });
     if (Math.abs(yaw) > P.yaw && i < 2) { const sg = yaw > 0 ? 1 : -1, k = rbClamp((Math.abs(yaw) - P.yaw) / 0.6, 0, 1), side = 0.022 + 0.1 * age; // (the nose thruster pushes it round and the tail's holds it: one on each side)
       out.push({ x: u.x + c * P.nose + s * sg * side, y: u.y + s * P.nose - c * sg * side, r: r * 0.7, a: k * P.a * 0.8 * (1 - f) * gust, rcs: true });
@@ -215,6 +217,7 @@ function rbDock(t, starts, o) {
 // ---- FRONT DECK LIFTS: the launch and the docking at the bow ----
 // the launch: each fighter sits on its berth (the deck's own: the front one is slot 0), a hatch opens over it, the lift raises it (alt 0 to `top` while it stays), it gathers speed forward along her middle, bears off past the bow on its own lane, and the hatch closes behind it
 function rbLaunchFront(t, form, o) {
+  if (rbAc()) return rbLaunchAc(t, form, o);
   const K = REARBAY, F = K.front, kk = form === 'short' ? K.short.k : 1, pl = { total: F.total * kk, k: kk }, te = rbClamp(t, 0, pl.total) / kk, T = F.total, Z = o && o.zEnd > 0 ? o.zEnd : 0.8;
   const lines = form === 'short' ? K.short.lines : K.launch.lines, yOf = (ln, x) => ln.side * ln.dy * rbSS(0.5, 1.15, x);
   const unit = (tt, slot) => {
@@ -313,3 +316,63 @@ function rbUnder(f, u) {
   return { berth, h, rect: h < H.shut ? null : [[b - H.hl, -y], [b + H.hl, -y], [b + H.hl, y], [b - H.hl, y]] };
 }
 const rbDeckShut = () => !!(REARBAY.front && REARBAY.front.on);
+
+// ---- LAUNCHAC: each pilot from his OWN hatch, a catapult kick, then he threads out past her hull and they form up on Hale (card orch-dock-sharp, Troy, 17 Dec 2026: "love it" on mockups/launch-a-plus-c-17dec.html) ----
+// The launch at the bow's lifts, played the mock's way; the switch and the picture are src/launchac.js (CAMP.flags.launchac, ?launchac=0: the launch above, to the number). Each pilot has a berth of his own (Hale the front
+// one, Pim the middle, Noor the rear) whatever order the scene has them in: the hatch of a pilot who is not in this launch stays shut and dark. In turn, `gap` apart: his hatch's rim lights in his colour, the hatch opens, the
+// lift raises him (he fits his hatch), the catapult throws him (his speed is there at once and falls away: he never brakes), he threads out on his own path close past her hull and comes to rest in his place ahead of
+// the bow, on Hale. PURE: every moment is a plain function of the time, so a skip is the last frame (the formed-up wing).
+//   total, kick0, gap, lift   s: the launch, the first kick, the next each gap later, how long a lift takes        ease   the fall of his speed along his path (1 - (1 - x)^ease of the way at x of his time)
+//   open, close               s before the kick his hatch starts to open and is open; s after it the hatch starts to close and is shut        rim   s before the kick the rim starts to light and is lit; after: starts to fade, is dark
+//   climb                     s after the kick he is at flying height       grow   the share of his path over which he grows from his hatch's size to his own
+//   cam                       her hull's length in px of the 1280 frame at the start and once the first is away (the mock's 600 is 440 here: she is seldom level in the frame, and the whole wing ahead of her bow must be in it whichever way she points) (out: when it eases from one to the other), where it looks (L), and when it eases back to the flight's own view
+//   shake                     the kick's small camera shake: how long (s), how far (px of the frame), its two speeds        flash  how long the kick's flash and its ring last (s)
+//   pilots                    by name: berth (0 front), dur (s on his path), pts (his path in L, her frame: y to her right, so Pim is to port), rim and trim (his colours)
+REARBAY.ac = { total: 8.0, kick0: 1.3, gap: 1.6, lift: 0.75, ease: 2.3, open: [1.25, 0.8], close: [0.45, 1.15], rim: [1.3, 1.05, 0.6, 1.5], climb: 0.6, grow: [0.05, 0.85],
+  cam: { shown: [900, 440], out: [1.2, 3.4], focus: [0.12, 0.47], back: [5.6, 7.9] }, shake: { s: 0.32, x: 7, y: 5, wx: 95, wy: 71 }, flash: { s: 0.38, ring: 0.55 }, trail: { n: 12, dt: 0.03 },
+  order: ['hale', 'pim', 'noor'],
+  pilots: {
+    hale: { berth: 0, dur: 2.3, rim: 0x5aa8ff, trim: 0xf2b632, pts: [[0.11, 0], [0.33, 0], [0.56, 0], [0.8, 0], [1.0, 0], [1.14, 0]] },
+    pim: { berth: 1, dur: 2.8, rim: 0xff9a40, trim: 0, pts: [[-0.04, 0], [0.06, 0], [0.16, -0.014], [0.25, -0.07], [0.33, -0.128], [0.43, -0.142], [0.54, -0.128], [0.7, -0.19], [0.8, -0.228], [0.88, -0.24]] },
+    noor: { berth: 2, dur: 2.85, rim: 0x7e48c8, trim: 0, pts: [[-0.19, 0], [-0.09, 0], [0.01, 0.014], [0.11, 0.066], [0.2, 0.132], [0.31, 0.152], [0.42, 0.14], [0.54, 0.128], [0.7, 0.19], [0.8, 0.228], [0.88, 0.24]] }
+  }, memo: {} };
+const rbAc = () => typeof launchAcOn === 'function' && launchAcOn() && REARBAY.ac && REARBAY.front && REARBAY.front.on ? REARBAY.ac : null;
+function rbAcTrack(who) { // a pilot's path: a smooth curve through his points, and how far along it each piece is (made once)
+  const A = REARBAY.ac, M = A.memo; if (M[who]) return M[who];
+  const pts = A.pilots[who].pts, n = pts.length, at = i => pts[rbClamp(i, 0, n - 1)], out = [];
+  for (let i = 0; i < n - 1; i++) for (let k = 0; k < 24; k++) { const u = k / 24, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2), u2 = u * u, u3 = u2 * u; out.push([0, 1].map(j => 0.5 * (2 * b[j] + (-a[j] + c[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u2 + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * u3))); }
+  out.push(pts[n - 1].slice()); const cum = [0]; for (let i = 1; i < out.length; i++) cum.push(cum[i - 1] + Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]));
+  return M[who] = { out, cum, len: cum[cum.length - 1] };
+}
+function rbAcOn(tr, s) { // where a ship is after it has gone s along a path: { x, y, th }
+  s = rbClamp(s, 0, tr.len - 1e-6); let i = 1; while (i < tr.cum.length - 1 && tr.cum[i] < s) i++;
+  const f = (s - tr.cum[i - 1]) / ((tr.cum[i] - tr.cum[i - 1]) || 1), a = tr.out[i - 1], b = tr.out[i];
+  return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, th: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+}
+// who flies from which slot: o.who (by slot: 'hale', 'pim', 'noor', the scene's own pilots) or the table's order; a name the table has not, or one given twice, takes the first free one
+function rbAcCast(o) {
+  const A = REARBAY.ac, asked = o && Array.isArray(o.who) ? o.who : A.order, used = {}, cast = [];
+  asked.slice(0, 3).forEach((w, slot) => { let who = A.pilots[w] && !used[w] ? w : null; if (!who) who = A.order.find(x => !used[x] && asked.indexOf(x) < 0) || A.order.find(x => !used[x]); used[who] = true; cast.push({ slot, who, P: A.pilots[who] }); });
+  cast.slice().sort((a, b) => a.P.berth - b.P.berth).forEach((c, k) => { c.kick = A.kick0 + k * A.gap; });       // the front hatch first; a pilot who is not here leaves no gap
+  return cast;
+}
+function rbLaunchAc(t, form, o) {
+  const K = REARBAY, A = K.ac, F = K.front, kk = form === 'short' ? K.short.k : 1, total = A.total * kk, te = rbClamp(t, 0, total) / kk, T = A.total, Z = o && o.zEnd > 0 ? o.zEnd : 0.8, top = F.lift.top, cast = rbAcCast(o);
+  const unit = (tt, c) => {
+    const P = c.P, tk = c.kick, tl = tk - A.lift, b = F.lanes[P.berth].b;
+    if (tt < tk) { const up = rbSS(tl, tk, tt); return { slot: c.slot, who: c.who, berth: P.berth, x: b, y: 0, rot: 0, alt: top * up, v: 0, sit: true, clamp: 0, lift: tt >= tl ? 1 : 0, fit: 1, low: 1 - up, coast: true }; }
+    const tr = rbAcTrack(c.who), x0 = rbClamp((tt - tk) / P.dur, 0, 1), q = rbAcOn(tr, (1 - Math.pow(1 - x0, A.ease)) * tr.len), age = tt - tk;
+    return { slot: c.slot, who: c.who, berth: P.berth, x: q.x, y: q.y, rot: x0 >= 1 ? 0 : q.th, alt: top + (1 - top) * rbSS(0, A.climb, age), v: x0 >= 1 ? 0 : tr.len * A.ease * Math.pow(1 - x0, A.ease - 1) / P.dur, sit: false, clamp: 0, lift: 1, fit: 1 - rbSS(A.grow[0], A.grow[1], x0), low: 0, coast: true, age };
+  };
+  const units = cast.map(c => { const u = unit(te, c), p = unit(Math.max(0, te - 0.06), c); u.acc = (u.v - p.v) / 0.06; u.yaw = rbWrap(u.rot - p.rot) / 0.06; u.v = u.v / kk; u.touch = -1; return u; });
+  const hatch = [0, 0, 0], rim = [0, 0, 0], who = [null, null, null], kicks = [], trails = [], shake = { x: 0, y: 0 };
+  cast.forEach((c, i) => { const k = c.kick, b = c.P.berth, a = te - k; hatch[b] = rbSS(k - A.open[0], k - A.open[1], te) * (1 - rbSS(k + A.close[0], k + A.close[1], te)); rim[b] = rbSS(k - A.rim[0], k - A.rim[1], te) * (1 - rbSS(k + A.rim[2], k + A.rim[3], te)); who[b] = c.who;
+    if (a >= 0 && a < A.flash.ring) kicks.push({ berth: b, who: c.who, age: a });
+    if (a >= 0 && a < A.shake.s) { const q = 1 - a / A.shake.s; shake.x += Math.sin(a * A.shake.wx + b) * A.shake.x * q * q; shake.y += Math.cos(a * A.shake.wy + b * 2) * A.shake.y * q * q; }
+    if (a > 0) { const pts = []; for (let j = 0; j <= A.trail.n; j++) { const ta = te - j * A.trail.dt; if (ta < k) break; const q = unit(ta, c); pts.push([q.x, q.y, q.rot]); } if (pts.length > 1 && units[i].v > 0.05) trails.push({ who: c.who, pts }); } });
+  const C = A.cam, out = rbSS(C.out[0], C.out[1], te), back = rbSS(C.back[0], C.back[1], te), L = o && o.L > 0 ? o.L : 0, zOf = px => L > 0 ? rbClamp(px / L, 1, 12) : K.zoom.near * px / C.shown[0];
+  const z = Math.exp(rbLerp(rbLerp(Math.log(zOf(C.shown[0])), Math.log(zOf(C.shown[1])), out), Math.log(Z), back)), fx = rbLerp(rbLerp(C.focus[0], C.focus[1], out), 0, back);
+  const cues = [{ at: 0.6, sfx: 'dock' }].concat(cast.map(c => [{ at: c.kick - A.lift, sfx: 'tick' }, { at: c.kick, sfx: 'thrusters' }]).reduce((a, b) => a.concat(b), [])).map(c => ({ at: c.at * kk, sfx: c.sfx }));
+  const lit = rbSS(0.4, 1.8, te) * (1 - 0.6 * rbSS(T - 1.4, T, te)), show = rbSS(0.1, 0.6, te) * (1 - rbSS(T - 1.8, T - 0.8, te));
+  return { form: form || 'long', t, te, p: rbClamp(t / total, 0, 1), open: 0, door: 0, hatch, rim, who, kicks, trails, shake, show, lit, clamp: 0, cam: { fx, fy: 0, z }, units, lines: form === 'short' ? K.short.lines : K.launch.lines, cues, front: true, ac: true, done: t >= total };
+}
