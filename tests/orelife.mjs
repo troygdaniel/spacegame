@@ -7,6 +7,7 @@
 //   D. missiles: they rebuild by themselves while the rack is not full, one at a time, 20 ore and 10 s each; they stop at the reserve and start again when ore comes in; R still queues; auto off is the rule of before
 //   E. a fighter: 15 ore over the reserve buys 4 s; without it 16 s, free, never refused; the pod's wait is its own
 //   G. a goal of ore (1.2: mine 450) counts the ore that came aboard in the mission, not the 300 she starts with
+//   H. a sale at a market keeps the reserve aboard (only the ore over 100 is sold) and says so; his own orders may still spend it
 //   F. the computer says so: once at the reserve, once when empty; a store that starts under a line says nothing; the words are in the pack; the HUD's numbers carry the reserve
 // Run: node tests/orelife.mjs   (exit code 1 on a failed check)
 import { nodeGame } from './nodegame.mjs';
@@ -128,6 +129,19 @@ g.run(`
   check('a chunk taken aboard counts: 20 of 450, 320 in the store', J('campObjectives(C)[0].got') === 20 && J('Math.round(C.ore)') === 320 && J('C.oreIn') === 20);
   g.run('C.ore = 150; campStep(C, 1 / 30);');
   check('ore spent afterwards (the shield, missiles) does not take it off the goal', J('campObjectives(C)[0].got') === 20);
+}
+
+// ---- H. a sale keeps the shield's reserve ----
+{
+  g.run(`window.__sale = ore => { window.C = campNew(1, [], { seed: 3, mission: 1, ore }); campStep(C, 1 / 30); C.events.length = 0; const r = campSell(C, campOutposts(1).find(o => o.market)); return { r, ore: C.ore, cash: C.cash, sold: C.sold, says: C.events.filter(e => e.type === 'say').map(e => e.text || uiText(e.key, e.vars)) }; };`);
+  const a = J('__sale(464)');
+  check('464 aboard at the Works: 364 are sold (1,092 credits at 3 an ore) and 100 stay aboard for the shield', a.r && a.r.ore === 364 && a.r.cash === 1092 && a.ore === 100 && a.sold === 364, JSON.stringify(a));
+  check('and the line says so: "Sold 364 ore for 1092 credits. 100 kept for the shield."', J(`uiText('camp.say.soldkept', { ore: 364, cash: 1092, keep: 100 })`) === 'Sold 364 ore for 1092 credits. 100 kept for the shield.' && a.says.some(t => /100 kept for the shield/.test(t)), JSON.stringify(a.says));
+  const b = J('__sale(100)'), c = J('__sale(60)');
+  check('at the reserve or under it nothing is sold and nothing is said', b.r === null && b.ore === 100 && c.r === null && c.ore === 60 && b.says.length === 0);
+  g.run('window.C = campNew(1, [], { seed: 3, mission: 1, ore: 260 }); campStep(C, 1 / 30);');
+  check('the sale goal\'s "aboard" is what a dock would sell: 160 of 260', J('campObjectives(C).find(o => o.type === "cashin").aboard') === 160);
+  check('his own orders may still spend the reserve: a hull mend at 60 ore is taken', (() => { g.run('__m(60, 6); C.docked = null; C.carrier.hp = C.carrier.maxHp / 2; window.__hm = campOrder(C, "repair", "", "key");'); return J('__hm.ok') === true && J('C.ore') < 60; })(), J('[__hm.code, C.ore]'));
 }
 
 console.log(failed ? `ORELIFE FAIL (${failed} of ${n})` : `ORELIFE OK (${n} checks)`);

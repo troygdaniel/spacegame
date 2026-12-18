@@ -2350,7 +2350,7 @@ function campObjectives(C) {
       else if (/^wave:/.test(o.what)) { const w = parseInt(o.what.slice(5), 10); got = C.waves[w] && C.waves[w].started && !C.ships.some(u => u.team === 'alien' && u.hp > 0 && u.wave === w) ? 1 : 0; }
     } else if (o.type === 'hold') { need = o.secs; got = Math.min(o.secs, Math.floor(campMissionClock(C))); }
     else if (o.type === 'ore') { need = o.n; got = Math.min(o.n, Math.floor(Math.max(C.oreIn || 0, C.oreBest - (C.ore0 || 0)))); } // THIS MISSION'S ORE: what came aboard in it (C.oreIn: rocks, wrecks, caches, a miner's thanks), or how far the store rose over what it started the mission with (C.ore0); selling or spending it afterwards does not undo it. The ore the cruiser STARTS with does not count (Troy, 17 Dec 2026: she starts with 300, and 1.2's goal of 450 would have begun two thirds done; until then the store carried in counted, and was small)
-    else if (o.type === 'cashin') { need = o.n || 1; got = Math.min(need, Math.floor(C.sold)); aboard = Math.max(0, Math.floor(C.ore || 0)); } // got: this much ore SOLD at a market outpost (campSell); aboard: the ore in the store, which a dock sells all at once
+    else if (o.type === 'cashin') { need = o.n || 1; got = Math.min(need, Math.floor(C.sold)); aboard = campOreSpare(C); } // got: this much ore SOLD at a market outpost (campSell); aboard: the ore a dock would sell, all at once: the store over the shield's reserve, which is kept (17 Dec 2026)
     else if (o.type === 'relic') got = C.flags.relic ? 1 : 0;
     else if (o.type === 'caches') { need = o.n; got = Math.min(o.n, C.cachesGot); }
     else if (o.type === 'clear') got = C.waves.length && C.waves.every((w, k) => w.started || (C.L.waves[k] && C.L.waves[k].optional)) && !campAliens(C).length ? 1 : 0; // (a wave marked optional, the idle threat's, need not have come: a player who is not idle never meets it)
@@ -2386,7 +2386,7 @@ function campOreGone(C, st) {
   const goals = (st || []).filter(o => (o.type === 'ore' || o.type === 'cashin') && !o.done);
   if (!goals.length || campAliens(C).length || C.waves.some((w, k) => !w.started && !(C.L.waves[k] && C.L.waves[k].optional))) return false;
   const have = (C.ore || 0) + C.rocks.reduce((a, r) => a + (r.hp > 0 ? r.ore | 0 : 0), 0) + C.pickups.reduce((a, p) => a + (p.ore | 0), 0);
-  return goals.some(o => (o.type === 'cashin' ? (C.sold || 0) + have : (o.got || 0) + have - (C.ore || 0)) < o.need); // a sale: what is sold, aboard and still out there; a goal of ore: what the mission has brought aboard so far and what is still out there (the store itself is not on it: 17 Dec 2026)
+  return goals.some(o => (o.type === 'cashin' ? (C.sold || 0) + have - Math.min(C.ore || 0, campOreReserve()) : (o.got || 0) + have - (C.ore || 0)) < o.need); // a sale: what is sold, aboard over the shield's reserve (which is never sold) and still out there; a goal of ore: what the mission has brought aboard so far and what is still out there (the store itself is not on it: 17 Dec 2026)
 }
 // the bonus objectives of a mission row (`bonus`): { id, type: 'time' (secs) | 'lost' (n: at most this many ships lost) | 'hull' (pct: at least) | 'ore' (n) | 'sold' (n: at least this much ore sold at a market) | 'delivered' (all of the haulers), text }
 function campBonuses(C) {

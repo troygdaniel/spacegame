@@ -40,12 +40,12 @@ console.log('B. a mission');
   check('a mission starts with the save\'s ore in the store (2,500 at the most) and its credits as the cruiser\'s cash; with none given there is none', st[0][0] === 310 && st[0][1] === 1392 && st[1][0] === 2500 && st[1][1] === 7 && st[2][0] === 0, JSON.stringify(st));
   const r = J(`(() => { const C = campNew(1, [], { seed: 1, mission: 1, ore: 0, credits: 100 }); for (let i = 0; i < 30; i++) campStep(C, 1 / 30); C.ore = 464; const o = campOutposts(C.level).find(o => o.market); const sold = campSell(C, o);
     C.ore = 37.6; const P = Object.assign(campProgressNew(), { ore: 5, credits: 5 }); campCarryOut(P, C); return { sold, cash: C.cash, P: [P.ore, P.credits], funds: campFunds(C) }; })()`);
-  check('a sale of 464 ore pays 1,392 credits on top of the 100 the cruiser had, and empties the store', r.sold.cash === 1392 && r.cash === 1492, JSON.stringify(r));
-  check('what goes on from the mission: the ore left in the store (whole numbers) and ALL the credits; nothing is cut', r.P[0] === 37 && r.P[1] === 1492, JSON.stringify(r.P));
+  check('a sale with 464 ore aboard sells 364 (the shield\'s reserve of 100 stays aboard: PIN MOVED 17 Dec 2026, it sold all 464 for 1,392) and pays 1,092 credits on top of the 100 the cruiser had', r.sold.ore === 364 && r.sold.cash === 1092 && r.cash === 1192, JSON.stringify(r));
+  check('what goes on from the mission: the ore left in the store (whole numbers) and ALL the credits; nothing is cut', r.P[0] === 37 && r.P[1] === 1192, JSON.stringify(r.P));
   const over = J(`(() => { const C = campNew(1, [], { seed: 1, mission: 1 }); C.ore = 2500; C.cash = 3000.4; const P = campProgressNew(); campCarryOut(P, C); return [P.ore, P.credits]; })()`);
   check('a full store and 3,000 credits both go on', over[0] === 2500 && over[1] === 3000, JSON.stringify(over));
   const full = J(`(() => { const C = campNew(1, [], { seed: 1, mission: 1, ore: 0, credits: 0 }); for (let i = 0; i < 30; i++) campStep(C, 1 / 30); C.ore = 464; campSell(C, campOutposts(C.level).find(o => o.market)); const P = campProgressNew(); campCarryOut(P, C); const rt = __round(P); const N = campNew(1, [], { seed: 1, mission: 2, ore: rt.back.ore, credits: rt.back.credits }); return [rt.back.ore, rt.back.credits, N.ore, N.cash]; })()`);
-  check('the case of the hunt, end to end: sell 464 ore in 1.2, save, load, start 1.3: the 1,392 is all there', JSON.stringify(full) === '[0,1392,0,1392]', JSON.stringify(full));
+  check('the case of the hunt, end to end: 464 ore aboard at the Works in 1.2, save, load, start 1.3: the 1,092 credits are all there and so are the 100 ore kept for the shield (it was 0 ore and 1,392)', JSON.stringify(full) === '[100,1092,100,1092]', JSON.stringify(full));
 }
 
 console.log('C. paying at a station from the save');

@@ -9,3 +9,4 @@ The words of the ore the cruiser lives on (Troy, 17 Dec 2026: ore feeds the shie
 | camp.say.orelow | Ore at reserve. Missiles holding. |
 | camp.say.oreout | Ore out. Shields mend slow. |
 | camp.no.orereserve | The last {n} ore are the shield's, pilot. |
+| camp.say.soldkept | Sold {ore} ore for {cash} credits. {keep} kept for the shield. |

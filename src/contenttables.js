@@ -2575,6 +2575,7 @@ const UI_TEXT = {
   'camp.say.orelow': 'Ore at reserve. Missiles holding.',
   'camp.say.oreout': 'Ore out. Shields mend slow.',
   'camp.no.orereserve': 'The last {n} ore are the shield\'s, pilot.',
+  'camp.say.soldkept': 'Sold {ore} ore for {cash} credits. {keep} kept for the shield.',
   'camp.say.contact': 'Unknown ships. Not pirates. Weapons hot.',
   'camp.say.sold': 'Sold {ore} ore for {cash} credits.',
   'camp.o.ore': 'Mine ore: {got} of {need}.',

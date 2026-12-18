@@ -63,7 +63,7 @@ function campStationTexture(sc, p) {
 // from any dock), round the station of each market outpost the scene has drawn (card space-game-world-batch-fixes: the ring was only for the sale as the first goal, so mining 1.2's ore with the dock hint up showed none)
 function campDockMarks(C) {
   if (!C || C.result || C.docked || !C.L || !C.L.objectives || !C.carrier || typeof campObjectives !== 'function' || typeof campOutposts !== 'function') return [];
-  const objs = campObjectives(C), o = objs.find(x => !x.done); if (!o || !objs.some(x => x.type === 'cashin' && !x.done) || !(o.type === 'cashin' || C.ore >= 1)) return [];
+  const objs = campObjectives(C), o = objs.find(x => !x.done); if (!o || !objs.some(x => x.type === 'cashin' && !x.done) || !(o.type === 'cashin' || (typeof campOreSpare === 'function' ? campOreSpare(C) : C.ore) >= 1)) return []; // (ore to sell: the ore over the shield's reserve, which a dock keeps)
   const K = CAMPSTATION, pl = campPlaces(C.level), out = [];
   campOutposts(C.level).forEach(op => {
     const p = pl[op.id]; if (!op.market || !p || !p.base) return;

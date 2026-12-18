@@ -39,7 +39,7 @@ function campOutpostNear(C, safe) {
 function campDockHint(C) {
   if (!C || C.docked || C.result) return '';
   const n = campOutpostNear(C); if (!n) return '';
-  const worth = C.carrier.hp < C.carrier.maxHp || (!!n.o.market && C.ore > 0 && !(C.L && (C.L.m2 || C.L.m3))); // (nothing is built at an outpost any more: a hurt hull at half price, or ore to sell. In the Envoy, src/m2story.js, the ore aboard is what the new guns reload with, not a load to sell: the hint is only for a hurt hull there; card space-game-12-briefing-in-walkin)
+  const worth = C.carrier.hp < C.carrier.maxHp || (!!n.o.market && (typeof campOreSpare === 'function' ? campOreSpare(C) : C.ore) > 0 && !(C.L && (C.L.m2 || C.L.m3))); // (nothing is built at an outpost any more: a hurt hull at half price, or ore to sell. In the Envoy, src/m2story.js, the ore aboard is what the new guns reload with, not a load to sell: the hint is only for a hurt hull there; card space-game-12-briefing-in-walkin)
   return worth ? uiText('camp.hud.dockhint', { name: n.o.name }) : '';
 }
 function campOutpostNearest(C, safe) {
@@ -73,12 +73,13 @@ function campDock(C, arg, dry) {
 // a market outpost (CAMP.levels[n].outposts[id].market = { rate }) buys the ore in the store when the carrier docks: rate CREDITS for each (C.cash: no cap, kept apart from ore in the save, spent first at a station: card space-game-credits-apart-from-ore), the store empty after. The cash pays for building, repair and the refit (campPay), and what is
 // left of it and of the ore goes on to the ready room. { ore, cash } or null when nothing was sold
 function campSell(C, o) {
-  if (!o || !o.market || C.ore < 1) return null;
+  const keep = typeof campOreReserve === 'function' ? campOreReserve() : 0; // THE SHIELD'S RESERVE IS NOT SOLD (ORCH for Troy, 17 Dec 2026: the last CAMP.ore.reserve ore stay aboard, so the mission after a sale does not start near empty): a dock sells only the ore over it
+  if (!o || !o.market || C.ore - keep < 1) return null;
   if (C.ore > (C.oreBest || 0)) C.oreBest = C.ore; // the best the store held counts for the mission's "ore" objective even if no tick has seen it
-  const ore = Math.floor(C.ore), cash = Math.round(ore * o.market.rate);
+  const ore = Math.floor(C.ore - keep), cash = Math.round(ore * o.market.rate);
   C.ore -= ore; C.cash = (C.cash || 0) + cash; C.sold = (C.sold || 0) + ore;
   C.events.push({ type: 'sold', id: o.id, name: o.name, ore, cash });
-  campSay(C, 'camp.say.sold', { ore, cash });
+  if (keep > 0) campSay(C, 'camp.say.soldkept', { ore, cash, keep }); else campSay(C, 'camp.say.sold', { ore, cash }); // (with a reserve the line says what stayed aboard: "100 kept for the shield.")
   return { ore, cash };
 }
 function campUndock(C) { if (!C.docked) return false; const id = C.docked; C.docked = ''; C.events.push({ type: 'undocked', id }); return true; }

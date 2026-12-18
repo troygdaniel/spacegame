@@ -13,6 +13,7 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 300) + ')' : ''}`); } };
 const g = nodeGame();
+g.run('CAMP.ore.reserve = 0;'); // THE SALE AS THIS SUITE PINS IT: a dock sells the whole store. Since 17 Dec 2026 the last 100 ore (CAMP.ore.reserve) stay aboard for the shield and are not sold; that is switched off here and tested in tests/orelife.mjs
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 // mission 1.2 with its waves past and no alien about, then `state` (code) and two ticks
 const run = state => J(`(() => { const C = campNew(1, [], { seed: 7, mission: 1, ore: 0 }); /* (an empty store at the start, as when this was pinned: a goal of ore counts what the mission brings aboard, not the 300 the cruiser starts with since 17 Dec 2026) */ C.waves.forEach(w => { w.started = true; }); C.ships = C.ships.filter(s => s.team !== 'alien'); const rocks = (n, ore) => { C.rocks = C.rocks.slice(0, n); C.rocks.forEach(r => { r.ore = ore; }); }; ${state}; window.__C = C; campStep(C, 1 / 15); return { result: C.result, why: C.why }; })()`);
