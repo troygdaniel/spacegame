@@ -77,6 +77,7 @@ campJuicePart({
         const q = campCrewTabsPointer(s), id = q ? campCrewTabsHit(s.crewTabsGeo, q.x, q.y) : ''; if (!id) return;
         const r = campCrewTabsClick(s.camp, id); V.at = -1e9; // (painted at the next frame, not a tenth of a second later)
         if (r.used && r.say && typeof toast === 'function') toast(s, r.say, '#7af0c8');
+        if (r.used && typeof campTabCamClick === 'function') campTabCamClick(s, r.pick); // the camera swings to that ship, or back to Hale (src/camptabcam.js, ?tabcam=0)
       };
       s.input.on('pointerdown', V.press);
       if (typeof sceneGone === 'function') sceneGone(s, () => { try { s.input.off('pointerdown', V.press); } catch (e) { /* gone */ } });

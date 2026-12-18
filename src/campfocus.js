@@ -70,10 +70,15 @@ function campFocusPress(s) {
   const now = (s.time && s.time.now) || 0, sub = campFocusSubject(C, s.pn, now), u = sub && sub.u;
   if (!u) return '';
   if (u === C.carrier) return campFocusReturn(s) ? 'back' : 'cruiser';
+  return campFocusTo(s, u, sub.side, sub.why);
+}
+// the camera to ONE ship, whoever asks (the F key above; a click on a crew tab, src/camptabcam.js): the glide, then the follow. 'same' when that ship is already watched, 'start' when a glide began, '' when there is no camera or no ship
+function campFocusTo(s, u, side, why) {
+  const C = s && s.camp, cam = s && s.cameras && s.cameras.main; if (!C || !cam || !u) return '';
   const cur = campFocusOf(s); if (cur && cur.id === u.id) return 'same';
   campFocusZoomBack(s); // another ship: the zoom of the last glide first
   const z = cam.zoom > 0 ? cam.zoom : 1, mid = campFocusMid(cam), want = typeof CAMZOOM !== 'undefined' ? CAMZOOM.want : z;
-  const f = s.focus = { id: u.id, name: campFocusName(C, u), side: sub.side, why: sub.why, pt: { x: u.x, y: u.y }, from: { x: mid.x, y: mid.y }, t: 0, gliding: true, zoom: null };
+  const f = s.focus = { id: u.id, name: campFocusName(C, u), side, why, pt: { x: u.x, y: u.y }, from: { x: mid.x, y: mid.y }, t: 0, gliding: true, zoom: null };
   if (s.panned) { s.panned = false; s.dragFly = 0; if (s._cz) s._cz.anchor = null; } // the focus takes the view from the hand
   const gz = campFocusGlideZoom(mid.x, mid.y, u.x, u.y, want);
   if (gz < want - 1e-6 && !s.pickZoom && typeof CAMZOOM !== 'undefined') { f.zoom = { was: want, set: gz }; CAMZOOM.want = gz; } // a long way: out until both ends are seen, back when there

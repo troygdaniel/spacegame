@@ -10,6 +10,7 @@
 //              wing. On the cruiser's tab: she is selected as a left click on her selects her (src/camprclick.js: the ring, the right click then orders her), and on her tab again let go.
 //   THE LINE   "Orders go to: whole wing" or the pilot's name, a small plate over the first tab (the mock had it in the Q strip: at 1280 wide the strip then ran under the goal panel, seen in a browser).
 //   A FLASH    a tab whose ship was hit in the last CAMPCREWTABS.fireMs flashes red; one whose hull is under CAMPCREWTABS.hurt of whole (or the cruiser's ore under the reserve) pulses amber.
+//   THE CAMERA a click on Pim's, Noor's or the cruiser's tab also swings the view to that ship, and Hale's tab brings it back (Troy, 18 Dec 2026): src/camptabcam.js, its own switch (?tabcam=0); nothing in this file knows of it.
 // No digit keys: a bare 1 to 4 already gives the Q orders. A click on a tab is the tab's: it starts no drag and reaches no ship under it (src/campdrag.js campDragCanStart asks campCrewTabsOver), and E with
 // the mouse on the tabs gives no order (there is nothing under the mouse to order at; W, which needs no mouse, works there).
 // Only where W and E order the wing (campWeOn). Switch: CAMP.flags.crewtabs, ?crewtabs=0 in the address (off: nothing is drawn and no click is taken, exactly as before).
