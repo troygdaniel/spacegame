@@ -65,7 +65,7 @@ function openVoiceEnd() { OPENVOICE.at = null; return openVoiceStop(); } // the 
 
 // ---------- THE READY ROOM'S ONE LINE, SAID (Troy, 16 Dec 2026, of Hale's "Clean run. That's how it's done.": "not audible") ----------
 // The line a pilot says as you come in or after a win (src/walkinroom.js WROOM, and the story's own after 1.1, src/storyfix.js) is said as its words come up (src/readyroomlook.js rrlTick), by the same player and in the same voices as the
-// opening's talk. No recording: the words are shown, as before. Troy records them: node tools/voicepack.mjs --only walkin.room
+// opening's talk. No recording: the words are shown, as before. Troy records them: the recording tool, run by Troy only, with --only walkin.room
 //   roomVoiceLines()   every such line for the voice pack's list: [{ key, text, voice, eleven }]
 function roomVoiceLines() {
   const rows = [], add = l => { if (l && rows.findIndex(r => r[1] === l[1]) < 0) rows.push(l); };

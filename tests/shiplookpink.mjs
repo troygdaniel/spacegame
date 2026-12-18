@@ -53,6 +53,7 @@ const found = [];
 });
 // every red in the drawing and why it stays (hostile ones are made pink while the look is on; the rest are not hostile marks)
 const KNOWN = {
+  'campwemousedraw.js#ff5a5a': 'the attack mark of a W/E order by mouse (17 Dec 2026): four red corner brackets drawn ON AN ENEMY the player sent the wing at, the same attack red as campatkline. A mark on the hostile, never on a friendly; the guard mark is mint.',
   'campatkline.js#ff5a5a': 'the attack line of the PLAYER\'s own order: a thin red dotted line from his ship to what he sent it at (card space-game-left-select-right-act; Troy, 12 Dec 2026, asked for red: "attack red dotted lines"). His order\'s mark, not a hostile\'s: the hostile itself stays pink',
   'art_world.js#ff9a80': 'a red dwarf star\'s glow (scenery)', 'art_world.js#ff7a3a': 'the shared sparks and the lamp of the Long Haul\'s pod (scenery, the Long Haul)',
   'campaign.js#ff4d6d': 'the target panel\'s hostile frame (CAMP.tdisp.color.hostile: pink while the look is on, src/camptcornerscene.js) and the low-hull band of the health bar of a ship you protect (CAMP.charge.color.red: the look draws the arc instead, src/shiplookmarks.js)',
