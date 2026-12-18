@@ -56,6 +56,7 @@ function campMapOpen(s) {
   const own = o => { o.setScrollFactor(0); mp.objs.push(o); return o; }, font = (size, color, o) => uiFont(size, color, dom ? Object.assign({ fontFamily: CAMPMAPPANEL.face }, o || {}) : o); // the page's own typeface on the card
   own(s.add.rectangle(W / 2, H / 2, W, H, 0x02050c, 0.84)).setDepth(150);
   if (!dom) hudPanel(own(s.add.graphics()).setDepth(151), P.x, P.y, P.w, P.h, 20, 0.97, CYAN);
+  if (typeof tabterrOpen === 'function') tabterrOpen(s, mp, own); // the territories and their names, on a layer of their own under the map's (src/tabterritories.js; switch: tabterritories)
   mp.g = own(s.add.graphics()).setDepth(152);
   if (dom) { mp.list = []; campMapPanelOpen(s); campMapPanelTakeToasts(s); } // the header, the footer and the column are page elements; the card is drawn by campMapPaint under the marks; a box that was up when the map opened moves into the radio panel
   else {
@@ -148,11 +149,14 @@ function campMapPaint(s, time) {
   const X = x => F.x + F.w / 2 + (x - f.cx) * f.s, Y = y => F.y + F.h / 2 + (y - f.cy) * f.s;
   const pin = (x, y) => ({ x: Math.max(F.x + 5, Math.min(F.x + F.w - 5, x)), y: Math.max(F.y + 5, Math.min(F.y + F.h - 5, y)) }); // a ship past the edge sits on the edge
   g.clear();
+  const gb = (typeof tabterrBack === 'function' && tabterrBack(mp)) || g; if (gb !== g) gb.clear(); // the map's dark box: on the territories' layer when that is up (their names stand between it and everything else), else on the map's own as ever
   if (mp.dom) { // the card of the page HUD's look: a rounded panel, and the map in a darker rounded box in it (the header, the footer and the column are page elements over it: src/campmappanel.js)
     const Cd = CAMPMAPPANEL.card;
-    g.fillStyle(0x0e1624, 0.94).fillRoundedRect(Cd.x, Cd.y, Cd.w, Cd.h, Cd.r); g.lineStyle(1, 0x8caad2, 0.22).strokeRoundedRect(Cd.x, Cd.y, Cd.w, Cd.h, Cd.r);
-    g.fillStyle(0x03070f, 1).fillRoundedRect(F.x, F.y, F.w, F.h, CAMPMAPPANEL.box.r); g.lineStyle(1, 0x8caad2, 0.22).strokeRoundedRect(F.x, F.y, F.w, F.h, CAMPMAPPANEL.box.r);
-  } else { g.fillStyle(0x03070f, 1); g.fillRect(F.x, F.y, F.w, F.h); }
+    gb.fillStyle(0x0e1624, 0.94).fillRoundedRect(Cd.x, Cd.y, Cd.w, Cd.h, Cd.r); gb.lineStyle(1, 0x8caad2, 0.22).strokeRoundedRect(Cd.x, Cd.y, Cd.w, Cd.h, Cd.r);
+    gb.fillStyle(0x03070f, 1).fillRoundedRect(F.x, F.y, F.w, F.h, CAMPMAPPANEL.box.r);
+    if (gb !== g) tabterrPaint(s, mp, gb, F, f); // the territories, under everything else of the map
+    g.lineStyle(1, 0x8caad2, 0.22).strokeRoundedRect(F.x, F.y, F.w, F.h, CAMPMAPPANEL.box.r);
+  } else { gb.fillStyle(0x03070f, 1); gb.fillRect(F.x, F.y, F.w, F.h); if (gb !== g) tabterrPaint(s, mp, gb, F, f); }
   // the grid, from the sector map's own step; the glass frame glows and has the amber brackets of the sector map (the card has neither)
   const w0 = f.cx - F.w / 2 / f.s, w1 = f.cx + F.w / 2 / f.s, h0 = f.cy - F.h / 2 / f.s, h1 = f.cy + F.h / 2 / f.s, gs = mapGridStep(F.w / f.s, 1e12);
   g.lineStyle(1, mp.dom ? 0x8caad2 : CYAN, mp.dom ? 0.1 : 0.12);
