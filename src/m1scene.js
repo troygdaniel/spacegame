@@ -62,8 +62,25 @@ M1SCENE.io = {
 const m1sceneSubY = low => low ? H - M1SCENE.bar - 8 - 48 : 134; // the middle of the words' band: low, its foot is a little over the lower bar; high (a radio scene over the flight and its HUD), under the goal panel
 // The box over the flight sits lower when the goal panel has its second line (the hint), so the panel's lower edge is not over it (Troy, 12 Dec 2026; critic row polish-12dec 9): M1SCENE_DROP px. ?talkdrop=0 keeps it where it was.
 const M1SCENE_DROP = 38; // (h28, 13 Dec 2026: 26 left the panel's last 6 px over the box at 1280 by 633; the panel with its hint row ends 110 px down, the box's top is now at 116. The box follows the row while a line is up: avbFollow, src/avatarboxdraw.js)
-function m1sceneSubYNow(scene, S) {
+// THE BOX OVER THE FLIGHT STANDS AT THE FOOT OF THE SCREEN (Troy, 17 Dec 2026, playing: "should that be below.. on the bottom?"; yes to: at the bottom, just above Hale's bars, about half as wide, the portrait and the small ship camera kept).
+// Its foot is M1SCENE_FOOT.gap px over the top of the bar block of the ship he flies (src/camphealth.js campHealthGeom), or over the docking panel that stands on that block while it is up (src/campdock0draw.js campDock0PanelRect);
+// it is as wide as its line (never under `min`, never over `max`: a long line wraps to two or three rows) and stands in the middle. ?talkfoot=0 puts it back at the top, under the goal panel, as it was. Picture only.
+//   m1sceneFootOn()             the switch       m1sceneFootY(scene, h)   the middle of a band h px high that stands there       m1sceneTextW(txt, px)   how wide the words that are up are, px
+const M1SCENE_FOOT = { gap: 10, h: 96, min: 300, max: 600, top: 110, cam: 120, px: 0.61 }; // top: its top is never over this (the goal panel ends there); cam: the ship camera's width beside it (it was 164); px: a letter's width as a share of the type's size, where the page cannot measure
+function m1sceneFootOn() { try { if (typeof location === 'object' && location && /[?&]talkfoot=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) return false; } catch (e) { /* no address */ } return true; }
+function m1sceneFootY(scene, h) {
+  const K = M1SCENE_FOOT, hh = h > 0 ? h : K.h; let top = H - 120;
+  try { if (typeof campHealthGeom === 'function') top = campHealthGeom(typeof campHealthSize === 'function' ? campHealthSize() : 1, 'left').y; } catch (e) { /* no bars */ }
+  try { const D = scene && scene.juice && scene.juice.dock0, M = D && D.on && typeof campDock0Panel === 'function' && typeof campDock0PanelRect === 'function' ? campDock0Panel(scene.camp) : null; if (M && M.rows) top = Math.min(top, campDock0PanelRect(M.rows.length).y); } catch (e) { /* no docking panel */ }
+  return Math.max(K.top + hh / 2, top - K.gap - hh / 2);
+}
+function m1sceneTextW(txt, px) { // the width of the words a text object has up: the page's own measure, or the longest row's letters where there is none (a stand-in in a test)
+  const w = txt ? +txt.width : 0; if (w > 0) return Math.ceil(w);
+  const rows = String((txt && txt.text) || '').split('\n'); return Math.ceil(Math.max(0, ...rows.map(r => r.length)) * (px > 0 ? px : 21) * M1SCENE_FOOT.px);
+}
+function m1sceneSubYNow(scene, S, h) {
   const base = S && S.low === false ? m1sceneSubY(false) : (S && S.sy) || m1sceneSubY(true); if (!S || S.low !== false) return base;
+  if (m1sceneFootOn()) return m1sceneFootY(scene, h);
   try { if (typeof location === 'object' && location && /[?&]talkdrop=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) return base; } catch (e) { /* no address */ }
   let hint = null; try { hint = scene && scene.camp && typeof campPageHudHint === 'function' ? campPageHudHint(scene.camp) : null; } catch (e) { hint = null; }
   return hint && hint.text ? base + M1SCENE_DROP : base;
@@ -73,6 +90,13 @@ function m1sceneSubYNow(scene, S) {
 function m1sceneBandRect(sy, room) { const x0 = room ? Math.max(W / 2 - 410, room.l + 8) : W / 2 - 410, w = room ? Math.max(600, Math.min(W / 2 + 410, room.r - 8) - x0) : 820; return { x: x0 + w / 2, y: sy, w, h: 96, nameY: sy - 36, wordsY: sy - 22, wrap: w - 40 }; }
 function m1sceneBandFollow(scene, S, fresh) {
   if (!scene || !S || S.low !== false || !S.cur || (S.av && S.av.on) || typeof avbRoom !== 'function') return false;
+  if (m1sceneFootOn()) { // at the foot of the screen (17 Dec 2026): as wide as its words, in the middle, over his bars; the side panels at the top are nothing to it
+    const K = M1SCENE_FOOT, wrap = K.max - 40; if (!S.band || typeof S.band.setPosition !== 'function' || !S.name || typeof S.name.setPosition !== 'function' || !S.txt || typeof S.txt.setPosition !== 'function') return false; // (a stand-in scene in a test)
+    if (fresh || !(S.footW > 0)) { if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(wrap); S.footW = Math.max(K.min, Math.min(K.max, Math.max(m1sceneTextW(S.txt, 21), m1sceneTextW(S.name, 13) + 60) + 40)); }
+    const y = m1sceneSubYNow(scene, S, K.h), B = { x: W / 2, y, w: S.footW, h: K.h, nameY: y - 36, wordsY: y - 22, wrap }, was = fresh ? null : S.bandAt; if (was && was.x === B.x && was.y === B.y && was.w === B.w) return false;
+    S.bandAt = B; S.sy = B.y; S.band.setPosition(B.x, B.y); if (S.band.setDisplaySize) S.band.setDisplaySize(B.w, B.h); S.name.setPosition(B.x, B.nameY); S.txt.setPosition(B.x, B.wordsY);
+    return true;
+  }
   const room = avbRoom(scene.pageCols, fresh ? null : S.room); S.room = room; if (!room) return false;
   const B = m1sceneBandRect(m1sceneSubYNow(scene, S), room), was = fresh ? null : S.bandAt; if (was && was.x === B.x && was.y === B.y && was.w === B.w) return false;
   S.bandAt = B; S.sy = B.y; S.band.setPosition(B.x, B.y); S.band.setDisplaySize(B.w, B.h); S.name.setPosition(B.x, B.nameY); S.txt.setPosition(B.x, B.wordsY); if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(B.wrap);
@@ -83,7 +107,7 @@ function m1sceneStart(scene, def) {
   if (scene.camp) scene.camp.m1engine = true; // (the story's watchdog gives a scene that has an engine its own time)
   const S = scene.m1s = { def, lines: def.lines.slice(), i: -1, t: 0, cur: null, cutting: null, nextAt: 0.2, over: false, loaded: false, paused: false, held: false, again: false };
   m1scenePrep(def.lines);
-  const low = S.low = !!(scene.camp && scene.camp.m1cine && scene.camp.m1cine.on), sy = S.sy = m1sceneSubY(low); // in a cinematic the words sit low, just over the lower bar (Troy, 7 Dec 2026: off the ships); over the flight, with its HUD, they sit under the goal panel at the top
+  const low = S.low = !!(scene.camp && scene.camp.m1cine && scene.camp.m1cine.on), sy = S.sy = low ? m1sceneSubY(true) : m1sceneSubYNow(scene, S); // (over the flight it is at the foot of the screen since 17 Dec 2026: m1sceneFootY) in a cinematic the words sit low, just over the lower bar (Troy, 7 Dec 2026: off the ships); over the flight, with its HUD, they sit under the goal panel at the top
   S.band = scene.add.rectangle(W / 2, sy, 820, 96, 0x02060d, 1).setScrollFactor(0).setDepth(59).setAlpha(0);
   S.name = scene.add.text(W / 2, sy - 36, '', uiFont(13, '#ffffff', { stroke: '#02060d', strokeThickness: 3, fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(60).setAlpha(0);
   S.txt = scene.add.text(W / 2, sy - 22, '', uiFont(21, '#e8f6ff', { align: 'center', wordWrap: { width: 780 }, stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5, 0).setScrollFactor(0).setDepth(60).setAlpha(0);
@@ -194,7 +218,7 @@ function m1sceneMarks(scene, S) {
   const cur = S.cur, line = cur && cur.line; if (!line) return;
   if (typeof tidyScanMarks === 'function' && !tidyScanMarks(scene.camp && scene.camp.m1fx)) return; // (the wreck's scan is the picture: the speaker's ring and arcs were drawn across it, src/tidy12.js)
   const col = parseInt(String(M1SCENE.color[line.who] || '#ffffff').slice(1), 16), t = S.t, C = scene.camp;
-  const sy = S.sy || m1sceneSubY(true), top = S.low === false ? sy + 90 : M1SCENE.bar + 24, foot = S.low === false ? H - 70 : sy - 60; // (the picture's room: under the upper bar, over the words)
+  const sy = S.sy || m1sceneSubY(true), atFoot = S.low === false && m1sceneFootOn(), top = atFoot ? M1SCENE_FOOT.top : S.low === false ? sy + 90 : M1SCENE.bar + 24, foot = S.low === false && !atFoot ? H - 70 : sy - 60; // (the picture's room: under the upper bar, over the words)
   const ai = typeof avbIconX === 'function' ? avbIconX(S) : null;
   if (ai) m1sceneIcon(g, ai.x, ai.y, col, t, 1); // (with a portrait the name is at the left: the icon is by it, between the face and the name)
   else if (S.name && S.name.width) m1sceneIcon(g, (S.bandAt ? S.bandAt.x : W / 2) - S.name.width / 2 - 20, sy - 36, col, t, 1); // by the name in the strip

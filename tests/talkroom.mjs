@@ -5,6 +5,7 @@ import { nodeGame } from './nodegame.mjs';
 let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 900) + ')' : ''}`); } };
 const g = nodeGame(); g.run('CAMP.flags.m1story = true;');
+g.run(`location = { search: '?talkfoot=0' }`); // (17 Dec 2026: over the flight the box stands at the foot of the screen now, tests/talkfoot.mjs; these checks are of its old place at the top, which ?talkfoot=0 keeps)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], mid = b => [b.x - b.w / 2, b.y - b.h / 2, b.x + b.w / 2, b.y + b.h / 2], tl = b => [b.x, b.y, b.x + b.w, b.y + b.h];
 

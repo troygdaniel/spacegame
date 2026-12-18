@@ -139,11 +139,11 @@ function m1lookSubject(C, id, i, line) {
   return u ? { u, about: who !== line.who } : null;
 }
 // (15 Dec 2026, a screen walk: with a pilot picked the ship panel has his line and the sentence line ("Noor form up Hale") stands under it, and both lay over this window, Noor's ship half hidden. It goes down under them now.)
-function m1lookCommRect(b, left) {
+function m1lookCommRect(b, left, w) { // (w: another width for the window: beside the box at the foot of the screen it is smaller, src/m1scene.js M1SCENE_FOOT.cam; 17 Dec 2026)
   const K = M1LOOK.comm; if (!b || !(b.w > 0) || !(b.h > 0)) return null;
-  const x = b.x - b.w / 2 - K.gap - K.w; let y = b.y - b.h / 2;
-  (left || []).slice().sort((p, q) => p[1] - q[1]).forEach(p => { if (p[0] < x + K.w && p[2] > x && p[1] < y + b.h + K.gap && p[3] + K.gap > y) y = p[3] + K.gap; });
-  return y + b.h <= H - K.foot ? { x, y, w: K.w, h: b.h } : null;
+  const cw = w > 0 ? w : K.w, x = b.x - b.w / 2 - K.gap - cw; let y = b.y - b.h / 2;
+  (left || []).slice().sort((p, q) => p[1] - q[1]).forEach(p => { if (p[0] < x + cw && p[2] > x && p[1] < y + b.h + K.gap && p[3] + K.gap > y) y = p[3] + K.gap; });
+  return y + b.h <= H - K.foot ? { x, y, w: cw, h: b.h } : null;
 }
 const m1lookCommScale = (hull, w, h) => { const K = M1LOOK.comm; return Math.max(K.sMin, Math.min(K.sMax, K.fill * Math.min(w, (h > 0 ? h : w) * K.tall) / Math.max(8, +hull || 0))); };
 const m1lookHull = (sp, u) => (sp && sp._l3 === true && typeof look3dSpriteLen === 'function' ? look3dSpriteLen(sp, u) : sp ? Math.max(sp.displayWidth || 0, sp.displayHeight || 0) : 0) || 2 * ((u && u.r) || 14);
@@ -207,8 +207,9 @@ function m1lookCommDraw(scene, V, k) {
   const up = k > 0.5 && !!line && !!b && b.alpha > 0.01 && scene.mode === 'play' && !scene.mp, sub = up ? m1lookSubject(C, S.def && S.def.id, S.i, line) : null, sp = sub && scene.sp ? scene.sp[sub.u.id] : null;
   let show = false, s = 0, rect = null;
   if (sub && sp && sp.texture && sp.frame) {
-    rect = m1lookCommRect({ x: b.x, y: b.y, w: b.displayWidth, h: b.displayHeight }, scene.pageCols && scene.pageCols.left);
-    if (V.commCur !== cur) { V.commCur = cur; V.commTop = 0; } if (rect) rect.y = V.commTop = Math.max(V.commTop, rect.y); // (once down it stays there for the line: the sentence line fades in a few seconds)
+    const atFoot = typeof m1sceneFootOn === 'function' && m1sceneFootOn(); // (the box is at the foot of the screen, 17 Dec 2026: the window is level with it, smaller, and the panels at the top left are nothing to it)
+    rect = m1lookCommRect({ x: b.x, y: b.y, w: b.displayWidth, h: b.displayHeight }, atFoot ? null : scene.pageCols && scene.pageCols.left, atFoot ? M1SCENE_FOOT.cam : 0);
+    if (V.commCur !== cur) { V.commCur = cur; V.commTop = 0; } if (rect && !atFoot) rect.y = V.commTop = Math.max(V.commTop, rect.y); // (once down it stays there for the line: the sentence line fades in a few seconds)
     s = rect ? m1lookCommScale(m1lookHull(sp, sub.u), rect.w, rect.h) : 0;
     const main = scene.cameras.main, z = main.zoom > 0 ? main.zoom : 1, mid = main.midPoint || { x: sub.u.x, y: sub.u.y }, R = typeof fillR === 'function' ? fillR() : 1, off = Math.abs(sub.u.x - mid.x) * z > (main.width || 1280) / 2 / R || Math.abs(sub.u.y - mid.y) * z > (main.height || 720) / 2 / R;
     show = !!rect && (off || s >= z * K.more); // (a ship the flight view already shows as large is not shown again, smaller)
