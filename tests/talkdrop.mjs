@@ -6,11 +6,12 @@ let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 300) + ')' : ''}`); } };
 const g = nodeGame();
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
+g.run(`location = { search: '?talkfoot=0' }`); // (17 Dec 2026: over the flight the box stands at the foot of the screen now, tests/talkfoot.mjs; these checks are of its old place at the top, which ?talkfoot=0 keeps)
 const hintOn = 'campPageHudHint = () => ({ text: "Stay with the transport", tone: "warn" })', hintOff = 'campPageHudHint = () => null';
 check('no hint: the box is where it was', J(`(() => { ${hintOff}; return m1sceneSubYNow({ camp: {} }, { low: false, sy: 134 }); })()`) === 134);
 check('with the hint line: lower by the drop', J(`(() => { ${hintOn}; return m1sceneSubYNow({ camp: {} }, { low: false, sy: 134 }); })()`) === 134 + J('M1SCENE_DROP') && J('M1SCENE_DROP') > 0);
 check('a cinematic (low) keeps its own place', J(`(() => { ${hintOn}; return m1sceneSubYNow({ camp: {} }, { low: true, sy: 500 }); })()`) === 500);
-check('?talkdrop=0 keeps the box where it was, with the hint up', J(`(() => { ${hintOn}; location = { search: '?talkdrop=0' }; const y = m1sceneSubYNow({ camp: {} }, { low: false, sy: 134 }); location = { search: '' }; return y; })()`) === 134);
+check('?talkdrop=0 keeps the box where it was, with the hint up', J(`(() => { ${hintOn}; location = { search: '?talkdrop=0&talkfoot=0' }; const y = m1sceneSubYNow({ camp: {} }, { low: false, sy: 134 }); location = { search: '?talkfoot=0' }; return y; })()`) === 134);
 // h28 (13 Dec 2026): the hint row comes up a moment after the first line has begun: the box that is up goes down with it, whole, its words kept
 {
   const R = J(`(() => { ${hintOff}; const o = (x, y) => ({ x, y, alpha: 1, setPosition(a, b) { this.x = a; this.y = b; return this; }, setAlpha() { return this; } });
