@@ -368,6 +368,8 @@ const UI_TEXT = {
   'walkin.brief.head': 'MISSION BRIEFING',
   'walkin.brief.lbl.start': 'LAUNCH',
   'walkin.brief.lbl.home': 'HOME',
+  'walkin.brief.lbl.inners': 'THE INNER WORLDS',
+  'walkin.brief.lbl.oldrim': 'THE "OLD" RIM',
   'walkin.brief.hint.next': 'Enter: next beat',
   'walkin.brief.hint.last': 'Enter: launch',
   'walkin.brief.hint.go': 'Enter: continue',
