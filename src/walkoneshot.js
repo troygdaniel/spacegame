@@ -14,12 +14,12 @@ walkRegister({
     if (typeof TITLE_SKY === 'object') { if (!TITLE_SKY.armed) { TITLE_SKY.pos = [0, 0, 0, 0]; TITLE_SKY.at = typeof titleApproachNow === 'function' ? titleApproachNow() : 0; } TITLE_SKY.armed = false; TITLE_SKY.pat = {}; TITLE_SKY.scene = s; TITLE_SKY.on = !!(pic && pic.g && pic.g.__cruiser); } // the title's stars and planet go on under her, drifting by as the camera pushes in (src/titlecruiser.js)
     if (pic && pic.g && h.layer && typeof h.layer.add === 'function') h.layer.add(pic.g);
     if (typeof bscrMount !== 'function' || !s || !s.add) { O.stub = true; return; }
-    O.bs = bscrMount(s, { depth: 5, onDone: (pick, how) => { w.briefHow = how; if (pick && w.ctx) { w.ctx.level = pick.level; w.ctx.mission = pick.mission; w.ctx.replay = pick.replay === true; } O.over = true; }, onBack: () => { s.leaving = true; go(s, 'Title'); } });
+    O.bs = bscrMount(s, { depth: 5, onDone: (pick, how) => { w.briefHow = how; if (pick && w.ctx) { w.ctx.level = pick.level; w.ctx.mission = pick.mission; w.ctx.replay = pick.replay === true; } O.over = true; }, onBack: () => { go(s, 'Title'); } /* (go marks the scene as leaving itself, and does nothing for one already marked: with the mark set here first Esc did nothing and no key worked after it; Troy, 18 Dec 2026) */ });
     if (s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(false); // (the host's skip hint says Esc skips all: here Esc is the title, and the screen has its own words)
     O.keys = Object.prototype.hasOwnProperty.call(s, 'onKey') ? s.onKey : null; O.took = true;
     s.onKey = e => { // while the camera moves: Enter or Space brings the screen up at once, Esc is the title; once the screen is up every key is its own
       if (!e || s.leaving || e.repeat) return;
-      if (O.p < 1) { if (walkSkipKey(e.code)) w.t = Math.max(w.t, WALKONE.dur); else if (walkAllKey(e.code)) { s.leaving = true; go(s, 'Title'); } return; }
+      if (O.p < 1) { if (walkSkipKey(e.code)) w.t = Math.max(w.t, WALKONE.dur); else if (walkAllKey(e.code)) go(s, 'Title'); return; }
       bscrKeyDown(O.bs, e.code);
     };
     if (s.input && typeof s.input.on === 'function') { O.ptr = p => { if (O.p >= WALKONE.show[0]) bscrPointer(O.bs, p.worldX != null ? p.worldX : p.x, p.worldY != null ? p.worldY : p.y); }; s.input.on('pointerdown', O.ptr); O.mv = p => { if (O.p >= WALKONE.show[0]) { const hot = bscrPointerMove(O.bs, p.worldX != null ? p.worldX : p.x, p.worldY != null ? p.worldY : p.y); if (s.input.setDefaultCursor) s.input.setDefaultCursor(hot ? 'pointer' : 'default'); } }; s.input.on('pointermove', O.mv); }

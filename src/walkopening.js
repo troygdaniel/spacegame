@@ -91,7 +91,7 @@ function openingBrief(w, h) { // the centre screen comes up over the picture as 
 }
 function openingBoard(w, h) { // the mission board, made once (hidden until it is placed)
   const O = w.op, s = h.scene; if (O.bs || typeof bscrMount !== 'function') return O.bs;
-  O.bs = bscrMount(s, { depth: 5, onDone: (pick, how) => { w.briefHow = how; if (pick && w.ctx) { w.ctx.level = pick.level; w.ctx.mission = pick.mission; w.ctx.replay = pick.replay === true; } O.over = true; }, onBack: () => { s.leaving = true; go(s, 'Title'); } });
+  O.bs = bscrMount(s, { depth: 5, onDone: (pick, how) => { w.briefHow = how; if (pick && w.ctx) { w.ctx.level = pick.level; w.ctx.mission = pick.mission; w.ctx.replay = pick.replay === true; } O.over = true; }, onBack: () => { go(s, 'Title'); } /* (go marks the scene as leaving itself, and does nothing for one already marked: with the mark set here first Esc did nothing and no key worked after it; Troy, 18 Dec 2026) */ });
   return O.bs;
 }
 // THE ROOM BEYOND THE BRIEFING DOOR (src/openroom.js, card space-game-title-briefing-one-shot): where the centre screen's glass is on the frame now and how much of the real board shows on it; null without the room, or before the camera has started in.
