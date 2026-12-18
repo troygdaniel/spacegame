@@ -14,7 +14,8 @@ function campFlightMembers(C, u) {
   return F.by[key] || (F.by[key] = C.ships.filter(s => s.hp > 0 && s.team === 'earth' && !s.scout && s.kind === u.kind && (s.kind !== 'fighter' || (s.squad || '') === (u.squad || '')) && !s.cockpit).sort((a, b) => campFlightNum(a) - campFlightNum(b)));
 }
 function campFlightRank(C, u) { const m = campFlightMembers(C, u), i = m.indexOf(u); return i < 0 ? m.length : i; }
-function campFlightSlot(C, u, P) {
+function campFlightSlot(C, u, P) { const s = campFlightSlot0(C, u, P); return typeof wingspotsSlot === 'function' ? wingspotsSlot(C, u, P, s) : s; } // (src/wingspots.js: a place that would lie on the cruiser or on another fighter is moved out beside her; switch CAMP.flags.wingspots)
+function campFlightSlot0(C, u, P) { // the place itself, as the formation says
   if (typeof campFleetQSlotFor === 'function') { const q = campFleetQSlotFor(C, u, P); if (q) return typeof m1roomSlot === 'function' ? m1roomSlot(C, u, P, q, C.fq && C.fq.mode === 'defend' ? 'out' : 'side') : q; } // the fleet orders' own formations (src/campfleetq.js; lab only); Pim's is further out once Hale has asked him for room (src/m1room.js)
   const K = CAMP.flight, rank = campFlightRank(C, u), h = Number.isFinite(P.rot) ? P.rot : K.rest, ci = Math.cos(h), si = Math.sin(h);
   const A = K.anchors[Math.max(0, CAMP.wing.squads.indexOf(u.squad))] || K.anchors[K.anchors.length - 1], D = (P.r || 0) + K.beside;
