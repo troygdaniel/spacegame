@@ -157,7 +157,7 @@ function openHookShip(ctx, bx, by, k, t, o) {
   ctx.fillStyle = 'rgba(255,226,170,0.85)'; for (let i = 0; i < 9; i++) if (i !== 3 && i !== 6) ctx.fillRect(276 + i * 19, -66, 9, 4); ctx.fillRect(340, -102, 42, 4);
   const bl = (ph, hz) => (Math.sin(t * hz + ph + (o.seed || 0)) > 0.55 ? 1 : 0.12);
   A.glow(ctx, 4, 8, 16, 16, '#ff5a4a', 0.9 * bl(0, 3.1)); A.glow(ctx, 353, -142, 14, 14, '#eaffff', 0.95 * bl(1.7, 5.3)); A.glow(ctx, 398, -112, 12, 12, '#59ff9a', 0.8 * bl(0.6, 3.1));
-  if (o.brake) { const f = 0.55 + 0.45 * Math.sin(t * 31 + (o.seed || 0)); [[20, 26], [300, 68]].forEach(([X, Y]) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * f; ctx.fillStyle = '#dff7ff'; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X - 34 - 10 * f, Y + 5); ctx.lineTo(X - 30, Y + 13); ctx.closePath(); ctx.fill(); ctx.restore(); A.glow(ctx, X - 6, Y + 5, 18, 12, '#bfefff', 0.5 * f); }); } // her thrusters brake her as she comes alongside
+  if (o.brake && !(typeof campFlipBurnOn === 'function' && campFlipBurnOn(null))) { const f = 0.55 + 0.45 * Math.sin(t * 31 + (o.seed || 0)); [[20, 26], [300, 68]].forEach(([X, Y]) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * f; ctx.fillStyle = '#dff7ff'; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X - 34 - 10 * f, Y + 5); ctx.lineTo(X - 30, Y + 13); ctx.closePath(); ctx.fill(); ctx.restore(); A.glow(ctx, X - 6, Y + 5, 18, 12, '#bfefff', 0.5 * f); }); } // her thrusters brake her as she comes alongside
   ctx.restore();
 }
 // ---- Pim's poster ----

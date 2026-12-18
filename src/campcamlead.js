@@ -34,6 +34,7 @@ const campCamLeadHand = C => !(C && ((typeof campClickOrdFlying === 'function' &
 function campCamLeadAdd(t, C, eye, share, vw, vh, l) {
   if (!t || !eye || !eye.cockpit || !campCamLeadOn() || (typeof campCamReduced === 'function' && campCamReduced())) return false;
   if (!campCamLeadHand(C)) return false; // (not his hand: the lead eases to nothing in src/campfeel.js, and comes back as softly when he takes the stick)
-  const a = campCamLeadAt(eye.vx, eye.vy, eye.rot, typeof CAMP === 'object' && CAMP.cockpit ? CAMP.cockpit.speed : 480, share, vw, vh, l);
+  const a = campCamLeadAt(eye.vx, eye.vy, C && C.cockpit && C.cockpit.fb ? Math.atan2(eye.vy || 0, eye.vx || 0) : eye.rot, // (in a flip and burn, src/campflipburn.js, the nose's share looks along his flight, so the view does not swing with the nose)
+    typeof CAMP === 'object' && CAMP.cockpit ? CAMP.cockpit.speed : 480, share, vw, vh, l);
   t.x += a.x; t.y += a.y; return a.x !== 0 || a.y !== 0;
 }

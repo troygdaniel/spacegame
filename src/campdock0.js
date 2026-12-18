@@ -315,7 +315,7 @@ function campDock0Puffs(C) {
   if (D.st === 'flying' && C.cockpit && C.cockpit.input) {
     const I = C.cockpit.input, tn = +I.turn || 0, sl = +I.strafe || 0;
     if (Math.abs(tn) > P.turn && beat(0)) { const s = Math.sign(tn), L = P.len * (0.5 + 0.5 * Math.min(1, Math.abs(tn))); jet(f, r * 0.8, -s * r * 0.35, -s * R, L, 'turn'); jet(f, -r * 0.8, s * r * 0.35, s * R, L, 'turn'); }
-    if (I.brake && beat(60)) { jet(f, r, -r * 0.3, -0.35, P.lenBrake, 'brake'); jet(f, r, r * 0.3, 0.35, P.lenBrake, 'brake'); }
+    if (I.brake && beat(60) && !(typeof campFlipBurnOn === 'function' && campFlipBurnOn(C))) { jet(f, r, -r * 0.3, -0.35, P.lenBrake, 'brake'); jet(f, r, r * 0.3, 0.35, P.lenBrake, 'brake'); }
     if (Math.abs(sl) > P.slide && beat(120)) { const s = Math.sign(sl), L = P.len * (0.5 + 0.5 * Math.min(1, Math.abs(sl))); jet(f, r * 0.5, -s * r * 0.5, -s * R, L, 'slide'); jet(f, -r * 0.5, -s * r * 0.5, -s * R, L, 'slide'); }
     if (c && Math.hypot(f.x - c.x, f.y - c.y) < P.settle && beat(180)) corners('settle', 0.6);
   }

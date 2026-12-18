@@ -118,6 +118,7 @@ function rbPuffs(u, t) {
     if (push > P.min) out.push({ x: u.x - c * (P.tail + Math.max(0, u.v) * age + P.spread * age) - s * wob, y: u.y - s * (P.tail + Math.max(0, u.v) * age + P.spread * age) + c * wob, r, a: push * P.a * (1 - f) * gust, rcs: false });
     else if (push < -P.min && u.main) out.push({ x: u.x - c * (P.tail + P.spread * age) - s * wob, y: u.y - s * (P.tail + P.spread * age) + c * wob, r, a: -push * P.a * (1 - f) * gust, rcs: false }); // (docksharp: it has turned about and brakes with its MAIN engine, tail first: the puffs leave its tail, none from the nose)
     else if (push < -P.min && u.coast) { /* (launchac: thrown off the deck he coasts to his place: no forward braking jets) */ }
+    else if (push < -P.min && typeof campFlipBurnOn === 'function' && campFlipBurnOn(null)) { /* (flip and burn, src/campflipburn.js: no forward braking jets on any ship) */ }
     else if (push < -P.min) out.push({ x: u.x + c * (P.nose + P.spread * age) - s * wob, y: u.y + s * (P.nose + P.spread * age) + c * wob, r, a: -push * P.a * (1 - f) * gust, rcs: false });
     if (Math.abs(yaw) > P.yaw && i < 2) { const sg = yaw > 0 ? 1 : -1, k = rbClamp((Math.abs(yaw) - P.yaw) / 0.6, 0, 1), side = 0.022 + 0.1 * age; // (the nose thruster pushes it round and the tail's holds it: one on each side)
       out.push({ x: u.x + c * P.nose + s * sg * side, y: u.y + s * P.nose - c * sg * side, r: r * 0.7, a: k * P.a * 0.8 * (1 - f) * gust, rcs: true });

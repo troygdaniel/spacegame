@@ -124,6 +124,7 @@ function campCockpitStep(C, dt) {
   const HL = typeof m1storyHaleShip === 'function' && CAMP.hale && m1storyHaleShip(C, u) ? CAMP.hale : null; // HALE'S NEW SHIP (card space-game-ship-handling-audit): its own turn, thrust and size (only that ship)
   if (HL) u.r = (CAMP.size.fighter.hit > 0 ? CAMP.size.fighter.hit : u.r) * HL.size; // (the hit circle goes with the picture: src/look3dpaint.js draws the same share)
   const turnK = HL ? HL.turn : K.turn, accelK = HL ? HL.accel : K.accel;
+  const FB = typeof campFlipBurn === 'function' ? campFlipBurn(C, u, S, inp, turnK, K.speed, dt) : null; if (FB) { tin = 0; S.tw = 0; } // FLIP AND BURN (src/campflipburn.js; off: null and nothing below changes): DOWN held, the rule turns him tail-first and burns; the turn key waits
   u.rot += tin * turnK * dt; // the Wren's turn: the key's whole rate the moment it is down (classic handling)
   const th = Math.max(0, Math.min(1, +inp.thrust || 0)) * (typeof campEffortThrust === 'function' ? campEffortThrust(C, u, tin, dt) : 1) * (typeof campBuildThrust === 'function' ? campBuildThrust(C, S, +inp.thrust || 0, dt) : 1); // the build-up of a held UP (src/campbuild.js) and the effort of a turn-and-burn (src/campeffort.js; off in the shipped game)
   const thF = FL ? campFluidThrust(S, th, dt, FL) : th; // (fluid: the burn builds and fades)
@@ -134,13 +135,15 @@ function campCockpitStep(C, dt) {
   if (B.locked && B.en >= St.max * St.back) B.locked = false;
   const target = (ok ? K.boost : K.speed) * campDriftTop();
   S.vmax = target >= S.vmax ? target : Math.max(target, S.vmax - K.fall * dt); // up at once, down at `fall` px/s each second: letting go is a fade, not a wall
-  B.flare = th > 0 && B.th <= 0.02 ? 1 : Math.max(0, B.flare - dt * 3); B.th += (th - B.th) * Math.min(1, dt * 8); B.fx += ((ok ? 1 : 0) - B.fx) * Math.min(1, dt * 10); // the look's own numbers, as the cruiser's boost keeps them
+  const thL = FB && FB.burn ? 1 : th; // (the flame's own number: the flip's burn is the main engine, lit)
+  B.flare = thL > 0 && B.th <= 0.02 ? 1 : Math.max(0, B.flare - dt * 3); B.th += (thL - B.th) * Math.min(1, dt * 8); B.fx += ((ok ? 1 : 0) - B.fx) * Math.min(1, dt * 10); // the look's own numbers, as the cruiser's boost keeps them
   if (typeof campBoostKick === 'function') campBoostKick(C, u, S, ok); // the moment the boost lights he is thrown forward (src/campboostkick.js; off: nothing)
   const a = accelK * (ok ? K.boostAccel : 1) * (typeof campBoostKickPush === 'function' ? campBoostKickPush(C, S, ok, thF, inp.thrust) : thF); // (and while it burns the engine gives the stick's whole push)
   u.vx += Math.cos(u.rot) * a * dt; u.vy += Math.sin(u.rot) * a * dt;
   u.efBrake = typeof campEffortBrake === 'function' ? campEffortBrake(C, u) : 1; // (read by the brake in src/campstrafe.js; not on the input, which is his hand's alone)
-  const along0 = u.vx * Math.cos(u.rot) + u.vy * Math.sin(u.rot), rv = FL ? campFluidReverse(S, !!(inp.reverse && inp.brake) && !(+inp.thrust > 0), along0, dt, FL) : 0; // fluid: DOWN held, nearly stopped, backs up (src/campfluid.js)
-  const sr = typeof campStrafeStep === 'function' ? campStrafeStep(u, rv > 0 ? Object.assign({}, inp, { reverse: false }) : inp, accelK, dt, K.speed) : { stop: false }; // (backing up: the brake lets go)
+  const along0 = u.vx * Math.cos(u.rot) + u.vy * Math.sin(u.rot), rv = FL && !FB ? campFluidReverse(S, !!(inp.reverse && inp.brake) && !(+inp.thrust > 0), along0, dt, FL) : 0; // fluid: DOWN held, nearly stopped, backs up (src/campfluid.js)
+  const sr = typeof campStrafeStep === 'function' ? campStrafeStep(u, rv > 0 || FB ? Object.assign({}, inp, { reverse: false }) : inp, accelK, dt, K.speed) : { stop: false }; // (backing up: the brake lets go)
+  if (FB) sr.stop = true; // (flip and burn: the engine alone stops him: no jets, no drag)
   if (rv > 0) { const b = -FL.reverse * rv * accelK * dt; u.vx += Math.cos(u.rot) * b; u.vy += Math.sin(u.rot) * b; const fix = campFluidBackTop(u.vx * Math.cos(u.rot) + u.vy * Math.sin(u.rot), K.speed, FL); u.vx += Math.cos(u.rot) * fix; u.vy += Math.sin(u.rot) * fix; } // A and D slide, the back arrow backs up once it has stopped him (src/campstrafe.js)
   if (S.settle && (th > 0 || inp.strafe || inp.reverse || inp.brake)) S.settle = false; // his own hand on the ship ends the settle
   let keep = sr.stop ? 1 : (S.settle ? Math.pow(K.settleKeep, dt) : inp.brake && !(rv > 0) ? Math.pow(K.brakeDrag, dt) : (th > 0 || typeof campCoastKeep !== 'function' ? campDriftKeep(dt) : Math.min(campDriftKeep(dt), campCoastKeep(C, dt)))); if (FL && !sr.stop && !S.settle && !inp.brake && th <= 0) keep = campFluidKeep(keep, ratio, FL); // the glide curve (src/campfluid.js)

@@ -148,6 +148,7 @@ function look3dPush(C, fly) { // PURE: fly the flown fighter's stick (null: not 
   const S = C && C.fq;
   if (L3DAUTO.on && typeof campClickOrdFlying === 'function' && campClickOrdFlying(C)) return null; // a click order flies him as a pilot of the wing flies: his exhaust is worked out from his speed, as theirs is (src/campclickord.js)
   if (L3DAUTO.on && S && S.home && S.wrote !== '' && S.wrote !== undefined) return S.fly && S.fly.hold ? null : Math.max(0, Math.min(1, +fly.thrust || 0));
+  if (C && C.cockpit && C.cockpit.fbb) return 1; // the flip and burn (src/campflipburn.js): DOWN held, tail-first, the main engine is lit though UP is not
   return fly.thrust > 0 ? 1 : 0;
 }
 function look3dSync(scene, u, sp, F) {
