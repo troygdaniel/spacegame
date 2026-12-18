@@ -91,6 +91,27 @@ console.log('E. on the game page (mission 1.1, a stand-in camera): the F key\'s 
 { const { J } = mk('?preview=1&tabcam=0'); const c = J('click("pim")');
   check('?tabcam=0: the click picks Pim exactly as before and no camera moves', c[0] === 'pim' && c[1] === '' && c[2] === '' && c[3] === '' && J('[__cam.stops, __cam.follows.length, campCrewTabsModel(C).picked]').join() === '0,0,pim'); }
 
+console.log('G. only when the ship is out of view (Troy, 18 Dec 2026: "only when they are out of view. otherwise just select them")');
+{ const T = mk('');
+  const N = (st, inp) => T.J(`campTabCamNext(${JSON.stringify(st)}, ${JSON.stringify(Object.assign({ on: true, alive: { pim: true, noor: true, cruiser: true }, keys: [], picked: '', self: '' }, inp))})`);
+  const a = N({ watch: '', held: [] }, { click: 'pim', seen: true }), b = N({ watch: '', held: [] }, { click: 'pim', seen: false }), c = N({ watch: 'cruiser', held: [] }, { click: 'pim', seen: true }), d = N({ watch: '', held: [] }, { click: 'cruiser', seen: true });
+  check('in view: selected only, the camera does nothing (no watch, no act)', a.watch === '' && a.act === '' && a.why === 'seen' && d.watch === '' && d.act === '', JSON.stringify([a, d]));
+  check('out of view: selected and the camera goes', b.watch === 'pim' && b.act === 'go');
+  check('in view while the camera was on another ship: the view comes back to Hale', c.watch === '' && c.act === 'back');
+  const V = { x: 1000, y: 500, w: 1280, h: 720 }, S = (x, y, inset, left) => T.J(`campTabCamSeen(${JSON.stringify(V)}, { x: ${x}, y: ${y} }, ${inset}, ${left})`);
+  check('on the screen: inside the view less the margin; half off an edge, under the tabs\' column, or with no view to ask: not seen', S(1600, 800, 40, 52) === true && S(1000 + 1280 - 20, 800, 40, 52) === false && S(1600, 500 + 20, 40, 52) === false && S(1000 + 60, 800, 40, 52) === false && S(1000 + 100, 800, 40, 52) === true && S(900, 800, 40, 52) === false && T.J(`campTabCamSeen(null, { x: 1, y: 1 }, 40, 52)`) === false);
+  // the scene's side: a camera with a view; Pim near Hale (seen), then far away (not seen)
+  T.run(`const p = U('pim'); __cam.worldView = { x: F.x - 640, y: F.y - 360, width: 1280, height: 720 }; p.x = F.x + 200; p.y = F.y + 100; window.__a = click('pim'); window.__a2 = frame(); campCrewTabsClick(C, 'hale');
+    p.x = F.x + 5000; p.y = F.y; window.__b = click('pim'); campTabCamClick(S, 'wing'); campCrewTabsClick(C, 'hale');
+    p.x = F.x + 640 - 10; p.y = F.y; window.__c = click('pim'); campTabCamClick(S, 'wing'); campCrewTabsClick(C, 'hale');
+    __cam.zoom = 0.5; __cam.worldView = { x: F.x - 1280, y: F.y - 720, width: 2560, height: 1440 }; p.x = F.x + 1000; p.y = F.y; window.__d = click('pim'); campTabCamClick(S, 'wing'); campCrewTabsClick(C, 'hale');`);
+  const A = T.J('__a'), A2 = T.J('__a2'), B = T.J('__b'), Cc = T.J('__c'), D = T.J('__d');
+  check('a click on Pim\'s tab while he is on the screen: he is picked, no ship is watched, no focus begins, and the next frame changes nothing', A[0] === 'pim' && A[1] === '' && A[2] === '' && A[3] === '' && A2[0] === '' && A2[1] === '', JSON.stringify([A, A2]));
+  check('the same click with him far off the screen: picked and the camera goes to him', B[0] === 'pim' && B[1] === 'go' && B[2] === 'pim' && B[3] !== '', JSON.stringify(B));
+  check('half off the right edge counts as out of view: the camera goes', Cc[1] === 'go', JSON.stringify(Cc));
+  check('zoomed out, a ship far in world units but on the screen is seen: select only', D[0] === 'pim' && D[1] === '', JSON.stringify(D));
+  const off = mk('?tabcam=0'); off.run(`const p = U('pim'); __cam.worldView = { x: F.x - 640, y: F.y - 360, width: 1280, height: 720 }; p.x = F.x + 5000; window.__o = click('pim');`);
+  check('the switch off (?tabcam=0): a click picks and moves no camera, in view or not, as before', off.J('__o')[0] === 'pim' && off.J('__o')[1] === '' && off.J('__o')[3] === ''); }
 console.log('F. where it is wired');
 { const rd = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), idx = rd('index.html');
   check('the script is loaded after the crew tabs and the focus view', idx.indexOf('src/camptabcam.js') > idx.indexOf('src/campcrewtabsdraw.js') && idx.indexOf('src/campcrewtabsdraw.js') > idx.indexOf('src/campfocus.js'));
