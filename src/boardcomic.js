@@ -15,7 +15,8 @@
 //   boardComicUnmount(bs)     take the page's texture away
 const BOARDCOMIC = {
   addr: 'boardcomic', on: true,
-  look: 1,                                                   // THE TREATMENT (Troy, 17 Dec 2026, on the paper page: "i really like the new mission board.. but.. it doesnt fit the 'console' or display you'd see in a ship. keep the cartoon.. but can we integrate it better?"): 1 the comic ON THE DISPLAY'S GLASS, 2 a PRINTOUT held in the console's frame, 3 CARDS OF LIGHT; 0 the paper page as first made. The address ?boardlook=0..3 says otherwise
+  look: 3,                                                   // THE TREATMENT (Troy, 17 Dec 2026, on the paper page: "i really like the new mission board.. but.. it doesnt fit the 'console' or display you'd see in a ship. keep the cartoon.. but can we integrate it better?"): 1 the comic ON THE DISPLAY'S GLASS, 2 a PRINTOUT held in the console's frame, 3 CARDS OF LIGHT; 0 the paper page as first made. HE PICKED 3 (17 Dec); the address ?boardlook=0..3 shows the others
+  lift: { k: 1.04, up: 3, pad: 12 },                         // look 3, the card picked: it is drawn again over the page this much bigger, this many px higher (its colours whole: nothing is laid over the art); pad: px of the page round the card that go with it (its caption, the burst)
   k: 1.5,                                                    // the page is kept at this many times 1280 by 720 (the screen is pushed in on)
   tile: { w: 296, h: 126, gap: 26, headGap: 26 },            // the storyboard's panels (three a row: 940 wide)
   tilt: [-0.014, 0.01, -0.007, 0.011, -0.012, 0.008, 0.013, -0.009, 0.006],   // rad: each panel sits a little crooked, as if pasted down
@@ -111,7 +112,7 @@ function boardComicSketchBox(q, x, y, w, h, seed) {
 }
 function boardComicFit(q, s, font, px, max) { let f = px; q.font = font(f); while (f > 9 && q.measureText(s).width > max) { f -= 1; q.font = font(f); } return f; }
 // one panel, on the page. L: the treatment (boardComicLook)
-function boardComicPanel(q, t, i, L) {
+function boardComicPanel(q, t, i, L, full) {   // full: a card of light with its colours whole (no tint, no lines over the art): the copy the picked card is drawn from
   const B = BOARDCOMIC, I = INTROART, F = INTROFILM, w = t.w, h = t.h, live = boardComicLive(t), next = t.state === 'next' && !t.older, quiet = !!t.end || !!t.older, sub = boardComicSub(t), big = h >= 110, glass = L === 1, holo = L === 3;
   const no = String(t.no || t.id || ''), n = Math.max(0, (parseInt(t.no || t.n, 10) || i + 1) - 1), sheet = glass ? '#c6c0ad' : B.sheet, dash = d => { if (typeof q.setLineDash === 'function') q.setLineDash(d); };
   q.save(); q.translate(t.x + w / 2, t.y + h / 2); q.rotate(boardComicTilt(t, i, L)); q.translate(-w / 2, -h / 2); q.lineJoin = 'round'; q.textBaseline = 'alphabetic'; q.textAlign = 'left';
@@ -121,11 +122,11 @@ function boardComicPanel(q, t, i, L) {
   q.save(); q.beginPath(); q.rect(0, 0, w, h); q.clip();
   if (t.end) { q.fillStyle = '#0b0b0e'; q.fillRect(0, 0, w, h); }
   else if (holo) { const pic = boardComicPic(n, w, h, live ? 0 : 2); q.fillStyle = '#06121d'; q.fillRect(0, 0, w, h);   // a card of light: the cartoon under a hologram's tint; one to come is a dim trace of it
-    if (pic) { q.globalAlpha = live ? 0.94 : 0.5; q.drawImage(pic, 0, 0, w, h); q.globalAlpha = 1; }
-    if (live) { q.fillStyle = 'rgba(40,170,235,0.2)'; q.fillRect(0, 0, w, h); }
+    if (pic) { q.globalAlpha = live ? (full ? 1 : 0.94) : 0.5; q.drawImage(pic, 0, 0, w, h); q.globalAlpha = 1; }
+    if (live) { if (!full) { q.fillStyle = 'rgba(40,170,235,0.2)'; q.fillRect(0, 0, w, h); } }
     else { q.globalCompositeOperation = 'multiply'; q.fillStyle = '#2aa8dc'; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'source-over'; q.fillStyle = 'rgba(4,10,18,0.5)'; q.fillRect(0, 0, w, h);
       q.fillStyle = 'rgba(127,233,255,0.1)'; for (let x = 22; x < w; x += 22) q.fillRect(x, 0, 1, h); for (let y = 22; y < h; y += 22) q.fillRect(0, y, w, 1); }
-    q.fillStyle = 'rgba(170,244,255,' + (live ? 0.08 : 0.04) + ')'; for (let y = 0; y < h; y += 3) q.fillRect(0, y, w, 1); }
+    if (!(live && full)) { q.fillStyle = 'rgba(170,244,255,' + (live ? 0.08 : 0.04) + ')'; for (let y = 0; y < h; y += 3) q.fillRect(0, y, w, 1); } }
   else { const pic = boardComicPic(n, w, h, live ? 0 : 1); q.fillStyle = live ? '#10141c' : sheet; q.fillRect(0, 0, w, h);
     if (pic) { q.globalAlpha = live ? 1 : 0.42; if (!live) q.globalCompositeOperation = 'multiply'; q.drawImage(pic, 0, 0, w, h); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; }
     if (!live) { q.strokeStyle = 'rgba(90,84,70,0.34)'; q.lineWidth = 1; q.lineCap = 'round'; q.beginPath(); for (let k = 0; k < 16; k++) { const x0 = w * 0.52 + k * 9 + I.rnd(i * 7 + k) * 5, len = 26 + I.rnd(i * 3 + k + 0.5) * 34; q.moveTo(x0, h - 4); q.lineTo(x0 + len * 0.6, h - 4 - len); } q.stroke(); }   // the pencil's hatching
@@ -182,7 +183,7 @@ function boardComicGlass(q) {
   const g = q.createRadialGradient(W / 2, 357, 60, W / 2, 357, 640); g.addColorStop(0, 'rgba(42,214,200,0.1)'); g.addColorStop(1, 'rgba(42,214,200,0)'); q.fillStyle = g; q.fillRect(0, 64, W, 586);
 }
 // L (boardComicLook): 0 the paper page, the whole screen; 1 the comic on the display's glass; 2 a printout held in the console's frame; 3 cards of light
-function boardComicDraw(q, lay, L) {
+function boardComicDraw(q, lay, L, full) {
   const B = BOARDCOMIC, I = INTROART, F = INTROFILM, W = 1280, H = 720; if (L == null) L = boardComicLook();
   if (L === 0) { boardComicPaper(q, 0, 0, W, H); q.lineWidth = 3; q.strokeStyle = F.ink; q.strokeRect(14, 12, W - 28, H - 24);
     // the page's name: the board's own word, in the film's big letters, a yellow bar and an ink rule under it
@@ -203,7 +204,7 @@ function boardComicDraw(q, lay, L) {
       q.fillStyle = 'rgba(127,233,255,0.5)'; q.fillRect(1100, 35, 52, 2); }
   }
   lay.heads.forEach(h => boardComicBanner(q, h, L));
-  lay.tiles.forEach((t, i) => { if (!boardComicLive(t)) boardComicPanel(q, t, i, L); }); lay.tiles.forEach((t, i) => { if (boardComicLive(t)) boardComicPanel(q, t, i, L); });   // the inked panels lie over the sketches
+  lay.tiles.forEach((t, i) => { if (!boardComicLive(t)) boardComicPanel(q, t, i, L, full); }); lay.tiles.forEach((t, i) => { if (boardComicLive(t)) boardComicPanel(q, t, i, L, full); });   // the inked panels lie over the sketches
 }
 function boardComicCanvas(lay) {
   const B = BOARDCOMIC; if (!lay || !lay.tiles || !lay.heads || !boardComicOn() || typeof document === 'undefined' || typeof HTMLCanvasElement === 'undefined') return null;
@@ -228,24 +229,36 @@ function boardComicMount(bs) {
   if (L === 0) { const fam = '"Chalkboard SE","Comic Sans MS","Marker Felt","Chalkboard",cursive';   // (on the display the foot's two lines stay the console's own)
     if (bs.say && typeof bs.say.setFontFamily === 'function') bs.say.setFontFamily(fam).setFontStyle('bold').setColor('#a8231a');
     if (bs.foot && typeof bs.foot.setColor === 'function') bs.foot.setColor('#4f4a3f'); }
-  bs.comic = { key, im, look: L }; return true;
+  let lift = null, g2 = null;   // look 3: the picked card's own copy of the page (cropped to the card, a little bigger) and the graphics that lie over it
+  if (L === 3) { try { const t2 = s.textures.createCanvas(key + 'b', can.width, can.height), q2 = t2.getContext(); q2.setTransform(B.k, 0, 0, B.k, 0, 0); boardComicDraw(q2, bs.L, L, true); q2.setTransform(1, 0, 0, 1, 0, 0); t2.refresh();   // (the same page with the cartoon's colours whole)
+    lift = s.add.image(0, 0, key + 'b').setOrigin(0, 0).setVisible(false); g2 = s.add.graphics(); bs.box.add([lift, g2]); bs.list.push(lift, g2); } catch (e) { lift = null; g2 = null; } }
+  bs.comic = { key, im, look: L, lift, g2 }; return true;
 }
 function boardComicPaint(bs) {
-  const B = BOARDCOMIC, g = bs.g, st = bs.st, HL = B.halo, L = bs.comic.look | 0, paper = L === 0 || L === 2, col = paper ? B.redN : 0x7fe9ff, breath = 0.5 + 0.5 * Math.sin(bs.clock * HL.rate), beat = 0.5 + 0.5 * Math.sin(bs.clock * 5);
-  g.clear();
+  const B = BOARDCOMIC, g = bs.g, st = bs.st, HL = B.halo, C = bs.comic, L = C.look | 0, paper = L === 0 || L === 2, col = paper ? B.redN : 0x7fe9ff, breath = 0.5 + 0.5 * Math.sin(bs.clock * HL.rate), beat = 0.5 + 0.5 * Math.sin(bs.clock * 5);
+  const halo = (gg, quad) => { for (let k = 0; k < HL.n; k++) gg.lineStyle(HL.step, B.gold, HL.a * (1 - k / HL.n) * (0.35 + 0.65 * breath)).strokePoints(quad(5 + k * HL.step + 2 * breath), true, true); };   // the one to pick: a gold halo that breathes
+  const point = (gg, x, y) => { gg.fillStyle(col, 1).fillTriangle(x - 20, y - 14, x - 20, y + 14, x + 6, y); gg.lineStyle(2, 0x0d0d10, 1).strokeTriangle(x - 20, y - 14, x - 20, y + 14, x + 6, y); };
+  g.clear(); if (C.g2) C.g2.clear(); let up = false;
   bs.tiles.forEach((q, i) => {
-    const t = q.t, look = bscrTileLook(st, t, bs.hover);
-    if (t.state === 'next' && !t.older) for (let k = 0; k < HL.n; k++) g.lineStyle(HL.step, B.gold, HL.a * (1 - k / HL.n) * (0.35 + 0.65 * breath)).strokePoints(boardComicQuad(t, i, 5 + k * HL.step + 2 * breath, L), true, true);   // the one to pick: a gold halo that breathes
-    if (look === 'lit') { const a = boardComicTilt(t, i, L), x = t.x - 20 - 5 * beat, y = t.y + t.h / 2 + a * 60;
-      if (L === 3) { g.fillStyle(0xbff4ff, 0.1 + 0.06 * beat).fillPoints(boardComicQuad(t, i, 0, L), true); g.lineStyle(10, col, 0.18).strokePoints(boardComicQuad(t, i, 12, L), true, true); }   // a card of light picked: it brightens, and its edge flares
+    const t = q.t, look = bscrTileLook(st, t, bs.hover), next = t.state === 'next' && !t.older;
+    if (look === 'lit' && C.lift && C.g2) {   // CARDS OF LIGHT, the one picked: it LIFTS (its own picture again, a little bigger and higher, a shadow under it) and its edge glows; nothing is laid over its art
+      const K = B.lift, S = K.k, cx = t.x + t.w / 2, cy = t.y + t.h / 2, hw = t.w / 2 * S, hh = t.h / 2 * S, y0 = cy - K.up, quad = pad => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ x: cx + a * (hw + pad), y: y0 + b * (hh + pad) }));
+      g.fillStyle(0x000000, 0.5).fillRect(cx - hw + 7, y0 - hh + 12, 2 * hw, 2 * hh);
+      C.lift.setCrop((t.x - K.pad) * B.k, (t.y - K.pad) * B.k, (t.w + 2 * K.pad) * B.k, (t.h + 2 * K.pad) * B.k).setScale(S / B.k).setPosition(cx * (1 - S), cy * (1 - S) - K.up).setVisible(true); up = true;
+      if (next) halo(C.g2, quad);
+      C.g2.lineStyle(9, col, 0.16 + 0.08 * beat).strokePoints(quad(7), true, true); C.g2.lineStyle(3, 0xcff8ff, 0.85 + 0.15 * beat).strokePoints(quad(2), true, true);
+      point(C.g2, cx - hw - 20 - 5 * beat, y0); return; }
+    if (next) halo(g, pad => boardComicQuad(t, i, pad, L));
+    if (look === 'lit') { const a = boardComicTilt(t, i, L);   // the cursor: a thick frame and a pointer at its side
       g.lineStyle(paper ? 6 : 4, col, 0.85 + 0.15 * beat).strokePoints(boardComicQuad(t, i, paper ? 6 : 7, L), true, true);
       if (paper) g.lineStyle(2, 0x0d0d10, 1).strokePoints(boardComicQuad(t, i, 10, L), true, true); else g.lineStyle(1, 0xffd37a, 0.5 * beat).strokePoints(boardComicQuad(t, i, 12, L), true, true);
-      g.fillStyle(col, 1).fillTriangle(x - 20, y - 14, x - 20, y + 14, x + 6, y); g.lineStyle(2, 0x0d0d10, 1).strokeTriangle(x - 20, y - 14, x - 20, y + 14, x + 6, y); }   // the cursor: a thick frame and a pointer at its side
+      point(g, t.x - 20 - 5 * beat, t.y + t.h / 2 + a * 60); }
     else if (look === 'hot') g.lineStyle(paper ? 4 : 2.5, col, 0.9).strokePoints(boardComicQuad(t, i, 5, L), true, true);
   });
+  if (C.lift && !up) C.lift.setVisible(false);
   bs.say.setText(st.say ? uiText(st.say.key, st.say.vars) : '');
 }
 function boardComicUnmount(bs) {
   const c = bs && bs.comic; if (!c) return; bs.comic = null;
-  try { if (bs.s.textures.exists(c.key)) bs.s.textures.remove(c.key); } catch (e) { /* already gone */ }
+  try { [c.key, c.key + 'b'].forEach(k => { if (bs.s.textures.exists(k)) bs.s.textures.remove(k); }); } catch (e) { /* already gone */ }
 }
