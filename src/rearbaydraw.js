@@ -23,7 +23,7 @@ function rbayStart(scene, form, done) {
     scene.mode = 'bay';
     const B = scene.bay = { form, t: 0, L, pilots, done, cam0: own, g: scene.add.graphics().setDepth(3.8), said: {}, cued: {}, over: false, f: null, tw: 0, txt: null, tower: null, band: null, fade: false };
     c.vx = 0; c.vy = 0; pilots.forEach(p => { p.u.order = p.u.order || { type: 'guard', at: { kind: 'carrier' } }; });
-    scene.bayPlay = { alt: {}, t: 0 };
+    scene.bayPlay = { alt: {}, t: 0, fit: {} }; scene.dockSharpHold = false;
     B.hidden = (scene.children && scene.children.list ? scene.children.list : []).filter(o => o && o.type === 'ParticleEmitter' && o.visible); B.hidden.forEach(o => o.setVisible(false)); // (the puffs and sparks of the flight are not part of this picture: at this zoom each is a grey disc)
     const R = scene.pageHud && scene.pageHud.root; if (R && R.style) { R.style.transition = ''; R.style.opacity = '0'; }  // the page HUD (DOM) stays clear until the flight is the player's
     B.band = scene.add.rectangle(W / 2, H - 120, 760, 64, 0x02060d, 1).setScrollFactor(0).setDepth(59).setAlpha(0);
@@ -33,7 +33,7 @@ function rbayStart(scene, form, done) {
     B.post = () => rbayPost(scene); scene.events.on('postupdate', B.post);                                // after the zoom's own (it was installed in create)
     B.click = () => rbaySkip(scene); if (scene.input && scene.input.on) scene.input.on('pointerdown', B.click);
     if (REARBAY.front && REARBAY.front.on) {   // the lifts lie ON her deck (she stays whole): the hatches over her, the fighters over the hatches
-      B.g.setDepth(5.4); B.depths = {}; pilots.forEach(p => { const s = scene.sp && scene.sp[p.id]; if (s && s.setDepth) { B.depths[p.id] = s.depth; s.setDepth(5.8); } });
+      B.g.setDepth(5.4); if (typeof rbSharp === 'function' && rbSharp() && form === 'dock') B.well = scene.add.graphics().setDepth(5.9); B.depths = {}; pilots.forEach(p => { const s = scene.sp && scene.sp[p.id]; if (s && s.setDepth) { B.depths[p.id] = s.depth; s.setDepth(5.8); } });
     }
     rbayFrame(scene, 0);
     if (form === 'long' && typeof hangarStart === 'function') hangarStart(scene, B); // the bay from the side first: the ships there from the first frame, the ceiling opening (src/hangarplay.js, play lane only)
@@ -43,7 +43,7 @@ function rbayStart(scene, form, done) {
 function rbayZEnd(scene) { return typeof campZoomStart === 'function' ? campZoomStart() : 0.8; }
 function rbayDockStarts(scene, B) { const C = scene.camp, c = C.carrier, cs = Math.cos(c.rot), sn = Math.sin(c.rot); return B.pilots.map(p => { const u = p.u, dx = u.x - c.x, dy = u.y - c.y; return { slot: p.slot, x: (dx * cs + dy * sn) / B.L, y: (-dx * sn + dy * cs) / B.L, rot: u.rot - c.rot, vx: ((u.vx || 0) * cs + (u.vy || 0) * sn) / B.L, vy: (-(u.vx || 0) * sn + (u.vy || 0) * cs) / B.L }; }); }
 function rbayCompute(scene, B) {
-  const o = { zEnd: rbayZEnd(scene) };
+  const o = { zEnd: rbayZEnd(scene), L: B.L };
   if (B.form === 'dock') { if (!B.starts) B.starts = rbayDockStarts(scene, B); return rbDock(B.t, B.starts, o); }
   return rbLaunch(B.t, B.form, o);
 }
@@ -56,12 +56,12 @@ function rbayFrame(scene, ms) {
   scene.bayPlay.t = B.t;
   B.pilots.forEach(p => { const q = f.units.find(x => x.slot === p.slot); if (!q) return; const u = p.u, w = rbayFrameOf(c, L, q.x, q.y), th = c.rot + q.rot;
     u.x = w.x; u.y = w.y; u.rot = th; u.vx = Math.cos(th) * q.v * L; u.vy = Math.sin(th) * q.v * L;       // (q.v is L a second: the sim goes on from this speed and heading)
-    scene.bayPlay.alt[u.id] = q.alt; });
+    scene.bayPlay.alt[u.id] = q.alt; if (scene.bayPlay.fit) scene.bayPlay.fit[u.id] = q.fit === undefined ? null : { fit: q.fit, low: q.low || 0 }; });
   (f.cues || []).forEach((q, i) => { if (B.t >= q.at && !B.cued[i]) { B.cued[i] = true; if (typeof sfx === 'function') sfx(q.sfx); } });
   const vars = B.form === 'dock' && typeof walkLandVars === 'function' ? walkLandVars(C, scene.P) : {}, say = (key, i) => { if (typeof shipcompSay === 'function' && !B.said['s' + i]) { B.said['s' + i] = true; shipcompSay(uiText(key, vars), null, { traffic: true }); } };
   let line = null, la = 0; (f.lines || []).forEach((l, i) => { const a = Math.min(1, Math.max(0, (B.t - l.at) / 0.3)) * (1 - Math.min(1, Math.max(0, (B.t - l.at - 3.2) / 0.5))); if (a > 0 && !B.mute) { line = l; la = a; say(l.key, i); } });
   (f.caps || []).forEach((l, i) => { const a = Math.min(1, Math.max(0, (B.t - l.at) / 0.25)) * (1 - Math.min(1, Math.max(0, (B.t - l.at - 1.9) / 0.4))); if (a > la) { line = l; la = a; } });
-  if (B.txt) { if (line) { B.txt.setText(uiText(line.key, vars)).setAlpha(la); B.tower.setText(uiText(B.form === 'dock' ? 'walk.land.tower' : 'walkin.launch.tower').toUpperCase()).setAlpha(la); B.band.setAlpha(0.55 * la); } else { B.txt.setAlpha(0); B.tower.setAlpha(0); B.band.setAlpha(0); } }
+  if (B.txt) { if (line) { B.txt.setText(uiText(line.key, vars)).setAlpha(la); B.tower.setText(uiText(B.form === 'dock' ? 'walk.land.tower' : 'walkin.launch.tower').toUpperCase()).setAlpha(la); B.band.setAlpha(0.55 * la); if (f.sharp && typeof dockSharpCapW === 'function') { const cw = dockSharpCapW(B.txt.width, B.tower.width); if (cw > 0) { B.band.displayWidth = cw; B.band.setAlpha(DOCKSHARP.cap.alpha * la); } } /* (docksharp: the caption is as wide as its words) */ } else { B.txt.setAlpha(0); B.tower.setAlpha(0); B.band.setAlpha(0); } }
   if (B.form === 'dock' && f.fade > 0 && !B.fade && typeof scene.cameras.main.fadeOut === 'function') { B.fade = true; scene.cameras.main.fadeOut(Math.max(80, (pl.total - B.t) * 1000), 0, 0, 0); } // the cut to the ready room goes through black
   if (f.done) rbayDone(scene);
 }
@@ -83,12 +83,13 @@ function rbayPost(scene) {
   const X = typeof campCamState === 'function' ? campCamState(scene) : null; if (X) { X.tagA = 0; if (X.tag) X.tag.setVisible(false); }   // the CRUISER AUTO pill waits
   (scene.placeSets || []).forEach(e => { if (e.nm && e.nm.setVisible) e.nm.setVisible(false); if (e.pb && e.pb.setVisible) e.pb.setVisible(false); });   // the places' names are not part of this picture
   if (sp) sp.setAlpha(1 - 0.9 * f.open);                                                      // the cruiser's top goes see-through: the fighters under her show
-  rbayDraw(scene, B, f);
+  rbayDraw(scene, B, f); if (B.well && typeof dockSharpWell === 'function') dockSharpWell(B.well, f, (x, y) => rbayFrameOf(c, L, x, y));
   rbayCover(scene, B, f);                                                                      // a fighter down inside her is seen only through its hatch's opening
   if (B.hangar && typeof hangarPost === 'function') hangarPost(scene, B);
 }
 // the bow's lifts (card space-game-front-deck-lifts): over each of the three berths a hatch of two leaves that slide apart (h 0 shut, 1 open), the dark pit under them with the lift's ring and four lamps; drawn UNDER the fighter (it rises out of the pit)
 function rbayLifts(g, f, P, L, K, t) {
+  if (typeof rbSharp === 'function' && rbSharp() && typeof dockSharpLifts === 'function') return dockSharpLifts(g, f, P, L, K, t); // docksharp: the tidy hatch (src/docksharp.js)
   const poly = (pts, color, a) => { g.fillStyle(color, a); g.fillPoints(pts.map(p => P(p[0], p[1])), true); }, line = (x0, y0, x1, y1, w, color, a) => { const A = P(x0, y0), B2 = P(x1, y1); g.lineStyle(w * L, color, a); g.lineBetween(A.x, A.y, B2.x, B2.y); }, bx = REARBAY.front.lanes.map(l => l.b);
   (f.hatch || []).forEach((h, i) => {
     if (h < RBHATCH.shut) return; const px = bx[i], hw = RBHATCH.hw, hl = RBHATCH.hl, pulse = 0.55 + 0.45 * Math.sin(t * 7 + i);
@@ -150,11 +151,11 @@ function rbayUncover(scene, B) { // the cuts are taken off and their shapes give
 }
 function rbayEnd(scene) {
   const B = scene && scene.bay; if (!B) return;
-  if (B.form === 'dock' && B.f && scene.events && typeof scene.events.once === 'function') { rbayCover(scene, B, B.f); scene.events.once('shutdown', () => rbayUncover(scene, B)); } // (home: the three stay under their hatches while the picture goes to the ready room, a skip too; the cuts go with the scene)
+  if (B.form === 'dock' && B.f && scene.events && typeof scene.events.once === 'function') { rbayCover(scene, B, B.f); scene.dockSharpHold = !!(typeof rbSharp === 'function' && rbSharp()); scene.events.once('shutdown', () => { rbayUncover(scene, B); if (typeof dockSharpFree === 'function') dockSharpFree(scene); }); } // (home: the three stay under their hatches while the picture goes to the ready room, a skip too; the cuts go with the scene)
   else rbayUncover(scene, B);
   if (B.hangar && typeof hangarEnd === 'function') hangarEnd(scene, B);
   B.over = true; try { if (scene.events && scene.events.off) scene.events.off('postupdate', B.post); if (scene.input && scene.input.off) scene.input.off('pointerdown', B.click); } catch (e) { /* the scene is going */ }
-  [B.g, B.band, B.tower, B.txt, B.hint].forEach(o => { if (o && o.destroy) o.destroy(); }); (B.hidden || []).forEach(o => { if (o && o.active !== false && o.setVisible) o.setVisible(true); });
+  [B.g, B.well, B.band, B.tower, B.txt, B.hint].forEach(o => { if (o && o.destroy) o.destroy(); }); (B.hidden || []).forEach(o => { if (o && o.active !== false && o.setVisible) o.setVisible(true); });
   const C = scene.camp, c = C && C.carrier, sp = c && scene.sp ? scene.sp[c.id] : null, S = scene._l3;
   if (sp) sp.setAlpha(1);
   if (B.depths) B.pilots.forEach(p => { const s = scene.sp && scene.sp[p.id]; if (s && s.setDepth && B.depths[p.id] !== undefined) s.setDepth(B.depths[p.id]); });

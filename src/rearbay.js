@@ -115,6 +115,7 @@ function rbPuffs(u, t) {
   for (let i = 0; i < P.n; i++) {
     const f = ph(i), age = f * P.life, r = P.r0 + P.r1 * f, wob = 0.01 * Math.sin(i * 5.3 + u.slot * 2.9);
     if (push > P.min) out.push({ x: u.x - c * (P.tail + Math.max(0, u.v) * age + P.spread * age) - s * wob, y: u.y - s * (P.tail + Math.max(0, u.v) * age + P.spread * age) + c * wob, r, a: push * P.a * (1 - f) * gust, rcs: false });
+    else if (push < -P.min && u.main) out.push({ x: u.x - c * (P.tail + P.spread * age) - s * wob, y: u.y - s * (P.tail + P.spread * age) + c * wob, r, a: -push * P.a * (1 - f) * gust, rcs: false }); // (docksharp: it has turned about and brakes with its MAIN engine, tail first: the puffs leave its tail, none from the nose)
     else if (push < -P.min) out.push({ x: u.x + c * (P.nose + P.spread * age) - s * wob, y: u.y + s * (P.nose + P.spread * age) + c * wob, r, a: -push * P.a * (1 - f) * gust, rcs: false });
     if (Math.abs(yaw) > P.yaw && i < 2) { const sg = yaw > 0 ? 1 : -1, k = rbClamp((Math.abs(yaw) - P.yaw) / 0.6, 0, 1), side = 0.022 + 0.1 * age; // (the nose thruster pushes it round and the tail's holds it: one on each side)
       out.push({ x: u.x + c * P.nose + s * sg * side, y: u.y + s * P.nose - c * sg * side, r: r * 0.7, a: k * P.a * 0.8 * (1 - f) * gust, rcs: true });
@@ -235,19 +236,20 @@ function rbLaunchFront(t, form, o) {
 }
 // the docking: who lands on which lift and when (the nearest first, to the farthest-in lift); the stage points are AHEAD of her, nose to her
 function rbDockPlanF(starts) {
-  const D = REARBAY.front.dock, plan = { total: D.total, shift: 0, arr: {}, pad: {}, stage: {}, path: {}, t1: {}, v0: {}, v2: {} };
+  const D = REARBAY.front.dock, S = rbSharp(), gap = S ? S.gap : D.gap, lanes = REARBAY.front.lanes, plan = { total: S ? D.arrive + 2 * S.gap + S.tail : D.total, shift: 0, arr: {}, pad: {}, stage: {}, path: {}, t1: {}, v0: {}, v2: {} }; // (docksharp: each lands on its OWN berth's lift, one hatch at a time, so they come a longer gap apart: REARBAY.sharp)
+  const padOf = (r, k) => S && lanes[r.slot] ? lanes[r.slot].b : D.pads[k];
   const rows = (starts || []).map(st => { const v0 = Math.hypot(st.vx || 0, st.vy || 0), th0 = v0 > 0.05 ? Math.atan2(st.vy, st.vx) : (st.rot || 0), P = rbDubins(st.x, st.y, th0, D.stage[0], 0, Math.PI, D.turn); return { slot: st.slot, st, v0, th0, need: P.len / D.cruise }; }).sort((a, b) => a.need - b.need);
   let prev = -1e9;
   rows.forEach((r, k) => {
-    const xs = D.stage[k], P = rbDubins(r.st.x, r.st.y, r.th0, xs, 0, Math.PI, D.turn), arr = Math.max(D.arrive + k * D.gap, P.len / D.cruise + D.minFly + D.glide, prev + D.gap);
-    plan.arr[r.slot] = arr; plan.pad[r.slot] = D.pads[k]; plan.stage[r.slot] = xs; plan.path[r.slot] = P; plan.t1[r.slot] = arr - D.glide; plan.v0[r.slot] = r.v0; plan.v2[r.slot] = 2 * (D.pads[k] - xs) / D.glide; prev = arr;
+    const xs = D.stage[k], P = rbDubins(r.st.x, r.st.y, r.th0, xs, 0, Math.PI, D.turn), arr = Math.max(D.arrive + k * gap, P.len / D.cruise + D.minFly + D.glide, prev + gap), pad = padOf(r, k);
+    plan.arr[r.slot] = arr; plan.pad[r.slot] = pad; plan.stage[r.slot] = xs; plan.path[r.slot] = P; plan.t1[r.slot] = arr - D.glide; plan.v0[r.slot] = r.v0; plan.v2[r.slot] = 2 * (pad - xs) / D.glide; prev = arr;
   });
-  plan.shift = rows.length ? Math.max(0, prev - (D.arrive + (rows.length - 1) * D.gap)) : 0;
-  plan.total = D.total + plan.shift;
+  plan.shift = rows.length ? Math.max(0, prev - (D.arrive + (rows.length - 1) * gap)) : 0;
+  plan.total = (S ? D.arrive + 2 * S.gap + S.tail : D.total) + plan.shift;
   return plan;
 }
 function rbDockFront(t, starts, o) {
-  const K = REARBAY, F = K.front, D = F.dock, Z = o && o.zEnd > 0 ? o.zEnd : 0.8, plan = rbDockPlanF(starts), T = plan.total, tt = rbClamp(t, 0, T), u = tt < D.drop[1] ? tt : Math.max(D.drop[1], tt - plan.shift), top = F.lift.top;
+  const K = REARBAY, F = K.front, D = F.dock, Z = o && o.zEnd > 0 ? o.zEnd : 0.8, plan = rbDockPlanF(starts), T = plan.total, tt = rbClamp(t, 0, T), u = tt < D.drop[1] ? tt : Math.max(D.drop[1], tt - plan.shift), top = F.lift.top, S = rbSharp();
   const unit = (st, tt) => {
     const slot = st.slot, P = plan.path[slot], arr = plan.arr[slot], t2 = plan.t1[slot], pad = plan.pad[slot], xs = plan.stage[slot], g = arr - t2;
     let x, y, rot, v, alt, env;
@@ -258,6 +260,13 @@ function rbDockFront(t, starts, o) {
     } else {                                                                        // the run in from ahead along her middle: the speed falls to rest over its lift (a quartic: a settle), the height comes down to the lift's
       const w = rbClamp((tt - t2) / g, 0, 1), dist = pad - xs;
       x = xs + dist * (2 * w - 2 * w * w * w + w * w * w * w); y = 0; v = (Math.abs(dist) / g) * 2 * (1 - w) * (1 - w) * (1 + 2 * w); rot = Math.PI; alt = 1 - (1 - top) * rbSS(0.35, 1, w); env = Math.pow(Math.sin(Math.PI * w), 2);
+      if (S) rot = Math.PI * (1 - rbSS(S.flip[0], S.flip[1], w));                   // (docksharp: on the way in it turns about and brakes with its MAIN engine, tail first; it is nose forward when it is over its lift)
+    }
+    if (S) {                                                                        // DOCKSHARP, one hatch and the lift takes him down: he lands, the clamps swing in, the lift lowers him, the hatch closes; the next one's hatch opens only after
+      const g2 = Math.max(g, 1e-6), wv = rbClamp((tt - t2) / g2, 0, 1), fit = tt < t2 ? 0 : rbSS(0.5, 1, wv), lo0 = arr + S.lower, lo1 = lo0 + D.lower, low = rbSS(lo0, lo1, tt), main = tt >= t2 && tt < arr && rbSS(S.flip[0], S.flip[1], wv) > 0.5;
+      if (tt >= arr) { x = pad; y = 0; v = 0; env = 0; rot = 0; alt = top * (1 - low); }
+      const d = rbDrift(slot, tt, env); x += d.x; y += d.y; rot += d.th;
+      return { slot, x, y, rot, alt, v, sit: tt >= arr, clamp: rbSS(arr + S.clamp[0], arr + S.clamp[0] + S.clamp[1], tt), arr, fit, low, main, berth: slot, hatch: rbSS(arr - S.open[0], arr - S.open[1], tt) * (1 - rbSS(lo1 + S.close[0], lo1 + S.close[1], tt)), touch: tt >= arr && tt < arr + K.puff.touch ? tt - arr : -1 };
     }
     const sw0 = arr + 0.2, sw1 = sw0 + D.swing, lo0 = sw1 + 0.3, lo1 = lo0 + D.lower;
     if (tt >= arr) { x = pad; y = 0; v = 0; env = 0; rot = Math.PI * (1 - rbSS(sw0, sw1, tt)); alt = top * (1 - rbSS(lo0, lo1, tt)); }       // on the lift: it turns nose forward, then the lift lowers it into her
@@ -265,10 +274,14 @@ function rbDockFront(t, starts, o) {
     return { slot, x, y, rot, alt, v, sit: tt >= arr, clamp: 0, arr, hatch: rbSS(arr - 2.2, arr - 1.2, tt) * (1 - rbSS(lo1 + 0.2, lo1 + 1.0, tt)), touch: tt >= arr && tt < arr + K.puff.touch ? tt - arr : -1 };
   };
   const units = (starts || []).map(st => { const q = unit(st, tt), p = unit(st, Math.max(0, tt - 0.06)); q.acc = (q.v - p.v) / 0.06; q.yaw = rbWrap(q.rot - p.rot) / 0.06; return q; });
-  const hatch = [0, 0, 0]; units.forEach(q => { const row = F.dock.pads.indexOf(plan.pad[q.slot]); if (row >= 0) hatch[[2, 1, 0][row]] = Math.max(hatch[[2, 1, 0][row]], q.hatch); });      // by berth: front (slot 0), middle, rear
+  const hatch = [0, 0, 0]; units.forEach(q => { if (S) { if (q.slot >= 0 && q.slot < 3) hatch[q.slot] = q.hatch; return; } const row = F.dock.pads.indexOf(plan.pad[q.slot]); if (row >= 0) hatch[[2, 1, 0][row]] = Math.max(hatch[[2, 1, 0][row]], q.hatch); });      // by berth: front (slot 0), middle, rear
   const lit = rbSS(1.0, 2.2, u) * (1 - 0.7 * rbSS(T - 1.6, T - 0.4, u)), drop = rbSS(D.drop[0], D.drop[1], tt), zoomIn = rbSS(3.0, 6.4, u) * (1 - 0.45 * rbSS(T - 3.2, T - 1.0, u));
-  const fx = rbLerp(rbLerp(0, 0.9, drop), 0.25, zoomIn * 0.8), fy = 0, z = Math.exp(rbLerp(rbLerp(Math.log(Z), Math.log(K.zoom.wide), drop), Math.log(K.zoom.near), zoomIn));
+  const near = rbSharpZoom(o), fx = S ? rbLerp(rbLerp(0, 0.9, drop), S.focus, zoomIn) : rbLerp(rbLerp(0, 0.9, drop), 0.25, zoomIn * 0.8), fy = 0, z = Math.exp(rbLerp(rbLerp(Math.log(Z), Math.log(K.zoom.wide), drop), Math.log(near), zoomIn));
   const fade = rbSS(T - 0.7, T, tt), sh = c => c.at + (c.at > D.drop[1] ? plan.shift : 0);
+  if (S) { const arrs = units.map(q => q.arr).sort((a, b) => a - b), last = arrs.length ? arrs[arrs.length - 1] : D.arrive, shut = last + S.lower + D.lower + S.close[1]; // the words and the sounds go with each landing: CLAMPS ON as each is held, HOME as the last hatch shuts
+    const caps = K.dock.caps.slice(0, 2).map(c => ({ at: sh(c), key: c.key })).concat(arrs.map(a => ({ at: a + S.clamp[0], key: K.dock.caps[2].key })), [{ at: shut - 0.3, key: K.dock.caps[3].key }]);
+    const cues = [{ at: 2.6, sfx: 'thrusters' }, { at: 4.0, sfx: 'tick' }].map(c => ({ at: sh(c), sfx: c.sfx })).concat(arrs.map(a => [{ at: a + S.clamp[0], sfx: 'dock' }, { at: a + S.lower + D.lower, sfx: 'tick' }]).reduce((a, b) => a.concat(b), []));
+    return { form: 'dock', t, u, p: rbClamp(t / T, 0, 1), total: T, open: 0, door: 0, hatch, lit, clamp: 0, cam: { fx, fy, z, drop }, units, lines: K.dock.lines.map(l => ({ at: l.at, key: l.key, tower: l.tower })), caps, cues, fade, guide: D.guide, front: true, sharp: true, done: t >= T }; }
   return { form: 'dock', t, u, p: rbClamp(t / T, 0, 1), total: T, open: 0, door: 0, hatch, lit, clamp: 0, cam: { fx, fy, z, drop }, units, lines: K.dock.lines.map(l => ({ at: l.at, key: l.key, tower: l.tower })), caps: K.dock.caps.map(c => ({ at: sh(c), key: c.key })), cues: [{ at: 2.6, sfx: 'thrusters' }, { at: 4.0, sfx: 'tick' }, { at: 9.0, sfx: 'dock' }, { at: 11.4, sfx: 'tick' }].map(c => ({ at: sh(c), sfx: c.sfx })), fade, guide: D.guide, front: true, done: t >= T };
 }
 // a camera between two (the flight's own, read as the scene starts or ends, and the scene's): focus (world px or L, the caller's), zoom by its log (a zoom feels even when it is eased by ratio)
@@ -281,8 +294,20 @@ function rbCamBlend(a, b, w) { return { x: rbLerp(a.x, b.x, w), y: rbLerp(a.y, b
 //   rbDeckShut()     while the launch or the docking plays at the bow's lifts, the pilots already aboard are under shut hatches too: the cruiser's picture draws none parked on her deck (src/look3dpaint.js)
 //   rbUnder(f, u)    u, a unit of the frame f: null (above the deck), or { berth, h (its hatch: 0 shut, 1 open), rect: the opening in her frame, four corners in L, or null while the hatch is shut (nothing of what is under it shows) }
 const RBHATCH = { hl: 0.058, hw: 0.062, lip: 0.006, shut: 0.02, down: 0.03, near: 0.03 };
+// ---- DOCKSHARP (card orch-dock-sharp; Troy, 17 Dec 2026: "zoomed in docking.. doesn't look great .. fix it"; he picked A and D of mockups/docking-zoom-17dec.html) ----
+// The numbers of the tidy docking; the switch and the picture's rules are src/docksharp.js. Off (CAMP.flags.docksharp, ?docksharp=0), nothing here is read and the docking is to the number what it was.
+//   gap, tail      s: a landing begins this long after the last (one hatch at a time: the last one's hatch is shut before the next one's opens), and the docking ends this long after the last touchdown
+//   open           s before a touchdown its hatch starts to open, and is open         flip    the share of the run in over which he turns about (then he brakes tail first, with his main engine)
+//   clamp          s after the touchdown the clamps start to swing in, and how long   lower   s after the touchdown the lift starts down (it takes REARBAY.front.dock.lower)
+//   close          s after the lift is down the hatch starts to close, and is shut    shown   px of the 1280 wide frame her hull is long at the closest (the zoom follows her length: she is framed the same whatever her size)
+//   zoom           the least and the most that zoom may be     focus   where the camera looks at the closest (L from her middle: the berths)     deck   his length on the lift as a share of hers (he fits his hatch)
+//   hatch          the hatch in L: half its length and width (inside her deck's own width), no lip: the two doors slide UNDER her deck
+REARBAY.sharp = { gap: 4.5, tail: 3.9, open: [1.5, 0.85], flip: [0.25, 0.8], clamp: [0.2, 0.4], lower: 0.75, close: [0.1, 0.8], shown: 800, zoom: [2, 9], focus: 0.1, deck: 0.1, hatch: { hl: 0.058, hw: 0.056, lip: 0 } };
+const rbSharp = () => typeof dockSharpOn === 'function' && dockSharpOn() && REARBAY.sharp && REARBAY.front && REARBAY.front.on ? REARBAY.sharp : null;
+const rbSharpZoom = o => { const S = rbSharp(); return S && o && o.L > 0 ? rbClamp(S.shown / o.L, S.zoom[0], S.zoom[1]) : REARBAY.zoom.near; }; // the closest zoom: her hull S.shown px long (o.L: her length in px of the world)
+const rbHatchNow = () => { const S = rbSharp(); return S ? Object.assign({}, RBHATCH, S.hatch) : RBHATCH; };
 function rbUnder(f, u) {
-  const F = REARBAY.front, H = RBHATCH; if (!f || !f.front || !f.hatch || !u || !u.sit || !(u.alt < H.down)) return null;
+  const F = REARBAY.front, H = rbHatchNow(); if (!f || !f.front || !f.hatch || !u || !u.sit || !(u.alt < H.down)) return null;
   const berth = F.lanes.findIndex(ln => Math.abs(ln.b - u.x) < H.near && Math.abs(u.y) < H.near); if (berth < 0) return null;
   const h = rbClamp(+f.hatch[berth] || 0, 0, 1), b = F.lanes[berth].b, y = H.hw * h;
   return { berth, h, rect: h < H.shut ? null : [[b - H.hl, -y], [b + H.hl, -y], [b + H.hl, y], [b - H.hl, y]] };
