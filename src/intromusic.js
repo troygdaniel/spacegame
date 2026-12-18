@@ -16,6 +16,9 @@ const INTROMUSIC = {
     name: { file: 'music/titan-name.mp3', level: 0.5, duck: 0.4, fade: 0.25, lead: 2.5, ring: 2.4 }      // ring: s (time constant) it takes to go once the film has ended by itself
   },
   // (the ducks: Troy, 16 Dec, on 0.36, 0.45 and 0.6: "the music is a bit too loud for the voice over")
+  // THE CROSSING INTO NOW (Troy, 17 Dec 2026: the "19 years later" crossover "doesnt feel right.. too sudden" / "not enough of crossfade music?"): Titan comes in softly under the last `pre` s of the peace, so
+  // its quiet start is already there when the picture dissolves to 2219, and the newsreel's last chord rings out across that dissolve (`tail` s, a time constant) instead of going in 1.1 s
+  cross: { from: 'peace', to: 'now', pre: 5, soft: 0.45, tail: 3 },
   up: 0.9, down: 0.12,                                                       // s (time constants) to come up between lines, and to go under him
   bad: false
 };
@@ -29,7 +32,9 @@ const introMusicTrack = L => (!L ? null : L.tone === 'reel' ? 'reel' : L.kind ==
 const introMusicSwell = st => { const at = introFilmP(st).at; return Math.max(0, at[at.length - 1] + INTROFILM.slam - INTROMUSIC.tracks.name.lead); };
 // how loud each cut should be now, 0 to 1 (pure)
 function introMusicLevel(st, id) {
-  const K = INTROMUSIC.tracks[id], L = st ? introFilmCard(st) : null; if (!L || introMusicTrack(L) !== id) return 0;
+  const K = INTROMUSIC.tracks[id], L = st ? introFilmCard(st) : null, X = INTROMUSIC.cross;
+  if (L && id === 'cards' && st.phase === 'cards' && L.id === X.from && st.t >= introFilmP(st).s - X.pre) return K.level * X.soft * (st.ducked ? K.duck : 1);   // (the crossing: Titan under the peace's last seconds)
+  if (!L || introMusicTrack(L) !== id) return 0;
   if (st.phase !== 'cards') return id === 'name' && st.how !== 'skip' ? K.level : 0;     // (the film ended by itself: her chord rings on)
   if (id === 'name' && st.t < introMusicSwell(st)) return 0;
   return K.level * ((K.lift && K.lift[L.id]) || 1) * (st.ducked ? K.duck : 1);
@@ -50,10 +55,11 @@ function introMusicFrame(st) { // every frame of the film
     const K = M.tracks[id], to = introMusicLevel(st, id) * k; let m = st.mus[id];
     if (!m) { if (st.phase !== 'cards' || (introMusicTrack(introFilmCard(st)) !== id && introMusicTrack(next) !== id)) return; m = introMusicMake(st, id); }
     if (Math.abs(to - m.to) < 1e-4) return;
-    const now = AC.currentTime, first = m.to === 0; m.g.gain.cancelScheduledValues(now); m.g.gain.setTargetAtTime(Math.max(0.0001, to), now, to > m.to ? (first ? 0.12 : M.up) : to > 0 ? M.down : K.fade); m.to = to;
+    const now = AC.currentTime, first = m.to === 0, go = id === 'reel' && st.phase === 'cards' && introFilmCard(st).id === M.cross.to ? M.cross.tail : K.fade;   // (the crossing: the newsreel rings out slowly)
+    m.g.gain.cancelScheduledValues(now); m.g.gain.setTargetAtTime(Math.max(0.0001, to), now, to > m.to ? (first ? (id === 'cards' && introFilmCard(st).id === M.cross.from ? M.up : 0.12) : M.up) : to > 0 ? M.down : go); m.to = to;
     if (to > 0) { clearTimeout(m.off); m.off = 0; if (m.el.paused && !m.el.ended) { const p = m.el.play(); if (p && p.catch) p.catch(() => {}); } }
     else if (id === 'name') introMusicDrop(st, id, m, K.fade * 5000);                    // (it always starts from its swell: the next time is a new player)
-    else { clearTimeout(m.off); m.off = setTimeout(() => { try { m.el.pause(); } catch (e) { /* gone */ } }, K.fade * 5000); }
+    else { clearTimeout(m.off); m.off = setTimeout(() => { try { m.el.pause(); } catch (e) { /* gone */ } }, go * 5000); }
   });
   return true;
 }
