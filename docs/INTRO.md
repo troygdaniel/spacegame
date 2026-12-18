@@ -12,6 +12,8 @@ All of the film is `src/introfilm.js`; the narrator is `src/introvoice.js`.
 
 The scene (`src/walkopening.js`) asks it in three lines. The words are `content/text/intro.md` (family `intro.`). Test: `node tests/introfilm.mjs`.
 
+**The night pass (17 Dec 2026, `CAMP.flags.intronight`, ON; `?intronight=0` is the film as it was):** the crossing into "nineteen years later" goes through the dark and is held, the 2219 picture moves, the music stays under the narrator between his lines, and two beats stay a moment after their last line. See `docs/night/2026-12-17-intro.md`.
+
 ## What is Troy's and what is a DRAFT
 
 **Troy's (15 Dec 2026):** the years (2060, 2099, 2129, about 2139, 2149, 2195 to 2200, 2200, 2219) and what happened in each; the sides of the war (the New Rim tried to drag the whole Rim out from under the inner worlds by force; the Rim Republic sided with Earth and Mars); the official story of Ceres (Stenton won it) and "STENTON STANDS FOR US"; the United Planets and its one shared fleet; that Hale and Arjun fly for hire in their own cruiser, the LONG HAUL; the facts on the four cards; that everyone calls Hale Captain.
