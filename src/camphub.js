@@ -56,10 +56,25 @@ function campHubStation(level, mission) { // mission (optional): the next missio
 // the rows this visit shows: the ids asked for that the table knows (a note is what makes a row known), else the five; at: the id to stand on
 const campHubDefRows = () => (typeof norankRows === 'function' ? norankRows(CAMP_HUB.rows) : CAMP_HUB.rows); // the hall's rows: without the Rank row while the rank is not shown (src/norank.js, CAMP.flags.norank)
 const campHubIds = ids => { const ok = (Array.isArray(ids) ? ids : []).filter((id, i, a) => typeof id === 'string' && typeof CAMP_HUB.note[id] === 'function' && a.indexOf(id) === i); return ok.length ? (typeof norankRows === 'function' ? norankRows(ok) : ok) : campHubDefRows().slice(); };
-function campHubNew(P, opts) { const rows = campHubIds(opts && opts.rows), at = opts && opts.at ? rows.indexOf(opts.at) : 0; return { row: at > 0 ? at : 0, rows, last: '', open: '', sel: 0, cur: Math.max(0, campHubSelectable(P).findIndex(r => r.state === 'next')), pick: null, ask: false }; } // cur: the board's cursor among the missions that can be picked (the ones done and the next one; it starts on the next); pick: the replay chosen, { level, i }, or null; ask: the Start over row has asked and waits for its second Enter
+function campHubNew(P, opts) { const rows = campHubIds(opts && opts.rows), at = opts && opts.at ? rows.indexOf(opts.at) : 0, H = { row: at > 0 ? at : 0, rows, last: '', open: '', sel: 0, cur: Math.max(0, campHubSelectable(P).findIndex(r => r.state === 'next')), pick: null, ask: false };
+  const af = opts && opts.rows ? null : campHubAfterFlown(P); if (af) { const k = campHubSelectable(P).findIndex(r => r.level === af.level && r.i === af.i); if (k >= 0) { H.cur = k; H.pick = { level: af.level, i: af.i }; } } // THE MISSION AFTER THE ONE JUST FLOWN (campHubAfterFlown, below): the room opens with it picked, as R on the board picks a replay; X on the board goes back to the save's own next. Not in a dock's room
+  return H; } // cur: the board's cursor among the missions that can be picked (the ones done and the next one; it starts on the next); pick: the replay chosen, { level, i }, or null; ask: the Start over row has asked and waits for its second Enter
 // the row the room opens on (card space-game-b13-a1-a2-enter-flow, BRIEF 13 A1): d is the scene's data. A row asked for (a dock's) wins; the hall in the new look opens on CAMP_HUB.openOn (the next-mission card: Enter opens its briefing); anything else, the first row as before
 const campHubOpenRow = d => (d && d.at) || (d && (d.dock || d.rows) ? '' : typeof scrOn === 'function' && scrOn() ? CAMP_HUB.openOn || '' : '');
 
+// THE MISSION AFTER THE ONE JUST FLOWN (Troy, 18 Dec 2026: he flew 1.1 again with 1.1 to 1.3 done, and the room offered 2.1: "took me to a future mission"). When a mission was won in this visit (src/campaign.js campFlownKey, a first run or a
+// replay) and the mission after it IN ORDER (the next of its level, else the first of the next level) has been flown or passed before, THAT one is what the room offers: { level, i }. null, and the room is as the save says, when nothing was
+// just flown (a page opened cold, or coming in from the title), when the one after it is the save's own next (a first time through: nothing changes) or is not open yet, and when the story's last mission so far was the one flown and the one
+// after it is an older mission (src/storyfix.js: the room says the story so far ends there, and does not push him into an older one). The save does not move: it is a replay's pick (campHubTarget), and the furthest mission stays on the
+// Missions list, where X goes back to it. Switch: the story fixes' (CAMP.flags.storyfix, ?storyfix=0: the save's own next, as before).
+function campHubAfterFlown(P) {
+  if (typeof storyfixOn !== 'function' || !storyfixOn() || typeof campFlownKey !== 'function' || !P) return null;
+  const m = /^(\d)\.(\d)$/.exec(campFlownKey()); if (!m) return null;
+  const lv = campHubLevels(), fl = +m[1], fi = +m[2] - 1; if (lv.indexOf(fl) < 0) return null;
+  const to = fi + 1 < campMissions(fl).length ? { level: fl, i: fi + 1 } : lv.indexOf(fl + 1) >= 0 ? { level: fl + 1, i: 0 } : null; if (!to) return null;
+  if (typeof storyfixIsStory === 'function' && typeof storyfixBoardOn === 'function' && storyfixBoardOn() && storyfixIsStory(fl, fi + 1) && !storyfixIsStory(to.level, to.i + 1)) return null;
+  return campHubFlyable(P).some(r => r.level === to.level && r.i === to.i) ? to : null;
+}
 // the mission the Launch row flies: the one the save says is next, kept inside what exists
 function campHubNext(P) {
   const lv = campHubLevels(); let level = P && P.level | 0, i = P && P.mission | 0;
