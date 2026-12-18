@@ -24,7 +24,7 @@ run(`window.__new = (seed) => { window.C = campNew('home', [], { seed: seed || 5
 // ---- A. the table
 console.log('A. the table');
 const K = J('CAMP.repair'), CAMP_REPAIR_ORE = K.ore;
-check('CAMP.repair: fighters break off under 25 percent, within 15 s of flight, mended for 20 s at no ore (card space-game-keys2-orders; it was 30 percent, 10 s, 5 ore, and a fight of 1800 px that decided whether a mended one went out), a radio line is not repeated within 5 s', K && JSON.stringify(K.kinds) === '["fighter"]' && K.below === 0.25 && K.within === 15 && K.time === 20 && K.ore === 0 && !('fight' in K) && K.sayEvery === 5, JSON.stringify(K));
+check('CAMP.repair: fighters break off under 25 percent, within 15 s of flight, turned round in 4 s for 15 ore, or free in 4 times that (Troy, 17 Dec 2026: fighters take ore when they recharge; it was 20 s at no ore since card space-game-keys2-orders, and before that 30 percent, 10 s, 5 ore), a radio line is not repeated within 5 s', K && JSON.stringify(K.kinds) === '["fighter"]' && K.below === 0.25 && K.within === 15 && K.time === 4 && K.ore === 15 && K.slow === 4 && !('fight' in K) && K.sayEvery === 5, JSON.stringify(K));
 check('every number of it is a finite number', Object.values(K).every(v => Array.isArray(v) || (typeof v === 'number' && isFinite(v))));
 check('the functions are there: campRepairRun, campRepairTick, campRepairing, campRepairState, and campLaunch takes a mended ship', ['campRepairRun', 'campRepairTick', 'campRepairing', 'campRepairState', 'campRepairSay'].every(f => J(`typeof ${f}`) === 'function') && /function campLaunch\(C, again, order, squad\)/.test(read('src/campaign.js')));
 check('a new battle has an empty repair list', J('__new().repairs.length') === 0 && J('campRepairing(C)') === 0);
@@ -54,22 +54,22 @@ const d0 = J('campDist(U, C.carrier)');
 run('__go(0.5);');
 check('it flies home: the way to the cruiser shortens', J('campDist(U, C.carrier)') < d0 || J('U.repair') === true, d0 + ' -> ' + J('campDist(U, C.carrier)'));
 run('for (let i = 0; i < 400 && C.repairs.length === 0; i++) campStep(C, 1 / 30); window.LANDED = C.t;');
-check('it lands on the cruiser: one in the repair list, until 20 s from now, with the order it had', J('C.repairs.length') === 1 && Math.abs(J('C.repairs[0].until') - J('LANDED') - 20000) < 40 && J('C.repairs[0].order.type') === 'attack' && J('C.repairs[0].stay') === false, J('JSON.stringify(C.repairs)'));
+check('it lands on the cruiser: one in the repair list, until 4 s from now (the store has ore: the fast turn-round), with the order it had', J('C.repairs.length') === 1 && Math.abs(J('C.repairs[0].until') - J('LANDED') - 4000) < 40 && J('C.repairs[0].order.type') === 'attack' && J('C.repairs[0].stay') === false, J('JSON.stringify(C.repairs)'));
 check('it is out of the sim (no longer in the ships), not counted as out, not lost, and the dock is told', J('C.by[U.id] === undefined') && J('campWing(C, "fighter").length') === J('HP0') - 1 && J('C.lostShips') === J('LOST') && J('C.events.some(e => e.type === "dock" && e.repair && e.id === U.id)') !== false);
   check('it is still the wing\'s: "no ships left" does not say so, the ship computer says it is being mended', (() => {
     run('C.bay.fighters = 0; C.launchQ.length = 0; for (const u of campWing(C)) u.hp = 0;');
     return J('campRepairing(C, "fighter")') === 1 && J('campNoShips(C)') === false && /1 being mended/.test(J('campSummary(C)')); })());
 check('with no repair in the list the same state IS "no ships left"', J('(() => { C.repairs.length = 0; return campNoShips(C); })()') === true);
-check('the landing costs no ore now (card space-game-keys2-orders; card space-game-repair-with-ore had it at 5): the first mend of a fresh battle leaves the store as it was', (() => { run('__new(); window.__O = C.ore; window.U = __hurt(__F(0), 0.2); for (let i = 0; i < 400 && C.repairs.length === 0; i++) campStep(C, 1 / 30);'); return J('__O - C.ore') === CAMP_REPAIR_ORE; })());
+check('the landing costs the table\'s price (15 ore since 17 Dec 2026; none under card space-game-keys2-orders, 5 under card space-game-repair-with-ore): the first mend of a fresh battle leaves the store as it was', (() => { run('__new(); window.__O = C.ore; window.U = __hurt(__F(0), 0.2); for (let i = 0; i < 400 && C.repairs.length === 0; i++) campStep(C, 1 / 30);'); return J('__O - C.ore') === CAMP_REPAIR_ORE; })());
 
 // ---- D. mended
 console.log('D. mended');
 const land = (order, extra) => run(`__new(); window.U = __hurt(__F(0), 0.2); U.order = ${order}; ${extra || ''} for (let i = 0; i < 400 && C.repairs.length === 0; i++) campStep(C, 1 / 30); window.LANDED = C.t; C.events.length = 0;`);
 land('{ type: "attack", target: "" }');
-run('window.COUNT = campWing(C, "fighter").length; __go(19.5);');
-check('19.5 s after landing it is still being mended', J('C.repairs.length') === 1 && J('campWing(C, "fighter").length') === J('COUNT'));
+run('window.COUNT = campWing(C, "fighter").length; __go(3.5);');
+check('3.5 s after landing it is still being mended', J('C.repairs.length') === 1 && J('campWing(C, "fighter").length') === J('COUNT'));
 run('__go(1);');
-check('20 s after landing it goes out at once: a new fighter at full hull, with the order it had, and the radio says so', J('C.repairs.length') === 0 && J('campWing(C, "fighter").length') === J('COUNT') + 1 && J('campWing(C, "fighter").every(u => u.hp === u.maxHp || u.hp > 0)') && J('__says()').indexOf('camp.say.repairback') >= 0 && J('C.mended') === 1);
+check('4.5 s after landing it has gone out at once: a new fighter at full hull, with the order it had, and the radio says so', J('C.repairs.length') === 0 && J('campWing(C, "fighter").length') === J('COUNT') + 1 && J('campWing(C, "fighter").every(u => u.hp === u.maxHp || u.hp > 0)') && J('__says()').indexOf('camp.say.repairback') >= 0 && J('C.mended') === 1);
 check('the one that went out has the full hull and the attack order', (() => { const f = J('campWing(C, "fighter").filter(u => u.hp === u.maxHp && u.order && u.order.type === "attack").length'); return f >= 1; })());
 land('{ type: "guard", at: { kind: "carrier" } }', 'for (const u of campWing(C)) u.order = { type: "recall" };');
 run('__go(21);');

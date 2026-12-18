@@ -16,9 +16,10 @@ console.log('A. the fill');
 let K = J('__m(500, 0)');
 check('with plenty of ore the empty rack fills at once and the ore is paid at the usual price', J('(() => { const n = campMissileFillNow(C); return [n, C.missiles, C.ore]; })()').join() === [K.mag, K.mag, 500 - K.mag * K.cost].join());
 check('a full rack spends nothing and adds nothing', J('(() => { const o = C.ore, n = campMissileFillNow(C); return [n, C.ore === o]; })()').join() === '0,true');
-K = J('__m(45, 0)');
+const RES = J('CAMP.ore.reserve'); // the last 100 ore are the shield's (Troy, 17 Dec 2026): the rack is filled from the ore over it only
+K = J('__m(' + (RES + 45) + ', 0)');
 const afford = Math.floor(45 / K.cost);
-check('short of ore it fills what the ore pays and keeps the rest (' + afford + ' of ' + K.mag + ')', J('(() => { const n = campMissileFillNow(C); return [n, C.missiles, C.ore]; })()').join() === [afford, afford, 45 - afford * K.cost].join());
+check('short of ore it fills what the ore over the reserve pays and keeps the rest (' + afford + ' of ' + K.mag + '; the reserve is not touched)', RES === 100 && J('(() => { const n = campMissileFillNow(C); return [n, C.missiles, C.ore]; })()').join() === [afford, afford, RES + 45 - afford * K.cost].join());
 check('with no ore at all nothing happens', (J('__m(0, 1)'), J('campMissileFillNow(C)') === 0 && J('C.missiles') === 1));
 J('__m(500, 1)'); g.run('C.reloadAt = C.t + 5000; C.queued = 1;');
 check('a build under way is finished now and the queue is built now, ore only for what was not paid', J('(() => { const o = C.ore; const n = campMissileFillNow(C); return [C.reloadAt, C.queued, C.missiles, o - C.ore]; })()').join() === [0, 0, K.mag, (K.mag - 2) * K.cost].join());

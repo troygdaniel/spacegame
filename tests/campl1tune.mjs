@@ -24,7 +24,7 @@ console.log('A. 1.2: the rocks and the goal');
   check('the goal is a store of 450 (of the 2,500 it holds), and the sale asked for is as it was, 160', row.goal.type === 'ore' && row.goal.n === 450 && row.cash.type === 'cashin' && row.cash.n === 160, JSON.stringify(row));
   const C = J(`(() => { const C = campNew(1, [], { seed: 1, mission: 1, ore: 176 }); campStep(C, 0.1); return { n: C.rocks.length, hp: C.rocks.map(r => r.hp + '/' + r.maxHp).filter((v, i, a) => a.indexOf(v) === i), ore: C.ore, goal: campObjectives(C)[0] }; })()`);
   check('a battle makes 40 rocks of 200 hit points', C.n === 40 && C.hp.join() === '200/200', JSON.stringify(C));
-  check('with the 176 ore a good 1.1 carries in, the goal is not met at the start (190 was: 14 ore to go); 274 ore are to be mined of the 800 in the fields', C.ore === 176 && C.goal.done === false && C.goal.need === 450 && C.goal.got === 176, JSON.stringify(C.goal));
+  check('the ore carried in from 1.1 (176 here) is aboard but not on the goal: 0 of 450 at the start, 450 to be mined of the 800 in the fields (since 17 Dec 2026 the cruiser starts with 300, so the goal counts this mission\'s ore; until then the store carried in counted: 176 of 450)', C.ore === 176 && C.goal.done === false && C.goal.need === 450 && C.goal.got === 0, JSON.stringify(C.goal));
   const o = J(`(() => { const C = campNew(2, [], { seed: 1 }); return C.rocks.length ? C.rocks.map(r => r.hp + '/' + r.maxHp).filter((v, i, a) => a.indexOf(v) === i) : null; })()`);
   check('a field row that says no hp keeps the table\'s 100 (level 2\'s rocks)', o && o.join() === '100/100', JSON.stringify(o));
 }

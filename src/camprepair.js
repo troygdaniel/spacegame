@@ -22,6 +22,14 @@ function campRepairSay(C, which) {
   S[which] = C.t; campSay(C, 'camp.say.repair' + which);
 }
 
+// A FIGHTER'S TURN-ROUND TAKES ORE (Troy, 17 Dec 2026: "ships when they recharge (fighters) take ore"): CAMP.repair.ore buys the fast one (CAMP.repair.time s); with no ore to spare it is free and takes CAMP.repair.slow times as long.
+// The ore is the ore over the shield's reserve only (campOreSpare, src/campaign.js); docked at an outpost (the battle is paused) the dock's purse, as a mend's. campRepairPay(C) takes the price if it can and says whether it did.
+function campRepairPay(C) {
+  const K = CAMP.repair; if (!(K.ore > 0)) return true;
+  if ((C.docked ? campMendFunds(C) : campOreSpare(C)) < K.ore) return false;
+  campMendPay(C, K.ore); C.oreTurns = (C.oreTurns || 0) + K.ore; return true;
+}
+const campRepairMs = paid => CAMP.repair.time * 1000 * (paid ? 1 : Math.max(1, CAMP.repair.slow));
 function campRepairRun(C, u, dt) {
   const K = CAMP.repair, c = C.carrier;
   if (!campFlag('repair') && !u.repair) return false; // the repair is switched off (the tuning panel): a hurt fighter fights on (one already on its way home is mended)
@@ -32,9 +40,8 @@ function campRepairRun(C, u, dt) {
     u.repair = true; campRepairSay(C, 'off'); C.events.push({ type: 'repairoff', id: u.id, x: u.x, y: u.y });
   }
   if (campDist(u, c) < CAMP.bay.dockAt) { // landed: out of the sim as a recalled ship is, in the repair list until it is whole
-    const paid = K.ore <= 0 || campMendFunds(C) >= K.ore; // a mend costs a little ORE (card space-game-repair-with-ore; in flight credits cannot pay it); with none it is never refused, it takes K.slow times as long
-    if (paid && K.ore > 0) campMendPay(C, K.ore);
-    (C.repairs = C.repairs || []).push({ kind: u.kind, until: C.t + K.time * 1000 * (paid ? 1 : K.slow), order: u.order || null, squad: u.squad || '', stay: !!(u.order && u.order.type === 'recall'), paid });
+    const paid = campRepairPay(C), ms = campRepairMs(paid); // the fast turn-round for ore, or the free slow one (Troy, 17 Dec 2026); never refused
+    (C.repairs = C.repairs || []).push({ kind: u.kind, until: C.t + ms, total: ms, order: u.order || null, squad: u.squad || '', stay: !!(u.order && u.order.type === 'recall'), paid });
     u.hp = 0; u.docked = true; u.repair = false; C.events.push({ type: 'dock', id: u.id, repair: true });
     return true;
   }
@@ -55,7 +62,7 @@ function campRepairTick(C) {
 }
 
 // how far a pilot's mend has come, 0 to 1, for the ring of the page HUD that refills while he is away (a hurt pilot, and the pod's: card space-game-chunk5-pod-eject); -1 when that squad has nobody in the bay
-const campRepairProgress = (C, squad) => { const r = (C.repairs || []).filter(x => x.squad === squad).sort((a, b) => a.until - b.until)[0]; if (!r) return -1; const total = Math.max(1, CAMP.repair.time * 1000 * (r.paid === false ? CAMP.repair.slow : 1)); return Math.max(0, Math.min(1, 1 - (r.until - C.t) / total)); };
+const campRepairProgress = (C, squad) => { const r = (C.repairs || []).filter(x => x.squad === squad).sort((a, b) => a.until - b.until)[0]; if (!r) return -1; const total = Math.max(1, r.total || CAMP.repair.time * 1000 * (r.paid === false ? CAMP.repair.slow : 1)); return Math.max(0, Math.min(1, 1 - (r.until - C.t) / total)); };
 function campRepairState(C) {
   const rs = C.repairs || [];
   return { n: rs.length, next: rs.length ? Math.max(0, Math.ceil((Math.min(...rs.map(r => r.until)) - C.t) / 1000)) : 0 };

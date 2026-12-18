@@ -2571,6 +2571,10 @@ const UI_TEXT = {
   'camp.say.lasersdry': 'Lasers are running dry.',
   // The bigger ore bay (card space-game-ore-bay-bigger, content/text/campaign-orebay.md)
   'camp.say.orefull': 'Ore bay full.',
+  // The ore the cruiser lives on (Troy, 17 Dec 2026, content/text/campaign-orelife.md): drafts
+  'camp.say.orelow': 'Ore at reserve. Missiles holding.',
+  'camp.say.oreout': 'Ore out. Shields mend slow.',
+  'camp.no.orereserve': 'The last {n} ore are the shield\'s, pilot.',
   'camp.say.contact': 'Unknown ships. Not pirates. Weapons hot.',
   'camp.say.sold': 'Sold {ore} ore for {cash} credits.',
   'camp.o.ore': 'Mine ore: {got} of {need}.',

@@ -84,7 +84,7 @@ console.log('E. Emergency shields');
   check('with the ore it fills the shield at once and takes 50 ore; the power pips are not touched', J(`[ok1.ok, E.shield === campShieldMax(E), E.ore, E.power.p.join() === pw0, E.orders.emergency].join()`) === 'true,true,30,true,1', J(`[ok1.say, E.shield, E.ore].join('|')`));
   g.run(`E.shield = 10; E.ore = 100; var cool = campCheck(E, 'emergency', ''); var row1 = __rowof(E, 'emergency');`);
   check('at once again it is refused: cooling, 20 seconds; the row is grey and says 20 s', J(`[cool.ok, cool.code].join()`) === 'false,cooling' && /in 20 seconds/.test(J(`cool.say`)) && J(`[row1.ok, row1.short, row1.state].join('|')`) === 'false|20 s|ready in 20 s' || J(`[row1.ok, row1.short].join('|')`) === 'false|20 s', J(`[cool.say, row1.ok, row1.short, row1.state].join('|')`));
-  g.run(`__run(E, 19); var still = campCheck(E, 'emergency', '').code; __run(E, 2); E.shield = 10; var again = campOrder(E, 'emergency', '', 'key');`);
+  g.run(`__run(E, 19); var still = campCheck(E, 'emergency', '').code; __run(E, 2); E.shield = 10; E.ore = 100; /* (the shield mended in those 21 s and, since 17 Dec 2026, spent ore to mend fast: the store is put back to 100 for the price) */ var again = campOrder(E, 'emergency', '', 'key');`);
   check('still cooling at 19 s, given again after 20 s', J(`still`) === 'cooling' && J(`[again.ok, E.shield === campShieldMax(E), E.ore].join()`) === 'true,true,50', J(`[still, again.ok, E.ore].join()`));
   g.run(`E.t += 30000; E.shield = 10; E.ore = 60; var row2 = __rowof(E, 'emergency'), live = [row2.ok, row2.short, row2.state].join('|');`);
   check('the ready row says what it costs: 50 ore', J(`live`) === 'true|50 ore|50 ore: the shields fill at once', J(`live`));

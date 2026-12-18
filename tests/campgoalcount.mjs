@@ -18,7 +18,7 @@ const g = nodeGame();
 const J = e => JSON.parse(g.run(`(() => { try { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); } catch (e) { return JSON.stringify({ THROWS: e.message }); } })()`));
 const src = f => readFileSync(ROOT + '/' + f, 'utf8');
 g.run(`
-  window.__mk = (lv, mi, o) => { const C = campNew(lv, [], Object.assign({ seed: 3, mission: mi }, o || {})); C.god = true; return C; };
+  window.__mk = (lv, mi, o) => { const C = campNew(lv, [], Object.assign({ seed: 3, mission: mi, ore: 0 }, o || {})); /* (an empty store at the start, as when this was pinned: a goal of ore counts what the mission brings aboard, not the 300 the cruiser starts with since 17 Dec 2026) */ C.god = true; return C; };
   window.__run = (C, secs) => { for (let i = 0; i < Math.round(secs * 30) && !C.result; i++) campStep(C, 1 / 30); };
   window.__quiet = C => { C.ships = C.ships.filter(u => u.team !== 'alien'); };
   window.__goal = C => { const p = campPageHudGoal(C); return { text: campObjective(C), label: p && p.label, value: p && p.value, frac: p && p.frac, ghost: p && p.ghost }; };

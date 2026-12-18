@@ -5,7 +5,7 @@
 // next one takes to build, or no ore when that is why none is) and the R key cap beside it, the same chip as the corners' (a rounded cyan cap with a dark bold letter, CAMP.corner.title.chipW by chipH).
 // This file has its own numbers and its own words (camp.cruiser.*) and calls nothing in src/camphud.js, so the gauges can go without it. The corners' places are CAMP.corner.at.tl and .tr (src/campaign.js): the title row's top is there and the status
 // block is drawn right above it, as wide as a corner panel (CAMP.corner.w), the two blocks level.
-//   campCruiserStatus(C)       the numbers (pure): { shield: { frac, n, warn }, hull: { frac, n, warn }, ore: { n, cap, full, cash, mends }, missiles: { n, cap, state, secs, rack, cost } }  (missiles.state: campMissileState, src/campmissilebuild.js)
+//   campCruiserStatus(C)       the numbers (pure): { shield: { frac, n, warn }, hull: { frac, n, warn }, ore: { n, cap, reserve, low, full, cash, mends }  (reserve: the shield's, CAMP.ore.reserve; low: the store is down to it), missiles: { n, cap, state, secs, rack, cost } }  (missiles.state: campMissileState, src/campmissilebuild.js)
 //   campCruiserOreLine(S)      the ore, left: "ORE  120/300";  campCruiserCashLine(S) the credits and the ships being mended, right: "CREDITS  40  +2" ('' for none)
 //   campCruiserMissileKey()    the letter of the R chip beside the count (CAMP_KEYS.reload.k); the chip follows the end of the line's words (campCruiserChipX)
 //   campCruiserChipX(Z, w)     where the chip's centre is: right of the line's words (w px wide) with a gap, never left of the geometry's own place (pure)
@@ -32,7 +32,7 @@ function campCruiserStatus(C) {
   return {
     shield: { frac: sf, n: Math.max(0, Math.round(C.shield)), warn: sf <= K.low },
     hull: { frac: hf, n: Math.max(0, Math.round(c.hp)), warn: hf <= K.low },
-    ore: { n: Math.floor(typeof campOreShown === 'function' ? campOreShown(C) : C.ore), cap: CAMP.ore.cap, full: C.ore >= CAMP.ore.cap, cash: C.cash > 0 ? Math.floor(C.cash) : 0, mends: C.mends ? C.mends.length : 0 },
+    ore: { n: Math.floor(typeof campOreShown === 'function' ? campOreShown(C) : C.ore), cap: CAMP.ore.cap, reserve: typeof campOreReserve === 'function' ? campOreReserve() : 0, low: typeof campOreReserve === 'function' && campOreReserve() > 0 && C.ore <= campOreReserve(), full: C.ore >= CAMP.ore.cap, cash: C.cash > 0 ? Math.floor(C.cash) : 0, mends: C.mends ? C.mends.length : 0 },
     missiles: campMissileState(C)
   };
 }

@@ -173,7 +173,7 @@ function campCockpitCome(C, how, dry) {
 }
 
 // THE POD (card space-game-chunk5-pod-eject; Troy, 26 Nov 2026, brief 8 proposal B): the fighter he flies is shot down (campKill asks first). No pilot dies: the stick goes back to the cruiser (the camera's follow is the glide), the fighter is taken off the board the way a hurt one that landed is (src/camprepair.js: C.repairs,
-// mended CAMP.repair.time, 20 s, then out again whole, in its squad, as itself), and C waits until then (C.podUntil). Nothing is charged: campKill's lost-ship count and the score never see it. The scene draws the pod and the white frame
+// mended CAMP.repair.pod, 20 s, then out again whole, in its squad, as itself), and C waits until then (C.podUntil). Nothing is charged: campKill's lost-ship count and the score never see it. The scene draws the pod and the white frame
 // from the events { type: 'boom', pod: true } (the kill effect) and { type: 'pod', id, x, y, name, until }. false (and today's death) when CAMP.cockpit.pod is off, the mission is over or the cruiser is gone.
 function campCockpitEject(C, u) {
   const S = C && C.cockpit, K = CAMP.cockpit;
@@ -181,8 +181,8 @@ function campCockpitEject(C, u) {
   const name = typeof campSelLabel === 'function' ? campSelLabel(CAMP_SELPILOT + (u.squad || '')) : '';
   campCockpitGive(C, 'pod'); // (the hull is not scaled back: the pilot is whole when he returns)
   u.hp = 0; u.docked = true; u.repair = false; u.pod = true;
-  const ms = CAMP.repair.time * 1000;
-  (C.repairs = C.repairs || []).push({ kind: u.kind, until: C.t + ms, order: u.order || null, squad: u.squad || '', stay: false, paid: true, pod: true });
+  const ms = (CAMP.repair.pod || CAMP.repair.time) * 1000; // (the pod's own wait: the ore rule of a turn-round, CAMP.repair.time and .ore, does not shorten it)
+  (C.repairs = C.repairs || []).push({ kind: u.kind, until: C.t + ms, total: ms, order: u.order || null, squad: u.squad || '', stay: false, paid: true, pod: true });
   C.podUntil = C.t + ms; C.podBack = u.squad || 'red';                             // (podBack: whose stick it was; with the fleet orders on he gets it back by himself: src/campfleetq.js campFleetQPodBack)
   C.events.push({ type: 'boom', x: u.x, y: u.y, big: false, id: u.id, kind: u.kind, team: u.team, pod: true });
   C.events.push({ type: 'pod', id: u.id, x: u.x, y: u.y, name, s: Math.round(ms / 1000), until: C.podUntil });

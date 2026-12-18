@@ -20,7 +20,7 @@ const J = e => JSON.parse(g.run(`(() => { const r = (${e}); return r === undefin
 const src = f => readFileSync(join(ROOT, f), 'utf8');
 const code = f => src(f).split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n').replace(/\s\/\/ .*$/gm, '');
 g.run(`
-  window.__fresh = () => { window.PR = campProgressNew(); window.HB = campHubNew(PR, {}); return PR; };
+  window.__fresh = () => { window.PR = campProgressNew(); PR.ore = 0; /* (this suite draws the refit with nothing to spend; a new campaign has 300 ore since 17 Dec 2026: tests/orelife.mjs) */ window.HB = campHubNew(PR, {}); return PR; };
   window.__flown = () => { __fresh(); PR.level = 2; PR.mission = 0; PR.techs = ['shield']; PR.ore = 100; PR.credits = 60; PR.bonus = { fighters: 1, escorts: 0 };
     PR.results = { '1.1': { score: 4280, bonuses: ['swift', 'hull', 'miner'], t: 306, hull: 600, lost: 0, tries: 1 }, '1.3': { score: 3100, bonuses: ['delivered'], t: 400, hull: 400, lost: 1, tries: 1 } }; HB = campHubNew(PR, {}); return PR; };
   window.__texts = n => { const out = []; (function w(x) { if (!x) return; if (x.k === 'text') out.push(x.text); (x.kids || []).forEach(w); })(n); return out; };

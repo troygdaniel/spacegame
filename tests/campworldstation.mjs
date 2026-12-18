@@ -82,7 +82,7 @@ g.run(`
 // ---- E. the docking mark ----
 console.log('E. the docking mark');
 g.run(`
-  window.__camp = (types, mod) => { CAMP.flags.worldlook = true; const C = campNew(1, [], { seed: 3, mission: 1 }); C.L.objectives = types.map(t => (t === 'cashin' ? { type: 'cashin', n: 160 } : t === 'ore' ? { type: 'ore', n: 450 } : { type: t })); if (mod) mod(C); return C; };
+  window.__camp = (types, mod) => { CAMP.flags.worldlook = true; const C = campNew(1, [], { seed: 3, mission: 1, ore: 0 }); /* (an empty store, as 1.2 began when this was pinned: the ring is for ore aboard to sell, and the cruiser starts with 300 since 17 Dec 2026) */ C.L.objectives = types.map(t => (t === 'cashin' ? { type: 'cashin', n: 160 } : t === 'ore' ? { type: 'ore', n: 450 } : { type: t })); if (mod) mod(C); return C; };
   window.__marks = (types, mod) => { const C = __camp(types, mod), m = campDockMarks(C); CAMP.flags.worldlook = false; return m; };
 `);
 {

@@ -137,7 +137,7 @@ g.run(`
   check('a still carrier takes the broadside on the shield (more than 45 of the 90, and its small gun on top; it was more than 60: the cruiser is an 8 px target since card space-game-cruiser-shorter, and the rival\'s fan of six has two or three misses)', lostStill > 45 && lostStill <= 145, JSON.stringify(still));
   check('a carrier that moves across its line takes under half of it', lostMoving < lostStill / 2, JSON.stringify([lostStill, lostMoving]));
   check('a full shield at the default power keeps the hull whole against one broadside', still.hull === 600, JSON.stringify(still));
-  g.run('__duel({ god: false }); C.shield = 30');
+  g.run('__duel({ god: false }); C.shield = 30; C.ore = 0'); // (no ore: the shield mends at its free rate, as it did when this was pinned; with ore it mends 4 times as fast since 17 Dec 2026 and was back at 90 before the broadside)
   g.run('__runE(17)');
   check('with the shield low the broadside takes what is left of it (the shield is gone, or the hull is hit: the fan used to reach the hull; the 8 px cruiser takes three or four of the six, card space-game-cruiser-shorter)', J('C.carrier.hp') < 600 || J('C.shield') < 30, JSON.stringify([J('C.carrier.hp'), J('C.shield')]));
 }
