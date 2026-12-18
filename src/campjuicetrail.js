@@ -41,7 +41,7 @@ function campJuiceTrailPush(T, x, y, t, k) {
   return P;
 }
 function campJuiceTrailColor(u) {
-  if (u.team === 'earth') return CAMPJTRAIL.wing;
+  if (u.team === 'earth') return (typeof fighters4Trail === 'function' && fighters4Trail(null, u)) || CAMPJTRAIL.wing; // (round 4: a pilot's trail is the pilot's own colour, src/fighters4.js)
   return typeof campMomentsColor === 'function' && typeof campMomentsSide === 'function' ? campMomentsColor(campMomentsSide({ team: u.team, fac: u.faction, kind: u.kind })) : 0xff6fa8;
 }
 function campJuiceTrailG(s) { // the trails' own Graphics, under the ships

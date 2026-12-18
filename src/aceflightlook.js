@@ -133,7 +133,7 @@ function campAceLookFrame(scene) {
       tail = { x: u.x - u.vx * back, y: u.y - u.vy * back, lx: u.x + tx * c + ty * wc, ly: u.y + tx * q + ty * ws, rx: u.x + tx * c - ty * wc, ry: u.y + tx * q - ty * ws, t: C.t, k: Math.max(0, Math.min(1, (v - L.min) / 120)), hard: s.hard };
       const e = P[P.length - 1]; if (e && Math.hypot(e.x - bx, e.y - by) > L.jump) P.length = 0;
       if (!P.length || C.t - P[P.length - 1].t >= L.step * (s.hard > 0.4 ? 0.45 : 1)) P.push(tail); // (in a hard move every frame: a roll's strands wind smoothly)
-      s.color = typeof campJuiceTrailColor === 'function' ? campJuiceTrailColor(u) : 0x6fd6ff; s.tipC = u.team === 'earth' ? L.tips[u.pilot] || 0xd8f4ff : L.foeTip;
+      s.color = typeof campJuiceTrailColor === 'function' ? campJuiceTrailColor(u) : 0x6fd6ff; s.tipC = u.team === 'earth' ? (typeof fighters4Trail === 'function' && fighters4Trail(C, u)) || L.tips[u.pilot] || 0xd8f4ff : L.foeTip;
       if (s.burn > 0.08) { const F = L.flame, fl = 0.88 + 0.12 * Math.sin(C.t / 29), ln = len * F.len * s.burn * fl * Math.max(0.25, s.len), wd = Math.max(len * F.wid, 4 * px) * (0.5 + 0.5 * s.burn), tri = (l, w, a, col) => { g.fillStyle(col, a); g.fillTriangle(bx - c * l, by - q * l, bx - q * w / 2, by + c * w / 2, bx + q * w / 2, by - c * w / 2); }; tri(ln, wd, F.a * 0.55, u.team === 'earth' ? F.color : F.foe); tri(ln * 0.6, wd * 0.5, F.a * s.burn, F.hot); }
     }
     while (P.length && C.t - P[0].t > L.life) P.shift();

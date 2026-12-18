@@ -9,7 +9,7 @@
 //                                 the sprite is the same sprite (the same place, heading and scale, so the hit circles, the least sizes and the far view's signal shapes stay as they are); without the switch, nothing
 //   look3dSweep(scene)            after the ships' pass: the canvases of ships that are gone are given back
 // The look is for the near view only: far out, where a ship is its signal shape (src/shiplookglyph.js), the flat look keeps it.
-const L3DP = { hexMemo: {}, mixMemo: new Map(), zero: { x: 0, y: 0, blur: 2, alpha: 0.5 } };
+const L3DP = { hexMemo: {}, mixMemo: new Map(), zero: { x: 0, y: 0, blur: 2, alpha: 0.5 }, blue: { a: '47,180,255', b: '110,210,255', n: '190,235,255' } }; // blue: the colour of his engines (the flame, its glow, the lit nozzle); a design with an `rgb` of its own has its pilot's (src/fighters4.js)
 function l3dHex(h) { return L3DP.hexMemo[h] || (L3DP.hexMemo[h] = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16))); }
 function l3dMix(a, b, t) { // a colour of the two, t of the way to b; remembered (the same few come back every frame)
   const q = Math.round(t * 200) / 200, k = a + b + q; let v = L3DP.mixMemo.get(k);
@@ -37,7 +37,7 @@ function l3dBand(ctx, base, w, roll, flat) { // the light across the hull's widt
 }
 function l3dSilhouette(ctx, S, roll) { S.parts.forEach(q => l3dSides(q).forEach(sd => { ctx.save(); ctx.translate(0, q.h * Math.sin(roll) * 0.1); l3dPath(ctx, q.p, sd, q.s); ctx.fill(); ctx.restore(); })); }
 function look3dPaint(ctx, S, o) {
-  const L = o.L, roll = o.roll || 0, th = o.thrust || 0, turn = o.turn || 0, t = o.t || 0, k0 = Math.cos(roll), k = Math.abs(k0) < 0.12 ? (k0 < 0 ? -0.12 : 0.12) : k0, under = k0 < 0, C = L3D.C; // (under: rolled past a quarter turn, only in ace flight (src/aceflightlook.js): the belly, no canopy, no stripes; never thinner than a sliver)
+  const L = o.L, roll = o.roll || 0, th = o.thrust || 0, turn = o.turn || 0, t = o.t || 0, E = S.rgb || L3DP.blue, k0 = Math.cos(roll), k = Math.abs(k0) < 0.12 ? (k0 < 0 ? -0.12 : 0.12) : k0, under = k0 < 0, C = L3D.C; // (under: rolled past a quarter turn, only in ace flight (src/aceflightlook.js): the belly, no canopy, no stripes; never thinner than a sliver)
   // the soft shadow: the outline drawn far off the canvas, its blurred shadow thrown back to where it belongs (the offset is in the canvas's own frame: the picture turns with the ship, the light does not, look3dShadow)
   if (o.shadow !== false) {
     const sh = o.sh || L3DP.zero;
@@ -48,10 +48,10 @@ function look3dPaint(ctx, S, o) {
   // exhaust: a trail that bends away from the turn, then the flare at each nozzle
   S.engines.forEach(e => (e[1] === 0 ? [1] : [1, -1]).forEach(sd => {
     const ex = e[0] * L, ey = e[1] * sd * L * k, r = e[2] * L, fl = 0.85 + 0.15 * Math.sin(t / 37 + sd * 2 + e[0] * 9), len = (0.1 + 0.75 * th) * L * (S.big ? 0.5 : 1) * fl, bend = typeof campTurnJetsOn === 'function' && campTurnJetsOn() ? 0 : -turn * len * 0.45; // (the flame stays straight while the turn jets show the turn: src/campturnjets.js)
-    if (th > 0.05) for (let i = 0; i < 9; i++) { const a = i / 9, b = (i + 1) / 9; ctx.beginPath(); ctx.moveTo(ex - len * 1.6 * a, ey + bend * a * a * 2.2); ctx.lineTo(ex - len * 1.6 * b, ey + bend * b * b * 2.2); ctx.strokeStyle = 'rgba(47,180,255,' + (0.3 * th * (1 - a)) + ')'; ctx.lineWidth = r * 1.5 * (1 - a * 0.7); ctx.lineCap = 'round'; ctx.stroke(); }
-    const g = ctx.createLinearGradient(ex, 0, ex - len, 0); g.addColorStop(0, 'rgba(255,255,255,' + (0.5 + 0.5 * th) + ')'); g.addColorStop(0.25, 'rgba(47,180,255,' + (0.45 + 0.4 * th) + ')'); g.addColorStop(1, 'rgba(47,180,255,0)');
+    if (th > 0.05) for (let i = 0; i < 9; i++) { const a = i / 9, b = (i + 1) / 9; ctx.beginPath(); ctx.moveTo(ex - len * 1.6 * a, ey + bend * a * a * 2.2); ctx.lineTo(ex - len * 1.6 * b, ey + bend * b * b * 2.2); ctx.strokeStyle = 'rgba(' + E.a + ',' + (0.3 * th * (1 - a)) + ')'; ctx.lineWidth = r * 1.5 * (1 - a * 0.7); ctx.lineCap = 'round'; ctx.stroke(); }
+    const g = ctx.createLinearGradient(ex, 0, ex - len, 0); g.addColorStop(0, 'rgba(255,255,255,' + (0.5 + 0.5 * th) + ')'); g.addColorStop(0.25, 'rgba(' + E.a + ',' + (0.45 + 0.4 * th) + ')'); g.addColorStop(1, 'rgba(' + E.a + ',0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ex, ey - r * 0.9); ctx.quadraticCurveTo(ex - len * 0.5, ey + bend * 0.3 - r * 0.7, ex - len, ey + bend * 0.6); ctx.quadraticCurveTo(ex - len * 0.5, ey + bend * 0.3 + r * 0.7, ex, ey + r * 0.9); ctx.fill();
-    const gg = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * (2.2 + 2 * th)); gg.addColorStop(0, 'rgba(110,210,255,' + (0.25 + 0.4 * th) + ')'); gg.addColorStop(1, 'rgba(47,180,255,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(ex, ey, r * (2.2 + 2 * th), 0, 7); ctx.fill();
+    const gg = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * (2.2 + 2 * th)); gg.addColorStop(0, 'rgba(' + E.b + ',' + (0.25 + 0.4 * th) + ')'); gg.addColorStop(1, 'rgba(' + E.a + ',0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(ex, ey, r * (2.2 + 2 * th), 0, 7); ctx.fill();
   }));
   ctx.scale(L, L * k);
   // flaps: the trailing edge of each wing; the one on the inside of the turn goes up (short and light), the other down (long and dark)
@@ -74,7 +74,7 @@ function look3dPaint(ctx, S, o) {
   (S.lines || []).forEach(l => (l[1] === 0 && l[3] === 0 ? [1] : [1, -1]).forEach(sd => { ctx.beginPath(); ctx.moveTo(l[0], l[1] * sd); ctx.lineTo(l[2], l[3] * sd); ctx.stroke(); }));
   ctx.restore();
   // nozzles
-  S.engines.forEach(e => (e[1] === 0 ? [1] : [1, -1]).forEach(sd => { ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.ellipse(e[0] + e[2] * 0.3, e[1] * sd, e[2] * 0.7, e[2], 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(190,235,255,' + (0.35 + 0.6 * th) + ')'; ctx.beginPath(); ctx.ellipse(e[0], e[1] * sd, e[2] * 0.4, e[2] * 0.72, 0, 0, 7); ctx.fill(); }));
+  S.engines.forEach(e => (e[1] === 0 ? [1] : [1, -1]).forEach(sd => { ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.ellipse(e[0] + e[2] * 0.3, e[1] * sd, e[2] * 0.7, e[2], 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(' + E.n + ',' + (0.35 + 0.6 * th) + ')'; ctx.beginPath(); ctx.ellipse(e[0], e[1] * sd, e[2] * 0.4, e[2] * 0.72, 0, 0, 7); ctx.fill(); }));
   // the deck: its centre line, three berths, two lights that blink in turn (bright, both, while the wing leaves or comes home); the fighters at home on it
   if (S.deck) {
     const D = S.deck, lit = o.lit || { launch: 0, land: 0 }, busy = Math.max(lit.launch || 0, lit.land || 0);
@@ -85,7 +85,7 @@ function look3dPaint(ctx, S, o) {
     D.spots.forEach(sp => { ctx.save(); ctx.translate(sp[0], sp[1] + 0.45 * Math.sin(roll) * 0.1); ctx.strokeStyle = 'rgba(207,230,255,.3)'; ctx.lineWidth = 0.003; ctx.beginPath(); ctx.arc(0, 0, 0.03, 0, 7); ctx.stroke(); ctx.restore(); });
   }
   // glass: the canopy or the bridge windows, with a glint that slides as she rolls
-  const G = S.canopy || S.bridge; if (G && !under) { ctx.save(); ctx.translate(0, (S.canopy ? 0.7 : 1) * Math.sin(roll) * 0.1); ctx.fillStyle = C.glass; ctx.beginPath(); ctx.ellipse(G[0], G[1], G[2], G[3], 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(190,230,255,.75)'; ctx.beginPath(); ctx.ellipse(G[0] + G[2] * 0.25, G[1] - G[3] * (0.25 + 0.5 * Math.sin(roll)), G[2] * 0.45, G[3] * 0.28, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  const G = S.canopy || S.bridge; if (G && !under) { ctx.save(); ctx.translate(0, (S.canopy ? 0.7 : 1) * Math.sin(roll) * 0.1); ctx.fillStyle = S.glass || C.glass; ctx.beginPath(); ctx.ellipse(G[0], G[1], G[2], G[3], 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(190,230,255,.75)'; ctx.beginPath(); ctx.ellipse(G[0] + G[2] * 0.25, G[1] - G[3] * (0.25 + 0.5 * Math.sin(roll)), G[2] * 0.45, G[3] * 0.28, 0, 0, 7); ctx.fill(); ctx.restore(); }
   ctx.restore();
   // the fighters parked on the deck (drawn after the hull, in the hull's frame)
   if (S.deck && o.parked) { const D2 = S.deck; D2.spots.forEach((sp, i) => { if (o.parked[i]) { const c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0), px = sp[0] * L, py = (sp[1] + 0.45 * Math.sin(roll) * 0.1) * L * k; look3dPaint(ctx, o.parked[i], { x: o.x + px * c - py * s, y: o.y + px * s + py * c, rot: (o.rot || 0) + (D2.rot || 0) + (D2.park || 0), L: L * L3D_FIGHTER_BERTH, roll, thrust: 0, t, alt: 0, sh: look3dShadow(o.head || 0, 0, L * L3D_FIGHTER_BERTH, false) }); } }); }
@@ -184,6 +184,7 @@ function look3dSync(scene, u, sp, F) {
   }
   o.alt = alt;
   st.dz = o.design = kind === 'fighter' && dk === 'fighter' && typeof campPilotLooksDesign === 'function' ? campPilotLooksDesign(u, L3D.designs.fighter) : null; // Noor's and Pim's own paint (src/camppilotlooks.js; null: the kind's own picture, as before)
+  if (kind === 'fighter' && typeof fighters4Design === 'function') { const f4 = fighters4Design(C, u); if (f4) st.dz = o.design = f4; } // round 4: each pilot's own ship (src/fighters4.js; Hale's too, at the size his ship has)
   if (typeof campAceLookRoll === 'function') campAceLookRoll(scene, u, st, o); // a fighter that flies itself rolls right round (src/aceflightlook.js; switch: aceflight)
   look3dFrame(cv.ctx, dk, st, o); cv.tex.refresh();
   if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); } // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
