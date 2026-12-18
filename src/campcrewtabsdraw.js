@@ -42,6 +42,8 @@ function campCrewTabsBuild(doc) {
     if (id === 'cruiser') { T.ore = row('camp.cruiser.ore', ' crt-o', 'crt-fo'); T.res = mk(doc, 'i', 'crt-res', T.ore.bar); T.resl = mk(doc, 'span', 'crt-resl', info); }
   });
   const g = mk(doc, 'span', 'crt-goto', el); V.goto = { el: g, label: mk(doc, 'span', '', g), name: mk(doc, 'b', '', g) };
+  const od = mk(doc, 'div', 'crt-orders', el); V.orders = { el: od, rows: [] }; // the fleet orders under the tiles while Q has them expanded (src/campcrewtabs.js campCrewTabsOrders)
+  for (let i = 0; i < CAMPCREWTABS.orders; i++) { const r = mk(doc, 'span', 'crt-or', od); V.orders.rows.push({ el: r, num: mk(doc, 'b', '', r), label: mk(doc, 'span', '', r) }); }
   return V;
 }
 function campCrewTabsPaint(V, M) {
@@ -61,6 +63,11 @@ function campCrewTabsPaint(V, M) {
   });
   set(V.goto.el, 'cls', 'crt-goto' + (M.goto.one ? ' one' : '')); set(V.goto.label, 'text', M.goto.label); set(V.goto.name, 'text', M.goto.name);
 }
+function campCrewTabsOrdersPaint(V, rows) { // rows: campCrewTabsOrders' ([]: the block is not there)
+  const set = campPageHudSet, O = V.orders; if (!O) return;
+  set(O.el, 'display', rows.length ? '' : 'none');
+  O.rows.forEach((o, i) => { const r = rows[i]; set(o.el, 'display', r ? '' : 'none'); if (!r) return; set(o.el, 'cls', 'crt-or' + (r.ok ? '' : ' no') + (r.lit ? ' lit' : '') + (r.zero ? ' zero' : '')); set(o.num, 'text', r.num); set(o.label, 'text', r.label); });
+}
 function campCrewTabsHide(s) { const V = s && s.juice && s.juice.crewtabs; if (s) s.crewTabsGeo = null; if (V && V.view && V.shown) { V.shown = false; campPageHudSet(V.view.el, 'display', 'none'); } }
 campJuicePart({
   id: 'crewtabs', flag: 'crewtabs',
@@ -69,7 +76,7 @@ campJuicePart({
   frame(s) {
     const C = s.camp, R = s.pageHud, V = s.juice.crewtabs, K = CAMPCREWTABS; if (!V) return;
     const canvas = s.game && s.game.canvas, doc = typeof document !== 'undefined' ? document : null;
-    const on = !!doc && campCrewTabsOn(C) && s.mode === 'play' && !s.mp && !s.leaving && !!R && !!R.root && R.root.style.display !== 'none' && !!canvas && typeof canvas.getBoundingClientRect === 'function' && !(typeof campPanelOpen === 'function' && campPanelOpen(s.pn));
+    const on = !!doc && campCrewTabsOn(C) && s.mode === 'play' && !s.mp && !s.leaving && !!R && !!R.root && R.root.style.display !== 'none' && !!canvas && typeof canvas.getBoundingClientRect === 'function' && campCrewTabsStay(typeof campPanelOpen === 'function' ? campPanelOpen(s.pn) : '', !!(s.pn && s.pn.pick)); // (a list open hides them; Q's own, with the switch, expands them: src/campcrewtabs.js)
     if (!on) { campCrewTabsHide(s); return; }
     if (!V.press && s.input && typeof s.input.on === 'function') { // a press on a tab is the tab's (left button only; the drag and the ship click stand aside: src/campdrag.js campDragCanStart)
       V.press = p => {
@@ -85,15 +92,17 @@ campJuicePart({
     if (!V.view || V.root !== R.root) { V.view = campCrewTabsBuild(doc); V.root = R.root; R.root.appendChild(V.view.el); V.at = -1e9; V.shown = false; } // (the page HUD was made again: so are these)
     const r = canvas.getBoundingClientRect(), k = r.width / (typeof campPageW === 'function' ? campPageW() : W); if (!(k > 0)) return;
     const M = campCrewTabsModel(C); if (!M) { campCrewTabsHide(s); return; }
-    const p = campCrewTabsPointer(s), grown = campCrewTabsGrown(V.grown, p ? p.x : null, M.hold), set = campPageHudSet, now = (s.time && s.time.now) || 0;
+    const qopen = campCrewTabsQOpen(typeof campPanelOpen === 'function' ? campPanelOpen(s.pn) : '', !!(s.pn && s.pn.pick)); // Q has them expanded: the tiles are grown and the orders stand under them
+    const p = campCrewTabsPointer(s), grown = qopen || campCrewTabsGrown(V.grown, p ? p.x : null, M.hold), set = campPageHudSet, now = (s.time && s.time.now) || 0;
     const strip = R.qamb && R.qamb.el && R.qamb.el.style.display !== 'none' && typeof R.qamb.el.getBoundingClientRect === 'function' ? R.qamb.el.getBoundingClientRect() : null, sb = strip && strip.bottom > r.top ? (strip.bottom - r.top) / k + K.gap : 0;
     const G = s.crewTabsGeo = campCrewTabsGeo(grown, Math.max(K.top, sb), r.height / k);
-    if (grown !== V.grown || !V.shown) { V.grown = grown; V.at = -1e9; }
+    if (grown !== V.grown || !V.shown || qopen !== V.qopen) { V.grown = grown; V.qopen = qopen; V.at = -1e9; }
     if (now - V.at < CAMP_PAGEHUD.every && now >= V.at) return; // 10 a second at most, as the page HUD
     V.at = now; V.shown = true;
     const el = V.view.el; set(el, 'display', '');
-    set(el, 'cls', 'ph-p crt-crew' + (grown ? ' crt-open' : '')); set(el, 'fontSize', Math.round(k * 1000) / 100 + 'px'); set(el, 'top', Math.round(G.y * k) + 'px'); // (1em of the tabs is 10 game px)
+    set(el, 'cls', 'ph-p crt-crew' + (grown ? ' crt-open' : '') + (qopen ? ' crt-q' : '')); set(el, 'fontSize', Math.round(k * 1000) / 100 + 'px'); set(el, 'top', Math.round(G.y * k) + 'px'); // (1em of the tabs is 10 game px)
     K.order.forEach(id => set(V.view.tiles[id].el, 'height', G.tile / 10 + 'em'));
     campCrewTabsPaint(V.view, M);
+    campCrewTabsOrdersPaint(V.view, qopen && typeof campPageHudListModel === 'function' ? campCrewTabsOrders(campPageHudListModel(s.pn, C, now)) : []);
   }
 });

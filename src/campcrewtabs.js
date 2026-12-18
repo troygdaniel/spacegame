@@ -29,6 +29,7 @@ const CAMPCREWTABS = {
   minH: 64,                               // px: on a low window they are shorter, never under this
   near: 180, far: 240,                    // px from the left edge: the mouse this near grows them; they stay grown until it is this far
   fireMs: 1500, hurt: 0.4,                // a hit in the last 1.5 s is "under fire"; a hull under 40 percent is "hull low"
+  orders: 8,                              // the most rows of the fleet orders under the tiles (Q expands the tabs)
   reserve: 100,                           // the ore the cruiser keeps back, where CAMP.ore.reserve is not in the table (the ore branch, orch-ore-lifeblood, sets it)
   oreBar: 3,                              // the ore bar is this many reserves long, so the line stands a third of the way along (the bay itself holds far more: the number beside it is the true count)
   order: ['hale', 'pim', 'noor', 'cruiser'],
@@ -85,6 +86,20 @@ function campCrewTabsModel(C) {
   return { picked, hold: !!pt, goto: { label: campCrewTabsText('camp.crewtabs.goto', null, 'Orders go to:'), name: pt ? pt.name : wingName, one: !!pt }, tiles };
 }
 
+// ---- Q EXPANDS THE TABS (Troy, 18 Dec 2026: "i want q to not hide the left side.. but expand/collapse") ----
+// The tabs hid while a list was open, so Q (the fleet orders) took the left side away. Now Q EXPANDS them in place: the tiles grow as they do for the mouse (name, what he is doing, shield and hull with their
+// numbers) and the fleet orders stand under them with their digits (0 Dock: src/data_controls.js campKeyZero). The digits work as with any open Q list (nothing of src/camppanel.js is changed), Q again or Esc
+// folds them, a click on a tile still picks that pilot. Another list (the W and E picks, a target sub-list) hides them as before. The sim is not touched: the picture only.
+// THE SWITCH: CAMP.flags.qexpand (ON), ?qexpand=0 in the address: Q hides the tabs as before.
+//   campCrewTabsQOn()            the switch
+//   campCrewTabsStay(open, pick) PURE: are the tabs drawn while this list is open ('' none: yes; 'cruiser' with no sub-list: yes with the switch; any other: no)
+//   campCrewTabsQOpen(open, pick) PURE: are they expanded by Q now
+//   campCrewTabsOrders(LM)       PURE: the rows under the tiles from the page's list model (src/camppagehud.js campPageHudListModel): [{ id, num, label, ok, lit, zero }], [] when it is not the Q list
+function campCrewTabsQAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]qexpand=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
+const campCrewTabsQOn = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && !!CAMP.flags.qexpand && !campCrewTabsQAddrOff();
+const campCrewTabsQOpen = (open, pick) => campCrewTabsQOn() && open === 'cruiser' && !pick;
+const campCrewTabsStay = (open, pick) => !open || campCrewTabsQOpen(open, pick);
+const campCrewTabsOrders = LM => (LM && LM.id === 'cruiser' && !LM.pick && Array.isArray(LM.rows) ? LM.rows.map(r => ({ id: r.id, num: String(r.num == null ? '' : r.num), label: String(r.label || ''), ok: !!r.ok, lit: !!r.lit, zero: !!r.zero })) : []);
 function campCrewTabsGrown(was, x, hold) {
   if (hold) return true;
   if (x == null || !isFinite(x) || x < 0) return false;
