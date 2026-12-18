@@ -74,7 +74,7 @@ function campBodyPlate(B, P, z, t, o) { const th = typeof t === 'function' ? t :
 function campBodyFin(B, x0, x1, y, z0, z1, out, o) { const s = y < 0 ? -1 : 1, w = 0.008, pts = [[x0, 0], [x0 - (x0 - x1) * 0.55, 1], [x1 - 0.015, 1], [x1, 0]], side = d => pts.map(q => [q[0], y + s * out * q[1] + d * (1 - 0.4 * q[1]), z0 + (z1 - z0) * q[1]]); campBodyLoft(B, [side(w), side(-w)], Object.assign({ k: z1 > z0 ? 1 : -1 }, o)); }
 const campBodyMark = (B, P, c, z, up) => B.D.push({ p: P.map(q => [q[0], q[1], z]), c, up }); // a painted patch on a flat face: up 1 on top of the wing, -1 under it
 function campBodyMesh(S) { // the painted fighters: the Lance (Noor's, Pim's and Hale's first) and the Escort (Hale's from 1.2 on)
-  if (!S || !S.parts) return null; let B = CAMPBODY.memo.get(S); if (B !== undefined) return B;
+  if (!S || !S.parts) return null; if (S.f4 && typeof fighters4Mesh === 'function') return fighters4Mesh(S); /* round 4: each pilot's own ship (src/fighters4.js) */ let B = CAMPBODY.memo.get(S); if (B !== undefined) return B;
   const c = S.parts.map(q => q.c), name = S.name, own = S.parts[S.parts.length - 1]; B = null;
   if (name === 'Lance') {
     B = { P: [], F: [], D: [], S, z0: 0, nozzles: [] }; const spine = own.flat && own.h > 0.5 ? own.c : null, dk = l3dHexMix(c[3], '#000000', 0.12);
@@ -120,7 +120,7 @@ function campBodyExtent(B, M) { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const
 // ---- the painter ----
 const campBodyShade = (c, d) => (d >= 0 ? l3dMix(c, '#ffffff', Math.min(0.6, d)) : l3dMix(c, '#000000', Math.min(0.7, -d)));
 function campBodyPaint(ctx, B, M, o) {
-  const L = o.L, N = B.P.length, X = new Array(N), Y = new Array(N), Z = new Array(N), up = M[8] >= 0 ? 1 : -1, li = CAMPBODY.light, a = -(o.rot || 0), lx = li[0] * Math.cos(a) - li[1] * Math.sin(a), ly = li[0] * Math.sin(a) + li[1] * Math.cos(a), tilt = Math.min(1, (1 - Math.abs(M[8])) * 5);
+  const E = (B.S && B.S.rgb) || L3DP.blue, L = o.L, N = B.P.length, X = new Array(N), Y = new Array(N), Z = new Array(N), up = M[8] >= 0 ? 1 : -1, li = CAMPBODY.light, a = -(o.rot || 0), lx = li[0] * Math.cos(a) - li[1] * Math.sin(a), ly = li[0] * Math.sin(a) + li[1] * Math.cos(a), tilt = Math.min(1, (1 - Math.abs(M[8])) * 5);
   for (let i = 0; i < N; i++) { const p = B.P[i]; X[i] = p[0] * M[0] + p[1] * M[3] + p[2] * M[6]; Y[i] = p[0] * M[1] + p[1] * M[4] + p[2] * M[7]; Z[i] = p[0] * M[2] + p[1] * M[5] + p[2] * M[8]; }
   const seen = []; for (const f of B.F) { f.s = f.n[0] * M[2] + f.n[1] * M[5] + f.n[2] * M[8] > 1e-4; if (f.s) { let z = 0; for (const i of f.v) z += Z[i]; f.z = f.k * up * 10 + z / f.v.length; seen.push(f); } }
   seen.sort((p, q) => p.z - q.z);
@@ -138,19 +138,20 @@ function campBodyPaint(ctx, B, M, o) {
     if (any) { ctx.globalAlpha = B.flat && f.k ? 0.3 * tilt : 1; ctx.strokeStyle = CAMPBODY.edge; ctx.lineWidth = rim; ctx.stroke(); ctx.globalAlpha = 1; }
   }
   if (marks) paintMarks();
+  if (B.top && typeof fighters4Top === 'function') fighters4Top(ctx, B, M, o); // round 4: the stripes, panel lines and soot painted on top of her (src/fighters4.js)
   if (M[2] < -0.02) B.nozzles.forEach(q => { // her engines, when her tail is toward the camera
-    const r = q[3], th = o.thrust || 0; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * Math.PI, y = q[1] + Math.cos(a) * r, z = q[2] + Math.sin(a) * r * 1.3; ctx[i ? 'lineTo' : 'moveTo'](q[0] * M[0] + y * M[3] + z * M[6], q[0] * M[1] + y * M[4] + z * M[7]); } ctx.closePath(); ctx.fillStyle = 'rgba(190,235,255,' + (0.45 + 0.5 * th) + ')'; ctx.fill();
+    const r = q[3], th = o.thrust || 0; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * Math.PI, y = q[1] + Math.cos(a) * r, z = q[2] + Math.sin(a) * r * 1.3; ctx[i ? 'lineTo' : 'moveTo'](q[0] * M[0] + y * M[3] + z * M[6], q[0] * M[1] + y * M[4] + z * M[7]); } ctx.closePath(); ctx.fillStyle = 'rgba(' + E.n + ',' + (0.45 + 0.5 * th) + ')'; ctx.fill();
   });
   ctx.restore();
 }
 function campBodyFlames(ctx, B, M, o) { // the exhaust, out of each nozzle and away from her nose: as long as it is seen from here (short when she stands on her tail)
-  const L = o.L, th = o.thrust || 0, t = o.t || 0, n = Math.hypot(M[0], M[1]), fx = n > 1e-3 ? -M[0] / n : -1, fy = n > 1e-3 ? -M[1] / n : 0, k = Math.max(0.2, n);
+  const E = (B.S && B.S.rgb) || L3DP.blue, L = o.L, th = o.thrust || 0, t = o.t || 0, n = Math.hypot(M[0], M[1]), fx = n > 1e-3 ? -M[0] / n : -1, fy = n > 1e-3 ? -M[1] / n : 0, k = Math.max(0.2, n);
   B.nozzles.forEach((q, i) => {
     const ex = o.x + (q[0] * M[0] + q[1] * M[3] + q[2] * M[6]) * L, ey = o.y + (q[0] * M[1] + q[1] * M[4] + q[2] * M[7]) * L, r = q[3] * 1.3 * L, fl = 0.85 + 0.15 * Math.sin(t / 37 + i * 4 - 2 + q[0] * 9), len = (0.1 + 0.75 * th) * L * fl * k, at = (d, s) => [ex + fx * d - fy * s, ey + fy * d + fx * s];
-    if (th > 0.05) for (let j = 0; j < 9; j++) { const a = j / 9, b = (j + 1) / 9; ctx.beginPath(); ctx.moveTo(...at(len * 1.6 * a, 0)); ctx.lineTo(...at(len * 1.6 * b, 0)); ctx.strokeStyle = 'rgba(47,180,255,' + (0.3 * th * (1 - a)) + ')'; ctx.lineWidth = r * 1.5 * (1 - a * 0.7); ctx.lineCap = 'round'; ctx.stroke(); }
-    const g = ctx.createLinearGradient(ex, ey, ...at(len, 0)); g.addColorStop(0, 'rgba(255,255,255,' + (0.5 + 0.5 * th) + ')'); g.addColorStop(0.25, 'rgba(47,180,255,' + (0.45 + 0.4 * th) + ')'); g.addColorStop(1, 'rgba(47,180,255,0)');
+    if (th > 0.05) for (let j = 0; j < 9; j++) { const a = j / 9, b = (j + 1) / 9; ctx.beginPath(); ctx.moveTo(...at(len * 1.6 * a, 0)); ctx.lineTo(...at(len * 1.6 * b, 0)); ctx.strokeStyle = 'rgba(' + E.a + ',' + (0.3 * th * (1 - a)) + ')'; ctx.lineWidth = r * 1.5 * (1 - a * 0.7); ctx.lineCap = 'round'; ctx.stroke(); }
+    const g = ctx.createLinearGradient(ex, ey, ...at(len, 0)); g.addColorStop(0, 'rgba(255,255,255,' + (0.5 + 0.5 * th) + ')'); g.addColorStop(0.25, 'rgba(' + E.a + ',' + (0.45 + 0.4 * th) + ')'); g.addColorStop(1, 'rgba(' + E.a + ',0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(...at(0, -r * 0.9)); ctx.quadraticCurveTo(...at(len * 0.5, -r * 0.7), ...at(len, 0)); ctx.quadraticCurveTo(...at(len * 0.5, r * 0.7), ...at(0, r * 0.9)); ctx.fill();
-    const R = r * (2.2 + 2 * th), gg = ctx.createRadialGradient(ex, ey, 0, ex, ey, R); gg.addColorStop(0, 'rgba(110,210,255,' + (0.25 + 0.4 * th) + ')'); gg.addColorStop(1, 'rgba(47,180,255,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(ex, ey, R, 0, 7); ctx.fill();
+    const R = r * (2.2 + 2 * th), gg = ctx.createRadialGradient(ex, ey, 0, ex, ey, R); gg.addColorStop(0, 'rgba(' + E.b + ',' + (0.25 + 0.4 * th) + ')'); gg.addColorStop(1, 'rgba(' + E.a + ',0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(ex, ey, R, 0, 7); ctx.fill();
   });
 }
 function campBodyFrame(ctx, S, z, st, o) { // st.m: her attitude on the screen (src/aceflightlook.js); none (the ship he flies by hand, one landing): her own bank, as before
