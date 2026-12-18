@@ -602,6 +602,7 @@ class Campaign extends Phaser.Scene {
     if (typeof m1lookFrame === 'function') m1lookFrame(this, dt); // the first part of 1.1: the Moon's limb and the far Earth, the comm window, the ambush's drives (src/m1look.js; picture only; switch: m1look)
     if (typeof m4storyFrame === 'function') m4storyFrame(this, dt); // Mission 4's moon, lights, guns and marks (src/m4storydraw.js; picture only)
     if (typeof m5storyFrame === 'function') m5storyFrame(this, dt); // Mission 5's ring, their ships, the shots and the marks (src/m5storydraw.js; picture only)
+    if (typeof m2refuseFrame === 'function') m2refuseFrame(this, dt); // the hangar beat of Mission 2, before the slip (src/m2refusedraw.js; picture only)
     if (typeof m3storyFrame === 'function') m3storyFrame(this, dt); // Mission 3's ice, station, ore ships and marks (src/m3storydraw.js; picture only)
     if (typeof campAceLookFrame === 'function') campAceLookFrame(this); // the streams, the wing tip ribbons and the flames of the fighters that fly themselves (src/aceflightlook.js; picture only; switch: aceflight)
     if (typeof campRollSync === 'function') campRollSync(this, dt); // a won battle: Pim's roll past Hale before the card (src/campvictoryroll.js; picture only; switch: victoryroll, off)
