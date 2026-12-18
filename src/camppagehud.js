@@ -88,6 +88,7 @@ function campPageModel(C, view) {
   C.edgeNow = !!edge; // and the pill is up NOW: the Tab chip stays lit only while it is, and goes dark once the wave is on the screen (card space-game-b12-c1-tab-chip-dark)
   const was = {}; if (edge) was.hostiles = true; fedges.forEach(f => { was[f.id] = true; }); // the pills that show now: the next look at the ships (view.was) keeps them a little longer (campEdgeOffscreen: no flicker at the edge)
   return { first: campPageHudFirst(C), ship, goal: campPageHudGoal(C), stock: campPageHudStock(C), foes: campPageHudFoes(C), mother: campPageHudMother(C), hint: campPageHudHint(C), edge: edge, fedges, was, places: campPageHudPlaces(C, view),
+    we: typeof campWeOn === 'function' && campWeOn(C) ? { row: C.fq && (C.fq.mode === 'go' || C.fq.mode === 'defend' || C.fq.mode === 'dock') ? (campFleetQRows().find(r => r.fq === C.fq.mode) || {}).id || '' : '' } : null, // W and E order the wing (src/campwemouse.js): the W E pill is not drawn, and the Q orders are a strip at the top left; row: the Q order in force
     pilots: { key: campCornerCap('who'), items, open: open === 'fleet' },
     friends: { key: campCornerCap('friendlies'), items: ships, open: open === 'friends', enter: ships.some(x => x.pick) ? campPageHudEnter(C, 'guard') : null } }; // enter: the Enter chip and Guard, while a ship you protect is picked
 }
@@ -450,10 +451,11 @@ function campPageHudQrowPaint(R, QR, fa, flown) {
 // the always-on line (card space-game-q-row-always-visible): AM is the cruiser list's model as if it were open (campPageHudListModel on a copy of the panel state), or null when no panels are up; bright: Q has opened the list. A digit is shown only for a row the digits reach (1 to CAMP_PANELS.bare.most), a row that cannot be done now is dimmer still.
 function campPageHudQambPaint(R, AM, bright, flown) {
   const set = campPageHudSet, Q = R.qamb; if (!Q) return; const most = CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9; set(Q.el, 'display', AM ? '' : 'none'); if (!AM) return;
-  set(Q.el, 'cls', 'ph-p ph-qamb' + (bright ? ' bright' : '')); set(Q.cap, 'text', AM.key || '');
+  const we = R.we || null; // (W and E order the wing, src/campwemouse.js: the line is a strip at the top left, always bright, the rows in their full words, the order in force marked)
+  set(Q.el, 'cls', 'ph-p ph-qamb' + (we ? ' ph-qwe' : '') + (bright || we ? ' bright' : '')); set(Q.cap, 'text', AM.key || '');
   Q.chips.forEach((o, i) => {
     const st = AM.rows[i], on = !!st && +st.num >= 1 && +st.num <= most; set(o.el, 'display', on ? '' : 'none'); if (!on) return;
-    set(o.el, 'cls', 'ph-qac' + (st.ok ? '' : ' no')); set(o.cap, 'text', st.num); set(o.label, 'text', (typeof campOrderRowShort === 'function' ? campOrderRowShort(st.id, flown) : '') || st.label);
+    set(o.el, 'cls', 'ph-qac' + (st.ok ? '' : ' no') + (we && we.row === st.id ? ' on' : '')); set(o.cap, 'text', st.num); set(o.label, 'text', (we ? '' : typeof campOrderRowShort === 'function' ? campOrderRowShort(st.id, flown) : '') || st.label);
   });
 }
 function campPageHudListPaint(R, LM, fa) {
@@ -541,6 +543,7 @@ function campPageHudPaint(R, M, doc) {
   if (S.speed && M.ship.speed) { const sp = M.ship.speed; set(S.speed.word, 'text', sp.word); set(S.speed.n, 'text', String(sp.n)); set(S.speed.el, 'display', sp.show ? '' : 'none'); set(S.speed.fill.parentNode || S.speed.fill, 'display', sp.bar ? '' : 'none'); set(S.speed.fill, 'width', Math.round((sp.frac || 0) * 1000) / 10 + '%'); set(S.speed.el, 'cls', 'ph-row ph-speedrow' + (sp.over ? ' on' : '')); }
   if (M.ship.fq && !S.pickRow && doc) { const pr = campPageHudEl(doc, 'div', 'ph-row ph-pickrow', S.el); S.pickRow = { el: pr, name: campPageHudEl(doc, 'b', 'ph-lab', pr), doing: campPageHudEl(doc, 'span', 'ph-lab', pr) }; if (S.el.insertBefore && S.hr) S.el.insertBefore(pr, S.hr); } // the ship picked with W or E and what it is doing (fleet orders, lab): made the first time it is wanted
   if (M.ship.fq && S.pickRow) { const pk = M.ship.pick; set(S.top, 'display', pk ? '' : 'none'); set(S.pickRow.el, 'display', pk ? '' : 'none'); set(S.boost.el, 'display', 'none'); set(S.speed.el, 'display', 'none'); if (S.cruiser) set(S.cruiser.el, 'display', 'none'); set(S.hr, 'display', pk ? '' : 'none'); set(S.shield.el, 'display', pk && M.ship.shield ? '' : 'none'); if (pk) { set(S.pickRow.name, 'text', pk.name + '  '); set(S.pickRow.doing, 'text', pk.doing); } } else if (S.top) { set(S.top, 'display', ''); set(S.hr, 'display', ''); } // fleet orders (lab): the panel shows only the picked ship
+  R.we = M.we || null; if (M.we) { R.weWas = true; set(R.fleet.el, 'display', 'none'); set(S.el, 'cls', 'ph-p ph-ship ph-we'); set(S.hr, 'display', 'none'); set(S.el, 'display', M.ship.pick ? '' : 'none'); return; } else if (R.weWas) { R.weWas = false; set(R.fleet.el, 'display', ''); set(S.el, 'cls', 'ph-p ph-ship'); set(S.el, 'display', ''); } // W and E order the wing (src/campwemouse.js): no pill; the panel is the picked ship's alone, under the Q strip, and is not there with nothing picked
   const F2 = R.fleet; set(F2.pkey, 'text', M.pilots.key); set(F2.ekey, 'text', M.friends.key);
   campPageHudPaintRings(doc, F2.pBox, F2.pilots, M.pilots); campPageHudPaintRings(doc, F2.sBox, F2.ships, M.friends); campPageHudPaintEnter(F2.ent, M.friends.enter);
 }
@@ -608,14 +611,14 @@ function campPageHudSync(s, now) {
   campPageHudRowFitPaint(R, r.width, fs);
   const Pn = s.pn, fa = Pn && typeof campPanelFade === 'function' && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPanelFade(Pn, t) : 1, LM = Pn && fa >= 0 && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPageHudListModel(Pn, C, t) : null; // the open Q list (the fade first: a list that nothing touches closes)
   const QR = LM && LM.id === 'cruiser' && !LM.pick && CAMP.orderLine && CAMP.orderLine.row ? LM : null, LMV = QR ? null : LM, flown = !!(C.cockpit && typeof campCockpitFlown === 'function' && campCockpitFlown(C)); // the top level of the cruiser's list is a ROW beside the left panel (card space-game-orders-f2-q-row); a target sub-list is still the panel under it
-  campPageHudListPaint(R, LMV, fa); campPageHudQrowPaint(R, QR, fa, flown);
+  campPageHudListPaint(R, LMV, fa); campPageHudQrowPaint(R, R.we ? null : QR, fa, flown); // (where W and E order the wing the Q orders are the strip at the top left, always there: no second row opens)
   campPageHudQambPaint(R, Pn && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPageHudListModel(Object.assign({}, Pn, { open: 'cruiser', pick: null }), C, t) : null, !!QR, flown); // (a copy: reading the list's rows must not scroll or open the real one)
   campPageHudHideLines(s, true);
   const OL = !LMV && typeof campOrderLineNow === 'function' ? campOrderLineNow(C, Pn) : null; // the sentence line stands right under the left panel; the open Q list stands there too, so while it is open the line is not shown
   campPageHudSentPaint(R, OL);
   if (R.ship.el.getBoundingClientRect && r.width > 0 && typeof CAMP_CORNER_SHIFT === 'object') {
     const k = gk, A = CAMP.corner.at, th = CAMP.corner.title.h, gap = CAMP.corner.stack, bot = el => (el.getBoundingClientRect().bottom - r.top) / k, shown = el => el.style.display !== 'none';
-    const shipB = bot(R.ship.el), dyF = (s.cornerDy && s.cornerDy.friendlies) || 0;
+    const shipB = Math.max(shown(R.ship.el) ? bot(R.ship.el) : 0, R.we && R.qamb && shown(R.qamb.el) ? bot(R.qamb.el) : 0), dyF = (s.cornerDy && s.cornerDy.friendlies) || 0; // (the Q strip is the top of the left column where W and E order the wing)
     if (LMV) { // the open Q list stands under the left panel (its chips), and the page says where its rows are, in the safe area's numbers, for a click
       set(R.list.el, 'top', Math.round((shipB + gap) * k * 10) / 10 + 'px');
       const lc = R.list.el.getBoundingClientRect(), sox = typeof fillOx === 'function' ? fillOx() : 0;
