@@ -1,0 +1,57 @@
+/* The crew tabs at the left edge (Troy, 17 Dec 2026; src/campcrewtabs.js the rules, src/campcrewtabsdraw.js the view): slim tabs flush to the left edge that grow sideways into full tiles when the mouse comes near.
+   They stand in the page HUD's root (src/camppagehud.css: its tokens, no pointer events). The script sets the font size so that 1em is 10 game px: a tab is 5.2em wide, a tile 18.4em, both 10.4em high. */
+.ph-p.crt-crew { left: 0; top: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; display: flex; flex-direction: column; line-height: 1.2; }
+.crt-tile { --c: #9fb4c8; position: relative; display: flex; align-items: center; gap: .8em; width: 5.2em; height: 10.4em; margin: 0 0 -1px; padding: .7em .7em .7em 1.2em; box-sizing: border-box; overflow: hidden;
+  background: rgba(8, 16, 28, .84); border: 1px solid rgba(140, 170, 210, .34); border-left: 0; transition: width .12s ease-out; }
+.crt-tile.crt-hale { border-top-right-radius: .6em; } .crt-tile:last-child { border-bottom-right-radius: .6em; margin-bottom: 0; }
+.crt-open .crt-tile { width: 18.4em; }
+.crt-edge { position: absolute; left: 0; top: 0; bottom: 0; width: .5em; background: var(--c); }
+.crt-tile.sel { background: rgba(22, 60, 92, .95); box-shadow: inset 0 0 0 2px #fff; }
+.crt-tile.sel .crt-edge { width: 1em; }
+.crt-tile.wing { box-shadow: inset 0 0 0 1px var(--c); }
+.crt-tile.off { opacity: .6; }
+.crt-chip { position: absolute; right: .6em; top: .6em; display: none; font-size: .9em; font-weight: 600; letter-spacing: .08em; line-height: 1; color: #02101c; background: #fff; border-radius: .3em; padding: .25em .5em; }
+.crt-open .crt-tile.sel .crt-chip { display: block; }
+.crt-pic { flex: none; width: 3em; display: flex; flex-direction: column; gap: .4em; }
+.crt-open .crt-pic { width: 5.4em; }
+.crt-face { display: block; width: 100%; aspect-ratio: 220 / 270; box-sizing: border-box; border-radius: .4em; border: 1.5px solid var(--c); background: #0a1c2c; }
+.crt-ini { display: flex; align-items: center; justify-content: center; font-size: 1.6em; font-weight: 600; color: var(--c); }
+.crt-ship { display: flex; align-items: center; justify-content: center; background: #030a14; }
+.crt-ship .ph-pic { width: 92%; height: 92%; overflow: visible; }
+.crt-mini { display: flex; flex-direction: column; gap: .3em; }
+.crt-open .crt-mini { display: none; }
+.crt-mini i { display: block; height: .32em; background: rgba(159, 233, 255, .2); border-radius: .2em; overflow: hidden; }
+.crt-mini b, .crt-bar b { display: block; height: 100%; }
+.crt-info { display: none; flex: 1; min-width: 0; flex-direction: column; gap: .4em; }
+.crt-open .crt-info { display: flex; }
+.crt-hd { display: flex; flex-direction: column; gap: .1em; min-width: 0; }
+.crt-nm { font-size: 1.4em; font-weight: 600; color: var(--c); filter: brightness(1.35); letter-spacing: .03em; }
+.crt-stt { font-size: .95em; color: var(--ph-mute); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crt-row { display: flex; align-items: center; gap: .5em; height: 1.1em; font-size: 1em; color: var(--ph-mute); }
+.crt-row em { font-style: normal; width: .9em; } .crt-row.crt-o em { width: 2.4em; }
+.crt-row u { text-decoration: none; width: 2.9em; text-align: right; color: var(--ph-ink); }
+.crt-bar { position: relative; flex: 1; height: .5em; background: rgba(159, 233, 255, .16); border-radius: .3em; }
+.crt-bar b { border-radius: .3em; transition: width .25s linear; }
+.crt-fs { background: var(--ph-shield); } .crt-fh { background: var(--ph-good); } .crt-fo { background: var(--ph-ore); }
+.crt-res { position: absolute; top: -.35em; bottom: -.35em; width: 2px; margin-left: -1px; background: #fff; }
+.crt-resl { font-size: .9em; color: var(--ph-mute); margin-top: -.2em; }
+.crt-tile.orelow .crt-fo { background: var(--ph-foe); } .crt-tile.orelow .crt-resl { color: var(--ph-warn); }
+/* hit in the last moments: the edge and the frame flash red; a low hull (or ore under the reserve): a slow amber pulse */
+@keyframes crt-fire { 0%, 100% { background-color: rgba(8, 16, 28, .84); } 50% { background-color: rgba(150, 20, 44, .95); } }
+@keyframes crt-hurt { 0%, 100% { background-color: rgba(8, 16, 28, .84); } 50% { background-color: rgba(96, 62, 10, .92); } }
+@keyframes crt-edge { 0%, 100% { width: .5em; } 50% { width: 1.3em; } }
+.crt-tile.hurt { border-color: var(--ph-warn); animation: crt-hurt 1.6s ease-in-out infinite; }
+.crt-tile.hurt .crt-edge { background: var(--ph-warn); }
+.crt-tile.hurt .crt-stt { color: var(--ph-warn); }
+.crt-tile.fire { border-color: var(--ph-foe); animation: crt-fire .5s ease-in-out infinite; }
+.crt-tile.fire .crt-edge { background: var(--ph-foe); animation: crt-edge .5s ease-in-out infinite; }
+.crt-tile.fire .crt-stt { color: #ff8fa3; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .crt-tile { transition: none; }
+  .crt-tile.fire { animation: none; background: rgba(150, 20, 44, .9); } .crt-tile.fire .crt-edge { animation: none; width: 1.3em; } .crt-tile.hurt { animation: none; background: rgba(96, 62, 10, .9); }
+}
+/* "Orders go to: whole wing": a small plate over the first tab, in the panels' look */
+.crt-goto { position: absolute; left: .8em; bottom: 100%; margin-bottom: .7em; display: inline-flex; align-items: center; gap: .55em; white-space: nowrap; font-size: 1.15em; line-height: 1.3; padding: .3em .7em; color: var(--ph-mute);
+  background: var(--ph-panel); border: 1px solid var(--ph-line); border-radius: 1em; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.crt-goto b { font-weight: 600; color: #fff; background: rgba(255, 255, 255, .12); border-radius: .3em; padding: .05em .55em; }
+.crt-goto.one b { color: #02101c; background: #fff; }
