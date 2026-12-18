@@ -14,6 +14,7 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
 const g = nodeGame();
+g.run('CAMP.ore.reserve = 0;'); // THE SALE AS THIS SUITE PINS IT: a dock sells the whole store. Since 17 Dec 2026 the last 100 ore (CAMP.ore.reserve) stay aboard for the shield and are not sold; that is switched off here and tested in tests/orelife.mjs
 g.run('CAMP.bay.startOut = false; // this suite\'s set-up is the old start: the pilots begin in the bay (the game starts them out beside the cruiser: card space-game-keys-orders; tests/campkeysorders.mjs has the new start)');
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const src = f => readFileSync(ROOT + '/' + f, 'utf8');
@@ -56,8 +57,8 @@ check('a battle that is over cannot dock', J(`campOrder(C, 'dock', '').ok`) === 
 g.run(`N('home'); C.ore = 200;`);
 const nb = J(`campOrder(C, 'build', 'fighter')`);
 check('building is refused anywhere, docked or not, with the reason and what to do instead (card space-game-repair-with-ore): nothing is spent', !nb.ok && nb.code === 'nobuild' && /mend with ore/i.test(nb.say) && J('C.ore') === 200 && (g.run(`C.docked = 'luna'`), J(`campOrder(C, 'build', 'escort').code`) === 'nobuild' && J('C.ore') === 200));
-g.run(`N('home'); C.ore = 200; C.shield = 10; __at(3000, 3000);`);
-check('the shield mends by itself anywhere (card space-game-shield-auto took the ore recharge out): far from every outpost, undocked, it rises with the seconds and costs no ore, and the old order only says so', J(`campOrder(C, 'recharge', 'carrier').code`) === 'shieldauto' && J('C.shield') === 10 && (g.run('for (let i = 0; i < 10; i++) campPowerStep(C, 1)'), J('C.shield') > 10 && J('C.shield') <= J('CAMP.carrier.shield')) && J('C.ore') === 200);
+g.run(`N('home'); C.ore = 0; C.shield = 10; __at(3000, 3000);`); // (an empty store: the free mend, which is always there; with ore it is 4 times as fast and paid, since 17 Dec 2026: tests/orelife.mjs)
+check('the shield mends by itself anywhere (card space-game-shield-auto took the ore recharge out): far from every outpost, undocked, it rises with the seconds and costs no ore, and the old order only says so', J(`campOrder(C, 'recharge', 'carrier').code`) === 'shieldauto' && J('C.shield') === 10 && (g.run('for (let i = 0; i < 10; i++) campPowerStep(C, 1)'), J('C.shield') > 10 && J('C.shield') <= J('CAMP.carrier.shield')) && J('C.ore') === 0);
 check('mining and the other orders do not ask for a dock: the check says "no ships out", not "dock"', J(`campCheck(C, 'mine', '').code`) !== 'nodock' && ['launch', 'attack', 'escort', 'guard', 'recall'].every(o => J(`campCheck(C, '${o}', '').code`) !== 'nodock'));
 
 // ---- D. repair ----

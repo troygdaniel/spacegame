@@ -1,4 +1,4 @@
-// smoke: missiles cost ore (20 each): the magazine does not fill itself, the ship builds ONE at 0 when the ore allows, each press of R queues one more (card space-game-missile-queue), the count joins the status block and the S list has the row (plain Node, no Chrome)
+// smoke: missiles cost ore (20 each): the magazine does not fill itself, the ship builds ONE at 0 when the ore allows, each press of R queues one more (card space-game-missile-queue), the count joins the status block and the S list has the row (plain Node, no Chrome). The rack's own rebuild of 17 Dec 2026 is off here: tests/orelife.mjs has it
 // Card space-game-missiles-cost-ore (Troy, 24 Nov 2026: "building missiles takes ore. Automatic, but only when down to 0 missiles; and a key to build when not at 0 so he can reload in calm times: R, shown as a row on the S list").
 // The rule is src/campmissilebuild.js (CAMP.missile.cost and .reload), called from campMissiles in src/campaign.js; the block is src/campcruiserhud.js; the key and the row are src/data_controls.js and src/camppanel.js.
 //   A. the table and the words: the price, the build time, the key R, the texts, the script loaded once, the order's name
@@ -15,6 +15,8 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
 const g = nodeGame();
+const DEF17 = JSON.parse(g.run('JSON.stringify([CAMP.missile.auto, CAMP.ore.reserve])')); // the game's own numbers, read before the line below
+g.run('CAMP.missile.auto = false; CAMP.ore.reserve = 0;'); // THE RULE OF 24 NOV, as this suite pins it: one build at zero, R queues the rest, the whole store pays. Since Troy's decision of 17 Dec 2026 the game rebuilds the rack by itself (CAMP.missile.auto) from the ore over the shield's reserve (CAMP.ore.reserve: 100); both are switched off here, so the queue, its words and its block are tested as they were. The new rule: tests/orelife.mjs
 g.run("CAMP_PANELS.panels[0].rows.find(r => r.id === 'sreload').off = 0"); // card space-game-keys7-trim: the Reload missiles row is off the Q list in the game (the R key and the rack stay); this suite is about the row, so it puts it back
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const src = f => readFileSync(ROOT + '/' + f, 'utf8');
@@ -29,6 +31,7 @@ g.run(`
 {
   const K = J('CAMP.missile');
   check('the price is 20 ore a missile and the build time is 10 s (15 until card space-game-missile-build-10s); the rack is six', K.cost === 20 && K.reload === 10000 && K.magazine === 6, JSON.stringify(K));
+  check('in the game the rack rebuilds by itself and the last 100 ore are the shield\'s (Troy, 17 Dec 2026; tests/orelife.mjs); this suite runs with both off', DEF17[0] === true && DEF17[1] === 100, JSON.stringify(DEF17));
   check('R is a key of the table (CAMP_KEYS.reload), the key cap says R and the code is KeyR', J('CAMP_KEYS.reload.k') === 'R' && J('CAMP_KEYS.reload.codes.join()') === 'KeyR');
   check('the order is "reload" and a battle starts with no build and an empty queue: reloadAt 0, queued 0', (g.run('__m(100)'), J('C.reloadAt') === 0 && J('C.queued') === 0 && J('C.rackOn') === null)); // (no flag of the old whole-rack run is left)
   const words = ['camp.cruiser.missiles', 'camp.cruiser.building', 'camp.cruiser.noore', 'camp.say.reload', 'camp.say.rackdry', 'camp.no.rackfull', 'camp.no.reloading'];

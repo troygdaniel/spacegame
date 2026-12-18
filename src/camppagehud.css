@@ -86,6 +86,11 @@
 .ph-stock { right: 1.3em; top: 1.3em; width: 17.5em; display: flex; flex-direction: column; gap: .65em; }
 .ph-oren { flex: none; min-width: 2.5em; text-align: right; font-size: .86em; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ph-ore) calc(var(--w, 0) * 100%), var(--ph-ink)); text-shadow: 0 0 .7em rgba(255, 199, 102, calc(var(--w, 0) * .75)); } /* the ore as a number, warm gold for a moment as ore lands (--w; src/camporefly.js) */
 .ph-oreg { flex: none; min-width: 2.3em; margin-right: -.5em; text-align: right; font-size: .74em; font-weight: 600; line-height: 1; opacity: 0; font-variant-numeric: tabular-nums; color: #ffd68c; transform: translateY(calc(.55em - var(--up, 0) * 1.1em)); } /* "+12": rises and fades beside it */
+/* the shield's reserve on the ore meter (Troy, 17 Dec 2026): the last 100 ore of the meter are hatched, with a thin line at their end; the fill is the shield's colour once the store is down to it, and the word Missiles amber while the builds wait for ore */
+.ph-stock .ph-meter { position: relative; }
+.ph-res { position: absolute; left: 0; top: 0; bottom: 0; width: 0; box-sizing: border-box; border-right: 1px solid var(--ph-shield); background: repeating-linear-gradient(135deg, rgba(111, 214, 255, .6) 0 .07em, transparent .07em .22em); }
+.ph-fill.ph-ore.low { background: var(--ph-shield); }
+.ph-lab.ph-hold { color: var(--ph-warn); }
 .ph-pips { display: flex; gap: .28em; flex: 1; }
 .ph-pip { flex: 1; height: .36em; border-radius: 1em; background: rgba(255, 255, 255, .09); }
 .ph-pip.on { background: var(--ph-ink); }

@@ -224,7 +224,7 @@ function campDock0Do(C, id, alone) { // a choice confirmed (alone, with 'raise':
     return true;
   }
   if (id === 'lower') { if (D.st !== 'deck') return false; D.st = 'lowering'; D.at = C.t; D.n++; say('dock0.say.lower', 'deck', 'dock'); return true; }
-  if (id === 'fuel' || id === 'arm') { if (!Q.docked || D.run || D.did[id]) return false; D.run = id; D.until = C.t + K.stepMs; D.n++; C.events.push({ type: 'dock0', key: '', vars: {}, who: 'deck', sfx: 'dock', step: id, stage: 'start' }); return true; }
+  if (id === 'fuel' || id === 'arm') { if (!Q.docked || D.run || D.did[id]) return false; if (D.paid == null) D.paid = typeof campRepairPay !== 'function' || campRepairPay(C); /* HIS TURN-ROUND TAKES ORE TOO (Troy, 17 Dec 2026): the price of a fighter's (CAMP.repair.ore, from the ore over the shield's reserve) is paid once a stop in the hangar, at its first check, and the checks are quick; with no ore to spare they are free and slow (the two together CAMP.repair.time x slow s), never refused */ D.run = id; D.until = C.t + (D.paid ? K.stepMs : Math.max(K.stepMs, campRepairMs(false) / 2)); D.n++; C.events.push({ type: 'dock0', key: '', vars: {}, who: 'deck', sfx: 'dock', step: id, stage: 'start' }); return true; }
   if (id === 'raise') { // out of the fleet's docked state, onto the deck spot, down in the hull; then he comes up
     if (!Q.docked || D.run) return false;
     D.st = 'raising'; D.at = C.t; // (set first: the step must not read the fleet's launch as an order that sent him out)
@@ -278,11 +278,11 @@ function campDock0Step(C, dt) {
   if (D.go && Q.mode === 'dock') D.go = false; // told to dock after all: he stays on the deck
   if (D.menu && (C.t - D.menu.at >= K.menuMs || campDock0Where(C) !== D.menu.where)) D.menu = null; // a menu nobody touches, or one whose moment has passed
   if (Q.docked) { // THE HANGAR (the fleet orders' docked state: its refill runs there, src/campfleetq.js campFleetQRefill)
-    if (D.st !== 'hangar') { D.st = 'hangar'; D.at = C.t; D.did = {}; D.run = ''; D.menu = null; if (!campDock0One(C)) campDock0Say(C, 'dock0.hangar', 'deck'); } // (by the lift; or he was in the bay already as the switch came on)
+    if (D.st !== 'hangar') { D.st = 'hangar'; D.at = C.t; D.did = {}; D.paid = null; D.run = ''; D.menu = null; if (!campDock0One(C)) campDock0Say(C, 'dock0.hangar', 'deck'); } // (by the lift; or he was in the bay already as the switch came on)
     if (D.run && C.t >= D.until) { const id = D.run; D.run = ''; D.did[id] = true; if (id === 'arm' && typeof campMissileFillNow === 'function') campMissileFillNow(C); /* the rack loads for its ore, as it did when the mend beside the cruiser had made him whole */ if (id === 'arm' || !campDock0One(C)) campDock0Say(C, 'dock0.say.' + id, 'deck'); }
     campDock0Crew(C); return;
   }
-  if (D.st === 'hangar') { D.st = 'out'; D.at = C.t; D.did = {}; D.run = ''; return; } // something else took him out of the bay: the jets of the way out
+  if (D.st === 'hangar') { D.st = 'out'; D.at = C.t; D.did = {}; D.paid = null; D.run = ''; return; } // something else took him out of the bay: the jets of the way out
   if (D.st === 'out') { if (C.t - D.at >= K.outMs) D.st = ''; return; }
   if (D.st === 'cancelled') { if (C.t - D.at >= K.linger) D.st = ''; return; }
   if (!D.st) return;
@@ -298,7 +298,7 @@ function campDock0Step(C, dt) {
   const t = C.t - D.at;
   if (D.st === 'landing') { if (t >= K.landMs) { D.st = 'deck'; D.at = C.t; campDock0Say(C, 'dock0.deck', 'arjun', 'dock'); } return; }
   if (D.st === 'deck') { campDock0DeckBenefit(C, f, dt); if (D.go && (D.go === 'stick' || t >= K.orderMs)) campDock0Do(C, 'launch'); else campDock0Crew(C); return; }
-  if (D.st === 'lowering') { if (t >= K.sinkMs && typeof campFleetQDocked === 'function') { campDock0Glue(C); campFleetQDocked(C, f); D.st = 'hangar'; D.at = C.t; D.did = {}; D.run = ''; if (!campDock0One(C)) campDock0Say(C, 'dock0.hangar', 'deck'); } return; }
+  if (D.st === 'lowering') { if (t >= K.sinkMs && typeof campFleetQDocked === 'function') { campDock0Glue(C); campFleetQDocked(C, f); D.st = 'hangar'; D.at = C.t; D.did = {}; D.paid = null; D.run = ''; if (!campDock0One(C)) campDock0Say(C, 'dock0.hangar', 'deck'); } return; }
   if (D.st === 'raising') { if (t >= K.sinkMs) { D.st = 'deck'; D.at = C.t; if (!D.go && !campDock0One(C)) campDock0Say(C, 'dock0.raised', 'deck'); } }
 }
 

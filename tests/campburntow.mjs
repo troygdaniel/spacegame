@@ -97,7 +97,7 @@ console.log('F. a recall and a repair run land on the burning cruiser');
   g.run(`window.C = __new(); __run(C, 3); campNavFly(C, __row(C, 'place:jupiter'), true, 'key'); __run(C, 4); window.__r = campOrder(C, 'recall', '', 'key'); __run(C, 14);`);
   check('a Recall in the burn: all three land on the cruiser while it burns (they match its speed): none left out, three aboard, the burn still on', J('__r.ok') === true && J('campNavOut(C)') === 0 && J('C.bay.fighters') === 3 && J('C.nav && C.nav.fast') === true, J('[__r.ok, campNavOut(C), C.bay.fighters, !!C.nav]'));
   g.run(`window.C = __new(); __run(C, 3); campNavFly(C, __row(C, 'place:jupiter'), true, 'key'); __run(C, 4); window.__u = __wing(C)[0]; __u.hp = __u.maxHp * 0.1; __run(C, 12);`);
-  check('a hurt pilot (under 25 percent hull) flies home and lands to be mended on the burning cruiser: it is in the repair list and the burn goes on', J('(C.repairs || []).length') === 1 && J('__u.docked') === true && J('C.nav && C.nav.fast') === true, J('[(C.repairs || []).length, __u.docked, !!C.nav]'));
+  check('a hurt pilot (under 25 percent hull) flies home and lands to be mended on the burning cruiser: it is in the repair list (or, whole again in 4 s since 17 Dec 2026, mended and out) and the burn goes on', J('(C.repairs || []).length') + J('C.mended | 0') === 1 && J('__u.docked') === true && J('C.nav && C.nav.fast') === true, J('[(C.repairs || []).length, __u.docked, !!C.nav]'));
 }
 
 console.log('G. the old words and numbers are gone');

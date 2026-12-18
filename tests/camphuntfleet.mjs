@@ -69,7 +69,7 @@ check('and that is what the mission\'s rows send down the default lane (the coun
 // 1.2's HUD says "Mine ore: 60 of 450." from the first second (the store holds what the ready room's pocket held); the briefing said "0 of 450." whatever you carried (the goal was 190 until card space-game-tune-l1-notes).
 const ob = J(`(() => { const P = campProgressNew(); P.ore = 60; const a = campHubBrief(P, 1, 1).objectives[0]; P.ore = 142; const b = campHubBrief(P, 1, 1).objectives[0]; P.ore = 500; const c = campHubBrief(P, 1, 1).objectives[0];
   const C = campNew(1, [], { seed: 1, mission: 1, ore: 60 }); campStep(C, 1 / 30); return [a, b, c, campObjective(C)]; })()`);
-check('1.2: the briefing says "Mine ore: 60 of 450." for 60 ore carried, 142 for 142, and never more than the goal (500 carried: 450 of 450); the HUD says the same at the start', ob[0] === 'Mine ore: 60 of 450.' && ob[1] === 'Mine ore: 142 of 450.' && ob[2] === 'Mine ore: 450 of 450.' && ob[3] === 'Mine ore: 60 of 450.', JSON.stringify(ob));
+check('1.2: the briefing says "Mine ore: 0 of 450." whatever is carried in (60, 142 or 500), and the HUD says the same at the start: the goal counts this mission\'s ore (PIN MOVED 17 Dec 2026: the cruiser starts with 300 ore, which would have begun the goal two thirds done; it read 60, 142 and 450 of 450)', ob[0] === 'Mine ore: 0 of 450.' && ob[1] === 'Mine ore: 0 of 450.' && ob[2] === 'Mine ore: 0 of 450.' && ob[3] === 'Mine ore: 0 of 450.', JSON.stringify(ob));
 
 // ---- 7. a wing order names the ship by its words, not its id ----
 // "Fighters, attack the tboat." and "Fighters, attack the pirateleader." were the toasts of 1.1's two key targets (the walkthrough says shoot the torpedo boats first).

@@ -45,7 +45,7 @@ check('the typed and the spoken words give nothing: "power to shields", "more po
 check('"emergency shields" is not touched by this card (6-GEN\'s card replaces it), and "recharge shields" still says the shield mends by itself', J(`campIntent('emergency shields')`).act === 'fleet_emergency' && J(`campOrder(C, 'recharge', '', 'key').code`) === 'shieldauto');
 
 console.log('D. the shield mends');
-check('hit to 60, left alone: nothing for 3 s, then 3 a second (so 10 s later it is about 60 + 3 x 7 = 81)', (() => { const r = J(`(() => { const C = ${NEW}; C.shield = 60; C.shieldHitAt = C.t; let a = null; for (let i = 0; i < 100; i++) { campTick(C, 0.1); if (i === 28) a = C.shield; } return [a, C.shield, CAMP.power.shields.regen[2], CAMP.power.shields.regenDelay]; })()`); return r[0] === 60 && r[1] > 80.5 && r[1] < 82 && r[2] === 3 && r[3] === 3000; })());
+check('hit to 60, left alone with no ore: nothing for 3 s, then 3 a second (so 10 s later it is about 60 + 3 x 7 = 81)', (() => { const r = J(`(() => { const C = ${NEW}; C.ore = 0; /* (no ore: the free rate, always there; with ore 4 times as fast and paid, since 17 Dec 2026: tests/orelife.mjs) */ C.shield = 60; C.shieldHitAt = C.t; let a = null; for (let i = 0; i < 100; i++) { campTick(C, 0.1); if (i === 28) a = C.shield; } return [a, C.shield, CAMP.power.shields.regen[2], CAMP.power.shields.regenDelay]; })()`); return r[0] === 60 && r[1] > 80.5 && r[1] < 82 && r[2] === 3 && r[3] === 3000; })());
 
 console.log('E. the gauges');
 const GEOM = on => { g.run(`campPowerSet(${on})`); const r = J('campHudGeom()'); return r; };

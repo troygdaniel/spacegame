@@ -38,7 +38,7 @@ function campBeats(C) {
   if (wv.harry > 0 && foes.length) { const near = foes.filter(u => campDist(u, m) < CAMP_BEATS.harryNear).length; if (near) campHurt(C, m, wv.harry * Math.min(near, 3) * (C.dt || 1 / 30), foes[0].id); } // the pirates have him: a crippled miner is wasted, hit points a second for each pirate about him, a shot cannot be counted on to hit a ship that sits still
   if (foes.length) return; // the pirates are still at it
   B.thanked = true; const ore = wv.thanks | 0;
-  if (ore > 0) C.ore = Math.min(CAMP.ore.cap, C.ore + ore);
+  if (ore > 0) { C.oreIn = (C.oreIn || 0) + Math.min(ore, CAMP.ore.cap - C.ore); C.ore = Math.min(CAMP.ore.cap, C.ore + ore); } // (oreIn: this mission's ore, what a goal of ore counts: src/campaign.js campObjectives)
   C.events.push({ type: 'thanks', id: m.id, ore, x: m.x, y: m.y }); campSay(C, 'camp.say.thanks', { ore });
 }
 

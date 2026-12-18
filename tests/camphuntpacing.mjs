@@ -73,7 +73,7 @@ console.log('E. a sale over the store: nothing is left behind any more, and noth
   // keep credits apart from ore (card space-game-credits-apart-from-ore: the rules are tests/campcredits.mjs), so nothing is lost and the three warnings are gone.
   const r = J(`(() => { const C = campNew(1, [], { seed: 1, mission: 1 }); for (let i = 0; i < 30; i++) campStep(C, 1 / 30); C.events.length = 0; C.ore = 464; const sold = campSell(C, campOutposts(C.level).find(o => o.market));
     const P = campCarryOut(campProgressNew(), C); return { sold, says: C.events.filter(e => e.type === 'say').map(e => uiText(e.key, e.vars)), P: [P.ore, P.credits] }; })()`);
-  check('464 ore sells for 1,392 credits, the radio says the one line of the sale, and all of it goes on to the save', r.sold.cash === 1392 && r.says.length === 1 && r.says[0] === 'Sold 464 ore for 1392 credits.' && r.P[0] === 0 && r.P[1] === 1392, JSON.stringify(r));
+  check('with 464 ore aboard 364 sell for 1,092 credits and 100 stay for the shield (PIN MOVED 17 Dec 2026: it sold all 464 for 1,392), the radio says the one line of the sale, and all of it goes on to the save', r.sold.cash === 1092 && r.says.length === 1 && r.says[0] === 'Sold 364 ore for 1092 credits. 100 kept for the shield.' && r.P[0] === 100 && r.P[1] === 1092, JSON.stringify(r));
   const src = ['src/campoutpost.js', 'src/campdock.js', 'src/campaignscene.js', 'src/contenttables.js'].map(f => readFileSync(join(ROOT, f), 'utf8')).join('\n');
   check('the three over-the-store warnings and their words are gone (the radio at the sale, the dock room, the debrief)', !/campStoreOver|campOverLine|camp\.say\.soldover|camp\.hub\.build\.over|camp\.ui\.over\b/.test(src));
 }

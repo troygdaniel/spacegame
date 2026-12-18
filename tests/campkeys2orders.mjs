@@ -84,7 +84,7 @@ sec('D. no recall', () => {
 });
 
 sec('E. a badly hurt pilot returns by itself', () => {
-  check('the numbers: breaks off under 25 percent, is mended 20 s, at no ore', J('CAMP.repair.below') === 0.25 && J('CAMP.repair.time') === 20 && J('CAMP.repair.ore') === 0, JSON.stringify(J('CAMP.repair')));
+  check('the numbers: breaks off under 25 percent, is turned round in 4 s for 15 ore, or free in 16 s (Troy, 17 Dec 2026; it was 20 s at no ore)', J('CAMP.repair.below') === 0.25 && J('CAMP.repair.time') === 4 && J('CAMP.repair.ore') === 15 && J('CAMP.repair.slow') === 4, JSON.stringify(J('CAMP.repair')));
   g.run('__new(); C.ore = 40; window.__ore0 = C.ore;');
   g.run('window.__u = __out().find(u => u.squad === "red"); __u.hp = Math.ceil(__u.maxHp * 0.24);');
   g.run('__run(1);');

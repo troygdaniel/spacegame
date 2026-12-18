@@ -22,6 +22,7 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
 const g = nodeGame();
+g.run('CAMP.ore.reserve = 0;'); // THE SALE AS THIS SUITE PINS IT: a dock sells the whole store. Since 17 Dec 2026 the last 100 ore (CAMP.ore.reserve) stay aboard for the shield and are not sold; that is switched off here and tested in tests/orelife.mjs
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const src = f => readFileSync(ROOT + '/' + f, 'utf8');
 g.run(`
@@ -114,7 +115,7 @@ check('off: they are the canvas\'s (goal, stock)', J(`campPageHudHides('goal')`)
 g.run(`__out();`);
 const goal0 = J('campPageModel(C).goal');
 check('a mission\'s goal is a label and a value: "Transport arrived: 0 of 1." is the label "Transport arrived", the value "0 / 1", and a meter at 0', goal0.label === 'Transport arrived' && goal0.value === '0 / 1' && goal0.frac === 0, JSON.stringify(goal0));
-g.run(`C.L.objectives = [{ type: 'ore', n: 450 }, { type: 'cashin', n: 100 }]; C.oreBest = 120;`);
+g.run(`C.L.objectives = [{ type: 'ore', n: 450 }, { type: 'cashin', n: 100 }]; C.ore0 = 0; C.oreBest = 120; /* (ore0: the store the mission started with is not on the goal since 17 Dec 2026; here it started empty) */`);
 const goal1 = J('campPageModel(C).goal');
 check('mine ore: "Mine ore: 120 of 450." is the label "Mine ore", the value "120 / 450", a meter at 120 over 450 in the ore colour', goal1.label === 'Mine ore' && goal1.value === '120 / 450' && Math.abs(goal1.frac - 120 / 450) < 1e-9 && goal1.tone === 'ore', JSON.stringify(goal1));
 g.run(`C.oreBest = 450;`);

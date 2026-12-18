@@ -216,7 +216,11 @@ const CAMP = {
     cooldown: 20000                        // ms before it can be given again, counted from the order
   },
   ore: {                                   // ore: asteroid rocks and the wrecks of dead aliens; spent on new ships and the hull's mend (docs/CAMPAIGN.md, Ore)
-    start: 30,                             // ore in the store at the start of a level
+    start: 300,                            // ore in the store at the start of a level, and of a new campaign (Troy, 17 Dec 2026: "think we need some ore in the cruiser to start"; it was 30): a mission's normal fighting, with the reserve under it
+    reserve: 100,                          // THE SHIELD'S RESERVE (Troy, 17 Dec 2026: running out stings but never stops you): the last ore of the store is spent only by the shield's fast mend; the missiles' builds and a fighter's fast turn-round draw only on the ore above it (campOreSpare)
+    shieldFast: 4,                         // THE SHIELD MENDS FAST ON ORE (Troy, 17 Dec 2026: "i want that to be a part of the shield generating"): times the free rate (CAMP.power.shields.regen, 3 a second: so 12) while there is ore; with none the free rate, always. 1: the ore does nothing for the shield, as before
+    shieldPer: 3,                          // shield points one ore buys while it mends fast (the same decision): a whole shield of 150 is 50 ore, 4 ore a second while it mends
+    warnBack: 20,                          // the computer's two lines ("Ore at reserve.", "Ore out."; campOreWarn) can be said again once the store has been this much over the line that set them off
     cap: 2500,                             // most ore the carrier's store holds (Troy, 16 Dec 2026, on raising it from 500: "yes - much more though.. 2500"; it was 200 until card space-game-ore-bay-bigger). A market pays 3 cash an ore, so a full bay sells for 7,500; 1.2's four fields hold 800, so one mission does not fill it
     fullAt: 0.9,                           // the computer says "Ore bay full." once when the store fills, and again after it has been under this share of the cap
     rock: 20,                              // ore in one rock of an asteroid field: a mining laser cuts the rock and it breaks into a chunk of this much ore
@@ -258,6 +262,7 @@ const CAMP = {
   missile: {                               // the missile launcher (F, or the order "missiles"): a homing missile for the mothership and the other big ships (card space-game-campaign-missiles)
     magazine: 6,                           // missiles you start with, and the full rack: the most R can queue is the empty slots of it
     max: 12,                               // the most the magazine can ever hold (C.missiles, a plain number: the ore code adds to it with campMissileAdd)
+    auto: true,                            // MISSILES REBUILD BY THEMSELVES (Troy, 17 Dec 2026: "missiles rebuild automatically"): while the rack is not full and there is ore over the shield's reserve (CAMP.ore.reserve) the ship builds the next one, one at a time, `cost` ore and `reload` ms each; no spare ore and it stops, and the rack empties as he fires. false: only a rack at zero builds one by itself, as before (R queues the rest)
     reload: 10000,                         // ms a missile takes to BUILD (15000 until card space-game-missile-build-10s, Troy, 24 Nov 2026; the N panel's row Missile build time moves it; card space-game-missiles-cost-ore: the magazine no longer fills itself, src/campmissilebuild.js)
     cost: 20,                              // ore a missile costs to build, paid when its build starts (card space-game-missiles-cost-ore; Troy, 24 Nov 2026). The ship builds ONE by itself only at 0 missiles, each press of R queues one (card space-game-missile-queue); 0 makes them free again
     delay: 700,                            // ms between two launches (the launcher cycles)
@@ -295,9 +300,10 @@ const CAMP = {
     kinds: ['fighter'],                    // who breaks off
     below: 0.25,                           // the share of its hull under which a fighter breaks off and flies home (card space-game-keys2-orders: a badly hurt pilot returns by itself; both numbers are on the N panel)
     within: 15,                            // s of flight (the way home over its top speed): a cruiser farther off than this and the fighter fights on
-    time: 20,                              // s a landed fighter is mended, then it is whole again and goes out by itself (keys2-orders: there is no Launch and no recall)
-    ore: 0,                                // ore a mend costs (card space-game-repair-with-ore made it 5; keys2-orders: a pilot's return is free, the tuning panel can put a price back); with none to pay it takes `slow` times as long only when a price is set
-    slow: 2,                               // times as long a mend takes when there is no ore for it (never refused)
+    time: 4,                               // s a landed fighter's turn-round takes WITH ORE, then it is whole again and goes out by itself (Troy, 17 Dec 2026: "ships when they recharge (fighters) take ore"; it was 20 and free)
+    ore: 15,                               // ore the fast turn-round costs (the same decision; it was 0), taken only from the ore over the shield's reserve (CAMP.ore.reserve); with none to pay it is free and takes `slow` times as long, never refused
+    slow: 4,                               // times as long a turn-round takes with no ore for it: 16 s, free, always (it was 2, and the free mend 20 s)
+    pod: 20,                               // s the pilot of a shot-down flown fighter is away (the pod, src/campcockpit.js): as it was; no ore shortens it
     sayEvery: 5                            // s between two radio lines of the same kind (four fighters hurt together are one call)
   },
   tdisp: {                                 // the target display, in the corner the radar had (card space-game-target-display; Troy, 22 Nov 2026: "the bottom right mini map can go away, to make way to show the target selected"; src/camptdisp.js, src/camptdispscene.js)
@@ -505,7 +511,7 @@ const CAMP = {
     forgive: 0.6,                          // times the selected enemy's radius added to the radius his bolts hit at (0: off). N row Hit forgiveness
     aimOn: 4,                              // degrees: the lead marker is lit (bright) when the nose is within this of the lead point and the hostile is in the guns' reach
     aimMark: 30,                           // degrees: with the cone 0 the lead marker still shows the hostile it would track at this angle, so a player who aims himself has the lead point to aim at; no shot is sent anywhere
-    pod: true,                             // THE POD (card space-game-chunk5-pod-eject; Troy, 26 Nov 2026): the fighter he flies, shot down, loses no pilot: a pod leaves the wreck, the view goes back to the cruiser, the pilot mends CAMP.repair.time (20 s: the rule of a hurt pilot) and C waits for him; nothing is charged (no kill, no ship lost). false: today's death (the pilot is lost for the mission)
+    pod: true,                             // THE POD (card space-game-chunk5-pod-eject; Troy, 26 Nov 2026): the fighter he flies, shot down, loses no pilot: a pod leaves the wreck, the view goes back to the cruiser, the pilot is away CAMP.repair.pod (20 s) and C waits for him; nothing is charged (no kill, no ship lost). false: today's death (the pilot is lost for the mission)
     leadK: 1,                              // THE LEAD (card space-game-b10-c1-lead-shots; BRIEF 10 chunk 1, Troy, 27 Nov 2026: yes): the share of the full lead the hostile fighters (CAMP.break.kinds) aim at him with: 1 where he will be when the shot gets there, so he can really be hit; 0 where he is, as it was; between, a partial lead (src/campbreak.js campLeadAt). Aim only
     baitR: 500,                            // THE BAIT (card space-game-b10-c15-tune-11; BRIEF 10 chunk 15, Troy, 27 Nov 2026: yes): px: a pirate this near the fighter he flies shoots at it, not at the hauler its wave names (src/camppirates.js campPirateBait); 0: it does not (the pirates go for their haulers whatever is near). Choice only: no hit point, damage, rate or speed
     mend: 2.5,                             // THE SLOW MEND (card space-game-b12-c8-cruiser-mends-slow; BRIEF 12 chunk 8, Troy, 27 Nov 2026: yes, but slow so it is not overpowered; src/campcockpitmend.js): percent of the flown fighter's hull a second that the cruiser mends it while it is within CAMP.mend.range (700 px) of her: 2.5 is a whole hull in 40 s, so it is a trip back, not a heal in a fight. Free (no ore). 0: off, the fighter is as it was. The N panel's slider
@@ -933,7 +939,7 @@ const CAMP = {
       name: 'The rim run', start: 'luna', startAt: [130, 30],     // the base the cruiser leaves, and its offset from it
       outposts: { luna: { name: 'Lunar Base' }, ceres: { name: 'Occator Works', market: { rate: 3 } }, earth: {} }, // the friendly outposts: a place of this level, and what it is called (else the place's own name); the map marks them with a station and the carrier docks within CAMP.outpost.range of one. Ceres is a market: docking there sells the store for 3 cash an ore (campSell), more than the ore is worth anywhere else
       world: { system: 'sol', fit: { place: 'ceres', pack: 'sol-ceres' } }, // all of Sol round it (src/campsol.js): Ceres on its own ring of the Sol pack, 29,000 px from the Sun, which is placed from that; Vesta and Pallas are the level's own (same names), Earth, Mars and the rest are far bodies; Luna is Earth's moon, 16,500 px from Ceres (33,800 px with CAMP.flags.ceresfar, src/ceresfar.js: Ceres is put 120 degrees further back on its ring)
-      earth: false, startOre: 0, refit: true,                     // no Earth to lose here; the store is empty at the start of the level (30 for a level you start by itself); the level ends with the Earth refit screen
+      earth: false, refit: true,                                  // no Earth to lose here; the store starts at CAMP.ore.start (300; Troy, 17 Dec 2026: "we need some ore in the cruiser to start". It was startOre: 0, an empty store, from when the level followed another); the level ends with the Earth refit screen
       places: {                                                   // Ceres, Vesta and Pallas (real; docs/SOL.md), with the belt between them (the distances are not true)
         ceres: { x: 0, y: 0, name: 'Ceres', kind: 'ice', seed: 31, r: 90, base: 'Occator Works' },  // the dwarf planet and the mining works at the rim
         vesta: { x: 2700, y: -1500, name: 'Vesta', kind: 'rock', seed: 41, r: 60 },                  // a large asteroid, north-east
@@ -956,7 +962,7 @@ const CAMP = {
           rivals: [{ id: 'leader', kind: 'pirateleader', on: { lane: 0.75 }, ahead: 3000, along: 't1', escorts: { skiff: 2 }, say: 'camp.say.rival.leader' }] },  // BEAT 4: the pirate leader (a rival ship: src/camprival.js) waits for her near Ceres: kill it, or get her past
         { id: 'mine', kind: 'defend', par: 270, hpScale: 1.35, dmgScale: 1.35, minerGuard: 300, pilotsGuardMiners: true, place: 'ceres', dock: 'ceres', start: 'ceres', startAt: [130, 30],  // 1.2 MINE AND DEFEND at Ceres: the ore is worth 3 cash at the Works but the rim is not safe: pirates go for the miners; the cruiser starts at Ceres
           rocks: [{ at: [900, 700], n: 10, spread: 330, hp: 200 }, { at: [-1100, -400], n: 10, spread: 330, hp: 200 }, { at: [300, -1600], n: 10, spread: 330, hp: 200 }, { at: [-2100, -1400], n: 10, spread: 330, hp: 200 }],  // FOUR rock fields, offsets from Ceres: 40 rocks (800 ore) of 200 hit points; the fourth is a little further out (2,520 px, to the north-west, away from every raid's side) and is card space-game-12-ore-enough (Troy, 24 Nov 2026: he could not finish: 30 rocks held 600 ore for a store goal of 450 held at once, and every missile (20 ore), Emergency shields (50) and hull repair (60) he paid for came out of it; 800 is 1.78 times the goal, was 1.33). It was three fields, 30 rocks (600 ore) of 200 hit points (the others' 100): the wing cuts one in 8 s, not 4 (card space-game-tune-l1-notes: with 20 rocks of 100 and a goal of 190 the goal was met in 36 s and the fields were empty by 110 s, with the first raid not due until 70 and the third at 270)
-          objectives: [{ type: 'ore', n: 450 }, { type: 'kill', what: 'wave:4' }, { type: 'cashin', n: 160 }],  // mine a store of 450 (the bay held 500 when this was set, 2,500 since 16 Dec 2026; the store the cruiser carries in from 1.1 counts), beat the last raid (the fifth wave), sell at the Works (the doors are shut with a pirate near, so the fight comes first). The wing mines about 2 ore a second at the table's rock, so the goal takes most of the mission and the raids land while it works
+          objectives: [{ type: 'ore', n: 450 }, { type: 'kill', what: 'wave:4' }, { type: 'cashin', n: 160 }],  // mine a store of 450 (the bay held 500 when this was set, 2,500 since 16 Dec 2026; the ore the cruiser starts the mission with does not count since 17 Dec 2026: campObjectives), beat the last raid (the fifth wave), sell at the Works (the doors are shut with a pirate near, so the fight comes first). The wing mines about 2 ore a second at the table's rock, so the goal takes most of the mission and the raids land while it works
           traffic: [{ id: 'm1', kind: 'miner', place: 'ceres', off: [260, 120], n: 2, name: 'Miner' }],  // two other mining ships work the rocks round Ceres and dock at the Works (src/camppirates.js); the pirates go for them (prey 'miners'), and the bonus below asks for none lost
           bonus: [{ id: 'sold', type: 'sold', n: 400 }, { id: 'hull', type: 'hull', pct: 60 }, { id: 'miners', type: 'neutrals', n: 0 }, { id: 'swift', type: 'time', secs: 270 }],  // bonus objectives: each met earns CAMP.score.bonus. PAR AND SWIFT 300 s (card space-game-12-lose-no-miners, Troy, 24 Nov 2026; both were 380: a careful bot won at about 270 s, so the bonus was never at risk)
           lose: [{ type: 'nomore', kind: 'miner', why: 'miners' }],  // LOST when both miners are destroyed (card space-game-12-lose-no-miners; Troy, 24 Nov 2026: with no one to stop the pirates both died and the mission sat there with no win and no loss): when the last neutral ship of this kind falls, campNeutralLost (src/camppirates.js) ends the mission with the lose card's words camp.lose.miners. Only the two miner ships count: the pilots mine too
@@ -1208,7 +1214,7 @@ function campNew(level, techs, opts) {
     ore: Math.max(0, Math.min(CAMP.ore.cap, opts.ore != null ? opts.ore : (L.startOre != null ? L.startOre : CAMP.ore.start))), shield: CAMP.carrier.shield, pickups: [], mends: [],
     relic: L.relic ? { x: campPlaces(level)[L.relic.place].x, y: campPlaces(level)[L.relic.place].y, hold: 0, best: 0, entered: false } : null,
     bay: { fighters: CAMP.bay.fighters }, launchQ: [], nextLaunch: 0, tgt: '', sel: 'all', fsel: '', repairs: [], // repairs: the fighters landed and being mended, { kind, until, order, stay } (src/camprepair.js)
-    waves: L.waves.map(() => ({ started: false, at: 0 })), convoys: L.convoys.map(() => ({ started: false })), delivered: 0, lost: 0, kills: 0, launched: 0, lostShips: 0, lane: {}, cash: Math.max(0, Math.floor(+opts.credits || 0)), sold: 0, oreBest: 0,
+    waves: L.waves.map(() => ({ started: false, at: 0 })), convoys: L.convoys.map(() => ({ started: false })), delivered: 0, lost: 0, kills: 0, launched: 0, lostShips: 0, lane: {}, cash: Math.max(0, Math.floor(+opts.credits || 0)), sold: 0, oreBest: 0, oreIn: 0,
     orders: { launch: 0, attack: 0, escort: 0, guard: 0, recall: 0, mine: 0, repair: 0, mendship: 0, power: 0, balance: 0, emergency: 0, convoy: 0 }, blinkAt: -1e9, motherSpawn: 0, // (the turrets have no clock of their own here: they fire by the carrier's own turret code)
     result: null, why: '', docked: '' // docked: the id of the outpost the carrier is docked at ('' in flight; src/campoutpost.js)
   };
@@ -1224,6 +1230,7 @@ function campNew(level, techs, opts) {
   Object.assign(C, { cues: {}, piratesEscaped: 0, neutralsLost: 0, minersLost: 0 }); // (minersLost: the miners among the neutrals lost: what the bonus worded "No miner lost" counts) // the named cues a script has fired (campCue), the pirates that broke off and got away, the neutral ships lost (src/camppirates.js)
   const p = campPlaces(level)[L.start], c = campSpawn(C, 'carrier', p.x + L.startAt[0], p.y + L.startAt[1]);
   C.carrier = c; c.rot = 0;
+  C.ore0 = C.ore; // the ore the mission starts with: it does not count toward a goal of ore (campObjectives)
   C.power = campPowerNew(opts.power); C.shield = campShieldMax(C); // the ship's systems: the saved setting (or 2 / 2 / 2), and a full shield for its cap (150 at the default)
   const scanO = (L.objectives || []).find(o => o.type === 'scan') || { points: [] }; C.scanPause = scanO.pause || 0; // a scan stops while the cruiser is hit and goes on this many seconds after (brief 7: 3.1, 2 s); 0 in every other mission
   C.scan = scanO.points.map(q => ({ x: q.at[0], y: q.at[1], r: q.r || 260, secs: q.secs || 5, t: 0, got: false, began: false })); // recon: the points to scan (began: a ship of yours has come into its ring, which is a wave's cue)
@@ -1554,6 +1561,7 @@ function campTick(C, dt) {
   campEarth(C, dt);
   campPickups(C);
   campOreFull(C); // the store has filled: "Ore bay full.", once
+  campOreWarn(C); // the store is down to the shield's reserve, or empty: said once each (Troy, 17 Dec 2026)
   campMendTick(C, dt); // the hull and the ships you protect being mended (src/campmend.js)
   campLasers(C);
   campMissions_tick(C, dt);
@@ -1650,7 +1658,7 @@ function campPowerStep(C, dt) {
   const P = C.power, K = CAMP.power; if (!P) return;
   const fx = campPowerFx(C), max = CAMP.carrier.shield * fx.cap;
   if (C.shield > max) C.shield = max; // a smaller cap takes the shield down to it; a bigger one does not fill it
-  if (fx.regen > 0 && C.shield < max && C.t - (C.shieldHitAt === undefined ? -1e9 : C.shieldHitAt) >= K.shields.regenDelay) C.shield = Math.min(max, C.shield + fx.regen * dt);
+  if (fx.regen > 0 && C.shield < max && C.t - (C.shieldHitAt === undefined ? -1e9 : C.shieldHitAt) >= K.shields.regenDelay) campShieldMend(C, fx.regen, max, dt);
   const f = max > 0 ? C.shield / max : 1;
   if (!P.lowS && f < K.low.shield) { P.lowS = true; campSay(C, 'camp.say.shieldlow'); } else if (P.lowS && f > K.low.rearm) P.lowS = false;
   if (!P.lowE && P.base[2] <= K.low.engines) { P.lowE = true; campSay(C, 'camp.say.enginelow'); } else if (P.lowE && P.base[2] > K.low.engines) P.lowE = false; // the setting, not an emergency's 1 pip
@@ -1667,6 +1675,28 @@ function campLaserSpend(C) {
   if (!campFlag('laser')) { C.charge = k.max; return true; } // the charge is switched off (the tuning panel): a shot costs nothing and the tank is always full
   if (C.charge + 1e-9 < k.cost) { C.dryAt = C.t; return false; }
   C.charge = Math.max(0, C.charge - k.cost); return true;
+}
+// ORE IS THE CRUISER'S LIFEBLOOD (Troy, 17 Dec 2026: "think we need some ore in the cruiser to start.. i want that to be a part of the shield generating.. and missiles rebuild automatically. ships when they recharge (fighters) take ore";
+// and, asked whether he could get stuck: running out STINGS but never STOPS you). Everything mends for free at a slow rate, always; ore makes it fast:
+//   the shield     free at its own rate (3 a second, after 3 s unhit); with ore CAMP.ore.shieldFast times that, one ore for CAMP.ore.shieldPer points (campShieldMend, here)
+//   the missiles   build by themselves while the rack is not full, CAMP.missile.cost ore each (src/campmissilebuild.js)
+//   a fighter      turns round in CAMP.repair.time s for CAMP.repair.ore ore, or free in `slow` times that (src/camprepair.js; Hale's stop in the hangar: src/campdock0.js)
+// THE RESERVE: the last CAMP.ore.reserve ore is the shield's alone. campOreSpare(C) is the whole ore over it, what the missiles and the fighters may spend; the orders he gives himself (the hull's mend, a ship he protects, emergency shields,
+// a sale) spend any of it, as before. campOreWarn(C) says it once as the store comes down to the reserve, and once as it runs out.
+const campOreReserve = () => Math.max(0, +CAMP.ore.reserve || 0);
+const campOreSpare = C => Math.max(0, Math.floor((C && C.ore) || 0) - campOreReserve());
+function campShieldMend(C, rate, max, dt) { // one step of the shield's own mend: free at `rate`; fast, and paid, while there is ore. Returns the ore it spent
+  const O = CAMP.ore, miss = max - C.shield, f = Math.max(1, +O.shieldFast || 1), per = +O.shieldPer || 0;
+  if (!(f > 1) || !(per > 0) || !(C.ore > 1e-9)) { C.shield = Math.min(max, C.shield + rate * dt); return 0; }
+  let give = Math.min(miss, rate * f * dt), cost = give / per;
+  if (cost > C.ore) { cost = C.ore; give = Math.min(miss, Math.max(rate * dt, cost * per)); } // the last of the ore: what it buys, and never less than the free rate
+  C.ore = Math.max(0, C.ore - cost); if (C.ore < 1e-9) C.ore = 0; C.shield = Math.min(max, C.shield + give); C.oreShield = (C.oreShield || 0) + cost;
+  return cost;
+}
+function campOreWarn(C) {
+  const O = CAMP.ore, res = campOreReserve(), back = Math.max(0, +O.warnBack || 0), W = C.oreWarn || (C.oreWarn = { low: C.ore <= res, out: !(C.ore >= 1) }); // (a store that starts under a line says nothing about it)
+  if (res > 0) { if (!W.low && C.ore <= res) { W.low = true; if (C.ore >= 1) campSay(C, 'camp.say.orelow'); } else if (W.low && C.ore > res + back) W.low = false; }
+  if (!W.out && C.ore < 1) { W.out = true; campSay(C, 'camp.say.oreout'); } else if (W.out && C.ore >= Math.max(1, back)) W.out = false;
 }
 // "Ore bay full." once when the store fills (card space-game-ore-bay-bigger); it can say it again after the store has been under CAMP.ore.fullAt of the cap
 function campOreFull(C) {
@@ -1827,7 +1857,7 @@ function campCaches(C) {
   C.caches.forEach(k => {
     if (k.got || k.carried) return;
     if (!C.ships.some(u => u.team === 'earth' && u.hp > 0 && campNotTender(u) && Math.hypot(u.x - k.x, u.y - k.y) <= CAMP.cache.radius)) return;
-    k.got = true; C.cachesGot++; if (k.ore) C.ore = Math.min(CAMP.ore.cap, C.ore + k.ore); C.events.push({ type: 'cache', x: k.x, y: k.y }); // a cache on a lane holds ore (src/camproute.js)
+    k.got = true; C.cachesGot++; if (k.ore) { C.oreIn = (C.oreIn || 0) + Math.min(k.ore, CAMP.ore.cap - C.ore); C.ore = Math.min(CAMP.ore.cap, C.ore + k.ore); } C.events.push({ type: 'cache', x: k.x, y: k.y }); // a cache on a lane holds ore (src/camproute.js)
     campSay(C, 'camp.say.cache', { n: C.cachesGot, total: C.caches.length });
   });
 }
@@ -1872,7 +1902,7 @@ function campPickups(C) {
     if (C.ore >= k.cap) return true;
     const by = mine.find(u => Math.hypot(u.x - p.x, u.y - p.y) <= k.reach + u.r);
     if (!by) return true;
-    const take = Math.min(p.ore, k.cap - C.ore); C.ore += take; C.events.push({ type: 'ore', x: p.x, y: p.y, n: take, id: p.id });
+    const take = Math.min(p.ore, k.cap - C.ore); C.ore += take; C.oreIn = (C.oreIn || 0) + take; C.events.push({ type: 'ore', x: p.x, y: p.y, n: take, id: p.id });
     return false;
   });
 }
@@ -2258,7 +2288,7 @@ function campEnding() {
   const R = (CAMP.levels[3] && CAMP.levels[3].reveal) || {};
   return [uiText('camp.end.1'), uiText('camp.end.2'), uiText('camp.end.3', { star: R.star || '' })];
 }
-function campProgressNew() { return { level: 1, mission: 0, levelDone: 0, techs: [], found: [], ore: 0, credits: 0, bonus: { fighters: 0 }, results: {}, revealed: false }; } // level and mission: the next one to fly; ore: carried into the next level; bonus: the extra ships the Earth refit bought for it; results: { '<level>.<mission>': { score, bonuses: [ids], t, hull, lost, tries } }, one for each mission flown (the best score is kept)
+function campProgressNew() { return { level: 1, mission: 0, levelDone: 0, techs: [], found: [], ore: CAMP.ore.start, credits: 0, bonus: { fighters: 0 }, results: {}, revealed: false }; } // level and mission: the next one to fly; ore: carried into the next level; bonus: the extra ships the Earth refit bought for it; results: { '<level>.<mission>': { score, bonuses: [ids], t, hull, lost, tries } }, one for each mission flown (the best score is kept)
 const campResultKey = (level, i) => level + '.' + ((i | 0) + 1);
 // a tech id: a key of the CAMP.tech table itself (a bare CAMP.tech[id] also answers for constructor, toString, __proto__: names a hand-edited save or an address can carry)
 const campIsTech = t => typeof t === 'string' && Object.prototype.hasOwnProperty.call(CAMP.tech, t);
@@ -2324,8 +2354,8 @@ function campObjectives(C) {
       else if (o.what === 'wave:all') got = C.waves.length && C.waves.every((w, k) => w.started || (C.runner && C.runner.off && C.L.waves[k].on && C.L.waves[k].on.runner != null)) && !C.ships.some(u => u.team === 'alien' && u.hp > 0 && (u.wave != null || u.hunt != null)) ? 1 : 0; // every wave of the mission has come and none of them is left, nor any of a hunting party (campHunt) (2.1 and 2.2: the groups the player's own deeds call; its words are the one wave's, "Destroy the attackers.")
       else if (/^wave:/.test(o.what)) { const w = parseInt(o.what.slice(5), 10); got = C.waves[w] && C.waves[w].started && !C.ships.some(u => u.team === 'alien' && u.hp > 0 && u.wave === w) ? 1 : 0; }
     } else if (o.type === 'hold') { need = o.secs; got = Math.min(o.secs, Math.floor(campMissionClock(C))); }
-    else if (o.type === 'ore') { need = o.n; got = Math.min(o.n, Math.floor(C.oreBest)); } // the store held this much at some time (selling it afterwards does not undo it)
-    else if (o.type === 'cashin') { need = o.n || 1; got = Math.min(need, Math.floor(C.sold)); aboard = Math.max(0, Math.floor(C.ore || 0)); } // got: this much ore SOLD at a market outpost (campSell); aboard: the ore in the store, which a dock sells all at once
+    else if (o.type === 'ore') { need = o.n; got = Math.min(o.n, Math.floor(Math.max(C.oreIn || 0, C.oreBest - (C.ore0 || 0)))); } // THIS MISSION'S ORE: what came aboard in it (C.oreIn: rocks, wrecks, caches, a miner's thanks), or how far the store rose over what it started the mission with (C.ore0); selling or spending it afterwards does not undo it. The ore the cruiser STARTS with does not count (Troy, 17 Dec 2026: she starts with 300, and 1.2's goal of 450 would have begun two thirds done; until then the store carried in counted, and was small)
+    else if (o.type === 'cashin') { need = o.n || 1; got = Math.min(need, Math.floor(C.sold)); aboard = campOreSpare(C); } // got: this much ore SOLD at a market outpost (campSell); aboard: the ore a dock would sell, all at once: the store over the shield's reserve, which is kept (17 Dec 2026)
     else if (o.type === 'relic') got = C.flags.relic ? 1 : 0;
     else if (o.type === 'caches') { need = o.n; got = Math.min(o.n, C.cachesGot); }
     else if (o.type === 'clear') got = C.waves.length && C.waves.every((w, k) => w.started || (C.L.waves[k] && C.L.waves[k].optional)) && !campAliens(C).length ? 1 : 0; // (a wave marked optional, the idle threat's, need not have come: a player who is not idle never meets it)
@@ -2354,14 +2384,14 @@ function campMissions_tick(C, dt) {
   if (!C.result && st.length && st.every(o => o.done)) campEnd(C, 'won', C.L.win || (st[st.length - 1].what || st[st.length - 1].type));
   if (!C.result && campOreGone(C, st)) campEnd(C, 'lost', 'noore'); // an ore goal that nothing can meet any more: lost, with words, as a hauler mission with too few haulers is (bug day, 1 Dec 2026)
 }
-// An ore goal (the store holds `n` at some time) or a cash-in goal (`n` sold at a market) that is not met, with ALL the ore the mission can still give not enough for it: the ore aboard, in the rocks and lying about.
+// An ore goal (this mission has brought `n` aboard; until 17 Dec 2026: the store held `n` at some time) or a cash-in goal (`n` sold at a market) that is not met, with ALL the ore the mission can still give not enough for it: the ore aboard, in the rocks and lying about.
 // It is judged only when nothing else can still leave ore: no alien alive and no wave still to come (their wrecks do). A dock sells everything aboard at once, so selling early twice left mission 1.2
 // (800 ore in its rocks, 450 to hold) on "Mine ore: 280 of 450" for ever: no win, no lose, no word.
 function campOreGone(C, st) {
   const goals = (st || []).filter(o => (o.type === 'ore' || o.type === 'cashin') && !o.done);
   if (!goals.length || campAliens(C).length || C.waves.some((w, k) => !w.started && !(C.L.waves[k] && C.L.waves[k].optional))) return false;
   const have = (C.ore || 0) + C.rocks.reduce((a, r) => a + (r.hp > 0 ? r.ore | 0 : 0), 0) + C.pickups.reduce((a, p) => a + (p.ore | 0), 0);
-  return goals.some(o => (o.type === 'cashin' ? (C.sold || 0) : 0) + have < o.need);
+  return goals.some(o => (o.type === 'cashin' ? (C.sold || 0) + have - Math.min(C.ore || 0, campOreReserve()) : (o.got || 0) + have - (C.ore || 0)) < o.need); // a sale: what is sold, aboard over the shield's reserve (which is never sold) and still out there; a goal of ore: what the mission has brought aboard so far and what is still out there (the store itself is not on it: 17 Dec 2026)
 }
 // the bonus objectives of a mission row (`bonus`): { id, type: 'time' (secs) | 'lost' (n: at most this many ships lost) | 'hull' (pct: at least) | 'ore' (n) | 'sold' (n: at least this much ore sold at a market) | 'delivered' (all of the haulers), text }
 function campBonuses(C) {

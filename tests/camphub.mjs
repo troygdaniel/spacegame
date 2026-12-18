@@ -68,7 +68,7 @@ check('a level or a mission that is not there has no briefing', J('campHubBrief(
 
 // ---- D. the refit ----
 const r0 = J('campHubRefit(campProgressNew())');
-check('a new campaign: no ore, no tech, the wing\'s own strength (8 fighters\' worth, in three pilots), and the table\'s price and most', r0.ore === 0 && r0.techs.length === 0 && r0.wing.fighters === J('CAMP.pilotStrength') && r0.wing.escorts === undefined && r0.fc === J('CAMP.refit.fighterCost') && r0.ec === undefined && r0.most === J('CAMP.refit.most'));
+check('a new campaign: the start ore (300 since 17 Dec 2026; it had none), no tech, the wing\'s own strength (8 fighters\' worth, in three pilots), and the table\'s price and most', r0.ore === 300 && r0.techs.length === 0 && r0.wing.fighters === J('CAMP.pilotStrength') && r0.wing.escorts === undefined && r0.fc === J('CAMP.refit.fighterCost') && r0.ec === undefined && r0.most === J('CAMP.refit.most'));
 check('the tech taken is listed with its words, and the second bay adds its fighters to the wing', (() => { const r = J('(() => { const p = campProgressNew(); p.techs = ["shield", "bay2"]; return campHubRefit(p); })()'); return r.techs.length === 2 && r.techs[0].name === 'Shield grid' && r.wing.fighters === J('CAMP.pilotStrength + CAMP.tech.bay2.fighters'); })());
 g.run(`var hubP2 = campProgressNew(); hubP2.ore = 100; var hubH2 = campHubNew(hubP2); hubH2.row = 1; hubH2.open = 'refit';`); // the refit overlay is open: its keys are its own
 const k2 = code => J(`campHubKey(hubH2, hubP2, ${JSON.stringify(code)})`);

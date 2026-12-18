@@ -14,6 +14,7 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
 const g = nodeGame();
+g.run('CAMP.ore.reserve = 0;'); // THE SALE AS THIS SUITE PINS IT: a dock sells the whole store. Since 17 Dec 2026 the last 100 ore (CAMP.ore.reserve) stay aboard for the shield and are not sold; that is switched off here and tested in tests/orelife.mjs
 const J = e => JSON.parse(g.run(`(() => { try { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); } catch (e) { return JSON.stringify({ THROWS: e.message }); } })()`));
 const src = f => readFileSync(ROOT + '/' + f, 'utf8');
 g.run(`if (typeof campWorldOn !== 'function') window.campWorldOn = () => CAMP.flags.worldlook === true;`); // (the switch is src/campworldlook.js's: this is for a checkout that has not got it yet)
@@ -82,7 +83,7 @@ g.run(`
 // ---- E. the docking mark ----
 console.log('E. the docking mark');
 g.run(`
-  window.__camp = (types, mod) => { CAMP.flags.worldlook = true; const C = campNew(1, [], { seed: 3, mission: 1 }); C.L.objectives = types.map(t => (t === 'cashin' ? { type: 'cashin', n: 160 } : t === 'ore' ? { type: 'ore', n: 450 } : { type: t })); if (mod) mod(C); return C; };
+  window.__camp = (types, mod) => { CAMP.flags.worldlook = true; const C = campNew(1, [], { seed: 3, mission: 1, ore: 0 }); /* (an empty store, as 1.2 began when this was pinned: the ring is for ore aboard to sell, and the cruiser starts with 300 since 17 Dec 2026) */ C.L.objectives = types.map(t => (t === 'cashin' ? { type: 'cashin', n: 160 } : t === 'ore' ? { type: 'ore', n: 450 } : { type: t })); if (mod) mod(C); return C; };
   window.__marks = (types, mod) => { const C = __camp(types, mod), m = campDockMarks(C); CAMP.flags.worldlook = false; return m; };
 `);
 {
