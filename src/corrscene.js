@@ -59,7 +59,7 @@ const corrHint = () => (typeof uiText === 'function' ? String(uiText(corrAdvance
 function corridorOn() { const a = corrAddr().v; if (a !== null && a !== undefined) return a; return typeof campFlag === 'function' && !!campFlag(CORRIDOR.addr); }
 function corrPreview() { const id = corrAddr().p; return id ? corrScene(id) : null; } // the scene the address asks for, or null
 // ---- the scripts ----
-const corrScenes = () => (typeof CORRIDOR_SCRIPTS === 'object' && CORRIDOR_SCRIPTS && Array.isArray(CORRIDOR_SCRIPTS.scenes) ? CORRIDOR_SCRIPTS.scenes : []);
+const corrScenes = () => { const L = typeof CORRIDOR_SCRIPTS === 'object' && CORRIDOR_SCRIPTS && Array.isArray(CORRIDOR_SCRIPTS.scenes) ? CORRIDOR_SCRIPTS.scenes : []; return typeof m2refuseCorr === 'function' ? m2refuseCorr(L) : L; };   // (HALE SAYS NO TO VANCE'S SHIP, src/m2refuse.js: the hand-over scene's two lines; off, the file's own)
 const corrScene = id => corrScenes().find(s => s && String(s.id).toLowerCase() === String(id).toLowerCase()) || null;
 const corrVersion = s => String(s.id).slice(String(s.after).length + 1); // '1.1-a' -> 'a'
 const corrNeedsOk = s => (s.needs || []).every(f => typeof campFlag === 'function' && !!campFlag(f));

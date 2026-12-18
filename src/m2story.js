@@ -103,7 +103,7 @@ function m2storyKind() {
 // played (corrHanded, src/corrscene.js) Vance's two radio lines of offer at Ceres (marked `offer`) would say it twice, so they become ONE short line of a man watching someone else fly his ship. A DRAFT, text only until Troy records it;
 // the two old lines and their recordings are untouched and play exactly as before with the corridor switch off, or while the hand-over scene has not been shown.
 M2STORY.handed = [{ who: 'Vance', text: 'She is fuelled and warm, Admiral. Take your time with her.' }];
-function m2storyTable() { const T = m2storyTable0(); return typeof storyfixM2Table === 'function' ? storyfixM2Table(T) : T; }   // (THE STORY FIXES, src/storyfix.js: the table with the fixes' lines; off, the table as it was)
+function m2storyTable() { const T = m2storyTable0(), F = typeof storyfixM2Table === 'function' ? storyfixM2Table(T) : T; return typeof m2refuseTable === 'function' ? m2refuseTable(F) : F; }   // (HALE SAYS NO TO VANCE'S SHIP, src/m2refuse.js: the old ship until the ambush; off, the table as it was)
 function m2storyTable0() {
   if (typeof corrHanded !== 'function' || !corrHanded('m2ship')) return M2STORY.flow;
   return Object.assign({}, M2STORY.flow, { scenes: M2STORY.flow.scenes.map(s => (s.id === 'ceres' ? Object.assign({}, s, { lines: M2STORY.handed.concat(s.lines.filter(l => !l.offer)) }) : s)) });
@@ -113,6 +113,7 @@ function m2storyApply(C) {
   m2storyKind();
   C.L = Object.assign({}, C.L, { convoys: C.L.convoys.map(c => Object.assign({}, c)), waves: C.L.waves.slice() }); C.waves = C.L.waves.map(() => ({ started: false, at: 0 }));   // (a copy: the story starts her road by changing her `at`)
   C.m1 = { m2: true, table: m2storyTable(), hail: 'off', t: 0, m2t: {}, burn: '', raiders: 0, loaded: 0, act: '' };
+  if (typeof m2refuseApply === 'function') m2refuseApply(C);   // (src/m2refuse.js: he starts in his old ship)
   C.ore = Math.max(C.ore || 0, M2STORY.burn.ore);
   return true;
 }
@@ -256,6 +257,7 @@ function m2storyBurnBegin(C) {
   const M = C.m1, f = m2storyPresident(C); if (!f) { M.burn = 'done'; return; }
   M.slipOpts = { anchor: C => C.carrier, dest: C => m2storyPresident(C) || C.carrier, stop: M2STORY.burn.stop, keep: true, party: C => [C.carrier].concat(C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked)) };
   M.act = 'm2burn'; M.burn = 'run'; M.hail = 'scene'; m1actBegin(C, 'm2burn');
+  if (typeof m2refuseAct === 'function') m2refuseAct(C);   // (src/m2refuse.js: the hangar beat, before the engines spool)
 }
 function m2storyBurnStep(C, dt) {
   const M = C.m1, now = C.m1scene && C.m1scene.now;
@@ -293,6 +295,7 @@ function m2storyStep(C, dt) {
   m2storyWingStep(C);   // (the raid over: the wing the line sent forms up again)
   if (M.burn === 'queued' && !(C.m1scene && !C.m1scene.done)) m2storyBurnBegin(C);   // (the scene's last line is said: now the burn)
   if (M.act === 'm2burn') m2storyBurnStep(C, dt);
+  if (typeof m2refuseStep === 'function') m2refuseStep(C, dt);   // (src/m2refuse.js: the hangar beat's clock, and the moment he takes Vance's ship)
   if (M.endAt != null && !M.over && (C.t - M.endAt) / 1000 >= 3 && !(C.m1scene && !C.m1scene.done)) m2storyWin(C);
 }
 function m2storyWin(C) { // the envoy is delivered the way Mission 1's transport is: by the story (her ship is taken off the screen, the mission is won)
@@ -337,7 +340,7 @@ function m2storyJump(C, id) { // the game put at the beat: false when the game i
   if (id === 'm2swoop') { F.done.swoop1 = false; delete F.endAt.swoop1; return true; }
   m2storySato(C);   // (Sato is hit, Pim covers her) and the fight is nearly over: all but the runner are dead
   C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && u.m2 && !u.m2.runner) { u.hp = 0; } });
-  F.done.swoop1 = true; F.done.swoop2 = true; F.endAt.swoop1 = F.endAt.swoop2 = sec - 30; step(1);
+  F.done.swoop1 = true; F.done.swoop2 = true; F.endAt.swoop1 = F.endAt.swoop2 = sec - 30; if (typeof m2refuseJump === 'function') m2refuseJump(C, id, F, sec); step(1);
   if (id === 'm2runner' && scs.indexOf('safe') >= 0) { F.done.safe = true; F.endAt.safe = sec - 30; }
   return true;
 }
