@@ -134,6 +134,7 @@ const VOICEPACK_FAMILIES = [
   { re: /^camp\.bf\.\d+\.\d+\.w\d$/, why: 'the other steps of a mission\'s walkthrough: on the big briefing, for the eyes (only the first is read, once, when it opens)' },
   { re: /^camp\.bf\./, why: 'the big briefing\'s headings, its enemies, readiness and warning lines, the route, the keys it lists, its key line and the ship\'s own line over a screen of mission 1.1: on the screen, and a key line or a number is not a fixed spoken line' },
   { re: /^walkin\.launch\.(tower|skip)$/, why: 'the launch scene\'s label for who is speaking and its skip hint: drawn on the screen, never said' },
+  { re: /^tabterr\.lbl\./, why: 'the territories on the Tab map (src/tabterritories.js): the words on the belt, on the ring where the United Planets end and past Saturn: drawn on the map, never said' },
   { re: /^walkin\.brief\.(who|head|lbl\..+|hint\..+)$/, why: 'the walk-in briefing\'s speaker name, heading, map labels and key hints: drawn on the screen, not said' },
   { re: /^camp\.bw\./, why: 'the names of the ships and the marks on the briefing\'s walking map (WING, PATROL, PIRATES?): drawn on the map, not said' },
   { re: /^walk\.land\./, why: 'the landing\'s own words (the tower, the call and the cruiser\'s names, the picture\'s captions, the skip key\'s word): drawn on the landing, never said; only the four radio lines (walk.land.tc.) are spoken' },
