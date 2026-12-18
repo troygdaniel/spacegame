@@ -28,6 +28,8 @@ const M2REFUSE = {
   // THE SIX moves from the raid to the swoop: Pim's line leaves the raid's scene and is said after Vance's "About time." (which now means the ship too); his answer to the first volley is a scene of its own after the swoop's first
   six: { line: 'Show us the six, old man.', from: 'raid', to: 'swoop1', after: 'About time.' },
   rude: { id: 'rude', line: 'Okay. That was rude.', from: 'volley', when: { after: 'swoop1', test: 'six', secs: 1 }, wait: 16 },   // wait: seconds after the arrival it is said whatever happens (as the raid's was)
+  // NOOR TEACHES THE LOCK (Troy, 17 Dec 2026: yes to one short line): said once, at the swoop, after Pim asks for the six: the first time he flies the new ship. {key} is the volley's own key as the HUD chip shows it (src/data_controls.js: the missile key, Z). Not said when he has already locked once
+  teach: { who: 'Noor', text: 'New toys, Hale. Hold {key}, let it lock, then let go.', gap: 0.5, teach: true },
   // THE HANGAR BEAT, in the burn's act, after the wing has gone aboard and before the engines spool: the picture comes up (`in` seconds of silence), Arjun's line, then `walk` seconds in which Hale stands at the old ship (`hold`) and walks past it
   hangar: { line: { who: 'Arjun', text: 'You won\'t get there in that.' }, in: 0.9, walk: 2.6, hold: 0.7, fade: 0.4,
     hale: { from: 150, stop: 455, to: 1085, speed: 340 } },   // where he comes in, where he stops (at the old ship's wing), where he ends (at Vance's ship), px across the 1280 frame; px a second
@@ -62,13 +64,14 @@ function m2refuseTable(T) {
     let o = s.when && s.when.after === K.rude.from ? Object.assign({}, s, { when: Object.assign({}, s.when, { after: K.six.from }) }) : s;   // (what waited for that answer waits for the raid's own scene)
     if (s.id === 'ceres') { const offer = handed ? [] : s.lines.filter(l => l.offer).concat(K.ceres.said.map(copy)); o = Object.assign({}, o, { lines: offer.concat(K.ceres.open.map(copy), s.lines.filter(l => K.ceres.keep.indexOf(l.text) >= 0)) }); }
     else if (s.id === K.six.from) o = Object.assign({}, o, { lines: s.lines.filter(l => l.text !== K.six.line) });
-    else if (s.id === K.six.to) { const at = s.lines.findIndex(l => l.text === K.six.after), lines = s.lines.slice(); lines.splice(at + 1, 0, six); o = Object.assign({}, o, { lines }); }   // (not found: it opens the scene)
+    else if (s.id === K.six.to) { const at = s.lines.findIndex(l => l.text === K.six.after), lines = s.lines.slice(); lines.splice(at + 1, 0, six, m2refuseTeach()); o = Object.assign({}, o, { lines }); }   // (not found: it opens the scene)
     scenes.push(o);
     if (s.id === K.six.to) scenes.push({ id: K.rude.id, when: Object.assign({}, K.rude.when), lines: [rude] });
   });
   const tests = Object.assign({}, T.tests, { six: C => { const M = C.m1, t0 = M.m2t.arrived; return M.m2t.six != null || (t0 != null && typeof m2storyClock === 'function' && m2storyClock(C) - t0 >= K.rude.wait); } });   // a volley of the new ship's is in the air, or sixteen seconds of the swoop
   return Object.assign({}, T, { scenes, tests });
 }
+const m2refuseTeach = () => Object.assign({}, M2REFUSE.teach, { text: M2REFUSE.teach.text.replace('{key}', (typeof campCornerCap === 'function' && campCornerCap('missile')) || 'Z') });
 // ---- the ship he flies ----
 function m2refuseApply(C) { const M = C && C.m1; if (!M || !M.m2) return false; M.refuse = m2refuseOn(); M.newShip = false; return M.refuse; }
 const m2refuseOld = C => !!(C && C.m1 && C.m1.m2 && C.m1.refuse && !C.m1.newShip);
@@ -90,6 +93,10 @@ function m2refuseStep(C, dt) {
   else if (H && H.out == null) H.out = C.t;                                                                                        // the engines spool (or the act was skipped): the picture goes
   if (C.m2hangar && C.m2hangar.out != null && (C.t - C.m2hangar.out) / 1000 >= M2REFUSE.hangar.fade) C.m2hangar = null;
   if (!M.newShip && (M.burn === 'done' || (M.act === 'm2burn' && ((now && (now.do === 'spool' || now.do === 'slip')) || (M.slip && M.slip.go != null))))) m2refuseTake(C);   // he is in the hull, out of sight: the ship that comes out is Vance's
+  if (M.newShip && !M.locked && C.cockpit && C.cockpit.lock && ((C.cockpit.lock.list && C.cockpit.lock.list.length) || C.cockpit.lock.vol)) {   // he has locked once: Noor's line of how is not said (if its scene has not begun)
+    M.locked = true; const F = M.flow, sw = M.table && M.table.scenes.find(s => s.id === M2REFUSE.six.to), on = d && !d.done && d.id === M2REFUSE.six.to;
+    if (sw && !on && !(F && F.done && F.done[sw.id])) sw.lines = sw.lines.filter(l => !l.teach);
+  }
   if (M.newShip && M.m2t.six == null && C.cockpit && C.cockpit.lock && C.cockpit.lock.vol && typeof m2storyClock === 'function') M.m2t.six = m2storyClock(C);
 }
 function m2refuseJump(C, id, F, sec) { const M = C && C.m1; if (!M || !M.refuse || !F) return; F.done[M2REFUSE.rude.id] = true; F.endAt[M2REFUSE.rude.id] = sec - 30; }
