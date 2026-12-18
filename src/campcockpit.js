@@ -147,6 +147,7 @@ function campCockpitStep(C, dt) {
   if (!sr.stop) campCockpitMatch(C, u, S, inp, dt); // the targeted hostile's velocity pulls his (not while DOWN's jets stop him)
   const cap = S.vmax, sp = Math.hypot(u.vx, u.vy); if (sp > cap) { u.vx *= cap / sp; u.vy *= cap / sp; }
   if (typeof campTurnGrip === 'function') campTurnGrip(C, u, tin, dt); // turning grips the drift (src/campbuild.js)
+  if (typeof campNoseGrip === 'function') campNoseGrip(C, u, inp, th, dt); // with UP held his path swings round to his nose (src/campnosegrip.js; off: nothing)
   u.x += u.vx * dt; u.y += u.vy * dt;
   if (typeof campCockpitMendTick === 'function') campCockpitMendTick(C, dt); // the cruiser slowly mends him while he is beside her (src/campcockpitmend.js)
   if (typeof campLadderTick === 'function') campLadderTick(C); // the weapon ladder: a tier that came up says so (src/campladder.js; off: nothing)
