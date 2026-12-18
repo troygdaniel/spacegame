@@ -15,15 +15,15 @@ console.log('A. the rule');
 check('1 the walk-in and the new room on: the way is the walk\'s room; either off: the old card', J(`return [__at('?walkin=1&readyroom=1', walkRoomWay), __at('?walkin=1&readyroom=0', walkRoomWay), __at('?walkin=0&readyroom=1', walkRoomWay)];`).join() === 'true,false,false');
 check('2 the room\'s own walk: the room, the briefing, the launch (no landing, no approach), and it is not a win', J(`const w = __at('?walkin=1&readyroom=1', () => walkNew('room', { level: 2, mission: 0 })); return [w.event, w.steps[0], w.steps.indexOf('landing'), w.steps.indexOf('approach'), w.steps.indexOf('briefing') > 0, w.steps[w.steps.length - 1]];`).join() === 'room,readyroom,-1,-1,true,launch');
 console.log('B. the scene\'s ways to the ready room');
-const can = J(`return typeof Campaign === 'function' && typeof Campaign.prototype.roomGo === 'function';`);
+const can = J(`return typeof Campaign === 'function' && typeof campRoomGo === 'function';`);
 if (!can) check('3-6 the flight\'s scene class is on the page in Node', false);
 else {
-  const on = J(`return __go('?walkin=1&readyroom=1', s => { s.nextMission(); s.nextMission(true); s.roomGo({}); });`);
+  const on = J(`return __go('?walkin=1&readyroom=1', s => { s.nextMission(); s.nextMission(true); campRoomGo(s, {}); });`);
   check('3 new room on: a lost mission\'s Esc and K on the pause card (nextMission) start the walk at its room, for the save\'s next mission; the old card is never started', on.length === 3 && on.every(r => r[0] === 'WalkIn' && r[1] === 'room' && r[2] === '2.1'), JSON.stringify(on));
   const off = J(`return [__go('?walkin=1&readyroom=0', s => { s.nextMission(); s.nextMission(true); }), __go('?walkin=0', s => { s.nextMission(); })];`);
   check('4 the new room off (?readyroom=0), or the walk-in off: the old card, as before (and its briefing-at-once)', off[0].map(r => r[0] + ':' + r[3]).join() === 'CampHub:false,CampHub:true' && off[1][0][0] === 'CampHub', JSON.stringify(off));
 }
-check('5 the start of a new level goes the same way; no other line of the flight\'s scene starts the room\'s scene on its own (a dock at a station opens its own room over the flight)', /if \(!last\) \{ this\.roomGo\(\{\}\); return; \}/.test(src('src/campaignscene.js')) && (src('src/campaignscene.js').match(/go\(this, 'CampHub'/g) || []).length === 1 && /roomGo\(d\) \{ if \(typeof walkRoomWay === 'function' && walkRoomWay\(\)\) \{ walkGo\(this, 'room', walkCtxFor\(this\.P\)\); return; \} go\(this, 'CampHub', d \|\| \{\}\); \}/.test(src('src/campaignscene.js')));
+check('5 the start of a new level goes the same way; no other line of the flight\'s scene starts the room\'s scene on its own (a dock at a station opens its own room over the flight)', /if \(!last\) \{ campRoomGo\(this, \{\}\); return; \}/.test(src('src/campaignscene.js')) && (src('src/campaignscene.js').match(/go\(this, 'CampHub'/g) || []).length === 0 && (src('src/campaignscene.js').match(/go\(s, 'CampHub'/g) || []).length === 2);
 console.log('C. the card in the walk\'s room');
 { const r = J(`const P = __scene().P, H = campHubNew(P); const ids = m => { const out = []; const walk = n => { if (!n) return; if (n.id) out.push(n.id); (n.kids || []).forEach(walk); }; walk(m); return out.join(); };
     const a = scrHubModel(P, H, { room: true, chat: [{ name: 'HALE', text: 'x' }] }), b = scrHubModel(P, H, { room: false }); return [JSON.stringify(a).indexOf('ready.pilots') < 0, JSON.stringify(b).indexOf('ready.pilots') >= 0, JSON.stringify(a).indexOf('HALE') >= 0];`);

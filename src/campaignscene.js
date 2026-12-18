@@ -63,6 +63,8 @@ const CAMP_OPENERS = { first: 900, gap: 4500 }; // ms from the start of the flig
 const campCardEsc = sc => !!sc && typeof scrOn === 'function' && scrOn();
 // Again (the lost card's Enter) and Restart (the pause card's Backspace) start the mission as 'retry': with the new screens it goes straight to the flight, with no story card and no mission card
 // (both are the old look, and both were read before the first try: docs/screens-flow.html step 2). With the screens switch off the cards show as before.
+// the way to the ready room from the flight: the walk's own room where the new room is on (src/walkin.js walkRoomWay; Troy, 18 Dec 2026), the old card over the hangar otherwise
+function campRoomGo(s, d) { if (typeof walkRoomWay === 'function' && walkRoomWay() && typeof walkGo === 'function') { walkGo(s, 'room', walkCtxFor(s.P)); return; } go(s, 'CampHub', d || {}); }
 const campRetryFlies = sc => !!sc && sc.via === 'retry' && typeof scrOn === 'function' && scrOn();
 function campOpeners(sc) { // the number of lines that will be said
   const lines = typeof campStory === 'function' ? campStory(sc.level, 'before', !!(sc.P && sc.P.revealed)) : []; if (!lines.length || !sc.time || typeof sc.time.delayedCall !== 'function') return 0;
@@ -300,8 +302,7 @@ class Campaign extends Phaser.Scene {
   retryMission() { const d = { level: this.level, mission: this.mi, techs: this.P.techs, via: 'retry', replay: this.replay === true }; if (typeof walkinOn === 'function' && walkinOn()) walkGo(this, 'retry', { level: d.level, mission: d.mission, techs: d.techs, replay: d.replay }); else go(this, 'Campaign', d); }
   // a mission won, the debrief done: home. With the walk-in on: the landing, the ready room with a pilot's reaction, the next briefing, the launch (src/walkin.js); off, the ready room as it was
   homeAfterWin(brief) { if (typeof walkinOn === 'function' && walkinOn()) walkGo(this, 'won', Object.assign(walkCtxFor(this.P), { camp: this.camp, P: this.P })); else this.nextMission(brief); } // (camp and P: the battle that was won and the progress, for the landing and the pilot's reaction)
-  roomGo(d) { if (typeof walkRoomWay === 'function' && walkRoomWay()) { walkGo(this, 'room', walkCtxFor(this.P)); return; } go(this, 'CampHub', d || {}); } // the ready room: the walk's own room where the new room is on (src/walkin.js walkRoomWay), the old card otherwise
-  nextMission(brief) { this.roomGo(brief === true ? { brief: true } : {}); } // brief (the won card's Enter in the new look, card space-game-b13-a1-a2-enter-flow): the room opens on the next mission's briefing at once. After a debrief: the ready room (src/camphubscene.js), where the next mission's board, briefing and refit are and Launch flies it (no warp: only a level's first mission warps)
+  nextMission(brief) { campRoomGo(this, brief === true ? { brief: true } : {}); } // brief (the won card's Enter in the new look, card space-game-b13-a1-a2-enter-flow): the room opens on the next mission's briefing at once. After a debrief: the ready room (src/camphubscene.js), where the next mission's board, briefing and refit are and Launch flies it (no warp: only a level's first mission warps)
   afterIntro() { if (this.via === 'hub' || this.walkin === true || campRetryFlies(this)) { this.hideCard(); this.mode = 'play'; if (this.walkin === true && this.d0 && this.d0.bay && typeof rbayStart === 'function') rbayStart(this, this.d0.bay); } else this.showBrief(); } // (the walk-in's launch from the cruiser's stern, src/rearbaydraw.js: it takes the mode to 'bay' for a few seconds, then the flight goes on from where the pilots are) // a mission launched from the ready room was briefed there: it goes straight to the flight
   showIntro() {
     if (this.replay === true || this.mi > 0) { this.afterIntro(); return; }
@@ -381,7 +382,7 @@ class Campaign extends Phaser.Scene {
     this.P.level = last ? 1 : Math.max(this.P.level, this.level + 1); if (last) { this.P.techs = []; this.P.found = []; this.P.ore = CAMP.ore.start; this.P.credits = 0; this.P.bonus = { fighters: 0 }; this.P.revealed = true; } // a new campaign: the techs and the loot of the last one are gone with the ore and the ships (the rank is the pilot's career and stays) // the ending is about to show: from now on a replay says the outpost (SPOILER)
     else { if (w) { this.P.ore = w.ore; this.P.credits = w.credits; } else campCarryOut(this.P, this.camp); if (!CAMP.levels[this.level].refit) this.P.bonus = { fighters: 0 }; } // the extras of a refit are for the level after it; a level that had none carries only ore
     campProgressSave(this.P);
-    if (!last) { this.roomGo({}); return; } // the next level begins in its ready room: Launch flies its first mission (and the warp, if it has one)
+    if (!last) { campRoomGo(this, {}); return; } // the next level begins in its ready room: Launch flies its first mission (and the warp, if it has one)
     this.showEnd();
   }
   // SPOILER (card space-game-campaign-outpost-reveal): the ending turns. Level 3 was an outpost, not their home, and the war is not over; the data points to a star, drawn small and far on the card. Spoken line by line
