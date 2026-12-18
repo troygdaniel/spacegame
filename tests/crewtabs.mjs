@@ -28,6 +28,7 @@ console.log('A. the switch');
 { const { J } = mk();
   check('1 on in the table and on this page (where W and E order the wing)', J('[CAMP.flags.crewtabs, campCrewTabsOn(C), campWeOn(C)]').join() === 'true,true,true');
   const off = mk('?preview=1&crewtabs=0');
+  check('1b Noor\'s tab is the purple of fighters4 (#7e48c8), not teal', K.colors.noor[0] === '#7e48c8');
   check('2 ?crewtabs=0: off; a click on a tab is not taken and picks nobody; W and E are as they were', off.J('[campCrewTabsOn(C), campCrewTabsClick(C, "pim").used, C.sel === CAMP_SELALL || !C.sel, campWeOn(C), Ek({ x: c.x, y: c.y }).ok]').join() === 'false,false,true,true,true', JSON.stringify(off.J('[campCrewTabsOn(C), campCrewTabsClick(C, "pim"), C.sel]')));
   const fl = mk('?preview=1', 'CAMP.flags.crewtabs = false;');
   check('3 the flag off: the same', fl.J('[campCrewTabsOn(C), campCrewTabsClick(C, "noor").used]').join() === 'false,false');
