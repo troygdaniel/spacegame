@@ -38,15 +38,16 @@ function avbPerson(id) {
 }
 // the box over the flight: the band's middle is (W / 2, sy); the portrait sits at its left edge, the name and the role on one row at the right of it, the words under them
 // PURE: the size of the box at the foot of the screen for words textW px wide in `rows` rows under a head row (the icon, the name, the role) headW px wide: { w, h }; and the most room its words have
-const avbFootWords = () => AVBOX.foot.max - AVBOX.foot.pad * 3 - AVBOX.foot.faceW;
-function avbFoot(textW, headW, rows) {
+const avbFootMax = cap => (cap > 0 && cap < AVBOX.foot.max ? Math.max(AVBOX.foot.min, Math.floor(cap)) : AVBOX.foot.max); // cap: a narrower most (the key strip at the bottom right is near: src/campspeechlow.js campSpeechLowCap); never under the least
+const avbFootWords = cap => avbFootMax(cap) - AVBOX.foot.pad * 3 - AVBOX.foot.faceW;
+function avbFoot(textW, headW, rows, cap) {
   const f = AVBOX.foot, n = Math.max(1, rows | 0), w = f.pad * 3 + f.faceW + Math.max(+textW || 0, +headW || 0) + f.slack;
-  return { w: Math.round(Math.max(f.min, Math.min(f.max, w))), h: n <= 2 ? f.h : f.h3 + (n - 3) * f.row };
+  return { w: Math.round(Math.max(f.min, Math.min(avbFootMax(cap), w))), h: n <= 2 ? f.h : f.h3 + (n - 3) * f.row };
 }
-function avbLayout(W, H, sy, room, foot) {
-  if (foot && foot.w > 0) { // (at the foot of the screen: in the middle, the size avbFoot gave; the side panels at the top are nothing to it)
-    const f = AVBOX.foot, w = foot.w, h = foot.h > 0 ? foot.h : f.h, x0 = W / 2 - w / 2, y0 = sy - h / 2, tx = x0 + f.pad * 2 + f.faceW;
-    return { band: { x: W / 2, y: sy, w, h }, portrait: { x: x0 + f.pad + f.faceW / 2, y: sy, w: f.faceW, h: f.faceH }, name: { x: tx + 18, y: y0 + 15 }, role: { x: tx + 18, y: y0 + 16 }, words: { x: tx, y: y0 + 29, w: x0 + w - f.pad - tx }, icon: { x: tx + 6, y: y0 + 15 } };
+function avbLayout(W, H, sy, room, foot, dx) {
+  if (foot && foot.w > 0) { // (at the foot of the screen: in the middle, the size avbFoot gave; the side panels at the top are nothing to it. dx: the box stands this far right of the middle, so that it and the ship camera's window beside it are centred as one: src/campspeechlow.js campSpeechLowDx)
+    const f = AVBOX.foot, w = foot.w, h = foot.h > 0 ? foot.h : f.h, cx = W / 2 + (+dx || 0), x0 = cx - w / 2, y0 = sy - h / 2, tx = x0 + f.pad * 2 + f.faceW;
+    return { band: { x: cx, y: sy, w, h }, portrait: { x: x0 + f.pad + f.faceW / 2, y: sy, w: f.faceW, h: f.faceH }, name: { x: tx + 18, y: y0 + 15 }, role: { x: tx + 18, y: y0 + 16 }, words: { x: tx, y: y0 + 29, w: x0 + w - f.pad - tx }, icon: { x: tx + 6, y: y0 + 15 } };
   }
   const b = AVBOX.band, a0 = W / 2 - b.w / 2, x0 = room ? Math.max(a0, room.l + b.gap) : a0, w = room ? Math.max(b.min, Math.min(a0 + b.w, room.r - b.gap) - x0) : b.w, y0 = sy - b.h / 2, fx = x0 + b.pad + b.faceW / 2, tx = x0 + b.pad * 2 + b.faceW;
   return {

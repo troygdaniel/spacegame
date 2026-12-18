@@ -14,7 +14,7 @@
 //   campSpeechLow(C)                    is it so in this battle: the switch, and the crew tabs are up in it (both halves ask this one question)
 //   campSpeechLowChip(bottom, keyTop)   PURE: the lowest row of the edge pills { y0, y1 } in the 1280 by 720 view's numbers; bottom: the window's foot there (H plus the safe area's offset), keyTop: the key row's top there (0: not known, CAMPSPEECHLOW.keys is taken)
 //   campSpeechLowTop(scene)             what the box stands on: the top of that row now
-const CAMPSPEECHLOW = { addr: 'speechlow', memo: { s: null, v: null }, keys: 52, edge: 6, pill: 32, margin: 40 }; // keys: the key row's top over the window's foot where the page has not said (1.1em under it, 2.5em high, of a 14 px em); edge, pill, margin: the pills' own numbers where their code is not loaded
+const CAMPSPEECHLOW = { addr: 'speechlow', memo: { s: null, v: null }, keys: 52, edge: 6, pill: 32, margin: 40, foot: 8, side: 10, pillGap: 6, cine: 8, cam: 128, ease: 0.25 }; // keys: the key row's top over the window's foot where the page has not said (1.1em under it, 2.5em high, of a 14 px em); edge, pill, margin: the pills' own numbers where their code is not loaded
 function campSpeechLowAddrOff() {
   try {
     const s = typeof location !== 'undefined' && location && typeof location.search === 'string' ? location.search : '', M = CAMPSPEECHLOW.memo;
@@ -31,7 +31,33 @@ function campSpeechLowChip(bottom, keyTop) {
   const mid = Math.min(b - m, floor - h / 2 - K.edge); // a pill's middle on the bottom edge: the edge arrow's own margin, and whole above the floor (campPageHudEdgeFit's clamp)
   return { y0: Math.floor(mid - h / 2), y1: Math.ceil(mid + h / 2) };
 }
+// ---- THE LOWEST THING IN THE BOTTOM CENTRE, CENTRED AS ONE UNIT (Troy, 18 Dec 2026, of a play screen and a cinematic: "this also doesnt look centered.. and should it be lower?") ----
+//   IN PLAY     the box stands right at the foot of the window (CAMPSPEECHLOW.foot px over it), not over the pills' row: while a line is up the pills at the foot sit just OVER the box (campSpeechLowPillFloor: the page's own
+//               floor for them, src/camppagehud.js), and come back down when it ends (the pills' own CSS ease). The UNIT is centred on the window: the ship camera's window beside the box and the box together
+//               (campSpeechLowDx: the box stands half the camera's width to the right while the camera is up; eased, no jump). It keeps clear of the key strip at the bottom right: the box may be no wider than
+//               leaves CAMPSPEECHLOW.side px to the strip (campSpeechLowCap); where even its least width does not fit, it stands over the pills' row as before.
+//   IN A CINEMATIC  the box is centred on the window (it was) and its foot is CAMPSPEECHLOW.cine px over the lower black bar, where the bar really is: at the window's foot in a window taller than 16 to 9 too
+//               (campSpeechLowCineY; the box stood a bar's height higher there). Never on the bar's "Space pauses  Enter skips".
+// All under the same switch (?speechlow=0: every place as before). Pure but for the scene's own numbers it is handed.
+function campSpeechLowCap(scene) { // the most width the box may have at the very foot: the unit (the camera's window and the box) centred, its right end clear of the key strip; Infinity where the page has not said where the strip is
+  const K = CAMPSPEECHLOW, kl = scene && scene.pageKeyLeft > 0 ? scene.pageKeyLeft : 0; if (!kl) return Infinity;
+  return Math.floor(2 * (kl - K.side - (typeof W === 'number' ? W : 1280) / 2) - K.cam);
+}
+const campSpeechLowAtFoot = scene => campSpeechLowCap(scene) >= (typeof AVBOX === 'object' && AVBOX && AVBOX.foot ? AVBOX.foot.min : 300);
+function campSpeechLowDx(scene) { // how far right of the window's middle the BOX stands so that the unit is in the middle: half the camera's window and its gap while that window is up
+  const V = scene && scene.hud && scene.hud.m1look, c = V && V.comm; if (!c || !c.on || !c.rect || !(c.rect.w > 0)) return 0;
+  return (c.rect.w + (typeof M1LOOK === 'object' && M1LOOK && M1LOOK.comm ? M1LOOK.comm.gap : 8)) / 2;
+}
+const campSpeechLowEase = (was, to) => { const d = to - (+was || 0); return Math.abs(d) < 0.5 ? to : (+was || 0) + d * CAMPSPEECHLOW.ease; }; // one frame of the box's way sideways
+const campSpeechLowCineY = h => (typeof H === 'number' ? H : 720) + (typeof fillOy === 'function' ? fillOy() : 0) - (typeof M1SCENE === 'object' && M1SCENE ? M1SCENE.bar : 92) - CAMPSPEECHLOW.cine - (h > 0 ? h : 96) / 2; // the box's middle in a cinematic
+// the floor of the pills at the foot (the page's game px, as the page hands campPageHudEdgeFit): the key row's top as ever; while the speaker's box { x, y, w, h } (its middle) reaches under that, the box's top less a gap
+function campSpeechLowPillFloor(talk, keyTop, pageH) {
+  const base = keyTop > 0 ? keyTop : 0, lim = base > 0 ? base : (pageH > 0 ? pageH : 720) - CAMPSPEECHLOW.keys; // (the key row's top where the page has not measured it)
+  if (!talk || !(talk.h > 0) || talk.y + talk.h / 2 <= lim) return base;
+  return Math.max(1, Math.round(talk.y - talk.h / 2 - CAMPSPEECHLOW.pillGap));
+}
 function campSpeechLowTop(scene) {
   const oy = typeof fillOy === 'function' ? fillOy() : 0, kt = scene && scene.pageKeyTop > 0 ? scene.pageKeyTop : 0;
+  if (campSpeechLowAtFoot(scene)) return (typeof H === 'number' ? H : 720) + oy - CAMPSPEECHLOW.foot + (typeof M1SCENE_FOOT === 'object' ? M1SCENE_FOOT.gap : 10); // right at the foot (m1sceneFootY takes its gap off again)
   return campSpeechLowChip((typeof H === 'number' ? H : 720) + oy, kt).y0;
 }

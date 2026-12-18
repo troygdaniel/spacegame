@@ -48,19 +48,20 @@ function avbShow(scene, S, line, silent) {
   const A = S && S.av; if (!A || !line) return false;
   const id = avbWho(line.who), key = id && avbOn() ? avbFaceKey(scene, id) : null;
   if (!key) { if (A.on) avbOld(S); A.on = false; return false; } // (a voice with no face: the old band)
-  const P = avbPerson(id), text = String(line.text == null ? '' : line.text), atFoot = S.low === false && typeof m1sceneFootOn === 'function' && m1sceneFootOn(); let F = null;
+  const P = avbPerson(id), text = String(line.text == null ? '' : line.text), lowOn = typeof campSpeechLow === 'function' && campSpeechLow(scene && scene.camp), cine = S.low === true && lowOn, atFoot = cine || (S.low === false && typeof m1sceneFootOn === 'function' && m1sceneFootOn()); let F = null; // cine (Troy, 18 Dec 2026): in a cinematic the box is as wide as its line too, so the portrait and the words are centred as one (the wide band left them hanging at its left end)
+  const cap = !cine && atFoot && lowOn && campSpeechLowAtFoot(scene) ? campSpeechLowCap(scene) : 0; // (right at the foot of the window: no wider than leaves the key strip clear, src/campspeechlow.js)
   if (atFoot) { // AT THE FOOT OF THE SCREEN (Troy, 17 Dec 2026): the box is as wide as its line, so the words are wrapped in the most room they may have and measured before the box is laid out
-    S.txt.setOrigin(0, 0); if (S.txt.setAlign) S.txt.setAlign('left'); if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(avbFootWords());
+    S.txt.setOrigin(0, 0); if (S.txt.setAlign) S.txt.setAlign('left'); if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(avbFootWords(cap));
     const full = avbWrap(S, text); S.txt.setText(full); A.role.setText(P.role);
-    const tw = typeof m1sceneTextW === 'function' ? m1sceneTextW(S.txt, 21) : avbFootWords(), nw = +S.name.width > 0 ? S.name.width : 40, rw = +A.role.width > 0 ? A.role.width : P.role.length * 8;
-    F = avbFoot(tw, 18 + nw + 12 + rw, full.split('\n').length);
+    const tw = typeof m1sceneTextW === 'function' ? m1sceneTextW(S.txt, 21) : avbFootWords(cap), nw = +S.name.width > 0 ? S.name.width : 40, rw = +A.role.width > 0 ? A.role.width : P.role.length * 8;
+    F = avbFoot(tw, 18 + nw + 12 + rw, full.split('\n').length, cap); F.cap = cap;
   }
-  A.foot = F;
-  const L = A.L = avbLayout(W, H, S.sy = (typeof m1sceneSubYNow === 'function' ? m1sceneSubYNow(scene, S, F && F.h) : S.sy), A.room = S.low === false && !F ? avbRoom(scene.pageCols, null) : null, F);
+  A.foot = F; A.dx = F && lowOn && !cine ? (+A.dx || 0) : 0; // (the box's place sideways is kept from the last line: the unit does not jump as a line begins)
+  const L = A.L = avbLayout(W, H, S.sy = (typeof m1sceneSubYNow === 'function' ? m1sceneSubYNow(scene, S, F ? F.h : AVBOX.band.h) : S.sy), A.room = S.low === false && !F ? avbRoom(scene.pageCols, null) : null, F, A.dx);
   A.on = true; A.key = key;
   S.band.setPosition(L.band.x, L.band.y); S.band.setDisplaySize(L.band.w, L.band.h);
   S.name.setOrigin(0, 0.5).setPosition(L.name.x, L.name.y);
-  S.txt.setOrigin(0, 0).setPosition(L.words.x, L.words.y); if (S.txt.setAlign) S.txt.setAlign('left'); if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(F ? avbFootWords() : L.words.w); // (at the foot the rows are the ones that were measured: the wrap is not made narrower with the box)
+  S.txt.setOrigin(0, 0).setPosition(L.words.x, L.words.y); if (S.txt.setAlign) S.txt.setAlign('left'); if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(F ? avbFootWords(F.cap) : L.words.w); // (at the foot the rows are the ones that were measured: the wrap is not made narrower with the box)
   A.full = avbWrap(S, text); // (wrapped before it is typed, so a word does not jump to the next row as its last letters come)
   A.text = text; A.len = A.full.length; A.shown = silent ? A.len : -1;
   const dur = S.cur ? Math.max(0.1, S.cur.speechEnd - S.cur.startT) : 3; A.rate = avbRate(A.len, dur);
@@ -82,7 +83,8 @@ function avbShow(scene, S, line, silent) {
 function avbFollow(scene, S) {
   const A = S && S.av; if (!A || !A.on || !A.L || S.low !== false || typeof m1sceneSubYNow !== 'function') return false;
   const F = A.foot || null, sy = m1sceneSubYNow(scene, S, F && F.h), room = F ? null : avbRoom(scene.pageCols, A.room), was = A.L; if (!(sy > 0)) return false; // (F: the box is at the foot of the screen, 17 Dec 2026: it keeps its size and follows what it stands on, his bars or the docking panel)
-  const L = avbLayout(W, H, sy, room, F); if (sy === was.band.y && L.band.x === was.band.x && L.band.w === was.band.w) return false;
+  if (F && typeof campSpeechLow === 'function' && campSpeechLow(scene.camp)) A.dx = campSpeechLowEase(A.dx, campSpeechLowDx(scene)); else A.dx = 0; // the unit (the ship camera's window and the box) is centred: the box makes room as that window comes up (src/campspeechlow.js)
+  const L = avbLayout(W, H, sy, room, F, A.dx); if (sy === was.band.y && L.band.x === was.band.x && L.band.w === was.band.w) return false;
   A.L = L; A.room = room; S.sy = sy;
   if (L.band.w !== was.band.w) { // (another width: the words are wrapped again, as many of them up as there were)
     S.band.setDisplaySize(L.band.w, L.band.h); if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(L.words.w);

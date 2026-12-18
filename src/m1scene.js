@@ -83,6 +83,7 @@ function m1sceneTextW(txt, px) { // the width of the words a text object has up:
   const rows = String((txt && txt.text) || '').split('\n'); return Math.ceil(Math.max(0, ...rows.map(r => r.length)) * (px > 0 ? px : 21) * M1SCENE_FOOT.px);
 }
 function m1sceneSubYNow(scene, S, h) {
+  if (S && S.low === true && scene && typeof campSpeechLow === 'function' && campSpeechLow(scene.camp)) return campSpeechLowCineY(h); // IN A CINEMATIC (Troy, 18 Dec 2026): its foot a small gap over the lower bar, where the bar is in this window (src/campspeechlow.js)
   const base = S && S.low === false ? m1sceneSubY(false) : (S && S.sy) || m1sceneSubY(true); if (!S || S.low !== false) return base;
   if (m1sceneFootOn()) return m1sceneFootY(scene, h);
   try { if (typeof location === 'object' && location && /[?&]talkdrop=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) return base; } catch (e) { /* no address */ }
@@ -111,7 +112,7 @@ function m1sceneStart(scene, def) {
   if (scene.camp) scene.camp.m1engine = true; // (the story's watchdog gives a scene that has an engine its own time)
   const S = scene.m1s = { def, lines: def.lines.slice(), i: -1, t: 0, cur: null, cutting: null, nextAt: 0.2, over: false, loaded: false, paused: false, held: false, again: false };
   m1scenePrep(def.lines);
-  const low = S.low = !!(scene.camp && scene.camp.m1cine && scene.camp.m1cine.on), sy = S.sy = low ? m1sceneSubY(true) : m1sceneSubYNow(scene, S); // (over the flight it is at the foot of the screen since 17 Dec 2026: m1sceneFootY) in a cinematic the words sit low, just over the lower bar (Troy, 7 Dec 2026: off the ships); over the flight, with its HUD, they sit under the goal panel at the top
+  const low = S.low = !!(scene.camp && scene.camp.m1cine && scene.camp.m1cine.on), sy = S.sy = low ? (typeof campSpeechLow === 'function' && campSpeechLow(scene.camp) ? campSpeechLowCineY(96) : m1sceneSubY(true)) : m1sceneSubYNow(scene, S); // (over the flight it is at the foot of the screen since 17 Dec 2026: m1sceneFootY) in a cinematic the words sit low, just over the lower bar (Troy, 7 Dec 2026: off the ships); over the flight, with its HUD, they sit under the goal panel at the top
   S.band = scene.add.rectangle(W / 2, sy, 820, 96, 0x02060d, 1).setScrollFactor(0).setDepth(59).setAlpha(0);
   S.name = scene.add.text(W / 2, sy - 36, '', uiFont(13, '#ffffff', { stroke: '#02060d', strokeThickness: 3, fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(60).setAlpha(0);
   S.txt = scene.add.text(W / 2, sy - 22, '', uiFont(21, '#e8f6ff', { align: 'center', wordWrap: { width: 780 }, stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5, 0).setScrollFactor(0).setDepth(60).setAlpha(0);

@@ -284,6 +284,10 @@ function campPageHudRowFitPaint(R, width, fs) { // the view: the row's layout wi
   campPageHudSet(el, 'gap', fit.gap + 'em'); campPageHudSet(el, 'transform', fit.scale < 1 ? 'scale(' + fit.scale + ')' : '');
 }
 // the bottom key row's top, game px from the canvas's top (the pills' floor: campPageHudEdgeFit); 0 when the row is not up
+function campPageHudKeyRowLeft(R, r, k) { // where the key row at the bottom right starts, in the canvas's game px (0: it is not up): the speaker's box at the foot keeps clear of it (src/campspeechlow.js campSpeechLowCap)
+  const el = R && R.first && R.first.el; if (!el || (el.style && el.style.display === 'none') || typeof el.getBoundingClientRect !== 'function' || !(k > 0)) return 0;
+  const rc = el.getBoundingClientRect(); return rc.width > 0 ? (rc.left - r.left) / k : 0;
+}
 function campPageHudKeyRowTop(R, r, k) {
   const el = R && R.first && R.first.el; if (!el || (el.style && el.style.display === 'none') || typeof el.getBoundingClientRect !== 'function' || !(k > 0)) return 0;
   const rc = el.getBoundingClientRect(); return rc.height > 0 ? (rc.top - r.top) / k : 0;
@@ -661,8 +665,9 @@ function campPageHudSync(s, now) {
     s.tidyCover = typeof tidyCoverRects === 'function' ? tidyCoverRects(TR, R.radio && R.radio.el, r, k) : null; // (the speaker's box and the radio note: the canvas's CRUISER AUTO tag and key badge are not drawn under them; src/tidy12.js)
     const SR = typeof campSelPanelPageRect === 'function' ? campSelPanelPageRect(s, soy) : null; if (SR) PR.push(SR); { const LR = typeof m1lookCommPageRect === 'function' ? m1lookCommPageRect(s, typeof fillOx === 'function' ? fillOx() : 0, soy) : null; if (LR) PR.push(LR); } /* (and the comm window beside the speaker's box, src/m1look.js) */ // (and so is the "Hale selected" panel at the bottom left, a canvas panel: src/campselpanel.js; the Miner's pill lay on it)
     { const BR = campPageHudBarsRect(s, typeof fillOx === 'function' ? fillOx() : 0, soy); if (BR) PR.push(BR); } // (and the player's own bars)
-    const keyTop = campPageHudKeyRowTop(R, r, k); s.pageKeyTop = keyTop > 0 ? keyTop - soy : 0; // (the key row's top in the safe area's numbers: the speaker's box stands over the pills' row over it, src/campspeechlow.js)
-    const PC = campPageHudEdgesClear(M, PR, keyTop), PP = campPageHudPlacesClear(M.places, PR); // the pills are put clear of the panels (and of each other) now that the panels are in place
+    const keyTop = campPageHudKeyRowTop(R, r, k), keyLeft = campPageHudKeyRowLeft(R, r, k); s.pageKeyTop = keyTop > 0 ? keyTop - soy : 0; s.pageKeyLeft = keyLeft > 0 ? keyLeft - (typeof fillOx === 'function' ? fillOx() : 0) : 0; // (the key row's top in the safe area's numbers: the speaker's box stands over the pills' row over it, src/campspeechlow.js)
+    const pillFloor = typeof campSpeechLowPillFloor === 'function' && typeof campSpeechLow === 'function' && campSpeechLow(C) ? campSpeechLowPillFloor(TR, keyTop, campPageH()) : keyTop; // (while the speaker's box stands at the very foot the pills there sit just over it, and come back down when the line ends: src/campspeechlow.js)
+    const PC = campPageHudEdgesClear(M, PR, pillFloor), PP = campPageHudPlacesClear(M.places, PR); // the pills are put clear of the panels (and of each other) now that the panels are in place
     R.pillBoxes = campPageHudPillBoxes(M, PC, PR, typeof fillOx === 'function' ? fillOx() : 0, soy); // where they stand, for the canvas's goal label to keep out of (src/campaignscene.js)
     if (PC.edge) { set(R.edge.el, 'left', Math.round(PC.edge.x * k) + 'px'); set(R.edge.el, 'top', Math.round(PC.edge.y * k) + 'px'); set(R.edge.ic, '--a', String(Math.round(PC.edge.angle * 180 / Math.PI)) + 'deg'); }
     R.fedges.forEach((p, i) => { const f = PC.fedges[i]; if (f) { set(p.el, 'left', Math.round(f.x * k) + 'px'); set(p.el, 'top', Math.round(f.y * k) + 'px'); set(p.ic, '--a', String(Math.round(f.angle * 180 / Math.PI)) + 'deg'); } });
