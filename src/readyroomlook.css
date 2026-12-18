@@ -22,3 +22,8 @@
 .sc-root .sc-scr.rrl-on>.sc-abs:not(.sc-p)>.sc-r>:first-child .sc-lab{font-size:.84em;letter-spacing:.08em;color:#9fb3c8}
 .sc-root .sc-scr.rrl-on>.sc-abs:not(.sc-p)>.sc-r>:last-child{left:var(--rrl-kx);top:var(--rrl-ky);transform:translateY(-50%)}
 .sc-root .sc-scr.rrl-on>.sc-abs:not(.sc-p)>.sc-r>:last-child .sc-lab{font-size:1.05em;color:#8fb3cc}
+/* the wing's exchange on arriving (HALE, ARJUN ...: src/campxchathooks.js chatxhReady), under the rows on the board: small, and it wraps inside the glass (Troy, 18 Dec 2026: the old card that showed it is no longer on the way) */
+.sc-root .sc-scr.rrl-on>.sc-p>.sc-tile.sc-flat{padding:0 .5em;margin-top:-.2em;max-width:100%;box-sizing:border-box;overflow:hidden}
+.sc-root .sc-scr.rrl-on>.sc-p>.sc-tile.sc-flat .sc-r{align-items:baseline;flex-wrap:nowrap!important}
+.sc-root .sc-scr.rrl-on>.sc-p>.sc-tile.sc-flat .sc-lab{flex:none}
+.sc-root .sc-scr.rrl-on>.sc-p>.sc-tile.sc-flat .sc-t3{font-size:.82em;line-height:1.2;font-weight:400;color:#9fb3c8;white-space:normal;min-width:0}

@@ -15,6 +15,7 @@ const WALKIN = {
   order: {                                         // the scenes of each way in, by id
     start: ['approach', 'readyroom', 'briefing', 'launch'],     // the game starts (the title's Campaign door)
     won: ['landing', 'readyroom', 'briefing', 'launch'],        // a mission is won: home, a reaction, the next briefing, the next launch
+    room: ['readyroom', 'briefing', 'launch'],          // back in the ready room with no win (a lost mission left, K on the pause card, a new level): the room, then as after any room (walkRoomWay, below)
     retry: ['launch']                              // a mission is lost (or restarted): straight back to the cockpit, the launch in its short form (w.ctx.short is true)
   },
   skip: ['Enter', 'NumpadEnter', 'Space'],         // the keys that end the scene on screen
@@ -116,6 +117,10 @@ function walkCtxFor(P) {
   const nx = typeof campHubNext === 'function' ? campHubNext(P) : { level: 1, i: 0 };
   return { level: nx.level, mission: nx.i, techs: P && Array.isArray(P.techs) ? P.techs.slice() : [], replay: false };
 }
+// THE WAY TO THE READY ROOM IS THE WALK'S ROOM (Troy, 18 Dec 2026: "takes us to the ready room .. but its the old one. remove?"): with the walk-in and the room's new look on (CAMP.flags.readyroom, ?readyroom=0), a scene that goes to
+// the ready room outside a win (a lost mission's Esc, K on the pause card, the start of a new level) goes to the walk's room, not to the old card over the hangar (the scene 'CampHub' with no walk). The old card is not gone: with
+// either switch off it is the room as before, and a dock at a station keeps its own.
+const walkRoomWay = () => typeof walkinOn === 'function' && walkinOn() && typeof readyRoomOn === 'function' && readyRoomOn();
 // start the walk from a scene of the game (the title's Campaign door, the won card's way home): the scene fades out and the WalkIn scene starts
 function walkGo(scene, event, ctx) {
   if (event === 'start' && typeof campFlownClear === 'function') campFlownClear(); // coming in from the title: no mission was just flown (src/campaign.js), so the ctx a caller made before this stands
