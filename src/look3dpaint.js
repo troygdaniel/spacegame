@@ -91,7 +91,7 @@ function look3dPaint(ctx, S, o) {
   if (S.deck && o.parked) { const D2 = S.deck; D2.spots.forEach((sp, i) => { if (o.parked[i]) { const c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0), px = sp[0] * L, py = (sp[1] + 0.45 * Math.sin(roll) * 0.1) * L * k; look3dPaint(ctx, o.parked[i], { x: o.x + px * c - py * s, y: o.y + px * s + py * c, rot: (o.rot || 0) + (D2.rot || 0) + (D2.park || 0), L: L * L3D_FIGHTER_BERTH, roll, thrust: 0, t, alt: 0, sh: look3dShadow(o.head || 0, 0, L * L3D_FIGHTER_BERTH, false) }); } }); }
 }
 function look3dFrame(ctx, kind, st, o) { // a ship's canvas, cleared and painted: o { t, alt, sh, parked, lit }, st the ship's state (look3dStep)
-  const S = (o && o.design) || L3D.designs[kind], z = look3dSize(kind); // (o.design: a pilot's own paint on the kind's hull, src/camppilotlooks.js)
+  const S = (o && o.design) || L3D.designs[kind], z = look3dSize(kind, o && o.bakeL); // (o.bakeL: a bigger picture while the docking plays close, src/docksharp.js) // (o.design: a pilot's own paint on the kind's hull, src/camppilotlooks.js)
   if (kind !== 'carrier' && typeof campBodyFrame === 'function' && campBodyFrame(ctx, S, z, st, o || {})) return z; // ace flight: a fighter is a solid shape (src/aceflightbody.js)
   ctx.clearRect(0, 0, z.w, z.h);
   look3dPaint(ctx, S, { x: z.px, y: z.py, rot: 0, L: z.L, roll: st.roll || 0, thrust: st.thrust === undefined ? L3D.idle : st.thrust, turn: st.turn || 0, t: o.t || 0, alt: o.alt === undefined ? 1 : o.alt, sh: o.sh, head: o.head || 0, parked: o.parked || null, lit: o.lit || null });
@@ -161,7 +161,7 @@ function look3dSync(scene, u, sp, F) {
     }
     return;
   }
-  const C = scene.camp, S = scene._l3, kind = u.kind, dk = look3dDKind(kind, u, C), key = 'l3d-' + u.id, z = look3dSize(dk), cv = look3dCanvas(scene, key, z), st = S.st[u.id];
+  const C = scene.camp, S = scene._l3, kind = u.kind, dk = look3dDKind(kind, u, C), big = typeof dockSharpPick === 'function' ? dockSharpPick(scene, u, sp, dk) : null, key = 'l3d-' + u.id + (big ? big.tag : ''), z = look3dSize(dk, big ? big.L : 0), cv = look3dCanvas(scene, key, z), st = S.st[u.id]; // (big: while the launch or the docking plays close the picture is painted at the size it is shown, src/docksharp.js; null: today's)
   if (!cv) return;
   const now = scene.time && scene.time.now !== undefined ? scene.time.now : (typeof performance !== 'undefined' ? performance.now() : 0);
   if (st.at !== now) { // one step a frame, however many times the scene asks
@@ -186,12 +186,14 @@ function look3dSync(scene, u, sp, F) {
   st.dz = o.design = kind === 'fighter' && dk === 'fighter' && typeof campPilotLooksDesign === 'function' ? campPilotLooksDesign(u, L3D.designs.fighter) : null; // Noor's and Pim's own paint (src/camppilotlooks.js; null: the kind's own picture, as before)
   if (kind === 'fighter' && typeof fighters4Design === 'function') { const f4 = fighters4Design(C, u); if (f4) st.dz = o.design = f4; } // round 4: each pilot's own ship (src/fighters4.js; Hale's too, at the size his ship has)
   if (typeof campAceLookRoll === 'function') campAceLookRoll(scene, u, st, o); // a fighter that flies itself rolls right round (src/aceflightlook.js; switch: aceflight)
-  look3dFrame(cv.ctx, dk, st, o); cv.tex.refresh();
-  if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); } // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
+  if (big) { o.bakeL = big.L; o.sh = dockSharpShadow(big, o, kind === 'carrier'); }
+  if (!big || dockSharpDue(big, cv, kind, now)) { look3dFrame(cv.ctx, dk, st, o); cv.tex.refresh(); }
+  if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); }
+  if (typeof dockSharpSwap === 'function') dockSharpSwap(scene, u, key); // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
   // THE LEAST SIZE (card space-game-look3d-min-size): zoomed out his ship is drawn up so its hull is at least look3d's 40 px (a pilot) or 110 px (the cruiser) long; the Campaign's own least-size rule is overridden for his ships only (the picture only: the hit circles, the sim and the turrets' places are the sim's)
   const cam = scene.cameras && scene.cameras.main, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, k = look3dLeastK(dk, zoom), kc = kind === 'carrier' ? k : look3dLeastK('carrier', zoom); sp._k = k;
-  const bk = look3dBerthK(kc, k), up = kind === 'fighter' ? bk + (1 - bk) * alt : 1; // a fighter on the deck is drawn at the berth's size (the mock's parked fighters: 0.085 of the cruiser, drawn up with her) and grows to its own as it climbs; a landing one shrinks back. Only the picture
-  sp._ls = look3dLiveK(kind) * (dk === 'guard' && kind === 'fighter' ? M1STORY.hale.k * (CAMP.hale && CAMP.hale.size > 0 ? CAMP.hale.size : 1) : 1) / (L3D.bake[dk] || 3); // the hull is the table's length (CAMP.size), the picture baked at the 2 Dec one
+  const bk = look3dBerthK(kc, k), up = kind === 'fighter' ? (typeof dockSharpUp === 'function' ? dockSharpUp(bp, u, bk, alt, kc, k) : bk + (1 - bk) * alt) : 1; // a fighter on the deck is drawn at the berth's size (the mock's parked fighters: 0.085 of the cruiser, drawn up with her) and grows to its own as it climbs; a landing one shrinks back. Only the picture
+  sp._ls = look3dLiveK(kind) * (dk === 'guard' && kind === 'fighter' ? M1STORY.hale.k * (CAMP.hale && CAMP.hale.size > 0 ? CAMP.hale.size : 1) : 1) / (big ? big.bake : (L3D.bake[dk] || 3)); // the hull is the table's length (CAMP.size), the picture baked at the 2 Dec one
   sp.setScale(sp._ls * k * up);
   if (kind === 'fighter' && st.born !== null && C.carrier && kc > 1) { // a pilot leaving: the cruiser is drawn up, so her third berth is farther from her middle than the sim's mouth; he starts on the drawn berth and comes onto his true place as he climbs
     const age = look3dClamp((C.t - st.born) / L3D.alt.climb, 0, 1), m = look3dMouth(), cs = Math.cos(C.carrier.rot), sn = Math.sin(C.carrier.rot), f = (kc - 1) * (1 - age * age * (3 - 2 * age));
