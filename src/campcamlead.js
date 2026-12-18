@@ -9,6 +9,7 @@
 // The switch: CAMP.flags.camlead (ON), ?camlead=0 in the address is off (the view of before), ?camlead=1 on. Pure: tests/camlead.mjs.
 //   campCamLeadOn()                                          the switch
 //   campCamLeadAt(vx, vy, rot, cruise, share, vw, vh, l)     PURE: the lead to add, world px { x, y }: his velocity and heading, his top cruise speed, the boost's share 0 to 1, the world px the view shows, the follow's lerp
+//   campCamLeadHand(C)                                       is the stick his own hand's (no click order flying him, no stick the fleet orders write): only then does the view lead
 //   campCamLeadAdd(t, C, eye, share, vw, vh, l)              adds it to the lead target t (src/campfeel.js campFeelCamera calls it); true when it did
 const CAMPCAMLEAD = { addr: 'camlead', memo: { s: null, v: null }, frac: 0.1, nose: 0.03, noseAt: 200, min: 20, fps: 60 }; // frac: the share of the screen the view's middle is ahead at top cruise speed; nose: the share toward the nose; noseAt: px/s at which the nose's share is whole; min: px/s under which there is no direction; fps: the follow's steps a second (CAMPFEEL.lead.fps)
 function campCamLeadAddr() {
@@ -26,8 +27,13 @@ function campCamLeadAt(vx, vy, rot, cruise, share, vw, vh, l) {
   out.x = w * dx * (K.frac * W + lag) + n * Math.cos(rot || 0) * W; out.y = w * dy * (K.frac * H + lag) + n * Math.sin(rot || 0) * H;
   return out;
 }
+// HIS HAND ONLY (17 Dec 2026; Troy, playing the night build: "the ships are wiggling"): while a click order flies Hale (the pilots' own flying, src/campclickord.js) or the fleet orders write his stick (C.fq.wrote), his nose
+// and his path jink as a pilot's do, and the view led every jink: measured in a fight beside the cruiser, the view's middle moved 289 world px a second against him, reversing twice a second, where the evening's build moved 0;
+// the whole picture swayed, so every ship seemed to wiggle. The lead is for the hand that flies: with the stick not his, none (the view follows him as it did before this file).
+const campCamLeadHand = C => !(C && ((typeof campClickOrdFlying === 'function' && campClickOrdFlying(C)) || (C.fq && C.fq.wrote)));
 function campCamLeadAdd(t, C, eye, share, vw, vh, l) {
   if (!t || !eye || !eye.cockpit || !campCamLeadOn() || (typeof campCamReduced === 'function' && campCamReduced())) return false;
+  if (!campCamLeadHand(C)) return false; // (not his hand: the lead eases to nothing in src/campfeel.js, and comes back as softly when he takes the stick)
   const a = campCamLeadAt(eye.vx, eye.vy, eye.rot, typeof CAMP === 'object' && CAMP.cockpit ? CAMP.cockpit.speed : 480, share, vw, vh, l);
   t.x += a.x; t.y += a.y; return a.x !== 0 || a.y !== 0;
 }
