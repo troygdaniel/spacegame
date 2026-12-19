@@ -1,4 +1,4 @@
-// smoke: the edge pills keep clear of four more things on the flight's screen (night walk in a browser, 18 Dec 2026): the framed Q strip at the top left (the thin dim Q line is still no panel), the hint chips in the bottom right corner, the "DOWN ARROW  dock" prompt and "Orders go to" over the crew tabs; and the Q strip is narrow enough to end before the goal panel in a 16 to 9 window (plain Node, no Chrome)
+// smoke: the edge pills keep clear of four more things on the flight's screen (night walk in a browser, 18 Dec 2026): the framed Q strip at the top left (the thin dim Q line is still no panel), the hint chips in the bottom right corner, the "DOWN ARROW  dock" prompt and "Orders go to" over the crew tabs; the Q strip is narrow enough to end before the goal panel in a 16 to 9 window; and a waypoint flag held puts no refused order on the screen (plain Node, no Chrome)
 // Seen: "1 Transport . 363 km" lay on "3 With me (or W)  0 Dock"; a hostile's pill on "[Shift] catch him"; the Miner's pill on "DOWN ARROW  dock" at a mission's start; the cruiser's pill under "Orders go to: whole wing";
 // and the strip's last 18 px lay on the goal panel's title at 1470 by 830 since "3 With me (or W)" came back to it.
 // Run: node tests/nightdhud.mjs   (exit code 1 on a failed check)
@@ -31,6 +31,15 @@ console.log('B. the hint chips, the dock prompt and "Orders go to" give the pill
 console.log('C. the Q strip ends before the goal panel');
 { const css = readFileSync(ROOT + '/src/camppagehud.css', 'utf8'), m = /\.ph-qamb\.ph-qwe \{ left: ([\d.]+)em; top: 1\.3em; gap: ([\d.]+)em; padding: \.5em ([\d.]+)em; font-size: ([\d.]+)em;/.exec(css);
   check('8 the framed strip starts .9em from the left with .7em between its rows and .7em of padding (it was 1.3, 1.1 and .9: 18 px too wide at 1470 by 830 with four rows; measured in Chrome it now ends 15 px before the goal panel)', !!m && +m[1] <= 0.9 && +m[2] <= 0.7 && +m[3] <= 0.7 && +m[4] <= 0.82, m ? m.slice(1).join() : 'no rule'); }
+
+console.log('D. a waypoint flag held is no order to the pilots');
+{ const g2 = nodeGame({ m1story: 'table', store: new Map() }), J2 = e => JSON.parse(g2.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
+  const R = J2(`(() => { location = { search: '?preview=1', pathname: '/play/index.html' }; CAMP.cockpit.fleetq = 1; campFleetQInstall(false); campWeInstall(false); const C = campNew(1, [], { seed: 1 }); campCockpitStartPilot(C); for (let i = 0; i < 600; i++) { campStep(C, 1 / 60); C.events.length = 0; }
+    const row = L => (L ? [L.who.t, L.ok ? L.verb.t : L.why, L.target.t, L.ok].join('|') : null), out = { on: campWpOn(), before: row(campOrderLineNow(C)) };
+    campWpSet(C, C.carrier.x + 500, C.carrier.y); const h = campHeldNow(C); out.held = h && h.id; out.dry = row(campOrderLine(C)); out.now = row(campOrderLineNow(C));
+    const f = C.by['freighter-t1'] || C.ships.find(u => u.team === 'earth' && u.kind !== 'fighter' && u !== C.carrier); C.fsel = f.id; C.tgt = null; const h2 = campHeldNow(C); out.held2 = h2 && h2.id === f.id; out.ship = row(campOrderLineNow(C)); return out; })()`);
+  check('9 with the flag held the Enter is still refused (the dry run says so), but no sentence stands on the screen: it read "All pilots  I cannot find that target." after a right click that only moved the cruiser', R.on === true && R.before === null && R.held === 'wp:1' && /\|false$/.test(R.dry || '') && R.now === null, JSON.stringify(R));
+  check('10 a ship of yours held: the sentence is there as ever ("All pilots  guard  Transport")', R.held2 === true && /\|guard\|.+\|true$/.test(R.ship || ''), JSON.stringify(R)); }
 
 console.log(failed ? `\n${failed} of ${n} checks FAILED` : `\nNIGHT D HUD PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);
