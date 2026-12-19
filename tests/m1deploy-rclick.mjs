@@ -51,5 +51,19 @@ console.log('C. the cruiser and Hale picked: the hint says their order');
   check('3 in a cinematic there is no hint', r.cine === null);
   check('4 the chip is kept inside the canvas: beside the pointer, and flipped at the right and the bottom edge', m.J(`[campRHintPlace({ x: 100, y: 100 }, 1, 1280, 720), campRHintPlace({ x: 1270, y: 715 }, 1, 1280, 720)]`).map(p => p.left + ',' + p.top).join(' ') === '118,120 1102,669', JSON.stringify(m.J(`[campRHintPlace({ x: 100, y: 100 }, 1, 1280, 720), campRHintPlace({ x: 1270, y: 715 }, 1, 1280, 720)]`)));
 }
+console.log('D. the cruiser picked: E is her order at the mouse, as the right click is');
+{ const m = mk();
+  const r = m.J(`(() => { ${SETUP.replace(LANE, LANE + ' campFleetQInstall(false); campWeInstall(false);')} const S = campClickOrdState(C), b = [ord(noor), ord(pim)]; S.sel = 'cruiser';
+    const e1 = campWeKey(C, 'KeyE', { x: empty.x, y: empty.y }, 1), o1 = C.clickord.cruiser ? C.clickord.cruiser.kind : '', wing1 = [ord(noor), ord(pim)].join() === b.join(), sel1 = S.sel;
+    const e2 = campWeKey(C, 'KeyE', { x: s.x, y: s.y }, 1), o2 = C.clickord.cruiser ? C.clickord.cruiser.kind + ':' + C.clickord.cruiser.target : '', wing2 = [ord(noor), ord(pim)].join() === b.join();
+    const e3 = campWeKey(C, 'KeyE', null, 1);
+    S.sel = ''; const e4 = campWeKey(C, 'KeyE', { x: s.x, y: s.y }, 1);
+    return { e1: [e1.used, e1.ok, o1, wing1, sel1], e2: [e2.ok, o2 === 'attack:' + s.id, wing2], e3: [e3.used, e3.ok], e4: [e4.ok, ord(noor), ord(pim)] }; })()`);
+  check('1 E on empty space sends HER there (the click orders\' own go); the wing\'s orders are untouched and she stays picked', r.e1.join() === 'true,true,go,true,cruiser', JSON.stringify(r));
+  check('2 E on a hostile: she closes with it; the wing untouched; E with no mouse does nothing', r.e2.join() === 'true,true,true' && r.e3.join() === 'true,false', JSON.stringify(r));
+  check('3 with her let go E is the whole wing\'s again', r.e4[0] === true && /^attack:/.test(r.e4[1]) && r.e4[1] === r.e4[2], JSON.stringify(r.e4));
+  const off = m.J(`(() => { CAMP.flags.m1deploy = false; ${SETUP.replace(LANE, LANE + ' campFleetQInstall(false); campWeInstall(false);')} const S = campClickOrdState(C); S.sel = 'cruiser'; const e = campWeKey(C, 'KeyE', { x: s.x, y: s.y }, 1); const v = [e.ok, !C.clickord.cruiser, /^attack:/.test(ord(noor))]; CAMP.flags.m1deploy = true; return v; })()`);
+  check('4 the switch off: E is the wing\'s even with her picked, as before', off.join() === 'true,true,true', off.join());
+}
 console.log(`\n${n - failed} of ${n} checks passed`);
 process.exit(failed ? 1 : 0);
