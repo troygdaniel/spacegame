@@ -7,7 +7,7 @@
 //   page: THE PAGE'S CONFIGURATION (every switch as the table has it, the fighter's gun modes, and the battle made at the player's pace, as the flight scene makes it). Without it the bot flies at pace 1 with the page's
 //   switches off, which is NOT what a player meets: at the player's pace the small ships close more slowly and the cruiser's guns (not paced) do more of the work.     Each line: the result, the second it ended, the transport's hull, Hale's lowest hull, what became of the runner.
 // tests/m1deploy-fights.mjs pins what the two do on a few seeds (pace 1); tests/m1deploy-teeth.mjs pins the page's configuration.
-// THE PAGE'S NUMBERS (19 Dec 2026, seeds 1 to 12, `all page`): careless 2, middling 4, good 12 of 12. With ?m1teeth=0 (the mission before src/m1deploy.js m1deployTeeth): 12, 12, 12.
+// THE PAGE'S NUMBERS (19 Dec 2026, seeds 1 to 12, `all page`): careless 2, middling 5, good 12 of 12 (the warned wave: four cutters with the nine when the runner got away; before it, a hidden x3 on the transport's hits: 2, 4, 12). With ?m1teeth=0 (the mission before src/m1deploy.js m1deployTeeth): 12, 12, 12.
 import { nodeGame, NODEGAME_PAGE } from '../tests/nodegame.mjs';
 // THE CHATTER OF THE DEAD AIR (src/camplull.js) ticked beside the battle, as the flight scene ticks it: opt for m1deployPlay. The result then carries x: { log (what was said and what was cut), text (the words), bad (ticks on which a line was up though the calm was broken: must be 0) }.
 // `chatter` on the command line plays every seed with it; the wins and the ends must be what they are without (it only reads the battle).
@@ -65,7 +65,7 @@ export function m1deployPlay(seed, who, opt = {}) {
       const noor = w[0]; if (noor && !campWeStory(C, noor) && F.length && noorOn !== 'f' + noor.id) { const r = rc(noor.squad, f.x, f.y); if (r && r.ok) noorOn = 'f' + noor.id; }   // Noor on the transport
       if (!F.length) noorOn = '';
     }
-    const f = fLast || { hp: 0 }, D = C.m1.dep || {}; st.pim = D.pimBy || ''; st.run = D.run ? D.run.st : ''; st.rock = D.rockHits | 0; st.torps = D.torps | 0; st.exposed = Math.round(D.awayT || 0); if (D.keen || D.teeth) { st.keen = D.keen | 0; st.teeth = Math.round(D.teeth || 0); }
+    const f = fLast || { hp: 0 }, D = C.m1.dep || {}; st.pim = D.pimBy || ''; st.run = D.run ? D.run.st : ''; st.rock = D.rockHits | 0; st.torps = D.torps | 0; st.exposed = Math.round(D.awayT || 0); if (D.keen || D.more) { st.keen = D.keen | 0; st.more = D.more | 0; } st.said = ['deprun', 'depcaught', 'depgone', 'depwarned'].filter(k => C.cues && C.cues[k] != null).join(',');
     return JSON.stringify({ seed: ${seed}, who: ${JSON.stringify(who)}, result: C.result || 'timeout', why: C.why || C.lostWhy || '', t: Math.round(C.t / 1000), log: log.join(' '), frMin: Math.round(minF), me: Math.round(minMe * 100), wing: C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0).length + (C.bay ? C.bay.fighters | 0 : 0), st , x: X });
   })() }`));
 }

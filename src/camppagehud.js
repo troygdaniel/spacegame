@@ -154,6 +154,7 @@ function campPageHudFoesAlone(C) {
 function campPageHudHint(C) {
   if (!C) return null;
   const rt = typeof campRetreat === 'function' ? campRetreat(C) : null; if (rt && rt.line) return { text: rt.line, tone: 'foe' };
+  const rn = typeof m1deployGoalLine === 'function' ? m1deployGoalLine(C) : ''; if (rn) return { text: rn, tone: 'warn' };   // Mission 1's runner, while he runs: "Catch the runner before he warns the others" (src/m1deploy.js; Troy, 19 Dec 2026)
   // the sell-ore goal (card space-game-sell-goal-aboard-line; Troy, 26 Nov 2026: 0 / 160 beside a full faint bar reads like a bug): while the goal on the panel is the sale and ore is aboard, the one second line says how much and what to do, wherever the cruiser is (the old
   // "Q  dock at the Works" showed only within CAMP.outpost.range (280 px) of the outpost: far off, with the ore aboard, the panel said nothing); the dock's key is a chip (the key table's: campKeyVar('yardkey'))
   const sale = C.L && C.L.objectives && !C.result && !C.docked && typeof campObjectives === 'function' ? campObjectives(C).find(x => !x.done) : null;

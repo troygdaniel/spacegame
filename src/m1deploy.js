@@ -31,7 +31,7 @@
 // HOW HARD (tools/m1deploy-bot.mjs, seeds 1 to 12, 18 Dec 2026): a player who presses NOTHING wins 2 of 12 (the transport is lost to the mercenaries, all nine at once, after the nest's torpedoes); one who sends Pim, kills the
 // boats himself, keeps Noor on the transport, flies the runner down and mends by the cruiser wins 12 of 12. With the switch off the player who presses nothing wins every time (the mission as it was).
 // THAT WAS PACE 1. At the page's own configuration (the bot's `page` mode, 19 Dec 2026) the same two won 12 and 12 of 12: see 6b, the teeth (switch CAMP.flags.m1teeth). With it: pressing nothing 2 of 12, the middling
-// player (flies and shoots, orders nobody) 4, the good player 12.
+// player (flies and shoots, orders nobody) 4, the good player 12. (Those were with a hidden x3 on the transport's hits; 19 Dec, later: the warned wave of 6b in its place, numbers in tools/m1deploy-bot.mjs.)
 // Everything here is behind ONE switch, CAMP.flags.m1deploy (on); ?m1deploy=0 in the address is Mission 1 exactly as it was. Only in the story's Mission 1 where the fleet orders are on (the game's page, the lab, a
 // lane: campFleetQOn), as src/m1long.js: the story run bare by a node suite is as it was. Pure (no Phaser); the pictures are src/m1deploydraw.js. Story captions (text only, no recording) are in this file, as the
 // story's own lines are in its files; the words of the interface are content/text/m1deploy.md (camp.dep.*).
@@ -45,7 +45,8 @@
 //   m1deployHold(C, u, dt)    the flying of a ship this file holds (u.m1hold.kind 'lurk', 'deprun'), from m1storyHold
 //   m1deployFront(C, n)       how many of the nine mercenaries charge first (all of them when the runner got away), asked by src/m1long.js
 //   m1deployHint(C)           the key hint of the moment: { id, chips: [{ k (the cap), t (the words) }] } or null          m1deployKeys(C)   the pause card's list: [{ k, t }] ([] where this file is off)
-//   m1deployTeeth(C, D)       the teeth at the player's pace (6b): what a hit costs the transport, each tick              m1deployTeethOn(C)   is that rule on for this battle
+//   m1deployTeeth(C, D)       the teeth at the player's pace (6b): the runner got away, so the mercenaries come warned     m1deployTeethOn(C)   is that rule on for this battle
+//   m1deployGoalLine(C)       the goal panel's line while the runner runs ('' else; src/camppagehud.js)                    m1deployLoseTip(C, why)   the lost card's tip when the transport was lost after he got away ('' else; src/camplose.js)
 //   m1deployHeal(C, D, dt)    the mending near her, each tick; D.healing is how many fighters it mended in this tick, D.healedMe the seconds it has mended the one he flies
 const M1DEPLOY = {
   guard: { expose: 700, awaySpeed: 150, said: 2, callHull: 0.6 },   // px between the cruiser and the transport past which the transport is exposed; px/s the cruiser flies at most on an order that takes her away; s she has been away with a hostile about before Arjun says so; the share of the transport's hull under which, exposed, Vance calls her back (once)
@@ -54,16 +55,17 @@ const M1DEPLOY = {
   raid: { lurk: 2, lurkHp: 1, torpHp: 8, torpDmg: 0.22, reload: 6, first: 5, ahead: 1500, side: 1500, apart: 260, rear: { skiff: 3 }, rearAt: 14, alone: 14, stay: 75, astern: 2300, spread: 240, pace: 0.4 },   // the nest: boats, their hull against a boat's, their torpedo's hull and its hit against a torpedo's (a heavy one: the cruiser's guns seldom stop it; each takes about a thirteenth of the transport, so the boats must be killed), s between a boat's torpedoes, s before its first, px up the road and off it, px between the boats; the group from astern, s after the ambush starts; the boats come out of the nest when the rest of the ambush has been down this many s, or this many s after the group from astern came; px behind the transport the group comes from; the share of her speed the transport keeps while the ambush lives
   run: { at: 45, left: 1, speed: 330, far: 9000, secs: 24, loiter: 1500 },   // the spotter breaks off this many s after the rear group came, or when this few of the ambush are left; px/s he runs at (the fighter flies 480, 800 on the boost); he is away this far from where he broke off, or after this long; px astern of the transport he hangs back at
   rocks: { n: 18, r: [42, 92], band: [450, 2500], along: 800, clear: 230, dmg: 0.08, again: 0.9, bounce: 0.35 },   // the field: rocks, their radius, how far off the road and along it they lie, the room kept round each boat of the nest; the share of a whole hull a hit costs the fighter he flies (straight off the hull, never the last of it), s before the next hit counts, the share of his speed he keeps
-  teeth: { keen: true, k: 3 },   // MISSION 1 KEEPS ITS TEETH AT THE PLAYER'S PACE (switch CAMP.flags.m1teeth, see m1deployTeeth): times the damage the transport takes from the ambush on, in a battle flown at a pace MODE (the game's page); 1 is none
+  teeth: { keen: true, more: { cutter: 4 }, from: 2400, spread: 220 },   // MISSION 1 KEEPS ITS TEETH AT THE PLAYER'S PACE (switch CAMP.flags.m1teeth, see m1deployTeeth), in a battle flown at a pace MODE (the game's page). THE RUNNER GOT AWAY, SO THEY COME WARNED: the nine skip the fight pace (keen), and the runner's friends come with them, these ships (four cutters: with them, seeds 1 to 12 of the bot's page mode, pressing nothing wins 2, the middling player 5, the good player 12; with none 11, 12, 12), from the side he ran to, this many px off the transport, about a point this wide. (It was a hidden x3 on every hit she took: Troy, 19 Dec 2026, "it doesn't seem to really make sense". Now the cost is ships he can see and shoot.)
   hint: { secs: 16, hurt: 0.7, form: [8, 40], gap: 1.5 },   // s a hint stays at most; the share of his hull under which the mending is taught; s of the battle between which the W hint may come; s between two hints
   lines: {   // THE CAPTIONS (text only, in the story's speech box, no recording): each is a scene of one or two lines, said when its cue has been fired
     depexposed: [{ who: 'Arjun', text: 'We are off the freighter. Nothing covers her until we are back.' }],
     depcall: [{ who: 'Vance', text: 'Cruiser, where are you? She is taking hits.' }],
     depnest: [{ who: 'Arjun', text: 'Torpedo boats in the rocks, off the road. They will not come out.' }],
     deprear: [{ who: 'Vance', text: 'More of them, astern! They are on me!' }],
-    deprun: [{ who: 'Arjun', text: 'One is breaking off. He is running to call it in. Hale, he is yours.' }],
-    depcaught: [{ who: 'Arjun', text: 'Runner is down. Whoever is out there comes in blind.' }],
-    depgone: [{ who: 'Arjun', text: 'He got away. They know our shape now. Expect all of them at once.' }]
+    deprun: [{ who: 'Hale', text: "He's running to warn them. Stop him." }],   // THE RUNNER, SAID PLAINLY (Troy, 19 Dec 2026: "Why is that? ... Make the appropriate change to make them more clear"): the stake when he bolts, the payoff when he is caught, the cost when he is away, and the tell when the warned wave comes
+    depcaught: [{ who: 'Noor', text: "Runner's down. They won't know we're coming." }],
+    depgone: [{ who: 'Noor', text: "He got through. They'll know exactly where we are." }],
+    depwarned: [{ who: 'Hale', text: 'They knew where to find us.' }]
   }
 };
 function m1deployAddrOff() { try { return typeof location === 'object' && !!location && /[?&]m1deploy=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
@@ -205,17 +207,26 @@ function m1deployRocks(C, D) {
 // The numbers above were tuned by the bot at pace 1 with no fight pace. The game's page flies every battle at the pace mode CAMP.pace.start ('normal', 0.72) WITH the fight pace (CAMP.pace.fight 0.5: a small ship
 // within 900 px of a foe flies at half its pace and waits twice as long between shots), and its torpedoes fly at the root of the pace, while the cruiser's turrets are not paced at all. So at the player's pace the
 // hostiles do about half the harm to the transport in the same time and the turrets do all of theirs: in the page a player who pressed nothing won 12 of 12 (the bot at pace 1: 2 of 12). The fights stay as slow as
-// Troy asked for (nothing here touches the pace, a ship or a gun); what is put back is what a hit COSTS THE TRANSPORT: from the ambush on, each loss of her hull is M1DEPLOY.teeth.k times what it was. Only in a
-// battle made with a pace mode (C.fightOn): the bots and the suites at pace 1 are as they were, to the number.
+// Troy asked for (nothing here touches the pace, a gun or a ship's numbers). What is put back is the RUNNER'S STAKE, and it is one he can SEE (Troy, 19 Dec 2026; it was a hidden x3 on each hit the transport took):
+// when the runner got away the mercenaries come WARNED. All nine charge at once (m1deployFront, at any pace), they skip the fight pace (u.keen), and the runner's friends (M1DEPLOY.teeth.more) come in from the side
+// he ran to, straight at the transport, as the fight begins. Hale says so (the caption depwarned). Only in a battle made with a pace mode (C.fightOn): the bots and the suites at pace 1 are as they were, to the number.
 function m1deployTeethOff() { try { return typeof location === 'object' && !!location && /[?&]m1teeth=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
-const m1deployTeethOn = C => !!C && !!C.fightOn && typeof CAMP === 'object' && !!CAMP.flags && CAMP.flags.m1teeth === true && !m1deployTeethOff() && (M1DEPLOY.teeth.keen || M1DEPLOY.teeth.k > 1);
+const m1deployTeethOn = C => !!C && !!C.fightOn && typeof CAMP === 'object' && !!CAMP.flags && CAMP.flags.m1teeth === true && !m1deployTeethOff();
 function m1deployTeeth(C, D) {
-  const M = C.m1, K = M1DEPLOY.teeth, on = m1deployTeethOn(C);
-  if (on && K.keen && D.run && D.run.st === 'gone' && (M.hail === 'charge' || M.hail === 'fight')) (M.fleet || []).forEach(id => { const u = C.by[id]; if (u && u.hp > 0 && !u.keen) { u.keen = true; u.fp = 1; if (typeof campPaceShip === 'function') campPaceShip(C, u); D.keen = (D.keen | 0) + 1; } });
-  const f = m1deployFreighter(C); if (!f) { D.fhp = null; return; }
-  if (on && K.k > 1 && M.hail === 'fight' && D.run && D.run.st === 'gone' && D.fhp != null && f.hp < D.fhp - 1e-9) { const more = (D.fhp - f.hp) * (K.k - 1); f.hp -= more; D.teeth = (D.teeth || 0) + more; if (f.hp <= 0) { f.hp = 0.001; campHurt(C, f, 1); } }   // (the last of her hull goes the sim's own way: campHurt, so the loss is told as any loss is)
-  D.fhp = f.hp > 0 ? f.hp : null;
+  const M = C.m1, K = M1DEPLOY.teeth; if (!m1deployTeethOn(C) || !D.run || D.run.st !== 'gone' || (M.hail !== 'charge' && M.hail !== 'fight')) return;
+  const f = m1deployFreighter(C);
+  if (D.warned == null && M.hail === 'fight' && f && D.nest) {   // the fight begins: the runner's friends, from the side he ran to, at the transport
+    D.warned = C.t; D.more = 0; const at = { x: f.x + D.nest.nx * K.from, y: f.y + D.nest.ny * K.from }, tough = typeof M1STORY === 'object' && M1STORY.night ? M1STORY.night.tough : 1;
+    Object.keys(K.more || {}).forEach(kind => { for (let k = 0; k < K.more[kind]; k++) { const u = campSpawn(C, kind, at.x + campBetween(C, -K.spread, K.spread), at.y + campBetween(C, -K.spread, K.spread)); if (!u) continue;
+      u.rot = Math.atan2(f.y - u.y, f.x - u.x); u.hp = u.maxHp = (u.maxHp || u.hp) * tough; u.goal = M1STORY.hail.goal; u.dep = true; u.warned = true; if (u.faction === 'pirate' || u.boat) u.prey = 'any'; (M.fleet || (M.fleet = [])).push(u.id); D.more++; } });
+    if (D.more) C.events.push({ type: 'wave', i: -1, x: at.x, y: at.y });   // (the picture glows the edge they come from; no rule reads it)
+    m1deployCue(C, 'depwarned');
+  }
+  if (K.keen) (M.fleet || []).forEach(id => { const u = C.by[id]; if (u && u.hp > 0 && !u.keen) { u.keen = true; u.fp = 1; if (typeof campPaceShip === 'function') campPaceShip(C, u); D.keen = (D.keen | 0) + 1; } });
 }
+// the runner in words: the goal panel's second line while he runs, and the lost card's tip when the loss followed his getting away ('' otherwise: the card keeps its own tip)
+const m1deployGoalLine = C => (m1deployOn(C) && !C.result && C.m1.dep && C.m1.dep.run && C.m1.dep.run.st === 'run' && !m1deployStory(C) && typeof uiText === 'function' ? uiText('camp.dep.goal.run') : '');
+const m1deployLoseTip = (C, why) => (m1deployOn(C) && /^convoy/.test(String(why || '')) && C.m1.dep && C.m1.dep.run && C.m1.dep.run.st === 'gone' && typeof uiText === 'function' ? uiText('camp.dep.lose.runner') : '');
 
 // ---- 7: the keys, at the moment each matters ----
 const M1DEPLOY_HINTS = {   // id: the chips, [cap (a word of content/text/m1deploy.md camp.dep.cap.*, or the key itself), words (camp.dep.hint.*)]
