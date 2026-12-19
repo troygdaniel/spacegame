@@ -23,6 +23,7 @@
 //   campKeyLaunchView(S)               what the caption shows: { tower, line, a (0 to 1: the line's fade in), prompt ('' until the last line is up) }
 //   campKeyLaunchDockOk(C, owned)      may Down dock him now (owned: a list or the map has the arrows)       campKeyLaunchDockPrompt(C, owned)   the prompt's words, or ''
 //   campKeyLaunchDockKey(C, code, owned)   the scene's key: { used, ok }; used only when it docked him
+//   campKeyLaunchPageRect(s, sox, soy)     the drawn dock prompt's rectangle for the edge pills to keep clear of, or null
 const CAMPKEYLAUNCH = {
   addr: 'keylaunch', memo: { s: null, v: null },
   lineMs: 1300, fadeMs: 250,                    // a line of the check is up this long, and fades in over this
@@ -86,6 +87,9 @@ function campKeyLaunchDockKey(C, code, owned) {
   return { used: !!(r && r.used && r.ok), ok: !!(r && r.ok) };
 }
 
+// the dock prompt is a panel to the page's edge pills while it is up (night walk, 18 Dec 2026: at a mission's start the Miner's pill, lifted over the speaker's box, lay ON "DOWN ARROW  dock"): its rectangle as the
+// other canvas panels give theirs (a centre { x, y, w, h } in the page's game px: the safe area's numbers plus where it starts, sox and soy), or null. The pills then slide along the border off it (src/camppagehud.js).
+function campKeyLaunchPageRect(s, sox, soy) { const V = s && s.juice && s.juice.keylaunch, q = V && V.on ? V.rect : null; return q && q.w > 0 ? { x: q.x + (+sox || 0), y: q.y + (+soy || 0), w: q.w, h: q.h } : null; }
 // ---- the dock prompt, drawn: one chip where the docking panel stands (it is never up with it: the panel is the way in's and the deck's) ----
 if (typeof campJuicePart === 'function') campJuicePart({
   id: 'keylaunch', flag: 'keylaunch',
@@ -102,7 +106,7 @@ if (typeof campJuicePart === 'function') campJuicePart({
     const R = typeof campDock0PanelRect === 'function' ? campDock0PanelRect(0) : { x: 440, y: 540, w: 400, h: 54 }, cx = R.x + R.w / 2, cy = R.y + R.h - K.h / 2, key = words + '|' + cx + '|' + cy;
     if (V.on && V.key === key) return;
     V.on = true; V.key = key; V.t.setText(words).setPosition(cx, cy).setVisible(true);
-    const w = V.t.width + K.padX * 2;
+    const w = V.t.width + K.padX * 2; V.rect = { x: cx, y: cy, w, h: K.h };
     V.g.clear().setVisible(true); V.g.fillStyle(K.ink, 0.88).fillRoundedRect(cx - w / 2, cy - K.h / 2, w, K.h, 6); V.g.lineStyle(1, K.edge, 0.7).strokeRoundedRect(cx - w / 2, cy - K.h / 2, w, K.h, 6);
   }
 });

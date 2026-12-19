@@ -13,6 +13,7 @@
 //   hintChipOn()                the switch
 //   hintChipList(id)            the chips of a hint: [{ k (the cap; '' none), t (the words) }]
 //   hintChipStep(V, C)          one frame of the view's own state V ({}): the chip to show now, { id, chips, a (0..1, the fade) }, or null
+//   hintChipPageRect(s, r, k)   the shown stack's rectangle for the edge pills to keep clear of, or null
 //   hintChipPlace(w, h, k, strip)   PURE: where the stack stands, { right, bottom } in screen px from the canvas's bottom right corner (w, h: the canvas in screen px; k: screen px a game px; strip: the
 //                               height the key strip takes at the bottom, px, when it could be measured)
 const HINTCHIP = {
@@ -50,6 +51,13 @@ function hintChipStep(V, C) {
 function hintChipPlace(w, h, k, strip) {
   const K = HINTCHIP, s = strip > 0 && strip < h * 0.2 ? strip : h * K.strip; // (a strip that would lift the chips out of the corner is not believed)
   return { right: Math.round(K.edge * k), bottom: Math.round(s + K.gap * k) };
+}
+// THE CHIPS ARE A PANEL TO THE EDGE PILLS (night walk, 18 Dec 2026: the pill of a hostile off the right edge lay on "[Shift] catch him"): while the stack is shown, its rectangle as the page's panels give theirs
+// (src/camppagehud.js campPageHudPanelRects: a centre { x, y, w, h } in the page's game px; r: the canvas's rectangle on the page, k: screen px a game px), or null. The pills then slide along the border off it.
+function hintChipPageRect(s, r, k) {
+  const V = s && s.juice && s.juice.hintchip; if (!V || !V.shown || !V.el || typeof V.el.getBoundingClientRect !== 'function' || !r || !(k > 0)) return null;
+  const q = V.el.getBoundingClientRect(); if (!q || !(q.width > 0) || !(q.height > 0)) return null;
+  return { x: (q.left - r.left + q.width / 2) / k, y: (q.top - r.top + q.height / 2) / k, w: q.width / k, h: q.height / k };
 }
 // THE PIECE (src/campjuice.js's hook, so the scene's code is not changed): a small column in the page HUD's own root. It takes no pointer. With no page HUD, no root, a root with no style or no canvas it draws nothing.
 function hintChipHide(s) { const V = s && s.juice && s.juice.hintchip; if (V && V.el && V.shown) { V.shown = false; campPageHudSet(V.el, 'display', 'none'); } }

@@ -69,6 +69,13 @@ function campCrewTabsOrdersPaint(V, rows) { // rows: campCrewTabsOrders' ([]: th
   O.rows.forEach((o, i) => { const r = rows[i]; set(o.el, 'display', r ? '' : 'none'); if (!r) return; set(o.el, 'cls', 'crt-or' + (r.ok ? '' : ' no') + (r.lit ? ' lit' : '') + (r.zero ? ' zero' : '')); set(o.num, 'text', r.num); set(o.label, 'text', r.label); });
 }
 function campCrewTabsHide(s) { const V = s && s.juice && s.juice.crewtabs; if (s) s.crewTabsGeo = null; if (V && V.view && V.shown) { V.shown = false; campPageHudSet(V.view.el, 'display', 'none'); } }
+// "Orders go to: whole wing" stands over the tiles, outside the tabs' own rectangle, so the page's edge pills did not know it (night walk, 18 Dec 2026: the cruiser's pill stood under it and the transport's on it):
+// its rectangle while the tabs are shown, as a page panel gives its own (a centre { x, y, w, h } in the page's game px; r: the canvas's rectangle on the page, k: screen px a game px), or null.
+function campCrewTabsGotoRect(s, r, k) {
+  const V = s && s.juice && s.juice.crewtabs, g = V && V.shown && V.view && V.view.goto ? V.view.goto.el : null; if (!g || typeof g.getBoundingClientRect !== 'function' || !r || !(k > 0) || (g.style && g.style.display === 'none')) return null;
+  const q = g.getBoundingClientRect(); if (!q || !(q.width > 0) || !(q.height > 0)) return null;
+  return { x: (q.left - r.left + q.width / 2) / k, y: (q.top - r.top + q.height / 2) / k, w: q.width / k, h: q.height / k };
+}
 campJuicePart({
   id: 'crewtabs', flag: 'crewtabs',
   reset(s) { s.juice.crewtabs = { view: null, root: null, shown: false, grown: false, at: -1e9, press: null }; s.crewTabsGeo = null; },
