@@ -6,6 +6,8 @@
 //   rbayFrame(scene, ms)           once a frame, before the ships' pass: the clock, the pilots' places, the words and the sounds
 //   rbayPost(scene)                once a frame after the camera zoom's own pass (the scene's postupdate): the camera, the cruiser's top, the hangar
 //   rbayKey(scene, e)              a key during the scene: Enter, Space or Escape skips; true when it was used
+// HE LAUNCHES BY HIS OWN KEY (Troy, 18 Dec 2026; src/campkeylaunch.js, CAMP.flags.keylaunch, ?keylaunch=0): a launch ('long', 'short') starts HELD on its first frame (B.hold): deck control's flight status check
+// shows in the caption a line at a time, then the prompt "UP ARROW  undock"; the thrust key lets the clock run (rbayGo), and only then do Enter, Space, Escape or a click skip. The way home ('dock') is not held.
 //   rbayEnd(scene)                 gives everything back (the camera follows the cruiser again, the page HUD comes up, the fighters are the sim's)
 const RBAY = { keys: ['Enter', 'NumpadEnter', 'Space', 'Escape'], seam: 0.7, hull: [[.5, 0], [.44, .029], [.3, .086], [.05, .149], [-.25, .168], [-.42, .139], [-.5, .086], [-.5, 0]], color: { floor: 0x0d1d30, hold: 0x07101c, rim: 0x2fb4ff, amber: 0xffb454, ok: 0x6bff9a, leaf: 0x6a8cb8, ring: 0xcfe6ff } };
 function rbayPilots(scene) { // the three pilots' fighters in their slots: the flown one first (it leaves first, it lands last), then the others by their ids
@@ -35,6 +37,7 @@ function rbayStart(scene, form, done) {
     if (REARBAY.front && REARBAY.front.on) {   // the lifts lie ON her deck (she stays whole): the hatches over her, the fighters over the hatches
       B.g.setDepth(5.4); if (typeof rbSharp === 'function' && rbSharp() && form === 'dock') B.well = scene.add.graphics().setDepth(5.9); if (typeof rbAc === 'function' && rbAc() && form !== 'dock') { B.fx = scene.add.graphics().setDepth(5.9); if (B.fx.setBlendMode) B.fx.setBlendMode('ADD'); } B.depths = {}; pilots.forEach(p => { const s = scene.sp && scene.sp[p.id]; if (s && s.setDepth) { B.depths[p.id] = s.depth; s.setDepth(5.8); } }); // (docksharp: the well's shade over a fighter going down; launchac: the catapult's flash over the fighters)
     }
+    if (form !== 'dock' && typeof campKeyLaunchOn === 'function' && campKeyLaunchOn() && typeof campKeyLaunchNew === 'function') { B.hold = campKeyLaunchNew(form); B.prompt = scene.add.text(W / 2, H - 62, '', uiFont(20, '#e6f6ff', { fontStyle: 'bold', stroke: '#02060d', strokeThickness: 5 })).setOrigin(0.5).setScrollFactor(0).setDepth(60).setAlpha(0); B.hint.setVisible(false); } // HE LAUNCHES BY HIS OWN KEY (Troy, 18 Dec 2026; src/campkeylaunch.js): the launch stands on its first frame through the flight status check, until the thrust key
     rbayFrame(scene, 0);
     if (form === 'long' && typeof hangarStart === 'function' && !(typeof rbAc === 'function' && rbAc())) hangarStart(scene, B); // the bay from the side first: the ships there from the first frame, the ceiling opening (src/hangarplay.js, play lane only)
     return true;
@@ -50,6 +53,7 @@ function rbayCompute(scene, B) {
 function rbayFrame(scene, ms) {
   const B = scene && scene.bay; if (!B || B.over) return;
   if (B.form === 'dock' && !B.starts) B.starts = rbayDockStarts(scene, B);
+  const hold = B.hold && !B.hold.go ? B.hold : null; if (hold) { if (campKeyLaunchStep(hold, ms) && typeof sfx === 'function') sfx('tick'); ms = 0; } // the hold: the check's clock runs, the launch's does not (src/campkeylaunch.js)
   if (B.hangar && typeof hangarFrame === 'function' && hangarFrame(scene, B, ms)) ms = 0; // (the launch waits under the hangar's picture)
   const pl = rbPlan(B.form, B.starts); B.t = Math.min(pl.total, B.t + Math.max(0, Math.min(100, +ms || 0)) / 1000);
   const f = B.f = rbayCompute(scene, B), C = scene.camp, c = C.carrier, L = B.L, cs = Math.cos(c.rot), sn = Math.sin(c.rot);
@@ -62,13 +66,15 @@ function rbayFrame(scene, ms) {
   let line = null, la = 0; (f.lines || []).forEach((l, i) => { const a = Math.min(1, Math.max(0, (B.t - l.at) / 0.3)) * (1 - Math.min(1, Math.max(0, (B.t - l.at - 3.2) / 0.5))); if (a > 0 && !B.mute) { line = l; la = a; say(l.key, i); } });
   (f.caps || []).forEach((l, i) => { const a = Math.min(1, Math.max(0, (B.t - l.at) / 0.25)) * (1 - Math.min(1, Math.max(0, (B.t - l.at - 1.9) / 0.4))); if (a > la) { line = l; la = a; } });
   if (B.txt) { if (line) { B.txt.setText(uiText(line.key, vars)).setAlpha(la); B.tower.setText(uiText(B.form === 'dock' ? 'walk.land.tower' : 'walkin.launch.tower').toUpperCase()).setAlpha(la); B.band.setAlpha(0.55 * la); if (f.sharp && typeof dockSharpCapW === 'function') { const cw = dockSharpCapW(B.txt.width, B.tower.width); if (cw > 0) { B.band.displayWidth = cw; B.band.setAlpha(DOCKSHARP.cap.alpha * la); } } /* (docksharp: the caption is as wide as its words) */ } else { B.txt.setAlpha(0); B.tower.setAlpha(0); B.band.setAlpha(0); } }
+  if (hold && B.txt) { const v = campKeyLaunchView(hold); B.txt.setText(v.line).setAlpha(v.a); B.tower.setText(v.tower.toUpperCase()).setAlpha(v.a); B.band.setAlpha(0.55 * v.a); if (B.prompt) B.prompt.setText(v.prompt).setAlpha(v.prompt ? 0.88 + 0.12 * Math.sin(hold.t / 260) : 0); } // the flight status check, a line at a time, and under the last one the prompt (it breathes)
   if (B.form === 'dock' && f.fade > 0 && !B.fade && typeof scene.cameras.main.fadeOut === 'function') { B.fade = true; scene.cameras.main.fadeOut(Math.max(80, (pl.total - B.t) * 1000), 0, 0, 0); } // the cut to the ready room goes through black
   if (f.done) rbayDone(scene);
 }
 function rbaySayOnce(B, key) { if (B && B.said && !B.said.s0 && typeof shipcompSay === 'function') { B.said.s0 = true; shipcompSay(uiText(key), null, { traffic: true }); } } // the launch's first line, said once (the hangar's picture asks for it at its own moment: src/hangarplay.js)
 function rbayDone(scene) { const B = scene.bay; if (!B || B.over) return; B.over = true; const cb = B.done, form = B.form; rbayEnd(scene); if (form === 'dock' && typeof cb === 'function') cb(); }
-function rbaySkip(scene) { const B = scene && scene.bay; if (!B || B.over || B.t < 0.25) return false; if (B.form === 'dock' && !B.starts) B.starts = rbayDockStarts(scene, B); if (B.hangar && typeof hangarEnd === 'function') hangarEnd(scene, B); B.t = rbPlan(B.form, B.starts).total; B.f = rbayCompute(scene, B); rbayFrame(scene, 0); return true; }
-const rbayKey = (scene, e) => { const B = scene && scene.bay; if (!B || scene.mode !== 'bay') return false; if (e && !e.repeat && RBAY.keys.indexOf(e.code) >= 0) rbaySkip(scene); return true; };
+function rbaySkip(scene) { const B = scene && scene.bay; if (!B || B.over || (B.hold && !B.hold.go) || B.t < 0.25) return false; if (B.form === 'dock' && !B.starts) B.starts = rbayDockStarts(scene, B); if (B.hangar && typeof hangarEnd === 'function') hangarEnd(scene, B); B.t = rbPlan(B.form, B.starts).total; B.f = rbayCompute(scene, B); rbayFrame(scene, 0); return true; }
+const rbayKey = (scene, e) => { const B = scene && scene.bay; if (!B || scene.mode !== 'bay') return false; if (B.hold && !B.hold.go) { if (e && !e.repeat && campKeyLaunchKey(B.hold, e.code).go) rbayGo(scene); return true; } if (e && !e.repeat && RBAY.keys.indexOf(e.code) >= 0) rbaySkip(scene); return true; }; // (in the hold the thrust key launches and Enter or Space hurries the check: nothing skips a launch he has not started)
+function rbayGo(scene) { const B = scene && scene.bay; if (!B) return; if (B.prompt) B.prompt.setAlpha(0); if (B.txt) { B.txt.setAlpha(0); B.tower.setAlpha(0); B.band.setAlpha(0); } if (B.hint) B.hint.setVisible(true); if (typeof sfx === 'function') sfx('thrusters'); } // his key: the check's words go, the skip hint comes, the launch's clock runs from the next frame
 function rbayPost(scene) {
   const B = scene && scene.bay; if (!B || B.over || !B.f) return;
   const f = B.f, cam = scene.cameras.main, cz = scene._cz, C = scene.camp, c = C.carrier, L = B.L, sp = scene.sp[c.id];
@@ -156,7 +162,7 @@ function rbayEnd(scene) {
   else rbayUncover(scene, B);
   if (B.hangar && typeof hangarEnd === 'function') hangarEnd(scene, B);
   B.over = true; try { if (scene.events && scene.events.off) scene.events.off('postupdate', B.post); if (scene.input && scene.input.off) scene.input.off('pointerdown', B.click); } catch (e) { /* the scene is going */ }
-  [B.g, B.well, B.fx, B.band, B.tower, B.txt, B.hint].forEach(o => { if (o && o.destroy) o.destroy(); }); (B.hidden || []).forEach(o => { if (o && o.active !== false && o.setVisible) o.setVisible(true); });
+  [B.g, B.well, B.fx, B.band, B.tower, B.txt, B.hint, B.prompt].forEach(o => { if (o && o.destroy) o.destroy(); }); (B.hidden || []).forEach(o => { if (o && o.active !== false && o.setVisible) o.setVisible(true); });
   const C = scene.camp, c = C && C.carrier, sp = c && scene.sp ? scene.sp[c.id] : null, S = scene._l3;
   if (sp) sp.setAlpha(1);
   if (B.depths) B.pilots.forEach(p => { const s = scene.sp && scene.sp[p.id]; if (s && s.setDepth && B.depths[p.id] !== undefined) s.setDepth(B.depths[p.id]); });

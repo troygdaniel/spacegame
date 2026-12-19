@@ -11,6 +11,8 @@ This is how it plays now (`CAMP.flags.dockone`; `?dockone=0` is the menu describ
 | aboard | nothing | the crew lowers, fuels, arms, mends and raises him, if he needs it (under 5 s) |
 | aboard, any moment | `0` or `Up` | he launches by the shortest way, the stick his |
 
+**By his own key (Troy, 18 Dec 2026; `src/campkeylaunch.js`, `?keylaunch=0` off).** A mission's launch waits in the bay through deck control's flight status check for `Up` (`UP ARROW  undock`). In flight within 700 px of the cruiser, with no seen hostile within 900 px of Hale, the prompt `DOWN ARROW  dock` stands and `Down` is the same press as `0`. In a fight beside her `Down` stays the brake; `0` docks him there as ever.
+
 Rearming pays its ore by itself, as far as the ore goes. A second `0` within 0.6 s and an `Enter` within 1.5 s of `0` do nothing, so the old habit (`0` then `Enter`) is harmless.
 
 ## The Campaign: Hale on the cruiser (Troy's design, 14 Dec 2026; every way in and out since 15 Dec 2026)
