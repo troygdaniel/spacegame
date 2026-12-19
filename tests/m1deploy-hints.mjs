@@ -28,5 +28,16 @@ const SETUP = `${LANE} campFleetQInstall(false); campWeInstall(false); const C =
   check('7 the pause card (Esc) lists them all: W, the tab, the right click, E, Q, 0 Dock, the mending, moving the cruiser', p.keys.length === 8 && p.keys[0] === '[W] form the wing on you' && p.keys[4] === '[Q] fleet orders' && p.card.join() === 'true,true,true', JSON.stringify(p));
   check('8 the switch off: no hint, no list, the pause card as it was', p.off.join() === '0,,false', JSON.stringify(p.off));
 }
+{ const m = mk();   // THE PICTURES IN A STAND-IN SCENE (as tests/campjuiceedge.mjs makes one): a page HUD whose root has no style, no canvas, or no page HUD at all: the two pieces draw nothing and never throw
+  const r = m.J(`(() => { ${SETUP} run(10); const errs = [], was = console.error; console.error = (...a) => errs.push(a.join(' '));
+    const mkEl = () => ({ style: {}, kids: [], appendChild(e) { this.kids.push(e); }, textContent: '', className: '' }), root = { kids: [], ownerDocument: { createElement: mkEl }, appendChild(e) { this.kids.push(e); } };
+    const hadDoc = typeof document !== 'undefined', doc0 = hadDoc ? document : undefined; globalThis.document = { createElement: mkEl };
+    const S = { camp: C, mode: 'play', add: {}, cameras: { main: { zoom: 1, shake() {} } }, pageHud: { root }, time: { now: 1000 } }; campJuiceReset(S);
+    const hint = !!m1deployHint(C); campJuiceFrame(S, 16); S.pageHud = null; campJuiceFrame(S, 16); S.pageHud = { root: null }; campJuiceFrame(S, 16); S.pageHud = { root }; S.game = { canvas: {} }; campJuiceFrame(S, 16);
+    S.game = { canvas: { getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }) } }; campJuiceFrame(S, 16); const drawn = root.kids.length;
+    if (hadDoc) globalThis.document = doc0; else delete globalThis.document; console.error = was;
+    return { hint, errs: errs.filter(e => /dephint|rhint|deprocks/.test(e)), drawn, off: Object.keys(S.juice || {}).length > 0 }; })()`);
+  check('9 the pieces in a stand-in scene (a root with no style, no page HUD, no root, a canvas that cannot be measured): nothing is drawn, nothing throws, no error is logged by these pieces (dephint, rhint, deprocks); with a real canvas the hint\'s row is made', r.hint && r.errs.length === 0 && r.drawn >= 1, JSON.stringify(r));
+}
 console.log(`\n${n - failed} of ${n} checks passed`);
 process.exit(failed ? 1 : 0);

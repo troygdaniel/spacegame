@@ -22,6 +22,10 @@ console.log('A. nobody picked: the right click orders nobody');
   check('4 the switch off: the right click with nobody picked is the old click\'s again (not taken here), and no hint', off.join() === 'false,false,', JSON.stringify(off));
 }
 
+{ const m = mk();
+  const v = m.J(`(() => { ${SETUP} const a = campRClickStoryClick(C); C.m1.m3 = true; const b = campRClickStoryClick(C), r = rc(s.x, s.y); C.m1.m3 = false; return [a, b, r.used]; })()`);
+  check('5 not in the story\'s Mission 3, whose choice ("go and attack") is made with the old click: there a right click with nobody picked is the old click\'s, as before (tests/m3fights.mjs)', v.join() === 'false,true,false', v.join());
+}
 console.log('B. a pilot picked: his order, and only his');
 { const m = mk();
   const r = m.J(`(() => { ${SETUP} const o = {}; pick(noor); const b = ord(pim);

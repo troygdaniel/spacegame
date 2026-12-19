@@ -17,7 +17,7 @@ campJuicePart({
   frame(s) {
     const C = s.camp, R = s.pageHud, V = s.juice.rhint; if (!V) return;
     const canvas = s.game && s.game.canvas, doc = typeof document !== 'undefined' ? document : null;
-    const on = !!doc && typeof campRHintOn === 'function' && campRHintOn(C) && s.mode === 'play' && !s.mp && !s.leaving && !!R && !!R.root && R.root.style.display !== 'none' && !!canvas && typeof canvas.getBoundingClientRect === 'function' && !(typeof campPanelOpen === 'function' && campPanelOpen(s.pn)) && typeof campWeMouse === 'function' && typeof campCrewTabsPointer === 'function';
+    const on = !!doc && typeof campRHintOn === 'function' && campRHintOn(C) && s.mode === 'play' && !s.mp && !s.leaving && !!R && !!R.root && !(R.root.style && R.root.style.display === 'none') && !!canvas && typeof canvas.getBoundingClientRect === 'function' && !(typeof campPanelOpen === 'function' && campPanelOpen(s.pn)) && typeof campWeMouse === 'function' && typeof campCrewTabsPointer === 'function';
     if (!on) { campRHintHide(s); return; }
     const now = (s.time && s.time.now) || 0; if (now - V.at < CAMPRHINT.every && now >= V.at) return; V.at = now;
     const w = campWeMouse(s), p = campCrewTabsPointer(s), cam = s.cameras && s.cameras.main, tabs = p && s.crewTabsGeo && typeof campCrewTabsHit === 'function' && campCrewTabsHit(s.crewTabsGeo, p.x, p.y);

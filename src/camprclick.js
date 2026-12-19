@@ -19,7 +19,7 @@
 // THE RIGHT CLICK ORDERS ONLY WHO IS PICKED (Troy, 18 Dec 2026: a right click must never order the whole wing, "worried that will screw up tactics in place"; in EVERY mission where this file is on, behind
 // CAMP.flags.m1deploy, ?m1deploy=0: off, the rows above exactly). With a wing pilot picked the right click is his order by what is under the pointer, all four by the pilots' own orders (campWingOrder): a hostile ATTACK,
 // a ship of yours GUARD, a rock MINE, a place GUARD, empty space FLY THERE AND HOLD; a pilot the story is flying is not taken off it (camp.no.webusy). He stays picked. With NOBODY picked a right click gives no
-// order: what is under it is held as the target, as a left click holds it, and the first time in a battle a line says how (camp.dep.rpick). E is still the whole wing's key (src/campwemouse.js). The small hint by
+// order (except in the story's Mission 3, whose choice is made with the old click: campRClickStoryClick): what is under it is held as the target, as a left click holds it, and the first time in a battle a line says how (camp.dep.rpick). E is still the whole wing's key (src/campwemouse.js). The small hint by
 // the mouse that says what a right click will do is src/camprhint.js.
 // Selecting Hale or the cruiser puts WHO back on All pilots, and the W key picking a pilot lets Hale or the cruiser go: there is ONE selection, whichever hand made it.
 // Hale's stick is as it was: any flight key ends his order at once (src/campclickord.js campClickOrdFlies). No mouse button flies or fires in the Campaign.
@@ -55,7 +55,7 @@ function campRClickClick(C, wx, wy, zoom, button) {
     if (hit.kind === 'point' && S.sel) return { used: true, ok: true, say: '' }; // empty space with a ship selected: nothing (the order is the RIGHT click's), and the selection stands
     return none; // a hostile, a ship you protect, a rock, a place: the old click's (it is held as the target)
   }
-  if (!S.sel && campRClickOneOn()) return campRClickOne(C, S, hit); // only who is picked (18 Dec 2026): a wing pilot's order, or none
+  if (!S.sel && campRClickOneOn() && !campRClickStoryClick(C)) return campRClickOne(C, S, hit); // only who is picked (18 Dec 2026): a wing pilot's order, or none (not where the story reads the old click itself: Mission 3)
   if (!S.sel) { // nobody of the two selected
     const e = hit.kind === 'point' && campRClickWingGoOn() ? campRClickPilot(C) : null;
     if (e && e.unit && e.unit.hp > 0 && typeof campWingOrder === 'function') { // A WING PILOT SELECTED, EMPTY SPACE: GO THERE (he flies to the point and holds there, by the pilots' own Hold: the order Hale's "go" is)
@@ -82,6 +82,7 @@ function campRClickClick(C, wx, wy, zoom, button) {
   if (!r.ok) return { used: true, ok: false, say: '' }; // a pair that is left out: nothing happens
   return { used: true, ok: true, say: r.say, verb: r.verb }; // and the selection stands for the next order
 }
+const campRClickStoryClick = C => !!C && !!C.m1 && !!C.m1.m3; // MISSION 3'S CHOICE IS MADE WITH THE OLD CLICK (src/m3story.js: "go and attack" the far raider, a click the old order key's click reads as an attack on her though she is out of everyone's reach): there the right click is as it was, with nobody picked too (tests/m3fights.mjs)
 const campRClickOneOn = () => typeof m1deployFlag === 'function' && m1deployFlag();
 function campRClickOne(C, S, hit) {
   const e = campRClickPilot(C), say = k => (typeof uiText === 'function' ? uiText(k) : '');
