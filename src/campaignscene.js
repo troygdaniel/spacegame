@@ -669,7 +669,7 @@ class Campaign extends Phaser.Scene {
     else if (e.type === 'torpedo' || e.type === 'tboom') { if (typeof campTorpedoEvent === 'function') campTorpedoEvent(this, e); } // a torpedo boat arms, a torpedo is away, goes off, is shot down (src/camptorpedoscene.js)
     else if (e.type === 'convoy') { if (typeof campConvoyEvent === 'function') campConvoyEvent(this, e); } // an order for the escorted ships, a hit taken for one (src/campconvoyscene.js)
     else if (e.type === 'ore') { if (!(typeof campOreFlyOn === 'function' && campOreFlyOn())) beep(900, 0.05, 'triangle', 0.035, 200); } // (with the ore flying to the cruiser the blip is softer and comes as it lands: src/camporefly.js)
-    else if (e.type === 'shieldhit' && e.x === this.camp.carrier.x) { this.cameras.main.shake(60, 0.002); this.battleSound('shield', 'shieldHit'); if (typeof campShieldHitEvent === 'function') campShieldHitEvent(this, e); } // (the world look's arc on the side that was hit, src/campshieldhit.js)
+    else if (e.type === 'shieldhit' && e.x === this.camp.carrier.x) { if (typeof campShakeNear === 'function') campShakeNear(this, e.x, e.y, 60, 0.002); else this.cameras.main.shake(60, 0.002); this.battleSound('shield', 'shieldHit'); if (typeof campShieldHitEvent === 'function') campShieldHitEvent(this, e); } // (the world look's arc on the side that was hit, src/campshieldhit.js)
     else if (e.type === 'end') { if (e.result === 'won') this.time.delayedCall(1800, () => this.missionWon()); else this.time.delayedCall(1200, () => this.showLost(e.why)); }
   }
 
