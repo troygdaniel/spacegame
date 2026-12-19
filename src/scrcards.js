@@ -68,6 +68,8 @@ function scrPauseModel(C, o) { // o: { mission: a mission has a restart, debug: 
   const g = C && typeof campPageHudGoal === 'function' ? campPageHudGoal(C) : null, kids = [scrTextN('t1', uiText('scr.card.paused'))];
   if (g) kids.push(scrRowN(g.frac == null ? [scrTextN('lab', g.label, 'gold'), scrTextN('t3', g.value)] : [scrTextN('lab', g.label, 'gold'), scrMeterN(g.frac, 'gold'), scrTextN('t3', g.value)], { full: true }));
   kids.push(scrRowN([scrKeyWordN('close', uiText('scr.card.resume')), o.mission ? scrKeyWordN('restart', uiText('scr.card.restart')) : null, scrKeyWordN('help', uiText('scr.card.keys')), scrKeyWordN('settings', uiText('scr.card.settings')), scrKeyWordN('hub', uiText('scr.card.readyroom')), scrKeyWordN('title', uiText('scr.card.title'))], { wrap: true, just: 'ctr', gap: 0.9 })); // K: the ready room (card space-game-b13-a3-a9-pause-settings), the word the lost card already has
+  const dep = C && typeof m1deployKeys === 'function' ? m1deployKeys(C) : []; // Mission 1's deploying (src/m1deploy.js, CAMP.flags.m1deploy): the keys that send his four pieces, listed in full (the hints of the moment are the short form)
+  if (dep.length) { kids.push(scrTextN('lab', uiText('camp.dep.keys'), 'gold')); dep.forEach(r => kids.push(scrRowN([r.k ? scrTextN('t3', r.k, 'gold') : null, scrTextN('sm', r.t)].filter(Boolean), { full: true, gap: 0.8 }))); }
   if (o.debug) kids.push(scrTextN('sm', o.debug, 'amber'));
   return scrCardN('pause', { w: 30, top: 30, gap: 1, ctr: true }, kids);
 }
