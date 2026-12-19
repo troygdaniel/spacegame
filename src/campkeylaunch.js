@@ -31,7 +31,8 @@ const CAMPKEYLAUNCH = {
   hurry: ['Enter', 'NumpadEnter', 'Space'],     // the keys that hurry the check (the launch's own skip keys; Escape is not one: it does nothing in the hold)
   range: 700,                                   // px from the cruiser inside which Down docks him (her slow mend's own "beside her")
   clear: 900,                                   // px: a seen hostile this near him and Down is only his brake
-  after: 4000,                                  // ms after a launch before the prompt comes
+  after: 20000,                                 // ms after a launch before the prompt comes (20 s since the night walk of 18 Dec 2026: at 4 s "DOWN ARROW  dock" was the first thing a mission said to him; it was 4000)
+  away: 700,                                    // px: and not until he has been farther than this from the cruiser once since that launch (he has flown somewhere: now docking is a thing to offer)
   draw: { above: 14, padX: 14, h: 30, size: 15, depth: 40, ink: 0x04101c, edge: 0x9fe9ff, text: '#e6f6ff' } // the dock prompt's chip (the docking panel's place and ink)
 };
 function campKeyLaunchAddrOff() {
@@ -75,8 +76,9 @@ function campKeyLaunchDockOk(C, owned) {
   const K = CAMPKEYLAUNCH, f = campDock0Hale(C), Q = C.fq, D = C.dock0, c = C.carrier; if (!f || !(f.hp > 0)) return false;
   if ((Q && (Q.docked || Q.home === 'dock')) || campDock0OnPad(C) || (D && (D.st === 'landing' || D.st === 'out'))) return false; // aboard, on the way in, or just off the deck
   if ((C.m1cine && C.m1cine.on) || (C.m1 && C.m1.act)) return false;                                     // a film of the story has the stick
-  if (f.launchAt != null && C.t - f.launchAt < K.after) return false;
-  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y); if (d(f, c) > K.range) return false;
+  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  if (f.launchAt != null) { if (f.klAt !== f.launchAt) { f.klAt = f.launchAt; f.klFar = false; } if (d(f, c) > K.away) f.klFar = true; if (C.t - f.launchAt < K.after || !f.klFar) return false; }   // just launched: not for `after` ms, and not until he has been `away` px from her once (f.klFar, of this launch: f.klAt)
+  if (d(f, c) > K.range) return false;
   const hs = typeof campTgtList === 'function' ? campTgtList(C) : [];
   return !hs.some(u => u.hp > 0 && d(u, f) <= K.clear);
 }
