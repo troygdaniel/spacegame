@@ -11,3 +11,5 @@ The words of W and E ordering the wing (Troy, 17 Dec 2026; src/campwemouse.js): 
 | scr.keys.r.wingorder | Wing: order at the mouse |
 | scr.ctl.we.formup | Wing: form on me |
 | scr.ctl.we.order | Wing: order at the mouse |
+| camp.hint.tuck.we | Torpedo boats! Point at one and press {we}: the pilots attack. |
+| camp.lose.tip.convoy.transport.we | Guard the transport: point at it and press {we}. |

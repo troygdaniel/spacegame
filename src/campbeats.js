@@ -24,7 +24,7 @@ function campBeatKey(id) {
 }
 const campBeatRow = id => { const r = typeof campKeyRow === 'function' ? campKeyRow(id) : null; return r ? r.label : ''; }; // the words of a row of the fleet list, as the list says them ("Convoy: tuck in")
 const campBeatKeys = () => ({ fleet: campBeatKey('fleet'), ship: campBeatKey('ship'), convoy: campBeatKey('convoy'), map: campBeatKey('map'), tuck: campBeatRow('ctuck'), run: campBeatRow('crun') }); // every key a line may name, as the key table says it (the lists' own are {fleetkey} {rowlaunch} ... of src/data_controls.js campKeyVar)
-const campBeatHint = (C, id) => uiText('camp.hint.' + id, campBeatKeys());
+const campBeatHint = (C, id) => { const we = 'camp.hint.' + id + '.we'; return C && typeof campWeOn === 'function' && campWeOn(C) && uiText(we) !== we ? uiText(we, Object.assign({ we: CAMP_KEYS.wingorder.k }, campBeatKeys())) : uiText('camp.hint.' + id, campBeatKeys()); };   // (.we: where W and E order the wing, src/campwemouse.js, a hint that taught the old pick and Enter has its words for E at the mouse; 19 Dec 2026)
 
 // beat 2: the thanks of a miner that was saved
 function campBeats(C) {

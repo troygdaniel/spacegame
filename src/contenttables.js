@@ -2445,6 +2445,8 @@ const UI_TEXT = {
   'keylaunch.prompt.undock': '{key}  undock',
   'keylaunch.prompt.dock': '{key}  dock',
   'camp.no.webusy': 'Negative. That pilot is on a job.',
+  'camp.hint.tuck.we': 'Torpedo boats! Point at one and press {we}: the pilots attack.',   // where W and E order the wing (src/campwemouse.js): the hint and the lose tip teach E at the mouse, not the old pick and Enter (night helper H, 19 Dec 2026). {we} is the wing's order key, filled by the two callers from CAMP_KEYS.wingorder (it has a cap only on such a page)
+  'camp.lose.tip.convoy.transport.we': 'Guard the transport: point at it and press {we}.',
   'camp.crewtabs.goto': 'Orders go to:',
   'camp.crewtabs.wing': 'whole wing',
   'camp.crewtabs.fire': 'under fire',

@@ -15,6 +15,6 @@ function campLoseLines(C, why, fill) { // fill (optional): extra words for the t
   } catch (e) { /* no battle: the cause alone */ }
   const towers = w === 'carrier' && C && ((C.L || CAMP.levels[C.level]) || {}).win === 'towers'; // the tower missions: the tip that helps against towers
   if (towers && has('camp.lose.tip.towers')) out.push(uiText('camp.lose.tip.towers', fill));
-  else if (has('camp.lose.tip.' + w)) out.push(uiText(key('camp.lose.tip.' + w), fill));
+  else if (has('camp.lose.tip.' + w)) { const k = key('camp.lose.tip.' + w), we = C && typeof campWeOn === 'function' && campWeOn(C) && has(k + '.we') ? k + '.we' : k; out.push(uiText(we, we === k ? fill : Object.assign({ we: (fill && fill.keywingorder) || CAMP_KEYS.wingorder.k }, fill))); }   // (.we: where W and E order the wing, src/campwemouse.js, the tip teaches E at the mouse, not the old pick and Enter; 19 Dec 2026)
   return out;
 }
