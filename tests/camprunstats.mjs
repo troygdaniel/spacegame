@@ -22,6 +22,7 @@ const done = id => { check("the piece is alive (it never threw) and no error was
 
 console.log('A. the switch and the rule');
 setup('runstats');
+g.run(`CAMP.flags.runbest = false; CAMP.flags.flyagain = false;`); // (the bests and the fly-again key add to the same card: off here so what is counted is this piece's)
 check('1 the switch is ON, the piece is on the hook and on the won card\'s hook', J('CAMP.flags.runstats') === true && J(`campJuiceOn('runstats')`) === true && J(`CAMPWONX.parts.some(p => p.id === 'runstats')`) === true && J('campRunOn()') === true);
 check('2 his shots, his hits on hostiles and his kills are counted; nobody else\'s', J(`(() => { const R = campRunNew(), h = (e, t) => campRunHear(R, e, 'me', t || 0);
   h({ type: 'wingshot', id: 'me' }); h({ type: 'wingshot', id: 'me' }); h({ type: 'wingshot', id: 'pim' }); h({ type: 'hit', by: 'me', side: 'own', id: 'r1' }); h({ type: 'hit', by: 'pim', side: 'own', id: 'r1' }); h({ type: 'hit', by: 'me', side: 'foe', id: 'x' }); h({ type: 'hit', by: 'me', side: 'own', id: 'me' });
