@@ -97,6 +97,7 @@ function scrWonModel(C, P, o) { // o: { chat: the exchange's lines (scrChatN), s
     scrRowN(stats, { gap: 1.6 }),
     scrChatN(o.chat), // an exchange of the wing's, under the numbers (ARJUN, Hale, Noor, Pim: src/campxchat.js, behind ?chatter=1)
     scrRowN(o.mdone ? [scrKeyWordN('pick', uiText('scr.card.continue'))] : typeof walkinOn === 'function' && walkinOn() ? [scrKeyWordN('pick', uiText('walk.land.card.home'))] : [scrKeyWordN('pick', uiText('scr.hub.briefing')), scrKeyWordN('close', uiText('scr.card.readyroom'))], { just: 'end' })]; // Enter: the next mission's briefing, Esc: the ready room (BRIEF 13 A2); with the walk-in on both keys go home through the landing (src/walklanding.js), so the card says one thing: Enter, Home; the level's last mission goes on to the level card as ever
+  if (o.extra) { const X = o.extra, foot = kids[kids.length - 1]; (X.rows || []).forEach(r => kids.splice(kids.length - 2, 0, r)); if (foot && foot.kids && (X.keys || []).length) foot.kids = X.keys.concat(foot.kids); } // the small pieces' own rows under the numbers, and their keys at the foot (src/campwonextra.js); nothing with them off
   return scrCardN('won', { w: 36, top: 14, gap: 1 }, kids);
 }
 
