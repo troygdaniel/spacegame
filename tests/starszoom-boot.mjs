@@ -70,7 +70,7 @@ try {
   check('the farthest zoom of the mission (' + far.toFixed(4) + '): the near layer is still no faster than a fixed place', Math.abs(b.r.z - far) < 0.01 && b.ratios[2] <= 0.88 && b.ratios[2] > 0.5, b.ratios.map(v => v.toFixed(3)).join(' / '));
   check('the farthest zoom: the stars barely move on the screen for a flight (the near layer under 100 px for 3,600 px of flight)', Math.abs(b.r.layers[2]) < 100, b.r.layers.map(v => v.toFixed(1)).join(' / '));
   await snap('3-far-zoom');
-  const c = await at('zoomed in', async () => { await key(await zr(), 40); await shut(); for (let i = 0; i < 9; i++) await key('Equal', 40); });
+  const c = await at('zoomed in', async () => { await key(await zr(), 40); await shut(); for (let i = 0; i < 9 + zs; i++) await key('Equal', 40); }); // (Q no longer puts the zoom back, Troy 17 Dec 2026, b9e2b325: the way in is all the presses out again, then the nine)
   check('zoomed in (1 and over) the near layer keeps its old 0.85 of the scroll: against a place that moves at the zoom it is 0.85 / zoom', c.r.z >= 1 && Math.abs(c.ratios[2] - 0.85 / c.r.z) < 0.08, c.ratios.map(v => v.toFixed(3)).join(' / ') + ' at zoom ' + c.r.z.toFixed(2));
   const errs = await j(`window.__errors || []`); check('the game logged no error', !errs || errs.length === 0, JSON.stringify(errs).slice(0, 300));
 } catch (e) { console.log('  FAIL the walk stopped: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); bad++; }

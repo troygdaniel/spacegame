@@ -73,7 +73,7 @@ let NUM = 0; // the digit of the row the last list walk went to, when its list i
   check('the list says the emergency is cooling down (its row cannot be given and says N s)', await j(`${eRow}.name === campKeyRow('emergency').label && /[0-9]+ s/.test(${eRow}.suffix) && campPanelRows(${SC}.camp, 'cruiser')[${eAt}].ok === false`), await j(`${eRow}.name + ' | ' + ${eRow}.suffix`));
   await shot('3-cooling');
   const sh0 = await j(`Math.round(${SC}.camp.shield)`), ore1 = await j(`Math.floor(${SC}.camp.ore)`); await key('Digit' + eNum); await t.run(200);
-  check('the digit of the cooling row is refused: the list stays open, no ore is paid and it was given once only', await j(`campPanelOpen(${SC}.pn) === 'cruiser' && Math.floor(${SC}.camp.ore) === ${ore1} && (${SC}.camp.orders.emergency | 0) === 1`), JSON.stringify(await j(`[campPanelOpen(${SC}.pn), Math.floor(${SC}.camp.ore), ${SC}.camp.orders.emergency]`)) + ' shield before ' + sh0);
+  check('the digit of the cooling row is refused: the list stays open, the shield is not filled and it was given once only (the ore is no longer still: since 84af6758 a low shield mends on ore by itself, so its count cannot be pinned here)', await j(`campPanelOpen(${SC}.pn) === 'cruiser' && Math.floor(${SC}.camp.ore) <= ${ore1} && ${SC}.camp.shield < campShieldMax(${SC}.camp) - 1 && (${SC}.camp.orders.emergency | 0) === 1`), JSON.stringify(await j(`[campPanelOpen(${SC}.pn), Math.floor(${SC}.camp.ore), ${SC}.camp.orders.emergency]`)) + ' shield before ' + sh0);
   await key('Escape'); await t.run(200);
   check('Esc closes the list and does not pause the battle', await j(`campPanelOpen(${SC}.pn) === '' && ${SC}.mode === 'play'`));
   await key('KeyH'); await t.run(400);

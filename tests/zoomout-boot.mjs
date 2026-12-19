@@ -56,7 +56,7 @@ try {
   const sz = await j(`(() => { const out = {}; Object.keys(${S}.sp).forEach(id => { const u = ${S}.camp.by[id]; if (!u) return; const sp = ${S}.sp[id]; out[u.kind] = Math.round(sp.displayWidth * ${S}.cameras.main.zoom * 10) / 10; }); return out; })()`);
   note('drawn width on the screen by kind at the farthest zoom: ' + JSON.stringify(sz)); check('no ship is held up to a least size at the farthest zoom (card space-game-ships-true-scale-zoom): each is drawn at its true length, a few px or less across, and the quiet marker (src/campshipmark.js) is what says where it is', Object.values(sz).length > 3 && Object.values(sz).every(v => v < 9), JSON.stringify(sz));
   const fps = await j(`Math.round(game.loop.actualFps || 0)`); note('actualFps (as the loop sees it, stepped clock): ' + fps);
-  await key(await zr(), 40); await t.run(1200); check('Q puts the view back to the start zoom (campZoomStart), not 1', Math.abs((await j(`${S}.cameras.main.zoom`)) - DEF) < 0.01); await shut();
+  await key(await zr(), 40); await t.run(1200); { const zq = await j(`${S}.cameras.main.zoom`); check('Q (the orders) leaves the zoom as he has it: still the farthest (Troy, 17 Dec 2026, b9e2b325: it went back to the start zoom)', Math.abs(zq - far) < 0.0005, zq + ' / ' + far); } await shut();
   // the Tab map: - and the wheel out to the whole system
   await key('Tab'); await t.run(700); const m0 = await j(`({ z: ${S}.mp.z, zMin: ${S}.mp.zMin, whole: ${S}.mp.whole })`); note('map opened: ' + JSON.stringify(m0)); await snap('3-map-open');
   let mz = []; for (let i = 0; i < 6; i++) { await key('Minus', 40); mz.push(+(await j(`${S}.mp.zWant`)).toFixed(3)); } await t.run(1200); await snap('4-map-6-presses');

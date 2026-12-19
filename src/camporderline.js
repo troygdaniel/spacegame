@@ -65,6 +65,9 @@ function campOrderLineNow(C, P) {
   if (ag && C.minerPilotsNote.at >= st.pickAt && C.minerPilotsNote.at >= st.gaveAt) return ag;
   const recent = age >= 0 && age < M.show + M.fade, a = Math.max(m.who, m.held);
   if (!(a > 0) || !(L.pick || recent)) return null;
+  // A FLAG HELD IS NO ORDER TO THE PILOTS (night walk, 18 Dec 2026): a click on empty space, or a right click that sends the cruiser or a pilot to a spot, holds the waypoint (src/campwaypoint.js) as THE target; Enter has nothing for the
+  // pilots there, so the line stood at the top left reading "All pilots  I cannot find that target." though nobody had asked them anything. With the flag held and the Enter refused there is no sentence (an Enter he does press still answers).
+  if (!L.ok && !recent && typeof CAMPWP === 'object' && CAMPWP && typeof campHeldNow === 'function') { const hw = campHeldNow(C); if (hw && hw.id === CAMPWP.id) return null; }
   return Object.assign(L, { a, check: age >= 0 && age < K.check });
 }
 

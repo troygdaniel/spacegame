@@ -301,10 +301,11 @@ function campPageHudBarsRect(s, sox, soy) {
   return { x: (x0 + x1) / 2 + (sox || 0), y: (y0 + y1) / 2 + (soy || 0), w: x1 - x0, h: y1 - y0 };
 }
 // the rectangles of the panels that are up now, in game px as centres { x, y, w, h }: every element of the root that is a panel (ph-p), not a pill (the edge pills and the place pills), shown; a rectangle as wide as the screen is no panel (a stand-in page's)
+// The Q order line: the thin dim line along the very top (ph-qamb) is no panel, but the framed strip at the top left it becomes where W and E order the wing (ph-qamb ph-qwe) IS one: an edge pill lay on "3 With me" and "0 Dock" (night walk, 18 Dec 2026).
 function campPageHudPanelRects(R, r, k) {
   const out = [], els = R && R.root && R.root.children ? Array.prototype.slice.call(R.root.children) : [];
   els.forEach(el => {
-    const cls = String(el.className || ''); if (!/(^|\s)ph-p(\s|$)/.test(cls) || /(^|\s)ph-(edge|place|qamb)(\s|$)/.test(cls) || (el.style && el.style.display === 'none') || typeof el.getBoundingClientRect !== 'function') return;
+    const cls = String(el.className || ''); if (!/(^|\s)ph-p(\s|$)/.test(cls) || (/(^|\s)ph-(edge|place|qamb)(\s|$)/.test(cls) && !/(^|\s)ph-qwe(\s|$)/.test(cls)) || (el.style && el.style.display === 'none') || typeof el.getBoundingClientRect !== 'function') return;
     const rc = el.getBoundingClientRect(), x0 = (rc.left - r.left) / k, y0 = (rc.top - r.top) / k, w = rc.width / k, h = rc.height / k;
     if (!(w > 0) || !(h > 0) || w > campPageW() * 0.98 || h > H * 0.6) return; // (0.98, not 0.6: the bottom key row is a panel too and is wide when its teaching chips are lit, 824 of 1280 px with three and about 1220 with the most that can be up at once, and the pills must keep clear of it; only a rectangle as wide as the screen is no panel: cards space-game-b10-c9-teach-r and -c10-teach-tab)
     out.push({ x: x0 + w / 2, y: y0 + h / 2, w, h });
@@ -665,6 +666,9 @@ function campPageHudSync(s, now) {
     s.tidyCover = typeof tidyCoverRects === 'function' ? tidyCoverRects(TR, R.radio && R.radio.el, r, k) : null; // (the speaker's box and the radio note: the canvas's CRUISER AUTO tag and key badge are not drawn under them; src/tidy12.js)
     const SR = typeof campSelPanelPageRect === 'function' ? campSelPanelPageRect(s, soy) : null; if (SR) PR.push(SR); { const LR = typeof m1lookCommPageRect === 'function' ? m1lookCommPageRect(s, typeof fillOx === 'function' ? fillOx() : 0, soy) : null; if (LR) PR.push(LR); } /* (and the comm window beside the speaker's box, src/m1look.js) */ // (and so is the "Hale selected" panel at the bottom left, a canvas panel: src/campselpanel.js; the Miner's pill lay on it)
     { const BR = campPageHudBarsRect(s, typeof fillOx === 'function' ? fillOx() : 0, soy); if (BR) PR.push(BR); } // (and the player's own bars)
+    { const HR = typeof hintChipPageRect === 'function' ? hintChipPageRect(s, r, k) : null; if (HR) PR.push(HR); } // (and the hint chips in the bottom right corner while they are up: src/hintchip.js)
+    { const DR = typeof campKeyLaunchPageRect === 'function' ? campKeyLaunchPageRect(s, typeof fillOx === 'function' ? fillOx() : 0, soy) : null; if (DR) PR.push(DR); } // (and the "DOWN ARROW  dock" prompt, a canvas chip: src/campkeylaunch.js)
+    { const GR = typeof campCrewTabsGotoRect === 'function' ? campCrewTabsGotoRect(s, r, k) : null; if (GR) PR.push(GR); } // (and "Orders go to" over the crew tabs, which stands outside the tabs' own rectangle: src/campcrewtabsdraw.js)
     const keyTop = campPageHudKeyRowTop(R, r, k), keyLeft = campPageHudKeyRowLeft(R, r, k); s.pageKeyTop = keyTop > 0 ? keyTop - soy : 0; s.pageKeyLeft = keyLeft > 0 ? keyLeft - (typeof fillOx === 'function' ? fillOx() : 0) : 0; // (the key row's top in the safe area's numbers: the speaker's box stands over the pills' row over it, src/campspeechlow.js)
     const pillFloor = typeof campSpeechLowPillFloor === 'function' && typeof campSpeechLow === 'function' && campSpeechLow(C) ? campSpeechLowPillFloor(TR, keyTop, campPageH()) : keyTop; // (while the speaker's box stands at the very foot the pills there sit just over it, and come back down when the line ends: src/campspeechlow.js)
     const PC = campPageHudEdgesClear(M, PR, pillFloor), PP = campPageHudPlacesClear(M.places, PR); // the pills are put clear of the panels (and of each other) now that the panels are in place
