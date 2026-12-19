@@ -38,7 +38,7 @@ function campxchatSync(s) {
   if (!V) V = s.hud.chx = chatxSyncMake(s);
   const K = CHATXDRAW.strip, C = s.camp, cam = s.cameras && s.cameras.main, z = cam && cam.zoom > 0 ? cam.zoom : 1, now = C ? C.t : 0;
   if (V.id !== v.id + ':' + v.i) { V.id = v.id + ':' + v.i; V.t0 = now; } // a new line: its fade starts now
-  const age = now - V.t0, left = CHATX.lineMs - age, a = Math.max(0, Math.min(1, age / CHATXDRAW.fade, left / CHATXDRAW.fade + (v.i < v.n - 1 ? 1 : 0))); // in over a moment; out only after the last line
+  const age = now - V.t0, left = (v.ms > 0 ? v.ms : CHATX.lineMs) - age, a = Math.max(0, Math.min(1, age / CHATXDRAW.fade, left / CHATXDRAW.fade + (v.i < v.n - 1 ? 1 : 0))); // in over a moment; out only after the last line
   const x0 = (typeof W === 'number' ? W : 1280) / 2 - K.w / 2, y0 = K.y;
   V.bg.setVisible(true).clear().fillStyle(0x0e1624, 0.9 * a).fillRoundedRect(x0, y0, K.w, K.h, K.r).lineStyle(1, 0x8caad2, 0.2 * a).strokeRoundedRect(x0, y0, K.w, K.h, K.r);
   V.mark.setVisible(true).clear(); chatxMarkDraw(V.mark, x0 + K.markX, y0 + K.textY - 6, 1, a);
