@@ -55,7 +55,7 @@ function campCrewTabsModel(C) {
     if (id === 'cruiser') {
       const c = C.carrier, st = campCruiserStatus(C), res = campCrewTabsReserve(), bar = res * K.oreBar, low = st.ore.n < res;
       const fire = Math.min(campCrewTabsAgo(C, C.shieldHitAt), campCrewTabsAgo(C, c.hurtAt)) < K.fireMs, hurt = st.hull.frac < K.hurt;
-      const state = fire ? campCrewTabsText('camp.crewtabs.fire', null, 'under fire') : hurt ? campCrewTabsText('camp.crewtabs.hurt', null, 'hull low') : low ? campCrewTabsText('camp.crewtabs.orelow', null, 'ore low') : campCrewTabsText('camp.xc.name.arjun', null, 'Arjun');
+      const state = fire ? campCrewTabsText('camp.crewtabs.fire', null, 'under fire') : hurt ? campCrewTabsText('camp.crewtabs.hurt', null, 'hull low') : low ? campCrewTabsText('camp.crewtabs.orelow', null, 'ore low') : (typeof m1deployCruiserWord === 'function' && m1deployCruiserWord(C)) || campCrewTabsText('camp.xc.name.arjun', null, 'Arjun');   // (Mission 1's deploying, src/m1deploy.js: her job, or that the transport is exposed)
       return { id, kind: 'ship', name: typeof campOrderLineCruiser === 'function' ? campOrderLineCruiser() : 'Cruiser', squad: '', self: false, out: c.hp > 0, color: col[0], color2: col[1],
         shield: { frac: st.shield.frac, n: st.shield.n }, hull: { frac: st.hull.frac, n: st.hull.n },
         ore: { frac: campCrewTabsFrac(st.ore.n, bar), n: st.ore.n, reserve: res, at: 1 / K.oreBar, low, line: campCrewTabsText(low ? 'camp.crewtabs.under' : 'camp.crewtabs.reserve', { n: res }, (low ? 'under reserve ' : 'reserve ') + res) },
