@@ -10,3 +10,8 @@
 .dep-hint .dep-chip { display: flex; align-items: center; gap: .5em; }
 .dep-hint .ph-k { font-size: 1.05em; min-width: 1.7em; height: 1.7em; padding: 0 .5em; }
 .dep-hint .dep-word { font-size: 1.3em; }
+/* the hint chips (src/hintchip.js; CAMP.flags.hintchip): a small column in the bottom right corner, above the key strip; the script sets right, bottom and the fade */
+.dep-chips { position: absolute; display: flex; flex-direction: column; align-items: flex-end; gap: .35em; pointer-events: none; z-index: 5; }
+.dep-chips .dep-chip { display: flex; align-items: center; gap: .45em; padding: .25em .65em .25em .3em; border-radius: .6em; background: rgba(8, 16, 28, .82); border: 1px solid rgba(160, 200, 230, .35); color: #e8f3ff; white-space: nowrap; }
+.dep-chips .ph-k { font-size: .95em; min-width: 1.6em; height: 1.6em; padding: 0 .5em; text-transform: uppercase; letter-spacing: .05em; }
+.dep-chips .dep-word { font-size: 1.15em; }

@@ -90,6 +90,7 @@ function campRClickOne(C, S, hit) {
     if (hit.kind === 'hostile' && typeof campTgtHold === 'function') campTgtHold(C, hit.id);
     else if (hit.kind === 'friend' && hit.ward && typeof campFriShip === 'function') campFriShip(C, hit.ward);
     else if (hit.kind === 'rock' && hit.field && typeof campFriHoldField === 'function') campFriHoldField(C, hit.field);
+    if (typeof hintChipOn === 'function' && hintChipOn()) { S.pickAsk = (S.pickAsk | 0) + 1; return { used: true, ok: false, say: '', none: true, chip: 'pick' }; } // THE HINT CHIPS (src/hintchip.js, CAMP.flags.hintchip; Troy, 18 Dec 2026: "a long line that gets in the way of the gameplay"): no sentence; a small chip in the corner says pick a pilot (the count is the picture's, no rule reads it)
     const first = !S.toldPick; S.toldPick = true; return { used: true, ok: false, say: first ? say('camp.dep.rpick') : '', none: true };
   }
   if (typeof campWingOrder !== 'function' || hit.unit === e.unit || (hit.kind === 'hale' && C.fq && C.fq.docked)) return { used: true, ok: false, say: '' }; // on himself, or on a ship that is aboard: no order fits

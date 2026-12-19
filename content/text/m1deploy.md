@@ -35,3 +35,18 @@ The interface words of Mission 1's deploying (Troy, 18 Dec 2026; src/m1deploy.js
 | camp.dep.hint.fire | fire |
 | camp.dep.hint.fleet | fleet orders |
 | camp.dep.keys | Deploying your ships |
+| camp.dep.chip.cap.tab | Click |
+| camp.dep.chip.cap.rclick | RMB |
+| camp.dep.chip.form | form up |
+| camp.dep.chip.pimtab | Pim's tab |
+| camp.dep.chip.pimgo | send him |
+| camp.dep.chip.pick | pick a pilot |
+| camp.dep.chip.one | order |
+| camp.dep.chip.all | whole wing |
+| camp.dep.chip.mend | mend by cruiser |
+| camp.dep.chip.dock | dock |
+| camp.dep.chip.cruisertab | cruiser's tab |
+| camp.dep.chip.cruisergo | move her |
+| camp.dep.chip.boost | catch him |
+| camp.dep.chip.fire | fire |
+| camp.dep.chip.fleet | fleet orders |
