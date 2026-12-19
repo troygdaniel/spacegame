@@ -16,7 +16,7 @@ const CAMPFOCUS = {
   glide: 500,        // ms the camera takes to get there: the middle of the view moves by an eased share of the way to the ship's place of the moment (a ship that moves is caught), and follows it at the cruiser's own lerp (CAMPDRAG.follow) after
   fit: 0.8,          // share of the screen the two ends of a long glide may take before the view zooms out
   room: 240,         // world px added to the distance between the two ends: the ship's own size and a margin
-  mark: { y: 96, depth: 103, ink: '#7fe9ff', back: '#0a3a4a' }, // the label: y px from the bottom of the screen (where the drag's RECENTRE mark is: never both), its depth, its colours
+  mark: { y: 96, gap: 6, depth: 103, ink: '#7fe9ff', back: '#0a3a4a' }, // the label: y px from the bottom of the screen (where the drag's RECENTRE mark is: never both), its depth, its colours
   edge: { pad: 40, arrow: 9, ink: 0x7fe9ff, label: '#7fe9ff' }  // the cruiser's arrow: px from the screen's edge, its size, its colours
 };
 
@@ -131,6 +131,13 @@ function campFocusEdge(cx, cy, z, px, py, pad) {
   const k = Math.min(hx / (Math.abs(dx) || 1e-9), hy / (Math.abs(dy) || 1e-9));
   return { x: W / 2 + dx * k, y: H / 2 + dy * k, a: Math.atan2(dy, dx) };
 }
+// where the WATCHING label stands: y0 (its own place, K.mark.y from the bottom) unless a box of the bottom centre is there, then just above the highest box it would lie on (night walk, 18 Dec 2026: it sat on the caption's
+// speaker name). (cx, y): its middle, hw, hh: its half sizes; rects: [{ x, y, w, h }] centres, the same px. Pure.
+function campFocusLabelY(y0, hw, hh, cx, rects) {
+  const gap = CAMPFOCUS.mark.gap, hit = y => (rects || []).filter(r => r && Math.abs(cx - r.x) < r.w / 2 + hw && Math.abs(y - r.y) < r.h / 2 + hh + gap - 0.01);
+  let y = y0; for (let i = 0; i < 6; i++) { const on = hit(y); if (!on.length) break; y = Math.min(...on.map(r => r.y - r.h / 2)) - hh - gap; }
+  return y;
+}
 function campFocusInstall(s) {
   const K = CAMPFOCUS;
   s.focus = null;
@@ -145,7 +152,9 @@ function campFocusPaint(s) {
   M.g.clear(); M.t.setVisible(on); M.a.setVisible(false);
   if (!on || !C || !cam) return;
   campLabel(M.t, uiText('camp.hud.focuswatch', { name: f.name }));
-  M.t.setPosition(W / 2, H - K.mark.y);
+  { const rects = [], b = s.m1s && s.m1s.band, V = s.juice && s.juice.keylaunch, L = typeof m1lookCommPageRect === 'function' ? m1lookCommPageRect(s, 0, 0) : null;   // what stands at the bottom centre: the story's caption box (wherever it is: low or high), the window beside it, the "DOWN ARROW  dock" prompt
+    if (b && b.alpha > 0.01 && b.displayWidth > 0 && b.displayHeight > 0) rects.push({ x: b.x, y: b.y, w: b.displayWidth, h: b.displayHeight }); if (L) rects.push(L); if (V && V.on && V.rect) rects.push(V.rect);
+    M.t.setPosition(W / 2, campFocusLabelY(H - K.mark.y, M.t.width / 2, M.t.height / 2, W / 2, rects)); }
   const mid = campFocusMid(cam), z = cam.zoom > 0 ? cam.zoom : 1, c = C.carrier, e = c ? campFocusEdge(mid.x, mid.y, z, c.x, c.y, K.edge.pad) : null;
   if (!e) return; // the cruiser is on the screen: nothing to point at
   const r = K.edge.arrow, p = (da, m) => ({ x: e.x + Math.cos(e.a + da) * r * m, y: e.y + Math.sin(e.a + da) * r * m });

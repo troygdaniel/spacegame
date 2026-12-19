@@ -15,5 +15,16 @@ const LANE = `location = { search: '?preview=1', pathname: '/night-all/index.htm
   check('3 where W and E are the two picks (the old page, a bare battle) both are as they were, and a hint with no new words keeps its own', /^Torpedo boats! Pick one \(.+\), then Enter: the pilots attack\.$/.test(a.old[0]) && /^Guard the transport: pick it \(.+\), then Enter\.$/.test(a.old[1]) && /^The pirate leader blocks the way\. Pick it/.test(a.other), JSON.stringify([a.old, a.other]));
   check('4 the game was quiet', m.g.errors.length === 0, m.g.errors.join(' | '));
 }
+// ---- (b) the WATCHING label keeps clear of the caption's box ----
+{
+  const m = mk(), src = readFileSync(ROOT + '/src/campfocus.js', 'utf8');
+  const b = m.J(`(() => { const y0 = H - CAMPFOCUS.mark.y, band = { x: 640, y: 664, w: 520, h: 96 }, comm = { x: 320, y: 664, w: 110, h: 96 }, dock = { x: 640, y: 585, w: 200, h: 30 }, far = { x: 80, y: y0, w: 100, h: 60 };
+    const f = r => campFocusLabelY(y0, 100, 12, W / 2, r); return { y0, none: f([]), far: f([far]), band: f([band, comm]), both: f([band, comm, dock]), dockOnly: f([dock]), top: 664 - 48, gap: CAMPFOCUS.mark.gap }; })()`);
+  check('5 with nothing at the bottom centre the label stands where it did, and a box that is not under it does not move it', b.none === b.y0 && b.far === b.y0 && b.dockOnly === b.y0, JSON.stringify(b));
+  check('6 with the caption\'s box up it stands just above the box (its foot the gap above the box\'s top): never on the speaker\'s name', b.band === b.top - 12 - b.gap && b.band < b.y0, JSON.stringify(b));
+  check('7 and with "DOWN ARROW  dock" over the box too, above that', b.both === 585 - 15 - 12 - b.gap, JSON.stringify(b));
+  check('8 the paint asks: the caption\'s box (low or high), the window beside it and the dock prompt are the boxes it keeps clear of', /campFocusLabelY\(H - K\.mark\.y, M\.t\.width \/ 2, M\.t\.height \/ 2, W \/ 2, rects\)/.test(src) && /s\.m1s && s\.m1s\.band/.test(src) && /m1lookCommPageRect\(s, 0, 0\)/.test(src) && /s\.juice\.keylaunch/.test(src));
+  check('9 the game was quiet', m.g.errors.length === 0, m.g.errors.join(' | '));
+}
 console.log(failed ? `${failed} of ${n} checks failed` : `NIGHT H PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);
