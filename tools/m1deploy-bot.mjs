@@ -1,10 +1,14 @@
 // Mission 1's deploying (src/m1deploy.js): how hard is it? Two players fly the story's Mission 1 in node, as the lane page plays it, over a row of seeds:
 //   careless   presses nothing at all (the escort flies itself: the fleet's own Fly to the goal)
+//   middling   flies and shoots by hand at whatever is near the transport, and orders nobody (no tab, no right click, no Q, no mending)
 //   good       deploys his four pieces by the game's own orders: sends Pim to the miner, goes for the torpedo boats in the rocks himself, puts Noor on the transport, leaves the cruiser on her job,
 //              catches the runner, mends near the cruiser when he is hurt
-// Run: node tools/m1deploy-bot.mjs [seeds=12] [who=both|careless|good] [-v] [chatter]     Each line: the result, the second it ended, the transport's hull, Hale's lowest hull, what became of the runner.
-// tests/m1deploy-fights.mjs pins what the two do on a few seeds.
-import { nodeGame } from '../tests/nodegame.mjs';
+// Run: node tools/m1deploy-bot.mjs [seeds=12] [who=both|all|careless|middling|good] [-v] [chatter] [page]
+//   page: THE PAGE'S CONFIGURATION (every switch as the table has it, the fighter's gun modes, and the battle made at the player's pace, as the flight scene makes it). Without it the bot flies at pace 1 with the page's
+//   switches off, which is NOT what a player meets: at the player's pace the small ships close more slowly and the cruiser's guns (not paced) do more of the work.     Each line: the result, the second it ended, the transport's hull, Hale's lowest hull, what became of the runner.
+// tests/m1deploy-fights.mjs pins what the two do on a few seeds (pace 1); tests/m1deploy-teeth.mjs pins the page's configuration.
+// THE PAGE'S NUMBERS (19 Dec 2026, seeds 1 to 12, `all page`): careless 2, middling 4, good 12 of 12. With ?m1teeth=0 (the mission before src/m1deploy.js m1deployTeeth): 12, 12, 12.
+import { nodeGame, NODEGAME_PAGE } from '../tests/nodegame.mjs';
 // THE CHATTER OF THE DEAD AIR (src/camplull.js) ticked beside the battle, as the flight scene ticks it: opt for m1deployPlay. The result then carries x: { log (what was said and what was cut), text (the words), bad (ticks on which a line was up though the calm was broken: must be 0) }.
 // `chatter` on the command line plays every seed with it; the wins and the ends must be what they are without (it only reads the battle).
 export const M1DEPLOY_CHATTER = {
@@ -12,16 +16,21 @@ export const M1DEPLOY_CHATTER = {
   each: `C.events.forEach(e => campLullHear(LL, C, e)); { const v = campLullTick(LL, C, false); if (v) { X.text[v.id.slice(5) + ':' + v.i] = v.name + ': ' + v.text; if (campLullCalm(LL, C, false)) X.bad++; } }`
 };
 export function m1deployPlay(seed, who, opt = {}) {
-  const g = nodeGame({ m1story: 'table', store: new Map() });
+  const g = nodeGame(opt.page ? Object.assign({}, NODEGAME_PAGE, { store: new Map() }) : { m1story: 'table', store: new Map() });
   return JSON.parse(g.run(`{ (() => {
-    location = { search: '?preview=1${opt.addr || ''}', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; ${opt.tune || ''}
+    location = { search: '?${opt.page ? 'lab=1&' : ''}preview=1${opt.addr || ''}', pathname: '${opt.page ? '/play/index.html' : '/night-all/index.html'}' }; CAMP.cockpit.fleetq = 1; ${opt.tune || ''}
     campFleetQInstall(false); campWeInstall(false);
-    const C = campNew(1, [], { seed: ${seed} }); campCockpitStartPilot(C);
-    const good = ${JSON.stringify(who)} === 'good', c = C.carrier, S = campClickOrdState(C), log = [];
+    const C = campNew(1, [], ${opt.page ? `{ seed: ${seed}, found: [], rank: 0, power: campPowerLoad(), pace: CAMP.pace.start, credits: 0 }` : `{ seed: ${seed} }`}); campCockpitStartPilot(C);
+    const good = ${JSON.stringify(who)} === 'good', mid = ${JSON.stringify(who)} === 'middling', c = C.carrier, S = campClickOrdState(C), log = [];
     const me = () => (C.cockpit ? C.by[C.cockpit.id] : null), wing = () => C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && u !== me());
     const foes = () => C.ships.filter(u => u.team === 'alien' && u.hp > 0 && !u.farContact && !u.untargetable);
     const rc = (sel, x, y) => { if (sel === 'hale' || sel === 'cruiser') { campSelClear(C); S.sel = sel; } else { S.sel = ''; campSelHold(C, sel); } const r = campRClickClick(C, x, y, 1, 'right'); S.sel = ''; campSelClear(C); return r; };
     const near = (list, p) => list.slice().sort((a, b) => campDist(a, p) - campDist(b, p))[0] || null;
+    const aim = (h, ax, ay) => {   // the way to point the nose at a spot. On the page's configuration he flies ROUND a rock of the nest that lies on his line, as a player does (pace 1's pinned flights keep the straight line)
+      const dx = ax - h.x, dy = ay - h.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d; let tx = ax, ty = ay, best = 1e9;
+      if (${!!opt.page}) for (const q of ((C.m1.dep || {}).rocks || [])) { const along = (q.x - h.x) * ux + (q.y - h.y) * uy, side = (q.x - h.x) * -uy + (q.y - h.y) * ux, need = q.r + 70; if (along < -q.r || along > Math.min(d, 520) + q.r || Math.abs(side) > need || along > best) continue; best = along; const sg = side > 0 ? -1 : 1; tx = q.x + -uy * sg * (q.r + 150); ty = q.y + ux * sg * (q.r + 150); }
+      return Math.atan2(ty - h.y, tx - h.x);
+    };
     let chased = false, keyWas = '', hailWas = '', fLast = null, minMe = 1e9, minF = 1e9, next = 0, mend = false, haleOn = '', noorOn = '', lost = 0;
     const st = { pim: '', run: '', rock: 0, torps: 0, exposed: 0 };
     let X = null; ${opt.pre || ''}
@@ -30,10 +39,17 @@ export function m1deployPlay(seed, who, opt = {}) {
       const f = C.by['freighter-t1'] || fLast; if (!f) continue; fLast = f; const h = me(), D = C.m1.dep || {}; if (h) minMe = Math.min(minMe, h.hp / (h.maxHp || h.hp)); if (f.hp > 0) minF = Math.min(minF, f.hp); if (C.m1.hail !== hailWas) { hailWas = C.m1.hail; log.push(hailWas + '@' + Math.round(C.t / 1000) + ':' + Math.round(f.hp)); }
       { const lk = (D.lurk || []).filter(id => C.by[id] && C.by[id].hp > 0).length, key = [lk, D.run ? D.run.st : '', D.rearAt != null ? 'rear' : '', D.lurkOut != null ? 'out' : ''].join('/'); if (D.raidAt != null && key !== keyWas) { keyWas = key; log.push('[' + key + '@' + Math.round(C.t / 1000) + ':' + Math.round(f.hp) + ' d' + (h && D.nest ? Math.round(Math.hypot(h.x - D.nest.x, h.y - D.nest.y)) : '') + ']'); } }
       if (good && h && D.run && D.run.st === 'run' && C.by[D.run.id] && !(C.fq && C.fq.docked)) {   // THE CHASE is flown by hand (no order can catch him): nose on a point ahead of him, the boost while he is far, the gun when he is in front
-        const r = C.by[D.run.id], I = C.cockpit.input, d = campDist(h, r), lead = Math.min(1.2, d / 700), ax = r.x + (r.vx || 0) * lead, ay = r.y + (r.vy || 0) * lead, want = Math.atan2(ay - h.y, ax - h.x), da = Math.atan2(Math.sin(want - h.rot), Math.cos(want - h.rot));
+        const r = C.by[D.run.id], I = C.cockpit.input, d = campDist(h, r), lead = Math.min(1.2, d / 700), ax = r.x + (r.vx || 0) * lead, ay = r.y + (r.vy || 0) * lead, want = aim(h, ax, ay), da = Math.atan2(Math.sin(want - h.rot), Math.cos(want - h.rot));
         if (C.clickord && C.clickord.hale) campClickOrdEnd(C, 'hale', 'replaced'); haleOn = 'chase';
         I.turn = Math.max(-1, Math.min(1, da * 4)); I.thrust = Math.abs(da) < 1.2 ? 1 : 0.3; I.brake = false; I.boost = d > 500 && Math.abs(da) < 0.5; I.fire = d < 620 && Math.abs(da) < 0.2; chased = true; continue;
       } else if (chased) { const I = C.cockpit && C.cockpit.input; if (I) { I.turn = 0; I.thrust = 0; I.boost = false; I.fire = false; } chased = false; haleOn = ''; }
+      if (mid && h && !(C.m1cine && C.m1cine.on) && !(C.fq && C.fq.docked)) {   // THE MIDDLING PLAYER flies and shoots by hand and orders nobody: nose on the nearest hostile within 2600 px of the transport (the runner too, without the boost), the gun when it is in front; he never mends
+        const I = C.cockpit.input, r = near(foes().filter(u => campDist(u, f) < 2600), h);
+        if (r) { const d = campDist(h, r), lead = Math.min(1.2, d / 700), ax = r.x + (r.vx || 0) * lead, ay = r.y + (r.vy || 0) * lead, want = aim(h, ax, ay), da = Math.atan2(Math.sin(want - h.rot), Math.cos(want - h.rot));
+          I.turn = Math.max(-1, Math.min(1, da * 4)); I.thrust = Math.abs(da) < 1.2 && d > 260 ? 1 : 0.3; I.brake = false; I.boost = false; I.fire = d < 620 && Math.abs(da) < 0.2; chased = true; }
+        else if (chased) { I.turn = 0; I.thrust = 0; I.fire = false; chased = false; }
+        continue;
+      }
       if (!good || C.t < next || !h || (C.m1cine && C.m1cine.on) || (C.fq && C.fq.docked)) continue; next = C.t + 500;
       const w = wing(), F = foes(), R = D.run && D.run.st === 'run' ? C.by[D.run.id] : null;
       if (D.pimAsk != null && D.pimSent == null && w[1]) { const mf = m1storyMinerFoes(C)[0], mn = m1storyMinerOf(C), t = mf || mn; if (t) rc(w[1].squad, t.x, t.y); }   // send Pim (his tab, a right click on the miner's pirate)
@@ -49,16 +65,16 @@ export function m1deployPlay(seed, who, opt = {}) {
       const noor = w[0]; if (noor && !campWeStory(C, noor) && F.length && noorOn !== 'f' + noor.id) { const r = rc(noor.squad, f.x, f.y); if (r && r.ok) noorOn = 'f' + noor.id; }   // Noor on the transport
       if (!F.length) noorOn = '';
     }
-    const f = fLast || { hp: 0 }, D = C.m1.dep || {}; st.pim = D.pimBy || ''; st.run = D.run ? D.run.st : ''; st.rock = D.rockHits | 0; st.torps = D.torps | 0; st.exposed = Math.round(D.awayT || 0);
+    const f = fLast || { hp: 0 }, D = C.m1.dep || {}; st.pim = D.pimBy || ''; st.run = D.run ? D.run.st : ''; st.rock = D.rockHits | 0; st.torps = D.torps | 0; st.exposed = Math.round(D.awayT || 0); if (D.keen || D.teeth) { st.keen = D.keen | 0; st.teeth = Math.round(D.teeth || 0); }
     return JSON.stringify({ seed: ${seed}, who: ${JSON.stringify(who)}, result: C.result || 'timeout', why: C.why || C.lostWhy || '', t: Math.round(C.t / 1000), log: log.join(' '), frMin: Math.round(minF), me: Math.round(minMe * 100), wing: C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0).length + (C.bay ? C.bay.fighters | 0 : 0), st , x: X });
   })() }`));
 }
 if (process.argv[1] && process.argv[1].endsWith('m1deploy-bot.mjs')) {
-  const n = parseInt(process.argv[2], 10) || 12, who = process.argv[3] || 'both', v = process.argv.includes('-v'), chat = process.argv.includes('chatter');
-  for (const p of who === 'both' ? ['careless', 'good'] : [who]) {
+  const n = parseInt(process.argv[2], 10) || 12, who = process.argv[3] || 'both', v = process.argv.includes('-v'), chat = process.argv.includes('chatter'), page = process.argv.includes('page');
+  for (const p of who === 'both' ? ['careless', 'good'] : who === 'all' ? ['careless', 'middling', 'good'] : [who]) {
     let won = 0; const rows = [];
-    for (let s = 1; s <= n; s++) { const r = m1deployPlay(s, p, chat ? M1DEPLOY_CHATTER : {}); if (r.result === 'won') won++; rows.push(r); if (v) console.log(JSON.stringify(r)); }
-    console.log(`${p}: won ${won} of ${n}   (ends ${rows.map(r => r.result[0] + r.t).join(' ')})`);
+    for (let s = 1; s <= n; s++) { const r = m1deployPlay(s, p, Object.assign({ page }, chat ? M1DEPLOY_CHATTER : {})); if (r.result === 'won') won++; rows.push(r); if (v) console.log(JSON.stringify(r)); }
+    console.log(`${page ? 'page ' : ''}${p}: won ${won} of ${n}   (ends ${rows.map(r => r.result[0] + r.t).join(' ')})`);
     if (chat) console.log(`   chatter: ${rows.map(r => r.x.log.filter(l => l.id && l.i === 0).length + '/' + r.x.log.filter(l => l.cut).length).join(' ')}   (rows said / cut, each seed)`);
   }
 }
