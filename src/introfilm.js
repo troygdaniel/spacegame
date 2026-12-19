@@ -116,7 +116,7 @@ function introFilmDue(ctx, P) {
 // ---- the clock (pure) ----
 // dur: key -> the seconds of that line's RECORDING (0: none). Left out, the narrator's own (src/introvoice.js: the voice pack's clips, when the sound is on); with no clip the film keeps its written times
 const introFilmNew = dur => ({ i: 0, t: 0, T: 0, phase: 'cards', o: 0, out: INTROFILM.out, how: null, over: false, dur: typeof dur === 'function' ? dur : null });
-const introFilmCard = st => INTROFILM.cards[Math.max(0, Math.min(st.i, INTROFILM.cards.length - 1))];
+const introFilmCard = st => { const L = INTROFILM.cards[Math.max(0, Math.min(st.i, INTROFILM.cards.length - 1))]; return typeof cardFlavourCard === 'function' ? cardFlavourCard(L) : L; };   // (the crew's cards with more flavour, src/cardflavour.js, CAMP.flags.cardflavour: three cards' captions; off, the beat itself)
 // THE NARRATOR SETS THE PACE (pure). A beat's plan: when each line comes up and how long the beat stays. A line with a recording holds until its clip has ended and a breath more (INTROFILM.voice.gap) before the next
 // comes up; the beat stays until its last clip has ended and voice.tail more. A beat with no clip is exactly its written times (at, s). then: when the beat's second picture comes up (it moves with its line)
 function introFilmPlan(L, dur) {
@@ -647,7 +647,7 @@ INTROART.scenes.card = (ctx, t, L) => {
   const k = 2.1, w = 220 * k, h = 270 * k, x = 96, y = 52; ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(-0.025); ctx.translate(-w / 2, -h / 2);
   ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(14, 16, w, h); ctx.fillStyle = C[2]; ctx.fillRect(-10, -10, w + 20, h + 20); ctx.lineWidth = 5; ctx.strokeStyle = I.ink; ctx.strokeRect(-10, -10, w + 20, h + 20); ctx.fillStyle = '#efe6cf'; ctx.fillRect(0, 0, w, h);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip(); I.rays(ctx, w / 2, h * 0.45, 700, 14, 0.2 + t * 0.03, C[0], 0.3);
-  try { const st = CL && (typeof crewLookStyle === 'function' && crewLookStyle() || (CL.TOONS9 && CL.TOONS9[1])), p = CL && CL.BYID ? CL.BYID[L.who] : null; if (st && p) CL.portrait(ctx, st, p, 0, 0, k); } catch (e) { /* no face: the name and the lines stand alone */ }
+  try { const st = CL && (typeof crewLookStyle === 'function' && crewLookStyle() || (CL.TOONS9 && CL.TOONS9[1])), p = CL && CL.BYID ? CL.BYID[L.who] : null; const fl = st && p && typeof cardFlavourFace === 'function' ? cardFlavourFace(L, st, p) : null; /* (src/cardflavour.js: Pim's and Noor's own face) */ if (fl) CL.portrait(ctx, fl.st, fl.p, 0, 0, k); else if (st && p) CL.portrait(ctx, st, p, 0, 0, k); } catch (e) { /* no face: the name and the lines stand alone */ }
   ctx.restore(); ctx.lineWidth = 7; ctx.strokeStyle = I.ink; ctx.strokeRect(0, 0, w, h); ctx.restore();
 };
 // the last shot: the opening's own picture (its sky, its stars, the limb under her, its far patrol, the cruiser where the opening has her), the Moon beyond her, and her name on a plate on her hull. HER ENGINES LIGHT
