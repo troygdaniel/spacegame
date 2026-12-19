@@ -8,6 +8,9 @@
 //        on a ship     she guards it, at its speed, until another order; on the TRANSPORT that is her own job again (the keeper has her, the click order is over)
 //      Away on an order she flies no faster than M1DEPLOY.guard.awaySpeed px/s. W (form on me) calls the wing, not her (in this mission only: elsewhere W brings her too). The story wins: a cinematic or an act of the
 //      story ends her order and the keeper has her.
+//   2  MENDING, BOTH WAYS.  Hale and the wing slowly mend while they fly within M1DEPLOY.heal.range px of the living cruiser: hull M1DEPLOY.heal.hull percent of a whole hull a second, the small shield
+//      M1DEPLOY.heal.shield points a second with no wait after a hit (m1deployHeal). The fighter he flies keeps the cruiser's own slow mend of its hull (src/campcockpitmend.js, 2.5 percent a second) where that
+//      runs: it is not given twice. Docking (0, the Q list's Dock: src/campdock0.js, src/campfleetq.js) is still the fast way, whole in a few seconds, and still takes him out of the fight. Not in a cinematic.
 // Everything here is behind ONE switch, CAMP.flags.m1deploy (on); ?m1deploy=0 in the address is Mission 1 exactly as it was. Only in the story's Mission 1 where the fleet orders are on (the game's page, the lab, a
 // lane: campFleetQOn), as src/m1long.js: the story run bare by a node suite is as it was. Pure (no Phaser); the pictures are src/m1deploydraw.js. Story captions (text only, no recording) are in this file, as the
 // story's own lines are in its files; the words of the interface are content/text/m1deploy.md (camp.dep.*).
@@ -17,8 +20,10 @@
 //   m1deployTable(C, T)       the story's scene table with this file's captions added (from m1storyDo, once a battle); T itself with the switch off
 //   m1deployHolds(C)          is the cruiser off her job at a spot the player sent her to (m1storyKeep asks and stands aside)
 //   m1deployCruiserWord(C)    what the cruiser's crew tab says of her job ('' with the switch off)
+//   m1deployHeal(C, D, dt)    the mending near her, each tick; D.healing is how many fighters it mended in this tick, D.healedMe the seconds it has mended the one he flies
 const M1DEPLOY = {
   guard: { expose: 700, awaySpeed: 150, said: 2, callHull: 0.6 },   // px between the cruiser and the transport past which the transport is exposed; px/s the cruiser flies at most on an order that takes her away; s she has been away with a hostile about before Arjun says so; the share of the transport's hull under which, exposed, Vance calls her back (once)
+  heal: { range: 700, hull: 3, shield: 10 },   // px from the cruiser (the reach of her own slow mend of the fighter he flies, CAMP.mend.range: one distance for both); percent of a whole hull a second (a whole hull in 33 s: the dock does it in about 4); points of the fighter's small shield a second
   lines: {   // THE CAPTIONS (text only, in the story's speech box, no recording): each is a scene of one or two lines, said when its cue has been fired
     depexposed: [{ who: 'Arjun', text: 'We are off the freighter. Nothing covers her until we are back.' }],
     depcall: [{ who: 'Vance', text: 'Cruiser, where are you? She is taking hits.' }]
@@ -65,8 +70,22 @@ function m1deployCruiserWord(C) {
   const D = C.m1.dep; return uiText(D.exposed ? 'camp.dep.job.exposed' : D.job === 'freighter' ? 'camp.dep.job.freighter' : D.job === 'hold' ? 'camp.dep.job.hold' : D.job === 'attack' ? 'camp.dep.job.attack' : 'camp.dep.job.away');
 }
 
+// ---- 2: mending near the cruiser ----
+function m1deployHeal(C, D, dt) {
+  const c = C.carrier, K = M1DEPLOY.heal; D.healing = 0; if (!c || !(c.hp > 0) || m1deployStory(C)) return;
+  const me = C.cockpit ? C.cockpit.id : '', own = typeof campCockpitMendRate === 'function' && campCockpitMendRate(C) > 0 && CAMP.mend.range >= K.range, sm = CAMP.fshield ? +CAMP.fshield.max || 0 : 0;
+  C.ships.forEach(u => {
+    if (u.team !== 'earth' || u.kind !== 'fighter' || !(u.hp > 0) || u.docked || u.squad == null || campDist(u, c) > K.range) return;
+    const mx = u.maxHp || u.hp; let did = false;
+    if (u.hp < mx - 0.01) { did = true; if (!(own && u.id === me)) u.hp = Math.min(mx, u.hp + mx * K.hull / 100 * dt); }   // (the one he flies: the cruiser's own slow mend has his hull)
+    if (sm > 0 && u.fsh !== undefined && u.fsh < sm && typeof campFShieldOn === 'function' && campFShieldOn(C, u)) { did = true; u.fsh = Math.min(sm, u.fsh + K.shield * dt); }
+    if (did) { D.healing++; if (u.id === me) D.healedMe = (D.healedMe || 0) + dt; }
+  });
+}
+
 function m1deployStep(C, dt) {
   if (!m1deployOn(C) || C.result) return;
   const D = m1deployState(C);
   m1deployCruiser(C, D, dt);
+  m1deployHeal(C, D, dt);
 }
