@@ -71,7 +71,8 @@ function m1storyDo(C) {
   m1storyKind();
   const wi = waves.findIndex(w => w.ambush);
   C.m1 = { hail: wi >= 0 ? 'wait' : 'off', amb: wi, t: 0, contact: '' };
-  if (typeof storyfixM1Table === 'function') { const T = storyfixM1Table(); if (T) C.m1.table = T; }   // THE STORY FIXES (src/storyfix.js): the flow's scene table with the fixes' scenes; off, none is set and the flow's own table stands
+  if (typeof storyfixM1Table === 'function') { const T = storyfixM1Table(); if (T) C.m1.table = T; }
+  if (typeof m1deployTable === 'function' && typeof M1FLOW === 'object') { const T0 = C.m1.table || M1FLOW, T = m1deployTable(C, T0); if (T !== T0) C.m1.table = T; }   // MISSION 1'S DEPLOYING (src/m1deploy.js, CAMP.flags.m1deploy): its text-only captions join the scene table; off, the table is untouched   // THE STORY FIXES (src/storyfix.js): the flow's scene table with the fixes' scenes; off, none is set and the flow's own table stands
   if (C.carrier && !(C.carrier.rot > 0 || C.carrier.rot < 0)) { const pl = typeof campPlaces === 'function' ? campPlaces(C.level) : null, cv = (C.L.convoys || [])[0], a = pl && cv ? pl[cv.from] : null, b = pl && cv ? pl[cv.to] : null; if (a && b) C.carrier.rot = Math.atan2(b.y - a.y, b.x - a.x); }   // the cruiser starts pointed along the transport's road (note 11)
   return true;
 }
@@ -88,6 +89,7 @@ function m1storyStation(C) {
 function m1storyKeep(C, q1, st) { // q1: called by m1storyQ1Guard (below) while order 1's own trip keeps the cruiser with her; st: the place to keep then, when it is not the station's own
   if (!m1storyOn() || !(M1STORY.station.on > 0) || !C || C.level !== 1 || !C.L || C.L.id !== 'escort' || C.result || !C.carrier || C.carrier.hp <= 0 || (C.nav && !q1)) return;
   if (!(C.convoys || []).some(c => c.started)) return;
+  if (!q1 && typeof m1deployHolds === 'function' && m1deployHolds(C)) return;   // (src/m1deploy.js: the player sent her to a spot and she holds there, off her job, until another order)
   const t = st || m1storyStation(C); if (!t) return;
   const c = C.carrier, K = M1STORY.station, inp = C.input, maxSp = CAMP.carrier.speed * (typeof campPowerFx === 'function' ? campPowerFx(C).speed : 1);
   const ux = Math.cos(t.h), uy = Math.sin(t.h), nx = -uy, ny = ux, ex = t.x - c.x, ey = t.y - c.y;
@@ -206,6 +208,7 @@ function m1storyHold(C, u, dt) {
   if (h.kind === 'block') { const q = typeof m1actBlockPoint === 'function' ? m1actBlockPoint(C) : null; if (!q) { u.m1hold = null; return false; } campSeek(u, q.x, q.y, dt, q.face); return true; } // (Blake stands in the torpedo's way: src/m1acts.js)
   if (h.kind === 'stand' || h.kind === 'home' || h.kind === 'beside' || h.kind === 'return') return m1storyErrandHold(C, u, h, dt);
   if (h.kind === 'sfboat') return typeof storyfixBoatHold === 'function' && storyfixBoatHold(C, u, dt);   // (THE STORY FIXES, src/storyfix.js fix 4: the boat that is on Blake)
+  if (h.kind === 'lurk' || h.kind === 'deprun') return typeof m1deployHold === 'function' && m1deployHold(C, u, dt);   // (Mission 1's deploying, src/m1deploy.js: a boat of the nest, the runner)
   if (h.kind === 'form') return m1storyForm(C, u, dt);
   if (h.kind === 'ram') return m1storyRam(C, u, dt);
   if (h.kind === 'merc') { const p = m1storyMerc(C, h.slot); campSeek(u, p.x, p.y, dt, p.face); return true; }
@@ -267,6 +270,7 @@ function m1storyStep(C, dt) {
   if (M.m2) { if (typeof m2storyStep === 'function') m2storyStep(C, dt); return; }   // (Mission 2 has its own story: src/m2story.js)
   m1storyNight(C, dt);   // Pim's errand and the formations (night of 8 Dec), in every phase
   if (typeof m1longStep === 'function') m1longStep(C);   // the ambush and the mercenaries come in two parts (src/m1long.js, switch m1longfights)
+  if (typeof m1deployStep === 'function') m1deployStep(C, dt);   // deploying his four pieces (src/m1deploy.js, switch m1deploy): the cruiser's job, the mending near her, the raids, the runner, the rocks
   if (typeof m1flowStep === 'function') m1flowStep(C, dt); // the radio scenes of the road (src/m1flow.js)
   if (M.sf && typeof storyfixSaveStep === 'function') storyfixSaveStep(C, dt);   // (THE STORY FIXES, src/storyfix.js fix 4: Pim and the boat on Blake)
   if (M.hail === 'fight') { if (typeof m1actsStep === 'function') m1actsStep(C, dt); return; } // (the cost, the jump and the rest: src/m1acts.js)

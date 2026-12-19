@@ -9,6 +9,7 @@ const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   
 function mk(mission = 0, addr = '?preview=1', tune = '') {
   const g = nodeGame({ m1story: 'table', store: new Map() });
   const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
+  g.run(`{ CAMP.flags.m1deploy = false; }`);   // THIS SUITE PINS THE ROWS AS THEY ARE WITH THE SWITCH OF 18 DEC 2026 OFF (?m1deploy=0, src/m1deploy.js): tests/m1deploy-rclick.mjs pins the right click as it is with that switch on (it orders only who is picked)
   g.run(`{ location = { search: '${addr}', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; ${tune}
     const C = window.C = campNew(1, [], { seed: 3, mission: ${mission} }); campCockpitStartPilot(C);
     window.__tick = k => { for (let i = 0; i < k; i++) campStep(C, 1 / 60); };

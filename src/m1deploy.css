@@ -1,0 +1,12 @@
+/* Mission 1's deploying (Troy, 18 Dec 2026): the hint by the mouse (src/camprhintdraw.js) and the list of keys on the pause card (src/m1deploy.js). 1em is 10 game px, as the crew tabs'. */
+.dep-rhint { position: absolute; display: flex; align-items: center; gap: .5em; padding: .3em .6em .3em .35em; border-radius: .6em; background: rgba(8, 16, 28, .82); border: 1px solid rgba(160, 200, 230, .35); color: #e8f3ff; pointer-events: none; white-space: nowrap; z-index: 6; }
+.dep-rhint .ph-k { font-size: .95em; min-width: 0; height: 1.6em; padding: 0 .5em; text-transform: uppercase; letter-spacing: .05em; }
+.dep-rhint b { font-size: 1.25em; font-weight: 600; }
+.dep-rhint.dep-attack b { color: #ff8f8f; }
+.dep-rhint.dep-guard b, .dep-rhint.dep-go b, .dep-rhint.dep-dock b { color: #7af0c8; }
+.dep-rhint.dep-mine b { color: #ffd37a; }
+.dep-rhint.dep-busy b { color: #ffb454; }
+.dep-hint { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 1.4em; padding: .5em 1em; border-radius: .8em; background: rgba(8, 16, 28, .8); border: 1px solid rgba(160, 200, 230, .35); color: #e8f3ff; pointer-events: none; white-space: nowrap; z-index: 5; }
+.dep-hint .dep-chip { display: flex; align-items: center; gap: .5em; }
+.dep-hint .ph-k { font-size: 1.05em; min-width: 1.7em; height: 1.7em; padding: 0 .5em; }
+.dep-hint .dep-word { font-size: 1.3em; }

@@ -14,6 +14,7 @@
 // Nothing is forked: every order here is the pilots' own (campWingOrder: attack, guard, hold, mine) or the fleet's own With me (campFleetQDo). Only where the fleet orders are on (the game's page, the lab, a lane:
 // campFleetQOn), so the node suites that pin the old page keep W and E as the two picks. Switch: CAMP.flags.wemouse, ?wemouse=0 in the address (off: the two picks, the pill and the Q list's With me, exactly as before).
 // Pure (no Phaser): tests/wemouse.mjs. The keys' rows are src/data_controls.js (CAMP_KEYS.formup, CAMP_KEYS.wingorder, CAMP_WEMOUSE).
+//   campWeCruiser(C)                    is E the cruiser's order now (she is picked; 18 Dec 2026, CAMP.flags.m1deploy)
 //   campWeOn(C)                         is it on for this battle          campWeStatic()   is it on for this page (the key table, the H page and the Q list are set once, at load: campWeInstall)
 //   campWeKey(C, code, mouse, zoom)     a key: { used } (false: not W or E, or off); used: { used: true, ran, ok, say, verb, key }. mouse: the world point under the pointer { x, y }, or null (off the play area, never moved)
 //   campWeOrder(C, mouse, zoom, how)    E: { ok, say, verb, target, n }    campWeForm(C, how)   W: { ok, say, verb: 'form', n }
@@ -65,8 +66,13 @@ function campWeDone(C, r, key, kind, at) {
   if (typeof campSelClear === 'function') campSelClear(C); // the one-pilot pick was for this order
   r.verb = kind; return r;
 }
+const campWeCruiser = C => typeof m1deployFlag === 'function' && m1deployFlag() && !!C && !!C.clickord && C.clickord.sel === 'cruiser' && typeof campRClickOn === 'function' && campRClickOn(C) && !!C.carrier && C.carrier.hp > 0; // in every mission where the right click orders; switch CAMP.flags.m1deploy, ?m1deploy=0: E is the wing's whoever is picked, as before
 function campWeOrder(C, mouse, zoom, how) {
   if (!C || C.result) return campNo('over');
+  if (campWeCruiser(C)) { // THE CRUISER IS PICKED (her crew tab, or a click on her): E is HER order at the mouse, the right click's own (Troy, 18 Dec 2026: moving her works as Pim and Noor, "point and press E or right-click")
+    if (!(mouse && isFinite(mouse.x) && isFinite(mouse.y))) return campNo('what');
+    const r = campRClickClick(C, mouse.x, mouse.y, zoom, 'right'); return { ok: !!(r && r.ok), say: (r && r.say) || '', verb: (r && r.verb) || '', cruiser: true };
+  }
   const who = campWeWho(C), f = campWeHale(C);
   let hit = mouse && isFinite(mouse.x) && isFinite(mouse.y) && typeof campClickOrdHit === 'function' ? campClickOrdHit(C, mouse.x, mouse.y, zoom) : null;
   if (!hit) { // no mouse: Hale's target, else the nearest enemy

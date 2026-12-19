@@ -10,6 +10,7 @@ const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   
 function fly(setup, who, secs) {
   const g = nodeGame({ m1story: 'table', store: new Map() });
   const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
+  g.run(`{ CAMP.flags.m1deploy = false; }`);   // THIS SUITE PINS THE CRUISER'S TRIPS AS THEY ARE WITH THE SWITCH OF 18 DEC 2026 OFF (?m1deploy=0, src/m1deploy.js): in Mission 1 with it on she flies an order at 150 px/s (tests/m1deploy-guard.mjs)
   g.run(`{ location = { search: '?preview=1', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1;
     const C = window.C = campNew(1, [], { seed: 3 }); campCockpitStartPilot(C);
     window.__tick = k => { for (let i = 0; i < k; i++) campStep(C, 1 / 60); };

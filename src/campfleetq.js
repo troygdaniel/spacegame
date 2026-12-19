@@ -28,7 +28,10 @@ const campFleetQRows = () => [
   { id: 'fq2', fq: 'with', label: 'With me', help: 'The cruiser follows Hale; the pilots guard Hale and attack his target' },
   { id: 'fq3', fq: 'defend', label: 'Defend the cruiser', help: 'The pilots guard the cruiser and Hale flies home to it' },
   { id: 'fq4', fq: 'dock', as: 'dock', label: 'Dock', help: 'Everyone comes home and docks: shields, hull and pulses refill' }
-].filter(r => !(r.fq === 'with' && typeof campWeStatic === 'function' && campWeStatic())); // (With me is the W key where W and E order the wing: src/campwemouse.js; the list is 1 Fly to the goal, 2 Defend the cruiser, 3 Dock)
+].filter(r => !(r.fq === 'with' && typeof campWeStatic === 'function' && campWeStatic())).concat(campFleetQWithMe3() ? [{ id: 'fq2', fq: 'with', we: 'form', label: 'With me (or W)', help: 'Form on me, as the W key: the wing guards Hale and the cruiser follows him' }] : []).sort((a, b) => (a.fq === 'dock') - (b.fq === 'dock')); // (With me is the W key where W and E order the wing: src/campwemouse.js; the list was then 1 Fly to the goal, 2 Defend the cruiser, 0 Dock)
+// "3 WITH ME" (Troy, 18 Dec 2026, playing: "should we add '3' on me?"): where With me went to the W key the list has it again as its THIRD row, "With me (or W)", and the row does exactly what W does (campWeForm, by
+// src/camppanel.js campPanelRun's `we`): 1 Fly to the goal, 2 Defend the cruiser, 3 With me, 0 Dock (Dock stays last). Every mission. Switch: CAMP.flags.withme3 (on), ?withme3=0: the rows as they were.
+function campFleetQWithMe3() { let off = false; try { off = typeof location === 'object' && !!location && /[?&]withme3=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) {} return !off && typeof CAMP === 'object' && !!CAMP.flags && CAMP.flags.withme3 === true && typeof campWeStatic === 'function' && campWeStatic(); }
 const campFleetQBlocks = (C, name) => campFleetQOn(C) && CAMPFLEETQ.gone.indexOf(name) >= 0;
 const campFleetQHale = C => (typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null);
 const campFleetQPilots = C => C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && !u.cockpit);

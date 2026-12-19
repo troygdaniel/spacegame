@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 700) + ')' : ''}`); } };
-const LANE = `location = { search: '?preview=1', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1;`;   // mission 1.1 as the lane page plays it (the fleet orders on)
+const LANE = `location = { search: '?preview=1', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; CAMP.flags.m1deploy = false;`;   // mission 1.1 as the lane page plays it (the fleet orders on). THE SWITCH OF 18 DEC 2026 IS OFF HERE (?m1deploy=0, src/m1deploy.js): with it on the ambush's second part is the group from astern and the runner decides how the mercenaries come (tests/m1deploy-fights.mjs); this suite pins the long fights as they are without it
 const mk = () => { const g = nodeGame({ m1story: 'table', store: new Map() }); return { g, J: e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`)) }; };
 // today's tables, as they were before the switch (12 Dec 2026): the story's two waves, the mercenaries, the clock of the cost
 const WAVES = '[{"on":{"cue":"m1distress"},"beat":"distress","victim":"dm","thanks":40,"harry":0.4,"from":[-10274.8,-7143],"ships":{"skiff":2},"prey":"miners","say":"camp.say.distress"},{"on":{"cue":"m1ambush"},"ahead":2000,"ships":{"skiff":4,"tboat":2},"goal":"convoy:t1","ambush":true,"say":"camp.say.rimambush"}]';
