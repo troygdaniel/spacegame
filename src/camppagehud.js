@@ -88,7 +88,7 @@ function campPageModel(C, view) {
   C.edgeNow = !!edge; // and the pill is up NOW: the Tab chip stays lit only while it is, and goes dark once the wave is on the screen (card space-game-b12-c1-tab-chip-dark)
   const was = {}; if (edge) was.hostiles = true; fedges.forEach(f => { was[f.id] = true; }); // the pills that show now: the next look at the ships (view.was) keeps them a little longer (campEdgeOffscreen: no flicker at the edge)
   return { first: campPageHudFirst(C), ship, goal: campPageHudGoal(C), stock: campPageHudStock(C), foes: campPageHudFoes(C), mother: campPageHudMother(C), hint: campPageHudHint(C), edge: edge, fedges, was, places: campPageHudPlaces(C, view),
-    we: typeof campWeOn === 'function' && campWeOn(C) ? { row: C.fq && (C.fq.mode === 'go' || C.fq.mode === 'defend' || C.fq.mode === 'dock') ? (campFleetQRows().find(r => r.fq === C.fq.mode) || {}).id || '' : '' } : null, // W and E order the wing (src/campwemouse.js): the W E pill is not drawn, and the Q orders are a strip at the top left; row: the Q order in force
+    we: typeof campWeOn === 'function' && campWeOn(C) ? { row: C.fq && (C.fq.mode === 'go' || C.fq.mode === 'defend' || C.fq.mode === 'dock' || C.fq.mode === 'with') ? (campFleetQRows().find(r => r.fq === C.fq.mode) || {}).id || '' : '' } : null, // W and E order the wing (src/campwemouse.js): the W E pill is not drawn, and the Q orders are a strip at the top left; row: the Q order in force
     pilots: { key: campCornerCap('who'), items, open: open === 'fleet' },
     friends: { key: campCornerCap('friendlies'), items: ships, open: open === 'friends', enter: ships.some(x => x.pick) ? campPageHudEnter(C, 'guard') : null } }; // enter: the Enter chip and Guard, while a ship you protect is picked
 }

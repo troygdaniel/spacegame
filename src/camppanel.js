@@ -205,6 +205,7 @@ const campPanelTargetArg = (C, row) => row.order === 'missiles' && typeof campTg
 function campPanelRun(C, row, how, item) {
   if (!C || !row) return { ok: false, say: '' };
   if (row.open) return { ok: true, say: '', open: row.open }; // a part's row: the caller opens its list
+  if (row.we === 'form' && typeof campWeForm === 'function') return campWeForm(C, how || 'key'); // the row "3 With me (or W)" IS the W key (src/campfleetq.js campFleetQWithMe3, src/campwemouse.js)
   if (row.fq) return campFleetQDo(C, row.fq, how || 'key'); // a row of the fleet orders' Q list (src/campfleetq.js)
   if (row.who) return campSelPick(C, row.who, how || 'key'); // a row of the fleet pick: WHO takes the order (no order is given)
   if (row.fri) return campFriJump(C, row.fri, how || 'key'); // a row of the friends pick (E, then a digit): that ship is the friendly held
