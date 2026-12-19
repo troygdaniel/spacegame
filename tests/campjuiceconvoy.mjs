@@ -1,0 +1,35 @@
+// smoke: a ship you protect that is hit knocks and shows its hull as a thin bar under it (src/campjuiceconvoy.js, night of 18 Dec 2026): only a hull hit on a protected ship, one knock for a burst, red and a second pip when low, off with the switch, ?convoyhurt=0 or ?juice=0; nothing of the sim written, the same battle with it on and off (plain Node, no Chrome)
+// Run: node tests/campjuiceconvoy.mjs   (exit code 1 on a failed check)
+import { nodeGame } from './nodegame.mjs';
+let failed = 0, n = 0;
+const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
+const g = nodeGame(); g.run('campLabEnsure();');
+const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
+
+console.log('A. the switch and the rule');
+check('1 the switch is ON, and the piece is on the hook', J('CAMP.flags.convoyhurt') === true && J(`CAMPJUICE.parts.some(p => p.id === 'convoyhurt' && p.flag === 'convoyhurt')`) === true && J(`campJuiceOn('convoyhurt')`) === true);
+check('2 the knock is a low falling note; the second pip only under the low mark', J(`(() => { const a = campJuiceConvoyNote(1), b = campJuiceConvoyNote(0.34), c = campJuiceConvoyNote(0.2), d = campJuiceConvoyNote(-1); return a.f[0] > a.f[1] && a.pip === 0 && b.pip === 0 && c.pip === CAMPJCONVOY.note.pip && d.pip === c.pip; })()`) === true);
+check('3 the bar is whole, fades at its end and is over after its time; the part just lost is white for a blink', J(`(() => { const K = CAMPJCONVOY, a = campJuiceConvoyBarAt(0), b = campJuiceConvoyBarAt(K.dropMs), c = campJuiceConvoyBarAt(K.ms - K.fade / 2), d = campJuiceConvoyBarAt(K.ms), e = campJuiceConvoyBarAt(-1); return a.a === 1 && a.drop === 1 && b.drop === 0 && b.a === 1 && Math.abs(c.a - 0.5) < 1e-9 && d === null && e === null; })()`) === true);
+
+console.log('B. in a battle');
+g.run(`CAMP.flags.cockpit = true; window.C = campNew(1, [], { seed: 3 }); C.god = true; campStep(C, 2); window.me = C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0); campCockpitTake(C, me.id);
+  window.tr = campConvoyShips(C)[0]; window.foe = C.ships.find(u => u.team === 'alien' && u.hp > 0) || campSpawn(C, 'raider', me.x + 300, me.y);
+  window.rects = []; window.frames = []; window.G0 = { clear() { rects.length = 0; frames.length = 0; return this; }, lineStyle(w, c, a) { this.ls = [w, c, a]; return this; }, strokeRect(x, y, w, h) { frames.push([x, y, w, h, this.ls[1], this.ls[2]]); return this; }, fillStyle(c, a) { this.fs = [c, a]; return this; }, fillRect(x, y, w, h) { rects.push([x, y, w, h, this.fs[0], this.fs[1]]); return this; } }; ['fillCircle', 'strokeCircle', 'lineBetween', 'fillTriangle', 'beginPath', 'arc', 'strokePath', 'moveTo', 'lineTo', 'fillPath', 'closePath'].forEach(k => { G0[k] = function () { return this; }; });
+  window.S = { camp: C, mode: 'play', add: { graphics: () => G0 }, cameras: { main: { zoom: 1, shake() {} } } }; campJuiceReset(S); S.juiceG = G0;
+  window.hit = o => campJuiceEvent(S, Object.assign({ type: 'hit', x: tr.x, y: tr.y, id: tr.id, hull: true, by: foe.id, side: 'foe', a: 0 }, o || {}));`);
+check('4 the first mission has a ship you protect, and it is one by the rule', J('!!tr') === true && J('campJuiceConvoyIs(C, tr)') === true && J('campJuiceConvoyIs(C, me)') === false && J('campJuiceConvoyIs(C, foe)') === false && J('campJuiceConvoyIs(C, C.carrier)') === false);
+const snap = g.run('window.t0 = C.t; window.hp0 = tr.hp; JSON.stringify(C)');
+check('5 a hull hit on her: one knock, one bar under her in the amber, as wide as her hull share, with its frame', (g.run('hit(); campJuiceFrame(S, 16);'), J('S.juice.convoy.n') === 1 && J('S.juice.convoy.bars.length') === 1 && J('frames.length') === 1 && J('rects.length') === 1 && J('rects[0][4] === CAMPJCONVOY.color') && J('rects[0][1] > tr.y') && J('Math.abs(rects[0][2] - CAMPJCONVOY.bar.w * tr.hp / tr.maxHp) < 1e-6')));
+check('6 a burst is one knock and one bar; a hit after the gap knocks again', (g.run('C.t += 100; hit(); C.t += 100; hit();'), J('S.juice.convoy.n') === 1 && J('S.juice.convoy.bars.length') === 1) && (g.run('C.t += CAMPJCONVOY.gap; hit();'), J('S.juice.convoy.n') === 2));
+check('7 hull lost between two hits shows white beside the bar, then is gone', (g.run('C.t += 1000; tr.hp = tr.maxHp * 0.6; hit(); campJuiceFrame(S, 16);'), J('rects.length') === 2 && J('rects[1][4] === CAMPJCONVOY.white') && J('rects[1][0] > rects[0][0]')) && (g.run('C.t += CAMPJCONVOY.dropMs; campJuiceFrame(S, 16);'), J('rects.length') === 1));
+check('8 under the low mark the bar is the warning red', (g.run('C.t += 1000; tr.hp = tr.maxHp * 0.2; hit(); C.t += CAMPJCONVOY.dropMs; campJuiceFrame(S, 16);'), J('rects[0][4] === CAMPJCONVOY.red') && J('frames[0][4] === CAMPJCONVOY.red')));
+check('9 the bar keeps its size on the screen with the view out', (g.run('S.cameras.main.zoom = 0.5; campJuiceFrame(S, 16);'), J('Math.abs(frames[0][2] - (CAMPJCONVOY.bar.w * 2 + 4)) < 1e-6')) && (g.run('S.cameras.main.zoom = 1;'), true));
+check('10 not her hull: a hit her shield took, a hit on his fighter, the cruiser, a hostile', (g.run(`C.t += 5000; campJuiceFrame(S, 16); window.n0 = S.juice.convoy.n; hit({ hull: false }); hit({ id: me.id }); hit({ id: C.carrier.id }); hit({ id: foe.id }); hit({ id: 'nobody' });`), J('S.juice.convoy.n === n0') && J('S.juice.convoy.bars.length') === 0));
+check('11 none with the switch off, with ?convoyhurt=0 or ?juice=0', (g.run(`CAMP.flags.convoyhurt = false; hit(); CAMP.flags.convoyhurt = true; location = { search: '?convoyhurt=0' }; hit(); location = { search: '?juice=0' }; hit(); location = { search: '' };`), J('S.juice.convoy.n === n0') && J('S.juice.convoy.bars.length') === 0));
+check('12 the bar goes with its time, and with the ship', (g.run('hit(); C.t += CAMPJCONVOY.ms; campJuiceFrame(S, 16);'), J('S.juice.convoy.bars.length') === 0 && J('rects.length') === 0));
+check('13 the sim is not written by any of it (the clock and the hull this test moved are put back)', g.run('C.t = t0; tr.hp = hp0; JSON.stringify(C)') === snap);
+check('14 the same battle with the piece on and off: 600 ticks of Mission 1, every event passed to the hook, end in the same state', J(`(() => { const run = on => { CAMP.flags.convoyhurt = on; const C2 = campNew(1, [], { seed: 11 }); const S2 = { camp: C2, mode: 'play', add: { graphics: () => G0 }, cameras: { main: { zoom: 1, shake() {} } } }; campJuiceReset(S2); S2.juiceG = G0;
+  for (let i = 0; i < 600; i++) { campStep(C2, 1 / 30); C2.events.forEach(e => campJuiceEvent(S2, e)); C2.events.length = 0; campJuiceFrame(S2, 33); } return JSON.stringify(C2); }; const a = run(true), b = run(false); CAMP.flags.convoyhurt = true; return a === b && a.length > 1000; })()`) === true);
+check('15 the piece is alive (it never threw) and no error was logged', J(`!CAMPJUICE.parts.find(p => p.id === 'convoyhurt').dead`) === true && g.errors.length === 0, JSON.stringify(g.errors).slice(0, 300));
+console.log(failed ? `\n${failed} of ${n} FAILED` : `\nall ${n} passed`);
+process.exit(failed ? 1 : 0);
