@@ -208,6 +208,7 @@ function m1storyHold(C, u, dt) {
   if (h.kind === 'block') { const q = typeof m1actBlockPoint === 'function' ? m1actBlockPoint(C) : null; if (!q) { u.m1hold = null; return false; } campSeek(u, q.x, q.y, dt, q.face); return true; } // (Blake stands in the torpedo's way: src/m1acts.js)
   if (h.kind === 'stand' || h.kind === 'home' || h.kind === 'beside' || h.kind === 'return') return m1storyErrandHold(C, u, h, dt);
   if (h.kind === 'sfboat') return typeof storyfixBoatHold === 'function' && storyfixBoatHold(C, u, dt);   // (THE STORY FIXES, src/storyfix.js fix 4: the boat that is on Blake)
+  if (h.kind === 'lurk' || h.kind === 'deprun') return typeof m1deployHold === 'function' && m1deployHold(C, u, dt);   // (Mission 1's deploying, src/m1deploy.js: a boat of the nest, the runner)
   if (h.kind === 'form') return m1storyForm(C, u, dt);
   if (h.kind === 'ram') return m1storyRam(C, u, dt);
   if (h.kind === 'merc') { const p = m1storyMerc(C, h.slot); campSeek(u, p.x, p.y, dt, p.face); return true; }

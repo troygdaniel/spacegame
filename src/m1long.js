@@ -28,7 +28,7 @@ function m1longStep(C) {
   const M = C && C.m1; if (!M || M.m2 || M.m3 || C.result || !m1longOn(C)) return;
   const L = M.long || (M.long = { amb0: 0, amb: null, split: null, front0: 0, merc: null, clearAt: null }), f = C.by['freighter-t1']; if (!f || f.hp <= 0) return;
   // the ambush: its second part, when the first is nearly down
-  if (L.amb == null && M.hail === 'wait' && M.amb >= 0 && C.waves[M.amb] && C.waves[M.amb].started) {
+  if (L.amb == null && !(typeof m1deployOn === 'function' && m1deployOn(C)) && M.hail === 'wait' && M.amb >= 0 && C.waves[M.amb] && C.waves[M.amb].started) {
     const K = M1LONG.ambush, alive = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === M.amb).length; L.amb0 = Math.max(L.amb0, alive);
     if (L.amb0 > K.left && alive <= K.left) {   // (a game put on past the ambush has none of its ships: nothing comes)
       const at = (typeof campAhead === 'function' && campAhead(C, { ahead: K.ahead })) || { x: f.x, y: f.y }, w = C.L.waves[M.amb] || {};
@@ -38,7 +38,7 @@ function m1longStep(C) {
   }
   // the mercenaries: the charge is the front of the wedge only; the back holds where it was, out of reach, and charges when the front has lost a ship (not once the cost has begun)
   if ((M.hail !== 'charge' && M.hail !== 'fight') || M.act) return;
-  const K = M1LONG.mercs, fl = (M.fleet || []).map(id => C.by[id]).filter(u => u && u.hp > 0);
+  const K0 = M1LONG.mercs, K = typeof m1deployFront === 'function' ? Object.assign({}, K0, { front: m1deployFront(C, K0.front) }) : K0, fl = (M.fleet || []).map(id => C.by[id]).filter(u => u && u.hp > 0);   // (src/m1deploy.js: the runner got away, so all nine charge at once; and its group from astern stands for the second part of the ambush above)
   if (!L.split) {   // (the tick after the scene let them go, m1storyRelease: the back is put back in its place)
     L.split = { front: fl.slice(0, K.front).map(u => u.id), back: fl.slice(K.front).map(u => u.id) }; L.front0 = L.split.front.length;
     fl.slice(K.front).forEach((u, k) => { if (u.m1hold && u.m1hold.v0) u.vmax = u.m1hold.v0; u.m1hold = { kind: 'merc', slot: K.front + k }; u.farContact = true; u.untargetable = true; u.vx = 0; u.vy = 0; });

@@ -8,7 +8,7 @@ const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   
 function mk(addr = '?preview=1', tune = '') {
   const g = nodeGame({ m1story: 'table', store: new Map() });
   const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
-  g.run(`{ location = { search: '${addr}', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; CAMP.flags.dockone = false; window.__zoomOn = CAMPDOCK0.zoom.on; CAMPDOCK0.zoom.on = 1; ${tune}
+  g.run(`{ location = { search: '${addr}', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; CAMP.flags.m1deploy = false; /* the switch of 18 Dec 2026 is off here (src/m1deploy.js): this suite's long walk runs through Mission 1's ambush as it was */ CAMP.flags.dockone = false; window.__zoomOn = CAMPDOCK0.zoom.on; CAMPDOCK0.zoom.on = 1; ${tune}
     const C = window.C = campNew(1, [], { seed: 3, mission: 0 }); campCockpitStartPilot(C);
     window.__tick = k => { for (let i = 0; i < k; i++) campStep(C, 1 / 60); };
     window.said = () => C.events.filter(e => e.type === 'dock0' && e.key).map(e => e.key);

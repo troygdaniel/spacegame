@@ -10,6 +10,7 @@ const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   
 function mk(seed = 3, tune = '', addr = '?preview=1', story = false) { // story false: the miner's call (and with it every wave of the story) is left out, so the only hostile is the test's
   const g = nodeGame({ m1story: 'table', store: new Map() });
   const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
+  g.run(`{ CAMP.flags.m1deploy = false; }`);   // THE SWITCH OF 18 DEC 2026 IS OFF HERE (?m1deploy=0, src/m1deploy.js; its own suites are tests/m1deploy-*.mjs): this suite pins Mission 1 as it is without it
   g.run(`{ location = { search: '${addr}', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; ${tune}
     const C = window.C = campNew(1, [], { seed: ${seed} }); campCockpitStartPilot(C); window.F = C.by[C.cockpit.id]; window.c = C.carrier; window.FOE = null; window.jump = 0;
     window.__tick = k => { for (let i = 0; i < k && !C.result; i++) { if (FOE && FOE.hp > 0) { FOE.x = T.x + FOE.pin[0]; FOE.y = T.y + FOE.pin[1]; FOE.vx = T.vx; FOE.vy = T.vy; } const vx = c.vx, vy = c.vy; if (${story ? 'false' : 'true'} && C.m1.flow && C.m1.flow.done) C.m1.flow.done.miner = true; campStep(C, 1 / 60); C.events.length = 0; jump = Math.max(jump, Math.hypot(c.vx - vx, c.vy - vy)); } };

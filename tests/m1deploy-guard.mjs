@@ -6,6 +6,7 @@ const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   
 const LANE = `location = { search: '?preview=1', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1;`;   // mission 1.1 as the lane page plays it (the fleet orders on)
 const mk = () => { const g = nodeGame({ m1story: 'table', store: new Map() }); return { g, J: e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`)) }; };
 // a battle 20 s in (the transport is under way, the cruiser on station astern of her), and the helpers a check uses
+// (every check ends before the ambush, 84 s in: its own rules are tests/m1deploy-fights.mjs)
 const SETUP = `${LANE} const C = campNew(1, [], { seed: 1 }); campCockpitStartPilot(C); const run = s => { for (let i = 0; i < 60 * s && !C.result; i++) { campStep(C, 1 / 60); C.events.length = 0; } };
   run(20); const c = C.carrier, f = C.by['freighter-t1'], D = () => C.m1.dep, gap = () => Math.round(campDist(c, f)), give = (x, y) => campClickOrdGive(C, 'cruiser', campClickOrdHit(C, x, y, 1));`;
 
@@ -20,10 +21,10 @@ console.log('B. her job, and an order that takes her off it');
 { const m = mk();
   const r = m.J(`(() => { ${SETUP} const o = {}; run(0.1);
     o.start = [D().job, D().exposed, gap() < 700, m1deployCruiserWord(C)];
-    const p = { x: c.x - 1500, y: c.y + 900 }, g = give(p.x, p.y); o.give = [g.ok, g.verb]; let vmax = 0; for (let i = 0; i < 60 * 40; i++) { campStep(C, 1 / 60); C.events.length = 0; vmax = Math.max(vmax, Math.hypot(c.vx, c.vy)); if (i === 60) o.going = [D().job, !!C.clickord.cruiser]; }
+    const p = { x: c.x - 1500, y: c.y + 900 }, g = give(p.x, p.y); o.give = [g.ok, g.verb]; let vmax = 0; for (let i = 0; i < 60 * 25; i++) { campStep(C, 1 / 60); C.events.length = 0; vmax = Math.max(vmax, Math.hypot(c.vx, c.vy)); if (i === 60) o.going = [D().job, !!C.clickord.cruiser]; }
     o.hold = [D().job, !!D().hold, Math.round(Math.hypot(c.vx, c.vy)) < 8, Math.hypot(c.x - p.x, c.y - p.y) < 400, D().exposed, gap() > 700, m1deployCruiserWord(C)]; o.vmax = Math.round(vmax);
-    const at = [c.x, c.y]; run(15); o.stays = Math.hypot(c.x - at[0], c.y - at[1]) < 60;
-    const g2 = give(f.x, f.y); run(0.1); o.back = [g2.ok, g2.verb, D().job, !C.clickord.cruiser, !D().hold]; run(45); o.home = [gap() < 700, D().exposed, D().orders];
+    const at = [c.x, c.y]; run(8); o.stays = Math.hypot(c.x - at[0], c.y - at[1]) < 60;
+    const g2 = give(f.x, f.y); run(0.1); o.back = [g2.ok, g2.verb, D().job, !C.clickord.cruiser, !D().hold]; run(28); o.home = [gap() < 700, D().exposed, D().orders];
     return o; })()`);
   check('1 at rest her job is the transport: within reach of her, not exposed, and the crew tab says so', r.start.join() === 'freighter,false,true,guarding the freighter', r.start.join());
   check('2 sent to a spot (the click orders\' own order) she goes, then HOLDS there: at rest near the spot, off her job, and the keeper does not take her back', r.give.join() === 'true,go' && r.going.join() === 'go,true' && r.hold.slice(0, 4).join() === 'hold,true,true,true' && r.stays, JSON.stringify(r));

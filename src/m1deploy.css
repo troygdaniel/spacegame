@@ -6,3 +6,7 @@
 .dep-rhint.dep-guard b, .dep-rhint.dep-go b, .dep-rhint.dep-dock b { color: #7af0c8; }
 .dep-rhint.dep-mine b { color: #ffd37a; }
 .dep-rhint.dep-busy b { color: #ffb454; }
+.dep-hint { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 1.4em; padding: .5em 1em; border-radius: .8em; background: rgba(8, 16, 28, .8); border: 1px solid rgba(160, 200, 230, .35); color: #e8f3ff; pointer-events: none; white-space: nowrap; z-index: 5; }
+.dep-hint .dep-chip { display: flex; align-items: center; gap: .5em; }
+.dep-hint .ph-k { font-size: 1.05em; min-width: 1.7em; height: 1.7em; padding: 0 .5em; }
+.dep-hint .dep-word { font-size: 1.3em; }

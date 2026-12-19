@@ -6,6 +6,7 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 900) + ')' : ''}`); } };
 const g = nodeGame();
+g.run('CAMP.flags.m1deploy = false');   // THE SWITCH OF 18 DEC 2026 IS OFF HERE (?m1deploy=0, src/m1deploy.js; its own suites are tests/m1deploy-*.mjs): this suite pins Mission 1 as it is without it
 g.run('CAMP.flags.m1story = true; CAMP.cockpit.fleetq = 1'); // (the fleet orders on, as on the pages the story is played on: the ambush's second three come, src/m1long.js)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 const code = f => readFileSync(ROOT + '/' + f, 'utf8');
