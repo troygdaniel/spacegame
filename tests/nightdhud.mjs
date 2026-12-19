@@ -41,5 +41,12 @@ console.log('D. a waypoint flag held is no order to the pilots');
   check('9 with the flag held the Enter is still refused (the dry run says so), but no sentence stands on the screen: it read "All pilots  I cannot find that target." after a right click that only moved the cruiser', R.on === true && R.before === null && R.held === 'wp:1' && /\|false$/.test(R.dry || '') && R.now === null, JSON.stringify(R));
   check('10 a ship of yours held: the sentence is there as ever ("All pilots  guard  Transport")', R.held2 === true && /\|guard\|.+\|true$/.test(R.ship || ''), JSON.stringify(R)); }
 
+console.log('E. the pause card with the deploying keys fits the window');
+{ const g3 = nodeGame({ m1story: 'table', store: new Map() }), J3 = e => JSON.parse(g3.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
+  const R = J3(`(() => { location = { search: '?preview=1', pathname: '/play/index.html' }; CAMP.cockpit.fleetq = 1; campFleetQInstall(false); campWeInstall(false); const C = campNew(1, [], { seed: 1 }); campCockpitStartPilot(C); for (let i = 0; i < 60; i++) { campStep(C, 1 / 60); C.events.length = 0; } const n = m1deployKeys(C).length, m = scrPauseModel(C, { mission: true }), col = m.kids.filter(k => k.k === 'col'); const was = CAMP.flags.m1deploy; CAMP.flags.m1deploy = false; const m0 = scrPauseModel(campNew(1, [], { seed: 1 }), { mission: true }); CAMP.flags.m1deploy = was;
+    return { n, top: m.top, cols: col.length, rows: col.length ? col[col.length - 1].kids.length : 0, gap: col.length ? col[col.length - 1].gap : null, kids: m.kids.length, top0: m0.top, kids0: m0.kids.length }; })()`);
+  check('11 the eight key rows are one close column of the card (they were eight kids a card gap apart: the last three were under the foot of a 1470 by 830 window), and the card with the list begins near the top', R.n === 8 && R.rows === 8 && R.gap < 0.5 && R.top <= 10 && R.kids === R.kids0 + 2, JSON.stringify(R));
+  check('12 with no list the pause card is where it was (30 percent down)', R.top0 === 30, JSON.stringify(R)); }
+
 console.log(failed ? `\n${failed} of ${n} checks FAILED` : `\nNIGHT D HUD PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);

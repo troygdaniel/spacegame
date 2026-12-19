@@ -13,7 +13,7 @@
 const scrClock = secs => { const t = Math.max(0, Math.round(secs)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 const scrNum = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const scrHas = k => typeof UI_TEXT === 'object' && UI_TEXT !== null && Object.prototype.hasOwnProperty.call(UI_TEXT, k);
-const SCRC = { sentinel: '\u0001' }; // a lose tip's key placeholders are filled with this and the id, then cut at them (scrTipSegments)
+const SCRC = { sentinel: '\u0001', pauseTopList: 8 }; // a lose tip's key placeholders are filled with this and the id, then cut at them (scrTipSegments)
 
 // ---- the nodes ----
 const scrTextN = (cls, text, tone) => ({ k: 'text', cls, text: String(text == null ? '' : text), tone: tone || '' });   // cls: lab, t1, t2, t3, sm
@@ -69,9 +69,11 @@ function scrPauseModel(C, o) { // o: { mission: a mission has a restart, debug: 
   if (g) kids.push(scrRowN(g.frac == null ? [scrTextN('lab', g.label, 'gold'), scrTextN('t3', g.value)] : [scrTextN('lab', g.label, 'gold'), scrMeterN(g.frac, 'gold'), scrTextN('t3', g.value)], { full: true }));
   kids.push(scrRowN([scrKeyWordN('close', uiText('scr.card.resume')), o.mission ? scrKeyWordN('restart', uiText('scr.card.restart')) : null, scrKeyWordN('help', uiText('scr.card.keys')), scrKeyWordN('settings', uiText('scr.card.settings')), scrKeyWordN('hub', uiText('scr.card.readyroom')), scrKeyWordN('title', uiText('scr.card.title'))], { wrap: true, just: 'ctr', gap: 0.9 })); // K: the ready room (card space-game-b13-a3-a9-pause-settings), the word the lost card already has
   const dep = C && typeof m1deployKeys === 'function' ? m1deployKeys(C) : []; // Mission 1's deploying (src/m1deploy.js, CAMP.flags.m1deploy): the keys that send his four pieces, listed in full (the hints of the moment are the short form)
-  if (dep.length) { kids.push(scrTextN('lab', uiText('camp.dep.keys'), 'gold')); dep.forEach(r => kids.push(scrRowN([r.k ? scrTextN('t3', r.k, 'gold') : null, scrTextN('sm', r.t)].filter(Boolean), { full: true, gap: 0.8 }))); }
+  // (night walk, 18 Dec 2026: the eight rows were eight kids of the card, a whole card gap apart, and the card began 30 percent down: at 1470 by 830 its last three rows, "0 dock", the mending and moving the cruiser, were under the window's foot.
+  // The rows are one close column now, and the card with the list begins higher, so all of it is on the screen.)
+  if (dep.length) { kids.push(scrTextN('lab', uiText('camp.dep.keys'), 'gold')); kids.push(scrColN(dep.map(r => scrRowN([r.k ? scrTextN('t3', r.k, 'gold') : null, scrTextN('sm', r.t)].filter(Boolean), { full: true, gap: 0.8 })), { gap: 0.15 })); }
   if (o.debug) kids.push(scrTextN('sm', o.debug, 'amber'));
-  return scrCardN('pause', { w: 30, top: 30, gap: 1, ctr: true }, kids);
+  return scrCardN('pause', { w: 30, top: dep.length ? SCRC.pauseTopList : 30, gap: dep.length ? 0.8 : 1, ctr: true }, kids);
 }
 
 // ---- the mission won card (the debrief) ----
