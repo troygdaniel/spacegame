@@ -14,7 +14,7 @@ const { launch, sleep } = await import('./cdp.mjs');
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
 const VK = { KeyK: 75, KeyL: 76, Enter: 13, KeyC: 67, Space: 32, KeyH: 72 };
-const t = await launch('', ROOT);
+const t = await launch('?keysshort=0', ROOT); // (the full key row: since 86f41a54, Troy 18 Dec 2026, the short row shows only Tab and Esc and C is on the page of keys; this boot is about the cockpit and its C chip, which the full row still has: src/campkeysshort.js)
 try {
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)), S = `game.scene.getScene('Campaign')`;
   const kd = code => ({ windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code], code, key: code === 'Space' ? ' ' : code === 'Enter' ? 'Enter' : code.replace(/^Key/, '').toLowerCase() });
