@@ -1254,6 +1254,8 @@ const UI_TEXT = {
   'scr.card.run.newtime': 'New best time {time}',
   'scr.card.run.newkills': 'Most kills yet',
   'scr.card.run.newhits': 'Best shooting yet',
+  'scr.card.run.again': 'Fly it again',
+  'scr.card.run.againline': '{key}  fly it again',
   'scr.card.levelwon': 'Level {n} won',
   'scr.card.haulershome': 'Haulers home',
   'scr.card.earthrefit': 'Earth refit',

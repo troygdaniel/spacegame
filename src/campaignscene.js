@@ -416,6 +416,7 @@ class Campaign extends Phaser.Scene {
     if (this.quick && typeof campQuickKey === 'function' && campQuickKey(this, e)) return; // the quick loop's keys: P restart, U beat, G save, B back (src/campquick.js)
     if (this.mode === 'intro') { if (c === 'Enter') { this.hideCard(); this.afterIntro(); } return; }
     if (this.mode === 'brief') { if (c === 'Enter') { this.hideCard(); this.mode = 'play'; } return; }
+    if (this.mode === 'debrief' && typeof campFlyAgainKey === 'function' && campFlyAgainKey(this, c)) return; // Backspace on the won card: the mission again, straight to the flight (src/campflyagain.js; switch flyagain)
     if (this.mode === 'debrief') { if (c === 'Enter' || (c === 'Escape' && campCardEsc(this))) { this.hideCard(); if (this.mdone) this.showWon(); else this.homeAfterWin(c === 'Enter' && campCardEsc(this)); } return; } // the new look: Enter goes to the next mission's briefing, Esc to the ready room (BRIEF 13 A2; the old look: Enter to the ready room as ever)
     if (this.mode === 'won') { if (c === 'Enter') { if (CAMP.levels[this.level].refit) this.showRefit(); else if (campTechChoices(this.level).length) this.showPick(); else this.next(); } return; }
     if (this.mode === 'refit') { this.refitKey(c); return; }

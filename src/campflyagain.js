@@ -17,7 +17,4 @@ function campFlyAgainKey(scene, code) {
   scene.retryMission();
   return true;
 }
-(function campFlyAgainInstall() { // the key table's row for the screens' key lists: Backspace is a key of the won card too (set once, at load, as the page is made)
-  try { if (campFlyAgainStatic() && typeof CAMP_SCREEN_KEYS === 'object' && CAMP_SCREEN_KEYS && CAMP_SCREEN_KEYS.restart && Array.isArray(CAMP_SCREEN_KEYS.restart.on) && CAMP_SCREEN_KEYS.restart.on.indexOf('won') < 0) CAMP_SCREEN_KEYS.restart.on = CAMP_SCREEN_KEYS.restart.on.concat(['won']); } catch (e) { /* no table: no row */ }
-})();
 campWonExtraPart({ id: 'flyagain', on: campFlyAgainStatic, card: scene => (campFlyAgainOn(scene) ? { keys: [scrKeyWordN('restart', uiText('scr.card.run.again'))], lines: [uiText('scr.card.run.againline', { key: (typeof CAMP_KEYS === 'object' && CAMP_KEYS.restart ? CAMP_KEYS.restart.k : 'Backspace') })] } : null) });
