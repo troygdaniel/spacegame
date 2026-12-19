@@ -138,6 +138,9 @@ function campFocusLabelY(y0, hw, hh, cx, rects) {
   let y = y0; for (let i = 0; i < 6; i++) { const on = hit(y); if (!on.length) break; y = Math.min(...on.map(r => r.y - r.h / 2)) - hh - gap; }
   return y;
 }
+// the label is a panel to the page's edge pills while it is up (as the dock prompt is, src/campkeylaunch.js campKeyLaunchPageRect: lifted over the caption's box it stood in the pills' row, and the Miner's pill lay on it):
+// its rectangle as the other canvas panels give theirs (a centre { x, y, w, h } in the page's game px), or null
+function campFocusPageRect(s, sox, soy) { const M = s && s.focusMark, q = M && M.t && M.t.visible ? M.rect : null; return q && q.w > 0 ? { x: q.x + (+sox || 0), y: q.y + (+soy || 0), w: q.w, h: q.h } : null; }
 function campFocusInstall(s) {
   const K = CAMPFOCUS;
   s.focus = null;
@@ -154,7 +157,7 @@ function campFocusPaint(s) {
   campLabel(M.t, uiText('camp.hud.focuswatch', { name: f.name }));
   { const rects = [], b = s.m1s && s.m1s.band, V = s.juice && s.juice.keylaunch, L = typeof m1lookCommPageRect === 'function' ? m1lookCommPageRect(s, 0, 0) : null;   // what stands at the bottom centre: the story's caption box (wherever it is: low or high), the window beside it, the "DOWN ARROW  dock" prompt
     if (b && b.alpha > 0.01 && b.displayWidth > 0 && b.displayHeight > 0) rects.push({ x: b.x, y: b.y, w: b.displayWidth, h: b.displayHeight }); if (L) rects.push(L); if (V && V.on && V.rect) rects.push(V.rect);
-    M.t.setPosition(W / 2, campFocusLabelY(H - K.mark.y, M.t.width / 2, M.t.height / 2, W / 2, rects)); }
+    const y = campFocusLabelY(H - K.mark.y, M.t.width / 2, M.t.height / 2, W / 2, rects); M.t.setPosition(W / 2, y); M.rect = { x: W / 2, y, w: M.t.width, h: M.t.height }; }
   const mid = campFocusMid(cam), z = cam.zoom > 0 ? cam.zoom : 1, c = C.carrier, e = c ? campFocusEdge(mid.x, mid.y, z, c.x, c.y, K.edge.pad) : null;
   if (!e) return; // the cruiser is on the screen: nothing to point at
   const r = K.edge.arrow, p = (da, m) => ({ x: e.x + Math.cos(e.a + da) * r * m, y: e.y + Math.sin(e.a + da) * r * m });

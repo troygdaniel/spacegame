@@ -24,6 +24,8 @@ const LANE = `location = { search: '?preview=1', pathname: '/night-all/index.htm
   check('6 with the caption\'s box up it stands just above the box (its foot the gap above the box\'s top): never on the speaker\'s name', b.band === b.top - 12 - b.gap && b.band < b.y0, JSON.stringify(b));
   check('7 and with "DOWN ARROW  dock" over the box too, above that', b.both === 585 - 15 - 12 - b.gap, JSON.stringify(b));
   check('8 the paint asks: the caption\'s box (low or high), the window beside it and the dock prompt are the boxes it keeps clear of', /campFocusLabelY\(H - K\.mark\.y, M\.t\.width \/ 2, M\.t\.height \/ 2, W \/ 2, rects\)/.test(src) && /s\.m1s && s\.m1s\.band/.test(src) && /m1lookCommPageRect\(s, 0, 0\)/.test(src) && /s\.juice\.keylaunch/.test(src));
+  const pr = m.J(`(() => { const s = { focusMark: { t: { visible: true }, rect: { x: 640, y: 600, w: 186, h: 22 } } }, a = campFocusPageRect(s, 95, 55); s.focusMark.t.visible = false; return [a, campFocusPageRect(s, 0, 0), campFocusPageRect(null, 0, 0)]; })()`);
+  check('8b the label is a panel to the page\'s edge pills while it is up (its rectangle in the page\'s px), and none when it is not; the page HUD asks for it', JSON.stringify(pr) === JSON.stringify([{ x: 735, y: 655, w: 186, h: 22 }, null, null]) && /campFocusPageRect\(s, typeof fillOx === 'function' \? fillOx\(\) : 0, soy\)/.test(readFileSync(ROOT + '/src/camppagehud.js', 'utf8')), JSON.stringify(pr));
   check('9 the game was quiet', m.g.errors.length === 0, m.g.errors.join(' | '));
 }
 console.log(failed ? `${failed} of ${n} checks failed` : `NIGHT H PASS (${n} checks)`);
