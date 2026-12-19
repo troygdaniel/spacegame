@@ -47,7 +47,7 @@ campJuicePart({
     for (let i = Q.bars.length - 1; i >= 0; i--) {
       const m = Q.bars[i], u = C.by && C.by[m.id], A = campJuiceConvoyBarAt(C.t - m.t0);
       if (!A || !u || !(u.hp > 0)) { Q.bars.splice(i, 1); continue; }
-      if (!g) continue;
+      if (!g || typeof g.fillRect !== 'function' || typeof g.strokeRect !== 'function') continue; // (a stand-in Graphics with no rectangles draws no bar)
       const len = typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 2 * (u.r || 14), w = B.w * z, h = B.h * z, x = u.x - w / 2, y = u.y + len / 2 + B.under * z;
       const frac = Math.max(0, Math.min(1, u.hp / (u.maxHp || 1))), col = frac < K.low ? campJuiceConvoyRed() : K.color;
       g.lineStyle(B.frame * z, col, 0.55 * A.a).strokeRect(x - z, y - z, w + 2 * z, h + 2 * z);
