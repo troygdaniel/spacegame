@@ -15,7 +15,7 @@ const CAMPJCONVOY = {
   note: { f: [196, 131], dur: 0.14, vol: 0.05, pip: 392, pipAt: 0.11, pipDur: 0.07, pipVol: 0.035 }, // the knock: a low falling note; the pip that follows it when the hull is low
   ms: 2600, fade: 700, dropMs: 320,          // how long the bar hangs, the last ms of it that fade, how long the part just lost stays white
   bar: { w: 46, h: 4, under: 9, frame: 1 },  // screen px: the bar's width and height, how far under the ship's drawn half length it hangs, its frame's line
-  color: 0xffc857, red: 0xff4d6d, white: 0xffffff, cap: 4 // the amber of the ships you protect (src/shiplook.js SLOOK.C.protect), the red of the game's warnings; the most bars kept
+  color: 0xffc857, white: 0xffffff, cap: 4   // the amber of the ships you protect (src/shiplook.js SLOOK.C.protect); the most bars kept. The low red is the table's own (CAMP.charge.color.red: the low band of a protected ship's health bar)
 };
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.convoyhurt === undefined) CAMP.flags.convoyhurt = true;
 function campJuiceConvoyNote(frac) { const N = CAMPJCONVOY.note, f = Math.max(0, Math.min(1, +frac || 0)); return { f: [N.f[0], N.f[1]], pip: f < CAMPJCONVOY.low ? N.pip : 0 }; }
@@ -23,6 +23,7 @@ function campJuiceConvoyBarAt(age) {
   const K = CAMPJCONVOY; if (!(age >= 0) || age >= K.ms) return null;
   return { a: age > K.ms - K.fade ? (K.ms - age) / K.fade : 1, drop: age < K.dropMs ? 1 - age / K.dropMs : 0 };
 }
+const campJuiceConvoyRed = () => typeof CAMP === 'object' && CAMP && CAMP.charge && CAMP.charge.color && CAMP.charge.color.red > 0 ? CAMP.charge.color.red : CAMPJCONVOY.color;
 const campJuiceConvoyIs = (C, u) => !!(C && u && u.hp > 0 && typeof campConvoyShips === 'function' && campConvoyShips(C, u).length);
 function campJuiceConvoyAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]convoyhurt=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 campJuicePart({
@@ -48,7 +49,7 @@ campJuicePart({
       if (!A || !u || !(u.hp > 0)) { Q.bars.splice(i, 1); continue; }
       if (!g) continue;
       const len = typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 2 * (u.r || 14), w = B.w * z, h = B.h * z, x = u.x - w / 2, y = u.y + len / 2 + B.under * z;
-      const frac = Math.max(0, Math.min(1, u.hp / (u.maxHp || 1))), col = frac < K.low ? K.red : K.color;
+      const frac = Math.max(0, Math.min(1, u.hp / (u.maxHp || 1))), col = frac < K.low ? campJuiceConvoyRed() : K.color;
       g.lineStyle(B.frame * z, col, 0.55 * A.a).strokeRect(x - z, y - z, w + 2 * z, h + 2 * z);
       g.fillStyle(col, 0.9 * A.a).fillRect(x, y, w * frac, h);
       if (A.drop > 0 && m.from > frac) g.fillStyle(K.white, 0.85 * A.drop * A.a).fillRect(x + w * frac, y, w * (m.from - frac), h);
