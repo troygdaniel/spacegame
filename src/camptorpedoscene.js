@@ -72,7 +72,7 @@ function campTorpedoSync(scene, ms) {
 }
 
 function campTorpedoEvent(scene, e) {
-  if (e.type === 'tboom') { if (!(typeof slookKill === 'function' && slookKill(scene, e.x, e.y, SLOOKFX.kill.blast, e.r || 90))) scene.boom.explode(Math.max(40, (e.r || 90) * 0.7), e.x, e.y); sfx('missileBlast'); const c = scene.camp.carrier; if (c && Math.hypot(c.x - e.x, c.y - e.y) < 400) scene.cameras.main.shake(260, 0.006); return; }
+  if (e.type === 'tboom') { if (!(typeof slookKill === 'function' && slookKill(scene, e.x, e.y, SLOOKFX.kill.blast, e.r || 90))) scene.boom.explode(Math.max(40, (e.r || 90) * 0.7), e.x, e.y); sfx('missileBlast'); const c = scene.camp.carrier; if (c && Math.hypot(c.x - e.x, c.y - e.y) < 400) { if (typeof campShakeNear === 'function') campShakeNear(scene, e.x, e.y, 260, 0.006); else scene.cameras.main.shake(260, 0.006); } return; } // (the shake is for a view that is near it: src/campshakenear.js)
   if (e.stage === 'arming') beep(240, 0.16, 'sawtooth', 0.04, 90); // a low warning growl as the tube arms
   else if (e.stage === 'launch') sfx('missileLaunch');
   else if (e.stage === 'fizzle') { scene.boom.explode(6, e.x, e.y); sfx('missileFizzle'); }
