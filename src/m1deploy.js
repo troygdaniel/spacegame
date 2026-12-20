@@ -266,6 +266,7 @@ function m1deployKeys(C) {
 function m1deployStep(C, dt) {
   if (!m1deployOn(C) || C.result) return;
   const D = m1deployState(C);
+  if (typeof m1minerHitStep === 'function') m1minerHitStep(C);   // (src/m1minerhit.js: the miner calls out when it is hit)
   m1deployCruiser(C, D, dt);
   m1deployHeal(C, D, dt);
   m1deployPim(C, D);

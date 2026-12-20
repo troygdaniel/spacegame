@@ -37,6 +37,8 @@ The interface words of Mission 1's deploying (Troy, 18 Dec 2026; src/m1deploy.js
 | camp.dep.keys | Deploying your ships |
 | camp.dep.goal.run | Catch the runner before he warns the others |
 | camp.dep.lose.runner | The runner warned them. Catch him next time: boost, and fly round the rocks. |
+| camp.dep.miner.hit | Miner: I'm hit! Somebody cover me! |
+| camp.dep.miner.low | Miner: Hull's going! I need a guard, now! |
 | camp.dep.chip.cap.tab | Click |
 | camp.dep.chip.cap.rclick | RMB |
 | camp.dep.chip.form | form up |
