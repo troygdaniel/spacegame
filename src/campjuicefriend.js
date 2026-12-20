@@ -20,7 +20,8 @@ if (typeof CAMP === 'object' && CAMP && CAMP.friend === undefined) CAMP.friend =
   own: { w: 2.4, a: 0.95 },                  // his own ships: the outline's width (screen px) and its strength
   with: { w: 1.4, a: 0.3 },                  // the ships with him (the miner, the escorts): thinner and dimmer (the copies lie over each other, so 0.3 reads as about two thirds)
   most: 0.09,                                // the outline is never wider than this share of the hull's length on the screen (a ship far off is not a blob)
-  least: 7                                   // px: a ship whose hull is shorter than this on the screen has no outline (its small mark is drawn there instead, src/campshipmark.js)
+  least: 7,                                  // px: a ship whose hull is shorter than this on the screen has no outline (its small mark is drawn there instead, src/campshipmark.js)
+  fade: { full: 0.5, none: 1.0 }             // Troy 20 Dec: too much up close, fine zoomed out. Full strength at camera zoom 0.5 or less, fading to none by zoom 1.0 (null: no fade)
 };
 const CAMPJFRIEND = { copies: 8, under: 0.06, guards: ['patrol', 'bodyguard', 'guardfighter', 'miner'] }; // how many copies of the picture make the outline; how far under the ship's own depth they are drawn; the neutral kinds that fly with him
 function campJuiceFriendSide(C, u) {
@@ -35,7 +36,9 @@ function campJuiceFriendEdge(side, len, zoom) {
   const K = typeof CAMP === 'object' && CAMP ? CAMP.friend : null, R = K && K[side]; if (!R || !(len > 0)) return null;
   const z = zoom > 0 ? zoom : 1, px = len * z; if (px < K.least) return null;
   const w = Math.min(+R.w || 0, px * K.most); if (!(w > 0)) return null;
-  return { d: w / z, a: Math.max(0, Math.min(1, +R.a || 0)) };
+  const F = K.fade, f = F && F.none > F.full ? Math.max(0, Math.min(1, (F.none - z) / (F.none - F.full))) : 1;
+  const a = Math.max(0, Math.min(1, +R.a || 0)) * f; if (!(a > 0.01)) return null;
+  return { d: w / z, a };
 }
 function campJuiceFriendSpots(n, d) { const out = []; for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n; out.push([Math.cos(a) * d, Math.sin(a) * d]); } return out; }
 function campJuiceFriendAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]friendedge=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
