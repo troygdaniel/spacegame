@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { nodeGame } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 300) + ')' : ''}`); } };
-const g = nodeGame({ camlead: 'table', feel: true }), off = nodeGame({ feel: true }), J = (e, G = g) => JSON.parse(G.run(`JSON.stringify(${e}) ?? 'null'`));
+const g = nodeGame({ camlead: 'table', feel: true }), off = nodeGame({ feel: true }); g.run('CAMPFEEL.center = false'); off.run('CAMPFEEL.center = false'); /* Troy 20 Dec: the game centres the fighter he flies (CAMPFEEL.center, tests/campcockpitcam.mjs); these check the lead under the switch */ const J = (e, G = g) => JSON.parse(G.run(`JSON.stringify(${e}) ?? 'null'`));
 const near = (a, b, e = 0.01) => Math.abs(a - b) <= e, lag = v => v * 0.88 / (0.12 * 60);
 check('1 the switch is ON in the table; a node game that did not ask has it off; the numbers are a tenth of the screen and 3 percent toward the nose', J('[CAMP.flags.camlead, campCamLeadOn(), CAMPCAMLEAD.frac, CAMPCAMLEAD.nose]').join() === 'true,true,0.1,0.03' && J('[CAMP.flags.camlead, campCamLeadOn()]', off).join() === 'false,false');
 { const a = J('campCamLeadAt(480, 0, 0, 480, 0, 1280, 720, 0.12)');

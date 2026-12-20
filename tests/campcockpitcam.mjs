@@ -13,7 +13,7 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
-const g = nodeGame({ feel: 'table', shiplook: 'table' }); g.run('CAMP.flags.circles = true');
+const g = nodeGame({ feel: 'table', shiplook: 'table' }); g.run('CAMP.flags.circles = true; CAMPFEEL.center = false'); // (the leads below; Troy 20 Dec's centred view is checked after the fighter's lead)
 g.run('CAMPZOOM.view.startShipPx = 0; // this suite is about the six-press start (0.335): the fallback the table keeps (card space-game-start-zoomed-in made the shipped start the cruiser 80 px long)');
 const J = e => JSON.parse(g.run(`(() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })()`));
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
@@ -78,6 +78,8 @@ console.log('B. the lead on the camera');
   check('when 5-GEN\'s frame (campMomentsOffset) is there the offset is ITS sum of the nudge and camLead (here the lead and 3 px of nudge), put on every frame, since that frame sets it only while a nudge is live', J('l6.camLead.x') > 200 && near(J('l6.cameras.main.followOffset.x'), -J('l6.camLead.x') - 3, 1e-9) && J('l6.cameras.main.followOffset.y') === 1);
   g.run(`window.l7 = __ls(); l7.camp.cockpit = { id: 'f', boost: { on: true } }; l7.camp.by.f = { id: 'f', kind: 'fighter', hp: 50, maxHp: 50, vx: 800, vy: 0, cockpit: true }; l7.sp.f = { id: 'f', x: 0, y: 0 }; l7.cameras.main._follow = l7.sp.f; __go(l7, 300);`);
   check('in a fighter the lead is the fighter\'s: along its own flight, up to a fifth of the (closer) screen: the base zoom is 3 times 0.9, so 1280 / 2.7 = 474 px seen, 95 px plus its lag (98)', J('l7.camLead.x') > 150 && J('l7.camLead.x') < 0.2 * 474 + 100 + 1, J('l7.camLead.x'));
+  g.run(`CAMPFEEL.center = true; window.l8 = __ls(); l8.camp.cockpit = { id: 'f', boost: { on: true } }; l8.camp.by.f = { id: 'f', kind: 'fighter', hp: 50, maxHp: 50, vx: 800, vy: 0, cockpit: true }; l8.sp.f = { id: 'f', x: 0, y: 0 }; l8.cameras.main._follow = l8.sp.f; __go(l8, 300); CAMPFEEL.center = false;`);
+  check('Troy 20 Dec: CAMPFEEL.center (on in the game): the fighter he flies sits in the middle: no lead at full boost, and the follow is locked (lerp 1)', J('(l8.camLead ? Math.abs(l8.camLead.x) : 0) < 1e-6 && l8.cameras.main.followOffset.x === 0') && (J('l8.cameras.main.lerp ? l8.cameras.main.lerp.x : 1') === 1), J('[l8.camLead, l8.cameras.main.followOffset, l8.cameras.main.lerp]'));
 }
 
 console.log('C. the pure parts of the glide, the ring and the pill');
