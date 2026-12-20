@@ -30,6 +30,7 @@ const ring = calls.find(c => c[0] === 'ring'), dashes = calls.filter(c => c[0] =
 check('5 a red ring round the boat, its size on the screen kept at any zoom (22 px at zoom 0.5 is 44 world px or more)', !!ring && Math.abs(ring[1] - J('B.x')) < 1e-6 && ring[3] >= 44 && calls.some(c => c[0] === 'line' && c[2] === J('CAMPBOMBER.color')), JSON.stringify(ring));
 check('6 a dashed line from the boat toward its prey', dashes.length > 5, dashes.length);
 check('7 a BOMBER tag over it', J('__tag && __tag.text === "BOMBER" && __tag.visible && __tag.y < B.y'));
+check('with the new ship look on the mark is pink, not red (red is retired there); off, it is the table\'s red', J(`(() => { const was = CAMP.flags.shiplook; CAMP.flags.shiplook = true; const on = slookOn() ? [campBomberColor(), campBomberText()] : null; CAMP.flags.shiplook = false; const off = [campBomberColor(), campBomberText()]; CAMP.flags.shiplook = was; return !!on && on[0] === slookInt(SLOOK.C.foe) && on[1] === SLOOK.text.foe && off[0] === CAMPBOMBER.color && off[1] === CAMPBOMBER.text; })()`));
 g.run(`CAMP.flags.bombermark = false; __P.frame(S);`);
 check('8 the switch off: nothing shows', J('!S.juice.bomber.g.visible && !__tag.visible'));
 g.run(`CAMP.flags.bombermark = true; location = { search: '?bombermark=0' }; __P.frame(S);`);

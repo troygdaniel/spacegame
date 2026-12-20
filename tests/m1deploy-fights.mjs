@@ -52,7 +52,7 @@ console.log('B2. he flies over the rocks (Troy, 20 Dec 2026: the shipped way, M1
 
 console.log('C. whole battles: the story is all there, and how hard it is');
 { const OLD = { tune: 'CAMP.flags.foedog = false;' }; // THE OLD ENEMY FLIGHT, pinned (20 Dec 2026): checks 1 to 3 were measured before the enemy fighters dogfought the ship he flies (CAMP.flags.foedog, on since night change 27); check 3b is the shipped way
-  const c1 = m1deployPlay(1, 'careless', OLD), g1 = m1deployPlay(1, 'good', OLD), g3 = m1deployPlay(3, 'good', OLD), n1 = m1deployPlay(1, 'good');
+  const c1 = m1deployPlay(1, 'careless', OLD), g1 = m1deployPlay(1, 'good', OLD), g3 = m1deployPlay(3, 'good', OLD), n1 = m1deployPlay(1, 'good', { tune: 'CAMP.flags.foedog = true;' });
   console.log('   careless 1: ' + JSON.stringify(c1) + '\n   good 1:     ' + JSON.stringify(g1) + '\n   good 3:     ' + JSON.stringify(g3));
   check('1 pressing nothing: the story sends Pim, the runner gets away, and the battle still runs through the hail to the mercenaries (scene, charge, fight)', c1.st.pim === 'story' && c1.st.run === 'gone' && /scene@.*charge@.*fight@/.test(c1.log), JSON.stringify(c1));
   check('2 deploying his pieces (Pim sent, the boats killed, the runner flown down, Noor on the transport) WINS on seeds 1 and 3 with the runner caught', g1.result === 'won' && g3.result === 'won' && g1.st.run === 'caught' && g3.st.run === 'caught' && g1.st.pim === 'player', JSON.stringify([g1, g3]));

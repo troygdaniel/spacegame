@@ -16,7 +16,8 @@ import { run as botRun, techsFor, botGame } from '../tools/campaign-bot.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
-const store = new Map(), g = nodeGame({ store });
+const oldFlight = o => { const x = nodeGame(o); x.run('CAMP.flags.foedog = false'); return x; }; // (Troy, 20 Dec 2026, turned the hostile fighters' dogfight on in the game, CAMP.flags.foedog; these checks were measured with the old ring steer and keep it: tests/campfoedog.mjs has the dogfight)
+const store = new Map(), g = oldFlight({ store });
 botGame.run('campSizeAll(22, 27.5, 32);'); // the bots fly the 2 Dec sizes in this suite (live sizes, card space-game-ship-sizes-live-tuning)
 g.run('CAMP.bay.startOut = false; // this suite\'s set-up is the old start: the pilots begin in the bay (the game starts them out beside the cruiser: card space-game-keys-orders; tests/campkeysorders.mjs has the new start)');
 g.run('CAMPZOOM.view.startShipPx = 0; // this suite is about the six-press start (0.335): the fallback the table keeps (card space-game-start-zoomed-in made the shipped start the cruiser 80 px long)');
@@ -48,15 +49,15 @@ check('an unknown id, or one of another kind, changes nothing', J('[campTuneSet(
 
 console.log('C. the browser\'s storage');
 check('a change is written to localStorage under the store\'s key, only the changed rows', (() => { g.run('campTuneSet("cruiserspeed", 280); campTuneSet("distress", false)'); const v = JSON.parse(store.get('longhaul.campaign.tuning')); return v.v === 1 && v.over.cruiserspeed === 280 && v.over.distress === false && Object.keys(v.over).length === 2; })());
-const g2 = nodeGame({ store }); // the page reloaded: the same storage
+const g2 = oldFlight({ store }); // the page reloaded: the same storage
 check('a reloaded page, a node game or a bot has the shipped numbers until a scene reads the file: a test never sees an override', g2.run('CAMP.carrier.speed') === 210 && g2.run('CAMP.flags.distress') === true && g2.run('campTuneCount()') === 0);
 check('a scene reads it once: the overrides go into the live table (and into the model), a second read changes nothing', g2.run('campTuneLoadOnce()') === 2 && g2.run('CAMP.carrier.speed') === 280 && g2.run('CAMP.flags.distress') === false && g2.run('campTuneLoadOnce()') === 2 && g2.run('campTuneActive()') === true);
 check('reset all removes the file', (() => { g2.run('campTuneResetAll()'); return !store.has('longhaul.campaign.tuning') && g2.run('CAMP.carrier.speed') === 210; })());
-const s3 = new Map([['longhaul.campaign.tuning', JSON.stringify({ v: 1, over: { cruiserspeed: 99999, nosuchrow: 4, orerock: 'x', turretdamage: 4, distress: false } })]]), g3 = nodeGame({ store: s3 });
+const s3 = new Map([['longhaul.campaign.tuning', JSON.stringify({ v: 1, over: { cruiserspeed: 99999, nosuchrow: 4, orerock: 'x', turretdamage: 4, distress: false } })]]), g3 = oldFlight({ store: s3 });
 check('a file with an unknown id, a value out of range, a value that is no number or one that is the default: the first is dropped, the second clamped, the rest ignored', g3.run('campTuneLoadOnce()') === 2 && g3.run('CAMP.carrier.speed') === 600 && g3.run('CAMP.flags.distress') === false && g3.run('CAMP.ore.rock') === 20 && g3.run('CAMP.carrier.pd') === 4);
-const s4 = new Map([['longhaul.campaign.tuning', '{not json']]), g4 = nodeGame({ store: s4 });
+const s4 = new Map([['longhaul.campaign.tuning', '{not json']]), g4 = oldFlight({ store: s4 });
 check('a corrupt file does no harm (nothing is overridden, nothing throws)', g4.run('campTuneLoadOnce()') === 0 && g4.run('CAMP.carrier.speed') === 210);
-const s5 = new Map([['longhaul.campaign.tuning', JSON.stringify({ v: 1, over: { cruiserspeed: 280 } })]]), g5 = nodeGame({ store: s5 });
+const s5 = new Map([['longhaul.campaign.tuning', JSON.stringify({ v: 1, over: { cruiserspeed: 280 } })]]), g5 = oldFlight({ store: s5 });
 g5.run('window.navigator = { webdriver: true }');
 check('a browser a program drives (navigator.webdriver) reads no overrides and writes none: a boot script runs on the defaults', g5.run('campTuneLoadOnce()') === 0 && g5.run('CAMP.carrier.speed') === 210 && (g5.run('campTuneSet("orerock", 40)'), JSON.parse(s5.get('longhaul.campaign.tuning')).over.orerock === undefined) && g5.run('CAMP.ore.rock') === 40, 'the change in the session itself still works');
 
@@ -110,7 +111,7 @@ console.log('F. the switches');
 g.run('campTuneResetAll()');
 const techs = techsFor(1);
 for (const mi of [0, 1, 2]) {
-  botGame.run('campTuneSet("distress", false)');
+  botGame.run('campTuneSet("distress", false); campTuneSet("foedog", false)'); // (foedog: the old enemy flight, as at the top of this file; the plain bot has not been taught the dogfight)
   const r = botRun(1, 3, 'plain', 'steady', techs, 420, mi);
   botGame.run('campTuneResetAll()');
   check(`the plain bot still wins mission 1.${mi + 1} with the distress call off`, r.result === 'won', JSON.stringify({ result: r.result, why: r.why, t: r.t }));

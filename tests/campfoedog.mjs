@@ -4,7 +4,7 @@
 import { nodeGame } from './nodegame.mjs';
 let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 260) + ')' : ''}`); } };
-const g = nodeGame(); g.run('campLabEnsure();');
+const g = nodeGame({ foedog: 'table' }); g.run('campLabEnsure();'); // (the table's own switch: the harness turns the dogfight off for a suite that has no word of it, tests/nodegame.mjs)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 
 console.log('A. the switch');
