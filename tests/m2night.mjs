@@ -42,6 +42,8 @@ console.log('B. the Envoy can be lost');
 { const { g, J } = mk();
   const a = J(`(() => { stood(); const p = P(); campHurt(C, p, 1e6, null); __tick(5); return [C.result, C.why, campLoseLines(C, C.why).join(' | ')]; })()`);
   check('1 after Hale\'s line her ship at nothing is the mission lost, and the card\'s tip is the guard order', a[0] === 'lost' && /^convoy/.test(a[1]) && /9, then \] to the Envoy, then Enter/.test(a[2]), a.join(' | '));
+  const head = J(`(() => { const l = campLoseLines(C, C.why), was = C.m1.lose; C.m1.lose = null; const other = campLoseLines(C, C.why)[0]; C.m1.lose = was; return [l[0], l[l.length - 1], other]; })()`); // night fix 2: the card read "The haulers are lost." over the Envoy's tip
+  check('1b the card\'s headline is her own ("The Envoy is lost."), no word of haulers, the tip does not say it twice; a loss that is not hers keeps the campaign\'s words', head[0] === 'The Envoy is lost.' && !/hauler/i.test(head[0] + head[1]) && !/lost/i.test(head[1]) && /^9, then/.test(head[1]) && head[2] !== head[0], head.join(' | '));
   const { J: J2 } = mk();
   const b = J2(`(() => { const p = P(); campHurt(C, p, 1e6, null); __tick(5); return [C.result || '', p.hp >= 1, !C.m1.stood]; })()`);
   check('2 before it she takes the hit and stays (the minute of the burn and the talk is not in his hands)', b[0] === '' && b[1] && b[2], b.join());

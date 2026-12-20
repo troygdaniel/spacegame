@@ -7,7 +7,7 @@ const campClock = ms => { const t = Math.max(0, Math.round(ms / 1000)); return M
 function campLoseLines(C, why, fill) { // fill (optional): extra words for the tip's placeholders (the new look cuts the tip at its key chips: src/scrcards.js scrTipSegments)
   const has = k => uiText(k) !== k, w = String(why || '').replace(/[^a-z]/g, '');
   const word = ((C && C.L && C.L.objectives) || []).map(o => o.word).find(Boolean) || '', key = k => word && has(k + '.' + word) ? k + '.' + word : k; // a mission that delivers one named ship says so (1.1's transport): camp.lose.convoy.transport before camp.lose.convoy, and the tip the same way
-  const out = [has('camp.lose.' + w) ? uiText(key('camp.lose.' + w)) : uiText('camp.lose.other')];
+  const out = [(C && typeof m2loseHead === 'function' ? m2loseHead(C, w) : '') || (has('camp.lose.' + w) ? uiText(key('camp.lose.' + w)) : uiText('camp.lose.other'))]; // (Mission 2: the Envoy's own headline, not the haulers': src/m2lose.js)
   try {
     const L = (C.L || CAMP.levels[C.level]);
     // an escort's HUD has no WAVE line (CAMP.hud.noWave), so its card counts no waves either (bug day 1 Dec 2026: losing 1.1 said "wave 0 of 4")

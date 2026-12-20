@@ -2526,7 +2526,8 @@ const UI_TEXT = {
   // Mission 2's night changes (Troy, 19 Dec 2026, night change 22; src/m2hints.js, src/m2lose.js; content/text/m2night.md): the key hints of the moment with the night's keys, and the lost card's tip when the Envoy is lost
   'camp.dep.chip.m2raider': 'nearest raider', 'camp.dep.chip.m2wing': 'wing attacks it', 'camp.dep.chip.m2noor': 'Noor', 'camp.dep.chip.m2envoy': 'to the Envoy', 'camp.dep.chip.m2guard': 'guard her',
   'camp.dep.chip.m2cruiser': 'the cruiser', 'camp.dep.chip.m2pim': 'Pim', 'camp.dep.chip.m2near': 'nearest enemy', 'camp.dep.chip.m2attack': 'attack it',
-  'camp.dep.m2.lose': 'The Envoy is lost. Next time: 9, then ] to the Envoy, then Enter, and Noor guards her.',
+  'camp.dep.m2.lost': 'The Envoy is lost.',
+  'camp.dep.m2.lose': '9, then ] to the Envoy, then Enter, and Noor guards her.',
   // Radio chatter in the dead air of a story mission (Troy, 18 Dec 2026, content/text/camplull.md, src/camplull.js): shown only, play lane only
   'camp.lull.name.vance': 'Vance',
   'camp.lull.name.deck': 'Deck Control',

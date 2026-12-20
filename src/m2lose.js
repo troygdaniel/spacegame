@@ -7,7 +7,7 @@
 //   When the last hostile is down and the story's end begins she is held again (nothing is left to shoot her; the runner is the story's).
 // Only in the battle the game's page makes (a pace mode: C.fightOn): the bots and the suites at pace 1 fly the mission as it was.
 // Switch: CAMP.flags.m2lose (ON; set here), ?m2lose=0 in the address. Off: she cannot be lost, as before. Pure (no Phaser).
-//   m2loseOn(C)   is it on for this battle      m2loseStep(C, P)   each tick (from m2storyStep, in place of its one line): is she held or not      m2loseTip(C, why)   the lost card's tip ('' when the loss is not hers)
+//   m2loseOn(C)   is it on for this battle      m2loseStep(C, P)   each tick (from m2storyStep, in place of its one line): is she held or not      m2loseTip(C, why)   the lost card's tip ('' when the loss is not hers)      m2loseHead(C, why)   the lost card's headline, her own (night fix 2: it read "The haulers are lost."; '' when the loss is not hers)
 const M2LOSE = { floor: 0.5 };
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.m2lose === undefined) CAMP.flags.m2lose = true;
 function m2loseAddrOff() { try { return typeof location === 'object' && !!location && /[?&]m2lose=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
@@ -19,3 +19,4 @@ function m2loseStep(C, P) {
   P.deathless = false;
 }
 const m2loseTip = (C, why) => (C && C.m1 && C.m1.m2 && C.m1.lose && /^convoy/.test(String(why || '')) && typeof uiText === 'function' ? uiText('camp.dep.m2.lose') : '');
+const m2loseHead = (C, why) => (C && C.m1 && C.m1.m2 && C.m1.lose && /^convoy/.test(String(why || '')) && typeof uiText === 'function' && uiText('camp.dep.m2.lost') !== 'camp.dep.m2.lost' ? uiText('camp.dep.m2.lost') : '');
