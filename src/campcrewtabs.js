@@ -48,7 +48,7 @@ function campCrewTabsModel(C) {
   if (!C || !C.carrier) return null;
   const K = CAMPCREWTABS, f = typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null, selfSq = f ? f.squad : campCrewTabsSquad('hale');
   const e = typeof campRClickPilot === 'function' ? campRClickPilot(C) : null, S = C.clickord || null, cruiserSel = !!(S && S.sel === 'cruiser' && typeof campRClickOn === 'function' && campRClickOn(C));
-  const haleSel = !!(S && S.sel === 'hale' && typeof campRClickOn === 'function' && campRClickOn(C)); // Troy 20 Dec: 7 selects Hale alone (src/campnumkeys.js): his tab, and the line over the tabs, say so
+  const haleSel = !!(S && S.sel === 'hale' && typeof campRClickOn === 'function' && campRClickOn(C)); // Troy 20 Dec: 7 (or his tab) selects Hale alone (src/campnumkeys.js): his tab, and the line over the tabs, say so; any selection opens the tabs (hold), none leaves them flush
   const wingName = campCrewTabsText('camp.crewtabs.wing', null, 'whole wing');
   let picked = '';
   const tiles = K.order.map(id => {
@@ -85,7 +85,7 @@ function campCrewTabsModel(C) {
     else if (t.sel) t.chip = campCrewTabsText('camp.crewtabs.chip.orders', null, 'ORDERS');
   });
   if (typeof campFriKeysOwn === 'function') { const at = campFriKeysOwn(C); tiles.forEach(t => { t.tgt = !!at && t.id === at; }); } // the one of the four the [ ] keys hold as the ship to guard (src/campfrikeys.js): a dashed frame
-  return { picked, hold: !!pt, goto: { label: campCrewTabsText('camp.crewtabs.goto', null, 'Orders go to:'), name: pt ? pt.name : cruiserSel || haleSel ? (tiles.find(t => (cruiserSel ? t.id === 'cruiser' : t.self)) || {}).name || wingName : wingName, one: !!pt || cruiserSel || haleSel }, tiles };
+  return { picked, hold: !!pt || cruiserSel || haleSel, goto: { label: campCrewTabsText('camp.crewtabs.goto', null, 'Orders go to:'), name: pt ? pt.name : cruiserSel || haleSel ? (tiles.find(t => (cruiserSel ? t.id === 'cruiser' : t.self)) || {}).name || wingName : wingName, one: !!pt || cruiserSel || haleSel }, tiles };
 }
 
 // ---- Q EXPANDS THE TABS (Troy, 18 Dec 2026: "i want q to not hide the left side.. but expand/collapse") ----
@@ -127,6 +127,9 @@ function campCrewTabsClick(C, id) {
     S.sel = 'cruiser'; S.selAt = C.t; S.n++; if (typeof campSelClear === 'function') campSelClear(C);
     const first = !S.told; S.told = true;
     return { used: true, pick: 'cruiser', say: first ? campCrewTabsText('camp.sel.hint', null, '') : typeof campRClickSaid === 'function' ? campRClickSaid(t.name) : '' };
+  }
+  if (t.self && !(S && S.sel === 'hale') && typeof campNumPick === 'function' && typeof campNumKeysOn === 'function' && campNumKeysOn(C)) { // Troy 20 Dec: Hale's tab selects him, as 7 does (src/campnumkeys.js); his tab again: the whole wing
+    const r = campNumPick(C, 'hale'); return { used: true, pick: r.ok ? 'hale' : '', say: r.say || '' };
   }
   if (t.self || t.sel) { // Hale's tab, or the picked one again: the whole wing
     if (rc && typeof campRClickClear === 'function') campRClickClear(C); else if (typeof campWeUnpick === 'function') campWeUnpick(C);
