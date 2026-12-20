@@ -22,23 +22,22 @@ if (typeof CAMP === 'object' && CAMP && CAMP.friend === undefined) CAMP.friend =
   most: 0.09,                                // the outline is never wider than this share of the hull's length on the screen (a ship far off is not a blob)
   least: 7,                                  // px: a ship whose hull is shorter than this on the screen has no outline (its small mark is drawn there instead, src/campshipmark.js)
   fade: { full: 0.5, none: 1.0 },            // Troy 20 Dec: too much up close, fine zoomed out. Full strength at camera zoom 0.5 or less, fading to none by zoom 1.0 (null: no fade)
-  fighters: false                            // Troy 20 Dec: "still too much for the fighters": the fighters (Hale, Pim, Noor) get no outline; true brings it back
+  fighterFade: { full: 0.2, none: 0.3 }      // Troy 20 Dec: the fighters (Hale, Pim, Noor) wear it only zoomed well out: full at zoom 0.2 or less, none by 0.3 (the flight starts at 0.335: none there) (the cruiser keeps the fade above)
 };
 const CAMPJFRIEND = { copies: 8, under: 0.06, guards: ['patrol', 'bodyguard', 'guardfighter', 'miner'] }; // how many copies of the picture make the outline; how far under the ship's own depth they are drawn; the neutral kinds that fly with him
 function campJuiceFriendSide(C, u) {
   if (!u || !(u.hp > 0) || u.docked || u.kind === 'torpedo' || u.pod) return null;
-  if (u.kind === 'fighter' && typeof CAMP === 'object' && CAMP && CAMP.friend && CAMP.friend.fighters === false) return null;
   if (u.team === 'earth') return u.kind === 'freighter' ? 'with' : 'own';
   if (u.team !== 'neutral') return null;
   if (CAMPJFRIEND.guards.indexOf(u.kind) >= 0) return 'with';
   const list = typeof campConvoyShips === 'function' && C && C.ships ? campConvoyShips(C) : [];
   return list.indexOf(u) >= 0 ? 'with' : null;
 }
-function campJuiceFriendEdge(side, len, zoom) {
+function campJuiceFriendEdge(side, len, zoom, kind) {
   const K = typeof CAMP === 'object' && CAMP ? CAMP.friend : null, R = K && K[side]; if (!R || !(len > 0)) return null;
   const z = zoom > 0 ? zoom : 1, px = len * z; if (px < K.least) return null;
   const w = Math.min(+R.w || 0, px * K.most); if (!(w > 0)) return null;
-  const F = K.fade, f = F && F.none > F.full ? Math.max(0, Math.min(1, (F.none - z) / (F.none - F.full))) : 1;
+  const F = kind === 'fighter' && K.fighterFade ? K.fighterFade : K.fade, f = F && F.none > F.full ? Math.max(0, Math.min(1, (F.none - z) / (F.none - F.full))) : 1;
   const a = Math.max(0, Math.min(1, +R.a || 0)) * f; if (!(a > 0.01)) return null;
   return { d: w / z, a };
 }
@@ -57,7 +56,7 @@ campJuicePart({
     C.ships.forEach(u => {
       const side = campJuiceFriendSide(C, u), sp = side ? s.sp[u.id] : null; if (!sp || sp.visible === false || !(sp.alpha > 0) || !sp.texture || !sp.texture.key) return;
       if (typeof m1rocksHid === 'function' && m1rocksHid(C, u)) return;
-      const len = Math.abs((sp.displayWidth > 0 ? sp.displayWidth : (sp.width || 0) * Math.abs(sp.scaleX || 1))), E = campJuiceFriendEdge(side, len, zoom); if (!E) return;
+      const len = Math.abs((sp.displayWidth > 0 ? sp.displayWidth : (sp.width || 0) * Math.abs(sp.scaleX || 1))), E = campJuiceFriendEdge(side, len, zoom, u.kind); if (!E) return;
       let L = Q.sp[u.id];
       if (!L) { L = Q.sp[u.id] = []; for (let i = 0; i < N.copies; i++) L.push(s.add.image(sp.x, sp.y, sp.texture.key)); }
       const spots = campJuiceFriendSpots(N.copies, E.d), key = sp.texture.key, frame = sp.frame ? sp.frame.name : undefined, depth = (typeof sp.depth === 'number' ? sp.depth : 4) - N.under;
