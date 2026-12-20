@@ -10,7 +10,7 @@
 //   campKeyStripOn(C)            is it up for this battle
 //   campKeyStripModel(C)         PURE: the groups now: [{ id, k (the caps), t (the word) }]
 //   campKeyStripPlace(keyTop, k, w, h, sh)   PURE: where it stands: keyTop the bottom key row's top in game px (0: not known), k screen px a game px, w and h the canvas in screen px, sh the strip's own height in screen px: { left (its centre), top }
-const CAMPKEYSTRIP = { missions: 3, gap: 8, foot: 0.075, h: 30, every: 250, clear: 6 }; // the first missions it is up in; game px between it and the key row; the share of the canvas's height the key row takes when it cannot be measured; the strip's height in game px when it cannot be measured; ms between two paints
+const CAMPKEYSTRIP = { missions: 3, gap: 8, foot: 0.075, h: 30, every: 250, clear: 6, flush: true, edge: 6 }; // the first missions it is up in; game px between it and the key row; the share of the canvas's height the key row takes when it cannot be measured; the strip's height in game px when it cannot be measured; ms between two paints
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.keystrip === undefined) CAMP.flags.keystrip = true;
 function campKeyStripAddr() { try { const m = typeof location !== 'undefined' && location ? /[?&]keystrip=([^&#]*)/i.exec(String(location.search || '')) : null; return m ? m[1].toLowerCase() : ''; } catch (e) { return ''; } }
 function campKeyStripMissions() { const a = campKeyStripAddr(), n = /^\d+$/.test(a) ? +a : NaN; return n > 1 ? n : CAMPKEYSTRIP.missions; } // (?keystrip=1 is plain "on": the table's count)
@@ -32,7 +32,9 @@ function campKeyStripModel(C) {
   return out;
 }
 function campKeyStripPlace(keyTop, k, w, h, sh) {
-  const K = CAMPKEYSTRIP, floor = keyTop > 0 ? keyTop * k : h * (1 - K.foot), tall = sh > 0 ? sh : K.h * k;
+  const K = CAMPKEYSTRIP, tall = sh > 0 ? sh : K.h * k;
+  if (K.flush) return { left: Math.round(w / 2), top: Math.max(0, Math.round(h - K.edge * k - tall)) }; // Troy 20 Dec: flush to the foot of the screen, below the lab lines, where the captions come (a caption hides it while it is up)
+  const floor = keyTop > 0 ? keyTop * k : h * (1 - K.foot);
   return { left: Math.round(w / 2), top: Math.max(0, Math.round(floor - K.gap * k - tall)) };
 }
 // IT STEPS OUT OF THE WAY OF THE STORY (night fix 1, 19 Dec 2026; a clip showed it on the speaker's name row and beside "Space pauses" on a story scene's black bar):
