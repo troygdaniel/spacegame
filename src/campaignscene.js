@@ -141,7 +141,8 @@ class Campaign extends Phaser.Scene {
     if (typeof campPanelHold === 'function' && this.pn) campPanelHold(this.pn, (this.time && this.time.now) || 0); // a battle begins on the press that launched it (the briefing's Enter or click): it fires nothing for CAMP.card.lock ms
     if (typeof campFocusInstall === 'function') campFocusInstall(this); // F glides the camera to the selected ship and follows it (src/campfocus.js)
     if (typeof campDragInstall === 'function') campDragInstall(this); // press and drag pans the flight view and the map, with a RECENTRE mark and the way back (src/campdrag.js)
-    if (typeof campMapInstall === 'function') campMapInstall(this); // Tab: the map of the level, over the battle, which goes on behind it (src/campmap.js, src/campmapdraw.js)
+    if (typeof campTabKeyInstall === 'function') campTabKeyInstall(this); // the next enemy on Tab, the one before on Shift+Tab (src/camptabkey.js; read on the window, as the map's key is)
+    if (typeof campMapInstall === 'function') campMapInstall(this); // M: the map of the level, over the battle, which goes on behind it (src/campmap.js, src/campmapdraw.js)
     this.events.once('shutdown', () => { if (typeof stopBeamHum === 'function') stopBeamHum(); });
  // no hum left behind when the level ends or the title comes
     if (typeof campFeelInstall === 'function') campFeelInstall(this); // the cruiser's flight feel, the camera half (src/campfeel.js): on the postupdate event BEFORE camzoomSetup adds the zoom's own, so the boost's zoom-out is the base zoom camzoom multiplies and every reader sees one zoom
@@ -427,6 +428,7 @@ class Campaign extends Phaser.Scene {
     if (campKeyCodes('help').indexOf(c) >= 0) { this.openKeys(); return; } // H: every key, on one page
     if (campKeyIs('tune', c)) { if (typeof campTuneLiveIsOpen === 'function' && campTuneLiveIsOpen(this)) { campTuneLiveClose(this); return; } if (typeof this.openTune === 'function') this.openTune(); return; } // N: closes the live sliders when they are up (card space-game-cruiser-feel-sliders), else the tuning panel (src/camptunedraw.js), over the battle, which waits
     const typing = typeof document !== 'undefined' && !!document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName); // a word typed into the strip is not a key
+    if (typeof campTabKeyIs === 'function' && campTabKeyIs(c)) return; // the enemy walk's key (Tab, where the friendly keys are on) is the window listener's (src/camptabkey.js): never taken twice
     if (campKeyIs('reload', c) && (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey)) return; // R with a modifier is the browser's (Shift+R: the dev reload); plain R builds missiles (card space-game-missiles-cost-ore)
     if (this.mode === 'play' && C && C.lab && !typing && typeof campLabKey === 'function' && campLabKey(this, e)) return; // the Flight Lab's keys (src/camplab.js)
     if ((typeof this.pn !== 'object' || typeof this.pn.lit !== 'object') && typeof campPanelNew === 'function') this.pn = campPanelNew(); // made in create (campPanelsInstall); a stand-in scene in a test has none, and answers any property

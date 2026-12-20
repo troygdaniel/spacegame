@@ -9,6 +9,7 @@
 //   campTgtStep(C, dir)         the ship after (1) or before (-1) the target in the list, round at the ends; with none, 1 takes the nearest and -1 the farthest (the keys use campTgtCycle). Returns the ship, or null when there is no hostile
 //   campTgtNearest(C)           \: the nearest hostile, whatever the target was
 //   campTgtCycle(C)             ] (card space-game-keys4-onekey): the next hostile, one way, nearest first; after CAMP.target.restart ms with no press of ] the next press starts again from the nearest (C.tgtAt: the clock of the last press). campTgtStep stays for the other direction (tests, the bot)
+//   campTgtBack(C)              Shift+Tab (src/camptabkey.js; Tab is campTgtCycle where the friendly keys are on): the hostile before the target, round at the start
 //   campTgtHold(C, id)          a click on an enemy (card space-game-click-target, src/campclick.js): that ship is the target held, as ] would make it; the ship, or null
 //   campFriShip(C, id) / campSelHold(C, squad)   a click on a ship you protect / on a pilot: that ship is the friendly held / that pilot is WHO; the entry, or null
 //   campTgtClear(C)             the enemy only (X is campPicksClear)
@@ -69,6 +70,7 @@ function campTgtCycle(C) { // ] (card space-game-keys4-onekey, Troy, 24 Nov 2026
   if (cold) return campTgtNearest(C); // the first press, a press after the pause, or one with a target held by a click on the map
   C.tgtAt = t; return campTgtStep(C, 1);
 }
+function campTgtBack(C) { const u = campTgtStep(C, -1); if (u) C.tgtAt = campMarkClock(C); return u; } // Shift+Tab (Troy, 20 Dec 2026; src/camptabkey.js): the hostile before the mark, round at the start; with none marked, the last of the list. It counts as a press of the walk: the next Tab steps on from it
 function campTgtHold(C, id) { // a click on an enemy (card space-game-click-target, src/campclick.js): that ship is THE target held, as ] or \ would make it (the friendly is let go; the clock of ] starts, so the next ] steps on from it); the ship, or null when it is no hostile now
   const u = campTgtList(C).find(x => x.id === id); if (!u) return null;
   C.tgt = u.id; C.fsel = ''; C.tgtAt = campMarkClock(C); campMarkTouch(C, false, true); return u;
