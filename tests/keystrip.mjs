@@ -30,5 +30,24 @@ function mk(addr = '?preview=1', pre = '') {
 { const html = readFileSync(ROOT + '/index.html', 'utf8'), css = readFileSync(ROOT + '/src/campkeystrip.css', 'utf8'), js = readFileSync(ROOT + '/src/campkeystrip.js', 'utf8');
   check('8 the page loads the script after the feel hook and the keys, and the style; the strip takes no click; no key is written in the file', html.indexOf('src/campkeystrip.js') > html.indexOf('src/campjuice.js"') && html.indexOf('src/campkeystrip.js') > html.indexOf('src/campfrikeys.js') && html.includes('src/campkeystrip.css') && /pointer-events: none/.test(css) && !/k: '(1 2 3|7 8 9 0|\[|\]|Enter)'/.test(js));
 }
+{ const { J } = mk(); // night fix 1 (19 Dec 2026): the strip stood on the speaker's name row and beside "Space pauses" on a story scene's black bar
+  check('9 a story scene has the screen (the cinematic on, or its bars still in): no strip; the flight: the strip', J(`[campKeyStripStory({ m1cine: { on: true } }, null), campKeyStripStory({ m1cine: { on: false } }, { k: 0.4 }), campKeyStripStory({ m1cine: { on: false } }, { k: 0 }), campKeyStripStory({}, null)]`).join() === 'true,true,false,false');
+  const u10 = J(`(() => { const at = campKeyStripPlace(603, 1, 1280, 633, 22); return [campKeyStripUnder({ x: 640, y: 505, w: 470, h: 96 }, at, 334, 22, 1), campKeyStripUnder({ x: 640, y: 583, w: 470, h: 96 }, at, 334, 22, 1), campKeyStripUnder({ x: 640, y: 150, w: 470, h: 96 }, at, 334, 22, 1), campKeyStripUnder({ x: 150, y: 583, w: 200, h: 96 }, at, 334, 22, 1), campKeyStripUnder(null, at, 334, 22, 1), campKeyStripUnder({ x: 640, y: 583, w: 470, h: 96 }, campKeyStripPlace(603, 0.5, 640, 317, 11), 167, 11, 0.5)]; })()`);
+  check('10 the speaker\'s box at the foot of the screen lies on it: no strip; a box higher up, or off to the side, leaves it', u10.join() === 'false,true,false,false,false,true', u10.join());
+  // the part itself, on a page made of plain objects: shown in the flight, gone the frame the box comes onto it, gone in a cinematic and while the bars lift, back after
+  const seq = J(`(() => {
+    const mkEl = () => ({ style: {}, children: [], offsetHeight: 22, offsetWidth: 334, appendChild(c) { this.children.push(c); return c; } });
+    globalThis.document = { createElement: mkEl };
+    const P = CAMPJUICE.parts.find(p => p.id === 'keystrip'), root = mkEl(), s = { camp: C, mode: 'play', juice: {}, pageHud: { root }, pageKeyTop: 603, time: { now: 0 }, game: { canvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 1280, height: 633 }) } }, add: {}, m1s: null };
+    P.reset(s); const up = () => { s.time.now += 16; P.frame(s); const e = s.juice.keystrip.el; return !!e && e.style.display !== 'none' && s.juice.keystrip.shown ? 1 : 0; }, out = [];
+    out.push(up()); out.push(up());
+    s.m1s = { low: false, band: { x: 640, y: 583, alpha: 1, displayWidth: 470, displayHeight: 96 } }; out.push(up()); s.time.now += 400; out.push(up());   // the speaker's box at the foot
+    s.m1s = { low: false, band: { x: 640, y: 150, alpha: 1, displayWidth: 470, displayHeight: 96 } }; s.time.now += 400; out.push(up());                   // a box at the top: clear of it
+    s.m1s = null; C.m1cine = { on: true }; out.push(up()); s.time.now += 400; out.push(up());                                                              // a cinematic
+    C.m1cine = { on: false }; m1sceneState(s).bars = { k: 0.5 }; s.time.now += 400; out.push(up());                                                        // the bars still lifting
+    m1sceneState(s).bars = null; s.time.now += 400; out.push(up());
+    delete globalThis.document; return out; })()`);
+  check('11 on the page: up in the flight, gone the frame the speaker\'s box comes onto it, up beside a box at the top, gone in a cinematic and while its bars lift, back after', seq.join('') === '110010001', seq.join(''));
+}
 console.log(`\n${n - failed} of ${n} checks passed`);
 process.exit(failed ? 1 : 0);

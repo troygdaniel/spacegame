@@ -10,7 +10,7 @@
 //   campKeyStripOn(C)            is it up for this battle
 //   campKeyStripModel(C)         PURE: the groups now: [{ id, k (the caps), t (the word) }]
 //   campKeyStripPlace(keyTop, k, w, h, sh)   PURE: where it stands: keyTop the bottom key row's top in game px (0: not known), k screen px a game px, w and h the canvas in screen px, sh the strip's own height in screen px: { left (its centre), top }
-const CAMPKEYSTRIP = { missions: 3, gap: 8, foot: 0.075, h: 30, every: 250 }; // the first missions it is up in; game px between it and the key row; the share of the canvas's height the key row takes when it cannot be measured; the strip's height in game px when it cannot be measured; ms between two paints
+const CAMPKEYSTRIP = { missions: 3, gap: 8, foot: 0.075, h: 30, every: 250, clear: 6 }; // the first missions it is up in; game px between it and the key row; the share of the canvas's height the key row takes when it cannot be measured; the strip's height in game px when it cannot be measured; ms between two paints
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.keystrip === undefined) CAMP.flags.keystrip = true;
 function campKeyStripAddr() { try { const m = typeof location !== 'undefined' && location ? /[?&]keystrip=([^&#]*)/i.exec(String(location.search || '')) : null; return m ? m[1].toLowerCase() : ''; } catch (e) { return ''; } }
 function campKeyStripMissions() { const a = campKeyStripAddr(), n = /^\d+$/.test(a) ? +a : NaN; return n > 1 ? n : CAMPKEYSTRIP.missions; } // (?keystrip=1 is plain "on": the table's count)
@@ -35,6 +35,16 @@ function campKeyStripPlace(keyTop, k, w, h, sh) {
   const K = CAMPKEYSTRIP, floor = keyTop > 0 ? keyTop * k : h * (1 - K.foot), tall = sh > 0 ? sh : K.h * k;
   return { left: Math.round(w / 2), top: Math.max(0, Math.round(floor - K.gap * k - tall)) };
 }
+// IT STEPS OUT OF THE WAY OF THE STORY (night fix 1, 19 Dec 2026; a clip showed it on the speaker's name row and beside "Space pauses" on a story scene's black bar):
+//   campKeyStripStory(C, bars)             PURE: a story scene has the screen (the cinematic is on, or its black bars { k } are still in): no strip
+//   campKeyStripUnder(TR, at, sw, sh, k)   PURE: the speaker's box TR { x, y, w, h } (its middle, game px) lies on the strip { left (its centre), top } of sw by sh screen px (k screen px a game px), or within CAMPKEYSTRIP.clear game px of it: no strip while it does
+const campKeyStripStory = (C, bars) => !!((C && C.m1cine && C.m1cine.on) || (bars && bars.k > 0));
+function campKeyStripUnder(TR, at, sw, sh, k) {
+  if (!TR || !at || !(TR.w > 0) || !(TR.h > 0) || !(k > 0)) return false;
+  const m = (CAMPKEYSTRIP.clear || 0) * k, w = sw > 0 ? sw : 360 * k, h = sh > 0 ? sh : CAMPKEYSTRIP.h * k;
+  const tx0 = (TR.x - TR.w / 2) * k - m, tx1 = (TR.x + TR.w / 2) * k + m, ty0 = (TR.y - TR.h / 2) * k - m, ty1 = (TR.y + TR.h / 2) * k + m;
+  return at.left + w / 2 > tx0 && at.left - w / 2 < tx1 && at.top + h > ty0 && at.top < ty1;
+}
 function campKeyStripHide(s) { const V = s && s.juice && s.juice.keystrip; if (V && V.el && V.shown) { V.shown = false; campPageHudSet(V.el, 'display', 'none'); } }
 if (typeof campJuicePart === 'function') campJuicePart({
   id: 'keystrip', flag: 'keystrip',
@@ -45,6 +55,9 @@ if (typeof campJuicePart === 'function') campJuicePart({
     const canvas = s.game && s.game.canvas, doc = typeof document !== 'undefined' ? document : null;
     const on = !!doc && s.mode === 'play' && !s.mp && !s.leaving && !!R && !!R.root && !(R.root.style && R.root.style.display === 'none') && !!canvas && typeof canvas.getBoundingClientRect === 'function' && !(typeof campPanelOpen === 'function' && campPanelOpen(s.pn)) && typeof campPageHudEl === 'function' && typeof campPageHudSet === 'function';
     if (!on) { campKeyStripHide(s); return; }
+    if (campKeyStripStory(C, typeof m1sceneState === 'function' ? m1sceneState(s).bars : null)) { campKeyStripHide(s); return; } // a story scene has the screen (night fix 1)
+    const TR = typeof campPageHudTalkRect === 'function' ? campPageHudTalkRect(s, typeof fillOx === 'function' ? fillOx() : 0, typeof fillOy === 'function' ? fillOy() : 0) : null;
+    if (TR && V.shown && V.el && V.rect && campKeyStripUnder(TR, V.rect.at, V.rect.w, V.rect.h, V.rect.k)) { campKeyStripHide(s); return; } // the speaker's box has come onto it: gone at once, not at the next paint
     const now = (s.time && s.time.now) || 0; if (V.shown && now - V.at < CAMPKEYSTRIP.every && now >= V.at) return; V.at = now;
     const M = campKeyStripModel(C); if (!M.length) { campKeyStripHide(s); return; }
     const mk = campPageHudEl, set = campPageHudSet;
@@ -53,6 +66,8 @@ if (typeof campJuicePart === 'function') campJuicePart({
     V.cells.forEach((c, i) => { const m = M[i]; set(c.el, 'display', m ? '' : 'none'); if (m) { set(c.cap, 'text', m.k); set(c.word, 'text', m.t); } });
     const r = canvas.getBoundingClientRect(), k = r.width / (typeof campPageW === 'function' ? campPageW() : 1280); if (!(k > 0)) return;
     const at = campKeyStripPlace(s.pageKeyTop || 0, k, r.width, r.height, V.el.offsetHeight || 0);
+    const sw = V.el.offsetWidth || 0, sh = V.el.offsetHeight || 0; V.rect = { at, w: sw, h: sh, k };
+    if (campKeyStripUnder(TR, at, sw, sh, k)) { campKeyStripHide(s); return; } // never on the speaker's box (night fix 1)
     set(V.el, 'display', ''); V.shown = true; set(V.el, 'fontSize', Math.round(k * 1000) / 100 + 'px'); set(V.el, 'left', at.left + 'px'); set(V.el, 'top', at.top + 'px');
   }
 });
