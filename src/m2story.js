@@ -298,6 +298,7 @@ function m2storyStep(C, dt) {
   if (M.burn === 'queued' && !(C.m1scene && !C.m1scene.done)) m2storyBurnBegin(C);   // (the scene's last line is said: now the burn)
   if (M.act === 'm2burn') m2storyBurnStep(C, dt);
   if (typeof m2refuseStep === 'function') m2refuseStep(C, dt);   // (src/m2refuse.js: the hangar beat's clock, and the moment he takes Vance's ship)
+  if (typeof m2hintsStep === 'function') m2hintsStep(C);   // (THE NIGHT'S KEYS AT THE MOMENT EACH MATTERS, src/m2hints.js, CAMP.flags.m2hints: reads only)
   if (M.endAt != null && !M.over && (C.t - M.endAt) / 1000 >= 3 && !(C.m1scene && !C.m1scene.done)) m2storyWin(C);
 }
 function m2storyWin(C) { // the envoy is delivered the way Mission 1's transport is: by the story (her ship is taken off the screen, the mission is won)
