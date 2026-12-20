@@ -60,6 +60,7 @@ function campCockpitCycle(C, dir) { // one press of C: true when the stick moved
 function campCockpitTake(C, id, start) { // start: the scene's first take of a battle (campCockpitStartPilot): the event says so, and the run is not a tuned one for it (campCockpitTakeTunes)
   if (!C || !C.carrier || C.carrier.hp <= 0 || C.result || !campCockpitOn()) return false;
   if (C.podUntil && C.t < C.podUntil) return false; // his pilot is mending after a pod (campCockpitEject): C waits
+  if (typeof campGrounded === 'function' && campGrounded(C)) return false; // no fighters left for him (src/camphurt.js): he flies the cruiser for the rest of the mission
   const u = id ? (C.by ? C.by[id] : null) : campCockpitPick(C);
   if (!u || u.kind !== 'fighter' || u.team !== 'earth' || u.hp <= 0 || u.docked) return false;
   if (C.cockpit) { if (C.cockpit.id === u.id) return true; campCockpitGive(C, 'switch'); } // (the banner of the take names the new pilot: the hand back inside a switch says nothing)
@@ -157,9 +158,12 @@ function campCockpitStep(C, dt) {
   if (typeof campLadderTick === 'function') campLadderTick(C); // the weapon ladder: a tier that came up says so (src/campladder.js; off: nothing)
   const A = typeof campCockpitAim === 'function' ? campCockpitAim(C, true) : null; // the hostile the guns track now, if the auto-target finds one in its cone (src/campcockpitaim.js; the cone 0: none steers)
   const lk = typeof campLockTick === 'function' ? campLockTick(C, u, inp, dt) : 0; // the lock-on volley mode (src/camplockon.js; off: 0): 1 = Space is locking, no plain shot; 2 = a tap, one plain shot
-  if ((lk === 2 || (inp.fire && !lk)) && C.t >= S.nextShot) { // the pilot's own gun: his damage and rate (times damageK, rateK), one shot a mean delay, along the nose, or along the lead point to the hostile the auto-target tracks
+  const HG = typeof campHurtGunK === 'function' ? campHurtGunK(C, u) : 1, HD = HG > 1 && campHurtGunDead(C, u); // A HURT FIGHTER'S GUN (src/camphurt.js; off: 1 and false): slower under 60 percent of the hull, dead in bursts under 30
+  if (HD && inp.fire && !lk && C.t >= S.nextShot && !(C.t < (S.jamAt || 0) + 400)) { S.jamAt = C.t; C.events.push({ type: 'gunjam', id: u.id, x: u.x, y: u.y }); } // (the trigger is down and nothing leaves: the scene may say so; at most one event each 400 ms)
+  if (HD && C.t > S.nextShot) S.nextShot = C.t; // (a dead gun keeps no shots owing: the first one back is one shot, not two)
+  if (!HD && (lk === 2 || (inp.fire && !lk)) && C.t >= S.nextShot) { // the pilot's own gun: his damage and rate (times damageK, rateK), one shot a mean delay, along the nose, or along the lead point to the hostile the auto-target tracks
     const F = CAMP.fighter, helped = !!(A && A.steer);
-    const gap = (F.delay[0] + F.delay[1]) / 2 / Math.max(0.1, +K.rateK || 1);
+    const gap = (F.delay[0] + F.delay[1]) / 2 / Math.max(0.1, +K.rateK || 1) * HG;
     S.nextShot = Math.max(S.nextShot + gap, C.t); // on a schedule of one gap, so the rate does not depend on the tick (never a burst after a pause: not before now)
     const tier = typeof campLadderTier === 'function' ? campLadderTier(C) : 1; // the weapon ladder (src/campladder.js): tier 1 is today's gun, a bullet and an event exactly as they were
     campBullet(C, u, helped ? A.shot : u.rot, helped && A.speed > 0 ? A.speed : F.bullet * C.shot, F.damage * (u.str || 1) * (+K.damageK || 1) * (helped ? (+K.aimK || 1) : 1) * (tier > 1 ? campLadderDmg(C) : 1), CAMP_COCKPIT_LIFE, 'earth', 14, (tier > 1 || (A && A.turret)) ? Object.assign(tier > 1 ? { tier } : {}, A && A.turret ? { turretId: A.id } : {}) : undefined);
@@ -184,13 +188,21 @@ function campCockpitEject(C, u) {
   const S = C && C.cockpit, K = CAMP.cockpit;
   if (!S || !u || S.id !== u.id || !K.pod || C.result || !C.carrier || C.carrier.hp <= 0 || u.kind !== 'fighter') return false;
   const name = typeof campSelLabel === 'function' ? campSelLabel(CAMP_SELPILOT + (u.squad || '')) : '';
+  const spare = typeof campSparesUse !== 'function' || campSparesUse(C); // SPARE FIGHTERS (src/camphurt.js): each pod uses one; false: none is left, so no fighter comes back for him
   campCockpitGive(C, 'pod'); // (the hull is not scaled back: the pilot is whole when he returns)
   u.hp = 0; u.docked = true; u.repair = false; u.pod = true;
+  if (!spare) { // he is safe aboard and flies the cruiser for the rest of the mission; nothing is charged and the mission is not lost
+    C.grounded = true; C.podBack = '';
+    C.events.push({ type: 'boom', x: u.x, y: u.y, big: false, id: u.id, kind: u.kind, team: u.team, pod: true });
+    C.events.push({ type: 'pod', id: u.id, x: u.x, y: u.y, name, s: 0, until: C.t, out: true });
+    return true;
+  }
   const ms = (CAMP.repair.pod || CAMP.repair.time) * 1000; // (the pod's own wait: the ore rule of a turn-round, CAMP.repair.time and .ore, does not shorten it)
   (C.repairs = C.repairs || []).push({ kind: u.kind, until: C.t + ms, total: ms, order: u.order || null, squad: u.squad || '', stay: false, paid: true, pod: true });
   C.podUntil = C.t + ms; C.podBack = u.squad || 'red';                             // (podBack: whose stick it was; with the fleet orders on he gets it back by himself: src/campfleetq.js campFleetQPodBack)
   C.events.push({ type: 'boom', x: u.x, y: u.y, big: false, id: u.id, kind: u.kind, team: u.team, pod: true });
-  C.events.push({ type: 'pod', id: u.id, x: u.x, y: u.y, name, s: Math.round(ms / 1000), until: C.podUntil });
+  const ev = { type: 'pod', id: u.id, x: u.x, y: u.y, name, s: Math.round(ms / 1000), until: C.podUntil }, left = typeof campSparesLeft === 'function' ? campSparesLeft(C) : -1; if (left >= 0) ev.spares = left; // (spares: how many are left after this one, when they are counted)
+  C.events.push(ev);
   return true;
 }
 const campCockpitPodWait = C => C && C.podUntil && C.t < C.podUntil ? Math.ceil((C.podUntil - C.t) / 1000) : 0; // seconds until his pilot is back (0: none)

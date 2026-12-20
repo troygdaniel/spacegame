@@ -7,6 +7,7 @@
 //   node tools/campaign-bot.mjs --old               level 1 with the numbers it had before the easier level 1 (Earth's shield 300 and the rest): what Troy's first tries were played on
 //   node tools/campaign-bot.mjs --set alien.hpScale=2 --set alien.damageScale=2   what if: change numbers of the table (CAMP.<path> = a number) for this run only
 //   node tools/campaign-bot.mjs --keys               every order the bot gives goes through the game's own KEYS (the order lists of src/camppanel.js: the list's key, Down to the row, Enter; the target picked first; Enter for a missile), not straight to the sim: proof that the keys alone win
+//   node tools/campaign-bot.mjs --hurt --bots ace    the hurt gun and the spare fighters ON (src/camphurt.js): a bot that flies a fighter goes home to mend under 60 percent of its hull
 //   node tools/campaign-bot.mjs --json               the numbers, not the table
 // A bot is a way of playing: when it launches, whether it escorts, how often it attacks, whether it recalls its wounded, and the carrier's aim (skill: sharp,
 // steady, rough). The carrier flies at the alien nearest Earth (or nearest itself on a level with no Earth) and fires; that is the "plain strategy" of tests/campaign.mjs.
@@ -72,7 +73,7 @@ const SKILLS = { sharp: { gain: 3, thr: 0.15, noise: 0 }, steady: { gain: 2, thr
 const KEYLEASH = Number(arg('leash', 3000));                  // --leash N: with --keys, the pilots are sent only at a threat this near the cruiser (px) and called back from a chase past it (card space-game-12-keys-lose-miners)
 const OLD = process.argv.includes('--old');
 const SETS = process.argv.map((a, i) => a === '--set' ? process.argv[i + 1] : null).filter(Boolean); // --set alien.hpScale=2 --set alien.damageScale=2: change the table before the run (what-if)
-const g = nodeGame(process.argv.includes('--ceresfar') ? { ceresfar: 'table' } : {}); // --ceresfar: level 1 with Ceres far from Earth (src/ceresfar.js), as the page has it
+const g = nodeGame(Object.assign(process.argv.includes('--ceresfar') ? { ceresfar: 'table' } : {}, process.argv.includes('--hurt') ? { hurtguns: 'table', spares: 'table' } : {})); // --hurt: the hurt gun and the spare fighters as the table has them (src/camphurt.js; Troy, 20 Dec 2026), for the bots that fly a fighter (ace, m1ace, ace1) // --ceresfar: level 1 with Ceres far from Earth (src/ceresfar.js), as the page has it
 if (process.argv.includes('--m2')) g.run('CAMP.flags.m1story = true; CAMP.flags.m2story = true;'); // --m2: Mission 2 of the new story (src/m2story.js, play lane) stands where 1.2 stood; fly it with --level 1 --mission 2
 if (!process.argv.includes('--live-sizes')) g.run('campSizeAll(22, 27.5, 32);'); // the bots fly the 2 Dec sizes (the tables of the balance were made at them); --live-sizes flies the sizes in src/campsizes.js (card space-game-ship-sizes-second-cut: the balance there is not measured)
 if (process.argv.includes('--look3d')) g.run('look3dSet(true)'); // --look3d: the sim as ?look3d=1 plays it (the Sloop's turret places and the launch mouth, src/look3d.js; every other number is the table's): the proof that the look only draws
@@ -228,6 +229,7 @@ g.run(`(() => {
       if (B.name === 'm1ace') { const tr = C.by['freighter-t1'] || c; a = null; best = 1e9; foes.forEach(x => { if (x.farContact || x.untargetable) return; const d = campDist(x, tr) - (x.kind === 'tboat' ? 900 : 0); if (d < best && campDist(x, tr) < 3500) { best = d; a = x; } }); } else
       if (a && campDist(a, c) > 3200) a = null; // not far out past the cruiser
       { const R = C.runner, rn = R && R.id && !R.called && !R.off ? C.by[R.id] : null; if (rn && rn.hp > 0 && campDist(rn, c) <= 3200) a = rn; } // the guard that runs (2.2, card space-game-b12-c6-22-runner-stake): a player sees its pink ring and the edge pill and goes for it first; only the fighter he flies can stop it
+      if (typeof campHurtStage === 'function') { if (campHurtStage(C, u) > 0) K.mend = true; else if (u.hp >= u.maxHp * 0.9) K.mend = false; if (K.mend) a = null; } // A HURT GUN (src/camphurt.js, only with --hurt: the switch is off in the sweeps): under 60 percent of the hull the gun is slow, so a player breaks off and flies home to be mended beside the cruiser (COCK.home is inside her mend ring), and goes out again at 90 percent
       let goal = a, lead = 0;
       if (a) lead = COCK.lead[sk.name] != null ? COCK.lead[sk.name] : 0.6; else goal = { x: c.x, y: c.y };
       K.err = K.err * 0.97 + (C.rng() - 0.5) * sk.noise * 0.25;

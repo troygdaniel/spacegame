@@ -89,6 +89,8 @@ const CAMP = {
     cardsting: true,                 // THE WIN AND THE LOST CARD ARRIVE WITH A STING (card space-game-night-round4-12dec, src/campjuicesting.js): as the card of a mission that just ended comes up, the game's own bells (a win) or its falling tone (a loss) play at their own levels, and the card rises a few px into place. Off: the card is simply there, in silence, as before; ?cardsting=0
     look3d: true,                          // the 3D-from-above look for Troy's own ships (src/look3d.js, src/look3dpaint.js; cards space-game-look3d-build and space-game-chatter-look3d-default-on, Troy, 29 Nov 2026: ON for everyone, no address needed): ?look3d=0 turns it off, and so does Off in Settings, Flight, 3D look. Look only: it moves the Sloop's turret places and launch mouth, no other sim number
     targetbars: false,                     // THE TARGET'S BARS under his own at the bottom centre, in every battle (card space-game-target-bars-under-mine, src/camptbars.js): off until Troy says yes; labbars is the Flight Lab's own
+    hurtguns: true,                  // A HURT FIGHTER'S GUN FAILS (Troy, 20 Dec 2026; src/camphurt.js, CAMP.hurt): the fighter he flies fires slower under 60 percent of its hull and in bursts under 30, and smokes (src/campjuicehurt.js), until the cruiser mends him. ?hurtguns=0: the gun never fails
+    spares: true,                    // SPARE FIGHTERS (Troy, 20 Dec 2026: "lives? max # of times i can get killed?"; src/camphurt.js): CAMP.cockpit.spares fighters a mission; each pod uses one; with none left he flies the cruiser. ?spares=0: no limit, as before
     hullsmoke: true,                 // A BADLY HURT FIGHTER TRAILS SMOKE AND SPARKS (card space-game-night-critic2-12dec, src/campjuicesmoke.js): under a third of its hull a fighter (his, the wing's, a hostile's) leaves a thin grey trail with a spark now and then, thicker the less hull is left. Picture only, no sound; off: as before; ?hullsmoke=0
     labbars: true,                         // the target's shield and hull bars under his own, in the Flight Lab only
     foetell: true,                   // A HOSTILE IS ABOUT TO FIRE AT YOU (card space-game-night-feel-12dec, src/campjuicetell.js): a pink glint swells at the nose of a hostile whose gun is nearly ready and whose nose is on the fighter he flies. Picture only: no shot is delayed; off: shots come unannounced, as before
@@ -322,6 +324,12 @@ const CAMP = {
     reach: 70,                             // px: a convoy is at a waypoint (the fork, a lane's middle, the join) when it is this near it
     panic: 1400                            // px: a convoy holding at the fork does not sit still with an enemy this close: she takes the default lane at once
   },
+  hurt: {                                  // GETTING HURT MATTERS (Troy, 20 Dec 2026: "if im injured .. i need to be back near the cruiser to repair.. otherwise.. my guns may not work"; src/camphurt.js): only the fighter he flies, only its gun
+    low: 0.6,                              // under this share of the hull the gun is slow, and a thin smoke trails him (src/campjuicehurt.js)
+    bad: 0.3,                              // under this share the gun cuts out in bursts, and the smoke is thick with sparks
+    slowK: 1.5,                            // times the gap between two shots while he is under `low` (a third fewer shots)
+    burst: [1200, 800]                     // ms the gun fires, then ms it is dead, over and over while he is under `bad` (by the battle clock C.t: the same every run)
+  },
   repair: {                                // a hurt fighter lands to be mended (card space-game-fighter-repair; src/camprepair.js, docs/CAMPAIGN.md "Repair"): the wing's fighters only, the enemy's never do
     kinds: ['fighter'],                    // who breaks off
     below: 0.25,                           // the share of its hull under which a fighter breaks off and flies home (card space-game-keys2-orders: a badly hurt pilot returns by itself; both numbers are on the N panel)
@@ -554,6 +562,7 @@ const CAMP = {
     forgive: 0.6,                          // times the selected enemy's radius added to the radius his bolts hit at (0: off). N row Hit forgiveness
     aimOn: 4,                              // degrees: the lead marker is lit (bright) when the nose is within this of the lead point and the hostile is in the guns' reach
     aimMark: 30,                           // degrees: with the cone 0 the lead marker still shows the hostile it would track at this angle, so a player who aims himself has the lead point to aim at; no shot is sent anywhere
+    spares: 3,                             // SPARE FIGHTERS a mission (Troy, 20 Dec 2026; src/camphurt.js): each pod uses one; shot down with none left, no fighter comes back for him and he flies the cruiser for the rest of the mission (the mission is not lost). The Flight Lab has no limit
     pod: true,                             // THE POD (card space-game-chunk5-pod-eject; Troy, 26 Nov 2026): the fighter he flies, shot down, loses no pilot: a pod leaves the wreck, the view goes back to the cruiser, the pilot is away CAMP.repair.pod (20 s) and C waits for him; nothing is charged (no kill, no ship lost). false: today's death (the pilot is lost for the mission)
     leadK: 1,                              // THE LEAD (card space-game-b10-c1-lead-shots; BRIEF 10 chunk 1, Troy, 27 Nov 2026: yes): the share of the full lead the hostile fighters (CAMP.break.kinds) aim at him with: 1 where he will be when the shot gets there, so he can really be hit; 0 where he is, as it was; between, a partial lead (src/campbreak.js campLeadAt). Aim only
     baitR: 500,                            // THE BAIT (card space-game-b10-c15-tune-11; BRIEF 10 chunk 15, Troy, 27 Nov 2026: yes): px: a pirate this near the fighter he flies shoots at it, not at the hauler its wave names (src/camppirates.js campPirateBait); 0: it does not (the pirates go for their haulers whatever is near). Choice only: no hit point, damage, rate or speed
@@ -2222,7 +2231,8 @@ function campWingAI(C, u, dt) {
 // one shot of a fighter, if it may fire, the gun is on the target and in range
 function campWingFire(C, u, k, foe, dist, target, may) {
   if (!(may && dist < k.range + (foe.r || 0) && C.t > u.nextShot && Math.abs(campWrap(target - u.rot)) < k.aim)) return false;
-  u.nextShot = C.t + campFightGap(u, campBetween(C, k.delay[0], k.delay[1]));
+  const hg = typeof campHurtGunK === 'function' ? campHurtGunK(C, u) : 1; if (hg > 1 && campHurtGunDead(C, u)) return false; // the fighter he flies, hurt, while a click order flies it (src/camphurt.js): the same slow and failing gun; nobody else's (1)
+  u.nextShot = C.t + campFightGap(u, campBetween(C, k.delay[0], k.delay[1])) * hg;
   campBullet(C, u, u.rot, k.bullet * C.shot, k.damage * (u.str || 1), 1400, 'earth', 14); C.events.push({ type: 'wingshot', x: u.x, y: u.y, kind: u.kind, id: u.id }); // the wing's gun has a sound of its own (the scene scales it by the distance)
   return true;
 }
