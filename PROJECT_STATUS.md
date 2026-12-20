@@ -408,6 +408,18 @@ The batch is the answer to "I want to direct the fleet more". Each item has its 
 - **Enemy torpedo boats**: on main and used in 1.1; finishing touches.
 - **Test upkeep** for the above (Chrome boot scripts that press keys that moved).
 
+### Night of 19 Dec 2026, helper A: the keys and the orders (each behind its own switch, all on; `docs/night/2026-12-19-a.md` has how to try and undo each)
+
+On the play page and the lab only (where the fleet orders are on); the bots and the pinned fights are unchanged.
+
+- **Number keys** (`src/campnumkeys.js`, `?numkeys=0`): `1` fly to the goal, `2` fly to the cruiser and defend her, `3` fly to me; `7` Hale, `8` Pim, `9` Noor, `0` the cruiser pick who takes them. Nobody picked: every fighter but Hale's. `7` then `1` or `2` flies Hale by himself until a flight key. **`0` no longer docks** (`Down` beside the cruiser, a right click on her, or `Q` then `0`); aboard, `0` still launches. The `Q` list is unchanged.
+- **Friendly keys** (`src/campfrikeys.js`, `?frikeys=0`): `]` and `[` step Hale, Pim, Noor, the cruiser and then the ships you protect; `Enter` sends who is picked to guard the one held. **The enemy pick is `\` now** (nearest first, then the next); `]` is no longer the enemy pick.
+- **Order confirmations** (`src/campordack.js`, `?ordack=0`): the pilot who took the order says a short line of his own on the fight radio and a thin line shows who guards or chases whom for a few seconds. The 28 lines (`content/text/ordack.md`) are drafts and are not recorded yet.
+- **Fly-to orders steer round asteroids** (`src/camprocksteer.js`, `?rocksteer=0`): Hale's autopilot, the pilots on their way somewhere and the cruiser on a trip. Nothing collides with a rock.
+- **The right click hint** by the mouse goes away after the order or after 4 seconds (`?rhintclear=0`).
+- **A key strip** at the foot of the screen shows the new keys in the first three missions (`src/campkeystrip.js`, `?keystrip=0`).
+- Not yet seen in a browser: the key strip's place, the dashed frame on a crew tab, the order line's look.
+
 ## Known issues and rough edges
 
 - **The walk-in spine: the way into a mission is a walk of scenes** (card `space-game-walkin-spine`; Troy, 1 Dec 2026: "just like X-Wing"; docs/WALKIN.md): title > approach > ready room > briefing > launch from the seat > the mission; after a win the landing, the ready room and the next briefing and launch; after a loss the launch in its short form. The sequencer (`src/walkin.js`, pure), the scene that hosts it (`src/walkinscene.js`, the scene `WalkIn`) and five scene files (`src/walkapproach.js`, `walkreadyroom.js`, `walkbriefing.js`, `walklaunch.js`, `walklanding.js`) that are STUBS (the scene's name for a second) until their cards replace them; Enter or Space skips a scene, Esc skips all; `?walkin=0` and the N panel row "Walk-in scenes" turn it off (ON for a player; a browser driven by automation starts without it unless `?walkin=1`). `tests/walkin.mjs` (44 checks); walked in Chrome: start, win and loss all go through and fly, 0 errors.
