@@ -28,6 +28,7 @@ const STORYFIX = {
     'q23.ally': { who: 'President', text: 'One ally, out on the Rim. We meet alone, and in secret.' },                     // fix 8: who her "friends" are, as far as she says
     'q23.odd': { who: 'President', text: 'Ships out there keep seeing things nobody can explain. I mean to listen.' },  // fix 8: and why she goes
     'q24.lift': { who: 'Ceres', text: 'Guard is lifting now. Two ships.' },                     // fix 9: Ceres answers Hale's call with ships (it was "Twelve minutes out.", and nobody ever came)
+    'q26.gone': { who: 'Vance', text: "Blake. ...He's gone.", gap: 1.1, shot: 'vance' },          // Troy, 19 Dec 2026, of 'q26.blake' above: "its weak", and how it should sound: low energy, like the wind got sucked out of him, not loud or angry. NEW WORDS (CAMP.flags.sf19line, ?sf19line=0; storyfixVanceGone), said in the place of 'q26.blake'; NO RECORDING YET: text only until Troy records it (quiet, flat, the name barely said, then the fact under his breath)
     'q24.go': { who: 'Foreman', text: 'I see them. Go.' },                                      // fix 9: the Foreman's answer in the moment, after Hale's "I'm leaving you Ceres. Hold tight."
     'q25.out': { who: 'Noor', text: "It's not running for the belt. That heading is outward." }   // fix 10: Noor notices where the runner is going: the heading, and nothing else. Nobody answers for a second
   },   // the story's spoken lines, by fix: id -> { who, text } (each fix below adds its own)
@@ -76,6 +77,10 @@ function storyfixOn() {
 }
 const storyfixM1 = () => storyfixOn() && typeof m1storyOn === 'function' && m1storyOn();
 const storyfixM2 = () => storyfixOn() && typeof m2storyOn === 'function' && m2storyOn();
+function storyfixVanceGone() {   // Vance's line after the blast is the new one, 'q26.gone' (19 Dec 2026): the address (?sf19line=0 or =1), then the table's switch
+  try { const m = typeof location !== 'undefined' && location && /[?&]sf19line=([^&#]*)/.exec(String(location.search || '')); if (m) { const v = typeof addrSwitch === 'function' ? addrSwitch(m[1]) : null; if (v !== null) return v; } } catch (e) { /* no address: the table's */ }
+  return typeof campFlag === 'function' && !!campFlag('sf19line');
+}
 const storyfixLine = (id, extra) => Object.assign({}, STORYFIX.lines[id], extra || {});   // a line of the table as a scene's line (its timing and its order are the scene's: extra)
 
 // ---- FIX 1 (question 16): 1.1's sober debrief and ready room ----
@@ -224,7 +229,7 @@ function storyfixActLines(C, id, lines) {
   const sq = storyfixSaved(C); try { localStorage.setItem(STORYFIX.save.store, sq ? '1' : '0'); } catch (e) { /* storage is optional */ }
   const out = sq ? lines.slice() : lines.map(l => (l.text !== STORYFIX.save.square ? l : storyfixNoBye() ? { pause: STORYFIX.nobye.pause, shot: l.shot, do: l.do } : Object.assign({}, l, STORYFIX.lines['q19.last'])));   // (19 Dec 2026: the line is not said; a silent beat with its shot and its 'go')
   const at = out.findIndex(l => l && l.shot === 'blast' && l.pause);   // (Vance's quiet "Blake..." goes right after the blast's pause)
-  if (at >= 0) out.splice(at + 1, 0, Object.assign({}, STORYFIX.lines['q26.blake']));
+  if (at >= 0) out.splice(at + 1, 0, Object.assign({}, STORYFIX.lines[storyfixVanceGone() ? 'q26.gone' : 'q26.blake']));   // ("Blake. ...He's gone." since 19 Dec 2026)
   return out;
 }
 // may this version of a corridor scene be played (src/corrscene.js corrFor asks)? Version d of the change after 1.1 has Vance say "You pulled a boat off him": not after a battle in which Pim did not
