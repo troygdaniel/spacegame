@@ -102,7 +102,9 @@ campJuicePart({
     const qopen = campCrewTabsQOpen(typeof campPanelOpen === 'function' ? campPanelOpen(s.pn) : '', !!(s.pn && s.pn.pick)); // Q has them expanded: the tiles are grown and the orders stand under them
     const p = campCrewTabsPointer(s), grown = qopen || campCrewTabsGrown(V.grown, p ? p.x : null, M.hold), set = campPageHudSet, now = (s.time && s.time.now) || 0;
     const strip = R.qamb && R.qamb.el && R.qamb.el.style.display !== 'none' && typeof R.qamb.el.getBoundingClientRect === 'function' ? R.qamb.el.getBoundingClientRect() : null, sb = strip && strip.bottom > r.top ? (strip.bottom - r.top) / k + K.gap : 0;
-    const G = s.crewTabsGeo = campCrewTabsGeo(grown, Math.max(K.top, sb), r.height / k);
+    const snt = R.sent && R.sent.el && R.sent.el.style.display !== 'none' && typeof R.sent.el.getBoundingClientRect === 'function' ? R.sent.el.getBoundingClientRect() : null, gq = V.view.goto && V.view.goto.el && typeof V.view.goto.el.getBoundingClientRect === 'function' ? V.view.goto.el.getBoundingClientRect() : null;
+    const sn = snt && snt.height > 0 && snt.bottom > r.top ? (snt.bottom - r.top) / k + K.gap + (gq && gq.height > 0 ? gq.height / k : 24) + K.gap : 0; // Troy 20 Dec: the order sentence under the left panel (src/camppagehud.js R.sent) stood under "Orders go to:"; the tabs, and the line over them, go below it
+    const G = s.crewTabsGeo = campCrewTabsGeo(grown, Math.max(K.top, sb, sn), r.height / k);
     if (grown !== V.grown || !V.shown || qopen !== V.qopen) { V.grown = grown; V.qopen = qopen; V.at = -1e9; }
     if (now - V.at < CAMP_PAGEHUD.every && now >= V.at) return; // 10 a second at most, as the page HUD
     V.at = now; V.shown = true;
