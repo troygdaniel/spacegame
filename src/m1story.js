@@ -71,6 +71,7 @@ function m1storyDo(C) {
   m1storyKind();
   const wi = waves.findIndex(w => w.ambush);
   C.m1 = { hail: wi >= 0 ? 'wait' : 'off', amb: wi, t: 0, contact: '' };
+  if (typeof m1closeApply === 'function') m1closeApply(C);   // MISSION 1'S BATTLE FITS ON ONE SCREEN (src/m1close.js, CAMP.flags.m1close): the places of the ambush and the hail, pulled in; off, the tables' own
   if (typeof storyfixM1Table === 'function') { const T = storyfixM1Table(); if (T) C.m1.table = T; }
   if (typeof m1deployTable === 'function' && typeof M1FLOW === 'object') { const T0 = C.m1.table || M1FLOW, T = m1deployTable(C, T0); if (T !== T0) C.m1.table = T; }   // MISSION 1'S DEPLOYING (src/m1deploy.js, CAMP.flags.m1deploy): its text-only captions join the scene table; off, the table is untouched   // THE STORY FIXES (src/storyfix.js): the flow's scene table with the fixes' scenes; off, none is set and the flow's own table stands
   if (C.carrier && !(C.carrier.rot > 0 || C.carrier.rot < 0)) { const pl = typeof campPlaces === 'function' ? campPlaces(C.level) : null, cv = (C.L.convoys || [])[0], a = pl && cv ? pl[cv.from] : null, b = pl && cv ? pl[cv.to] : null; if (a && b) C.carrier.rot = Math.atan2(b.y - a.y, b.x - a.x); }   // the cruiser starts pointed along the transport's road (note 11)
