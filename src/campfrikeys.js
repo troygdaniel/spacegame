@@ -19,7 +19,7 @@
 //   campFriKeysStep(C, dir)       ] (1) or [ (-1): the stop taken, or null
 //   campFriKeysEnter(C)           Enter: { used: false } with nothing held by the brackets, else { used, ok, say, who, ids, target }; it leaves the event { type: 'numord', what: 'guard', who, ids, verb: 'guard', target, x, y }
 //   campFriKey(C, code, busy)     the scene's question for a key (busy: a list is open, a card has just closed, or a modifier is held)
-const CAMPFRIKEYS = { own: ['hale', 'pim', 'noor', 'cruiser'], squads: { hale: 'red', noor: 'green', pim: 'yellow' }, done: false };
+const CAMPFRIKEYS = { ownInCycle: false, own: ['hale', 'pim', 'noor', 'cruiser'], squads: { hale: 'red', noor: 'green', pim: 'yellow' }, done: false };
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.frikeys === undefined) CAMP.flags.frikeys = true;
 function campFriKeysAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]frikeys=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const campFriKeysFlag = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && !!CAMP.flags.frikeys && !campFriKeysAddrOff();
@@ -38,9 +38,10 @@ function campFriKeysOwnUnit(C, id) {
   return C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && u.squad === sq && u.hp > 0 && !u.docked) || null;
 }
 const campFriKeysName = (C, id) => (id === 'cruiser' ? (typeof campOrderLineCruiser === 'function' ? campOrderLineCruiser() : 'Cruiser') : (typeof campSelLabel === 'function' && typeof CAMP_SELPILOT === 'string' && campSelLabel(CAMP_SELPILOT + campFriKeysSquad(id))) || id.charAt(0).toUpperCase() + id.slice(1));
+// Troy 20 Dec: the [ ] cycle holds only the ships you protect (the miner, the transport): Hale, Pim, Noor and the cruiser are left out (they have 7 8 9 0). CAMPFRIKEYS.ownInCycle true puts them back
 function campFriKeysList(C) {
   if (!campFriKeysOn(C)) return []; const who = campFriKeysWho(C), out = [], seen = {};
-  CAMPFRIKEYS.own.forEach(id => { const u = campFriKeysOwnUnit(C, id); if (!u || seen[u.id]) return; seen[u.id] = 1; if (id !== who) out.push({ id, own: true, unit: u, name: campFriKeysName(C, id) }); });
+  CAMPFRIKEYS.own.forEach(id => { const u = campFriKeysOwnUnit(C, id); if (!u || seen[u.id]) return; seen[u.id] = 1; if (id !== who && CAMPFRIKEYS.ownInCycle) out.push({ id, own: true, unit: u, name: campFriKeysName(C, id) }); });
   (typeof campFriList === 'function' ? campFriList(C) : []).forEach(e => { if (e.unit && !seen[e.unit.id]) { seen[e.unit.id] = 1; out.push({ id: e.id, own: false, unit: e.unit, name: e.name }); } });
   return out;
 }

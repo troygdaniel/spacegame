@@ -6,7 +6,7 @@ const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   
 function mk(addr = '?preview=1', install = true) {
   const g = nodeGame({ m1story: 'table', store: new Map() });
   const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
-  g.run(`{ location = { search: '${addr}', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1;
+  g.run(`{ location = { search: '${addr}', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; CAMPFRIKEYS.ownInCycle = true; /* the checks below walk the old cycle; 7 checks Troy's 20 Dec one */
     campFleetQInstall(false); campWeInstall(false); campNumKeysInstall(false); ${install ? 'campFriKeysInstall(false);' : ''}
     const C = window.C = campNew(1, [], { seed: 3, mission: 0 }); campCockpitStartPilot(C);
     window.__tick = k => { for (let i = 0; i < k; i++) { campStep(C, 1 / 60); C.events.length = 0; } };
@@ -26,6 +26,8 @@ console.log('A. the walk');
   check('4 one of your own four is marked on its crew tab; a ship you protect is held as a click holds it', J(`(() => { C.frikeys.id = ''; C.fsel = ''; K('BracketRight'); K('BracketRight'); const a = campCrewTabsModel(C).tiles.filter(t => t.tgt).map(t => t.id).join(), b = campFriKeysOwn(C), f0 = C.fsel; K('BracketLeft'); K('BracketLeft'); return [a, b, f0, at(), C.fsel === at(), campFriKeysOwn(C), campCrewTabsModel(C).tiles.some(t => t.tgt)]; })()`).join() === ['pim', 'pim', '', L[L.length - 1], true, '', false].join());
   check('5 who is picked is stepped over, and stays picked', J(`(() => { C.frikeys.id = ''; C.fsel = ''; D(8); const a = campFriKeysList(C).map(e => e.id).slice(0, 3).join('+'); K('BracketLeft'); return [a, campNumWho(C), at()]; })()`).join() === ['hale+noor+cruiser', 'pim', L[L.length - 1]].join());
   check('6 an enemy picked lets the friendly go; a list open or a modifier leaves the keys alone', J(`(() => { const had = at(); C.tgt = 'raider-x'; const a = at(); C.tgt = ''; return [!!had, a, campFriKey(C, 'BracketRight', true).used, campFriKey(C, 'KeyW', false).used]; })()`).join() === 'true,,false,false');
+  const w = J(`(() => { CAMPFRIKEYS.ownInCycle = false; C.frikeys.id = ''; C.fsel = ''; const l = campFriKeysList(C).map(e => e.id), a = []; for (let i = 0; i < l.length + 1; i++) { K('BracketRight'); a.push(at()); } CAMPFRIKEYS.ownInCycle = true; return [l.join('+'), a.join('+'), l.some(id => ['hale', 'pim', 'noor', 'cruiser'].indexOf(id) >= 0)]; })()`);
+  check('7 Troy 20 Dec: the cycle holds only the ships you protect (Hale, Pim, Noor and the cruiser have 7 8 9 0)', w[0] === wards.join('+') && w[1] === wards.concat([wards[0]]).join('+') && w[2] === false, w.join(' / '));
 }
 console.log('B. Enter');
 { const { J } = mk();
