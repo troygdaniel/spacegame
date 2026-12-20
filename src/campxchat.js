@@ -138,7 +138,7 @@ function chatxFire(S, name, ctx, delay) {
 function chatxHear(S, C, e) {
   if (!S || !C || !e || !chatxOn()) return;
   if (S.lull && typeof campLullHear === 'function') campLullHear(S.lull, C, e); // the chatter of the dead air in a story mission (src/camplull.js): a kill, a loss
-  const fr = S.fr && typeof campFrHear === 'function' ? S.fr : null, quick = !!fr && campFrFight(fr, C); if (fr) campFrHear(fr, C, e); // the quick calls of a dogfight (src/campfightradio.js): while one is on they stand in for the wingmen's longer lines, but for those of its start and its end
+  const fr = S.fr && typeof campFrHear === 'function' ? S.fr : null, quick = !!fr && campFrFight(fr, C); if (fr) campFrHear(fr, C, e); if (fr && typeof campOrdAckHear === 'function') campOrdAckHear(fr, C, e); /* (the pilot's own answer to an order: src/campordack.js) */ // the quick calls of a dogfight (src/campfightradio.js): while one is on they stand in for the wingmen's longer lines, but for those of its start and its end
   if (S.bark && typeof campBarkHear === 'function' && !(quick && e.type !== 'wave' && e.type !== 'end')) campBarkHear(S.bark, C, e); // the wingmen's own moments (src/campbarks.js): off unless their switch is on
   S.C = C; S.now = C.t;
   const squadOf = id => { const u = id && C.by ? C.by[id] : null; return u && u.team === 'earth' && u.kind === 'fighter' && u.squad ? chatxRoleOf(u.squad) : ''; };

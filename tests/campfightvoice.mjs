@@ -21,7 +21,7 @@ check('it calls no voice service and no live voice, and draws no random number',
 
 console.log('B. the lines for the recorder');
 const lines = J('campFrVoiceLines()'), cast = J('CHATXV.cast'), keys = J("Object.keys(UI_TEXT).filter(k => k.startsWith('camp.fr.'))"), cat = J("voicePackCatalogue()"), mine = cat.lines.filter(l => l.source === 'campaign.fightradio');
-check('every call of the fight radio is a line, 247 of them', lines.length === keys.length && keys.length === 247, lines.length + ' ' + keys.length);
+check('every call of the fight radio is a line, 275 of them', lines.length === keys.length && keys.length === 275, lines.length + ' ' + keys.length); // (247 until 19 Dec 2026: the 28 answers to an order, content/text/ordack.md, are calls of this radio too)
 check('each in the voice of the pilot its key names, with the voice id and the model he has in the exchanges', lines.every(l => { const c = cast[l.key.split('.')[2]]; return c && l.voice === c.voice && l.eleven.id === c.id && l.eleven.model === c.model; }));
 check('only Pim (the voice that takes tags) has a direction, one short tag before exactly the shown words; nobody else has one', lines.every(l => l.key.split('.')[2] === 'pim' ? /^\[[a-z]+\] /.test(l.eleven.say) && l.eleven.say.replace(/^\[[a-z]+\] /, '') === l.text : l.eleven.say === ''));
 check('the directions are ones his exchanges use', (() => { const used = src('content/text/campxchatsay.md'); return Object.values(J('CAMPFRV.say')).every(t => used.includes(t.trim())); })());
