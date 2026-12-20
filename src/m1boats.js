@@ -26,11 +26,12 @@ function m1boatsThreat(C, u) {
 function m1boatsFly(C, u, h, f, face, dt) {
   if (!m1boatsOn(C)) return false;
   const K = M1BOATS;
-  if (u.arming > C.t) { u.m1dodge = false; campSeek(u, u.x, u.y, dt, face); return true; }   // its tube is arming: it holds still (a boat's own rule), a plain target for as long as the warning lasts
+  const calm = () => { if (u.m1dodge) { u.m1dodge = false; if (u.m1v0) { u.vmax = u.m1v0; u.accel = u.m1a0; } } };   // (its own speed and thrust again)
+  if (u.arming > C.t) { calm(); campSeek(u, u.x, u.y, dt, face); return true; }   // its tube is arming: it holds still (a boat's own rule), a plain target for as long as the warning lasts
   const th = m1boatsThreat(C, u);
   if (!th) {
     if (u.m1dodge && (C.t - (u.m1dodgeAt || 0)) / 1000 < K.rest) { campSeek(u, u.x, u.y, dt, face); return true; }   // (a breath where it is, then home)
-    if (u.m1dodge) { u.m1dodge = false; if (u.m1v0) { u.vmax = u.m1v0; u.accel = u.m1a0; } }
+    calm();
     return false;   // left alone: its place in the nest, nose on the transport (src/m1deploy.js flies it)
   }
   if (!u.m1dodge) { u.m1dodge = true; if (!u.m1v0) { u.m1v0 = u.vmax; u.m1a0 = u.accel; } u.vmax = u.m1v0 * K.fast; u.accel = u.m1a0 * K.accel; }
