@@ -247,3 +247,11 @@
 /* Dock is the 0 key and stands last, a little apart from the rows 1, 2, 3 (Troy, 18 Dec 2026: "3 -dock.. too close to the others.. make it 0-dock") */
 .ph-qc.zero, .ph-qac.zero { margin-left: 1.1em; }
 .ph-lr.zero { margin-top: .55em; }
+/* Getting hurt matters (src/camphurthud.js; Troy, 20 Dec 2026): one small line centred just over his own bars: the spare fighters, the hurt gun's word, the wait for a new fighter. No panel: text with a soft shadow. */
+.ph-hurt { position: absolute; left: 50%; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 1.1em; white-space: nowrap; font-size: .82em; font-weight: 600; letter-spacing: .06em; text-shadow: 0 0 .5em rgba(2, 6, 13, .95), 0 0 .2em rgba(2, 6, 13, .95); }
+.ph-hurt-spares { color: var(--ph-mute); font-variant-numeric: tabular-nums; }
+.ph-hurt-spares.last { color: var(--ph-warn); }
+.ph-hurt-gun { color: var(--ph-warn); }
+.ph-hurt-gun.bad { color: var(--ph-foe); }
+.ph-hurt-line { color: var(--ph-shield); font-variant-numeric: tabular-nums; }
+.ph-hurt-line.none { color: var(--ph-warn); }
