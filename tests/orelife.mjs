@@ -26,13 +26,13 @@ g.run(`
 // ---- A. the table ----
 {
   const O = J('CAMP.ore'), M = J('CAMP.missile'), R = J('CAMP.repair');
-  check('the store starts at 300 (it was 30), the reserve is 100, the shield mends 4 times as fast on ore at 3 points an ore', O.start === 300 && O.reserve === 100 && O.shieldFast === 4 && O.shieldPer === 3, JSON.stringify([O.start, O.reserve, O.shieldFast, O.shieldPer]));
+  check('the store starts at 600 (doubled, Troy, 19 Dec 2026; it was 300, and 30 before), the reserve is 100, the shield mends 4 times as fast on ore at 3 points an ore', O.start === 600 && O.reserve === 100 && O.shieldFast === 4 && O.shieldPer === 3, JSON.stringify([O.start, O.reserve, O.shieldFast, O.shieldPer]));
   check('the free rate is today\'s: 3 a second after 3 s unhit (so fast is 12)', J('CAMP.power.shields.regen[2]') === 3 && J('CAMP.power.shields.regenDelay') === 3000);
   check('missiles rebuild by themselves, 20 ore and 10 s each, in a rack of 6', M.auto === true && M.cost === 20 && M.reload === 10000 && M.magazine === 6);
   check('a fighter\'s turn-round: 4 s for 15 ore, or 4 times as long (16 s) for nothing; the pod keeps its 20 s', R.time === 4 && R.ore === 15 && R.slow === 4 && R.pod === 20, JSON.stringify([R.time, R.ore, R.slow, R.pod]));
-  check('a new campaign has 300 ore aboard, and level 1 started by itself has 300 too (it was an empty store)', J('campProgressNew().ore') === 300 && J('campNew(1, [], { seed: 1, mission: 0 }).ore') === 300 && J('CAMP.levels[1].startOre') === null);
-  check('every level without its own number starts with 300', J('Object.keys(CAMP.levels).filter(k => CAMP.levels[k].startOre == null).every(k => campNew(isNaN(+k) ? k : +k, [], { seed: 1 }).ore === 300)'));
-  check('a level that sets its own start keeps it (the Flight Lab: 0), and the ore carried in from the last mission is what it is', (() => { g.run("CAMP.levels.__own = Object.assign({}, CAMP.levels.home, { startOre: 0 });"); return J("campNew('__own', [], { seed: 1 }).ore") === 0 && J("campNew(1, [], { seed: 1, mission: 0, ore: 40 }).ore") === 40; })());
+  check('a new campaign has 600 ore aboard, and level 1 started by itself has 600 too (it was an empty store)', J('campProgressNew().ore') === 600 && J('campNew(1, [], { seed: 1, mission: 0 }).ore') === 600 && J('CAMP.levels[1].startOre') === null);
+  check('every level without its own number starts with 600', J('Object.keys(CAMP.levels).filter(k => CAMP.levels[k].startOre == null).every(k => campNew(isNaN(+k) ? k : +k, [], { seed: 1 }).ore === 600)'));
+  check('a level that sets its own start keeps it (the Flight Lab: 0), and the ore carried in from the last mission is what it is; the carry of the scene (campCarriedOre) never starts MISSION 1.1 under the start ore (a save of before the raise holds 300), keeps more, leaves the later missions and levels alone, and CAMP.ore.startFloor false is the ore of the save as it is', J('[campCarriedOre({ ore: 300 }, 1, 0), campCarriedOre({ ore: 40 }, 1, 0), campCarriedOre({ ore: 900 }, 1, 0), campCarriedOre({ ore: 40 }, 1, 1), campCarriedOre({ ore: 40 }, 2, 0), campCarriedOre({ ore: 9999 }, 1, 0)]').join() === '600,600,900,40,40,9999' && (() => { g.run('CAMP.ore.startFloor = false;'); const v = J('campCarriedOre({ ore: 300 }, 1, 0)'); g.run('CAMP.ore.startFloor = true;'); return v === 300; })() && (() => { g.run("CAMP.levels.__own = Object.assign({}, CAMP.levels.home, { startOre: 0 });"); return J("campNew('__own', [], { seed: 1 }).ore") === 0 && J("campNew(1, [], { seed: 1, mission: 0, ore: 40 }).ore") === 40; })());
 }
 
 // ---- B. the shield ----
@@ -124,9 +124,9 @@ g.run(`
 // ---- G. a goal of ore counts this mission's ore, not what she started with ----
 {
   g.run('window.C = campNew(1, [], { seed: 3, mission: 1 }); campStep(C, 1 / 30);');
-  check('1.2 started with 300 aboard: "Mine ore" reads 0 of 450 (the start ore is not on the goal)', J('C.ore') === 300 && J('campObjectives(C)[0].type') === 'ore' && J('campObjectives(C)[0].got') === 0 && J('campObjectives(C)[0].need') === 450);
+  check('1.2 started with 600 aboard: "Mine ore" reads 0 of 450 (the start ore is not on the goal)', J('C.ore') === 600 && J('campObjectives(C)[0].type') === 'ore' && J('campObjectives(C)[0].got') === 0 && J('campObjectives(C)[0].need') === 450);
   g.run('C.pickups.push({ id: "rock-x", kind: "chunk", x: C.carrier.x + 40, y: C.carrier.y, ore: 20, born: C.t }); for (let i = 0; i < 6; i++) campStep(C, 1 / 30);');
-  check('a chunk taken aboard counts: 20 of 450, 320 in the store', J('campObjectives(C)[0].got') === 20 && J('Math.round(C.ore)') === 320 && J('C.oreIn') === 20);
+  check('a chunk taken aboard counts: 20 of 450, 620 in the store', J('campObjectives(C)[0].got') === 20 && J('Math.round(C.ore)') === 620 && J('C.oreIn') === 20);
   g.run('C.ore = 150; campStep(C, 1 / 30);');
   check('ore spent afterwards (the shield, missiles) does not take it off the goal', J('campObjectives(C)[0].got') === 20);
 }

@@ -19,7 +19,7 @@ console.log('A. the save');
 {
   const cap = J('CAMP.ore.cap');
   check('the store is 2,500 (500 until 16 Dec 2026)', cap === 2500, String(cap));
-  check('a new campaign has the start ore (300 since 17 Dec 2026, Troy: "we need some ore in the cruiser to start"; it had none) and no credits', J('campProgressNew().ore') === 300 && J('CAMP.ore.start') === 300 && J('campProgressNew().credits') === 0, JSON.stringify(J('[campProgressNew().ore, campProgressNew().credits]')));
+  check('a new campaign has the start ore (600 since 19 Dec 2026, Troy: "start with more ore in the cruiser", doubled; 300 since 17 Dec; before that none) and no credits', J('campProgressNew().ore') === 600 && J('CAMP.ore.start') === 600 && J('campProgressNew().credits') === 0, JSON.stringify(J('[campProgressNew().ore, campProgressNew().credits]')));
   const rt = J(`__round(Object.assign(campProgressNew(), { ore: 310, credits: 1392 }))`);
   check('credits are saved beside the ore and read back, with no cap on them', rt.raw.ore === 310 && rt.raw.credits === 1392 && rt.back.ore === 310 && rt.back.credits === 1392, JSON.stringify([rt.raw.ore, rt.raw.credits, rt.back.ore, rt.back.credits]));
   const big = J(`__round(Object.assign(campProgressNew(), { ore: 500, credits: 250000 }))`);
@@ -31,7 +31,7 @@ console.log('A. the save');
   const both = J(`__load({ level: 1, mission: 2, techs: [], ore: 2900, credits: 40, results: {} })`);
   check('a save that has credits and still more ore than the store (it cannot be written by the game): the ore over the store joins the credits', both.ore === 2500 && both.credits === 440, JSON.stringify([both.ore, both.credits]));
   const bad = J(`[__load({ ore: 100, credits: -5 }), __load({ ore: 100, credits: 'lots' }), __load({ ore: 100, credits: 12.9 }), __load({ ore: 100, credits: null }), __load('not json'), __load(undefined)].map(P => [P.ore, P.credits])`);
-  check('a bad credits number is no credits, a fraction is cut down, a broken or missing save is a new campaign', JSON.stringify(bad) === JSON.stringify([[100, 0], [100, 0], [100, 12], [100, 0], [300, 0], [300, 0]]), JSON.stringify(bad));
+  check('a bad credits number is no credits, a fraction is cut down, a broken or missing save is a new campaign', JSON.stringify(bad) === JSON.stringify([[100, 0], [100, 0], [100, 12], [100, 0], [600, 0], [600, 0]]), JSON.stringify(bad)); // (a new campaign's ore: 600 since 19 Dec 2026)
 }
 
 console.log('B. a mission');
