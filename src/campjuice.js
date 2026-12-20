@@ -8,6 +8,7 @@
 //   campJuiceOn(flag)           is that piece on now: its switch in CAMP.flags, and no ?juice=0
 //   campJuiceMe(C)              the fighter he flies, or null (in the cruiser the pieces that speak of HIS shots are quiet: her turrets fire by themselves)
 //   campJuiceUnit(s)            world px for each screen px when the view is out, so a mark keeps its size on the screen (as the moments' marks do)
+//   campJuiceTouch(id)          times the size of that piece's marks on the screen: CAMP.touch[id] (the muzzle flash and the kill tally are 2), 1 when it has none
 //   campJuiceSound(fn)          plays fn(t) through the game's own sound path (the effects volume, mute) when sound can play; false when it cannot
 //   campJuiceG(s)               the one Graphics the pieces' marks are drawn on (ADD, over the ships), cleared at the start of each frame
 const CAMPJUICE = { parts: [], depth: 7.6, memo: { s: null, off: false } };
@@ -24,6 +25,10 @@ function campJuiceAddrOff(search) { // ?juice=0 (off, false, no): every piece is
 const campJuiceOn = flag => typeof campFlag === 'function' && campFlag(flag) && !campJuiceAddrOff();
 const campJuiceMe = C => (typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null) || null;
 const campJuiceUnit = s => { const z = s && s.cameras && s.cameras.main && s.cameras.main.zoom > 0 ? s.cameras.main.zoom : 1; return z < 1 ? 1 / z : 1; };
+// THE SMALL TOUCHES' SIZE (night change 20; Troy, 19 Dec 2026: "the muzzle flash and kill tally twice the size"): CAMP.touch has one number for each piece that reads it, times its size on the screen.
+// 1 is the size it was made at; a piece with no number is 1. Set here, so the sim's table is not touched (the pieces' switches are set the same way). Picture only.
+if (typeof CAMP === 'object' && CAMP && CAMP.touch === undefined) CAMP.touch = { muzzle: 2, killtally: 2 }; // the flash at his nose, the tally beside his fighter: twice the size
+const campJuiceTouch = id => { const k = typeof CAMP === 'object' && CAMP && CAMP.touch ? +CAMP.touch[id] : 1; return k > 0 && k <= 8 ? k : 1; };
 const campJuiceStill = () => typeof campMomentsStill === 'function' && campMomentsStill(); // the player wants no motion: the pieces draw nothing that travels and shake nothing
 function campJuiceSound(fn) {
   try {

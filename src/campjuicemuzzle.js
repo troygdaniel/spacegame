@@ -4,6 +4,7 @@
 // Now each of HIS shots lights a small star at the nose of his fighter for CAMPJMUZZLE.ms: a bright dot and four short rays, turned an eighth of a turn every other shot so a held trigger flickers and does
 // not sit still. Nobody else's gun has it; a shot of the weapon ladder's higher tiers keeps its own picture. With reduced motion the star is drawn once at half strength and does not turn.
 // The picture only (src/campjuice.js): the sim's 'wingshot' event is read (id: who fired), nothing is written and no random number is drawn.
+// Size: CAMP.touch.muzzle times the numbers below (2 since night change 20, 19 Dec 2026: src/campjuice.js campJuiceTouch).
 // Switch: CAMP.flags.muzzle (ON; set here, so the sim's table is not touched), ?muzzle=0 in the address, and ?juice=0 with the rest of the feel pieces.
 //   campJuiceMuzzleAt(age)        PURE: the star at an age in ms: { a (strength), r (the dot, screen px), ray (the rays' length, screen px) }, or null when it is over
 //   campJuiceMuzzleTurn(n)        PURE: the star's turn for his n-th shot (radians): 0, an eighth of a turn, 0 ...
@@ -31,7 +32,7 @@ campJuicePart({
   frame(s, dt, me, g) {
     const Q = s.juice.muzzle, C = s.camp, K = CAMPJMUZZLE; if (!Q) return; Q.drawn = 0;
     const A = campJuiceMuzzleAt(C.t - Q.t0); if (!A || !me || !(me.hp > 0) || !g) return;
-    const z = campJuiceUnit(s), still = campJuiceStill(), k = still ? 0.5 : 1, rot = me.rot || 0, d = (me.r || 8) + K.ahead * z, x = me.x + Math.cos(rot) * d, y = me.y + Math.sin(rot) * d;
+    const z = campJuiceUnit(s) * campJuiceTouch('muzzle'), still = campJuiceStill(), k = still ? 0.5 : 1, rot = me.rot || 0, d = (me.r || 8) + K.ahead * z, x = me.x + Math.cos(rot) * d, y = me.y + Math.sin(rot) * d;
     const turn = rot + (still ? 0 : campJuiceMuzzleTurn(Q.n));
     g.fillStyle(K.glow, 0.35 * A.a * k); g.fillCircle(x, y, A.r * 2 * z);
     g.fillStyle(K.color, 0.95 * A.a * k); g.fillCircle(x, y, A.r * z);

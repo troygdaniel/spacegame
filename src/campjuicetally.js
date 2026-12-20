@@ -4,6 +4,7 @@
 // the kill and then gone: the newest stroke is drawn in as he watches. It is the run's whole count, so the sixth kill of a mission shows a crossed five and one. Past CAMPJTALLY.cap the board starts again.
 // The picture only (src/campjuice.js): the sim's 'boom' event is read (by: whose shot it was), nothing is written, no random number is drawn; no sound (the kill confirm has the notes). Only for the fighter
 // he flies. With reduced motion the newest stroke is simply there.
+// Size: CAMP.touch.killtally times the numbers below (2 since night change 20, 19 Dec 2026: src/campjuice.js campJuiceTouch).
 // Switch: CAMP.flags.killtally (ON; set here, so the sim's table is not touched), ?killtally=0 in the address, and ?juice=0 with the rest of the feel pieces.
 //   campJuiceTallyShown(n)        PURE: how many strokes the board shows for n kills (1 to the cap, then from 1 again)
 //   campJuiceTallyStrokes(k)      PURE: the k strokes in screen px from the board's left end: [{ x0, y0, x1, y1, slash }], every fifth a slash across the four before it
@@ -41,7 +42,7 @@ campJuicePart({
   frame(s, dt, me, g) {
     const Q = s.juice.tally, C = s.camp, K = CAMPJTALLY; if (!Q) return; Q.drawn = 0;
     const A = campJuiceTallyAt(C.t - Q.t0); if (!A || !me || !(me.hp > 0) || !g || !Q.n) return;
-    const z = campJuiceUnit(s), L = campJuiceTallyStrokes(campJuiceTallyShown(Q.n)), ox = me.x + (me.r || 8) + K.off[0] * z, oy = me.y + (me.r || 8) + K.off[1] * z, grow = campJuiceStill() ? 1 : A.grow;
+    const z = campJuiceUnit(s) * campJuiceTouch('killtally'), L = campJuiceTallyStrokes(campJuiceTallyShown(Q.n)), ox = me.x + (me.r || 8) + K.off[0] * z, oy = me.y + (me.r || 8) + K.off[1] * z, grow = campJuiceStill() ? 1 : A.grow;
     g.lineStyle(K.w * z, K.color, 0.9 * A.a);
     L.forEach((q, i) => { const k = i === L.length - 1 ? grow : 1; g.lineBetween(ox + q.x0 * z, oy + q.y0 * z, ox + (q.x0 + (q.x1 - q.x0) * k) * z, oy + (q.y0 + (q.y1 - q.y0) * k) * z); });
     Q.drawn = L.length;
