@@ -31,6 +31,7 @@ const STORYFIX = {
     'q24.go': { who: 'Foreman', text: 'I see them. Go.' },                                      // fix 9: the Foreman's answer in the moment, after Hale's "I'm leaving you Ceres. Hold tight."
     'q25.out': { who: 'Noor', text: "It's not running for the belt. That heading is outward." }   // fix 10: Noor notices where the runner is going: the heading, and nothing else. Nobody answers for a second
   },   // the story's spoken lines, by fix: id -> { who, text } (each fix below adds its own)
+  nobye: { pause: 1.6 },   // BLAKE'S "See you on the other side." IS NOT SAID (Troy, 19 Dec 2026: "when he says 'see you on the other...' cut off on side.. dont say it"; CAMP.flags.sf19bye, ?sf19bye=0; storyfixNoBye): when Pim did not save him, Blake's last words are "No can do. This is a one-way trip."; where the line 'q19.last' was, the camera holds on him this many seconds with nothing said, and he goes (the line's own shot and its 'go' are the beat's). The line when Pim DID save him ("Pim. Consider us square. See you on the other side.", one recording) is as it was
   decoy: "The hold's empty. It was a decoy.",   // FIX 2 (question 17): Pim's line in the middle of the hail, which nobody answers and which says the opposite of his "Miner's safe. I'm walking him back toward Earth.": not said (the line and its recording stay in src/m1story.js)
   // FIX 3 (question 18): the miner can die, and then nothing later said so unless Pim was with him at that moment
   callback: 'Pim. Drop it and get back here.',   // Hale's line of the hail that calls Pim in from the miner: with the miner dead there is nothing to drop, and Hale says 'q18.back' in its place (the old line and its recording stay)
@@ -213,11 +214,15 @@ function storyfixSceneLines(C, sc) {
   if (!sc || !sc.sf4 || !storyfixSaved(C)) return null;
   return [storyfixLine('q19.call'), { who: 'Blake', text: STORYFIX.save.thanks, gap: 0.5 }];
 }
+function storyfixNoBye() {   // Blake's "See you on the other side." is not said (19 Dec 2026): the address (?sf19bye=0 or =1), then the table's switch
+  try { const m = typeof location !== 'undefined' && location && /[?&]sf19bye=([^&#]*)/.exec(String(location.search || '')); if (m) { const v = typeof addrSwitch === 'function' ? addrSwitch(m[1]) : null; if (v !== null) return v; } } catch (e) { /* no address: the table's */ }
+  return typeof campFlag === 'function' && !!campFlag('sf19bye');
+}
 // an act's lines for this battle (src/m1acts.js m1actBegin asks): the cost, with Blake's last line as it fits; whether he said "square" is remembered beside the save
 function storyfixActLines(C, id, lines) {
   if (id !== 'cost' || !storyfixM1()) return lines;
   const sq = storyfixSaved(C); try { localStorage.setItem(STORYFIX.save.store, sq ? '1' : '0'); } catch (e) { /* storage is optional */ }
-  const out = sq ? lines.slice() : lines.map(l => (l.text === STORYFIX.save.square ? Object.assign({}, l, STORYFIX.lines['q19.last']) : l));
+  const out = sq ? lines.slice() : lines.map(l => (l.text !== STORYFIX.save.square ? l : storyfixNoBye() ? { pause: STORYFIX.nobye.pause, shot: l.shot, do: l.do } : Object.assign({}, l, STORYFIX.lines['q19.last'])));   // (19 Dec 2026: the line is not said; a silent beat with its shot and its 'go')
   const at = out.findIndex(l => l && l.shot === 'blast' && l.pause);   // (Vance's quiet "Blake..." goes right after the blast's pause)
   if (at >= 0) out.splice(at + 1, 0, Object.assign({}, STORYFIX.lines['q26.blake']));
   return out;
