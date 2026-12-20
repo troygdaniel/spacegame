@@ -42,8 +42,8 @@ async function campaign() {
     // the three pilots start the mission out beside the cruiser (card space-game-keys-orders) and a fast burn needs them aboard: they are called home first (the recall order; no key gives it now), so the first half is the map's buttons alone
     await t.ev(`(() => { campOrder(${SC}.camp, 'recall', '', 'key'); return 1; })()`);
     check('the pilots are aboard before the map is tried (recalled by the order)', await settle(t, `campNavOut(${SC}.camp) === 0 && ${SC}.camp.launchQ.length === 0`, 200), JSON.stringify(await j(`campNavOut(${SC}.camp)`)));
-    await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab' }))`); await t.run(400);
-    check('Tab opens the map', await j(`!!${SC}.mp`));
+    await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' }))`); await t.run(400);
+    check('M opens the map', await j(`!!${SC}.mp`));
     const at = id => j(`(() => { const s = ${SC}, mp = s.mp, r = mp.rows.find(r => r.id === '${id}'), p = campMapPoint(mp.fit, campMapFrameOf(mp), r.x, r.y); return { x: p.x, y: p.y }; })()`);
     const mars = await at('place:vesta');
     await clickAt(t, mars.x, mars.y); await t.run(300);
@@ -53,14 +53,14 @@ async function campaign() {
     const b = await j(`(() => { const o = ${mapBtn(SC, 'fast')}; return { x: o.gx, y: o.gy }; })()`);
     await clickAt(t, b.x, b.y); await t.run(300);
     check('a click on Fast flies there with the burn on', await j(`!!${SC}.camp.nav && ${SC}.camp.nav.fast === true`));
-    await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab' }))`); await t.run(100); // the map closes
+    await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' }))`); await t.run(100); // the map closes
     await t.run(6000);
     const sp = await j(`Math.round(Math.hypot(${SC}.camp.carrier.vx, ${SC}.camp.carrier.vy))`), top = await j(`Math.round(CAMP.carrier.speed)`), burn = await j(`Math.round(CAMP.carrier.speed * Math.max(CAMP.nav.fast, CAMP.nav.farFast))`); // far trips burn at farFast // the table's numbers, not a number written here (the carrier's top speed was 210 when this was written)
     check('six seconds in, the cruiser is past its own top speed (' + top + ') and under the burn\'s (' + burn + ')', sp > top * 1.05 && sp <= burn + 1, sp + ' px/s');
     await snap(t, 'campaign-burn');
     await t.ev(`(() => { ${SC}.k.UP.isDown = true; return 1; })()`); await t.run(200); await t.ev(`(() => { ${SC}.k.UP.isDown = false; return 1; })()`); await t.run(200); // the arrows fly (no letter does: card one-list-keys)
     check('a steering key (Up) takes the wheel: the autopilot and the burn are off, and the speed is back under the top speed (' + top + ')', await j(`${SC}.camp.nav === null`) && (await j(`Math.hypot(${SC}.camp.carrier.vx, ${SC}.camp.carrier.vy)`)) <= top + 1);
-    await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab' }))`); await t.run(300);
+    await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' }))`); await t.run(300);
     const eros = await at('place:pallas'); await clickAt(t, eros.x, eros.y); await t.run(200);
     await t.ev(`(() => { ${SC}.onKey({ code: 'Enter', shiftKey: false, repeat: false }); return 1; })()`); await t.run(200);
     check('Enter on the set place flies there at regular speed', await j(`!!${SC}.camp.nav && ${SC}.camp.nav.fast === false`));
@@ -79,8 +79,8 @@ async function campaign() {
       k(cr.code); const qKeeps = !!S.mp && campPanelOpen(S.pn) === ''; k(fl.code); const overMap = !S.mp && campPanelOpen(S.pn) === 'fleet'; k('Escape'); const closed = campPanelOpen(S.pn) === '' && S.mode === 'play';
       const went = campOrder(S.camp, 'launch', '', 'key'); return qKeeps && overMap && closed ? 'ok' : 'Q left the map open and no list: ' + qKeeps + ', map closed and list opened: ' + overMap + ', Esc closed the list and did not pause: ' + closed + ', launch: ' + JSON.stringify(went); })()`);
     check('Q (the zoom reset, read from the table) over the open map leaves it open with no list; W (the fleet list\'s key) closes the map and opens the fleet pick; Esc closes the list; the pilots are sent out again by the launch order (the strip\'s word: no key and no row gives it now)', listOverMap === 'ok', String(listOverMap));
-    await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab' }))`); await t.run(300);
-    check('Tab opens the map again', (await j(`!!${SC}.mp`)) === true);
+    await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' }))`); await t.run(300);
+    check('M opens the map again', (await j(`!!${SC}.mp`)) === true);
     await settle(t, `${SC}.camp.launchQ.length === 0 && campWing(${SC}.camp).length === 3`, 200); // every ship out (a ship still in the launch queue when the wing is recalled is not recalled: it comes out later; ships come out one per bay interval; the wing is the three pilots since card space-game-three-pilots, 23 Nov 2026)
     check('the wing is out (the three pilots)', (await j(`campNavOut(${SC}.camp)`)) === 3);
     // the place is chosen on the map's list and set (not by a click on its mark: the carrier is by Vesta now), and the keys do the rest: the Fast button, Shift+Enter, Shift+Enter

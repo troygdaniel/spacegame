@@ -26,8 +26,8 @@ try {
   await t.ev(`(() => { campOrder(${SC}.camp, 'attack', '', 'key'); return 1; })()`); await t.run(1500);
   check('the fight is on: shots in the air and aliens about', await j(`${SC}.camp.bullets.length > 0 && ${SC}.camp.ships.some(u => u.team === 'alien')`));
   check('with the map closed the pool does not exist and nothing is kept', await j(`!${SC}.mp`));
-  await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab' }))`); await t.run(100);
-  check('Tab opens the map', await j(`!!${SC}.mp`));
+  await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' }))`); await t.run(100);
+  check('M opens the map', await j(`!!${SC}.mp`));
   const shot = async name => { for (let i = 0; i < 2; i++) { const r = await t.send('Page.captureScreenshot', { format: 'png' }, { retry: true }); if (i) writeFileSync(join(OUT, name), Buffer.from(r.data, 'base64')); } }; // twice: the second is the one that has drawn
   let most = 0, drawn = 0, shotAt = 0;
   for (let i = 0; i < 60; i++) { await t.run(100); const n = await j(`${SC}.mp.fire.slots.filter(s => s.on).length`); if (n > most) most = n; drawn = Math.max(drawn, await j(`${SC}.camp.bullets.length`)); if (n >= 8 && !shotAt) { shotAt = n; await shot('mapfire-fight.png'); } }
@@ -42,8 +42,8 @@ try {
   for (let i = 0; i < 6; i++) await t.run(100);
   if (!shotAt) await shot('mapfire-fight.png'); // the fight never had eight marks at once: the last moment, then
   console.log('  picture taken with ' + (shotAt || 'few') + ' marks alive');
-  await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab' }))`); await t.run(300);
-  check('Tab closes the map and the pool goes with it', await j(`!${SC}.mp`));
+  await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' }))`); await t.run(300);
+  check('M closes the map and the pool goes with it', await j(`!${SC}.mp`));
   check('the game logged no error', t.errors.length === 0, t.errors.join(' | '));
 } finally { await t.close(); }
 console.log(bad ? `CAMP MAP FIRE BOOT FAIL (${bad})` : 'CAMP MAP FIRE BOOT PASS');

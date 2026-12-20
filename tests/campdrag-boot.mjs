@@ -14,7 +14,7 @@ const LEVEL = Number(arg('level', 1)), MISSION = Number(arg('mission', 1));
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
 const note = s => console.log('  note ' + s);
-const VK = { KeyQ: 81, KeyK: 75, KeyL: 76, Backspace: 8, KeyS: 83, Enter: 13, Tab: 9, ArrowUp: 38 };
+const VK = { KeyQ: 81, KeyK: 75, KeyL: 76, Backspace: 8, KeyS: 83, Enter: 13, Tab: 9, ArrowUp: 38, KeyM: 77 };
 const t = await launch('', ROOT);
 try {
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)), S = `game.scene.getScene('Campaign')`;
@@ -94,7 +94,7 @@ try {
   await key('Escape', 40);
 
   // ---- the Tab map ----
-  await key('Tab'); await t.run(700);
+  await key('KeyM'); await t.run(700);
   const m0 = await j(`({ cx: ${S}.mp.fit.cx, cy: ${S}.mp.fit.cy, s: ${S}.mp.fit.s, panned: ${S}.mp.panned })`); await snap('3-map');
   await drag(500, 300, 760, 380);
   const m1 = await j(`({ cx: ${S}.mp.fit.cx, cy: ${S}.mp.fit.cy, s: ${S}.mp.fit.s, panned: ${S}.mp.panned, mark: ${S}.mp.recentre.visible })`);
@@ -108,7 +108,7 @@ try {
   const m2b = await j(`({ cx: ${S}.mp.fit.cx, cy: ${S}.mp.fit.cy, panned: ${S}.mp.panned, z: ${S}.mp.zWant, mark: ${S}.mp.recentre.visible })`);
   check('Q on the map is the zoom reset and the recentre: the centre is where it was, no mark', !m2b.panned && !m2b.mark && m2b.z === 1 && Math.abs(m2b.cx - m0.cx) < 1 && Math.abs(m2b.cy - m0.cy) < 1, JSON.stringify([m0, m2b]));
   check('Q on the dragged map does not close it and opens no list (card space-game-q-recentre-map)', (await j(`!!${S}.mp && campPanelOpen(${S}.pn) === ''`)) === true);
-  await key('Tab'); await t.run(300);
+  await key('KeyM'); await t.run(300);
   const errs = await j(`window.__errors || []`); check('the game logged no error', !errs || errs.length === 0, JSON.stringify(errs).slice(0, 300));
 } catch (e) { console.log('  FAIL the walk stopped: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); bad++; }
 finally { try { await t.close(); } catch (e) { /* closed */ } }

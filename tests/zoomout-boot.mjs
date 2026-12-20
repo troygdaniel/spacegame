@@ -15,7 +15,7 @@ const LEVEL = Number(arg('level', 1)), MISSION = Number(arg('mission', 1));
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
 const note = s => console.log('  note ' + s);
-const VK = { KeyQ: 81, KeyK: 75, KeyL: 76, Backspace: 8, KeyS: 83, Digit1: 49, Minus: 189, Equal: 187, Enter: 13, Escape: 27, Tab: 9 };
+const VK = { KeyQ: 81, KeyK: 75, KeyL: 76, Backspace: 8, KeyS: 83, Digit1: 49, Minus: 189, Equal: 187, Enter: 13, Escape: 27, Tab: 9, KeyM: 77 };
 const t = await launch('', ROOT);
 try {
   const j = async e => JSON.parse(await t.ev(`JSON.stringify(${e}) ?? 'null'`)), S = `game.scene.getScene('Campaign')`;
@@ -58,7 +58,7 @@ try {
   const fps = await j(`Math.round(game.loop.actualFps || 0)`); note('actualFps (as the loop sees it, stepped clock): ' + fps);
   await key(await zr(), 40); await t.run(1200); { const zq = await j(`${S}.cameras.main.zoom`); check('Q (the orders) leaves the zoom as he has it: still the farthest (Troy, 17 Dec 2026, b9e2b325: it went back to the start zoom)', Math.abs(zq - far) < 0.0005, zq + ' / ' + far); } await shut();
   // the Tab map: - and the wheel out to the whole system
-  await key('Tab'); await t.run(700); const m0 = await j(`({ z: ${S}.mp.z, zMin: ${S}.mp.zMin, whole: ${S}.mp.whole })`); note('map opened: ' + JSON.stringify(m0)); await snap('3-map-open');
+  await key('KeyM'); await t.run(700); const m0 = await j(`({ z: ${S}.mp.z, zMin: ${S}.mp.zMin, whole: ${S}.mp.whole })`); note('map opened: ' + JSON.stringify(m0)); await snap('3-map-open');
   let mz = []; for (let i = 0; i < 6; i++) { await key('Minus', 40); mz.push(+(await j(`${S}.mp.zWant`)).toFixed(3)); } await t.run(1200); await snap('4-map-6-presses');
   note('map zoom targets after 6 presses: ' + mz.join(' '));
   for (let i = 0; i < 12; i++) await key('Minus', 40); await t.run(1500);
@@ -70,8 +70,8 @@ try {
   await wheel(-100, 8); await t.run(1200); const mw = await j(`${S}.mp.zWant`); note('after 8 wheel notches in: zoom ' + mw.toFixed(3)); check('the wheel zooms the map back in', mw > mf.zMin * 2, String(mw)); await snap('6-map-wheel-in');
   await wheel(100, 30); await t.run(1500); check('the wheel out goes to the same end and no further', Math.abs((await j(`${S}.mp.zWant`)) - mf.zMin) < 1e-6);
   await key(await zr(), 40); await t.run(1200); check('Q over the map is the map\'s reset: the map stays open at the fitted zoom (1) and no cruiser list opens (card space-game-q-recentre-map; another list\'s key closes the map)', (await j(`!!${S}.mp`)) === true && Math.abs((await j(`${S}.mp.zWant`)) - 1) < 1e-6 && (await j(`campPanelOpen(${S}.pn)`)) === '', JSON.stringify(await j(`[!!${S}.mp, ${S}.mp && ${S}.mp.zWant, campPanelOpen(${S}.pn)]`)));
-  await key('Tab'); await t.run(500); check('Tab closes the map', (await j(`!${S}.mp`)) === true);
-  await key('Tab'); await t.run(700); note('the map opened again: ' + JSON.stringify(await j(`${S}.mp ? { z: ${S}.mp.z, zWant: ${S}.mp.zWant, whole: ${S}.mp.whole } : null`))); await key('Tab'); await t.run(300);
+  await key('KeyM'); await t.run(500); check('M closes the map', (await j(`!${S}.mp`)) === true);
+  await key('KeyM'); await t.run(700); note('the map opened again: ' + JSON.stringify(await j(`${S}.mp ? { z: ${S}.mp.z, zWant: ${S}.mp.zWant, whole: ${S}.mp.whole } : null`))); await key('KeyM'); await t.run(300);
   const errs = await j(`window.__errors || []`); check('the game logged no error', !errs || errs.length === 0, JSON.stringify(errs).slice(0, 300));
 } catch (e) { console.log('  FAIL the walk stopped: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); bad++; }
 finally { try { await t.close(); } catch (e) { /* closed */ } }

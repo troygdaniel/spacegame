@@ -1,4 +1,4 @@
-// smoke: the short key row (Troy, 18 Dec 2026; src/campkeysshort.js): the bottom key row of the flight says Tab Map and Esc More, and beside them only a chip that is his to act on now (a lit teaching chip, Enter while a target is picked); ?keysshort=0 is the full row; the pause card Esc opens names its keys and its H page has them all (plain Node, no Chrome)
+// smoke: the short key row (Troy, 18 Dec 2026; src/campkeysshort.js): the bottom key row of the flight says M Map (it was Tab until 20 Dec 2026) and Esc More, and beside them only a chip that is his to act on now (a lit teaching chip, Enter while a target is picked); ?keysshort=0 is the full row; the pause card Esc opens names its keys and its H page has them all (plain Node, no Chrome)
 // Troy: "the below keys.. too many. tab, and esc to get more options". Run: node tests/keysshort.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
 import { nodeGame } from './nodegame.mjs';
@@ -21,7 +21,7 @@ check('1 on in the table; ?keysshort=0 and the flag false are off; a plain Node 
 
 console.log('B. the row at rest');
 { const r = on.J('row()'), f = full.J('row()');
-  check('2 two chips: Tab Map, then Esc More, their caps the key table\'s', r.join() === 'map:Tab:Map,more:Esc:More' && on.J('[CAMP_KEYS.map.k, CAMP_KEYS.pause.k]').join() === 'Tab,Esc', JSON.stringify(r));
+  check('2 two chips: M Map, then Esc More, their caps the key table\'s', r.join() === 'map:M:Map,more:Esc:More' && on.J('[CAMP_KEYS.map.k, CAMP_KEYS.pause.k]').join() === 'M,Esc', JSON.stringify(r));
   check('3 ?keysshort=0: the full row as it was (fly, fire, boost, missile first), with no Esc chip', f.slice(0, 4).map(x => x.split(':')[0]).join() === 'fly,fire,boost,missile' && f.length >= 4 && !f.some(x => /^more:/.test(x)), JSON.stringify(f));
   check('4 a key moved in the table moves its chip; a key with no cap has no chip', on.J(`(() => { const a = CAMP_KEYS.map.k, b = CAMP_KEYS.pause.k; try { CAMP_KEYS.map.k = 'M'; CAMP_KEYS.pause.k = ''; return row(); } finally { CAMP_KEYS.map.k = a; CAMP_KEYS.pause.k = b; } })()`).join() === 'map:M:Map');
   check('5 the hints off, or the battle over: no row, as the full one', on.J('(() => { CAMP.flags.hints = false; try { return campPageHudFirst(C); } finally { CAMP.flags.hints = true; } })()') === null && on.J('(() => { C.result = { won: true }; try { return campPageHudFirst(C); } finally { C.result = null; } })()') === null);
@@ -31,14 +31,14 @@ console.log('C. what is his to do now');
 const pure = items => on.J(`campKeysShortRow(${JSON.stringify(items)}).map(i => i.id + (i.lit ? '*' : ''))`).join();
 const base = [{ id: 'fly', key: 'Arrows', word: 'Fly' }, { id: 'fire', key: 'Space', word: 'Fire' }, { id: 'boost', key: 'Shift', word: 'Boost' }, { id: 'missile', key: 'Z', word: 'Missile' }];
 check('7 nothing lit, Enter only forms up, C: none of them is shown', pure(base.concat([{ id: 'enter', key: 'Enter', word: 'Do it', verb: 'formup' }, { id: 'cockpit', key: 'C', word: 'Next Noor' }])) === 'map,more');
-check('8 Enter while a target is picked (attack, guard, mine) is shown, left of Tab and Esc', ['attack', 'guard', 'mine'].every(v => pure(base.concat([{ id: 'enter', key: 'Enter', word: 'Do it', verb: v }])) === 'enter,map,more'));
+check('8 Enter while a target is picked (attack, guard, mine) is shown, left of M and Esc', ['attack', 'guard', 'mine'].every(v => pure(base.concat([{ id: 'enter', key: 'Enter', word: 'Do it', verb: v }])) === 'enter,map,more'));
 check('9 a chip of the full row that is lit (a teaching moment) is shown while it is lit, and gone after', pure(base.map(x => x.id === 'boost' ? Object.assign({ lit: true, note: 'catch up' }, x) : x)) === 'boost*,map,more' && pure(base) === 'map,more');
-check('10 a teaching chip added to the row is shown; the teaching Tab chip is the map\'s chip while it lasts (one Tab, not two)', pure([{ id: 'q', key: 'Q', word: 'Cruiser', note: '1: stay with her', lit: true }].concat(base)) === 'q*,map,more' && pure([{ id: 'tab', key: 'Tab', word: 'Map', note: 'wave off screen', lit: true }].concat(base)) === 'tab*,more');
+check('10 a teaching chip added to the row is shown; the teaching map chip is the map\'s chip while it lasts (one M, not two)', pure([{ id: 'q', key: 'Q', word: 'Cruiser', note: '1: stay with her', lit: true }].concat(base)) === 'q*,map,more' && pure([{ id: 'tab', key: 'M', word: 'Map', note: 'wave off screen', lit: true }].concat(base)) === 'tab*,more');
 { // the game's own: 1.1 at 6 s teaches Q (tests/campteach.mjs A); a hostile picked gives Enter
   on.run('__mk(0, 6);'); const r = on.J('row()');
-  check('11 in the game: at 6 s of mission 1.1 the Q chip is lit at the left end, then Tab and Esc', r.length === 3 && /^q:.*\*$/.test(r[0]) && r.slice(1).join() === 'map:Tab:Map,more:Esc:More', JSON.stringify(r));
+  check('11 in the game: at 6 s of mission 1.1 the Q chip is lit at the left end, then M and Esc', r.length === 3 && /^q:.*\*$/.test(r[0]) && r.slice(1).join() === 'map:M:Map,more:Esc:More', JSON.stringify(r));
   const e = on.J(`(() => { __mk(0, 1); const F = campPageHudEnterNow; try { campPageHudEnterNow = () => ({ key: 'Enter', word: 'Attack', verb: 'attack' }); const a = row(); campPageHudEnterNow = () => ({ key: 'Enter', word: 'Form up', verb: 'formup' }); const b = row(); campPageHudEnterNow = () => null; return [a, b, row()]; } finally { campPageHudEnterNow = F; } })()`);
-  check('12 in the game: a hostile picked shows Enter Do it; nothing picked (form up) or no order to give: Tab and Esc alone', e[0].join() === 'enter:Enter:Do it,map:Tab:Map,more:Esc:More' && e[1].join() === 'map:Tab:Map,more:Esc:More' && e[2].join() === e[1].join(), JSON.stringify(e)); }
+  check('12 in the game: a hostile picked shows Enter Do it; nothing picked (form up) or no order to give: M and Esc alone', e[0].join() === 'enter:Enter:Do it,map:M:Map,more:Esc:More' && e[1].join() === 'map:M:Map,more:Esc:More' && e[2].join() === e[1].join(), JSON.stringify(e)); }
 
 console.log('D. Esc is where the rest is');
 { const sc = readFileSync(new URL('../src/campaignscene.js', import.meta.url), 'utf8'), paused = on.J('uiText("camp.ui.paused")');

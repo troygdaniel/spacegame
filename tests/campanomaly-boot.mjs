@@ -15,7 +15,7 @@ const { launch } = await import('./cdp.mjs');
 const OUT = process.env.ANOM_SHOTS || join(homedir(), 'dev/spacegame-night/shots'); mkdirSync(OUT, { recursive: true });
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
-const VK = { Enter: 13, Tab: 9, Escape: 27 };
+const VK = { Enter: 13, Tab: 9, Escape: 27, KeyM: 77 };
 const press = async (t, code, wait = 40) => { const k = { windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code], code, key: code }; await t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyDown' }, k)); await t.run(wait); await t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyUp' }, k)); await t.run(wait); };
 const snap = async (t, name) => { for (let i = 0; i < 2; i++) { const r = await t.send('Page.captureScreenshot', { format: 'png' }, { retry: true }); if (i) writeFileSync(join(OUT, 'anom-' + name + '.png'), Buffer.from(r.data, 'base64')); } };
 
@@ -44,8 +44,8 @@ try {
   check('the guards dead: the cache is looted (three chunks of ore lie there), the magazine holds two more, and the keys are saved at once', s3.state === 'done' && s3.chunks === 3 && s3.found.includes('1.veil') && s3.saved.includes('1.veil') && s3.mag === 8, JSON.stringify(s3));
   await snap(t, '4-loot');
   await t.ev(`(() => { const C = ${SC}.camp, a = C.anoms.find(q => q.id === 'lee'); C.carrier.x = a.x - 1500; C.carrier.y = a.y; return 1; })()`); await t.run(600);
-  await press(t, 'Tab'); await t.run(900); await snap(t, '5-map');
-  check('the Tab map is open, with the lee noticed on it (a mark of its own, in the legend, and in the list as "Anomaly")', (await j(`!!${SC}.mp && campMapMarks(${SC}.camp, false).some(m => m.type === 'anomaly') && campMapLegend(${SC}.camp).some(r => r.type === 'anomaly') && campNavRows(${SC}.camp).some(r => r.name === 'Anomaly')`)) === true);
+  await press(t, 'KeyM'); await t.run(900); await snap(t, '5-map');
+  check('the map (M) is open, with the lee noticed on it (a mark of its own, in the legend, and in the list as "Anomaly")', (await j(`!!${SC}.mp && campMapMarks(${SC}.camp, false).some(m => m.type === 'anomaly') && campMapLegend(${SC}.camp).some(r => r.type === 'anomaly') && campNavRows(${SC}.camp).some(r => r.name === 'Anomaly')`)) === true);
   await press(t, 'Escape');
   const errs = (t.errors || []).slice(0, 5); check('the game logged no errors', errs.length === 0, errs.join(' | '));
 } finally { await t.close(); }

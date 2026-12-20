@@ -127,7 +127,7 @@ g.run(`var S2 = { scene: { key: 'Campaign' }, camp: C2 };`);
 const a2 = J(`(() => { const r = shipcompLocal('take me to the objective', S2); return { t: r.text, run: !!r.run }; })()`);
 check('on level 2 "take me to the objective" flies to the nearest cache (the goal)', /^Flying to Cache \d, /.test(a2.t) && a2.run && (g.run(`shipcompLocal('take me to the objective', S2).run(S2)`), /^cache:\d$/.test(J('C2.nav.id')) && J('C2.nav.kind') === 'cache'));
 check('in Long Haul the same words are not this (the Campaign only): "fly to Mars" in a Space scene is not fleet_fly', (() => { const r = J(`(() => { const r = shipcompLocal('fly to Mars', { scene: { key: 'Space' } }); return r ? r.action : null; })()`); return r !== 'fleet_fly'; })());
-check('the model is told about the new action and the map keys', J('SC_CAMP_ACTS').includes('fleet_fly <a place such as Mars') && J('SC_CAMP_HOW').includes('Tab opens the map'));
+check('the model is told about the new action and the map keys', J('SC_CAMP_ACTS').includes('fleet_fly <a place such as Mars') && J('SC_CAMP_HOW').includes('M opens the map'));
 
 // ---- E. the scene (the real Campaign methods on a stand-in) ----
 g.run(`

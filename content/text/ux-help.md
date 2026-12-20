@@ -8,6 +8,6 @@ The words of one change of the Campaign's UX night (card space-game-night-ux, do
 |---|---|
 | camp.help.goal | Your goal: {goal} |
 | camp.help.keys | The arrow keys fly, Space fires. {panels}. |
-| camp.help.map | Tab opens the level map. Tab or Esc closes it. |
+| camp.help.map | M opens the level map. M or Esc closes it. |
 | camp.help.status | Hull {hull} of {max}. Earth {earth} percent. {out} out, {bay} in bay. |
 | camp.help.status2 | Hull {hull} of {max}. {out} out, {bay} in bay. |

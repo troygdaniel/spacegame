@@ -113,7 +113,7 @@ const CAMP_KEYS = {
   reload: { k: 'R', codes: ['KeyR'] },                                                 // queue one missile to build, for ore (cards space-game-missiles-cost-ore and space-game-missile-queue, Troy, 24 Nov 2026): 20 ore each, each press adds one; the ship builds one by itself only at 0. Also a row of the Q list (id sreload). In flight plain R is free (the recall key is gone); Shift+R is the dev reload
   cockpit: { k: 'C', codes: ['KeyC'] },                                                // take the stick of a pilot's fighter, and hand it back (card space-game-fly-fighter-l1, Troy, 26 Nov 2026; src/campcockpit.js). ON for every player (CAMP.flags.cockpit, card space-game-cockpit-default-on); ?cockpit=0 is the tests' way back: with the switch off the key does nothing and no chip or page names it. It has no row in the CAMPAIGN group below on purpose (the Settings Controls tab's words are keyed by a row's place in the group): the H page adds its line while the switch is on (src/campkeys.js)
   up: { k: 'Up', codes: ['ArrowUp'] }, down: { k: 'Down', codes: ['ArrowDown'] }, pick: { k: 'Enter', codes: ['Enter', 'NumpadEnter'] }, // in an open list that takes them, or a pilot's call: move the highlight, give the order
-  map: { k: 'Tab', codes: ['Tab'] },                                                   // open and close the map (src/campmap.js CAMPMAP.key says the same)
+  map: { k: 'M', codes: ['KeyM'] },                                                     // open and close the map (src/campmap.js CAMPMAP.key says the same). Troy, 20 Dec 2026: M is the map (it was Tab)
   hostiles: { k: ']', codes: ['BracketRight'] },                                       // the next HOSTILE (the target, C.tgt), one direction: nearest the cruiser first, round at the end; after CAMP.target.restart ms with no press the next press starts again from the nearest (card space-game-keys4-onekey, Troy, 24 Nov 2026: one key each). Only ONE target is held: a hostile replaces the friendly and the other way round
   friendlies: { k: 'E', codes: ['KeyE'] },                                        // the FRIENDS pick (card space-game-keys8-e-digit: E steps the ships you protect in their mission-long numbers and keeps the pick open, E then 1 to 9 jumps there and closes it; the list 'friends'); it was: the next FRIENDLY, one direction: the SHIPS you protect (the transport, a miner, a hauler: no planet or outpost is in this cycle; a click on one on the map holds it) (C.fsel), nearest the cruiser first, round at the end
   who: { k: 'W', codes: ['KeyW'] },                                                    // the FLEET pick (card space-game-keys5-qwe, Troy, 24 Nov 2026): W opens the pick (the list 'fleet', numbered), then a digit says WHO takes the order (C.sel): 1 Wedge, 2 Kara, 3 Apollo, 4 all pilots (the default). W alone only opens it: no cycling
@@ -189,7 +189,7 @@ function campPowerSet(on) { // the switch (CAMP_POWER): J K L, their row on the 
   let C = null; try { C = CONTROLS; } catch (e) { C = null; } // the H page's tables: not made yet when this first runs
   const g = C ? C.find(x => x.id === 'campaign') : null; if (g) {
     const i = g.rows.findIndex(x => x.sub === 'POWER' && x.k.join() === 'J,K,L'); if (i >= 0) g.rows.splice(i, 1);
-    if (campPowerOn) { const t = g.rows.findIndex(x => x.k.join() === 'Tab'); g.rows.splice(t < 0 ? g.rows.length : t, 0, Object.assign({}, CAMP_POWER_ROW)); }
+    if (campPowerOn) { const t = g.rows.findIndex(x => x.sub === 'THE MAP' && x.k.join() === CAMP_KEYS.map.k); g.rows.splice(t < 0 ? g.rows.length : t, 0, Object.assign({}, CAMP_POWER_ROW)); }
   }
   return on;
 }
@@ -350,7 +350,7 @@ const CONTROLS = [
     { k: ['Enter'], t: 'Order: attack, guard or form up', sub: 'THE TARGET' }, // E does the fitting thing for the pick: who takes the order (the W pick) does it, and a pilot in the bay is launched by it (cards space-game-keys2-orders, space-game-keys5-qwe; it was W)
     { k: ['Click'], t: 'Left click: select. Right click: order.', sub: 'THE TARGET' }, // (card space-game-left-select-right-act, src/camprclick.js: on a lab or lane page a left click SELECTS Hale's fighter, the cruiser or a wing pilot and a right click, two fingers on a trackpad or Control + click gives the selected ship its order; elsewhere, and with ?rclick=0:) the mouse on the flight view (card space-game-click-target, src/campclick.js): a left click holds an enemy or a ship you protect (or picks a pilot: who), a right click holds it AND gives the order W gives; a drag still pans
     { k: ['F'], t: 'F looks at the picked ship', sub: 'THE TARGET' }, // F: the camera glides to the target, a ship a list is on, or a squad's leader, and follows it (src/campfocus.js); Q (the zoom row) brings it back. X (clear the picks) is gone: card space-game-keys5-qwe
-    { k: ['Tab'], t: 'Open or close the map of the level', sub: 'THE MAP' },
+    { k: ['M'], t: 'Open or close the map of the level', sub: 'THE MAP' },
     { k: ['Up', 'Down'], t: 'Map: last or next mark (Left, Right)', sub: 'THE MAP' },
     { k: ['Enter'], t: 'Map: cruiser flies there; Shift: fast', sub: 'THE MAP' }, // (card space-game-b7-hud-q-cockpit: it is the CRUISER that flies, from a fighter too; the open map has the keys)
     { k: ['Click'], t: 'Map: click a mark sets it, again flies', sub: 'THE MAP' },

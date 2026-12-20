@@ -15,7 +15,7 @@ const { launch, sleep } = await import('./cdp.mjs'); const { canvasListExpr } = 
 const OUT = process.env.OUTPOST_SHOTS || join(homedir(), 'dev/spacegame-night/shots'); mkdirSync(OUT, { recursive: true });
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
-const VK = { Digit0: 48, Digit1: 49, Digit2: 50, Digit3: 51, Digit4: 52, Digit5: 53, Digit6: 54, Digit7: 55, Digit8: 56, Digit9: 57, KeyE: 69, KeyF: 70, KeyL: 76, KeyP: 80, KeyQ: 81, KeyU: 85, KeyR: 82, KeyW: 87, KeyO: 79, KeyI: 73, Enter: 13, Tab: 9, Minus: 189, Escape: 27, ArrowDown: 40 };
+const VK = { Digit0: 48, Digit1: 49, Digit2: 50, Digit3: 51, Digit4: 52, Digit5: 53, Digit6: 54, Digit7: 55, Digit8: 56, Digit9: 57, KeyE: 69, KeyF: 70, KeyL: 76, KeyP: 80, KeyQ: 81, KeyU: 85, KeyR: 82, KeyW: 87, KeyO: 79, KeyI: 73, Enter: 13, Tab: 9, Minus: 189, Escape: 27, ArrowDown: 40, KeyM: 77 };
 
 const t = await launch('?campaign=1', ROOT);
 try {
@@ -74,9 +74,9 @@ try {
   check('hurt and alone, far from an outpost: the HUD says "Retreat to <place>: N s on Fast."', /^Retreat to [A-Za-z ]+: \d+ s on Fast\.$/.test(hudLine), hudLine);
   check('the ship says it too (a toast and the voice line) and the goal of the map is that place', await j(`campNavGoal(${SCN}.camp) && campNavGoal(${SCN}.camp).id === 'place:' + campRetreat(${SCN}.camp).o.id`));
   await snap('8-retreat-hud');
-  await key('Tab'); await t.run(400); for (let i = 0; i < 8; i++) { await key('Minus'); } await t.run(600); await snap('9-map-whole-outposts'); // - zooms the map out to the whole system
+  await key('KeyM'); await t.run(400); for (let i = 0; i < 8; i++) { await key('Minus'); } await t.run(600); await snap('9-map-whole-outposts'); // - zooms the map out to the whole system
   check('the map marks the outposts (a frame round the place); the list says the goal first', await j(`campMapMarks(${SCN}.camp, true).filter(m => m.outpost).map(m => m.id).sort().join()`) === 'ceres,earth,mars,vesta');
-  await key('Tab');
+  await key('KeyM');
   await key(await zr()); await t.run(500); await snap('10-cruiser-list-hurt'); await key(await zr()); // Q the cruiser list, Q again closes it
   check('the game logged no error', t.errors.length === 0, t.errors.join(' | '));
 } catch (e) { console.log('  FAIL the boot stopped: ' + (e && e.message)); bad++; }

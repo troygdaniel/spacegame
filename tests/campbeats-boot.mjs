@@ -50,10 +50,10 @@ try {
   await snap(t, 'leader');
   await t.run(9000);
   await snap(t, 'leader-later');
-  await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab' }))`); await t.run(700);
+  await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' }))`); await t.run(700);
   check('the map opens with the rival on it', await j(`!!${SC}.mp && campMapMarks(${SC}.camp).some(m => m.type === 'rival' || m.type === 'pirate')`));
   await snap(t, 'map');
-  await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab' }))`); await t.run(200);
+  await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' }))`); await t.run(200);
   await t.ev(`(() => { const C = ${SC}.camp, u = campRivalOf(C, 'leader'); if (u) campHurt(C, u, 99999, 'test'); return 1; })()`); await t.run(1500);
   check('killing the leader earns its bonus', (await j(`campBonuses(${SC}.camp).find(b => b.id === 'leader').ok`)) === true);
   check('the page stayed quiet through all four beats', (t.errors || []).length === 0, JSON.stringify((t.errors || []).slice(0, 3)));

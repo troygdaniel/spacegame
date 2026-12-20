@@ -105,7 +105,7 @@ let NUM = 0; // the digit of the row the last list walk went to, when its list i
   check('Up thrusts the cruiser', Math.hypot(x1 - x0, y1 - y0) > 5, 'moved ' + Math.round(Math.hypot(x1 - x0, y1 - y0)) + ' px');
   await hold('ArrowRight', 600); check('Right turns it', Math.abs((await j(`${S}.camp.carrier.rot`)) - r0) > 0.05);
   await hold('ArrowLeft', 600);
-  await key('Tab'); await t.run(500); await snap('6-map'); note('map open: ' + await j(`!!(${S}.map && ${S}.map.open) || !!${S}.mapOpen`)); await key('Tab'); await t.run(300);
+  await key('KeyM'); await t.run(500); await snap('6-map'); note('map open: ' + await j(`!!(${S}.map && ${S}.map.open) || !!${S}.mapOpen`)); await key('KeyM'); await t.run(300);
   check('no list is on the screen until its key is pressed (nothing at all: no target is picked, so the corner is empty)', (await j(`campPanelOpen(${S}.pn)`)) === '' && (await listDrawn()).head === '' && (await listDrawn()).rows.length === 0); await snap('7-no-list');
   const keyed = await j(`CAMP_PANELS.panels.filter(p => p.code && !p.off && p.id !== 'friends').map(p => [p.code, p.id, p.key + '   ' + p.title, p.parent || '', !!p.numbers])`); // the lists that have a key of their own in the game now: the cruiser's (Q) and the fleet pick (W: card space-game-keys5-qwe); the friends pick (E: card space-game-keys8-e-digit) opens only with a ship you protect in the level, so this walk of the home level leaves it out; the old lists are deleted
   check('the key table has the cruiser list on a key of its own, and every list key is one this walk can press', keyed.some(x => x[1] === 'cruiser') && keyed.every(x => VK[x[0]]), keyed.map(x => x[0] + ':' + x[1]).join());
@@ -158,7 +158,7 @@ let NUM = 0; // the digit of the row the last list walk went to, when its list i
     }
     await closeLists();
     mark = await j('window.__toasts.length'); await key(CK.missile); await say('the missile key, with no list open (nothing big in reach)');
-    await key('Tab'); await t.run(400); for (let i = 0; i < 8; i++) await key('Minus', 30); await t.run(900); await snap('12-map-whole'); for (let i = 0; i < 8; i++) await key('Equal', 30); await t.run(400); await snap('13-map-zoom'); await key('Tab'); await t.run(300); // - zooms the map out to the whole system, = back in; Tab closes it (the zoom reset is Q, which over the map closes the map and opens the cruiser list: not pressed here)
+    await key('KeyM'); await t.run(400); for (let i = 0; i < 8; i++) await key('Minus', 30); await t.run(900); await snap('12-map-whole'); for (let i = 0; i < 8; i++) await key('Equal', 30); await t.run(400); await snap('13-map-zoom'); await key('KeyM'); await t.run(300); // - zooms the map out to the whole system, = back in; Tab closes it (the zoom reset is Q, which over the map closes the map and opens the cruiser list: not pressed here)
     note('mode after the map: ' + await j(`${S}.mode`));
   }
   if (RETREAT) {
@@ -214,11 +214,11 @@ let NUM = 0; // the digit of the row the last list walk went to, when its list i
       for (let s = 0; s < secs; s += 5) {
         await t.ev(`(() => { const C = ${S}.camp; if (C.result) return 0; const g = campNavGoal(C); if (g) { const row = campNavRows(C).find(r => r.id === 'goal') || g; if (!C.nav || !C.nav.on) campNavGo(C, row); } ${S}.k.SPACE = { isDown: campAliens(C).some(u => Math.hypot(u.x - C.carrier.x, u.y - C.carrier.y) < 700) }; return 1; })()`);
         if (!drive.mapped && (await j(`campAliens(${S}.camp).length`)) > 0) { // the first raid is on: the Tab map in a fight (its list, its legend, its marks) and the ship computer's view of it
-          drive.mapped = true; await key('Tab'); await t.run(500); await snap('9-map-in-raid');
+          drive.mapped = true; await key('KeyM'); await t.run(500); await snap('9-map-in-raid');
           note('map rows in the raid: ' + await j(`campNavRows(${S}.camp).map(r => r.group + ':' + r.name).join(' | ')`).then(v => String(v).slice(0, 700)));
           note('map legend: ' + await j(`(${S}.mp && ${S}.mp.legend ? [].concat(${S}.mp.legend).filter(o => o && o.text).map(o => o.text).join(' | ') : (${S}.mp ? Object.keys(${S}.mp).join() : 'no map'))`).then(v => String(v).slice(0, 500)));
           note('ship computer is told: ' + await j(`campSummary(${S}.camp)`).then(v => String(v).slice(0, 700)));
-          await key('Tab'); await t.run(300);
+          await key('KeyM'); await t.run(300);
         }
         if (s % 10 === 5) await listOrder('attack'); // attack
         await t.run(5000);

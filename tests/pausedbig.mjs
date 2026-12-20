@@ -61,7 +61,7 @@ const fits = (list, label) => {
   check(label + ': the panel starts under the band and ends inside the screen', top >= b.y + b.h / 2 && bottom <= H, JSON.stringify([top, b.y + b.h / 2, bottom, H]));
   check(label + ': the help starts inside the panel and ends above the way back, whatever its size after it steps down', body.y >= top && body.y + body.h * body.scale <= hint.y - 8, JSON.stringify([body.y, body.h, body.scale, hint.y]));
   check(label + ': the way back is inside the panel at its foot, and says Esc and T title', hint.y + 10 <= bottom && hint.y > body.y && /Esc/.test(hint.text) && /T\s+title/.test(hint.text), hint.text);
-  check(label + ': the help is the card\'s own: the goal first, then the map line, then the missile help', /^Goal: /.test(body.text) && /Tab\s+map/.test(body.text) && /missile/i.test(body.text) && body.text.indexOf('Goal: ') < body.text.indexOf('Tab'));
+  check(label + ': the help is the card\'s own: the goal first, then the map line, then the missile help', /^Goal: /.test(body.text) && /(^|\n)M\s+map/.test(body.text) && /missile/i.test(body.text) && body.text.indexOf('Goal: ') < body.text.search(/(^|\n)M\s+map/));
   check(label + ': the help is not as large as the word: 14 px letters at least, 20 at most (after any stepping down)', body.size * body.scale >= 11 && body.size <= 20, body.size * body.scale);
 };
 fits(objs, 'normal game');

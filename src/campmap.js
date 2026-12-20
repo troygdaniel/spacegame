@@ -1,7 +1,7 @@
-// ---------- Campaign: the map of the level (Tab; card space-game-campaign-map; Troy, 20 Nov 2026) ----------
-// Troy plays the Campaign and had no map of the solar system in it. Tab opens one over the battle: the whole level to scale on one screen, where the places are,
+// ---------- Campaign: the map of the level (M; it was Tab until 20 Dec 2026; card space-game-campaign-map; Troy, 20 Nov 2026) ----------
+// Troy plays the Campaign and had no map of the solar system in it. M opens one over the battle: the whole level to scale on one screen, where the places are,
 // the convoys and where they head, the aliens and the mothership, the carrier and the ships it has launched, and in the later levels the star, the caches, the relic
-// and the towers. THE BATTLE KEEPS GOING BEHIND IT (a real-time fight read as a map is the point; Esc or Tab closes it, Esc never pauses while it is open).
+// and the towers. THE BATTLE KEEPS GOING BEHIND IT (a real-time fight read as a map is the point; Esc or M closes it, Esc never pauses while it is open).
 // This file is the PURE half: what is on the map and where it fits (no Phaser, no page), so tests/campmap.mjs runs it in Node. src/campmapdraw.js draws it with
 // the sector map's own helpers (mapPlace puts the names, mapGridStep the grid, hudPanel the glass) and the scene (src/campaignscene.js) calls three functions.
 //   campMapBounds(level)          the plain extent of a level's data: places, caches, relic ring, guards, tower rings, where waves come from, convoy ends -> { x0, y0, x1, y1 }
@@ -10,9 +10,9 @@
 //   campMapMarks(C, whole, rings) everything on the map now, from the battle C: [{ type, x, y, ... }], the places first and the carrier last (rings: the squads in focus: only their fighters' marks carry the squad)
 //   campMapLegend(C, marks)       one row for each kind that is on the map now: [{ type, color, text }]
 //   campDotColor(u)               the colour of a ship, for the map and the radar alike
-// The key is Tab, the sector map's own: M is the mute key in every screen (src/meta.js), so it cannot also open a map.
+// The key is M (Troy, 20 Dec 2026: "make m map .. not tab"; it was Tab, the sector map's own). M mutes the sound in the other screens (src/meta.js); while the Campaign scene runs it is the map's (campHoldsM, src/campbriefdraw.js).
 const CAMPMAP = {
-  key: 'Tab',                               // KeyboardEvent.code of the key that opens and closes the map (the key line and the pause card say "Tab": src/campaignscene.js, content/text/ui.md camp.ui.*)
+  key: 'KeyM',                              // KeyboardEvent.code of the key that opens and closes the map (the key line and the pause card say "M": src/campaignscene.js, content/text/ui.md camp.ui.*)
   frame: { x: 100, y: 100, w: 790, h: 520 },// px: where the map is drawn on the screen (inside the glass panel of 1140 by 650 that src/campmapdraw.js draws)
   pad: 0.08,                                // the share of the level's width and height left empty round it
   toastIn: 8,                               // px under the frame's top edge: where a radio line's box sits while the map is open (card space-game-map-title-and-labels: at its usual place it covered the end of the title)

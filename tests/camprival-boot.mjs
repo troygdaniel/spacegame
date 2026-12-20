@@ -14,7 +14,7 @@ const { launch } = await import('./cdp.mjs');
 const OUT = process.env.RIVAL_SHOTS || join(homedir(), 'dev/spacegame-night/shots'); mkdirSync(OUT, { recursive: true });
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  ' + extra : '')); if (!ok) bad++; };
-const VK = { Enter: 13, Tab: 9, Escape: 27 };
+const VK = { Enter: 13, Tab: 9, Escape: 27, KeyM: 77 };
 const press = async (t, code, wait = 40) => { const k = { windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code], code, key: code }; await t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyDown' }, k)); await t.run(wait); await t.send('Input.dispatchKeyEvent', Object.assign({ type: 'keyUp' }, k)); };
 const snap = async (t, name) => { for (let i = 0; i < 2; i++) { const r = await t.send('Page.captureScreenshot', { format: 'png' }, { retry: true }); if (i) writeFileSync(join(OUT, 'rival-' + name + '.png'), Buffer.from(r.data, 'base64')); } };
 
@@ -47,8 +47,8 @@ try {
   check('then it turns to ram', await until('ram'));
   await t.run(900); await snap(t, '4-ram');
   await t.run(3000);
-  await press(t, 'Tab'); await t.run(900); await snap(t, '5-map');
-  check('the Tab map is open with the rival marked and in the legend', await j(`!!${SC}.mp && campMapMarks(${SC}.camp, false).some(m => m.type === 'rival') && campMapLegend(${SC}.camp).some(r => r.type === 'rival')`));
+  await press(t, 'KeyM'); await t.run(900); await snap(t, '5-map');
+  check('the map (M) is open with the rival marked and in the legend', await j(`!!${SC}.mp && campMapMarks(${SC}.camp, false).some(m => m.type === 'rival') && campMapLegend(${SC}.camp).some(r => r.type === 'rival')`));
   await press(t, 'Escape');
   const errs = (t.errors || []).slice(0, 5); check('the game logged no errors', errs.length === 0, errs.join(' | '));
 } finally { await t.close(); }

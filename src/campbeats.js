@@ -19,7 +19,7 @@ function campBeatKey(id) {
   const P = typeof CAMP_PANELS === 'object' && CAMP_PANELS.panels.find(p => p.id === id); if (P) return P.key || (typeof campKeyPath === 'function' ? campKeyPath(id) : ''); // a list with no key of its own (the convoy's) is reached through the fleet list: 'Q, Convoy'
   const rows = ((typeof CONTROLS === 'object' && CONTROLS.find(c => c.id === 'campaign')) || { rows: [] }).rows;
   const pick = re => rows.find(r => re.test(r.t));
-  if (id === 'map') { const r = pick(/Open or close the map/); return r ? r.k[0] : 'Tab'; }
+  if (id === 'map') { const r = pick(/Open or close the map/); return r ? r.k[0] : 'M'; }
   return '';
 }
 const campBeatRow = id => { const r = typeof campKeyRow === 'function' ? campKeyRow(id) : null; return r ? r.label : ''; }; // the words of a row of the fleet list, as the list says them ("Convoy: tuck in")
