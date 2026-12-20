@@ -52,7 +52,7 @@ function campNumGoal(C) { // where order 1 goes: { unit (a ship, or null), x, y,
 }
 function campNumOrder(C, n) {
   const what = CAMPNUMKEYS.orders[n]; if (!campNumKeysOn(C) || C.result || !what) return { used: false };
-  let who = campNumWho(C) || (typeof campFriKeysOwn === 'function' ? campFriKeysOwn(C) : ''); if (who === 'hale' && !CAMPNUMKEYS.haleAuto) who = ''; const c = C.carrier, f = campNumFlown(C), S = campClickOrdState(C), no = /* (nobody picked with a digit: the one of your own four the brackets hold, src/campfrikeys.js) */ (key, plain, vars) => ({ used: true, ok: false, what, who, ids: [], say: campNumText(key, vars, plain) });
+  let who = campNumWho(C) || (typeof campFriKeysOwn === 'function' ? campFriKeysOwn(C) : ''); const c = C.carrier, f = campNumFlown(C), S = campClickOrdState(C), no = /* (nobody picked with a digit: the one of your own four the brackets hold, src/campfrikeys.js) */ (key, plain, vars) => ({ used: true, ok: false, what, who, ids: [], say: campNumText(key, vars, plain) });
   const g = what === 'goal' ? campNumGoal(C) : null; if (what === 'goal' && !g) return no('camp.nav.no.nogoal', 'No goal now.');
   const cname = campNumName(C, 'cruiser'), words = { goal: 'camp.nk.ord.goal', cruiser: 'camp.nk.ord.cruiser', me: 'camp.nk.ord.me' }[what], plain = { goal: ': fly to the goal', cruiser: ': defend the cruiser', me: ': fly to Hale' }[what];
   const said = w => campNumText(words, { who: w }, w + plain), ev = (ids, verb, target, x, y) => C.events.push({ type: 'numord', what, who, ids, verb, target: target || '', x, y });
@@ -63,6 +63,7 @@ function campNumOrder(C, n) {
     S.n++; ev([c.id], 'guard', f.id, f.x, f.y); return { used: true, ok: true, what, who, ids: [c.id], say: said(cname) };
   }
   if (who === 'hale') {
+    if (!CAMPNUMKEYS.haleAuto) return no('camp.nk.no.self', 'That is you.'); // Troy 20 Dec: 7 selects Hale alone; no autopilot, and the wing is not ordered
     if (what === 'me') return no('camp.nk.no.self', 'That is you.'); if (!f || campNumAboard(C)) return no('camp.nk.no.aboard', 'Hale is aboard.');
     const u = what === 'goal' ? g.unit : c, hit = u && u !== f ? { kind: u.team === 'alien' ? 'hostile' : 'friend', id: u.id, unit: u, name: u === c ? cname : g.name } : what === 'goal' && !u ? { kind: 'point', x: g.x, y: g.y, name: g.name } : null;
     const r = hit && typeof campClickOrdGive === 'function' ? campClickOrdGive(C, 'hale', hit) : null; if (!r || !r.ok) return no('camp.nk.no.none', 'Nobody can take that.');

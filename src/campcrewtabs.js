@@ -48,6 +48,7 @@ function campCrewTabsModel(C) {
   if (!C || !C.carrier) return null;
   const K = CAMPCREWTABS, f = typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null, selfSq = f ? f.squad : campCrewTabsSquad('hale');
   const e = typeof campRClickPilot === 'function' ? campRClickPilot(C) : null, S = C.clickord || null, cruiserSel = !!(S && S.sel === 'cruiser' && typeof campRClickOn === 'function' && campRClickOn(C));
+  const haleSel = !!(S && S.sel === 'hale' && typeof campRClickOn === 'function' && campRClickOn(C)); // Troy 20 Dec: 7 selects Hale alone (src/campnumkeys.js): his tab, and the line over the tabs, say so
   const wingName = campCrewTabsText('camp.crewtabs.wing', null, 'whole wing');
   let picked = '';
   const tiles = K.order.map(id => {
@@ -79,12 +80,12 @@ function campCrewTabsModel(C) {
   const pt = tiles.find(t => t.id === picked) || null;
   tiles.forEach(t => {
     if (t.kind !== 'pilot') return;
-    if (t.self && !pt) { t.sel = !cruiserSel; t.chip = campCrewTabsText('camp.crewtabs.chip.wing', null, 'WING'); if (cruiserSel) t.chip = ''; }
-    else if (!t.self && !pt) t.wing = t.out;
+    if (t.self && !pt) { t.sel = !cruiserSel; t.chip = haleSel ? campCrewTabsText('camp.crewtabs.chip.orders', null, 'ORDERS') : campCrewTabsText('camp.crewtabs.chip.wing', null, 'WING'); if (cruiserSel) t.chip = ''; }
+    else if (!t.self && !pt) t.wing = t.out && !haleSel && !cruiserSel;
     else if (t.sel) t.chip = campCrewTabsText('camp.crewtabs.chip.orders', null, 'ORDERS');
   });
   if (typeof campFriKeysOwn === 'function') { const at = campFriKeysOwn(C); tiles.forEach(t => { t.tgt = !!at && t.id === at; }); } // the one of the four the [ ] keys hold as the ship to guard (src/campfrikeys.js): a dashed frame
-  return { picked, hold: !!pt, goto: { label: campCrewTabsText('camp.crewtabs.goto', null, 'Orders go to:'), name: pt ? pt.name : wingName, one: !!pt }, tiles };
+  return { picked, hold: !!pt, goto: { label: campCrewTabsText('camp.crewtabs.goto', null, 'Orders go to:'), name: pt ? pt.name : cruiserSel || haleSel ? (tiles.find(t => (cruiserSel ? t.id === 'cruiser' : t.self)) || {}).name || wingName : wingName, one: !!pt || cruiserSel || haleSel }, tiles };
 }
 
 // ---- Q EXPANDS THE TABS (Troy, 18 Dec 2026: "i want q to not hide the left side.. but expand/collapse") ----
