@@ -244,6 +244,7 @@ function m2storyHold(C, u, dt) {
     else { campSeek(u, R.flee[0], R.flee[1], dt); if (Math.hypot(u.x - M2STORY.claim[0], u.y - M2STORY.claim[1]) > R.gone && typeof campPirateGone === 'function') campPirateGone(C, u); }
     return true;
   }
+  if (h.kind === 'grp') return typeof m2groupsHold === 'function' && m2groupsHold(C, u, dt);   // (THE THREE GROUPS, src/m2groups.js: a group that waits)
   if (h.kind === 'sfrun') return typeof storyfixRunnerHold === 'function' && storyfixRunnerHold(C, u, dt);   // (THE STORY FIXES, src/storyfix.js fix 10: the runner lives to run)
   if (h.kind === 'flee') {
     const w = typeof m1storyWing === 'function' ? m1storyWing(C)[0] : null, K = M2STORY.runner, to = h.to || K.flee; campSeek(u, to[0], to[1], dt);
@@ -288,14 +289,16 @@ function m2storyStep(C, dt) {
   const M = C.m1; if (!M || !M.m2 || C.result) return;
   if (C.arrivedAt == null) return;
   m2storyMark(C);
-  { const P = m2storyPresident(C); if (P && !P.deathless) P.deathless = true; }   // (the envoy cannot be lost: she is hit and shown hit, and the scenes and the fight go on round her)
+  { const P = m2storyPresident(C); if (typeof m2loseStep === 'function') m2loseStep(C, P); else if (P && !P.deathless) P.deathless = true; }   // (the envoy cannot be lost: she is hit and shown hit, and the scenes and the fight go on round her)
   if (M.m2t.raid == null && C.cues.m2raid != null) M.m2t.raid = m2storyClock(C);
   if (typeof m1flowStep === 'function') m1flowStep(C, dt);
   m2storyStand(C);      // (the ambushers stay to be shot until Hale says so)
+  if (typeof m2groupsStep === 'function') m2groupsStep(C);   // (THE THREE GROUPS, src/m2groups.js, CAMP.flags.m2groups: eight more in two groups that wait; off, the six as they were)
   m2storyWingStep(C);   // (the raid over: the wing the line sent forms up again)
   if (M.burn === 'queued' && !(C.m1scene && !C.m1scene.done)) m2storyBurnBegin(C);   // (the scene's last line is said: now the burn)
   if (M.act === 'm2burn') m2storyBurnStep(C, dt);
   if (typeof m2refuseStep === 'function') m2refuseStep(C, dt);   // (src/m2refuse.js: the hangar beat's clock, and the moment he takes Vance's ship)
+  if (typeof m2hintsStep === 'function') m2hintsStep(C);   // (THE NIGHT'S KEYS AT THE MOMENT EACH MATTERS, src/m2hints.js, CAMP.flags.m2hints: reads only)
   if (M.endAt != null && !M.over && (C.t - M.endAt) / 1000 >= 3 && !(C.m1scene && !C.m1scene.done)) m2storyWin(C);
 }
 function m2storyWin(C) { // the envoy is delivered the way Mission 1's transport is: by the story (her ship is taken off the screen, the mission is won)

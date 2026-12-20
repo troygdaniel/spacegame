@@ -254,6 +254,7 @@ function m1deployHintStep(C, D) {
   if (!N && want && !D.hinted[want] && (D.hintEnd == null || (C.t - D.hintEnd) / 1000 >= K.gap || want === 'run' || want === 'pim' || want === 'heal')) D.hint = { id: want, at: C.t };
 }
 function m1deployHint(C) {
+  if (C && C.m1 && C.m1.m2) return typeof m2hintsHint === 'function' ? m2hintsHint(C) : null;   // (MISSION 2'S OWN HINTS, with the night's keys: src/m2hints.js, CAMP.flags.m2hints; before it Mission 2 had none)
   if (!m1deployOn(C) || C.result || !C.m1.dep || !C.m1.dep.hint || typeof uiText !== 'function') return null;
   const id = C.m1.dep.hint.id, cap = k => (k === 'tab' || k === 'rclick' ? uiText('camp.dep.cap.' + k) : k);
   return { id, chips: (M1DEPLOY_HINTS[id] || []).map(c => ({ k: cap(c[0]), t: uiText('camp.dep.hint.' + c[1]) })) };
