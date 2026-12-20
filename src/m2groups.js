@@ -14,7 +14,7 @@
 //   m2groupsOn(C)          is it on for this battle          m2groupsStep(C)        each tick (from m2storyStep): the eight more are made, who comes next, the counter
 //   m2groupsHold(C, u, dt) the flying of a ship that waits (u.m2hold.kind 'grp'), from m2storyHold          m2groupsList(C)   [{ fight: 'm2', n: 1..3, ids, alive, came (ms, or null while it waits) }]
 const M2GROUPS = {
-  g2: { ships: ['skiff', 'cutter', 'skiff', 'skiff'], at: [240, -470] },
+  g2: { ships: ['skiff', 'cutter', 'skiff', 'skiff'], at: [-330, -270] },   // (night fix 6, 19 Dec 2026: it stood at 240, -470, ahead of her and off the top of the screen. Hale is 840 px astern of her at his line and her road runs a little uphill on the screen, so everything ahead of her and more than about 300 px off this side of her is off it: the group stands astern of her on this side, still more than 300 px from her so that flying at her ship does not wake it)
   g3: { ships: ['skiff', 'skiff', 'cutter', 'cutter'], at: [-140, 480] },
   hp: 2,                                               // the hull of every ship of the ambush but the runner, against its kind's own
   spread: 80, breath: 8, after: [70, 70], near: 300   // px a group stands about its point; s the group before must have been down; s after the one before came, at the latest; px from the flown fighter at which a waiting group comes

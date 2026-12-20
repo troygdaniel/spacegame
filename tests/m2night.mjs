@@ -27,7 +27,7 @@ console.log('A. the three groups');
   check('1 on the page: the ambush is 14 ships, 5 and the runner on her, 4 and 4 that wait', a[0] && a[1] && a[2] === 14 && a[3] === '5:5:waits 4:4:waits 4:4:waits' && a[4] === 8 && a[5] === true && a[7] === 1, a.join(' | '));
   check('2 the ones that wait are not in the fight (the guns and the pilots leave them)', a[6] === 5 || a[6] === 6, a[6]);
   const b = J(`(() => { const w = waiting(), p0 = w.map(u => [u.x, u.y]), ns = w.map(u => u.nextShot), p = P(), far = Math.min(...w.map(u => campDist(u, p))); const me = C.by[C.cockpit.id]; const hold = { x: me.x, y: me.y }; let d = 0; for (let i = 0; i < 180; i++) { me.x = hold.x; me.y = hold.y; __tick(1); } waiting().forEach((u, i) => { d = Math.max(d, Math.hypot(u.x - p0[i][0], u.y - p0[i][1])); }); return [waiting().length, Math.round(d), Math.round(far), P().deathless === true, !C.m1.stood, new Set(w.map(u => u.m2hold.g)).size]; })()`);
-  check('3 before Hale\'s line they hold their places, at two spots off her ship, and she cannot be lost yet', b[0] === 8 && b[1] < 60 && b[2] > 300 && b[3] && b[4] && b[5] === 2, b.join());
+  check('3 before Hale\'s line they hold their places, at two spots off her ship, and she cannot be lost yet', b[0] === 8 && b[1] < 60 && b[2] > 200 && b[3] && b[4] && b[5] === 2, b.join());
   const c = J(`(() => { stood(); const p = P(); return [!!C.m1.stood, !!C.m1.lose, p.deathless === false, p.hp >= p.maxHp * M2LOSE.floor - 1 || p.hp === C.m1.lose.hp0, m2groupsList(C)[0].came != null, m2groupsList(C)[1].came == null || waiting().length < 8]; })()`);
   check('4 on Hale\'s line the fight is his: her hull is made up to the floor, she can be lost, the groups\' clock starts', c.every(Boolean), c.join());
   const d = J(`(() => { const L = m2groupsList(C), w0 = waiting().length; L[0].ids.forEach(id => { const u = C.by[id]; if (u && u.hp > 0) { u.deathless = false; campHurt(C, u, 1e6, null); } });
@@ -37,6 +37,12 @@ console.log('A. the three groups');
   const e = J(`(() => { const w = waiting(), me = C.by[C.cockpit.id]; me.x = w[0].x + 100; me.y = w[0].y; me.vx = me.vy = 0; __run(3); return [w.length, waiting().length, m2groupsList(C)[2].came != null, w.every(u => !u.sfQuiet)]; })()`);
   check('6 he flies up to group 3: it comes at once', e[0] === 4 && e[1] === 0 && e[2] && e[3], e.join());
   check('7 nothing was thrown', g.errors.length === 0, g.errors.slice(0, 2).join(' | '));
+}
+{ // night fix 6 (19 Dec 2026): at Hale's line 7 of the 14 were on the screen; group 2 stood off the top of it. The screen is the pilot's view about the fighter he flies (16 to 9: the least any window shows)
+  const { J } = mk();
+  const v = J(`(() => { stood(); const me = campCockpitFlown(C), z = campZoomDefault() * campFeelCockpitK(1), hw = 1280 / z / 2 - 40, hh = 720 / z / 2 - 40, W = waiting(), A = amb().filter(u => !u.m2.runner);
+    const on = u => Math.abs(u.x - me.x) <= hw && Math.abs(u.y - me.y) <= hh; return [W.length, W.filter(on).length, A.length, A.filter(on).length, W.map(u => Math.round(u.x - me.x) + ',' + Math.round(u.y - me.y)).join(' '), Math.round(hw), Math.round(hh)]; })()`);
+  check('5 at Hale\'s line both waiting groups are on the screen of the pilot\'s view (40 px clear of its edge), and at least 11 of the 13 to kill', v[0] === 8 && v[1] === 8 && v[3] >= 11, v.join(' | '));
 }
 console.log('B. the Envoy can be lost');
 { const { g, J } = mk();

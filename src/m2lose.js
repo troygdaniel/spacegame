@@ -8,7 +8,7 @@
 // Only in the battle the game's page makes (a pace mode: C.fightOn): the bots and the suites at pace 1 fly the mission as it was.
 // Switch: CAMP.flags.m2lose (ON; set here), ?m2lose=0 in the address. Off: she cannot be lost, as before. Pure (no Phaser).
 //   m2loseOn(C)   is it on for this battle      m2loseStep(C, P)   each tick (from m2storyStep, in place of its one line): is she held or not      m2loseTip(C, why)   the lost card's tip ('' when the loss is not hers)      m2loseHead(C, why)   the lost card's headline, her own (night fix 2: it read "The haulers are lost."; '' when the loss is not hers)
-const M2LOSE = { floor: 0.5 };
+const M2LOSE = { floor: 0.6 };   // (0.5 until night fix 6, 19 Dec 2026: group 2 stands nearer to her now so that it is on the screen, and reaches her sooner; with 0.5 the good bot lost 1 of 12, with 0.6 none: docs/night/2026-12-19-g.md)
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.m2lose === undefined) CAMP.flags.m2lose = true;
 function m2loseAddrOff() { try { return typeof location === 'object' && !!location && /[?&]m2lose=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const m2loseOn = C => !!C && !!C.fightOn && !!C.m1 && !!C.m1.m2 && typeof CAMP === 'object' && !!CAMP.flags && CAMP.flags.m2lose === true && !m2loseAddrOff();
