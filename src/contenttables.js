@@ -2655,6 +2655,7 @@ const UI_TEXT = {
   'scr.keys.r.frikeys': 'Friendly: before, next',
   'scr.keys.r.frienemy': 'Enemy: nearest, next',
   'camp.nav.tripoff': 'Trip cancelled. {key} {n} to fly to the goal again.',
+  'camp.bomber.tag': 'BOMBER',
   'camp.ks.ord': 'order',
   'camp.ks.who': 'who',
   'camp.ks.fri': 'friendly',
