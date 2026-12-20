@@ -8,7 +8,7 @@ const g = nodeGame(); g.run('campLabEnsure();');
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 
 console.log('A. the switch');
-check('CAMP.flags.foedog is OFF as shipped, and the N panel has the row (Foes group) with words', J("CAMP.flags.foedog") === false && J("CAMP_TUNE.rows.some(r => r.id === 'foedog' && r.kind === 'flag' && r.group === 'foes')"));
+check('CAMP.flags.foedog is ON as shipped (Troy 20 Dec: turn it on now), and the N panel has the row (Foes group) with words', J("CAMP.flags.foedog") === true && J("CAMP_TUNE.rows.some(r => r.id === 'foedog' && r.kind === 'flag' && r.group === 'foes')"));
 const duel = flag => `(() => { CAMP.flags.cockpit = true; CAMP.flags.foedog = ${flag}; const C = campNew('lab', [], { seed: 3 }); C.god = true; campStep(C, 2);
   const u = C.ships.find(s => s.team === 'earth' && s.kind === 'fighter' && s.hp > 0); campCockpitTake(C, u.id); const w = C.ships.find(s => s.team === 'earth' && s.kind === 'fighter' && s.hp > 0 && s !== u);
   const e = campSpawn(C, 'skiff', 700, 300), r = campSpawn(C, 'raider', 900, 300);`;

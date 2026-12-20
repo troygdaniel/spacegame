@@ -10,6 +10,7 @@ import { nodeGame } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
 const g = nodeGame();
+g.run('CAMP.flags.foedog = false'); // (Troy 20 Dec turned the hostile fighters\' dogfight on in the game; these checks are of the old ring steer: tests/campfoedog.mjs has the dogfight)
 const J = e => JSON.parse(g.run(`(() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })()`));
 g.run(`
   CAMP.flags.cockpit = true;

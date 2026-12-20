@@ -7,6 +7,7 @@ let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 600) + ')' : ''}`); } };
 function mk(seed = 3, tune = '') {
   const g = nodeGame({ m1story: 'table', store: new Map() });
+  g.run('CAMP.flags.foedog = false'); // (Troy 20 Dec turned the hostile fighters\' dogfight on in the game; these checks are of the old ring steer: tests/campfoedog.mjs has the dogfight)
   const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
   g.run(`{ location = { search: '?preview=1', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; ${tune}
     const C = window.C = campNew(1, [], { seed: ${seed} }); campCockpitStartPilot(C);
