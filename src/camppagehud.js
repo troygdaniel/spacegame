@@ -459,13 +459,16 @@ function campPageHudQrowPaint(R, QR, fa, flown) {
   });
 }
 // the always-on line (card space-game-q-row-always-visible): AM is the cruiser list's model as if it were open (campPageHudListModel on a copy of the panel state), or null when no panels are up; bright: Q has opened the list. A digit is shown only for a row the digits reach (1 to CAMP_PANELS.bare.most), a row that cannot be done now is dimmer still.
-function campPageHudQambPaint(R, AM, bright, flown) {
+// NIGHT FIX 9 (19 Dec 2026): with the number keys (src/campnumkeys.js) a bare 0 picks the cruiser and never docks; docking by key is Q then 0. The line read "0 Dock" and misled: where those keys are on, the
+// dock's cap says both keys ("Q 0"). Rows 1, 2 and 3 are the same order bare or after Q (the goal, defend the cruiser, with me), so they keep their digit. PURE: campPageHudQambCap(st, key, numkeys).
+const campPageHudQambCap = (st, key, numkeys) => (st && st.zero && numkeys && key ? key + ' ' + st.num : st ? st.num : '');
+function campPageHudQambPaint(R, AM, bright, flown, numkeys) {
   const set = campPageHudSet, Q = R.qamb; if (!Q) return; const most = CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9; set(Q.el, 'display', AM ? '' : 'none'); if (!AM) return;
   const we = R.we || null; // (W and E order the wing, src/campwemouse.js: the line is a strip at the top left, always bright, the rows in their full words, the order in force marked)
   set(Q.el, 'cls', 'ph-p ph-qamb' + (we ? ' ph-qwe' : '') + (bright || we ? ' bright' : '')); set(Q.cap, 'text', AM.key || '');
   Q.chips.forEach((o, i) => {
     const st = AM.rows[i], on = !!st && (st.zero || (+st.num >= 1 && +st.num <= most)); set(o.el, 'display', on ? '' : 'none'); if (!on) return;
-    set(o.el, 'cls', 'ph-qac' + (st.zero ? ' zero' : '') + (st.ok ? '' : ' no') + (we && we.row === st.id ? ' on' : '')); set(o.cap, 'text', st.num); set(o.label, 'text', (we ? '' : typeof campOrderRowShort === 'function' ? campOrderRowShort(st.id, flown) : '') || st.label);
+    set(o.el, 'cls', 'ph-qac' + (st.zero ? ' zero' : '') + (st.ok ? '' : ' no') + (we && we.row === st.id ? ' on' : '')); set(o.cap, 'text', campPageHudQambCap(st, AM.key, numkeys)); set(o.label, 'text', (we ? '' : typeof campOrderRowShort === 'function' ? campOrderRowShort(st.id, flown) : '') || st.label);
   });
 }
 function campPageHudListPaint(R, LM, fa) {
@@ -623,7 +626,7 @@ function campPageHudSync(s, now) {
   const Pn = s.pn, fa = Pn && typeof campPanelFade === 'function' && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPanelFade(Pn, t) : 1, LM = Pn && fa >= 0 && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPageHudListModel(Pn, C, t) : null; // the open Q list (the fade first: a list that nothing touches closes)
   const QR = LM && LM.id === 'cruiser' && !LM.pick && CAMP.orderLine && CAMP.orderLine.row ? LM : null, LMV = QR ? null : LM, flown = !!(C.cockpit && typeof campCockpitFlown === 'function' && campCockpitFlown(C)); // the top level of the cruiser's list is a ROW beside the left panel (card space-game-orders-f2-q-row); a target sub-list is still the panel under it
   campPageHudListPaint(R, LMV, fa); campPageHudQrowPaint(R, R.we ? null : QR, fa, flown); // (where W and E order the wing the Q orders are the strip at the top left, always there: no second row opens)
-  campPageHudQambPaint(R, Pn && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPageHudListModel(Object.assign({}, Pn, { open: 'cruiser', pick: null }), C, t) : null, !!QR, flown); // (a copy: reading the list's rows must not scroll or open the real one)
+  campPageHudQambPaint(R, Pn && typeof campPanelsOn === 'function' && campPanelsOn(s) ? campPageHudListModel(Object.assign({}, Pn, { open: 'cruiser', pick: null }), C, t) : null, !!QR, flown, typeof campNumKeysOn === 'function' && campNumKeysOn(C)); // (a copy: reading the list's rows must not scroll or open the real one)
   campPageHudHideLines(s, true);
   const OL = !LMV && typeof campOrderLineNow === 'function' ? campOrderLineNow(C, Pn) : null; // the sentence line stands right under the left panel; the open Q list stands there too, so while it is open the line is not shown
   campPageHudSentPaint(R, OL);

@@ -1,6 +1,7 @@
 // smoke: the number keys (Troy, 19 Dec 2026; src/campnumkeys.js, switch CAMP.flags.numkeys): 7 8 9 0 pick Hale, Pim, Noor and the cruiser and 0 never docks; 1 2 3 order the picked ship, or with nobody picked every fighter but Hale's and not the cruiser; 7 then an order flies Hale until a flight key; the rows of the key pages; off, the digits as before
 // Run: node tests/numkeys.mjs   (exit code 1 on a failed check)
-import { nodeGame } from './nodegame.mjs';
+import { readFileSync } from 'node:fs';
+import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 700) + ')' : ''}`); } };
 function mk(addr = '?preview=1', install = true) {
@@ -56,6 +57,15 @@ console.log('C. the key pages, and off');
 }
 { const { J } = mk();
   check('6 the hint chip that said 0 docks says Q 0 now', J(`[typeof HINTCHIP === 'object' ? HINTCHIP.list.heal.map(h => h[0]).join('+') : '+Q 0', M1DEPLOY_HINTS.heal.map(h => h[0]).join('+')]`).join() === '+Q 0,+Q 0');
+}
+{ // night fix 9 (19 Dec 2026): the orders line at the top left read "0 Dock", and a bare 0 picks the cruiser and never docks
+  const { J } = mk();
+  const r = J(`(() => { const el = () => ({ style: {} }), R = { qamb: { el: el(), cap: el(), chips: [0, 1, 2, 3, 4].map(() => ({ el: el(), cap: el(), label: el() })) } }, AM = { key: 'Q', rows: [{ id: 'fq1', num: '1', ok: true, label: 'Fly to the goal' }, { id: 'fq3', num: '2', ok: true, label: 'Defend the cruiser' }, { id: 'fq2', num: '3', ok: true, label: 'With me (or W)' }, { id: 'fq0', num: '0', zero: true, ok: true, label: 'Dock' }] };
+    const line = nk => { campPageHudQambPaint(R, AM, false, true, nk); return R.qamb.chips.filter(o => o.el.style.display !== 'none').map(o => o.cap.textContent + '=' + o.label.textContent).join(' | '); };
+    return [line(campNumKeysOn(C)), line(false), campNumKeysOn(C), campPageHudQambCap({ zero: true, num: '0' }, 'Q', true), campPageHudQambCap({ num: '2' }, 'Q', true)]; })()`);
+  check('21 the orders line at the top left: with the number keys on the dock is "Q 0" (a bare 0 picks the cruiser); 1, 2 and 3 keep their digit; without those keys it is "0" as before', r[2] === true && /^1=.*\| 2=.*\| 3=.*\| Q 0=/.test(r[0]) && /\| 0=[^|]*$/.test(r[1]) && !/Q 0/.test(r[1]) && r[3] === 'Q 0' && r[4] === '2', r.join(' ; '));
+  const src = readFileSync(ROOT + '/src/camppagehud.js', 'utf8');
+  check('22 the page hands the line whether the number keys are on in this battle', /campPageHudQambPaint\([^\n]*campNumKeysOn\(C\)\)/.test(src));
 }
 console.log(`\n${n - failed} of ${n} checks passed`);
 process.exit(failed ? 1 : 0);
