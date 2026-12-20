@@ -179,7 +179,7 @@ const m1deployFront = (C, n) => (m1deployOn(C) && C.m1.dep && C.m1.dep.run && C.
 function m1deployHold(C, u, dt) {
   const h = u.m1hold, D = C.m1.dep, f = m1deployFreighter(C); if (!D || !D.nest || !f) { u.m1hold = null; return false; }
   if (h.kind === 'lurk') {   // a boat of the nest: it keeps its place, nose on the transport, and lobs a torpedo at her every `reload` s
-    const face = Math.atan2(f.y - u.y, f.x - u.x); campSeek(u, h.x, h.y, dt, face);
+    const face = Math.atan2(f.y - u.y, f.x - u.x); if (!(typeof m1boatsFly === 'function' && m1boatsFly(C, u, h, f, face, dt))) campSeek(u, h.x, h.y, dt, face);   // (src/m1boats.js: it moves when a fighter of his comes for it)
     if (C.t >= h.next && C.m1.hail === 'wait' && Math.abs(Math.atan2(Math.sin(face - u.rot), Math.cos(face - u.rot))) < 0.3 && typeof campTorpedoLaunch === 'function') {
       const n0 = C.torpedoes.length; u.tubes = 1; campTorpedoLaunch(C, u, f); const t = C.torpedoes[n0]; if (t) { t.life = Math.max(t.life, campDist(u, f) / CAMP.torpedo.torp.speed * 1400 + 3000); t.dep = true; t.hp = t.maxHp = Math.round(t.hp * M1DEPLOY.raid.torpHp); t.dmg *= M1DEPLOY.raid.torpDmg; }
       h.next = C.t + M1DEPLOY.raid.reload * 1000; D.torps = (D.torps | 0) + 1;
