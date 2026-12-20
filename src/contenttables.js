@@ -2514,6 +2514,8 @@ const UI_TEXT = {
   'camp.dep.chip.boost': 'catch him',
   'camp.dep.chip.fire': 'fire',
   'camp.dep.chip.fleet': 'fleet orders',
+  'camp.dep.grp.down': 'Group {n} down, {left} left',   // Mission 1's three groups (Troy, 19 Dec 2026, night change 17; src/m1groupsay.js): a line for about a second when a whole group is dead
+  'camp.dep.grp.clear': 'Group {n} down. All groups down',
   // Radio chatter in the dead air of a story mission (Troy, 18 Dec 2026, content/text/camplull.md, src/camplull.js): shown only, play lane only
   'camp.lull.name.vance': 'Vance',
   'camp.lull.name.deck': 'Deck Control',

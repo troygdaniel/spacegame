@@ -275,4 +275,5 @@ function m1deployStep(C, dt) {
   m1deployRocks(C, D);
   m1deployTeeth(C, D);
   m1deployHintStep(C, D);
+  if (typeof m1groupSayStep === 'function') m1groupSayStep(C);   // (src/m1groupsay.js: "Group 2 down, 1 left")
 }

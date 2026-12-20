@@ -52,3 +52,5 @@ The interface words of Mission 1's deploying (Troy, 18 Dec 2026; src/m1deploy.js
 | camp.dep.chip.boost | catch him |
 | camp.dep.chip.fire | fire |
 | camp.dep.chip.fleet | fleet orders |
+| camp.dep.grp.down | Group {n} down, {left} left |
+| camp.dep.grp.clear | Group {n} down. All groups down |
