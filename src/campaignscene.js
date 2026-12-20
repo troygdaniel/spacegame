@@ -600,6 +600,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campPeekFrame === 'function') campPeekFrame(this, dt); // the glide out, the hold and the glide back, by time
     if (typeof scrCardSync === 'function') scrCardSync(this); // a card of the new look (src/scrcardsdraw.js) follows the canvas and hides under the H page and the tuning panel
     if (typeof campPageHudSync === 'function') campPageHudSync(this, this.time.now); // the page HUD, when its switch is on (src/camppagehud.js); before the corners, which open under its panel
+    if (typeof campHurtHudSync === 'function') campHurtHudSync(this); // the spares, the hurt gun's word and the wait for a new fighter, over his own bars (src/camphurthud.js)
     if (typeof campPickPaint === 'function') campPickPaint(this); // the candidate a target sub-list is on, shown in the flight view (and the zoom out to it; src/camppickdraw.js)
     if (typeof campTcornerLook === 'function') campTcornerLook(this.pn, this.time.now); // what the target corners read besides the game: the panels' state (the ship an order's list is on) and the clock (src/camptcorner.js)
     if (typeof campCornerSync === 'function') campCornerSync(this, this.time.now); // the corner panels: the four stacked at the top, Q CRUISER and W FLEET at the left, ] HOSTILES and [ FRIENDLIES at the right (and the ones other cards add): the title and the selection stay, the details open on use and fade (src/campcorner.js, src/campcornerscene.js)
@@ -711,7 +712,7 @@ class Campaign extends Phaser.Scene {
   }
   podShow(e) { // the fighter he flew was shot down (card space-game-chunk5-pod-eject): one white frame, a small pale-blue pod leaves the wreck and flies to the cruiser, and the line says when the pilot is back (the view goes home by the follow's own glide: eyeSync)
     const cam = this.cameras && this.cameras.main; if (cam && typeof cam.flash === 'function') cam.flash(70, 255, 255, 255);
-    toast(this, uiText('camp.corner.pod', { name: e.name || '', s: e.s }), '#9fe9ff');
+    toast(this, e.out ? uiText('camp.hurt.none') : uiText('camp.corner.pod', { name: e.name || '', s: e.s }), e.out ? '#ffc857' : '#9fe9ff'); // (out: no spare fighter was left, src/camphurt.js: he flies the cruiser)
     if (!this.add || typeof this.add.graphics !== 'function' || !this.tweens || typeof this.tweens.add !== 'function') return;
     const g = this.add.graphics().setDepth(7), C = this.camp, o = { t: 0 }, x0 = e.x, y0 = e.y;
     const draw = () => { const c = C.carrier, k = o.t * o.t * (3 - 2 * o.t), px = x0 + (c.x - x0) * k, py = y0 + (c.y - y0) * k; g.clear(); g.fillStyle(0x9fe4ff, 1).fillRoundedRect(px - 5, py - 3, 10, 6, 2); g.lineStyle(1, 0xffffff, 0.9).strokeRoundedRect(px - 5, py - 3, 10, 6, 2); }; // a flat-cut pod in his pale blue

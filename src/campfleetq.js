@@ -194,6 +194,7 @@ function campFleetQDocked(C, f) {
   return true;
 }
 function campFleetQLaunch(C, alone) { // any key of the stick while docked: Hale is out at once (no queue, no delay), whole, with the stick
+  if (typeof campGrounded === 'function' && campGrounded(C)) return false; // no fighters left for him (src/camphurt.js)
   const S = C.fq; S.docked = false; C.nextLaunch = 0;
   const k = S.haleKind || 'fighter'; let u = S.haleId && C.by && C.by[S.haleId] && C.by[S.haleId].docked ? C.by[S.haleId] : null;
   const before = new Set(C.ships.map(x => x.id));
@@ -244,12 +245,14 @@ function campFleetQBefore(C, dt) {
   const now = JSON.stringify(CAMPFLEETQ.keys.map(k => I[k] || 0));
   if (S.docked && !C.cockpit && !(typeof campDock0Holds === 'function' && campDock0Holds(C)) && (I.fire || (CAMPFLEETQKEYS(I) && now !== S.ap))) campFleetQLaunch(C); // a key of the stick launches Hale: the quick way back into the action (with key 0's checks on, src/campdock0.js, the checks launch him and a flight key does not) (what the AUTOPILOT left in the stick last tick, S.ap, is not a key)
   if (C.dockslow && C.dockslow.on) { let a = []; try { a = JSON.parse(S.ap || '[]'); } catch (e) { a = []; } if (CAMPFLEETQ.keys.some((k, i) => k !== 'fire' && I[k] && I[k] !== a[i])) campDockSlowHand(C); } // his hand on her while she slows for a fighter (src/campdockslow.js)
+  if (typeof campGrounded === 'function' && campGrounded(C)) return; // NO FIGHTERS LEFT (src/camphurt.js; Troy, 20 Dec 2026: "fight from cruiser"): the cruiser is his to fly by hand for the rest of the mission (the scene's arrows end the autopilot's trip, as they always did for a cruiser he flies; a Q order starts one again)
   CAMPFLEETQ.keys.forEach(k => { if (k !== 'fire' && (typeof I[k] === 'number' || typeof I[k] === 'boolean')) I[k] = typeof I[k] === 'boolean' ? false : 0; }); // the cruiser is never hand-flown: the autopilot (campNavDrive, next) is the only thing that writes its stick
 }
 // SHOT DOWN, AND BACK (16 Dec 2026, found playing Missions 1 and 2 overnight): his pod goes home and 20 s later his fighter is out again, mended (src/campcockpit.js campCockpitEject). C used to take the stick again, but with the fleet orders on C is "fly to the
 // cruiser", so nothing gave it back: he flew as a third pilot of the wing and the player had no ship for the rest of the mission. You fly only Hale here, so the stick is his again as soon as he is out (after a cinematic, when it is over). Under a
 // Dock order he flies home with it
 function campFleetQPodBack(C) {
+  if (typeof campGrounded === 'function' && campGrounded(C)) { C.podBack = ''; return false; } // no fighters left for him (src/camphurt.js)
   const sq = C.podBack; if (!sq || C.t < (C.podUntil || 0) || C.result || (C.m1 && C.m1.act) || (C.m1cine && C.m1cine.on)) return false; if (C.cockpit || C.fq.docked) { C.podBack = ''; return false; }
   const u = C.ships.find(x => x.team === 'earth' && x.kind === 'fighter' && x.squad === sq && x.hp > 0 && !x.docked);
   if (u) { if (!campCockpitTake(C, u.id)) return false; C.podBack = ''; if (C.fq.mode === 'dock') { C.fq.home = 'dock'; C.fq.wrote = ''; } return true; }

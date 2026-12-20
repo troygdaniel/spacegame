@@ -281,7 +281,7 @@ function m4storyStep(C, dt) {
   else if (ph === 'guns') {
     m4SixStep(C, hale, age); if (!m4Six(C) || age > 4) m4Fire(C, hale, !m4Six(C)); if (!m4Six(C) && m4Said(C, 'hit', 0.5) && (M.prog > K.guns.quietAt || age > K.wait.guns - 30)) m4Quiet(C, hale);
     if (m4Said(C, 'quiet', 0.8) && (M.prog > 0.96 || late)) m3storyGo(C, 'past');
-  } else if (ph === 'past') { const c = C.carrier, v = m3storyVoice(C); if (v && !v.gone && (m3D(v, c) < 260 || late)) m3storyGone(C, v); if (hale.hp < (hale.maxHp || 0)) hale.hp = Math.min(hale.maxHp, hale.hp + hale.maxHp * 0.08 * dt); if (m4Said(C, 'past', 0.8) && ((m3D(hale, c) < 1100 && m3D(c, m3P(C, K.post.end)) < 900) || late)) m4Act(C, 'm4slip', 'over'); }
+  } else if (ph === 'past') { const c = C.carrier, v = m3storyVoice(C); if (v && !v.gone && (m3D(v, c) < 260 || late)) m3storyGone(C, v); if (hale.hp < (hale.maxHp || 0) && (typeof campHurtOn !== 'function' || !campHurtOn() || m3D(hale, C.carrier) <= CAMP.mend.range) /* his hull mends only beside the cruiser (src/camphurt.js; Troy, 20 Dec 2026); ?hurtguns=0: anywhere, as before */) hale.hp = Math.min(hale.maxHp, hale.hp + hale.maxHp * 0.08 * dt); if (m4Said(C, 'past', 0.8) && ((m3D(hale, c) < 1100 && m3D(c, m3P(C, K.post.end)) < 900) || late)) m4Act(C, 'm4slip', 'over'); }
   else if (ph === 'over') { if (age > 1.2) { C.ceasefire = false; campEnd(C, 'won', 'story'); } return; }
   if (!M.act) { m4Idle(C); m4Carrier(C); }
 }

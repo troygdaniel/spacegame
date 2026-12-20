@@ -278,7 +278,7 @@ function m5storyStep(C, dt) {
   else if (ph === 'edge') { M.mk = K.mkAt.filter(s => M.prog * m5Len('edge') > s - 160).length; if (m5Said(C, 'ore', 0.8) && (M.prog > 0.96 || late)) m5Act(C, 'm5open', 'under'); }
   else if (ph === 'under') { if (m5Said(C, 'over', 1) || late) { M.f.turn = C.t; m5Hunt(C); go('run'); } }                                     // (then a few of them turn around)
   else if (ph === 'run') { m5Fire(C, hale, true); if (M.prog > 0.96 || late) go('clear'); }                                                    // (clear of the ring: the hard fire stops there, whoever is still behind him)
-  else if (ph === 'clear') { if (!M.f.back) m5Fire(C, hale, false); if (hale.hp < (hale.maxHp || 0)) hale.hp = Math.min(hale.maxHp, hale.hp + hale.maxHp * 0.06 * dt); if (m5Said(C, 'back', 0.5) && ((m3D(hale, c) < K.near.home && m3D(c, m3P(C, K.w.post)) < K.near.post) || late)) m5Act(C, 'm5slip', 'choice'); }
+  else if (ph === 'clear') { if (!M.f.back) m5Fire(C, hale, false); if (hale.hp < (hale.maxHp || 0) && (typeof campHurtOn !== 'function' || !campHurtOn() || m3D(hale, C.carrier) <= CAMP.mend.range) /* his hull mends only beside the cruiser (src/camphurt.js; Troy, 20 Dec 2026); ?hurtguns=0: anywhere, as before */) hale.hp = Math.min(hale.maxHp, hale.hp + hale.maxHp * 0.06 * dt); if (m5Said(C, 'back', 0.5) && ((m3D(hale, c) < K.near.home && m3D(c, m3P(C, K.w.post)) < K.near.post) || late)) m5Act(C, 'm5slip', 'choice'); }
   else if (ph === 'choice') m5Choose(C, age, late);
   else if (ph === 'warn') m5Stop(C, late);
   else if (ph === 'hold') m5Hold(C, age, late);
