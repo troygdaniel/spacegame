@@ -27,7 +27,7 @@ const campJuiceMe = C => (typeof campCockpitFlown === 'function' ? campCockpitFl
 const campJuiceUnit = s => { const z = s && s.cameras && s.cameras.main && s.cameras.main.zoom > 0 ? s.cameras.main.zoom : 1; return z < 1 ? 1 / z : 1; };
 // THE SMALL TOUCHES' SIZE (night change 20; Troy, 19 Dec 2026: "the muzzle flash and kill tally twice the size"): CAMP.touch has one number for each piece that reads it, times its size on the screen.
 // 1 is the size it was made at; a piece with no number is 1. Set here, so the sim's table is not touched (the pieces' switches are set the same way). Picture only.
-if (typeof CAMP === 'object' && CAMP && CAMP.touch === undefined) CAMP.touch = { muzzle: 2, killtally: 2 }; // the flash at his nose, the tally beside his fighter: twice the size
+if (typeof CAMP === 'object' && CAMP && CAMP.touch === undefined) CAMP.touch = { muzzle: 0.8, killtally: 2 }; /* muzzle 0.8: Troy 20 Dec, "reduce the muzzle fire.. distracting" (it was 2) */ // the flash at his nose, the tally beside his fighter: twice the size
 const campJuiceTouch = id => { const k = typeof CAMP === 'object' && CAMP && CAMP.touch ? +CAMP.touch[id] : 1; return k > 0 && k <= 8 ? k : 1; };
 const campJuiceStill = () => typeof campMomentsStill === 'function' && campMomentsStill(); // the player wants no motion: the pieces draw nothing that travels and shake nothing
 function campJuiceSound(fn) {

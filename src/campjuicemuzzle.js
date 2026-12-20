@@ -12,6 +12,7 @@ const CAMPJMUZZLE = {
   ms: 70,                                    // the star's life: about two frames of the battle
   dot: [3.2, 1.2], ray: [9, 4], w: 1.6,      // the dot's radius and the rays' length, from and to (screen px); the rays' width
   ahead: 3,                                  // screen px ahead of the hull's nose
+  dim: 0.55,                                 // times its strength (Troy 20 Dec: distracting; 1 was the full star)
   color: 0xeafff6, glow: 0x7df0c0            // the hot middle, and the mint of his own marks round it
 };
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.muzzle === undefined) CAMP.flags.muzzle = true;
@@ -32,7 +33,7 @@ campJuicePart({
   frame(s, dt, me, g) {
     const Q = s.juice.muzzle, C = s.camp, K = CAMPJMUZZLE; if (!Q) return; Q.drawn = 0;
     const A = campJuiceMuzzleAt(C.t - Q.t0); if (!A || !me || !(me.hp > 0) || !g) return;
-    const z = campJuiceUnit(s) * campJuiceTouch('muzzle'), still = campJuiceStill(), k = still ? 0.5 : 1, rot = me.rot || 0, d = (me.r || 8) + K.ahead * z, x = me.x + Math.cos(rot) * d, y = me.y + Math.sin(rot) * d;
+    const z = campJuiceUnit(s) * campJuiceTouch('muzzle'), still = campJuiceStill(), k = (still ? 0.5 : 1) * (K.dim > 0 ? K.dim : 1), rot = me.rot || 0, d = (me.r || 8) + K.ahead * z, x = me.x + Math.cos(rot) * d, y = me.y + Math.sin(rot) * d;
     const turn = rot + (still ? 0 : campJuiceMuzzleTurn(Q.n));
     g.fillStyle(K.glow, 0.35 * A.a * k); g.fillCircle(x, y, A.r * 2 * z);
     g.fillStyle(K.color, 0.95 * A.a * k); g.fillCircle(x, y, A.r * z);

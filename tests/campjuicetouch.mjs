@@ -7,7 +7,7 @@ const g = nodeGame(); g.run('campLabEnsure();');
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 
 console.log('A. the number');
-check('1 the muzzle flash and the kill tally are twice the size, in the CAMP table', J('CAMP.touch.muzzle') === 2 && J('CAMP.touch.killtally') === 2 && J(`[campJuiceTouch('muzzle'), campJuiceTouch('killtally')]`).join() === '2,2');
+check('1 the kill tally is twice the size and the muzzle flash 0.8 (Troy 20 Dec: "reduce the muzzle fire"; it was 2), in the CAMP table', J('CAMP.touch.muzzle') === 0.8 && J('CAMP.touch.killtally') === 2 && J(`[campJuiceTouch('muzzle'), campJuiceTouch('killtally')]`).join() === '0.8,2');
 check('2 a piece with no number is 1; a number that is not a size (0, negative, not a number, over 8) is 1', J(`(() => { const was = CAMP.touch.muzzle, out = [campJuiceTouch('lastone'), campJuiceTouch('nothing')]; [0, -2, 'x', 99, null].forEach(v => { CAMP.touch.muzzle = v; out.push(campJuiceTouch('muzzle')); }); CAMP.touch.muzzle = was; return out; })()`).join() === '1,1,1,1,1,1,1');
 
 console.log('B. on the screen');
