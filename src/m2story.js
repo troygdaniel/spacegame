@@ -244,6 +244,7 @@ function m2storyHold(C, u, dt) {
     else { campSeek(u, R.flee[0], R.flee[1], dt); if (Math.hypot(u.x - M2STORY.claim[0], u.y - M2STORY.claim[1]) > R.gone && typeof campPirateGone === 'function') campPirateGone(C, u); }
     return true;
   }
+  if (h.kind === 'grp') return typeof m2groupsHold === 'function' && m2groupsHold(C, u, dt);   // (THE THREE GROUPS, src/m2groups.js: a group that waits)
   if (h.kind === 'sfrun') return typeof storyfixRunnerHold === 'function' && storyfixRunnerHold(C, u, dt);   // (THE STORY FIXES, src/storyfix.js fix 10: the runner lives to run)
   if (h.kind === 'flee') {
     const w = typeof m1storyWing === 'function' ? m1storyWing(C)[0] : null, K = M2STORY.runner, to = h.to || K.flee; campSeek(u, to[0], to[1], dt);
@@ -292,6 +293,7 @@ function m2storyStep(C, dt) {
   if (M.m2t.raid == null && C.cues.m2raid != null) M.m2t.raid = m2storyClock(C);
   if (typeof m1flowStep === 'function') m1flowStep(C, dt);
   m2storyStand(C);      // (the ambushers stay to be shot until Hale says so)
+  if (typeof m2groupsStep === 'function') m2groupsStep(C);   // (THE THREE GROUPS, src/m2groups.js, CAMP.flags.m2groups: eight more in two groups that wait; off, the six as they were)
   m2storyWingStep(C);   // (the raid over: the wing the line sent forms up again)
   if (M.burn === 'queued' && !(C.m1scene && !C.m1scene.done)) m2storyBurnBegin(C);   // (the scene's last line is said: now the burn)
   if (M.act === 'm2burn') m2storyBurnStep(C, dt);
