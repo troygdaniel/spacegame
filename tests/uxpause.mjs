@@ -20,7 +20,7 @@ g.run(`
   window.F = __fake(1); F.onKey({ code: 'Enter' }); __cards.length = 0; campDebugSet(true); F.onKey({ code: 'Escape' }); campDebugSet(false); // the debug line is there only while the tune kit is on (?debug=1; card space-game-debug-keys-off): on for this card, off for the next
 `);
 let card = J('__cards.pop()');
-check('Esc in level 1: the pause card has the goal first, then the map key line, and the debug line last (other lines may sit between), with the title and hint the pause card has now (read from the table)', J('F.mode') === 'pause' && card.title === J("uiText('camp.ui.pausetitle')") && card.lines.length >= 3 && card.lines[0] === 'Goal: ' + J('campObjective(F.camp)') && /^Goal: .{8,}/.test(card.lines[0]) && /^Tab  map of the whole level/.test(card.lines[1]) && /^DEBUG  /.test(card.lines[card.lines.length - 1]) && card.hint === J("uiText('camp.ui.paused')"), JSON.stringify(card));
+check('Esc in level 1: the pause card has the goal first, then the map key line, and the debug line last (other lines may sit between), with the title and hint the pause card has now (read from the table)', J('F.mode') === 'pause' && card.title === J("uiText('camp.ui.pausetitle')") && card.lines.length >= 3 && card.lines[0] === 'Goal: ' + J('campObjective(F.camp)') && /^Goal: .{8,}/.test(card.lines[0]) && /^M  map of the whole level/.test(card.lines[1]) && /^DEBUG  /.test(card.lines[card.lines.length - 1]) && card.hint === J("uiText('camp.ui.paused')"), JSON.stringify(card));
 check('the card is tall enough for its lines (262 px for three)', card.tall >= 262);
 g.run(`window.F = __fake(1); F.onKey({ code: 'Enter' }); __cards.length = 0; F.onKey({ code: 'Escape' });`);
 const plain = J('__cards.pop()');

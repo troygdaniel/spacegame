@@ -15,7 +15,7 @@ function campTgtArrow(C, scroll, W_, H_, zoom) {
   const dx = sx - W_ / 2, dy = sy - H_ / 2, k = Math.min(dx ? (W_ / 2 - K.margin) / Math.abs(dx) : Infinity, dy ? (H_ / 2 - K.margin) / Math.abs(dy) : Infinity), eye = typeof campEye === 'function' ? campEye(C) : C.carrier;
   return { id: u.id, x: W_ / 2 + dx * k, y: H_ / 2 + dy * k, angle: Math.atan2(dy, dx), tx: sx, ty: sy, dist: Math.hypot(u.x - eye.x, u.y - eye.y) };
 }
-function campTgtArrowColor() { return typeof slookOn === 'function' && slookOn() && typeof slookInt === 'function' && typeof SLOOK === 'object' && SLOOK && SLOOK.C && SLOOK.C.foe ? slookInt(SLOOK.C.foe) : typeof CAMPTGT === 'object' && CAMPTGT ? CAMPTGT.color : 0xff6a5a; } // the mark's colour: the bracket's red, or the new ship look's pink
+function campTgtArrowColor() { return typeof slookOn === 'function' && slookOn() && typeof slookInt === 'function' && typeof SLOOK === 'object' && SLOOK && SLOOK.C && SLOOK.C.foe ? slookInt(SLOOK.C.foe) : typeof CAMPTGT === 'object' && CAMPTGT ? CAMPTGT.color : 0xffffff; } // the mark's colour: the bracket's red, or the new ship look's pink
 if (typeof campJuicePart === 'function') campJuicePart({
   id: 'tgtarrow', flag: 'tgtarrow',
   reset(s) { s.juice.tgtarrow = { g: null }; },
@@ -23,7 +23,7 @@ if (typeof campJuicePart === 'function') campJuicePart({
   frame(s) {
     const Q = s.juice.tgtarrow, C = s.camp, K = CAMPTGTARROW, cam = s.cameras && s.cameras.main; if (!Q || !C) return;
     const hid = !campTgtArrowOn() || s.mode !== 'play' || s.mp || !s.add || !cam || (typeof s.hudHides === 'function' && s.hudHides());
-    const z = cam && cam.zoom > 0 ? cam.zoom : 1, a = hid ? null : typeof fillAsk === 'function' ? fillAsk(campTgtArrow, C, cam, z) : campTgtArrow(C, { x: cam.scrollX || 0, y: cam.scrollY || 0 }, cam.width, cam.height, z);
+    const z = cam && cam.zoom > 0 ? cam.zoom : 1, a = hid || typeof fillAsk !== 'function' ? null : fillAsk(campTgtArrow, C, cam, z); // (fillAsk, src/fillwindow.js: the camera's scroll and the window's size, as the groups' arrows ask)
     if (!a) { if (Q.g) { Q.g.clear(); Q.g.setVisible(false); } return; }
     if (!Q.g || (Q.g.active === false && !Q.g.scene)) { const g0 = typeof s.add.graphics === 'function' ? s.add.graphics() : null; if (!g0 || ['setScrollFactor', 'setDepth', 'setVisible', 'clear', 'lineStyle', 'strokePoints'].some(f => typeof g0[f] !== 'function')) return; Q.g = g0.setScrollFactor(0).setDepth(K.depth); } // (a scene that cannot draw it, a test's stand-in, is left alone: the piece never throws)
     const g = Q.g, now = (s.time && s.time.now) || 0, p = 0.5 - 0.5 * Math.cos((now % K.pulse) / K.pulse * Math.PI * 2), al = K.a[0] + (K.a[1] - K.a[0]) * p, col = campTgtArrowColor();

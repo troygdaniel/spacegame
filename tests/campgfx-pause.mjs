@@ -14,7 +14,7 @@ g.run('campDebugSet(false)');
 const plain = pause(); // the normal game: kit off
 check('the card is headed PAUSED', card.title === 'PAUSED', card.title);
 check('the foot says how to go on and how to leave, and does not say PAUSED again', /Esc/.test(card.hint) && /T\s+title/.test(card.hint) && !/PAUSED/.test(card.hint), card.hint);
-check('the map line is still there', card.lines.some(l => /^Tab\s+map/.test(l)));
+check('the map line is still there', card.lines.some(l => /^M\s+map/.test(l)) && !card.lines.some(l => /^Tab\b/.test(l)));
 check('the missile and turret help is still there', card.lines.some(l => /missile/i.test(l)));
 check('the debug keys line is still there while the tune kit is on', card.lines.some(l => /^DEBUG/.test(l)));
 check('and it is not there in the normal game (kit off), with every other line of the card kept', !plain.lines.some(l => /DEBUG/.test(l)) && plain.lines.length === card.lines.length - 1 && plain.title === card.title && plain.hint === card.hint);
