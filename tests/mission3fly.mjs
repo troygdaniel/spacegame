@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { nodeGame } from './nodegame.mjs';
 let bad = 0, n = 0; const check = (name, ok, note) => { n++; if (!ok) bad++; console.log((ok ? '  ok   ' : '  FAIL ') + name + (ok || note === undefined ? '' : '  (' + String(note).slice(0, 900) + ')')); };
 const DEBUG = process.argv.includes('--log');
-const g = nodeGame({ m1story: 'table', storyfix: 'table', store: new Map() });
+const g = nodeGame({ m1story: 'table', storyfix: 'table', store: new Map() }); g.run('CAMP.flags.foedog = false');
 // the pilot at the stick: 'save' and 'ore' fly Hale to what the goal says (and to their own pick in the choice), and fire at what is in front; 'none' touches nothing; 'lost' holds the key and flies in a circle
 const fly = (how, seed) => JSON.parse(g.run(`{ location = { search: '?mission3=1', pathname: '/x' }; CAMP.cockpit.fleetq = 1; const how = '${how}', C = window.C = campNew(1, [], { seed: ${seed}, mission: 2 }); campCockpitStartPilot(C);
   const o = { id: C.L.id, said: [], fired: [], marks: [], blank: 0, nogoal: 0, hull: 1 }; let now0 = null, mk = -1, idx = -1; const cb = campBullet; campBullet = function (...a) { if (!C.ceasefire && (a[6] === 'alien' || (a[1] && a[1].team === 'alien'))) o.fired.push(Math.round(C.t) / 1000); return cb.apply(this, a); };
