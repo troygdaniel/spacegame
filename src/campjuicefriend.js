@@ -22,11 +22,16 @@ if (typeof CAMP === 'object' && CAMP && CAMP.friend === undefined) CAMP.friend =
   most: 0.09,                                // the outline is never wider than this share of the hull's length on the screen (a ship far off is not a blob)
   least: 7,                                  // px: a ship whose hull is shorter than this on the screen has no outline (its small mark is drawn there instead, src/campshipmark.js)
   fade: { full: 0.5, none: 1.0 },            // Troy 20 Dec: too much up close, fine zoomed out. Full strength at camera zoom 0.5 or less, fading to none by zoom 1.0 (null: no fade)
+  withShips: false,                          // Troy 20 Dec: "miner and transport lose it": no ship with him has the outline now, only his own (the cruiser, and the fighters zoomed well out); true brings them back
   escorts: false,                            // Troy 20 Dec: "the escorts remove the outline": Vance and Blake's bodyguards, the patrol and the guard fighters have none (true brings it back); the miner and the transport keep it
   fighterFade: { full: 0.2, none: 0.3 }      // Troy 20 Dec: the fighters (Hale, Pim, Noor) wear it only zoomed well out: full at zoom 0.2 or less, none by 0.3 (the flight starts at 0.335: none there) (the cruiser keeps the fade above)
 };
 const CAMPJFRIEND = { copies: 8, under: 0.06, guards: ['patrol', 'bodyguard', 'guardfighter', 'miner'] }; // how many copies of the picture make the outline; how far under the ship's own depth they are drawn; the neutral kinds that fly with him
 function campJuiceFriendSide(C, u) {
+  const r = campJuiceFriendSide0(C, u);
+  return r === 'with' && typeof CAMP === 'object' && CAMP && CAMP.friend && CAMP.friend.withShips === false ? null : r;
+}
+function campJuiceFriendSide0(C, u) {
   if (!u || !(u.hp > 0) || u.docked || u.kind === 'torpedo' || u.pod) return null;
   if (u.team === 'earth') return u.kind === 'freighter' ? 'with' : 'own';
   if (u.team !== 'neutral') return null;
