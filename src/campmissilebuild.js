@@ -53,6 +53,26 @@ function campMissileFillNow(C) {
   return C.missiles - was;
 }
 
+// THE DOCK'S RELOAD (Troy, 19 Dec 2026: "docking should reload my missles"; asked what it costs: each one costs ore, and with too little ore it reloads what the ore pays for). Hale's stop in the hangar (src/campdock0.js, the step
+// Rearm and repair) calls this where it called campMissileFillNow: the same load, at R's own price (CAMP.missile.cost a missile), from the ore over the shield's reserve (CAMP.missile.dockDeep true: from the whole store), and it
+// REMEMBERS what it did (the deck's line reads it): C.dockReload = { n: missiles bought now, ore: what they cost, left: empty slots still open, built: 1 when a build already under way (paid before) was finished, at }.
+// Returns that record, or null when the rack had no room (nothing to say). Switch: CAMP.flags.dockreload (?dockreload=0); off, the callers use campMissileFillNow as before. Pure: tests/dockreload.mjs.
+const campDockReloadAddrOff = () => { try { return typeof location !== 'undefined' && !!location && /[?&]dockreload=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } };
+const campDockReloadOn = () => typeof campFlag === 'function' && campFlag('dockreload') && !campDockReloadAddrOff();
+const campDockReloadOre = C => (CAMP.missile.dockDeep === true ? Math.max(0, Math.floor((C && C.ore) || 0)) : campMissileOre(C)); // the ore the dock may spend on missiles
+function campDockReload(C) {
+  if (!C || !C.magazine) return null;
+  const cost = campMissileCost(), room = () => Math.max(0, Math.min(C.magazine, CAMP.missile.max) - C.missiles), was = C.missiles, ore0 = C.ore;
+  if (room() <= 0) { if (typeof campZvRefill === 'function') campZvRefill(C); C.dockReload = null; return null; } // a full rack: only the pulses (as campMissileFillNow)
+  let built = 0, n = 0;
+  if (C.reloadAt > 0) { C.reloadAt = 0; C.missiles++; built = 1; } // the one under way was paid when its build began: it is done now, and is not counted as bought here
+  while (room() > 0 && (cost <= 0 || campDockReloadOre(C) >= cost)) { C.ore -= cost; C.missiles++; n++; if ((C.queued || 0) > 0) C.queued--; }
+  if ((C.queued || 0) > room()) C.queued = room();
+  const R = C.dockReload = { n, ore: Math.round(ore0 - C.ore), left: room(), built, at: C.t };
+  if (typeof campZvRefill === 'function') campZvRefill(C); // his pulses too, at their own price (not in the line: it speaks of missiles)
+  if (C.missiles > was) C.events.push({ type: 'mbuilt' });
+  return R;
+}
 // what the status block and the Q list's row say: building (with the seconds), no ore (the rack is at zero and nothing is building), ready, or full; queued and pending: the missiles waiting, and those with the one under way
 function campMissileState(C) {
   const cost = campMissileCost(), queued = Math.max(0, C.queued || 0), pending = queued + (C.reloadAt > 0 ? 1 : 0), out = { state: 'ready', secs: 0, rack: pending > 0, cost, n: C.missiles, cap: C.magazine, queued, pending };

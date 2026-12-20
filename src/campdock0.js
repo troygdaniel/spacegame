@@ -108,7 +108,7 @@ function campDock0Held(C, I, first) { // the way home to the deck begins (first)
 }
 function campDock0Needs(C, f) { // is there anything for the crew to do below: a hurt hull, room in the rack and the ore to fill it, pulses spent
   if (f.hp < f.maxHp - 0.5) return true;
-  if ((C.missiles | 0) < Math.min(C.magazine | 0, CAMP.missile.max) && typeof campMissileCost === 'function' && campMissileOre(C) >= campMissileCost()) return true;
+  if ((C.missiles | 0) < Math.min(C.magazine | 0, CAMP.missile.max) && typeof campMissileCost === 'function' && (campMissileOre(C) >= campMissileCost() || (typeof campDockReloadOn === 'function' && campDockReloadOn()))) return true; // (the dock's reload, 19 Dec 2026: room in the rack is enough: he goes below, and the deck says what the ore paid for, or that it paid for none)
   const L = typeof campZvOn === 'function' && campZvOn(C) && C.cockpit ? C.cockpit.lock : null; return !!L && L.ch < campLockNum('zvCap', 24) - 1;
 }
 const campDock0Refills = C => campDock0One(C) && campDock0OnPad(C); // the cruiser mends herself while he is aboard, on the deck as in the hangar
@@ -279,7 +279,7 @@ function campDock0Step(C, dt) {
   if (D.menu && (C.t - D.menu.at >= K.menuMs || campDock0Where(C) !== D.menu.where)) D.menu = null; // a menu nobody touches, or one whose moment has passed
   if (Q.docked) { // THE HANGAR (the fleet orders' docked state: its refill runs there, src/campfleetq.js campFleetQRefill)
     if (D.st !== 'hangar') { D.st = 'hangar'; D.at = C.t; D.did = {}; D.paid = null; D.run = ''; D.menu = null; if (!campDock0One(C)) campDock0Say(C, 'dock0.hangar', 'deck'); } // (by the lift; or he was in the bay already as the switch came on)
-    if (D.run && C.t >= D.until) { const id = D.run; D.run = ''; D.did[id] = true; if (id === 'arm' && typeof campMissileFillNow === 'function') campMissileFillNow(C); /* the rack loads for its ore, as it did when the mend beside the cruiser had made him whole */ if (id === 'arm' || !campDock0One(C)) campDock0Say(C, 'dock0.say.' + id, 'deck'); }
+    if (D.run && C.t >= D.until) { const id = D.run; D.run = ''; D.did[id] = true; if (id === 'arm') { if (typeof campDockReloadOn === 'function' && campDockReloadOn()) campDockReload(C); /* the dock's reload (Troy, 19 Dec 2026): the same load, and what it did is kept (C.dockReload) */ else if (typeof campMissileFillNow === 'function') campMissileFillNow(C); } /* the rack loads for its ore, as it did when the mend beside the cruiser had made him whole */ if (id === 'arm' || !campDock0One(C)) campDock0Say(C, 'dock0.say.' + id, 'deck'); }
     campDock0Crew(C); return;
   }
   if (D.st === 'hangar') { D.st = 'out'; D.at = C.t; D.did = {}; D.paid = null; D.run = ''; return; } // something else took him out of the bay: the jets of the way out
