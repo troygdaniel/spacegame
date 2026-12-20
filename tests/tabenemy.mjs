@@ -1,4 +1,4 @@
-// smoke: Tab is the next enemy (Troy, 20 Dec 2026; src/camptabkey.js, src/camptarget.js): Tab walks the enemies and Shift+Tab walks back, the backslash is the nearest on every press, Enter still sends the wing after the mark; the window's listener (only in the battle); the count is from the fighter he flies
+// smoke: Tab is the next enemy (Troy, 20 Dec 2026; src/camptabkey.js, src/camptgtarrow.js, src/camptarget.js): Tab walks the enemies and Shift+Tab walks back, the backslash is the nearest on every press, Enter still sends the wing after the mark; the window's listener (only in the battle); the count is from the fighter he flies; an arrow at the screen's edge points at a mark that is off the screen, and its switch
 // Run: node tests/tabenemy.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
 import { nodeGame, ROOT } from './nodegame.mjs';
@@ -53,6 +53,26 @@ console.log('C. the count is from the fighter he flies');
     return [flown[0] === nearHim.id, tab === nearHim.id, bs === nearHim.id, ship[0] === nearShip.id, campEye(C) === F]; })()`);
   check('1 flying a fighter: the first of the list, of Tab and of the backslash is the enemy nearest HIM, not the one beside the cruiser', o[0] && o[1] && o[2] && o[4], o.join());
   check('2 not flying: nearest the cruiser first, as it was', o[3] === true, o.join());
+}
+console.log('D. the arrow at the edge of the screen');
+{ const { g, J } = mk();
+  const R = J('R');
+  g.run(`{ window.W_ = 1280; window.H_ = 720; window.sc = { x: F.x - W_ / 2, y: F.y - H_ / 2 }; window.A = z => campTgtArrow(C, sc, W_, H_, z); }`);
+  check('1 the switch is on as shipped; no mark, no arrow', J(`(() => { C.tgt = ''; return [CAMP.flags.tgtarrow, campTgtArrowOn(), A(1)]; })()`).join() === 'true,true,');
+  check('2 a mark that is on the screen has none', J(`(() => { C.tgt = R[0]; return A(1); })()`) === null);
+  const a = J(`(() => { C.tgt = R[1]; return A(1); })()`);
+  check('3 a mark off the right edge: the arrow sits at that edge, level with it, and points right', !!a && a.id === R[1] && Math.abs(a.x - (1280 - J('CAMPTGTARROW.margin'))) < 1e-6 && Math.abs(a.y - 360) < 1e-6 && Math.abs(a.angle) < 1e-9 && a.tx > 1280 && Math.abs(a.dist - 800) < 1, JSON.stringify(a));
+  check('4 zoomed out far enough to see it, the arrow goes', J(`(() => { C.tgt = R[1]; return A(0.5); })()`) === null);
+  const b = J(`(() => { const u = C.by[R[3]]; u.x = F.x - 300; u.y = F.y - 5000; C.tgt = u.id; return A(1); })()`);
+  check('5 a mark above: the arrow is on the top edge, inside the screen, pointing up', !!b && Math.abs(b.y - J('CAMPTGTARROW.margin')) < 1e-6 && b.x > 0 && b.x < 640 && b.angle < -1.4 && b.angle > -1.75, JSON.stringify(b));
+  check('6 a mark that dies has none', J(`(() => { const u = C.by[R[1]]; C.tgt = u.id; const hp = u.hp; u.hp = 0; const r = A(1); u.hp = hp; return r; })()`) === null);
+  g.run(`{ window.__calls = []; const mkg = () => { const o = { visible: false, setScrollFactor(v) { o.sf = v; return o; }, setDepth(d) { o.depth = d; return o; }, setVisible(v) { o.visible = v; return o; }, clear() { return o; }, lineStyle(w, col, al) { __calls.push(['line', w, col, al]); return o; }, strokePoints(p) { __calls.push(['pts', p]); return o; } }; window.__g = o; return o; };
+    window.S = { camp: C, mode: 'play', mp: null, juice: {}, cameras: { main: { zoom: 1, scrollX: sc.x, scrollY: sc.y, width: W_, height: H_ } }, time: { now: 200 }, add: { graphics: mkg } };
+    window.__P = CAMPJUICE.parts.find(p => p.id === 'tgtarrow'); __P.reset(S); C.tgt = R[1]; __P.frame(S); }`);
+  const calls = J('__calls'), pts = calls.filter(c => c[0] === 'pts');
+  check('7 the picture: an arrowhead fixed to the screen, in the mark\'s own colour, its point toward the mark', J('__P.flag') === 'tgtarrow' && J('__g.visible && __g.sf === 0') && calls.some(c => c[0] === 'line' && c[2] === J('CAMPTGT.color')) && pts.length === 2 && pts[0][1].length === 3 && pts[0][1][1].x > pts[0][1][0].x && pts[0][1][1].x > pts[0][1][2].x && pts[0][1][1].x < 1280, JSON.stringify(pts[0]));
+  check('8 over the map, on a mark that is on the screen, or with the switch off, nothing shows', J(`(() => { const a = []; S.mp = {}; __P.frame(S); a.push(__g.visible); S.mp = null; C.tgt = R[0]; __P.frame(S); a.push(__g.visible); C.tgt = R[1]; __P.frame(S); a.push(__g.visible); CAMP.flags.tgtarrow = false; __P.idle(S); a.push(__g.visible); CAMP.flags.tgtarrow = true; return a; })()`).join() === 'false,false,true,false');
+  check('9 ?tgtarrow=0 in the address: none', J(`(() => { const was = location; location = { search: '?preview=1&tgtarrow=0', pathname: was.pathname }; const on = campTgtArrowOn(); __P.frame(S); const v = __g.visible; location = was; return [on, v]; })()`).join() === 'false,false');
 }
 console.log(`\n${n - failed} of ${n} checks passed`);
 process.exit(failed ? 1 : 0);
