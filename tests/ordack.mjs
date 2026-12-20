@@ -33,7 +33,7 @@ console.log('B. said, in the game');
   check('1 8, [ to the ship you protect, Enter: Pim says he has it, within a second, and Copy that is held back meanwhile', a[0] && a[2] === 1 && new RegExp('^pim:' + (a[1] === 'miner' ? 'ackminer' : a[1] === 'freighter' ? 'acktransport' : 'ackfriend') + ':').test(a[3]) && /!/.test(a[3]) && a[4] === 'true/true/false', a.join());
   const b = J(`(() => { D(8); R.log.length = 0; const r = D(2); __tick(150); const h = heard(); R.log.length = 0; D(9); D(3); __tick(150); return [r.who, h.join(' + '), heard().join(' + ')]; })()`);
   check('2 nobody picked, 2: one of the two says he guards the cruiser; 9 then 3: Noor says she is coming to Hale', b[0] === '' && /^(pim|noor):ackcruiser:/.test(b[1]) && b[1].indexOf(' + ') < 0 && /^noor:ackhale:/.test(b[2]), b.join(' / '));
-  const d = J(`(() => { R.log.length = 0; D(3); __tick(150); const one = heard().length; D(9); D(7); D(2); __tick(150); return [one, heard().length, R.dropped >= 0]; })()`);
+  const d = J(`(() => { R.log.length = 0; D(3); __tick(150); const one = heard().length; D(9); CAMPNUMKEYS.haleAuto = true; D(7); D(2); CAMPNUMKEYS.haleAuto = false; __tick(150); return [one, heard().length, R.dropped >= 0]; })()`);
   check('3 the same order again is answered again; Hale\'s own order (7 then 2) is not spoken: he is the player', d[0] === 1 && d[1] === 1, d.join());
 }
 console.log('C. the line, and off');

@@ -18,7 +18,7 @@
 //   campNumPick(C, who)         a pick key: { used, ok, pick, say }
 //   campNumOrder(C, n)          an order key (1, 2 or 3): { used, ok, say, what ('goal' | 'cruiser' | 'me'), who, ids: the ships that took it }; it also leaves the event { type: 'numord', what, who, ids, verb, target, x, y }
 //   campNumKey(C, code, busy)   the scene's question for a key (busy: a list is open, or a modifier is held): { used: false } when the key is not ours now
-const CAMPNUMKEYS = { picks: { 7: 'hale', 8: 'pim', 9: 'noor', 0: 'cruiser' }, orders: { 1: 'goal', 2: 'cruiser', 3: 'me' }, squads: { hale: 'red', noor: 'green', pim: 'yellow' }, done: false };
+const CAMPNUMKEYS = { haleAuto: false, picks: { 7: 'hale', 8: 'pim', 9: 'noor', 0: 'cruiser' }, orders: { 1: 'goal', 2: 'cruiser', 3: 'me' }, squads: { hale: 'red', noor: 'green', pim: 'yellow' }, done: false };
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.numkeys === undefined) CAMP.flags.numkeys = true;
 function campNumKeysAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]numkeys=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const campNumKeysFlag = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && !!CAMP.flags.numkeys && !campNumKeysAddrOff();
@@ -52,7 +52,7 @@ function campNumGoal(C) { // where order 1 goes: { unit (a ship, or null), x, y,
 }
 function campNumOrder(C, n) {
   const what = CAMPNUMKEYS.orders[n]; if (!campNumKeysOn(C) || C.result || !what) return { used: false };
-  const who = campNumWho(C) || (typeof campFriKeysOwn === 'function' ? campFriKeysOwn(C) : ''), c = C.carrier, f = campNumFlown(C), S = campClickOrdState(C), no = /* (nobody picked with a digit: the one of your own four the brackets hold, src/campfrikeys.js) */ (key, plain, vars) => ({ used: true, ok: false, what, who, ids: [], say: campNumText(key, vars, plain) });
+  let who = campNumWho(C) || (typeof campFriKeysOwn === 'function' ? campFriKeysOwn(C) : ''); if (who === 'hale' && !CAMPNUMKEYS.haleAuto) who = ''; const c = C.carrier, f = campNumFlown(C), S = campClickOrdState(C), no = /* (nobody picked with a digit: the one of your own four the brackets hold, src/campfrikeys.js) */ (key, plain, vars) => ({ used: true, ok: false, what, who, ids: [], say: campNumText(key, vars, plain) });
   const g = what === 'goal' ? campNumGoal(C) : null; if (what === 'goal' && !g) return no('camp.nav.no.nogoal', 'No goal now.');
   const cname = campNumName(C, 'cruiser'), words = { goal: 'camp.nk.ord.goal', cruiser: 'camp.nk.ord.cruiser', me: 'camp.nk.ord.me' }[what], plain = { goal: ': fly to the goal', cruiser: ': defend the cruiser', me: ': fly to Hale' }[what];
   const said = w => campNumText(words, { who: w }, w + plain), ev = (ids, verb, target, x, y) => C.events.push({ type: 'numord', what, who, ids, verb, target: target || '', x, y });
