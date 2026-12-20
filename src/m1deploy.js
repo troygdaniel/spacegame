@@ -152,9 +152,10 @@ function m1deployRaid(C, D) {
     D.raidAt = C.t; m1deployNest(C, D, f); D.lurk = [];
     D.nest.boats.forEach((b, k) => { const u = campSpawn(C, 'tboat', b.x, b.y); if (!u) return; mine(u); u.hp = u.maxHp = Math.round((u.maxHp || u.hp) * K.lurkHp); u.rot = Math.atan2(f.y - u.y, f.x - u.x); u.m1hold = { kind: 'lurk', x: b.x, y: b.y, next: C.t + (K.first + k * K.reload / 2) * 1000 }; D.lurk.push(u.id); });
     D.fv0 = f.vmax; f.vmax = D.fv0 * K.pace; m1deployCue(C, 'depnest');
+    if (typeof m1groupsRaid === 'function') m1groupsRaid(C, D, f);   // (src/m1groups.js: twice as many, in three groups, all there from the start; the group from astern below is its group 3)
   }
   const amb = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === M.amb && !u.runner);
-  if (D.rearAt == null && (C.t - D.raidAt) / 1000 >= K.rearAt && M.hail === 'wait' && amb.length) {   // the second group, from astern (with its spotter: rule 5)
+  if (D.rearAt == null && (C.t - D.raidAt) / 1000 >= K.rearAt && M.hail === 'wait' && amb.length && !(typeof m1groupsOn === 'function' && m1groupsOn(C))) {   // the second group, from astern (with its spotter: rule 5)
     D.rearAt = C.t; const dx = f.x - D.nest.ux * K.astern, dy = f.y - D.nest.uy * K.astern;
     Object.keys(K.rear).forEach(kind => { for (let k = 0; k < K.rear[kind]; k++) { const u = campSpawn(C, kind, dx + campBetween(C, -K.spread, K.spread), dy + campBetween(C, -K.spread, K.spread)); if (u) { mine(u); u.rot = Math.atan2(f.y - u.y, f.x - u.x); } } });
     const s = campSpawn(C, 'skiff', dx - D.nest.ux * 300, dy - D.nest.uy * 300); if (s) { mine(s); s.runner = true; s.m1hold = { kind: 'deprun', st: 'wait' }; D.run = { id: s.id, st: 'wait' }; }
@@ -270,6 +271,7 @@ function m1deployStep(C, dt) {
   m1deployPim(C, D);
   if (C.m1.hail === 'wait' || D.fv0 != null) m1deployRaid(C, D);
   m1deployRun(C, D);
+  if (typeof m1groupsStep === 'function') m1groupsStep(C, D);   // (src/m1groups.js: which group comes next)
   m1deployRocks(C, D);
   m1deployTeeth(C, D);
   m1deployHintStep(C, D);
