@@ -206,6 +206,10 @@ const CAMP_NUMKEYS = { on: false, rows: {
   picks: { k: ['7', '8', '9', '0'], t: 'Pick Hale, Pim, Noor, the cruiser', sub: 'THE TARGET', tk: 'scr.ctl.nk.picks' } } };
 campPowerSet(CAMP_POWER);
 campVoiceSet(CAMP_VOICE);
+// [ AND ] STEP THE FRIENDLIES, \ IS THE ENEMY PICK (Troy, 19 Dec 2026; src/campfrikeys.js, CAMP.flags.frikeys): the rows the H page and Settings > Controls have where it is on (campFriKeysInstall puts them in the places of the ] row and the \ row; tk: the row's words in Settings)
+const CAMP_FRIKEYS = { sub: 'THE TARGET', rows: {
+  fri: { k: ['[', ']'], t: 'Friendly: the one before, the next', sub: 'THE TARGET', tk: 'scr.ctl.fk.fri' },
+  enemy: { k: ['\\'], t: 'Enemy: the nearest, then the next', sub: 'THE TARGET', tk: 'scr.ctl.fk.enemy' } } };
 const campKeyCodes = id => (CAMP_KEYS[id] || { codes: [] }).codes;
 const campKeyIs = (id, code) => campKeyCodes(id).indexOf(code) >= 0;
 // the most rows a list can have (the rows not switched off, whatever the level or the tech; 9 at most: the digits stop there). The H page's chip and the pause card say a numbered list's digits from this, not from a number typed in (card space-game-s-list-eight-rows: they said 1-7 while the Q list had eight rows, the warp blink the eighth). The foot says the live length (the view's `last`: a level with no outpost or no blink tech has fewer).

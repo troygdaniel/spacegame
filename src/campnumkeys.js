@@ -52,7 +52,7 @@ function campNumGoal(C) { // where order 1 goes: { unit (a ship, or null), x, y,
 }
 function campNumOrder(C, n) {
   const what = CAMPNUMKEYS.orders[n]; if (!campNumKeysOn(C) || C.result || !what) return { used: false };
-  const who = campNumWho(C), c = C.carrier, f = campNumFlown(C), S = campClickOrdState(C), no = (key, plain, vars) => ({ used: true, ok: false, what, who, ids: [], say: campNumText(key, vars, plain) });
+  const who = campNumWho(C) || (typeof campFriKeysOwn === 'function' ? campFriKeysOwn(C) : ''), c = C.carrier, f = campNumFlown(C), S = campClickOrdState(C), no = /* (nobody picked with a digit: the one of your own four the brackets hold, src/campfrikeys.js) */ (key, plain, vars) => ({ used: true, ok: false, what, who, ids: [], say: campNumText(key, vars, plain) });
   const g = what === 'goal' ? campNumGoal(C) : null; if (what === 'goal' && !g) return no('camp.nav.no.nogoal', 'No goal now.');
   const cname = campNumName(C, 'cruiser'), words = { goal: 'camp.nk.ord.goal', cruiser: 'camp.nk.ord.cruiser', me: 'camp.nk.ord.me' }[what], plain = { goal: ': fly to the goal', cruiser: ': defend the cruiser', me: ': fly to Hale' }[what];
   const said = w => campNumText(words, { who: w }, w + plain), ev = (ids, verb, target, x, y) => C.events.push({ type: 'numord', what, who, ids, verb, target: target || '', x, y });

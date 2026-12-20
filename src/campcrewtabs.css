@@ -63,3 +63,5 @@
 .crt-or.no { color: var(--ph-mute); } .crt-or.no b { background: rgba(191, 233, 255, .4); }
 .crt-or.lit { color: #fff; } .crt-or.lit b { background: #fff; }
 .crt-or.zero { margin-top: .5em; }
+/* the one the [ ] keys hold as the ship to guard (src/campfrikeys.js): a dashed frame, so it is not mistaken for who takes the orders (the solid white one) */
+.crt-tile.tgt { outline: 2px dashed #7fe3a1; outline-offset: -4px; }
