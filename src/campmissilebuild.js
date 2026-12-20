@@ -55,7 +55,7 @@ function campMissileFillNow(C) {
 
 // THE DOCK'S RELOAD (Troy, 19 Dec 2026: "docking should reload my missles"; asked what it costs: each one costs ore, and with too little ore it reloads what the ore pays for). Hale's stop in the hangar (src/campdock0.js, the step
 // Rearm and repair) calls this where it called campMissileFillNow: the same load, at R's own price (CAMP.missile.cost a missile), from the ore over the shield's reserve (CAMP.missile.dockDeep true: from the whole store), and it
-// REMEMBERS what it did (the deck's line reads it): C.dockReload = { n: missiles bought now, ore: what they cost, left: empty slots still open, built: 1 when a build already under way (paid before) was finished, at }.
+// REMEMBERS what it did so the deck can say it: C.dockReload = { n: missiles bought now, ore: what they cost, left: empty slots still open, built: 1 when a build already under way (paid before) was finished, at }.
 // Returns that record, or null when the rack had no room (nothing to say). Switch: CAMP.flags.dockreload (?dockreload=0); off, the callers use campMissileFillNow as before. Pure: tests/dockreload.mjs.
 const campDockReloadAddrOff = () => { try { return typeof location !== 'undefined' && !!location && /[?&]dockreload=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } };
 const campDockReloadOn = () => typeof campFlag === 'function' && campFlag('dockreload') && !campDockReloadAddrOff();
@@ -73,6 +73,15 @@ function campDockReload(C) {
   if (C.missiles > was) C.events.push({ type: 'mbuilt' });
   return R;
 }
+// THE DECK SAYS WHAT THE RELOAD DID (Troy's batch of 19 Dec 2026, change 16: "3 missiles reloaded, -45 ore"): the key and its numbers for a record of campDockReload, or null when there is nothing to say (a full rack; only a build
+// already under way was finished). Keys (content/text/dock0.md, shown in the deck's amber, in place of "Guns loaded. The hull is sound."): dock0.reload.done / .done1 (all, one), .short / .short1 (some: the ore ran short), .none (the ore paid for none)
+function campDockReloadLine(R) {
+  if (!R) return null;
+  const vars = { n: R.n, ore: R.ore, left: R.left };
+  if (R.n <= 0) return R.built ? null : { key: 'dock0.reload.none', vars };
+  return { key: 'dock0.reload.' + (R.left > 0 ? 'short' : 'done') + (R.n === 1 ? '1' : ''), vars };
+}
+
 // what the status block and the Q list's row say: building (with the seconds), no ore (the rack is at zero and nothing is building), ready, or full; queued and pending: the missiles waiting, and those with the one under way
 function campMissileState(C) {
   const cost = campMissileCost(), queued = Math.max(0, C.queued || 0), pending = queued + (C.reloadAt > 0 ? 1 : 0), out = { state: 'ready', secs: 0, rack: pending > 0, cost, n: C.missiles, cap: C.magazine, queued, pending };

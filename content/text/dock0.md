@@ -21,6 +21,11 @@ Key 0: Hale's menu for the cruiser, the flight deck and the hangar (Troy, 14 Dec
 | dock0.say.raise | Deck. Raising to flight deck. |
 | dock0.say.fuel | Deck. Tanks are full. |
 | dock0.say.arm | Deck. Guns loaded. The hull is sound. |
+| dock0.reload.done | Deck. {n} missiles reloaded, -{ore} ore. |
+| dock0.reload.done1 | Deck. 1 missile reloaded, -{ore} ore. |
+| dock0.reload.short | Deck. {n} missiles reloaded, -{ore} ore. No ore to spare for {left} more. |
+| dock0.reload.short1 | Deck. 1 missile reloaded, -{ore} ore. No ore to spare for {left} more. |
+| dock0.reload.none | Deck. No missiles reloaded. No ore to spare. |
 | dock0.say.launch | Arjun actual. Deck is yours. You are clear to leave. |
 | dock0.menu.request | Request docking |
 | dock0.menu.cancel | Cancel |
