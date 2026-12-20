@@ -2504,6 +2504,8 @@ const UI_TEXT = {
   'camp.dep.keys': 'Deploying your ships',
   'camp.dep.goal.run': 'Catch the runner before he warns the others',   // Mission 1's runner, made clear (Troy, 19 Dec 2026): the goal panel's line while he runs, and the lost card's tip when the transport was lost after he got away (src/m1deploy.js m1deployGoalLine, m1deployLoseTip)
   'camp.dep.lose.runner': 'The runner warned them. Catch him next time: boost, and fly round the rocks.',
+  'camp.dep.miner.hit': 'Miner: I\'m hit! Somebody cover me!',   // Mission 1's miner calls out when it is hit (Troy, 19 Dec 2026, night change 19; src/m1minerhit.js): once, then not again for a while
+  'camp.dep.miner.low': 'Miner: Hull\'s going! I need a guard, now!',
   'camp.dep.chip.cap.tab': 'Click',
   'camp.dep.chip.cap.rclick': 'RMB',
   'camp.dep.chip.form': 'form up',
@@ -2519,6 +2521,8 @@ const UI_TEXT = {
   'camp.dep.chip.boost': 'catch him',
   'camp.dep.chip.fire': 'fire',
   'camp.dep.chip.fleet': 'fleet orders',
+  'camp.dep.grp.down': 'Group {n} down, {left} left',   // Mission 1's three groups (Troy, 19 Dec 2026, night change 17; src/m1groupsay.js): a line for about a second when a whole group is dead
+  'camp.dep.grp.clear': 'Group {n} down. All groups down',
   // Radio chatter in the dead air of a story mission (Troy, 18 Dec 2026, content/text/camplull.md, src/camplull.js): shown only, play lane only
   'camp.lull.name.vance': 'Vance',
   'camp.lull.name.deck': 'Deck Control',

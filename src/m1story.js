@@ -57,7 +57,9 @@ function m1storyCruiserLook() {
   CAMP.size.carrier.hit = hit; B.dockAt = at; B.mouth = mouth; CAMP.carrier.mounts = mounts; CAMP.convoyOrders.slots = slots;
 }
 function m1storyApply(C) {
-  const r = m1storyDo(C), m2 = !!(C && C.m1 && C.m1.m2); m1storySizes(r); if (m2) m1storyCruiserLook(); return r;
+  const r = m1storyDo(C), m2 = !!(C && C.m1 && C.m1.m2); m1storySizes(r); if (m2) m1storyCruiserLook();
+  if (r && !m2 && typeof m1groupsApply === 'function') m1groupsApply(C);   // MISSION 1'S THREE GROUPS (src/m1groups.js, CAMP.flags.m1groups): its numbers in the story's tables; off, the tables' own
+  return r;
 }
 function m1storyDo(C) {
   if (!m1storyOn() || !C || !C.L || C.level !== 1 || C.L.id !== 'escort' || !(C.L.traffic || []).some(t => t.kind === 'patrol')) return false;
@@ -71,6 +73,7 @@ function m1storyDo(C) {
   m1storyKind();
   const wi = waves.findIndex(w => w.ambush);
   C.m1 = { hail: wi >= 0 ? 'wait' : 'off', amb: wi, t: 0, contact: '' };
+  if (typeof m1closeApply === 'function') m1closeApply(C);   // MISSION 1'S BATTLE FITS ON ONE SCREEN (src/m1close.js, CAMP.flags.m1close): the places of the ambush and the hail, pulled in; off, the tables' own
   if (typeof storyfixM1Table === 'function') { const T = storyfixM1Table(); if (T) C.m1.table = T; }
   if (typeof m1deployTable === 'function' && typeof M1FLOW === 'object') { const T0 = C.m1.table || M1FLOW, T = m1deployTable(C, T0); if (T !== T0) C.m1.table = T; }   // MISSION 1'S DEPLOYING (src/m1deploy.js, CAMP.flags.m1deploy): its text-only captions join the scene table; off, the table is untouched   // THE STORY FIXES (src/storyfix.js): the flow's scene table with the fixes' scenes; off, none is set and the flow's own table stands
   if (C.carrier && !(C.carrier.rot > 0 || C.carrier.rot < 0)) { const pl = typeof campPlaces === 'function' ? campPlaces(C.level) : null, cv = (C.L.convoys || [])[0], a = pl && cv ? pl[cv.from] : null, b = pl && cv ? pl[cv.to] : null; if (a && b) C.carrier.rot = Math.atan2(b.y - a.y, b.x - a.x); }   // the cruiser starts pointed along the transport's road (note 11)
@@ -210,6 +213,7 @@ function m1storyHold(C, u, dt) {
   if (h.kind === 'sfboat') return typeof storyfixBoatHold === 'function' && storyfixBoatHold(C, u, dt);   // (THE STORY FIXES, src/storyfix.js fix 4: the boat that is on Blake)
   if (h.kind === 'lurk' || h.kind === 'deprun') return typeof m1deployHold === 'function' && m1deployHold(C, u, dt);   // (Mission 1's deploying, src/m1deploy.js: a boat of the nest, the runner)
   if (h.kind === 'form') return m1storyForm(C, u, dt);
+  if (h.kind === 'grp') return typeof m1groupsHold === 'function' && m1groupsHold(C, u, dt);   // (a group that waits its turn: src/m1groups.js)
   if (h.kind === 'ram') return m1storyRam(C, u, dt);
   if (h.kind === 'merc') { const p = m1storyMerc(C, h.slot); campSeek(u, p.x, p.y, dt, p.face); return true; }
   const g = f.rot || 0, t = C.t / 1000, a = h.weave || 0, ox = h.ox + a * 0.6 * Math.cos(t * h.w * 0.7 + h.ph), oy = h.oy + a * Math.sin(t * h.w + h.ph);

@@ -152,9 +152,10 @@ function m1deployRaid(C, D) {
     D.raidAt = C.t; m1deployNest(C, D, f); D.lurk = [];
     D.nest.boats.forEach((b, k) => { const u = campSpawn(C, 'tboat', b.x, b.y); if (!u) return; mine(u); u.hp = u.maxHp = Math.round((u.maxHp || u.hp) * K.lurkHp); u.rot = Math.atan2(f.y - u.y, f.x - u.x); u.m1hold = { kind: 'lurk', x: b.x, y: b.y, next: C.t + (K.first + k * K.reload / 2) * 1000 }; D.lurk.push(u.id); });
     D.fv0 = f.vmax; f.vmax = D.fv0 * K.pace; m1deployCue(C, 'depnest');
+    if (typeof m1groupsRaid === 'function') m1groupsRaid(C, D, f);   // (src/m1groups.js: twice as many, in three groups, all there from the start; the group from astern below is its group 3)
   }
   const amb = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === M.amb && !u.runner);
-  if (D.rearAt == null && (C.t - D.raidAt) / 1000 >= K.rearAt && M.hail === 'wait' && amb.length) {   // the second group, from astern (with its spotter: rule 5)
+  if (D.rearAt == null && (C.t - D.raidAt) / 1000 >= K.rearAt && M.hail === 'wait' && amb.length && !(typeof m1groupsOn === 'function' && m1groupsOn(C))) {   // the second group, from astern (with its spotter: rule 5)
     D.rearAt = C.t; const dx = f.x - D.nest.ux * K.astern, dy = f.y - D.nest.uy * K.astern;
     Object.keys(K.rear).forEach(kind => { for (let k = 0; k < K.rear[kind]; k++) { const u = campSpawn(C, kind, dx + campBetween(C, -K.spread, K.spread), dy + campBetween(C, -K.spread, K.spread)); if (u) { mine(u); u.rot = Math.atan2(f.y - u.y, f.x - u.x); } } });
     const s = campSpawn(C, 'skiff', dx - D.nest.ux * 300, dy - D.nest.uy * 300); if (s) { mine(s); s.runner = true; s.m1hold = { kind: 'deprun', st: 'wait' }; D.run = { id: s.id, st: 'wait' }; }
@@ -178,7 +179,7 @@ const m1deployFront = (C, n) => (m1deployOn(C) && C.m1.dep && C.m1.dep.run && C.
 function m1deployHold(C, u, dt) {
   const h = u.m1hold, D = C.m1.dep, f = m1deployFreighter(C); if (!D || !D.nest || !f) { u.m1hold = null; return false; }
   if (h.kind === 'lurk') {   // a boat of the nest: it keeps its place, nose on the transport, and lobs a torpedo at her every `reload` s
-    const face = Math.atan2(f.y - u.y, f.x - u.x); campSeek(u, h.x, h.y, dt, face);
+    const face = Math.atan2(f.y - u.y, f.x - u.x); if (!(typeof m1boatsFly === 'function' && m1boatsFly(C, u, h, f, face, dt))) campSeek(u, h.x, h.y, dt, face);   // (src/m1boats.js: it moves when a fighter of his comes for it)
     if (C.t >= h.next && C.m1.hail === 'wait' && Math.abs(Math.atan2(Math.sin(face - u.rot), Math.cos(face - u.rot))) < 0.3 && typeof campTorpedoLaunch === 'function') {
       const n0 = C.torpedoes.length; u.tubes = 1; campTorpedoLaunch(C, u, f); const t = C.torpedoes[n0]; if (t) { t.life = Math.max(t.life, campDist(u, f) / CAMP.torpedo.torp.speed * 1400 + 3000); t.dep = true; t.hp = t.maxHp = Math.round(t.hp * M1DEPLOY.raid.torpHp); t.dmg *= M1DEPLOY.raid.torpDmg; }
       h.next = C.t + M1DEPLOY.raid.reload * 1000; D.torps = (D.torps | 0) + 1;
@@ -265,12 +266,16 @@ function m1deployKeys(C) {
 function m1deployStep(C, dt) {
   if (!m1deployOn(C) || C.result) return;
   const D = m1deployState(C);
+  if (typeof m1minerHitStep === 'function') m1minerHitStep(C);   // (src/m1minerhit.js: the miner calls out when it is hit)
   m1deployCruiser(C, D, dt);
   m1deployHeal(C, D, dt);
   m1deployPim(C, D);
+  if (typeof m1warnStep === 'function') m1warnStep(C, D);   // (src/m1warn.js: a boat of the nest arms, with a flash, before its torpedo)
   if (C.m1.hail === 'wait' || D.fv0 != null) m1deployRaid(C, D);
   m1deployRun(C, D);
+  if (typeof m1groupsStep === 'function') m1groupsStep(C, D);   // (src/m1groups.js: which group comes next)
   m1deployRocks(C, D);
   m1deployTeeth(C, D);
   m1deployHintStep(C, D);
+  if (typeof m1groupSayStep === 'function') m1groupSayStep(C);   // (src/m1groupsay.js: "Group 2 down, 1 left")
 }
