@@ -198,8 +198,18 @@ function campBlinkSet(on) { CAMP_BLINK.on = !!on; const r = CAMP_PANELS.panels[0
 const CAMP_WEMOUSE = { sub: 'THE TARGET', click: 'Click', rows: {
   formup: { k: ['W'], t: 'Wing: form on me', sub: 'THE TARGET', tk: 'scr.ctl.we.formup' },
   wingorder: { k: ['E'], t: 'Wing: attack, guard or go, at the mouse', sub: 'THE TARGET', tk: 'scr.ctl.we.order' } } };
+// THE NUMBER KEYS (Troy, 19 Dec 2026; src/campnumkeys.js, CAMP.flags.numkeys): 1 2 3 are the orders (fly to the goal, defend the cruiser, fly to me), 7 8 9 0 pick who takes them (Hale, Pim, Noor, the cruiser); nobody picked: the wing.
+// The rows the H page and Settings > Controls have for them where they are on (campNumKeysInstall puts the picks' row in the place of key 0's, which no longer docks, and the orders' row last; tk: the row's words in Settings).
+// `on`: the install has run, so a hint that names a row of the Q list by its digit says the list's key before it ("Q 1": the bare digit is the wing's order now).
+const CAMP_NUMKEYS = { on: false, rows: {
+  orders: { k: ['1', '2', '3'], t: 'Order: goal, defend cruiser, to me', sub: 'THE TARGET', tk: 'scr.ctl.nk.orders' },
+  picks: { k: ['7', '8', '9', '0'], t: 'Pick Hale, Pim, Noor, the cruiser', sub: 'THE TARGET', tk: 'scr.ctl.nk.picks' } } };
 campPowerSet(CAMP_POWER);
 campVoiceSet(CAMP_VOICE);
+// [ AND ] STEP THE FRIENDLIES, \ IS THE ENEMY PICK (Troy, 19 Dec 2026; src/campfrikeys.js, CAMP.flags.frikeys): the rows the H page and Settings > Controls have where it is on (campFriKeysInstall puts them in the places of the ] row and the \ row; tk: the row's words in Settings)
+const CAMP_FRIKEYS = { sub: 'THE TARGET', rows: {
+  fri: { k: ['[', ']'], t: 'Friendly: the one before, the next', sub: 'THE TARGET', tk: 'scr.ctl.fk.fri' },
+  enemy: { k: ['\\'], t: 'Enemy: the nearest, then the next', sub: 'THE TARGET', tk: 'scr.ctl.fk.enemy' } } };
 const campKeyCodes = id => (CAMP_KEYS[id] || { codes: [] }).codes;
 const campKeyIs = (id, code) => campKeyCodes(id).indexOf(code) >= 0;
 // the most rows a list can have (the rows not switched off, whatever the level or the tech; 9 at most: the digits stop there). The H page's chip and the pause card say a numbered list's digits from this, not from a number typed in (card space-game-s-list-eight-rows: they said 1-7 while the Q list had eight rows, the warp blink the eighth). The foot says the live length (the view's `last`: a level with no outpost or no blink tech has fewer).
@@ -258,7 +268,7 @@ function campKeyVar(name) {
   m = /^row([a-z][a-z0-9]*)$/.exec(name); // (a row id may end in a digit: fri1 to fri9, card space-game-keys8-e-digit)
   if (m) { const r = campKeyRowAs(m[1]); return r ? r.label : ''; }
   m = /^digit([a-z][a-z0-9]*)$/.exec(name); // {digitgoal}: the number key of a row of the cruiser's list as the table stands (1 for Fly to the goal), when it is one of the bare digits (card space-game-bare-numbers-q-repeat); '' for a row with none
-  if (m) { const row = campKeyRowAs(m[1]), p = row ? campKeyVia(row.id) : null; if (!p || !p.numbers) return ''; const live = p.rows.filter(r => !r.off), i = live.findIndex(r => r.id === row.id); if (i >= 0 && i === campKeyZeroAt(live)) return '0'; return i >= 0 && i < (CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9) ? String(i + 1) : ''; }
+  if (m) { const row = campKeyRowAs(m[1]), p = row ? campKeyVia(row.id) : null; if (!p || !p.numbers) return ''; const live = p.rows.filter(r => !r.off), i = live.findIndex(r => r.id === row.id); const pre = CAMP_NUMKEYS.on && p.key ? p.key + ' ' : ''; /* (the number keys, src/campnumkeys.js: a row of the list is its key and then the digit) */ if (i >= 0 && i === campKeyZeroAt(live)) return pre + '0'; return i >= 0 && i < (CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9) ? pre + String(i + 1) : ''; }
   m = /^via([a-z][a-z0-9]*)$/.exec(name);
   if (m) { const p = campKeyVia(m[1]); return p ? campKeyPath(p.id) : ''; }
   m = /^key([a-z]+)$/.exec(name);

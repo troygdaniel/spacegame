@@ -2174,7 +2174,7 @@ function campWingAI(C, u, dt) {
     if (!cv || cv.hp <= 0) { u.order = { type: 'guard', at: { kind: 'carrier' } }; return; }
     foe = campNearest(aliens, cv, 650); if (!foe) home = campFlightSlot(C, u, cv); // beside the convoy ship, in the squad's formation (src/campflight.js), not round it
   } else if (o.type === 'hold') { // (src/campwing.js) fly to the point and stay there: brake, turn to what is in range and fire
-    const hp = o.at || c; if (campDist(u, hp) > CAMP.wing.holdAt) return campSeek(u, hp.x, hp.y, dt);
+    const hp = o.at || c; if (campDist(u, hp) > CAMP.wing.holdAt) { const hw = typeof campRockSteerTo === 'function' ? campRockSteerTo(C, u, hp) : hp; return campSeek(u, hw.x, hw.y, dt); } // (round a rock on the way: src/camprocksteer.js)
     const fo = campNearest(aliens, u, k.range + 40), keep = Math.pow(0.04, dt); u.vx *= keep; u.vy *= keep; u.x += u.vx * dt; u.y += u.vy * dt;
     if (fo) { const face = Math.atan2(fo.y - u.y, fo.x - u.x); u.rot = campRot(u.rot, face, u.turn * dt * 2); campWingFire(C, u, k, fo, campDist(u, fo), face, true); }
     return;
@@ -2210,7 +2210,7 @@ function campWingAI(C, u, dt) {
     if (ace) campAceMove(C, u, m, dt); else if (dog) campDogMove(C, u, m, dt); else campMove(u, m.ang, m.face, dt, m.thrust);
     if (campWingFire(C, u, k, foe, dist, dog ? m.aim : target, m.fire) && m.burst) u.nextShot = C.t + (u.nextShot - C.t) * m.burst; // the guns fire in a burst on a run in
     u.move = u.move || null;
-  } else if (home) { if (campAceHome(C, u, home, dt)) return; if (home.fly) campStation(u, home, dt, campDist(u, home) > CAMP.flight.catchUp ? null : home.face); else campSeek(u, home.x + (home.vx || 0) * 0.2, home.y + (home.vy || 0) * 0.2, dt); } // a slot of a flight is flown to at its own speed, the nose its way
+  } else if (home) { if (typeof campRockSteerTo === 'function') home = campRockSteerTo(C, u, home); /* (round a rock on the way: src/camprocksteer.js) */ if (campAceHome(C, u, home, dt)) return; if (home.fly) campStation(u, home, dt, campDist(u, home) > CAMP.flight.catchUp ? null : home.face); else campSeek(u, home.x + (home.vx || 0) * 0.2, home.y + (home.vy || 0) * 0.2, dt); } // a slot of a flight is flown to at its own speed, the nose its way
 }
 
 // one shot of a fighter, if it may fire, the gun is on the target and in range
@@ -2222,7 +2222,7 @@ function campWingFire(C, u, k, foe, dist, target, may) {
 }
 
 // home to the cruiser: the way to a point (a ship on its way to land), and under a burn, to the cruiser's own velocity too, so that it can land on it (src/campaign.js campTowSet)
-function campWingHome(C, u, dt) { const c = C.carrier; return u.tow > 1 ? campStation(u, { x: c.x, y: c.y, vx: c.vx, vy: c.vy }, dt) : campSeek(u, c.x, c.y, dt); }
+function campWingHome(C, u, dt) { const c = C.carrier, w = u.tow > 1 || typeof campRockSteerTo !== 'function' ? c : campRockSteerTo(C, u, c); return u.tow > 1 ? campStation(u, { x: c.x, y: c.y, vx: c.vx, vy: c.vy }, dt) : campSeek(u, w.x, w.y, dt); } // (round a rock on the way home: src/camprocksteer.js)
 // fly to a place and take its velocity (the formation): the ship's wish is the place's own velocity plus the way to it
 function campStation(u, p, dt, face) {
   const dx = p.x - u.x, dy = p.y - u.y, d = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), want = Math.min(u.vmax, d * 1.6);

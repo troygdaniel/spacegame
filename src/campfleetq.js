@@ -144,8 +144,9 @@ function campFleetQHome(C, dt) {
     }
     return wrote();
   }
-  const want = Math.atan2(c.y - f.y, c.x - f.x), err = campAimWrap(want - f.rot), room = Math.max(0, d - stop), g = nt ? Math.min(0.35, gC) : gC; // (to a thing he is to hold close to he slows from further out)
-  I.fire = false; I.strafe = 0; I.reverse = false;
+  const rw = typeof campRockSteerTo === 'function' ? campRockSteerTo(C, f, c) : c; // (round a rock that lies across his way: src/camprocksteer.js; the speed and the braking are still for the way to the place itself)
+  const want = Math.atan2(rw.y - f.y, rw.x - f.x), err = campAimWrap(want - f.rot), room = Math.max(0, d - stop), g = nt ? Math.min(0.35, gC) : gC; // (to a thing he is to hold close to he slows from further out)
+  I.fire = false; I.strafe = rw.round ? Math.max(-1, Math.min(1, (-(rw.x - f.x) * Math.sin(f.rot) + (rw.y - f.y) * Math.cos(f.rot)) / 60)) : 0; I.reverse = false; // (round a rock: he slides clear of it as well as turning)
   const cl = d > 1 ? (rx * (c.x - f.x) + ry * (c.y - f.y)) / d : 0; // how fast he closes on it (negative: it is getting away): a target that runs from him is chased, not braked for
   // the way there: full thrust while there is room to stop in (the run), then ONE pull of the brake down to the speed the way left allows, then the coast with a share of thrust under it. (It was thrust 1 or the brake, turn about each frame at the line.)
   if (Y.ph === 'run' && cl > K.run * room) { Y.ph = 'arrive'; Y.brk = true; }

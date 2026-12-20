@@ -22,7 +22,7 @@ campJuicePart({
     const now = (s.time && s.time.now) || 0; if (now - V.at < CAMPRHINT.every && now >= V.at) return; V.at = now;
     const w = campWeMouse(s), p = campCrewTabsPointer(s), cam = s.cameras && s.cameras.main, tabs = p && s.crewTabsGeo && typeof campCrewTabsHit === 'function' && campCrewTabsHit(s.crewTabsGeo, p.x, p.y);
     const H = w && p && !tabs ? campRHint(C, w.x, w.y, cam && cam.zoom > 0 ? cam.zoom : 1) : null;
-    if (!H) { campRHintHide(s); return; }
+    if (!H || (typeof campRHintFresh === 'function' && !campRHintFresh(V.fresh || (V.fresh = {}), H, now, C.clickord ? C.clickord.n | 0 : 0))) { if (!H && V.fresh) V.fresh.key = ''; campRHintHide(s); return; } // (it goes after the order, or after a few seconds: src/camprhint.js campRHintFresh)
     if (!V.el || V.root !== R.root) { const mk = campPageHudEl; V.el = mk(doc, 'div', 'ph-p dep-rhint'); V.cap = mk(doc, 'span', 'ph-k', V.el); V.word = mk(doc, 'b', '', V.el); V.root = R.root; R.root.appendChild(V.el); V.shown = false; }
     const r = canvas.getBoundingClientRect(), k = r.width / (typeof campPageW === 'function' ? campPageW() : W); if (!(k > 0)) return;
     const at = campRHintPlace(p, k, r.width, r.height), set = campPageHudSet;

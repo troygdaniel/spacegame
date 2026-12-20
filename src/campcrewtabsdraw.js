@@ -50,7 +50,7 @@ function campCrewTabsPaint(V, M) {
   const set = campPageHudSet, pc = f => Math.round(Math.max(0, Math.min(1, f)) * 1000) / 10 + '%';
   M.tiles.forEach(t => {
     const T = V.tiles[t.id]; if (!T) return;
-    set(T.el, 'cls', 'crt-tile crt-' + t.id + (t.tone ? ' ' + t.tone : '') + (t.sel ? ' sel' : '') + (t.wing ? ' wing' : '') + (t.out ? '' : ' off') + (t.ore && t.ore.low ? ' orelow' : ''));
+    set(T.el, 'cls', 'crt-tile crt-' + t.id + (t.tone ? ' ' + t.tone : '') + (t.sel ? ' sel' : '') + (t.tgt ? ' tgt' : '') + (t.wing ? ' wing' : '') + (t.out ? '' : ' off') + (t.ore && t.ore.low ? ' orelow' : ''));
     set(T.el, '--c', t.color); set(T.edge, 'background', t.color); // one solid colour a pilot (Troy 18 Dec: 'the 2-tone color of the left bar.. dont like it.. keep it solid')
     set(T.name, 'text', t.name); set(T.state, 'text', t.state); set(T.chip, 'text', t.chip);
     if (T.ini) set(T.ini, 'text', String(t.name).charAt(0).toUpperCase());

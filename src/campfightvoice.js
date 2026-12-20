@@ -15,7 +15,7 @@
 //   campFrVoiceFrame(scene, now)  once a frame of the battle: starts, cuts, and fetches ahead          campFrVoiceStop(how)  what is heard goes: 'fade' or 'cut'
 const CAMPFRV = {
   source: 'campaign.fightradio',
-  say: { tail: '[focused] ', onme: '[panicked] ', brk: '[urgent] ', brkl: '[urgent] ', brkr: '[urgent] ', shook: '[relieved] ', over: '[excited] ', near: '[shaky] ', kill: '[excited] ', got: '[urgent] ', last: '[focused] ', clear: '[relieved] ', warn: '[urgent] ', good: '[excited] ', thanks: '[relieved] ' }, // how a voice on eleven_v3 (Pim's, the only one that takes tags) says each kind of call: tags his exchanges use; never shown
+  say: { tail: '[focused] ', onme: '[panicked] ', brk: '[urgent] ', brkl: '[urgent] ', brkr: '[urgent] ', shook: '[relieved] ', over: '[excited] ', near: '[shaky] ', kill: '[excited] ', got: '[urgent] ', last: '[focused] ', clear: '[relieved] ', warn: '[urgent] ', good: '[excited] ', thanks: '[relieved] ', ackminer: '[focused] ', acktransport: '[focused] ', ackcruiser: '[focused] ', ackhale: '[focused] ', ackfriend: '[focused] ', ackattack: '[excited] ', ackgo: '[focused] ' }, // (ack...: his answer to an order, src/campordack.js, 19 Dec 2026) // how a voice on eleven_v3 (Pim's, the only one that takes tags) says each kind of call: tags his exchanges use; never shown
   lag: 260,                              // ms after its words within which a clip not yet at hand may still start
   fade: 0.07, cut: 0.015,                // s it takes to go: when another voice starts; for the pause and the mute
   breath: 120,                           // ms of quiet after a call before the next may start

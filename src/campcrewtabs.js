@@ -83,6 +83,7 @@ function campCrewTabsModel(C) {
     else if (!t.self && !pt) t.wing = t.out;
     else if (t.sel) t.chip = campCrewTabsText('camp.crewtabs.chip.orders', null, 'ORDERS');
   });
+  if (typeof campFriKeysOwn === 'function') { const at = campFriKeysOwn(C); tiles.forEach(t => { t.tgt = !!at && t.id === at; }); } // the one of the four the [ ] keys hold as the ship to guard (src/campfrikeys.js): a dashed frame
   return { picked, hold: !!pt, goto: { label: campCrewTabsText('camp.crewtabs.goto', null, 'Orders go to:'), name: pt ? pt.name : wingName, one: !!pt }, tiles };
 }
 
