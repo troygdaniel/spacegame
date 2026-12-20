@@ -168,7 +168,7 @@ function campNavDrive(C, dt) {
   N.x = t.x; N.y = t.y;
   const K = CAMP.nav, maxSp = CAMP.carrier.speed * (typeof campPowerFx === 'function' ? campPowerFx(C).speed : 1) * (N.fast ? (N.burn || K.fast) : 1), tvx = t.vx || 0, tvy = t.vy || 0, flies = !!(tvx || tvy);
   const dx0 = t.x - c.x, dy0 = t.y - c.y, dist = Math.hypot(dx0, dy0), left = Math.max(0, dist - campNavStop(N.kind, t)), speed = Math.hypot(c.vx, c.vy);
-  const aim = flies ? campNavLead(c, t, Math.max(speed, maxSp * 0.6)) : t, dx = aim.x - c.x, dy = aim.y - c.y; // a ship that flies is led: the carrier aims where it will be (card space-game-campaign-map-targets)
+  const aim0 = flies ? campNavLead(c, t, Math.max(speed, maxSp * 0.6)) : t, aim = N.kind !== 'rock' && typeof campRockSteerTo === 'function' ? campRockSteerTo(C, c, aim0) : aim0, dx = aim.x - c.x, dy = aim.y - c.y; // (round a rock that lies across her way, but for the rock she is sent to: src/camprocksteer.js) // a ship that flies is led: the carrier aims where it will be (card space-game-campaign-map-targets)
   const hold = !!(C.navWait && C.navWait.id === N.id); // a burn to this place is waiting for the wing: the trip is kept, but the carrier stops, because a ship cannot land on a carrier that is flying away (they hover just behind it)
   const near = !!N.moving && left <= 0; // at its stand-off range from a ship: the carrier matches its speed and keeps station, following until the trip is ended (a steering key, X, a new place, or the ship is gone)
   const diff = campWrap(Math.atan2(dy, dx) - c.rot), inp = C.input;
