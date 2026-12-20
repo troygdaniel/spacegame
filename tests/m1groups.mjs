@@ -30,7 +30,7 @@ console.log('   on:  ' + JSON.stringify({ amb: on.amb && { n: on.amb.n, sizes: o
 console.log('   off: ' + JSON.stringify({ amb: off.amb && { n: off.amb.n, kinds: off.amb.kinds }, ever: off.ambEver, mercs: off.mercEver, fight: off.fight, act: off.act }));
 check('the switch is on in the battle the page makes', on.on === true);
 check('the ambush is 24 ships the moment it begins (12 before): eight in each of three groups', on.amb && on.amb.n === 24 && String(on.amb.sizes) === '8,8,8', JSON.stringify(on.amb));
-check('four torpedo boats in the nest (two before), each lobbing half as often', on.amb.lurk === 4 && on.lurk === 4 && on.reload === 12 && on.amb.kinds.split(',').filter(k => k === 'tboat').length === 6, on.amb.kinds);
+check('four torpedo boats in the nest (two before), each lobbing less than half as often', on.amb.lurk === 4 && on.lurk === 4 && on.reload === 16 && on.amb.kinds.split(',').filter(k => k === 'tboat').length === 6, on.amb.kinds);
 check('nothing comes out of the dark after it began: 24 ships of the ambush in all, the spotter among them from the start', on.ambEver === 24 && on.amb.run === true && on.amb.rear === false, on.ambEver);
 check('the three groups stand at three places, more than 500 px apart', on.amb.cen && d(on.amb.cen[0], on.amb.cen[1]) > 500 && d(on.amb.cen[0], on.amb.cen[2]) > 500 && d(on.amb.cen[1], on.amb.cen[2]) > 500, JSON.stringify(on.amb.cen));
 check('group 1 comes at once; the skiffs of group 2 and all of group 3 wait (12 ships), quiet', on.amb.waiting === 12 && on.came.amb1 != null);

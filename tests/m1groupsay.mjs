@@ -9,7 +9,7 @@ const fly = (addr = '', pre = '') => { const g = nodeGame(Object.assign({}, NODE
   const C = campNew(1, [], { seed: 2, found: [], rank: 0, power: campPowerLoad(), pace: CAMP.pace.start, credits: 0 }); campCockpitStartPilot(C);
   const out = { on: m1groupSayOn(C), ev: [], alive: [], toasts: [], part: CAMPJUICE.parts.some(p => p.id === 'm1groupsay' && p.flag === 'm1groupsay') };
   const s = { time: { now: 5000 }, radioToast: null, toastPanel(msg, color) { this.radioToast = { msg, color, until: this.time.now + 2800 }; out.toasts.push(msg); return true; } }, P = CAMPJUICE.parts.find(p => p.id === 'm1groupsay');
-  for (let i = 0; i < 60 * 200 && !C.result && C.m1.hail === 'wait'; i++) { campStep(C, 1 / 60);
+  for (let i = 0; i < 60 * 330 && !C.result && C.m1.hail === 'wait'; i++) { campStep(C, 1 / 60);
     C.events.forEach(e => { if (e.type !== 'm1group') return; out.ev.push({ fight: e.fight, n: e.n, left: e.left, text: m1groupSayText(e), t: Math.round(C.t / 1000) }); out.alive.push(m1groupsList(C).filter(g => g.fight === e.fight).map(g => g.alive));
       if (P) { P.event(s, e); out.until = s.radioToast ? s.radioToast.until - s.time.now : null; } });
     C.events.length = 0; }

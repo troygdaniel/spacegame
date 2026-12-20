@@ -14,7 +14,8 @@ const fly = (page, addr = '', pre = '') => { const g = nodeGame(page ? Object.as
       out.first = { nest: rel(D.nest), rocks: D.rocks.map(rel), foes: C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === C.m1.amb).map(rel), carrier: rel(C.carrier), fv: Math.round(f.vmax * 100) / 100, fv0: D.fv0 }; }
     if (D && D.rearAt != null) { const rel = p => ({ a: Math.round((p.x - f.x) * D.nest.ux + (p.y - f.y) * D.nest.uy), s: Math.round((p.x - f.x) * D.nest.nx + (p.y - f.y) * D.nest.ny) }); out.rear = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.dep && !(u.m1hold && u.m1hold.kind === 'lurk')).map(rel); break; } }
   return JSON.stringify(out); })() }`)); };
-const on = fly(true), off = fly(true, '&m1close=0'), p1 = fly(false), flagOff = fly(true, '', 'CAMP.flags.m1close = false;');
+const G0 = '&m1groups=0';   // (the places this file moves are checked on the ambush as src/m1deploy.js makes it; with the three groups of src/m1groups.js, one check below)
+const on = fly(true, G0), off = fly(true, '&m1close=0' + G0), p1 = fly(false), flagOff = fly(true, G0, 'CAMP.flags.m1close = false;'), grp = fly(true);
 const halfW = 1280 / on.zoom / 2, halfH = 720 / on.zoom / 2, inside = p => Math.abs(p.s) <= halfW && Math.abs(p.a) <= halfH;
 console.log(`   the pilot's zoom ${on.zoom.toFixed(3)}: the screen is ${Math.round(halfW * 2)} by ${Math.round(halfH * 2)} px of the world; nest ${JSON.stringify(on.first.nest)}, foes ${JSON.stringify(on.first.foes)}, rear ${JSON.stringify(on.rear)}`);
 check('the switch is on in the battle the page makes', on.on === true);
@@ -23,6 +24,7 @@ check('every rock of the nest is on that screen', on.first.rocks.length >= 4 && 
 check('every hostile of the ambush is on that screen when it begins, or within 100 px of its top edge', on.first.foes.length >= 8 && on.first.foes.every(p => Math.abs(p.s) <= halfW && Math.abs(p.a) <= halfH + 100), JSON.stringify(on.first.foes));
 check('the group from astern comes in over the bottom edge of that screen (no farther than 500 px outside it)', on.rear.length >= 4 && on.rear.every(p => Math.abs(p.s) <= halfW && Math.abs(p.a) <= halfH + 500), JSON.stringify(on.rear));
 check('the boats of the nest stay out of the reach of the cruiser when she stands on their side of the transport (350 + 500 px)', on.first.foes.filter(p => Math.abs(p.s) > 800).every(p => Math.hypot(p.a, Math.abs(p.s) - 350) > 520) && on.first.foes.filter(p => Math.abs(p.s) > 800).length === 2, JSON.stringify(on.first.foes));
+check('with the three groups (src/m1groups.js): all 24 ships of the ambush are on that screen when it begins', grp.first.foes.length === 24 && grp.first.foes.every(inside), JSON.stringify(grp.first.foes));
 check('the transport all but holds while the ambush lives', on.first.fv <= on.first.fv0 * 0.16 && on.first.fv > 0, on.first.fv + ' of ' + on.first.fv0);
 check('no ship changed size', on.size === off.size && on.size === p1.size);
 check('the mercenaries talk from nearer, still out of the turrets\' reach', on.contactAt === 900 && on.contactAt > 500);

@@ -5,17 +5,23 @@
 // are all on the field the moment the fight begins; group 1 comes at once, and each next group comes when the one before is nearly down (or after a while), or at once when it is shot at or he flies up to it.
 //   THE AMBUSH (12 ships before: the row's six, two boats in the nest, three from astern and the spotter; 24 now)
 //     group 1  ahead on the road: the row's four skiffs and two torpedo boats, and two skiffs more, in their wedge. It charges at once.
-//     group 2  the nest in the rocks: four torpedo boats (two before; they lob half as often each, so the rain on the transport is the same) and four skiffs that guard them.
+//     group 2  the nest in the rocks: four torpedo boats (two before; each lobs less than half as often, so the rain on the transport is a little less) and four skiffs that stand behind them.
 //     group 3  astern, off the other side: seven skiffs and the spotter. When it comes, Vance says so, and the spotter's clock starts (the runner of src/m1deploy.js, as before).
 //     No ship comes out of the dark any more: the group "from astern" of src/m1deploy.js is group 3, there from the start.
 //   THE MERCENARIES (nine before; 18 now)
 //     group 1  the front of the wedge, the leader and five: it charges when the talking ends.
 //     group 2  six on the flank, standing off the transport's side all through the hail.
 //     group 3  the back of the wedge, six (three more stand in it during the hail): it holds where it stood.
-//     When the runner got away they come WARNED (src/m1deploy.js): groups 1 and 2 charge together.
+//     When the runner got away they come WARNED (src/m1deploy.js): keen, with his four friends, as before (M1GROUPS.merc.warnedBoth would also send groups 1 and 2 together: off).
 //     The story's clock waits for them: the cost (the torpedo only Blake can stop) comes when the last of them is down, M1GROUPS.merc.costAt s into the fight at the latest (it was 80).
 // A group that waits holds its place, noses on the transport, and does not shoot; the cruiser's guns, the escorts and the pilots that fly themselves leave it alone (u.sfQuiet). It is on the lists and on
 // the map, and the player can shoot it or send a pilot at it: hit one of it, or fly the fighter within `near` px of it, and the whole group comes. A stray shot does not bring it.
+// THE NUMBERS (night change 13, the bots of tools/m1deploy-bot.mjs measured by tools/m1measure.mjs, seeds 1 to 12, the page's configuration, with the start ore at 600):
+//   before (8c2f762e)   good player 12 of 12, the ambush 69 s, the mercenaries 59 s, the mission 424 s;  middling 5 of 12;  pressing nothing 2 of 12
+//   now                 good player 12 of 12, the ambush 81 s, the mercenaries 97 s, the mission 473 s;  middling 4 of 12 (his wins: 91 s and 115 s);  pressing nothing 0 of 12
+//   The fighting is about 1.4 times as long for the good player (178 s against 128), not twice: see docs/night/2026-12-19-b.md for what was tried.
+// More hull than this made the fight longer by seconds and lost it for the good player (9 of 12 with the ambush's skiffs at 2.6 times, 5 of 12 at 3.2; the middling player 0 of 12 with the mercenaries at 1.8 times): the cruiser's guns do most of the killing, so the length comes from the
+// groups coming one after another with a breath between them, not from hull.
 // Only in the battle the game's page makes (the story's Mission 1 with the deploying on, flown at a pace mode: C.fightOn), as the teeth of src/m1deploy.js: the bots and the suites at pace 1 are as they were.
 // Switch: CAMP.flags.m1groups (ON; set here, so the sim's table is not touched), ?m1groups=0 in the address. Off: both fights are as they were, to the number. Pure (no Phaser).
 //   m1groupsOn(C)            is it on for this battle                       m1groupsApply(C)        at campNew: the numbers this file changes in the story's tables, or the tables' own
@@ -25,17 +31,17 @@
 //   m1groupsList(C)          for the counter and the tests: [{ fight: 'amb' | 'merc', n: 1..3, ids, alive, came (ms, or null while it waits) }]
 const M1GROUPS = {
   amb: {
-    lurk: 4, reload: 12,                       // boats in the nest, and s between one boat's torpedoes (two boats every 6 s before: the same rain)
+    lurk: 4, reload: 16,                       // boats in the nest, and s between one boat's torpedoes (two boats every 6 s before: four every 16 s is a quarter less rain, for a fight that lasts longer)
     g1: { skiff: 2 }, g1at: [430, -140], g1k: 0.6,   // group 1: the ships that join the row's six; where the group stands when the fight begins (px up the road, px toward the nest's side) and how tight (a share of the spread they came with)
-    guards: { skiff: 4 }, guardAt: [0, -180],  // group 2's skiffs: px along the road and px off it FROM THE NEST (toward the road)
+    guards: { skiff: 4 }, guardAt: [-550, -100], apart: 150,   // group 2's skiffs: px along the road and px off it FROM THE NEST (astern of it, 340 px from the nearest boat: a run at a boat does not wake them, a run past the nest's tail does); px between the four boats (so the line of them fits the screen)
     g3: { skiff: 7 }, g3at: [-330, -800],      // group 3 (and the spotter behind it): px up the road, px toward the nest's side (the far side)
-    spread: 120, left: 2, after: [32, 32], near: 380, hp: 1   // px a group stands about its point; the next group comes when this few of the one before are left, or this many s after it came (group 3, then group 2's skiffs); px from the flown fighter at which a waiting group comes; the hull of every skiff this file adds, against a skiff's
+    spread: 120, left: 0, breath: 20, after: [90, 90], near: 300, hp: 2   // px a group stands about its point; the next group comes when this few of the one before have been left for `breath` s, or `after` s after it came at the latest (group 3, then group 2's skiffs); px from the flown fighter at which a waiting group comes; the hull of every skiff of the ambush, against a skiff's (the boats keep theirs)
   },
   merc: {
     wedge: ['skiff', 'cutter', 'skiff'],       // three more in the back of the wedge
     flank: ['cutter', 'skiff', 'skiff', 'cutter', 'skiff', 'skiff'], flankAt: [260, 820],   // the six on the flank: px up the road from the transport, px toward the side the nest was on
-    front: 6, left: 2, after: [40, 40], near: 420, spread: 110,
-    tough: 1,                                  // the hull of every mercenary, against the story's own (M1STORY.night.tough)
+    front: 6, left: 0, breath: 12, after: [100, 100], near: 420, spread: 110, warnedBoth: false,   // (warnedBoth: when the runner got away groups 1 and 2 charge together; off since the tuning of change 13: eighteen keen ships and his four friends were already the price)
+    tough: 1.5,                                // the hull of every mercenary, against the story's own (M1STORY.night.tough)
     costAt: 170, capT: 330                     // s into the fight: the cost at the latest (80 before), and the story's own way out (150 before)
   },
   own: null
@@ -57,6 +63,8 @@ function m1groupsAxes(C, D, f) {   // the road's direction and the nest's side: 
   if (D && D.nest) return { ux: D.nest.ux, uy: D.nest.uy, nx: D.nest.nx, ny: D.nest.ny };
   const g = f.rot || 0, sd = ((C.seed | 0) % 2) ? 1 : -1; return { ux: Math.cos(g), uy: Math.sin(g), nx: -Math.sin(g) * sd, ny: Math.cos(g) * sd };
 }
+// the one before is nearly down: true once it has been so for `breath` s (B.low[i] keeps since when)
+function m1groupsDue(C, B, i, low, breath) { if (!B.low) B.low = {}; if (!low) { B.low[i] = null; return false; } if (B.low[i] == null) B.low[i] = C.t; return (C.t - B.low[i]) / 1000 >= (breath || 0); }
 const m1groupsAt = (f, A, a, s) => ({ x: f.x + A.ux * a + A.nx * s, y: f.y + A.uy * a + A.ny * s });
 function m1groupsHoldSet(C, u, g, p, rel) { u.m1hold = { kind: 'grp', g, x: p.x, y: p.y, rel: rel || null, t0: C.t }; u.vx = 0; u.vy = 0; u.sfQuiet = true; }   // (sfQuiet: the cruiser's guns, the escorts and the pilots that fly themselves leave a waiting ship alone; the player's own shots and orders do not)
 const m1groupsFree = u => { u.m1hold = null; u.sfQuiet = false; u.farContact = false; u.untargetable = false; };
@@ -82,11 +90,11 @@ function m1groupsRaid(C, D, f) {
   // group 1: the row's six, moved to their place ahead on the road and drawn together, and the ships that join their wedge
   const row = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === M.amb && !(u.m1hold && u.m1hold.kind === 'lurk'));
   const p1 = m1groupsAt(f, A, K.g1at[0], K.g1at[1]), cx = row.reduce((s, u) => s + u.x, 0) / (row.length || 1), cy = row.reduce((s, u) => s + u.y, 0) / (row.length || 1);
-  row.forEach(u => { u.x = p1.x + (u.x - cx) * K.g1k; u.y = p1.y + (u.y - cy) * K.g1k; u.rot = Math.atan2(f.y - u.y, f.x - u.x); u.grp = true; });
+  row.forEach(u => { u.x = p1.x + (u.x - cx) * K.g1k; u.y = p1.y + (u.y - cy) * K.g1k; u.rot = Math.atan2(f.y - u.y, f.x - u.x); u.grp = true; if (K.hp !== 1 && !u.boat) u.hp = u.maxHp = (u.maxHp || u.hp) * K.hp; });
   const form = row.map(u => u.m1hold).find(h => h && h.kind === 'form'); let slot = row.length;
   const g1 = row.concat(add(K.g1, p1, u => { if (form) { u.m1hold = Object.assign({}, form, { slot: slot++, v0: u.vmax }); } }));
   // group 2: the boats of the nest (src/m1deploy.js made them) and the skiffs that guard them
-  const boats = (D.lurk || []).map(id => C.by[id]).filter(Boolean); boats.forEach(u => { u.grp = true; });
+  const boats = (D.lurk || []).map(id => C.by[id]).filter(Boolean); boats.forEach((u, k) => { u.grp = true; const a = (k - (boats.length - 1) / 2) * K.apart, p = { x: D.nest.x + A.ux * a, y: D.nest.y + A.uy * a }; u.x = p.x; u.y = p.y; if (u.m1hold) { u.m1hold.x = p.x; u.m1hold.y = p.y; } if (D.nest.boats[k]) D.nest.boats[k] = p; });   // (the four in a shorter line)
   const pg = { x: D.nest.x + A.ux * K.guardAt[0] + A.nx * K.guardAt[1], y: D.nest.y + A.uy * K.guardAt[0] + A.ny * K.guardAt[1] }, guards = add(K.guards, pg);
   guards.forEach(u => m1groupsHoldSet(C, u, 2, { x: u.x, y: u.y }));
   // group 3: astern, off the far side, with the spotter behind it
@@ -101,7 +109,7 @@ function m1groupsAmbStep(C, D) {
   const f = C.by['freighter-t1'], waiting = ids => m1groupsAlive(C, ids).filter(u => u.m1hold && u.m1hold.kind === 'grp'), since = i => (C.t - B.came[i]) / 1000;
   if (B.came[2] == null) {   // group 3 comes: group 1 is nearly down, or it has been a while, or it was woken
     const w3 = waiting(B.ids[2]);
-    if (!w3.length || m1groupsAlive(C, B.ids[0]).length <= K.left || since(0) >= K.after[0] || m1groupsWoken(C, w3, K.near)) {
+    if (!w3.length || m1groupsDue(C, B, 3, m1groupsAlive(C, B.ids[0]).length <= K.left, K.breath) || since(0) >= K.after[0] || m1groupsWoken(C, w3, K.near)) {
       B.came[2] = C.t; D.rearAt = C.t;
       w3.forEach(u => { m1groupsFree(u); if (u.runner) u.m1hold = { kind: 'deprun', st: 'wait' }; });
       if (w3.length && f) { C.events.push({ type: 'wave', i: C.m1.amb, x: w3[0].x, y: w3[0].y }); if (typeof m1deployCue === 'function') m1deployCue(C, 'deprear'); }
@@ -109,7 +117,7 @@ function m1groupsAmbStep(C, D) {
   }
   if (B.came[1] == null) {   // group 2's skiffs come: group 3 has come and is nearly down, or it has been a while since it came, or they were woken
     const w2 = waiting(B.guards);
-    if (!w2.length || m1groupsWoken(C, w2, K.near) || (B.came[2] != null && (m1groupsAlive(C, B.ids[2]).filter(u => !u.runner).length <= K.left || since(2) >= K.after[1]))) {
+    if (!w2.length || m1groupsWoken(C, w2, K.near) || (B.came[2] != null && (m1groupsDue(C, B, 2, m1groupsAlive(C, B.ids[2]).filter(u => !u.runner).length <= K.left, K.breath) || since(2) >= K.after[1]))) {
       B.came[1] = C.t; w2.forEach(m1groupsFree);
       if (w2.length) C.events.push({ type: 'wave', i: C.m1.amb, x: w2[0].x, y: w2[0].y });
     }
@@ -141,7 +149,7 @@ function m1groupsMercs(C, L) {
   const warned = typeof m1deployFront === 'function' && m1deployFront(C, 0) >= 99, since = i => (C.t - B.came[i]) / 1000;
   [1, 2].forEach(i => {
     if (B.came[i] != null || B.came[i - 1] == null) return; const w = m1groupsAlive(C, B.ids[i]), prev = m1groupsAlive(C, B.ids[i - 1]).length;
-    if (!w.length || prev <= K.left || since(i - 1) >= K.after[i - 1] || m1groupsWoken(C, w, K.near) || (warned && i === 1)) go(i);
+    if (!w.length || m1groupsDue(C, B, i, prev <= K.left, K.breath) || since(i - 1) >= K.after[i - 1] || m1groupsWoken(C, w, K.near) || (warned && i === 1 && K.warnedBoth)) go(i);
   });
   if (L.merc == null && B.came[2] != null) L.merc = C.t;   // (the cost waits for the last group: src/m1long.js m1longCost)
   if (C.ships.some(u => u.team === 'alien' && u.hp > 0 && !u.farContact)) L.clearAt = null; else if (L.clearAt == null) L.clearAt = C.t;
