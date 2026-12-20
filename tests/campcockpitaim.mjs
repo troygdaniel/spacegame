@@ -160,6 +160,8 @@ console.log('E. a run: the help lands shots a human\'s aim misses');
 
 console.log('G. the lead marker (the scene half, with a graphics that writes down what it is told)');
 {
+  check('Troy 20 Dec: the ring is off in the game (CAMP_COCKPIT_AIMDRAW.show false); the checks below turn it on', J('CAMP_COCKPIT_AIMDRAW.show') === false);
+  g.run('CAMP_COCKPIT_AIMDRAW.show = true;');
   g.run(`window.__mkScene = (zoom) => { const calls = []; const gr = { visible: true, active: true, scene: true, clear() { calls.push(['clear']); return gr; }, setVisible(v) { gr.visible = v; calls.push(['vis', v]); return gr; }, setDepth(d) { gr.depth = d; return gr; }, lineStyle(w, c, a) { calls.push(['line', w, c, a]); return gr; }, strokeCircle(x, y, r) { calls.push(['ring', x, y, r]); return gr; }, fillStyle(c, a) { calls.push(['fill', c, a]); return gr; }, fillCircle(x, y, r) { calls.push(['dot', x, y, r]); return gr; } };
     const sc = { camp: C, cameras: { main: { zoom } }, hud: {}, mode: 'play', mp: false, add: { graphics() { sc.made = (sc.made || 0) + 1; return gr; } } }; window.__calls = calls; window.__gr = gr; return sc; };`);
   g.run(`__mk(); __sees(); window.__a = __foe(600, 0, 0, 100); __tick(1); window.__S = __mkScene(1); campCockpitAimSync(__S);`);

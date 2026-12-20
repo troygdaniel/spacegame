@@ -12,7 +12,7 @@
 const campAimRad = d => Math.max(0, +d || 0) * Math.PI / 180;
 const campAimLeadSize = () => { const v = typeof CAMP === 'object' && CAMP && CAMP.cockpit ? Number(CAMP.cockpit.leadSize) : NaN; return v > 0 ? v : 1; }; // the lead circle's size row: the drawn ring and the lit angle share it
 const campAimWrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-const CAMP_COCKPIT_AIMDRAW = { r: 10, line: 1.5, dim: 0.6, depth: 9 }; // the ring's radius and line on the SCREEN (px), its alpha while the nose is off the lead point, the depth over the ships (4 and 5), the wing tag (6) and the target's square (8)
+const CAMP_COCKPIT_AIMDRAW = { show: false, r: 10, line: 1.5, dim: 0.6, depth: 9 }; // the ring's radius and line on the SCREEN (px), its alpha while the nose is off the lead point, the depth over the ships (4 and 5), the wing tag (6) and the target's square (8)
 
 // the speed of a shot the help sends (card space-game-fighter-turret-aim; Troy, 4 Dec 2026): the cruiser turrets' (CAMP.carrier.pdSpeed) times CAMP.cockpit.aimSpeed, with the fighter's own shot upgrades (C.shot); `fly` is true only from the Campaign's own flown fighter (campCockpitStep): the Long Haul's bridge asks without it and keeps the plain shot's speed
 const campCockpitAimSpeed = (C, fly) => { const K = CAMP.cockpit, k = +K.aimSpeed; return fly && k > 0 && +CAMP.cockpit.aimCone > 0 && CAMP.carrier && +CAMP.carrier.pdSpeed > 0 ? CAMP.carrier.pdSpeed * k * (C.shot || 1) : CAMP.fighter.bullet * (C.shot || 1); };
@@ -85,7 +85,7 @@ function campCockpitAim(C, fly) {
 // the scene's half: one thin mint ring at the lead point of the hostile the guns track, in the colour of the player's fire (never gold, amber or pink), dim until the nose is within aimOn degrees of it, then bright. Only while a fighter is flown.
 function campCockpitAimSync(scene) {
   const C = scene.camp, cam = scene.cameras && scene.cameras.main, V = scene.hud; if (!C || !cam || !V) return;
-  const A = scene.mode === 'play' && !scene.mp && C.cockpit && C.cockpit.aim ? C.cockpit.aim : null;
+  const A = CAMP_COCKPIT_AIMDRAW.show !== false && scene.mode === 'play' && !scene.mp && C.cockpit && C.cockpit.aim ? C.cockpit.aim : null; // Troy 20 Dec: the ring that shows where to shoot is not wanted (show: false); the aim help on the shots is kept
   let g = V.aimMark; if (!A) { if (g && g.visible) { g.clear(); g.setVisible(false); } return; }
   if (!g || (g.active === false && !g.scene)) g = V.aimMark = scene.add.graphics().setDepth(CAMP_COCKPIT_AIMDRAW.depth);
   const K = CAMP_COCKPIT_AIMDRAW, z = cam.zoom > 0 ? cam.zoom : 1, col = typeof campMomentsFireColor === 'function' ? campMomentsFireColor('own') : 0x7df0c0;
