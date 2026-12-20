@@ -5,7 +5,7 @@ import { m1deployPlay } from '../tools/m1deploy-bot.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 900) + ')' : ''}`); } };
 const LANE = `location = { search: '?preview=1', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1;`;
-const mk = () => { const g = nodeGame({ m1story: 'table', store: new Map() }); return { g, J: e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`)) }; };
+const mk = () => { const g = nodeGame({ m1story: 'table', store: new Map() }); g.run('CAMP.flags.foedog = false; M1DEPLOY.rocks.solid = true'); /* THE OLD WAY, pinned (20 Dec 2026): these fights were measured before the enemy fighters dogfought him (foedog; C 3b is the shipped way) and with rocks that stop him (rocks.solid; B2 is the shipped way). Tried and not needed here: the launch held for UP ARROW (CAMPKEYLAUNCH.autoLaunch false), 7 as Hale's autopilot (CAMPNUMKEYS.haleAuto) and your own four in the [ ] cycle (CAMPFRIKEYS.ownInCycle) */ return { g, J: e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`)) }; };
 const SETUP = `${LANE} const C = campNew(1, [], { seed: 1 }); campCockpitStartPilot(C); const run = (s, until) => { for (let i = 0; i < 60 * s && !C.result && !(until && until()); i++) { campStep(C, 1 / 60); C.events.length = 0; } };
   const D = () => C.m1.dep || {}, F = () => C.by['freighter-t1'], me = () => C.by[C.cockpit.id], wing = () => C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && u !== me());`;
 
@@ -42,12 +42,23 @@ console.log('B. the ambush from two sides, the runner, the rocks');
   check('6 only the fighter he flies can hurt the runner; killed, he is CAUGHT (Arjun\'s caption) and the mercenaries come in two parts as before (five first)', z.join() === 'true,true,caught,true,5', z.join());
 }
 
+console.log('B2. he flies over the rocks (Troy, 20 Dec 2026: the shipped way, M1DEPLOY.rocks.solid false)');
+{ const m = mk(); m.g.run('M1DEPLOY.rocks.solid = false');
+  const r = m.J(`(() => { ${SETUP} run(200, () => D().raidAt != null); const q = D().rocks[0], h = me(); h.x = q.x - q.r - 30; h.y = q.y; h.vx = 300; h.vy = 0; const hp0 = h.hp, x0 = h.x; let inside = false, hurt = 0;
+    for (let i = 0; i < 24 && !C.result; i++) { const b = h.hp; campStep(C, 1 / 60); if (C.events.some(e => e.type === 'deprock')) hurt++; C.events.length = 0; if (Math.hypot(h.x - q.x, h.y - q.y) < q.r) inside = true; }
+    return { n: D().rocks.length, hits: D().rockHits | 0, ev: hurt, lost: Math.round((hp0 - h.hp) / h.maxHp * 100), on: h.vx > 0, moved: h.x > x0 + 60, inside }; })()`);
+  check('1 the rocks are still there, and the fighter he flies crosses one untouched: no hit, no hull lost, no bounce, he is inside it and still going', r.n === 18 && r.hits === 0 && r.ev === 0 && r.lost === 0 && r.on && r.moved && r.inside, JSON.stringify(r));
+}
+
 console.log('C. whole battles: the story is all there, and how hard it is');
-{ const c1 = m1deployPlay(1, 'careless'), g1 = m1deployPlay(1, 'good'), g3 = m1deployPlay(3, 'good');
+{ const OLD = { tune: 'CAMP.flags.foedog = false;' }; // THE OLD ENEMY FLIGHT, pinned (20 Dec 2026): checks 1 to 3 were measured before the enemy fighters dogfought the ship he flies (CAMP.flags.foedog, on since night change 27); check 3b is the shipped way
+  const c1 = m1deployPlay(1, 'careless', OLD), g1 = m1deployPlay(1, 'good', OLD), g3 = m1deployPlay(3, 'good', OLD), n1 = m1deployPlay(1, 'good');
   console.log('   careless 1: ' + JSON.stringify(c1) + '\n   good 1:     ' + JSON.stringify(g1) + '\n   good 3:     ' + JSON.stringify(g3));
   check('1 pressing nothing: the story sends Pim, the runner gets away, and the battle still runs through the hail to the mercenaries (scene, charge, fight)', c1.st.pim === 'story' && c1.st.run === 'gone' && /scene@.*charge@.*fight@/.test(c1.log), JSON.stringify(c1));
   check('2 deploying his pieces (Pim sent, the boats killed, the runner flown down, Noor on the transport) WINS on seeds 1 and 3 with the runner caught', g1.result === 'won' && g3.result === 'won' && g1.st.run === 'caught' && g3.st.run === 'caught' && g1.st.pim === 'player', JSON.stringify([g1, g3]));
   check('3 and the transport is better off for it than with nothing pressed (her lowest hull)', g1.frMin > c1.frMin, [g1.frMin, c1.frMin].join());
+  console.log('   good 1, enemy fighters dogfighting (as shipped): ' + JSON.stringify(n1));
+  check('3b as shipped, with the enemy fighters dogfighting him (CAMP.flags.foedog on): deploying his pieces still wins seed 1 with the runner caught and Pim sent by the player', n1.result === 'won' && n1.st.run === 'caught' && n1.st.pim === 'player', JSON.stringify(n1));
   const m = mk();
   const said = m.J(`(() => { ${LANE} const C = campNew(1, [], { seed: 1 }); campCockpitStartPilot(C); const seen = {}; for (let i = 0; i < 60 * 700 && !C.result; i++) { campStep(C, 1 / 60); const F = C.m1.flow; if (F && F.cur) seen[F.cur] = true; C.events.length = 0; }
     const T = C.m1.table, own = T.scenes.filter(s => !s.dep && !s.noRec && !s.sf).map(s => s.id), dep = T.scenes.filter(s => s.dep).map(s => s.id);
