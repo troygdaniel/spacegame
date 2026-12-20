@@ -269,6 +269,7 @@ function m1deployStep(C, dt) {
   m1deployCruiser(C, D, dt);
   m1deployHeal(C, D, dt);
   m1deployPim(C, D);
+  if (typeof m1warnStep === 'function') m1warnStep(C, D);   // (src/m1warn.js: a boat of the nest arms, with a flash, before its torpedo)
   if (C.m1.hail === 'wait' || D.fv0 != null) m1deployRaid(C, D);
   m1deployRun(C, D);
   if (typeof m1groupsStep === 'function') m1groupsStep(C, D);   // (src/m1groups.js: which group comes next)
