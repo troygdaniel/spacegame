@@ -289,7 +289,7 @@ function m2storyStep(C, dt) {
   const M = C.m1; if (!M || !M.m2 || C.result) return;
   if (C.arrivedAt == null) return;
   m2storyMark(C);
-  { const P = m2storyPresident(C); if (P && !P.deathless) P.deathless = true; }   // (the envoy cannot be lost: she is hit and shown hit, and the scenes and the fight go on round her)
+  { const P = m2storyPresident(C); if (typeof m2loseStep === 'function') m2loseStep(C, P); else if (P && !P.deathless) P.deathless = true; }   // (the envoy cannot be lost: she is hit and shown hit, and the scenes and the fight go on round her)
   if (M.m2t.raid == null && C.cues.m2raid != null) M.m2t.raid = m2storyClock(C);
   if (typeof m1flowStep === 'function') m1flowStep(C, dt);
   m2storyStand(C);      // (the ambushers stay to be shot until Hale says so)

@@ -2523,6 +2523,10 @@ const UI_TEXT = {
   'camp.dep.chip.fleet': 'fleet orders',
   'camp.dep.grp.down': 'Group {n} down, {left} left',   // Mission 1's three groups (Troy, 19 Dec 2026, night change 17; src/m1groupsay.js): a line for about a second when a whole group is dead
   'camp.dep.grp.clear': 'Group {n} down. All groups down',
+  // Mission 2's night changes (Troy, 19 Dec 2026, night change 22; src/m2hints.js, src/m2lose.js; content/text/m2night.md): the key hints of the moment with the night's keys, and the lost card's tip when the Envoy is lost
+  'camp.dep.chip.m2raider': 'nearest raider', 'camp.dep.chip.m2wing': 'wing attacks it', 'camp.dep.chip.m2noor': 'Noor', 'camp.dep.chip.m2envoy': 'to the Envoy', 'camp.dep.chip.m2guard': 'guard her',
+  'camp.dep.chip.m2cruiser': 'the cruiser', 'camp.dep.chip.m2pim': 'Pim', 'camp.dep.chip.m2near': 'nearest enemy', 'camp.dep.chip.m2attack': 'attack it',
+  'camp.dep.m2.lose': 'The Envoy is lost. Next time: 9, then ] to the Envoy, then Enter, and Noor guards her.',
   // Radio chatter in the dead air of a story mission (Troy, 18 Dec 2026, content/text/camplull.md, src/camplull.js): shown only, play lane only
   'camp.lull.name.vance': 'Vance',
   'camp.lull.name.deck': 'Deck Control',
