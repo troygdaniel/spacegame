@@ -26,6 +26,7 @@
 //   campKeyLaunchPageRect(s, sox, soy)     the drawn dock prompt's rectangle for the edge pills to keep clear of, or null
 const CAMPKEYLAUNCH = {
   addr: 'keylaunch', memo: { s: null, v: null },
+  autoLaunch: true,                             // Troy 20 Dec ("auto undock when missions start"): the launch plays by itself, no hold and no check; Down still docks him. false: held for UP ARROW, as on 18 Dec
   lineMs: 1300, fadeMs: 250,                    // a line of the check is up this long, and fades in over this
   checks: { long: ['keylaunch.check.1', 'keylaunch.check.2', 'keylaunch.check.3', 'keylaunch.check.4', 'keylaunch.check.5'], short: ['keylaunch.check.5'] },
   hurry: ['Enter', 'NumpadEnter', 'Space'],     // the keys that hurry the check (the launch's own skip keys; Escape is not one: it does nothing in the hold)

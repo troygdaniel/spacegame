@@ -24,6 +24,7 @@ const SCENE = `(() => {
 })()`;
 function mk(opts = {}, addr = '') {
   const g = nodeGame(Object.assign({ keylaunch: 'table' }, opts));
+  g.run('CAMPKEYLAUNCH.autoLaunch = false'); // (Troy 20 Dec: the game launches by itself, CAMPKEYLAUNCH.autoLaunch; these checks are of the held launch under the switch)
   const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
   g.run(`{ location = { search: '${addr}', pathname: '/index.html' }; look3dSet(true); CAMP.flags.cockpit = true; }`);
   return { g, J, run: s => g.run(`{ ${s} }`) };
