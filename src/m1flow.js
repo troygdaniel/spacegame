@@ -116,7 +116,7 @@ function m1flowStep(C, dt) {
   if (F.cur || !F.q.length || m1flowBusy(C) || M.hail === 'quiet') return;
   let sc = null; while (F.q.length && !sc) { const qid = F.q.shift(), x = T.scenes.find(v => v.id === qid); if (!x) continue; if ((x.needs === 'pim' && !(M.pim && M.pim.st === 'away')) || (x.skip && C.cues && C.cues[x.skip] != null)) { F.endAt[x.id] = sec; continue; } sc = x; } // (a scene about Pim's errand is not said when he is not on it)
   if (!sc) return;
-  const lines = (typeof storyfixSceneLines === 'function' && storyfixSceneLines(C, sc)) || (sc.trust === 'kills' && sc.cold && !m1flowWarm(C) ? sc.cold : sc.lines);   // (THE STORY FIXES, src/storyfix.js: a scene's lines for what happened in this battle; else the scene's own, warm or cold)
+  const lines = (typeof m1duelSceneLines === 'function' && m1duelSceneLines(C, sc)) || (typeof storyfixSceneLines === 'function' && storyfixSceneLines(C, sc)) || (sc.trust === 'kills' && sc.cold && !m1flowWarm(C) ? sc.cold : sc.lines);   // (THE STORY FIXES, src/storyfix.js: a scene's lines for what happened in this battle; else the scene's own, warm or cold)
   C.m1scene = { id: sc.id, lines: lines.slice(), done: false, cold: lines === sc.cold }; F.cur = sc.id; F.def = C.m1scene;
   if (sc.go === 'distress' && typeof campCue === 'function' && typeof M1STORY === 'object') campCue(C, M1STORY.timing.distressCue); // the miner's call: his pirates come out of the dark with the first line
   else if (sc.go && typeof campCue === 'function') campCue(C, sc.go); // (a mission of its own: the cue is named by the scene, Mission 2's raid and ambush)

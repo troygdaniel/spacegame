@@ -150,6 +150,7 @@ function m1deployRaid(C, D) {
   const w = C.L.waves[M.amb] || {}, mine = u => { u.wave = M.amb; u.dep = true; u.goal = w.goal || 'convoy:t1'; if (u.faction === 'pirate' || u.boat) u.prey = w.prey || 'any'; };
   if (D.raidAt == null) {   // the ambush has begun: the nest, its boats, and the transport slows
     D.raidAt = C.t; m1deployNest(C, D, f); D.lurk = [];
+    if (typeof m1duelRaid === 'function' && m1duelRaid(C, D, f)) { D.fv0 = f.vmax; f.vmax = D.fv0 * K.pace; return; }   // (the duel, src/campduel.js: the rocks are there, the boats, the groups and the runner are not; she slows as she did)
     D.nest.boats.forEach((b, k) => { const u = campSpawn(C, 'tboat', b.x, b.y); if (!u) return; mine(u); u.hp = u.maxHp = Math.round((u.maxHp || u.hp) * K.lurkHp); u.rot = Math.atan2(f.y - u.y, f.x - u.x); u.m1hold = { kind: 'lurk', x: b.x, y: b.y, next: C.t + (K.first + k * K.reload / 2) * 1000 }; D.lurk.push(u.id); });
     D.fv0 = f.vmax; f.vmax = D.fv0 * K.pace; m1deployCue(C, 'depnest');
     if (typeof m1groupsRaid === 'function') m1groupsRaid(C, D, f);   // (src/m1groups.js: twice as many, in three groups, all there from the start; the group from astern below is its group 3)
@@ -273,6 +274,7 @@ function m1deployStep(C, dt) {
   m1deployHeal(C, D, dt);
   m1deployPim(C, D);
   if (typeof m1warnStep === 'function') m1warnStep(C, D);   // (src/m1warn.js: a boat of the nest arms, with a flash, before its torpedo)
+  if (typeof m1duelRow === 'function') m1duelRow(C);   // (src/campduel.js, CAMP.flags.duel: the ambush is three fighters that duel him, not the wave)
   if (C.m1.hail === 'wait' || D.fv0 != null) m1deployRaid(C, D);
   m1deployRun(C, D);
   if (typeof m1groupsStep === 'function') m1groupsStep(C, D);   // (src/m1groups.js: which group comes next)

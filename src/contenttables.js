@@ -679,6 +679,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.halesize': "Hale's ship: size",
   'camp.ui.tune.row.foetell': 'Glint before a hostile fires at me',
   'camp.ui.tune.row.foedog': 'Enemy fighters dogfight me',
+  'camp.ui.tune.row.duel': 'Mission 1 duel: three fighters',
   'camp.ui.tune.row.aceflight': 'Ace flying',
   'camp.ui.tune.row.fightmarks': 'Quiet marks in a dogfight',
   'camp.ui.tune.row.fightradio': 'Quick radio calls in a dogfight',

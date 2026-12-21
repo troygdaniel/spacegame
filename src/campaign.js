@@ -108,6 +108,7 @@ const CAMP = {
     missionmusic: false,             // MUSIC IN A MISSION (card run-mission-music, src/missionmusic.js; Troy, 16 Dec 2026): one piece under the flying, one that comes up for a fight; off in the table, on where Troy plays
     oreshot: false,                        // ORE TAKEN FLIES TO THE CRUISER (card run-ore-shot, src/camporefly.js; Troy, 16 Dec 2026: "shoot" the ore over to the cruiser, "visually pleasing not too noisy"): a few gold motes curve home to her and the HUD's ore number counts them in. Picture only. Off in the table (Node tests, bots); src/camporefly.js turns it on on the page Troy plays; ?oreshot=0 is as it was
     dockslow: false,                       // THE CRUISER SLOWS FOR FIGHTERS HE CALLS HOME (Troy, 16 Dec 2026: "when asking the fighters to dock, slow the cruiser down or stop it"; src/campdockslow.js). Off in the table (Node tests, bots); that file turns it on on the page Troy plays. ?dockslow=0 or 1
+    duel: true,                            // THE DUEL (card spacegame-m1-duel-test; Troy, 20 Dec 2026: "fewer fighters that i chase.. so im engaged on one fighter more"; src/campduel.js, CAMP.duel): a TEST: Mission 1's ambush is three fighters that fight the ship he flies one at a time, break when he is on their tail and come back at him. ?duel=0: the wave it was
     foedog: true,                          // THE HOSTILE FIGHTERS FLY LIKE FIGHTERS AT THE SHIP HE FLIES (card space-game-fluid-flight; Troy, 11 Dec 2026; src/campdogfight.js campDogFlown): attack runs, break-aways, loops back, jinks and extends at the flown fighter, with their momentum and turn limits, not the ring steer. OFF until Troy says; the N panel's Foes group has the switch
     nosegrip: true,                        // THE PATH FOLLOWS THE NOSE WHILE THE ENGINE BURNS (night of 17 Dec 2026, src/campnosegrip.js): with UP held the flown fighter's path swings round to where he points, so a turn is a turn and not a long slide; let go of UP and he drifts as before. Where the handling rules are on (CAMP.nosegrip.on). ?nosegrip=0 is today's flight
     boostkick: true,                       // THE BOOST KICKS (night of 17 Dec 2026, src/campboostkick.js): the moment Shift lights the boost the flown fighter is thrown forward at once, and while it burns the engine gives its whole push (no build-up, no turn penalty); a thump, a small shake and three streaks off the tail. Where the handling rules are on (CAMP.boostkick.on). ?boostkick=0 is today's boost
@@ -615,6 +616,31 @@ const CAMP = {
       out: 600,                            // px: it runs straight away from the flown fighter until it is this far from it
       ms: 3500                             // the most time it runs (a fighter that cannot get away turns back after this)
     }
+  },
+  duel: {                                  // THE DUEL (card spacegame-m1-duel-test; Troy, 20 Dec 2026; src/campduel.js; behind CAMP.flags.duel): a few hostile fighters that fight the fighter he flies one at a time
+    n: 3,                                  // how many fighters Mission 1's ambush is (skiffs), in place of its wave
+    secs: 2.5,                             // TOUGH ENOUGH: each takes this many seconds of HIS gun held on it (his gun is not changed: the hull is worked out from the gun as it is when they come, src/campduel.js campDuelHp). On the page: his aimed shot takes 0.71, a shot every 183 ms, 3.9 a second, so a hull of 9.8
+    hp: 10,                                // the hull when nobody flies a fighter as they come (no gun to measure)
+    breakDist: 420,                        // px: his fighter this near, on its tail, and it breaks (his gun's own reach)
+    cone: 0.9,                             // rad: he is within this of dead astern of it
+    nose: 0.5,                             // rad: and has his nose within this of it (he is chasing it, not passing)
+    turn: 1.9,                             // rad: how far off its heading it breaks, left or right (the side is drawn from the battle's seeded numbers)
+    turnK: 2,                              // times its own turn rate while it breaks (the skiff's is 4.2 rad/s: 8.4 in a break; his fighter turns at 4.2)
+    ms: 800,                               // how long it breaks
+    cool: 1700,                            // ms after a break before it can break again
+    jink: 0.4,                             // the share of the breaks that reverse half way (a jink)
+    jinkTurn: 1.4,                         // rad: how far the other way a jink turns
+    ring: 700,                             // px: the others circle him this far out, and do not shoot
+    ringStep: 0.5,                         // rad: how far round the ring ahead of itself a circling one flies to
+    his: true,                             // the cruiser's guns, the escorts and the pilots that fly themselves leave them alone while he flies a fighter (it is his fight); false: they join in
+    pass: 140,                             // px: the lead, this near him on its run, is past: it flies on out
+    outMs: 3500, out: 520,                 // ms, px: it flies out this long, or until it is this far from him, then turns and comes back
+    veer: 0.35,                            // rad: how far off its heading it flies out (left or right, seeded): it does not fly the same line back
+    lead: 1,                               // the share of the full lead it aims with (1: where he will be when the shot gets there)
+    range: 620, aim: 0.22,                 // px, rad: it fires inside this range with its nose this near its aim, and the shot goes along the aim (so a fighter that flies straight is hit, and one that turns is not)
+    shot: [140, 220],                      // ms between its shots on a run (a burst: about six shots a pass)
+    hit: 0.03,                             // the share of his WHOLE hull a hit takes (216 on the page: 6.5 a hit; a fighter that sits still is shot down in about a minute, and his gun fails under 60 percent, src/camphurt.js)
+    bullet: 600                            // px/s of its shot (the skiff's own is 540)
   },
   dog: {                                   // DOGFIGHTS (card space-game-fighter-dogfights; src/campdogfight.js): how the fighters (the wing's, and the aliens' raiders) fly a duel, as the Vipers do: the engine pushes along the nose, so a ship turns to where it means to go, swoops past, breaks, comes round again, and flips to fire back at one on its tail
     flown: { pull: 6, bleed: 0.5, snap: 1, maxLag: 0.5 },      // AT THE SHIP HE FLIES (CAMP.flags.foedog; Troy, 11 Dec 2026: "enemy flies BACKWARDS"): the hostile fighter never pushes against its own travel, and its path swings round to follow its nose, per second (6: a turn is a banked arc, not a slide), losing this share of its speed a second at a full reversal (0.5); maxLag: the most its path may be off its nose, rad (0.5: about 29 degrees; the hard rule that it never flies tail-first, Troy 11 Dec); snap: the turn rate times when it turns hard (1: the plain rate, the turn limit; the wing's duels use 1.7). Nose follows travel; it turns round to come back
@@ -2009,6 +2035,7 @@ function campAI(C, u, dt) {
   if (u.slipin) return; // a fighter going aboard for a slip, or coming out of it (src/slipdock.js flies it)
   if (u.m3hold && typeof m3storyHold === 'function' && m3storyHold(C, u, dt)) return; // a ship Mission 3's story flies (src/m3story.js, play lane only)
   if (u.m2hold && typeof m2storyHold === 'function' && m2storyHold(C, u, dt)) return; // a ship Mission 2's story flies (the raiders that load ore and run, the runner: src/m2story.js, play lane only)
+  if (u.duel && typeof campDuelAI === 'function' && campDuelAI(C, u, dt)) return; // a fighter of the duel, while he flies a fighter (src/campduel.js, CAMP.flags.duel)
   if (u.m1hold && typeof m1storyHold === 'function' && m1storyHold(C, u, dt)) return; // a ship that flies to the place the new story's hail gave it (src/m1story.js, play lane only)
   if (u.kind === 'tower') return campTowerAI(C, u, dt);
   if (u.kind === 'tender') return; // it holds still; its guns are campSupplyStep's

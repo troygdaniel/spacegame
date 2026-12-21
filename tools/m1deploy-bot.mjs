@@ -3,7 +3,9 @@
 //   middling   flies and shoots by hand at whatever is near the transport, and orders nobody (no tab, no right click, no Q, no mending)
 //   good       deploys his four pieces by the game's own orders: sends Pim to the miner, goes for the torpedo boats in the rocks himself, puts Noor on the transport, leaves the cruiser on her job,
 //              catches the runner, mends near the cruiser when he is hurt
-// Run: node tools/m1deploy-bot.mjs [seeds=12] [who=both|all|careless|middling|good] [-v] [chatter] [page]
+// Run: node tools/m1deploy-bot.mjs [seeds=12] [who=both|all|careless|middling|good] [-v] [chatter] [page] [duel]
+//   duel (with page): THE DUEL ON (CAMP.flags.duel, src/campduel.js; Troy's test of 20 Dec 2026: the ambush is three fighters). The page has it on; the bot and the suites meet the wave unless this word is given.
+//   WITH THE DUEL (20 Dec 2026, seeds 1 to 12, `all page duel`): careless 12, middling 9, good 12 of 12 (the careless player is shot down by the duel, and then the cruiser and the pilots finish the three).
 //   page: THE PAGE'S CONFIGURATION (every switch as the table has it, the fighter's gun modes, and the battle made at the player's pace, as the flight scene makes it). Without it the bot flies at pace 1 with the page's
 //   switches off, which is NOT what a player meets: at the player's pace the small ships close more slowly and the cruiser's guns (not paced) do more of the work.     Each line: the result, the second it ended, the transport's hull, Hale's lowest hull, what became of the runner.
 // tests/m1deploy-fights.mjs pins what the two do on a few seeds (pace 1); tests/m1deploy-teeth.mjs pins the page's configuration.
@@ -17,7 +19,7 @@ export const M1DEPLOY_CHATTER = {
   each: `C.events.forEach(e => campLullHear(LL, C, e)); { const v = campLullTick(LL, C, false); if (v) { X.text[v.id.slice(5) + ':' + v.i] = v.name + ': ' + v.text; if (campLullCalm(LL, C, false)) X.bad++; } }`
 };
 export function m1deployPlay(seed, who, opt = {}) {
-  const g = nodeGame(opt.page ? Object.assign({}, NODEGAME_PAGE, { store: new Map() }) : { m1story: 'table', store: new Map() });
+  const g = nodeGame(opt.page ? Object.assign({}, NODEGAME_PAGE, { store: new Map() }, opt.duel ? { duel: 'table' } : {}) : { m1story: 'table', store: new Map() });   // (duel: the ambush as three fighters that duel him, src/campduel.js, as the page has it since 20 Dec 2026; without the word the bot meets the wave, which is what the suites pin)
   return JSON.parse(g.run(`{ (() => {
     location = { search: '?${opt.page ? 'lab=1&' : ''}preview=1${opt.addr || ''}', pathname: '${opt.page ? '/play/index.html' : '/night-all/index.html'}' }; CAMP.cockpit.fleetq = 1; ${opt.tune || ''}
     campFleetQInstall(false); campWeInstall(false);
@@ -71,10 +73,10 @@ export function m1deployPlay(seed, who, opt = {}) {
   })() }`));
 }
 if (process.argv[1] && process.argv[1].endsWith('m1deploy-bot.mjs')) {
-  const n = parseInt(process.argv[2], 10) || 12, who = process.argv[3] || 'both', v = process.argv.includes('-v'), chat = process.argv.includes('chatter'), page = process.argv.includes('page');
+  const n = parseInt(process.argv[2], 10) || 12, who = process.argv[3] || 'both', v = process.argv.includes('-v'), chat = process.argv.includes('chatter'), page = process.argv.includes('page'), duel = process.argv.includes('duel');
   for (const p of who === 'both' ? ['careless', 'good'] : who === 'all' ? ['careless', 'middling', 'good'] : [who]) {
     let won = 0; const rows = [];
-    for (let s = 1; s <= n; s++) { const r = m1deployPlay(s, p, Object.assign({ page }, chat ? M1DEPLOY_CHATTER : {})); if (r.result === 'won') won++; rows.push(r); if (v) console.log(JSON.stringify(r)); }
+    for (let s = 1; s <= n; s++) { const r = m1deployPlay(s, p, Object.assign({ page, duel }, chat ? M1DEPLOY_CHATTER : {})); if (r.result === 'won') won++; rows.push(r); if (v) console.log(JSON.stringify(r)); }
     console.log(`${page ? 'page ' : ''}${p}: won ${won} of ${n}   (ends ${rows.map(r => r.result[0] + r.t).join(' ')})`);
     if (chat) console.log(`   chatter: ${rows.map(r => r.x.log.filter(l => l.id && l.i === 0).length + '/' + r.x.log.filter(l => l.cut).length).join(' ')}   (rows said / cut, each seed)`);
   }
