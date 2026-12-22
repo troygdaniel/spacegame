@@ -71,6 +71,7 @@ const m1groupsFree = u => { u.m1hold = null; u.sfQuiet = false; u.farContact = f
 function m1groupsHold(C, u, dt) {
   const h = u.m1hold, f = C.by['freighter-t1'], G = C.m1 && C.m1.grp; if (!G || !f) { u.m1hold = null; return false; }
   let x = h.x, y = h.y; if (h.rel && G.ax) { const p = m1groupsAt(f, G.ax, h.rel[0], h.rel[1]); x = p.x; y = p.y; }   // (the mercenaries' flank keeps its place beside the moving transport)
+  if (typeof campRestlessHold === 'function' && campRestlessHold(C, u, x, y, dt, h.t0)) return true;   // (THE PIRATES NEVER LOOK PARKED, src/camprestless.js, CAMP.flags.restless: it flies a slow loop about its place while it waits; off: the one point, as before)
   campSeek(u, x, y, dt, Math.atan2(f.y - u.y, f.x - u.x)); return true;
 }
 // is a waiting group woken: the fighter he flies has hit one of it or is close to one of it, or a pilot he sent at one of it has hit it (a stray shot of anyone else's does not bring it)

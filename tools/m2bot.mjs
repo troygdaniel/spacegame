@@ -5,11 +5,11 @@
 //   good       plays it with the night's keys: at the claim Q then 1; when the fight on her road is his, 0 then 1 (the cruiser to the goal: her guns reach the ships on the Envoy), 9, the backslash to the Envoy, Enter (Noor guards her),
 //              8, the backslash, Enter (Pim attacks the enemy held), again when his target is down; flies Hale by hand at the ships on her;
 //              hurt, 7 then 2 (Hale flies home by himself to mend) until he is whole
-// Run: node tools/m2bot.mjs [seeds=6] [who=all|careless|middling|good] [-v] ["tune=<js run before the battle is made>"] ["addr=&m2groups=0"] [tough]     (about 15 s a seed and player)
+// Run: node tools/m2bot.mjs [seeds=6] [who=all|careless|middling|good] [-v] ["tune=<js run before the battle is made>"] ["addr=&m2groups=0"] [tough] [restless]     (about 15 s a seed and player)
 // Each line: wins of seeds, the mission's seconds, the fight's seconds (from Hale's "Shoot the ones shooting." to the last hostile or the loss), hostiles made, the most alive at once, her lowest hull (percent), who killed what.
 import { nodeGame, NODEGAME_PAGE } from '../tests/nodegame.mjs';
 export function m2botPlay(seed, who, opt = {}) {
-  const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map() }, opt.tough ? { toughpirates: 'table' } : {}));   // (tough: the pirates as his equals, src/camptoughpirates.js, as the page has them since 21 Dec 2026; without the word the bot meets the pirates as they were)
+  const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map() }, opt.tough ? { toughpirates: 'table' } : {}, opt.restless ? { restless: 'table' } : {}));   // (tough: the pirates as his equals, src/camptoughpirates.js, as the page has them since 21 Dec 2026; without the word the bot meets the pirates as they were)
   const out = JSON.parse(g.run(`{ (() => {
     location = { search: '?lab=1&preview=1${opt.addr || ''}', pathname: '/play/index.html' }; CAMP.cockpit.fleetq = 1; ${opt.tune || ''}
     campFleetQInstall(false); campWeInstall(false); campNumKeysInstall(false); campFriKeysInstall(false);
@@ -64,7 +64,7 @@ export function m2botPlay(seed, who, opt = {}) {
 if (process.argv[1] && process.argv[1].endsWith('m2bot.mjs')) {
   const n = parseInt(process.argv[2], 10) || 6, who = process.argv[3] || 'all', v = process.argv.includes('-v'), arg = k => { const a = process.argv.find(x => x.startsWith(k + '=')); return a ? a.slice(k.length + 1) : ''; };
   for (const p of who === 'all' ? ['careless', 'middling', 'good'] : who.split(',')) {
-    const rows = []; for (let s = 1; s <= n; s++) { const r = m2botPlay(s, p, { tune: arg('tune'), addr: arg('addr'), tough: process.argv.includes('tough') }); rows.push(r); if (v) console.log(JSON.stringify(r)); }
+    const rows = []; for (let s = 1; s <= n; s++) { const r = m2botPlay(s, p, { tune: arg('tune'), addr: arg('addr'), tough: process.argv.includes('tough'), restless: process.argv.includes('restless') }); rows.push(r); if (v) console.log(JSON.stringify(r)); }
     const won = rows.filter(r => r.result === 'won'), avg = (list, f) => (list.length ? Math.round(list.reduce((a, r) => a + f(r), 0) / list.length) : 0), kills = {}; rows.forEach(r => Object.keys(r.kills).forEach(k => { kills[k] = (kills[k] | 0) + r.kills[k]; }));
     console.log(`${p}: won ${won.length} of ${n}   mission ${avg(won, r => r.t)} s (wins)   fight ${avg(rows, r => r.fight)} s   hostiles ${avg(rows, r => r.made)}, most at once ${Math.max(...rows.map(r => r.most))}   her lowest hull ${Math.min(...rows.map(r => r.env))}%   kills ${JSON.stringify(kills)}   ends ${rows.map(r => r.result[0] + r.t).join(' ')}${rows.some(r => r.errors.length) ? '   ERRORS ' + rows.find(r => r.errors.length).errors[0] : ''}`);
   }

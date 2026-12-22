@@ -215,7 +215,7 @@ function m1storyHold(C, u, dt) {
   if (h.kind === 'form') return m1storyForm(C, u, dt);
   if (h.kind === 'grp') return typeof m1groupsHold === 'function' && m1groupsHold(C, u, dt);   // (a group that waits its turn: src/m1groups.js)
   if (h.kind === 'ram') return m1storyRam(C, u, dt);
-  if (h.kind === 'merc') { const p = m1storyMerc(C, h.slot); campSeek(u, p.x, p.y, dt, p.face); return true; }
+  if (h.kind === 'merc') { const p = m1storyMerc(C, h.slot); if (h.t0 != null && typeof campRestlessHold === 'function' && campRestlessHold(C, u, p.x, p.y, dt, h.t0)) return true; campSeek(u, p.x, p.y, dt, p.face); return true; }   // (h.t0: the back of the wedge that WAITS in the fight, src/m1groups.js; it flies a slow loop about its place, src/camprestless.js, CAMP.flags.restless. In the hail's scene, and with the switch off, the place itself)
   const g = f.rot || 0, t = C.t / 1000, a = h.weave || 0, ox = h.ox + a * 0.6 * Math.cos(t * h.w * 0.7 + h.ph), oy = h.oy + a * Math.sin(t * h.w + h.ph);
   campSeek(u, f.x + Math.cos(g) * ox - Math.sin(g) * oy, f.y + Math.sin(g) * ox + Math.cos(g) * oy, dt, a ? undefined : g); return true; // (a weaving fighter turns to where it is going; the escorts face the way she goes)
 }
