@@ -105,7 +105,7 @@ function campAceLookRoll(scene, u, st, o) {
 const campAceShade = (s, solid) => { const c = Math.cos(s.roll), mix = (a, b, k) => { const m = sh => Math.round(((a >> sh) & 255) + (((b >> sh) & 255) - ((a >> sh) & 255)) * k); return (m(16) << 16) | (m(8) << 8) | m(0); }; return mix(solid ? 0xffffff : mix(0xffffff, CAMPACELOOK.belly, Math.max(0, Math.min(1, -c * 1.6))), CAMPACELOOK.deep, Math.max(0, Math.min(1, -s.h))); }; // PURE (solid: her belly is painted)
 const campAceWide = s => Math.abs(Math.cos(s.roll)) + CAMPACELOOK.thin * Math.abs(Math.sin(s.roll)); // PURE: a ship with no solid shape: its width, the wings' share and the hull's own height
 function campAceLookShip(scene, u, sp) {
-  const s = campAceLookStep(scene, u), L = CAMPACELOOK, flat = sp && sp._l3 !== true; if (!sp) return;
+  const s = campAceLookStep(scene, u), L = CAMPACELOOK, flat = sp && sp._l3 !== true && sp._nf !== true; if (!sp) return; // (_nf: a pirate painted as a solid ship, src/campnicefoes.js: it is painted turned, as his own are)
   if (sp._fz) { if (sp._ace) campAceLookBack(u, sp, flat); return; }                 // far out a ship is its sign: no roll
   const lift = s ? 1 + (s.h > 0 ? L.up : L.down) * s.h : 1, level = !s || (s.m[8] > 0.992 && Math.abs(s.m[2]) < 0.06);
   if (!s || (Math.abs(lift - 1) < 0.004 && (level || !flat))) { if (sp._ace) campAceLookBack(u, sp, flat); return; }

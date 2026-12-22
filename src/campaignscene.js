@@ -728,10 +728,12 @@ class Campaign extends Phaser.Scene {
       if (typeof slookSync === 'function') slookSync(this, u, sp, F); // the new ship look (src/shiplookdraw.js): its texture and base scale while the switch is on, today's picture when it is off
       if (typeof campZoomShipScale === 'function' && this.cameras && this.cameras.main && sp.width) { const look = campLookOf(u.kind), k = campZoomShipScale(this.cameras.main.zoom, typeof campZoomHull === 'function' ? campZoomHull(u.kind, sp.width * (sp._ls || look.scale)) : sp.width * (sp._ls || look.scale)); if (sp._k !== k) { sp._k = k; sp.setScale((sp._ls || look.scale) * k); } } // zoomed far out a ship is drawn no smaller than its least size (CAMPZOOM.view.leastSmall and leastBig, src/campzoom.js; the hull's length, campZoomHull)
       if (typeof look3dSync === 'function') look3dSync(this, u, sp, F); // ?look3d=1: Troy's own ships take the 3D-from-above look (src/look3dpaint.js); nothing without the address
+      if (typeof niceFoesSync === 'function') niceFoesSync(this, u, sp, F); // the pirates' fighters as small solid ships (src/campnicefoes.js; switch: nicefoes), before ace flight's pass
       if (typeof campAceLookShip === 'function') campAceLookShip(this, u, sp); // a fighter in a manoeuvre is drawn rolled, shortened, nearer or farther (src/aceflightlook.js; switch: aceflight)
       if (typeof artSprite === 'function') artSprite(this, u, sp); // src/artpics.js: Troy's cruiser picture on the carrier, over the other looks
     });
     Object.keys(this.sp).forEach(id => { if (!seen[id]) { this.sp[id].destroy(); delete this.sp[id]; } });
+    if (typeof niceFoesSweep === 'function') niceFoesSweep(this); // the canvases of the pirates that are gone (src/campnicefoes.js)
     if (typeof look3dSweep === 'function') look3dSweep(this); // the canvases of ships that are gone (src/look3dpaint.js)
     if (typeof campShipMarksSync === 'function') campShipMarksSync(this); // the small quiet mark of a ship too small to see (src/campshipmark.js; ships are at true scale at every zoom)
     if (typeof campOrderLineTipSync === 'function') campOrderLineTipSync(this); // the tip on the picked target: "Wedge will attack" (src/camporderline.js)
