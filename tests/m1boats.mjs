@@ -1,10 +1,11 @@
 // smoke: the torpedo boats of Mission 1's nest move when he comes for them (src/m1boats.js, switch CAMP.flags.m1boats; Troy, 19 Dec 2026, night change 1): left alone a boat keeps its place out of the cruiser's reach and lobs its torpedoes; with the flown fighter close it moves away, changes side, stays inside its leash, fires nothing while it dodges and goes back when he leaves; it keeps off the cruiser; ?m1boats=0 and a battle at pace 1 leave the boats sitting still
 // Run: node tests/m1boats.mjs   (exit code 1 on a failed check; about 25 s: three flights to the ambush, the fighter put beside a boat by hand)
 import { nodeGame, NODEGAME_PAGE } from './nodegame.mjs';
+// (land1221, 21 Dec 2026: the page's flights here are flown with CAMP.flags.foedog OFF. The hostile dogfight went ON in the table on 20 Dec, night change 27, and moved these flights; this suite pins the old wave of Mission 1 (the page's own ambush is the duel now, which NODEGAME_PAGE leaves out), so it flies the old ring steer its numbers were measured with, as tests/nodegame.mjs does for every suite that does not ask (night change 37). The wave WITH the dogfight on, the address ?duel=0, is not measured by this suite.)
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 900) + ')' : ''}`); } };
 // fly to the ambush; watch one boat for 12 s left alone, then hold the flown fighter 260 px from it for 14 s (put back there every tick, wherever the boat goes: a chaser that keeps up), then take him away for 10 s
-const fly = (page, addr = '', pre = '') => { const g = nodeGame(page ? Object.assign({}, NODEGAME_PAGE, { store: new Map() }) : { m1story: 'table', store: new Map() }); return JSON.parse(g.run(`{ (() => {
+const fly = (page, addr = '', pre = '') => { const g = nodeGame(page ? Object.assign({}, NODEGAME_PAGE, { foedog: false, store: new Map() }) : { m1story: 'table', store: new Map() }); return JSON.parse(g.run(`{ (() => {
   location = { search: '?${page ? 'lab=1&' : ''}preview=1${addr}', pathname: '${page ? '/play/index.html' : '/night-all/index.html'}' }; CAMP.cockpit.fleetq = 1; ${pre}
   campFleetQInstall(false); campWeInstall(false);
   const C = campNew(1, [], ${page ? '{ seed: 2, found: [], rank: 0, power: campPowerLoad(), pace: CAMP.pace.start, credits: 0 }' : '{ seed: 2 }'}); campCockpitStartPilot(C);
