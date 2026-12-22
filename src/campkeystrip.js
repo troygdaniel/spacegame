@@ -1,6 +1,6 @@
 // ---------- THE KEY STRIP: the new keys in one small line at the foot of the screen, for the first few missions (Troy, 19 Dec 2026) ----------
 // Troy: "Key strip: a small strip at the bottom showing 1 2 3, 7 8 9 0, [ ], \ and Enter, for the first few missions."
-// One dim line of key caps with a word each, centred just above the bottom key row: 1 2 3 order, 7 8 9 0 pick who, [ ] the friendly, Tab the enemy (20 Dec 2026; it was the backslash), Enter with what it does now (guard or attack).
+// One dim line of key caps with a word each, centred just above the bottom key row: 1 2 3 order, 7 8 9 0 pick who, the backslash the friendly (21 Dec 2026; it was [ ]), Tab the enemy (20 Dec 2026), Enter with what it does now (guard or attack).
 // The caps are the key table's (CAMP_KEYS, src/data_controls.js), never a letter written here: a group whose keys are not on (the number keys or the friendly keys switched off) is left out, and with
 // none of them the strip is not drawn. It is up in the first CAMPKEYSTRIP.missions missions of the campaign (counted through the levels: 1.1, 1.2, 1.3) and in the lab, in play only: not under a card,
 // a list or the map. It takes no click.
@@ -27,7 +27,7 @@ function campKeyStripModel(C) {
   const num = typeof campNumKeysOn === 'function' && campNumKeysOn(C), fri = typeof campFriKeysOn === 'function' && campFriKeysOn(C);
   if (num && has('numord')) out.push({ id: 'ord', k: K.numord.k, t: T('camp.ks.ord', 'order') });
   if (num && has('numpick')) out.push({ id: 'who', k: K.numpick.k, t: T('camp.ks.who', 'who') });
-  if (fri && has('friprev') && has('frinext')) { out.push({ id: 'fri', k: K.friprev.k + ' ' + K.frinext.k, t: T('camp.ks.fri', 'friendly') }); if (has('hostiles')) out.push({ id: 'foe', k: K.hostiles.k, t: T('camp.ks.foe', 'enemy') }); }
+  if (fri && has('frinext')) { out.push({ id: 'fri', k: K.frinext.k, t: T('camp.ks.fri', 'friendly') }); if (has('hostiles')) out.push({ id: 'foe', k: K.hostiles.k, t: T('camp.ks.foe', 'enemy') }); }
   if (out.length && has('order')) { const foe = !!(C.tgt && C.by && C.by[C.tgt] && C.by[C.tgt].hp > 0); out.push({ id: 'enter', k: K.order.k, t: foe ? T('camp.ks.attack', 'attack') : T('camp.ks.guard', 'guard') }); }
   return out;
 }

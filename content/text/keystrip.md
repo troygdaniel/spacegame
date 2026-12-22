@@ -1,7 +1,7 @@
 ---
 type: text
 ---
-The key strip at the foot of the screen in the first missions (Troy, 19 Dec 2026; src/campkeystrip.js): one word beside each group of key caps: 1 2 3 order, 7 8 9 0 who, [ ] friendly, Tab enemy (20 Dec 2026; it was the backslash), Enter guard (attack while an enemy is held). DRAFTS: Troy's to change. Shown, never said.
+The key strip at the foot of the screen in the first missions (Troy, 19 Dec 2026; src/campkeystrip.js): one word beside each group of key caps: 1 2 3 order, 7 8 9 0 who, the backslash friendly (21 Dec 2026; it was [ ]), Tab enemy (20 Dec 2026), Enter guard (attack while an enemy is held). DRAFTS: Troy's to change. Shown, never said.
 
 ## Strings
 | key | text |
