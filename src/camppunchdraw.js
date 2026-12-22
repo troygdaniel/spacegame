@@ -20,7 +20,7 @@
 //   campPunchKillLate(s, e)       s his kill's notes wait
 //   campPunchWreck(s, e, w)       the wreckage of this kill: held to the blast, thrown from where the ship went up, as many pieces as its kind has
 const campPunchClock = s => (typeof campMomentsNow === 'function' ? campMomentsNow(s) : s && s.camp ? s.camp.t : 0);
-const CAMPPUNCH_A = {}, CAMPPUNCH_K = {}; // the answers the frame writes into
+const CAMPPUNCH_A = {}, CAMPPUNCH_K = {}, CAMPPUNCH_D = {}; // the answers the frame writes into (a kill's has shapes of its own: its glow is a record, a hit's glow a number)
 function campPunchLive(s) {
   if (!s || !s.juice || s.juice.ok !== true || !s.juice.punch || typeof campPunchOn !== 'function' || !campPunchOn() || !campJuiceOn('punch')) return false;
   const p = CAMPJUICE.parts.find(q => q.id === 'punch'); return !!p && !p.dead;
@@ -32,6 +32,7 @@ function campPunchWreck(s, e, w) {
   if (!w || !campPunchStaged(s, e)) return false;
   const K = campPunchKill(e.kind, false, 0, false, CAMPPUNCH_K), D = CAMP.punch.kill.drift * K.breakMs / 1000;
   if (K.debris > 0) w.n = K.debris;
+  const small = +CAMP.punch.kill.debrisSize; if (small > 0 && w.r > 0) w.r *= small; // (more pieces, each smaller: the pirates are drawn as long as his fighter now, and a piece is a share of that)
   if (w.dir !== null && isFinite(w.dir)) { w.x += Math.cos(w.dir) * D; w.y += Math.sin(w.dir) * D; } // it goes up where the break carried it
   w.late = true; w.t0 = campPunchClock(s) + K.breakMs; return true;
 }
@@ -41,9 +42,25 @@ function campPunchIm(s, Q, k) { // the picture of a ship that is breaking: one f
   const im = s.add.image(0, 0, '__DEFAULT'); if (!im || typeof im.setTexture !== 'function') return null;
   im.setDepth(3.1).setVisible(false); k.im = im; (s.punchIms || (s.punchIms = [])).push(im); return im;
 }
+function campPunchSoft(s) { // 'punch-soft': a soft round light (white, to nothing at its edge), made once for the page; null where no canvas can be made (a stand-in scene: the lights are plain discs then)
+  const T = s && s.textures; if (!T || typeof T.exists !== 'function') return null;
+  if (T.exists('punch-soft')) return 'punch-soft';
+  if (typeof T.createCanvas !== 'function') return null;
+  const c = T.createCanvas('punch-soft', 128, 128), x = c && typeof c.getContext === 'function' ? c.getContext() : null; if (!x || typeof x.createRadialGradient !== 'function') return null;
+  const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.72)'); gr.addColorStop(0.55, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128); if (typeof c.refresh === 'function') c.refresh();
+  return 'punch-soft';
+}
+function campPunchLight(s, k, name) { // one of a kill record's two soft lights ('glowIm', 'coreIm'), made when first needed; null: plain discs
+  const im0 = k[name]; if (im0 && im0.active !== false && im0.scene) return im0;
+  const key = campPunchSoft(s); if (!key || !s.add || typeof s.add.image !== 'function') return null;
+  const im = s.add.image(0, 0, key); if (!im || typeof im.setBlendMode !== 'function') return null;
+  im.setDepth(CAMPJUICE.depth - 0.05).setBlendMode('ADD').setVisible(false); k[name] = im; (s.punchIms || (s.punchIms = [])).push(im); return im;
+}
+const campPunchHide = k => { if (k.im && typeof k.im.setVisible === 'function') k.im.setVisible(false); if (k.glowIm) k.glowIm.setVisible(false); if (k.coreIm) k.coreIm.setVisible(false); };
 function campPunchQuiet(s, Q) { // off: nothing of it is left on the screen
   if (!Q || Q.quiet) return; Q.quiet = true;
-  for (let i = 0; i < Q.kills.length; i++) { const k = Q.kills[i]; k.t0 = -1e9; if (k.im && typeof k.im.setVisible === 'function') k.im.setVisible(false); }
+  for (let i = 0; i < Q.kills.length; i++) { const k = Q.kills[i]; k.t0 = -1e9; campPunchHide(k); }
   for (let i = 0; i < Q.sparks.length; i++) Q.sparks[i].t0 = -1e9;
   for (let i = 0; i < Q.chips.length; i++) Q.chips[i].t0 = -1e9;
   for (let i = 0; i < Q.glows.length; i++) Q.glows[i].t0 = -1e9;
@@ -64,7 +81,7 @@ campJuicePart({
       glows: ring(C.glows, () => ({ t0: -1e9, id: '', ox: 0, oy: 0, x: 0, y: 0, k: 0, cool: false })), gi: 0,
       puffs: ring(C.puffs, () => ({ t0: -1e9, x: 0, y: 0, vx: 0, vy: 0, level: 0 })), pi: 0,
       muz: ring(C.muzzles, () => ({ t0: -1e9, id: '', ox: 0, oy: 0, x: 0, y: 0, rot: 0 })), mi: 0,
-      kills: ring(C.kills, () => ({ t0: -1e9, x: 0, y: 0, dir: NaN, R: 12, seed: 0, blast: false, b2: false, hold: false, im: null, pic: false, K: {} })), ki: 0,
+      kills: ring(C.kills, () => ({ t0: -1e9, x: 0, y: 0, dir: NaN, R: 12, seed: 0, blast: false, b2: false, hold: false, im: null, glowIm: null, coreIm: null, pic: false, K: {} })), ki: 0,
       flash: ring(8, () => ({ id: '', until: -1e9 })), fi: 0,
       seen: typeof WeakSet === 'function' ? new WeakSet() : null, tails: C.tails,
       shotAt: -1e9, last: { id: '', a: 0, t: -1e9 }, puffAt: {}, n: 0, quiet: false,
@@ -96,7 +113,7 @@ campJuicePart({
     if (e.type === 'boom') {
       if (!campPunchOwns(e) || !Q.kills.length) return;
       const k = Q.kills[Q.ki]; Q.ki = (Q.ki + 1) % Q.kills.length;
-      if (k.im && typeof k.im.setVisible === 'function') k.im.setVisible(false); // (a record used again: its last picture is over)
+      campPunchHide(k); // (a record used again: its last pictures are over)
       const cam = s.cameras && s.cameras.main, mid = cam && cam.midPoint, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, far = mid ? Math.hypot(e.x - mid.x, e.y - mid.y) * zoom : 0, mine = !!me && e.by === me.id;
       const K = campPunchKill(e.kind, mine, far, still, k.K); if (!(K.size > 0)) { k.t0 = -1e9; return; }
       const L = Q.last, known = L.id === e.id && L.t === C.t && typeof L.a === 'number' && isFinite(L.a), z = campJuiceUnit(s);
@@ -105,7 +122,7 @@ campJuicePart({
       k.pic = false;
       if (K.breakMs > 0) { // the dead ship's own picture, to break in
         const sp = s.sp && s.sp[e.id], key = sp && sp._l3 !== true && sp.texture && sp.texture.key && s.textures && typeof s.textures.exists === 'function' && s.textures.exists(sp.texture.key) ? sp.texture.key : null, im = key ? campPunchIm(s, Q, k) : null;
-        if (im) { im.setTexture(key); if (sp.frame && sp.frame.name !== undefined && typeof im.setFrame === 'function') im.setFrame(sp.frame.name); im.setPosition(sp.x, sp.y).setRotation(sp.rotation).setScale(sp.scaleX, sp.scaleY).setAlpha(1).setVisible(true); if (typeof im.clearTint === 'function') im.clearTint(); k.x = sp.x; k.y = sp.y; k.pic = true; }
+        if (im) { im.setTexture(key); if (sp.frame && sp.frame.name !== undefined && typeof im.setFrame === 'function') im.setFrame(sp.frame.name); if (typeof im.setOrigin === 'function' && typeof sp.originX === 'number') im.setOrigin(sp.originX, sp.originY); im.setPosition(sp.x, sp.y).setRotation(sp.rotation).setScale(sp.scaleX, sp.scaleY).setAlpha(1).setVisible(true); if (typeof im.clearTint === 'function') im.clearTint(); k.x = sp.x; k.y = sp.y; k.pic = true; }
         for (let i = 0; i < K.breakSparks; i++) campPunchSpark(Q, now, k.x, k.y, campPunchJit(k.seed, i) * Math.PI, (16 + 22 * (campPunchJit(k.seed, i + 20) * 0.5 + 0.5)) * z, 240, i % 2 ? P.hit.ember : P.hit.hot, P.hit.w);
       }
     }
@@ -188,14 +205,17 @@ campJuicePart({
     // the kills: the break, then the blast
     for (let i = 0; i < Q.kills.length; i++) {
       const k = Q.kills[i]; if (k.t0 < 0) continue;
-      const age = now - k.t0, K = k.K, D = campPunchKillAt(K, age, k.seed, A), im = k.im;
-      if (!D.stage) { if (im && typeof im.setVisible === 'function') im.setVisible(false); k.t0 = -1e9; continue; }
+      const age = now - k.t0, K = k.K, D = campPunchKillAt(K, age, k.seed, CAMPPUNCH_D), im = k.im;
+      if (!D.stage) { campPunchHide(k); k.t0 = -1e9; continue; }
       Q.count.kills++;
       const known = isFinite(k.dir), carry = P.kill.drift * Math.min(age, K.breakMs) / 1000, x = k.x + (known ? Math.cos(k.dir) * carry : 0), y = k.y + (known ? Math.sin(k.dir) * carry : 0), R = k.R, col = P.kill.colors;
       if (D.stage === 1) {
         if (im && k.pic) { im.setPosition(x + D.jx * z, y + D.jy * z).setVisible(true); if (D.white) { if (typeof im.setTintFill === 'function') im.setTintFill(0xffffff); } else if (typeof im.setTint === 'function') im.setTint(col.warm); }
         if (!k.b2 && age > K.breakMs * 0.5) { k.b2 = true; for (let j = 0; j < K.breakSparks; j++) campPunchSpark(Q, now, x, y, campPunchJit(k.seed, j + 50) * Math.PI, (18 + 26 * (campPunchJit(k.seed, j + 70) * 0.5 + 0.5)) * z, 260, j % 2 ? P.hit.ember : P.hit.hot, P.hit.w); }
-        if (g) { g.fillStyle(col.glow, 0.22 + 0.3 * D.heat); g.fillCircle(x, y, R * (0.5 + 0.35 * D.heat)); g.fillStyle(col.core, (k.pic ? 0.3 : 0.75) * D.heat + (k.pic ? 0 : 0.2)); g.fillCircle(x, y, R * (0.2 + 0.25 * D.heat)); }
+        const hot = campPunchLight(s, k, 'glowIm'); // it glows hotter and hotter as it breaks
+        if (hot) hot.setPosition(x, y).setScale(R * (1.5 + 1.1 * D.heat) / 64).setTint(col.glow).setAlpha(0.45 + 0.4 * D.heat).setVisible(true);
+        else if (g) { g.fillStyle(col.glow, 0.22 + 0.3 * D.heat); g.fillCircle(x, y, R * (0.5 + 0.35 * D.heat)); }
+        if (g) { g.fillStyle(col.core, (k.pic ? 0.3 : 0.75) * D.heat + (k.pic ? 0 : 0.2)); g.fillCircle(x, y, R * (0.2 + 0.25 * D.heat)); }
         continue;
       }
       if (!k.blast) { // it goes up: once
@@ -205,9 +225,15 @@ campJuicePart({
         if (k.hold && typeof s.battleSound === 'function') s.battleSound('blast', 'blastSmall'); // the scene's own blast sound, held back to here
         if (K.nudge > 0 && cam && typeof cam.shake === 'function') cam.shake(P.kill.nudge.ms, K.nudge / (cam.width > 0 ? cam.width : 1280));
       }
+      const glowIm = campPunchLight(s, k, 'glowIm'), coreIm = glowIm ? campPunchLight(s, k, 'coreIm') : null;
+      if (glowIm && coreIm) { // the soft lights: the glow that fades last, the white core over it
+        if (D.glow.a > 0) glowIm.setPosition(x, y).setScale(R * D.glow.r * 1.7 / 64).setTint(col.glow).setAlpha(Math.min(1, D.glow.a * 2.6)).setVisible(true); else glowIm.setVisible(false);
+        if (D.core.a > 0) coreIm.setPosition(x, y).setScale(R * D.core.r * 2.4 / 64).setTint(col.core).setAlpha(D.core.a).setVisible(true); else coreIm.setVisible(false);
+      }
       if (!g || !inView(x, y, 300)) continue;
-      if (D.glow.a > 0) { g.fillStyle(col.glow, D.glow.a * 0.45); g.fillCircle(x, y, R * D.glow.r); g.fillStyle(col.glow, D.glow.a * 0.6); g.fillCircle(x, y, R * D.glow.r * 0.66); g.fillStyle(col.warm, D.glow.a); g.fillCircle(x, y, R * D.glow.r * 0.36); } // three discs, one in the other: a soft light
-      if (D.core.a > 0) { g.fillStyle(col.warm, D.core.a * 0.6); g.fillCircle(x, y, R * D.core.r * 1.5); g.fillStyle(col.core, D.core.a); g.fillCircle(x, y, R * D.core.r); }
+      if (glowIm && coreIm) { if (D.core.a > 0) { g.fillStyle(col.core, D.core.a); g.fillCircle(x, y, R * D.core.r * 0.5); } }
+      else if (D.glow.a > 0) { g.fillStyle(col.glow, D.glow.a * 0.45); g.fillCircle(x, y, R * D.glow.r); g.fillStyle(col.glow, D.glow.a * 0.6); g.fillCircle(x, y, R * D.glow.r * 0.66); g.fillStyle(col.warm, D.glow.a); g.fillCircle(x, y, R * D.glow.r * 0.36); } // three discs, one in the other: a soft light
+      if (!(glowIm && coreIm) && D.core.a > 0) { g.fillStyle(col.warm, D.core.a * 0.6); g.fillCircle(x, y, R * D.core.r * 1.5); g.fillStyle(col.core, D.core.a); g.fillCircle(x, y, R * D.core.r); }
       if (typeof g.strokeCircle === 'function') {
         if (D.ring.a > 0 && !still) { g.lineStyle(D.ring.w * z, col.ring, D.ring.a); g.strokeCircle(x, y, R * D.ring.r); }
         if (D.ring2.a > 0 && !still) { g.lineStyle(2 * z, col.mine, D.ring2.a); g.strokeCircle(x, y, R * D.ring2.r); }
