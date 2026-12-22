@@ -1,9 +1,10 @@
 // smoke: Mission 1 has twice as many enemies, in three groups that are all there when a fight begins and come one after another (src/m1groups.js, switch CAMP.flags.m1groups; Troy, 19 Dec 2026, night change 12): the ambush is 24 ships in three groups of eight at three places and nothing comes out of the dark after it began; a waiting group holds, is left alone by the automatic guns, and comes when the fighter he flies is near; the mercenaries are 18 in three groups of six; the cost waits for the last group; ?m1groups=0 and a battle at pace 1 are the mission as it was
 // Run: node tests/m1groups.mjs   (exit code 1 on a failed check; about 40 s: four flights of Mission 1 with nobody at the stick)
 import { nodeGame, NODEGAME_PAGE } from './nodegame.mjs';
+// (land1221, 21 Dec 2026: the page's flights here are flown with CAMP.flags.foedog OFF. The hostile dogfight went ON in the table on 20 Dec, night change 27, and moved these flights; this suite pins the old wave of Mission 1 (the page's own ambush is the duel now, which NODEGAME_PAGE leaves out), so it flies the old ring steer its numbers were measured with, as tests/nodegame.mjs does for every suite that does not ask (night change 37). The wave WITH the dogfight on, the address ?duel=0, is not measured by this suite.)
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 900) + ')' : ''}`); } };
-const fly = (page, addr = '', poke = '') => { const g = nodeGame(page ? Object.assign({}, NODEGAME_PAGE, { store: new Map() }) : { m1story: 'table', store: new Map() }); return JSON.parse(g.run(`{ (() => {
+const fly = (page, addr = '', poke = '') => { const g = nodeGame(page ? Object.assign({}, NODEGAME_PAGE, { foedog: false, store: new Map() }) : { m1story: 'table', store: new Map() }); return JSON.parse(g.run(`{ (() => {
   location = { search: '?${page ? 'lab=1&' : ''}preview=1${addr}', pathname: '${page ? '/play/index.html' : '/night-all/index.html'}' }; CAMP.cockpit.fleetq = 1;
   campFleetQInstall(false); campWeInstall(false);
   const C = campNew(1, [], ${page ? '{ seed: 2, found: [], rank: 0, power: campPowerLoad(), pace: CAMP.pace.start, credits: 0 }' : '{ seed: 2 }'}); campCockpitStartPilot(C);
