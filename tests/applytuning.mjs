@@ -15,7 +15,7 @@ import { findLine, editText, plan, FILES } from '../tools/apply-tuning.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
-const g = nodeGame({ walkin: 'table', slowmend: 'table' }), J = e => // (the walk-in's row and the slow mend's: the harness has the flag off unless it asks for the table's, and the row's default is the table's)
+const g = nodeGame({ walkin: 'table', slowmend: 'table', duel: 'table', foedog: 'table' }), J = e => // (the walk-in's row, the slow mend's, the duel's and the hostile dogfight's: the harness has the flag off unless it asks for the table's, and the row's default is the table's)
    JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 g.run('CAMP.cockpit.turretArc = 315; CAMP.cockpit.faceTarget = 1;'); // (nodegame.mjs pins these night modes to 0 for the other suites; this one asks what the SOURCE says, so the shipped defaults are put back)
 const SRC = Object.fromEntries(Object.keys(FILES).map(k => [k, readFileSync(join(ROOT, FILES[k]), 'utf8')])); // every table the tool writes: CAMP, CAMPZOOM and the radio rules' CAMPSTRAY, CAMPMINER (card space-game-stray-n-rows)
