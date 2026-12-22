@@ -74,7 +74,7 @@ console.log('E. on the game page (mission 1.1, a stand-in camera): the F key\'s 
   const c3 = J('click("noor")');
   check('her tab again: the whole wing, the focus ends and the camera is on Hale again', c3[0] === 'wing' && c3[1] === 'back' && c3[2] === '' && c3[3] === '' && (J('S.camX && S.camX.glide ? S.camX.glide.id : (__cam.follows[__cam.follows.length - 1] || {}).id') === hale));
   J('click("pim")'); const c4 = J('click("hale")');
-  check('Hale\'s tab: back to Hale', c4[0] === 'wing' && c4[1] === 'back' && c4[3] === '');
+  check('Hale\'s tab: back to Hale', c4[0] === 'hale' && c4[1] === 'back' && c4[2] === '' && c4[3] === ''); // (his tab SELECTS him since night change 7e, d689a980, 20 Dec 2026: the click says "hale", it said "wing"; the camera still comes back to him and nothing is watched)
   J('click("cruiser")');
   check('the cruiser\'s tab: she is selected as before AND watched', J('[C.clickord.sel, S.tabcam.watch, S.focus.id]').join() === 'cruiser,cruiser,' + car);
   check('Esc: the view comes back (the scene does not pause) and she stays selected; a second Esc is not taken', J('[campTabCamEsc(S), S.focus, C.clickord.sel, campTabCamEsc(S)]').join() === 'true,,cruiser,false');
