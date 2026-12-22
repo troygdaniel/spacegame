@@ -8,7 +8,7 @@
 //   a ship drawn by the 3D look has no picture to borrow and breaks as a glow);
 //   the ship's white frames of a hit, held longer: the look's own list is asked to keep them (src/campmoments.js, its flash table), so one file still owns the tint;
 //   the view's small kick at a blast (the camera's own shake, never forced over a stronger one).
-// THREE SMALL ASKS FROM OTHER FILES while this piece is on: the scene's blast sound waits for the blast (campPunchHoldsBlast, src/campaignscene.js), his kill's two notes wait with it (campPunchKillLate,
+// FOUR SMALL ASKS FROM OTHER FILES while this piece is on: the scene leaves the look's own kill out (campPunchOwnsKill) and its blast sound waits for the blast (campPunchHoldsBlast, src/campaignscene.js), his kill's two notes wait with it (campPunchKillLate,
 // src/campjuicekill.js), and the wreckage is thrown at the blast, 6 to 12 pieces by the ship's kind (campPunchWreck, src/campjuicewreck.js). With it off each of them answers "no" and nothing is changed.
 // THE PICTURE ONLY: the events (wingshot, hit, boom), the ships' and the shots' places are read; nothing of the sim is written (a shot seen before is remembered in a WeakSet of this file, not on the shot) and
 // none of its random numbers is read (every spread is campPunchJit of a count of this file). Nothing is made per frame: every spark, chip, glow, puff, flash and kill is a record of a ring made at the reset,
@@ -17,6 +17,7 @@
 // Switch: CAMP.flags.punch, ?punch=0, and ?juice=0 with the rest of the feel pieces. A battle started again: the reset makes new rings and destroys the pictures of the last one.
 //   campPunchLive(s)              is the piece on and alive on this scene
 //   campPunchHoldsBlast(s, e)     does the blast's sound of this kill wait for the blast (the scene then leaves its own out)
+//   campPunchOwnsKill(s, e)       is the whole picture of this kill this piece's (the scene then leaves the look's own white frame, shards and ring out)
 //   campPunchKillLate(s, e)       s his kill's notes wait
 //   campPunchWreck(s, e, w)       the wreckage of this kill: held to the blast, thrown from where the ship went up, as many pieces as its kind has
 const campPunchClock = s => (typeof campMomentsNow === 'function' ? campMomentsNow(s) : s && s.camp ? s.camp.t : 0);
@@ -27,6 +28,7 @@ function campPunchLive(s) {
 }
 const campPunchStaged = (s, e) => campPunchLive(s) && campPunchOwns(e) && !campJuiceStill() && s.mode === 'play' && +CAMP.punch.kill.breakMs > 0;
 const campPunchHoldsBlast = (s, e) => campPunchStaged(s, e);
+const campPunchOwnsKill = (s, e) => campPunchStaged(s, e); // the scene then leaves the look's own kill out (src/campmoments.js: its white frame, six shards and thin ring); the pilot's ring in the HUD is pulsed here instead
 const campPunchKillLate = (s, e) => (campPunchStaged(s, e) ? +CAMP.punch.kill.breakMs / 1000 : 0);
 function campPunchWreck(s, e, w) {
   if (!w || !campPunchStaged(s, e)) return false;
@@ -120,6 +122,7 @@ campJuicePart({
       k.t0 = now; k.x = e.x; k.y = e.y; k.dir = known ? L.a + Math.PI : NaN; k.seed = ++Q.n; k.blast = false; k.b2 = false; k.hold = K.breakMs > 0;
       k.R = Math.max(typeof CAMP.size === 'object' && CAMP.size[e.kind] ? CAMP.size[e.kind].len / 2 : 12, P.kill.least * z);
       k.pic = false;
+      if (K.breakMs > 0 && e.by !== undefined && e.by !== null && typeof CAMPMOM === 'object') { const m = s.momPulse || (s.momPulse = {}); m[e.by] = (typeof performance !== 'undefined' ? performance.now() : 0) + CAMPMOM.pulse; } // the pilot whose shot it was: his ring in the page HUD pulses, as the look's own kill had it
       if (K.breakMs > 0) { // the dead ship's own picture, to break in
         const sp = s.sp && s.sp[e.id], key = sp && sp._l3 !== true && sp.texture && sp.texture.key && s.textures && typeof s.textures.exists === 'function' && s.textures.exists(sp.texture.key) ? sp.texture.key : null, im = key ? campPunchIm(s, Q, k) : null;
         if (im) { im.setTexture(key); if (sp.frame && sp.frame.name !== undefined && typeof im.setFrame === 'function') im.setFrame(sp.frame.name); if (typeof im.setOrigin === 'function' && typeof sp.originX === 'number') im.setOrigin(sp.originX, sp.originY); im.setPosition(sp.x, sp.y).setRotation(sp.rotation).setScale(sp.scaleX, sp.scaleY).setAlpha(1).setVisible(true); if (typeof im.clearTint === 'function') im.clearTint(); k.x = sp.x; k.y = sp.y; k.pic = true; }
@@ -189,7 +192,7 @@ campJuicePart({
           const p = Q.puffs[Q.pi]; Q.pi = (Q.pi + 1) % Q.puffs.length; const j = campPunchJit(Q.n, 7);
           p.t0 = now; p.x = u.x - c * len * U.back; p.y = u.y - n * len * U.back; p.vx = (u.vx || 0) * U.carry - n * j * U.side; p.vy = (u.vy || 0) * U.carry + c * j * U.side; p.level = level;
         }
-        if (level >= 2 && g) { // the fire: two small points on the hull that are never steady
+        if (level >= 2 && g && !(typeof niceFoesPick === 'function' && niceFoesPick(u))) { // the fire: two small points on the hull that are never steady (not on a pirate that wears its solid picture, src/campnicefoes.js: that one has its own scorch and ember, and both were too much on one small ship)
           const F = U.flick, seed = u.id ? String(u.id).length * 13 + String(u.id).charCodeAt(String(u.id).length - 1) : i;
           for (let k = 0; k < 2; k++) {
             const a = campPunchFlick(level, now, seed + k * 5) * F.a, along = (k ? -0.22 : 0.1) * len, side = (k ? 0.12 : -0.1) * len, x = u.x + c * along - n * side, y = u.y + n * along + c * side;
