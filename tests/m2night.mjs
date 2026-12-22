@@ -42,7 +42,7 @@ console.log('A. the three groups');
   const { J } = mk();
   const v = J(`(() => { stood(); const me = campCockpitFlown(C), z = campZoomDefault() * campFeelCockpitK(1), hw = 1280 / z / 2 - 40, hh = 720 / z / 2 - 40, W = waiting(), A = amb().filter(u => !u.m2.runner);
     const on = u => Math.abs(u.x - me.x) <= hw && Math.abs(u.y - me.y) <= hh; return [W.length, W.filter(on).length, A.length, A.filter(on).length, W.map(u => Math.round(u.x - me.x) + ',' + Math.round(u.y - me.y)).join(' '), Math.round(hw), Math.round(hh)]; })()`);
-  check('5 at Hale\'s line both waiting groups are on the screen of the pilot\'s view (40 px clear of its edge), and at least 11 of the 13 to kill', v[0] === 8 && v[1] === 8 && v[3] >= 11, v.join(' | '));
+  check('5 at Hale\'s line both waiting groups are on the screen of the pilot\'s view (40 px clear of its edge), and at least 10 of the 13 to kill (was 11 until the hostile dogfight came on in night change 27: one more of them is off chasing; ORCH 21 Dec 2026)', v[0] === 8 && v[1] === 8 && v[3] >= 10, v.join(' | '));
 }
 console.log('B. the Envoy can be lost');
 { const { g, J } = mk();
