@@ -109,7 +109,7 @@ console.log('F. determinism and the code');
   check('the same seed flown twice gives the same fighters in the same places', run() === run());
   const cs = src('src/campaign.js'), wing = cs.split('\n').filter(l => /home = |foe = campNearest\(aliens, cv/.test(l)).join('\n');
   check('the guard, the escort and the idle mine no longer put a ship on a circle: their home is campFlightSlot, and no `C.t / 3500` or `C.t / 4000` is left in the wing\'s AI', (wing.match(/campFlightSlot/g) || []).length >= 3 && !/C\.t \/ (3500|4000)/.test(cs.slice(cs.indexOf('function campWingAI'), cs.indexOf('function campWingFire'))));
-  check('the script is in index.html after the dogfight\'s, and the numbers are the table\'s', /campdogfight\.js"><\/script>\s*<script src="src\/campflight\.js"/.test(src('index.html')) && K.anchors.length === 3 && K.gap > 0 && K.beside > 0);
+  check('the script is in index.html after the dogfight\'s, and the numbers are the table\'s', /campdogfight\.js"><\/script>\s*(<script src="src\/campduel\.js"><\/script>\s*)?<script src="src\/campflight\.js"/.test(src('index.html')) /* (the duel's script sits between them since night change 40, 20 Dec 2026: src/campduel.js) */ && K.anchors.length === 3 && K.gap > 0 && K.beside > 0);
 }
 
 console.log('G. strafing runs');
