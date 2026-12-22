@@ -61,6 +61,7 @@ campJuicePart({
     if (e.type !== 'boom' || e.kind === 'torpedo' || campJuiceStill() || campJuiceWreckAddrOff()) return;
     const L = Q.last, w = campJuiceWreckMake(e, L.id === e.id && L.t === C.t ? L.a : undefined, typeof CAMP === 'object' && CAMP.size && CAMP.size[e.kind] ? CAMP.size[e.kind].len / 2 : 0, C.t); if (!w) return;
     w.color = typeof campMomentsColor === 'function' && typeof campMomentsSide === 'function' ? campMomentsColor(campMomentsSide(e)) : 0x9fb3c8;
+    if (typeof campPunchWreck === 'function') campPunchWreck(s, e, w); // SHOOTING AND KILLING HAVE WEIGHT (src/camppunchdraw.js, CAMP.flags.punch): a hostile that breaks before it goes up throws its wreckage at the blast, 6 to 12 pieces by its kind (w.late: its clock is the look's, w.t0 the blast)
     if (Q.list.length >= K.cap) Q.list.shift();
     Q.list.push(w);
   },
@@ -69,7 +70,7 @@ campJuicePart({
     if (!Q.list.length) { if (Q.drawn && s.wreckG && typeof s.wreckG.clear === 'function') { s.wreckG.clear(); Q.drawn = false; } return; }
     const wg = campJuiceWreckG(s), z = campJuiceUnit(s), o = CAMPJWRECK_O; if (wg && typeof wg.clear === 'function') wg.clear(); Q.drawn = true;
     for (let j = Q.list.length - 1; j >= 0; j--) {
-      const w = Q.list[j], age = C.t - w.t0; let live = 0;
+      const w = Q.list[j], age = (w.late === true && typeof campPunchClock === 'function' ? campPunchClock(s) : C.t) - w.t0; let live = 0;
       for (let i = 0; i < w.n; i++) {
         const p = campJuiceWreckPiece(w, i, age, o); if (!p) continue; live++;
         if (!wg) continue;
@@ -80,7 +81,7 @@ campJuicePart({
         if (g && p.v > 0.15) { const T = K.trail, tl = T.len * z * p.v; g.lineStyle(T.w * z, K.glow, T.a * p.a * p.v); g.lineBetween(p.x, p.y, p.x - Math.cos(p.ang) * tl, p.y - Math.sin(p.ang) * tl); }
         if (g && p.hot > 0) { g.fillStyle(K.glow, 0.5 * p.hot); g.fillCircle(p.x, p.y, L * 1.5); g.fillStyle(K.hotColor, 0.9 * p.hot); g.fillCircle(p.x, p.y, L * 0.55); } // it glows while it is hot
       }
-      if (!live) Q.list.splice(j, 1);
+      if (!live && !(age < 0)) Q.list.splice(j, 1); // (age under 0: a wreck that waits for its blast, src/camppunchdraw.js)
     }
   },
   idle(s) { const Q = s.juice && s.juice.wreck; if (Q && (Q.list.length || Q.drawn)) { Q.list.length = 0; if (s.wreckG && typeof s.wreckG.clear === 'function') s.wreckG.clear(); Q.drawn = false; } }

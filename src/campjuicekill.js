@@ -31,7 +31,8 @@ campJuicePart({
   reset(s) { s.juice.kill = { note: { at: -1e9, n: 0 }, marks: [] }; },
   event(s, e, me) {
     if (e.type !== 'boom' || !me || e.by !== me.id || e.team !== 'alien' || e.pod || e.kind === 'torpedo') return;
-    const Q = s.juice.kill, C = s.camp, K = CAMPJKILL, N = campJuiceKillNote(Q.note, C.t), u = C.by && C.by[e.id];
+    const Q = s.juice.kill, C = s.camp, K0 = CAMPJKILL, N = campJuiceKillNote(Q.note, C.t), u = C.by && C.by[e.id];
+    const late = typeof campPunchKillLate === 'function' ? campPunchKillLate(s, e) : 0, K = late > 0 ? Object.assign({}, K0, { after: K0.after + late }) : K0; // (the two notes come just after the blast: a kill that breaks first, src/camppunchdraw.js, has its blast `late` s on)
     campJuiceSound(t => { tone(t + K.after, 'triangle', N.f, N.f * 0.995, K.dur[0], K.vol); tone(t + K.after + K.gap, 'triangle', N.f * K.up, N.f * K.up * 0.995, K.dur[1], K.vol); tone(t + K.after + K.gap, 'sine', N.f * K.up * 2, N.f * K.up * 2, K.dur[1] * 0.6, K.vol * 0.3); });
     if (!campJuiceStill() && s.cameras && s.cameras.main && typeof s.cameras.main.shake === 'function') s.cameras.main.shake(K.kick[0], K.kick[1]);
     if (Q.marks.length >= K.mark.cap) Q.marks.shift();
