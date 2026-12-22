@@ -37,6 +37,7 @@ function m2groupsMake(C, P) {   // the ambush has come (its six are marked): the
 }
 function m2groupsHold(C, u, dt) {
   const h = u.m2hold, P = C.by['freighter-p1']; if (!C.m1 || !C.m1.grp2) { u.m2hold = null; u.sfQuiet = false; return false; }
+  if (typeof campRestlessHold === 'function' && campRestlessHold(C, u, h.x, h.y, dt, h.t0)) return true;   // (THE PIRATES NEVER LOOK PARKED, src/camprestless.js, CAMP.flags.restless: it flies a slow loop about its place while it waits; off: the one point, as before)
   campSeek(u, h.x, h.y, dt, P ? Math.atan2(P.y - u.y, P.x - u.x) : undefined); return true;
 }
 function m2groupsWoken(C, list) {   // the fighter he flies has hit one of it or is close to one of it, or a pilot he sent at one of it has hit it (a stray shot of anyone else's does not bring it)

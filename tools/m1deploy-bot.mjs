@@ -3,11 +3,12 @@
 //   middling   flies and shoots by hand at whatever is near the transport, and orders nobody (no tab, no right click, no Q, no mending)
 //   good       deploys his four pieces by the game's own orders: sends Pim to the miner, goes for the torpedo boats in the rocks himself, puts Noor on the transport, leaves the cruiser on her job,
 //              catches the runner, mends near the cruiser when he is hurt
-// Run: node tools/m1deploy-bot.mjs [seeds=12] [who=both|all|careless|middling|good] [-v] [chatter] [page] [duel] [tough] [hard] ["tune=<js run before the battle is made>"]
+// Run: node tools/m1deploy-bot.mjs [seeds=12] [who=both|all|careless|middling|good] [-v] [chatter] [page] [duel] [tough] [hard] [restless] ["tune=<js run before the battle is made>"]
 //   hard (with page): WINNING TAKES THE PLAYER (CAMP.flags.hardfight, src/camphardfight.js; Troy, 21 Dec 2026). The page has it on; the bot and the suites kill the pirates as easily as before unless this word is given.
 //   WITH IT (21 Dec 2026, seeds 1 to 16, `all page duel tough hard`): careless 1, middling 13, good 14 of 16 (without `hard`, seeds 1 to 8: 8, 8, 8 of 8).
 //   opt.foedog === false (with page; a suite's word, not a word of the command line): the hostile dogfight OFF (CAMP.flags.foedog, on in the table since 20 Dec 2026), for a suite whose numbers were measured with the old ring steer (tests/m1deploy-teeth.mjs).
 //   tough (with page): THE PIRATES AS HIS EQUALS (CAMP.flags.toughpirates, src/camptoughpirates.js; Troy, 21 Dec 2026). The page has it on; the bot and the suites meet the pirates as they were unless this word is given.
+//   restless (with page): THE PIRATES NEVER LOOK PARKED (CAMP.flags.restless, src/camprestless.js; Troy, 21 Dec 2026): a waiting group flies a slow loop. The page has it on; the bot and the suites meet the waiting groups at their one point unless this word is given.
 //   duel (with page): THE DUEL ON (CAMP.flags.duel, src/campduel.js; Troy's test of 20 Dec 2026: the ambush is three fighters). The page has it on; the bot and the suites meet the wave unless this word is given.
 //   WITH THE DUEL (20 Dec 2026, seeds 1 to 12, `all page duel`): careless 12, middling 9, good 12 of 12 (the careless player is shot down by the duel, and then the cruiser and the pilots finish the three).
 //   page: THE PAGE'S CONFIGURATION (every switch as the table has it, the fighter's gun modes, and the battle made at the player's pace, as the flight scene makes it). Without it the bot flies at pace 1 with the page's
@@ -23,7 +24,7 @@ export const M1DEPLOY_CHATTER = {
   each: `C.events.forEach(e => campLullHear(LL, C, e)); { const v = campLullTick(LL, C, false); if (v) { X.text[v.id.slice(5) + ':' + v.i] = v.name + ': ' + v.text; if (campLullCalm(LL, C, false)) X.bad++; } }`
 };
 export function m1deployPlay(seed, who, opt = {}) {
-  const g = nodeGame(opt.page ? Object.assign({}, NODEGAME_PAGE, { store: new Map() }, opt.duel ? { duel: 'table' } : {}, opt.tough ? { toughpirates: 'table' } : {}, opt.hard ? { hardfight: 'table' } : {}, opt.foedog === false ? { foedog: false } : {}) : { m1story: 'table', store: new Map() });   // (duel: the ambush as three fighters that duel him, src/campduel.js, as the page has it since 20 Dec 2026; without the word the bot meets the wave, which is what the suites pin)
+  const g = nodeGame(opt.page ? Object.assign({}, NODEGAME_PAGE, { store: new Map() }, opt.duel ? { duel: 'table' } : {}, opt.tough ? { toughpirates: 'table' } : {}, opt.hard ? { hardfight: 'table' } : {}, opt.restless ? { restless: 'table' } : {}, opt.foedog === false ? { foedog: false } : {}) : { m1story: 'table', store: new Map() });   // (duel: the ambush as three fighters that duel him, src/campduel.js, as the page has it since 20 Dec 2026; without the word the bot meets the wave, which is what the suites pin)
   return JSON.parse(g.run(`{ (() => {
     location = { search: '?${opt.page ? 'lab=1&' : ''}preview=1${opt.addr || ''}', pathname: '${opt.page ? '/play/index.html' : '/night-all/index.html'}' }; CAMP.cockpit.fleetq = 1; ${opt.tune || ''}
     campFleetQInstall(false); campWeInstall(false);
@@ -77,10 +78,10 @@ export function m1deployPlay(seed, who, opt = {}) {
   })() }`));
 }
 if (process.argv[1] && process.argv[1].endsWith('m1deploy-bot.mjs')) {
-  const n = parseInt(process.argv[2], 10) || 12, who = process.argv[3] || 'both', v = process.argv.includes('-v'), chat = process.argv.includes('chatter'), page = process.argv.includes('page'), duel = process.argv.includes('duel'), tough = process.argv.includes('tough'), hard = process.argv.includes('hard'), tune = (process.argv.find(x => x.startsWith('tune=')) || '').slice(5);
+  const n = parseInt(process.argv[2], 10) || 12, who = process.argv[3] || 'both', v = process.argv.includes('-v'), chat = process.argv.includes('chatter'), page = process.argv.includes('page'), duel = process.argv.includes('duel'), tough = process.argv.includes('tough'), hard = process.argv.includes('hard'), restless = process.argv.includes('restless'), tune = (process.argv.find(x => x.startsWith('tune=')) || '').slice(5);
   for (const p of who === 'both' ? ['careless', 'good'] : who === 'all' ? ['careless', 'middling', 'good'] : [who]) {
     let won = 0; const rows = [];
-    for (let s = 1; s <= n; s++) { const r = m1deployPlay(s, p, Object.assign({ page, duel, tough, hard, tune }, chat ? M1DEPLOY_CHATTER : {})); if (r.result === 'won') won++; rows.push(r); if (v) console.log(JSON.stringify(r)); }
+    for (let s = 1; s <= n; s++) { const r = m1deployPlay(s, p, Object.assign({ page, duel, tough, hard, restless, tune }, chat ? M1DEPLOY_CHATTER : {})); if (r.result === 'won') won++; rows.push(r); if (v) console.log(JSON.stringify(r)); }
     console.log(`${page ? 'page ' : ''}${p}: won ${won} of ${n}   (ends ${rows.map(r => r.result[0] + r.t).join(' ')})`);
     if (chat) console.log(`   chatter: ${rows.map(r => r.x.log.filter(l => l.id && l.i === 0).length + '/' + r.x.log.filter(l => l.cut).length).join(' ')}   (rows said / cut, each seed)`);
   }
