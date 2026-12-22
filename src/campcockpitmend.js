@@ -10,8 +10,17 @@
 //   campCockpitMendSync(scene)    the scene half: the pale-blue tether, called by campaignscene every frame
 const CAMP_COCKPIT_MENDDRAW = { line: 1.5, alpha: 0.55, pulse: 0.2, color: 0x9fe9ff, depth: 3 }; // the tether's line on the SCREEN (px), its alpha, how much the alpha breathes (a slow pulse, none under reduced motion), the colour of the mend's other words (the REPAIR line), under the ships (4 and 5)
 
+// SLOW MEND (Troy, 21 Dec 2026: "the recharge of hales ship is too good.. when close to the cruiser. its easy to stay safe. have it charge a lot slower.. docking is the better option"): with CAMP.flags.slowmend on
+// the trickle is a whole hull in CAMP.mend.flownSecs (60 s; CAMP.cockpit.mend 0 still turns it off) and it does not run for CAMP.mend.flownDelay ms after any hit on him (u.hurtAt, the battle clock: no random number).
+// The real repair is the hangar's, and takes time by the hull missing (src/campdock0.js). ?slowmend=0: CAMP.cockpit.mend percent a second and no pause, exactly as before.
+//   campSlowMendOn()              is the slow mend on (the flag, and no ?slowmend=0)
+//   campCockpitMendHeld(C, u)     true while a hit on u is too fresh for the trickle
+function campSlowMendAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]slowmend=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
+const campSlowMendOn = () => typeof campFlag === 'function' && campFlag('slowmend') && typeof CAMP.mend === 'object' && !!CAMP.mend && !campSlowMendAddrOff();
+const campCockpitMendHeld = (C, u) => campSlowMendOn() && !!u && u.hurtAt != null && C.t - u.hurtAt < (+CAMP.mend.flownDelay || 0);
+
 const campCockpitMendRate = C => {
-  const S = C && C.cockpit, r = +CAMP.cockpit.mend || 0;
+  const S = C && C.cockpit, r0 = +CAMP.cockpit.mend || 0, r = r0 > 0 && campSlowMendOn() && +CAMP.mend.flownSecs > 0 ? 100 / +CAMP.mend.flownSecs : r0;
   if (typeof campDock0Mends === 'function' && !campDock0Mends(C)) return 0; // key 0 is on (lab and lane pages): never on the flight deck (src/campdock0.js; CAMPDOCK0.mendBeside 0: not in flight either)
   return S && r > 0 && C.carrier && C.carrier.hp > 0 && !C.result ? r : 0;
 };
@@ -25,7 +34,7 @@ function campCockpitMendNear(C) {
 function campCockpitMendTick(C, dt) {
   const S = C && C.cockpit; if (!S) return;
   const r = campCockpitMendRate(C), u = r > 0 ? campCockpitMendNear(C) : null;
-  if (!u) { S.mending = 0; return; }
+  if (!u || campCockpitMendHeld(C, u)) { S.mending = 0; return; } // (under fire: nothing, and no tether)
   const give = Math.min(u.maxHp - u.hp, u.maxHp * r / 100 * dt);
   u.hp += give; S.mending = give / u.maxHp; if (u.hp >= u.maxHp - 1e-6 && typeof campMissileFillNow === 'function' && !(typeof campDock0On === 'function' && campDock0On(C))) campMissileFillNow(C); // whole: the rack loads at once (card space-game-recharge-missiles-instant); with key 0 on it loads only in the hangar (src/campdock0.js)
 }

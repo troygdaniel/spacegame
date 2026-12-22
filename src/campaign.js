@@ -91,6 +91,7 @@ const CAMP = {
     targetbars: false,                     // THE TARGET'S BARS under his own at the bottom centre, in every battle (card space-game-target-bars-under-mine, src/camptbars.js): off until Troy says yes; labbars is the Flight Lab's own
     hurtguns: true,                  // A HURT FIGHTER'S GUN FAILS (Troy, 20 Dec 2026; src/camphurt.js, CAMP.hurt): the fighter he flies fires slower under 60 percent of its hull and in bursts under 30, and smokes (src/campjuicehurt.js), until the cruiser mends him. ?hurtguns=0: the gun never fails
     spares: true,                    // SPARE FIGHTERS (Troy, 20 Dec 2026: "lives? max # of times i can get killed?"; src/camphurt.js): CAMP.cockpit.spares fighters a mission; each pod uses one; with none left he flies the cruiser. ?spares=0: no limit, as before
+    slowmend: true,                  // THE CRUISER'S MEND IS A SLOW TRICKLE, AND DOCKING IS THE REAL REPAIR (Troy, 21 Dec 2026: "the recharge of hales ship is too good.. when close to the cruiser. its easy to stay safe. have it charge a lot slower.. docking is the better option.. docking and repair takes time.. not so quick"; src/campcockpitmend.js, src/campdock0.js): beside her the fighter he flies mends a whole hull in CAMP.mend.flownSecs (60 s; it was 40) and not at all for CAMP.mend.flownDelay ms after a hit; docked hurt he is held in the hangar by the hull missing (CAMP.repair.dockSecs, 15 s for a whole hull with ore). ?slowmend=0: the mend and the dock as before
     hullsmoke: true,                 // A BADLY HURT FIGHTER TRAILS SMOKE AND SPARKS (card space-game-night-critic2-12dec, src/campjuicesmoke.js): under a third of its hull a fighter (his, the wing's, a hostile's) leaves a thin grey trail with a spark now and then, thicker the less hull is left. Picture only, no sound; off: as before; ?hullsmoke=0
     labbars: true,                         // the target's shield and hull bars under his own, in the Flight Lab only
     foetell: true,                   // A HOSTILE IS ABOUT TO FIRE AT YOU (card space-game-night-feel-12dec, src/campjuicetell.js): a pink glint swells at the nose of a hostile whose gun is nearly ready and whose nose is on the fighter he flies. Picture only: no shot is delayed; off: shots come unannounced, as before
@@ -272,6 +273,8 @@ const CAMP = {
     wardPoint: 0.1,                        // ore a hit point of a ship you protect (a transport, a hauler, a miner): half of a freighter's 200 is 10 ore
     wardSecs: 6,                           // s a whole hull of a ship you protect takes to mend
     range: 700,                            // px: the cruiser mends a ship you protect only when it is this near (a ship tucked in beside it always is)
+    flownSecs: 60,                         // SLOW MEND (Troy, 21 Dec 2026; CAMP.flags.slowmend, src/campcockpitmend.js): s the cruiser takes to mend a whole hull of the fighter HE FLIES while he is within `range` of her, free (it was 40: CAMP.cockpit.mend 2.5 percent a second, which is the number again with the switch off; CAMP.cockpit.mend 0 still turns the mend off)
+    flownDelay: 4000,                      // ms after any hit on him before that trickle runs again, by the battle clock C.t (as the shield's regenDelay): no mending under fire
     dockShare: 0.5                         // docked at an outpost the hull is mended at once for this share of the price
   },
   ranks: [                                 // the ranks (card space-game-campaign-ranks, src/campranks.js): the best scores of the missions flown, added up, are the points; a rank is held from `at` points; its extras are added to the bay. Card space-game-cut-escorts (Troy, 22 Nov 2026): the escort ship is gone, so a rank gives the same number of fighters in all that it gave in ships (fighters + escorts)
@@ -338,7 +341,10 @@ const CAMP = {
     time: 4,                               // s a landed fighter's turn-round takes WITH ORE, then it is whole again and goes out by itself (Troy, 17 Dec 2026: "ships when they recharge (fighters) take ore"; it was 20 and free)
     ore: 15,                               // ore the fast turn-round costs (the same decision; it was 0), taken only from the ore over the shield's reserve (CAMP.ore.reserve); with none to pay it is free and takes `slow` times as long, never refused
     slow: 4,                               // times as long a turn-round takes with no ore for it: 16 s, free, always (it was 2, and the free mend 20 s)
-    pod: 20,                               // s the pilot of a shot-down flown fighter is away (the pod, src/campcockpit.js): as it was; no ore shortens it
+    dockSecs: 15,                        // DOCKING IS THE REAL REPAIR (Troy, 21 Dec 2026; CAMP.flags.slowmend, src/campdock0.js): s the hangar takes to mend a WHOLE hull of the fighter he flies, with ore; a part takes its share. He cannot launch until it is done
+    dockMin: 2,                            // s: the least a repair in the hangar takes when any hull is missing (a scratch)
+    dockMax: 30,                           // s: the most a stop in the hangar takes with no ore to spare (the share's time x `slow`, capped here so it is never absurd)
+        pod: 20,                               // s the pilot of a shot-down flown fighter is away (the pod, src/campcockpit.js): as it was; no ore shortens it
     sayEvery: 5                            // s between two radio lines of the same kind (four fighters hurt together are one call)
   },
   tdisp: {                                 // the target display, in the corner the radar had (card space-game-target-display; Troy, 22 Nov 2026: "the bottom right mini map can go away, to make way to show the target selected"; src/camptdisp.js, src/camptdispscene.js)

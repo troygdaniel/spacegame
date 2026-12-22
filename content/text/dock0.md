@@ -53,3 +53,5 @@ Key 0: Hale's menu for the cruiser, the flight deck and the hangar (Troy, 14 Dec
 | dock0.hint.run | {step}... |
 | dock0.one.out | {key} or Up: launch |
 | dock0.one.leaving | Launching |
+| dock0.one.fix | Repairing your fighter: {n} s |
+| dock0.one.fixslow | Repairing slowly, no ore to spare: {n} s |
