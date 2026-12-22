@@ -53,6 +53,8 @@ const found = [];
 });
 // every red in the drawing and why it stays (hostile ones are made pink while the look is on; the rest are not hostile marks)
 const KNOWN = {
+  'campaign.js#ff3048': 'the red of a hit on the fighter HE flies (CAMP.hurtcues.flash.colorRed; src/camphurtcuesdraw.js, 21 Dec 2026): his own ship flashes white then this red, and a badly hurt one keeps a slow glow in it. A damage cue on the player\'s own ship, drawn only at his fighter; not a hostile mark',
+  'campnicefoes.js#ff5f93': 'the engine glow of the pirates\' solid ships (NICEFOES.glow; src/campnicefoes.js, 21 Dec 2026): the hostile pink, a little hotter, painted into the ship\'s own picture at its engine bells. Part of the hostile\'s picture in the hostile colour family; not a ring, bracket, arrow or other mark, and not red',
   'campwemousedraw.js#ff5a5a': 'the attack mark of a W/E order by mouse (17 Dec 2026): four red corner brackets drawn ON AN ENEMY the player sent the wing at, the same attack red as campatkline. A mark on the hostile, never on a friendly; the guard mark is mint.',
   'campatkline.js#ff5a5a': 'the attack line of the PLAYER\'s own order: a thin red dotted line from his ship to what he sent it at (card space-game-left-select-right-act; Troy, 12 Dec 2026, asked for red: "attack red dotted lines"). His order\'s mark, not a hostile\'s: the hostile itself stays pink',
   'art_world.js#ff9a80': 'a red dwarf star\'s glow (scenery)', 'art_world.js#ff7a3a': 'the shared sparks and the lamp of the Long Haul\'s pod (scenery, the Long Haul)',
