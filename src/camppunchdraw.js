@@ -193,7 +193,7 @@ campJuicePart({
           const F = U.flick, seed = u.id ? String(u.id).length * 13 + String(u.id).charCodeAt(String(u.id).length - 1) : i;
           for (let k = 0; k < 2; k++) {
             const a = campPunchFlick(level, now, seed + k * 5) * F.a, along = (k ? -0.22 : 0.1) * len, side = (k ? 0.12 : -0.1) * len, x = u.x + c * along - n * side, y = u.y + n * along + c * side;
-            g.fillStyle(F.color, a * 0.4); g.fillCircle(x, y, F.r * 2.2 * z); g.fillStyle(0xfff3d0, a); g.fillCircle(x, y, F.r * 0.7 * z);
+            g.fillStyle(F.color, a * 0.3); g.fillCircle(x, y, F.r * 2.6 * z); g.fillStyle(F.color, a * 0.6); g.fillCircle(x, y, F.r * 1.5 * z); g.fillStyle(0xfff3d0, a); g.fillCircle(x, y, F.r * 0.7 * z);
           }
         }
       }
