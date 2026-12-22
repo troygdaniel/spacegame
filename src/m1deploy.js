@@ -118,7 +118,8 @@ function m1deployHeal(C, D, dt) {
     if (typeof campDock0OnPad === 'function' && campDock0OnPad(C, u)) return;   // on the flight deck the dock's own rules have him (src/campdock0.js): nothing is given twice there
     const mx = u.maxHp || u.hp; let did = false;
     if (u.hp < mx - 0.01) { did = true; if (!(own && u.id === me)) u.hp = Math.min(mx, u.hp + mx * K.hull / 100 * dt); }   // (the one he flies: the cruiser's own slow mend has his hull)
-    if (sm > 0 && u.fsh !== undefined && u.fsh < sm && typeof campFShieldOn === 'function' && campFShieldOn(C, u) && C.t - (u.fshHitAt === undefined ? -1e9 : u.fshHitAt) >= K.wait * 1000) { did = true; u.fsh = Math.min(sm, u.fsh + K.shield * dt); }
+    const slowMe = u.id === me && typeof campSlowMendOn === 'function' && campSlowMendOn(), shK = slowMe ? Math.max(0, +CAMP.mend.flownShield || 0) : K.shield, shW = slowMe ? Math.max(K.wait, +CAMP.fshield.delay || 0) : K.wait;   // THE SLOW MEND (Troy, 21 Dec 2026, src/campcockpitmend.js): beside her the shield of the fighter HE flies gets CAMP.mend.flownShield points a second from her (0: none) and waits its own delay after a hit, so standing beside the cruiser is no quick way to be safe again; the pilots' is as it was, and so is his with ?slowmend=0
+    if (sm > 0 && shK > 0 && u.fsh !== undefined && u.fsh < sm && typeof campFShieldOn === 'function' && campFShieldOn(C, u) && C.t - (u.fshHitAt === undefined ? -1e9 : u.fshHitAt) >= shW * 1000) { did = true; u.fsh = Math.min(sm, u.fsh + shK * dt); }
     if (did) { D.healing++; if (u.id === me) D.healedMe = (D.healedMe || 0) + dt; }
   });
 }
