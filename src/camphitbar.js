@@ -10,8 +10,9 @@
 //   THE HULL    is the share the game itself has: hp over the whole hull. With CAMP.flags.hardfight a hit is worth less and the hull number is the same, so the bite is exactly what the hit took of the kill.
 //   A KILL      the bar empties and goes in `killMs`, inside the quarter second the ship breaks in (CAMP.punch.kill.breakMs): it is never left over the blast.
 //   NEAR DEATH  a hostile under `wobble.under` of its hull rocks a few degrees from side to side with a small uneven shudder: its PICTURE only (the ship's own heading, place and hit circle are the sim's).
+//               A pirate that wears its solid picture (src/campnicefoes.js) also burns there: one small flame on its ember, never steady (src/camppunchdraw.js leaves its own two fires off those).
 //   CALM        no hit, no bar: a ship nobody is shooting at wears nothing. Flat bars only: no ring, no bracket, no number (Troy took the rings off on 4 Dec 2026 and the aim ring on 20 Dec).
-// With reduced motion: the bar is the new length at once (no white piece, nothing drains), and nothing rocks.
+// With reduced motion: the bar is the new length at once (no white piece, nothing drains), nothing rocks, and the flame stands still.
 // PURE: no Phaser, no page, and no random number of the sim or of the page (the shudder is campHitBarJit of a count). Nothing of the sim is read or written here: the caller gives the numbers.
 // The numbers are CAMP.hitbar. Switch: CAMP.flags.hitbar (ON), ?hitbar=0 in the address (and ?juice=0, in the picture's file): every answer here is zero or null. tests/hitbar.mjs.
 //   campHitBarOn()                                   the switch (the flag, its numbers, and no ?hitbar=0)
@@ -26,6 +27,7 @@
 //   campHitBarAlpha(b, now, still)                   0 to 1: how much of the bar is there at `now` (0: it is free)
 //   campHitBarAt(b, now, still, out)                 the bar at `now`: out = { a, frac, top (the white piece runs from frac to top), color, sh (-1: none), shTop }
 //   campHitBarWidth(lenPx)                           the bar's width on the screen for a ship that long on the screen
+//   campHitBarFire(frac, now, n, still, out)         the flame of a pirate near death: out = { a, r (a share of the ship's length) }
 //   campHitBarWobble(frac, now, n, still, out)       a hostile's picture near death: out = { rot (rad), dx, dy (screen px) }; n: a number of the ship's own, so two ships do not rock as one
 function campHitBarAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]hitbar=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const campHitBarOn = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.hitbar === true && typeof CAMP.hitbar === 'object' && !!CAMP.hitbar && !campHitBarAddrOff();
@@ -103,4 +105,11 @@ function campHitBarWobble(frac, now, n, still, out) {
   o.rot = deep * rad * (W.deg * (0.7 * Math.sin(2 * Math.PI * t / W.ms + ph) + 0.3 * Math.sin(2 * Math.PI * t / (W.ms * 0.37) + ph * 2.1)) + W.kick * campHitBarJit(beat, n));
   o.dx = deep * W.px * campHitBarJit(beat, n + 11); o.dy = deep * W.px * campHitBarJit(beat, n + 23);
   return o;
+}
+function campHitBarFire(frac, now, n, still, out) {
+  const o = out || {}; o.a = 0; o.r = 0;
+  if (!campHitBarOn()) return o;
+  const F = CAMP.hitbar.fire, W = CAMP.hitbar.wobble, f = +frac; if (!F || F.on !== true || !W || !(f > 0) || !(f < W.under)) return o;
+  const beat = F.ms > 0 ? Math.floor((+now || 0) / F.ms) : 0, k = still ? 0.5 : campHitBarJit(beat, (+n || 0) + 41) * 0.5 + 0.5; // (a fire: never out, never steady; with reduced motion a steady light)
+  o.a = F.a * (0.55 + 0.45 * k); o.r = F.r[0] + (F.r[1] - F.r[0]) * k; return o;
 }

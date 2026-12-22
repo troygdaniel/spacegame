@@ -4,7 +4,8 @@
 //   ONE Graphics of its own for every bar (not the pieces' shared one: that one adds its light to what is under it, and a bar wants a dark track), made when the first bar is wanted and cleared only on the
 //   frames a bar is up or has just gone. A bar is three or four thick flat lines: a dark track, the hull that is left in its colour, the white piece the last hit took, and over them a thinner cool blue
 //   line for a shield. The same size on the screen at every zoom, and it stands screen-up of the ship whichever way the view is turned.
-//   the PICTURE of a hostile near death, rocked a few degrees and shuddered a pixel (the scene puts every picture back at its ship's own place and heading each frame, so nothing is left to undo).
+//   the PICTURE of a hostile near death, rocked a few degrees and shuddered a pixel (the scene puts every picture back at its ship's own place and heading each frame, so nothing is left to undo),
+//   and on the pieces' shared Graphics (ADD, cleared every frame by the hook) one small flame on the ember of a pirate that wears its solid picture (src/campnicefoes.js).
 // THE HITS are the sim's own 'hit' and 'boom' events, the ones src/camppunchdraw.js throws its sparks for: `by` says who fired, C.tgt is the hostile he picked with Tab. The event carries no number, so the
 // piece keeps each hostile's hull share as it saw it last frame, and the drop from it is the bite.
 // THE PICTURE ONLY: the events and the ships' hull, shield, place and size are read; nothing of the sim is written and none of its random numbers is read. Nothing is made per frame: the bars are the
@@ -27,13 +28,13 @@ function campHitBarQuiet(s, Q) { // off: nothing of it is left on the screen
   for (let i = 0; i < Q.S.bars.length; i++) campHitBarBlank(Q.S.bars[i]);
   Q.was.clear(); Q.wasSh.clear();
   if (Q.g && Q.drawn && typeof Q.g.clear === 'function') Q.g.clear();
-  Q.drawn = 0; Q.count = 0;
+  Q.drawn = 0; Q.count = 0; Q.rocked = 0; Q.fires = 0;
 }
 campJuicePart({
   id: 'hitbar', flag: 'hitbar',
   reset(s) {
     const old = s.hitbarG; try { if (old && old.active !== false && typeof old.destroy === 'function') old.destroy(); } catch (e) { /* it went with its scene */ } s.hitbarG = null;
-    s.juice.hitbar = { S: campHitBarNew(), was: new Map(), wasSh: new Map(), g: null, drawn: 0, quiet: false, count: 0, rocked: 0 }; // count, rocked: what the last frame drew and rocked (a test reads them)
+    s.juice.hitbar = { S: campHitBarNew(), was: new Map(), wasSh: new Map(), g: null, drawn: 0, quiet: false, count: 0, rocked: 0, fires: 0 }; // count, rocked, fires: what the last frame drew, rocked and lit (a test reads them)
   },
   event(s, e, me) {
     const Q = s.juice.hitbar; if (!Q || !campHitBarOn() || s.mode !== 'play') return;
@@ -50,12 +51,12 @@ campJuicePart({
     }
     if (e.type === 'boom') { if (e.team === 'alien') { campHitBarKill(Q.S, now, e.id, still); Q.was.delete(e.id); Q.wasSh.delete(e.id); } }
   },
-  frame(s, dt, me) {
+  frame(s, dt, me, jg) {
     const Q = s.juice.hitbar; if (!Q) return;
     if (!campHitBarOn()) { campHitBarQuiet(s, Q); return; }
     Q.quiet = false;
     const C = s.camp, K = CAMP.hitbar, now = campHitBarClock(s), still = campJuiceStill(), cam = s.cameras && s.cameras.main, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, play = s.mode === 'play';
-    Q.rocked = 0;
+    Q.rocked = 0; Q.fires = 0;
     // every hostile: its share is remembered for the next hit's bite; a bar that is up follows its ship; near death its picture rocks
     if (C.ships) for (let i = 0; i < C.ships.length; i++) {
       const u = C.ships[i]; if (campHitBarNot(u) || !(u.hp > 0) || !(u.maxHp > 0)) continue;
@@ -66,10 +67,17 @@ campJuicePart({
         if (f !== b.frac || sh !== b.sh) campHitBarHit(Q.S, now, u.id, b.frac, f, b.sh, sh, false, still); // the hull moved with no hit of his (a wingman's shot, a mend, a shield coming back): the bar is true, and is kept up no longer for it
         b.x = u.x; b.y = u.y; b.len = typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 2 * (u.r || 12);
       }
-      if (play && !still && K.wobble && f < K.wobble.under) {
-        const sp = s.sp && s.sp[u.id]; if (!sp || sp._l3 === true || typeof sp.setRotation !== 'function' || (K.wobble.not || []).indexOf(u.kind) >= 0 || (typeof campSeen === 'function' && !campSeen(C, u))) continue;
+      if (play && K.wobble && f < K.wobble.under && !(typeof campSeen === 'function' && !campSeen(C, u))) {
+        const sp = s.sp && s.sp[u.id]; if (!sp || sp._l3 === true || typeof sp.setRotation !== 'function' || (K.wobble.not || []).indexOf(u.kind) >= 0) continue;
         const n = u.id ? String(u.id).length * 17 + String(u.id).charCodeAt(String(u.id).length - 1) : i, W = campHitBarWobble(f, now, n, still, CAMPHITBAR_W);
         if (W.rot || W.dx || W.dy) { sp.setRotation((u.rot || 0) + W.rot); if (typeof sp.setPosition === 'function') sp.setPosition(u.x + W.dx / zoom, u.y + W.dy / zoom); Q.rocked++; }
+        // the fire on a pirate that wears its solid picture: that picture has an ember only a few px wide and src/camppunchdraw.js leaves its own two fires off it, so near death it showed almost nothing; one small flame, on the ember, on the pieces' shared light
+        const nf = jg && typeof jg.fillCircle === 'function' && typeof niceFoesPick === 'function' ? niceFoesPick(u) : '', em = nf && typeof NICEFOES === 'object' && NICEFOES.kinds[nf] ? NICEFOES.kinds[nf].ember : null, F = em ? campHitBarFire(f, now, n, still, CAMPHITBAR_A) : null;
+        if (F && F.a > 0) {
+          const L = (typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 2 * (u.r || 12)) * 0.9, rot = (u.rot || 0) + W.rot, c = Math.cos(rot), sn = Math.sin(rot), x = u.x + (c * em[0] - sn * em[1]) * L + W.dx / zoom, y = u.y + (sn * em[0] + c * em[1]) * L + W.dy / zoom, col = K.fire.colors;
+          jg.fillStyle(col.glow, F.a * 0.28); jg.fillCircle(x, y, L * F.r * 1.9); jg.fillStyle(col.glow, F.a * 0.6); jg.fillCircle(x, y, L * F.r); jg.fillStyle(col.hot, F.a); jg.fillCircle(x, y, L * F.r * 0.45);
+          Q.fires++;
+        }
       }
     }
     // the bars

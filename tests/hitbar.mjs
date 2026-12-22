@@ -89,6 +89,8 @@ console.log('E. near death: the picture rocks');
   check('26 the same for the same moment (no random number), and two ships do not rock as one', JSON.stringify(w(0.1, 777, 5)) === JSON.stringify(w(0.1, 777, 5)) && w(0.1, 777, 5).rot !== w(0.1, 777, 9).rot);
   const amp = f => { let m = 0; for (let t = 0; t < 3000; t += 16) m = Math.max(m, Math.abs(w(f, t, 5).rot)); return m; };
   check('27 it rocks harder the less it has left', amp(0.03) > amp(0.24));
+  const fr = (f, t, n, still) => J(`campHitBarFire(${f}, ${t}, ${n}, ${!!still}, {})`), fl = []; for (let t = 0; t < 2000; t += 70) fl.push(fr(0.1, t, 5).a);
+  check('27b the flame of a pirate near death: there under a quarter and never out or steady, none at a quarter or over or dead, a steady light with reduced motion, and its own number turns it off', Math.min(...fl) > 0.3 && new Set(fl.map(v => v.toFixed(3))).size > 5 && fr(0.1, 0, 5).r > 0 && fr(0.25, 0, 5).a === 0 && fr(0, 0, 5).a === 0 && fr(0.1, 0, 5, true).a === fr(0.1, 700, 5, true).a && fr(0.1, 0, 5, true).a > 0 && (g.run('CAMP.hitbar.fire.on = false'), fr(0.1, 0, 5).a) === 0 && (g.run('CAMP.hitbar.fire.on = true'), true));
   g.run('CAMP.hitbar.wobble.on = false');
   check('28 its own number turns the rocking off and leaves the bar', w(0.1, 500, 5).rot === 0 && J('campHitBarOn()') === true);
 }
@@ -96,7 +98,7 @@ console.log('E. near death: the picture rocks');
 console.log('F. off is nothing');
 {
   const { g, J } = mk();
-  const ALL = `(() => { const S = campHitBarNew(), b = campHitBarHit(S, 100, 'p', 1, 0.5, 0.5, 0.2, true, false), A = S.bars[0] ? campHitBarAt(S.bars[0], 100, false, {}) : { a: 0 }; return [S.bars.length, b ? 1 : 0, A.a, campHitBarCap(), campHitBarColor(0.1), campHitBarBand(0.1), campHitBarWidth(40), campHitBarWobble(0.1, 300, 5, false, {}).rot, campHitBarWobble(0.1, 300, 5, false, {}).dx, campHitBarKill(S, 100, 'p', false) ? 1 : 0]; })()`;
+  const ALL = `(() => { const S = campHitBarNew(), b = campHitBarHit(S, 100, 'p', 1, 0.5, 0.5, 0.2, true, false), A = S.bars[0] ? campHitBarAt(S.bars[0], 100, false, {}) : { a: 0 }; return [S.bars.length, b ? 1 : 0, A.a, campHitBarCap(), campHitBarColor(0.1), campHitBarBand(0.1), campHitBarWidth(40), campHitBarWobble(0.1, 300, 5, false, {}).rot, campHitBarWobble(0.1, 300, 5, false, {}).dx, campHitBarFire(0.1, 300, 5, false, {}).a, campHitBarKill(S, 100, 'p', false) ? 1 : 0]; })()`;
   const zero = a => a.every(v => v === 0);
   const on = J(ALL); g.run(`location = { search: '?hitbar=0' }`); const addr = J(ALL); g.run(`location = { search: '' }; CAMP.flags.hitbar = false;`); const flag = J(ALL);
   check('29 the flag off gives nothing, and so does ?hitbar=0: every answer of the rule is zero or null, and no record is made', !zero(on) && on[0] === 8 && zero(addr) && zero(flag), JSON.stringify([on, addr, flag]));
@@ -147,6 +149,8 @@ const SCENE = `window.mkScene = C => {
   // near death
   g.run(`window.d = foe('brute', 500, 120); d.hp = 5; let rocked = 0, far = 0; for (let i = 0; i < 40; i++) { frame(); const sp = S.sp[d.id]; if (sp.rotation !== d.rot) rocked++; far = Math.max(far, Math.hypot(sp.x - d.x, sp.y - d.y)); } window.rocked = rocked; window.far = far; window.drot = d.rot; window.bsame = S.sp[b.id].rotation === b.rot && S.sp[b.id].x === b.x;`);
   check('41 a hostile under a quarter of its hull: its PICTURE rocks and shudders (under 2 px), the ship itself is where and how the sim has it; a healthier one is steady; and it wears no bar for it', J('rocked') > 30 && J('far') > 0 && J('far') < 2 && J('drot') === Math.PI && J('bsame') && J('bars()').indexOf(J('d.id')) < 0 && J('Q.rocked') === 1);
+  g.run(`CAMP.flags.nicefoes = true; frame(); window.f1 = [Q.fires, S.juiceG.n.fillCircle]; S.juiceG.n.fillCircle = 0; b.hp = 17; frame(); window.f2 = [Q.fires, S.juiceG.n.fillCircle]; CAMP.flags.nicefoes = false; S.juiceG.n.fillCircle = 0; frame(); window.f3 = [Q.fires, S.juiceG.n.fillCircle];`);
+  check('41b a pirate that wears its solid picture burns near death: one small flame (three discs) on the shared light, for that ship only; none on the flat-cut picture (punch has its own fire there)', J('f1').join() === '1,3' && J('f2').join() === '1,3' && J('f3').join() === '0,0', JSON.stringify([J('f1'), J('f2'), J('f3')]));
   // the fade, and calm again
   g.run(`window.c0 = HG().n.clear; for (let i = 0; i < 220; i++) frame(); window.c1 = HG().n.clear; window.left = bars().length; for (let i = 0; i < 20; i++) frame(); window.c2 = HG().n.clear;`);
   check('42 3.5 s with no hit: every bar is gone, and after that the Graphics is not even cleared any more (calm costs nothing)', J('left') === 0 && J('Q.count') === 0 && J('HG().lines.length') === 0 && J('c1') > J('c0') && J('c2') === J('c1'));
@@ -169,7 +173,7 @@ const SCENE = `window.mkScene = C => {
   const html = readFileSync(ROOT + '/index.html', 'utf8'), at = f => html.indexOf('src/' + f);
   check('49 the page loads the rule, then the picture, after the feel hook, the table and the moments\' clock', at('campaign.js') > 0 && at('campjuice.js') > at('campaign.js') && at('campmoments.js') > 0 && at('camphitbar.js') > at('campmoments.js') && at('camphitbardraw.js') > at('camphitbar.js'));
   const src = readFileSync(ROOT + '/src/camphitbardraw.js', 'utf8').split('\n').map(l => l.split('//')[0]).join('\n') + readFileSync(ROOT + '/src/camphitbar.js', 'utf8').split('\n').map(l => l.split('//')[0]).join('\n');
-  check('50 the two files draw no circle, arc, ring or text, read no random number, and write nothing of a ship but its picture', !/strokeCircle|fillCircle|\barc\(|strokeRect|add\.text|Math\.random|\.rng\b|rng\(/.test(src) && !/\bu\.(hp|x|y|rot|vx|vy|r)\s*[-+*/]?=[^=]/.test(src));
+  check('50 the two files draw no ring, arc, outline or text (the only disc is the small flame), read no random number, and write nothing of a ship but its picture', !/strokeCircle|\barc\(|strokeRect|add\.text|Math\.random|\.rng\b|rng\(/.test(src) && !/\bu\.(hp|x|y|rot|vx|vy|r)\s*[-+*/]?=[^=]/.test(src));
 }
 
 console.log('H. the true share with hardfight on');
