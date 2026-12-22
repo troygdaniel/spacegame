@@ -6,7 +6,7 @@ The slow mend (Troy, 21 Dec 2026; src/campcockpitmend.js, src/campdock0.js): the
 ## Strings
 | key | text |
 |---|---|
-| camp.ui.tune.row.slowmend | Slow mend beside the cruiser; the hangar repairs |
-| camp.ui.tune.row.mendflown | Beside the cruiser: seconds for a whole hull |
-| camp.ui.tune.row.mendflowndelay | Beside the cruiser: no mend after a hit |
+| camp.ui.tune.row.slowmend | Slow mend; the hangar repairs |
+| camp.ui.tune.row.mendflown | Mend beside the cruiser: a hull |
+| camp.ui.tune.row.mendflowndelay | No mend after a hit |
 | camp.ui.tune.row.dockfix | Hangar repair: seconds for a whole hull |
