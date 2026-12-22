@@ -13,6 +13,7 @@
 // HOW HARD (21 Dec 2026; tools/m1deploy-bot.mjs `all page duel tough hard`, tools/m2bot.mjs `all tough hard`; the three players of those files: pressing nothing / flies and shoots, orders nobody / the good player):
 //   Mission 1   before (seeds 1 to 8): 8, 8, 8 of 8      now (seeds 1 to 16): 1, 13, 14 of 16   (the first eight: 0, 6, 8)
 //   Mission 2   before (seeds 1 to 8): 8, 6, 8 of 8      now (seeds 1 to 16): 1, 8, 13 of 16    (the first eight: 0, 3, 7)
+//   WITH THE RESTLESS PIRATES ON TOO (CAMP.flags.restless, landed the same night) and `with` raised from 1.5 to 2 for them, seeds 1 to 8, bots with `restless` added: Mission 1 0, 4, 7 of 8; Mission 2 0, 7, 7 of 8.
 //   Pressing nothing, the transport (Mission 1) or the President's ship (Mission 2) is shot to nothing by the pirates the escort no longer kills in time.
 //   campHardOn()                    the switch (the flag, and no ?hardfight=0)
 //   campHardWith(C)                 is he in the fight now

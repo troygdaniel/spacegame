@@ -839,7 +839,7 @@ const CAMP = {
     kinds: ['skiff', 'cutter', 'brute'],   // the pirate fighters it reaches. Not the torpedo boats, the pirate leader, the patrols, the miners or the aliens
     hull: 2,                               // times the hits a pirate fighter takes to kill, whoever shoots it (its hull number and its bar are not changed: each hit is worth 1 / hull). The duel's skiff: 28 of his shots, 5 s of his gun held on it (14 and 2.5)
     alone: 0.4,                            // the share of that a hit from a ship of his side that he does not fly is worth (the cruiser's guns, the wing's pilots, the bodyguards, a patrol) while he is NOT in the fight: a fifth of what it was (0.4 / 2)
-    with: 1.5,                             // and while he IS in the fight: three quarters of what it was (1.5 / 2)
+    with: 2,                               // and while he IS in the fight: all of what it was (2 / 2). It was 1.5 until the waiting pirates were made restless (CAMP.flags.restless): with both on the good player won Mission 1 on 4 of 8 seeds and the one who only flies and shoots on none; at 2, 7 and 4
     withMs: 5000,                          // ms a hit of the fighter he flies on a pirate fighter keeps him "in the fight"
     dmg: 1                                 // times the damage of a pirate fighter's shot that hits the fighter HE FLIES, on top of CAMP.toughpirates.dmg (1: no more than that)
   },
