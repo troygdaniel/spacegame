@@ -1,6 +1,6 @@
 // ---------- TAB IS THE NEXT ENEMY (Troy, 20 Dec 2026) ----------
-// Tab steps his mark (the enemy held, C.tgt) to the next enemy, Shift+Tab to the one before; the backslash is the nearest enemy on every press. The walk is src/camptarget.js: campTgtCycle (the next:
-// nearest first, the eye is the fighter he flies; after a pause it starts again from the nearest) and campTgtBack (the one before). Enter still sends the wing after the mark; [ and ] are the friendlies' (src/campfrikeys.js).
+// Tab steps his mark (the enemy held, C.tgt) to the next enemy, Shift+Tab to the one before; the backslash is the friendlies' key, the same way (Troy, 21 Dec 2026; src/campfrikeys.js). The walk is src/camptarget.js: campTgtCycle (the next:
+// nearest first, the eye is the fighter he flies; after a pause it starts again from the nearest) and campTgtBack (the one before). Enter still sends the wing after the mark; [ and ] are no keys.
 // Tab is the enemy key only where the key table says so (CAMP_KEYS.hostiles, which campFriKeysInstall sets: the friendly keys' own switch, CAMP.flags.frikeys, ?frikeys=0 in the address: ] is the next enemy again and Tab does nothing).
 // TAB NEVER REACHES PHASER: Long Haul's Tab handler (installMap, src/map.js) calls preventDefault on every Tab and Phaser drops a default-prevented key. So the key is read on the window, as the map's key is
 // (src/campmapdraw.js campMapInstall): the listener is the scene's, made in create and taken off when the scene shuts down. Only in the battle: not while a word is typed into a box, not over the map, a list, a card or in the dock.

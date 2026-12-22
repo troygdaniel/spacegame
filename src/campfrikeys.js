@@ -1,4 +1,7 @@
-// ---------- [ AND ] STEP THE FRIENDLIES, ENTER SENDS THE PICKED PILOT TO GUARD THE ONE HELD, TAB IS THE ENEMY PICK (Troy, 19 and 20 Dec 2026) ----------
+// ---------- THE BACKSLASH STEPS THE FRIENDLIES, ENTER SENDS THE PICKED PILOT TO GUARD THE ONE HELD, TAB IS THE ENEMY PICK (Troy, 19, 20 and 21 Dec 2026) ----------
+// ONE PICK KEY A SIDE (Troy, 21 Dec 2026): Tab is the enemies' (nearest first, then the next; Shift+Tab the one before: src/camptabkey.js) and the backslash is the friendlies', the same way: the first
+// press takes the friendly NEAREST the fighter he flies (the cruiser when he is aboard), each press after it the next nearest, Shift+backslash the one before; after CAMP.target.restart ms with no press
+// it starts again from the nearest (as campTgtCycle does). [ and ] are retired: no key of the battle, and on no page. What follows is the history ([ ] were these keys on 19 and 20 Dec) and what still holds.
 // Troy: "selecting the friendlies on the left. .. [ up.. ] down", then, asked: ] the next friendly, [ the one before, friendlies only, and the list on the left moves with it. His flow:
 // 8 (Pim), ] until the miner, Enter: Pim guards the miner. The enemy pick, which ] was, is Tab now (20 Dec; on 19 Dec it was \): the nearest enemy first, then the next on each press, Shift+Tab the one before; \ is the nearest enemy. Space stays the guns.
 //   THE LIST    top to bottom as the crew tabs stand at the left, Hale, Pim, Noor, Cruiser, and after them the ships you protect (the miner, the transport: src/camptarget.js campFriList). ] goes down,
@@ -16,10 +19,12 @@
 //   campFriKeysList(C)            the stops now: [{ id ('hale' | 'pim' | 'noor' | 'cruiser' | a ship's id), own, unit, name }], WHO left out
 //   campFriKeysAt(C)              the stop held by the brackets now, or null (an enemy picked since, a click on something else, or the ship lost: none)
 //   campFriKeysOwn(C)             'hale' | 'pim' | 'noor' | 'cruiser' when the brackets hold one of your own four, else ''
-//   campFriKeysStep(C, dir)       ] (1) or [ (-1): the stop taken, or null
+//   campFriKeysNear(C)            the stops in the walk's order: nearest the fighter he flies first (the cruiser when he is aboard)
+//   campFriKeysStep(C, dir)       the backslash (1) or Shift+backslash (-1): the stop taken, or null
+//   campFriKeysIs(code)           is that key code the friendly walk's (the scene lets Shift through for this key only)
 //   campFriKeysEnter(C)           Enter: { used: false } with nothing held by the brackets, else { used, ok, say, who, ids, target }; it leaves the event { type: 'numord', what: 'guard', who, ids, verb: 'guard', target, x, y }
-//   campFriKey(C, code, busy)     the scene's question for a key (busy: a list is open, a card has just closed, or a modifier is held)
-const CAMPFRIKEYS = { ownInCycle: false, own: ['hale', 'pim', 'noor', 'cruiser'], squads: { hale: 'red', noor: 'green', pim: 'yellow' }, done: false };
+//   campFriKey(C, code, busy, shift)   the scene's question for a key (busy: a list is open, a card has just closed, or a modifier is held; shift: Shift is down with the walk's key, the one before)
+const CAMPFRIKEYS = { code: 'Backslash', ownInCycle: false, own: ['hale', 'pim', 'noor', 'cruiser'], squads: { hale: 'red', noor: 'green', pim: 'yellow' }, done: false };
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.frikeys === undefined) CAMP.flags.frikeys = true;
 function campFriKeysAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]frikeys=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const campFriKeysFlag = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && !!CAMP.flags.frikeys && !campFriKeysAddrOff();
@@ -51,13 +56,19 @@ function campFriKeysAt(C) {
   return (e.own ? !C.fsel : C.fsel === e.id) ? e : null; // (a click that holds something else since: the brackets hold nothing)
 }
 const campFriKeysOwn = C => { const e = campFriKeysAt(C); return e && e.own ? e.id : ''; };
-function campFriKeysStep(C, dir) {
-  const list = campFriKeysList(C); if (!list.length) return null;
-  const cur = campFriKeysAt(C), i = cur ? list.findIndex(x => x.id === cur.id) : -1, e = list[i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + (dir > 0 ? 1 : -1) + list.length) % list.length];
-  const S = C.frikeys || (C.frikeys = { id: '' });
+const campFriKeysIs = code => code === CAMPFRIKEYS.code;
+function campFriKeysNear(C) { // the walk's order: nearest the fighter he flies first (campEye: the cruiser when he is aboard), plain distance; two as far keep the list's order
+  const eye = (typeof campEye === 'function' ? campEye(C) : null) || campFriKeysFlown(C) || (C && C.carrier), d = u => (eye && u ? Math.hypot(u.x - eye.x, u.y - eye.y) : 0);
+  return campFriKeysList(C).map((e, i) => ({ e, i, d: d(e.unit) })).sort((a, b) => a.d - b.d || a.i - b.i).map(x => x.e);
+}
+function campFriKeysStep(C, dir) { // as the enemy walk (src/camptarget.js campTgtCycle, campTgtBack): forward, a first press or one after the pause takes the nearest; back, the one before what is held, the last from nothing
+  const list = campFriKeysNear(C); if (!list.length) return null;
+  const S = C.frikeys || (C.frikeys = { id: '', at: -1 }), t = typeof campMarkClock === 'function' ? campMarkClock(C) : +C.t || 0, rest = typeof CAMP === 'object' && CAMP && CAMP.target && CAMP.target.restart > 0 ? CAMP.target.restart : 2000;
+  const cold = !(S.at >= 0) || t < S.at || t - S.at >= rest, cur = campFriKeysAt(C), i = cur ? list.findIndex(x => x.id === cur.id) : -1;
+  const e = list[dir > 0 ? (cold || i < 0 ? 0 : (i + 1) % list.length) : (i < 0 ? list.length - 1 : (i - 1 + list.length) % list.length)];
   if (e.own) { C.fsel = ''; C.tgt = ''; if (typeof campMarkTouch === 'function') campMarkTouch(C, false, true); } else if (typeof campFriShip !== 'function' || !campFriShip(C, e.id)) return null;
   const who = campFriKeysWho(C); if (who && who !== 'hale' && who !== 'cruiser' && typeof campSelHold === 'function' && !(typeof campRClickPilot === 'function' && campRClickPilot(C))) campSelHold(C, campFriKeysSquad(who)); // he stays picked (holding a target may let the pick go: it is made again, as src/camprclick.js does)
-  S.id = e.id; if (C.clickord) C.clickord.n = (C.clickord.n | 0) + 1; C.events.push({ type: 'fripick', id: e.id, unit: e.unit.id });
+  S.id = e.id; S.at = t; if (C.clickord) C.clickord.n = (C.clickord.n | 0) + 1; C.events.push({ type: 'fripick', id: e.id, unit: e.unit.id });
   return e;
 }
 function campFriKeysEnter(C) {
@@ -83,23 +94,24 @@ function campFriKeysEnter(C) {
   S.n++; C.events.push({ type: 'numord', what: 'guard', who, ids, verb: 'guard', target: t.id, x: t.x, y: t.y });
   return { used: true, ok: true, who, ids, target: t.id, say: campFriKeysText('camp.fk.guard', { who: wname, name: e.name }, wname + ': guard ' + e.name) };
 }
-function campFriKey(C, code, busy) {
+function campFriKey(C, code, busy, shift) {
   if (busy || !campFriKeysOn(C) || C.result) return { used: false };
-  if (code === 'BracketRight' || code === 'BracketLeft') { const e = campFriKeysStep(C, code === 'BracketRight' ? 1 : -1); return { used: true, ok: !!e, say: e ? '' : campFriKeysText('camp.fk.none', null, 'No friendly to pick.'), pick: e ? e.id : '' }; }
+  if (campFriKeysIs(code)) { const e = campFriKeysStep(C, shift ? -1 : 1); return { used: true, ok: !!e, say: e ? '' : campFriKeysText('camp.fk.none', null, 'No friendly to pick.'), pick: e ? e.id : '' }; }
   if (code === 'Enter' || code === 'NumpadEnter') return campFriKeysEnter(C);
   return { used: false };
 }
-// the keys' table where they are on: ] is no longer the enemy pick's, Tab walks the enemies (nearest first, then the next: campTgtCycle, which ] was; Shift+Tab the one before: src/camptabkey.js), \ is the nearest enemy, and the rows of the H page, Settings and the keys page say so
+// the keys' table where they are on: ] is no longer the enemy pick's, Tab walks the enemies (nearest first, then the next: campTgtCycle, which ] was; Shift+Tab the one before: src/camptabkey.js), \ walks the friendlies the same way (21 Dec 2026: it was the nearest enemy; [ and ] were the friendlies'), and the rows of the H page, Settings and the keys page say so
 function campFriKeysInstall(force) {
   try {
     if (!(force === true || (campFriKeysFlag() && typeof campWeStatic === 'function' && campWeStatic())) || CAMPFRIKEYS.done || typeof CAMP_KEYS !== 'object' || typeof CAMP_FRIKEYS !== 'object') return false;
     CAMPFRIKEYS.done = true;
     const was = CAMP_KEYS.hostiles.k, near = CAMP_KEYS.near.k;
-    CAMP_KEYS.friprev = { k: '[', codes: ['BracketLeft'] }; CAMP_KEYS.frinext = { k: ']', codes: ['BracketRight'] };
-    CAMP_KEYS.hostiles = { k: 'Tab', codes: ['Tab'] }; // (Troy, 20 Dec 2026: Tab is the next enemy and Shift+Tab the one before, read on the window by src/camptabkey.js; \ stays the nearest enemy, on every press. On 19 Dec the backslash walked them)
+    CAMP_KEYS.frinext = { k: near, codes: [CAMPFRIKEYS.code] }; // (Troy, 21 Dec 2026: the backslash is the friendlies' one key, Shift with it the one before; [ and ] are no keys)
+    CAMP_KEYS.hostiles = { k: 'Tab', codes: ['Tab'] }; // (Troy, 20 Dec 2026: Tab is the next enemy and Shift+Tab the one before, read on the window by src/camptabkey.js. On 19 Dec the backslash walked them)
+    CAMP_KEYS.near = { k: CAMP_KEYS.hostiles.k, codes: [] }; // no key of its own now: the nearest enemy is Tab's first press. The cap stays for the badge over the nearest hostile (src/campkeyhint.js reads it)
     const g = typeof CONTROLS === 'object' && Array.isArray(CONTROLS) ? CONTROLS.find(x => x.id === 'campaign') : null;
-    if (g) g.rows = g.rows.map(r => (r.sub === CAMP_FRIKEYS.sub && r.k.length === 1 && r.k[0] === was ? Object.assign({}, CAMP_FRIKEYS.rows.fri) : r.sub === CAMP_FRIKEYS.sub && r.k.length === 1 && r.k[0] === near ? Object.assign({}, CAMP_FRIKEYS.rows.enemy) : r)).concat([Object.assign({}, CAMP_FRIKEYS.rows.near)]);
-    if (typeof SCRKEYS === 'object' && SCRKEYS) SCRKEYS.groups.forEach(q => { q.rows = q.rows.map(r => (r[0] === 'enemy' ? ['frienemy', ['hostiles']] : r)); if (q.id === 'fleet' && !q.rows.some(r => r[0] === 'frikeys')) { const i = q.rows.findIndex(r => r[0] === 'frienemy'); q.rows.splice(i < 0 ? q.rows.length : i, 0, ['frikeys', ['friprev', 'frinext']]); } });
+    if (g) g.rows = g.rows.map(r => (r.sub === CAMP_FRIKEYS.sub && r.k.length === 1 && r.k[0] === was ? Object.assign({}, CAMP_FRIKEYS.rows.enemy) : r.sub === CAMP_FRIKEYS.sub && r.k.length === 1 && r.k[0] === near ? Object.assign({}, CAMP_FRIKEYS.rows.fri) : r));
+    if (typeof SCRKEYS === 'object' && SCRKEYS) SCRKEYS.groups.forEach(q => { q.rows = q.rows.map(r => (r[0] === 'enemy' ? ['frienemy', ['hostiles']] : r[0] === 'near' ? ['frikeys', ['frinext']] : r)); });
     return true;
   } catch (e) { return false; /* the old keys stay */ }
 }

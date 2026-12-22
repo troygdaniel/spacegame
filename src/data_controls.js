@@ -206,11 +206,10 @@ const CAMP_NUMKEYS = { on: false, rows: {
   picks: { k: ['7', '8', '9', '0'], t: 'Pick Hale, Pim, Noor, the cruiser', sub: 'THE TARGET', tk: 'scr.ctl.nk.picks' } } };
 campPowerSet(CAMP_POWER);
 campVoiceSet(CAMP_VOICE);
-// [ AND ] STEP THE FRIENDLIES, TAB THE ENEMIES, \ IS THE NEAREST ENEMY (Troy, 19 and 20 Dec 2026; src/campfrikeys.js, src/camptabkey.js, CAMP.flags.frikeys): the rows the H page and Settings > Controls have where it is on (campFriKeysInstall puts the first two in the places of the ] row and the \ row, so the rows after them keep their numbers, and the nearest's row last; tk: the row's words in Settings)
+// ONE PICK KEY A SIDE: TAB STEPS THE ENEMIES, \ THE FRIENDLIES, EACH NEAREST FIRST, SHIFT THE ONE BEFORE (Troy, 21 Dec 2026; [ and ] were the friendlies' on 19 and 20 Dec and are no keys now; src/campfrikeys.js, src/camptabkey.js, CAMP.flags.frikeys): the rows the H page and Settings > Controls have where it is on (campFriKeysInstall puts the enemy's in the place of the ] row and the friendly's in the place of the \ row, so the rows after them keep their numbers; tk: the row's words in Settings)
 const CAMP_FRIKEYS = { sub: 'THE TARGET', rows: {
-  fri: { k: ['[', ']'], t: 'Friendly: the one before, the next', sub: 'THE TARGET', tk: 'scr.ctl.fk.fri' },
-  enemy: { k: ['Tab'], t: 'Enemy: the next (Shift: the one before)', sub: 'THE TARGET', tk: 'scr.ctl.fk.enemy' },   // (Troy, 20 Dec 2026: Tab is the next enemy, Shift+Tab the one before, src/camptabkey.js; it was the backslash, nearest then next)
-  near: { k: ['\\'], t: 'Enemy: the nearest', sub: 'THE TARGET', tk: 'scr.ctl.fk.near' } } };
+  fri: { k: ['\\'], t: 'Friendly: the next (Shift: the one before)', sub: 'THE TARGET', tk: 'scr.ctl.fk.fri' },   // (Troy, 21 Dec 2026: the backslash, nearest first then the next, Shift+backslash the one before; it was [ and ])
+  enemy: { k: ['Tab'], t: 'Enemy: the next (Shift: the one before)', sub: 'THE TARGET', tk: 'scr.ctl.fk.enemy' } } };   // (Troy, 20 Dec 2026: Tab is the next enemy, Shift+Tab the one before, src/camptabkey.js; it was the backslash, nearest then next)
 const campKeyCodes = id => (CAMP_KEYS[id] || { codes: [] }).codes;
 const campKeyIs = (id, code) => campKeyCodes(id).indexOf(code) >= 0;
 // the most rows a list can have (the rows not switched off, whatever the level or the tech; 9 at most: the digits stop there). The H page's chip and the pause card say a numbered list's digits from this, not from a number typed in (card space-game-s-list-eight-rows: they said 1-7 while the Q list had eight rows, the warp blink the eighth). The foot says the live length (the view's `last`: a level with no outpost or no blink tech has fewer).

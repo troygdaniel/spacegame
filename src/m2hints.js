@@ -1,10 +1,10 @@
 // ---------- MISSION 2: THE NIGHT'S KEYS, EACH AT THE MOMENT IT MATTERS (Troy, 19 Dec 2026, night change 22c). PRIVATE: PLAY LANE ONLY, like the story (src/m2story.js) ----------
 // Troy wants to try Mission 2 with the keys of the night (1 2 3 orders, 7 8 9 0 picks, [ ] friendlies, \ enemies, Enter to order a guard) "so they matter". Mission 1 shows a key hint at the moment each key
 // matters (src/m1deploy.js rule 7; the chips in the corner, src/hintchip.js); Mission 2 had none. This file is Mission 2's four, said with the night's keys, each once a battle:
-//   m2raid      the raid on the claim has come:                    \ nearest raider      Enter wing attacks it
-//   m2guard     the fight on her road is the player's:             9 Noor      ] to the Envoy      Enter guard her
+//   m2raid      the raid on the claim has come:                    Tab nearest raider      Enter wing attacks it
+//   m2guard     the fight on her road is the player's:             9 Noor      \ to the Envoy      Enter guard her
 //   m2cruiser   after it:                                          0 the cruiser      1 to the Envoy          (her guns reach 500 px: the burn stops her 700 px short)
-//   m2group     a group that waited has come (src/m2groups.js):    8 Pim      \ nearest enemy      Enter attack it
+//   m2group     a group that waited has come (src/m2groups.js):    8 Pim      Tab nearest enemy      Enter attack it
 // A hint goes when an order or a pick has been given since it came (the count of the click orders, C.clickord.n), or after M2HINTS.secs s; the next comes M2HINTS.gap s later. None while a scene or an act of
 // the story is on the stage. It is shown by Mission 1's own two pictures (the chips, or the row with ?hintchip=0): m1deployHint asks this file first. The words: content/text/m2night.md (camp.dep.chip.m2*).
 // It only reads the battle: no number of the fight changes with it (the bots win and lose the same with it off).
@@ -12,7 +12,7 @@
 //   m2hintsOn(C)   is it on for this battle      m2hintsStep(C)   each tick (from m2storyStep): which hint is up      m2hintsHint(C)   { id, chips: [{ k, t }] } or null (m1deployHint's shape)
 const M2HINTS = {
   secs: 12, gap: 1.5,
-  list: { m2raid: [['\\', 'm2raider'], ['Enter', 'm2wing']], m2guard: [['9', 'm2noor'], [']', 'm2envoy'], ['Enter', 'm2guard']], m2cruiser: [['0', 'm2cruiser'], ['1', 'm2envoy']], m2group: [['8', 'm2pim'], ['\\', 'm2near'], ['Enter', 'm2attack']] }
+  list: { m2raid: [['Tab', 'm2raider'], ['Enter', 'm2wing']], m2guard: [['9', 'm2noor'], ['\\', 'm2envoy'], ['Enter', 'm2guard']], m2cruiser: [['0', 'm2cruiser'], ['1', 'm2envoy']], m2group: [['8', 'm2pim'], ['Tab', 'm2near'], ['Enter', 'm2attack']] } // (Troy, 21 Dec 2026, one pick key a side: Tab is the enemy's, the backslash the friendly's; they were \ and ])
 };
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.m2hints === undefined) CAMP.flags.m2hints = true;
 function m2hintsAddrOff() { try { return typeof location === 'object' && !!location && /[?&]m2hints=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }

@@ -84,7 +84,7 @@ function campCrewTabsModel(C) {
     else if (!t.self && !pt) t.wing = t.out && !haleSel && !cruiserSel;
     else if (t.sel) t.chip = campCrewTabsText('camp.crewtabs.chip.orders', null, 'ORDERS');
   });
-  if (typeof campFriKeysOwn === 'function') { const at = campFriKeysOwn(C); tiles.forEach(t => { t.tgt = !!at && t.id === at; }); } // the one of the four the [ ] keys hold as the ship to guard (src/campfrikeys.js): a dashed frame
+  if (typeof campFriKeysOwn === 'function') { const at = campFriKeysOwn(C); tiles.forEach(t => { t.tgt = !!at && t.id === at; }); } // the one of the four the friendly key (the backslash; it was [ ]) holds as the ship to guard (src/campfrikeys.js): a dashed frame
   return { picked, hold: !!pt || cruiserSel || haleSel, goto: { label: campCrewTabsText('camp.crewtabs.goto', null, 'Orders go to:'), name: pt ? pt.name : cruiserSel || haleSel ? (tiles.find(t => (cruiserSel ? t.id === 'cruiser' : t.self)) || {}).name || wingName : wingName, one: !!pt || cruiserSel || haleSel }, tiles };
 }
 
