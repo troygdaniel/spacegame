@@ -3,7 +3,7 @@
 //   A  the switch is on with no ?cockpit in the address; the page HUD's bottom key row names C (Cockpit, then Hand back while it is flown) and the H keys page has its line (Pilot's stick: take, auto target)
 //   B  the first hostiles seen light the C chip (the teaching note) where it stands in the key row
 //   C  TAKING THE STICK, the glide (card space-game-b7-camera-lead-stick): C moves the camera from the cruiser to the fighter over about 0.4 s (eased, the view closing in to the cockpit's 3 times), the pale ring shrinks onto the fighter and goes, the CRUISER AUTO pill fades in
-//   D  THE AUTO-TARGET (card space-game-fly-fighter-aim-help): a hostile crossing ahead and off the nose: the guns track it (a mint ring on the screen at the lead point), Space held sends the shots along the lead point and not along the nose
+//   D  THE AUTO-TARGET (card space-game-fly-fighter-aim-help): a hostile crossing ahead and off the nose: the guns track it (no ring is drawn at the lead point since 20 Dec 2026), Space held sends the shots along the lead point and not along the nose
 //   E  C again hands it back: the camera glides back to the cruiser and the view goes out, the pill fades, no ring is left, the aim is gone
 //   F  the game logged no error
 // It is not part of the smoke (Chrome is slow and shares one lock): the gate's chrome-batch.sh runs it with the other boots when a landing flips a default.   node tests/campcockpit-boot.mjs
@@ -65,18 +65,21 @@ try {
   check('the key row now says Next Noor for C (C cycles on to the next ship)', /(^|\n)C\nNEXT NOOR/i.test(await keyRow()), JSON.stringify(await keyRow()));
 
   console.log('D. the auto-target');
+  check('the hostile fighters dogfight the flown ship in the game (CAMP.flags.foedog on: Troy, 20 Dec 2026, 663c6dc9)', (await j('CAMP.flags.foedog')) === true);
+  await t.ev('CAMP.flags.foedog = false'); // for this set piece only: the checks below need a raider that coasts across the nose at 110 px/s, and with the dogfight on it turns in on the fighter instead, so the lead is another angle (the guns still track it: tests/campfoedog.mjs has the dogfight). Put back after the shots
   await t.ev(`(() => { const C = ${S}.camp, f = C.by[C.cockpit.id]; f.vx = 0; f.vy = 0; f.rot = 0; const u = campSpawn(C, 'raider', f.x + 520, f.y - 40); u.vx = 0; u.vy = 110; u.hp = u.maxHp = 1e6; u.hold = true; window.__u = u; window.__f = f; window.campSeen = () => true; return 1; })()`); await t.run(250);
   const A = await j(`(() => { const a = ${S}.camp.cockpit.aim; return a && { id: a.id, steer: a.steer, rot: a.rot }; })()`);
   check('the guns track the crossing raider (the aim is set, it steers, and its angle is not the nose\'s)', A && A.id === (await j('__u.id')) && A.steer === true && Math.abs(A.rot) > 0.1, JSON.stringify(A));
   const ring = await j(`(() => { const g = ${S}.hud.aimMark; return { visible: !!(g && g.visible), commands: g && g.commandBuffer ? g.commandBuffer.length : 0 }; })()`);
-  check('a mint ring is on the screen at the lead point (the graphics is visible and has something drawn)', ring.visible && ring.commands > 0, JSON.stringify(ring));
+  check('no ring is drawn at the lead point (Troy, 20 Dec 2026, 7fc5956f: "no ring showing where to shoot": CAMP_COCKPIT_AIMDRAW.show is false; the aim help on the shots is kept, below)', (await j('CAMP_COCKPIT_AIMDRAW.show')) === false && !ring.visible, JSON.stringify(ring));
   await keyDown('Space'); await t.run(500);
   const sh = await j(`${S}.camp.bullets.filter(b => b.team === 'earth' && b.from === __f.id).map(b => b.rot)`);
   await keyUp('Space'); await t.run(100);
   check('Space held (a real key): shots are in the air, and they leave along the lead point, off the nose (every one more than 0.1 rad from the nose at 0)', sh.length >= 2 && sh.every(r => Math.abs(r) > 0.1), JSON.stringify(sh));
   check('the shots lead the raider: it moves toward +y, so they point to +y of the nose (a positive angle), not at where it is now', sh.length >= 2 && sh.every(r => r > 0), JSON.stringify(sh));
+  await t.ev('CAMP.flags.foedog = true');
   await t.ev(`(() => { const u = window.__u; u.hp = 0; ${S}.camp.ships = ${S}.camp.ships.filter(x => x !== u); delete ${S}.camp.by[u.id]; return 1; })()`); await t.run(300);
-  check('with nothing in the cone the ring is gone', (await j(`!${S}.camp.cockpit.aim && !(${S}.hud.aimMark && ${S}.hud.aimMark.visible)`)) === true);
+  check('with nothing in the cone the aim is gone and no ring is up', (await j(`!${S}.camp.cockpit.aim && !(${S}.hud.aimMark && ${S}.hud.aimMark.visible)`)) === true);
 
   console.log('E. handing it back');
   let presses = 0; for (let i = 0; i < 6 && (await j(`${S}.camp.cockpit`)) !== null; i++) { await key('KeyC', 40); presses++; } // (C cycles the pilots, then the cruiser: Hale, Noor, Pim, home)
