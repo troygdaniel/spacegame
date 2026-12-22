@@ -61,8 +61,8 @@ let errors = [];
     console.log('D  the aim help and the kill');
     await t.ev(`(() => { const s = ${S}; s.enemies.clear(true, true); s.ship.rotation = 0; s.ship.body.setVelocity(0, 0); G.aimOff = false; window.pirateAI = () => {}; window.__p = spawnPirate(s, s.ship.x + 380, s.ship.y + 60, 'raider'); __p.hp = 1e6; __shots.length = 0; window.__dmg = []; return 1; })()`);
     await t.run(200);
-    const aim = await j(`(() => { const A = ${S}.lhB && ${S}.lhB.C.cockpit.aim; return A && { id: A.id, steer: A.steer, is: ${S}.aimTarget === __p, ring: !!(${S}.lhB.view.hud.aimMark && ${S}.lhB.view.hud.aimMark.visible) }; })()`);
-    check('a pirate ahead inside the cone is tracked and the mint ring is drawn', !!aim && aim.steer === true && aim.is === true && aim.ring === true, JSON.stringify(aim));
+    const aim = await j(`(() => { const A = ${S}.lhB && ${S}.lhB.C.cockpit.aim; return A && { id: A.id, steer: A.steer, is: ${S}.aimTarget === __p, ring: !!(${S}.lhB.view.hud.aimMark && ${S}.lhB.view.hud.aimMark.visible), show: CAMP_COCKPIT_AIMDRAW.show }; })()`);
+    check('a pirate ahead inside the cone is tracked, and no ring is drawn at the lead point (Troy, 20 Dec 2026, 7fc5956f: "no ring showing where to shoot", CAMP_COCKPIT_AIMDRAW.show false; the help on the shots is kept, the next check)', !!aim && aim.steer === true && aim.is === true && aim.show === false && aim.ring === false, JSON.stringify(aim));
     await t.ev(`(() => { const s = ${S}, sh = s.shoot; s.shoot = (g, x, y, rot, speed, now) => { const b = sh(g, x, y, rot, speed, now); if (b && g === s.pb) setTimeout(() => __dmg.push(b.dmg), 0); return b; }; return 1; })()`);
     await fly(t, 1200, ['Space']); await t.ev(`new Promise(r => setTimeout(() => r(1), 30))`).catch(() => {}); // the guns only: the ship stands still, so the pirate stays in the cone
     const dmg = await j(`({ d: __dmg.slice(0, 3), want: Math.round(shipStat('damage') * LHAIM.k * 10) / 10, hurt: __p.hp < 1e6 })`);
