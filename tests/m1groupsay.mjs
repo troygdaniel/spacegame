@@ -1,9 +1,10 @@
 // smoke: "Group 2 down, 1 left" (src/m1groupsay.js, switch CAMP.flags.m1groupsay; Troy, 19 Dec 2026, night change 17): when the last ship of one of a fight's three groups is dead the sim sends one event with the group's number and how many groups are left, once a group; the words come from content/text/m1deploy.md; the picture is a piece of the feel hook that puts the line up for about a second; off with the switch, with ?m1groupsay=0, and wherever the three groups are off
 // Run: node tests/m1groupsay.mjs   (exit code 1 on a failed check; about 20 s: two flights of Mission 1's ambush with nobody at the stick)
 import { nodeGame, NODEGAME_PAGE } from './nodegame.mjs';
+// (land1221, 21 Dec 2026: the page's flights here are flown with CAMP.flags.foedog OFF. The hostile dogfight went ON in the table on 20 Dec, night change 27, and moved these flights; this suite pins the old wave of Mission 1 (the page's own ambush is the duel now, which NODEGAME_PAGE leaves out), so it flies the old ring steer its numbers were measured with, as tests/nodegame.mjs does for every suite that does not ask (night change 37). The wave WITH the dogfight on, the address ?duel=0, is not measured by this suite.)
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 900) + ')' : ''}`); } };
-const fly = (addr = '', pre = '') => { const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map() })); return JSON.parse(g.run(`{ (() => {
+const fly = (addr = '', pre = '') => { const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { foedog: false, store: new Map() })); return JSON.parse(g.run(`{ (() => {
   location = { search: '?lab=1&preview=1${addr}', pathname: '/play/index.html' }; CAMP.cockpit.fleetq = 1; ${pre}
   campFleetQInstall(false); campWeInstall(false);
   const C = campNew(1, [], { seed: 2, found: [], rank: 0, power: campPowerLoad(), pace: CAMP.pace.start, credits: 0 }); campCockpitStartPilot(C);
@@ -22,7 +23,7 @@ check('each line comes when the whole group is dead, and counts the groups still
 check('the words: "Group N down, 2 left", then 1 left, then all groups down', on.ev[0].text === `Group ${on.ev[0].n} down, 2 left` && on.ev[1].text === `Group ${on.ev[1].n} down, 1 left` && on.ev[2].text === `Group ${on.ev[2].n} down. All groups down`, on.ev.map(e => e.text).join(' | '));
 check('the line goes to the game\'s toast and stays up about a second (1300 ms, not the toast\'s own 2800)', on.toasts.length === 3 && on.toasts[0] === on.ev[0].text && on.until === 1300, on.until);
 { // night fix 4: the line rode along for about 3 s on top of the next radio line (the real radio panel of the page HUD, two toasts 400 ms apart)
-  const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map() })), r = JSON.parse(g.run(`{ (() => {
+  const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { foedog: false, store: new Map() })), r = JSON.parse(g.run(`{ (() => {
     location = { search: '?lab=1&preview=1', pathname: '/play/index.html' };
     const s = { camp: {}, time: { now: 5000 }, juice: {}, toastPanel(msg, color, hold) { return campPageHudToast(this, msg, color, hold); } }, P = CAMPJUICE.parts.find(p => p.id === 'm1groupsay'), out = [];
     const up = now => { s.time.now = now; P.frame(s); const R = s.radioToast; return now < R.until + TOAST.fade ? R.lines.join(' / ') : ''; };
