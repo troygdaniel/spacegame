@@ -5,11 +5,12 @@
 //   good       plays it with the night's keys: at the claim Q then 1; when the fight on her road is his, 0 then 1 (the cruiser to the goal: her guns reach the ships on the Envoy), 9, the backslash to the Envoy, Enter (Noor guards her),
 //              8, the backslash, Enter (Pim attacks the enemy held), again when his target is down; flies Hale by hand at the ships on her;
 //              hurt, 7 then 2 (Hale flies home by himself to mend) until he is whole
-// Run: node tools/m2bot.mjs [seeds=6] [who=all|careless|middling|good] [-v] ["tune=<js run before the battle is made>"] ["addr=&m2groups=0"] [tough]     (about 15 s a seed and player)
+// Run: node tools/m2bot.mjs [seeds=6] [who=all|careless|middling|good] [-v] ["tune=<js run before the battle is made>"] ["addr=&m2groups=0"] [tough] [hard]     (about 15 s a seed and player)
+//   hard: WINNING TAKES THE PLAYER (CAMP.flags.hardfight, src/camphardfight.js; Troy, 21 Dec 2026), as the page has it; without the word the pirates are killed as easily as before. With `tough hard`, seeds 1 to 16 (21 Dec 2026): careless 1, middling 8, good 13 of 16 (with `tough` alone, seeds 1 to 8: 8, 6, 8 of 8).
 // Each line: wins of seeds, the mission's seconds, the fight's seconds (from Hale's "Shoot the ones shooting." to the last hostile or the loss), hostiles made, the most alive at once, her lowest hull (percent), who killed what.
 import { nodeGame, NODEGAME_PAGE } from '../tests/nodegame.mjs';
 export function m2botPlay(seed, who, opt = {}) {
-  const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map() }, opt.tough ? { toughpirates: 'table' } : {}));   // (tough: the pirates as his equals, src/camptoughpirates.js, as the page has them since 21 Dec 2026; without the word the bot meets the pirates as they were)
+  const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map() }, opt.tough ? { toughpirates: 'table' } : {}, opt.hard ? { hardfight: 'table' } : {}));   // (tough: the pirates as his equals, src/camptoughpirates.js, as the page has them since 21 Dec 2026; without the word the bot meets the pirates as they were)
   const out = JSON.parse(g.run(`{ (() => {
     location = { search: '?lab=1&preview=1${opt.addr || ''}', pathname: '/play/index.html' }; CAMP.cockpit.fleetq = 1; ${opt.tune || ''}
     campFleetQInstall(false); campWeInstall(false); campNumKeysInstall(false); campFriKeysInstall(false);
@@ -20,7 +21,7 @@ export function m2botPlay(seed, who, opt = {}) {
     const near = (list, p) => list.slice().sort((a, b) => campDist(a, p) - campDist(b, p))[0] || null;
     const key = code => { const a = campNumKey(C, code, false); return a.used ? a : campFriKey(C, code, false); };
     const X = { scenes: [], seen: {}, made: 0, most: 0, envMin: 100, meMin: 100, kills: {}, groups: [], fight0: null, fight1: null, keys: [], guard: '', attacks: 0, hints: [] };
-    let sc = '', flying = false, mend = false, pimSet = false, noorAt = -1e9, hintWas = '';
+    let sc = '', flying = false, mend = false, byHand = false, pimSet = false, noorAt = -1e9, hintWas = '';
     const fly = (h, r, boost) => { const I = C.cockpit.input, d = campDist(h, r), lead = Math.min(1.2, d / 700), ax = r.x + (r.vx || 0) * lead, ay = r.y + (r.vy || 0) * lead, want = Math.atan2(ay - h.y, ax - h.x), da = Math.atan2(Math.sin(want - h.rot), Math.cos(want - h.rot));
       I.turn = Math.max(-1, Math.min(1, da * 4)); I.thrust = Math.abs(da) < 1.2 && d > 260 ? 1 : 0.3; I.brake = false; I.boost = !!boost && d > 700 && Math.abs(da) < 0.5; I.fire = d < 620 && Math.abs(da) < 0.2; flying = true; };
     const rest = () => { const I = C.cockpit && C.cockpit.input; if (I && flying) { I.turn = 0; I.thrust = 0; I.boost = false; I.fire = false; } flying = false; };
@@ -44,7 +45,7 @@ export function m2botPlay(seed, who, opt = {}) {
       if (mid) { const t = P && F.length ? near(F, P) : near(raid, h); if (t) fly(h, t, false); else rest(); continue; }
       // the good player
       if (hp < 0.4) mend = true; else if (hp > 0.8) mend = false;
-      if (mend && M.stood) { if (!(C.clickord && C.clickord.hale)) { rest(); key('Digit7'); const r = key('Digit2'); X.keys.push('7,2@' + Math.round(C.t / 1000) + (r.ok ? '' : '?')); key('Digit7'); } continue; }
+      if (mend && M.stood) { if (byHand) fly(h, { x: c.x + 150, y: c.y + 150, vx: c.vx || 0, vy: c.vy || 0 }, true); else if (!(C.clickord && C.clickord.hale)) { rest(); key('Digit7'); const r = key('Digit2'); X.keys.push('7,2@' + Math.round(C.t / 1000) + (r.ok ? '' : '?')); key('Digit7'); if (!r.ok) byHand = true; } continue; }   // (7 then 2 is refused since 20 Dec 2026, CAMPNUMKEYS.haleAuto false: the bot pressed it for ever and sat still, hurt. Refused once, he flies home by hand)
       if (M.stood && P && i % 30 === 0) {
         if (!pimSet) { pimSet = true; const sec = '@' + Math.round(C.t / 1000);
           key('Digit0'); const r0 = key('Digit1'); X.keys.push('0,1' + sec + (r0.ok ? '' : '?')); key('Digit0');
@@ -64,7 +65,7 @@ export function m2botPlay(seed, who, opt = {}) {
 if (process.argv[1] && process.argv[1].endsWith('m2bot.mjs')) {
   const n = parseInt(process.argv[2], 10) || 6, who = process.argv[3] || 'all', v = process.argv.includes('-v'), arg = k => { const a = process.argv.find(x => x.startsWith(k + '=')); return a ? a.slice(k.length + 1) : ''; };
   for (const p of who === 'all' ? ['careless', 'middling', 'good'] : who.split(',')) {
-    const rows = []; for (let s = 1; s <= n; s++) { const r = m2botPlay(s, p, { tune: arg('tune'), addr: arg('addr'), tough: process.argv.includes('tough') }); rows.push(r); if (v) console.log(JSON.stringify(r)); }
+    const rows = []; for (let s = 1; s <= n; s++) { const r = m2botPlay(s, p, { tune: arg('tune'), addr: arg('addr'), tough: process.argv.includes('tough'), hard: process.argv.includes('hard') }); rows.push(r); if (v) console.log(JSON.stringify(r)); }
     const won = rows.filter(r => r.result === 'won'), avg = (list, f) => (list.length ? Math.round(list.reduce((a, r) => a + f(r), 0) / list.length) : 0), kills = {}; rows.forEach(r => Object.keys(r.kills).forEach(k => { kills[k] = (kills[k] | 0) + r.kills[k]; }));
     console.log(`${p}: won ${won.length} of ${n}   mission ${avg(won, r => r.t)} s (wins)   fight ${avg(rows, r => r.fight)} s   hostiles ${avg(rows, r => r.made)}, most at once ${Math.max(...rows.map(r => r.most))}   her lowest hull ${Math.min(...rows.map(r => r.env))}%   kills ${JSON.stringify(kills)}   ends ${rows.map(r => r.result[0] + r.t).join(' ')}${rows.some(r => r.errors.length) ? '   ERRORS ' + rows.find(r => r.errors.length).errors[0] : ''}`);
   }
