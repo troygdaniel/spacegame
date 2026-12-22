@@ -21,6 +21,8 @@ try {
   check('the mode is on in the lab', await j('campFleetQOn(' + S + '.camp)') === true);
   check('the Q list has the four orders, as its digits run: 1 Fly to the goal, 2 Defend the cruiser, 3 With me (or W), 0 Dock last (Troy, 18 Dec 2026: e8d2abcf, dbba416e)', (await j(`campPanelList(${S}.camp, 'cruiser').map(r => r.id).join()`)) === 'fq1,fq3,fq2,fq4', await j(`campPanelList(${S}.camp, 'cruiser').map(r => r.id).join()`));
   await key('KeyQ', 60); await t.run(500); await t.shot('fleetq-q'); // (the picture: the Q list with the four orders)
+  await key('KeyQ', 60); // Q again shuts the list: it stays open until its key, Esc or an order (it does not fade inside this walk), and the W1 and E2 picks that used to take it over left this boot on 17 Dec 2026 (264dafc0). Left open, the Q of the next order shut it and the digit was a bare number key (src/campnumkeys.js), not the list's row
+  check('Q again shuts the list', (await j(`campPanelOpen(${S}.pn)`)) === '', await j(`campPanelOpen(${S}.pn)`));
   // W and E, Enter, and the top-left panel (Troy, 7 Dec: W1 Noor, W2 Pim; E1 the transport, E2 the miner; Enter sends the pilot; the panel shows the picked ship)
   for (let i = 0; i < 40 && !(await j(`campFriNumbered(${S}.camp).length >= 2`)); i++) await t.run(1000);
   const lists = await j(`({ w: campPanelList(${S}.camp, 'fleet').filter(r => r.who).map(r => r.who).join(), e: campFriNumbered(${S}.camp).map(x => x.number + ':' + x.name).join() })`);
@@ -31,7 +33,7 @@ try {
   // the arrows do not fly the cruiser while Hale is flown (they are Hale's), and with Hale docked they do not fly it either
   await t.ev(`(() => { const C = ${S}.camp; C.carrier.x += 2500; C.carrier.y += 0; return 1; })()`); // the cruiser is far: Hale has a way to go
   await order(2); await t.run(1500);
-  check('2: Defend the cruiser: the order is in force and Hale is flying home with no key pressed', await j(`${S}.camp.fq.mode === 'defend'`) && await j(`(() => { const C = ${S}.camp, f = campCockpitFlown(C); return !!f && (C.fq.home === 'defend' || campDist(f, C.carrier) < 600) && Math.hypot(f.vx, f.vy) > 20; })()`));
+  check('2: Defend the cruiser: the order is in force and Hale is flying home with no key pressed', await j(`${S}.camp.fq.mode === 'defend'`) && await j(`(() => { const C = ${S}.camp, f = campCockpitFlown(C); return !!f && (C.fq.home === 'defend' || campDist(f, C.carrier) < 600) && Math.hypot(f.vx, f.vy) > 20; })()`), JSON.stringify(await j(`(() => { const C = ${S}.camp, f = campCockpitFlown(C); return { mode: C.fq.mode, home: C.fq.home, wrote: C.fq.wrote, d: f ? Math.round(campDist(f, C.carrier)) : -1, sp: f ? Math.round(Math.hypot(f.vx, f.vy)) : -1, menu: C.menu || null, panel: C.panel || null }; })()`)));
   await down('ArrowLeft'); await t.run(300); await up('ArrowLeft');
   check('a key of the stick takes it back at once', (await j(`${S}.camp.fq.home`)) === '');
   await order(0); check('0: Dock: the pilots are recalled', await j(`${S}.camp.fq.mode === 'dock' && campFleetQPilots(${S}.camp).every(u => u.order && u.order.type === 'recall')`));
