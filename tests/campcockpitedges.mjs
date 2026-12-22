@@ -71,7 +71,7 @@ console.log('D. the sounds');
   g.run(`campCockpitGive(C, 'hand'); __rec.length = 0; __sc.wingShot({ x: ${cx.x + 200}, y: ${cx.y} });`);
   check('handed back, the cruiser\'s ears again', J('__rec.length') === 1);
   const sc = src('src/campaignscene.js');
-  check('a hit on the ship he flies shakes the view; a hit on the cruiser he left still blinks it and sounds', /e\.id === this\.camp\.carrier\.id \|\| e\.id === campEye\(this\.camp\)\.id\) \{ if \(e\.id === campEye\(this\.camp\)\.id\) this\.cameras\.main\.shake\(90, 0\.003\); this\.flash\(e\.id\); if \(e\.hull\) this\.battleSound\('hull', 'hullHit'\)/.test(sc));
+  check('a hit on the ship he flies shakes the view; a hit on the cruiser he left still blinks it and sounds', /e\.id === this\.camp\.carrier\.id \|\| e\.id === campEye\(this\.camp\)\.id\) \{ if \(e\.id === campEye\(this\.camp\)\.id && !\(typeof campHurtCuesOwnsShake === 'function' && campHurtCuesOwnsShake\(this, e\)\)\) this\.cameras\.main\.shake\(90, 0\.003\); \/\*[^*]*\*\/ this\.flash\(e\.id\); if \(e\.hull\) this\.battleSound\('hull', 'hullHit'\)/.test(sc) && /cue\.shakePx > 0\) \{ const cam = s\.cameras && s\.cameras\.main; if \(cam && typeof cam\.shake === 'function'\) cam\.shake\(cue\.shakeMs, /.test(src('src/camphurtcuesdraw.js'))); // (since the hurt cues, 21 Dec 2026: the scene's own 90 ms shake stands down for a hit on his fighter only while src/camphurtcuesdraw.js owns it, and that file shakes the view by the size of the hit; with the cues off the scene's line shakes as before)
   check('the far bodies come when the ship he flies comes near', /c = campEye\(this\.camp\), near = CAMP\.world\.draw/.test(sc));
 }
 
