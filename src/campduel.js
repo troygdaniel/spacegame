@@ -76,7 +76,7 @@ function campDuelAI(C, u, dt) {
   m.flown = true; u.duelMode = lead ? m.mode : m.mode === 'duelbreak' ? m.mode : 'circle';
   campDogMove(C, u, m, dt);
   if (m.fire && dist < K.range && t > u.nextShot && Math.abs(campWrap(m.aim - u.rot)) < K.aim) {
-    u.nextShot = t + campBetween(C, K.shot[0], K.shot[1]);   // (a burst by the clock: the fight's pace slows how it flies, not its gun)
+    u.nextShot = t + campBetween(C, K.shot[0], K.shot[1]) * (typeof campToughGap === 'function' ? campToughGap(C, u, F) : 1);   // (a burst by the clock: the fight's pace slows how it flies, not its gun)
     campBullet(C, u, m.aim, K.bullet * C.shot, K.hit * (F.maxHp || F.hp), 1800, 'alien', 14, { fac: 'pirate' });
   }
   return true;
