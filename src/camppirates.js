@@ -102,7 +102,7 @@ function campPirateAI(C, u, dt) {
   if (lead !== target) m.face = lead;
   if (ace) campAceMove(C, u, m, dt); else if (dog) campDogMove(C, u, m, dt); else campMove(u, m.ang, m.face, dt);
   if (m.fire && dist < def.range && C.t > u.nextShot && Math.abs(campWrap((dog ? m.aim : lead) - u.rot)) < def.aim) {
-    u.nextShot = C.t + campFightGap(u, campBetween(C, def.shot[0], def.shot[1])) * (ace ? m.burst : 1);
+    u.nextShot = C.t + campFightGap(u, campBetween(C, def.shot[0], def.shot[1])) * (ace ? m.burst : 1) * (typeof campToughGap === 'function' ? campToughGap(C, u, tgt) : 1); // (at the fighter he flies a pirate's next shot comes sooner: src/camptoughpirates.js)
     const n = def.spread || 1;
     for (let i = 0; i < n; i++) campBullet(C, u, u.rot + (i - (n - 1) / 2) * 0.17, def.bullet * C.shot, def.dmg * C.dmgS, 1800, 'alien', 14, { fac: 'pirate' }); // fac: the scene and the map draw a pirate's shot in amber, not the aliens' red
   }
