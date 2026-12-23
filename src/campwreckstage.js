@@ -35,7 +35,7 @@ if (typeof CAMP === 'object' && CAMP && CAMP.wreck === undefined) CAMP.wreck = {
   sparks: { every: [0, 0, 260, 170], far: [10, 26], ms: 300 },                        // stray sparks: ms between two, by stage; how far one flies; its life
   fire: { every: [0, 0, 0, 45], ms: 520, r: [7, 2], a: 0.9, back: 0.3, carry: 0.35, side: 10, colors: { hot: 0xfff1c4, mid: 0xffa63a, low: 0xd9772b }, cap: 64 },   // the fire that trails behind a stage 3 ship: ms between two puffs, a puff's life, its radius from and to, how far behind the middle it leaves, the share of the ship's speed it keeps, its sideways drift; the most puffs of fire up at once, all ships together
   own: {                                     // THE FIGHTER HE FLIES: its own lines and what each of its stages wears (the same drawing as the hostiles')
-    stage: [0.9, 0.65, 0.4, 0.2],            // the hull's share under which its stage 1, 2, 3 and 4 begin
+    stage: [0.999, 0.65, 0.4, 0.2],          // the hull's share under which its stage 1, 2, 3 and 4 begin. Stage 1 is ANY hull damage at all (Troy, 23 Dec 2026: "id like the hull even with light damage to show smoke"; it was 0.9)
     level: [0, 1, 2, 2, 2],                  // the punch look's smoke, by stage: 1 a thin grey one, 2 the dark heavy one
     smoke: [0, 170, 90, 75, 55],             // ms between two puffs of smoke, by stage
     marks: [0, 2, 4, 5, 6],                  // scorch marks, by stage
