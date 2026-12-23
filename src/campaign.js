@@ -1732,6 +1732,7 @@ function campTick(C, dt) {
   if (C.m1 && typeof m1storyStep === 'function') m1storyStep(C, dt); // the new story's hail (src/m1story.js, play lane only: C.m1 is set only when the overlay is on)
   if (C.lab && typeof campAceWatchTick === 'function') campAceWatchTick(C); // ?lab=1&watch=1: a dogfight to watch, nobody at the stick (src/aceflightwatch.js)
   if (C.lab && typeof campLabTick === 'function') campLabTick(C); // the Flight Lab keeps the cruiser whole and takes a fighter again (src/camplab.js)
+  if (C.clickord && C.clickord.word && typeof campNumHold === 'function') campNumHold(C); // an order of the number keys holds until the player's next one (src/campnumkeys.js)
   if (C.school && typeof campSchoolTick === 'function') campSchoolTick(C, dt); // First Flight's steps are ticked from what happened (src/campschool.js)
   C.t += dt * 1000; C.dt = dt; C.laserNow.length = 0;
   if (typeof campFShieldStep === 'function') campFShieldStep(C, dt);
@@ -2379,13 +2380,14 @@ function campWingAI(C, u, dt) {
     const at = o.at || { kind: 'carrier' }, p = at.kind === 'carrier' ? c : at.kind === 'place' ? campPlaces(C.level)[at.id] : at.kind === 'point' ? at : at.kind === 'anomaly' ? (C.anoms || []).find(a => 'anom:' + a.id === at.id) || c : C.by[at.id] || c; // an anomaly: the squad flies to it (src/campanomaly.js)
     anchor = p;
     foe = campNearest(aliens, p, CAMP.flight.reach) || campNearest(aliens, u, CAMP.flight.self); if (foe) foe = campDogFoe(C, u, foe, 1000); foe = campFlightCover(C, u) || foe; // a wingman covers its leader first (src/campflight.js) // a partner within reach is the one it fights
+    if (o.word && foe && typeof campNumWordFoe === 'function') foe = campNumWordFoe(C, u, p, foe); // an order of the number keys is the player's word: he fights what is at what he guards, and does not stay out in a fight of his own (src/campnumkeys.js)
     if (!foe) home = (typeof campAutoCollect === 'function' && campAutoCollect(C, u, aliens, p)) || campFlightSlot(C, u, p); // no threat: ore a dead ship left, if it is near and no one is shooting (src/campautocollect.js), else hold the slot beside what is guarded, at its speed and heading (src/campflight.js); it was a circle round it
   }
   if (foe && CAMP.flight.leash > 0 && (o.type === 'guard' || (o.type === 'attack' && foe.running)) && campDist(u, anchor) > CAMP.flight.leash) { // THE LEASH (CAMP.flight.leash): too far from what it guards, after a runner (any order that attacks) or a foe a guarding pilot picked itself: break off and fly back to the place. A pilot ordered to attack keeps after any foe that is still fighting, named or picked, however far (it is sent at the pirates at a miner 3,000 px from the cruiser)
     foe = null; home = campFlightSlot(C, u, anchor);
     if (o.type === 'attack') u.order = { type: 'guard', at: { kind: 'carrier' } }; // the attack order was on a runner: it is over, or it would send the pilot out again the next frame
   }
-  if (foe && (o.type === 'attack' || o.type === 'guard' || o.type === 'escort')) foe = campAceCover(C, u, foe); // a hostile on a friend's tail goes first, when the order names no target (src/aceflight.js)
+  if (foe && (o.type === 'attack' || o.type === 'guard' || o.type === 'escort')) foe = o.word && o.type === 'guard' ? foe : campAceCover(C, u, foe); // a hostile on a friend's tail goes first, when the order names no target (src/aceflight.js)
   if (foe) {
     const dx = foe.x - u.x, dy = foe.y - u.y, dist = Math.hypot(dx, dy), target = Math.atan2(dy, dx);
     const ace = campAceTakes(C, u, foe), dog = ace || campDogOn(C, u, foe), m = ace ? campAceSteer(C, u, foe, k.bullet * C.shot) : dog ? campDogSteer(C, u, foe, k.bullet * C.shot) : campStrafe(C, u, foe, dist, target); // a duel is flown as a dogfight (src/campdogfight.js), a bigger ship is strafed in runs (src/campflight.js), neither goes round it

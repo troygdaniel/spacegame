@@ -78,13 +78,43 @@ function campNumOrder(C, n) {
     if (was && typeof campWeStory === 'function' && campWeStory(C, was)) { busy++; return; } // the story wins: he is not taken off its job
     const r = typeof campWingOrder === 'function' ? campWingOrder(C, sq, verb, target, 'key') : null; if (!r || !r.ok) return;
     const u = was || C.ships.find(x => x.team === 'earth' && x.kind === 'fighter' && x.squad === sq && x.hp > 0 && !x.docked); if (!u) { ids.push('bay:' + sq); return; } // (he is in the bay: the order launches him)
-    ids.push(u.id);
+    ids.push(u.id); campNumWordSet(C, u, what);
     if (verb === 'hold') W[u.id] = { x: g.x, y: g.y, at: C.t }; else if (verb === 'guard' && tu && tu !== c) W[u.id] = { guard: tu.id, order: u.order, at: C.t }; else delete W[u.id]; // (the dashed line of a go and of a guard: src/campclickorddraw.js)
   });
   if (!ids.length) return busy ? no('camp.no.webusy', 'That pilot is on a job.') : no('camp.nk.no.none', 'Nobody can take that.');
   const Q = typeof campFleetQState === 'function' ? campFleetQState(C) : null; if (Q && (Q.mode === 'with' || Q.mode === 'dock')) { Q.mode = 'go'; Q.nextOrders = 0; Q.force = false; } // (the fleet orders' upkeep would give the pilots its own order again in half a second)
   S.n++; const at = tu || (what === 'cruiser' ? c : g); ev(ids, verb === 'hold' ? 'go' : verb, tu ? tu.id : what === 'cruiser' ? c.id : '', at.x, at.y);
   return { used: true, ok: true, what, who, ids, say: said(who ? campNumName(C, who) : campNumText('camp.nk.who.wing', null, 'Wing')) };
+}
+// A NUMBER ORDER IS THE PLAYER'S WORD (Troy, 22 Dec 2026: "3: form on me" must pull EVERY wingman to him, every time, even one that is in a fight). Two things let a wingman slip it:
+//   1  THE GUARD ORDER ITSELF let him stay in his fight: a guarding pilot fights any hostile within CAMP.flight.self px of HIMSELF, wherever what he guards is, and is only called off CAMP.flight.leash (3,000 px)
+//      from it. So a wingman in a dogfight 1,400 px from Hale took "guard Hale" and went on with the dogfight, never coming. An order given by 1, 2 or 3 is now marked (order.word) and campAI asks
+//      campNumWordFoe: he fights only what is within CAMP.flight.reach of what he guards (what attacks Hale, or the cruiser), or within `self` of himself ONCE HE IS THERE (inside that reach of it); further
+//      out he breaks off and flies to his place. He does not go off chasing.
+//   2  SOMETHING ELSE WROTE HIS ORDER AGAIN after the key (a piece of the wing's own initiative that sets an order without the player: the lab's fight to watch, a fallback of the AI). The word is kept
+//      (S.word) and campNumHold, once a tick, gives a marked wingman his order back when it was replaced by anything but a new order of the player's.
+// THE WORD ENDS when the player gives another order: any wing order that goes through campWingOrder (Enter, a click, the Q list, the voice, a number key again: C.lastOrder is a new one), or an order of the
+// fleet's Q list (campFleetQ's own, src/campfleetq.js: campNumWordDrop). A wingman the story owns (campWeStory), one being mended, in the bay or gone is left alone, as before.
+//   campNumWordSet(C, u, what)   campNumOrder: u has the order of key `what` now        campNumWordDrop(C)   the word is over
+//   campNumWordFoe(C, u, p, foe) campAI, for a marked guard: the foe he may fight now, or null (fly to your place)
+//   campNumHold(C)               once a tick: the number of orders given back
+function campNumWordSet(C, u, what) { if (!C || !u || !u.order) return; u.order.word = true; const S = campClickOrdState(C), Wd = S.word && S.word.what === what && S.word.at === C.t ? S.word : (S.word = { what, at: C.t, last: null, units: {} }); Wd.units[u.id] = u.order; Wd.last = C.lastOrder || null; }
+function campNumWordDrop(C) { const S = C && C.clickord; if (S && S.word) { Object.keys(S.word.units).forEach(id => { const o = S.word.units[id]; if (o) delete o.word; }); S.word = null; } }
+function campNumWordFoe(C, u, p, foe) {
+  if (!foe || !p) return foe; const R = CAMP.flight.reach;
+  return campDist(foe, p) <= R || (campDist(u, p) <= R && campDist(foe, u) <= CAMP.flight.self) ? foe : null;
+}
+function campNumHold(C) {
+  const S = C && C.clickord, Wd = S && S.word; if (!Wd || C.result) return 0;
+  if ((C.lastOrder || null) !== Wd.last) { campNumWordDrop(C); return 0; } // a wing order came after the key: the player's new word
+  let n = 0;
+  Object.keys(Wd.units).forEach(id => { const u = C.by[id], o = Wd.units[id];
+    if (!u || !(u.hp > 0) || u.docked || u.cockpit) { delete Wd.units[id]; return; }
+    if (u.order === o || u.repair || (typeof campWeStory === 'function' && campWeStory(C, u))) return; // his order stands; or he is hurt and going home, or the story has him: left alone
+    if (u.order && (u.order.m3 || JSON.stringify(u.order) === u.fqWrote)) return; // an order the STORY wrote (the stories write over a pilot who is only resting by the cruiser, which key 2's order is; they leave a busy order of the player's alone themselves: src/m2story.js m2storyOwnOrder, src/m3story.js): the story wins, as before
+    u.order = o; u.move = null; n++; });
+  if (!Object.keys(Wd.units).length) S.word = null;
+  return n;
 }
 // THE KEYS BEFORE THE FLIGHT IS HIS (Troy, 22 Dec 2026: "1,2,3 don't seem to be working ... at the start, waiting for a battle"): while a mission's opening has the screen the battle is not stepped at all
 // (the scene's modes 'intro': the level's story card, until Enter; 'brief': the briefing card, until Enter; 'bay': the launch from the cruiser's deck, REARBAY.front.total s, or until Enter, Space or Esc), so no

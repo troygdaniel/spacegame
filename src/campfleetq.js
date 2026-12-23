@@ -219,6 +219,7 @@ function campFleetQRefill(C, dt) { // docked: the cruiser's shield and hull, and
 function campFleetQDo(C, mode, how, dry) {
   if (!C || C.result) return campNo('over'); if (CAMPFLEETQ.modes.indexOf(mode) < 0) return campNo('what');
   const S = campFleetQState(C), f = campFleetQHale(C), bay = !!S.docked;
+  if (!dry && typeof campNumWordDrop === 'function') campNumWordDrop(C); // an order of the Q list is the player's new word: a number key's order no longer holds (src/campnumkeys.js)
   if (!dry && f && S.wrote !== '' && C.cockpit) { const I = C.cockpit.input; if (I) { I.turn = 0; I.thrust = 0; I.brake = false; I.boost = false; } S.wrote = ''; } // a new order ends the autopilot's writing of his stick (it would hold the last keys it wrote until a new frame of keys)
   if (mode === 'go') {
     const r = campNavCheck(C, 'the objective'), f0 = campNavFind(C, 'the objective');
