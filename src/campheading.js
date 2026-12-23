@@ -31,6 +31,8 @@ function campHeadArrow(x, y, rot, R, len, half) { // PURE: the arrow's corners: 
 }
 const campHeadUnit = C => !C ? null : (typeof campCockpitFlown === 'function' && campCockpitFlown(C)) || (C.carrier && C.carrier.hp > 0 ? C.carrier : null);
 const campHeadOwns = (s, u) => !!u && campHeadOn() && !!s && u === campHeadUnit(s.camp);
+// The quiet ring gives way to his shield's own ring (Troy, 23 Dec 2026: "remove the circle reticle on hale.. when the shields are being rendered"): on a fighter that carries a shield, while the shield bubble is on (src/campbubble.js, ?bubble=0), the bubble's ring is the one circle round him. The heading arrow stays.
+const campHeadRingHidden = u => !!u && u.kind === 'fighter' && u.fsh !== undefined && typeof campBubbleOn === 'function' && campBubbleOn();
 function campHeadSync(scene) {
   const C = scene && scene.camp, cam = scene && scene.cameras && scene.cameras.main, K = CAMPHEAD; if (!C || !cam || !scene.add || !scene.hud) return;
   if (!scene.hud.head) scene.hud.head = { r: scene.add.graphics().setDepth(K.ringDepth), prev: null, id: '', hitAt: -1e9 }; // kept in scene.hud: destroyed with a scene that ends
@@ -40,7 +42,7 @@ function campHeadSync(scene) {
   if (V.id !== u.id) { V.id = u.id; V.prev = null; V.hitAt = -1e9; } else if (V.prev != null && lv < V.prev - 1e-4) V.hitAt = now; V.prev = lv;
   const Ls = (typeof slookMarkLen === 'function' ? slookMarkLen(scene, u) : 2 * (u.r || 14)) * z, size = campHeadNum('size', 1);
   const R = (K.ringK * Ls / 2 + K.ringPad) / z; // a ring clear of the hull (px on the screen, world units here)
-  const ring = campHeadRing(typeof campHealthRingsOff === 'function' && campHealthRingsOff() ? 0 : campHeadNum('ring', 1), lv, now - V.hitAt), col = typeof slookHullColor === 'function' ? slookHullColor(lv) : 0x4fe0a6, mark = size > 0 && campHeadNum('marker', 1) >= 1; // the saved marker row's 1 and 2 (peak, triangle) both mean the arrow now
+  const ring = campHeadRing(typeof campHealthRingsOff === 'function' && campHealthRingsOff() ? 0 : campHeadNum('ring', 1), lv, now - V.hitAt), col = typeof slookHullColor === 'function' ? slookHullColor(lv) : 0x4fe0a6, mark = size > 0 && campHeadNum('marker', 1) >= 1; if (campHeadRingHidden(u)) ring.a = 0; // the saved marker row's 1 and 2 (peak, triangle) both mean the arrow now
   const h = Math.max(K.markH * R * size, K.arrowMin / z), lw = Math.max(ring.w, K.markLine) / z;
   if (ring.a > 0) { V.r.lineStyle(lw, col, ring.a); if (typeof campRing === 'function') campRing(V.r, u.x, u.y, R); else V.r.strokeCircle(u.x, u.y, R); } // the ring: a whole circle, nothing else on it
   if (mark) { // the arrow: a small solid triangle just OUTSIDE the ring, pointing outward, touching nothing; 60 percent at least when the ring is faded or hidden (the heading is never lost), and no second circle
