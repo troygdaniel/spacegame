@@ -20,6 +20,7 @@
 //   campSchoolSkip(C)               the Skip step button: the next step begins (nothing is ticked)
 //   campSchoolTick(C, dt)           once a tick: the checks, "Good." and the next step
 //   campSchoolDroneAI(C, u, dt)     a practice drone's whole AI: true when u is one
+//   campSchoolOneMissile(C)         is the missile key one missile a press in this battle (First Flight: yes; src/camplockon.js asks)
 //   campSchoolGoal(C)               the goal of the step as the autopilot's row (campNavGoal asks first), or null
 //   campSchoolKey(role, step)           a key of the tables: { role, k (the caps as the page shows them), codes, group, tone, t (its word on the strip) } or null where the page has no such key
 //   campSchoolKeys(i)               the keys of step i, in the strip's order (a role the page has not is left out)
@@ -31,6 +32,8 @@ const CAMPSCHOOL = {
   // hp: THE DRONE'S OWN SMALL HULL (Troy, 23 Dec 2026, playing it: "the practice drone takes too long to kill"). It had the mission skiff's hull (30) and the missions' harder fight (CAMP.hardfight: every hit worth half): 84 of the
   // hits his aim help sends (0.36 each), 15 s of his gun held on it. Now 4, and the harder fight leaves a practice drone alone (src/camphardfight.js campHardNot): 6 of those hits (0.71 each), about one second of his gun, or one
   // missile, or one shot he lands with no help. A mission's skiff is as it was.
+  missile: { one: true },                                        // MISSILES ARE NORMAL (Troy, 23 Dec 2026, playing it: "missiles should be normal.. not many at once"): in First Flight one press of the missile key is ONE homing missile at the marked drone, the moment
+                                                                 // it is pressed. Holding it locks nothing and a release fires nothing (in a mission the same key held locks several and the release fires one at each: src/camplockon.js, which asks campSchoolOneMissile). false: as a mission
   need: { thrust: 0.5, speed: 40, turn: 1.2, ring: 110, stop: 30, shots: 5, goal: 260, cruiser: 560, target: 520 }, // s of thrust with the ship moving; px/s that is "moving"; rad the nose must turn; px from the ring's middle; px/s that is "stopped"; shots of his gun; px from the goal, the cruiser and the target that is "there"
   // where things are, px from where the cruiser starts (she lies still, nose to the right; he leaves her to the right)
   steps: [
@@ -61,6 +64,7 @@ function campSchoolNew(C) {
   C.school = { step: -1, ok: [], acc: {}, goodAt: 0, done: false, drones: [], goal: null, ring: null, wing: false, n: 0, skipped: 0 };
   return C.school;
 }
+const campSchoolOneMissile = C => !!(C && C.school) && !!CAMPSCHOOL.missile && !!CAMPSCHOOL.missile.one; // asked by campLockTick (src/camplockon.js): the missile key is one missile a press here
 const campSchoolFlown = C => (typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null);
 const campSchoolAboard = C => !!(C.fq && C.fq.docked) || (typeof campDock0OnPad === 'function' && campDock0OnPad(C));
 const campSchoolWing = C => { const f = campSchoolFlown(C); return C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && u !== f); };

@@ -5,6 +5,7 @@
 //   A TAP        (released before the first lock) is one plain shot as ever, so the gun is never dead. After a volley the gun is plain for lockCool seconds (no ore: a cooldown is more fun, a missile that costs ore makes a player hold back).
 // Z VOLLEY (card space-game-z-volley; Troy, 6 Dec 2026: he loved Lock-on, disliked the slow-motion): in the lab (or CAMP.cockpit.zvShip 1) the flown fighter's Z key (the old missile key) is the volley: TAP Z one fast homing pulse at the picked target (else the best one near the nose),
 // HOLD Z locks up to lockMax as above and RELEASE fires a pulse at each. A CHARGE METER (zvCap pulses, zvTrickle seconds a charge, full at once when the cruiser mends him: campMissileFillNow) replaces his missile count: a light ship costs 1 a pulse, a big one zvHeavyCost and hits zvHeavyDmg times harder.
+// IN FLIGHT SCHOOL'S FIRST FLIGHT (src/campschool.js, CAMPSCHOOL.missile.one; Troy, 23 Dec 2026) Z is one pulse a press, at the press: no lock on a hold, nothing on the release.
 // Space stays the plain gun (lockMode 0). No slow-motion beat. The cruiser's Z is the missile launcher as ever.
 //   campZvOn(C)   true while the flown fighter's Z is the volley
 // Only his bolts (the bolt carries homeId); enemies, the bot sweeps (which pin lockMode 0, tools/campaign-bot.mjs) and the economy sim never see it.
@@ -53,6 +54,10 @@ function campLockTick(C, u, inp, dt) {
     const down = L.vol.units.filter(e => e.hp <= 0).length;
     if (down > L.vol.down) { L.vol.down = down; const e = L.vol.units.filter(x => x.hp <= 0).pop(); C.events.push({ type: 'lockkill', n: down, x: e.x, y: e.y }); }
     if (!L.queue.length && now > L.vol.until) L.vol = null;
+  }
+  if (zv && typeof campSchoolOneMissile === 'function' && campSchoolOneMissile(C)) { // FIRST FLIGHT (src/campschool.js; Troy, 23 Dec 2026: "missiles should be normal.. not many at once"): one press is one pulse at the marked target (else the best one near the nose), sent at the press; a hold locks nothing, a release fires nothing
+    if (key && !L.prev) { const pick = typeof campTgtNow === 'function' ? campTgtNow(C) : null, e = pick && pick.team === 'alien' && pick.hp > 0 && !pick.docked ? pick : campLockPick(C, u, { list: [] }, cone, range); if (e) L.queue.push({ at: now, u: e, i: 0, one: true }); else C.events.push({ type: 'zvdry', x: u.x, y: u.y }); }
+    L.prev = key; L.list = []; L.held = 0; return 0;
   }
   L.list = L.list.filter(x => x.u.hp > 0 && !x.u.docked && Math.hypot(x.u.x - u.x, x.u.y - u.y) <= range * 1.5);
   if (key && !cool) {
@@ -106,7 +111,8 @@ function campLockSync(scene) { // the markers: a bracket on each lock that close
   if (!tx || (tx.active === false && !tx.scene)) tx = V.lockHow = scene.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '12px', color: '#9fe8c8' }).setScrollFactor(0).setDepth(30).setOrigin(1, 1).setAlpha(0.8);
   const z = cam.zoom > 0 ? cam.zoom : 1, col = typeof campMomentsFireColor === 'function' ? campMomentsFireColor('own') : 0x7df0c0;
   const zv = campZvOn(C), LS = C.cockpit.lock || null;
-  tx.setText(zv ? 'Z VOLLEY  tap Z: one pulse  |  hold Z: lock, release: fire' : 'LOCK-ON  hold SPACE to lock, release to fire').setPosition(cam.width - 14, cam.height - 12).setVisible(true);
+  const one = zv && typeof campSchoolOneMissile === 'function' && campSchoolOneMissile(C); // First Flight: one missile a press, so the line about holding and the sweep's wedge are not shown (the step card teaches the key)
+  tx.setText(zv ? 'Z VOLLEY  tap Z: one pulse  |  hold Z: lock, release: fire' : 'LOCK-ON  hold SPACE to lock, release to fire').setPosition(cam.width - 14, cam.height - 12).setVisible(!one);
   let mg = V.zvMeter; if (!mg || (mg.active === false && !mg.scene)) mg = V.zvMeter = scene.add.graphics().setScrollFactor(0).setDepth(30);
   let mt = V.zvMeterTx; if (!mt || (mt.active === false && !mt.scene)) mt = V.zvMeterTx = scene.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '11px', color: '#9fe8c8' }).setScrollFactor(0).setDepth(30).setOrigin(1, 1).setAlpha(0.8);
   mg.clear(); if (zv && LS) { // the charge meter, quiet, bottom right above the how-to line (never over the bottom-centre bars)
@@ -116,7 +122,7 @@ function campLockSync(scene) { // the markers: a bracket on each lock that close
   } else mt.setVisible(false);
   g.clear(); g.setVisible(true);
   C.bullets.forEach(b => { if (!b.pulse || b.dead) return; const n = Math.hypot(b.vx, b.vy) || 1, L = 46 / z; g.lineStyle(3 / z, 0xfff3b0, 0.9).lineBetween(b.x, b.y, b.x - b.vx / n * L, b.y - b.vy / n * L); g.lineStyle(1.5 / z, col, 0.5).lineBetween(b.x, b.y, b.x - b.vx / n * L * 1.8, b.y - b.vy / n * L * 1.8); }); // a pulse's short bright trail
-  const held = scene.input && scene.input.keyboard && L && L.prev;
+  const held = scene.input && scene.input.keyboard && L && L.prev && !one;
   if (held) { const cone = campLockNum('lockCone', 40) * Math.PI / 180, R = campLockNum('lockRange', 900); g.lineStyle(1 / z, col, 0.25).lineBetween(f.x, f.y, f.x + Math.cos(f.rot - cone) * R, f.y + Math.sin(f.rot - cone) * R).lineBetween(f.x, f.y, f.x + Math.cos(f.rot + cone) * R, f.y + Math.sin(f.rot + cone) * R); }
   if (L) L.list.forEach((x, i) => {
     const age = Math.min(1, (C.t - x.at) / 250), r = ((x.u.r || 10) + 8 + 14 * (1 - age)) / 1, rr = r, a = 0.5 + 0.5 * age;
