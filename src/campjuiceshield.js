@@ -26,7 +26,7 @@ function campJuiceShieldKind(C, u, e, M) {
   if (!C || !u || !e || !(u.hp > 0) || typeof e.a !== 'number' || !isFinite(e.a)) return '';
   const wing = typeof campFShieldOn === 'function' && campFShieldOn(C, u);
   if (!wing) return u.rival && !e.hull ? 'arc' : ''; // a rival's shield took it whole (with it down every hit goes through)
-  const was = M && M[u.id], left = u.fsh === undefined ? 1 : u.fsh, delay = typeof CAMP === 'object' && CAMP.fshield ? CAMP.fshield.delay * 1000 : 0;
+  const was = M && M[u.id], left = u.fsh === undefined ? 1 : u.fsh, delay = typeof campFShieldDelay === 'function' ? campFShieldDelay() * 1000 : typeof CAMP === 'object' && CAMP.fshield ? CAMP.fshield.delay * 1000 : 0;
   const had = !was || was.left > 0 || C.t - was.t >= delay; // it had some shield before this hit: none was seen yet, the last hit left some, or it has had the time to fill again
   if (M) M[u.id] = { left, t: C.t };
   return !e.hull ? 'arc' : (left <= 0 && had ? 'break' : '');
