@@ -6,7 +6,7 @@
 // orders and docking: NOTHING OF THE FLIGHT IS WRITTEN HERE. What is here: the six steps, the practice drones, and the checks.
 // A PRACTICE DRONE is a pirate hull (CAMPSCHOOL.drone.kind) with a small hull of its own (CAMPSCHOOL.drone.hp: about a second of his gun, or one missile) whose AI is the three lines of campSchoolDroneAI: it holds its place, or drifts round it, and never fires (campAI asks before any pilot's rule).
 // EVERY TASK IS TICKED FROM WHAT HAPPENED, read from the battle's own state each tick, never from a key: the fighter gained speed under thrust, its nose turned, it came through the ring, it stopped under the
-// brake; its gun fired; the drone it hit is gone; the mark is on a drone; a homing shot of his is in flight at one; the order that flies him is the goal's and he is there; the wing's orders are what 1, 2, 3 or
+// brake; its gun fired; the drone it hit is gone; the mark is on a drone; a homing shot of his is in flight at one; the order that flies him is the goal's and he is there (to his target: the order is his and the ship has begun to close on it, no arrival asked); the wing's orders are what 1, 2, 3 or
 // Enter give; he is aboard. A drone that something else destroyed (the cruiser's turrets, a pilot before he was asked) is put out again, so the task is still his.
 // When every task of a step is ticked the step waits CAMPSCHOOL.good ms ("Good.") and the next begins; after the last the lesson is done (S.done) and the battle idles under the end card.
 // THE KEYS of a step are ROLES, read from the key tables when they are asked for (campSchoolKey: CAMP_KEYS in src/data_controls.js as the page's installs left it, CAMPNUMKEYS.orders for the wing's three
@@ -34,7 +34,7 @@ const CAMPSCHOOL = {
   // missile, or one shot he lands with no help. A mission's skiff is as it was.
   missile: { one: true },                                        // MISSILES ARE NORMAL (Troy, 23 Dec 2026, playing it: "missiles should be normal.. not many at once"): in First Flight one press of the missile key is ONE homing missile at the marked drone, the moment
                                                                  // it is pressed. Holding it locks nothing and a release fires nothing (in a mission the same key held locks several and the release fires one at each: src/camplockon.js, which asks campSchoolOneMissile). false: as a mission
-  need: { thrust: 0.5, speed: 40, turn: 1.2, ring: 110, stop: 30, shots: 5, goal: 260, cruiser: 560, target: 520 }, // s of thrust with the ship moving; px/s that is "moving"; rad the nose must turn; px from the ring's middle; px/s that is "stopped"; shots of his gun; px from the goal, the cruiser and the target that is "there"
+  need: { thrust: 0.5, speed: 40, turn: 1.2, ring: 110, stop: 30, shots: 5, goal: 260, cruiser: 560, target: 520, fly: 0.5, closed: 60 }, // s of thrust with the ship moving; px/s that is "moving"; rad the nose must turn; px from the ring's middle; px/s that is "stopped"; shots of his gun; px from the goal, the cruiser and the target that is "there"; fly, closed: s the order that flies him at his target must hold, and px he must have closed on it since, for that task (no arrival is asked)
   // where things are, px from where the cruiser starts (she lies still, nose to the right; he leaves her to the right)
   steps: [
     { id: 'fly', keys: ['up', 'turn', 'down', 'boost'], tasks: ['thrust', 'turn', 'ring', 'stop'], ring: [1150, -330] },
@@ -130,10 +130,13 @@ function campSchoolTick(C, dt) {
     if (tg) ok('mark');
     if (campSchoolHas(S, 'mark') && f && ((C.rockets || []).some(m => mine(m.target)) || (C.bullets || []).some(b => b.homeId && mine(b.homeId) && !b.dead))) ok('missile');
     if (S.drones.length && S.drones.every(d => d.gone && d.mine)) ok('clear');
-  } else if (st.id === 'auto' && f && O) {
-    if (O.kind === 'go' && O.to && near(O.to, S.goal, 40) && near(f, S.goal, N.goal)) ok('goal');
-    if (O.kind === 'guard' && c && O.target === c.id && near(f, c, N.cruiser)) ok('cruiser');
-    if (O.kind === 'attack' && live[O.target] && near(f, C.by[O.target], N.target)) ok('target');
+  } else if (st.id === 'auto' && f) {
+    if (O && O.kind === 'go' && O.to && near(O.to, S.goal, 40) && near(f, S.goal, N.goal)) ok('goal');
+    if (O && O.kind === 'guard' && c && O.target === c.id && near(f, c, N.cruiser)) ok('cruiser');
+    // E ticks when he SETS OFF, not on arrival (Troy, 23 Dec 2026: "e fly to your target.. doesnt matter if i get all the way there"): the order that flies him at the live drone has held for N.fly s and the ship has
+    // closed N.closed px on it since the order began (or is already beside it). Any moment the order is not his (the stick taken back, the drone gone) starts the count again.
+    const t = O && O.kind === 'attack' && live[O.target] ? C.by[O.target] : null;
+    if (t) { const d = Math.hypot(f.x - t.x, f.y - t.y); if (!(A.fly > 0)) A.from = d; A.fly = (A.fly || 0) + dt; if (A.fly >= N.fly && (A.from - d >= N.closed || d <= N.target)) ok('target'); } else A.fly = 0;
   } else if (st.id === 'wing' && f) {
     const W = campSchoolWing(C), all = fn => W.length > 0 && W.every(u => !!u.order && fn(u.order));
     if (all(o => o.type === 'guard' && !!o.at && o.at.id === f.id)) ok('form');
