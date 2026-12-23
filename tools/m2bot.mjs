@@ -13,7 +13,7 @@ import { nodeGame, NODEGAME_PAGE } from '../tests/nodegame.mjs';
 import { WARY_STAT, waryStatLine } from './wary-stat.mjs';
 import { PRESSURE_STAT, pressureStatLine } from './pressure-stat.mjs';
 export function m2botPlay(seed, who, opt = {}) {
-  const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map() }, opt.tough ? { toughpirates: 'table' } : {}, opt.hard ? { hardfight: 'table' } : {}, opt.restless ? { restless: 'table' } : {}, opt.wary ? { wary: 'table' } : {}));   // (tough: the pirates as his equals, src/camptoughpirates.js, as the page has them since 21 Dec 2026; without the word the bot meets the pirates as they were)
+  const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map() }, opt.tough ? { toughpirates: 'table' } : {}, opt.hard ? { hardfight: 'table' } : {}, opt.restless ? { restless: 'table' } : {}, opt.wary ? { wary: 'table' } : {}, opt.harder ? { harderhits: 'table' } : {}, opt.press ? { press: 'table' } : {}, opt.quick ? { quickroad: 'table' } : {}));   // (tough: the pirates as his equals, src/camptoughpirates.js, as the page has them since 21 Dec 2026; without the word the bot meets the pirates as they were)
   const out = JSON.parse(g.run(`{ (() => {
     location = { search: '?lab=1&preview=1${opt.addr || ''}', pathname: '/play/index.html' }; CAMP.cockpit.fleetq = 1; ${opt.tune || ''}
     campFleetQInstall(false); campWeInstall(false); campNumKeysInstall(false); campFriKeysInstall(false);
@@ -70,7 +70,7 @@ export function m2botPlay(seed, who, opt = {}) {
 if (process.argv[1] && process.argv[1].endsWith('m2bot.mjs')) {
   const n = parseInt(process.argv[2], 10) || 6, who = process.argv[3] || 'all', v = process.argv.includes('-v'), arg = k => { const a = process.argv.find(x => x.startsWith(k + '=')); return a ? a.slice(k.length + 1) : ''; };
   for (const p of who === 'all' ? ['careless', 'middling', 'good'] : who.split(',')) {
-    const rows = []; for (let s = 1; s <= n; s++) { const r = m2botPlay(s, p, { tune: arg('tune'), addr: arg('addr'), tough: process.argv.includes('tough'), hard: process.argv.includes('hard'), restless: process.argv.includes('restless'), wary: process.argv.includes('wary') }); rows.push(r); if (v) console.log(JSON.stringify(r)); }
+    const rows = []; for (let s = 1; s <= n; s++) { const r = m2botPlay(s, p, { tune: arg('tune'), addr: arg('addr'), tough: process.argv.includes('tough'), hard: process.argv.includes('hard'), restless: process.argv.includes('restless'), wary: process.argv.includes('wary'), harder: process.argv.includes('harder'), press: process.argv.includes('press'), quick: process.argv.includes('quick') }); rows.push(r); if (v) console.log(JSON.stringify(r)); }
     const won = rows.filter(r => r.result === 'won'), avg = (list, f) => (list.length ? Math.round(list.reduce((a, r) => a + f(r), 0) / list.length) : 0), kills = {}; rows.forEach(r => Object.keys(r.kills).forEach(k => { kills[k] = (kills[k] | 0) + r.kills[k]; }));
     console.log(`${p}: won ${won.length} of ${n}   mission ${avg(won, r => r.t)} s (wins)   fight ${avg(rows, r => r.fight)} s   hostiles ${avg(rows, r => r.made)}, most at once ${Math.max(...rows.map(r => r.most))}   her lowest hull ${Math.min(...rows.map(r => r.env))}%   kills ${JSON.stringify(kills)}   ends ${rows.map(r => r.result[0] + r.t).join(' ')}${rows.some(r => r.errors.length) ? '   ERRORS ' + rows.find(r => r.errors.length).errors[0] : ''}`);
     console.log(waryStatLine(rows));
