@@ -4,7 +4,7 @@
 // FIRST FLIGHT IS A BATTLE OF THE REAL GAME. Its level ('school') is made like the Flight Lab's (src/camplab.js: lazily, so no table that walks CAMP.levels sees it) and the battle is a lab battle (C.lab: nothing
 // ends it, nothing is saved, no spare is lost, the cruiser is never lost) with C.school on top. Hale, Pim, Noor and the cruiser are the game's own ships with their own handling, guns, missile, autopilot, wing
 // orders and docking: NOTHING OF THE FLIGHT IS WRITTEN HERE. What is here: the six steps, the practice drones, and the checks.
-// A PRACTICE DRONE is a pirate hull (CAMPSCHOOL.drone.kind) whose AI is the three lines of campSchoolDroneAI: it holds its place, or drifts round it, and never fires (campAI asks before any pilot's rule).
+// A PRACTICE DRONE is a pirate hull (CAMPSCHOOL.drone.kind) with a small hull of its own (CAMPSCHOOL.drone.hp: about a second of his gun, or one missile) whose AI is the three lines of campSchoolDroneAI: it holds its place, or drifts round it, and never fires (campAI asks before any pilot's rule).
 // EVERY TASK IS TICKED FROM WHAT HAPPENED, read from the battle's own state each tick, never from a key: the fighter gained speed under thrust, its nose turned, it came through the ring, it stopped under the
 // brake; its gun fired; the drone it hit is gone; the mark is on a drone; a homing shot of his is in flight at one; the order that flies him is the goal's and he is there; the wing's orders are what 1, 2, 3 or
 // Enter give; he is aboard. A drone that something else destroyed (the cruiser's turrets, a pilot before he was asked) is put out again, so the task is still his.
@@ -27,7 +27,10 @@
 const CAMPSCHOOL = {
   level: 'school', addr: 'school', flag: 'school', who: 'noor',
   good: 1400,                                                    // ms a finished step says "Good." before the next begins
-  drone: { kind: 'skiff', drift: [90, 60], rate: 0.6, back: 600 }, // the practice drone: a pirate hull; a drifting one swings this far round its place (px), at this pace (rad/s); back: ms before one that was not his kill is put out again
+  drone: { kind: 'skiff', hp: 4, drift: [90, 60], rate: 0.6, back: 600 }, // the practice drone: a pirate hull; a drifting one swings this far round its place (px), at this pace (rad/s); back: ms before one that was not his kill is put out again
+  // hp: THE DRONE'S OWN SMALL HULL (Troy, 23 Dec 2026, playing it: "the practice drone takes too long to kill"). It had the mission skiff's hull (30) and the missions' harder fight (CAMP.hardfight: every hit worth half): 84 of the
+  // hits his aim help sends (0.36 each), 15 s of his gun held on it. Now 4, and the harder fight leaves a practice drone alone (src/camphardfight.js campHardNot): 6 of those hits (0.71 each), about one second of his gun, or one
+  // missile, or one shot he lands with no help. A mission's skiff is as it was.
   need: { thrust: 0.5, speed: 40, turn: 1.2, ring: 110, stop: 30, shots: 5, goal: 260, cruiser: 560, target: 520 }, // s of thrust with the ship moving; px/s that is "moving"; rad the nose must turn; px from the ring's middle; px/s that is "stopped"; shots of his gun; px from the goal, the cruiser and the target that is "there"
   // where things are, px from where the cruiser starts (she lies still, nose to the right; he leaves her to the right)
   steps: [
@@ -65,6 +68,7 @@ const campSchoolDrones = C => (C.school ? C.school.drones.map(d => C.by[d.id]).f
 function campSchoolDrone(C, at) { // one practice drone: [x, y, drifts] from where the cruiser started
   const K = CAMPSCHOOL.drone, p = campPlaces(C.level).field, x = p.x + at[0], y = p.y + at[1], u = campSpawn(C, K.kind, x, y); if (!u) return null;
   u.school = { x0: x, y0: y, move: !!at[2], ph: 0 }; u.rot = Math.PI; u.vx = 0; u.vy = 0; u.seen = true; u.hold = true; u.cname = campSchoolText('school.drone', null, 'Practice drone');
+  if (K.hp > 0) u.hp = u.maxHp = K.hp; // its own small hull: the bar is full at spawn and empties as he hits it (the bar is hp over maxHp: src/camphitbar.js)
   const d = { id: u.id, at, by: "", wing: false, u }; C.school.drones.push(d); return d;
 }
 function campSchoolDroneAI(C, u, dt) {

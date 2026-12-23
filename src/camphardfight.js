@@ -6,6 +6,7 @@
 //   HIS FIGHT    he is IN THE FIGHT while a shot of the fighter HE FLIES has hit a pirate fighter in the last `withMs` (C.hardAt). A hit on a pirate fighter from any ship of his side that he does not fly
 //                (the cruiser's guns, the wing's pilots, the bodyguards, a patrol) is then worth `with` of the above, and `alone` of it while he is not: the escort fights well beside him and poorly
 //                without him. Shot down, docked, mending or just watching, he is out of it `withMs` after his last hit, and the pirates reach what he guards.
+//   NOT A PRACTICE DRONE  a drone of Flight School's First Flight (a unit with u.school in a battle with C.school: src/campschool.js) is no part of this: a hit on it is worth what it was (campHardNot).
 //   NOT          the torpedo boats, the pirate leader, the runner, the aliens: as they were. What a pirate's shot does to anyone is not changed here (that is CAMP.toughpirates). No ship is added, no hit is hidden
 //                on the ship he guards, and his repair and his spare fighters are as they were.
 // Switch: CAMP.flags.hardfight (ON), the address ?hardfight=0: every hit exactly as it was. No random number is drawn: the battle stays seeded. Pure: no Phaser. tests/hardfight.mjs.
@@ -26,15 +27,16 @@ const campHardKind = kind => (CAMP.hardfight.kinds || []).indexOf(kind) >= 0;
 const campHardHis = (C, s) => !!s && !!C && !!C.cockpit && s.id === C.cockpit.id;
 // is he in the fight: a shot of the fighter he flies has hit a pirate fighter in the last `withMs`
 const campHardWith = C => !!C && C.hardAt != null && C.t - C.hardAt <= (+CAMP.hardfight.withMs || 0);
+const campHardNot = (C, u) => !!u && !!u.school && !!C && !!C.school;   // a practice drone of First Flight (src/campschool.js): every hit on it is whole, whoever fires it
 function campHardK(C, u, byId) {
-  if (!u || u.faction !== 'pirate' || !campHardOn() || !campHardKind(u.kind)) return 1;
+  if (!u || u.faction !== 'pirate' || !campHardOn() || !campHardKind(u.kind) || campHardNot(C, u)) return 1;
   const T = CAMP.hardfight, pos = v => (+v > 0 ? +v : 1), s = byId && C && C.by ? C.by[byId] : null;
   let k = 1 / pos(T.hull);
   if (s && s.team !== 'alien' && !campHardHis(C, s)) k *= campHardWith(C) ? pos(T.with) : pos(T.alone);
   return k;
 }
 function campHardHurt(C, u, dmg, byId) {
-  if (!u || u.faction !== 'pirate' || !campHardOn() || !campHardKind(u.kind)) return dmg;
+  if (!u || u.faction !== 'pirate' || !campHardOn() || !campHardKind(u.kind) || campHardNot(C, u)) return dmg;
   if (campHardHis(C, byId && C && C.by ? C.by[byId] : null)) C.hardAt = C.t;   // (his hit: he is in the fight, and the cruiser and the wing fight it with him)
   return dmg * campHardK(C, u, byId);
 }
