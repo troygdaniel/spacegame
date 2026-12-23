@@ -2077,7 +2077,7 @@ const UI_TEXT = {
   'camp.corner.chip.cruiser': 'Cruiser',
   'camp.corner.chip.teachq': '1: stay with her',
   'camp.corner.chip.click': 'Click',
-  'camp.corner.chip.teachclick': 'or {cruiserkey}, then 1',
+  'camp.corner.chip.teachclick': '1: stay with her, or {digitgoal}',
   'camp.corner.chip.you': 'You',
   'camp.corner.chip.teachme': 'fly to goal, cruiser, target',
   'camp.corner.chip.teachfire': 'hold to fire',
