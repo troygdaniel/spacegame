@@ -88,6 +88,8 @@ Two lists with a key, and one order key. **`Q` puts the view back on the cruiser
 
 The battle never slows for a list or the map: it runs at its own speed whatever is open. It has one pace (Normal); there is no pace key. In a fight the small ships fly, turn and fire at half speed (they slow when a foe is within about 900 px, and are at the pace they had beyond 1,700 px, so trips and mission clocks are unchanged; the `N` panel's **Fight pace** row is the number, 0.5). Cards between battles (the tech pick, the refit) still use the number keys shown on them.
 
+**Flight School** (the Training door of the opening title; `?school=0` puts the old door back): First Flight teaches the fighter in six hands-on steps, Sim Deck is the Flight Lab, Key Chart is the Keys page (`H`). Other switches of 22 Dec 2026, each on by default and off from the address: `?baycount=0` (the bay countdown beside Hale's panel), `?ghostaim=0` (dim corners on the ship your guns would go for), `?wreck=0` (pirates scorch, smoke, burn and spin before they blow), `?bubble=0` (your shield bubble and the hull gauge ring).
+
 ### Long Haul
 
 | Where | Keys |
