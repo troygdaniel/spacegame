@@ -46,12 +46,19 @@ function look3dPaint(ctx, S, o) {
   }
   ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.rot || 0);
   // exhaust: a trail that bends away from the turn, then the flare at each nozzle
-  S.engines.forEach(e => (e[1] === 0 ? [1] : [1, -1]).forEach(sd => {
-    const ex = e[0] * L, ey = e[1] * sd * L * k, r = e[2] * L, fl = 0.85 + 0.15 * Math.sin(t / 37 + sd * 2 + e[0] * 9), len = (0.1 + 0.75 * th) * L * (S.big ? 0.5 : 1) * fl, bend = typeof campTurnJetsOn === 'function' && campTurnJetsOn() ? 0 : -turn * len * 0.45; // (the flame stays straight while the turn jets show the turn: src/campturnjets.js)
-    if (th > 0.05) for (let i = 0; i < 9; i++) { const a = i / 9, b = (i + 1) / 9; ctx.beginPath(); ctx.moveTo(ex - len * 1.6 * a, ey + bend * a * a * 2.2); ctx.lineTo(ex - len * 1.6 * b, ey + bend * b * b * 2.2); ctx.strokeStyle = 'rgba(' + E.a + ',' + (0.3 * th * (1 - a)) + ')'; ctx.lineWidth = r * 1.5 * (1 - a * 0.7); ctx.lineCap = 'round'; ctx.stroke(); }
-    const g = ctx.createLinearGradient(ex, 0, ex - len, 0); g.addColorStop(0, 'rgba(255,255,255,' + (0.5 + 0.5 * th) + ')'); g.addColorStop(0.25, 'rgba(' + E.a + ',' + (0.45 + 0.4 * th) + ')'); g.addColorStop(1, 'rgba(' + E.a + ',0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ex, ey - r * 0.9); ctx.quadraticCurveTo(ex - len * 0.5, ey + bend * 0.3 - r * 0.7, ex - len, ey + bend * 0.6); ctx.quadraticCurveTo(ex - len * 0.5, ey + bend * 0.3 + r * 0.7, ex, ey + r * 0.9); ctx.fill();
-    const gg = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * (2.2 + 2 * th)); gg.addColorStop(0, 'rgba(' + E.b + ',' + (0.25 + 0.4 * th) + ')'); gg.addColorStop(1, 'rgba(' + E.a + ',0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(ex, ey, r * (2.2 + 2 * th), 0, 7); ctx.fill();
+  // (o.fl: the flame that answers the stick, src/campflame.js, for the fighter he flies: its own length, width and flicker, a halo and a white core on the boost, a puff where it went out; null: the flame of before, to the number)
+  const F = o.fl || null, tv = F ? (F.on ? Math.min(1, F.l3) : 0) : th, gk = F ? Math.min(1, F.l3 / 0.2) : 1;
+  S.engines.forEach((e, ei) => (e[1] === 0 ? [1] : [1, -1]).forEach(sd => {
+    const ex = e[0] * L, ey = e[1] * sd * L * k, r = e[2] * L, rw = F ? r * F.wid : r, fl = F ? campFlameFlick(t, ei * 2 + (sd > 0 ? 0 : 1), F.flick) / (1 + F.flick) : 0.85 + 0.15 * Math.sin(t / 37 + sd * 2 + e[0] * 9), len = (F ? 0.85 * F.l3 : 0.1 + 0.75 * th) * L * (S.big ? 0.5 : 1) * fl, bend = typeof campTurnJetsOn === 'function' && campTurnJetsOn() ? 0 : -turn * len * 0.45; // (the flame stays straight while the turn jets show the turn: src/campturnjets.js)
+    if (tv > 0.05) for (let i = 0; i < 9; i++) { const a = i / 9, b = (i + 1) / 9; ctx.beginPath(); ctx.moveTo(ex - len * 1.6 * a, ey + bend * a * a * 2.2); ctx.lineTo(ex - len * 1.6 * b, ey + bend * b * b * 2.2); ctx.strokeStyle = 'rgba(' + E.a + ',' + (0.3 * tv * (1 - a)) + ')'; ctx.lineWidth = rw * 1.5 * (1 - a * 0.7); ctx.lineCap = 'round'; ctx.stroke(); }
+    if (!F || F.on) {
+      if (F && F.glow > 0) { ctx.fillStyle = 'rgba(' + E.b + ',' + (F.haloA * F.glow) + ')'; ctx.beginPath(); ctx.moveTo(ex, ey - rw * F.haloW); ctx.quadraticCurveTo(ex - len * 0.55, ey + bend * 0.3 - rw * F.haloW * 0.8, ex - len * F.haloL, ey + bend * 0.6); ctx.quadraticCurveTo(ex - len * 0.55, ey + bend * 0.3 + rw * F.haloW * 0.8, ex, ey + rw * F.haloW); ctx.fill(); }
+      const g = ctx.createLinearGradient(ex, 0, ex - len, 0); g.addColorStop(0, 'rgba(255,255,255,' + (0.5 + 0.5 * tv) + ')'); g.addColorStop(0.25, 'rgba(' + E.a + ',' + (0.45 + 0.4 * tv) + ')'); g.addColorStop(1, 'rgba(' + E.a + ',0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ex, ey - rw * 0.9); ctx.quadraticCurveTo(ex - len * 0.5, ey + bend * 0.3 - rw * 0.7, ex - len, ey + bend * 0.6); ctx.quadraticCurveTo(ex - len * 0.5, ey + bend * 0.3 + rw * 0.7, ex, ey + rw * 0.9); ctx.fill();
+      if (F && F.hot > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (0.55 * F.hot) + ')'; ctx.beginPath(); ctx.moveTo(ex, ey - rw * 0.4); ctx.quadraticCurveTo(ex - len * 0.3, ey + bend * 0.15 - rw * 0.3, ex - len * 0.6, ey + bend * 0.3); ctx.quadraticCurveTo(ex - len * 0.3, ey + bend * 0.15 + rw * 0.3, ex, ey + rw * 0.4); ctx.fill(); }
+    }
+    const gg = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * (2.2 + 2 * tv)); gg.addColorStop(0, 'rgba(' + E.b + ',' + ((0.25 + 0.4 * tv) * gk) + ')'); gg.addColorStop(1, 'rgba(' + E.a + ',0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(ex, ey, r * (2.2 + 2 * tv), 0, 7); ctx.fill();
+    if (F && F.puffA > 0) { ctx.fillStyle = 'rgba(' + E.n + ',' + F.puffA + ')'; ctx.beginPath(); ctx.arc(ex - F.puffBack * L, ey, Math.max(0.5, F.puffR * L), 0, 7); ctx.fill(); }
   }));
   ctx.scale(L, L * k);
   // flaps: the trailing edge of each wing; the one on the inside of the turn goes up (short and light), the other down (long and dark)
@@ -74,7 +81,7 @@ function look3dPaint(ctx, S, o) {
   (S.lines || []).forEach(l => (l[1] === 0 && l[3] === 0 ? [1] : [1, -1]).forEach(sd => { ctx.beginPath(); ctx.moveTo(l[0], l[1] * sd); ctx.lineTo(l[2], l[3] * sd); ctx.stroke(); }));
   ctx.restore();
   // nozzles
-  S.engines.forEach(e => (e[1] === 0 ? [1] : [1, -1]).forEach(sd => { ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.ellipse(e[0] + e[2] * 0.3, e[1] * sd, e[2] * 0.7, e[2], 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(' + E.n + ',' + (0.35 + 0.6 * th) + ')'; ctx.beginPath(); ctx.ellipse(e[0], e[1] * sd, e[2] * 0.4, e[2] * 0.72, 0, 0, 7); ctx.fill(); }));
+  S.engines.forEach(e => (e[1] === 0 ? [1] : [1, -1]).forEach(sd => { ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.ellipse(e[0] + e[2] * 0.3, e[1] * sd, e[2] * 0.7, e[2], 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(' + E.n + ',' + (0.35 + 0.6 * tv) + ')'; ctx.beginPath(); ctx.ellipse(e[0], e[1] * sd, e[2] * 0.4, e[2] * 0.72, 0, 0, 7); ctx.fill(); }));
   // the deck: its centre line, three berths, two lights that blink in turn (bright, both, while the wing leaves or comes home); the fighters at home on it
   if (S.deck) {
     const D = S.deck, lit = o.lit || { launch: 0, land: 0 }, busy = Math.max(lit.launch || 0, lit.land || 0);
@@ -94,7 +101,7 @@ function look3dFrame(ctx, kind, st, o) { // a ship's canvas, cleared and painted
   const S = (o && o.design) || L3D.designs[kind], z = look3dSize(kind, o && o.bakeL); // (o.bakeL: a bigger picture while the docking plays close, src/docksharp.js) // (o.design: a pilot's own paint on the kind's hull, src/camppilotlooks.js)
   if (kind !== 'carrier' && typeof campBodyFrame === 'function' && campBodyFrame(ctx, S, z, st, o || {})) return z; // ace flight: a fighter is a solid shape (src/aceflightbody.js)
   ctx.clearRect(0, 0, z.w, z.h);
-  look3dPaint(ctx, S, { x: z.px, y: z.py, rot: 0, L: z.L, roll: st.roll || 0, thrust: st.thrust === undefined ? L3D.idle : st.thrust, turn: st.turn || 0, t: o.t || 0, alt: o.alt === undefined ? 1 : o.alt, sh: o.sh, head: o.head || 0, parked: o.parked || null, lit: o.lit || null });
+  look3dPaint(ctx, S, { x: z.px, y: z.py, rot: 0, L: z.L, roll: st.roll || 0, thrust: st.thrust === undefined ? L3D.idle : st.thrust, turn: st.turn || 0, t: o.t || 0, alt: o.alt === undefined ? 1 : o.alt, sh: o.sh, fl: (o && o.fl) || null, head: o.head || 0, parked: o.parked || null, lit: o.lit || null });
   return z;
 }
 
@@ -184,6 +191,7 @@ function look3dSync(scene, u, sp, F) {
     o.sh = look3dShadow(u.rot, 0.2, z.L, true);
   }
   o.alt = alt;
+  o.fl = typeof campFlameL3 === 'function' ? campFlameL3(C, u, st, C.cockpit && C.cockpit.id === u.id ? C.cockpit.input : null, o.t) : null; // the flame that answers the stick, for the fighter he flies (src/campflamedraw.js, CAMP.flags.flame; the picture only); null: the flame of before
   st.dz = o.design = kind === 'fighter' && dk === 'fighter' && typeof campPilotLooksDesign === 'function' ? campPilotLooksDesign(u, L3D.designs.fighter) : null; // Noor's and Pim's own paint (src/camppilotlooks.js; null: the kind's own picture, as before)
   if (kind === 'fighter' && typeof fighters4Design === 'function') { const f4 = fighters4Design(C, u); if (f4) st.dz = o.design = f4; } // round 4: each pilot's own ship (src/fighters4.js; Hale's too, at the size his ship has)
   if (typeof campAceLookRoll === 'function') campAceLookRoll(scene, u, st, o); // a fighter that flies itself rolls right round (src/aceflightlook.js; switch: aceflight)

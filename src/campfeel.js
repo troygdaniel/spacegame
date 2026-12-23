@@ -125,7 +125,8 @@ function campFeelDraw(scene, S, u, sp, C) {
   const quiet = typeof look3dQuiet === 'function' && look3dQuiet(u, sp); // ?look3d=1: the ship wears the 3D look, which draws its own exhaust: no ribbon, flame, spark, puff or glow of this file's (the line ahead and the streaks stay)
   if (!quiet) noz.forEach((p, i) => campFeelRibbonPush(R, i, p.x, p.y, t, f.th, f.boost, speed, dw * look.wid, lo)); // (the width is a share of the length given: the ship's own look makes a small ship's ribbon thicker)
   if (!quiet) R.rib.forEach(rib => campFeelRibbonSegs(rib, t, z).forEach(s => { g.lineStyle(s.w, s.color, s.a); g.lineBetween(s.x0, s.y0, s.x1, s.y1); }));
-  if (size && !quiet) noz.forEach((p, i) => campFeelFlameParts(p.x, p.y, u.rot || 0, size.len, size.wid, campFeelFlick(t, i), f.boost).forEach(o => {
+  const own = !quiet && typeof campFlameDraw === 'function' && campFlameDraw(g, S, u, noz, f, t, dw, look); // the flame that answers the stick (src/campflamedraw.js, CAMP.flags.flame): the same layers, at its own length and flicker; false: the flames of before, below
+  if (size && !quiet && !own) noz.forEach((p, i) => campFeelFlameParts(p.x, p.y, u.rot || 0, size.len, size.wid, campFeelFlick(t, i), f.boost).forEach(o => {
     g.fillStyle(o.color, o.a);
     if (o.kind === 'disc') g.fillCircle(o.x, o.y, o.r); else g.fillTriangle(o.pts[0], o.pts[1], o.pts[2], o.pts[3], o.pts[4], o.pts[5]);
   }));
