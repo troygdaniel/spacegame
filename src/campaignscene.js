@@ -402,8 +402,17 @@ class Campaign extends Phaser.Scene {
     this.say(lines);
   }
 
+  // an order key while the opening has the screen (the story card, the briefing, the launch): the battle is not stepped, so the key says why and is not silently dead (src/campnumkeys.js campNumEarly;
+  // Troy, 22 Dec 2026). In the plain toast box: the page HUD's radio panel is not up before the flight. True when it was such a key.
+  earlyKey(e) {
+    const ne = typeof campNumEarly === 'function' && e && !e.repeat && !this.leaving ? campNumEarly(this.mode, e.code) : ''; if (!ne) return false;
+    const own = Object.prototype.hasOwnProperty.call(this, 'toastPanel'), tp = this.toastPanel; this.toastPanel = null;
+    try { toast(this, ne, '#ffb454'); } finally { if (own) this.toastPanel = tp; else delete this.toastPanel; }
+    return true;
+  }
   // ----- keys -----
   onKey(e) {
+    if (this.earlyKey(e)) return;
     if (this.mode === 'bay' && typeof rbayKey === 'function' && rbayKey(this, e)) return; // Enter, Space or Escape skips the launch or the docking
     if (typeof m1sceneKey === 'function' && m1sceneKey(this, e)) return; // Enter skips the scene
     const zk = typeof campZoomKey === 'function' ? campZoomKey(e.code) : null;

@@ -86,6 +86,17 @@ function campNumOrder(C, n) {
   S.n++; const at = tu || (what === 'cruiser' ? c : g); ev(ids, verb === 'hold' ? 'go' : verb, tu ? tu.id : what === 'cruiser' ? c.id : '', at.x, at.y);
   return { used: true, ok: true, what, who, ids, say: said(who ? campNumName(C, who) : campNumText('camp.nk.who.wing', null, 'Wing')) };
 }
+// THE KEYS BEFORE THE FLIGHT IS HIS (Troy, 22 Dec 2026: "1,2,3 don't seem to be working ... at the start, waiting for a battle"): while a mission's opening has the screen the battle is not stepped at all
+// (the scene's modes 'intro': the level's story card, until Enter; 'brief': the briefing card, until Enter; 'bay': the launch from the cruiser's deck, REARBAY.front.total s, or until Enter, Space or Esc), so no
+// order can be carried out, and the keys were silently dead. Now a key of the orders (1 2 3, 8 9 0), of his own fighter (Q W E) or the dock key says why, once per press, in the plain toast box.
+//   campNumEarly(mode, code)   PURE: the line to say for this key in this mode, or '' (not such a mode, not such a key, or the keys are not this page's)
+const CAMPNUMEARLY = ['intro', 'brief', 'bay'];
+function campNumEarly(mode, code) {
+  if (CAMPNUMEARLY.indexOf(mode) < 0 || !campNumKeysFlag() || !(typeof campNumKeysStatic === 'function' && campNumKeysStatic())) return '';
+  const m = /^(?:Digit|Numpad)([0-9])$/.exec(String(code || '')), d = m ? +m[1] : -1;
+  const ours = (m && (!!CAMPNUMKEYS.orders[d] || !!CAMPNUMKEYS.picks[d])) || (typeof campMeWhat === 'function' && typeof campMeKeysStatic === 'function' && campMeKeysStatic() && !!campMeWhat(code)) || (typeof campDockKeyStatic === 'function' && campDockKeyStatic() && typeof CAMP_DOCKKEY === 'object' && !!CAMP_DOCKKEY.on && typeof campKeyIs === 'function' && campKeyIs(CAMP_DOCKKEY.id, code));
+  return ours ? campNumText('camp.nk.no.early', null, 'Orders open once you are flying.') : '';
+}
 function campNumKey(C, code, busy) {
   if (busy || !campNumKeysOn(C) || C.result) return { used: false };
   const m = /^(?:Digit|Numpad)([0-9])$/.exec(String(code || '')); if (!m) return { used: false }; const d = +m[1];

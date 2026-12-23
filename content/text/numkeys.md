@@ -16,6 +16,7 @@ The number keys (Troy, 19 Dec 2026; src/campnumkeys.js): 1 2 3 are the orders (f
 | camp.nk.no.self | That is you. |
 | camp.nk.no.out | {name} is not out. |
 | camp.nk.no.none | Nobody can take that. |
+| camp.nk.no.early | Orders open once you are flying. |
 | scr.ctl.nk.orders | Goal, cruiser, to me |
 | scr.ctl.nk.picks | Hale, Pim, Noor |
 | scr.keys.r.numord | Goal, cruiser, to me |

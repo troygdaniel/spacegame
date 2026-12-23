@@ -2734,6 +2734,7 @@ const UI_TEXT = {
   'camp.nk.no.self': 'That is you.',
   'camp.nk.no.out': '{name} is not out.',
   'camp.nk.no.none': 'Nobody can take that.',
+  'camp.nk.no.early': 'Orders open once you are flying.',
   'scr.ctl.nk.orders': 'Goal, cruiser, to me',
   'scr.ctl.nk.picks': 'Hale, Pim, Noor',
   'scr.keys.r.numord': 'Goal, cruiser, to me',
