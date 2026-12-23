@@ -57,7 +57,7 @@ if (typeof campJuicePart === 'function') campJuicePart({
     const u = C.by[M.id], f = C.by[C.cockpit.id]; if (!u || !f || (typeof m1rocksHid === 'function' && m1rocksHid(C, u))) return;
     G.M = M;
     const zoom = s.cameras && s.cameras.main && s.cameras.main.zoom > 0 ? s.cameras.main.zoom : 1;
-    if (M.corners !== 'kept' && typeof g.fillStyle === 'function') { const K = campGhostAimCorners(u, zoom, typeof campTgtDrawn === 'function' ? campTgtDrawn(s, u) : 0, (s.time && s.time.now) || now, M.firing); g.fillStyle(K.color, K.alpha); K.rects.forEach(r => g.fillRect(r[0], r[1], r[2], r[3])); }
+    if (M.corners !== 'kept' && typeof g.fillStyle === 'function' && typeof g.fillRect === 'function') { const K = campGhostAimCorners(u, zoom, typeof campTgtDrawn === 'function' ? campTgtDrawn(s, u) : 0, (s.time && s.time.now) || now, M.firing); g.fillStyle(K.color, K.alpha); K.rects.forEach(r => g.fillRect(r[0], r[1], r[2], r[3])); }
     if (M.line && typeof g.lineBetween === 'function' && typeof campClickOrdDashes === 'function' && typeof CAMPAIMLINE === 'object') { // the aim line's own look (src/campaimline.js), to the ship his shots are sent at
       const L = CAMPAIMLINE, uz = 1 / zoom, R = Math.max((typeof slookMarkLen === 'function' ? slookMarkLen(s, f) : 22) * L.k, L.min * uz);
       g.lineStyle(L.w * uz, L.color, L.a * 2);
