@@ -79,5 +79,6 @@ if (typeof campJuicePart === 'function') campJuicePart({
     const f = R.first && R.first.el, fr = f && !(f.style && f.style.display === 'none') && typeof f.getBoundingClientRect === 'function' ? f.getBoundingClientRect() : null;
     const at = hintChipPlace(r.width, r.height, k, fr && fr.height > 0 ? r.top + r.height - fr.top : 0);
     set(V.el, 'display', ''); V.shown = true; set(V.el, 'fontSize', Math.round(k * 1000) / 100 + 'px'); set(V.el, 'right', at.right + 'px'); set(V.el, 'bottom', at.bottom + 'px'); set(V.el, 'opacity', String(Math.round(H.a * 20) / 20));
+    if (typeof campCapWideVeil === 'function') campCapWideVeil(s, V.el, r, k); // not shown under the speaker's box while a line is up (Troy, 23 Dec 2026; src/campspeechlow.js)
   }
 });

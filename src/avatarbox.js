@@ -38,7 +38,8 @@ function avbPerson(id) {
 }
 // the box over the flight: the band's middle is (W / 2, sy); the portrait sits at its left edge, the name and the role on one row at the right of it, the words under them
 // PURE: the size of the box at the foot of the screen for words textW px wide in `rows` rows under a head row (the icon, the name, the role) headW px wide: { w, h }; and the most room its words have
-const avbFootMax = cap => (cap > 0 && cap < AVBOX.foot.max ? Math.max(AVBOX.foot.min, Math.floor(cap)) : AVBOX.foot.max); // cap: a narrower most (the key strip at the bottom right is near: src/campspeechlow.js campSpeechLowCap); never under the least
+const avbFootWide = cap => cap > AVBOX.foot.max && isFinite(cap) && typeof campCapWideOn === 'function' && campCapWideOn() ? Math.min(Math.floor(cap), CAMPSPEECHLOW.wide.max) : 0; // the caption may use the width (Troy, 23 Dec 2026, src/campspeechlow.js): a most over the table's own, where that switch is on
+const avbFootMax = cap => avbFootWide(cap) || (cap > 0 && cap < AVBOX.foot.max ? Math.max(AVBOX.foot.min, Math.floor(cap)) : AVBOX.foot.max); // cap: a narrower most (the key strip at the bottom right is near: src/campspeechlow.js campSpeechLowCap); never under the least
 const avbFootWords = cap => avbFootMax(cap) - AVBOX.foot.pad * 3 - AVBOX.foot.faceW;
 function avbFoot(textW, headW, rows, cap) {
   const f = AVBOX.foot, n = Math.max(1, rows | 0), w = f.pad * 3 + f.faceW + Math.max(+textW || 0, +headW || 0) + f.slack;

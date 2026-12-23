@@ -96,8 +96,8 @@ function m1sceneBandRect(sy, room) { const x0 = room ? Math.max(W / 2 - 410, roo
 function m1sceneBandFollow(scene, S, fresh) {
   if (!scene || !S || S.low !== false || !S.cur || (S.av && S.av.on) || typeof avbRoom !== 'function') return false;
   if (m1sceneFootOn()) { // at the foot of the screen (17 Dec 2026): as wide as its words, in the middle, over his bars; the side panels at the top are nothing to it
-    const K = M1SCENE_FOOT, wrap = K.max - 40; if (!S.band || typeof S.band.setPosition !== 'function' || !S.name || typeof S.name.setPosition !== 'function' || !S.txt || typeof S.txt.setPosition !== 'function') return false; // (a stand-in scene in a test)
-    if (fresh || !(S.footW > 0)) { if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(wrap); S.footW = Math.max(K.min, Math.min(K.max, Math.max(m1sceneTextW(S.txt, 21), m1sceneTextW(S.name, 13) + 60) + 40)); }
+    const K = M1SCENE_FOOT, most = typeof campCapWideOn === 'function' && campCapWideOn() && typeof campSpeechLow === 'function' && campSpeechLow(scene.camp) ? Math.max(K.max, campCapWideMax(scene)) : K.max, wrap = most - 40; if (!S.band || typeof S.band.setPosition !== 'function' || !S.name || typeof S.name.setPosition !== 'function' || !S.txt || typeof S.txt.setPosition !== 'function') return false; // (a stand-in scene in a test)
+    if (fresh || !(S.footW > 0)) { if (S.txt.setWordWrapWidth) S.txt.setWordWrapWidth(wrap); S.footW = Math.max(K.min, Math.min(most, Math.max(m1sceneTextW(S.txt, 21), m1sceneTextW(S.name, 13) + 60) + 40)); } // (most: the caption may use the width, Troy, 23 Dec 2026: src/campspeechlow.js campCapWideMax)
     const y = m1sceneSubYNow(scene, S, K.h), B = { x: W / 2, y, w: S.footW, h: K.h, nameY: y - 36, wordsY: y - 22, wrap }, was = fresh ? null : S.bandAt; if (was && was.x === B.x && was.y === B.y && was.w === B.w) return false;
     S.bandAt = B; S.sy = B.y; S.band.setPosition(B.x, B.y); if (S.band.setDisplaySize) S.band.setDisplaySize(B.w, B.h); S.name.setPosition(B.x, B.nameY); S.txt.setPosition(B.x, B.wordsY);
     return true;

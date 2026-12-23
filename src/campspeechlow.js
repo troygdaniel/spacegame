@@ -39,7 +39,39 @@ function campSpeechLowChip(bottom, keyTop) {
 //   IN A CINEMATIC  the box is centred on the window (it was) and its foot is CAMPSPEECHLOW.cine px over the lower black bar, where the bar really is: at the window's foot in a window taller than 16 to 9 too
 //               (campSpeechLowCineY; the box stood a bar's height higher there). Never on the bar's "Space pauses  Enter skips".
 // All under the same switch (?speechlow=0: every place as before). Pure but for the scene's own numbers it is handed.
+// ---- THE CAPTION MAY USE THE WIDTH, AND COVERS THE KEY PILLS WHILE A LINE IS UP (Troy, 23 Dec 2026, mock B: "quiet key pill; the caption sits above it, full width") ----
+// The box kept clear of the key row at the bottom right, so beside a wide row it was narrow (its words in four rows) or was sent up over the pills' row. Now, in play, it stands at the very foot whatever the
+// key row is, as wide as its line up to CAMPSPEECHLOW.wide.max px (the words wrap to two or three rows, and the box grows a row at a time: nothing is cut), and it may lie OVER the key row, the key strip and
+// the hint chips: those are page elements, which a browser draws over the canvas the box is painted on, so while the box stands on one that one is not shown (campCapWideVeil; it is back the moment the
+// line ends; the key strip has done so by itself since 19 Dec, src/campkeystrip.js). It still keeps clear of the "Hale selected" panel at the bottom left (a canvas panel: src/campselpanel.js).
+// A cinematic is as it was. THE SWITCH: CAMP.flags.capwide (ON; set here), ?capwide=0 in the address: the box clear of the key row, as on 18 Dec. Picture only.
+//   campCapWideOn()                 the switch (and the low speech box's own)
+//   campCapWideMax(scene)           the most width the box may have now, px of the 1280 by 720 view
+//   campCapWideCovers(talk, q)      PURE: does the box { x, y, w, h } (its middle) lie on the rectangle q { x, y, w, h } (its middle)
+//   campCapWideVeil(s, el, r, k)    a page element under the box is not shown while it is (r: the canvas's rectangle on the page, k: screen px a game px); true when it is veiled
+if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.capwide === undefined) CAMP.flags.capwide = true;
+CAMPSPEECHLOW.wide = { max: 900, edge: 16, sel: 10 }; // the widest box; the least room at each side of the window; the room kept to the selection panel at the bottom left
+function campCapWideAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]capwide=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
+const campCapWideOn = () => campSpeechLowOn() && !!CAMP.flags.capwide && !campCapWideAddrOff();
+function campCapWideMax(scene) {
+  const K = CAMPSPEECHLOW.wide, w = typeof W === 'number' ? W : 1280, sel = scene && scene.juice && scene.juice.selpanel && scene.juice.selpanel.on && typeof CAMPSELPANEL === 'object';
+  const left = sel ? CAMPSELPANEL.x + CAMPSELPANEL.w + K.sel : K.edge, was = typeof AVBOX === 'object' && AVBOX && AVBOX.foot ? AVBOX.foot.max : 600; // (the unit is centred: its left end is the nearest to that panel)
+  const V = scene && scene.hud && scene.hud.m1look, c = V && V.comm, cam = sel && c && c.on && c.rect && c.rect.w > 0 ? c.rect.w + (typeof M1LOOK === 'object' && M1LOOK && M1LOOK.comm ? M1LOOK.comm.gap : 8) : 0; // (the ship camera's window stands at the box's left: beside that panel the unit is the two)
+  return Math.max(was, Math.min(K.max, Math.floor(2 * (w / 2 - left) - cam))); // never narrower than the box was before this (the table's own most)
+}
+const campCapWideCovers = (talk, q) => !!talk && !!q && talk.w > 0 && talk.h > 0 && q.w > 0 && q.h > 0 && Math.abs(talk.x - q.x) < (talk.w + q.w) / 2 && Math.abs(talk.y - q.y) < (talk.h + q.h) / 2;
+function campCapWideVeil(s, el, r, k) {
+  if (!el || typeof campPageHudSet !== 'function') return false;
+  let under = false;
+  if (campCapWideOn() && r && k > 0 && typeof el.getBoundingClientRect === 'function' && !(el.style && el.style.display === 'none') && typeof campPageHudTalkRect === 'function') {
+    const TR = campPageHudTalkRect(s, typeof fillOx === 'function' ? fillOx() : 0, typeof fillOy === 'function' ? fillOy() : 0), q = TR ? el.getBoundingClientRect() : null;
+    under = !!q && q.width > 0 && q.height > 0 && campCapWideCovers(TR, { x: (q.left - r.left + q.width / 2) / k, y: (q.top - r.top + q.height / 2) / k, w: q.width / k, h: q.height / k });
+  }
+  campPageHudSet(el, 'visibility', under ? 'hidden' : ''); // (hidden, not taken away: it keeps its place, so what is measured from it, the pills' floor, does not jump)
+  return under;
+}
 function campSpeechLowCap(scene) { // the most width the box may have at the very foot: the unit (the camera's window and the box) centred, its right end clear of the key strip; Infinity where the page has not said where the strip is
+  if (campCapWideOn()) return campCapWideMax(scene); // (Troy, 23 Dec 2026: it may lie over the key row, and use the width)
   const K = CAMPSPEECHLOW, kl = scene && scene.pageKeyLeft > 0 ? scene.pageKeyLeft : 0; if (!kl) return Infinity;
   return Math.floor(2 * (kl - K.side - (typeof W === 'number' ? W : 1280) / 2) - K.cam);
 }
