@@ -21,7 +21,7 @@ const SCRKEYSMAP = {
   // street: the gap above this key row that a side line runs out along; lane [y past row 4's top, x in keys]: the gap a line from the bottom letter row runs to before it drops; ex: the x (in keys) a line drops at
   place: {
     fly: { side: 'bot', lx: 1020 }, fire: { side: 'bot', lx: 412 }, boost: { side: 'left', ly: 214 }, missile: { side: 'bot', lx: 95, ex: 2.5 }, reload: { side: 'top', lx: 400 }, zoom: { side: 'top', lx: 720 },
-    cockpit: { side: 'bot', lx: 232, lane: [6, 3.75] }, megoal: { side: 'left', ly: 42, street: 1 }, mecruiser: { side: 'left', ly: 126, street: 2 }, metarget: { side: 'top', lx: 296 },
+    cockpit: { side: 'bot', lx: 232, lane: [6, 3.75] }, medock: { side: 'bot', lx: 172, lane: [2, 3.7] }, megoal: { side: 'left', ly: 42, street: 1 }, mecruiser: { side: 'left', ly: 126, street: 2 }, metarget: { side: 'top', lx: 296 },
     ordgoal: { side: 'top', lx: -22 }, ordcruiser: { side: 'top', lx: 84 }, ordme: { side: 'top', lx: 190 }, pil: { side: 'top', over: 1 },
     frienemy: { side: 'left', ly: 84 }, frikeys: { side: 'right', ly: 84 }, order: { side: 'right', ly: 150 }, look: { side: 'left', ly: 172, street: 3 },
     map: { side: 'bot', lx: 706, lane: [2, 11.25] }, esc: { side: 'left', ly: 0 }, tune: { side: 'bot', lx: 574, lane: [11, 10] }
@@ -34,6 +34,9 @@ const SCRKEYSMAP = {
     frienemy: [['order', ''], ['missile', ''], ['metarget', '']], frikeys: [['order', ''], ['look', '']], order: [['frienemy', ''], ['frikeys', ''], ['pil', 'numpick']], look: [['frienemy', ''], ['zoom', '']],
     map: [['order', ''], ['esc', '']], esc: [['map', '']], tune: [['esc', '']]
   },
+  // WHERE D DOCKS HIM (src/campdockkey.js; Troy, 22 Dec 2026): D's line runs down the gap under it beside C's, so the three words at the bottom left make room; W's card names D, not Down. An item's
+  // sentence and its "works with" words are then scr.keys.say.<spec>.dock and scr.keys.w.<spec>.<n>.dock where the content has them (else the plain ones)
+  dock: { place: { missile: { side: 'bot', lx: 80, ex: 2.5 }, cockpit: { side: 'bot', lx: 290, lane: [6, 3.8] } }, works: { mecruiser: [['medock', ''], ['ordcruiser', '']], medock: [['mecruiser', ''], ['fly', '']] } },
   notes: { cruiser: 'scr.keys.note.cruiser' }   // a group's own note beside its name: the cruiser has no key, she is ordered by a click
 };
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.keysmap === undefined) CAMP.flags.keysmap = true;
@@ -60,12 +63,13 @@ function scrKeysMapModel() {
   const items = scrKeysMapItems(), by = {}, byCode = {}, K = SCRKEYSMAP; let ok = items.length > 0;
   items.forEach(it => { by[it.id] = it; it.codes.forEach(c => { if (byCode[c]) ok = false; else byCode[c] = it.id; }); }); // a key under two items: not this page's to draw
   const first = spec => items.find(x => x.spec === spec) || null, cap = id => (by[id] ? by[id].k : ''), capOf = role => (typeof scrKeysCap === 'function' ? scrKeysCap(role) : '');
-  const vars = it => ({ name: it.who ? it.t : '', enemy: cap('frienemy'), friend: cap('frikeys'), down: capOf('down'), up: capOf('up'), orders: capOf('numord'), picks: capOf('numpick') });
-  const has = k => { const t = uiText(k); return !!t && t !== k; };
+  const dk = by.medock ? by.medock.k : '', DK = dk && K.dock ? K.dock : { place: {}, works: {} }, alt = k => (dk && has(k + '.dock') ? k + '.dock' : k); // D docks him (src/campdockkey.js): its own places and words
+  const vars = it => ({ name: it.who ? it.t : '', enemy: cap('frienemy'), friend: cap('frikeys'), down: capOf('down'), up: capOf('up'), dock: dk, orders: capOf('numord'), picks: capOf('numpick') });
+  function has(k) { const t = uiText(k); return !!t && t !== k; }
   items.forEach(it => {
-    it.place = K.place[it.spec] || null; if (!it.place) ok = false;
-    const sk = 'scr.keys.say.' + it.spec; it.say = has(sk) ? uiText(sk, vars(it)) : ''; if (!it.say) ok = false;
-    it.works = (K.works[it.spec] || []).map((w, i) => { const to = by[w[0]] || first(w[0]); return to && to !== it ? { id: to.id, tone: to.tone, k: (w[1] && capOf(w[1])) || to.k, t: uiText('scr.keys.w.' + it.spec + '.' + (i + 1), vars(it)) } : null; }).filter(Boolean);
+    it.place = DK.place[it.spec] || K.place[it.spec] || null; if (!it.place) ok = false;
+    const sk = alt('scr.keys.say.' + it.spec); it.say = has(sk) ? uiText(sk, vars(it)) : ''; if (!it.say) ok = false;
+    it.works = (DK.works[it.spec] || K.works[it.spec] || []).map((w, i) => { const to = by[w[0]] || first(w[0]); return to && to !== it ? { id: to.id, tone: to.tone, k: (w[1] && capOf(w[1])) || to.k, t: uiText(alt('scr.keys.w.' + it.spec + '.' + (i + 1)), vars(it)) } : null; }).filter(Boolean);
   });
   const groups = []; items.forEach(it => { if (!groups.some(g => g.id === it.g)) groups.push({ id: it.g, title: uiText('scr.keys.g.' + it.g), tone: it.tone, note: K.notes[it.g] ? uiText(K.notes[it.g]) : '' }); });
   const ord = items.filter(x => x.what).map(x => x.k).join(' '), me = (typeof CAMP_MEKEYS === 'object' && CAMP_MEKEYS && CAMP_MEKEYS.on ? Object.keys(CAMP_MEKEYS.keys) : []).map(cap).filter(Boolean).join(' ');

@@ -42,6 +42,11 @@ The keys page as a show and tell (Troy, 22 Dec 2026: "looks good.. roll it into 
 | scr.keys.say.mecruiser | Your fighter flies itself to the cruiser and holds beside her. {down} arrow, when close, docks. |
 | scr.keys.w.mecruiser.1 | when close, docks |
 | scr.keys.w.mecruiser.2 | sends the wing to guard her too |
+| scr.keys.say.mecruiser.dock | Your fighter flies itself to the cruiser and holds beside her. {dock} docks. |
+| scr.keys.w.mecruiser.1.dock | docks you |
+| scr.keys.say.medock | Your fighter flies itself home and lands on the cruiser, from anywhere. Any flight key takes the stick back. |
+| scr.keys.w.medock.1 | flies you beside her and holds |
+| scr.keys.w.medock.2 | any flight key takes the stick back |
 | scr.keys.say.metarget | Your fighter flies itself to your target, the marked pirate, and closes on it. |
 | scr.keys.w.metarget.1 | picks the target |
 | scr.keys.w.metarget.2 | any flight key takes the stick back |
@@ -92,6 +97,8 @@ The keys page as a show and tell (Troy, 22 Dec 2026: "looks good.. roll it into 
 | scr.keys.d.handed | handed back |
 | scr.keys.d.autopilot | {t} (autopilot) |
 | scr.keys.d.holding | Holding beside her. {down} arrow docks. |
+| scr.keys.d.holdingdock | Holding beside her. {dock} docks. |
+| scr.keys.d.docked | Docked. |
 | scr.keys.d.enemyn | enemy {n} of {of} |
 | scr.keys.d.takes | {name} takes the next order |
 | scr.keys.d.attack | Wing: attack |

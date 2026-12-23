@@ -90,10 +90,10 @@ function campDock0HandsOff(C) { // the autopilot's hand is lifted off his stick 
   if (I && (Q.wrote !== '' || campDock0One(C))) { I.turn = 0; I.thrust = 0; I.brake = false; I.boost = false; I.strafe = 0; I.fire = false; I.reverse = false; }
   if (Q.home === 'dock') Q.home = ''; Q.wrote = '';
 }
-function campDock0Engage(C) { // the way home starts: the click orders' own "Hale on the cruiser" where they are on (the selection's panel and the line know it), else the fleet orders' way home itself
+function campDock0Engage(C, sure) { // (sure: the dock key, src/campdockkey.js: he docks even in a fight, where a click on her has him guard her) the way home starts: the click orders' own "Hale on the cruiser" where they are on (the selection's panel and the line know it), else the fleet orders' way home itself
   const Q = campFleetQState(C), f = campDock0Hale(C), c = C.carrier; if (!f || !c || !(c.hp > 0) || Q.docked) return false;
   if (typeof campClickOrdOn === 'function' && campClickOrdOn(C) && typeof campClickOrdHaleGive === 'function') {
-    const r = campClickOrdHaleGive(C, { kind: 'cruiser', id: c.id, unit: c, x: c.x, y: c.y, name: '' }); if (r && r.ok) return true;
+    const r = campClickOrdHaleGive(C, sure ? { kind: 'cruiser', order: 'dock', id: c.id, unit: c, x: c.x, y: c.y, name: '' } : { kind: 'cruiser', id: c.id, unit: c, x: c.x, y: c.y, name: '' }); if (r && r.ok) return true;
   }
   Q.home = 'dock'; Q.wrote = ''; return true;
 }

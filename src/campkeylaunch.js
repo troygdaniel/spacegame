@@ -83,8 +83,11 @@ function campKeyLaunchDockOk(C, owned) {
   const hs = typeof campTgtList === 'function' ? campTgtList(C) : [];
   return !hs.some(u => u.hp > 0 && d(u, f) <= K.clear);
 }
-const campKeyLaunchDockPrompt = (C, owned) => (campKeyLaunchDockOk(C, owned) ? campKeyLaunchText('keylaunch.prompt.dock', { key: campKeyLaunchCap('down') }) : '');
+// WHERE D DOCKS HIM (src/campdockkey.js; Troy, 22 Dec 2026) the prompt names D and Down is only his brake: D docks him from anywhere, so the arrow that also stops his ship is not a dock key there
+const campKeyLaunchDockD = C => typeof campDockKeyOn === 'function' && campDockKeyOn(C);
+const campKeyLaunchDockPrompt = (C, owned) => (campKeyLaunchDockOk(C, owned) ? campKeyLaunchText('keylaunch.prompt.dock', { key: campKeyLaunchDockD(C) ? String(campDockKeyCap()).toUpperCase() : campKeyLaunchCap('down') }) : '');
 function campKeyLaunchDockKey(C, code, owned) {
+  if (campKeyLaunchDockD(C)) return { used: false };
   if (typeof campKeyIs !== 'function' || !campKeyIs('down', code) || !campKeyLaunchDockOk(C, owned) || typeof campDock0OneKey !== 'function') return { used: false };
   const r = campDock0OneKey(C, campKeyCodes('dock0')[0], owned); // key 0's own press: nothing of the way home is forked
   return { used: !!(r && r.used && r.ok), ok: !!(r && r.ok) };

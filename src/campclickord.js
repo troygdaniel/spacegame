@@ -90,7 +90,7 @@ function campClickOrdHaleGive(C, hit) {
   if (hit.kind === 'hostile') { verb = 'attack'; tg = wingT(hit.id); }
   else if (hit.kind === 'rock') { verb = 'mine'; tg = wingT(hit.id); }
   else if (hit.kind === 'friend') { verb = 'guard'; tg = wingT(hit.id); }
-  else if (hit.kind === 'cruiser') { verb = campClickOrdFight(C, f) ? 'guard' : 'dock'; if (verb === 'guard') { tg = wingT(hit.id); name = campClickOrdName(C, 'cruiser'); } } // (in a fight he guards her, else he docks)
+  else if (hit.kind === 'cruiser') { verb = hit.order !== 'dock' && campClickOrdFight(C, f) ? 'guard' : 'dock';   /* (hit.order 'dock': the dock key, src/campdockkey.js: D docks him in a fight too) */ if (verb === 'guard') { tg = wingT(hit.id); name = campClickOrdName(C, 'cruiser'); } } // (in a fight he guards her, else he docks)
   else if (hit.kind === 'place' || hit.kind === 'point') { verb = 'hold'; const x = hit.kind === 'place' ? hit.px : hit.x, y = hit.kind === 'place' ? hit.py : hit.y; tg = wingT({ x: Math.round(x), y: Math.round(y) }); }
   const asked = hit.order || ''; if (asked === 'escort' && verb === 'guard') verb = 'escort'; else if (asked === 'guard' && verb === 'hold') { verb = 'guard'; tg = wingT(hit.kind === 'place' ? hit.id : { x: hit.x, y: hit.y, r: hit.r || 0, name: hit.name }); } // Enter's own orders where a click's is another (src/camphalepick.js): a ship, twice: escort; a place or a field, guard it
   if (!verb) return { ok: false, none: true };

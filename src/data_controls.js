@@ -214,6 +214,11 @@ const CAMP_MEKEYS = { on: false, shift: 'Shift+',
     megoal: { k: ['Q'], t: 'You: fly to the goal', sub: 'FLY AND FIRE', tk: 'scr.ctl.me.goal' },
     mecruiser: { k: ['W'], t: 'You: fly to the cruiser', sub: 'FLY AND FIRE', tk: 'scr.ctl.me.cruiser' },
     metarget: { k: ['E'], t: 'You: fly to your target', sub: 'FLY AND FIRE', tk: 'scr.ctl.me.target' } } };
+// D DOCKS THE FIGHTER HE FLIES (Troy, 22 Dec 2026: "im not able to dock sometimes .. the down arrow key doesnt work .. use \"d\" for dock to keep it simple"; src/campdockkey.js, ?dockkey=0). The key itself
+// (campDockKey reads the code HERE), and the row the H page and Settings > Controls have for it where it is on (campDockKeyInstall puts it after his three). `on`: the install has run. D was the slide to the
+// right (src/campstrafe.js): where D docks, A and D slide nothing, so `noslide` is the words of the arrows' row there.
+const CAMP_DOCKKEY = { on: false, id: 'medock', key: { k: 'D', codes: ['KeyD'] }, slide: /; A D slide$/, noslide: 'scr.ctl.fly.noslide',
+  row: { k: ['D'], t: 'You: dock', sub: 'FLY AND FIRE', tk: 'scr.ctl.me.dock' } };
 campPowerSet(CAMP_POWER);
 campVoiceSet(CAMP_VOICE);
 // ONE PICK KEY A SIDE: TAB STEPS THE ENEMIES, \ THE FRIENDLIES, EACH NEAREST FIRST, SHIFT THE ONE BEFORE (Troy, 21 Dec 2026; [ and ] were the friendlies' on 19 and 20 Dec and are no keys now; src/campfrikeys.js, src/camptabkey.js, CAMP.flags.frikeys): the rows the H page and Settings > Controls have where it is on (campFriKeysInstall puts the enemy's in the place of the ] row and the friendly's in the place of the \ row, so the rows after them keep their numbers; tk: the row's words in Settings)

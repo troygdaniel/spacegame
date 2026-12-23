@@ -66,7 +66,7 @@ function campMeKeysInstall(force) {
 // orders, Down beside her docks. A chip with no key now is left out. hintchip.js loads after this file, so its table is also set when it is first read (hintChipList asks campMeKeysHints).
 function campMeKeysHints() {
   if (!(typeof CAMP_MEKEYS === 'object' && CAMP_MEKEYS.on)) return false;
-  const three = typeof CAMPNUMKEYS === 'object' ? Object.keys(CAMPNUMKEYS.orders).find(d => CAMPNUMKEYS.orders[d] === 'me') || '' : '', down = (CAMP_KEYS.down && CAMP_KEYS.down.k) || '';
+  const three = typeof CAMPNUMKEYS === 'object' ? Object.keys(CAMPNUMKEYS.orders).find(d => CAMPNUMKEYS.orders[d] === 'me') || '' : '', down = (typeof campDockKeyCap === 'function' && campDockKeyCap()) || (CAMP_KEYS.down && CAMP_KEYS.down.k) || '';   // (D where D docks him, src/campdockkey.js)
   const K = CAMP_MEKEYS.keys, cap = id => K[id].k, fix = h => (h[1] === 'form' && h[0] === cap('mecruiser') ? (three ? [three, 'form'] : null) : h[1] === 'all' && h[0] === cap('metarget') ? null : h[1] === 'fleet' && h[0] === cap('megoal') ? null : h[1] === 'dock' && /0$/.test(h[0]) ? (down ? [down, 'dock'] : null) : h);
   let did = false;
   [typeof HINTCHIP === 'object' && HINTCHIP ? HINTCHIP.list : null, typeof M1DEPLOY_HINTS === 'object' ? M1DEPLOY_HINTS : null, typeof M1DEPLOY_CARD === 'object' ? M1DEPLOY_CARD : null].forEach(L => { if (!L || L.meDone) return; Object.keys(L).forEach(id => { if (Array.isArray(L[id])) L[id] = L[id].map(fix).filter(Boolean); }); Object.defineProperty(L, 'meDone', { value: true, enumerable: false }); did = true; });
