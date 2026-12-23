@@ -363,7 +363,7 @@ function campDock0Panel(C) {
     if (st === 'out' || st === 'asked' || st === 'cleared') return null;
     if (st === 'flying' || st === 'cancelled') return { head: T('dock0.head.approach'), rows: [], hint: T('dock0.hint.' + st), key: 'o|' + st };
     const busy = D.svc === 'todo' && !D.go && st !== 'landing', rows = busy ? ['fuel', 'arm'].map(id => ({ text: T('dock0.menu.' + id), state: st === 'hangar' && D.did[id] ? 'done' : D.run === id ? 'run' : 'open', done: st === 'hangar' && !!D.did[id] })) : [];
-    return { head: T('dock0.head.' + (busy ? 'hangar' : 'deck')), rows, hint: fixT || (typeof campBayCountLine === 'function' && campBayCountLine(C)) /* THE BAY'S COUNTDOWN (src/campbaycount.js, ?baycount=0): the seconds until he is ready, or gone */ || T(D.go ? 'dock0.one.leaving' : st === 'landing' ? 'dock0.hint.landing' : 'dock0.one.out'), key: 'o|' + st + '|' + (busy ? 1 : 0) + (D.go ? 1 : 0) + '|' + rows.map(r => r.state[0]).join('') + (fixN ? '|' + fixN : '') };
+    return { head: T('dock0.head.' + (busy ? 'hangar' : 'deck')), rows, hint: fixT || T(D.go ? 'dock0.one.leaving' : st === 'landing' ? 'dock0.hint.landing' : 'dock0.one.out'), key: 'o|' + st + '|' + (busy ? 1 : 0) + (D.go ? 1 : 0) + '|' + rows.map(r => r.state[0]).join('') + (fixN ? '|' + fixN : '') };
   }
   if (st === 'hangar') {
     const rows = ['fuel', 'arm'].map(id => ({ text: T('dock0.menu.' + id), state: D.did[id] ? 'done' : D.run === id ? 'run' : 'open', done: !!D.did[id] }));

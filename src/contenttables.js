@@ -550,11 +550,13 @@ const UI_TEXT = {
   'scr.open.door.opt.sub': 'Sound, controls, display',
   'scr.open.hale': 'CAPTAIN HALE  -  YOU',
   'scr.open.door.hint': 'Left / Right to choose     Enter to go in',
-  // The bay's countdown (src/campbaycount.js, content/text/baycount.md; Troy, 22 Dec 2026): the docking panel's line while a clock runs aboard
-  'baycount.land': 'Landing: {n} s',
-  'baycount.ready': 'Ready in {n} s',
-  'baycount.ready.free': 'Ready in {n} s   {key} or Up: launch now',
-  'baycount.launch': 'Launch in {n} s',
+  // The bay's countdown (src/campbaycount.js, content/text/baycount.md; Troy, 22 Dec 2026): Hale's row on the left while he is aboard
+  'baycount.land': 'Landing {n}',
+  'baycount.ready': 'Ready in {n}',
+  'baycount.launch': 'Launch in {n}',
+  'baycount.fix': 'Repairs {n}',
+  'baycount.out': '{key} or Up: launch',
+  'baycount.now': '{key} or Up: launch now',
   // Flight School (src/campschool.js, src/schoolmenu.js, content/text/school.md; Troy, 22 Dec 2026): the title's door, the three entries, and First Flight's step card, key strip and end card. Shown, never said
   'school.name': 'Flight School',
   'school.sub': 'Learn the ship before the real thing.',

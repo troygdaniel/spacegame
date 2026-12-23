@@ -17,7 +17,7 @@ function mk(addr = '?preview=1', opts = {}, tune = '') {
     window.calm = () => { C.ships.filter(u => u.team === 'alien').forEach(u => { u.hp = 0; }); C.waves.forEach(w => { w.at = 1e12; }); };
     window.far = d => { const f = Fl(); f.x = c.x + d; f.y = c.y + 60; f.vx = c.vx || 0; f.vy = c.vy || 0; };
     // dock, and write down every tick aboard: the clock, the state, what the countdown says; done(): the moment the counted thing is over
-    window.ride = (done, max) => { const log = []; far(700); K('Digit0'); until(() => St() === 'landing', 3600); let i = 0; for (; i < max; i++) { const M = campBayCount(C), P = campDock0Panel(C); log.push({ t: C.t, st: St(), id: M ? M.id : '', ms: M ? M.ms : 0, secs: M ? M.secs : 0, free: M ? M.free : null, hint: P ? P.hint : '' }); if (done()) break; __tick(1); } return log; };
+    window.ride = (done, max) => { const log = []; far(700); K('Digit0'); until(() => St() === 'landing', 3600); let i = 0; for (; i < max; i++) { const M = campBayCount(C), P = campBayCountRow(C), D = campDock0Panel(C); log.push({ t: C.t, st: St(), id: M ? M.id : '', ms: M ? M.ms : 0, secs: M ? M.secs : 0, free: M ? M.free : null, hint: P ? P.line : '', note: P ? P.note : '', who: P ? P.who : '', panel: D ? D.hint : '' }); if (done()) break; __tick(1); } return log; };
     window.ready = () => St() === 'deck' && C.dock0.svc === ''; }`);
   return { g, J, run: s => g.run(`{ ${s} }`) };
 }
@@ -28,7 +28,7 @@ const falls = (log, id) => { const s = log.filter(r => r.id === id).map(r => r.s
 console.log('A. the switch');
 { const { J } = mk();
   check('1 on in the table and on the page; ?baycount=0 turns it off', J('[CAMP.flags.baycount, campBayCountOn()]').join() === 'true,true' && mk('?preview=1&baycount=0').J('campBayCountOn()') === false);
-  check('2 in flight nothing is counted', J('[campBayCount(C), campBayCountLine(C)]').join('|') === '|');
+  check('2 in flight nothing is counted and there is no row', J('[campBayCount(C), campBayCountRow(C)]').join('|') === '|');
 }
 console.log('B. hurt, with ore: landing, the turn-round, ready');
 { const { g, J, run } = mk();
@@ -38,16 +38,16 @@ console.log('B. hurt, with ore: landing, the turn-round, ready');
   check('2 a number is shown on EVERY tick from the landing until he is ready, and none on the tick he is', log.slice(0, -1).every(r => r.id === 'ready' && r.secs >= 1) && last.id === '' && last.secs === 0, log.filter(r => !r.id).length);
   check('3 the number is the real time left, at every tick (within 150 ms: the step takes a tick at each change of stage)', f.ok, f);
   check('4 it starts at the clocks\' own sum (landing 0.9 + deck 0.35 + lift 1.1 + two checks 0.45 + lift 1.1 = 4.35 s: "5 s") and falls a second at a time to 1', log[0].ms === J('CAMPDOCK0.landMs + CAMPDOCK0.readyMs + 2 * CAMPDOCK0.sinkMs + 2 * CAMPDOCK0.stepMs') && log[0].secs === 5 && falls(log, 'ready'), [log[0].ms, log[0].secs]);
-  check('5 the words: while landing he cannot leave ("Ready in 5 s"); after it the line says he can ("Ready in 3 s   0 or Up: launch now")', log[0].hint === 'Ready in 5 s' && log.some(r => r.hint === 'Ready in 3 s   0 or Up: launch now') && log.filter(r => r.st !== 'landing' && r.id).every(r => r.free === true && /^Ready in \d s {3}0 or Up: launch now$/.test(r.hint)), log.filter((r, i) => i % 40 === 0).map(r => r.hint));
-  check('6 nothing timed: the deck, ready, shows how to launch and no number', last.hint === '0 or Up: launch' && J('[campBayCount(C), campDock0Panel(C).hint]').join('|') === '|0 or Up: launch');
-  check('7 the panel redraws as the number changes (its key holds the line)', /key = M\.key \+ '\|' \+ M\.hint/.test(src('src/campdock0draw.js')));
+  check('5 THE ROW ON THE LEFT, beside his name: while landing he cannot leave (his name as the game shows it, Hale on the play page; "Ready in 5", no note); after it the row says he can ("Ready in 3" and, smaller, "0 or Up: launch now")', log[0].who !== '' && log[0].who === J('campNumName(C, "hale")') && log[0].hint === 'Ready in 5' && log[0].note === '' && log.some(r => r.hint === 'Ready in 3' && r.note === '0 or Up: launch now') && log.filter(r => r.st !== 'landing' && r.id).every(r => r.free === true && /^Ready in \d$/.test(r.hint) && r.note === '0 or Up: launch now'), [log[0].who, log.filter(r => r.st !== 'landing' && r.id && !(r.free === true)).length, log.filter(r => r.st !== 'landing' && r.id && r.note === '').map(r => r.st + r.id).slice(0, 3)]);
+  check('6 nothing timed: the deck, ready: the row shows how to launch and no number', last.hint === '0 or Up: launch' && last.note === '' && J('[campBayCount(C), campBayCountRow(C).line, campBayCountRow(C).n]').join('|') === '|0 or Up: launch|0');
+  check('7 the docking panel in the middle is as it was: no number in it at any tick', log.every(r => !/\d/.test(r.panel.replace('0 or Up', ''))) && [...new Set(log.map(r => r.panel))].join('|') === J('(() => { const k = campDock0Key(); return [uiText("dock0.hint.landing", { key: k }), uiText("dock0.one.out", { key: k })].join("|"); })()'), [...new Set(log.map(r => r.panel))]);
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 console.log('C. whole and full: only the landing is timed');
 { const { g, J, run } = mk();
   run('calm(); C.ore = 500; C.missiles = Math.min(C.magazine | 0, CAMP.missile.max); if (C.cockpit.lock) C.cockpit.lock.ch = 24; window.__log = ride(() => St() === "deck", 3600);');
   const log = J('__log'), f = fits(log, 'land', 40), last = log[log.length - 1];
-  check('1 "Landing: 1 s" for the 0.9 s of it, the real time left at every tick, then how to launch', J('C.dock0.svc') === '' && f.ok && log.slice(0, -1).every(r => r.hint === 'Landing: 1 s') && last.hint === '0 or Up: launch' && last.id === '', [f, log[0], last]);
+  check('1 "Landing 1" for the 0.9 s of it, the real time left at every tick, then how to launch', J('C.dock0.svc') === '' && f.ok && log.slice(0, -1).every(r => r.hint === 'Landing 1' && r.note === '') && last.hint === '0 or Up: launch' && last.id === '', [f, log[0], last]);
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 console.log('D. no ore to spare: the slow checks are counted as they will really run');
@@ -59,30 +59,32 @@ console.log('D. no ore to spare: the slow checks are counted as they will really
 }
 console.log('E. leaving: the lift out');
 { const { g, J, run } = mk();
-  run('calm(); C.ore = 500; Fl().hp = Fl().maxHp * 0.4; far(700); K("Digit0"); until(() => St() === "hangar", 3600); __tick(3); window.__r = K("Digit0"); window.__log = []; for (let i = 0; i < 600; i++) { const M = campBayCount(C), P = campDock0Panel(C); __log.push({ t: C.t, st: St(), id: M ? M.id : "", ms: M ? M.ms : 0, secs: M ? M.secs : 0, hint: P ? P.hint : "" }); if (St() === "out") break; __tick(1); }');
+  run('calm(); C.ore = 500; Fl().hp = Fl().maxHp * 0.4; far(700); K("Digit0"); until(() => St() === "hangar", 3600); __tick(3); window.__r = K("Digit0"); window.__log = []; for (let i = 0; i < 600; i++) { const M = campBayCount(C), P = campBayCountRow(C); __log.push({ t: C.t, st: St(), id: M ? M.id : "", ms: M ? M.ms : 0, secs: M ? M.secs : 0, hint: P ? P.line : "" }); if (St() === "out") break; __tick(1); }');
   const log = J('__log'), f = fits(log, 'launch', 60), last = log[log.length - 1];
-  check('1 0 in the hangar: he comes up and goes; "Launch in 2 s", then 1, the real time left until he is off the deck, and nothing once he is', J('__r.ok') === true && log[0].st === 'raising' && log[0].hint === 'Launch in 2 s' && f.ok && falls(log, 'launch') && last.st === 'out' && last.id === '', [f, log[0], last]);
+  check('1 0 in the hangar: he comes up and goes; "Launch in 2", then 1, the real time left until he is off the deck, and nothing once he is', J('__r.ok') === true && log[0].st === 'raising' && log[0].hint === 'Launch in 2' && f.ok && falls(log, 'launch') && last.st === 'out' && last.id === '', [f, log[0], last]);
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
-console.log('F. the repair that holds him keeps its own counted line');
+console.log('F. the repair that holds him: counted on the left with the game\'s own number');
 { const { g, J, run } = mk('?preview=1', { slowmend: 'table' });
   run('calm(); C.ore = 500; Fl().hp = Fl().maxHp * 0.5; far(700); K("Digit0"); until(() => campDock0FixHolds(C), 3600); __tick(3);');
-  check('1 held below for his hull: the line is the repair\'s own ("Repairing your fighter: n s"), counted by the game already; this file adds nothing', J('campSlowMendOn()') === true && /^Repairing your fighter: \d+ s$/.test(J('campDock0Panel(C).hint')) && J('campBayCount(C)') === null, J('campDock0Panel(C).hint'));
-  run('window.__a = campDock0FixWait(C); until(() => !campDock0FixHolds(C), 3600); __tick(2); window.__M = campBayCount(C); window.__log = []; for (let i = 0; i < 600; i++) { const M = campBayCount(C); __log.push({ t: C.t, st: St(), id: M ? M.id : "", ms: M ? M.ms : 0, secs: M ? M.secs : 0 }); if (ready()) break; __tick(1); }');
+  check('1 held below for his hull: the row says "Repairs n" with the game\'s own count (campDock0FixWait, the number in the docking panel\'s "Repairing your fighter: n s"), and no way to leave', J('campSlowMendOn()') === true && J('(() => { const n = campDock0FixWait(C), R = campBayCountRow(C), M = campBayCount(C); return n >= 2 && R.line === "Repairs " + n && R.n === n && R.note === "" && R.id === "fix" && M.free === false && campDock0Panel(C).hint === "Repairing your fighter: " + n + " s"; })()') === true, J('[campBayCountRow(C), campDock0Panel(C).hint]'));
+  check('1b it ticks down a second at a time to 1, and the hold ends when it does', J('(() => { const seen = []; for (let i = 0; i < 3600 && campDock0FixHolds(C); i++) { const n = campBayCountRow(C).n; if (seen[seen.length - 1] !== n) seen.push(n); __tick(1); } return seen.length >= 2 && seen.every((v, i) => !i || v === seen[i - 1] - 1) && seen[seen.length - 1] === 1; })()') === true);
+  run('window.__a = 7; until(() => !campDock0FixHolds(C), 3600); __tick(2); window.__M = campBayCount(C); window.__log = []; for (let i = 0; i < 600; i++) { const M = campBayCount(C); __log.push({ t: C.t, st: St(), id: M ? M.id : "", ms: M ? M.ms : 0, secs: M ? M.secs : 0 }); if (ready()) break; __tick(1); }');
   const log = J('__log'), f = fits(log, 'ready', 60);
   check('2 released: the lift up is counted ("Ready in 2 s" then 1) until he is on the deck', J('__a') >= 7 && f.ok && falls(log, 'ready') && log[log.length - 1].id === '', [J('__a'), f, log[0]]);
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
-console.log('G. off: the panel as it was');
+console.log('G. off: no row');
 { const { g, J, run } = mk('?preview=1&baycount=0');
   run('calm(); C.ore = 500; Fl().hp = Fl().maxHp * 0.4; window.__log = ride(ready, 3600);');
   const hints = [...new Set(J('__log').map(r => r.hint))];
-  check('1 ?baycount=0: no number anywhere; the lines of before ("Landing on the flight deck", "0 or Up: launch")', J('__log').every(r => r.id === '') && hints.join('|') === 'Landing on the flight deck|0 or Up: launch', hints);
+  check('1 ?baycount=0: no row and no number anywhere; the docking panel as ever ("Landing on the flight deck", "0 or Up: launch")', J('__log').every(r => r.id === '' && r.hint === '' && r.who === '') && [...new Set(J('__log').map(r => r.panel))].join('|') === 'Landing on the flight deck|0 or Up: launch', hints);
   check('2 the old menu way (?dockone=0) is not counted: the countdown is the one button way\'s only', J('(() => { CAMP.flags.dockone = false; const r = campBayCountOn() || true; const m = campBayCount(C); CAMP.flags.dockone = true; return m; })()') === null && /!campDock0One\(C\)\) return null/.test(src('src/campbaycount.js')));
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 console.log('H. the words and the wiring');
-check('the clocks are read from the game\'s tables, never copied: no number of ms is written in the file (but the 1000 that makes seconds of them)', !/\b\d{3,5}\b/.test(src('src/campbaycount.js').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n').replace('ms / 1000', '')));
-check('the four lines are content strings with a silent voice rule, and the file is on the page before the panel is drawn', ['baycount.land', 'baycount.ready', 'baycount.ready.free', 'baycount.launch'].every(k => src('content/text/baycount.md').includes('| ' + k + ' |') && src('src/contenttables.js').includes("'" + k + "'")) && /\{ re: \/\^baycount\\\.\//.test(src('src/voicepack.js')) && src('index.html').includes('src="src/campbaycount.js"'));
+check('the clocks are read from the game\'s tables, never copied: no number of ms is written in the file (but the 1000 that makes seconds of them)', !/\b\d{3,5}\b/.test(src('src/campbaycount.js').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n').replace('ms / 1000', '').replace('n * 1000', '')));
+check('the six lines are content strings with a silent voice rule; the rule, its drawing and its style are on the page', ['baycount.land', 'baycount.ready', 'baycount.launch', 'baycount.fix', 'baycount.out', 'baycount.now'].every(k => src('content/text/baycount.md').includes('| ' + k + ' |') && src('src/contenttables.js').includes("'" + k + "'")) && /\{ re: \/\^baycount\\\.\//.test(src('src/voicepack.js')) && ['src/campbaycount.js"', 'src/campbaycountdraw.js"', 'src/campbaycount.css"'].every(f => src('index.html').includes(f)));
+check('THE PLACE: a panel of the page HUD on the left (left 1.3em, as the panel of the ship he flies), put right under that panel when it is up and in its place when it is not; the docking panel does not ask for the count', /\.ph-bay \{ left: 1\.3em; top: 1\.3em;/.test(src('src/campbaycount.css')) && /\.ph-ship \{ left: 1\.3em; top: 1\.3em;/.test(src('src/camppagehud.css')) && /ship\.offsetTop \+ ship\.offsetHeight \+ 8/.test(src('src/campbaycountdraw.js')) && !/campBayCount/.test(src('src/campdock0.js')));
 console.log(failed ? `\nBAY COUNT FAIL (${failed} of ${n})` : `\nBAY COUNT PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);

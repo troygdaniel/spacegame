@@ -1,0 +1,6 @@
+/* The bay's countdown: Hale's row on the left, with the ship he flies (src/campbaycountdraw.js; Troy, 22 Dec 2026). Under the ship's panel (its top is set by the drawing), or in its place. */
+.ph-bay { left: 1.3em; top: 1.3em; display: flex; align-items: baseline; gap: .7em; padding: .6em 1em; white-space: nowrap; }
+.ph-bay.ph-we { top: 4.3em; }
+.ph-bay .ph-bayline { font-size: 1.05em; font-weight: 600; color: #eaf6ff; font-variant-numeric: tabular-nums; }
+.ph-bay.hold .ph-bayline { color: #ffd37a; }
+.ph-bay .ph-baynote { font-size: .78em; color: var(--ph-mute); }
