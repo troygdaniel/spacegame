@@ -99,6 +99,7 @@ const CAMP = {
     wary: true,                      // THE PIRATES WEIGH THE CRUISER'S GUNS (Troy, 22 Dec 2026: "the enemies still fly into the cruiser's danger zone (her guns' reach) without thinking it through"; his rule, the same day: "small enemies stay outside her reach and try to draw him out, and dive in only as a group or when her guns are busy"; src/campwary.js, the numbers CAMP.wary): a pirate fighter whose prey is under her guns flies passes along the edge of her reach and fights the fighters that come out to it; the ones at the edge go in together, as one run, and come out again. ?wary=0: every pirate flies as before
     harderhits: true,                // THE PIRATES' SHOTS HURT MORE (Troy, 22 Dec 2026: "the fights are still too easy .. have the enemies do more damage"; src/campharderhits.js, the numbers CAMP.harderhits): a pirate fighter's shot takes more off the fighter he flies, off the wing's fighters and off the cruiser. The ship he guards, the escorts and the miners are hit as before. ?harderhits=0: every hit exactly as it was
     press: true,                     // THE PIRATES PRESS THE FIGHTER HE FLIES (Troy, 22 Dec 2026: "they arent engaging me sometimes, but just waiting"; src/camppress.js, the numbers CAMP.press): with his fighter near and away from the cruiser's guns a ship of a group that waits its turn flies a pass at him, two of the duel's fighters fight him at a time, and a pirate at the edge of her reach or on the transport turns on him from farther. Under her guns everything is as it was. ?press=0: every pirate waits and picks as before
+    quickroad: true,                 // THE ROAD TO THE FIGHT IS QUICK (Troy, 22 Dec 2026: "the escorts and freighter.. waaay too slow. speed them up so the start doesn't take so long"; src/campquickroad.js, the numbers CAMP.quickroad): an escorted ship flies faster until the first hostile is near her, then her own speed for the rest of the battle; her escorts, the cruiser and the wing keep her pace as before. ?quickroad=0: her own speed all the way
     nicefoes: true,                  // THE PIRATES LOOK LIKE SHIPS (Troy, 21 Dec 2026: "the enemy ships look nicer"; src/campnicefoes.js): the skiff, the cutter and the brute are small solid ships of flat plates, lit and painted as Hale's own fighter is, in dark maroon with hot pink and orange; look only (no size, hit circle, speed or drawn number changes). Off, or the address ?nicefoes=0: the flat-cut pink pictures exactly as they were
     hullsmoke: true,                 // A BADLY HURT FIGHTER TRAILS SMOKE AND SPARKS (card space-game-night-critic2-12dec, src/campjuicesmoke.js): under a third of its hull a fighter (his, the wing's, a hostile's) leaves a thin grey trail with a spark now and then, thicker the less hull is left. Picture only, no sound; off: as before; ?hullsmoke=0
     labbars: true,                         // the target's shield and hull bars under his own, in the Flight Lab only
@@ -913,6 +914,12 @@ const CAMP = {
     duel: 2,                               // how many of the duel's fighters fight him at a time (1: one, as before; the rest circle)
     bite: 900,                             // px: a pirate that waits at the edge of her reach comes out to him from this far (CAMP.wary.bite, 600, for the wing's fighters)
     bait: 650                              // px: a pirate that goes for a named ship turns on him from this far (CAMP.cockpit.baitR, 500, under her guns)
+  },
+  quickroad: {                             // THE ROAD TO THE FIGHT IS QUICK (Troy, 22 Dec 2026; src/campquickroad.js; behind CAMP.flags.quickroad, ?quickroad=0)
+    k: 2,                                  // times her own speed a convoy ship flies until first contact (the transport's 54 px a second is 108, the President's ship's 105 is 210)
+    gap: 0.35,                             // the share of the wait between two scenes of the story that is kept until first contact (Mission 1: 12 s, 6 s and 5 s are 4.2, 2.1 and 1.75); the lines themselves are not touched
+    near: 1500,                            // px: first contact is a hostile on the field this near a convoy ship (or a hit on one)
+    ease: 3                                // s over which she comes back to her own speed
   },
   wary: {                                  // THE PIRATES WEIGH THE CRUISER'S GUNS (Troy, 22 Dec 2026; src/campwary.js; behind CAMP.flags.wary, ?wary=0). BOLDER or MORE CAREFUL pirates: move `patience` (down: they dive sooner and wait less between runs; up: they hang back longer)
     kinds: ['skiff', 'cutter', 'brute'],   // the pirate fighters it flies. Not the torpedo boats, the pirate leader, the duel's fighters, the ship with nobody in it or the aliens
@@ -2183,7 +2190,8 @@ function campConvoyAI(C, u, dt) {
   if (u.cid != null && u.lane > 0) C.lane[u.cid] = Math.max(C.lane[u.cid] || 0, Math.max(0, Math.min(1, 1 - (d - 90) / u.lane))); // how much of its road it has flown (the best it has done: the arrival removes the ship, the share stays)
   if (d < 90) { if (u.cid != null) C.lane[u.cid] = 1; C.delivered++; u.hp = 0; u.arrived = true; C.events.push({ type: 'arrive', x: u.x, y: u.y, id: u.id }); campSay(C, u.named ? 'camp.say.shiparrived' : 'camp.say.delivered', { name: campConvoyName(u) }); return; }
   if (u.cord && typeof campConvoyStep === 'function') return campConvoyStep(C, u, ang, dt); // under an order (Tuck in, Hold here, Run for it: src/campconvoy.js)
-  u.rot = ang; u.vx = Math.cos(ang) * u.vmax; u.vy = Math.sin(ang) * u.vmax; u.x += u.vx * dt; u.y += u.vy * dt;
+  const v = u.vmax * (typeof campQuickRoadK === 'function' ? campQuickRoadK(C, u) : 1);   // (THE ROAD TO THE FIGHT IS QUICK, src/campquickroad.js, CAMP.flags.quickroad: faster until the first hostile is near her; off: her own speed)
+  u.rot = ang; u.vx = Math.cos(ang) * v; u.vy = Math.sin(ang) * v; u.x += u.vx * dt; u.y += u.vy * dt;
 }
 
 // an alien: goes for its goal (Earth, or a convoy), turns on whatever hits it for a few seconds, else on the nearest ship of yours that comes close

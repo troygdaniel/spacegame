@@ -61,8 +61,9 @@ function campConvoyCover(C, u, quiet) {
 // a convoy ship under an order: it goes at the speed the order says, gaining and losing it at CAMP.convoyOrders.accel; ang is the bearing of its goal
 function campConvoyStep(C, u, ang, dt) {
   const K = CAMP.convoyOrders, c = C.carrier;
-  let sp = u.vmax, dir = ang;
-  if (u.cord === 'run') sp = u.vmax * K.run;
+  const v0 = u.vmax * (typeof campQuickRoadK === 'function' ? campQuickRoadK(C, u) : 1);   // (the quick road to the fight, src/campquickroad.js: 1 with the switch off or after first contact)
+  let sp = v0, dir = ang;
+  if (u.cord === 'run') sp = v0 * K.run;
   else if (u.cord === 'hold') sp = 0;
   else if (u.cord === 'tuck' && c && c.hp > 0) {
     const dc = campDist(u, c), lim = K.bubble * 0.8;

@@ -43,7 +43,7 @@ function m1flowRow(C, w) { // the wave of the level's row that a `when` names: t
 }
 function m1flowStarted(C, sc) { const w = sc.wave || sc.when || {}, i = w.beat || w.ambush ? m1flowRow(C, w) : -1, st = i >= 0 && C.waves ? C.waves[i] : null; return !!(st && st.started); } // the wave a scene is for has already come out when the game is put there
 function m1flowDue(C, F, sc) {
-  const w = sc.when || {}, sec = m1flowClock(C), M = C.m1; let from = 0;
+  const w = sc.when || {}, sec = m1flowClock(C), M = C.m1, wait = (w.secs || 0) * (typeof campQuickRoadGap === 'function' ? campQuickRoadGap(C) : 1); let from = 0;   // (wait: the scene's own `secs`; THE ROAD TO THE FIGHT IS QUICK, src/campquickroad.js, CAMP.flags.quickroad: a share of it until first contact. A scene still never starts before the one it comes after has ended)
   if (w.after != null) { if (F.endAt[w.after] == null) return false; from = F.endAt[w.after]; }
   if (w.beat || w.ambush) { const i = m1flowRow(C, w), st = i >= 0 && C.waves ? C.waves[i] : null; if (!st || !st.started) return false; from = st.at; } // (a wave's own clock is the mission's)
   if (w.lane != null && (w.of ? (typeof campLane === 'function' ? campLane(C, w.of) : 0) : m1flowLane(C)) < w.lane) return false;   // (of: the convoy whose road it is; the transport's by default)
@@ -53,8 +53,8 @@ function m1flowDue(C, F, sc) {
   if (w.fight) { if (!M || M.hail !== 'fight' || M.fightAt == null) return false; from = M.fightAt; }
   if (w.t != null && sec < w.t) return false;
   if (w.clear && (m1flowT(C).hostiles || m1flowHostiles)(C)) return false;
-  if (w.pimFar != null && sec < from + (w.secs || 0) + (w.pimWait || 0) && !(typeof m1storyPimFar === 'function' && m1storyPimFar(C, w.pimFar))) return false; // (Pim is far, or the wait is over)
-  return sec >= from + (w.secs || 0);
+  if (w.pimFar != null && sec < from + wait + (w.pimWait || 0) && !(typeof m1storyPimFar === 'function' && m1storyPimFar(C, w.pimFar))) return false; // (Pim is far, or the wait is over)
+  return sec >= from + wait;
 }
 const m1flowHostiles = C => C.ships.some(u => u.team === 'alien' && u.hp > 0 && !u.farContact); // a hostile ship is alive (the mercenaries far off the hail's stage do not count)
 function m1flowReady(C) { // the scenes that gate the hail ('safe': Pim's report) have been said (or skipped), and none is on stage or waiting
