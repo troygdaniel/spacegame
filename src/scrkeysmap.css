@@ -39,16 +39,16 @@
 .km-lab.hov,.km-lab.on{color:#fff}
 .km-stage.sel .km-lab:not(.on){opacity:.22}
 .km-card,.km-demo{position:absolute;border:1px solid var(--km-line);border-radius:16px;background:rgba(6,10,19,.75);overflow:hidden}
-.km-card{padding:13px 20px 11px;display:flex;flex-direction:column;gap:8px}
+.km-card{padding:10px 20px 9px;display:flex;flex-direction:column;gap:6px} /* (22 Dec 2026: it was 13px 20px 11px with gap 8px; a card with a three line sentence and three "works with" rows, Tab's, ran into the footnote at 1440 by 810. The room is taken from the gaps: no font is smaller, the box is where it was) */
 .km-ck{display:flex;align-items:center;gap:12px}
 .km-chip.big{font-size:18px;height:32px;min-width:32px;padding:0 11px;border-radius:9px}
 .km-gt{font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--sc-gold);display:flex;align-items:center;gap:7px}.km-gt.big{font-size:14px}
 .km-ct{font-size:21px;font-weight:600;line-height:1.2}
 .km-card p{margin:0;font-size:14.5px;line-height:1.4;color:#c3cde0}.km-card p.sm{font-size:13px}
-.km-wh{font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--sc-mute);margin-top:2px}
+.km-wh{font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--sc-mute);margin-top:0}
 .km-wr{display:flex;align-items:center;gap:9px;font-size:13.5px;color:#c3cde0;cursor:pointer}
 .km-wr:hover{color:#fff}
-.km-foot{margin-top:auto;font-size:11.5px;color:var(--sc-mute)}
+.km-foot{margin-top:auto;padding-top:4px;font-size:11.5px;color:var(--sc-mute)}
 .km-gl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:13.5px;color:#c3cde0}
 .km-gl .km-chip{justify-self:end}
 .km-demo canvas{display:block;width:100%;height:100%}
