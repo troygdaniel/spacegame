@@ -77,7 +77,7 @@ campJuicePart({
     const z = campJuiceUnit(s), len = typeof slookMarkLen === 'function' ? slookMarkLen(s, me) : (CAMP.size && CAMP.size.fighter ? CAMP.size.fighter.len : 22), x = me.x, y = me.y;
     if (A.glow > 0) { g.fillStyle(K.flash.colorRed, A.glow * 0.5); g.fillCircle(x, y, len * K.glow.r); g.fillStyle(K.flash.colorRed, A.glow); g.fillCircle(x, y, len * K.glow.r * 0.6); } // badly hurt: the ship beats red
     if (A.flash > 0) { g.fillStyle(A.flashColor, A.flash * 0.5); g.fillCircle(x, y, len * K.flash.r); g.fillStyle(A.flashColor, A.flash); g.fillCircle(x, y, len * K.flash.r * 0.62); } // the hit: white, then red
-    if (A.read > 0) { // the hull arc under the ship: a faint track its whole length, the hull's share of it in its colour, white for a moment after a hit
+    if (A.read > 0 && !(typeof campOwnBarsUp === 'function' && campOwnBarsUp(s))) { // (while his two bars are up under the ship, src/campownbarsdraw.js, they say it and the arc is left out: CAMP.flags.ownbars) // the hull arc under the ship: a faint track its whole length, the hull's share of it in its colour, white for a moment after a hit
       const R = K.readout, rad = Math.max(len * R.r, R.min * z), frac = Math.max(0, Math.min(1, me.maxHp > 0 ? me.hp / me.maxHp : 1)), a0 = Math.PI / 2 + R.span / 2, segs = 12, lit = Math.max(1, Math.round(segs * frac));
       for (let k = 0; k < segs; k++) {
         const b0 = a0 - R.span * k / segs, b1 = a0 - R.span * (k + 1) / segs, on = k < lit;
