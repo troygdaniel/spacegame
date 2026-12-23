@@ -19,6 +19,10 @@
 //   campCrewTabsReserve()                the ore the cruiser keeps back: CAMP.ore.reserve where the table has it, else CAMPCREWTABS.reserve
 //   campCrewTabsModel(C)                 what the tabs show now: { picked ('' | 'pim' | 'noor'), hold (a pilot is picked: the tiles stay grown), goto: { label, name, one }, tiles: [{ id, kind, name, squad, self,
 //                                        out, color, color2, shield: { frac, n } | null, hull: { frac, n } | null, ore: { frac, n, reserve, at, low } (the cruiser's), fire, hurt, tone, state, sel, wing, chip }] }
+//   campCrewTabsCount(C, self, sq, out)  the countdown a tile shows (Troy, 23 Dec 2026, mock B: "countdown lives on your tile"): null, or { id, n (whole seconds; 0: nothing is timed), ms, frac (the share left, 0 to 1; null: the
+//                                        view keeps the most it saw, campCrewTabsDrain), hold, word }. Hale's is the bay's own count (src/campbaycount.js campBayCountRow: landing, the turn-round, the repair that holds him, the
+//                                        lift out) or the wait for a new fighter (src/camphurthud.js); a wing pilot's is his mend in the bay (C.repairs, src/camprepair.js). A VIEW: every number is read, none is written.
+//   campCrewTabsDrain(mem, tile, c)      the share of a tile's ring that is left: c.frac where the sim knows the whole, else c.ms of the most this count has shown (mem: the view's own memory, { tile: { id, max } })
 //   campCrewTabsGrown(was, x, hold)      are they grown: x is the pointer's px from the left edge (null: no pointer), was: were they grown before
 //   campCrewTabsGeo(grown, top, canvasH) where they stand: { x, y, w, h, tile, tiles: [{ id, x, y, w, h }] }
 //   campCrewTabsHit(geo, x, y)           the tab under a point: its id, or ''
@@ -44,6 +48,26 @@ const campCrewTabsText = (key, vars, plain) => (typeof uiText === 'function' ? u
 const campCrewTabsAgo = (C, at) => (typeof at === 'number' ? C.t - at : Infinity);
 const campCrewTabsFrac = (n, max) => (max > 0 ? Math.max(0, Math.min(1, n / max)) : 0);
 
+function campCrewTabsCount(C, self, sq, out) {
+  const T = campCrewTabsText, cl = x => Math.max(0, Math.min(1, x));
+  if (self) {
+    const row = typeof campBayCountRow === 'function' ? campBayCountRow(C) : null; // aboard the cruiser: the bay's own count
+    if (row) { const id = row.id || 'deck', M = row.n > 0 && typeof campBayCount === 'function' ? campBayCount(C) : null; return { id, n: row.n | 0, ms: M ? M.ms : (row.n | 0) * 1000, frac: null, hold: id === 'fix', word: T('camp.crewtabs.cd.' + id, { n: row.n | 0 }, id) }; }
+    const hm = typeof campHurtHudModel === 'function' ? campHurtHudModel(C) : null; // shot down: the wait for a new fighter
+    return hm && hm.wait > 0 ? { id: 'pod', n: hm.wait | 0, ms: (hm.wait | 0) * 1000, frac: null, hold: true, word: String(hm.waitText || '') } : null;
+  }
+  if (out) return null;
+  const r = (C.repairs || []).filter(x => x.squad === sq).sort((a, b) => a.until - b.until)[0]; if (!r) return null; // a wing pilot being mended in the bay
+  const left = Math.max(0, r.until - C.t), n = Math.max(1, Math.ceil(left / 1000));
+  return { id: 'repair', n, ms: left, frac: cl(left / Math.max(1, r.total || left)), hold: true, word: T('camp.crewtabs.cd.repair', { n }, 'repair ' + n + ' s') };
+}
+function campCrewTabsDrain(mem, tile, c) {
+  if (!c || !(c.n > 0)) { if (mem) delete mem[tile]; return 0; }
+  if (c.frac != null) return Math.max(0, Math.min(1, c.frac));
+  if (!mem) return 1;
+  const m = mem[tile] && mem[tile].id === c.id && mem[tile].max >= c.ms ? mem[tile] : (mem[tile] = { id: c.id, max: c.ms });
+  return m.max > 0 ? Math.max(0, Math.min(1, c.ms / m.max)) : 0;
+}
 function campCrewTabsModel(C) {
   if (!C || !C.carrier) return null;
   const K = CAMPCREWTABS, f = typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null, selfSq = f ? f.squad : campCrewTabsSquad('hale');
@@ -60,7 +84,7 @@ function campCrewTabsModel(C) {
       return { id, kind: 'ship', name: typeof campOrderLineCruiser === 'function' ? campOrderLineCruiser() : 'Cruiser', squad: '', self: false, out: c.hp > 0, color: col[0], color2: col[1],
         shield: { frac: st.shield.frac, n: st.shield.n }, hull: { frac: st.hull.frac, n: st.hull.n },
         ore: { frac: campCrewTabsFrac(st.ore.n, bar), n: st.ore.n, reserve: res, at: 1 / K.oreBar, low, line: campCrewTabsText(low ? 'camp.crewtabs.under' : 'camp.crewtabs.reserve', { n: res }, (low ? 'under reserve ' : 'reserve ') + res) },
-        fire, hurt: !fire && (hurt || low), tone: fire ? 'fire' : hurt || low ? 'hurt' : '', state, sel: cruiserSel, wing: false, chip: cruiserSel ? campCrewTabsText('camp.crewtabs.chip.orders', null, 'ORDERS') : '' };
+        fire, hurt: !fire && (hurt || low), tone: fire ? 'fire' : hurt || low ? 'hurt' : '', state, sel: cruiserSel, wing: false, chip: cruiserSel ? campCrewTabsText('camp.crewtabs.chip.orders', null, 'ORDERS') : '', count: null };
     }
     const sq = campCrewTabsSquad(id), self = sq === selfSq, u = self && f ? f : C.ships.find(x => x.team === 'earth' && x.kind === 'fighter' && x.squad === sq && x.hp > 0) || null;
     const name = (typeof campSelLabel === 'function' && typeof CAMP_SELPILOT === 'string' ? campSelLabel(CAMP_SELPILOT + sq) : '') || id.charAt(0).toUpperCase() + id.slice(1);
@@ -75,7 +99,7 @@ function campCrewTabsModel(C) {
     else if (hurt) state = campCrewTabsText('camp.crewtabs.hurt', null, 'hull low');
     else if (self) state = wingName;
     else state = (typeof campTdispDoing === 'function' && campTdispDoing(C, u)) || '';
-    return { id, kind: 'pilot', name, squad: sq, self, out: !!u, color: col[0], color2: col[1], shield: sh, hull, ore: null, fire, hurt: !fire && hurt, tone: fire ? 'fire' : hurt ? 'hurt' : '', state, sel: one, wing: false, chip: '' };
+    return { id, kind: 'pilot', name, squad: sq, self, out: !!u, color: col[0], color2: col[1], shield: sh, hull, ore: null, fire, hurt: !fire && hurt, tone: fire ? 'fire' : hurt ? 'hurt' : '', state, sel: one, wing: false, chip: '', count: campCrewTabsCount(C, self, sq, !!u) };
   });
   const pt = tiles.find(t => t.id === picked) || null;
   tiles.forEach(t => {

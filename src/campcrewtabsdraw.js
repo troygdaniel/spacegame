@@ -35,6 +35,7 @@ function campCrewTabsBuild(doc) {
     const pic = mk(doc, 'span', 'crt-pic', t);
     if (id === 'cruiser') { const b = mk(doc, 'span', 'crt-face crt-ship', pic); b.innerHTML = typeof slookPicSvg === 'function' ? slookPicSvg('carrier', 'friend') : ''; }
     else if (!campCrewTabsFace(doc, id, pic)) T.ini = mk(doc, 'span', 'crt-face crt-ini', pic);
+    T.cd = mk(doc, 'span', 'crt-cd', pic); T.cdRing = mk(doc, 'span', 'crt-cdr', T.cd); T.cdN = mk(doc, 'b', '', T.cdRing); // the countdown over the face: a ring that drains and the seconds (src/campcrewtabs.js campCrewTabsCount)
     const mini = mk(doc, 'span', 'crt-mini', pic), info = mk(doc, 'span', 'crt-info', t), hd = mk(doc, 'span', 'crt-hd', info);
     T.name = mk(doc, 'span', 'crt-nm', hd); T.state = mk(doc, 'span', 'crt-stt', hd);
     const row = (key, cls, fill) => { const r = mk(doc, 'span', 'crt-row' + cls, info), lab = mk(doc, 'em', '', r), bar = mk(doc, 'span', 'crt-bar', r), o = { el: r, lab, bar, fill: mk(doc, 'b', fill, bar), n: mk(doc, 'u', '', r), mi: mk(doc, 'i', '', mini) }; o.mfill = mk(doc, 'b', fill, o.mi); o.key = key; return o; };
@@ -50,9 +51,11 @@ function campCrewTabsPaint(V, M) {
   const set = campPageHudSet, pc = f => Math.round(Math.max(0, Math.min(1, f)) * 1000) / 10 + '%';
   M.tiles.forEach(t => {
     const T = V.tiles[t.id]; if (!T) return;
-    set(T.el, 'cls', 'crt-tile crt-' + t.id + (t.tone ? ' ' + t.tone : '') + (t.sel ? ' sel' : '') + (t.tgt ? ' tgt' : '') + (t.wing ? ' wing' : '') + (t.out ? '' : ' off') + (t.ore && t.ore.low ? ' orelow' : ''));
+    const c = t.count || null, cdOn = !!c && c.n > 0, left = campCrewTabsDrain(V.drain || (V.drain = {}), t.id, c); // (the ring's share: the sim's where it knows the whole, else of the most this count has shown)
+    set(T.el, 'cls', 'crt-tile crt-' + t.id + (t.tone ? ' ' + t.tone : '') + (t.sel ? ' sel' : '') + (t.tgt ? ' tgt' : '') + (t.wing ? ' wing' : '') + (t.out || c ? '' : ' off') + (c ? ' cd' : '') + (t.ore && t.ore.low ? ' orelow' : ''));
+    if (T.cd) { set(T.cd, 'display', cdOn ? '' : 'none'); if (cdOn) { set(T.cdRing, '--v', String(Math.round(left * 100))); set(T.cdN, 'text', String(c.n)); } }
     set(T.el, '--c', t.color); set(T.edge, 'background', t.color); // one solid colour a pilot (Troy 18 Dec: 'the 2-tone color of the left bar.. dont like it.. keep it solid')
-    set(T.name, 'text', t.name); set(T.state, 'text', t.state); set(T.chip, 'text', t.chip);
+    set(T.name, 'text', t.name); set(T.state, 'text', c && c.word ? c.word : t.state); set(T.chip, 'text', t.chip);
     if (T.ini) set(T.ini, 'text', String(t.name).charAt(0).toUpperCase());
     [['shield', t.shield], ['hull', t.hull], ['ore', t.ore]].forEach(q => {
       const B = T[q[0]], d = q[1]; if (!B) return;
