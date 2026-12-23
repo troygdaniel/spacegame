@@ -1,7 +1,7 @@
 ---
 type: text
 ---
-Flight School (Troy, 22 Dec 2026: "create a new tutorial section.. walk the pilot through the basics.. step by step.. to train them"; he approved the mock: "looks good"; src/campschool.js, src/campschooldraw.js, src/schoolmenu.js): the title's door and the screen of three entries, and First Flight: the step card (s.<step>.name, Noor's one line s.<step>.say, the tasks t.<step>.<task>), the words beside the keys of the small strip (k.<key>), the end card. WORKING NAMES, Troy's to change, each in ONE string: school.name (Flight School), school.first.name (First Flight), school.sim.name (Sim Deck: the Flight Lab under this name), school.keys.name (Key Chart: the Keys page). Noor's lines are TEXT ONLY: shown, never said, not in the voice pack. A key in a line is never typed: {up} {down} {turn} {boost} {fire} {enemy} {missile} {megoal} {mecruiser} {metarget} {ordme} {ordgoal} {ordcruiser} {order} {medock} {help} are the caps of the key table, and {name} {first} {sim} {keys} the four names.
+Flight School (Troy, 22 Dec 2026; src/campschool.js, src/schoolmenu.js): the title's door, the screen of three entries, and First Flight's step card (s.<step>.name, Noor's line s.<step>.say, the tasks t.<step>.<task>), key strip (k.<key>) and end card. WORKING NAMES, one string each: school.name, school.first.name, school.sim.name (the Flight Lab), school.keys.name (the Keys page). Noor's lines are text only, never said. A key is never typed: {up} {fire} {megoal} and so on are the key table's caps; {name} {first} {sim} {keys} the four names.
 
 ## Strings
 | key | text |
