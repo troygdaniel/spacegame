@@ -51,10 +51,18 @@ function campTeachChips(C) { // the chips that are ADDED to the row (the rows wi
   CAMP_TEACH.forEach(r => {
     if (r.chip || !campTeachDue(C, r)) return;
     const key = r.cap ? (typeof campCornerCap === 'function' ? campCornerCap(r.cap) : '') : typeof campKeyOpens === 'function' ? campKeyOpens(r.panel) : ''; if (!key) return; // a key the table has not (the list's panel is off) has no chip; a row with `cap` teaches a key that opens no list (R: the key table's id, reload)
+    if (r.panel && campTeachMine(C, r.panel)) { // the list's plain key flies HIM there (src/campmekeys.js): she is ordered by a click, or by Shift and her list's key, and his own three are said beside it (22 Dec 2026)
+      if (C.nav && C.nav.on) return; // she is on her way: the click has been made, the list or not
+      out.push({ id: r.id, key: uiText('camp.corner.chip.click'), word: uiText(r.word), note: uiText('camp.corner.chip.teachclick'), lit: true });
+      const mine = CAMPMEKEYS.order.map(i => (CAMP_KEYS[i] || {}).k).filter(Boolean).join(' '); if (mine) out.push({ id: 'me', key: mine, word: uiText('camp.corner.chip.you'), note: uiText('camp.corner.chip.teachme'), lit: true });
+      return;
+    }
     out.push({ id: r.id, key, word: uiText(r.word), note: uiText(r.note), lit: true });
   });
   return out;
 }
+// the list's own key is one of his three now (Q W E fly the fighter he flies, on for this battle): the chip that taught it says the click instead. False with ?mekeys=0 and on a page without the new keys: the row is as it was
+const campTeachMine = (C, panel) => { const p = typeof campKeyList === 'function' ? campKeyList(panel) : null; return !!p && !!p.key && typeof CAMPMEKEYS === 'object' && typeof CAMP_MEKEYS === 'object' && CAMP_MEKEYS.on && typeof campMeKeysOn === 'function' && campMeKeysOn(C) && typeof campKeyListCap === 'function' && campKeyListCap(p) !== p.key; };
 function campTeachLights(C) { // the row's own chips to LIGHT, { <chip id>: note }
   const out = {};
   if (!C || C.result || !C.L) return out;
