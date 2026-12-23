@@ -54,7 +54,7 @@ function campLabLinkDo(s, cmd) {
   } catch (e) { return { ok: false, msg: 'error ' + String(e && e.message || e).slice(0, 60) }; }
 }
 function campLabLinkTick(s, now) {
-  const C = s && s.camp; if (!C || !C.lab || s.mp || typeof fetch !== 'function') return; const K = CAMPLABLINK;
+  const C = s && s.camp; if (!C || !C.lab || C.school || s.mp || typeof fetch !== 'function') return; const K = CAMPLABLINK;
   const L = s.labLink = s.labLink || { base: 'http://' + K.host + ':' + campLabLinkAddr(typeof location === 'object' && location ? location.search : '') + '/lab/', pollAt: 0, stateAt: 0, busy: false, off: 0 };
   if (now < L.off) return; const fail = () => { L.off = Date.now() + K.backoffMs; L.busy = false; };
   if (!L.busy && now >= L.pollAt) {

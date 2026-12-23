@@ -1,0 +1,40 @@
+/* Flight School (Troy, 22 Dec 2026; the approved mock's look). Two parts: First Flight's card, strip and end card inside the page HUD's root (.ph-root.school; src/campschooldraw.js), and the title's
+   screen of three entries inside the screens' host (.sc-root .fsm; src/schoolmenu.js). Sizes in em of the host they are in. No image, no request. */
+/* what the lesson hides of the mission HUD, and where the toasts go */
+.ph-root.school .ph-goal,.ph-root.school .ph-qamb,.ph-root.school .ph-qrow,.ph-root.school .ph-sent,.ph-root.school .ph-first,.ph-root.school .ph-stock,.ph-root.school .keystrip,.ph-root.school .ph-list{display:none!important}
+.ph-root.school .ph-radio{top:auto!important;bottom:7.2em}
+.ph-root .fs-card{left:50%;top:1em;transform:translateX(-50%);width:36em;max-width:60%;padding:.8em 1.1em .7em;background:rgba(12,19,32,.93);border-radius:.95em;display:block}
+.fs-hd{display:flex;justify-content:space-between;align-items:center;font-size:.68em;letter-spacing:.16em;text-transform:uppercase;color:var(--ph-mute,#8794ab);font-weight:600}
+.fs-dots{display:flex;gap:.5em}.fs-dots i{display:block;width:1.9em;height:.42em;border-radius:.3em;background:#27344f}.fs-dots i.cur{background:#7fe9ff}.fs-dots i.done{background:#4fe0a6}
+.fs-name{font-size:1.4em;font-weight:500;margin:.15em 0 .1em;color:#e6edf7}
+.fs-say{color:#ffd98a;margin:0 0 .5em;font-size:.95em;line-height:1.35}.fs-say b{color:#c9a6ff;font-weight:600;letter-spacing:.06em;font-size:.82em;margin-right:.55em}
+.fs-task{display:flex;gap:.6em;align-items:center;color:#c3cde0;padding:.12em 0;font-size:.95em}
+.fs-task i{width:1.15em;height:1.15em;border-radius:50%;border:1.5px solid #51607c;display:inline-grid;place-items:center;font-style:normal;font-size:.8em;color:#02101c;flex:none}
+.fs-task.ok{color:#7ee0a1}.fs-task.ok i{background:#4fe0a6;border-color:#4fe0a6}
+.fs-bar{display:flex;gap:.55em;margin-top:.6em;padding-top:.55em;border-top:1px solid rgba(140,170,210,.16)}
+.ph-root .fs-btn{pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:.5em;font-size:.8em;color:#e6edf7;background:rgba(255,255,255,.04);border:1px solid rgba(140,170,210,.25);border-radius:.65em;padding:.3em .75em;white-space:nowrap}
+.ph-root .fs-btn:hover{border-color:#7fe9ff}.ph-root .fs-btn.go{background:#7fe9ff;color:#02101c;font-weight:700;border-color:#7fe9ff}
+.ph-root .fs-btn .ph-k{font-style:normal;font-size:.85em}
+.ph-root .fs-strip{left:50%;bottom:1.1em;transform:translateX(-50%);display:flex;gap:1.1em;align-items:center;white-space:nowrap;padding:.65em .95em;background:rgba(12,19,32,.93);border-radius:.95em}
+.fs-kp{display:flex;align-items:center;gap:.5em;color:#c3cde0;font-size:.9em}.fs-kp.more{color:var(--ph-mute,#8794ab);font-size:.82em}
+.fs-key{display:inline-grid;place-items:center;min-width:2.2em;height:2.2em;padding:0 .55em;border-radius:.55em;font-style:normal;font-weight:700;font-size:.92em;color:#06101c;background:#cfe6ff;box-shadow:0 2px 0 rgba(0,0,0,.45);transition:transform .06s,box-shadow .06s}
+.fs-key.t-gold{background:#e9b872}.fs-key.t-good{background:#4fe0a6}.fs-key.dim{background:#1a2438;color:#56637d;box-shadow:none}
+.fs-key.down{transform:translateY(2px);box-shadow:0 0 0 3px rgba(127,233,255,.55)}
+.fs-sep{width:1px;height:1.8em;background:rgba(140,170,210,.2)}
+.ph-root .fs-good{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:2.4em;font-weight:300;color:#7ee0a1;text-shadow:0 0 24px rgba(79,224,166,.5)}
+.ph-root .fs-end{left:50%;top:42%;transform:translate(-50%,-50%);padding:1.6em 2.4em 1.4em;text-align:center;background:rgba(12,19,32,.93);border-radius:1.1em;display:block}
+.fs-endt{font-size:2.1em;font-weight:300;color:#7ee0a1}.fs-ends{color:#c3cde0;margin:.4em 0 .2em}
+.fs-end .fs-bar{justify-content:center;border-top:0}
+/* the ring on the Keys page's own keys while a lesson is under it */
+.km-key.fs-ring{outline:3px solid #7fe9ff;outline-offset:2px}
+.fs-ringnote{position:absolute;right:34px;bottom:18px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:600;color:#7fe9ff}
+/* the title's screen */
+.sc-root .fsm{position:absolute;left:0;top:0;width:100%;height:100%;display:grid;place-items:center;background:rgba(4,8,16,.72);cursor:default}
+.fsm-in{width:88%;max-width:62em}
+.fsm-sub{color:#c3cde0;margin:.2em 0 1.3em}
+.fsm-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1em}
+.sc-root .fsm-card{background:rgba(12,19,32,.93);border:1px solid rgba(140,170,210,.16);border-radius:1em;padding:1.2em 1.2em 1.1em;gap:.35em;transition:transform .12s,border-color .12s}
+.sc-root .fsm-card.on{border-color:#7fe9ff;transform:translateY(-3px);background:rgba(18,28,46,.96)}
+.fsm-p{color:#c3cde0;font-size:.86em;line-height:1.45;flex:1}
+.fsm-go{display:flex;align-items:center;gap:.5em;margin-top:.7em;font-size:.84em;font-weight:700;color:#7fe9ff}
+.fsm-hint{margin-top:1.4em;text-align:center}
