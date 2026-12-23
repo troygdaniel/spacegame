@@ -41,7 +41,7 @@ const CAMPSCHOOL = {
     { id: 'guns', keys: ['fire', 'up', 'turn'], tasks: ['fire', 'kill'], drones: [[1500, 260, 0]] },
     { id: 'missile', keys: ['enemy', 'missile', 'fire'], tasks: ['mark', 'missile', 'clear'], drones: [[1650, -420, 1], [1750, 520, 1]] },
     { id: 'auto', keys: ['megoal', 'mecruiser', 'metarget', 'up'], tasks: ['goal', 'cruiser', 'target'], goal: [1500, -900], drones: [[1700, 800, 0]], mark: true },
-    { id: 'wing', keys: ['ordme', 'ordgoal', 'ordcruiser', 'enemy', 'order'], tasks: ['form', 'wgoal', 'attack'], goal: [1300, -800], drones: [[1900, 600, 1]], wing: true },
+    { id: 'wing', keys: ['ordgoal', 'ordcruiser', 'ordme', 'enemy', 'order'], tasks: ['form', 'wgoal', 'attack'], goal: [1300, -800], drones: [[1900, 600, 1]], wing: true },
     { id: 'dock', keys: ['medock'], tasks: ['dock'], wing: true }
   ]
 };
@@ -169,7 +169,11 @@ function campSchoolKey(role, step) { // step: the id of the step whose strip ask
   try { const M = typeof scrKeysMapModel === 'function' ? scrKeysMapModel() : null, id = M ? codes.map(c => M.byCode[c]).find(Boolean) : '', it = id ? M.items.find(x => x.id === id) : null; if (it) { group = it.g; tone = it.tone || ''; } } catch (e) { /* the plain colour */ }
   return { role, k, codes, group, tone, t: (step && campSchoolText('school.k.' + step + '.' + role, null, '')) || campSchoolText('school.k.' + role, null, '') };
 }
-const campSchoolKeys = i => { const st = CAMPSCHOOL.steps[i]; return st ? st.keys.map(r => campSchoolKey(r, st.id)).filter(Boolean) : []; };
+function campSchoolKeys(i) { // the strip's keys. THE WING'S DIGITS STAND IN THE KEYBOARD'S ORDER, 1 2 3 (Troy, 23 Dec 2026: "the 312 .. bottom strip.. should be 123"): the digit keys of a step are put in rising order in the places they hold, whatever
+  const st = CAMPSCHOOL.steps[i], K = st ? st.keys.map(r => campSchoolKey(r, st.id)).filter(Boolean) : []; // order the table names them in and wherever the digits move to. The TASKS on the card keep their own order (form on me first): they are another list
+  const dig = k => /^Digit\d$/.test(k.codes[0] || ''), ds = K.filter(dig).sort((a, b) => +a.k - +b.k); let n = 0;
+  return K.map(k => (dig(k) ? ds[n++] : k));
+}
 function campSchoolVars() { // every cap the words may name
   const v = {}; ['up', 'down', 'turn', 'boost', 'fire', 'enemy', 'missile', 'megoal', 'mecruiser', 'metarget', 'ordme', 'ordgoal', 'ordcruiser', 'order', 'medock', 'help'].forEach(r => { const k = campSchoolKey(r); v[r] = k ? k.k : ''; });
   v.name = campSchoolText('school.name', null, 'Flight School'); v.first = campSchoolText('school.first.name', null, 'First Flight'); v.sim = campSchoolText('school.sim.name', null, 'Sim Deck'); v.keys = campSchoolText('school.keys.name', null, 'Key Chart'); // the four working names, each one string
