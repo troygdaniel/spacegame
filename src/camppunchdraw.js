@@ -182,11 +182,11 @@ campJuicePart({
     }
     // a hurt hostile: a light smoke under half its hull, a heavy one and a fire on the hull under a quarter
     if (P.hurt.on === true && !still && play && C.ships) {
-      const U = P.hurt, not = typeof CAMPJSMOKE === 'object' && CAMPJSMOKE.not ? CAMPJSMOKE.not : [], wk = typeof campWreckOn === 'function' && campWreckOn() && typeof campWreckShip === 'function';
+      const U = P.hurt, not = typeof CAMPJSMOKE === 'object' && CAMPJSMOKE.not ? CAMPJSMOKE.not : [], wk = typeof campWreckOn === 'function' && campWreckOn() && typeof campWreckShip === 'function', ownU = wk && typeof campWreckOwn === 'function' ? campWreckOwn(C, me) : null; // (ownU: the fighter he flies wears its damage by the same stages and this same code, src/campbubble.js)
       for (let i = 0; i < C.ships.length; i++) {
-        const u = C.ships[i]; if (!u || u.team !== 'alien' || !(u.hp > 0) || !(u.maxHp > 0) || u.kind === 'mother' || not.indexOf(u.kind) >= 0) continue;
-        const stage = wk ? campWreckStage(u.hp / u.maxHp) : 0, level = wk ? campWreckLevel(stage) : campPunchHurt(u.hp / u.maxHp); if (!level || !inView(u.x, u.y, 60) || (typeof campSeen === 'function' && !campSeen(C, u))) continue; // (wk: pirates come apart in four stages, src/campwreckstage.js: smoke from three quarters of the hull, heavy from a half)
-        const every = wk ? campWreckEvery(stage) : campPunchHurtEvery(level), was = Q.puffAt[u.id], len = typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 22, c = Math.cos(u.rot || 0), n = Math.sin(u.rot || 0);
+        const u = C.ships[i], own = !!u && u === ownU; if (!u || !(u.hp > 0) || !(u.maxHp > 0) || (!own && (u.team !== 'alien' || u.kind === 'mother' || not.indexOf(u.kind) >= 0))) continue;
+        const stage = wk ? campWreckStage(u.hp / u.maxHp) : 0, level = wk ? (own ? campWreckOwnLevel(stage) : campWreckLevel(stage)) : campPunchHurt(u.hp / u.maxHp); if (!level || !inView(u.x, u.y, 60) || (!own && typeof campSeen === 'function' && !campSeen(C, u))) continue; // (wk: pirates come apart in four stages, src/campwreckstage.js: smoke from three quarters of the hull, heavy from a half)
+        const every = wk ? (own ? campWreckOwnEvery(stage) : campWreckEvery(stage)) : campPunchHurtEvery(level), was = Q.puffAt[u.id], len = typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 22, c = Math.cos(u.rot || 0), n = Math.sin(u.rot || 0);
         if (every > 0 && Q.puffs.length && (was === undefined || now - was >= every || now < was)) {
           Q.puffAt[u.id] = now; Q.n++;
           const p = Q.puffs[Q.pi]; Q.pi = (Q.pi + 1) % Q.puffs.length; const j = campPunchJit(Q.n, 7);

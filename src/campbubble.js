@@ -19,6 +19,14 @@
 //   campBubbleBreakAt(age, out)           the break at an age: out = { a, k (the shards' distance over the bubble's radius), ring: { a, k } }
 //   campBubbleDownAt(now, fast)           the dashed ring's strength while the shield is down (a slow pulse; `fast`: a quicker one)
 //   campBubbleSparkDue(M, now)            is a spark of the bare hull due (and notes it)
+// ONCE THE SHIELD IS DOWN, THE HULL (Troy, 22 Dec 2026: "once the shield goes down.. showing the hull progress would be good"; "build both"). Under the same switch:
+//   THE RING IS THE HULL GAUGE   the dashed red ring of a shield that is down is as long as the hull that is left: it starts at the top and drains clockwise like a clock face (a whole hull is a whole
+//                                ring, a quarter of the hull a quarter of it). Red; under `gauge.fast` (25%) it pulses faster. Only while the shield is at nothing; when it fills the bubble's rules are back.
+//   HIS SHIP WEARS THE DAMAGE    the same stages and the same drawing as the pirates' (src/campwreckstage.js, src/campwreckdraw.js, with his fighter as the subject: campWreckOwn asks campBubbleWears):
+//                                scorch under 75% of the hull, a thin smoke under 50%, fire and heavy smoke under 25%. NOT for him: the rocking picture and the stuttering engine (he is flying it), and
+//                                his death is not staged (a kill's spin is the hostiles' only: his own goes as before). It needs the pirates' look on as well (?wreck=0 takes it off him too).
+//   campBubbleGauge(shieldFrac, hullFrac, out)   out = { on (the gauge is shown), arc (0 to 1: the share of the ring drawn, from the top, clockwise), fast }
+//   campBubbleWears(C, me)                       does his fighter wear its damage now
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.bubble === undefined) CAMP.flags.bubble = true;
 if (typeof CAMP === 'object' && CAMP && CAMP.bubble === undefined) CAMP.bubble = {   // PICTURE ONLY: no rule of the sim reads these. Sizes are screen px, times ms
   k: 1.15, min: 19,                          // the bubble's radius over the ship's drawn length; never under this many screen px
@@ -31,7 +39,9 @@ if (typeof CAMP === 'object' && CAMP && CAMP.bubble === undefined) CAMP.bubble =
   brk: { ms: 700, shards: 14, span: 0.1, grow: 2.3, w: 2.5, ring: { ms: 420, grow: 1.8, w: 2 } },   // the break: the shards (each `span` rad each side) fly from the bubble's radius to `grow` times it; the one white ring
   down: { dashes: 22, share: 0.42, w: 1.5, a: [0.12, 0.5], ms: 1050, fastMs: 420, sparkMs: 900, spark: [9, 22] },   // while down: the dashed ring (how many dashes, the share of each step that is drawn), its strength from and to, a pulse's length (and the quick one's); ms between two sparks of the hull, how far one flies
   hull: { ms: 160, r: 6, color: 0xff5a5a },  // a hit on the bare hull: a red flash at the point, this long
-  back: { a: 0.28 }                          // coming back: the blue ring's strength, falling to nothing as the shield fills
+  back: { a: 0.28 },                         // coming back: the blue ring's strength, falling to nothing as the shield fills
+  gauge: { on: true, fast: 0.25 },           // the dashed ring is the hull's gauge (false: a whole ring, as the bubble alone had it); under this share of the hull it pulses fast
+  wear: true                                 // his ship wears its damage as the pirates do (false: not)
 };
 function campBubbleAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]bubble=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const campBubbleOn = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.bubble === true && typeof CAMP.bubble === 'object' && !!CAMP.bubble && !campBubbleAddrOff();
@@ -69,3 +79,9 @@ function campBubbleDownAt(now, fast) {
   return D.a[0] + (D.a[1] - D.a[0]) * (0.5 + 0.5 * Math.sin((+now || 0) / ms * Math.PI * 2));
 }
 function campBubbleSparkDue(M, now) { const ms = CAMP.bubble.down.sparkMs; if (!M || !(ms > 0)) return false; if (M.sparkAt !== undefined && now >= M.sparkAt && now - M.sparkAt < ms) return false; M.sparkAt = now; return true; }
+function campBubbleGauge(shieldFrac, hullFrac, out) {
+  const o = out || {}; o.on = false; o.arc = 1; o.fast = false;
+  if (!campBubbleOn() || !CAMP.bubble.gauge || CAMP.bubble.gauge.on !== true || +shieldFrac > 0) return o;
+  const h = +hullFrac; o.on = true; o.arc = h > 0 ? (h < 1 ? h : 1) : 0; o.fast = o.arc < CAMP.bubble.gauge.fast; return o;
+}
+const campBubbleWears = (C, me) => !!me && me.hp > 0 && campBubbleOn() && CAMP.bubble.wear === true && typeof campJuiceOn === 'function' && campJuiceOn('bubble');

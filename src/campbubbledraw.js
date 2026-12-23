@@ -34,9 +34,9 @@ if (typeof campJuicePart === 'function') campJuicePart({
         g.fillStyle(0xffffff, S.a); g.fillCircle(x + Math.cos(h.a) * R, y + Math.sin(h.a) * R, Math.max(1, S.dot) * z); V.count.arcs++; }
     } else {
       // down: the dashed red ring (src/campbubble.js campBubbleGauge, when the hull gauge is on, says how much of it is drawn), a spark of the hull now and then, a red flash where a hit lands
-      const G = typeof campBubbleGauge === 'function' ? campBubbleGauge(frac, me.maxHp > 0 ? me.hp / me.maxHp : 1, CAMPBUBBLE_B) : null, D = B.down, a = campBubbleDownAt(still ? 0 : now, !!(G && G.fast)), share = G ? G.arc : 1, n = D.dashes, step = Math.PI * 2 / n;
+      const G = typeof campBubbleGauge === 'function' ? campBubbleGauge(frac, me.maxHp > 0 ? me.hp / me.maxHp : 1, CAMPBUBBLE_B) : null, D = B.down, a = campBubbleDownAt(still ? 0 : now, !!(G && G.on && G.fast)), share = G && G.on ? G.arc : 1, n = D.dashes, step = Math.PI * 2 / n;
       g.lineStyle(D.w * z, B.colors.red, a);
-      for (let k = 0; k < n; k++) { const a0 = -Math.PI / 2 + k * step, a1 = a0 + step * D.share; if ((k + D.share) / n > share + 1e-9) break; g.lineBetween(x + Math.cos(a0) * R, y + Math.sin(a0) * R, x + Math.cos(a1) * R, y + Math.sin(a1) * R); V.count.dashes++; } // from the top, clockwise
+      for (let k = 0; k < n; k++) { const a0 = -Math.PI / 2 + k * step, end = Math.min(a0 + step * D.share, -Math.PI / 2 + share * Math.PI * 2), a1 = end; if (!(a1 > a0 + 1e-6)) break; /* (the last dash is cut where the hull ends) */ g.lineBetween(x + Math.cos(a0) * R, y + Math.sin(a0) * R, x + Math.cos(a1) * R, y + Math.sin(a1) * R); V.count.dashes++; } // from the top, clockwise
       if (!still && campBubbleSparkDue(V.M, now) && s.juice.punch && typeof campPunchSpark === 'function' && typeof campPunchLive === 'function' && campPunchLive(s)) { const j = campPunchJit(Math.floor(now / 7), 3), j2 = campPunchJit(Math.floor(now / 7), 4) * 0.5 + 0.5; campPunchSpark(s.juice.punch, campPunchClock(s), x, y, j * Math.PI, (D.spark[0] + (D.spark[1] - D.spark[0]) * j2) * z, 320, CAMP.punch.hit.ember, CAMP.punch.hit.w); }
       for (let i = 0; i < V.hits.length; i++) { const h = V.hits[i], age = now - h.t0; if (!h.hull || !(age >= 0) || age >= B.hull.ms) continue; const u = 1 - age / B.hull.ms, r = (me.r || 6) * 0.9, hx = x + Math.cos(h.a) * r, hy = y + Math.sin(h.a) * r; g.fillStyle(B.hull.color, 0.45 * u); g.fillCircle(hx, hy, B.hull.r * 1.8 * z); g.fillStyle(B.hull.color, 0.9 * u); g.fillCircle(hx, hy, B.hull.r * 0.8 * z); }
     }
@@ -48,5 +48,5 @@ if (typeof campJuicePart === 'function') campJuicePart({
     }
     void broke;
   },
-  idle(s) { const V = s.juice && s.juice.bubble; if (V) { V.M.was = null; V.id = ''; } }
+  idle(s) { const V = s.juice && s.juice.bubble; if (V) { V.M.was = null; V.id = ''; V.count.ring = 0; V.count.arcs = 0; V.count.shards = 0; V.count.dashes = 0; } }
 });

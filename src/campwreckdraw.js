@@ -46,20 +46,20 @@ function campWreckG(s) { // the soot's own layer (the plain blend), just over th
 if (typeof campJuicePart === 'function') campJuicePart({
   id: 'wreck', flag: 'wreck',
   reset(s) { const fire = []; for (let i = 0, n = campWreckCaps(); i < n; i++) fire.push({ t0: -1e9, x: 0, y: 0, vx: 0, vy: 0 }); s.juice.wreck2 = { fire, fi: 0, at: {}, n: 0, drawn: false, marks: 0, fires: 0 }; s.wreck2G = null; },
-  idle(s) { const V = s.juice && s.juice.wreck2; if (V) { for (let i = 0; i < V.fire.length; i++) V.fire[i].t0 = -1e9; if (V.drawn && s.wreck2G && typeof s.wreck2G.clear === 'function') { s.wreck2G.clear(); V.drawn = false; } } },
+  idle(s) { const V = s.juice && s.juice.wreck2; if (V) { V.own = 0; V.marks = 0; V.fires = 0; for (let i = 0; i < V.fire.length; i++) V.fire[i].t0 = -1e9; if (V.drawn && s.wreck2G && typeof s.wreck2G.clear === 'function') { s.wreck2G.clear(); V.drawn = false; } } },
   frame(s, dt, me, g) {
     const V = s.juice.wreck2, C = s.camp; if (!V) return;
     const on = campWreckOn() && typeof campPunchLive === 'function' && campPunchLive(s), sg = on || V.drawn ? campWreckG(s) : null;
-    if (sg && typeof sg.clear === 'function') sg.clear(); V.drawn = false; V.marks = 0; V.fires = 0;
+    if (sg && typeof sg.clear === 'function') sg.clear(); V.drawn = false; V.marks = 0; V.fires = 0; V.own = 0;
     if (!on) return;
     const W = CAMP.wreck, now = campPunchClock(s), z = campJuiceUnit(s), cam = s.cameras && s.cameras.main, vw = cam && cam.worldView, play = s.mode === 'play';
     const inView = (x, y, m) => !vw || !(vw.width > 0) || (x > vw.x - m && x < vw.x + vw.width + m && y > vw.y - m && y < vw.y + vw.height + m);
     // the scorch marks and the crack, on each hurt hostile in view
     if (sg && play && C.ships) {
-      const not = typeof CAMPJSMOKE === 'object' && CAMPJSMOKE.not ? CAMPJSMOKE.not : [], M = W.mark, K = W.crack, o = CAMPWRECK_M;
+      const not = typeof CAMPJSMOKE === 'object' && CAMPJSMOKE.not ? CAMPJSMOKE.not : [], M = W.mark, K = W.crack, o = CAMPWRECK_M, ownU = campWreckOwn(C, me); // (ownU: the fighter he flies wears the same marks, src/campbubble.js)
       for (let i = 0; i < C.ships.length; i++) {
-        const u = C.ships[i]; if (!u || u.team !== 'alien' || !(u.hp > 0) || !(u.maxHp > 0) || u.kind === 'mother' || not.indexOf(u.kind) >= 0) continue;
-        const stage = campWreckStage(u.hp / u.maxHp); if (!stage || !inView(u.x, u.y, 60) || (typeof campSeen === 'function' && !campSeen(C, u))) continue;
+        const u = C.ships[i], own = !!u && u === ownU; if (!u || !(u.hp > 0) || !(u.maxHp > 0) || (!own && (u.team !== 'alien' || u.kind === 'mother' || not.indexOf(u.kind) >= 0))) continue;
+        const stage = campWreckStage(u.hp / u.maxHp); if (!stage || !inView(u.x, u.y, 60) || (!own && typeof campSeen === 'function' && !campSeen(C, u))) continue;
         const sp = s.sp && s.sp[u.id], rot = sp && typeof sp.rotation === 'number' && sp._l3 !== true ? sp.rotation : u.rot || 0, x0 = sp && typeof sp.x === 'number' ? sp.x : u.x, y0 = sp && typeof sp.y === 'number' ? sp.y : u.y; // (the picture's own turn and place: the marks rock with it)
         const len = typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 22, c = Math.cos(rot), n = Math.sin(rot), seed = campWreckSeed(u.id), nm = campWreckMarks(stage);
         for (let k = 0; k < nm; k++) {
@@ -74,7 +74,7 @@ if (typeof campJuicePart === 'function') campJuicePart({
             if (g) { g.lineStyle(K.w * z, K.glow, K.glowA * (stage >= 3 ? 1 : 0.55) * (0.7 + 0.3 * campPunchJit(Math.floor(now / 90), seed + k))); g.lineBetween(ax, ay, bx, by); }
           }
         }
-        V.drawn = true;
+        V.drawn = true; if (own) V.own = stage;
       }
     }
     // the fire: bright at first, then orange, then a dull red, smaller as it goes

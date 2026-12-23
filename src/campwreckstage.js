@@ -57,6 +57,12 @@ function campWreckFireAt(age, out) {
   const F = CAMP.wreck.fire, ms = +F.ms; if (!(ms > 0) || !(age >= 0) || age >= ms) return o;
   const q = age / ms; o.a = F.a * (1 - q); o.r = F.r[0] + (F.r[1] - F.r[0]) * q; o.hot = q < 0.3 ? 1 - q / 0.3 : 0; return o;
 }
+// HIS OWN SHIP WEARS ITS DAMAGE by the same stages and the same drawing (src/campbubble.js campBubbleWears; Troy, 22 Dec 2026): scorch under 75%, a thin smoke under 50%, fire and heavy smoke under 25%.
+// Not his: the rocking picture, the stuttering engine, the kill's spin.
+//   campWreckOwn(C, me)        the fighter he flies when it wears its damage now, else null        campWreckOwnLevel(stage) / campWreckOwnEvery(stage)   its smoke by stage (none at stage 1)
+const campWreckOwn = (C, me) => (campWreckOn() && me && me.hp > 0 && typeof campBubbleWears === 'function' && campBubbleWears(C, me) ? me : null);
+const campWreckOwnLevel = stage => (campWreckOn() ? (stage >= 3 ? 2 : stage >= 2 ? 1 : 0) : 0);
+const campWreckOwnEvery = stage => (stage >= 3 ? campWreckEvery(3) : stage >= 2 ? campWreckEvery(1) : 0);
 const campWreckBreakMs = () => (campWreckOn() ? Math.max(0, +CAMP.wreck.kill.spinMs || 0) : 0);
 function campWreckSpinAt(age, seed) {
   const ms = campWreckBreakMs(); if (!(ms > 0) || !(age > 0)) return 0;
