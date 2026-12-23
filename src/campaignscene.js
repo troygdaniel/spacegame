@@ -545,7 +545,7 @@ class Campaign extends Phaser.Scene {
       if (wheel && !cp && C.nav && !(typeof campDock0Holds === 'function' && campDock0Holds(C)) && typeof campNavClear === 'function') campNavClear(C, 'key'); // a steering key gives up the trip (not in a fighter: the arrows are his, and the cruiser keeps its order)
       if (cp) { // the fighter's stick: the arrows, Space and Shift are HIS; the cruiser keeps its last order (the autopilot) or coasts, and its turrets are the sim's (campCockpitAuto)
         const fi = cp.input, hold = this.mp || listed; // the map's or a list's arrows are not the wheel
-        fi.turn = hold ? 0 : (k.RIGHT.isDown ? 1 : 0) - (k.LEFT.isDown ? 1 : 0); fi.thrust = !hold && k.UP.isDown ? 1 : 0; fi.brake = !hold && !!k.DOWN.isDown; fi.boost = !hold && !typing && !!k.SHIFT && k.SHIFT.isDown; fi.fire = !!k.SPACE.isDown; fi.zv = !typing && !!(k.Z && k.Z.isDown); fi.strafe = hold || typing || typeof campStrafeSign !== 'function' || (typeof campDockKeyOn === 'function' && campDockKeyOn(C)) ? 0 : campStrafeSign(k.A && k.A.isDown, k.D && k.D.isDown); /* (where D docks him, src/campdockkey.js, A and D slide nothing) */ fi.reverse = fi.brake;
+        fi.turn = hold ? 0 : (k.RIGHT.isDown ? 1 : 0) - (k.LEFT.isDown ? 1 : 0); fi.thrust = !hold && k.UP.isDown ? 1 : 0; fi.brake = !hold && !!k.DOWN.isDown; fi.boost = !hold && !typing && !!k.SHIFT && k.SHIFT.isDown; fi.fire = !!k.SPACE.isDown; fi.zv = !typing && !!(k.Z && k.Z.isDown); fi.strafe = hold || typing || typeof campStrafeKeys !== 'function' ? 0 : campStrafeKeys(C, k); fi.reverse = fi.brake;
         if (!(C.nav && C.nav.on)) { inp.turn = 0; inp.thrust = 0; inp.brake = false; inp.boost = false; }
         inp.strafe = 0; inp.reverse = false; // (the cruiser's own input: the stick is the fighter's)
       } else if (!(C.nav && C.nav.on)) {
@@ -554,7 +554,7 @@ class Campaign extends Phaser.Scene {
           inp.turn = (k.RIGHT.isDown ? 1 : 0) - (k.LEFT.isDown ? 1 : 0);
           inp.thrust = k.UP.isDown ? 1 : 0; inp.brake = k.DOWN.isDown;
           inp.boost = !typing && !!k.SHIFT && k.SHIFT.isDown; // Shift with thrust is the boost (the key table's `boost`)
-          inp.strafe = typing || typeof campStrafeSign !== 'function' || (typeof campDockKeyOn === 'function' && campDockKeyOn(C)) ? 0 : campStrafeSign(k.A && k.A.isDown, k.D && k.D.isDown); // A and D slide sideways (src/campstrafe.js)
+          inp.strafe = typing || typeof campStrafeKeys !== 'function' ? 0 : campStrafeKeys(C, k); // A and D slide sideways (src/campstrafe.js)
           inp.reverse = !!inp.brake; // the back arrow held by the player: once the ship has stopped it backs up (the autopilot's brake at its stop does not set this)
         }
       } else { inp.strafe = 0; inp.reverse = false; } // the autopilot flies: A and D and the back arrow do nothing (and no stale slide is left in the input)

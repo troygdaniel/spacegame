@@ -7,6 +7,7 @@
 //   campStrafeStep(u, inp, accel, dt, top)   (top: the ship's own top speed, px/s: the brake's reference) pushes u (x, y, rot, vx, vy) for one step: inp { strafe: -1 left / 0 / 1 right, brake, reverse (the back arrow held by the player), thrust }; accel the ship's own thrust (px/s per s). -> { back: true when it is backing up (the caller then uses the plain drag and the reverse top speed), side: the strafe's share of the thrust }
 //   campStrafeTop(top, back)            the top speed to hold: the ship's own, or the reverse top while backing up
 //   campStrafeSign(left, right)         the input from the two keys: -1, 0 or 1
+//   campStrafeKeys(C, k)                the scene's read of A and D (its key objects): that sign, or 0 where D docks him (src/campdockkey.js)
 function campStrafeStep(u, inp, accel, dt, top) {
   const K = typeof CAMP === 'object' && CAMP ? CAMP.slide : null, out = { side: 0, stop: false }; if (!K || !u || !inp || !(dt > 0) || !(accel > 0)) return out;
   const c = Math.cos(u.rot || 0), s = Math.sin(u.rot || 0), sd = Math.max(-1, Math.min(1, +inp.strafe || 0)) * Math.max(0, +K.side || 0);
@@ -20,3 +21,5 @@ function campStrafeStep(u, inp, accel, dt, top) {
   return out;
 }
 const campStrafeSign = (left, right) => (right ? 1 : 0) - (left ? 1 : 0);
+// the scene's read of the two keys (k: its key objects, A and D): the slide's sign, and 0 where D docks him (src/campdockkey.js; Troy, 22 Dec 2026): there A and D slide nothing
+const campStrafeKeys = (C, k) => (typeof campDockKeyOn === 'function' && campDockKeyOn(C) ? 0 : campStrafeSign(k && k.A && k.A.isDown, k && k.D && k.D.isDown));
