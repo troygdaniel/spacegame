@@ -28,19 +28,19 @@
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.wreck === undefined) CAMP.flags.wreck = true;
 if (typeof CAMP === 'object' && CAMP && CAMP.wreck === undefined) CAMP.wreck = {   // PICTURE ONLY: no rule of the sim reads these. Sizes are screen px or shares of the ship's drawn length, times ms
   stage: [0.75, 0.5, 0.25],                  // the hull's share under which stage 1, 2 and 3 begin
-  smoke: [0, 230, 120, 80],                  // ms between two puffs of smoke, by stage (stage 1 wears the punch look's light smoke, 2 and 3 its heavy one)
+  smoke: [0, 170, 90, 70],                   // ms between two puffs of smoke, by stage (stage 1 wears the punch look's light smoke, 2 and 3 its heavy one)
   marks: [0, 2, 4, 5],                       // scorch marks, by stage
   mark: { r: [0.07, 0.13], a: 0.62, color: 0x07080b, rim: 0x2a1410, rimA: 0.35 },   // a mark: its radius (a share of the ship's length), its strength, the soot and the burnt rim
   crack: { a: 0.8, w: 1.4, color: 0x050507, glow: 0xff8a3a, glowA: 0.55 },           // the crack of stage 2 and 3: a dark broken line across the hull, and the fire seen through it
   sparks: { every: [0, 0, 260, 170], far: [10, 26], ms: 300 },                        // stray sparks: ms between two, by stage; how far one flies; its life
-  fire: { every: [0, 0, 0, 55], ms: 420, r: [4.2, 1.2], a: 0.9, back: 0.3, carry: 0.35, side: 10, colors: { hot: 0xfff1c4, mid: 0xffa63a, low: 0xd9772b }, cap: 64 },   // the fire that trails behind a stage 3 ship: ms between two puffs, a puff's life, its radius from and to, how far behind the middle it leaves, the share of the ship's speed it keeps, its sideways drift; the most puffs of fire up at once, all ships together
+  fire: { every: [0, 0, 0, 45], ms: 520, r: [7, 2], a: 0.9, back: 0.3, carry: 0.35, side: 10, colors: { hot: 0xfff1c4, mid: 0xffa63a, low: 0xd9772b }, cap: 64 },   // the fire that trails behind a stage 3 ship: ms between two puffs, a puff's life, its radius from and to, how far behind the middle it leaves, the share of the ship's speed it keeps, its sideways drift; the most puffs of fire up at once, all ships together
   own: {                                     // THE FIGHTER HE FLIES: its own lines and what each of its stages wears (the same drawing as the hostiles')
     stage: [0.9, 0.65, 0.4, 0.2],            // the hull's share under which its stage 1, 2, 3 and 4 begin
     level: [0, 1, 2, 2, 2],                  // the punch look's smoke, by stage: 1 a thin grey one, 2 the dark heavy one
-    smoke: [0, 230, 120, 100, 65],           // ms between two puffs of smoke, by stage
+    smoke: [0, 170, 90, 75, 55],             // ms between two puffs of smoke, by stage
     marks: [0, 2, 4, 5, 6],                  // scorch marks, by stage
     sparks: [0, 0, 260, 220, 170],           // ms between two stray sparks, by stage
-    fire: [0, 0, 0, 85, 40]                  // ms between two puffs of the fire that trails behind it, by stage
+    fire: [0, 0, 0, 70, 34]                  // ms between two puffs of the fire that trails behind it, by stage
   },
   kill: { spinMs: 1000, turns: [1.1, 1.6], pops: 6, popSparks: 5, popFlash: 55, smokeEvery: 70, fireEvery: 45 }   // the kill: ms the wreck spins before the blast, how many turns it makes in them (a ship's own, between the two), the pops of the chain, the sparks of each, ms the picture is white after one, ms between its puffs of smoke and of fire
 };
