@@ -11,6 +11,7 @@
 // Each line: wins of seeds, the mission's seconds, the fight's seconds (from Hale's "Shoot the ones shooting." to the last hostile or the loss), hostiles made, the most alive at once, her lowest hull (percent), who killed what.
 import { nodeGame, NODEGAME_PAGE } from '../tests/nodegame.mjs';
 import { WARY_STAT, waryStatLine } from './wary-stat.mjs';
+import { PRESSURE_STAT, pressureStatLine } from './pressure-stat.mjs';
 export function m2botPlay(seed, who, opt = {}) {
   const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map() }, opt.tough ? { toughpirates: 'table' } : {}, opt.hard ? { hardfight: 'table' } : {}, opt.restless ? { restless: 'table' } : {}, opt.wary ? { wary: 'table' } : {}));   // (tough: the pirates as his equals, src/camptoughpirates.js, as the page has them since 21 Dec 2026; without the word the bot meets the pirates as they were)
   const out = JSON.parse(g.run(`{ (() => {
@@ -23,7 +24,7 @@ export function m2botPlay(seed, who, opt = {}) {
     const near = (list, p) => list.slice().sort((a, b) => campDist(a, p) - campDist(b, p))[0] || null;
     const key = code => { const a = campNumKey(C, code, false); return a.used ? a : campFriKey(C, code, false); };
     const X = { scenes: [], seen: {}, made: 0, most: 0, envMin: 100, meMin: 100, kills: {}, groups: [], fight0: null, fight1: null, keys: [], guard: '', attacks: 0, hints: [] };
-    ${WARY_STAT.pre}
+    ${WARY_STAT.pre} ${PRESSURE_STAT.pre}
     let sc = '', flying = false, mend = false, byHand = false, pimSet = false, noorAt = -1e9, hintWas = '';
     const fly = (h, r, boost) => { const I = C.cockpit.input, d = campDist(h, r), lead = Math.min(1.2, d / 700), ax = r.x + (r.vx || 0) * lead, ay = r.y + (r.vy || 0) * lead, want = Math.atan2(ay - h.y, ax - h.x), da = Math.atan2(Math.sin(want - h.rot), Math.cos(want - h.rot));
       I.turn = Math.max(-1, Math.min(1, da * 4)); I.thrust = Math.abs(da) < 1.2 && d > 260 ? 1 : 0.3; I.brake = false; I.boost = !!boost && d > 700 && Math.abs(da) < 0.5; I.fire = d < 620 && Math.abs(da) < 0.2; flying = true; };
@@ -37,7 +38,7 @@ export function m2botPlay(seed, who, opt = {}) {
       if (P && (M.lose || (M.stood && !m2loseOn(C)))) X.envMin = Math.min(X.envMin, Math.round(100 * P.hp / P.maxHp)); if (h) X.meMin = Math.min(X.meMin, Math.round(100 * h.hp / h.maxHp));
       C.events.forEach(e => { if (e.type === 'boom' && e.team === 'alien') { const k = C.by[e.by], w = !e.by ? 'none' : !k ? 'gone' : k.kind === 'carrier' ? 'cruiser' : C.cockpit && k.id === C.cockpit.id ? 'hale' : k.kind === 'fighter' ? 'wing' : k.kind; X.kills[w] = (X.kills[w] | 0) + 1; }
         if (e.type === 'm1group') X.groups.push(e.n + '@' + Math.round(C.t / 1000) + (e.left ? '' : '!')); });
-      ${WARY_STAT.each}
+      ${WARY_STAT.each} ${PRESSURE_STAT.each}
       { const H = typeof m1deployHint === 'function' ? m1deployHint(C) : null, id = H ? H.id : ''; if (id !== hintWas) { hintWas = id; if (id) X.hints.push(id + '@' + Math.round(C.t / 1000)); } }
       C.events.length = 0;
       const id = C.m1scene && !C.m1scene.done ? C.m1scene.id : ''; if (id && id !== sc) { sc = id; X.scenes.push(id + '@' + Math.round(C.t / 1000)); }
@@ -61,7 +62,7 @@ export function m2botPlay(seed, who, opt = {}) {
       if (t) { if (C.clickord && C.clickord.hale) campClickOrdEnd(C, 'hale', 'replaced'); fly(h, t, true); } else rest();
     }
     const P = env();
-    return JSON.stringify({ seed: ${seed}, who, result: C.result || 'timeout', why: C.why || '', t: Math.round(C.t / 1000), fight: X.fight0 == null ? 0 : Math.round((X.fight1 != null ? X.fight1 : C.t / 1000) - X.fight0), made: X.made, most: X.most, env: P ? X.envMin : (C.result === 'won' ? X.envMin : 0), me: X.meMin, kills: X.kills, groups: X.groups.join(' '), scenes: X.scenes.join(' '), keys: X.keys.join(' '), guard: X.guard, attacks: X.attacks, hints: X.hints.join(' '), ore: Math.round(C.ore), reach: ${WARY_STAT.out} });
+    return JSON.stringify({ seed: ${seed}, who, result: C.result || 'timeout', why: C.why || '', t: Math.round(C.t / 1000), fight: X.fight0 == null ? 0 : Math.round((X.fight1 != null ? X.fight1 : C.t / 1000) - X.fight0), made: X.made, most: X.most, env: P ? X.envMin : (C.result === 'won' ? X.envMin : 0), me: X.meMin, kills: X.kills, groups: X.groups.join(' '), scenes: X.scenes.join(' '), keys: X.keys.join(' '), guard: X.guard, attacks: X.attacks, hints: X.hints.join(' '), ore: Math.round(C.ore), reach: ${WARY_STAT.out}, press: ${PRESSURE_STAT.out} });
   })() }`));
   out.errors = g.errors.slice(0, 3);
   return out;
@@ -73,5 +74,6 @@ if (process.argv[1] && process.argv[1].endsWith('m2bot.mjs')) {
     const won = rows.filter(r => r.result === 'won'), avg = (list, f) => (list.length ? Math.round(list.reduce((a, r) => a + f(r), 0) / list.length) : 0), kills = {}; rows.forEach(r => Object.keys(r.kills).forEach(k => { kills[k] = (kills[k] | 0) + r.kills[k]; }));
     console.log(`${p}: won ${won.length} of ${n}   mission ${avg(won, r => r.t)} s (wins)   fight ${avg(rows, r => r.fight)} s   hostiles ${avg(rows, r => r.made)}, most at once ${Math.max(...rows.map(r => r.most))}   her lowest hull ${Math.min(...rows.map(r => r.env))}%   kills ${JSON.stringify(kills)}   ends ${rows.map(r => r.result[0] + r.t).join(' ')}${rows.some(r => r.errors.length) ? '   ERRORS ' + rows.find(r => r.errors.length).errors[0] : ''}`);
     console.log(waryStatLine(rows));
+    console.log(pressureStatLine(rows));
   }
 }

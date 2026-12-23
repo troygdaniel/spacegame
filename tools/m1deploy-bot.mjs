@@ -19,6 +19,7 @@
 // THE PAGE'S NUMBERS BEFORE IT (19 Dec 2026, seeds 1 to 12, `all page`): careless 2, middling 5, good 12 of 12 (the warned wave: four cutters with the nine when the runner got away; before it, a hidden x3 on the transport's hits: 2, 4, 12). With ?m1teeth=0 (the mission before src/m1deploy.js m1deployTeeth): 12, 12, 12.
 import { nodeGame, NODEGAME_PAGE } from '../tests/nodegame.mjs';
 import { WARY_STAT, waryStatLine } from './wary-stat.mjs';
+import { PRESSURE_STAT, pressureStatLine } from './pressure-stat.mjs';
 // THE CHATTER OF THE DEAD AIR (src/camplull.js) ticked beside the battle, as the flight scene ticks it: opt for m1deployPlay. The result then carries x: { log (what was said and what was cut), text (the words), bad (ticks on which a line was up though the calm was broken: must be 0) }.
 // `chatter` on the command line plays every seed with it; the wins and the ends must be what they are without (it only reads the battle).
 export const M1DEPLOY_CHATTER = {
@@ -43,9 +44,9 @@ export function m1deployPlay(seed, who, opt = {}) {
     };
     let chased = false, keyWas = '', hailWas = '', fLast = null, minMe = 1e9, minF = 1e9, next = 0, mend = false, haleOn = '', noorOn = '', lost = 0;
     const st = { pim: '', run: '', rock: 0, torps: 0, exposed: 0 };
-    let X = null; ${opt.pre || ''} ${WARY_STAT.pre}
+    let X = null; ${opt.pre || ''} ${WARY_STAT.pre} ${PRESSURE_STAT.pre}
     for (let i = 0; i < 60 * 900 && !C.result; i++) {
-      campStep(C, 1 / 60); ${opt.each || ''} ${WARY_STAT.each} C.events.length = 0;
+      campStep(C, 1 / 60); ${opt.each || ''} ${WARY_STAT.each} ${PRESSURE_STAT.each} C.events.length = 0;
       const f = C.by['freighter-t1'] || fLast; if (!f) continue; fLast = f; const h = me(), D = C.m1.dep || {}; if (h) minMe = Math.min(minMe, h.hp / (h.maxHp || h.hp)); if (f.hp > 0) minF = Math.min(minF, f.hp); if (C.m1.hail !== hailWas) { hailWas = C.m1.hail; log.push(hailWas + '@' + Math.round(C.t / 1000) + ':' + Math.round(f.hp)); }
       { const lk = (D.lurk || []).filter(id => C.by[id] && C.by[id].hp > 0).length, key = [lk, D.run ? D.run.st : '', D.rearAt != null ? 'rear' : '', D.lurkOut != null ? 'out' : ''].join('/'); if (D.raidAt != null && key !== keyWas) { keyWas = key; log.push('[' + key + '@' + Math.round(C.t / 1000) + ':' + Math.round(f.hp) + ' d' + (h && D.nest ? Math.round(Math.hypot(h.x - D.nest.x, h.y - D.nest.y)) : '') + ']'); } }
       if (good && h && D.run && D.run.st === 'run' && C.by[D.run.id] && !(C.fq && C.fq.docked)) {   // THE CHASE is flown by hand (no order can catch him): nose on a point ahead of him, the boost while he is far, the gun when he is in front
@@ -76,7 +77,7 @@ export function m1deployPlay(seed, who, opt = {}) {
       if (!F.length) noorOn = '';
     }
     const f = fLast || { hp: 0 }, D = C.m1.dep || {}; st.pim = D.pimBy || ''; st.run = D.run ? D.run.st : ''; st.rock = D.rockHits | 0; st.torps = D.torps | 0; st.exposed = Math.round(D.awayT || 0); if (D.keen || D.more) { st.keen = D.keen | 0; st.more = D.more | 0; } st.said = ['deprun', 'depcaught', 'depgone', 'depwarned'].filter(k => C.cues && C.cues[k] != null).join(',');
-    return JSON.stringify({ seed: ${seed}, who: ${JSON.stringify(who)}, result: C.result || 'timeout', why: C.why || C.lostWhy || '', t: Math.round(C.t / 1000), log: log.join(' '), frMin: Math.round(minF), me: Math.round(minMe * 100), wing: C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0).length + (C.bay ? C.bay.fighters | 0 : 0), st , x: X, reach: ${WARY_STAT.out} });
+    return JSON.stringify({ seed: ${seed}, who: ${JSON.stringify(who)}, result: C.result || 'timeout', why: C.why || C.lostWhy || '', t: Math.round(C.t / 1000), log: log.join(' '), frMin: Math.round(minF), me: Math.round(minMe * 100), wing: C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0).length + (C.bay ? C.bay.fighters | 0 : 0), st , x: X, reach: ${WARY_STAT.out}, press: ${PRESSURE_STAT.out} });
   })() }`));
 }
 if (process.argv[1] && process.argv[1].endsWith('m1deploy-bot.mjs')) {
@@ -86,6 +87,7 @@ if (process.argv[1] && process.argv[1].endsWith('m1deploy-bot.mjs')) {
     for (let s = 1; s <= n; s++) { const r = m1deployPlay(s, p, Object.assign({ page, duel, tough, hard, restless, wary, tune }, chat ? M1DEPLOY_CHATTER : {})); if (r.result === 'won') won++; rows.push(r); if (v) console.log(JSON.stringify(r)); }
     console.log(`${page ? 'page ' : ''}${p}: won ${won} of ${n}   (ends ${rows.map(r => r.result[0] + r.t).join(' ')})`);
     console.log(waryStatLine(rows));
+    console.log(pressureStatLine(rows));
     if (chat) console.log(`   chatter: ${rows.map(r => r.x.log.filter(l => l.id && l.i === 0).length + '/' + r.x.log.filter(l => l.cut).length).join(' ')}   (rows said / cut, each seed)`);
   }
 }
