@@ -117,10 +117,12 @@ class Title extends Phaser.Scene {
       if (plan && plan.level) { CAMP_ADDR.used = true; this.leaving = true; this.scene.start('Campaign', { level: plan.level, techs: plan.techs, via: 'address' }); return; }
       if (plan && plan.say) toast(this, plan.say, '#ffd37a');
     }
+    if (this.openTitle && typeof schoolMenuResume === 'function') schoolMenuResume(this); // back from First Flight (Esc): Flight School's screen, not the doors (src/schoolmenu.js)
     this.contentUi = contentTitleUi(this); // src/contentui.js: the content problems chip, its panel and the MODDED tag (nothing when all is well)
     this.input.keyboard.on('keydown', e => {
       if (typeof campKeysIsOpen === 'function' && campKeysIsOpen(this)) { campKeysKey(this, e.code, e); return; }
       if (e.repeat || this.contentUi.handleKey(e)) return;
+      if (typeof schoolMenuKey === 'function' && schoolMenuKey(this, e)) return; // FLIGHT SCHOOL's screen is up (src/schoolmenu.js): the key is its own
       if (typeof theatreKey === 'function' && theatreKey(this, e)) return; // THE THEATRE is up (src/theatre.js): the key is the list's, or the film's
       if (this.openTitle && openingOn()) { openingTitleKey(this, e); return; }
       const r = titleKeyAct({ sel: this.sel, focusAt: this.focusAt }, e, performance.now()); // only a choice does anything (above): not any key, not a modifier, not a key held with one

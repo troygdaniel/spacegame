@@ -156,7 +156,7 @@ OPENSTAGE.drawDoor = (ctx, i, lit, a) => {
   if (open > 0.5) { const g = ctx.createLinearGradient(0, iy, 0, iy + ih); g.addColorStop(0, '#ffd690'); g.addColorStop(0.55, '#f7a244'); g.addColorStop(1, '#9a4c18'); ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih); A.glow(ctx, r.x + r.w / 2, iy + ih * 0.4, 120, 70, '#fff4d6', 0.8); }
   [-1, 1].forEach(sd => { const lx = sd < 0 ? ix - open : r.x + r.w / 2 + open, g = ctx.createLinearGradient(lx, 0, lx + iw / 2, 0); g.addColorStop(0, sd < 0 ? '#1b4856' : '#245c6c'); g.addColorStop(1, sd < 0 ? '#245c6c' : '#163c48'); ctx.fillStyle = g; ctx.fillRect(lx, iy, iw / 2, ih); ctx.fillStyle = 'rgba(0,6,12,0.5)'; ctx.fillRect(sd < 0 ? lx + iw / 2 - 2 : lx, iy, 2, ih); ctx.fillStyle = 'rgba(190,255,250,0.1)'; ctx.fillRect(lx, iy, iw / 2, 2); });
   ctx.restore();
-  const name = S.word(d.name), sub = S.word(d.sub), dk = lit > 0.5;
+  const name = d.upper ? String(S.word(d.name)).toUpperCase() : S.word(d.name), sub = S.word(d.sub), dk = lit > 0.5;
   A.text(ctx, name, r.x + r.w / 2, r.y + r.h * 0.43, '700 ' + (name.length > 10 ? 16 : 19) + 'px ui-monospace,Menlo,monospace', dk ? '#2a1202' : '#d8f6ff', name.length > 10 ? 2 : 3);
   A.text(ctx, sub, r.x + r.w / 2, r.y + r.h * 0.7, '500 11.5px system-ui,-apple-system,Segoe UI,sans-serif', dk ? 'rgba(52,22,4,0.9)' : 'rgba(159,189,209,0.9)');
   ctx.restore();
