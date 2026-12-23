@@ -38,8 +38,10 @@ campJuicePart({
   event(s, e, me) {
     const Q = s.juice.shield, C = s.camp, K = CAMPJSHLD; if (!Q || e.type !== 'hit' || campJuiceShieldAddrOff()) return;
     const u = C.by && C.by[e.id], kind = campJuiceShieldKind(C, u, e, Q.seen); if (!kind) return;
-    if (Q.list.length >= K.cap) Q.list.shift();
-    Q.list.push({ id: e.id, a: e.a, t0: C.t, brk: kind === 'break', foe: u.team === 'alien' });
+    if (!(typeof campBubbleOwns === 'function' && campBubbleOwns(C, me, e.id))) { // (his own fighter's shield is a bubble he can see, src/campbubbledraw.js, CAMP.flags.bubble: that file draws it; the sound below stays)
+      if (Q.list.length >= K.cap) Q.list.shift();
+      Q.list.push({ id: e.id, a: e.a, t0: C.t, brk: kind === 'break', foe: u.team === 'alien' });
+    }
     if (kind === 'arc' && me && e.id === me.id && typeof s.battleSound === 'function') s.battleSound('shield', 'shieldHit'); // the cruiser's own shield sound, by the scene's own rule for how often
   },
   frame(s, dt, me, g) {
