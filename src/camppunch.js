@@ -126,7 +126,7 @@ function campPunchKill(kind, mine, far, still, out) {
   const base = campPunchSize(kind); if (!(base > 0)) return o;
   const K = CAMP.punch.kill, span = campPunchSizeSpan(), t = campPunch01((base - span[0]) / (span[1] - span[0]));
   o.mine = !!mine; o.size = base * (mine ? Math.max(1, +K.mine || 1) : 1);
-  o.breakMs = still ? 0 : Math.max(0, +K.breakMs || 0);
+  o.breakMs = still ? 0 : (typeof campWreckBreakMs === 'function' && campWreckBreakMs()) || Math.max(0, +K.breakMs || 0); // (pirates come apart, src/campwreckstage.js, CAMP.flags.wreck: the wreck spins a second before it goes up)
   o.total = o.breakMs + Math.max(+K.glow.ms, +K.ring.ms, +K.core.ms);
   if (still) return o; // reduced motion: the core and the glow where the ship was, at once; nothing flies, nothing is kicked
   o.debris = Math.round(K.debris[0] + (K.debris[1] - K.debris[0]) * t);

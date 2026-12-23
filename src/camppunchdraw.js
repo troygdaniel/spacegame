@@ -29,7 +29,7 @@ function campPunchLive(s) {
 const campPunchStaged = (s, e) => campPunchLive(s) && campPunchOwns(e) && !campJuiceStill() && s.mode === 'play' && +CAMP.punch.kill.breakMs > 0;
 const campPunchHoldsBlast = (s, e) => campPunchStaged(s, e);
 const campPunchOwnsKill = (s, e) => campPunchStaged(s, e); // the scene then leaves the look's own kill out (src/campmoments.js: its white frame, six shards and thin ring); the pilot's ring in the HUD is pulsed here instead
-const campPunchKillLate = (s, e) => (campPunchStaged(s, e) ? +CAMP.punch.kill.breakMs / 1000 : 0);
+const campPunchKillLate = (s, e) => (campPunchStaged(s, e) ? ((typeof campWreckBreakMs === 'function' && campWreckBreakMs()) || +CAMP.punch.kill.breakMs) / 1000 : 0);
 function campPunchWreck(s, e, w) {
   if (!w || !campPunchStaged(s, e)) return false;
   const K = campPunchKill(e.kind, false, 0, false, CAMPPUNCH_K), D = CAMP.punch.kill.drift * K.breakMs / 1000;
@@ -119,13 +119,13 @@ campJuicePart({
       const cam = s.cameras && s.cameras.main, mid = cam && cam.midPoint, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, far = mid ? Math.hypot(e.x - mid.x, e.y - mid.y) * zoom : 0, mine = !!me && e.by === me.id;
       const K = campPunchKill(e.kind, mine, far, still, k.K); if (!(K.size > 0)) { k.t0 = -1e9; return; }
       const L = Q.last, known = L.id === e.id && L.t === C.t && typeof L.a === 'number' && isFinite(L.a), z = campJuiceUnit(s);
-      k.t0 = now; k.x = e.x; k.y = e.y; k.dir = known ? L.a + Math.PI : NaN; k.seed = ++Q.n; k.blast = false; k.b2 = false; k.hold = K.breakMs > 0;
+      k.t0 = now; k.x = e.x; k.y = e.y; k.dir = known ? L.a + Math.PI : NaN; k.seed = ++Q.n; k.blast = false; k.b2 = false; k.hold = K.breakMs > 0; k.pops = 0; k.smokeAt = -1e9; k.fireAt = -1e9; k.rot0 = 0; // (pops, smokeAt, fireAt, rot0: the spinning wreck's, src/campwreckdraw.js)
       k.R = Math.max(typeof CAMP.size === 'object' && CAMP.size[e.kind] ? CAMP.size[e.kind].len / 2 : 12, P.kill.least * z);
       k.pic = false;
       if (K.breakMs > 0 && e.by !== undefined && e.by !== null && typeof CAMPMOM === 'object') { const m = s.momPulse || (s.momPulse = {}); m[e.by] = (typeof performance !== 'undefined' ? performance.now() : 0) + CAMPMOM.pulse; } // the pilot whose shot it was: his ring in the page HUD pulses, as the look's own kill had it
       if (K.breakMs > 0) { // the dead ship's own picture, to break in
         const sp = s.sp && s.sp[e.id], key = sp && sp._l3 !== true && sp.texture && sp.texture.key && s.textures && typeof s.textures.exists === 'function' && s.textures.exists(sp.texture.key) ? sp.texture.key : null, im = key ? campPunchIm(s, Q, k) : null;
-        if (im) { im.setTexture(key); if (sp.frame && sp.frame.name !== undefined && typeof im.setFrame === 'function') im.setFrame(sp.frame.name); if (typeof im.setOrigin === 'function' && typeof sp.originX === 'number') im.setOrigin(sp.originX, sp.originY); im.setPosition(sp.x, sp.y).setRotation(sp.rotation).setScale(sp.scaleX, sp.scaleY).setAlpha(1).setVisible(true); if (typeof im.clearTint === 'function') im.clearTint(); k.x = sp.x; k.y = sp.y; k.pic = true; }
+        if (im) { im.setTexture(key); if (sp.frame && sp.frame.name !== undefined && typeof im.setFrame === 'function') im.setFrame(sp.frame.name); if (typeof im.setOrigin === 'function' && typeof sp.originX === 'number') im.setOrigin(sp.originX, sp.originY); im.setPosition(sp.x, sp.y).setRotation(sp.rotation).setScale(sp.scaleX, sp.scaleY).setAlpha(1).setVisible(true); if (typeof im.clearTint === 'function') im.clearTint(); k.x = sp.x; k.y = sp.y; k.rot0 = sp.rotation || 0; k.pic = true; }
         for (let i = 0; i < K.breakSparks; i++) campPunchSpark(Q, now, k.x, k.y, campPunchJit(k.seed, i) * Math.PI, (16 + 22 * (campPunchJit(k.seed, i + 20) * 0.5 + 0.5)) * z, 240, i % 2 ? P.hit.ember : P.hit.hot, P.hit.w);
       }
     }
@@ -182,17 +182,18 @@ campJuicePart({
     }
     // a hurt hostile: a light smoke under half its hull, a heavy one and a fire on the hull under a quarter
     if (P.hurt.on === true && !still && play && C.ships) {
-      const U = P.hurt, not = typeof CAMPJSMOKE === 'object' && CAMPJSMOKE.not ? CAMPJSMOKE.not : [];
+      const U = P.hurt, not = typeof CAMPJSMOKE === 'object' && CAMPJSMOKE.not ? CAMPJSMOKE.not : [], wk = typeof campWreckOn === 'function' && campWreckOn() && typeof campWreckShip === 'function';
       for (let i = 0; i < C.ships.length; i++) {
         const u = C.ships[i]; if (!u || u.team !== 'alien' || !(u.hp > 0) || !(u.maxHp > 0) || u.kind === 'mother' || not.indexOf(u.kind) >= 0) continue;
-        const level = campPunchHurt(u.hp / u.maxHp); if (!level || !inView(u.x, u.y, 60) || (typeof campSeen === 'function' && !campSeen(C, u))) continue;
-        const every = campPunchHurtEvery(level), was = Q.puffAt[u.id], len = typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 22, c = Math.cos(u.rot || 0), n = Math.sin(u.rot || 0);
+        const stage = wk ? campWreckStage(u.hp / u.maxHp) : 0, level = wk ? campWreckLevel(stage) : campPunchHurt(u.hp / u.maxHp); if (!level || !inView(u.x, u.y, 60) || (typeof campSeen === 'function' && !campSeen(C, u))) continue; // (wk: pirates come apart in four stages, src/campwreckstage.js: smoke from three quarters of the hull, heavy from a half)
+        const every = wk ? campWreckEvery(stage) : campPunchHurtEvery(level), was = Q.puffAt[u.id], len = typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 22, c = Math.cos(u.rot || 0), n = Math.sin(u.rot || 0);
         if (every > 0 && Q.puffs.length && (was === undefined || now - was >= every || now < was)) {
           Q.puffAt[u.id] = now; Q.n++;
           const p = Q.puffs[Q.pi]; Q.pi = (Q.pi + 1) % Q.puffs.length; const j = campPunchJit(Q.n, 7);
           p.t0 = now; p.x = u.x - c * len * U.back; p.y = u.y - n * len * U.back; p.vx = (u.vx || 0) * U.carry - n * j * U.side; p.vy = (u.vy || 0) * U.carry + c * j * U.side; p.level = level;
         }
-        if (level >= 2 && g && !(typeof niceFoesPick === 'function' && niceFoesPick(u))) { // the fire: two small points on the hull that are never steady (not on a pirate that wears its solid picture, src/campnicefoes.js: that one has its own scorch and ember, and both were too much on one small ship)
+        if (wk) campWreckShip(s, Q, u, stage, now, z, len, g); // its fire behind it and its stray sparks (src/campwreckdraw.js)
+        if ((wk ? stage >= 3 : level >= 2) && g && !(typeof niceFoesPick === 'function' && niceFoesPick(u))) { // the fire: two small points on the hull that are never steady (not on a pirate that wears its solid picture, src/campnicefoes.js: that one has its own scorch and ember, and both were too much on one small ship)
           const F = U.flick, seed = u.id ? String(u.id).length * 13 + String(u.id).charCodeAt(String(u.id).length - 1) : i;
           for (let k = 0; k < 2; k++) {
             const a = campPunchFlick(level, now, seed + k * 5) * F.a, along = (k ? -0.22 : 0.1) * len, side = (k ? 0.12 : -0.1) * len, x = u.x + c * along - n * side, y = u.y + n * along + c * side;
@@ -213,7 +214,8 @@ campJuicePart({
       Q.count.kills++;
       const known = isFinite(k.dir), carry = P.kill.drift * Math.min(age, K.breakMs) / 1000, x = k.x + (known ? Math.cos(k.dir) * carry : 0), y = k.y + (known ? Math.sin(k.dir) * carry : 0), R = k.R, col = P.kill.colors;
       if (D.stage === 1) {
-        if (im && k.pic) { im.setPosition(x + D.jx * z, y + D.jy * z).setVisible(true); if (D.white) { if (typeof im.setTintFill === 'function') im.setTintFill(0xffffff); } else if (typeof im.setTint === 'function') im.setTint(col.warm); }
+        if (typeof campWreckKill === 'function' && campWreckKill(s, Q, k, age, x, y, z, im)) { /* PIRATES COME APART (src/campwreckdraw.js, CAMP.flags.wreck): the wreck spins, pops and burns for its second; the picture's turn and tint are that file's */ }
+        else if (im && k.pic) { im.setPosition(x + D.jx * z, y + D.jy * z).setVisible(true); if (D.white) { if (typeof im.setTintFill === 'function') im.setTintFill(0xffffff); } else if (typeof im.setTint === 'function') im.setTint(col.warm); }
         if (!k.b2 && age > K.breakMs * 0.5) { k.b2 = true; for (let j = 0; j < K.breakSparks; j++) campPunchSpark(Q, now, x, y, campPunchJit(k.seed, j + 50) * Math.PI, (18 + 26 * (campPunchJit(k.seed, j + 70) * 0.5 + 0.5)) * z, 260, j % 2 ? P.hit.ember : P.hit.hot, P.hit.w); }
         const hot = campPunchLight(s, k, 'glowIm'); // it glows hotter and hotter as it breaks
         if (hot) hot.setPosition(x, y).setScale(R * (1.5 + 1.1 * D.heat) / 64).setTint(col.glow).setAlpha(0.45 + 0.4 * D.heat).setVisible(true);
