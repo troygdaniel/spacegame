@@ -228,6 +228,7 @@ campJuicePart({
         const far = P.kill.sparkFar;
         for (let j = 0; j < K.sparks; j++) { const j2 = campPunchJit(k.seed, j + 100) * 0.5 + 0.5; campPunchSpark(Q, now, x, y, j * Math.PI * 2 / K.sparks + campPunchJit(k.seed, j + 130) * 0.3, (far[0] + (far[1] - far[0]) * j2) * K.size * z, P.kill.sparkMs * (0.6 + 0.4 * j2), j % 3 === 0 ? col.core : j % 3 === 1 ? P.hit.hot : P.hit.ember, P.hit.w * 1.2); }
         if (k.hold && typeof s.battleSound === 'function') s.battleSound('blast', 'blastSmall'); // the scene's own blast sound, held back to here
+        if (typeof campBlastAt === 'function') campBlastAt(s, x, y, R * K.size, '', false); // the thin shockwave ring of a ship that goes up (src/campblastdraw.js, CAMP.flags.blast; the picture only)
         if (K.nudge > 0 && cam && typeof cam.shake === 'function') cam.shake(P.kill.nudge.ms, K.nudge / (cam.width > 0 ? cam.width : 1280));
       }
       const glowIm = campPunchLight(s, k, 'glowIm'), coreIm = glowIm ? campPunchLight(s, k, 'coreIm') : null;
