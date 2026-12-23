@@ -7,13 +7,13 @@
 // (src/m1deploy.js: the flown fighter's shield waits "its own delay" there). NOT changed: the shield's size; the top-up on the flight deck (src/campdock0.js campDock0DeckBenefit: 5 times the table's rate,
 // no wait: a stop on the deck is still a quick top-up). While it is on, the tuning panel's row for the delay (CAMP.fshield.delay) moves the number the switch-off game uses, not this one.
 // Switch: CAMP.flags.slowshield (ON; set here), ?slowshield=0 in the address: 4 s and 5 a second, as before. tests/slowshield.mjs.
-//   campSlowShieldOn()     the switch        campFShieldDelay()   s without a hit before it fills        campFShieldRate()   points a second it fills at
+//   campFShieldSlowOn()     the switch        campFShieldDelay()   s without a hit before it fills        campFShieldRate()   points a second it fills at
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.slowshield === undefined) CAMP.flags.slowshield = true;
 if (typeof CAMP === 'object' && CAMP && CAMP.slowshield === undefined) CAMP.slowshield = { delay: 5, fill: 6 };   // s without a hit before the shield fills; s it takes from empty to full
-function campSlowShieldAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]slowshield=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
-const campSlowShieldOn = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.slowshield === true && typeof CAMP.slowshield === 'object' && !!CAMP.slowshield && +CAMP.slowshield.fill > 0 && !campSlowShieldAddrOff();
-const campFShieldDelay = () => (campSlowShieldOn() ? +CAMP.slowshield.delay : +CAMP.fshield.delay);
-const campFShieldRate = () => (campSlowShieldOn() ? +CAMP.fshield.max / +CAMP.slowshield.fill : +CAMP.fshield.rate);
+function campFShieldSlowAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]slowshield=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
+const campFShieldSlowOn = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.slowshield === true && typeof CAMP.slowshield === 'object' && !!CAMP.slowshield && +CAMP.slowshield.fill > 0 && !campFShieldSlowAddrOff();
+const campFShieldDelay = () => (campFShieldSlowOn() ? +CAMP.slowshield.delay : +CAMP.fshield.delay);
+const campFShieldRate = () => (campFShieldSlowOn() ? +CAMP.fshield.max / +CAMP.slowshield.fill : +CAMP.fshield.rate);
 const campFShieldOn = (C, u) => !!(u && u.team === 'earth' && u.kind === 'fighter' && u.squad != null && typeof campEffortOn === 'function' && campEffortOn(C) && typeof CAMP === 'object' && CAMP.fshield && +CAMP.fshield.max > 0);
 function campFShieldHurt(C, u, dmg) {
   if (!(dmg > 0) || !campFShieldOn(C, u)) return dmg;

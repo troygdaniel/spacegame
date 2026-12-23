@@ -14,7 +14,7 @@ const mk = (slowshield, search = '?lab=1&preview=1') => { const g = nodeGame(Obj
   return { g, J }; };
 const near = (a, b, e = 0.06) => Math.abs(a - b) <= e;
 { const { g, J } = mk('table');
-  check('1 ON in the table: wait 5 s, fill in 6 s; the shield\'s size and the table\'s old numbers stand (15 points; 4 s and 5 a second are what the switch-off game uses)', J('[CAMP.flags.slowshield, campSlowShieldOn(), CAMP.slowshield.delay, CAMP.slowshield.fill, CAMP.fshield.max, CAMP.fshield.delay, CAMP.fshield.rate]').join() === 'true,true,5,6,15,4,5');
+  check('1 ON in the table: wait 5 s, fill in 6 s; the shield\'s size and the table\'s old numbers stand (15 points; 4 s and 5 a second are what the switch-off game uses)', J('[CAMP.flags.slowshield, campFShieldSlowOn(), CAMP.slowshield.delay, CAMP.slowshield.fill, CAMP.fshield.max, CAMP.fshield.delay, CAMP.fshield.rate]').join() === 'true,true,5,6,15,4,5');
   check('2 so it fills at 2.5 a second (15 points in 6 s), after 5 s', J('[campFShieldDelay(), campFShieldRate()]').join() === '5,2.5');
   const a = J('times(me)'), b = J('times(wing)');
   check('3 THE FIGHTER HE FLIES, in the real battle: knocked to nothing, the shield first rises 5 s after the hit and is full 6 s after that', J('campFShieldOn(C, me)') === true && near(a.rise, 5) && near(a.full, 11), a);
@@ -24,10 +24,10 @@ const near = (a, b, e = 0.06) => Math.abs(a - b) <= e;
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
 { const off = mk(false), a = off.J('times(me)'), b = off.J('times(wing)');
-  check('7 OFF (the flag): 4 s, then 3 s to full, for both, as before', off.J('[campSlowShieldOn(), campFShieldDelay(), campFShieldRate()]').join() === 'false,4,5' && near(a.rise, 4) && near(a.full, 7) && near(b.rise, 4) && near(b.full, 7), [a, b]);
+  check('7 OFF (the flag): 4 s, then 3 s to full, for both, as before', off.J('[campFShieldSlowOn(), campFShieldDelay(), campFShieldRate()]').join() === 'false,4,5' && near(a.rise, 4) && near(a.full, 7) && near(b.rise, 4) && near(b.full, 7), [a, b]);
   const addr = mk('table', '?lab=1&preview=1&slowshield=0'), c = addr.J('times(me)');
-  check('8 OFF (?slowshield=0 in the address): the same 4 s and 3 s', addr.J('[CAMP.flags.slowshield, campSlowShieldOn()]').join() === 'true,false' && near(c.rise, 4) && near(c.full, 7), c);
-  check('9 a node test that has no word of it has it off (its fights were measured with the old numbers)', nodeGame({ store: new Map() }).run('campSlowShieldOn()') === false && /slowshield !== 'table'/.test(src('tests/nodegame.mjs')));
+  check('8 OFF (?slowshield=0 in the address): the same 4 s and 3 s', addr.J('[CAMP.flags.slowshield, campFShieldSlowOn()]').join() === 'true,false' && near(c.rise, 4) && near(c.full, 7), c);
+  check('9 a node test that has no word of it has it off (its fights were measured with the old numbers)', nodeGame({ store: new Map() }).run('campFShieldSlowOn()') === false && /slowshield !== 'table'/.test(src('tests/nodegame.mjs')));
 }
 check('10 the two readers of the wait and the rate in flight ask the one place: the refill step, and Mission 1\'s wait beside the cruiser', /campFShieldDelay\(\) \* 1000\) u\.fsh = Math\.min\(K\.max, u\.fsh \+ campFShieldRate\(\) \* dt\)/.test(src('src/campfshield.js')) && /campFShieldDelay\(\)/.test(src('src/m1deploy.js')));
 console.log(failed ? `\nSLOW SHIELD FAIL (${failed} of ${n})` : `\nSLOW SHIELD PASS (${n} checks)`);
