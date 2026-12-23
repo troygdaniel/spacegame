@@ -51,7 +51,7 @@ function campDuelAI(C, u, dt) {
   const K = CAMP.duel, F = campDuelHale(C);
   if (!F) { u.sfQuiet = false; return false; }
   u.sfQuiet = !!K.his; u.m1hold = null; u.running = null;
-  const lead = campDuelLead(C, F) === u, dx = F.x - u.x, dy = F.y - u.y, dist = Math.hypot(dx, dy) || 1, th = Math.atan2(dy, dx), t = C.t;
+  const lead0 = campDuelLead(C, F), lead = lead0 === u || (typeof campPressDuel === 'function' && campPressDuel(C, u, F, lead0)), dx = F.x - u.x, dy = F.y - u.y, dist = Math.hypot(dx, dy) || 1, th = Math.atan2(dy, dx), t = C.t;
   const b = u.duelBreak || (u.duelBreak = { until: 0, cool: 0, h: 0, side: 1, jinkAt: 0 });
   let m;
   if (t >= b.until && t >= b.cool && campDuelTailed(u, F)) {   // he is on its tail: it breaks hard, left or right

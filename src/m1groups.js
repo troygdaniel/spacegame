@@ -71,6 +71,7 @@ const m1groupsFree = u => { u.m1hold = null; u.sfQuiet = false; u.farContact = f
 function m1groupsHold(C, u, dt) {
   const h = u.m1hold, f = C.by['freighter-t1'], G = C.m1 && C.m1.grp; if (!G || !f) { u.m1hold = null; return false; }
   let x = h.x, y = h.y; if (h.rel && G.ax) { const p = m1groupsAt(f, G.ax, h.rel[0], h.rel[1]); x = p.x; y = p.y; }   // (the mercenaries' flank keeps its place beside the moving transport)
+  if (typeof campPressPass === 'function' && campPressPass(C, u, x, y, dt)) return true;   // (THE PIRATES PRESS HIM, src/camppress.js, CAMP.flags.press: with the fighter he flies near and away from her guns a waiting ship flies a pass at him; the group still waits its turn)
   if (typeof campRestlessHold === 'function' && campRestlessHold(C, u, x, y, dt, h.t0)) return true;   // (THE PIRATES NEVER LOOK PARKED, src/camprestless.js, CAMP.flags.restless: it flies a slow loop about its place while it waits; off: the one point, as before)
   campSeek(u, x, y, dt, Math.atan2(f.y - u.y, f.x - u.x)); return true;
 }
@@ -79,7 +80,7 @@ function m1groupsWoken(C, list, near) {
   const me = C.cockpit ? C.by[C.cockpit.id] : null, ids = list.map(u => u.id);
   return list.some(u => { const t0 = u.m1hold && u.m1hold.t0, by = t0 != null && u.hurtAt !== undefined && u.hurtAt > t0 && u.hitBy ? C.by[u.hitBy] : null;
     if (by && ((me && by.id === me.id) || (by.kind === 'fighter' && by.order && by.order.type === 'attack' && ids.indexOf(by.order.target) >= 0))) return true;
-    return !!(me && me.hp > 0 && !me.docked && campDist(u, me) < near); });
+    return !!(me && me.hp > 0 && !me.docked && !(typeof campPressIs === 'function' && campPressIs(C, u)) && campDist(u, me) < near); });   // (a ship on a pass at him, src/camppress.js, came to him: that does not bring its group)
 }
 
 // ---- the ambush ----

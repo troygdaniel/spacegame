@@ -37,6 +37,7 @@ function m2groupsMake(C, P) {   // the ambush has come (its six are marked): the
 }
 function m2groupsHold(C, u, dt) {
   const h = u.m2hold, P = C.by['freighter-p1']; if (!C.m1 || !C.m1.grp2) { u.m2hold = null; u.sfQuiet = false; return false; }
+  if (C.m1.stood && typeof campPressPass === 'function' && campPressPass(C, u, h.x, h.y, dt)) return true;   // (THE PIRATES PRESS HIM, src/camppress.js, CAMP.flags.press: from Hale's line on, with the fighter he flies near and away from her guns, a waiting ship flies a pass at him; the group still waits its turn)
   if (typeof campRestlessHold === 'function' && campRestlessHold(C, u, h.x, h.y, dt, h.t0)) return true;   // (THE PIRATES NEVER LOOK PARKED, src/camprestless.js, CAMP.flags.restless: it flies a slow loop about its place while it waits; off: the one point, as before)
   campSeek(u, h.x, h.y, dt, P ? Math.atan2(P.y - u.y, P.x - u.x) : undefined); return true;
 }
@@ -44,7 +45,7 @@ function m2groupsWoken(C, list) {   // the fighter he flies has hit one of it or
   const me = C.cockpit ? C.by[C.cockpit.id] : null, ids = list.map(u => u.id);
   return list.some(u => { const t0 = u.m2hold && u.m2hold.t0, by = t0 != null && u.hurtAt !== undefined && u.hurtAt > t0 && u.hitBy ? C.by[u.hitBy] : null;
     if (by && ((me && by.id === me.id) || (by.kind === 'fighter' && by.order && by.order.type === 'attack' && ids.indexOf(by.order.target) >= 0))) return true;
-    return !!(me && me.hp > 0 && !me.docked && campDist(u, me) < M2GROUPS.near); });
+    return !!(me && me.hp > 0 && !me.docked && !(typeof campPressIs === 'function' && campPressIs(C, u)) && campDist(u, me) < M2GROUPS.near); });   // (a ship on a pass at him, src/camppress.js, came to him: that does not bring its group)
 }
 function m2groupsStep(C) {
   const M = C.m1; if (!m2groupsOn(C) || C.result || M.amb === undefined) return;

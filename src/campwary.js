@@ -72,6 +72,7 @@ function campWaryPick(C, u, tgt) {
   if (s.in || !s.want) return tgt;
   let best = null, bd = +K.bite || 0;   // the bait is taken: a fighter of his that has come out from under her guns, near this pirate
   C.ships.forEach(f => { if (f.team !== 'earth' || f.kind !== 'fighter' || !(f.hp > 0) || f.docked || campWaryIn(C, f)) return; const d = campDist(u, f); if (d < bd) { bd = d; best = f; } });
+  if (!best && typeof campPressBite === 'function') best = campPressBite(C, u);   // (THE PIRATES PRESS HIM, src/camppress.js, CAMP.flags.press: the fighter HE flies, outside her reach, is met from a little farther)
   return best || tgt;
 }
 function campWaryFly(C, u, tgt, dt) {
