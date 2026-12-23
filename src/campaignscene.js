@@ -402,9 +402,8 @@ class Campaign extends Phaser.Scene {
     this.say(lines);
   }
 
-  // ----- keys ----- (first: an order key while the opening has the screen says why it waits, src/campnumkeys.js campNumEarlyKey)
+  // ----- keys -----
   onKey(e) {
-    if (typeof campNumEarlyKey === 'function' && campNumEarlyKey(this, e)) return;
     if (this.mode === 'bay' && typeof rbayKey === 'function' && rbayKey(this, e)) return; // Enter, Space or Escape skips the launch or the docking
     if (typeof m1sceneKey === 'function' && m1sceneKey(this, e)) return; // Enter skips the scene
     const zk = typeof campZoomKey === 'function' ? campZoomKey(e.code) : null;
@@ -416,6 +415,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campKeysIsOpen === 'function' && campKeysIsOpen(this)) { if (typeof scrKeysMapKey === 'function' && scrKeysMapKey(this, c, e)) return; if (c === 'KeyH' || c === 'Escape') this.closeKeys(); return; } // the H page of every key (src/campkeys.js) has the keys while it is open
     if (this.mode === 'play' && typeof campCornerKey === 'function') campCornerKey(C, c); // a key of a corner panel opens its details (src/campcorner.js: Q W FLEET, and the keys of the corners other cards add)
     if (this.quick && typeof campQuickKey === 'function' && campQuickKey(this, e)) return; // the quick loop's keys: P restart, U beat, G save, B back (src/campquick.js)
+    if (typeof campNumEarlyKey === 'function' && campNumEarlyKey(this, e)) return; // an order key on the story card or the briefing says why it waits (src/campnumkeys.js; the launch asks the same in rbayKey)
     if (this.mode === 'intro') { if (c === 'Enter') { this.hideCard(); this.afterIntro(); } return; }
     if (this.mode === 'brief') { if (c === 'Enter') { this.hideCard(); this.mode = 'play'; } return; }
     if (this.mode === 'debrief' && typeof campFlyAgainKey === 'function' && campFlyAgainKey(this, c)) return; // Backspace on the won card: the mission again, straight to the flight (src/campflyagain.js; switch flyagain)
