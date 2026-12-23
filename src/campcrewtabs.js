@@ -3,6 +3,9 @@
 // shield/hull/ore info". Of the four ways shown him he took "d...with a expanded": slim tabs flush to the left edge of the screen at rest, which grow into full tiles when the mouse comes near that edge.
 //   AT REST    four tabs CAMPCREWTABS.rest px wide (the pilot's colour down the edge, a small face, thin shield and hull bars; the cruiser's has a third, her ore), top to bottom Hale, Pim, Noor, Cruiser,
 //              under the Q orders strip. An edge is the easiest target there is: the pointer stops on it.
+//              EVERY TILE SAYS WHAT ITS PILOT IS DOING (Troy, 23 Dec 2026, mock B: "the left column becomes the one place to read the fight"): at rest too a tile has the name and ONE plain line (`line`:
+//              guarding the cruiser, attacking Raider 2, docked · repair 12 s; the cruiser's: her job, and under it how many fighters she is mending), so a tab at rest is wide enough for that line
+//              (CAMPCREWTABS.rest was 52, a face and two bars).
 //   GROWN      the mouse within CAMPCREWTABS.near px of the left edge (and until it is CAMPCREWTABS.far px away again: no flicker at the line), or while one pilot is picked: tiles CAMPCREWTABS.open px
 //              wide with the face, the name, what he is doing, shield and hull with their numbers; the cruiser's with her ore and a line at the reserve. They grow SIDEWAYS only: nothing moves under the mouse.
 //   A CLICK    on Pim's or Noor's tab: the NEXT W or E goes to that pilot alone. It is the very pick a left click on his fighter makes (src/campclick.js campClickPick, src/camptarget.js campSelHold: nothing
@@ -23,15 +26,17 @@
 //                                        view keeps the most it saw, campCrewTabsDrain), hold, word }. Hale's is the bay's own count (src/campbaycount.js campBayCountRow: landing, the turn-round, the repair that holds him, the
 //                                        lift out) or the wait for a new fighter (src/camphurthud.js); a wing pilot's is his mend in the bay (C.repairs, src/camprepair.js). A VIEW: every number is read, none is written.
 //   campCrewTabsDrain(mem, tile, c)      the share of a tile's ring that is left: c.frac where the sim knows the whole, else c.ms of the most this count has shown (mem: the view's own memory, { tile: { id, max } })
+//   campCrewTabsHaleLine(C, f)           what the fighter he flies is doing, in the click orders' own words (src/camprclick.js campRClickDoing: you have the stick, attacking ..., docking), or where a Q order flies him
+//   campCrewTabsCruiserLine(C)           what the cruiser is doing: her click order, her job in Mission 1 (src/m1deploy.js), the trip she is on (C.nav), else holding position
 //   campCrewTabsGrown(was, x, hold)      are they grown: x is the pointer's px from the left edge (null: no pointer), was: were they grown before
 //   campCrewTabsGeo(grown, top, canvasH) where they stand: { x, y, w, h, tile, tiles: [{ id, x, y, w, h }] }
 //   campCrewTabsHit(geo, x, y)           the tab under a point: its id, or ''
 //   campCrewTabsClick(C, id)             a click on a tab: { used, pick ('wing' | 'pim' | 'noor' | 'cruiser' | ''), say }
 const CAMPCREWTABS = {
-  rest: 52, open: 184, h: 104,            // px: a tab at rest, a grown tile, and the height of both (they grow sideways only)
+  rest: 224, open: 256, h: 104,           // px: a tab at rest (wide enough for the name and the line of what the pilot is doing: Troy, 23 Dec 2026; it was 52), a grown tile (it was 184), and the height of both (they grow sideways only)
   top: 176, gap: 10, foot: 96,            // px: where the first one starts (under the Q strip, with room for the toast and the picked ship's line), the least room under the strip, and the room kept free at the foot of the screen (the selection panel and the key row)
   minH: 64,                               // px: on a low window they are shorter, never under this
-  near: 180, far: 240,                    // px from the left edge: the mouse this near grows them; they stay grown until it is this far
+  near: 260, far: 320,                    // px from the left edge: the mouse this near grows them; they stay grown until it is this far (they were 180 and 240, beside tabs 52 wide)
   fireMs: 1500, hurt: 0.4,                // a hit in the last 1.5 s is "under fire"; a hull under 40 percent is "hull low"
   orders: 8,                              // the most rows of the fleet orders under the tiles (Q expands the tabs)
   reserve: 100,                           // the ore the cruiser keeps back, where CAMP.ore.reserve is not in the table (the ore branch, orch-ore-lifeblood, sets it)
@@ -68,6 +73,18 @@ function campCrewTabsDrain(mem, tile, c) {
   const m = mem[tile] && mem[tile].id === c.id && mem[tile].max >= c.ms ? mem[tile] : (mem[tile] = { id: c.id, max: c.ms });
   return m.max > 0 ? Math.max(0, Math.min(1, c.ms / m.max)) : 0;
 }
+function campCrewTabsHaleLine(C, f) {
+  const d = typeof campRClickDoing === 'function' ? String(campRClickDoing(C, { who: 'hale', unit: f }) || '') : ''; if (d) return d;
+  const home = C.fq && C.fq.home; // a Q order flies him: no hand on the stick
+  if (home) return campCrewTabsText(home === 'go' ? 'camp.tdisp.do.road.none' : 'camp.tdisp.do.home', null, home === 'go' ? 'on its way' : 'heading home');
+  return campCrewTabsText('camp.sel.do.stick', null, 'you have the stick');
+}
+function campCrewTabsCruiserLine(C) {
+  const d = typeof campRClickDoing === 'function' ? String(campRClickDoing(C, { who: 'cruiser' }) || '') : ''; if (d) return d;
+  const w = typeof m1deployCruiserWord === 'function' ? m1deployCruiserWord(C) : ''; if (w) return w;
+  if (C.nav && C.nav.on) return C.nav.name ? campCrewTabsText('camp.tdisp.do.road', { where: C.nav.name }, 'on its way to ' + C.nav.name) : campCrewTabsText('camp.tdisp.do.road.none', null, 'on its way');
+  return campCrewTabsText('camp.dep.job.hold', null, 'holding position');
+}
 function campCrewTabsModel(C) {
   if (!C || !C.carrier) return null;
   const K = CAMPCREWTABS, f = typeof campCockpitFlown === 'function' ? campCockpitFlown(C) : null, selfSq = f ? f.squad : campCrewTabsSquad('hale');
@@ -81,7 +98,9 @@ function campCrewTabsModel(C) {
       const c = C.carrier, st = campCruiserStatus(C), res = campCrewTabsReserve(), bar = res * K.oreBar, low = st.ore.n < res;
       const fire = Math.min(campCrewTabsAgo(C, C.shieldHitAt), campCrewTabsAgo(C, c.hurtAt)) < K.fireMs, hurt = st.hull.frac < K.hurt;
       const state = fire ? campCrewTabsText('camp.crewtabs.fire', null, 'under fire') : hurt ? campCrewTabsText('camp.crewtabs.hurt', null, 'hull low') : low ? campCrewTabsText('camp.crewtabs.orelow', null, 'ore low') : (typeof m1deployCruiserWord === 'function' && m1deployCruiserWord(C)) || campCrewTabsText('camp.xc.name.arjun', null, 'Arjun');   // (Mission 1's deploying, src/m1deploy.js: her job, or that the transport is exposed)
-      return { id, kind: 'ship', name: typeof campOrderLineCruiser === 'function' ? campOrderLineCruiser() : 'Cruiser', squad: '', self: false, out: c.hp > 0, color: col[0], color2: col[1],
+      const mending = typeof campRepairState === 'function' ? campRepairState(C).n : 0; // the fighters she is mending in her bay (src/camprepair.js)
+      return { id, kind: 'ship', name: typeof campOrderLineCruiser === 'function' ? campOrderLineCruiser() : 'Cruiser', squad: '', self: false, out: c.hp > 0, color: col[0], color2: col[1], you: '',
+        line: c.hp > 0 ? campCrewTabsCruiserLine(C) : campCrewTabsText('camp.corner.lost', null, 'lost'), sub: mending > 0 ? campCrewTabsText('camp.crewtabs.mending', { n: mending }, 'repairing ' + mending) : '',
         shield: { frac: st.shield.frac, n: st.shield.n }, hull: { frac: st.hull.frac, n: st.hull.n },
         ore: { frac: campCrewTabsFrac(st.ore.n, bar), n: st.ore.n, reserve: res, at: 1 / K.oreBar, low, line: campCrewTabsText(low ? 'camp.crewtabs.under' : 'camp.crewtabs.reserve', { n: res }, (low ? 'under reserve ' : 'reserve ') + res) },
         fire, hurt: !fire && (hurt || low), tone: fire ? 'fire' : hurt || low ? 'hurt' : '', state, sel: cruiserSel, wing: false, chip: cruiserSel ? campCrewTabsText('camp.crewtabs.chip.orders', null, 'ORDERS') : '', count: null };
@@ -99,7 +118,9 @@ function campCrewTabsModel(C) {
     else if (hurt) state = campCrewTabsText('camp.crewtabs.hurt', null, 'hull low');
     else if (self) state = wingName;
     else state = (typeof campTdispDoing === 'function' && campTdispDoing(C, u)) || '';
-    return { id, kind: 'pilot', name, squad: sq, self, out: !!u, color: col[0], color2: col[1], shield: sh, hull, ore: null, fire, hurt: !fire && hurt, tone: fire ? 'fire' : hurt ? 'hurt' : '', state, sel: one, wing: false, chip: '', count: campCrewTabsCount(C, self, sq, !!u) };
+    const count = campCrewTabsCount(C, self, sq, !!u);
+    const line = count && count.word ? count.word : !u ? state : self ? campCrewTabsHaleLine(C, u) : (typeof campTdispDoing === 'function' && String(campTdispDoing(C, u) || '')) || state; // what he is doing NOW: the count, else his order (the red flash and the amber pulse say he is hit or hurt: `state` keeps those words)
+    return { id, kind: 'pilot', name, squad: sq, self, out: !!u, color: col[0], color2: col[1], shield: sh, hull, ore: null, fire, hurt: !fire && hurt, tone: fire ? 'fire' : hurt ? 'hurt' : '', state, line, sub: '', you: self ? campCrewTabsText('camp.crewtabs.you', null, 'you') : '', sel: one, wing: false, chip: '', count };
   });
   const pt = tiles.find(t => t.id === picked) || null;
   tiles.forEach(t => {

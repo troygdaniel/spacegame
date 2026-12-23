@@ -2575,6 +2575,8 @@ const UI_TEXT = {
   'camp.crewtabs.cd.launch': 'launch in {n} s',
   'camp.crewtabs.cd.deck': 'docked · ready',
   'camp.crewtabs.cd.repair': 'repair {n} s',
+  'camp.crewtabs.you': 'you',
+  'camp.crewtabs.mending': 'repairing {n}',
   'camp.dep.job.freighter': 'guarding the freighter',
   'camp.dep.job.exposed': 'away: freighter exposed',
   'camp.dep.job.hold': 'holding position',

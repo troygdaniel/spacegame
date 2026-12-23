@@ -23,3 +23,5 @@ The words of the crew tabs at the left edge of the flight screen (Troy, 17 Dec 2
 | camp.crewtabs.cd.launch | launch in {n} s |
 | camp.crewtabs.cd.deck | docked · ready |
 | camp.crewtabs.cd.repair | repair {n} s |
+| camp.crewtabs.you | you |
+| camp.crewtabs.mending | repairing {n} |

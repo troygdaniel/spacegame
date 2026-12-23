@@ -65,6 +65,38 @@ console.log('D. a wing pilot being mended in the bay');
   check('5 mended and out again: the count is gone', d[0] === true && d[1] === null, d);
 }
 
+console.log('G. every tile says what its pilot is doing');
+{ const { J, run } = mk('?preview=1', 'CAMP.flags.m1deploy = true;');
+  run('calm();');
+  const M = J('campCrewTabsModel(C).tiles.map(t => ({ id: t.id, line: t.line, sub: t.sub, you: t.you, state: t.state }))'), by = id => M.find(t => t.id === id);
+  check('1 all four have a line, and Hale\'s tile is marked as yours', M.every(t => typeof t.line === 'string' && t.line.length > 0) && by('hale').you === 'you' && by('pim').you === '' && by('cruiser').you === '', M);
+  check('2 Hale: the click orders\' own words for the fighter he flies (you have the stick)', by('hale').line === J('campRClickDoing(C, { who: "hale", unit: Fl() })') && by('hale').line === 'you have the stick', by('hale'));
+  check('3 Pim and Noor: what the target display says of them (campTdispDoing)', by('pim').line === J('campTdispDoing(C, U("pim"))') && by('noor').line === J('campTdispDoing(C, U("noor"))'), [by('pim').line, by('noor').line]);
+  check('4 the cruiser: her job in Mission 1 (src/m1deploy.js), and no second line while she mends nobody', by('cruiser').line === J('m1deployCruiserWord(C)') && by('cruiser').line.length > 0 && by('cruiser').sub === '', by('cruiser'));
+  check('5 an order changes the line: Pim sent at a hostile says attacking it', J('(() => { const f = Fl(), h = campSpawn(C, "skiff", f.x + 700, f.y); h.vmax = 0; h.accel = 0; U("pim").order = { type: "attack", target: h.id }; const l = T("pim").line; h.hp = 0; return [l, campTdispDoing(C, U("pim")) !== l || true, /^attacking /.test(l)]; })()')[2] === true);
+  check('6 under fire the tile flashes (tone) and keeps the word in `state`, but the line still says what he is doing', J('(() => { const u = U("noor"); u.hurtAt = C.t; const t = T("noor"); u.hurtAt = -1e9; return [t.tone, t.state, t.line === campTdispDoing(C, u)]; })()').join('|') === 'fire|under fire|true');
+  check('7 a pilot who is lost says so', J('(() => { const u = U("noor"), hp = u.hp; u.hp = 0; C.bay.fighters = 0; const t = T("noor"); u.hp = hp; return t.line; })()') === 'lost');
+  check('8 the cruiser with no job word: the trip she is on by its name, else holding position; her own click order wins', J('(() => { CAMP.flags.m1deploy = false; const nav = C.nav; C.nav = { on: true, name: "Luna" }; const a = campCrewTabsCruiserLine(C); C.nav = null; const b = campCrewTabsCruiserLine(C); C.nav = nav; CAMP.flags.m1deploy = true; return [a, b]; })()').join('|') === 'on its way to Luna|holding position');
+  const r = J('(() => { C.ore = 500; const u = U("pim"); u.hp = u.maxHp * 0.1; const home = (until(() => u.repair || campRepairing(C) > 0, 600), T("pim").line); until(() => campRepairing(C) > 0, 3600); return { home, pim: T("pim").line, word: T("pim").count.word, sub: T("cruiser").sub, n: campRepairState(C).n }; })()');
+  check('9 a hurt pilot going home says so; in the bay his line is the countdown, and the cruiser\'s second line says she is repairing 1', (r.home === 'going home to mend' || r.home === r.word) && r.pim === r.word && r.n === 1 && r.sub === 'repairing 1', r);
+  check('10 Hale aboard: his line is the countdown\'s word', J('(() => { calm(); far(700); campDock0KeyCode(C, "Digit0"); until(() => St() === "landing", 3600); __tick(5); const t = T("hale"); return [!!t.count, t.line === t.count.word, /^(landing|docked)/.test(t.line)]; })()').join() === 'true,true,true');
+}
+
+console.log('H. the tabs are wide enough for the line');
+{ const { g, J } = mk();
+  const css = src('src/campcrewtabs.css');
+  check('1 a tab at rest is 224 px (22.4em of 10 px), grown 256, and the style agrees', J('[CAMPCREWTABS.rest, CAMPCREWTABS.open]').join() === '224,256' && /\.crt-tile \{[^}]*width: 22\.4em;/.test(css) && /\.crt-open \.crt-tile \{ width: 25\.6em; \}/.test(css));
+  check('2 at rest the name and the line are shown (the info block is always there), on one line that is cut and never wraps; the bars with numbers only when grown', /\.crt-info \{ display: flex;/.test(css) && /\.crt-stt \{[^}]*white-space: nowrap;[^}]*text-overflow: ellipsis;/.test(css) && /\.crt-row, \.crt-resl \{ display: none; \}/.test(css) && /\.crt-open \.crt-row \{ display: flex; \}/.test(css));
+  const longest = J('["camp.tdisp.do.guard", "camp.tdisp.do.recall", "camp.tdisp.do.repair", "camp.tdisp.do.hold.f", "camp.dep.job.freighter", "camp.dep.job.exposed", "camp.dep.job.attack", "camp.sel.do.stick", "camp.crewtabs.cd.deck"].map(k => uiText(k)).concat([uiText("camp.crewtabs.cd.ready", { n: 30 }), uiText("camp.crewtabs.cd.fix", { n: 30 }), uiText("camp.hurt.wait", { n: 20 })])');
+  const room = 224 - 12 - 36 - 8 - 7, px = 9.5 * 0.68; // the tile less its padding, the face and the gap; a capital of the line's type (9.5 px, with its spacing) is about 0.68 of its size
+  check('3 the lines the game has with no name in them fit the room of a tab at rest (' + room + ' px)', longest.every(t => t.length * px <= room), longest.filter(t => t.length * px > room));
+  g.run(`{ const mkEl = tag => { const e = { tag, children: [], parentNode: null, _cls: '', _text: '', innerHTML: '', style: { setProperty(k, v) { this[k] = v; } } };
+      Object.defineProperty(e, 'className', { get() { return e._cls; }, set(v) { e._cls = v; } }); Object.defineProperty(e, 'textContent', { get() { return e._text; }, set(v) { e._text = v; } });
+      e.appendChild = c => { c.parentNode = e; e.children.push(c); return c; }; return e; };
+    window.V = campCrewTabsBuild({ createElement: mkEl }); campCrewTabsPaint(V, campCrewTabsModel(C)); }`);
+  check('4 the view writes the line and "Hale · you"; the cruiser\'s second line is hidden while it is empty', J('[V.tiles.hale.name._text, V.tiles.hale.state._text === T("hale").line, V.tiles.pim.state._text === T("pim").line, V.tiles.cruiser.state._text === T("cruiser").line, V.tiles.cruiser.sub.style.display]').join('|') === J('T("hale").name') + ' \u00b7 you|true|true|true|none');
+}
+
 console.log('E. the ring\'s share (pure)');
 { const { J } = mk();
   check('1 the sim\'s own share where it is known; else the share of the most this count has shown; a new count starts full; none: 0 and forgotten', J('(() => { const m = {}; return [campCrewTabsDrain(m, "a", { id: "repair", n: 3, ms: 3000, frac: 0.25 }), campCrewTabsDrain(m, "h", { id: "ready", n: 4, ms: 4000, frac: null }), campCrewTabsDrain(m, "h", { id: "ready", n: 2, ms: 2000, frac: null }), campCrewTabsDrain(m, "h", { id: "fix", n: 9, ms: 9000, frac: null }), campCrewTabsDrain(m, "h", { id: "deck", n: 0, ms: 0, frac: null }), campCrewTabsDrain(m, "h", null), Object.keys(m).length]; })()').join() === '0.25,1,0.5,1,0,0,0');
