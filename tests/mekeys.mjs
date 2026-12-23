@@ -58,12 +58,14 @@ console.log('B. the tables of the page');
   check('10 the orders line at the top left leads with no key (1 2 3 are bare) and Dock shows Down, the key that docks him beside her', line.join('|') === '|none|1 2 3 Down', line.join('|'));
   const row = J(`(() => { C.arrivedAt = 0; C.t = 6000; const a = campPageHudFirst(C).items.filter(i => i.lit).map(i => [i.id, i.key, i.word, i.note].join('|')); C.nav = Object.assign(C.nav || {}, { on: true }); const b = campTeachChips(C).length; C.nav.on = false; C.keysUsed = { cruiser: true }; const c = campTeachChips(C).length; C.keysUsed = {}; return [a.join(' / '), b, c]; })()`);
   check('11 the bottom key row in 1.1 says the truth: the cruiser by a click and then 1 (or Shift and her list\'s key, then 1), and Q W E fly you; no cap says plain Q beside Cruiser; quiet once she is on her way or her list was opened', row[0] === 'q|Click|Cruiser|1: stay with her, or Shift+Q 1 / me|Q W E|You|fly to goal, cruiser, target' && row[1] === 0 && row[2] === 0, row.join(' ; '));
+  check('12 the opening hint of 1.1 (the goal panel\'s second line) names the cruiser\'s way and says that Q flies you to the goal, with no brace left', J(`campBeatHint(C, 'go')`) === 'Stay with the transport: Shift+Q 1. Q flies you to the goal.', J(`campBeatHint(C, 'go')`));
 }
 console.log('C. off');
 { const off = mk('?preview=1&mekeys=0'), bare = mk('?preview=1', false);
   check('1 ?mekeys=0: no key is his, nothing is installed, and W and E order the wing', off.J(`[campMeKeysOn(C), campMeKeysStatic(), K('KeyQ').used, K('KeyW').used, CAMP_MEKEYS.on, !!CAMP_KEYS.megoal, CAMP_KEYS.formup.k, CAMP_KEYS.wingorder.k, campWeKey(C, 'KeyW', null, 1).used, campKeyVar('digitdock')]`).join() === 'false,false,false,false,false,false,W,E,true,Q 0');
   check('2 the table as it stands (no install) keeps the wing\'s W and E and the list\'s row', bare.J(`[CAMP_MEKEYS.on, CAMP_KEYS.formup.k, scrKeysModel().groups.find(g => g.id === 'cruiser').rows.some(r => r.chips[0].k === 'Q'), M1DEPLOY_HINTS.form[0][0]]`).join() === 'false,W,true,W');
   check('4 the bottom key row keeps its old chip where Q still opens her list: Q, Cruiser, "1: stay with her", and no chip for his three', [off, bare].map(o => o.J(`(() => { C.arrivedAt = 0; C.t = 6000; return campTeachChips(C).map(i => [i.id, i.key, i.word, i.note].join('|')).join(' / '); })()`)).join(' ; ') === 'q|Q|Cruiser|1: stay with her ; q|Q|Cruiser|1: stay with her');
+  check('5 and the opening hint keeps its old words there: the list\'s key and its row', [off, bare].map(o => o.J(`campBeatHint(C, 'go')`)).join(' ; ') === 'Stay with the transport: Q 1, "Fly to the goal". ; Stay with the transport: Q 1, "Fly to the goal".');
   check('3 CAMP.flags.mekeys off: the same', (() => { const o = mk(); return o.J(`(() => { CAMP.flags.mekeys = false; const r = [campMeKeysOn(C), K('KeyQ').used]; CAMP.flags.mekeys = true; return r; })()`).join(); })() === 'false,false');
 }
 console.log('D. the scene');

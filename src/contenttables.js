@@ -2928,6 +2928,7 @@ const UI_TEXT = {
   'camp.hint.l1p.contact': 'Not pirates. Pick one ({keynear}), then engage: {keyorder}.',
   'camp.say.stray': '{name} is {km} km off, alone. {digitgoal}: "{rowgoal}".',
   'camp.hint.go': 'Stay with the transport: {digitgoal}, "{rowgoal}".',
+  'camp.hint.go.me': 'Stay with the transport: {digitgoal}. {me} flies you to the goal.',
   'camp.say.miner.short': '{name} away at the miner. We are short here.',
   'camp.say.miner.all': 'All pilots away at the miner. The transport has only us.',
   'camp.say.miner.bait': 'Torpedo boats on the transport. The call was bait.',
