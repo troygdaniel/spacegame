@@ -30,7 +30,10 @@ if (typeof campJuicePart === 'function') campJuicePart({
       const S0 = campBubbleRing(frac, still ? 0 : now, CAMPBUBBLE_B); // the steady ring: a dim whole circle and the bright arc of the shield that is left, from the top, clockwise
       if (S0.on) { const K = B.ring, n = Math.max(1, Math.ceil(K.segs * S0.arc));
         if (typeof g.strokeCircle === 'function') { g.lineStyle(K.w * z, col, S0.dim); g.strokeCircle(x, y, R); }
-        g.lineStyle(K.w * z, col, S0.a); campBubbleRingDraw(g, x, y, R, -Math.PI / 2, -Math.PI / 2 + S0.arc * Math.PI * 2, n); V.count.ring = 1; V.count.steady = n; }
+        g.lineStyle(K.w * z, col, S0.a);
+        if (typeof campTidyOn === 'function' && campTidyOn() && typeof g.arc === 'function' && typeof g.beginPath === 'function' && typeof g.strokePath === 'function') { g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + S0.arc * Math.PI * 2, false); g.strokePath(); } // (one smooth arc: drawn in 48 straight pieces it read as a many-sided shape close up; src/camptidy.js, the night's tidy-up)
+        else campBubbleRingDraw(g, x, y, R, -Math.PI / 2, -Math.PI / 2 + S0.arc * Math.PI * 2, n);
+        V.count.ring = 1; V.count.steady = n; }
       for (let i = 0; i < V.hits.length; i++) { const h = V.hits[i]; if (h.hull) continue; const S = campBubbleArcAt(now - h.t0, A); if (!(S.a > 0)) continue;
         g.lineStyle(B.arc.w * z, col, S.a * campBubbleFlick(frac, still ? 0 : now)); campBubbleRingDraw(g, x, y, R, h.a - S.half, h.a + S.half, B.arc.segs);
         g.fillStyle(0xffffff, S.a); g.fillCircle(x + Math.cos(h.a) * R, y + Math.sin(h.a) * R, Math.max(1, S.dot) * z); V.count.arcs++; }

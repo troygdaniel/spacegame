@@ -68,7 +68,9 @@ if (typeof campJuicePart === 'function') campJuicePart({
     V.cells.forEach((c, i) => { const m = M[i]; set(c.el, 'display', m ? '' : 'none'); if (m) { set(c.cap, 'text', m.k); set(c.word, 'text', m.t); } });
     const r = canvas.getBoundingClientRect(), k = r.width / (typeof campPageW === 'function' ? campPageW() : 1280); if (!(k > 0)) return;
     const at = campKeyStripPlace(s.pageKeyTop || 0, k, r.width, r.height, V.el.offsetHeight || 0);
-    const sw = V.el.offsetWidth || 0, sh = V.el.offsetHeight || 0; V.rect = { at, w: sw, h: sh, k };
+    const sw = V.el.offsetWidth || 0, sh = V.el.offsetHeight || 0;
+    if (typeof campTidyStrip === 'function') { const ox = typeof fillOx === 'function' ? fillOx() : 0, oy = typeof fillOy === 'function' ? fillOy() : 0, c = campTidyStrip(at.left, at.top, sw, sh, s.pageKeyLeft > 0 ? (s.pageKeyLeft + ox) * k : 0, s.pageKeyTop > 0 ? (s.pageKeyTop + oy) * k : 0, CAMPKEYSTRIP.edge * k); if (c < 0) { campKeyStripHide(s); return; } at.left = c; } // (clear of the bottom key row when it is wide: src/camptidy.js)
+    V.rect = { at, w: sw, h: sh, k };
     if (campKeyStripUnder(TR, at, sw, sh, k)) { campKeyStripHide(s); return; } // never on the speaker's box (night fix 1)
     set(V.el, 'display', ''); V.shown = true; set(V.el, 'fontSize', Math.round(k * 1000) / 100 + 'px'); set(V.el, 'left', at.left + 'px'); set(V.el, 'top', at.top + 'px');
   }

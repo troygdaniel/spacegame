@@ -20,5 +20,6 @@ function campWingTagSync(scene) {
   if (!t) t = scene.hud.wingTag = scene.add.text(0, 0, '', uiFont(CAMP_WINGTAG.font, CAMP_WINGTAG.color, { stroke: '#02060d', strokeThickness: 3 })).setOrigin(0.5, 0).setDepth(CAMP_WINGTAG.depth);
   const z = cam.zoom > 0 ? cam.zoom : 1, word = uiText(key);
   if (typeof campLabel === 'function') campLabel(t, word, CAMP_WINGTAG.color); else if (t.text !== word) t.setText(word); // (set only when the word changes)
-  t.setScale(1 / z).setPosition(f.x, f.y + CAMP_WINGTAG.gap / z).setVisible(true); // the same size on the screen at any zoom
+  const gap = typeof campTidyTagGap === 'function' && typeof campOwnBarsUp === 'function' && campOwnBarsUp(scene) ? campTidyTagGap(CAMP_WINGTAG.gap, true, (typeof slookMarkLen === 'function' ? slookMarkLen(scene, f) : 2 * (f.r || 12)) * z, typeof campOwnBarsSh === 'function' && campOwnBarsSh(C, f) >= 0) : CAMP_WINGTAG.gap; // (while his own bars are up the word stands under them: src/camptidy.js)
+  t.setScale(1 / z).setPosition(f.x, f.y + gap / z).setVisible(true); // the same size on the screen at any zoom
 }
