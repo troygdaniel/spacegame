@@ -91,7 +91,7 @@ function campRClickOne(C, S, hit) {
     else if (hit.kind === 'friend' && hit.ward && typeof campFriShip === 'function') campFriShip(C, hit.ward);
     else if (hit.kind === 'rock' && hit.field && typeof campFriHoldField === 'function') campFriHoldField(C, hit.field);
     if (typeof hintChipOn === 'function' && hintChipOn()) { S.pickAsk = (S.pickAsk | 0) + 1; return { used: true, ok: false, say: '', none: true, chip: 'pick' }; } // THE HINT CHIPS (src/hintchip.js, CAMP.flags.hintchip; Troy, 18 Dec 2026: "a long line that gets in the way of the gameplay"): no sentence; a small chip in the corner says pick a pilot (the count is the picture's, no rule reads it)
-    const first = !S.toldPick; S.toldPick = true; return { used: true, ok: false, say: first ? say('camp.dep.rpick') : '', none: true };
+    const first = !S.toldPick; S.toldPick = true; return { used: true, ok: false, say: first ? say(typeof CAMP_MEKEYS === 'object' && CAMP_MEKEYS.on ? 'camp.dep.rpick.me' : 'camp.dep.rpick') : '' /* (where E flies him, src/campmekeys.js, the line names 1 2 3 for the whole wing) */, none: true };
   }
   if (typeof campWingOrder !== 'function' || hit.unit === e.unit || (hit.kind === 'hale' && C.fq && C.fq.docked)) return { used: true, ok: false, say: '' }; // on himself, or on a ship that is aboard: no order fits
   if (typeof campWeStory === 'function' && campWeStory(C, e.unit)) return { used: true, ok: false, say: say('camp.no.webusy') }; // the story wins: he is not taken off its job

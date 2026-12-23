@@ -2,8 +2,8 @@
 // on the page's configuration (every switch as the table has it, the battle made at the player's pace, as the flight scene makes it), over a row of seeds:
 //   careless   presses nothing at all (the burn still carries the cruiser and the wing to her: the story's own)
 //   middling   flies and shoots by hand at whatever is nearest the President's ship (the raiders at the claim before that), and orders nobody
-//   good       plays it with the night's keys: at the claim Q then 1; when the fight on her road is his, 0 then 1 (the cruiser to the goal: her guns reach the ships on the Envoy), 9, the backslash to the Envoy, Enter (Noor guards her),
-//              8, the backslash, Enter (Pim attacks the enemy held), again when his target is down; flies Hale by hand at the ships on her;
+//   good       plays it with the night's keys: at the claim Q then 1; when the fight on her road is his, the cruiser clicked then 1 (the cruiser to the goal: her guns reach the ships on the Envoy), 0, the backslash to the Envoy, Enter (Noor guards her),
+//              9, the backslash, Enter (Pim attacks the enemy held), again when his target is down; flies Hale by hand at the ships on her;
 //              hurt, 7 then 2 (Hale flies home by himself to mend) until he is whole
 // Run: node tools/m2bot.mjs [seeds=6] [who=all|careless|middling|good] [-v] ["tune=<js run before the battle is made>"] ["addr=&m2groups=0"] [tough] [hard] [restless] [wary]     (about 15 s a seed and player)
 //   hard: WINNING TAKES THE PLAYER (CAMP.flags.hardfight, src/camphardfight.js; Troy, 21 Dec 2026), as the page has it; without the word the pirates are killed as easily as before. With `tough hard`, seeds 1 to 16 (21 Dec 2026): careless 1, middling 8, good 13 of 16 (with `tough` alone, seeds 1 to 8: 8, 6, 8 of 8).
@@ -49,13 +49,13 @@ export function m2botPlay(seed, who, opt = {}) {
       if (mid) { const t = P && F.length ? near(F, P) : near(raid, h); if (t) fly(h, t, false); else rest(); continue; }
       // the good player
       if (hp < 0.4) mend = true; else if (hp > 0.8) mend = false;
-      if (mend && M.stood) { if (byHand) fly(h, { x: c.x + 150, y: c.y + 150, vx: c.vx || 0, vy: c.vy || 0 }, true); else if (!(C.clickord && C.clickord.hale)) { rest(); key('Digit7'); const r = key('Digit2'); X.keys.push('7,2@' + Math.round(C.t / 1000) + (r.ok ? '' : '?')); key('Digit7'); if (!r.ok) byHand = true; } continue; }   // (7 then 2 is refused since 20 Dec 2026, CAMPNUMKEYS.haleAuto false: the bot pressed it for ever and sat still, hurt. Refused once, he flies home by hand)
+      if (mend && M.stood) { if (byHand) fly(h, { x: c.x + 150, y: c.y + 150, vx: c.vx || 0, vy: c.vy || 0 }, true); else if (!(C.clickord && C.clickord.hale)) { rest(); key('Digit8'); const r = key('Digit2'); X.keys.push('8,2@' + Math.round(C.t / 1000) + (r.ok ? '' : '?')); key('Digit8'); if (!r.ok) byHand = true; } continue; }   // (8 then 2, Hale's key since 22 Dec 2026, is refused since 20 Dec 2026, CAMPNUMKEYS.haleAuto false: the bot pressed it for ever and sat still, hurt. Refused once, he flies home by hand)
       if (M.stood && P && i % 30 === 0) {
         if (!pimSet) { pimSet = true; const sec = '@' + Math.round(C.t / 1000);
-          key('Digit0'); const r0 = key('Digit1'); X.keys.push('0,1' + sec + (r0.ok ? '' : '?')); key('Digit0');
-          key('Digit9'); let e = null; for (let k = 0; k < 8 && !(e && e.unit === P); k++) { key('Backslash'); e = campFriKeysAt(C); } const r = e && e.unit === P ? key('Enter') : { ok: false }; X.guard = r.ok ? r.say : 'no'; X.keys.push('9,backslash,Enter' + sec + (r.ok ? '' : '?')); key('Digit9'); C.frikeys.id = ''; C.fsel = ''; }
+          campNumPick(C, 'cruiser'); const r0 = key('Digit1'); X.keys.push('click,1' + sec + (r0.ok ? '' : '?')); campNumPick(C, 'cruiser'); // (the cruiser has no key since 22 Dec 2026: a click picks her, which is this pick)
+          key('Digit0'); let e = null; for (let k = 0; k < 8 && !(e && e.unit === P); k++) { key('Backslash'); e = campFriKeysAt(C); } const r = e && e.unit === P ? key('Enter') : { ok: false }; X.guard = r.ok ? r.say : 'no'; X.keys.push('0,backslash,Enter' + sec + (r.ok ? '' : '?')); key('Digit0'); C.frikeys.id = ''; C.fsel = ''; }
         const pim = C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && u.squad === CAMPNUMKEYS.squads.pim && u.hp > 0 && !u.docked);
-        if (pim && F.length && !(pim.order && pim.order.type === 'attack' && C.by[pim.order.target] && C.by[pim.order.target].hp > 0) && C.t - noorAt > 3000) { noorAt = C.t; key('Digit8'); C.tgt = ''; campTgtCycle(C); const r = C.tgt ? campWeOrder(C, null, 1, 'key') : { ok: false }; if (r.ok) X.attacks++; key('Digit8'); C.tgt = ''; }
+        if (pim && F.length && !(pim.order && pim.order.type === 'attack' && C.by[pim.order.target] && C.by[pim.order.target].hp > 0) && C.t - noorAt > 3000) { noorAt = C.t; key('Digit9'); C.tgt = ''; campTgtCycle(C); const r = C.tgt ? campWeOrder(C, null, 1, 'key') : { ok: false }; if (r.ok) X.attacks++; key('Digit9'); C.tgt = ''; }
       }
       const t = M.stood && P ? near(F, P) : near(raid.filter(u => !(u.m2hold && u.m2hold.st === 'run' && campDist(u, h) > 1500)), h);
       if (t) { if (C.clickord && C.clickord.hale) campClickOrdEnd(C, 'hale', 'replaced'); fly(h, t, true); } else rest();

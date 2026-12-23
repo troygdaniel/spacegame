@@ -119,7 +119,7 @@ class Title extends Phaser.Scene {
     }
     this.contentUi = contentTitleUi(this); // src/contentui.js: the content problems chip, its panel and the MODDED tag (nothing when all is well)
     this.input.keyboard.on('keydown', e => {
-      if (typeof campKeysIsOpen === 'function' && campKeysIsOpen(this)) { campKeysKey(this, e.code); return; }
+      if (typeof campKeysIsOpen === 'function' && campKeysIsOpen(this)) { campKeysKey(this, e.code, e); return; }
       if (e.repeat || this.contentUi.handleKey(e)) return;
       if (typeof theatreKey === 'function' && theatreKey(this, e)) return; // THE THEATRE is up (src/theatre.js): the key is the list's, or the film's
       if (this.openTitle && openingOn()) { openingTitleKey(this, e); return; }

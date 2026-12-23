@@ -3,7 +3,7 @@
 import { nodeGame } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
-const g = nodeGame(); g.run('campLabEnsure();');
+const g = nodeGame(); g.run('campLabEnsure(); CAMP.flags.autotgt = false;'); // (the auto target, src/campautotgt.js, is the one feel piece whose job is to move the target mark, C.tgt: it is off here so this suite's "the sim is not written" reads its own piece; tests/autotgt.mjs holds it to writing the mark only)
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 
 console.log('A. the switch and the rule');

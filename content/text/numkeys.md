@@ -1,7 +1,7 @@
 ---
 type: text
 ---
-The number keys (Troy, 19 Dec 2026; src/campnumkeys.js): 1 2 3 are the orders (fly to the goal, defend the cruiser, fly to me), 7 8 9 0 pick who takes them (Hale, Pim, Noor, the cruiser). DRAFTS: Troy's to change. The short toast that says who took the order, who the orders go to after a pick is let go, why a key did nothing, and the rows of the keys page and of Settings > Controls. Shown, never said.
+The number keys (Troy, 19 Dec 2026; src/campnumkeys.js): 1 2 3 are the orders (fly to the goal, defend the cruiser, fly to me), 8 9 0 pick who takes them (Hale, Pim, Noor; the cruiser has no key: she is picked by a click. Troy, 22 Dec 2026; it was 7 8 9 0). DRAFTS: Troy's to change. The short toast that says who took the order, who the orders go to after a pick is let go, why a key did nothing, and the rows of the keys page and of Settings > Controls. Shown, never said.
 
 ## Strings
 | key | text |
@@ -17,6 +17,6 @@ The number keys (Troy, 19 Dec 2026; src/campnumkeys.js): 1 2 3 are the orders (f
 | camp.nk.no.out | {name} is not out. |
 | camp.nk.no.none | Nobody can take that. |
 | scr.ctl.nk.orders | Goal, cruiser, to me |
-| scr.ctl.nk.picks | Hale, Pim, Noor, cruiser |
+| scr.ctl.nk.picks | Hale, Pim, Noor |
 | scr.keys.r.numord | Goal, cruiser, to me |
-| scr.keys.r.numpick | Hale, Pim, Noor, cruiser |
+| scr.keys.r.numpick | Hale, Pim, Noor |

@@ -43,7 +43,7 @@ function campFriKeysOwnUnit(C, id) {
   return C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && u.squad === sq && u.hp > 0 && !u.docked) || null;
 }
 const campFriKeysName = (C, id) => (id === 'cruiser' ? (typeof campOrderLineCruiser === 'function' ? campOrderLineCruiser() : 'Cruiser') : (typeof campSelLabel === 'function' && typeof CAMP_SELPILOT === 'string' && campSelLabel(CAMP_SELPILOT + campFriKeysSquad(id))) || id.charAt(0).toUpperCase() + id.slice(1));
-// Troy 20 Dec: the [ ] cycle holds only the ships you protect (the miner, the transport): Hale, Pim, Noor and the cruiser are left out (they have 7 8 9 0). CAMPFRIKEYS.ownInCycle true puts them back
+// Troy 20 Dec: the [ ] cycle holds only the ships you protect (the miner, the transport): Hale, Pim, Noor and the cruiser are left out (the pilots have 8 9 0, the cruiser a click). CAMPFRIKEYS.ownInCycle true puts them back
 function campFriKeysList(C) {
   if (!campFriKeysOn(C)) return []; const who = campFriKeysWho(C), out = [], seen = {};
   CAMPFRIKEYS.own.forEach(id => { const u = campFriKeysOwnUnit(C, id); if (!u || seen[u.id]) return; seen[u.id] = 1; if (id !== who && CAMPFRIKEYS.ownInCycle) out.push({ id, own: true, unit: u, name: campFriKeysName(C, id) }); });

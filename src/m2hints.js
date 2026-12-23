@@ -2,9 +2,9 @@
 // Troy wants to try Mission 2 with the keys of the night (1 2 3 orders, 7 8 9 0 picks, [ ] friendlies, \ enemies, Enter to order a guard) "so they matter". Mission 1 shows a key hint at the moment each key
 // matters (src/m1deploy.js rule 7; the chips in the corner, src/hintchip.js); Mission 2 had none. This file is Mission 2's four, said with the night's keys, each once a battle:
 //   m2raid      the raid on the claim has come:                    Tab nearest raider      Enter wing attacks it
-//   m2guard     the fight on her road is the player's:             9 Noor      \ to the Envoy      Enter guard her
-//   m2cruiser   after it:                                          0 the cruiser      1 to the Envoy          (her guns reach 500 px: the burn stops her 700 px short)
-//   m2group     a group that waited has come (src/m2groups.js):    8 Pim      Tab nearest enemy      Enter attack it
+//   m2guard     the fight on her road is the player's:             0 Noor      \ to the Envoy      Enter guard her
+//   m2cruiser   after it:                                          click the cruiser      1 to the Envoy          (her guns reach 500 px: the burn stops her 700 px short)
+//   m2group     a group that waited has come (src/m2groups.js):    9 Pim      Tab nearest enemy      Enter attack it
 // A hint goes when an order or a pick has been given since it came (the count of the click orders, C.clickord.n), or after M2HINTS.secs s; the next comes M2HINTS.gap s later. None while a scene or an act of
 // the story is on the stage. It is shown by Mission 1's own two pictures (the chips, or the row with ?hintchip=0): m1deployHint asks this file first. The words: content/text/m2night.md (camp.dep.chip.m2*).
 // It only reads the battle: no number of the fight changes with it (the bots win and lose the same with it off).
@@ -12,7 +12,7 @@
 //   m2hintsOn(C)   is it on for this battle      m2hintsStep(C)   each tick (from m2storyStep): which hint is up      m2hintsHint(C)   { id, chips: [{ k, t }] } or null (m1deployHint's shape)
 const M2HINTS = {
   secs: 12, gap: 1.5,
-  list: { m2raid: [['Tab', 'm2raider'], ['Enter', 'm2wing']], m2guard: [['9', 'm2noor'], ['\\', 'm2envoy'], ['Enter', 'm2guard']], m2cruiser: [['0', 'm2cruiser'], ['1', 'm2envoy']], m2group: [['8', 'm2pim'], ['Tab', 'm2near'], ['Enter', 'm2attack']] } // (Troy, 21 Dec 2026, one pick key a side: Tab is the enemy's, the backslash the friendly's; they were \ and ])
+  list: { m2raid: [['Tab', 'm2raider'], ['Enter', 'm2wing']], m2guard: [['@noor', 'm2noor'], ['\\', 'm2envoy'], ['Enter', 'm2guard']], m2cruiser: [['tab', 'm2cruiser'], ['1', 'm2envoy']], m2group: [['@pim', 'm2pim'], ['Tab', 'm2near'], ['Enter', 'm2attack']] } // (Troy, 21 Dec 2026, one pick key a side: Tab is the enemy's, the backslash the friendly's; they were \ and ])
 };
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.m2hints === undefined) CAMP.flags.m2hints = true;
 function m2hintsAddrOff() { try { return typeof location === 'object' && !!location && /[?&]m2hints=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
@@ -33,8 +33,15 @@ function m2hintsStep(C) {
   if (N) { if (N.id !== want || n !== N.n0 || (C.t - N.at) / 1000 >= M2HINTS.secs) { if (want === N.id || n !== N.n0) H.done[N.id] = true; H.cur = null; H.endAt = C.t; } return; }   // (cut short by a scene, it comes back after it; used or timed out, it is done)
   if (want && !H.done[want] && (H.endAt == null || (C.t - H.endAt) / 1000 >= M2HINTS.gap)) H.cur = { id: want, at: C.t, n0: n };
 }
+// the rows with the pilots' keys as the number keys have them now ('@noor': the digit that picks Noor, src/campnumkeys.js CAMPNUMKEYS.picks; Troy, 22 Dec 2026: 8 9 0 are Hale, Pim, Noor, and the cruiser is picked by a click: 'tab')
+function m2hintsRows() {
+  const P = typeof CAMPNUMKEYS === 'object' && CAMPNUMKEYS ? CAMPNUMKEYS.picks : {}, key = who => Object.keys(P).find(d => P[d] === who) || '', out = {};
+  Object.keys(M2HINTS.list).forEach(id => { out[id] = M2HINTS.list[id].map(c => (c[0].charAt(0) === '@' ? [key(c[0].slice(1)), c[1]] : c)); });
+  return out;
+}
 function m2hintsHint(C) {
   const N = C && C.m1 && C.m1.hint2 && C.m1.hint2.cur; if (!N || C.result || !m2hintsOn(C) || typeof uiText !== 'function') return null;
-  if (typeof HINTCHIP === 'object' && HINTCHIP.list && !HINTCHIP.list.m2raid) Object.assign(HINTCHIP.list, M2HINTS.list);   // (the chips' own table reads the same rows)
-  return { id: N.id, chips: (M2HINTS.list[N.id] || []).map(c => ({ k: c[0], t: uiText('camp.dep.chip.' + c[1]) })) };
+  const rows = m2hintsRows();
+  if (typeof HINTCHIP === 'object' && HINTCHIP.list && !HINTCHIP.list.m2raid) Object.assign(HINTCHIP.list, rows);   // (the chips' own table reads the same rows; 'tab' is its word for a click)
+  return { id: N.id, chips: (rows[N.id] || []).map(c => ({ k: c[0] === 'tab' ? uiText('camp.dep.cap.tab') : c[0], t: uiText('camp.dep.chip.' + c[1]) })) };
 }

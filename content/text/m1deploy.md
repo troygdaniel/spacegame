@@ -12,6 +12,7 @@ The interface words of Mission 1's deploying (Troy, 18 Dec 2026; src/m1deploy.js
 | camp.dep.job.attack | closing with a hostile |
 | camp.dep.job.away | on your order |
 | camp.dep.rpick | Right click orders who you picked. Pick a pilot or the cruiser first. E orders the whole wing. |
+| camp.dep.rpick.me | Right click orders who you picked. Pick a pilot or the cruiser first. 1 2 3 order the whole wing. |
 | camp.dep.rhint.cap | Right click |
 | camp.dep.rhint.attack | attack |
 | camp.dep.rhint.guard | guard |

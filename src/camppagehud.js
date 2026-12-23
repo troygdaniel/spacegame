@@ -465,10 +465,10 @@ const campPageHudQambCap = (st, key, numkeys) => (st && st.zero && numkeys && ke
 function campPageHudQambPaint(R, AM, bright, flown, numkeys) {
   const set = campPageHudSet, Q = R.qamb; if (!Q) return; const most = CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9; set(Q.el, 'display', AM ? '' : 'none'); if (!AM) return;
   const we = R.we || null; // (W and E order the wing, src/campwemouse.js: the line is a strip at the top left, always bright, the rows in their full words, the order in force marked)
-  set(Q.el, 'cls', 'ph-p ph-qamb' + (we ? ' ph-qwe' : '') + (bright || we ? ' bright' : '')); set(Q.cap, 'text', AM.key || '');
+  set(Q.el, 'cls', 'ph-p ph-qamb' + (we ? ' ph-qwe' : '') + (bright || we ? ' bright' : '')); const me = !!numkeys && typeof CAMP_MEKEYS === 'object' && CAMP_MEKEYS.on && typeof campMeWhat === 'function' && !!campMeWhat(((typeof campKeyList === 'function' && campKeyList(AM.id || 'cruiser')) || {}).code || ''), lead = me ? '' : AM.key || ''; set(Q.cap, 'text', lead); set(Q.cap, 'display', lead ? '' : 'none'); // (where the list's own key flies him now, src/campmekeys.js: 1 2 3 are bare orders, so the line leads with no key, and Dock shows the key that docks him: Down beside her)
   Q.chips.forEach((o, i) => {
     const st = AM.rows[i], on = !!st && (st.zero || (+st.num >= 1 && +st.num <= most)); set(o.el, 'display', on ? '' : 'none'); if (!on) return;
-    set(o.el, 'cls', 'ph-qac' + (st.zero ? ' zero' : '') + (st.ok ? '' : ' no') + (we && we.row === st.id ? ' on' : '')); set(o.cap, 'text', campPageHudQambCap(st, AM.key, numkeys)); set(o.label, 'text', (we ? '' : typeof campOrderRowShort === 'function' ? campOrderRowShort(st.id, flown) : '') || st.label);
+    set(o.el, 'cls', 'ph-qac' + (st.zero ? ' zero' : '') + (st.ok ? '' : ' no') + (we && we.row === st.id ? ' on' : '')); set(o.cap, 'text', me && st.zero && CAMP_KEYS.down && CAMP_KEYS.down.k ? CAMP_KEYS.down.k : campPageHudQambCap(st, AM.key, numkeys)); set(o.label, 'text', (we ? '' : typeof campOrderRowShort === 'function' ? campOrderRowShort(st.id, flown) : '') || st.label);
   });
 }
 function campPageHudListPaint(R, LM, fa) {

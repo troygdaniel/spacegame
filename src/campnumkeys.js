@@ -1,9 +1,9 @@
-// ---------- THE NUMBER KEYS: 1 2 3 are the orders, 7 8 9 0 pick who takes them (Troy, 19 Dec 2026) ----------
+// ---------- THE NUMBER KEYS: 1 2 3 are the orders, 8 9 0 pick who takes them (Troy, 19 Dec 2026; the picks moved 22 Dec 2026) ----------
 // Troy: "1-fly to goal, 2-fly to cruiser (defends) .. 3 fly to me .. 0 - selects cruiser (not dock).. 9 selects noor, 8 selects pim.. 7 selects hale." And, asked: 1, 2 and 3 order the picked ship; with nobody
 // picked they order all the fighters (not the cruiser, and not Hale); 7 then 1, 2 or 3 puts Hale on autopilot doing that order until any flight key takes the stick back.
-//   THE PICKS   7 Hale, 8 Pim, 9 Noor, 0 the cruiser. They are the selections the mouse already makes (a left click on Hale or the cruiser, a click on a pilot or his crew tab: src/camprclick.js,
+//   THE PICKS   8 Hale, 9 Pim, 0 Noor (Troy, 22 Dec 2026: "what about 890 for hale,pim,noor.. and i can control the cruiser by clicking on it"; they were 7 8 9 0 with the cruiser on 0). The cruiser has no key: a click on her picks her. They are the selections the mouse already makes (a left click on Hale or the cruiser, a click on a pilot or his crew tab: src/camprclick.js,
 //               src/campcrewtabs.js), so the tabs at the left, the ring and the right click all follow. The same digit again lets go: the orders go to the wing again. Esc lets a pilot go, as before.
-//               0 NEVER DOCKS now. Aboard (in the bay, on the flight deck) 0 is still key 0's own: it launches him (src/campdock0.js). To dock: Down beside the cruiser, a right click on her, or Q then 0.
+//               0 NEVER DOCKS now. Aboard (in the bay, on the flight deck) 0 is still key 0's own: it launches him (src/campdock0.js). To dock: Down beside the cruiser, a right click on her, or the list (Q, or Shift+Q where Q flies him: src/campmekeys.js) then 0.
 //   THE ORDERS  1 fly to the goal, 2 fly to the cruiser and defend her, 3 fly to me (Hale).
 //               nobody picked    Pim and Noor (every fighter but the one he flies), the cruiser not: 1 they guard the ship the goal is, attack it when it is hostile, or go to the place; 2 guard the cruiser; 3 guard Hale
 //               Pim or Noor      that pilot alone, the same three
@@ -18,7 +18,7 @@
 //   campNumPick(C, who)         a pick key: { used, ok, pick, say }
 //   campNumOrder(C, n)          an order key (1, 2 or 3): { used, ok, say, what ('goal' | 'cruiser' | 'me'), who, ids: the ships that took it }; it also leaves the event { type: 'numord', what, who, ids, verb, target, x, y }
 //   campNumKey(C, code, busy)   the scene's question for a key (busy: a list is open, or a modifier is held): { used: false } when the key is not ours now
-const CAMPNUMKEYS = { haleAuto: false, picks: { 7: 'hale', 8: 'pim', 9: 'noor', 0: 'cruiser' }, orders: { 1: 'goal', 2: 'cruiser', 3: 'me' }, squads: { hale: 'red', noor: 'green', pim: 'yellow' }, done: false };
+const CAMPNUMKEYS = { haleAuto: false, picks: { 8: 'hale', 9: 'pim', 0: 'noor' } /* Troy, 22 Dec 2026: 8 9 0 are Hale, Pim, Noor; the cruiser has no key, she is picked by a click (was 7 8 9 0 with the cruiser) */, orders: { 1: 'goal', 2: 'cruiser', 3: 'me' }, squads: { hale: 'red', noor: 'green', pim: 'yellow' }, done: false };
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.numkeys === undefined) CAMP.flags.numkeys = true;
 function campNumKeysAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]numkeys=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const campNumKeysFlag = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && !!CAMP.flags.numkeys && !campNumKeysAddrOff();
@@ -93,7 +93,7 @@ function campNumKey(C, code, busy) {
   if (CAMPNUMKEYS.orders[d]) return campNumOrder(C, d);
   if (d === 0 && campNumAboard(C)) return { used: false }; // aboard, 0 is key 0's own: it launches him (src/campdock0.js)
   if (CAMPNUMKEYS.picks[d]) return campNumPick(C, CAMPNUMKEYS.picks[d]);
-  return { used: true, ok: false, say: '' }; // 4, 5, 6: nothing now (they were the Q list's rows with no list open)
+  return { used: true, ok: false, say: '' }; // 4, 5, 6, 7: nothing now (they were the Q list's rows with no list open)
 }
 // the rows of the H page and of Settings > Controls, the caps of the keys page, and the hints that name a bare digit ("1: Fly to the goal" is Q then 1 now): only on a page where the keys are on
 function campNumKeysStatic() { return campNumKeysFlag() && typeof campWeStatic === 'function' && campWeStatic(); }
@@ -102,7 +102,7 @@ function campNumKeysInstall(force) {
     if (!(force === true || campNumKeysStatic()) || CAMPNUMKEYS.done || typeof CAMP_KEYS !== 'object' || typeof CAMP_NUMKEYS !== 'object') return false;
     CAMPNUMKEYS.done = true; CAMP_NUMKEYS.on = true;
     const codes = ds => ds.reduce((l, d) => l.concat(['Digit' + d, 'Numpad' + d]), []);
-    CAMP_KEYS.numord = { k: '1 2 3', codes: codes([1, 2, 3]) }; CAMP_KEYS.numpick = { k: '7 8 9 0', codes: codes([7, 8, 9]) }; // (0's codes stay key 0's, CAMP_KEYS.dock0: aboard it launches him; a key is never under two names)
+    CAMP_KEYS.numord = { k: '1 2 3', codes: codes([1, 2, 3]) }; CAMP_KEYS.numpick = { k: '8 9 0', codes: codes([8, 9]) }; // (0's codes stay key 0's, CAMP_KEYS.dock0: aboard it launches him; a key is never under two names)
     const g = typeof CONTROLS === 'object' && Array.isArray(CONTROLS) ? CONTROLS.find(x => x.id === 'campaign') : null;
     if (g) { const i = g.rows.findIndex(r => r.k.length === 1 && r.k[0] === CAMP_KEYS.dock0.k && r.sub === 'FLY AND FIRE'); if (i >= 0) g.rows[i] = Object.assign({}, CAMP_NUMKEYS.rows.picks); else g.rows.push(Object.assign({}, CAMP_NUMKEYS.rows.picks)); g.rows.push(Object.assign({}, CAMP_NUMKEYS.rows.orders)); } // (the row of key 0 becomes the picks' row in its place: the rows before it keep their numbers)
     if (typeof SCRKEYS === 'object' && SCRKEYS) { const q = SCRKEYS.groups.find(x => x.id === 'fleet'); if (q && !q.rows.some(r => r[0] === 'numord')) q.rows = [['numord', ['numord']], ['numpick', ['numpick']]].concat(q.rows); }

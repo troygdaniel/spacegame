@@ -17,6 +17,6 @@ function campLoseLines(C, why, fill) { // fill (optional): extra words for the t
   const rn = (C && typeof m1deployLoseTip === 'function' ? m1deployLoseTip(C, w) : '') || (C && typeof m2loseTip === 'function' ? m2loseTip(C, w) : '');   // Mission 1: the transport was lost after the runner got away, so the tip is the runner (src/m1deploy.js; Troy, 19 Dec 2026). Any other loss keeps its own tip
   if (rn) out.push(rn);
   else if (towers && has('camp.lose.tip.towers')) out.push(uiText('camp.lose.tip.towers', fill));
-  else if (has('camp.lose.tip.' + w)) { const k = key('camp.lose.tip.' + w), we = C && typeof campWeOn === 'function' && campWeOn(C) && has(k + '.we') ? k + '.we' : k; out.push(uiText(we, we === k ? fill : Object.assign({ we: (fill && fill.keywingorder) || CAMP_KEYS.wingorder.k }, fill))); }   // (.we: where W and E order the wing, src/campwemouse.js, the tip teaches E at the mouse, not the old pick and Enter; 19 Dec 2026)
+  else if (has('camp.lose.tip.' + w)) { const k = key('camp.lose.tip.' + w), we = C && typeof campWeOn === 'function' && campWeOn(C) && !!CAMP_KEYS.wingorder.k && has(k + '.we') ? k + '.we' : k; out.push(uiText(we, we === k ? fill : Object.assign({ we: (fill && fill.keywingorder) || CAMP_KEYS.wingorder.k }, fill))); }   // (.we: where W and E order the wing, src/campwemouse.js, the tip teaches E at the mouse, not the old pick and Enter; 19 Dec 2026)
   return out;
 }

@@ -237,6 +237,7 @@ const M1DEPLOY_HINTS = {   // id: the chips, [cap (a word of content/text/m1depl
   form: [['W', 'form']], pim: [['tab', 'pimtab'], ['rclick', 'pimgo']], nest: [['tab', 'pick'], ['rclick', 'one'], ['E', 'all']], heal: [['', 'mend'], ['0', 'dock']],
   cruiser: [['tab', 'cruisertab'], ['rclick', 'cruisergo']], run: [['Shift', 'boost'], ['Space', 'fire']], fleet: [['Q', 'fleet'], ['W', 'form']]
 };
+const M1DEPLOY_CARD = { card: [['W', 'form'], ['tab', 'pick'], ['rclick', 'one'], ['E', 'all'], ['Q', 'fleet'], ['0', 'dock'], ['', 'mend'], ['rclick', 'cruisergo']] };   // the pause card's list (m1deployKeys); where Q W E fly him (src/campmekeys.js campMeKeysHints) the rows of W, E, Q and 0 are set to the keys that do it now
 function m1deployHintWant(C, D) {   // which hint this moment asks for ('' none), and is it used up
   const sec = C.t / 1000, K = M1DEPLOY.hint, H = D.hinted || (D.hinted = {}), S = C.clickord || {}, me = C.cockpit ? C.by[C.cockpit.id] : null, mode = C.fq ? C.fq.mode : '';
   if (mode === 'with') H.form = true; if (D.pimSent != null) H.pim = true; if (D.orders > 0) H.cruiser = true; if ((D.healedMe || 0) >= 2 || (C.fq && C.fq.docked)) H.heal = true;
@@ -264,7 +265,7 @@ function m1deployHint(C) {
 }
 function m1deployKeys(C) {
   if (!m1deployOn(C) || typeof uiText !== 'function') return [];
-  return [['W', 'form'], ['tab', 'pick'], ['rclick', 'one'], ['E', 'all'], ['Q', 'fleet'], ['0', 'dock'], ['', 'mend'], ['rclick', 'cruisergo']].map(c => ({ k: c[0] === 'tab' || c[0] === 'rclick' ? uiText('camp.dep.cap.' + c[0]) : c[0], t: uiText('camp.dep.hint.' + c[1]) }));
+  return M1DEPLOY_CARD.card.map(c => ({ k: c[0] === 'tab' || c[0] === 'rclick' ? uiText('camp.dep.cap.' + c[0]) : c[0], t: uiText('camp.dep.hint.' + c[1]) }));
 }
 
 function m1deployStep(C, dt) {

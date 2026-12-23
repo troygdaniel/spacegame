@@ -1,6 +1,6 @@
 // ---------- THE KEY STRIP: the new keys in one small line at the foot of the screen, for the first few missions (Troy, 19 Dec 2026) ----------
 // Troy: "Key strip: a small strip at the bottom showing 1 2 3, 7 8 9 0, [ ], \ and Enter, for the first few missions."
-// One dim line of key caps with a word each, centred just above the bottom key row: 1 2 3 order, 7 8 9 0 pick who, the backslash the friendly (21 Dec 2026; it was [ ]), Tab the enemy (20 Dec 2026), Enter with what it does now (guard or attack).
+// One dim line of key caps with a word each, centred just above the bottom key row: 1 2 3 order, 8 9 0 pick who (22 Dec 2026; they were 7 8 9 0), the backslash the friendly (21 Dec 2026; it was [ ]), Tab the enemy (20 Dec 2026), Enter with what it does now (guard or attack).
 // The caps are the key table's (CAMP_KEYS, src/data_controls.js), never a letter written here: a group whose keys are not on (the number keys or the friendly keys switched off) is left out, and with
 // none of them the strip is not drawn. It is up in the first CAMPKEYSTRIP.missions missions of the campaign (counted through the levels: 1.1, 1.2, 1.3) and in the lab, in play only: not under a card,
 // a list or the map. It takes no click.

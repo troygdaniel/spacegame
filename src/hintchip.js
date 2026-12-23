@@ -33,6 +33,7 @@ function hintChipAddrOff() {
 }
 const hintChipOn = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && !!CAMP.flags.hintchip && !hintChipAddrOff();
 function hintChipList(id) {
+  if (typeof campMeKeysHints === 'function') campMeKeysHints(); // where Q W E fly him the chips of W, E, Q and 0 name the keys that do it now (src/campmekeys.js; this table is made after that file's install ran)
   const word = k => (typeof uiText === 'function' ? uiText(k) : k);
   return (HINTCHIP.list[id] || []).map(c => ({ k: c[0] === 'tab' || c[0] === 'rclick' ? word('camp.dep.chip.cap.' + c[0]) : c[0], t: word('camp.dep.chip.' + c[1]) }));
 }

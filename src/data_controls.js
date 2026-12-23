@@ -198,12 +198,22 @@ function campBlinkSet(on) { CAMP_BLINK.on = !!on; const r = CAMP_PANELS.panels[0
 const CAMP_WEMOUSE = { sub: 'THE TARGET', click: 'Click', rows: {
   formup: { k: ['W'], t: 'Wing: form on me', sub: 'THE TARGET', tk: 'scr.ctl.we.formup' },
   wingorder: { k: ['E'], t: 'Wing: attack, guard or go, at the mouse', sub: 'THE TARGET', tk: 'scr.ctl.we.order' } } };
-// THE NUMBER KEYS (Troy, 19 Dec 2026; src/campnumkeys.js, CAMP.flags.numkeys): 1 2 3 are the orders (fly to the goal, defend the cruiser, fly to me), 7 8 9 0 pick who takes them (Hale, Pim, Noor, the cruiser); nobody picked: the wing.
+// THE NUMBER KEYS (Troy, 19 Dec 2026; src/campnumkeys.js, CAMP.flags.numkeys): 1 2 3 are the orders (fly to the goal, defend the cruiser, fly to me), 8 9 0 pick who takes them (Hale, Pim, Noor; Troy, 22 Dec 2026: the cruiser has no key, she is picked by a click; it was 7 8 9 0 with her on 0); nobody picked: the wing.
 // The rows the H page and Settings > Controls have for them where they are on (campNumKeysInstall puts the picks' row in the place of key 0's, which no longer docks, and the orders' row last; tk: the row's words in Settings).
 // `on`: the install has run, so a hint that names a row of the Q list by its digit says the list's key before it ("Q 1": the bare digit is the wing's order now).
 const CAMP_NUMKEYS = { on: false, rows: {
   orders: { k: ['1', '2', '3'], t: 'Order: goal, defend cruiser, to me', sub: 'THE TARGET', tk: 'scr.ctl.nk.orders' },
-  picks: { k: ['7', '8', '9', '0'], t: 'Pick Hale, Pim, Noor, the cruiser', sub: 'THE TARGET', tk: 'scr.ctl.nk.picks' } } };
+  picks: { k: ['8', '9', '0'], t: 'Pick Hale, Pim, Noor', sub: 'THE TARGET', tk: 'scr.ctl.nk.picks' } } };
+// YOUR OWN THREE: Q W E FLY THE FIGHTER HE FLIES, UNDER THE WING'S 1 2 3 (Troy, 22 Dec 2026: "q.. fly me to the goal..w.. fly to cruiser..e// fly to target"; src/campmekeys.js, ?mekeys=0). The keys themselves
+// (campMeKey reads the codes HERE, so the keys page, Settings and the handler cannot drift apart), and the rows the H page and Settings > Controls have for them where they are on (campMeKeysInstall
+// puts W's and E's in the place of the two wing rows they take over, and Q's last, so the rows before keep their numbers; tk: the row's words in Settings).
+// `on`: the install has run. The cruiser's list has no plain key there (Q flies him to the goal): Shift with its key still opens it, so a hint that names the list or one of its rows says `shift` first.
+const CAMP_MEKEYS = { on: false, shift: 'Shift+',
+  keys: { megoal: { k: 'Q', codes: ['KeyQ'], what: 'goal' }, mecruiser: { k: 'W', codes: ['KeyW'], what: 'cruiser' }, metarget: { k: 'E', codes: ['KeyE'], what: 'target' } },
+  rows: {
+    megoal: { k: ['Q'], t: 'You: fly to the goal', sub: 'FLY AND FIRE', tk: 'scr.ctl.me.goal' },
+    mecruiser: { k: ['W'], t: 'You: fly to the cruiser', sub: 'FLY AND FIRE', tk: 'scr.ctl.me.cruiser' },
+    metarget: { k: ['E'], t: 'You: fly to your target', sub: 'FLY AND FIRE', tk: 'scr.ctl.me.target' } } };
 campPowerSet(CAMP_POWER);
 campVoiceSet(CAMP_VOICE);
 // ONE PICK KEY A SIDE: TAB STEPS THE ENEMIES, \ THE FRIENDLIES, EACH NEAREST FIRST, SHIFT THE ONE BEFORE (Troy, 21 Dec 2026; [ and ] were the friendlies' on 19 and 20 Dec and are no keys now; src/campfrikeys.js, src/camptabkey.js, CAMP.flags.frikeys): the rows the H page and Settings > Controls have where it is on (campFriKeysInstall puts the enemy's in the place of the ] row and the friendly's in the place of the \ row, so the rows after them keep their numbers; tk: the row's words in Settings)
@@ -260,15 +270,17 @@ function campKeyPath(id) {
   const up = campKeyList(p.parent), row = up ? up.rows.find(r => r.open === id) : null;
   return up ? (campKeyPath(up.id) + (row ? ', ' + row.label : '')).replace(/^, /, '') : '';
 }
+// the key of a list AS A HINT SAYS IT: its own, with Shift before it where the plain key is one of his own three now (CAMP_MEKEYS.on: Q flies him to the goal, Shift+Q still opens the cruiser's list)
+const campKeyListCap = p => (p && p.key ? (CAMP_MEKEYS.on && Object.keys(CAMP_MEKEYS.keys).some(id => CAMP_MEKEYS.keys[id].codes.indexOf(p.code) >= 0) ? CAMP_MEKEYS.shift : '') + p.key : '');
 function campKeyVar(name) {
   if (typeof CAMP_PANELS !== 'object' || !CAMP_PANELS) return '';
-  if (name === 'panels') return CAMP_PANELS.panels.filter(p => !p.parent && p.key).map(p => p.key + ' opens ' + p.name).join(', ');
+  if (name === 'panels') return CAMP_PANELS.panels.filter(p => !p.parent && p.key).map(p => campKeyListCap(p) + ' opens ' + p.name).join(', ');
   let m = /^([a-z]+)key$/.exec(name);
-  if (m) { const p = campKeyList(m[1]); return p ? campKeyOpens(p.id) : ''; }
+  if (m) { let p = campKeyList(m[1]); while (p && !p.key && p.parent) p = campKeyList(p.parent); return p ? campKeyListCap(p) : ''; }
   m = /^row([a-z][a-z0-9]*)$/.exec(name); // (a row id may end in a digit: fri1 to fri9, card space-game-keys8-e-digit)
   if (m) { const r = campKeyRowAs(m[1]); return r ? r.label : ''; }
   m = /^digit([a-z][a-z0-9]*)$/.exec(name); // {digitgoal}: the number key of a row of the cruiser's list as the table stands (1 for Fly to the goal), when it is one of the bare digits (card space-game-bare-numbers-q-repeat); '' for a row with none
-  if (m) { const row = campKeyRowAs(m[1]), p = row ? campKeyVia(row.id) : null; if (!p || !p.numbers) return ''; const live = p.rows.filter(r => !r.off), i = live.findIndex(r => r.id === row.id); const pre = CAMP_NUMKEYS.on && p.key ? p.key + ' ' : ''; /* (the number keys, src/campnumkeys.js: a row of the list is its key and then the digit) */ if (i >= 0 && i === campKeyZeroAt(live)) return pre + '0'; return i >= 0 && i < (CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9) ? pre + String(i + 1) : ''; }
+  if (m) { const row = campKeyRowAs(m[1]), p = row ? campKeyVia(row.id) : null; if (!p || !p.numbers) return ''; const live = p.rows.filter(r => !r.off), i = live.findIndex(r => r.id === row.id); const pre = CAMP_NUMKEYS.on && p.key ? campKeyListCap(p) + ' ' : ''; /* (the number keys, src/campnumkeys.js: a row of the list is its key and then the digit) */ if (i >= 0 && i === campKeyZeroAt(live)) return pre + '0'; return i >= 0 && i < (CAMP_PANELS.bare ? CAMP_PANELS.bare.most : 9) ? pre + String(i + 1) : ''; }
   m = /^via([a-z][a-z0-9]*)$/.exec(name);
   if (m) { const p = campKeyVia(m[1]); return p ? campKeyPath(p.id) : ''; }
   m = /^key([a-z]+)$/.exec(name);

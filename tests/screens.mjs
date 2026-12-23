@@ -162,6 +162,8 @@ const PIECES = [
   'campkeys.js', // e: (the keys page and Settings: card space-game-screens-e-keys-settings, whose Settings row is settings.js)
   'scrkeyboard.js', // the keys page's keyboard picture (docs/screens-flow.html step 8, tests/scrkeyboard.mjs)
   'scrkeys.js',
+  'scrkeysmap.js', // the keys page as a show and tell (Troy, 22 Dec 2026, tests/scrkeysmap.mjs): its model
+  'scrkeysmapdraw.js', // and its page
   'scrsettings.js',
   'title.js' // d: the title (card space-game-screens-d-title, tests/scrtitle.mjs)
 ];

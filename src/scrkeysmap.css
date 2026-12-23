@@ -1,0 +1,56 @@
+/* The keys page as a show and tell (Troy, 22 Dec 2026; src/scrkeysmapdraw.js): the approved mock's layout A. Everything is inside .sc-root .km (the screens' host, src/scrhost.js); the stage is
+   1560 by 950 px of its own and is scaled to the host by the script, so the sizes here are the mock's px. The host's root takes no click; this page's stage does (a key, its words, a group, empty space). */
+.sc-root .km{left:0;top:0;width:100%;height:100%;overflow:hidden}
+.sc-root .km-stage,.sc-root .km-stage *{pointer-events:auto}
+.km-stage{position:absolute;left:0;top:0;width:1560px;height:950px;transform-origin:0 0;font-size:16px;line-height:1.5;color:var(--sc-ink);--km-line:rgba(140,170,210,.16)}
+.km-panel{position:absolute;inset:0;background:rgba(12,19,32,.93);border:1px solid var(--km-line);border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.km-head{position:absolute;left:30px;right:30px;top:12px;height:44px;display:flex;align-items:center;gap:22px}
+.km-head h1{margin:0;font-size:27px;font-weight:600}
+.km-paused{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:rgba(135,148,171,.75);font-weight:600;white-space:nowrap}
+.km-ckey{flex:1;display:flex;justify-content:center;align-items:center;gap:10px;white-space:nowrap}
+.km-gp{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--sc-gold);padding:6px 12px;border-radius:999px;border:1px solid transparent;cursor:pointer}
+.km-gp:hover,.km-gp.on{border-color:var(--km-line);background:rgba(255,255,255,.05)}
+.km-dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.km-gp.t-blue .km-dot,.km-dot.t-blue{background:var(--sc-mine)}.km-gp.t-gold .km-dot,.km-dot.t-gold{background:var(--sc-gold)}.km-gp.t-good .km-dot,.km-dot.t-good{background:var(--sc-good)}
+.km-gnote{font-size:12px;color:#9fb3c8;margin-left:-4px}.km-gnote.pair{margin-left:14px;padding-left:16px;border-left:1px solid var(--km-line)}
+.km-close{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--sc-mute)}
+.km-chip{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:7px;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;color:#0a1420;background:#bfe9ff;white-space:nowrap;flex:none}
+.km-chip.t-blue{background:var(--sc-mine)}.km-chip.t-gold{background:var(--sc-gold)}.km-chip.t-good{background:var(--sc-good)}
+.km-key{position:absolute;border-radius:8px;border:1px solid var(--km-line);background:rgba(255,255,255,.03);color:rgba(135,148,171,.6);font-size:15px;font-weight:600;display:grid;place-items:center;white-space:nowrap;transition:opacity .15s,box-shadow .15s}
+.km-key.sm{font-size:11px}
+.km-key.lit{cursor:pointer;border-color:transparent;color:#06101c}
+.km-key.lit.t-blue{background:var(--sc-mine)}.km-key.lit.t-gold{background:var(--sc-gold)}.km-key.lit.t-good{background:var(--sc-good)}
+.km-key.hov{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.km-key.on{box-shadow:0 0 0 2px #fff,0 0 18px 2px rgba(255,255,255,.45)}
+.km-stage.sel .km-key.lit:not(.on){opacity:.2}
+.sc-root .km-stage .km-wires,.sc-root .km-stage .km-wires *{pointer-events:none}
+.km-wires{position:absolute;left:0;top:0;width:1560px;height:950px;overflow:visible}
+.km-wire{fill:none;stroke-width:1.4;opacity:.6;transition:opacity .15s;stroke-linejoin:round;stroke-linecap:round}
+.km-wire.t-blue{stroke:var(--sc-mine)}.km-wire.t-gold{stroke:var(--sc-gold)}.km-wire.t-good{stroke:var(--sc-good)}
+.km-wdot.t-blue{fill:var(--sc-mine)}.km-wdot.t-gold{fill:var(--sc-gold)}.km-wdot.t-good{fill:var(--sc-good)}
+.km-wdot{opacity:.6;transition:opacity .15s}
+.km-wire.hov,.km-wire.on,.km-wdot.hov,.km-wdot.on{opacity:1}.km-wire.on{stroke-width:2.2}
+.km-stage.sel .km-wire:not(.on),.km-stage.sel .km-wdot:not(.on){opacity:.1}
+.km-lab{position:absolute;display:flex;align-items:center;gap:7px;cursor:pointer;transition:opacity .15s;font-size:13.5px;line-height:1.25;color:#c3cde0}
+.km-lab.top,.km-lab.bot{flex-direction:column;width:128px;text-align:center;gap:5px}
+.km-lab.top{width:102px}.km-lab.nar{width:auto}
+.km-lab.top{transform:translate(-50%,-100%)}.km-lab.bot{transform:translate(-50%,0)}
+.km-lab.left{transform:translate(-100%,-50%);text-align:right;white-space:nowrap}.km-lab.right{transform:translate(0,-50%);white-space:nowrap}
+.km-lab.hov,.km-lab.on{color:#fff}
+.km-stage.sel .km-lab:not(.on){opacity:.22}
+.km-card,.km-demo{position:absolute;border:1px solid var(--km-line);border-radius:16px;background:rgba(6,10,19,.75);overflow:hidden}
+.km-card{padding:13px 20px 11px;display:flex;flex-direction:column;gap:8px}
+.km-ck{display:flex;align-items:center;gap:12px}
+.km-chip.big{font-size:18px;height:32px;min-width:32px;padding:0 11px;border-radius:9px}
+.km-gt{font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--sc-gold);display:flex;align-items:center;gap:7px}.km-gt.big{font-size:14px}
+.km-ct{font-size:21px;font-weight:600;line-height:1.2}
+.km-card p{margin:0;font-size:14.5px;line-height:1.4;color:#c3cde0}.km-card p.sm{font-size:13px}
+.km-wh{font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--sc-mute);margin-top:2px}
+.km-wr{display:flex;align-items:center;gap:9px;font-size:13.5px;color:#c3cde0;cursor:pointer}
+.km-wr:hover{color:#fff}
+.km-foot{margin-top:auto;font-size:11.5px;color:var(--sc-mute)}
+.km-gl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:13.5px;color:#c3cde0}
+.km-gl .km-chip{justify-self:end}
+.km-demo canvas{display:block;width:100%;height:100%}
+.sc-root .km-stage .km-tag{pointer-events:none}
+.km-tag{position:absolute;left:10px;top:8px;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--sc-mute)}
