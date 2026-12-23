@@ -162,7 +162,7 @@ function campCockpitStep(C, dt) {
   if (HD && inp.fire && !lk && C.t >= S.nextShot && !(C.t < (S.jamAt || 0) + 400)) { S.jamAt = C.t; C.events.push({ type: 'gunjam', id: u.id, x: u.x, y: u.y }); } // (the trigger is down and nothing leaves: the scene may say so; at most one event each 400 ms)
   if (HD && C.t > S.nextShot) S.nextShot = C.t; // (a dead gun keeps no shots owing: the first one back is one shot, not two)
   if (!HD && (lk === 2 || (inp.fire && !lk)) && C.t >= S.nextShot) { // the pilot's own gun: his damage and rate (times damageK, rateK), one shot a mean delay, along the nose, or along the lead point to the hostile the auto-target tracks
-    const F = CAMP.fighter, helped = !!(A && A.steer);
+    const F = CAMP.fighter, helped = typeof campCockpitShotAim === 'function' && !!campCockpitShotAim(A); // (the one answer to who this shot is sent at: src/campcockpitaim.js; the ghost brackets read the same)
     const gap = (F.delay[0] + F.delay[1]) / 2 / Math.max(0.1, +K.rateK || 1) * HG;
     S.nextShot = Math.max(S.nextShot + gap, C.t); // on a schedule of one gap, so the rate does not depend on the tick (never a burst after a pause: not before now)
     const tier = typeof campLadderTier === 'function' ? campLadderTier(C) : 1; // the weapon ladder (src/campladder.js): tier 1 is today's gun, a bullet and an event exactly as they were

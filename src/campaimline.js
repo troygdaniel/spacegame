@@ -13,6 +13,7 @@ function campAimLineTarget(S, now, hold) { // PURE: the record of the last enemy
 campJuicePart({
   id: 'aimline', flag: 'aimline',
   frame(s, dt, me, g) {
+    if (typeof campGhostAimOn === 'function' && campGhostAimOn()) return; // the ghost brackets draw the line now, only while he fires, to the ship his shots are sent at (src/campghostaim.js; ?ghostaim=0: this line as it was)
     const C = s.camp, Q = s.juice && s.juice.hitbar; if (s.mode !== 'play' || !C || C.result || !Q || !g || typeof g.lineBetween !== 'function' || typeof campClickOrdDashes !== 'function' || campAimLineAddrOff()) return;
     const K = (typeof CAMP === 'object' && CAMP.aimline) || CAMPAIMLINE, hold = +K.hold > 0 ? +K.hold : CAMPAIMLINE.hold, now = campHitBarClock(s), b = campAimLineTarget(Q.S, now, hold); if (!b) return;
     const t = C.by ? C.by[b.id] : null, u = (C.ships || []).find(x => x && x.cockpit && x.hp > 0 && !x.docked); if (!t || !(t.hp > 0) || t.gone || !u) return;

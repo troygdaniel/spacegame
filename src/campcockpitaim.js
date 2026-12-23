@@ -82,6 +82,11 @@ function campCockpitAim(C, fly) {
   return S.aim;
 }
 
+// WHO THE NEXT SHOT IS SENT AT (Troy, 22 Dec 2026: the ghost brackets must be the truth): the ONE answer, read by the gun itself (campCockpitStep, src/campcockpit.js: a shot is `helped` when this says so)
+// and by the ghost brackets (src/campghostaim.js). It is the aim of this tick (C.cockpit.aim, written by campCockpitAim above whether he fires or not) when the guns will really send the shot at its ship.
+const campCockpitShotAim = A => (A && A.steer ? A : null);
+function campCockpitShotUnit(C) { const A = C && C.cockpit ? campCockpitShotAim(C.cockpit.aim) : null, u = A && C.by ? C.by[A.id] : null; return u && u.hp > 0 && u.team === 'alien' && !u.docked ? u : null; }
+
 // the scene's half: one thin mint ring at the lead point of the hostile the guns track, in the colour of the player's fire (never gold, amber or pink), dim until the nose is within aimOn degrees of it, then bright. Only while a fighter is flown.
 function campCockpitAimSync(scene) {
   const C = scene.camp, cam = scene.cameras && scene.cameras.main, V = scene.hud; if (!C || !cam || !V) return;
