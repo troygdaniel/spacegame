@@ -2,6 +2,7 @@
    screen of three entries inside the screens' host (.sc-root .fsm; src/schoolmenu.js). Sizes in em of the host they are in. No image, no request. */
 /* what the lesson hides of the mission HUD, and where the toasts go */
 .ph-root.school .ph-goal,.ph-root.school .ph-qamb,.ph-root.school .ph-qrow,.ph-root.school .ph-sent,.ph-root.school .ph-first,.ph-root.school .ph-stock,.ph-root.school .keystrip,.ph-root.school .ph-list{display:none!important}
+.ph-root.school-solo .crt-crew{display:none!important}
 .ph-root.school .ph-radio{top:auto!important;bottom:7.2em}
 .ph-root .fs-card{left:50%;top:1em;transform:translateX(-50%);width:36em;max-width:60%;padding:.8em 1.1em .7em;background:rgba(12,19,32,.93);border-radius:.95em;display:block}
 .fs-hd{display:flex;justify-content:space-between;align-items:center;font-size:.68em;letter-spacing:.16em;text-transform:uppercase;color:var(--ph-mute,#8794ab);font-weight:600}

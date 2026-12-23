@@ -51,7 +51,7 @@ function campSchoolDom(s, V, R, doc) { // the pieces, made once for a root
 }
 function campSchoolHide(s) {
   const V = s && s.juice && s.juice.school; if (!V) return;
-  if (V.root && V.shown) { V.shown = false; ['card', 'strip', 'good', 'end'].forEach(k => { if (V[k]) campPageHudSet(V[k], 'display', 'none'); }); if (V.root.classList) V.root.classList.remove('school'); }
+  if (V.root && V.shown) { V.shown = false; ['card', 'strip', 'good', 'end'].forEach(k => { if (V[k]) campPageHudSet(V[k], 'display', 'none'); }); if (V.root.classList) { V.root.classList.remove('school'); V.root.classList.remove('school-solo'); } }
   (V.labels || []).forEach(t => t.setVisible(false));
 }
 const campSchoolEsc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -78,6 +78,7 @@ if (typeof campJuicePart === 'function') campJuicePart({
     if (!ok) { if (V.shown) { V.shown = false; ['card', 'strip', 'good', 'end'].forEach(k => { if (V[k]) campPageHudSet(V[k], 'display', 'none'); }); } return; }
     if (!V.card || V.root !== R.root) campSchoolDom(s, V, R, doc);
     if (R.root.classList && !R.root.classList.contains('school')) R.root.classList.add('school');
+    if (R.root.classList) { const solo = !(C.school && C.school.wing); if (R.root.classList.contains('school-solo') !== solo) R.root.classList.toggle('school-solo', solo); } // until the wing's own step the pilots' tabs and "Orders go to" are not shown (src/school.css)
     // the caps that are down (every frame: it is a class on a few spans)
     V.caps.forEach(c => { const on = c.codes.some(x => CAMPSCHOOLDRAW.down[x]); if (on !== c.on) { c.on = on; if (c.el.classList) c.el.classList.toggle('down', on); } });
     if (V.shown && t - V.at < CAMPSCHOOLDRAW.every && t >= V.at) return; V.at = t; V.shown = true;
