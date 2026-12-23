@@ -1,6 +1,6 @@
 // smoke: the road to the fight is quick (Troy, 22 Dec 2026): until the first hostile is near her an escorted ship flies twice her own speed and the waits between the opening's scenes are shorter, then everything is as it was; no scene starts before the one before it has ended and the ambush never comes over a scene; Mission 1's first contact and Mission 2's road to the ambush come sooner; ?quickroad=0 is her own speed and the old waits, the battle ship for ship
 // The rule is src/campquickroad.js (campQuickRoadOn, campQuickRoadK, campQuickRoadGap, campQuickRoadDone), asked by src/campaign.js campConvoyAI, src/campconvoy.js campConvoyStep and src/m1flow.js m1flowDue;
-// the numbers are CAMP.quickroad (k, gap, near, ease); the switch is CAMP.flags.quickroad.
+// the numbers are CAMP.quickroad (k, gap, near, slow, ease); the switch is CAMP.flags.quickroad.
 // Run: node tests/quickroad.mjs   (exit code 1 on a failed check; about 2 minutes: Mission 1 and Mission 2 are each flown twice by the mission bots)
 import { nodeGame } from './nodegame.mjs';
 import { m1deployPlay } from '../tools/m1deploy-bot.mjs';
@@ -21,7 +21,7 @@ function mk(quickroad = 'table', addr = '?preview=1') {
 const on = mk('table'), off = mk(false), addr = mk('table', '?preview=1&quickroad=0'), K = on.J('CAMP.quickroad');
 
 console.log('A. the numbers and the switch');
-check('1 the table: twice her speed, about a third of a wait, first contact at 1500 px, eased back over 3 s', K.k === 2 && K.gap > 0 && K.gap < 1 && K.near === 1500 && K.ease === 3, JSON.stringify(K));
+check('1 the table: twice her speed, about a third of a wait, first contact at 1500 px, her own speed again from 3600 px, eased back over 3 s', K.k === 2 && K.gap > 0 && K.gap < 1 && K.near === 1500 && K.slow === 3600 && K.ease === 3, JSON.stringify(K));
 check('2 ON in the table, and the rule says so; ?quickroad=0 turns it off with the flag still on; the harness with no word of it has the flag off', on.J('[CAMP.flags.quickroad, campQuickRoadOn()]').join() === 'true,true' && addr.J('[CAMP.flags.quickroad, campQuickRoadOn()]').join() === 'true,false' && off.J('[CAMP.flags.quickroad, campQuickRoadOn()]').join() === 'false,false' && nodeGame({ store: new Map() }).run('CAMP.flags.quickroad') === false);
 
 console.log('B. her speed: mission 1.1, the transport on her road');
@@ -41,6 +41,8 @@ console.log('B. her speed: mission 1.1, the transport on her road');
   check('9 she comes back to her own speed over 3 s (not at once), and stays there', mid < 2 * v0 - 1 && mid > v0 + 1 && near(end, v0, 0.01), JSON.stringify([mid, end, v0]));
   g.run(`{ far.hp = 0; C.ships = C.ships.filter(u => u.hp > 0); tick(600); }`);
   check('10 the hostile gone: it is not quick again (first contact is once a battle)', near(J('sp()'), v0, 0.01) && J('campQuickRoadK(C, T())') === 1);
+  const slow = mk('table'); slow.g.run(`{ tick(600); const f = T(); window.far = campSpawn(C, 'skiff', f.x + 3000, f.y); far.hold = true; far.hp = far.maxHp = 1e6; tick(240); }`);
+  check('10b a hostile 3000 px off (inside 3600, where her escorts go for it): she is back at her own speed, so they stay beside her; it is not first contact yet, so the waits are still short', near(slow.J('sp()'), slow.J('T().vmax'), 0.01) && slow.J('campQuickRoadDone(C)') === null && slow.J('campQuickRoadGap(C)') === K.gap, slow.J('[sp(), T().vmax, campQuickRoadGap(C)]'));
   const hit = mk('table'); hit.g.run(`{ tick(300); campHurt(C, T(), 1, ''); tick(1); }`);
   check('11 a hit on her is first contact too', hit.J('campQuickRoadDone(C)') !== null);
   const ord = mk('table'); ord.g.run(`{ tick(300); const f = T(); f.cord = 'run'; tick(300); }`);

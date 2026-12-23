@@ -901,7 +901,7 @@ const CAMP = {
   },
   harderhits: {                            // THE PIRATES' SHOTS HURT MORE (Troy, 22 Dec 2026; src/campharderhits.js; behind CAMP.flags.harderhits, ?harderhits=0). HARDER or EASIER on him alone: move `hale`
     kinds: ['skiff', 'cutter', 'brute'],   // whose shots: the pirate fighters'. Not the torpedo boats, the pirate leader or the aliens
-    hale: 1.25,                            // times the damage on the fighter HE flies, on top of CAMP.toughpirates.dmg (1.3) and CAMP.hardfight.dmg (1). MEASURED (the mission bots, seeds 1 to 8, the page's battle with the press and the quick road): the good player wins Mission 1 7 of 8 (6 of 8 before) and is shot down 22 times in the 8 flights (19 before), Mission 2 7 of 8 (7 before) with his hull down to 83% at its lowest on average (90% before); the careless one wins 2 of 8 and 0 of 8. At 1.5 the good player won Mission 1 only 5 of 8: too much
+    hale: 1.25,                            // times the damage on the fighter HE flies, on top of CAMP.toughpirates.dmg (1.3) and CAMP.hardfight.dmg (1). MEASURED (the mission bots, seeds 1 to 8, the page's battle with the press and the quick road): the good player wins Mission 1 7 of 8 (6 of 8 before) and is shot down 22 times in the 8 flights (19 before), Mission 2 7 of 8 (7 before) with his hull down to 83% at its lowest on average (90% before); the careless one is shot down 3 or 4 times a flight and wins 4 of 8 and 0 of 8 (the wing, the escorts and the cruiser bring the transport in without him). At 1.5 the good player won Mission 1 only 5 of 8: too much
     wing: 1.5,                             // times the damage on a fighter of the wing that flies itself
     cruiser: 1.5                           // times the damage on the cruiser (her shield takes it first, as ever)
   },
@@ -919,6 +919,7 @@ const CAMP = {
     k: 2,                                  // times her own speed a convoy ship flies until first contact (the transport's 54 px a second is 108, the President's ship's 105 is 210)
     gap: 0.35,                             // the share of the wait between two scenes of the story that is kept until first contact (Mission 1: 12 s, 6 s and 5 s are 4.2, 2.1 and 1.75); the lines themselves are not touched
     near: 1500,                            // px: first contact is a hostile on the field this near a convoy ship (or a hit on one)
+    slow: 3600,                            // px: a hostile this near her and she is back at her own speed (her escorts go for a hostile from about here: at twice her speed they were 700 px behind her when the ambush came)
     ease: 3                                // s over which she comes back to her own speed
   },
   wary: {                                  // THE PIRATES WEIGH THE CRUISER'S GUNS (Troy, 22 Dec 2026; src/campwary.js; behind CAMP.flags.wary, ?wary=0). BOLDER or MORE CAREFUL pirates: move `patience` (down: they dive sooner and wait less between runs; up: they hang back longer)
