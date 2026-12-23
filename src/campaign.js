@@ -1470,6 +1470,7 @@ function campNew(level, techs, opts) {
   campStartOut(C); // the three pilots are out beside the cruiser from the first second (card space-game-keys-orders)
   campSupplyNew(C); // the supply ship's state (src/campsupply.js): nothing is called yet
   if (level === 'lab' && typeof campLabNew === 'function') campLabNew(C); // the Flight Lab (src/camplab.js): no goal, no score, nothing ends it
+  if (typeof CAMPSCHOOL === 'object' && level === CAMPSCHOOL.level && typeof campSchoolNew === 'function') campSchoolNew(C); // Flight School's First Flight (src/campschool.js): a lab battle with the six steps on top
   return C;
 }
 
@@ -1731,6 +1732,7 @@ function campTick(C, dt) {
   if (C.m1 && typeof m1storyStep === 'function') m1storyStep(C, dt); // the new story's hail (src/m1story.js, play lane only: C.m1 is set only when the overlay is on)
   if (C.lab && typeof campAceWatchTick === 'function') campAceWatchTick(C); // ?lab=1&watch=1: a dogfight to watch, nobody at the stick (src/aceflightwatch.js)
   if (C.lab && typeof campLabTick === 'function') campLabTick(C); // the Flight Lab keeps the cruiser whole and takes a fighter again (src/camplab.js)
+  if (C.school && typeof campSchoolTick === 'function') campSchoolTick(C, dt); // First Flight's steps are ticked from what happened (src/campschool.js)
   C.t += dt * 1000; C.dt = dt; C.laserNow.length = 0;
   if (typeof campFShieldStep === 'function') campFShieldStep(C, dt);
   if (C.input.fire || (C.cockpit && C.cockpit.input && C.cockpit.input.fire)) (C.keysUsed || (C.keysUsed = {})).fire = true; // Space has been held (the cruiser's turrets or the flown fighter's gun): the key row's teaching chip for it goes quiet (src/campteach.js, card space-game-chunk13-teach-space-c)
@@ -2169,6 +2171,7 @@ function campSeek(u, px, py, dt, face) {
 }
 function campAI(C, u, dt) {
   if (u.slipin) return; // a fighter going aboard for a slip, or coming out of it (src/slipdock.js flies it)
+  if (u.school && typeof campSchoolDroneAI === 'function' && campSchoolDroneAI(C, u, dt)) return; // a practice drone of Flight School holds or drifts and never fires (src/campschool.js)
   if (u.m3hold && typeof m3storyHold === 'function' && m3storyHold(C, u, dt)) return; // a ship Mission 3's story flies (src/m3story.js, play lane only)
   if (u.m2hold && typeof m2storyHold === 'function' && m2storyHold(C, u, dt)) return; // a ship Mission 2's story flies (the raiders that load ore and run, the runner: src/m2story.js, play lane only)
   if (u.duel && typeof campDuelAI === 'function' && campDuelAI(C, u, dt)) return; // a fighter of the duel, while he flies a fighter (src/campduel.js, CAMP.flags.duel)

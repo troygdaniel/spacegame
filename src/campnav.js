@@ -38,6 +38,7 @@ function campNavGoal(C) {
       if (type === 'ore') { const r = near((C.rocks || []).filter(q => q.hp > 0)); return r ? { id: 'rock:' + r.id, kind: 'rock', name: uiText('camp.nav.rock', { n: String(r.id).replace(/^rock-/, '') }), x: r.x, y: r.y, r: r.r || 0, ref: r.id } : null; }
       const w = campOutposts(C.level).find(x => x.market); return w ? { id: 'place:' + w.id, kind: 'place', name: w.name, x: w.x, y: w.y, r: w.r } : null;
     };
+    if (C.school && typeof campSchoolGoal === 'function') return campSchoolGoal(C); // First Flight: the step's goal, or none (src/campschool.js)
     const m5g = typeof m5storyGoal === 'function' ? m5storyGoal(C) : null; if (m5g) return m5g; // mission 5 of the story (src/m5story.js)
     const m4g = typeof m4storyGoal === 'function' ? m4storyGoal(C) : null; if (m4g) return m4g; // mission 4 of the story (src/m4story.js)
     const m3g = typeof m3storyGoal === 'function' ? m3storyGoal(C) : null; if (m3g) return m3g; // mission 3 of the story: each part has its own (src/m3story.js)
@@ -120,7 +121,7 @@ function campNavTarget(C, N) {
 }
 const campNavStop = (kind, t) => (kind === 'place' ? (t.r || 0) + CAMP.nav.stop : kind === 'anomaly' ? CAMP.anomaly.stop : kind === 'mother' || kind === 'tower' ? CAMP.nav.stopShip : kind === 'alien' || kind === 'guard' ? CAMP.nav.stopEnemy : kind === 'convoy' || kind === 'ship' || kind === 'neutral' ? CAMP.nav.stopFriend : kind === 'rock' ? CAMP.nav.stopRock : CAMP.nav.stopPoint);
 // 'Raider 3', 'Fighter 5', 'Tower 2': what a ship is, for the list and the line on the map (the kind's name is in content/text/campmaptargets.md)
-function campNavUnitName(u) { if (u.kind === 'tower' && u.cname) return u.cname; const p = String(u.id).split('-'), k = uiText('camp.nav.k.' + (u.kind || p[0])); return (k.indexOf('camp.nav.k.') === 0 ? p[0].charAt(0).toUpperCase() + p[0].slice(1) : k) + (p[1] ? ' ' + p[1] : ''); }
+function campNavUnitName(u) { if ((u.kind === 'tower' || u.school) && u.cname) return u.cname; const p = String(u.id).split('-'), k = uiText('camp.nav.k.' + (u.kind || p[0])); return (k.indexOf('camp.nav.k.') === 0 ? p[0].charAt(0).toUpperCase() + p[0].slice(1) : k) + (p[1] ? ' ' + p[1] : ''); }
 // where to aim at a moving target: the point it will be at when the carrier gets there, at the speed it flies (a first guess of the time from the distance, refined twice), the lead capped at CAMP.nav.leadMax s.
 // c: the carrier { x, y }, t: { x, y, vx, vy }, speed: px/s it can fly. A target that does not move (or is not a ship) is where it is.
 function campNavLead(c, t, speed) {
