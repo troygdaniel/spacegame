@@ -165,7 +165,9 @@ const PIECES = [
   'scrkeysmap.js', // the keys page as a show and tell (Troy, 22 Dec 2026, tests/scrkeysmap.mjs): its model
   'scrkeysmapdraw.js', // and its page
   'scrsettings.js',
-  'title.js' // d: the title (card space-game-screens-d-title, tests/scrtitle.mjs)
+  'title.js', // d: the title (card space-game-screens-d-title, tests/scrtitle.mjs)
+  'schoolmenu.js', // Flight School's screen of three entries over the title (22 Dec 2026, tests/schoolmenu.mjs): it mounts the host
+  'campschooldraw.js' // and First Flight's note on the Keys page it opens (tests/school.mjs)
 ];
 { // nothing but the helpers, the host, the Settings row and the pieces names the new pieces' functions (each piece's own suite holds it to the switch: tests/scrcards.mjs)
   const own = ['screens.js', 'scrhost.js', 'settings.js'].concat(PIECES), used = readdirSync(join(ROOT, 'src')).filter(f => f.endsWith('.js') && own.indexOf(f) < 0 && /\b(scr(On|Set|Load|Key|Chip|Chips|Words|Ring|Meter|Pill|Host\w*)|SCR_BUDGET|SCRHOST)\b/.test(code('src/' + f)));

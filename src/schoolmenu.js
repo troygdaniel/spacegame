@@ -29,7 +29,7 @@ function schoolMenuModel() {
   const V = typeof campSchoolVars === 'function' ? campSchoolVars() : {}, T = (k, plain) => campSchoolText(k, V, plain);
   return { title: T('school.name', 'Flight School'), sub: T('school.sub', ''), hint: T('school.hint', ''), items: SCHOOLMENU.items.map(id => ({ id, tag: T('school.' + id + '.tag', ''), name: T('school.' + id + '.name', id), sub: T('school.' + id + '.sub', ''), go: T('school.' + id + '.go', '') })) };
 }
-const schoolMenuIsOpen = s => !!(s && s.schoolMenu && s.schoolMenu.open);
+const schoolMenuIsOpen = s => !!(s && s.schoolMenu && s.schoolMenu.open === true);
 function schoolMenuPaint(s) {
   const U = s.schoolMenu; if (!U || !U.tiles) return;
   U.tiles.forEach((e, i) => { if (e.classList) e.classList.toggle('on', i === U.sel); });
