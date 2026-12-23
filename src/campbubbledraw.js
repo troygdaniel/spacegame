@@ -11,14 +11,14 @@ const campBubbleOwns = (C, me, id) => !!me && me.id === id && typeof campBubbleO
 function campBubbleRingDraw(g, x, y, R, a0, a1, segs) { const n = Math.max(1, segs | 0); for (let k = 0; k < n; k++) { const b0 = a0 + (a1 - a0) * k / n, b1 = a0 + (a1 - a0) * (k + 1) / n; g.lineBetween(x + Math.cos(b0) * R, y + Math.sin(b0) * R, x + Math.cos(b1) * R, y + Math.sin(b1) * R); } }
 if (typeof campJuicePart === 'function') campJuicePart({
   id: 'bubble', flag: 'bubble',
-  reset(s) { const hits = []; for (let i = 0; i < CAMPBUBBLEDRAW.cap; i++) hits.push({ t0: -1e9, a: 0, hull: false }); s.juice.bubble = { hits, hi: 0, M: { was: null, brokeAt: -1e9, n: 0 }, id: '', lastHit: -1e9, count: { ring: 0, arcs: 0, shards: 0, dashes: 0 } }; },
+  reset(s) { const hits = []; for (let i = 0; i < CAMPBUBBLEDRAW.cap; i++) hits.push({ t0: -1e9, a: 0, hull: false }); s.juice.bubble = { hits, hi: 0, M: { was: null, brokeAt: -1e9, n: 0 }, id: '', lastHit: -1e9, count: { ring: 0, steady: 0, arcs: 0, shards: 0, dashes: 0 } }; },
   event(s, e, me) {
     const V = s.juice.bubble, C = s.camp; if (!V || e.type !== 'hit' || !campBubbleOwns(C, me, e.id) || typeof e.a !== 'number' || !isFinite(e.a)) return;
     const h = V.hits[V.hi]; V.hi = (V.hi + 1) % V.hits.length; h.t0 = C.t; h.a = e.a; h.hull = !!e.hull; if (!e.hull) V.lastHit = C.t;
   },
   frame(s, dt, me, g) {
     const V = s.juice.bubble, C = s.camp; if (!V) return;
-    V.count.ring = 0; V.count.arcs = 0; V.count.shards = 0; V.count.dashes = 0;
+    V.count.ring = 0; V.count.steady = 0; V.count.arcs = 0; V.count.shards = 0; V.count.dashes = 0;
     if (!me || !(me.hp > 0) || !campBubbleOwns(C, me, me.id) || s.mode !== 'play') { V.M.was = null; V.id = ''; return; }
     if (V.id !== me.id) { V.id = me.id; V.M.was = null; V.M.brokeAt = -1e9; V.lastHit = -1e9; for (let i = 0; i < V.hits.length; i++) V.hits[i].t0 = -1e9; } // another fighter under him: its shield is seen fresh
     const B = CAMP.bubble, now = C.t, frac = campFShieldFrac(me), still = campJuiceStill(), z = campJuiceUnit(s);
@@ -27,8 +27,10 @@ if (typeof campJuicePart === 'function') campJuicePart({
     const sp = s.sp && s.sp[me.id], x = sp && typeof sp.x === 'number' ? sp.x : me.x, y = sp && typeof sp.y === 'number' ? sp.y : me.y; // (round his picture: the recoil's pixel moves both)
     const len = typeof slookMarkLen === 'function' ? slookMarkLen(s, me) : 22, R = Math.max(len * B.k, B.min * z), col = campBubbleColor(frac), A = CAMPBUBBLE_A;
     if (frac > 0) {
-      const ring = campBubbleRing(frac, now - V.lastHit, still ? 0 : now), act = now - V.lastHit < B.hitMs;
-      if (ring > 0 && typeof g.strokeCircle === 'function') { g.lineStyle((B.w[0] + (B.w[1] - B.w[0]) * frac) * z, act ? col : B.colors.blue, ring); g.strokeCircle(x, y, R); if (act && typeof g.fillCircle === 'function') { g.fillStyle(col, ring * 0.1); g.fillCircle(x, y, R); } V.count.ring = 1; } // (the faint ring of a shield that is filling is blue; lit by a hit it wears the colour of what is left)
+      const S0 = campBubbleRing(frac, still ? 0 : now, CAMPBUBBLE_B); // the steady ring: a dim whole circle and the bright arc of the shield that is left, from the top, clockwise
+      if (S0.on) { const K = B.ring, n = Math.max(1, Math.ceil(K.segs * S0.arc));
+        if (typeof g.strokeCircle === 'function') { g.lineStyle(K.w * z, col, S0.dim); g.strokeCircle(x, y, R); }
+        g.lineStyle(K.w * z, col, S0.a); campBubbleRingDraw(g, x, y, R, -Math.PI / 2, -Math.PI / 2 + S0.arc * Math.PI * 2, n); V.count.ring = 1; V.count.steady = n; }
       for (let i = 0; i < V.hits.length; i++) { const h = V.hits[i]; if (h.hull) continue; const S = campBubbleArcAt(now - h.t0, A); if (!(S.a > 0)) continue;
         g.lineStyle(B.arc.w * z, col, S.a * campBubbleFlick(frac, still ? 0 : now)); campBubbleRingDraw(g, x, y, R, h.a - S.half, h.a + S.half, B.arc.segs);
         g.fillStyle(0xffffff, S.a); g.fillCircle(x + Math.cos(h.a) * R, y + Math.sin(h.a) * R, Math.max(1, S.dot) * z); V.count.arcs++; }
@@ -48,5 +50,5 @@ if (typeof campJuicePart === 'function') campJuicePart({
     }
     void broke;
   },
-  idle(s) { const V = s.juice && s.juice.bubble; if (V) { V.M.was = null; V.id = ''; V.count.ring = 0; V.count.arcs = 0; V.count.shards = 0; V.count.dashes = 0; } }
+  idle(s) { const V = s.juice && s.juice.bubble; if (V) { V.M.was = null; V.id = ''; V.count.ring = 0; V.count.steady = 0; V.count.arcs = 0; V.count.shards = 0; V.count.dashes = 0; } }
 });
