@@ -13,7 +13,8 @@
 // It rides the punch look (its rings of sparks and puffs, its kill records, its caps): with ?punch=0 there is none of this either. With reduced motion: the scorch only (nothing travels, the kill is one stage).
 // The numbers are CAMP.wreck (set here). Switch: CAMP.flags.wreck (ON; set here), ?wreck=0 in the address: every answer is zero and the look is as before. tests/wreckstage.mjs.
 //   campWreckOn()                    the switch (the flag, its numbers, the punch look on, no ?wreck=0)
-//   campWreckStage(frac)             0 to 3 from the share of the hull left (0: clean, or gone)
+//   campWreckStage(frac, own)        0 to 3 from the share of the hull left (0: clean, or gone); own: the fighter he flies, 0 to 4 by its own earlier lines
+//   (each ask below takes `own` as its last word in the same way)
 //   campWreckLevel(stage)            the punch look's smoke for a stage: 0 none, 1 light, 2 heavy
 //   campWreckEvery(stage)            ms between two puffs of smoke at a stage (0: none)
 //   campWreckFireEvery(stage)        ms between two puffs of fire behind it (0: none)          campWreckSparkEvery(stage)   ms between two stray sparks (0: none)
@@ -33,21 +34,31 @@ if (typeof CAMP === 'object' && CAMP && CAMP.wreck === undefined) CAMP.wreck = {
   crack: { a: 0.8, w: 1.4, color: 0x050507, glow: 0xff8a3a, glowA: 0.55 },           // the crack of stage 2 and 3: a dark broken line across the hull, and the fire seen through it
   sparks: { every: [0, 0, 260, 170], far: [10, 26], ms: 300 },                        // stray sparks: ms between two, by stage; how far one flies; its life
   fire: { every: [0, 0, 0, 55], ms: 420, r: [4.2, 1.2], a: 0.9, back: 0.3, carry: 0.35, side: 10, colors: { hot: 0xfff1c4, mid: 0xffa63a, low: 0xd9772b }, cap: 64 },   // the fire that trails behind a stage 3 ship: ms between two puffs, a puff's life, its radius from and to, how far behind the middle it leaves, the share of the ship's speed it keeps, its sideways drift; the most puffs of fire up at once, all ships together
+  own: {                                     // THE FIGHTER HE FLIES: its own lines and what each of its stages wears (the same drawing as the hostiles')
+    stage: [0.9, 0.65, 0.4, 0.2],            // the hull's share under which its stage 1, 2, 3 and 4 begin
+    level: [0, 1, 2, 2, 2],                  // the punch look's smoke, by stage: 1 a thin grey one, 2 the dark heavy one
+    smoke: [0, 230, 120, 100, 65],           // ms between two puffs of smoke, by stage
+    marks: [0, 2, 4, 5, 6],                  // scorch marks, by stage
+    sparks: [0, 0, 260, 220, 170],           // ms between two stray sparks, by stage
+    fire: [0, 0, 0, 85, 40]                  // ms between two puffs of the fire that trails behind it, by stage
+  },
   kill: { spinMs: 1000, turns: [1.1, 1.6], pops: 6, popSparks: 5, popFlash: 55, smokeEvery: 70, fireEvery: 45 }   // the kill: ms the wreck spins before the blast, how many turns it makes in them (a ship's own, between the two), the pops of the chain, the sparks of each, ms the picture is white after one, ms between its puffs of smoke and of fire
 };
 function campWreckAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]wreck=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const campWreckOn = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.wreck === true && typeof CAMP.wreck === 'object' && !!CAMP.wreck && typeof campPunchOn === 'function' && campPunchOn() && !campWreckAddrOff();
-function campWreckStage(frac) {
-  if (!campWreckOn()) return 0; const f = +frac, S = CAMP.wreck.stage; if (!(f > 0)) return 0;
-  return f < S[2] ? 3 : f < S[1] ? 2 : f < S[0] ? 1 : 0;
+function campWreckStage(frac, own) { // own: the fighter he flies, by its own, earlier lines (CAMP.wreck.own.stage); the answer is how many of the lines the hull is under
+  if (!campWreckOn()) return 0; const f = +frac, S = own ? CAMP.wreck.own.stage : CAMP.wreck.stage; if (!(f > 0)) return 0;
+  let n = 0; while (n < S.length && f < S[n]) n++; return n;
 }
-const campWreckOf = (list, stage) => (campWreckOn() && stage >= 1 && stage <= 3 ? +list[stage | 0] || 0 : 0);
-const campWreckLevel = stage => (campWreckOn() ? (stage >= 2 ? 2 : stage >= 1 ? 1 : 0) : 0);
-const campWreckEvery = stage => campWreckOf(CAMP.wreck ? CAMP.wreck.smoke : [], stage);
-const campWreckFireEvery = stage => campWreckOf(CAMP.wreck ? CAMP.wreck.fire.every : [], stage);
-const campWreckSparkEvery = stage => campWreckOf(CAMP.wreck ? CAMP.wreck.sparks.every : [], stage);
-const campWreckMarks = stage => Math.min(8, campWreckOf(CAMP.wreck ? CAMP.wreck.marks : [], stage) | 0);
+const campWreckOf = (list, stage) => (campWreckOn() && list && stage >= 1 && stage < list.length ? +list[stage | 0] || 0 : 0);
+const campWreckT = own => (own ? CAMP.wreck.own : CAMP.wreck); // the lists by stage: the hostiles', or his own ship's
+const campWreckLevel = (stage, own) => (!campWreckOn() ? 0 : own ? campWreckOf(CAMP.wreck.own.level, stage) : stage >= 2 ? 2 : stage >= 1 ? 1 : 0);
+const campWreckEvery = (stage, own) => campWreckOf(CAMP.wreck ? campWreckT(own).smoke : [], stage);
+const campWreckFireEvery = (stage, own) => campWreckOf(CAMP.wreck ? (own ? CAMP.wreck.own.fire : CAMP.wreck.fire.every) : [], stage);
+const campWreckSparkEvery = (stage, own) => campWreckOf(CAMP.wreck ? (own ? CAMP.wreck.own.sparks : CAMP.wreck.sparks.every) : [], stage);
+const campWreckMarks = (stage, own) => Math.min(8, campWreckOf(CAMP.wreck ? campWreckT(own).marks : [], stage) | 0);
 const campWreckCrack = stage => campWreckOn() && stage >= 2;
+const campWreckBurns = (stage, own) => campWreckFireEvery(stage, own) > 0; // is there fire on the hull at this stage
 function campWreckMark(seed, i, out) { // spread over the hull, the first ones aft and to a side (where the smoke leaves it)
   const o = out || {}, J = campPunchJit, M = CAMP.wreck.mark, k = (J(seed, i * 3 + 2) * 0.5 + 0.5);
   o.along = -0.3 + 0.52 * (J(seed, i * 3) * 0.5 + 0.5) + (i % 2 ? 0.08 : 0); o.side = 0.2 * J(seed, i * 3 + 1); o.r = M.r[0] + (M.r[1] - M.r[0]) * k; return o;
@@ -57,12 +68,12 @@ function campWreckFireAt(age, out) {
   const F = CAMP.wreck.fire, ms = +F.ms; if (!(ms > 0) || !(age >= 0) || age >= ms) return o;
   const q = age / ms; o.a = F.a * (1 - q); o.r = F.r[0] + (F.r[1] - F.r[0]) * q; o.hot = q < 0.3 ? 1 - q / 0.3 : 0; return o;
 }
-// HIS OWN SHIP WEARS ITS DAMAGE by the same stages and the same drawing (src/campbubble.js campBubbleWears; Troy, 22 Dec 2026): scorch under 75%, a thin smoke under 50%, fire and heavy smoke under 25%.
+// HIS OWN SHIP WEARS ITS DAMAGE by the same stage function and the same drawing (src/campbubble.js campBubbleWears; Troy, 22 Dec 2026: "think that the hull damage should be represented by smoke and fire",
+// "think the smoke and fire could start earlier"). ITS OWN, EARLIER LINES (CAMP.wreck.own; the hostiles' are untouched): under 90% of the hull scorch and a thin grey smoke; under 65% a dark, thicker
+// smoke and stray sparks; under 40% fire on the hull that trails behind; under 20% heavy fire and heavy smoke. It follows the hull as it is NOW, both ways: a repair puts the fire out.
 // Not his: the rocking picture, the stuttering engine, the kill's spin.
-//   campWreckOwn(C, me)        the fighter he flies when it wears its damage now, else null        campWreckOwnLevel(stage) / campWreckOwnEvery(stage)   its smoke by stage (none at stage 1)
+//   campWreckOwn(C, me)        the fighter he flies when it wears its damage now, else null        campWreckStage(frac, true) and the lists' asks with `own`: its stage (0 to 4) and what each stage wears
 const campWreckOwn = (C, me) => (campWreckOn() && me && me.hp > 0 && typeof campBubbleWears === 'function' && campBubbleWears(C, me) ? me : null);
-const campWreckOwnLevel = stage => (campWreckOn() ? (stage >= 3 ? 2 : stage >= 2 ? 1 : 0) : 0);
-const campWreckOwnEvery = stage => (stage >= 3 ? campWreckEvery(3) : stage >= 2 ? campWreckEvery(1) : 0);
 const campWreckBreakMs = () => (campWreckOn() ? Math.max(0, +CAMP.wreck.kill.spinMs || 0) : 0);
 function campWreckSpinAt(age, seed) {
   const ms = campWreckBreakMs(); if (!(ms > 0) || !(age > 0)) return 0;

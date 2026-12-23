@@ -185,15 +185,15 @@ campJuicePart({
       const U = P.hurt, not = typeof CAMPJSMOKE === 'object' && CAMPJSMOKE.not ? CAMPJSMOKE.not : [], wk = typeof campWreckOn === 'function' && campWreckOn() && typeof campWreckShip === 'function', ownU = wk && typeof campWreckOwn === 'function' ? campWreckOwn(C, me) : null; // (ownU: the fighter he flies wears its damage by the same stages and this same code, src/campbubble.js)
       for (let i = 0; i < C.ships.length; i++) {
         const u = C.ships[i], own = !!u && u === ownU; if (!u || !(u.hp > 0) || !(u.maxHp > 0) || (!own && (u.team !== 'alien' || u.kind === 'mother' || not.indexOf(u.kind) >= 0))) continue;
-        const stage = wk ? campWreckStage(u.hp / u.maxHp) : 0, level = wk ? (own ? campWreckOwnLevel(stage) : campWreckLevel(stage)) : campPunchHurt(u.hp / u.maxHp); if (!level || !inView(u.x, u.y, 60) || (!own && typeof campSeen === 'function' && !campSeen(C, u))) continue; // (wk: pirates come apart in four stages, src/campwreckstage.js: smoke from three quarters of the hull, heavy from a half)
-        const every = wk ? (own ? campWreckOwnEvery(stage) : campWreckEvery(stage)) : campPunchHurtEvery(level), was = Q.puffAt[u.id], len = typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 22, c = Math.cos(u.rot || 0), n = Math.sin(u.rot || 0);
+        const stage = wk ? campWreckStage(u.hp / u.maxHp, own) : 0, level = wk ? campWreckLevel(stage, own) : campPunchHurt(u.hp / u.maxHp); if (!level || !inView(u.x, u.y, 60) || (!own && typeof campSeen === 'function' && !campSeen(C, u))) continue; // (wk: pirates come apart in four stages, src/campwreckstage.js: smoke from three quarters of the hull, heavy from a half)
+        const every = wk ? campWreckEvery(stage, own) : campPunchHurtEvery(level), was = Q.puffAt[u.id], len = typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 22, c = Math.cos(u.rot || 0), n = Math.sin(u.rot || 0);
         if (every > 0 && Q.puffs.length && (was === undefined || now - was >= every || now < was)) {
           Q.puffAt[u.id] = now; Q.n++;
           const p = Q.puffs[Q.pi]; Q.pi = (Q.pi + 1) % Q.puffs.length; const j = campPunchJit(Q.n, 7);
           p.t0 = now; p.x = u.x - c * len * U.back; p.y = u.y - n * len * U.back; p.vx = (u.vx || 0) * U.carry - n * j * U.side; p.vy = (u.vy || 0) * U.carry + c * j * U.side; p.level = level;
         }
-        if (wk) campWreckShip(s, Q, u, stage, now, z, len, g); // its fire behind it and its stray sparks (src/campwreckdraw.js)
-        if ((wk ? stage >= 3 : level >= 2) && g && !(typeof niceFoesPick === 'function' && niceFoesPick(u))) { // the fire: two small points on the hull that are never steady (not on a pirate that wears its solid picture, src/campnicefoes.js: that one has its own scorch and ember, and both were too much on one small ship)
+        if (wk) campWreckShip(s, Q, u, stage, now, z, len, g, own); // its fire behind it and its stray sparks (src/campwreckdraw.js)
+        if ((wk ? campWreckBurns(stage, own) : level >= 2) && g && !(typeof niceFoesPick === 'function' && niceFoesPick(u))) { // the fire: two small points on the hull that are never steady (not on a pirate that wears its solid picture, src/campnicefoes.js: that one has its own scorch and ember, and both were too much on one small ship)
           const F = U.flick, seed = u.id ? String(u.id).length * 13 + String(u.id).charCodeAt(String(u.id).length - 1) : i;
           for (let k = 0; k < 2; k++) {
             const a = campPunchFlick(level, now, seed + k * 5) * F.a, along = (k ? -0.22 : 0.1) * len, side = (k ? 0.12 : -0.1) * len, x = u.x + c * along - n * side, y = u.y + n * along + c * side;

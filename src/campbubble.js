@@ -7,7 +7,7 @@
 //   a shield hit       flares for `hitMs` (under half a second) in an arc where the shot landed, with a small white flash at that point.
 //   its colour         by the shield left: blue over `amber` (60%), amber down to `red` (30%), red under it, and under it the bubble flickers.
 //   THE BREAK          the hit that takes the shield to nothing: the bubble flies apart in short arc shards, with one white ring that grows. Once for each time it goes down.
-//   down               a thin dashed red ring pulses slowly round the ship, and the hull throws a spark now and then; a hit on the hull flashes red where it landed.
+//   down               a thin, dim, solid red circle round the ship (steady: "no shield"); a hit on the hull flashes red where it landed.
 //   coming back        the steady ring is back (the arc short, in its band's colour) and fills; gone when it is full.
 // LOOKS ONLY: the shield's and the hull's numbers are read (src/campfshield.js); nothing of the sim is written, read back or changed. Pure: no Phaser, no page, no random number (the flicker and the spark
 // are steps of the clock). The picture is src/campbubbledraw.js. The numbers are CAMP.bubble (set here). Switch: CAMP.flags.bubble (ON; set here), ?bubble=0 in the address: the look of before (his fighter's
@@ -19,15 +19,12 @@
 //   campBubbleRing(frac, now, out)        the steady ring: out = { on (under full and over nothing), dim (the whole circle's strength), a (the bright arc's, with the flicker), arc (0 to 1: its share of the circle, from the top, clockwise) }
 //   campBubbleArcAt(age, out)             the arc of a hit at an age: out = { a, half (rad each side), dot (the white flash's radius, screen px) }
 //   campBubbleBreakAt(age, out)           the break at an age: out = { a, k (the shards' distance over the bubble's radius), ring: { a, k } }
-//   campBubbleDownAt(now, fast)           the dashed ring's strength while the shield is down (a slow pulse; `fast`: a quicker one)
-//   campBubbleSparkDue(M, now)            is a spark of the bare hull due (and notes it)
-// ONCE THE SHIELD IS DOWN, THE HULL (Troy, 22 Dec 2026: "once the shield goes down.. showing the hull progress would be good"; "build both"). Under the same switch:
-//   THE RING IS THE HULL GAUGE   the dashed red ring of a shield that is down is as long as the hull that is left: it starts at the top and drains clockwise like a clock face (a whole hull is a whole
-//                                ring, a quarter of the hull a quarter of it). Red; under `gauge.fast` (25%) it pulses faster. Only while the shield is at nothing; when it fills the bubble's rules are back.
-//   HIS SHIP WEARS THE DAMAGE    the same stages and the same drawing as the pirates' (src/campwreckstage.js, src/campwreckdraw.js, with his fighter as the subject: campWreckOwn asks campBubbleWears):
-//                                scorch under 75% of the hull, a thin smoke under 50%, fire and heavy smoke under 25%. NOT for him: the rocking picture and the stuttering engine (he is flying it), and
-//                                his death is not staged (a kill's spin is the hostiles' only: his own goes as before). It needs the pirates' look on as well (?wreck=0 takes it off him too).
-//   campBubbleGauge(shieldFrac, hullFrac, out)   out = { on (the gauge is shown), arc (0 to 1: the share of the ring drawn, from the top, clockwise), fast }
+//   campBubbleDown(shieldFrac, out)       the ring while the shield is at nothing: out = { on, a, w }: one thin, dim, solid red whole circle, steady. It says "no shield" and nothing else
+// THE RING IS ONLY EVER THE SHIELD (Troy, 22 Dec 2026, after flying the dashed hull gauge: "the dashed red .. thats confusing.. think that the hull damage should be represented by smoke and fire",
+// "dim red.. but not dashed"; option b of the mock). The ring never shows the hull: no dashes, no pulse, no length that changes. THE HULL IS THE SHIP:
+//   HIS SHIP WEARS THE DAMAGE    the same stage function and the same drawing as the pirates' (src/campwreckstage.js, src/campwreckdraw.js, with his fighter as the subject: campWreckOwn asks
+//                                campBubbleWears), by ITS OWN, EARLIER lines (CAMP.wreck.own: 90, 65, 40 and 20% of the hull). NOT for him: the rocking picture and the stuttering engine (he is flying
+//                                it), and his death is not staged (a kill's spin is the hostiles' only). It needs the pirates' look on as well (?wreck=0 takes it off him too).
 //   campBubbleWears(C, me)                       does his fighter wear its damage now
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.bubble === undefined) CAMP.flags.bubble = true;
 if (typeof CAMP === 'object' && CAMP && CAMP.bubble === undefined) CAMP.bubble = {   // PICTURE ONLY: no rule of the sim reads these. Sizes are screen px, times ms
@@ -39,9 +36,8 @@ if (typeof CAMP === 'object' && CAMP && CAMP.bubble === undefined) CAMP.bubble =
   flick: { ms: 105, low: 0.35 },             // under `red` the bubble flickers: steps this long, down to this share
   arc: { half: [0.25, 0.7], w: 4, dot: 4, segs: 8 },   // the arc where the shot landed: rad each side, at the hit and as it fades (it spreads); its width; the white flash's radius; the pieces it is drawn in
   brk: { ms: 700, shards: 14, span: 0.1, grow: 2.3, w: 2.5, ring: { ms: 420, grow: 1.8, w: 2 } },   // the break: the shards (each `span` rad each side) fly from the bubble's radius to `grow` times it; the one white ring
-  down: { dashes: 22, share: 0.42, w: 1.5, a: [0.12, 0.5], ms: 1050, fastMs: 420, sparkMs: 900, spark: [9, 22] },   // while down: the dashed ring (how many dashes, the share of each step that is drawn), its strength from and to, a pulse's length (and the quick one's); ms between two sparks of the hull, how far one flies
+  down: { w: 2, a: 0.32 },                   // while the shield is at nothing: the whole red circle's width and its one strength (steady)
   hull: { ms: 160, r: 6, color: 0xff5a5a },  // a hit on the bare hull: a red flash at the point, this long
-  gauge: { on: true, fast: 0.25 },           // the dashed ring is the hull's gauge (false: a whole ring, as the bubble alone had it); under this share of the hull it pulses fast
   wear: true                                 // his ship wears its damage as the pirates do (false: not)
 };
 function campBubbleAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]bubble=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
@@ -58,7 +54,7 @@ function campBubbleTrack(M, frac, now) {
 }
 function campBubbleRing(frac, now, out) {
   const o = out || {}; o.on = false; o.dim = 0; o.a = 0; o.arc = 0;
-  if (!campBubbleOn()) return o; const f = +frac; if (!(f > 0) || !(f < 1)) return o; // full: nothing; down: the dashed ring is shown instead
+  if (!campBubbleOn()) return o; const f = +frac; if (!(f > 0) || !(f < 1)) return o; // full: nothing; down: the dim red circle is shown instead
   const K = CAMP.bubble.ring; o.on = true; o.dim = K.dim; o.a = K.a * campBubbleFlick(f, now); o.arc = f; return o;
 }
 function campBubbleArcAt(age, out) {
@@ -73,14 +69,8 @@ function campBubbleBreakAt(age, out) {
   if (age < K.ring.ms) { const r = age / K.ring.ms; ring.a = 1 - r; ring.k = 1 + (K.ring.grow - 1) * (1 - Math.pow(1 - r, 3)); }
   return o;
 }
-function campBubbleDownAt(now, fast) {
-  if (!campBubbleOn()) return 0; const D = CAMP.bubble.down, ms = fast ? D.fastMs : D.ms;
-  return D.a[0] + (D.a[1] - D.a[0]) * (0.5 + 0.5 * Math.sin((+now || 0) / ms * Math.PI * 2));
-}
-function campBubbleSparkDue(M, now) { const ms = CAMP.bubble.down.sparkMs; if (!M || !(ms > 0)) return false; if (M.sparkAt !== undefined && now >= M.sparkAt && now - M.sparkAt < ms) return false; M.sparkAt = now; return true; }
-function campBubbleGauge(shieldFrac, hullFrac, out) {
-  const o = out || {}; o.on = false; o.arc = 1; o.fast = false;
-  if (!campBubbleOn() || !CAMP.bubble.gauge || CAMP.bubble.gauge.on !== true || +shieldFrac > 0) return o;
-  const h = +hullFrac; o.on = true; o.arc = h > 0 ? (h < 1 ? h : 1) : 0; o.fast = o.arc < CAMP.bubble.gauge.fast; return o;
+function campBubbleDown(shieldFrac, out) {
+  const o = out || {}; o.on = false; o.a = 0; o.w = 0;
+  if (!campBubbleOn() || +shieldFrac > 0) return o; const D = CAMP.bubble.down; o.on = true; o.a = +D.a; o.w = +D.w; return o;
 }
 const campBubbleWears = (C, me) => !!me && me.hp > 0 && campBubbleOn() && CAMP.bubble.wear === true && typeof campJuiceOn === 'function' && campJuiceOn('bubble');

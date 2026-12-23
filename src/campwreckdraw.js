@@ -11,12 +11,12 @@ const CAMPWRECK_O = {}, CAMPWRECK_M = {};
 const campWreckCaps = () => (typeof CAMP === 'object' && CAMP && CAMP.wreck ? Math.max(0, Math.min(96, CAMP.wreck.fire.cap | 0)) : 0);
 function campWreckFire(V, now, x, y, vx, vy) { if (!V || !V.fire.length) return; const p = V.fire[V.fi]; V.fi = (V.fi + 1) % V.fire.length; p.t0 = now; p.x = x; p.y = y; p.vx = vx; p.vy = vy; }
 function campWreckSeed(id) { const t = String(id == null ? '' : id); let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973; return h; }
-function campWreckShip(s, Q, u, stage, now, z, len, g) {
+function campWreckShip(s, Q, u, stage, now, z, len, g, own) {
   const V = s.juice && s.juice.wreck2; if (!V || !(stage >= 2)) return;
   const W = CAMP.wreck, c = Math.cos(u.rot || 0), n = Math.sin(u.rot || 0), T = V.at[u.id] || (V.at[u.id] = { f: -1e9, s: -1e9 });
-  const fe = campWreckFireEvery(stage);
+  const fe = campWreckFireEvery(stage, own);
   if (fe > 0 && (now - T.f >= fe || now < T.f)) { T.f = now; V.n++; const j = campPunchJit(V.n, 3), F = W.fire; campWreckFire(V, now, u.x - c * len * F.back - n * j * len * 0.12, u.y - n * len * F.back + c * j * len * 0.12, (u.vx || 0) * F.carry - n * j * F.side, (u.vy || 0) * F.carry + c * j * F.side); }
-  const se = campWreckSparkEvery(stage);
+  const se = campWreckSparkEvery(stage, own);
   if (se > 0 && (now - T.s >= se || now < T.s)) { T.s = now; V.n++; const S = W.sparks, j = campPunchJit(V.n, 5), j2 = campPunchJit(V.n, 6) * 0.5 + 0.5; campPunchSpark(Q, now, u.x - c * len * 0.15, u.y - n * len * 0.15, (u.rot || 0) + Math.PI + j * 1.9, (S.far[0] + (S.far[1] - S.far[0]) * j2) * z, S.ms, V.n % 2 ? CAMP.punch.hit.ember : CAMP.punch.hit.hot, CAMP.punch.hit.w); }
 }
 function campWreckKill(s, Q, k, age, x, y, z, im) {
@@ -59,9 +59,9 @@ if (typeof campJuicePart === 'function') campJuicePart({
       const not = typeof CAMPJSMOKE === 'object' && CAMPJSMOKE.not ? CAMPJSMOKE.not : [], M = W.mark, K = W.crack, o = CAMPWRECK_M, ownU = campWreckOwn(C, me); // (ownU: the fighter he flies wears the same marks, src/campbubble.js)
       for (let i = 0; i < C.ships.length; i++) {
         const u = C.ships[i], own = !!u && u === ownU; if (!u || !(u.hp > 0) || !(u.maxHp > 0) || (!own && (u.team !== 'alien' || u.kind === 'mother' || not.indexOf(u.kind) >= 0))) continue;
-        const stage = campWreckStage(u.hp / u.maxHp); if (!stage || !inView(u.x, u.y, 60) || (!own && typeof campSeen === 'function' && !campSeen(C, u))) continue;
+        const stage = campWreckStage(u.hp / u.maxHp, own); if (!stage || !inView(u.x, u.y, 60) || (!own && typeof campSeen === 'function' && !campSeen(C, u))) continue;
         const sp = s.sp && s.sp[u.id], rot = sp && typeof sp.rotation === 'number' && sp._l3 !== true ? sp.rotation : u.rot || 0, x0 = sp && typeof sp.x === 'number' ? sp.x : u.x, y0 = sp && typeof sp.y === 'number' ? sp.y : u.y; // (the picture's own turn and place: the marks rock with it)
-        const len = typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 22, c = Math.cos(rot), n = Math.sin(rot), seed = campWreckSeed(u.id), nm = campWreckMarks(stage);
+        const len = typeof slookMarkLen === 'function' ? slookMarkLen(s, u) : 22, c = Math.cos(rot), n = Math.sin(rot), seed = campWreckSeed(u.id), nm = campWreckMarks(stage, own);
         for (let k = 0; k < nm; k++) {
           const m = campWreckMark(seed, k, o), x = x0 + (c * m.along - n * m.side) * len, y = y0 + (n * m.along + c * m.side) * len, r = m.r * len;
           sg.fillStyle(M.rim, M.rimA); sg.fillCircle(x, y, r * 1.35); sg.fillStyle(M.color, M.a); sg.fillCircle(x, y, r); V.marks++;
@@ -71,7 +71,7 @@ if (typeof campJuicePart === 'function') campJuicePart({
           for (let k = 0; k + 1 < pts.length; k++) {
             const a = pts[k], b = pts[k + 1], ax = x0 + (c * (a[0] + j) - n * a[1]) * len, ay = y0 + (n * (a[0] + j) + c * a[1]) * len, bx = x0 + (c * (b[0] + j) - n * b[1]) * len, by = y0 + (n * (b[0] + j) + c * b[1]) * len;
             sg.lineStyle(K.w * 2.2 * z, K.color, K.a); sg.lineBetween(ax, ay, bx, by);
-            if (g) { g.lineStyle(K.w * z, K.glow, K.glowA * (stage >= 3 ? 1 : 0.55) * (0.7 + 0.3 * campPunchJit(Math.floor(now / 90), seed + k))); g.lineBetween(ax, ay, bx, by); }
+            if (g) { g.lineStyle(K.w * z, K.glow, K.glowA * (campWreckBurns(stage, own) ? 1 : 0.55) * (0.7 + 0.3 * campPunchJit(Math.floor(now / 90), seed + k))); g.lineBetween(ax, ay, bx, by); }
           }
         }
         V.drawn = true; if (own) V.own = stage;

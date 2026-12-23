@@ -11,14 +11,14 @@ const campBubbleOwns = (C, me, id) => !!me && me.id === id && typeof campBubbleO
 function campBubbleRingDraw(g, x, y, R, a0, a1, segs) { const n = Math.max(1, segs | 0); for (let k = 0; k < n; k++) { const b0 = a0 + (a1 - a0) * k / n, b1 = a0 + (a1 - a0) * (k + 1) / n; g.lineBetween(x + Math.cos(b0) * R, y + Math.sin(b0) * R, x + Math.cos(b1) * R, y + Math.sin(b1) * R); } }
 if (typeof campJuicePart === 'function') campJuicePart({
   id: 'bubble', flag: 'bubble',
-  reset(s) { const hits = []; for (let i = 0; i < CAMPBUBBLEDRAW.cap; i++) hits.push({ t0: -1e9, a: 0, hull: false }); s.juice.bubble = { hits, hi: 0, M: { was: null, brokeAt: -1e9, n: 0 }, id: '', lastHit: -1e9, count: { ring: 0, steady: 0, arcs: 0, shards: 0, dashes: 0 } }; },
+  reset(s) { const hits = []; for (let i = 0; i < CAMPBUBBLEDRAW.cap; i++) hits.push({ t0: -1e9, a: 0, hull: false }); s.juice.bubble = { hits, hi: 0, M: { was: null, brokeAt: -1e9, n: 0 }, id: '', lastHit: -1e9, count: { ring: 0, steady: 0, arcs: 0, shards: 0, down: 0, downA: 0 } }; },
   event(s, e, me) {
     const V = s.juice.bubble, C = s.camp; if (!V || e.type !== 'hit' || !campBubbleOwns(C, me, e.id) || typeof e.a !== 'number' || !isFinite(e.a)) return;
     const h = V.hits[V.hi]; V.hi = (V.hi + 1) % V.hits.length; h.t0 = C.t; h.a = e.a; h.hull = !!e.hull; if (!e.hull) V.lastHit = C.t;
   },
   frame(s, dt, me, g) {
     const V = s.juice.bubble, C = s.camp; if (!V) return;
-    V.count.ring = 0; V.count.steady = 0; V.count.arcs = 0; V.count.shards = 0; V.count.dashes = 0;
+    V.count.ring = 0; V.count.steady = 0; V.count.arcs = 0; V.count.shards = 0; V.count.down = 0; V.count.downA = 0;
     if (!me || !(me.hp > 0) || !campBubbleOwns(C, me, me.id) || s.mode !== 'play') { V.M.was = null; V.id = ''; return; }
     if (V.id !== me.id) { V.id = me.id; V.M.was = null; V.M.brokeAt = -1e9; V.lastHit = -1e9; for (let i = 0; i < V.hits.length; i++) V.hits[i].t0 = -1e9; } // another fighter under him: its shield is seen fresh
     const B = CAMP.bubble, now = C.t, frac = campFShieldFrac(me), still = campJuiceStill(), z = campJuiceUnit(s);
@@ -35,11 +35,9 @@ if (typeof campJuicePart === 'function') campJuicePart({
         g.lineStyle(B.arc.w * z, col, S.a * campBubbleFlick(frac, still ? 0 : now)); campBubbleRingDraw(g, x, y, R, h.a - S.half, h.a + S.half, B.arc.segs);
         g.fillStyle(0xffffff, S.a); g.fillCircle(x + Math.cos(h.a) * R, y + Math.sin(h.a) * R, Math.max(1, S.dot) * z); V.count.arcs++; }
     } else {
-      // down: the dashed red ring (src/campbubble.js campBubbleGauge, when the hull gauge is on, says how much of it is drawn), a spark of the hull now and then, a red flash where a hit lands
-      const G = typeof campBubbleGauge === 'function' ? campBubbleGauge(frac, me.maxHp > 0 ? me.hp / me.maxHp : 1, CAMPBUBBLE_B) : null, D = B.down, a = campBubbleDownAt(still ? 0 : now, !!(G && G.on && G.fast)), share = G && G.on ? G.arc : 1, n = D.dashes, step = Math.PI * 2 / n;
-      g.lineStyle(D.w * z, B.colors.red, a);
-      for (let k = 0; k < n; k++) { const a0 = -Math.PI / 2 + k * step, end = Math.min(a0 + step * D.share, -Math.PI / 2 + share * Math.PI * 2), a1 = end; if (!(a1 > a0 + 1e-6)) break; /* (the last dash is cut where the hull ends) */ g.lineBetween(x + Math.cos(a0) * R, y + Math.sin(a0) * R, x + Math.cos(a1) * R, y + Math.sin(a1) * R); V.count.dashes++; } // from the top, clockwise
-      if (!still && campBubbleSparkDue(V.M, now) && s.juice.punch && typeof campPunchSpark === 'function' && typeof campPunchLive === 'function' && campPunchLive(s)) { const j = campPunchJit(Math.floor(now / 7), 3), j2 = campPunchJit(Math.floor(now / 7), 4) * 0.5 + 0.5; campPunchSpark(s.juice.punch, campPunchClock(s), x, y, j * Math.PI, (D.spark[0] + (D.spark[1] - D.spark[0]) * j2) * z, 320, CAMP.punch.hit.ember, CAMP.punch.hit.w); }
+      // down: one thin, dim, solid red circle at the ring's own radius, steady (src/campbubble.js campBubbleDown: it says "no shield" and never the hull), and a red flash where a hit lands
+      const D = campBubbleDown(frac, CAMPBUBBLE_B);
+      if (D.on) { g.lineStyle(D.w * z, B.colors.red, D.a); if (typeof g.strokeCircle === 'function') g.strokeCircle(x, y, R); else campBubbleRingDraw(g, x, y, R, 0, Math.PI * 2, B.ring.segs); V.count.down = 1; V.count.downA = D.a; }
       for (let i = 0; i < V.hits.length; i++) { const h = V.hits[i], age = now - h.t0; if (!h.hull || !(age >= 0) || age >= B.hull.ms) continue; const u = 1 - age / B.hull.ms, r = (me.r || 6) * 0.9, hx = x + Math.cos(h.a) * r, hy = y + Math.sin(h.a) * r; g.fillStyle(B.hull.color, 0.45 * u); g.fillCircle(hx, hy, B.hull.r * 1.8 * z); g.fillStyle(B.hull.color, 0.9 * u); g.fillCircle(hx, hy, B.hull.r * 0.8 * z); }
     }
     // the break: the shards fly out, and one white ring grows (it outlasts the frame the shield went down in)
@@ -50,5 +48,5 @@ if (typeof campJuicePart === 'function') campJuicePart({
     }
     void broke;
   },
-  idle(s) { const V = s.juice && s.juice.bubble; if (V) { V.M.was = null; V.id = ''; V.count.ring = 0; V.count.steady = 0; V.count.arcs = 0; V.count.shards = 0; V.count.dashes = 0; } }
+  idle(s) { const V = s.juice && s.juice.bubble; if (V) { V.M.was = null; V.id = ''; V.count.ring = 0; V.count.steady = 0; V.count.arcs = 0; V.count.shards = 0; V.count.down = 0; V.count.downA = 0; } }
 });
