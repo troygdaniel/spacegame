@@ -402,17 +402,9 @@ class Campaign extends Phaser.Scene {
     this.say(lines);
   }
 
-  // an order key while the opening has the screen (the story card, the briefing, the launch): the battle is not stepped, so the key says why and is not silently dead (src/campnumkeys.js campNumEarly;
-  // Troy, 22 Dec 2026). In the plain toast box: the page HUD's radio panel is not up before the flight. True when it was such a key.
-  earlyKey(e) {
-    const ne = typeof campNumEarly === 'function' && e && !e.repeat && !this.leaving ? campNumEarly(this.mode, e.code) : ''; if (!ne) return false;
-    const own = Object.prototype.hasOwnProperty.call(this, 'toastPanel'), tp = this.toastPanel; this.toastPanel = null;
-    try { toast(this, ne, '#ffb454'); } finally { if (own) this.toastPanel = tp; else delete this.toastPanel; }
-    return true;
-  }
-  // ----- keys -----
+  // ----- keys ----- (first: an order key while the opening has the screen says why it waits, src/campnumkeys.js campNumEarlyKey)
   onKey(e) {
-    if (this.earlyKey(e)) return;
+    if (typeof campNumEarlyKey === 'function' && campNumEarlyKey(this, e)) return;
     if (this.mode === 'bay' && typeof rbayKey === 'function' && rbayKey(this, e)) return; // Enter, Space or Escape skips the launch or the docking
     if (typeof m1sceneKey === 'function' && m1sceneKey(this, e)) return; // Enter skips the scene
     const zk = typeof campZoomKey === 'function' ? campZoomKey(e.code) : null;
@@ -440,7 +432,7 @@ class Campaign extends Phaser.Scene {
     const typing = typeof document !== 'undefined' && !!document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName); // a word typed into the strip is not a key
     if (typeof campTabKeyIs === 'function' && campTabKeyIs(c)) return; // the enemy walk's key (Tab, where the friendly keys are on) is the window listener's (src/camptabkey.js): never taken twice
     if (campKeyIs('reload', c) && (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey)) return; // R with a modifier is the browser's (Shift+R: the dev reload); plain R builds missiles (card space-game-missiles-cost-ore)
-    if (this.mode === 'play' && C && C.lab && !C.school && !typing && typeof campLabKey === 'function' && campLabKey(this, e)) return; // the Flight Lab's keys (src/camplab.js)
+    if (this.mode === 'play' && C && C.lab && !typing && typeof campLabKey === 'function' && campLabKey(this, e)) return; // the Flight Lab's keys (src/camplab.js; none in the Flight School: campLabKey says so)
     if ((typeof this.pn !== 'object' || typeof this.pn.lit !== 'object') && typeof campPanelNew === 'function') this.pn = campPanelNew(); // made in create (campPanelsInstall); a stand-in scene in a test has none, and answers any property
     const listOpen = typeof campPanelOpen === 'function' && !!campPanelOpen(this.pn);
     if (!typing && this.mode === 'play' && !this.mp && typeof campDockKey === 'function') { const dk = campDockKey(C, c, e.shiftKey || e.ctrlKey || e.metaKey || e.altKey); if (dk.used) { if (dk.say) toast(this, dk.say, dk.ok ? '#9fe9ff' : '#ffb454'); return; } } // D docks the fighter he flies, from anywhere, and says why when it cannot (src/campdockkey.js, ?dockkey=0; Troy, 22 Dec 2026)

@@ -95,7 +95,7 @@ function campLabTick(C) {
   } else C.lab.lostAt = -1;
 }
 function campLabKey(s, e) {
-  const C = s && s.camp; if (!C || !C.lab || !e) return false; const K = CAMPLAB.keys, L = C.lab, c = e.code, say = t => { if (typeof toast === 'function') toast(s, t, '#ffd37a'); return true; };
+  const C = s && s.camp; if (!C || !C.lab || C.school || !e) return false; /* (the Flight School is made like the lab and has none of its keys: src/campschool.js) */ const K = CAMPLAB.keys, L = C.lab, c = e.code, say = t => { if (typeof toast === 'function') toast(s, t, '#ffd37a'); return true; };
   const step = (list, cur, d) => list[(list.indexOf(cur) + d + list.length) % list.length];
   if (c === K.next || c === K.prev) {
     const d = c === K.next ? 1 : -1;

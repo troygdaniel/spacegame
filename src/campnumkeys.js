@@ -127,6 +127,13 @@ function campNumEarly(mode, code) {
   const ours = (m && (!!CAMPNUMKEYS.orders[d] || !!CAMPNUMKEYS.picks[d])) || (typeof campMeWhat === 'function' && typeof campMeKeysStatic === 'function' && campMeKeysStatic() && !!campMeWhat(code)) || (typeof campDockKeyStatic === 'function' && campDockKeyStatic() && typeof CAMP_DOCKKEY === 'object' && !!CAMP_DOCKKEY.on && typeof campKeyIs === 'function' && campKeyIs(CAMP_DOCKKEY.id, code));
   return ours ? campNumText('camp.nk.no.early', null, 'Orders open once you are flying.') : '';
 }
+// the scene's part of it (asked first in its key handler): the line in the plain toast box (the page HUD's radio panel is not up before the flight). True when it was such a key.
+function campNumEarlyKey(s, e) {
+  const ne = s && e && !e.repeat && !s.leaving && typeof toast === 'function' ? campNumEarly(s.mode, e.code) : ''; if (!ne) return false;
+  const own = Object.prototype.hasOwnProperty.call(s, 'toastPanel'), tp = s.toastPanel; s.toastPanel = null;
+  try { toast(s, ne, '#ffb454'); } finally { if (own) s.toastPanel = tp; else delete s.toastPanel; }
+  return true;
+}
 function campNumKey(C, code, busy) {
   if (busy || !campNumKeysOn(C) || C.result) return { used: false };
   const m = /^(?:Digit|Numpad)([0-9])$/.exec(String(code || '')); if (!m) return { used: false }; const d = +m[1];
