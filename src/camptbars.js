@@ -8,7 +8,7 @@
 //   campTBarsSync(scene) once a frame
 const CAMPTBARS = { k: 0.7, under: 3, nameHostile: '#ffb0a4', nameFriend: '#cfe9ff' };
 const campTBarsHostile = () => typeof slookTorpTone === 'function' && typeof SLOOKFX === 'object' ? slookTorpTone(SLOOKFX.torp.red) : null; // a hostile's hull bar is the game's hostile mark colour: the look's pink while the look is on, the torpedo red as it was before (never a red of its own)
-const campTBarsOn = C => !!C && campHealthBarsOn() && (campFlag('targetbars') || (!!C.lab && campFlag('labbars')));
+const campTBarsOn = C => !!C && campHealthBarsOn() && (campFlag('targetbars') || (!!C.lab && !C.school && campFlag('labbars'))); // (not in First Flight, src/campschool.js: its key strip is where the block is, and the Hostiles panel shows the drone's hull)
 function campTBarsSubject(C) { // the held target (an enemy or a friendly) or the flown fighter's auto target; a post has no unit
   const h = typeof campTdispHeld === 'function' ? campTdispHeld(C) : null; if (!h) return null;
   if (h.post) return { u: null, post: h.post, side: 'friend' };

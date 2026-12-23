@@ -28,7 +28,7 @@ function campMeWhat(code) {
 }
 function campMeKey(C, code, busy, viewBack) {
   const what = campMeWhat(code); if (!what || busy || !campMeKeysOn(C) || C.result) return { used: false };
-  if (viewBack) return { used: true, ok: true, what: 'view', say: '' }; // the press brought the view home: that is all it does
+  if (viewBack && !C.school) return { used: true, ok: true, what: 'view', say: '' }; // the press brought the view home: that is all it does (not in First Flight, src/campschool.js: there the lesson's Q flies him at the first press)
   const f = campNumFlown(C), c = C.carrier, no = (key, plain, vars) => ({ used: true, ok: false, what, say: campMeText(key, vars, plain) });
   if (!f || campNumAboard(C)) return no('camp.mk.no.aboard', 'You are aboard.');
   let hit = null, say = '';

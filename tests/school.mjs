@@ -88,5 +88,6 @@ check('the four working names are one string each: change it and the card, the e
 check('the words are shown, never said: the voice pack\'s rule for school.* is a silent one', /\{ re: \/\^school\\\.\/, why: '.*Text only/.test(src('src/voicepack.js')));
 check('no errors in the game scripts', g.errors.length === 0, g.errors);
 check('the pilots\' tabs and "Orders go to" are hidden until the wing\'s own step (a class on the HUD root while the step has no wing)', /school-solo', solo\)/.test(readFileSync(new URL('../src/campschooldraw.js', import.meta.url), 'utf8')) && /\.ph-root\.school-solo \.crt-crew\{display:none!important\}/.test(readFileSync(new URL('../src/school.css', import.meta.url), 'utf8')));
+check('in First Flight Q flies him at the first press even when that press also brought the view home (elsewhere that press only moves the view)', /if \(viewBack && !C\.school\) return/.test(src('src/campmekeys.js')));
 console.log(failed ? `\nSCHOOL FAIL (${failed} of ${n})` : `\nSCHOOL PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);
