@@ -117,12 +117,12 @@ console.log('G. Mission 1: beside the cruiser his small shield fills no faster t
     run(20); const c = C.carrier, h = campCockpitFlown(C), noor = C.ships.filter(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && u !== h)[0];
     [noor, h].forEach(u => { u.hp = u.maxHp * 0.4; u.fsh = 0; u.fshHitAt = C.t; u.hurtAt = C.t; }); const h0 = h.hp, dist = [campDist(noor, c), campDist(h, c)];
     run(2.5); const a = [noor.fsh, h.fsh, h.hp - h0]; run(1.4); const b = h.fsh; run(1.1); const d = h.fsh; run(3);
-    return JSON.stringify({ dist, a, b, d, hull: (h.hp - h0) / h.maxHp, own: campCockpitMendRate(C), num: [CAMP.mend.flownShield, M1DEPLOY.heal.shield, M1DEPLOY.heal.wait, CAMP.fshield.delay, CAMP.fshield.rate] }); })() }`)); };
+    return JSON.stringify({ dist, a, b, d, hull: (h.hp - h0) / h.maxHp, own: campCockpitMendRate(C), num: [CAMP.mend.flownShield, M1DEPLOY.heal.shield, M1DEPLOY.heal.wait, CAMP.fshield.delay, CAMP.fshield.rate], k: campFShieldK(C, h) }); })() }`)); };
   const on = play('table'), off = play(false);
   console.log('   on:  ' + JSON.stringify(on) + '\n   off: ' + JSON.stringify(off));
   check('1 the numbers: the cruiser adds 0 points a second to his shield (CAMP.mend.flownShield); the pilots\' 10 a second from 1.5 s after a hit is as it was', on.num.join() === '0,10,1.5,4,5' && on.dist[0] < 700 && on.dist[1] < 700, on.num.join());
   check('2 2.5 s after a hit beside her: Noor\'s shield is filling (as before), his is not, and his hull has not mended (no mending under fire)', on.a[0] >= 8 && on.a[1] === 0 && on.a[2] === 0, on.a.join());
-  check('3 his shield waits its own 4 s (nothing at 3.9 s), then fills at its own 5 points a second', on.b === 0 && on.d > 3 && on.d < 7, [on.b, on.d].join());
+  check('3 his shield waits its own 4 s (nothing at 3.9 s), then fills at its own rate: 5 points a second times CAMP.fshield.flownK, his shield being that many times the wing\'s (23 Dec 2026, src/campfshield.js)', on.b === 0 && on.k === 3 && on.d > 3 * on.k && on.d < 7 * on.k, [on.b, on.d, on.k].join());
   check('4 his hull: 8 s after the hit he has mended a little by the cruiser\'s own trickle (never more than 4 s of it, a fifteenth of a hull), not by Mission 1\'s 3 percent a second as well', on.hull > 0 && on.hull <= 4 / 60 + 1e-6 && on.hull < off.hull / 2 && on.own > 0, [on.hull, off.hull].join());
   check('5 the switch off: his shield fills beside her as the pilots\' does, and his hull mends at once, as before', off.a[1] >= 8 && off.a[2] > 0 && off.hull > 0.1 && off.own === 2.5, [off.a.join(), off.hull].join());
 }

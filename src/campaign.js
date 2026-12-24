@@ -484,6 +484,7 @@ const CAMP = {
     max: 15,                               // hit points the shield takes before the hull does (the fighter's hull is 36)
     delay: 4,                              // s without a hit before it fills again
     rate: 5,                               // hit points a second it fills at
+    flownK: 3,                             // THE FIGHTER HE FLIES: its shield is this many times `max` (45), and fills that many times as fast, so empty to full takes as long (Troy, 23 Dec 2026, playing: "the sheild goes down to 0 way to fast"); the pilots' stay at `max` (1: his is the wing's; src/campfshield.js)
   },
   sharp: {                                 // A WIDER START VIEW (card space-game-sharp-wide-view; Troy, 7 Dec 2026: "zooming out by default 2 levels would be good but I dont want to lose the detail"; src/campsharp.js): lab and preview or ?lab=1 page only
     on: 1,                                 // 0 or 1: 1 = the flight starts `wide` zoom steps further out, ships still shrink with the zoom (0 = the old start view)

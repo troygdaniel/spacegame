@@ -36,7 +36,7 @@ const scene = bubble => { const { g, J } = mk(bubble);
     window.S = mkScene(C); window.V = S.juice.bubble;
     window.frame = (ms = 16) => { C.t += ms; S.G.cols.length = 0; for (const k in S.G.n) S.G.n[k] = 0; campJuiceFrame(S, ms); return Object.assign({ cols: [...new Set(S.G.cols)] }, S.G.n, V ? V.count : {}); };
     window.hit = hull => campJuiceEvent(S, { type: 'hit', x: me.x, y: me.y, id: me.id, hull, by: 'x', side: 'foe', a: 1 });
-    window.sh = f => { me.fsh = CAMP.fshield.max * f; };
+    window.sh = f => { me.fsh = campFShieldMax(C, me) * f; };
     window.snap = () => JSON.stringify(C.ships.map(u => [u.id, u.hp, u.fsh, u.x, u.y, u.rot])); window.s0 = snap(); }`);
   return { g, J }; };
 { const { g, J } = scene('table'); const B = J('CAMP.bubble.colors');
@@ -80,7 +80,7 @@ console.log('G. the ring is only ever the shield; the hull is the ship: his own,
     window.S = { camp: C, mode: 'play', time: { now: 0 }, sp: {}, add: { graphics: () => G }, cameras: { main: { zoom: 1, width: 1280 } }, battleSound() {}, G }; campJuiceReset(S);
     S.sp[me.id] = { x: me.x, y: me.y, rotation: 0.3, texture: { key: 'x' } }; window.V = S.juice.bubble; window.W2 = S.juice.wreck2; window.Q = S.juice.punch;
     window.frame = (ms = 16) => { C.t += ms; campJuiceFrame(S, ms); };
-    window.at = (shield, hull) => { me.fsh = CAMP.fshield.max * shield; me.hp = me.maxHp * hull; for (let i = 0; i < 40; i++) frame(); const t = C.t, n0 = Q.n; S.G.n.lineBetween = 0; S.G.n.strokeCircle = 0; for (let i = 0; i < 60; i++) frame(); return { down: V.count.down, downA: V.count.downA, ringLines: V.count.steady, own: W2.own, marks: W2.marks, fires: W2.fire.filter(p => p.t0 >= t).length, light: Q.puffs.filter(p => p.t0 >= t && p.level === 1).length, heavy: Q.puffs.filter(p => p.t0 >= t && p.level === 2).length, sparks: Q.sparks ? Q.sparks.filter(p => p.t0 >= t).length : -1, stage: campWreckStage(hull, true), foe: campWreckStage(hull), rot: S.sp[me.id].rotation }; }; }`);
+    window.at = (shield, hull) => { me.fsh = campFShieldMax(C, me) * shield; me.hp = me.maxHp * hull; for (let i = 0; i < 40; i++) frame(); const t = C.t, n0 = Q.n; S.G.n.lineBetween = 0; S.G.n.strokeCircle = 0; for (let i = 0; i < 60; i++) frame(); return { down: V.count.down, downA: V.count.downA, ringLines: V.count.steady, own: W2.own, marks: W2.marks, fires: W2.fire.filter(p => p.t0 >= t).length, light: Q.puffs.filter(p => p.t0 >= t && p.level === 1).length, heavy: Q.puffs.filter(p => p.t0 >= t && p.level === 2).length, sparks: Q.sparks ? Q.sparks.filter(p => p.t0 >= t).length : -1, stage: campWreckStage(hull, true), foe: campWreckStage(hull), rot: S.sp[me.id].rotation }; }; }`);
   const hulls = [1, 0.95, 0.8, 0.6, 0.5, 0.35, 0.2, 0.1, 0.03], D = hulls.map(h => J(`at(0, ${h})`));
   check('1 WHILE DOWN the ring is the same whatever the hull: one whole circle, strength 0.32, at every hull from 100% to 3% (no dash, no draining, no pulse)', D.every(d => d.down === 1 && d.downA === 0.32 && d.ringLines === 0), D.map(d => [d.down, d.downA]));
   check('2 with any shield left there is no red circle, whatever the hull', J('at(0.3, 0.4).down') === 0 && J('at(1, 0.2).down') === 0);

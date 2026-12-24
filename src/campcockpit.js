@@ -69,6 +69,7 @@ function campCockpitTake(C, id, start) { // start: the scene's first take of a b
   C.flights = null; C.cockpitTaken = true; // the flights of the tick are made again without this ship; cockpitTaken: once taken, the first-minute tip is not shown
   if (typeof campOrderLineQuiet === 'function') campOrderLineQuiet(C); C.fsel = ''; C.tgt = ''; // TAKING THE STICK LETS GO OF THE PICKED TARGET (card space-game-b14-c14-15-e-pick, chunk 15; Troy yes, 27 Nov 2026): a sentence like "All pilots mine Rock field 1" no longer waits for one Enter in the hardest fighter fight; the line is dark until he picks again (a pick made WHILE flying is kept: this runs once, at the take)
   u.cockpit = true; u.hp *= k; u.maxHp = (u.maxHp || u.hp / k) * k; // the hull is the pilot's times hpK, from where it is
+  if (typeof campFShieldSwap === 'function') campFShieldSwap(C, u, false); // and the shield it has is CAMP.fshield.flownK times the pilot's, by the same share (src/campfshield.js)
   const m = u.mate && C.by[u.mate]; if (m && m.mate === u.id) m.mate = null; u.mate = null; u.run = null; // out of any duel: nobody is paired with a ship the pilot's own AI is not flying
   if (typeof campMinerPilots === 'function') campMinerPilots(C); // 1.2 only (the row's pilotsGuardMiners): the other two pilots each guard a miner, unless he has given a pilot an order (card space-game-b12-c10-12-pilots-guard-miners, src/campminerpilots.js)
   const ev = { type: 'cockpit', stage: 'take', id: u.id, x: u.x, y: u.y }; if (start === true) ev.start = true;
@@ -82,6 +83,7 @@ function campCockpitGive(C, why) {
   const S = C && C.cockpit; if (!S) return false;
   const u = C.by ? C.by[S.id] : null;
   if (u) {
+    if (typeof campFShieldSwap === 'function') campFShieldSwap(C, u, true); // the shield goes back to the pilot's size by the same share (before the stick is let go: src/campfshield.js)
     u.cockpit = false;
     if (u.hp > 0) { u.hp /= S.k; u.maxHp = (u.maxHp || u.hp * S.k) / S.k; } // back to the pilot's own hull by the same ratio
     u.run = null; u.mate = null; // its own flying starts fresh: the pairing is made again next tick

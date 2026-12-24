@@ -80,6 +80,7 @@ const CAMP_TUNE = {
     { id: 'gripull', group: 'cockpit', root: 'CAMP', path: 'grip.pull', min: 0, max: 4, step: 0.1, unit: '', when: 'now' },
     { id: 'gripbleed', group: 'cockpit', root: 'CAMP', path: 'grip.bleed', min: 0, max: 2, step: 0.05, unit: '', when: 'now' },
     { id: 'fshieldmax', group: 'cockpit', root: 'CAMP', path: 'fshield.max', min: 0, max: 60, step: 1, unit: '', when: 'now' },
+    { id: 'fshieldflownk', group: 'cockpit', root: 'CAMP', path: 'fshield.flownK', min: 1, max: 6, step: 0.5, unit: '', when: 'now' },
     { id: 'fshielddelay', group: 'cockpit', root: 'CAMP', path: 'fshield.delay', min: 0, max: 15, step: 0.5, unit: 's', when: 'now' },
     { id: 'aceflight', kind: 'flag', group: 'foes', flag: 'aceflight', when: 'now' }, // card orch-ace-flight: every fighter that flies itself, both sides, flies along its nose and fights with real manoeuvres (src/aceflight.js)
     { id: 'dockslow', kind: 'flag', group: 'systems', flag: 'dockslow', when: 'now' }, // she eases down while a fighter he has called flies home (src/campdockslow.js)

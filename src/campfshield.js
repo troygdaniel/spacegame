@@ -13,16 +13,27 @@ if (typeof CAMP === 'object' && CAMP && CAMP.slowshield === undefined) CAMP.slow
 function campFShieldSlowAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]slowshield=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const campFShieldSlowOn = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.slowshield === true && typeof CAMP.slowshield === 'object' && !!CAMP.slowshield && +CAMP.slowshield.fill > 0 && !campFShieldSlowAddrOff();
 const campFShieldDelay = () => (campFShieldSlowOn() ? +CAMP.slowshield.delay : +CAMP.fshield.delay);
-const campFShieldRate = () => (campFShieldSlowOn() ? +CAMP.fshield.max / +CAMP.slowshield.fill : +CAMP.fshield.rate);
+// THE FIGHTER HE FLIES HAS A BIGGER SHIELD (Troy, 23 Dec 2026, playing: "the sheild goes down to 0 way to fast"). A SIM NUMBER, not a look. A skiff's hit is 6.5, so 15 points were gone in 2 to 3 hits. His hull was
+// already CAMP.cockpit.hpK times the pilot's; now his shield is CAMP.fshield.flownK (3) times the table's size: 45 points. The pilots' (Noor, Pim) stay at the table's 15. The wait is the same for all. His shield
+// fills at flownK times the pilots' rate, so empty to full takes him the same seconds as a pilot (slow switch on: CAMP.slowshield.fill; off: max / rate). At the take and the give the shield he has is scaled by the
+// same number (src/campcockpit.js: a full 15 becomes a full 45, 45 goes back as 15), as the hull is. NOT changed: the points a second the flight deck and the cruiser give (src/campdock0.js, src/m1deploy.js).
+//   campFShieldFlown(C, u)  is u the fighter he flies (no C: the ship's own mark)    campFShieldK(C, u)  1, or flownK for his    campFShieldMax(C, u)  the size of u's shield    campFShieldSwap(C, u, give)  the take / the give
+const campFShieldFlown = (C, u) => !!u && (C ? !!C.cockpit && C.cockpit.id === u.id : u.cockpit === true);
+const campFShieldK = (C, u) => (campFShieldFlown(C, u) && typeof CAMP === 'object' && CAMP.fshield && +CAMP.fshield.flownK > 0 ? +CAMP.fshield.flownK : 1);
+const campFShieldMax = (C, u) => +CAMP.fshield.max * campFShieldK(C, u);
+function campFShieldSwap(C, u, give) { if (!u || u.fsh === undefined) return; const k = campFShieldK(C, u); u.fsh = give ? u.fsh / k : u.fsh * k; }   // called with the stick his (C.cockpit set): after it is taken, before it is given back. No shield yet (undefined) is a full one, of whoever flies it
+const campFShieldRate = (C, u) => (campFShieldSlowOn() ? +CAMP.fshield.max / +CAMP.slowshield.fill : +CAMP.fshield.rate) * (u ? campFShieldK(C, u) : 1);
 const campFShieldOn = (C, u) => !!(u && u.team === 'earth' && u.kind === 'fighter' && u.squad != null && typeof campEffortOn === 'function' && campEffortOn(C) && typeof CAMP === 'object' && CAMP.fshield && +CAMP.fshield.max > 0);
 function campFShieldHurt(C, u, dmg) {
   if (!(dmg > 0) || !campFShieldOn(C, u)) return dmg;
-  if (u.fsh === undefined) u.fsh = +CAMP.fshield.max;
+  if (u.fsh === undefined) u.fsh = campFShieldMax(C, u);
   const take = Math.min(u.fsh, dmg); u.fsh -= take; u.fshHitAt = C.t; return dmg - take;
 }
 function campFShieldStep(C, dt) {
   if (!C || !C.ships || typeof campEffortOn !== 'function' || !campEffortOn(C)) return;
   const K = CAMP.fshield; if (!K || !(+K.max > 0)) return;
-  C.ships.forEach(u => { if (u.hp > 0 && u.fsh !== undefined && u.fsh < K.max && campFShieldOn(C, u) && C.t - (u.fshHitAt === undefined ? -1e9 : u.fshHitAt) >= campFShieldDelay() * 1000) u.fsh = Math.min(K.max, u.fsh + campFShieldRate() * dt); });
+  C.ships.forEach(u => { if (!(u.hp > 0) || u.fsh === undefined || !campFShieldOn(C, u)) return; const mx = campFShieldMax(C, u);
+    if (u.fsh > mx) u.fsh = mx;   // (never more than its size: a pilot's is the table's, whatever it was carried in with)
+    else if (u.fsh < mx && C.t - (u.fshHitAt === undefined ? -1e9 : u.fshHitAt) >= campFShieldDelay() * 1000) u.fsh = Math.min(mx, u.fsh + campFShieldRate(C, u) * dt); });
 }
-const campFShieldFrac = u => !(u && typeof CAMP === 'object' && CAMP.fshield && +CAMP.fshield.max > 0) ? 0 : Math.max(0, Math.min(1, (u.fsh === undefined ? +CAMP.fshield.max : u.fsh) / CAMP.fshield.max));
+const campFShieldFrac = (u, C) => !(u && typeof CAMP === 'object' && CAMP.fshield && +CAMP.fshield.max > 0) ? 0 : u.fsh === undefined ? 1 : Math.max(0, Math.min(1, u.fsh / campFShieldMax(C, u)));   // (C is optional: without it the ship's own mark says whether he flies it)

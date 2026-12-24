@@ -119,7 +119,8 @@ function m1deployHeal(C, D, dt) {
     const mx = u.maxHp || u.hp; let did = false;
     if (u.hp < mx - 0.01) { did = true; if (!(own && u.id === me)) u.hp = Math.min(mx, u.hp + mx * K.hull / 100 * dt); }   // (the one he flies: the cruiser's own slow mend has his hull)
     const slowMe = u.id === me && typeof campSlowMendOn === 'function' && campSlowMendOn(), shK = slowMe ? Math.max(0, +CAMP.mend.flownShield || 0) : K.shield, shW = slowMe ? Math.max(K.wait, (typeof campFShieldDelay === 'function' ? campFShieldDelay() : +CAMP.fshield.delay) || 0) : K.wait;   // THE SLOW MEND (Troy, 21 Dec 2026, src/campcockpitmend.js): beside her the shield of the fighter HE flies gets CAMP.mend.flownShield points a second from her (0: none) and waits its own delay after a hit, so standing beside the cruiser is no quick way to be safe again; the pilots' is as it was, and so is his with ?slowmend=0
-    if (sm > 0 && shK > 0 && u.fsh !== undefined && u.fsh < sm && typeof campFShieldOn === 'function' && campFShieldOn(C, u) && C.t - (u.fshHitAt === undefined ? -1e9 : u.fshHitAt) >= shW * 1000) { did = true; u.fsh = Math.min(sm, u.fsh + shK * dt); }
+    const smU = sm > 0 && typeof campFShieldMax === 'function' ? campFShieldMax(C, u) : sm;   // the size of THIS fighter's shield (bigger for the one he flies: src/campfshield.js)
+    if (sm > 0 && shK > 0 && u.fsh !== undefined && u.fsh < smU && typeof campFShieldOn === 'function' && campFShieldOn(C, u) && C.t - (u.fshHitAt === undefined ? -1e9 : u.fshHitAt) >= shW * 1000) { did = true; u.fsh = Math.min(smU, u.fsh + shK * dt); }
     if (did) { D.healing++; if (u.id === me) D.healedMe = (D.healedMe || 0) + dt; }
   });
 }

@@ -108,7 +108,7 @@ function campCrewTabsModel(C) {
     const sq = campCrewTabsSquad(id), self = sq === selfSq, u = self && f ? f : C.ships.find(x => x.team === 'earth' && x.kind === 'fighter' && x.squad === sq && x.hp > 0) || null;
     const name = (typeof campSelLabel === 'function' && typeof CAMP_SELPILOT === 'string' ? campSelLabel(CAMP_SELPILOT + sq) : '') || id.charAt(0).toUpperCase() + id.slice(1);
     const one = !self && !!e && e.squad === sq; if (one) picked = id;
-    const sh = u && typeof campFShieldOn === 'function' && campFShieldOn(C, u) ? { frac: campFShieldFrac(u), n: Math.max(0, Math.round(u.fsh === undefined ? +CAMP.fshield.max : u.fsh)) } : null;
+    const sh = u && typeof campFShieldOn === 'function' && campFShieldOn(C, u) ? { frac: campFShieldFrac(u, C), n: Math.max(0, Math.round(u.fsh === undefined ? campFShieldMax(C, u) : u.fsh)) } : null;
     const hull = u ? { frac: campCrewTabsFrac(u.hp, u.maxHp || u.hp), n: Math.max(0, Math.round(u.hp)) } : null;
     const fire = !!u && Math.min(campCrewTabsAgo(C, u.hurtAt), campCrewTabsAgo(C, u.fshHitAt)) < K.fireMs, hurt = !!hull && hull.frac < K.hurt;
     const home = !u && (self || (typeof campWingDocked === 'function' && campWingDocked(C, sq).length > 0));

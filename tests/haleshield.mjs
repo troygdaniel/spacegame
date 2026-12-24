@@ -1,0 +1,48 @@
+// smoke: the fighter he flies has a bigger shield (Troy, 23 Dec 2026, playing: "the sheild goes down to 0 way to fast"): CAMP.fshield.flownK (3) times the table's size, 45 points for his and 15 for the pilots'; the wait is the same and empty to full takes the same seconds for both (slow switch on and off); taking and giving the stick scales the shield it has; flownK 1 is the game as it was
+// A SIM NUMBER (src/campfshield.js campFShieldMax, CAMP.fshield.flownK). Run: node tests/haleshield.mjs   (exit code 1 on a failed check). The real rules (campStep at 60 a second).
+import { readFileSync } from 'node:fs';
+import { nodeGame, NODEGAME_PAGE } from './nodegame.mjs';
+let failed = 0, n = 0;
+const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 900) + ')' : ''}`); } };
+const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const mk = (slowshield, flownK) => { const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map(), slowshield }));
+  const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
+  g.run(`{ location = { search: '?lab=1&preview=1', pathname: '/play/index.html' }; campLabEnsure(); ${flownK === undefined ? '' : 'CAMP.fshield.flownK = ' + flownK + ';'} window.C = campNew('lab', [], { seed: 5 }); campCockpitStartPilot(C); for (let i = 0; i < 120; i++) campStep(C, 1 / 60); C.events.length = 0;
+    window.me = campCockpitFlown(C); window.wing = C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && u !== me);
+    window.run = s => { for (let i = 0; i < 60 * s; i++) { campStep(C, 1 / 60); C.events.length = 0; } };
+    // the shield knocked to nothing by a real hit, then the seconds until it first rises and until it is full (its own size)
+    window.times = u => { const mx = campFShieldMax(C, u), left = campFShieldHurt(C, u, mx + 0.001), t0 = C.t; let rise = -1, full = -1; for (let i = 0; i < 60 * 20 && full < 0; i++) { campStep(C, 1 / 60); C.events.length = 0; if (rise < 0 && u.fsh > 0) rise = (C.t - t0) / 1000; if (u.fsh >= mx) full = (C.t - t0) / 1000; } return { mx, left, rise, full }; };
+    // seven hits of a skiff's 6.5 on a full shield: what each lets through to the hull
+    window.seven = u => { u.fsh = undefined; const out = []; for (let i = 0; i < 7; i++) out.push(Math.round(campFShieldHurt(C, u, 6.5) * 1000) / 1000); return out; }; }`);
+  return { g, J }; };
+const near = (a, b, e = 0.06) => Math.abs(a - b) <= e;
+{ const { g, J } = mk('table');
+  check('1 the table: his shield is 3 times the wing\'s; the size, the wait and the rate of the table stand', J('[CAMP.fshield.flownK, CAMP.fshield.max, CAMP.fshield.delay, CAMP.fshield.rate, CAMP.slowshield.delay, CAMP.slowshield.fill]').join() === '3,15,4,5,5,6');
+  check('2 THE FIGHTER HE FLIES HAS 45, A PILOT\'S 15 (both carry the shield here)', J('[!!me, !!wing, campFShieldOn(C, me), campFShieldOn(C, wing), campFShieldFlown(C, me), campFShieldFlown(C, wing), campFShieldMax(C, me), campFShieldMax(C, wing)]').join() === 'true,true,true,true,true,false,45,15');
+  check('3 without the battle at hand the ship\'s own mark says it (the bars ask with the ship alone); full is full for both', J('[campFShieldMax(undefined, me), campFShieldMax(undefined, wing), campFShieldFrac(me), campFShieldFrac(wing), campFShieldFrac(me, C)]').join() === '45,15,1,1,1');
+  const a = J('(() => { const h0 = me.hp, s = seven(me); return { s, fsh: me.fsh, hull: me.hp === h0 }; })()'), b = J('seven(wing)');
+  check('4 A SKIFF\'S 6.5, SEVEN TIMES: his hull is not touched for six hits, the seventh lets 0.5 through and the shield is gone', a.s.join() === '0,0,0,0,0,0,0.5' && a.fsh === 0 && a.hull, a);
+  check('5 a pilot\'s is as it was: two hits held, the third lets 4.5 through, then all of it', b.join() === '0,0,4.5,6.5,6.5,6.5,6.5', b);
+  check('6 the numbers a screen shows: 45 of 45 on his card, 15 of 15 on a pilot\'s; half is half', J('(() => { me.fsh = undefined; wing.fsh = undefined; const a = campTdispShield(C, me), b = campTdispShield(C, wing); me.fsh = 22.5; return [a.now, a.max, a.share, b.now, b.max, b.share, campFShieldFrac(me), campFShieldFrac(me, C), campTdispShield(C, me).share]; })()').join() === '45,45,1,15,15,1,0.5,0.5,0.5');
+  const t = J('[times(me), times(wing)]');
+  check('7 SLOW SWITCH ON, EMPTY TO FULL TAKES THE SAME FOR BOTH: 5 s of wait, then 6 s (his fills at 7.5 a second, a pilot\'s at 2.5)', near(t[0].rise, 5) && near(t[0].full, 11) && near(t[1].rise, 5) && near(t[1].full, 11) && t[0].mx === 45 && t[1].mx === 15 && J('[campFShieldRate(C, me), campFShieldRate(C, wing), campFShieldRate(), campFShieldDelay()]').join() === '7.5,2.5,2.5,5', t);
+  check('8 GIVING THE STICK BACK: a full 45 is a pilot\'s full 15, 30 of 45 is 10 of 15; taking it again gives 30 of 45', J(`(() => { const id = me.id; me.fsh = 45; campCockpitGive(C, 'hand'); const a = [me.fsh, campFShieldMax(C, me), campFShieldFrac(me, C)]; campCockpitTake(C, id); const b = [me.fsh, campFShieldMax(C, me)]; me.fsh = 30; campCockpitGive(C, 'hand'); const c = me.fsh; campCockpitTake(C, id); return a.concat(b, [c, me.fsh, campCockpitFlown(C) === me]); })()`).join() === '15,15,1,45,45,10,30,true');
+  check('9 TAKING A PILOT\'S FIGHTER: its full 15 is his full 45, and a shield never hit (none yet) is a full one for whoever flies it; the one he left has 15', J(`(() => { const a = me, b = wing; a.fsh = 45; b.fsh = 15; campCockpitTake(C, b.id); const r = [campCockpitFlown(C) === b, b.fsh, a.fsh, campFShieldMax(C, a)]; b.fsh = undefined; campCockpitTake(C, a.id); return r.concat([b.fsh === undefined, campFShieldFrac(b, C), campFShieldMax(C, b), a.fsh, campCockpitFlown(C) === a]); })()`).join() === 'true,45,15,15,true,1,15,45,true');
+  check('10 a pilot\'s shield is never more than the table\'s size, whatever it was left with: the next tick brings it to 15; his stays 45', J('(() => { wing.fsh = 40; me.fsh = 45; run(0.1); return [wing.fsh, me.fsh]; })()').join() === '15,45');
+  check('11 the flight deck\'s top-up stops at HIS size (45), at the table\'s points a second as before', J('(() => { me.fsh = 44; const a = campDock0DeckBenefit(C, me, 1), b = me.fsh; me.fsh = 0; const c = campDock0DeckBenefit(C, me, 0.1); return [a, b, c, campDock0DeckBenefit(C, (me.fsh = 45, me), 1)]; })()').join() === [1, 45, J('CAMP.fshield.rate * CAMPDOCK0.deck.shield * 0.1'), 0].join());
+  check('12 carried into the cruiser (src/slipdock.js): what it came in with is kept at a pilot\'s size, so his is not cut to 15 when the stick comes back: 10 of 15 kept is 30 of 45 for him, 10 for a pilot', J(`(() => { const L = { fsh: 10, hp: 1 }, W = { fsh: 10, hp: 1 }; me.fsh = 45; wing.fsh = 15; slipdockCarry(C, me, { x: 0, y: 0 }, 1 / 60, L); slipdockCarry(C, wing, { x: 0, y: 0 }, 1 / 60, W); const a = [me.fsh, wing.fsh]; me.fsh = 12; slipdockCarry(C, me, { x: 0, y: 0 }, 1 / 60, L); return a.concat([me.fsh, L.fsh]); })()`).join() === '30,10,12,4');
+  check('13 the tuning panel has the row, beside the shield\'s size, with its words (1 to 6 in halves)', J(`(() => { const i = CAMP_TUNE.rows.findIndex(r => r.id === 'fshieldflownk'), r = CAMP_TUNE.rows[i] || {}; return [CAMP_TUNE.rows[i - 1].id, r.path, r.min, r.max, r.step, uiText('camp.ui.tune.row.fshieldflownk')]; })()`).join('|') === 'fshieldmax|fshield.flownK|1|6|0.5|Your shield, times the wing\'s');
+  check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
+}
+{ const off = mk(false), t = off.J('[times(me), times(wing)]');
+  check('14 SLOW SWITCH OFF: 4 s of wait, then 3 s to full, for both (his at 15 a second, a pilot\'s at 5)', near(t[0].rise, 4) && near(t[0].full, 7) && near(t[1].rise, 4) && near(t[1].full, 7) && t[0].mx === 45 && off.J('[campFShieldRate(C, me), campFShieldRate(C, wing)]').join() === '15,5', t);
+  check('nothing was thrown (off)', off.g.errors.length === 0, off.g.errors.join(' | '));
+}
+{ const one = mk('table', 1), t = one.J('[times(me), times(wing)]'), s = one.J('[seven(me), seven(wing)]');
+  check('15 flownK 1 IS THE GAME AS IT WAS: 15 for both, the third 6.5 lets 4.5 through, 5 s then 6 s at 2.5 a second', one.J('[campFShieldMax(C, me), campFShieldMax(C, wing), campFShieldRate(C, me)]').join() === '15,15,2.5' && s[0].join() === '0,0,4.5,6.5,6.5,6.5,6.5' && s[1].join() === s[0].join() && near(t[0].rise, 5) && near(t[0].full, 11) && near(t[1].full, 11), [t, s]);
+  check('16 and the take and the give leave the shield as it is', one.J(`(() => { const id = me.id; me.fsh = 9; campCockpitGive(C, 'hand'); const a = me.fsh; campCockpitTake(C, id); return [a, me.fsh]; })()`).join() === '9,9');
+  const bad = mk('table', 0); check('17 a number that is not above 0 is taken as 1 (never a shield of nothing by a slip of the row)', bad.J('[campFShieldMax(C, me), campFShieldRate(C, me)]').join() === '15,2.5');
+}
+check('18 every reader of one ship\'s shield size asks the one place (no CAMP.fshield.max for a ship outside src/campfshield.js)', ['src/campcrewtabs.js', 'src/camptdisp.js', 'src/campdock0.js', 'src/m1deploy.js'].every(f => /campFShieldMax\(C, [a-z]\)/.test(src(f))) && /campFShieldSwap\(C, u, false\)/.test(src('src/campcockpit.js')) && /campFShieldSwap\(C, u, true\)/.test(src('src/campcockpit.js')) && /slipdockFshK\(C, u\)/.test(src('src/slipdock.js')));
+console.log(failed ? `\nHALE SHIELD FAIL (${failed} of ${n})` : `\nHALE SHIELD PASS (${n} checks)`);
+process.exit(failed ? 1 : 0);

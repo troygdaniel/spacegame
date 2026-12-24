@@ -70,7 +70,7 @@ const SCENE = `window.mkScene = C => {
     window.hurt = (u, dmg) => { campHurt(C, u, dmg, ''); C.events.splice(0).forEach(e => campJuiceEvent(S, e)); };
     window.OG = () => S.ownbarsG; window.arc = () => (S.juiceG ? S.juiceG.lines.length : 0);
     window.snap = () => JSON.stringify(C.ships.map(u => [u.id, u.hp, u.fsh, u.x, u.y, u.rot, u.vx, u.vy])); }`);
-  const K = J('CAMP.ownbars'), col = J('CAMP.hitbar.colors'), shMax = J('CAMP.fshield.max');
+  const K = J('CAMP.ownbars'), col = J('CAMP.hitbar.colors'), shMax = J('campFShieldMax(C, me)');
   check('17 the piece is one of the feel pieces; he has a shield here (the fighters\' own, src/campfshield.js); calm, it has made no Graphics at all', J(`!!CAMPJUICE.parts.find(p => p.id === 'ownbars' && p.flag === 'ownbars')`) && J('campFShieldOn(C, me)') === true && (g.run('frame(); frame();'), J('S.gs.filter(x => x === S.ownbarsG).length')) === 0 && J('Q.count') === 0 && J('campOwnBarsUp(S)') === false);
   g.run(`window.s0 = snap(); hurt(me, ${shMax} * 0.4); window.s1 = snap(); frame();`);
   const L = J('OG().lines'), w = J('campOwnBarsWidth(50)'), y = J('me.y'), x = J('me.x');

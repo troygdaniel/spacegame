@@ -205,8 +205,8 @@ function campDock0Glue(C) { // after the cockpit's own step: he is where the pad
 // WHAT A STOP ON THE DECK IS WORTH (Troy, 14 Dec 2026: "his shields recharge" on the deck, a quick top-up; hull and ammunition still need the hangar). The one place: another benefit of the deck is added here.
 function campDock0DeckBenefit(C, f, dt) {
   const K = typeof CAMP === 'object' ? CAMP.fshield : null; if (!f || !K || !(+K.max > 0) || typeof campFShieldOn !== 'function' || !campFShieldOn(C, f)) return 0;
-  const was = f.fsh === undefined ? +K.max : f.fsh; if (was >= K.max) return 0;
-  f.fsh = Math.min(+K.max, was + K.rate * CAMPDOCK0.deck.shield * dt); return f.fsh - was;
+  const mx = campFShieldMax(C, f), was = f.fsh === undefined ? mx : f.fsh; if (was >= mx) return 0;   // (mx: the size of THIS fighter's shield, bigger while he flies it: src/campfshield.js)
+  f.fsh = Math.min(mx, was + K.rate * CAMPDOCK0.deck.shield * dt); return f.fsh - was;
 }
 
 // ---- the menu ----

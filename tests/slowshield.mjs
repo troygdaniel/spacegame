@@ -10,7 +10,8 @@ const mk = (slowshield, search = '?lab=1&preview=1') => { const g = nodeGame(Obj
   g.run(`{ location = { search: '${search}', pathname: '/play/index.html' }; campLabEnsure(); window.C = campNew('lab', [], { seed: 5 }); campCockpitStartPilot(C); for (let i = 0; i < 120; i++) campStep(C, 1 / 60); C.events.length = 0;
     window.me = campCockpitFlown(C); window.wing = C.ships.find(u => u.team === 'earth' && u.kind === 'fighter' && u.hp > 0 && !u.docked && u !== me);
     // the shield knocked to nothing by a real hit, then the seconds until it first rises and until it is full
-    window.times = u => { const left = campFShieldHurt(C, u, CAMP.fshield.max + 0.001), t0 = C.t; let rise = -1, full = -1; for (let i = 0; i < 60 * 20 && full < 0; i++) { campStep(C, 1 / 60); C.events.length = 0; if (rise < 0 && u.fsh > 0) rise = (C.t - t0) / 1000; if (u.fsh >= CAMP.fshield.max) full = (C.t - t0) / 1000; } return { left, rise, full, hp: u.hp }; }; }`);
+    window.times = u => { const mx = campFShieldMax(C, u), left = campFShieldHurt(C, u, mx + 0.001), t0 = C.t;   // (mx: the size of THIS fighter's shield; his is CAMP.fshield.flownK times the table's since 23 Dec 2026, tests/haleshield.mjs)
+      let rise = -1, full = -1; for (let i = 0; i < 60 * 20 && full < 0; i++) { campStep(C, 1 / 60); C.events.length = 0; if (rise < 0 && u.fsh > 0) rise = (C.t - t0) / 1000; if (u.fsh >= mx) full = (C.t - t0) / 1000; } return { left, rise, full, hp: u.hp }; }; }`);
   return { g, J }; };
 const near = (a, b, e = 0.06) => Math.abs(a - b) <= e;
 { const { g, J } = mk('table');
@@ -19,7 +20,7 @@ const near = (a, b, e = 0.06) => Math.abs(a - b) <= e;
   const a = J('times(me)'), b = J('times(wing)');
   check('3 THE FIGHTER HE FLIES, in the real battle: knocked to nothing, the shield first rises 5 s after the hit and is full 6 s after that', J('campFShieldOn(C, me)') === true && near(a.rise, 5) && near(a.full, 11), a);
   check('4 ONE RULE FOR THE WING: a pilot\'s fighter the same (5 s, then 6 s)', J('!!wing && campFShieldOn(C, wing)') === true && near(b.rise, 5) && near(b.full, 11), b);
-  check('5 a hit while it waits starts the wait again; a hit while it fills stops it for 5 s', J(`(() => { const run = s => { for (let i = 0; i < 60 * s; i++) { campStep(C, 1 / 60); C.events.length = 0; } }; campFShieldHurt(C, me, 99); run(3); campFShieldHurt(C, me, 0.001); run(4); const a = me.fsh; run(1.5); const b = me.fsh; campFShieldHurt(C, me, 0.5); const c = me.fsh; run(4.5); const d = me.fsh; run(1); return [a === 0, b > 0 && b < 3, d === c, me.fsh > d]; })()`).join() === 'true,true,true,true');
+  check('5 a hit while it waits starts the wait again; a hit while it fills stops it for 5 s', J(`(() => { const run = s => { for (let i = 0; i < 60 * s; i++) { campStep(C, 1 / 60); C.events.length = 0; } }; campFShieldHurt(C, me, 99); run(3); campFShieldHurt(C, me, 0.001); run(4); const a = me.fsh; run(1.5); const b = me.fsh; campFShieldHurt(C, me, 0.5); const c = me.fsh; run(4.5); const d = me.fsh; run(1); return [a === 0, b > 0 && b < 3 * campFShieldK(C, me), d === c, me.fsh > d]; })()`).join() === 'true,true,true,true');
   check('6 not changed: the top-up on the flight deck is 5 times the table\'s rate with no wait, as before', J('(() => { me.fsh = 0; return campDock0DeckBenefit(C, me, 0.1); })()') === J('CAMP.fshield.rate * CAMPDOCK0.deck.shield * 0.1') && /was \+ K\.rate \* CAMPDOCK0\.deck\.shield \* dt/.test(src('src/campdock0.js')));
   check('nothing was thrown', g.errors.length === 0, g.errors.join(' | '));
 }
@@ -29,6 +30,6 @@ const near = (a, b, e = 0.06) => Math.abs(a - b) <= e;
   check('8 OFF (?slowshield=0 in the address): the same 4 s and 3 s', addr.J('[CAMP.flags.slowshield, campFShieldSlowOn()]').join() === 'true,false' && near(c.rise, 4) && near(c.full, 7), c);
   check('9 a node test that has no word of it has it off (its fights were measured with the old numbers)', nodeGame({ store: new Map() }).run('campFShieldSlowOn()') === false && /slowshield !== 'table'/.test(src('tests/nodegame.mjs')));
 }
-check('10 the two readers of the wait and the rate in flight ask the one place: the refill step, and Mission 1\'s wait beside the cruiser', /campFShieldDelay\(\) \* 1000\) u\.fsh = Math\.min\(K\.max, u\.fsh \+ campFShieldRate\(\) \* dt\)/.test(src('src/campfshield.js')) && /campFShieldDelay\(\)/.test(src('src/m1deploy.js')));
+check('10 the two readers of the wait and the rate in flight ask the one place: the refill step, and Mission 1\'s wait beside the cruiser', /campFShieldDelay\(\) \* 1000\) u\.fsh = Math\.min\(mx, u\.fsh \+ campFShieldRate\(C, u\) \* dt\)/.test(src('src/campfshield.js')) && /campFShieldDelay\(\)/.test(src('src/m1deploy.js')));
 console.log(failed ? `\nSLOW SHIELD FAIL (${failed} of ${n})` : `\nSLOW SHIELD PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);

@@ -71,7 +71,7 @@ function slipdockBoard(C) {
     let x = u.x - c.x, y = u.y - c.y; const d = Math.hypot(x, y); if (d > SLIPDOCK.far) { x *= SLIPDOCK.far / d; y *= SLIPDOCK.far / d; u.x = c.x + x; u.y = c.y + y; }
     if (u.repair && u.id === hale) u.repair = false; // (the fighter he flies is not sent off to be mended: it is his, hurt as it is)
     const m = u.mate && C.by[u.mate]; if (m && m.mate === u.id) m.mate = null; u.mate = null; u.run = null; u.slipin = true; // (slipin: its own flying stands aside, src/campaign.js campAI)
-    D.list.push({ id: u.id, i, st: 'in', at: C.t + i * SLIPDOCK.gap * 1000, p0: { x, y }, v0: { x: (u.vx || 0) - (c.vx || 0), y: (u.vy || 0) - (c.vy || 0) }, hp: u.hp / (u.maxHp || u.hp), fsh: u.fsh });
+    D.list.push({ id: u.id, i, st: 'in', at: C.t + i * SLIPDOCK.gap * 1000, p0: { x, y }, v0: { x: (u.vx || 0) - (c.vx || 0), y: (u.vy || 0) - (c.vy || 0) }, hp: u.hp / (u.maxHp || u.hp), fsh: u.fsh === undefined ? undefined : u.fsh / slipdockFshK(C, u) });   // (fsh: the shield it came in with, at a pilot's size)
   });
   const Q = C.fq; if (Q && hale && D.list.length && D.list[0].id === hale) { if (Q.home === 'dock') { Q.home = ''; Q.wrote = ''; } if (Q.mode === 'dock') { Q.mode = 'go'; Q.nextOrders = 0; D.wing = true; } } // he was on his way home under the Q list's Dock: he has been aboard, so that order is over, as it is when he launches (src/campdock0.js), and the pilots come out with him
   C.flights = null; if (!D.list.length) D.st = 'aboard'; // (nobody is out: nothing to wait for)
@@ -123,12 +123,14 @@ function slipdockMissed(C, act) { // an act that was to make the run is over and
 }
 
 // ---- each tick ----
+const slipdockFshK = (C, u) => (typeof campFShieldK === 'function' ? campFShieldK(C, u) : 1);
 function slipdockCarry(C, u, p, dt, L, rot) { // it is at p (px from her middle), nose along its way while it moves, with hers where it stops
   const c = C.carrier, was = L.last || p; L.last = p; const rx = dt > 0 ? (p.x - was.x) / dt : 0, ry = dt > 0 ? (p.y - was.y) / dt : 0;
   u.x = c.x + p.x; u.y = c.y + p.y; u.vx = (c.vx || 0) + rx; u.vy = (c.vy || 0) + ry;
   const want = rot != null || Math.hypot(rx, ry) < 25 ? c.rot : Math.atan2(ry, rx), most = SLIPDOCK.turn * dt; u.rot += Math.max(-most, Math.min(most, slipdockWrap(want - u.rot)));
   const h = u.hp / (u.maxHp || u.hp); if (h > L.hp + 1e-9) u.hp = L.hp * u.maxHp; else L.hp = h;   // nothing mends on the way (a hit still counts)
-  if (L.fsh !== undefined) { if (u.fsh === undefined || u.fsh > L.fsh) u.fsh = L.fsh; else L.fsh = u.fsh; } else L.fsh = u.fsh;
+  const fk = slipdockFshK(C, u);   // L.fsh is kept at a pilot's size: the fighter he flies carries CAMP.fshield.flownK times it (src/campfshield.js), and the stick is given and taken again on the way
+  if (L.fsh !== undefined) { if (u.fsh === undefined || u.fsh > L.fsh * fk) u.fsh = L.fsh * fk; else L.fsh = u.fsh / fk; } else L.fsh = u.fsh === undefined ? undefined : u.fsh / fk;
 }
 function slipdockStep(C, dt) {
   const M = C.m1, D = M && M.dock, c = C.carrier; if (!D || D.st === 'done') return; const K = SLIPDOCK, S = M.slip;
