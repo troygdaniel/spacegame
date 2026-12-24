@@ -28,7 +28,7 @@ Dated facts below are from 4 to 6 Dec 2026 (refreshed late on 6 Dec). `PROJECT_S
 **In the Flight Lab and preview lanes only, not in the shipped game** (a lane is a private build the designer tries before anything lands; do not assume a lane feature is in the game):
 
 - **The Z volley.** In the lab, Z is a volley: tap Z for one fast homing pulse at the picked target; hold Z to lock several, release to fire a pulse at each. A **charge meter** (PULSES, one charge about every 4 s, full when the cruiser mends you) replaces the missile count; a big ship costs more and hits harder. No slow-motion. In the shipped game Z is still the missile.
-- **Face target.** Picking a hostile turns the nose once, smoothly, to point at it; any steering key cancels it.
+- **Face target (off since 23 Dec 2026; Troy: "the hale ship steers itself remove that").** When switched on in the N panel, picking a hostile turns the nose once, smoothly, to point at it; any steering key cancels it. Off, the ship only turns when he turns it.
 - **Pirates fly like the player.** Skiffs and cutters push along the nose, keep their speed, and brake by turning round and burning; the aliens keep their own flying. In the lane the aliens are easier to kill (0.75 times the hull) and there are more of them.
 - **Braking and turn-and-burn take effort.** Brake strength is halved, bigger hulls brake weaker, a hard turn costs engine push, and the engine takes a moment to spool back up. It never runs out; it is only heavier.
 - **Wingmen talk back.** Noor (calm, dry) and Pim (eager, cheeky) comment on the fight in text, Hale acknowledges; about 20 lines each, shown in the radio strip, no voice.
