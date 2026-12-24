@@ -221,9 +221,9 @@ const CAMP_DOCKKEY = { on: false, id: 'medock', key: { k: 'D', codes: ['KeyD'] }
   row: { k: ['D'], t: 'You: dock', sub: 'FLY AND FIRE', tk: 'scr.ctl.me.dock' } };
 campPowerSet(CAMP_POWER);
 campVoiceSet(CAMP_VOICE);
-// ONE PICK KEY A SIDE: TAB STEPS THE ENEMIES, \ THE FRIENDLIES, EACH NEAREST FIRST, SHIFT THE ONE BEFORE (Troy, 21 Dec 2026; [ and ] were the friendlies' on 19 and 20 Dec and are no keys now; src/campfrikeys.js, src/camptabkey.js, CAMP.flags.frikeys): the rows the H page and Settings > Controls have where it is on (campFriKeysInstall puts the enemy's in the place of the ] row and the friendly's in the place of the \ row, so the rows after them keep their numbers; tk: the row's words in Settings)
+// TAB STEPS THE ENEMIES (SHIFT: THE ONE BEFORE), ] AND [ THE FRIENDLIES, EACH NEAREST FIRST (Troy, 23 Dec 2026: [ and ] are the friendlies' again, as on 19 and 20 Dec; the backslash, their one key on 21 Dec, still works and is on no page; src/campfrikeys.js, src/camptabkey.js, CAMP.flags.frikeys): the rows the H page and Settings > Controls have where it is on (campFriKeysInstall puts the enemy's in the place of the ] row and the friendly's in the place of the \ row, so the rows after them keep their numbers; tk: the row's words in Settings)
 const CAMP_FRIKEYS = { sub: 'THE TARGET', rows: {
-  fri: { k: ['\\'], t: 'Friendly: the next (Shift: the one before)', sub: 'THE TARGET', tk: 'scr.ctl.fk.fri' },   // (Troy, 21 Dec 2026: the backslash, nearest first then the next, Shift+backslash the one before; it was [ and ])
+  fri: { k: ['[', ']'], t: 'Friendly: the one before, the next', sub: 'THE TARGET', tk: 'scr.ctl.fk.fri' },   // (Troy, 23 Dec 2026: [ the one before, ] the next, nearest first; the backslash he found hard to hit still steps them, Shift+backslash the one before, and has no row)
   enemy: { k: ['Tab'], t: 'Enemy: the next (Shift: the one before)', sub: 'THE TARGET', tk: 'scr.ctl.fk.enemy' } } };   // (Troy, 20 Dec 2026: Tab is the next enemy, Shift+Tab the one before, src/camptabkey.js; it was the backslash, nearest then next)
 const campKeyCodes = id => (CAMP_KEYS[id] || { codes: [] }).codes;
 const campKeyIs = (id, code) => campKeyCodes(id).indexOf(code) >= 0;

@@ -19,7 +19,7 @@ function mk(addr = '?preview=1') {
 console.log('A. the walk');
 { const { J } = mk();
   const R = J('R'), list = J('campTgtList(C).map(u => u.id)');
-  check('1 the key table gives Tab to the enemy walk, and the backslash is the friendlies\' (21 Dec 2026: the nearest enemy has no key of its own); four enemies ahead of him, nearest first', J(`[campTabKeyOn(), CAMP_KEYS.hostiles.k, campKeyCodes('hostiles').join(), campKeyCodes('near').join(), campKeyCodes('frinext').join()]`).join() === 'true,Tab,Tab,,Backslash' && list.join() === R.join(), list.join());
+  check('1 the key table gives Tab to the enemy walk, and ] [ and the backslash are the friendlies\' (23 Dec 2026; the nearest enemy has no key of its own); four enemies ahead of him, nearest first', J(`[campTabKeyOn(), CAMP_KEYS.hostiles.k, campKeyCodes('hostiles').join(), campKeyCodes('near').join(), campKeyCodes('frinext').join(), campKeyCodes('friprev').join()]`).join() === 'true,Tab,Tab,,BracketRight,Backslash,BracketLeft' && list.join() === R.join(), list.join());
   const a = J(`(() => { C.tgt = ''; C.tgtAt = -1; const a = []; for (let i = 0; i < 5; i++) { const r = campTabKey(C, false); a.push(r.used && r.ok ? r.tgt : '?'); } return a; })()`);
   check('2 Tab: the nearest, then the next on each press, round at the end', a.join() === R.concat([R[0]]).join(), a.join());
   const b = J(`(() => { const b = []; for (let i = 0; i < 3; i++) { campTabKey(C, true); b.push(C.tgt); } return b; })()`);

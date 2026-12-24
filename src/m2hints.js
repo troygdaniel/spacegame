@@ -2,7 +2,7 @@
 // Troy wants to try Mission 2 with the keys of the night (1 2 3 orders, 7 8 9 0 picks, [ ] friendlies, \ enemies, Enter to order a guard) "so they matter". Mission 1 shows a key hint at the moment each key
 // matters (src/m1deploy.js rule 7; the chips in the corner, src/hintchip.js); Mission 2 had none. This file is Mission 2's four, said with the night's keys, each once a battle:
 //   m2raid      the raid on the claim has come:                    Tab nearest raider      Enter wing attacks it
-//   m2guard     the fight on her road is the player's:             0 Noor      \ to the Envoy      Enter guard her
+//   m2guard     the fight on her road is the player's:             0 Noor      ] to the Envoy      Enter guard her
 //   m2cruiser   after it:                                          click the cruiser      1 to the Envoy          (her guns reach 500 px: the burn stops her 700 px short)
 //   m2group     a group that waited has come (src/m2groups.js):    9 Pim      Tab nearest enemy      Enter attack it
 // A hint goes when an order or a pick has been given since it came (the count of the click orders, C.clickord.n), or after M2HINTS.secs s; the next comes M2HINTS.gap s later. None while a scene or an act of
@@ -12,7 +12,7 @@
 //   m2hintsOn(C)   is it on for this battle      m2hintsStep(C)   each tick (from m2storyStep): which hint is up      m2hintsHint(C)   { id, chips: [{ k, t }] } or null (m1deployHint's shape)
 const M2HINTS = {
   secs: 12, gap: 1.5,
-  list: { m2raid: [['Tab', 'm2raider'], ['Enter', 'm2wing']], m2guard: [['@noor', 'm2noor'], ['\\', 'm2envoy'], ['Enter', 'm2guard']], m2cruiser: [['tab', 'm2cruiser'], ['1', 'm2envoy']], m2group: [['@pim', 'm2pim'], ['Tab', 'm2near'], ['Enter', 'm2attack']] } // (Troy, 21 Dec 2026, one pick key a side: Tab is the enemy's, the backslash the friendly's; they were \ and ])
+  list: { m2raid: [['Tab', 'm2raider'], ['Enter', 'm2wing']], m2guard: [['@noor', 'm2noor'], [']', 'm2envoy'], ['Enter', 'm2guard']], m2cruiser: [['tab', 'm2cruiser'], ['1', 'm2envoy']], m2group: [['@pim', 'm2pim'], ['Tab', 'm2near'], ['Enter', 'm2attack']] } // (Troy, 21 Dec 2026, one pick key a side: Tab is the enemy's; 23 Dec 2026: ] is the friendly's cap here, the backslash still works)
 };
 if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.m2hints === undefined) CAMP.flags.m2hints = true;
 function m2hintsAddrOff() { try { return typeof location === 'object' && !!location && /[?&]m2hints=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }

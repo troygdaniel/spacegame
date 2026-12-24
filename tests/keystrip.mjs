@@ -14,7 +14,7 @@ function mk(addr = '?preview=1', pre = '') {
   return { g, J };
 }
 { const { J } = mk();
-  check('1 on in the table; in mission 1.1 the strip has the five groups, with the table\'s caps and a word each (the enemy group is Tab since 20 Dec 2026; it was the backslash)', J(`[CAMP.flags.keystrip, campKeyStripOn(C), row(C)]`).join(';') === 'true;true;1 2 3=order | 8 9 0=who | \\=friendly | Tab=enemy | Enter=guard');
+  check('1 on in the table; in mission 1.1 the strip has the five groups, with the table\'s caps and a word each (the enemy group is Tab since 20 Dec 2026; the friendly group is [ ] again since 23 Dec 2026, it was the backslash)', J(`[CAMP.flags.keystrip, campKeyStripOn(C), row(C)]`).join(';') === 'true;true;1 2 3=order | 8 9 0=who | [ ]=friendly | Tab=enemy | Enter=guard');
   check('2 Enter says attack while an enemy is held', J(`(() => { const foe = campSpawn(C, 'raider', C.carrier.x + 600, C.carrier.y); C.tgt = foe.id; const a = campKeyStripModel(C).find(m => m.id === 'enter').t; C.tgt = ''; return [a, campKeyStripModel(C).find(m => m.id === 'enter').t]; })()`).join() === 'attack,guard');
   const nos = J(`(() => { const out = []; campHubLevels().forEach(l => campMissions(l).forEach((m, i) => { if (out.length < 6) out.push(campMissionNoAll(l, i) + ':' + campKeyStripOn(mkC(l, i))); })); return out; })()`);
   check('3 it is up in the first three missions of the campaign and not after', nos.slice(0, 3).every(x => /:true$/.test(x)) && nos.slice(3).every(x => /:false$/.test(x)) && nos.length > 3, nos.join(' '));
@@ -23,7 +23,7 @@ function mk(addr = '?preview=1', pre = '') {
   check('5b with flush off it stands just above the bottom key row, as before', J(`(() => { CAMPKEYSTRIP.flush = false; const r = [campKeyStripPlace(660, 1, 1280, 720, 30), campKeyStripPlace(0, 1, 1280, 720, 0), campKeyStripPlace(660, 0.5, 640, 360, 15)]; CAMPKEYSTRIP.flush = true; return r; })()`).map(p => p.left + ',' + p.top).join(' ') === '640,622 640,628 320,311');
 }
 { const a = mk('?preview=1&numkeys=0'), b = mk('?preview=1&frikeys=0'), c = mk('?preview=1&numkeys=0&frikeys=0');
-  check('6 a group whose keys are switched off is left out; with none of them there is no strip', a.J(`row(C)`) === '\\=friendly | Tab=enemy | Enter=guard' && b.J(`row(C)`) === '1 2 3=order | 8 9 0=who | Enter=guard' && c.J(`row(C)`) === '', [a.J(`row(C)`), b.J(`row(C)`), c.J(`row(C)`)].join(' / '));
+  check('6 a group whose keys are switched off is left out; with none of them there is no strip', a.J(`row(C)`) === '[ ]=friendly | Tab=enemy | Enter=guard' && b.J(`row(C)`) === '1 2 3=order | 8 9 0=who | Enter=guard' && c.J(`row(C)`) === '', [a.J(`row(C)`), b.J(`row(C)`), c.J(`row(C)`)].join(' / '));
 }
 { const off = mk('?preview=1&keystrip=0'), nine = mk('?preview=1&keystrip=9'), flag = mk('?preview=1', 'CAMP.flags.keystrip = false;'), bare = mk('');
   check('7 ?keystrip=0 and the flag off: no strip; ?keystrip=9: the first nine missions; a page without the fleet orders: none', off.J(`[campKeyStripOn(C), row(C)]`).join() === 'false,' && flag.J(`campKeyStripOn(C)`) === false && nine.J(`[campKeyStripMissions(), campKeyStripOn(C)]`).join() === '9,true' && bare.J(`(() => { CAMP.cockpit.fleetq = 0; return campKeyStripOn(mkC(1, 0)); })()`) === false);

@@ -66,7 +66,7 @@ The keys page as a show and tell (Troy, 22 Dec 2026: "looks good.. roll it into 
 | scr.keys.w.frienemy.1 | attack the marked enemy |
 | scr.keys.w.frienemy.2 | missile at it |
 | scr.keys.w.frienemy.3 | fly to it |
-| scr.keys.say.frikeys | Moves the marker to the next friendly ship. Shift with it goes back one. |
+| scr.keys.say.frikeys | Moves the marker through the friendly ships: the right key to the next, the left key back one. |
 | scr.keys.w.frikeys.1 | guard the marked friendly |
 | scr.keys.w.frikeys.2 | look at it |
 | scr.keys.say.order | Gives the order that fits the marked ship: attack an enemy, guard a friend, or form up. |
