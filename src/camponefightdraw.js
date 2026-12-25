@@ -29,7 +29,7 @@ function campOneFightSet(id, v) { // a switch, through the N panel's setter (so 
   return v;
 }
 function campOneFightKey(s, e) {
-  const C = s && s.camp; if (!C || !C.onefight || !e || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
+  const C = s && s.camp; if (!C || !C.onefight || C.onefight.game || !e || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
   const K = CAMPOFD.keys, c = e.code, say = t => { if (typeof toast === 'function') toast(s, t, '#ffd37a'); return true; };
   if (c === K.bare) { campOneFightSet('ofwing', false); campOneFightSet('ofcruiser', false); campOneFightSet('ofdrones', false); return say('One fight: bare. You and the raiders.'); }
   if (c === K.vance) { const v = campOneFightSet('ofvance', !campFlag('ofvance')); return say(v ? "Vance's fighter: the volley is yours." : 'The fighter before it: gun only.'); }
@@ -41,7 +41,7 @@ function campOneFightKey(s, e) {
 }
 const campOneFightHoldK = s => (s && s.ofHold > 0 ? 0 : 1);
 function campOneFightHitF(C, e, f) {
-  if (!C || !C.onefight || !campFlag('ofhit')) return f;
+  if (!C || !C.onefight || !campOneFightFlag('ofhit', C)) return f;
   const u = C.by && e ? C.by[e.id] : null, frac = u && u.maxHp > 0 ? Math.max(0, Math.min(1, u.hp / u.maxHp)) : 0, N = CAMPOFD.note;
   return N.base * Math.pow(2, Math.round((1 - frac) * N.semis) / 12);
 }
@@ -105,7 +105,7 @@ campJuicePart({
     const C = s.camp, Q = s.juice.of; if (!C.onefight || !Q) return;
     if (e.type === 'ofsay') { if (typeof toast === 'function') toast(s, uiText(e.key), e.key === 'camp.of.yours' || e.key === 'camp.of.clear' ? '#7df0c0' : '#9fe9ff'); return; }
     if (!me) return;
-    if (e.type === 'hit' && e.by === me.id && e.side === 'own' && e.id !== me.id && campFlag('ofhit')) { // his shot landed: the ship flashes white
+    if (e.type === 'hit' && e.by === me.id && e.side === 'own' && e.id !== me.id && campOneFightFlag('ofhit', C)) { // his shot landed: the ship flashes white
       const old = Q.flashes.findIndex(f => f.id === e.id); if (old >= 0) Q.flashes.splice(old, 1);
       if (Q.flashes.length >= 8) Q.flashes.shift();
       Q.flashes.push({ id: e.id, x: e.x, y: e.y, t0: campOneFightNow(s) });
@@ -124,7 +124,7 @@ campJuicePart({
       Q.pops.push({ x: e.x, y: e.y, t0: campOneFightNow(s) });
       campJuiceSound(t => { burst(t, K.thump[0], K.thump[1], 'lowpass', K.thump[2], K.thump[3]); });
     }
-    if (e.type === 'boom' && e.by === me.id && e.team === 'alien' && !e.pod && campFlag('ofkill')) { // his kill: the freeze, the pop, the kick, the thump
+    if (e.type === 'boom' && e.by === me.id && e.team === 'alien' && !e.pod && campOneFightFlag('ofkill', C)) { // his kill: the freeze, the pop, the kick, the thump
       const K = CAMPOFD.kill, still = campJuiceStill();
       if (!still) { s.ofHold = K.stop; if (s.cameras && s.cameras.main && typeof s.cameras.main.shake === 'function') s.cameras.main.shake(K.kick[0], K.kick[1], true); }
       if (Q.pops.length >= 4) Q.pops.shift();
@@ -139,20 +139,21 @@ campJuicePart({
     const now = campOneFightNow(s), z = campJuiceUnit(s), cam = s.cameras && s.cameras.main, still = campJuiceStill();
     // the tight view: taken once when his switch is on and he has the stick, given back when it goes off (his own zoom keys work in between)
     if (typeof CAMZOOM === 'object') {
-      const want = campFlag('ofcam') && !!me;
+      const want = campOneFightFlag('ofcam', C) && !!me && !(O.game && s.mode !== 'play');
       if (want && Q.cam == null) { Q.cam = CAMZOOM.want; CAMZOOM.want = typeof camzoomClamp === 'function' ? camzoomClamp(CAMPOF.cam.zoom) : CAMPOF.cam.zoom; }
-      else if (!campFlag('ofcam') && Q.cam != null) { CAMZOOM.want = Q.cam; Q.cam = null; }
+      else if ((!campOneFightFlag('ofcam', C) || (O.game && !me)) && Q.cam != null) { CAMZOOM.want = Q.cam; Q.cam = null; } // (in a campaign mission the view is given back when he leaves the fighter)
     }
-    campOneFightCamApply(s, me, dt > 0 ? dt : 16, Q); // the Camera row: soft, tight or lead
+    if (!O.game) campOneFightCamApply(s, me, dt > 0 ? dt : 16, Q); // the Camera row: soft, tight or lead (the test only)
     // the strip
-    s.ofStrip = campOneFightText(s, s.ofStrip, CAMPOFD.strip.x, H - CAMPOFD.strip.up, 12, CAMPOFD.strip.color, true);
-    if (s.ofStrip) { const want = campOneFightStripText(C); if (s.ofStrip.text !== want) s.ofStrip.setText(want); const y = H - CAMPOFD.strip.up - CAMPOFD.strip.line * (want.split('\n').length - 2); if (s.ofStrip.y !== y && typeof s.ofStrip.setY === 'function') s.ofStrip.setY(y); s.ofStrip.setVisible(s.mode === 'play' && !s.mp); } // (it grows upward: its foot stays above the lab's own lines)
+    if (!O.game) s.ofStrip = campOneFightText(s, s.ofStrip, CAMPOFD.strip.x, H - CAMPOFD.strip.up, 12, CAMPOFD.strip.color, true); // (a campaign mission has no strip)
+    if (s.ofStrip && O.game) s.ofStrip.setVisible(false); else if (s.ofStrip) { const want = campOneFightStripText(C); if (s.ofStrip.text !== want) s.ofStrip.setText(want); const y = H - CAMPOFD.strip.up - CAMPOFD.strip.line * (want.split('\n').length - 2); if (s.ofStrip.y !== y && typeof s.ofStrip.setY === 'function') s.ofStrip.setY(y); s.ofStrip.setVisible(s.mode === 'play' && !s.mp); } // (it grows upward: its foot stays above the lab's own lines)
     if (!g) return;
     // damage: smoke from a half, fire under a quarter
-    if (campFlag('ofdamage') && !still && s.mode === 'play') {
+    if (campOneFightFlag('ofdamage', C) && !still && s.mode === 'play') {
       const SM = CAMPOFD.smoke, F = CAMPOFD.fire, low = typeof CAMPJSMOKE === 'object' && campFlag('hullsmoke') ? CAMPJSMOKE.low : 0;
       C.ships.forEach(u => {
         if (u.team !== 'alien' || !(u.hp > 0) || !(u.maxHp > 0)) return;
+        if (O.game && !campOneFightFighter(u)) return; // (a campaign mission: the enemy fighters only; a tower or the mothership has its own look)
         const frac = u.hp / u.maxHp, c = Math.cos(u.rot || 0), n = Math.sin(u.rot || 0), tx = u.x - c * (u.r || 6) * 1.2, ty = u.y - n * (u.r || 6) * 1.2;
         if (frac < SM.from && frac >= low && !(C.t - (Q.last[u.id] == null ? -1e9 : Q.last[u.id]) < SM.every)) { // (under `low` the feel pass's own, thicker, smoke has it)
           Q.last[u.id] = C.t; Q.n++; if (Q.puffs.length >= SM.cap) Q.puffs.shift();

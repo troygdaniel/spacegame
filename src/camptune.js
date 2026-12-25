@@ -211,6 +211,7 @@ const CAMP_TUNE = {
     { id: 'nearmiss', kind: 'flag', group: 'systems', flag: 'nearmiss', when: 'now' },   // Near miss whoosh and streak (card space-game-night-feel-12dec, src/campjuicemiss.js)
     { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
     // THE ONE-FIGHT FEEL TEST (card space-game-one-fight-feel-test, src/camponefight.js): its three switches and its feedback switches, a group of their own after the ship sizes. They act only in a lab battle opened with ?lab=1&onefight=1
+    { id: 'fightfeel', kind: 'flag', group: 'cockpit', flag: 'fightfeel', when: 'next' },   // the one-fight test's keepers in every mission while he flies a fighter (src/camponefight.js, the fold-in; Troy, 25 Dec 2026)
     { id: 'ofwing', kind: 'flag', group: 'onefight', flag: 'ofwing', when: 'now' },
     { id: 'ofcruiser', kind: 'flag', group: 'onefight', flag: 'ofcruiser', when: 'now' },
     { id: 'ofdrones', kind: 'flag', group: 'onefight', flag: 'ofdrones', when: 'now' },

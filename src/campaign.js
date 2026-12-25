@@ -189,6 +189,7 @@ const CAMP = {
     ofmayday: true,                        // one-fight test: with the wingmen on, once a wave a raider gets on Noor or Pim and is marked: kill it or drive it off inside 10 s, or the wingman is hurt and pulls back
     ofbuild: true,                         // one-fight test: each wave is a little harder than the last, and from wave 2 one raider is an ace
     ofscore: true,                         // one-fight test: a score with a kill streak and his best; being shot down ends the run and the next begins at wave 1
+    fightfeel: true,                       // THE ONE-FIGHT TEST'S KEEPERS IN EVERY MISSION (Troy, 25 Dec 2026; src/camponefight.js, the fold-in): while he flies a fighter. ?fightfeel=0 turns it off; a node suite that has no word of it runs with it off (tests/nodegame.mjs)
     ofvance: true,                         // one-fight test: Vance's fighter: the Z volley is his (key B); off: the fighter before it, the gun only
     ofzvkill: true,                        // one-fight test: the volley refills 2 pulses for each kill with the gun, not on the timer and not from ore (off: round 2's timed refill)
     ofraid: true,                          // one-fight test: with the cruiser on, one raider in three of a wave goes for her, so her guns have something to answer
@@ -1493,7 +1494,8 @@ function campNew(level, techs, opts) {
   campAnomNew(C, opts.found); // the cloaked caches of the level (src/campanomaly.js); what was looted in earlier flights stays looted, and its weapons are yours
   campStartOut(C); // the three pilots are out beside the cruiser from the first second (card space-game-keys-orders)
   campSupplyNew(C); // the supply ship's state (src/campsupply.js): nothing is called yet
-  if (level === 'lab' && typeof campLabNew === 'function') { campLabNew(C); if (typeof campOneFightNew === 'function') campOneFightNew(C); /* the one-fight feel test, only when the address asks (src/camponefight.js) */ } // the Flight Lab (src/camplab.js): no goal, no score, nothing ends it
+  if (level === 'lab' && typeof campLabNew === 'function') { campLabNew(C); if (typeof campOneFightNew === 'function') campOneFightNew(C); /* the one-fight feel test, only when the address asks (src/camponefight.js) */ }
+  else if (typeof campOneFightNew === 'function' && CAMP.flags.fightfeel !== undefined) campOneFightNew(C); // its keepers in every mission (the fold-in, CAMP.flags.fightfeel): makes C.onefight only with the switch on // the Flight Lab (src/camplab.js): no goal, no score, nothing ends it
   if (typeof CAMPSCHOOL === 'object' && level === CAMPSCHOOL.level && typeof campSchoolNew === 'function') campSchoolNew(C); // Flight School's First Flight (src/campschool.js): a lab battle with the six steps on top
   return C;
 }
@@ -2204,6 +2206,7 @@ function campAI(C, u, dt) {
   if (u.m2hold && typeof m2storyHold === 'function' && m2storyHold(C, u, dt)) return; // a ship Mission 2's story flies (the raiders that load ore and run, the runner: src/m2story.js, play lane only)
   if (u.duel && typeof campDuelAI === 'function' && campDuelAI(C, u, dt)) return; // a fighter of the duel, while he flies a fighter (src/campduel.js, CAMP.flags.duel)
   if (u.m1hold && typeof m1storyHold === 'function' && m1storyHold(C, u, dt)) return; // a ship that flies to the place the new story's hail gave it (src/m1story.js, play lane only)
+  if (C.onefight && C.onefight.game && u.team === 'alien' && typeof campOneFightGameAI === 'function' && campOneFightGameAI(C, u, dt)) return; // the fold-in of the one-fight test (src/camponefight.js, CAMP.flags.fightfeel): an enemy fighter waiting off the field, or breaking off
   if (u.kind === 'tower') return campTowerAI(C, u, dt);
   if (u.kind === 'tender') return; // it holds still; its guns are campSupplyStep's
   if (u.kind === 'guard') return campGuardAI(C, u, dt);
@@ -2415,7 +2418,7 @@ function campWingAI(C, u, dt) {
     foe = null; home = campFlightSlot(C, u, anchor);
     if (o.type === 'attack') u.order = { type: 'guard', at: { kind: 'carrier' } }; // the attack order was on a runner: it is over, or it would send the pilot out again the next frame
   }
-  if (C.onefight && typeof campOneFightWingFoe === 'function') { foe = campOneFightWingFoe(C, u, foe); if (!foe && !home) home = campFlightSlot(C, u, anchor); } // the one-fight feel test: with the cover on a wingman fights only a raider that is on him (src/camponefight.js)
+  if (C.onefight && typeof campOneFightWingFoe === 'function') { foe = campOneFightWingFoe(C, u, foe, anchor); if (!foe && !home) home = campFlightSlot(C, u, anchor); } // the one-fight feel test: with the cover on a wingman fights only a raider that is on him (src/camponefight.js)
   if (foe && (o.type === 'attack' || o.type === 'guard' || o.type === 'escort')) foe = o.word && o.type === 'guard' ? foe : campAceCover(C, u, foe); // a hostile on a friend's tail goes first, when the order names no target (src/aceflight.js)
   if (foe) {
     const dx = foe.x - u.x, dy = foe.y - u.y, dist = Math.hypot(dx, dy), target = Math.atan2(dy, dx);

@@ -29,6 +29,7 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.ui.tune.row.ofrun | A badly hurt raider breaks off and runs |
 | camp.ui.tune.row.oftell | A raider always tells before it fires |
 | camp.ui.tune.row.ofcam | Tighter view on your fighter |
+| camp.ui.tune.row.fightfeel | Fight feel in every mission |
 | camp.of.yours | He's smoking. He's yours. |
 | camp.of.clear | Your tail's clear. |
 | camp.of.dead | Controller down. Its drones are dead. |

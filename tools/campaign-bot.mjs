@@ -73,7 +73,8 @@ const SKILLS = { sharp: { gain: 3, thr: 0.15, noise: 0 }, steady: { gain: 2, thr
 const KEYLEASH = Number(arg('leash', 3000));                  // --leash N: with --keys, the pilots are sent only at a threat this near the cruiser (px) and called back from a chase past it (card space-game-12-keys-lose-miners)
 const OLD = process.argv.includes('--old');
 const SETS = process.argv.map((a, i) => a === '--set' ? process.argv[i + 1] : null).filter(Boolean); // --set alien.hpScale=2 --set alien.damageScale=2: change the table before the run (what-if)
-const g = nodeGame(Object.assign(process.argv.includes('--ceresfar') ? { ceresfar: 'table' } : {}, process.argv.includes('--hurt') ? { hurtguns: 'table', spares: 'table' } : {})); // --hurt: the hurt gun and the spare fighters as the table has them (src/camphurt.js; Troy, 20 Dec 2026), for the bots that fly a fighter (ace, m1ace, ace1) // --ceresfar: level 1 with Ceres far from Earth (src/ceresfar.js), as the page has it
+const g = nodeGame(Object.assign(process.argv.includes('--ceresfar') ? { ceresfar: 'table' } : {}, process.argv.includes('--fightfeel') ? { fightfeel: 'table' } : {}, // --fightfeel: the one-fight test's keepers in every mission, as the page has them (src/camponefight.js)
+  process.argv.includes('--hurt') ? { hurtguns: 'table', spares: 'table' } : {})); // --hurt: the hurt gun and the spare fighters as the table has them (src/camphurt.js; Troy, 20 Dec 2026), for the bots that fly a fighter (ace, m1ace, ace1) // --ceresfar: level 1 with Ceres far from Earth (src/ceresfar.js), as the page has it
 if (process.argv.includes('--m2')) g.run('CAMP.flags.m1story = true; CAMP.flags.m2story = true;'); // --m2: Mission 2 of the new story (src/m2story.js, play lane) stands where 1.2 stood; fly it with --level 1 --mission 2
 if (!process.argv.includes('--live-sizes')) g.run('campSizeAll(22, 27.5, 32);'); // the bots fly the 2 Dec sizes (the tables of the balance were made at them); --live-sizes flies the sizes in src/campsizes.js (card space-game-ship-sizes-second-cut: the balance there is not measured)
 if (process.argv.includes('--look3d')) g.run('look3dSet(true)'); // --look3d: the sim as ?look3d=1 plays it (the Sloop's turret places and the launch mouth, src/look3d.js; every other number is the table's): the proof that the look only draws
@@ -288,6 +289,7 @@ g.run(`(() => {
 
 const M1SETS = process.argv.map((a, i) => a === '--m1' ? process.argv[i + 1] : null).filter(Boolean); // --m1 big.escort=76: change a number of the Mission 1 story (src/m1story.js M1STORY, play lane) for this run only
 M1SETS.forEach(kv => { const [k, v] = kv.split('='); if (!/^[A-Za-z0-9_.\[\]]+$/.test(k) || isNaN(Number(v))) throw new Error('--m1 path=number: ' + kv); g.run(`M1STORY.${k} = ${Number(v)}`); });
+process.argv.map((a, i) => a === '--of' ? process.argv[i + 1] : null).filter(Boolean).forEach(kv => { const [k, v] = kv.split('='); if (!/^[A-Za-z0-9_.\[\]]+$/.test(k) || isNaN(Number(v))) throw new Error('--of path=number: ' + kv); g.run(`CAMPOF.${k} = ${Number(v)}`); }); // --of game.cap=6: a number of the one-fight table (src/camponefight.js CAMPOF) for this run only
 SETS.forEach(kv => { const [k, v] = kv.split('='); if (!/^[A-Za-z0-9_.\[\]]+$/.test(k) || isNaN(Number(v))) throw new Error('--set path=number: ' + kv); g.run(`CAMP.${k} = ${Number(v)}`); });
 
 export function techsFor(level, override) {
