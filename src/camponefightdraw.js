@@ -11,7 +11,7 @@
 //   campOneFightStripText(C)    PURE: the two lines of the strip
 //   campOneFightEdge(v, x, y, m) PURE: where on the edge of the view v { x, y, width, height } the arrow to a point outside it stands (m world px in from the edge), and its angle; null when the point is in the view
 const CAMPOFD = {
-  keys: { bare: 'KeyY', wing: 'KeyI', cruiser: 'KeyO', drones: 'KeyU' },
+  keys: { bare: 'KeyY', wing: 'KeyI', cruiser: 'KeyO', drones: 'KeyU', vance: 'KeyB' },
   pips: { r: 2.4, gap: 7.5, up: 18, color: 0xffd37a, dim: 0x5a6672 }, // a controller's drone stock: a row of pips over it (screen px), gold for one it still carries, dim for one spent
   note: { base: 740, semis: 14 },            // his hit's note: Hz at a whole hull, and how many semitones it has risen by the time the hull is gone
   flash: { ms: 80, k: 1.5, min: 9, a: 0.9 }, // the white flash on the ship he hit: ms, times its hit circle, at least this many screen px, strength
@@ -31,6 +31,8 @@ function campOneFightKey(s, e) {
   const C = s && s.camp; if (!C || !C.onefight || !e || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
   const K = CAMPOFD.keys, c = e.code, say = t => { if (typeof toast === 'function') toast(s, t, '#ffd37a'); return true; };
   if (c === K.bare) { campOneFightSet('ofwing', false); campOneFightSet('ofcruiser', false); campOneFightSet('ofdrones', false); return say('One fight: bare. You and the raiders.'); }
+  if (c === K.vance) { const v = campOneFightSet('ofvance', !campFlag('ofvance')); return say(v ? "Vance's fighter: the volley is yours." : 'The fighter before it: gun only.'); }
+  if (!campFlag('ofvance') && typeof campKeyIs === 'function' && campKeyIs('missile', c)) return true; // gun only: the volley's key does nothing
   if (c === K.drones) { const v = campOneFightSet('ofdrones', !campFlag('ofdrones')); return say(v ? 'One fight: drones. Kill the controllers that send them.' : 'One fight: drones off.'); }
   if (c === K.wing) { const v = campOneFightSet('ofwing', !campFlag('ofwing')); return say(v ? 'One fight: Noor and Pim fly with you.' : 'One fight: wingmen off.'); }
   if (c === K.cruiser) { const v = campOneFightSet('ofcruiser', !campFlag('ofcruiser')); return say(v ? 'One fight: your cruiser is behind you. Near her is safe.' : 'One fight: cruiser off.'); }
@@ -46,7 +48,7 @@ function campOneFightStripText(C) {
   const S = campOneFightStatus(C); if (!S.on) return '';
   const mm = Math.floor(S.s / 60), ss = String(S.s % 60).padStart(2, '0'), on = v => (v ? 'ON' : 'off'), K = CAMPOFD.keys, cap = k => k.replace('Key', '');
   return 'ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (wing and cruiser ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   ' + (S.drones ? 'drones ' + S.alive + '   controllers ' + S.ctls.length + (S.ctls.length ? ' (stock ' + S.ctls.map(c => (c.duel ? 'duel' : c.stock)).join(', ') + ')' : '') + (S.beaten ? '   ran off ' + S.beaten : '') : 'raiders ' + S.alive) + (S.downs ? '   shot down ' + S.downs : '') +
-    '\n' + cap(K.bare) + ' bare   ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '   ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '   ' + cap(K.drones) + ' drones ' + on(S.drones) + '   N: the feedback switches (One fight test)';
+    '\n' + cap(K.bare) + ' bare   ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '   ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '   ' + cap(K.drones) + ' drones ' + on(S.drones) + '   ' + cap(K.vance) + " Vance's fighter " + on(S.vance) + '   N: the feedback switches (One fight test)';
 }
 function campOneFightEdge(v, x, y, m) {
   if (!v || !(v.width > 0) || !(v.height > 0)) return null;

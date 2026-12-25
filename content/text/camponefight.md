@@ -14,7 +14,8 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.ui.tune.row.ofcover | Wingmen only clear your tail |
 | camp.ui.tune.row.ofself | Cruiser only defends herself |
 | camp.ui.tune.row.ofraid | One raider in three goes for the cruiser |
-| camp.ui.tune.row.ofzv | Volley pulses refill from the start |
+| camp.ui.tune.row.ofvance | Vance's fighter: the volley is yours |
+| camp.ui.tune.row.ofzvkill | Gun kills refill the volley |
 | camp.ui.tune.row.ofgun | Your gun bites: 8 hits, not 53 |
 | camp.ui.tune.row.ofhit | Hit: flash, shove, rising note |
 | camp.ui.tune.row.ofdamage | Damage: smoke, then fire |
