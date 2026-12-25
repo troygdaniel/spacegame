@@ -7,8 +7,8 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | key | text |
 |---|---|
 | camp.ui.tune.group.onefight | One fight test (the address has onefight=1) |
-| camp.ui.tune.row.ofwing | Wingmen: Noor and Pim with you (I) |
-| camp.ui.tune.row.ofcruiser | Cruiser: home base, short guns (O) |
+| camp.ui.tune.row.ofwing | Wingmen: Noor and Pim with you |
+| camp.ui.tune.row.ofcruiser | Cruiser: home base, short guns |
 | camp.ui.tune.row.ofyours | Wingmen leave your target for you |
 | camp.ui.tune.row.ofgun | Your gun bites: 8 hits, not 53 |
 | camp.ui.tune.row.ofhit | Hit: flash, shove, rising note |
