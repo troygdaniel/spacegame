@@ -23,6 +23,7 @@
 //   VANCE'S FIGHTER: ofvance (on; key B): on, his Z is the volley; off, the gun only (campZvOn asks campOneFightVance; the scene half swallows Z). ofzvkill (on): the volley refills CAMPOF.vance.perKill pulses for each GUN kill, not on the timer
 //     and not from ore; off: round 2's timed refill with the store kept in ore
 //   ENEMY HITS HURT: ofhurt (on): campOneFightHitMe scales a hostile shot on his fighter (4 hits the shield, 10 more the hull); shot down he is out 1.5 s (event ofout: the scene half's blast, kick and thump), then back whole
+//   MEND AT THE CRUISER: ofmend (on): beside her (CAMPOF.mend.range) hull and shield come back in CAMPOF.mend.s seconds, the strip says MENDING; away from her the hull does not come back
 //   campOneFightStatus(C)           what the strip shows: { on, kills, mine, s, wave, alive, wing, cruiser, downs }
 const CAMPOF = {
   force: null,                               // a test's way in: true makes every lab battle a one-fight test, false none, null asks the address
@@ -43,6 +44,7 @@ const CAMPOF = {
     flee: 0.3, gone: 2600                    // under this share of its hull in a duel it turns and runs; this far from him it is off the field, and beaten
   },
   hurt: { shield: 4, hull: 10, out: 1500 },  // ENEMY HITS HURT (ofhurt; Troy, 25 Dec 2026: dodging must matter): a raider's or a controller's shot on the fighter he flies takes his full shield in this many hits and then his hull in this many more, whatever the shot's own damage; shot down, he is out for this many ms (still, no shot of his counts, nothing hits him), then back whole
+  mend: { range: 350, s: 3.5 },              // MEND AT THE CRUISER (ofmend): within this many px of her (cruiser on) his hull and his shield come back, a whole one in this many seconds; anywhere else in the test his hull does not come back at all (the game's own slow mend within 700 px of her is held off); his shield refills by itself as it does in the game
   vance: { perKill: 2 },                     // VANCE'S FIGHTER (ofvance; Troy, 25 Dec 2026: the Z volley is the feature of the fighter Vance gives Hale in Mission 2; before it the fighter has the gun only): pulses back for each kill made with the GUN (ofzvkill); a kill by the volley gives none; nothing on the timer, nothing from ore
   zv: { ore: 50 },                           // THE Z VOLLEY FROM THE START (ofzv): the store is kept at this much ore at least, so the pulses' trickle (CAMP.cockpit.zvOre a pulse; the lab starts with 0 ore) never runs dry
   first: 1200, beat: 2500,                   // ms before the first wave (after he has the stick), and between the last kill of a wave and the next
@@ -166,6 +168,18 @@ function campOneFightTick(C, dt) {
   if (O.cruiser !== cru) campOneFightCruiser(C, me, cru);
   if (O.wing !== wing) campOneFightWing(C, me, wing);
   if (!cru && C.carrier) { if (campDist(C.carrier, me) < CAMPOF.far / 2) campOneFightCruiser(C, me, false); C.carrier.vx = 0; C.carrier.vy = 0; C.nav = null; } // parked: she stays where she was put (and is put back if the lab's reset brought her to the field)
+  O.mending = false;
+  if (campOneFightFlag('ofmend')) { // MEND AT THE CRUISER: the hull comes back only beside her
+    if (O.hpKeep == null || me.hp < O.hpKeep || O.outUntil > C.t) O.hpKeep = me.hp;
+    const M = CAMPOF.mend, mx = me.maxHp || me.hp, near = cru && C.carrier && C.carrier.hp > 0 && campDist(C.carrier, me) <= M.range && !(O.outUntil > C.t);
+    if (near) {
+      const on = typeof campFShieldOn === 'function' && campFShieldOn(C, me), smx = on ? campFShieldMax(C, me) : 0;
+      if (O.hpKeep < mx || (on && me.fsh !== undefined && me.fsh < smx)) O.mending = true;
+      O.hpKeep = Math.min(mx, O.hpKeep + mx * dt / M.s); if (on && me.fsh !== undefined) me.fsh = Math.min(smx, me.fsh + smx * dt / M.s);
+      if (O.mending && C.cockpit) C.cockpit.mending = dt / M.s; // (the game's own pale tether from her to him is drawn while this is set: src/campcockpitmend.js)
+    }
+    me.hp = O.hpKeep;
+  } else O.hpKeep = null;
   let foes = campOneFightFoes(C);
   if (campOneFightFlag('ofzvkill')) { if (C.cockpit && C.cockpit.lock) C.cockpit.lock.trickle = 0; } // the volley refills from his gun kills (campOneFightHurt): the timer never comes round
   else if ((C.ore || 0) < CAMPOF.zv.ore) C.ore = CAMPOF.zv.ore; // the row off: round 2's timed refill, the store kept in ore so it can be paid for
@@ -259,5 +273,5 @@ function campOneFightRun(C, u, dt) {
 const campOneFightRunning = (C, u) => !!(C && C.onefight && u && u.ofRun && C.t < u.ofRun.until);
 function campOneFightStatus(C) {
   const O = C && C.onefight; if (!O) return { on: false };
-  return { on: true, kills: (C.kills | 0) - O.kills0, mine: (C.ownKills | 0) - O.mine0, s: O.t0 < 0 ? 0 : Math.floor((C.t - O.t0) / 1000), wave: O.wave, alive: campOneFightFoes(C).filter(u => !u.ofCtl).length, wing: !!O.wing, cruiser: !!O.cruiser, downs: O.downs, out: O.outUntil > C.t, drones: !!O.drones, vance: campOneFightVance(C), ctls: (O.ctls || []).map(c => ({ id: c.id, stock: c.ofCtl.stock + c.ofCtl.pend.length, duel: c.ofCtl.duel, fled: c.ofCtl.fled })), beaten: O.beaten | 0 };
+  return { on: true, kills: (C.kills | 0) - O.kills0, mine: (C.ownKills | 0) - O.mine0, s: O.t0 < 0 ? 0 : Math.floor((C.t - O.t0) / 1000), wave: O.wave, alive: campOneFightFoes(C).filter(u => !u.ofCtl).length, wing: !!O.wing, cruiser: !!O.cruiser, downs: O.downs, out: O.outUntil > C.t, mending: !!O.mending, drones: !!O.drones, vance: campOneFightVance(C), ctls: (O.ctls || []).map(c => ({ id: c.id, stock: c.ofCtl.stock + c.ofCtl.pend.length, duel: c.ofCtl.duel, fled: c.ofCtl.fled })), beaten: O.beaten | 0 };
 }

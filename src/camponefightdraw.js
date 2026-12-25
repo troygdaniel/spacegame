@@ -47,7 +47,7 @@ function campOneFightHitF(C, e, f) {
 function campOneFightStripText(C) {
   const S = campOneFightStatus(C); if (!S.on) return '';
   const mm = Math.floor(S.s / 60), ss = String(S.s % 60).padStart(2, '0'), on = v => (v ? 'ON' : 'off'), K = CAMPOFD.keys, cap = k => k.replace('Key', '');
-  return 'ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (wing and cruiser ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   ' + (S.drones ? 'drones ' + S.alive + '   controllers ' + S.ctls.length + (S.ctls.length ? ' (stock ' + S.ctls.map(c => (c.duel ? 'duel' : c.stock)).join(', ') + ')' : '') + (S.beaten ? '   ran off ' + S.beaten : '') : 'raiders ' + S.alive) + (S.downs ? '   shot down ' + S.downs : '') +
+  return 'ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (wing and cruiser ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   ' + (S.drones ? 'drones ' + S.alive + '   controllers ' + S.ctls.length + (S.ctls.length ? ' (stock ' + S.ctls.map(c => (c.duel ? 'duel' : c.stock)).join(', ') + ')' : '') + (S.beaten ? '   ran off ' + S.beaten : '') : 'raiders ' + S.alive) + (S.downs ? '   shot down ' + S.downs : '') + (S.mending ? '   MENDING' : '') +
     '\n' + cap(K.bare) + ' bare   ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '   ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '   ' + cap(K.drones) + ' drones ' + on(S.drones) + '   ' + cap(K.vance) + " Vance's fighter " + on(S.vance) + '   N: the feedback switches (One fight test)';
 }
 function campOneFightEdge(v, x, y, m) {
