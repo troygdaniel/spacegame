@@ -186,6 +186,7 @@ const CAMP = {
     ofself: true,                          // one-fight test, round 2: the cruiser's turrets answer only a raider that hit her, at a quarter of their damage
     ofhurt: true,                          // one-fight test: enemy hits on the fighter he flies hurt (4 strip the shield, 10 more finish him), and being shot down is a 1.5 s beat
     ofmend: true,                          // one-fight test: his hull comes back only beside the cruiser (cruiser on), a whole one in 3.5 s
+    ofmayday: true,                        // one-fight test: with the wingmen on, once a wave a raider gets on Noor or Pim and is marked: kill it or drive it off inside 10 s, or the wingman is hurt and pulls back
     ofvance: true,                         // one-fight test: Vance's fighter: the Z volley is his (key B); off: the fighter before it, the gun only
     ofzvkill: true,                        // one-fight test: the volley refills 2 pulses for each kill with the gun, not on the timer and not from ore (off: round 2's timed refill)
     ofraid: true,                          // one-fight test: with the cruiser on, one raider in three of a wave goes for her, so her guns have something to answer
