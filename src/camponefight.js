@@ -28,7 +28,7 @@ const CAMPOF = {
   wing: { floor: 0.2, keep: 0.35, sayGap: 6000, beside: 90 }, // THE WINGMEN: the share of its hull a raider he owns is left at; the share of his own hull a wingman never goes under while the cruiser is away (there is nowhere to be mended); ms between two "he's yours" lines; px beside him they appear
   gun: { hits: 8 },                          // HIS GUN BITES: each of his hits takes at least one part in this many of a raider's hull (the game's own gun with the aim help takes 0.71 of 37.5: 53 hits, 15 to 35 s a raider for a pilot who never misses)
   hit: { push: 45, stun: 140, every: 600 },  // HIS HIT: px/s the raider is shoved along the shot, ms its gun is held, and at most one hold in this many ms (so steady fire does not silence it)
-  run: { below: 0.3, ms: 4000 },             // THE RUN: under this share of its hull a raider breaks off, once, for this long, then comes back
+  run: { below: 0.3, ms: 4000, sayGap: 8000 }, // THE RUN: under this share of its hull a raider breaks off, once, for this long, then comes back; ms between two "he's running" lines
   tell: { ms: 300 },                         // THE TELL: ms the gun waits after the nose comes onto him
   cam: { zoom: 1.2 }                         // THE TIGHT VIEW (the flight starts at 0.8): read by the scene half
 };
@@ -135,7 +135,7 @@ const campOneFightReach = C => (C && C.onefight && campOneFightFlag('ofcruiser')
 function campOneFightRun(C, u, dt) {
   const O = C && C.onefight; if (!O || !u.of || !campOneFightFlag('ofrun')) return false;
   const me = campOneFightMe(C); if (!me) return false;
-  if (!u.ofRun) { if (!(u.hp < (u.maxHp || u.hp) * CAMPOF.run.below)) return false; u.ofRun = { until: C.t + CAMPOF.run.ms }; C.events.push({ type: 'ofsay', key: 'camp.of.run', id: u.id }); }
+  if (!u.ofRun) { if (!(u.hp < (u.maxHp || u.hp) * CAMPOF.run.below)) return false; u.ofRun = { until: C.t + CAMPOF.run.ms }; if (C.t - (O.runSaidAt == null ? -1e9 : O.runSaidAt) >= CAMPOF.run.sayGap) { O.runSaidAt = C.t; C.events.push({ type: 'ofsay', key: 'camp.of.run', id: u.id }); } }
   if (C.t >= u.ofRun.until) return false; // it has run: it comes back and fights on as it was
   const a = Math.atan2(u.y - me.y, u.x - me.x); campSeek(u, u.x + Math.cos(a) * 1000, u.y + Math.sin(a) * 1000, dt, a); // straight away from him, nose first, no shot
   return true;
