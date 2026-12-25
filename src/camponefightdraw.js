@@ -106,7 +106,7 @@ campJuicePart({
           const j = campJuiceSmokeJit(Q.n); Q.puffs.push({ x: tx, y: ty, vx: (u.vx || 0) * 0.5 - n * j * 12, vy: (u.vy || 0) * 0.5 + c * j * 12, t0: C.t });
         }
         if (frac < F.below) { // it burns: three flames that flicker at its tail, and a spark now and then
-          for (let i = 0; i < 3; i++) { const fl = 0.5 + 0.5 * Math.sin(now * 0.021 * (1 + i * 0.37) + i * 2.1), r = (F.r[0] + (F.r[1] - F.r[0]) * fl) * z * (1 - i * 0.22); g.fillStyle(i === 2 ? 0xfff0a0 : i === 1 ? 0xffb040 : 0xff6a20, 0.5 + 0.3 * fl); g.fillCircle(tx - c * i * 2.5 * z + n * (fl - 0.5) * 3 * z, ty - n * i * 2.5 * z - c * (fl - 0.5) * 3 * z, r); }
+          for (let i = 0; i < 3; i++) { const fl = 0.5 + 0.5 * Math.sin(now * 0.021 * (1 + i * 0.37) + i * 2.1), r = (F.r[0] + (F.r[1] - F.r[0]) * fl) * z * (1 - i * 0.22); g.fillStyle(i === 2 ? 0xfff0a0 : i === 1 ? 0xffb040 : 0xffa030, 0.5 + 0.3 * fl); g.fillCircle(tx - c * i * 2.5 * z + n * (fl - 0.5) * 3 * z, ty - n * i * 2.5 * z - c * (fl - 0.5) * 3 * z, r); }
           if (!(C.t - (Q.spark[u.id] == null ? -1e9 : Q.spark[u.id]) < F.spark)) { Q.spark[u.id] = C.t; Q.n++; if (Q.puffs.length >= SM.cap) Q.puffs.shift(); const j = campJuiceSmokeJit(Q.n), a = (u.rot || 0) + Math.PI + j * 1.2; Q.puffs.push({ x: tx, y: ty, vx: (u.vx || 0) * 0.4 + Math.cos(a) * 120, vy: (u.vy || 0) * 0.4 + Math.sin(a) * 120, t0: C.t, hot: true }); }
         }
       });
