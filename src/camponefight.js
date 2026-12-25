@@ -18,6 +18,8 @@
 //   campOneFightRun(C, u, dt)       called by campAlienAI first: true while this raider runs (it was flown here)
 //   ROUND 2 (Troy flew it, 24 Dec 2026: bare is fun, help made it less so): ofcover (the wingmen fight only a raider that is on him, hit it lightly and it breaks away: they never kill), ofself (the cruiser's turrets answer only a raider that hit her, weakly),
 //     the wave is CAMPOF.help.n and the cap CAMPOF.help.cap while the wingmen are on, ofzv (the Z volley's pulses refill from the first second: the store is kept in ore)
+//   ROUND 3: ofdrones (off; key U): the raiders are DRONES of controllers (the game's gunship) that hold a stand-off range; a controller flies CAMPOF.drones.each drones from a stock of CAMPOF.drones.stock, a dead controller's drones go up, one with
+//     nothing left comes in as a duel and runs off the field under 30 percent (beaten). campOneFightGroup, campOneFightCtlTick, campOneFightCtlFly
 //   campOneFightStatus(C)           what the strip shows: { on, kills, mine, s, wave, alive, wing, cruiser, downs }
 const CAMPOF = {
   force: null,                               // a test's way in: true makes every lab battle a one-fight test, false none, null asks the address
@@ -26,6 +28,17 @@ const CAMPOF = {
   help: { n: 5, cap: 6 },                    // MORE ENEMIES WHEN HE HAS HELP (round 2; Troy, 24 Dec 2026): with the wingmen on, the wave and the cap
   cover: { range: 650, cone: 0.5, stick: 1200, hitK: 0.5, keep: 0.1, off: 3500, sayGap: 6000 }, // THE WINGMEN COVER HIM (ofcover): a raider within this many px with its nose within this of him is ON HIM, and stays so this many ms; a wingman's hit takes this share of one of HIS hits (a sixteenth of the hull), never under this share of the hull; the raider it hit breaks away for this long; ms between two "tail's clear" lines
   self: { ms: 4000, dmgK: 0.25 },            // THE CRUISER ONLY DEFENDS ITSELF (ofself): her turrets pick only a raider that hit HER in the last this many ms, at this share of their damage
+  drones: {                                  // THE TRIANGLE SHIPS ARE DRONES (round 3, ofdrones; Troy, 25 Dec 2026): a group is controllers that hang back and send the raiders out as drones
+    kind: 'gunship', n: 2, helpN: 3,         // the controller is the game's gunship (the biggest of the hostile fighters); controllers in a group, and with the wingmen on
+    each: 2, stock: 6, refill: 1500,         // drones one controller flies at once, the drones it carries in all, ms before a lost one is replaced
+    dist: 1100, spread: 0.5,                 // px ahead of his nose a group comes in at, the angle between two controllers
+    stand: 750, speed: 340, accel: 520, turn: 3, orbit: 0.45, flip: 2600, // THE STAND-OFF: px it holds from him, its speed (his is 480), thrust and turn; it slides round him this many rad ahead of where it is, the other way every this many ms
+    near: 450, aim: 0.3,                     // it shoots back only when he is this near, with its nose within this of him
+    ctlHits: 16,                             // with "Your gun bites" on, each of his hits takes at least one part in this many of a controller's hull
+    die: 150,                                // ms between two of a dead controller's drones going up
+    duel: { speed: 470, accel: 640, turn: 5.6, dmg: 8, shot: [380, 640], range: 520, aim: 0.4 }, // THE DUEL (no stock, no drones): it comes in itself, flying like a quick raider with a faster gun, on the hull it has left
+    flee: 0.3, gone: 2600                    // under this share of its hull in a duel it turns and runs; this far from him it is off the field, and beaten
+  },
   zv: { ore: 50 },                           // THE Z VOLLEY FROM THE START (ofzv): the store is kept at this much ore at least, so the pulses' trickle (CAMP.cockpit.zvOre a pulse; the lab starts with 0 ore) never runs dry
   first: 1200, beat: 2500,                   // ms before the first wave (after he has the stick), and between the last kill of a wave and the next
   dist: 900, fan: 0.35,                      // px ahead of his nose a wave comes in at, and the angle between two of its ships
@@ -51,7 +64,7 @@ const campOneFightFlag = id => typeof campFlag === 'function' && campFlag(id);
 function campOneFightNew(C) {
   if (!C || !C.lab) return null;
   if (!(CAMPOF.force === null ? campOneFightAddr() : CAMPOF.force === true)) return null;
-  C.onefight = { t0: -1, wave: 0, nextAt: -1, wing: null, cruiser: null, last: '', saidAt: -1e9, said: {}, downs: 0, kills0: C.kills | 0, mine0: C.ownKills | 0 };
+  C.onefight = { t0: -1, wave: 0, nextAt: -1, wing: null, cruiser: null, drones: null, ctls: [], beaten: 0, last: '', saidAt: -1e9, said: {}, downs: 0, kills0: C.kills | 0, mine0: C.ownKills | 0 };
   return C.onefight;
 }
 const campOneFightMe = C => (C && C.cockpit && C.by ? C.by[C.cockpit.id] : null);
@@ -90,6 +103,49 @@ function campOneFightWave(C, me) { // the next raiders, ahead of his nose; never
   if (made) C.onefight.wave++;
   return made;
 }
+// ----- the drones mode -----
+function campOneFightGroup(C, me) { // the next group: the controllers, ahead of his nose; each sends its first drones at once
+  const D = CAMPOF.drones, n = C.onefight.wing ? D.helpN : D.n; let made = 0;
+  for (let i = 0; i < n; i++) {
+    const a = me.rot + (i - (n - 1) / 2) * D.spread, u = campSpawn(C, D.kind, me.x + Math.cos(a) * D.dist, me.y + Math.sin(a) * D.dist); if (!u) continue;
+    u.lab = true; u.rot = a + Math.PI; u.goal = 'carrier'; u.ofCtl = { stock: D.stock, pend: [], sent: 0, duel: false, fled: false, ph: i * 900 }; C.onefight.ctls.push(u); made++;
+  }
+  if (made) C.onefight.wave++;
+  return made;
+}
+const campOneFightDronesOf = (C, ctl) => C.ships.filter(u => u.ofBoss === ctl.id && u.hp > 0 && u.ofDieAt == null);
+function campOneFightCtlTick(C, me) { // once a tick: a dead controller's drones go dead, a lost drone is replaced from the stock, a controller with nothing left comes in itself
+  const O = C.onefight, D = CAMPOF.drones;
+  O.ctls = O.ctls.filter(c => {
+    if (c.hp > 0 && C.by[c.id] === c) return true;
+    if (!c.ofCtl.fled) { const ds = C.ships.filter(u => u.ofBoss === c.id && u.hp > 0 && u.ofDieAt == null); ds.forEach((d, i) => { d.ofDieAt = C.t + (i + 1) * D.die; d.ofKiller = c.killer; }); if (ds.length) C.events.push({ type: 'ofsay', key: 'camp.of.dead', id: c.id }); } // KILLED: its drones stop and go up one after the other, his kills if the controller was
+    return false;
+  });
+  O.ctls.forEach(c => {
+    const S = c.ofCtl; if (S.duel) return;
+    const alive = campOneFightDronesOf(C, c).length;
+    if (alive + S.pend.length < D.each && S.stock > 0) { S.stock--; S.pend.push(C.t + (S.sent < D.each ? 0 : D.refill)); S.sent++; }
+    while (S.pend.length && S.pend[0] <= C.t) { S.pend.shift(); const a = Math.atan2(me.y - c.y, me.x - c.x), d = campSpawn(C, CAMPOF.kind, c.x + Math.cos(a) * 30, c.y + Math.sin(a) * 30); if (d) { d.lab = true; d.of = true; d.ofBoss = c.id; d.rot = a; d.vx = c.vx || 0; d.vy = c.vy || 0; d.goal = 'carrier'; } }
+    if (!S.stock && !S.pend.length && !alive) { // nothing left to send: THE DUEL
+      const U = D.duel; S.duel = true; c.def = Object.assign({}, PIRATES.raider, { dmg: U.dmg, shot: U.shot.slice(), range: U.range, aim: U.aim, max: U.speed, speed: U.accel });
+      c.vmax = U.speed; c.accel = U.accel; c.turn = U.turn; c.base = { vmax: c.vmax, accel: c.accel, turn: c.turn, def: c.def }; c.lab0 = null; c.fp = 1;
+      C.events.push({ type: 'ofsay', key: 'camp.of.duel', id: c.id });
+    }
+  });
+}
+function campOneFightCtlFly(C, u, me, dt) { // a controller's own flying: true when it was flown here (false: the duel, which the game's own hostile AI flies)
+  const S = u.ofCtl, D = CAMPOF.drones, dx = u.x - me.x, dy = u.y - me.y, d = Math.hypot(dx, dy) || 1, away = Math.atan2(dy, dx), at = away + Math.PI;
+  if (S.fled) { u.vmax = D.duel.speed; u.accel = D.duel.accel; campSeek(u, u.x + Math.cos(away) * 1000, u.y + Math.sin(away) * 1000, dt, away); if (d > D.gone) { C.onefight.beaten = (C.onefight.beaten | 0) + 1; campOneFightDrop(C, [u]); } return true; } // it runs off the field: beaten, no kill
+  if (S.duel) { if (u.hp < (u.maxHp || u.hp) * D.flee) { S.fled = true; C.events.push({ type: 'ofsay', key: 'camp.of.fled', id: u.id }); return true; } return false; }
+  u.vmax = D.speed; u.accel = D.accel; u.turn = D.turn;
+  const side = Math.floor((C.t + S.ph) / D.flip) % 2 ? 1 : -1, b = away + side * D.orbit; // THE STAND-OFF: a point `stand` px from him, a little round from where it is, the other way every few seconds: it is never still
+  campSeek(u, me.x + Math.cos(b) * D.stand, me.y + Math.sin(b) * D.stand, dt, at);
+  if (d < D.near && u.def && C.t > u.nextShot && Math.abs(campWrap(at - u.rot)) < D.aim) { // he is close: it shoots back
+    u.nextShot = C.t + campBetween(C, u.def.shot[0], u.def.shot[1]); const n = u.def.spread || 1;
+    for (let i = 0; i < n; i++) campBullet(C, u, u.rot + (i - (n - 1) / 2) * 0.17, u.def.bullet * C.shot, u.def.dmg * C.dmgS, 1800, 'alien', 14);
+  }
+  return true;
+}
 function campOneFightTick(C, dt) {
   const O = C && C.onefight; if (!O) return;
   const me = campOneFightMe(C); if (!me || !(me.hp > 0)) return; // (the lab takes the stick a moment after it opens; until then nothing is set up)
@@ -100,8 +156,10 @@ function campOneFightTick(C, dt) {
   if (!cru && C.carrier) { if (campDist(C.carrier, me) < CAMPOF.far / 2) campOneFightCruiser(C, me, false); C.carrier.vx = 0; C.carrier.vy = 0; C.nav = null; } // parked: she stays where she was put (and is put back if the lab's reset brought her to the field)
   let foes = campOneFightFoes(C);
   if (campOneFightFlag('ofzv') && (C.ore || 0) < CAMPOF.zv.ore) C.ore = CAMPOF.zv.ore; // the Z volley's pulses refill from the first second
-  const cap = campOneFightCap(C); if (foes.length > cap) { campOneFightDrop(C, foes.slice(cap)); foes = campOneFightFoes(C); } // THE CAP: more were made by hand (the lab's V): the newest go, no kill counted
-  if (!foes.length) { if (O.nextAt < 0) O.nextAt = C.t + CAMPOF.beat; else if (C.t >= O.nextAt) { campOneFightWave(C, me); O.nextAt = -1; foes = campOneFightFoes(C); } }
+  const dr = campOneFightFlag('ofdrones'); if (O.drones !== dr) { if (O.drones != null) { campOneFightDrop(C, foes); foes = []; O.nextAt = C.t + CAMPOF.first; } O.drones = dr; O.ctls = []; } // the drones switch: the field is cleared (no kill counted) and the next group is of the new kind
+  if (dr) { campOneFightCtlTick(C, me); foes = campOneFightFoes(C); }
+  const cap = campOneFightCap(C), small = foes.filter(u => !u.ofCtl); if (small.length > cap) { campOneFightDrop(C, small.slice(cap)); foes = campOneFightFoes(C); } // THE CAP: more were made by hand (the lab's V): the newest go, no kill counted
+  if (!foes.length) { if (O.nextAt < 0) O.nextAt = C.t + CAMPOF.beat; else if (C.t >= O.nextAt) { if (dr) campOneFightGroup(C, me); else campOneFightWave(C, me); O.nextAt = -1; foes = campOneFightFoes(C); } }
   const mine = [me].concat(wing ? campOneFightMates(C, me) : []), T = CAMPOF.tell, tell = campOneFightFlag('oftell');
   foes.forEach(u => {
     const h = u.hitBy && u.distractedUntil > C.t ? C.by[u.hitBy] : null;
@@ -139,7 +197,7 @@ function campOneFightHurt(C, u, dmg, byId) {
       const dx = u.x - sh.x, dy = u.y - sh.y, d = Math.hypot(dx, dy) || 1; u.vx = (u.vx || 0) + dx / d * K.hit.push; u.vy = (u.vy || 0) + dy / d * K.hit.push; // the shove, along the shot
       u.ofStunAt = C.t; if (typeof u.nextShot === 'number' && u.nextShot < C.t + K.hit.stun) u.nextShot = C.t + K.hit.stun; // and its gun is held a moment
     }
-    return campOneFightFlag('ofgun') && u.of ? Math.max(dmg, (u.maxHp || u.hp) / K.gun.hits) : dmg;
+    return !campOneFightFlag('ofgun') ? dmg : u.of ? Math.max(dmg, (u.maxHp || u.hp) / K.gun.hits) : u.ofCtl ? Math.max(dmg, (u.maxHp || u.hp) / K.drones.ctlHits) : dmg;
   }
   if (sh && sh.team === 'earth' && sh.kind === 'fighter' && campOneFightFlag('ofyours') && campOneFightOwned(C, u)) { // A WINGMAN'S SHOT ON HIS RAIDER: it harries, it does not finish
     const floor = Math.max(1, (u.maxHp || u.hp) * K.wing.floor), left = u.hp - floor, cut = left <= 0 ? 0 : Math.min(dmg, left);
@@ -161,6 +219,8 @@ const campOneFightReach = C => (C && C.onefight && campOneFightFlag('ofcruiser')
 function campOneFightRun(C, u, dt) {
   const O = C && C.onefight; if (!O) return false;
   const me = campOneFightMe(C); if (!me) return false;
+  if (u.ofDieAt != null) { const keep = Math.pow(0.02, dt); u.vx *= keep; u.vy *= keep; u.x += u.vx * dt; u.y += u.vy * dt; if (C.t >= u.ofDieAt) { u.killer = u.ofKiller; campKill(C, u); } return true; } // a dead controller's drone: it stops, then goes up
+  if (u.ofCtl) return campOneFightCtlFly(C, u, me, dt);
   if (u.ofOff && C.t < u.ofOff.until) { const a = Math.atan2(u.y - me.y, u.x - me.x); campSeek(u, u.x + Math.cos(a) * 1000, u.y + Math.sin(a) * 1000, dt, a); return true; } // chased off his tail by a wingman: it breaks away, no shot
   if (!u.of || !campOneFightFlag('ofrun')) return false;
   if (!u.ofRun) { if (!(u.hp < (u.maxHp || u.hp) * CAMPOF.run.below)) return false; u.ofRun = { until: C.t + CAMPOF.run.ms }; if (C.t - (O.runSaidAt == null ? -1e9 : O.runSaidAt) >= CAMPOF.run.sayGap) { O.runSaidAt = C.t; C.events.push({ type: 'ofsay', key: 'camp.of.run', id: u.id }); } }
@@ -171,5 +231,5 @@ function campOneFightRun(C, u, dt) {
 const campOneFightRunning = (C, u) => !!(C && C.onefight && u && u.ofRun && C.t < u.ofRun.until);
 function campOneFightStatus(C) {
   const O = C && C.onefight; if (!O) return { on: false };
-  return { on: true, kills: (C.kills | 0) - O.kills0, mine: (C.ownKills | 0) - O.mine0, s: O.t0 < 0 ? 0 : Math.floor((C.t - O.t0) / 1000), wave: O.wave, alive: campOneFightFoes(C).length, wing: !!O.wing, cruiser: !!O.cruiser, downs: O.downs };
+  return { on: true, kills: (C.kills | 0) - O.kills0, mine: (C.ownKills | 0) - O.mine0, s: O.t0 < 0 ? 0 : Math.floor((C.t - O.t0) / 1000), wave: O.wave, alive: campOneFightFoes(C).filter(u => !u.ofCtl).length, wing: !!O.wing, cruiser: !!O.cruiser, downs: O.downs, drones: !!O.drones, ctls: (O.ctls || []).map(c => ({ id: c.id, stock: c.ofCtl.stock + c.ofCtl.pend.length, duel: c.ofCtl.duel, fled: c.ofCtl.fled })), beaten: O.beaten | 0 };
 }

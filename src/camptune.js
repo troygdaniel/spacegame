@@ -213,6 +213,7 @@ const CAMP_TUNE = {
     // THE ONE-FIGHT FEEL TEST (card space-game-one-fight-feel-test, src/camponefight.js): its three switches and its feedback switches, a group of their own after the ship sizes. They act only in a lab battle opened with ?lab=1&onefight=1
     { id: 'ofwing', kind: 'flag', group: 'onefight', flag: 'ofwing', when: 'now' },
     { id: 'ofcruiser', kind: 'flag', group: 'onefight', flag: 'ofcruiser', when: 'now' },
+    { id: 'ofdrones', kind: 'flag', group: 'onefight', flag: 'ofdrones', when: 'now' },
     { id: 'ofyours', kind: 'flag', group: 'onefight', flag: 'ofyours', when: 'now' },
     { id: 'ofcover', kind: 'flag', group: 'onefight', flag: 'ofcover', when: 'now' },
     { id: 'ofself', kind: 'flag', group: 'onefight', flag: 'ofself', when: 'now' },

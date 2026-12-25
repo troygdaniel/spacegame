@@ -9,6 +9,7 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.ui.tune.group.onefight | One fight test (the address has onefight=1) |
 | camp.ui.tune.row.ofwing | Wingmen: Noor and Pim with you |
 | camp.ui.tune.row.ofcruiser | Cruiser: home base, short guns |
+| camp.ui.tune.row.ofdrones | Drones: controllers send the raiders |
 | camp.ui.tune.row.ofyours | Wingmen leave your target for you |
 | camp.ui.tune.row.ofcover | Wingmen only clear your tail |
 | camp.ui.tune.row.ofself | Cruiser only defends herself |
@@ -22,5 +23,8 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.ui.tune.row.ofcam | Tighter view on your fighter |
 | camp.of.yours | He's smoking. He's yours. |
 | camp.of.clear | Your tail's clear. |
+| camp.of.dead | Controller down. Its drones are dead. |
+| camp.of.duel | He's out of drones. He's coming in himself. |
+| camp.of.fled | He's had enough. That one's beaten. |
 | camp.of.run | He's running. |
 | camp.of.down | Shot down. Back in. |

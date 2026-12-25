@@ -4,14 +4,15 @@
 // It builds on the feel pass that is already in the game and does not repeat it: the hit tick and mark (campjuicehit.js: this file only gives the tick its note), the smoke under a third of the hull
 // (campjuicesmoke.js: this file smokes from a half down to there, and burns under a quarter), the glint before a shot (campjuicetell.js: the rules half makes the gun wait so it is always seen), the kill's notes and pips
 // (campjuicekill.js: this file adds the freeze, the bigger pop and the harder kick).
-//   KEYS (shown in the strip): Y bare (both switches off)   I wingmen on or off   O cruiser on or off. The feedback switches are rows of the N panel, group "One fight test".
+//   KEYS (shown in the strip): Y bare (every mode switch off)   I wingmen on or off   O cruiser on or off   U drones on or off. The feedback switches are rows of the N panel, group "One fight test".
 //   campOneFightKey(s, e)       the scene's key handler asks first: true when the key was one of the three
 //   campOneFightHoldK(s)        0 while his kill's freeze lasts, else 1 (the scene multiplies the sim's step by it)
 //   campOneFightHitF(C, e, f)   PURE: the Hz of his hit's tick: f (the feel pass's own climb) with the hit switch off; with it on, higher the less hull the ship he hit has left
 //   campOneFightStripText(C)    PURE: the two lines of the strip
 //   campOneFightEdge(v, x, y, m) PURE: where on the edge of the view v { x, y, width, height } the arrow to a point outside it stands (m world px in from the edge), and its angle; null when the point is in the view
 const CAMPOFD = {
-  keys: { bare: 'KeyY', wing: 'KeyI', cruiser: 'KeyO' },
+  keys: { bare: 'KeyY', wing: 'KeyI', cruiser: 'KeyO', drones: 'KeyU' },
+  pips: { r: 2.4, gap: 7.5, up: 18, color: 0xffd37a, dim: 0x5a6672 }, // a controller's drone stock: a row of pips over it (screen px), gold for one it still carries, dim for one spent
   note: { base: 740, semis: 14 },            // his hit's note: Hz at a whole hull, and how many semitones it has risen by the time the hull is gone
   flash: { ms: 80, k: 1.5, min: 9, a: 0.9 }, // the white flash on the ship he hit: ms, times its hit circle, at least this many screen px, strength
   kill: { stop: 75, kick: [150, 0.007], ms: 460, r: [12, 100], disc: 30, rays: 10, ray: [16, 70], thump: [0.14, 0.11, 210, 55] }, // HIS KILL: ms the fight stands still; the view's kick (ms, strength: the kill confirm's is 110 and 0.0035); the pop's life, its ring from and to (screen px), the white disc of the freeze, its rays; the low thump (s, level, Hz from and to)
@@ -29,7 +30,8 @@ function campOneFightSet(id, v) { // a switch, through the N panel's setter (so 
 function campOneFightKey(s, e) {
   const C = s && s.camp; if (!C || !C.onefight || !e || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
   const K = CAMPOFD.keys, c = e.code, say = t => { if (typeof toast === 'function') toast(s, t, '#ffd37a'); return true; };
-  if (c === K.bare) { campOneFightSet('ofwing', false); campOneFightSet('ofcruiser', false); return say('One fight: bare. You and the raiders.'); }
+  if (c === K.bare) { campOneFightSet('ofwing', false); campOneFightSet('ofcruiser', false); campOneFightSet('ofdrones', false); return say('One fight: bare. You and the raiders.'); }
+  if (c === K.drones) { const v = campOneFightSet('ofdrones', !campFlag('ofdrones')); return say(v ? 'One fight: drones. Kill the controllers that send them.' : 'One fight: drones off.'); }
   if (c === K.wing) { const v = campOneFightSet('ofwing', !campFlag('ofwing')); return say(v ? 'One fight: Noor and Pim fly with you.' : 'One fight: wingmen off.'); }
   if (c === K.cruiser) { const v = campOneFightSet('ofcruiser', !campFlag('ofcruiser')); return say(v ? 'One fight: your cruiser is behind you. Near her is safe.' : 'One fight: cruiser off.'); }
   return false;
@@ -43,8 +45,8 @@ function campOneFightHitF(C, e, f) {
 function campOneFightStripText(C) {
   const S = campOneFightStatus(C); if (!S.on) return '';
   const mm = Math.floor(S.s / 60), ss = String(S.s % 60).padStart(2, '0'), on = v => (v ? 'ON' : 'off'), K = CAMPOFD.keys, cap = k => k.replace('Key', '');
-  return 'ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (wing and cruiser ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   raiders ' + S.alive + (S.downs ? '   shot down ' + S.downs : '') +
-    '\n' + cap(K.bare) + ' bare   ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '   ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '   N: the feedback switches (One fight test)';
+  return 'ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (wing and cruiser ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   ' + (S.drones ? 'drones ' + S.alive + '   controllers ' + S.ctls.length + (S.ctls.length ? ' (stock ' + S.ctls.map(c => (c.duel ? 'duel' : c.stock)).join(', ') + ')' : '') + (S.beaten ? '   ran off ' + S.beaten : '') : 'raiders ' + S.alive) + (S.downs ? '   shot down ' + S.downs : '') +
+    '\n' + cap(K.bare) + ' bare   ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '   ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '   ' + cap(K.drones) + ' drones ' + on(S.drones) + '   N: the feedback switches (One fight test)';
 }
 function campOneFightEdge(v, x, y, m) {
   if (!v || !(v.width > 0) || !(v.height > 0)) return null;
@@ -118,6 +120,8 @@ campJuicePart({
     } else Q.puffs.length = 0;
     // the raider a wingman has left for him: a thin mint ring
     if (O.said) C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && O.said[u.id]) { const Y = CAMPOFD.yours, pu = 0.6 + 0.4 * Math.sin(now * 0.008); g.lineStyle(Y.w * z, Y.color, 0.35 + 0.45 * pu); g.strokeCircle(u.x, u.y, (u.r || 6) + (Y.r + 2 * pu) * z); } });
+    // a controller's stock: a row of pips over it
+    (O.ctls || []).forEach(c => { if (!(c.hp > 0) || c.ofCtl.duel) return; const P = CAMPOFD.pips, all = CAMPOF.drones.stock, left = c.ofCtl.stock + c.ofCtl.pend.length; for (let k = 0; k < all; k++) { g.fillStyle(k < left ? P.color : P.dim, k < left ? 0.95 : 0.5); g.fillCircle(c.x + (k - (all - 1) / 2) * P.gap * z, c.y - (c.r || 8) - P.up * z, P.r * z); } });
     // his hit: the white flash rides the ship
     for (let i = Q.flashes.length - 1; i >= 0; i--) {
       const f = Q.flashes[i], F = CAMPOFD.flash, age = now - f.t0; if (!(age >= 0) || age >= F.ms) { Q.flashes.splice(i, 1); continue; }
