@@ -189,7 +189,7 @@ const CAMP = {
     ofmayday: true,                        // one-fight test: with the wingmen on, once a wave a raider gets on Noor or Pim and is marked: kill it or drive it off inside 10 s, or the wingman is hurt and pulls back
     ofbuild: true,                         // one-fight test: each wave is a little harder than the last, and from wave 2 one raider is an ace
     ofscore: true,                         // one-fight test: a score with a kill streak and his best; being shot down ends the run and the next begins at wave 1
-    ofvance: true,                         // one-fight test: Vance's fighter: the Z volley is his (key B); off: the fighter before it, the gun only
+    ofvance: true,                         // one-fight test: the new fighter of Mission 2: the Z volley is his (key B); off: the fighter before it, the gun only
     ofzvkill: true,                        // one-fight test: the volley refills 2 pulses for each kill with the gun, not on the timer and not from ore (off: round 2's timed refill)
     ofraid: true,                          // one-fight test: with the cruiser on, one raider in three of a wave goes for her, so her guns have something to answer
     ofdrones: false,                       // one-fight test, round 3: the raiders are drones of controllers that hang back (key U)
