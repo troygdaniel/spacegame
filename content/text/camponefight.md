@@ -18,6 +18,7 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.ui.tune.row.ofmend | Hull mends only at the cruiser |
 | camp.ui.tune.row.ofmayday | A wingman gets in trouble |
 | camp.ui.tune.row.ofbuild | Waves build, with an ace |
+| camp.ui.tune.row.ofscore | Score, streak and best |
 | camp.ui.tune.row.ofvance | Vance's fighter: the volley is yours |
 | camp.ui.tune.row.ofzvkill | Gun kills refill the volley |
 | camp.ui.tune.row.ofgun | Your gun bites: 8 hits, not 53 |

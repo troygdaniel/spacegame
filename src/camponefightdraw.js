@@ -47,7 +47,7 @@ function campOneFightHitF(C, e, f) {
 function campOneFightStripText(C) {
   const S = campOneFightStatus(C); if (!S.on) return '';
   const mm = Math.floor(S.s / 60), ss = String(S.s % 60).padStart(2, '0'), on = v => (v ? 'ON' : 'off'), K = CAMPOFD.keys, cap = k => k.replace('Key', '');
-  return 'ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (wing and cruiser ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   ' + (S.drones ? 'drones ' + S.alive + '   controllers ' + S.ctls.length + (S.ctls.length ? ' (stock ' + S.ctls.map(c => (c.duel ? 'duel' : c.stock)).join(', ') + ')' : '') + (S.beaten ? '   ran off ' + S.beaten : '') : 'raiders ' + S.alive) + (S.downs ? '   shot down ' + S.downs : '') + (S.mending ? '   MENDING' : '') +
+  return 'ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (wing and cruiser ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   ' + (S.drones ? 'drones ' + S.alive + '   controllers ' + S.ctls.length + (S.ctls.length ? ' (stock ' + S.ctls.map(c => (c.duel ? 'duel' : c.stock)).join(', ') + ')' : '') + (S.beaten ? '   ran off ' + S.beaten : '') : 'raiders ' + S.alive) + (S.downs ? '   shot down ' + S.downs : '') + (S.mending ? '   MENDING' : '') + (S.scoreOn ? '   score ' + S.score + (S.streak > 1 ? '  x' + S.streak : '') + '   best ' + S.best + (S.lastRun >= 0 && !S.score ? '   last run ' + S.lastRun : '') : '') +
     '\n' + cap(K.bare) + ' bare   ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '   ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '   ' + cap(K.drones) + ' drones ' + on(S.drones) + '   ' + cap(K.vance) + " Vance's fighter " + on(S.vance) + '   N: the feedback switches (One fight test)';
 }
 function campOneFightEdge(v, x, y, m) {
@@ -76,6 +76,7 @@ campJuicePart({
       if (Q.flashes.length >= 8) Q.flashes.shift();
       Q.flashes.push({ id: e.id, x: e.x, y: e.y, t0: campOneFightNow(s) });
     }
+    if (e.type === 'ofstreak') { if (Q.pops.length >= 4) Q.pops.shift(); Q.pops.push({ x: e.x, y: e.y, t0: campOneFightNow(s) }); campJuiceSound(t => { const K = CAMPOFD.kill; burst(t + 0.05, K.thump[0] * 0.6, K.thump[1], 'lowpass', K.thump[2] * (1 + 0.25 * e.n), K.thump[3] * (1 + 0.25 * e.n)); }); } // a step of the streak: the kill's pop again and its thump, higher with each step
     if (e.type === 'ofout') { // HE IS SHOT DOWN: the kill's own pop, kick and thump, on him (nothing new is drawn)
       const K = CAMPOFD.kill;
       if (!campJuiceStill() && s.cameras && s.cameras.main && typeof s.cameras.main.shake === 'function') s.cameras.main.shake(K.kick[0] * 2, K.kick[1] * 1.5, true);
