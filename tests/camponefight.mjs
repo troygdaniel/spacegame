@@ -45,6 +45,8 @@ check('the three dead: nothing for the beat (2.5 s), then three more; the kills 
 check('the cap: with a fourth made by hand there are four; with eight more made by hand there are still four, and no kill was counted for the ones taken out', (g.run('campLabSpawn(C, "raider", 1, "ahead"); steps(C, 1);'), J('foes().length') === 4) && (g.run('window.k0 = C.kills; campLabSpawn(C, "raider", 8, "around"); steps(C, 1);'), J('foes().length') === 4 && J('C.kills === k0')));
 check('over five minutes of an endless fight (every raider shot by him as it comes) there are never more than four alive, and the waves go on', J('(() => { let most = 0; for (let i = 0; i < 9000; i++) { if (i % 150 === 0) foes().forEach(u => campHurt(C, u, 1e6, me().id)); campStep(C, 1 / 30); most = Math.max(most, foes().length); } return [most <= 4, C.onefight.wave >= 20, C.result === null]; })()').every(Boolean));
 
+check('the lab\'s own reset (Shift+Home) brings the cruiser to the field: the test parks her far off again at the next tick', (g.run('campLabReset(C); steps(C, 1);'), J('campDist(C.carrier, me())') > 59000));
+
 console.log('C. wingmen');
 g.run('mk({ ofwing: true }); steps(C, 60);');
 check('the switch on: two wingmen beside him, the wing\'s own pilots, guarding HIS fighter (not the cruiser)', J('mates().length') === 2 && J('mates().every(u => u.order && u.order.type === "guard" && u.order.at.id === me().id && u.pilot && campDist(u, me()) < 1200)'));

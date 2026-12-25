@@ -90,7 +90,7 @@ function campOneFightTick(C, dt) {
   const wing = campOneFightFlag('ofwing'), cru = campOneFightFlag('ofcruiser');
   if (O.cruiser !== cru) campOneFightCruiser(C, me, cru);
   if (O.wing !== wing) campOneFightWing(C, me, wing);
-  if (!cru && C.carrier) { C.carrier.vx = 0; C.carrier.vy = 0; C.nav = null; } // parked: she stays where she was put
+  if (!cru && C.carrier) { if (campDist(C.carrier, me) < CAMPOF.far / 2) campOneFightCruiser(C, me, false); C.carrier.vx = 0; C.carrier.vy = 0; C.nav = null; } // parked: she stays where she was put (and is put back if the lab's reset brought her to the field)
   let foes = campOneFightFoes(C);
   if (foes.length > CAMPOF.cap) { campOneFightDrop(C, foes.slice(CAMPOF.cap)); foes = campOneFightFoes(C); } // THE CAP: more were made by hand (the lab's V): the newest go, no kill counted
   if (!foes.length) { if (O.nextAt < 0) O.nextAt = C.t + CAMPOF.beat; else if (C.t >= O.nextAt) { campOneFightWave(C, me); O.nextAt = -1; foes = campOneFightFoes(C); } }
