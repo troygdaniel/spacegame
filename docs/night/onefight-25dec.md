@@ -59,3 +59,69 @@ The rules' checks in `tests/camponefight.mjs` run on the reference numbers the r
 - The strip stays where it was (foot of the screen, left); it was shortened, not moved.
 - The pictures were taken with the test's state set by hand in the page (a raider put beside him, his hull set low), so each effect is in the frame. The keys Y, I, O, U, B and N were pressed for real.
 - "A rack lasts a wave or so" was read as: the rack should run down in use and be rebuilt by gun kills, not stay full.
+
+## Part 4: the fold-in, "fight feel in every mission" (branch `onefight-game`, NOT on main)
+
+One switch: `CAMP.flags.fightfeel` (on in the table), the N panel's row "Fight feel in every mission" (group Cockpit; it takes effect at the next mission), and the address: `?fightfeel=0` off, `?fightfeel=1` on. Commits `2d918667` (the rules) and `4c4ff23b` (the view, the turrets' numbers, the status file). Undo: `git revert 4c4ff23b 2d918667`, or simply leave the branch unmerged.
+
+While he flies a fighter in a campaign mission:
+
+| Keeper | What it does in a mission | Number (top of `src/camponefight.js`, `CAMPOF.game`) |
+|---|---|---|
+| a. his gun | a raider dies in 8 of his hits, a skiff in 6, a cutter in 14 (in proportion to hull, never under 2). Leaders, gunships, brutes' bigger cousins, towers, the mothership: as they were. | `hits: 8, minHits: 2` |
+| b. feel | flash and shove on his hit, smoke under half and flames under a quarter (enemy fighters only), a hurt fighter breaks off once for 4 s, the kill's freeze, pop, kick and thump, the glint before a fighter fires on him | the test's own |
+| c. view | his fighter as big on screen as on the test page; no peek at an off-screen target; given back when he leaves the fighter | `camK: 2.16` |
+| d. the cap | at most 4 enemy fighters at once, 6 with wingmen out. The rest wait where they arrived (still, guns silent, alive: a wave is dead only when they are dead too) and come in as others die, or when he is within 900 px, or when one is hit. Ships the story flies, boats, leaders and towers never wait. | `cap: 4, capWing: 6, near: 900` |
+| e. cover | a wingman whose guard order is ON HIS FIGHTER ("With me") fights only an enemy fighter that is on him; its hit is small and never kills. A wingman on any other order is as it was. The cruiser's turrets leave an enemy fighter within 500 px of him to him, unless it hit her, a hauler or a miner in the last 6 s; then they answer at three quarters of their damage. Everything else they shoot as ever, so she can still be lost and still guards a convoy. | `his: 500, answer: 6000, turretK: 0.75` |
+| f. enemy hits | a hostile shot on the fighter he flies takes at least a twelfth of his hull (the test: a fifth). He can be lost; the campaign's own spare fighters and pod rules stand. | `hurt.hull: 12` |
+| g. the volley | where the campaign already gives him the volley (main already keeps it from him in Mission 1.1 and until he takes Vance's ship in 1.2: `campZvOn`, `src/m2refuse.js`), it refills from his gun kills, 2 pulses a kill, and no longer by the clock. Nothing new was needed to mark Vance's fighter. | `perKill: 2` |
+
+Not carried: drones, the score and streak, the wingman in trouble, mend only at the cruiser, the test's keys and strip.
+
+### The proofs
+
+1. **Switch off is the game as it was: HOLDS.** The campaign bot's whole JSON table (9 missions, the flying bot and the sitting bot, 3 seeds) is byte for byte the same on this branch with the switch off as on the test's tip before the fold-in (`cmp`). A seeded 200 s of Mission 1 flown at the nearest hostile ends ship for ship the same (a check in `tests/camponefight.mjs`). The economy pins hold (10 of 10). A node suite that has no word of the switch flies with it off (`tests/nodegame.mjs`, the repo's way for a switch that is on in the table).
+2. **The bot wins every mission with the switch on: DOES NOT HOLD as written.** See the table. With the switch on the flying bot (`ace`) wins seven missions at every seed and loses some seeds of 1.1 and 1.2. It loses some seeds of those two with the switch OFF as well (main does too, past the first three seeds). At 16 seeds level 1 is won 41 times of 48 with the switch on and 40 of 48 off: no worse, but not "every one". A player who does nothing (`idle`) loses or times out every mission, on and off.
+3. **The whole node suite: see below.**
+4. **One stepped headless Chrome boot of the game page with the switch on: HOLDS.** Title, into Mission 1, in the fighter, seven skiffs (one waits), his hit, a kill's freeze and pop, a hit on him, the stick given back (the view goes back). No console error. Pictures looked at: `docs/night/onefight-25dec/game/g1` to `g8`. What it found: a plain zoom of 1.2 is twice too close in a mission (the mission's zoom scale is another); fixed with `camK`.
+
+### The campaign bot, switch off and on (`node tools/campaign-bot.mjs [--fightfeel] --bots ace,sitg,idle --seeds 8`)
+
+`ace` flies Hale's fighter with a person's limits and gives the usual orders. `sitg` takes the stick and does nothing. `idle` does nothing at all. Won of 8 seeds, and the mean seconds.
+
+| Mission | ace OFF | ace ON | his kills OFF / ON | sitg OFF | sitg ON | idle OFF and ON |
+|---|---|---|---|---|---|---|
+| 1.1 | 7 of 8, 306 s (1 convoy lost) | 7 of 8, 306 s (1 convoy lost) | 1 / 4 | 8 of 8 | 7 of 8 | 0 of 8 (convoy lost) |
+| 1.2 | 7 of 8, 310 s (1 miners lost) | 7 of 8, 283 s (1 miners lost) | 1 / 8 | 0 of 8 | 0 of 8 | 0 of 8 (miners lost) |
+| 1.3 | 8 of 8, 292 s | 8 of 8, 292 s | 1 / 13 | 8 of 8 | 8 of 8 | 0 of 8 (convoy lost) |
+| 2.1 | 8 of 8, 52 s | 8 of 8, 55 s | 1 / 2 | 8 of 8 | 8 of 8 | 0 of 8 (time) |
+| 2.2 | 8 of 8, 122 s | 8 of 8, 112 s | 1 / 6 | 8 of 8 | 8 of 8 | 0 of 8 (time) |
+| 2.3 | 8 of 8, 110 s | 8 of 8, 102 s | 2 / 6 | 8 of 8 | 8 of 8 | 0 of 8 (time) |
+| 3.1 | 8 of 8, 97 s | 8 of 8, 87 s | 0 / 5 | 8 of 8 | 8 of 8 | 0 of 8 (time) |
+| 3.2 | 8 of 8, 69 s | 8 of 8, 68 s | 1 / 1 | 8 of 8 | 8 of 8 | 0 of 8 (time) |
+| 3.3 | 8 of 8, 102 s | 8 of 8, 95 s | 1 / 2 | 8 of 8 | 8 of 8 | 0 of 8 (time) |
+
+His fighter was never lost by the bot, off or on. Level 1 at 16 seeds: off 13, 11, 16 of 16; on 12, 13, 16 of 16.
+
+How the turret rule was found: the first cut ("her turrets fire only at what hit her", as on the test page) lost the convoy of 1.1 three times in four, because in a mission her turrets are the convoy's guard. The rule now only keeps them off the fighters of his own dogfight.
+
+The bot's game is the node default (the repo's own table for the bots), not every switch of the play page: the page's story missions and "winning takes the player" are not in these numbers.
+
+### Landing: NOT landed
+
+Main is untouched (`1e165ddd`, tree clean, no tag made, nothing pushed). What stopped it: proof 2 as written ("the bot wins every one of the nine missions") does not hold, with the switch on or off; and nobody has flown it. The rule was: any proof fails or unsure, do not land.
+
+To land it later, from a clean main: `git -C <main> tag main-before-onefight`, `git -C <main> merge --no-ff onefight-game`, run the touched suites, and `git reset --hard main-before-onefight` undoes it. To try it without landing: the lane link below.
+
+### Not added
+
+No extra improvements ("anything else you think") were added: the time went to the proofs.
+
+### Assumptions (Part 4)
+
+- "While he flies a fighter": every rule needs the stick in a fighter. In the cruiser nothing changes and nothing waits.
+- The cover rule is for wingmen ordered to fly with him. A wingman escorting a convoy or attacking a named target still kills, or the convoys would be lost.
+- "From Mission 2 on" is the campaign's own rule for the volley, already on main; the fold-in adds only the refill from gun kills.
+- The closer view is "his fighter as big as on the test page", not the number 1.2.
+- The lab without the test's address is left as it was (no fold-in there).
+- The feel effects ride the switch `onefight` too (it is on): with `?juice=0` or that switch off the rules stay and the effects go.

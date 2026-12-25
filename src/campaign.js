@@ -190,7 +190,7 @@ const CAMP = {
     ofbuild: true,                         // one-fight test: each wave is a little harder than the last, and from wave 2 one raider is an ace
     ofscore: true,                         // one-fight test: a score with a kill streak and his best; being shot down ends the run and the next begins at wave 1
     fightfeel: true,                       // THE ONE-FIGHT TEST'S KEEPERS IN EVERY MISSION (Troy, 25 Dec 2026; src/camponefight.js, the fold-in): while he flies a fighter. ?fightfeel=0 turns it off; a node suite that has no word of it runs with it off (tests/nodegame.mjs)
-    ofvance: true,                         // one-fight test: Vance's fighter: the Z volley is his (key B); off: the fighter before it, the gun only
+    ofvance: true,                         // one-fight test: the new fighter of Mission 2: the Z volley is his (key B); off: the fighter before it, the gun only
     ofzvkill: true,                        // one-fight test: the volley refills 2 pulses for each kill with the gun, not on the timer and not from ore (off: round 2's timed refill)
     ofraid: true,                          // one-fight test: with the cruiser on, one raider in three of a wave goes for her, so her guns have something to answer
     ofdrones: false,                       // one-fight test, round 3: the raiders are drones of controllers that hang back (key U)
