@@ -852,7 +852,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.ofcammode': 'Camera: 0 centred, 1 soft, 2 lead',
   'camp.of.streak': 'Streak x{n}',
   'camp.of.over': 'Run over: {score}. Best: {best}.',
-  'camp.ui.tune.row.ofgun': 'Your gun bites: 8 hits, not 53',
+  'camp.ui.tune.row.ofgun': 'Your gun bites: 12 hits, not 53',
   'camp.ui.tune.row.ofhit': 'Hit: flash, shove, rising note',
   'camp.ui.tune.row.ofdamage': 'Damage: smoke, then fire',
   'camp.ui.tune.row.ofkill': 'Kill: freeze, bigger pop, camera kick',
