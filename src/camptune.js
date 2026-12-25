@@ -223,6 +223,7 @@ const CAMP_TUNE = {
     { id: 'ofmayday', kind: 'flag', group: 'onefight', flag: 'ofmayday', when: 'now' },
     { id: 'ofbuild', kind: 'flag', group: 'onefight', flag: 'ofbuild', when: 'now' },
     { id: 'ofscore', kind: 'flag', group: 'onefight', flag: 'ofscore', when: 'now' },
+    { id: 'ofcammode', group: 'onefight', root: 'CAMPOF', path: 'cam.mode', min: 0, max: 2, step: 1, unit: '', when: 'now' },
     { id: 'ofvance', kind: 'flag', group: 'onefight', flag: 'ofvance', when: 'now' },
     { id: 'ofzvkill', kind: 'flag', group: 'onefight', flag: 'ofzvkill', when: 'now' },
     { id: 'ofgun', kind: 'flag', group: 'onefight', flag: 'ofgun', when: 'now' },
@@ -309,6 +310,7 @@ function campTuneRoot(name) { // the tables a row can live in: the Campaign's ow
   if (name === 'CAMPZOOM') return typeof CAMPZOOM === 'object' ? CAMPZOOM : null;
   if (name === 'CAMPLAB') return typeof CAMPLAB === 'object' ? CAMPLAB : null; // the Flight Lab's enemy feel (src/camplab.js)
   if (name === 'CAMPFX') return typeof CAMPFX === 'object' ? CAMPFX : null; // the cruiser's flight effects (src/campfeelfx.js): the thrust puffs' size
+  if (name === 'CAMPOF') return typeof CAMPOF === 'object' ? CAMPOF : null; // the one-fight feel test's camera row (src/camponefight.js)
   if (name === 'CAMPSTRAY') return typeof CAMPSTRAY === 'object' ? CAMPSTRAY : null;
   if (name === 'CAMPMINER') return typeof CAMPMINER === 'object' ? CAMPMINER : null;
   return typeof CAMP === 'object' ? CAMP : null;

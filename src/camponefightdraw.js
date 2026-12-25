@@ -50,6 +50,23 @@ function campOneFightStripText(C) {
   return 'ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (wing and cruiser ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   ' + (S.drones ? 'drones ' + S.alive + '   controllers ' + S.ctls.length + (S.ctls.length ? ' (stock ' + S.ctls.map(c => (c.duel ? 'duel' : c.stock)).join(', ') + ')' : '') + (S.beaten ? '   ran off ' + S.beaten : '') : 'raiders ' + S.alive) + (S.downs ? '   shot down ' + S.downs : '') + (S.mending ? '   MENDING' : '') + (S.scoreOn ? '   score ' + S.score + (S.streak > 1 ? '  x' + S.streak : '') + '   best ' + S.best + (S.lastRun >= 0 && !S.score ? '   last run ' + S.lastRun : '') : '') +
     '\n' + cap(K.bare) + ' bare   ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '   ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '   ' + cap(K.drones) + ' drones ' + on(S.drones) + '   ' + cap(K.vance) + " Vance's fighter " + on(S.vance) + '   N: the feedback switches (One fight test)';
 }
+// THE CAMERA row (CAMPOF.cam.mode): what the follow should be. PURE: { lerp, x, y }: the follow's lerp and the point ahead of his nose (world px) the view is centred on (0, 0: on him). L is the lead as it stood (eased toward the nose), dt ms
+function campOneFightCamWant(mode, rot, L, dt) {
+  const K = CAMPOF.cam, m = Math.round(+mode || 0);
+  if (m !== 2) return { lerp: m === 1 ? 1 : K.soft, x: 0, y: 0 };
+  const k = 1 - Math.exp(-Math.max(0, +dt || 0) / 1000 * K.rate), tx = Math.cos(rot) * K.lead, ty = Math.sin(rot) * K.lead;
+  return { lerp: 1, x: (L ? L.x : 0) + (tx - (L ? L.x : 0)) * k, y: (L ? L.y : 0) + (ty - (L ? L.y : 0)) * k };
+}
+// once a frame in the test: the row's follow is put on the scene's camera. Soft (0) touches nothing, except once to give the game's follow back after another value
+function campOneFightCamApply(s, me, dt, Q) {
+  const cam = s && s.cameras && s.cameras.main; if (!cam || !Q) return 0;
+  const mode = me && s.camp && s.camp.onefight ? Math.max(0, Math.min(2, Math.round(+CAMPOF.cam.mode || 0))) : 0, was = Q.camMode | 0;
+  if (!mode && !was) return 0;
+  const W = campOneFightCamWant(mode, me ? me.rot : 0, Q.lead, dt); Q.lead = { x: W.x, y: W.y }; Q.camMode = mode;
+  if (typeof cam.setLerp === 'function' && !(cam.lerp && cam.lerp.x === W.lerp && cam.lerp.y === W.lerp)) cam.setLerp(W.lerp, W.lerp);
+  if (typeof cam.setFollowOffset === 'function' && (mode === 2 || was === 2)) cam.setFollowOffset(-W.x, -W.y); // (Phaser follows the ship minus the offset)
+  return mode;
+}
 function campOneFightEdge(v, x, y, m) {
   if (!v || !(v.width > 0) || !(v.height > 0)) return null;
   if (x >= v.x && x <= v.x + v.width && y >= v.y && y <= v.y + v.height) return null;
@@ -103,6 +120,7 @@ campJuicePart({
       if (want && Q.cam == null) { Q.cam = CAMZOOM.want; CAMZOOM.want = typeof camzoomClamp === 'function' ? camzoomClamp(CAMPOF.cam.zoom) : CAMPOF.cam.zoom; }
       else if (!campFlag('ofcam') && Q.cam != null) { CAMZOOM.want = Q.cam; Q.cam = null; }
     }
+    campOneFightCamApply(s, me, dt > 0 ? dt : 16, Q); // the Camera row: soft, tight or lead
     // the strip
     s.ofStrip = campOneFightText(s, s.ofStrip, CAMPOFD.strip.x, H - CAMPOFD.strip.up, 12, CAMPOFD.strip.color, true);
     if (s.ofStrip) { const want = campOneFightStripText(C); if (s.ofStrip.text !== want) s.ofStrip.setText(want); s.ofStrip.setVisible(s.mode === 'play' && !s.mp); }
@@ -159,5 +177,5 @@ campJuicePart({
       if (s.ofHome) { const km = me ? Math.hypot(car.x - me.x, car.y - me.y) : E.d, want = 'HOME ' + (typeof campNavKm === 'function' ? campNavKm(km) : Math.round(km / 10)) + ' km'; if (s.ofHome.text !== want) s.ofHome.setText(want); if (typeof s.ofHome.setOrigin === 'function') s.ofHome.setOrigin(0.5); s.ofHome.setScale(1 / zoom).setPosition(E.x - c * sz * 3.2, E.y - n * sz * 2.2).setVisible(true); }
     } else if (s.ofHome) s.ofHome.setVisible(false);
   },
-  idle(s) { if (s.ofStrip) s.ofStrip.setVisible(false); if (s.ofHome) s.ofHome.setVisible(false); if (s) s.ofHold = 0; }
+  idle(s) { if (s && s.juice && s.juice.of && s.juice.of.camMode) campOneFightCamApply(s, null, 16, s.juice.of); if (s.ofStrip) s.ofStrip.setVisible(false); if (s.ofHome) s.ofHome.setVisible(false); if (s) s.ofHold = 0; }
 });

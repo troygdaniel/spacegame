@@ -63,7 +63,8 @@ const CAMPOF = {
   hit: { push: 45, stun: 140, every: 600 },  // HIS HIT: px/s the raider is shoved along the shot, ms its gun is held, and at most one hold in this many ms (so steady fire does not silence it)
   run: { below: 0.3, ms: 4000, sayGap: 8000 }, // THE RUN: under this share of its hull a raider breaks off, once, for this long, then comes back; ms between two "he's running" lines
   tell: { ms: 300 },                         // THE TELL: ms the gun waits after the nose comes onto him
-  cam: { zoom: 1.2 }                         // THE TIGHT VIEW (the flight starts at 0.8): read by the scene half
+  cam: { zoom: 1.2, mode: 0, soft: 0.12, lead: 150, rate: 5 } // (THE CAMERA row, ofcammode: 0 soft, the game's own follow (lerp `soft`: it lags at speed); 1 tight, locked on his fighter; 2 lead, locked on a point `lead` px ahead of his nose, which follows the nose at `rate` a second)
+  // THE TIGHT VIEW (the flight starts at 0.8): read by the scene half
 };
 function campOneFightAddr(search) {
   try {
