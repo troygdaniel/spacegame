@@ -14,7 +14,7 @@ let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 600) + ')' : ''}`); } };
 const g = nodeGame({ store: new Map() });
 const J = e => JSON.parse(g.run(`(() => { try { const v_ = (${e}); return v_ === undefined ? 'null' : JSON.stringify(v_); } catch (e) { return JSON.stringify({ THROWS: e.message }); } })()`));
-const OF = ['ofwing', 'ofcruiser', 'ofdrones', 'ofyours', 'ofcover', 'ofself', 'ofzv', 'ofgun', 'ofhit', 'ofdamage', 'ofkill', 'ofrun', 'oftell', 'ofcam'];
+const OF = ['ofwing', 'ofcruiser', 'ofdrones', 'ofraid', 'ofyours', 'ofcover', 'ofself', 'ofzv', 'ofgun', 'ofhit', 'ofdamage', 'ofkill', 'ofrun', 'oftell', 'ofcam'];
 g.run(`campLabEnsure();
   window.OF0 = {}; ${JSON.stringify(OF)}.forEach(k => { OF0[k] = CAMP.flags[k]; });
   window.flags = o => { Object.keys(OF0).forEach(k => { CAMP.flags[k] = OF0[k]; }); Object.assign(CAMP.flags, o || {}); };
@@ -29,7 +29,7 @@ console.log('A. off: nothing of the test outside it');
 check('the address: onefight, =1, on, true, yes ask for it; =0, another name and nothing do not', ['?lab=1&onefight=1', '?onefight', '?lab=1&preview=1&ONEFIGHT=on', '?onefight=yes'].every(s => J(`campOneFightAddr(${JSON.stringify(s)})`) === true) && ['?lab=1', '?onefight=0', '?onefights=1', '', '?lab=1&onefight=no'].every(s => J(`campOneFightAddr(${JSON.stringify(s)})`) === false));
 check('a lab battle with no word of it in the address is not a test, and neither is a mission', J('(() => { const a = campNew("lab", [], { seed: 1 }), b = campNew(1, [], { seed: 1 }); return !a.onefight && !b.onefight; })()'));
 check('the table: the three mode switches are off and the feedback switches on, and each is a row of the N panel in the group of the test', J('!CAMP.flags.ofwing && !CAMP.flags.ofcruiser && !CAMP.flags.ofdrones && ["ofyours","ofcover","ofself","ofzv","ofgun","ofhit","ofdamage","ofkill","ofrun","oftell","ofcam"].every(k => CAMP.flags[k] === true)') && OF.every(k => J(`(campTuneRow("${k}") || {}).group`) === 'onefight'));
-const flip = '{ ofwing: true, ofcruiser: true, ofdrones: true, ofyours: false, ofcover: false, ofself: false, ofzv: false, ofgun: false, ofhit: false, ofdamage: false, ofkill: false, ofrun: false, oftell: false, ofcam: false }';
+const flip = '{ ofwing: true, ofcruiser: true, ofdrones: true, ofraid: false, ofyours: false, ofcover: false, ofself: false, ofzv: false, ofgun: false, ofhit: false, ofdamage: false, ofkill: false, ofrun: false, oftell: false, ofcam: false }';
 const fight = (lvl, pre) => J(`(() => { const run = o => { flags(o); const C = campNew(${lvl}, [], { seed: 7 }); ${pre} C.input.fire = true; steps(C, 900); return sig(C); }; const a = run(), b = run(${flip}), c = run({ ofwing: true, ofcruiser: true, ofdrones: true }); flags(); return [a === b, a === c, a.length]; })()`);
 const m1 = fight('1', ''), lb = fight('"lab"', 'steps(C, 40); campLabSpawn(C, "raider", 6, "ahead");');
 check('a seeded mission fight of 30 s ends exactly the same with every switch flipped as with the defaults (ships, hulls, guns, clock)', m1[0] && m1[1] && m1[2] > 100, JSON.stringify(m1));
@@ -64,11 +64,17 @@ check('the switch off again: the wingmen are gone and none comes back', (g.run('
 
 console.log('D. cruiser');
 g.run('mk({ ofcruiser: true }); steps(C, 60);');
-check('the switch on: the cruiser is beside the fight (700 px behind where he was), still, and whole', J('campDist(C.carrier, me())') < 1600 && J('C.carrier.hp > 0'));
+check('the switch on: the cruiser is beside him, on screen (300 px behind where he was), still, and whole', J('(() => { mk({ ofcruiser: true }); const d = campDist(C.carrier, me()); return d > 200 && d < 400 && C.carrier.hp > 0 && Math.hypot(C.carrier.vx, C.carrier.vy) === 0; })()'));
 check('her turrets reach half as far, only with the switch on and only in the test (250 against 500)', J('campReach(C)') === 250 && (g.run('flags({ ofcruiser: false });'), J('campReach(C)') === 500) && J('(() => { flags({ ofcruiser: true }); const r = campReach(campNew(1, [], { seed: 1 })); flags({ ofcruiser: true }); return r; })()') === 500);
 g.run('mk({ ofcruiser: true, ofself: false }); steps(C, 60);');
 check('a raider 400 px from her is out of her guns\' reach here (no turret picks it), one 150 px from her is not', J('(() => { foes().forEach(u => { u.hp = 0; }); steps(C, 1); const c = C.carrier, far = campSpawn(C, "raider", c.x + 400, c.y); campTurrets(C); const a = C.turrets.some(t => t.target === far.id); far.x = c.x + 150; campTurrets(C); const b = C.turrets.some(t => t.target === far.id); return [a, b]; })()').join() === 'false,true');
-check('the raiders still come for his fighter, not for her', (g.run('mk({ ofcruiser: true }); steps(C, 90);'), J('foes().length === 3 && foes().every(u => u.hitBy === me().id)')));
+check('with "One raider in three" off the raiders all come for his fighter, not for her', (g.run('mk({ ofcruiser: true, ofraid: false }); steps(C, 90);'), J('foes().length === 3 && foes().every(u => u.hitBy === me().id)')));
+g.run('mk({ ofcruiser: true }); steps(C, 60);');
+check('the wave comes in round HER (900 px from her, ahead of his nose), and one raider in three of it goes for her, the others for him', J('foes().length === 3 && foes().filter(u => u.ofRaid).length === 1') && J('foes().filter(u => u.ofRaid).every(u => u.hitBy === C.carrier.id) && foes().filter(u => !u.ofRaid).every(u => u.hitBy === me().id)') && J('foes().every(u => campDist(u, C.carrier) < 1000)'), J('foes().map(u => campDist(u, C.carrier))'));
+check('with the wingmen on too, two of the five go for her', (g.run('mk({ ofcruiser: true, ofwing: true }); steps(C, 60);'), J('foes().length === 5 && foes().filter(u => u.ofRaid).length === 2')), J('foes().filter(u => u.ofRaid).length'));
+check('he has strayed 3,000 px from her: the next wave still arrives near her (on the far side of her from him), not out by him', J('(() => { mk({ ofcruiser: true }); const m = me(), c = C.carrier; m.x = c.x + 3000; m.y = c.y; m.vx = m.vy = 0; campOneFightWave(C, m); const f = foes(); return f.length === 3 && f.every(u => campDist(u, c) < 1000 && campDist(u, m) > 3000); })()'));
+check('a raider that goes for her does hit her, at half strength, and she is never taken under a quarter of her hull', J('(() => { mk({ ofcruiser: true }); steps(C, 60); const c = C.carrier, r = foes().find(u => u.ofRaid); C.shield = 0; const h0 = c.hp; campHurt(C, c, 6, r.id); const one = h0 - c.hp; for (let i = 0; i < 2000; i++) { C.shield = 0; campHurt(C, c, 50, r.id); } return [Math.abs(one - 3) < 1e-6, Math.abs(c.hp - c.maxHp * 0.25) < 1e-6]; })()').every(Boolean));
+check('and then her guns have something to answer: in 40 s of the fight, his gun silent, a turret has fired at a raider that hit her', J('(() => { mk({ ofcruiser: true }); let seen = false; for (let i = 0; i < 1200 && !seen; i++) { campStep(C, 1 / 30); seen = C.turrets.some(t => t.target && C.by[t.target] && C.by[t.target].ofCarAt != null); } return seen; })()'));
 
 console.log('E. the feedback rules');
 g.run('mk(); steps(C, 60); window.r = foes()[0]; r.hp = r.maxHp * 0.25; window.d0 = campDist(r, me()); C.events.length = 0; steps(C, 45);');

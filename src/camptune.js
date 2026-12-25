@@ -217,6 +217,7 @@ const CAMP_TUNE = {
     { id: 'ofyours', kind: 'flag', group: 'onefight', flag: 'ofyours', when: 'now' },
     { id: 'ofcover', kind: 'flag', group: 'onefight', flag: 'ofcover', when: 'now' },
     { id: 'ofself', kind: 'flag', group: 'onefight', flag: 'ofself', when: 'now' },
+    { id: 'ofraid', kind: 'flag', group: 'onefight', flag: 'ofraid', when: 'now' },
     { id: 'ofzv', kind: 'flag', group: 'onefight', flag: 'ofzv', when: 'now' },
     { id: 'ofgun', kind: 'flag', group: 'onefight', flag: 'ofgun', when: 'now' },
     { id: 'ofhit', kind: 'flag', group: 'onefight', flag: 'ofhit', when: 'now' },

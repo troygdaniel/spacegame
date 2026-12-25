@@ -185,6 +185,7 @@ const CAMP = {
     ofcover: true,                         // one-fight test, round 2: the wingmen cover him: they fight only a raider that is on him, with a light gun, and it breaks away; they never kill (off: the first round's rule, ofyours)
     ofself: true,                          // one-fight test, round 2: the cruiser's turrets answer only a raider that hit her, at a quarter of their damage
     ofzv: true,                            // one-fight test, round 2: the Z volley's pulses refill from the first second (the lab has no ore to pay for them)
+    ofraid: true,                          // one-fight test: with the cruiser on, one raider in three of a wave goes for her, so her guns have something to answer
     ofdrones: false,                       // one-fight test, round 3: the raiders are drones of controllers that hang back (key U)
     ofhit: true,                           // one-fight test: his hit flashes the raider white, shoves it and holds its gun a moment; the hit's note rises as the hull drops
     ofdamage: true,                        // one-fight test: a raider smokes under half its hull and burns under a quarter
