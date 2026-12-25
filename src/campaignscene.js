@@ -433,6 +433,7 @@ class Campaign extends Phaser.Scene {
     const typing = typeof document !== 'undefined' && !!document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName); // a word typed into the strip is not a key
     if (typeof campTabKeyIs === 'function' && campTabKeyIs(c)) return; // the enemy walk's key (Tab, where the friendly keys are on) is the window listener's (src/camptabkey.js): never taken twice
     if (campKeyIs('reload', c) && (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey)) return; // R with a modifier is the browser's (Shift+R: the dev reload); plain R builds missiles (card space-game-missiles-cost-ore)
+    if (this.mode === 'play' && C && C.onefight && !typing && typeof campOneFightKey === 'function' && campOneFightKey(this, e)) return; // the one-fight feel test's three keys (src/camponefightdraw.js)
     if (this.mode === 'play' && C && C.lab && !typing && typeof campLabKey === 'function' && campLabKey(this, e)) return; // the Flight Lab's keys (src/camplab.js; none in the Flight School: campLabKey says so)
     if ((typeof this.pn !== 'object' || typeof this.pn.lit !== 'object') && typeof campPanelNew === 'function') this.pn = campPanelNew(); // made in create (campPanelsInstall); a stand-in scene in a test has none, and answers any property
     const listOpen = typeof campPanelOpen === 'function' && !!campPanelOpen(this.pn);
@@ -563,7 +564,7 @@ class Campaign extends Phaser.Scene {
       } else { inp.strafe = 0; inp.reverse = false; } // the autopilot flies: A and D and the back arrow do nothing (and no stale slide is left in the input)
       inp.fire = cp ? false : k.SPACE.isDown; // (in a fighter Space is his gun: the cruiser's turrets fire by themselves, or not, by CAMP.cockpit.turrets)
       if (this.sayR && this.sayR.wait.length) this.radioShow(campSayDue(this.sayR, this.time.now)); // the radio lines that waited for a kept line's hold are shown now (src/campsayhold.js)
-      if (!(typeof m1scenePaused === 'function' && m1scenePaused(this))) campStep(C, Math.min(dt, 100) / 1000 * (typeof campLockSlowK === 'function' ? campLockSlowK(C) : 1)); // (the new story's hail held by Space: the world and its clock stand still; src/m1scene.js, play lane only)
+      if (!(typeof m1scenePaused === 'function' && m1scenePaused(this))) campStep(C, Math.min(dt, 100) / 1000 * (typeof campLockSlowK === 'function' ? campLockSlowK(C) : 1) * (C.onefight && typeof campOneFightHoldK === 'function' ? campOneFightHoldK(this) : 1)); // (the one-fight feel test's freeze on his kill: src/camponefightdraw.js) // (the new story's hail held by Space: the world and its clock stand still; src/m1scene.js, play lane only)
       // // (a lock-on chain's slow-motion beat: src/camplockon.js)
       if (typeof this.eyeSync === 'function') this.eyeSync();
       if (typeof campCamFrame === 'function') campCamFrame(this, dt); // the glide's step, the ring and the CRUISER AUTO pill

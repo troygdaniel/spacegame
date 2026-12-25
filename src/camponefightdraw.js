@@ -1,0 +1,147 @@
+// ---------- The one-fight feel test, the scene half (card space-game-one-fight-feel-test; the rules are src/camponefight.js) ----------
+// The picture, the sound and the keys of the test fight, as ONE piece of the feel hook (src/campjuice.js: reset, every sim event, once a frame, one Graphics). Nothing here acts unless the battle is the test's
+// (s.camp.onefight, made only by ?lab=1&onefight=1), and nothing here writes to the sim but the two switches the keys flip (through the N panel's own setter, so the panel shows them and the browser keeps them).
+// It builds on the feel pass that is already in the game and does not repeat it: the hit tick and mark (campjuicehit.js: this file only gives the tick its note), the smoke under a third of the hull
+// (campjuicesmoke.js: this file smokes from a half down to there, and burns under a quarter), the glint before a shot (campjuicetell.js: the rules half makes the gun wait so it is always seen), the kill's notes and pips
+// (campjuicekill.js: this file adds the freeze, the bigger pop and the harder kick).
+//   KEYS (shown in the strip): Y bare (both switches off)   I wingmen on or off   O cruiser on or off. The feedback switches are rows of the N panel, group "One fight test".
+//   campOneFightKey(s, e)       the scene's key handler asks first: true when the key was one of the three
+//   campOneFightHoldK(s)        0 while his kill's freeze lasts, else 1 (the scene multiplies the sim's step by it)
+//   campOneFightHitF(C, e, f)   PURE: the Hz of his hit's tick: f (the feel pass's own climb) with the hit switch off; with it on, higher the less hull the ship he hit has left
+//   campOneFightStripText(C)    PURE: the two lines of the strip
+//   campOneFightEdge(v, x, y, m) PURE: where on the edge of the view v { x, y, width, height } the arrow to a point outside it stands (m world px in from the edge), and its angle; null when the point is in the view
+const CAMPOFD = {
+  keys: { bare: 'KeyY', wing: 'KeyI', cruiser: 'KeyO' },
+  note: { base: 740, semis: 14 },            // his hit's note: Hz at a whole hull, and how many semitones it has risen by the time the hull is gone
+  flash: { ms: 80, k: 1.5, min: 9, a: 0.9 }, // the white flash on the ship he hit: ms, times its hit circle, at least this many screen px, strength
+  kill: { stop: 75, kick: [150, 0.007], ms: 460, r: [12, 100], disc: 30, rays: 10, ray: [16, 70], thump: [0.14, 0.11, 210, 55] }, // HIS KILL: ms the fight stands still; the view's kick (ms, strength: the kill confirm's is 110 and 0.0035); the pop's life, its ring from and to (screen px), the white disc of the freeze, its rays; the low thump (s, level, Hz from and to)
+  smoke: { from: 0.5, every: 190, cap: 60 }, // DAMAGE: under this share of the hull a raider smokes (the feel pass's own smoke takes over under a third: CAMPJSMOKE.low); ms between two puffs; the most puffs up
+  fire: { below: 0.25, r: [3.5, 6.5], spark: 150 }, // under this share it burns: the flames' radius (screen px), ms between two sparks
+  yours: { color: 0x7df0c0, r: 9, w: 1.5 },  // the thin mint ring on a raider a wingman has left for him
+  arrow: { m: 44, size: 14, color: 0x7fd8ff, font: 12 }, // the arrow home: screen px in from the edge, its size, the cruiser's blue, the label's size
+  strip: { x: 12, up: 78, color: '#ffd37a' } // the strip: above the lab's own line at the foot
+};
+function campOneFightSet(id, v) { // a switch, through the N panel's setter (so the panel shows it and the browser keeps it); a page with no panel sets the table itself
+  if (typeof campTuneSet === 'function' && campTuneSet(id, v) !== null) { if (typeof campTuneSave === 'function') campTuneSave(); return v; }
+  if (typeof CAMP === 'object' && CAMP.flags) CAMP.flags[id] = v;
+  return v;
+}
+function campOneFightKey(s, e) {
+  const C = s && s.camp; if (!C || !C.onefight || !e || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
+  const K = CAMPOFD.keys, c = e.code, say = t => { if (typeof toast === 'function') toast(s, t, '#ffd37a'); return true; };
+  if (c === K.bare) { campOneFightSet('ofwing', false); campOneFightSet('ofcruiser', false); return say('One fight: bare. You and the raiders.'); }
+  if (c === K.wing) { const v = campOneFightSet('ofwing', !campFlag('ofwing')); return say(v ? 'One fight: Noor and Pim fly with you.' : 'One fight: wingmen off.'); }
+  if (c === K.cruiser) { const v = campOneFightSet('ofcruiser', !campFlag('ofcruiser')); return say(v ? 'One fight: your cruiser is behind you. Near her is safe.' : 'One fight: cruiser off.'); }
+  return false;
+}
+const campOneFightHoldK = s => (s && s.ofHold > 0 ? 0 : 1);
+function campOneFightHitF(C, e, f) {
+  if (!C || !C.onefight || !campFlag('ofhit')) return f;
+  const u = C.by && e ? C.by[e.id] : null, frac = u && u.maxHp > 0 ? Math.max(0, Math.min(1, u.hp / u.maxHp)) : 0, N = CAMPOFD.note;
+  return N.base * Math.pow(2, Math.round((1 - frac) * N.semis) / 12);
+}
+function campOneFightStripText(C) {
+  const S = campOneFightStatus(C); if (!S.on) return '';
+  const mm = Math.floor(S.s / 60), ss = String(S.s % 60).padStart(2, '0'), on = v => (v ? 'ON' : 'off'), K = CAMPOFD.keys, cap = k => k.replace('Key', '');
+  return 'ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (wing and cruiser ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   raiders ' + S.alive + (S.downs ? '   shot down ' + S.downs : '') +
+    '\n' + cap(K.bare) + ' bare   ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '   ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '   N: the feedback switches (One fight test)';
+}
+function campOneFightEdge(v, x, y, m) {
+  if (!v || !(v.width > 0) || !(v.height > 0)) return null;
+  if (x >= v.x && x <= v.x + v.width && y >= v.y && y <= v.y + v.height) return null;
+  const cx = v.x + v.width / 2, cy = v.y + v.height / 2, dx = x - cx, dy = y - cy, hw = Math.max(1, v.width / 2 - m), hh = Math.max(1, v.height / 2 - m);
+  const k = Math.min(Math.abs(dx) > 1e-9 ? hw / Math.abs(dx) : Infinity, Math.abs(dy) > 1e-9 ? hh / Math.abs(dy) : Infinity);
+  return { x: cx + dx * k, y: cy + dy * k, a: Math.atan2(dy, dx), d: Math.hypot(dx, dy) };
+}
+const campOneFightNow = s => (s && s.time && typeof s.time.now === 'number' ? s.time.now : 0); // the real clock: the freeze stops the sim's
+function campOneFightText(s, old, x, y, size, color, fixed) { // one text object, made once
+  if (old && old.active !== false) return old;
+  if (!s.add || typeof s.add.text !== 'function') return null;
+  const t = s.add.text(x, y, '', { fontFamily: 'monospace', fontSize: size + 'px', color }).setDepth(60); if (fixed) t.setScrollFactor(0);
+  return t;
+}
+campJuicePart({
+  id: 'onefight', flag: 'onefight',
+  reset(s) { s.juice.of = { flashes: [], pops: [], puffs: [], last: {}, spark: {}, n: 0, cam: null }; s.ofHold = 0; s.ofStrip = null; s.ofHome = null; },
+  event(s, e, me) {
+    const C = s.camp, Q = s.juice.of; if (!C.onefight || !Q) return;
+    if (e.type === 'ofsay') { if (typeof toast === 'function') toast(s, uiText(e.key), e.key === 'camp.of.yours' ? '#7df0c0' : '#9fe9ff'); return; }
+    if (!me) return;
+    if (e.type === 'hit' && e.by === me.id && e.side === 'own' && e.id !== me.id && campFlag('ofhit')) { // his shot landed: the ship flashes white
+      const old = Q.flashes.findIndex(f => f.id === e.id); if (old >= 0) Q.flashes.splice(old, 1);
+      if (Q.flashes.length >= 8) Q.flashes.shift();
+      Q.flashes.push({ id: e.id, x: e.x, y: e.y, t0: campOneFightNow(s) });
+    }
+    if (e.type === 'boom' && e.by === me.id && e.team === 'alien' && !e.pod && campFlag('ofkill')) { // his kill: the freeze, the pop, the kick, the thump
+      const K = CAMPOFD.kill, still = campJuiceStill();
+      if (!still) { s.ofHold = K.stop; if (s.cameras && s.cameras.main && typeof s.cameras.main.shake === 'function') s.cameras.main.shake(K.kick[0], K.kick[1], true); }
+      if (Q.pops.length >= 4) Q.pops.shift();
+      Q.pops.push({ x: e.x, y: e.y, t0: campOneFightNow(s) });
+      campJuiceSound(t => { burst(t, K.thump[0], K.thump[1], 'lowpass', K.thump[2], K.thump[3]); });
+    }
+  },
+  frame(s, dt, me, g) {
+    const C = s.camp, Q = s.juice.of, O = C.onefight;
+    if (!O || !Q) { if (s.ofStrip) s.ofStrip.setVisible(false); if (s.ofHome) s.ofHome.setVisible(false); return; }
+    if (s.ofHold > 0) s.ofHold = Math.max(0, s.ofHold - (dt > 0 ? dt : 16));
+    const now = campOneFightNow(s), z = campJuiceUnit(s), cam = s.cameras && s.cameras.main, still = campJuiceStill();
+    // the tight view: taken once when his switch is on and he has the stick, given back when it goes off (his own zoom keys work in between)
+    if (typeof CAMZOOM === 'object') {
+      const want = campFlag('ofcam') && !!me;
+      if (want && Q.cam == null) { Q.cam = CAMZOOM.want; CAMZOOM.want = typeof camzoomClamp === 'function' ? camzoomClamp(CAMPOF.cam.zoom) : CAMPOF.cam.zoom; }
+      else if (!campFlag('ofcam') && Q.cam != null) { CAMZOOM.want = Q.cam; Q.cam = null; }
+    }
+    // the strip
+    s.ofStrip = campOneFightText(s, s.ofStrip, CAMPOFD.strip.x, H - CAMPOFD.strip.up, 12, CAMPOFD.strip.color, true);
+    if (s.ofStrip) { const want = campOneFightStripText(C); if (s.ofStrip.text !== want) s.ofStrip.setText(want); s.ofStrip.setVisible(s.mode === 'play' && !s.mp); }
+    if (!g) return;
+    // damage: smoke from a half, fire under a quarter
+    if (campFlag('ofdamage') && !still && s.mode === 'play') {
+      const SM = CAMPOFD.smoke, F = CAMPOFD.fire, low = typeof CAMPJSMOKE === 'object' && campFlag('hullsmoke') ? CAMPJSMOKE.low : 0;
+      C.ships.forEach(u => {
+        if (u.team !== 'alien' || !(u.hp > 0) || !(u.maxHp > 0)) return;
+        const frac = u.hp / u.maxHp, c = Math.cos(u.rot || 0), n = Math.sin(u.rot || 0), tx = u.x - c * (u.r || 6) * 1.2, ty = u.y - n * (u.r || 6) * 1.2;
+        if (frac < SM.from && frac >= low && !(C.t - (Q.last[u.id] == null ? -1e9 : Q.last[u.id]) < SM.every)) { // (under `low` the feel pass's own, thicker, smoke has it)
+          Q.last[u.id] = C.t; Q.n++; if (Q.puffs.length >= SM.cap) Q.puffs.shift();
+          const j = campJuiceSmokeJit(Q.n); Q.puffs.push({ x: tx, y: ty, vx: (u.vx || 0) * 0.5 - n * j * 12, vy: (u.vy || 0) * 0.5 + c * j * 12, t0: C.t });
+        }
+        if (frac < F.below) { // it burns: three flames that flicker at its tail, and a spark now and then
+          for (let i = 0; i < 3; i++) { const fl = 0.5 + 0.5 * Math.sin(now * 0.021 * (1 + i * 0.37) + i * 2.1), r = (F.r[0] + (F.r[1] - F.r[0]) * fl) * z * (1 - i * 0.22); g.fillStyle(i === 2 ? 0xfff0a0 : i === 1 ? 0xffb040 : 0xff6a20, 0.5 + 0.3 * fl); g.fillCircle(tx - c * i * 2.5 * z + n * (fl - 0.5) * 3 * z, ty - n * i * 2.5 * z - c * (fl - 0.5) * 3 * z, r); }
+          if (!(C.t - (Q.spark[u.id] == null ? -1e9 : Q.spark[u.id]) < F.spark)) { Q.spark[u.id] = C.t; Q.n++; if (Q.puffs.length >= SM.cap) Q.puffs.shift(); const j = campJuiceSmokeJit(Q.n), a = (u.rot || 0) + Math.PI + j * 1.2; Q.puffs.push({ x: tx, y: ty, vx: (u.vx || 0) * 0.4 + Math.cos(a) * 120, vy: (u.vy || 0) * 0.4 + Math.sin(a) * 120, t0: C.t, hot: true }); }
+        }
+      });
+      for (let i = Q.puffs.length - 1; i >= 0; i--) {
+        const p = Q.puffs[i], age = C.t - p.t0, life = p.hot ? 380 : 800; if (!(age >= 0) || age >= life) { Q.puffs.splice(i, 1); continue; }
+        const q = age / life, x = p.x + p.vx * age / 1000, y = p.y + p.vy * age / 1000;
+        if (p.hot) { g.fillStyle(0xffc060, 0.9 * (1 - q)); g.fillCircle(x, y, 1.6 * z); } else { g.fillStyle(0x9aa5b1, 0.4 * (1 - q) * (1 - q)); g.fillCircle(x, y, 3 * (1 + 2 * q) * z); }
+      }
+    } else Q.puffs.length = 0;
+    // the raider a wingman has left for him: a thin mint ring
+    if (O.said) C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && O.said[u.id]) { const Y = CAMPOFD.yours, pu = 0.6 + 0.4 * Math.sin(now * 0.008); g.lineStyle(Y.w * z, Y.color, 0.35 + 0.45 * pu); g.strokeCircle(u.x, u.y, (u.r || 6) + (Y.r + 2 * pu) * z); } });
+    // his hit: the white flash rides the ship
+    for (let i = Q.flashes.length - 1; i >= 0; i--) {
+      const f = Q.flashes[i], F = CAMPOFD.flash, age = now - f.t0; if (!(age >= 0) || age >= F.ms) { Q.flashes.splice(i, 1); continue; }
+      const u = C.by && C.by[f.id], x = u && u.hp > 0 ? u.x : f.x, y = u && u.hp > 0 ? u.y : f.y;
+      g.fillStyle(0xffffff, F.a * (1 - age / F.ms)); g.fillCircle(x, y, Math.max(F.min * z, ((u && u.r) || 6) * F.k));
+    }
+    // his kill: the white disc of the freeze, then the ring and the rays
+    for (let i = Q.pops.length - 1; i >= 0; i--) {
+      const p = Q.pops[i], K = CAMPOFD.kill, age = now - p.t0; if (!(age >= 0) || age >= K.ms) { Q.pops.splice(i, 1); continue; }
+      if (age < K.stop) { g.fillStyle(0xffffff, 0.95); g.fillCircle(p.x, p.y, K.disc * z); continue; }
+      const q = (age - K.stop) / (K.ms - K.stop), e = 1 - Math.pow(1 - q, 3), r = (K.r[0] + (K.r[1] - K.r[0]) * e) * z;
+      g.lineStyle(4 * (1 - q) * z + 1, 0xffe9b0, 0.9 * (1 - q)); g.strokeCircle(p.x, p.y, r);
+      g.fillStyle(0xffffff, 0.5 * (1 - q) * (1 - q)); g.fillCircle(p.x, p.y, K.disc * (1 - 0.6 * q) * z);
+      if (!still) { g.lineStyle(2 * z, 0xffd37a, 0.85 * (1 - q)); for (let k = 0; k < K.rays; k++) { const a = k / K.rays * 2 * Math.PI + 0.3, r0 = (K.ray[0] + (K.ray[1] - K.ray[0]) * e) * z, r1 = r0 + 14 * (1 - q) * z; g.lineBetween(p.x + Math.cos(a) * r0, p.y + Math.sin(a) * r0, p.x + Math.cos(a) * r1, p.y + Math.sin(a) * r1); } }
+    }
+    // the arrow home: only with the cruiser in the test and off the screen
+    const car = C.carrier, view = cam && cam.worldView, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, A = CAMPOFD.arrow;
+    const E = O.cruiser && car && view ? campOneFightEdge(view, car.x, car.y, A.m / zoom) : null;
+    if (E) {
+      const sz = A.size / zoom, c = Math.cos(E.a), n = Math.sin(E.a);
+      g.fillStyle(A.color, 0.95); g.fillTriangle(E.x + c * sz, E.y + n * sz, E.x - c * sz * 0.6 - n * sz * 0.7, E.y - n * sz * 0.6 + c * sz * 0.7, E.x - c * sz * 0.6 + n * sz * 0.7, E.y - n * sz * 0.6 - c * sz * 0.7);
+      s.ofHome = campOneFightText(s, s.ofHome, 0, 0, A.font, '#7fd8ff', false);
+      if (s.ofHome) { const km = me ? Math.hypot(car.x - me.x, car.y - me.y) : E.d, want = 'HOME ' + (typeof campNavKm === 'function' ? campNavKm(km) : Math.round(km / 10)) + ' km'; if (s.ofHome.text !== want) s.ofHome.setText(want); if (typeof s.ofHome.setOrigin === 'function') s.ofHome.setOrigin(0.5); s.ofHome.setScale(1 / zoom).setPosition(E.x - c * sz * 3.2, E.y - n * sz * 2.2).setVisible(true); }
+    } else if (s.ofHome) s.ofHome.setVisible(false);
+  },
+  idle(s) { if (s.ofStrip) s.ofStrip.setVisible(false); if (s.ofHome) s.ofHome.setVisible(false); if (s) s.ofHold = 0; }
+});

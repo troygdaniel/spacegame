@@ -21,7 +21,7 @@ const CAMP_TUNE = {
   store: 'longhaul.campaign.tuning',      // the localStorage key: { v: 1, over: { id: value } }
   ver: 1,
   bigStep: 10,                            // Shift with Left or Right: this many steps at once
-  groups: ['feel', 'sizes', 'fluid', 'cockpit', 'ship', 'guns', 'wing', 'foes', 'time', 'view', 'ore', 'systems'],   // the panel's headings, in order (camp.ui.tune.group.<id>)
+  groups: ['feel', 'onefight', 'sizes', 'fluid', 'cockpit', 'ship', 'guns', 'wing', 'foes', 'time', 'view', 'ore', 'systems'],   // the panel's headings, in order (camp.ui.tune.group.<id>)
   rows: [
     // THE SHIPS' SIZES (card space-game-ship-sizes-live-tuning; Troy, 3 Dec 2026: "gameplay will help me tell whats right"): three lengths in px, stepped by 3, each applied at once to the picture, the hit circle, the turrets, the bay and the slots (src/campsizes.js); the default is the first cut
     { id: 'sizefighter', group: 'sizes', root: 'CAMPSIZE', path: 'live.fighter', derive: 'sizefighter', min: 20, max: 100, step: 5, unit: 'px', when: 'now' },
@@ -210,6 +210,17 @@ const CAMP_TUNE = {
     { id: 'distress', kind: 'flag', group: 'systems', flag: 'distress', when: 'next' },
     { id: 'nearmiss', kind: 'flag', group: 'systems', flag: 'nearmiss', when: 'now' },   // Near miss whoosh and streak (card space-game-night-feel-12dec, src/campjuicemiss.js)
     { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
+    // THE ONE-FIGHT FEEL TEST (card space-game-one-fight-feel-test, src/camponefight.js): its three switches and its feedback switches, a group of their own under the cruiser's feel. They act only in a lab battle opened with ?lab=1&onefight=1
+    { id: 'ofwing', kind: 'flag', group: 'onefight', flag: 'ofwing', when: 'now' },
+    { id: 'ofcruiser', kind: 'flag', group: 'onefight', flag: 'ofcruiser', when: 'now' },
+    { id: 'ofyours', kind: 'flag', group: 'onefight', flag: 'ofyours', when: 'now' },
+    { id: 'ofgun', kind: 'flag', group: 'onefight', flag: 'ofgun', when: 'now' },
+    { id: 'ofhit', kind: 'flag', group: 'onefight', flag: 'ofhit', when: 'now' },
+    { id: 'ofdamage', kind: 'flag', group: 'onefight', flag: 'ofdamage', when: 'now' },
+    { id: 'ofkill', kind: 'flag', group: 'onefight', flag: 'ofkill', when: 'now' },
+    { id: 'ofrun', kind: 'flag', group: 'onefight', flag: 'ofrun', when: 'now' },
+    { id: 'oftell', kind: 'flag', group: 'onefight', flag: 'oftell', when: 'now' },
+    { id: 'ofcam', kind: 'flag', group: 'onefight', flag: 'ofcam', when: 'now' },
     { id: 'killconfirm', kind: 'flag', group: 'systems', flag: 'killconfirm', when: 'now' },   // Kill confirm: notes, kick and streak pips (card space-game-night-feel-12dec, src/campjuicekill.js)
     { id: 'reticles', kind: 'flag', group: 'view', flag: 'reticles', when: 'now' },
     { id: 'fightmarks', kind: 'flag', group: 'view', flag: 'fightmarks', when: 'now' },   // card orch-fight-radio: no corner boxes round the ships that leave a stream in a dogfight (src/campfightmarks.js)
