@@ -12,15 +12,16 @@
 //   campOneFightEdge(v, x, y, m) PURE: where on the edge of the view v { x, y, width, height } the arrow to a point outside it stands (m world px in from the edge), and its angle; null when the point is in the view
 const CAMPOFD = {
   keys: { bare: 'KeyY', wing: 'KeyI', cruiser: 'KeyO', drones: 'KeyU', vance: 'KeyB' },
+  pulses: { pop: 0.45, vol: 0.5, gap: 0.07, hz: 880 }, // pulses back on a gun kill: the pop's size against the kill's, the ticks' loudness against the kill's thump, s between two ticks, the first tick's pitch
   pips: { r: 2.4, gap: 7.5, up: 18, color: 0xffd37a, dim: 0x5a6672 }, // a controller's drone stock: a row of pips over it (screen px), gold for one it still carries, dim for one spent
   note: { base: 740, semis: 14 },            // his hit's note: Hz at a whole hull, and how many semitones it has risen by the time the hull is gone
   flash: { ms: 80, k: 1.5, min: 9, a: 0.9 }, // the white flash on the ship he hit: ms, times its hit circle, at least this many screen px, strength
   kill: { stop: 75, kick: [150, 0.007], ms: 460, r: [12, 100], disc: 30, rays: 10, ray: [16, 70], thump: [0.14, 0.11, 210, 55] }, // HIS KILL: ms the fight stands still; the view's kick (ms, strength: the kill confirm's is 110 and 0.0035); the pop's life, its ring from and to (screen px), the white disc of the freeze, its rays; the low thump (s, level, Hz from and to)
   smoke: { from: 0.5, every: 190, cap: 60 }, // DAMAGE: under this share of the hull a raider smokes (the feel pass's own smoke takes over under a third: CAMPJSMOKE.low); ms between two puffs; the most puffs up
   fire: { below: 0.25, r: [3.5, 6.5], spark: 150 }, // under this share it burns: the flames' radius (screen px), ms between two sparks
-  yours: { color: 0x7df0c0, r: 9, w: 1.5 },  // the thin mint ring on a raider a wingman has left for him
+  yours: { color: 0x7df0c0, r: 9, w: 1.5, tail: 1.8 },  // the thin mint ring on a raider a wingman has left for him
   arrow: { m: 44, size: 14, color: 0x7fd8ff, font: 12 }, // the arrow home: screen px in from the edge, its size, the cruiser's blue, the label's size
-  strip: { x: 12, up: 78, color: '#ffd37a' } // the strip: above the lab's own line at the foot
+  strip: { x: 12, up: 78, line: 15, color: '#ffd37a' } // the strip: above the lab's own line at the foot
 };
 function campOneFightSet(id, v) { // a switch, through the N panel's setter (so the panel shows it and the browser keeps it); a page with no panel sets the table itself
   if (typeof campTuneSet === 'function' && campTuneSet(id, v) !== null) { if (typeof campTuneSave === 'function') campTuneSave(); return v; }
@@ -47,8 +48,13 @@ function campOneFightHitF(C, e, f) {
 function campOneFightStripText(C) {
   const S = campOneFightStatus(C); if (!S.on) return '';
   const mm = Math.floor(S.s / 60), ss = String(S.s % 60).padStart(2, '0'), on = v => (v ? 'ON' : 'off'), K = CAMPOFD.keys, cap = k => k.replace('Key', '');
-  return 'ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (wing and cruiser ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   ' + (S.drones ? 'drones ' + S.alive + '   controllers ' + S.ctls.length + (S.ctls.length ? ' (stock ' + S.ctls.map(c => (c.duel ? 'duel' : c.stock)).join(', ') + ')' : '') + (S.beaten ? '   ran off ' + S.beaten : '') : 'raiders ' + S.alive) + (S.downs ? '   shot down ' + S.downs : '') + (S.mending ? '   MENDING' : '') + (S.scoreOn ? '   score ' + S.score + (S.streak > 1 ? '  x' + S.streak : '') + '   best ' + S.best + (S.lastRun >= 0 && !S.score ? '   last run ' + S.lastRun : '') : '') +
-    '\n' + cap(K.bare) + ' bare   ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '   ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '   ' + cap(K.drones) + ' drones ' + on(S.drones) + '   ' + cap(K.vance) + " Vance's fighter " + on(S.vance) + '   N: the feedback switches (One fight test)';
+  // SHORT LINES (the night of 25 Dec: on screen the one long line ran under the target's hull bar at the foot of the screen): the fight, then (drones) the controllers, then the run, then the keys; none is longer than about 70 letters
+  const L = ['ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (others ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   ' + (S.drones ? 'drones ' : 'raiders ') + S.alive];
+  if (S.drones) L.push('controllers ' + S.ctls.length + (S.ctls.length ? ' (stock ' + S.ctls.map(c => (c.duel ? 'duel' : c.stock)).join(', ') + ')' : '') + (S.beaten ? '   ran off ' + S.beaten : ''));
+  const run = (S.scoreOn ? 'score ' + S.score + (S.streak > 1 ? '  x' + S.streak : '') + '   best ' + S.best + (S.lastRun >= 0 && !S.score ? '   last run ' + S.lastRun : '') : '') + (S.downs ? '   shot down ' + S.downs : '') + (S.mending ? '   MENDING' : '');
+  if (run) L.push(run.replace(/^ +/, ''));
+  L.push(cap(K.bare) + ' bare  ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '  ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '  ' + cap(K.drones) + ' drones ' + on(S.drones) + '  ' + cap(K.vance) + ' Vance ' + on(S.vance) + '  N more');
+  return L.join('\n');
 }
 // THE CAMERA row (CAMPOF.cam.mode): 0 centred (the game's own: nothing is touched), 1 soft (the game's follow of before 20 Dec: CAMPFEEL.center is put off while the row says so), 2 lead (centred ahead of his nose).
 // PURE: { center, x, y }: what CAMPFEEL.center should be, and the point ahead of his nose (world px) the view is centred on (0, 0: on him). L is the lead as it stood (eased toward the nose), dt ms
@@ -68,7 +74,14 @@ function campOneFightCamApply(s, me, dt, Q) {
     if (!W.center && Q.center0 === undefined) { Q.center0 = CAMPFEEL.center; CAMPFEEL.center = false; }
     else if (W.center && Q.center0 !== undefined) { CAMPFEEL.center = Q.center0; Q.center0 = undefined; }
   }
-  if (typeof cam.setFollowOffset === 'function' && (mode === 2 || was === 2)) cam.setFollowOffset(-W.x, -W.y); // (Phaser follows the ship minus the offset)
+  if (typeof cam.setFollowOffset === 'function' && (mode === 2 || was === 2)) { // (Phaser follows the ship minus the offset)
+    cam.setFollowOffset(-W.x, -W.y);
+    // the game's own camera frame (src/campfeel.js, on the scene's postupdate event) puts its own offset back after this one (seen on screen, the night of 25 Dec: lead did nothing): the lead is written once more after it, by a listener added later than the game's
+    if (mode === 2 && !Q.camPost && s.events && typeof s.events.on === 'function') {
+      const post = () => { const q = s.juice && s.juice.of; if (q && q.camMode === 2 && q.lead && s.cameras && s.cameras.main && s.camp && s.camp.onefight) s.cameras.main.setFollowOffset(-q.lead.x, -q.lead.y); };
+      Q.camPost = post; s.events.on('postupdate', post); if (typeof s.events.once === 'function') s.events.once('shutdown', () => s.events.off('postupdate', post));
+    }
+  }
   return mode;
 }
 function campOneFightEdge(v, x, y, m) {
@@ -97,6 +110,12 @@ campJuicePart({
       if (Q.flashes.length >= 8) Q.flashes.shift();
       Q.flashes.push({ id: e.id, x: e.x, y: e.y, t0: campOneFightNow(s) });
     }
+    if (e.type === 'ofpulses' && me) { // PULSES BACK on a gun kill: a small pop on his own fighter and two rising ticks (the kill's own pop and thump, smaller and higher)
+      if (Q.pops.length >= 4) Q.pops.shift(); Q.pops.push({ x: me.x, y: me.y, t0: campOneFightNow(s), k: CAMPOFD.pulses.pop });
+      campJuiceSound(t => { const K = CAMPOFD.kill, P = CAMPOFD.pulses; for (let i = 0; i < e.n; i++) burst(t + 0.09 + i * P.gap, K.thump[0] * P.vol, 0.05, 'bandpass', P.hz * (1 + 0.2 * i), P.hz * (1 + 0.2 * i)); });
+    }
+    if (e.type === 'ofstreak' && typeof toast === 'function') toast(s, uiText('camp.of.streak', { n: e.n }), '#ffd37a');
+    if (e.type === 'ofover' && typeof toast === 'function') toast(s, uiText('camp.of.over', { score: e.score, best: e.best }), '#ffd37a');
     if (e.type === 'ofstreak') { if (Q.pops.length >= 4) Q.pops.shift(); Q.pops.push({ x: e.x, y: e.y, t0: campOneFightNow(s) }); campJuiceSound(t => { const K = CAMPOFD.kill; burst(t + 0.05, K.thump[0] * 0.6, K.thump[1], 'lowpass', K.thump[2] * (1 + 0.25 * e.n), K.thump[3] * (1 + 0.25 * e.n)); }); } // a step of the streak: the kill's pop again and its thump, higher with each step
     if (e.type === 'ofout') { // HE IS SHOT DOWN: the kill's own pop, kick and thump, on him (nothing new is drawn)
       const K = CAMPOFD.kill;
@@ -127,7 +146,7 @@ campJuicePart({
     campOneFightCamApply(s, me, dt > 0 ? dt : 16, Q); // the Camera row: soft, tight or lead
     // the strip
     s.ofStrip = campOneFightText(s, s.ofStrip, CAMPOFD.strip.x, H - CAMPOFD.strip.up, 12, CAMPOFD.strip.color, true);
-    if (s.ofStrip) { const want = campOneFightStripText(C); if (s.ofStrip.text !== want) s.ofStrip.setText(want); s.ofStrip.setVisible(s.mode === 'play' && !s.mp); }
+    if (s.ofStrip) { const want = campOneFightStripText(C); if (s.ofStrip.text !== want) s.ofStrip.setText(want); const y = H - CAMPOFD.strip.up - CAMPOFD.strip.line * (want.split('\n').length - 2); if (s.ofStrip.y !== y && typeof s.ofStrip.setY === 'function') s.ofStrip.setY(y); s.ofStrip.setVisible(s.mode === 'play' && !s.mp); } // (it grows upward: its foot stays above the lab's own lines)
     if (!g) return;
     // damage: smoke from a half, fire under a quarter
     if (campFlag('ofdamage') && !still && s.mode === 'play') {
@@ -151,7 +170,7 @@ campJuicePart({
       }
     } else Q.puffs.length = 0;
     // the raider a wingman has left for him: a thin mint ring
-    if (O.said || O.tail) C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && (O.said[u.id] || u.ofTail)) { const Y = CAMPOFD.yours, pu = 0.6 + 0.4 * Math.sin(now * 0.008); g.lineStyle(Y.w * z, Y.color, 0.35 + 0.45 * pu); g.strokeCircle(u.x, u.y, (u.r || 6) + (Y.r + 2 * pu) * z); } });
+    if (O.said || O.tail) C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && (O.said[u.id] || u.ofTail)) { const Y = CAMPOFD.yours, pu = 0.6 + 0.4 * Math.sin(now * 0.008), k = u.ofTail ? Y.tail : 1; g.lineStyle(Y.w * k * z, Y.color, 0.35 + 0.45 * pu); g.strokeCircle(u.x, u.y, (u.r || 6) + (Y.r * k + 2 * pu) * z); } }); // (the one on a wingman: a bigger, thicker ring: it was hard to pick out on screen)
     // the ace: a gold ring, steady
     C.ships.forEach(u => { if (u.ofAce && u.hp > 0) { const Y = CAMPOFD.yours; g.lineStyle(Y.w * 1.4 * z, CAMPOFD.pips.color, 0.9); g.strokeCircle(u.x, u.y, (u.r || 6) + (Y.r + 3) * z); } });
     // a controller's stock: a row of pips over it
@@ -165,6 +184,8 @@ campJuicePart({
     // his kill: the white disc of the freeze, then the ring and the rays
     for (let i = Q.pops.length - 1; i >= 0; i--) {
       const p = Q.pops[i], K = CAMPOFD.kill, age = now - p.t0; if (!(age >= 0) || age >= K.ms) { Q.pops.splice(i, 1); continue; }
+      const small = p.k > 0 && p.k < 1; // (a small pop: the pulses coming back, on his own fighter: the ring only, in the volley's pale blue)
+      if (small) { const q = age / K.ms, e = 1 - Math.pow(1 - q, 3); g.lineStyle(3 * (1 - q) * z + 1, 0x9fe9ff, 0.9 * (1 - q)); g.strokeCircle(p.x, p.y, (K.r[0] + (K.r[1] - K.r[0]) * e) * p.k * z); continue; }
       if (age < K.stop) { g.fillStyle(0xffffff, 0.95); g.fillCircle(p.x, p.y, K.disc * z); continue; }
       const q = (age - K.stop) / (K.ms - K.stop), e = 1 - Math.pow(1 - q, 3), r = (K.r[0] + (K.r[1] - K.r[0]) * e) * z;
       g.lineStyle(4 * (1 - q) * z + 1, 0xffe9b0, 0.9 * (1 - q)); g.strokeCircle(p.x, p.y, r);

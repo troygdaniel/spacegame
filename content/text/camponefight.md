@@ -40,5 +40,7 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.of.thanks.pim | Pim: He's off me. Thanks! |
 | camp.of.hit.noor | Noor's hit. She's pulling back. |
 | camp.of.hit.pim | Pim's hit. He's pulling back. |
+| camp.of.streak | Streak x{n} |
+| camp.of.over | Run over: {score}. Best: {best}. |
 | camp.of.run | He's running. |
 | camp.of.down | Shot down. Back in. |
