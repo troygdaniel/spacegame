@@ -22,6 +22,7 @@
 //     nothing left comes in as a duel and runs off the field under 30 percent (beaten). campOneFightGroup, campOneFightCtlTick, campOneFightCtlFly
 //   VANCE'S FIGHTER: ofvance (on; key B): on, his Z is the volley; off, the gun only (campZvOn asks campOneFightVance; the scene half swallows Z). ofzvkill (on): the volley refills CAMPOF.vance.perKill pulses for each GUN kill, not on the timer
 //     and not from ore; off: round 2's timed refill with the store kept in ore
+//   ENEMY HITS HURT: ofhurt (on): campOneFightHitMe scales a hostile shot on his fighter (4 hits the shield, 10 more the hull); shot down he is out 1.5 s (event ofout: the scene half's blast, kick and thump), then back whole
 //   campOneFightStatus(C)           what the strip shows: { on, kills, mine, s, wave, alive, wing, cruiser, downs }
 const CAMPOF = {
   force: null,                               // a test's way in: true makes every lab battle a one-fight test, false none, null asks the address
@@ -41,6 +42,7 @@ const CAMPOF = {
     duel: { speed: 470, accel: 640, turn: 5.6, dmg: 8, shot: [380, 640], range: 520, aim: 0.4 }, // THE DUEL (no stock, no drones): it comes in itself, flying like a quick raider with a faster gun, on the hull it has left
     flee: 0.3, gone: 2600                    // under this share of its hull in a duel it turns and runs; this far from him it is off the field, and beaten
   },
+  hurt: { shield: 4, hull: 10, out: 1500 },  // ENEMY HITS HURT (ofhurt; Troy, 25 Dec 2026: dodging must matter): a raider's or a controller's shot on the fighter he flies takes his full shield in this many hits and then his hull in this many more, whatever the shot's own damage; shot down, he is out for this many ms (still, no shot of his counts, nothing hits him), then back whole
   vance: { perKill: 2 },                     // VANCE'S FIGHTER (ofvance; Troy, 25 Dec 2026: the Z volley is the feature of the fighter Vance gives Hale in Mission 2; before it the fighter has the gun only): pulses back for each kill made with the GUN (ofzvkill); a kill by the volley gives none; nothing on the timer, nothing from ore
   zv: { ore: 50 },                           // THE Z VOLLEY FROM THE START (ofzv): the store is kept at this much ore at least, so the pulses' trickle (CAMP.cockpit.zvOre a pulse; the lab starts with 0 ore) never runs dry
   first: 1200, beat: 2500,                   // ms before the first wave (after he has the stick), and between the last kill of a wave and the next
@@ -67,7 +69,7 @@ const campOneFightFlag = id => typeof campFlag === 'function' && campFlag(id);
 function campOneFightNew(C) {
   if (!C || !C.lab) return null;
   if (!(CAMPOF.force === null ? campOneFightAddr() : CAMPOF.force === true)) return null;
-  C.onefight = { t0: -1, wave: 0, nextAt: -1, wing: null, cruiser: null, drones: null, ctls: [], beaten: 0, last: '', saidAt: -1e9, said: {}, downs: 0, kills0: C.kills | 0, mine0: C.ownKills | 0 };
+  C.onefight = { t0: -1, wave: 0, nextAt: -1, wing: null, cruiser: null, outUntil: -1, drones: null, ctls: [], beaten: 0, last: '', saidAt: -1e9, said: {}, downs: 0, kills0: C.kills | 0, mine0: C.ownKills | 0 };
   return C.onefight;
 }
 const campOneFightMe = C => (C && C.cockpit && C.by ? C.by[C.cockpit.id] : null);
@@ -159,6 +161,7 @@ function campOneFightTick(C, dt) {
   const O = C && C.onefight; if (!O) return;
   const me = campOneFightMe(C); if (!me || !(me.hp > 0)) return; // (the lab takes the stick a moment after it opens; until then nothing is set up)
   if (O.t0 < 0) { O.t0 = C.t; O.nextAt = C.t + CAMPOF.first; }
+  if (O.outUntil > C.t) { me.vx = 0; me.vy = 0; if (C.cockpit.input) { C.cockpit.input.fire = false; C.cockpit.input.zv = false; } } // SHOT DOWN: the beat: he hangs still, his guns silent
   const wing = campOneFightFlag('ofwing'), cru = campOneFightFlag('ofcruiser');
   if (O.cruiser !== cru) campOneFightCruiser(C, me, cru);
   if (O.wing !== wing) campOneFightWing(C, me, wing);
@@ -185,13 +188,20 @@ function campOneFightOwned(C, u) { // is this the raider he is on: the one his g
   const O = C.onefight, S = C.cockpit; if (!S) return false;
   return u.id === O.last || (S.aim && S.aim.id === u.id) || C.tgt === u.id;
 }
+function campOneFightHitMe(C, u, dmg, byId) { // called by campHurt BEFORE his shield takes its share: the incoming shot's damage on the fighter he flies
+  const O = C && C.onefight, S = C && C.cockpit; if (!O || !S || u.id !== S.id || !(dmg > 0)) return dmg;
+  if (O.outUntil > C.t) return 0; // he is out: nothing hits him
+  const sh = byId && C.by ? C.by[byId] : null; if (!sh || sh.team !== 'alien' || !campOneFightFlag('ofhurt')) return dmg;
+  const H = CAMPOF.hurt, on = typeof campFShieldOn === 'function' && campFShieldOn(C, u), mx = on ? campFShieldMax(C, u) : 0, has = on ? (u.fsh === undefined ? mx : u.fsh) : 0;
+  return has > 0.001 ? Math.min(has, mx / H.shield) : (u.maxHp || u.hp) / H.hull; // (a shot on the last of the shield takes only the shield: none of it goes through)
+}
 function campOneFightHurt(C, u, dmg, byId) {
   const O = C && C.onefight; if (!O) return dmg;
   const S = C.cockpit, sh = byId && C.by ? C.by[byId] : null, K = CAMPOF;
   if (u === C.carrier && sh && sh.team === 'alien') sh.ofCarAt = C.t; // a raider that hit the cruiser (her shield took it or not): she may answer it (campOneFightTurretFoes)
   if (!(dmg > 0)) return dmg;
   if (S && u.id === S.id) { // HIS OWN FIGHTER IS NOT LOST in the test: the hit that would kill him mends him whole, and is counted
-    if (u.hp - dmg <= 0) { O.downs++; u.hp = u.maxHp || u.hp; C.events.push({ type: 'ofsay', key: 'camp.of.down' }); return 0; }
+    if (u.hp - dmg <= 0.001) { O.downs++; u.hp = u.maxHp || u.hp; if (u.fsh !== undefined && typeof campFShieldMax === 'function') u.fsh = campFShieldMax(C, u); C.events.push({ type: 'ofsay', key: 'camp.of.down' }); if (campOneFightFlag('ofhurt')) { O.outUntil = C.t + K.hurt.out; C.events.push({ type: 'ofout', x: u.x, y: u.y, id: u.id }); } return 0; } // (with ofhurt: the beat, campOneFightTick holds him still)
     return dmg;
   }
   if (u.team === 'earth' && u.kind === 'fighter' && !O.cruiser) { const keep = (u.maxHp || u.hp) * K.wing.keep; return u.hp <= keep ? 0 : Math.min(dmg, u.hp - keep); } // a wingman with no cruiser to be mended at stays in the fight
@@ -203,6 +213,7 @@ function campOneFightHurt(C, u, dmg, byId) {
     if (campOneFightOnHim(C, u)) { u.ofOff = { until: C.t + V.off }; u.ofOnHim = 0; if (C.t - (O.clearAt == null ? -1e9 : O.clearAt) >= V.sayGap) { O.clearAt = C.t; C.events.push({ type: 'ofsay', key: 'camp.of.clear', id: u.id, by: sh.id }); } }
     return cut;
   }
+  if (S && byId === S.id && O.outUntil > C.t) return 0; // he is out: his shots in the air count for nothing
   if (S && byId === S.id) { // his own shot
     const pulse = !!(O.shot && O.shot.from === S.id && O.shot.pulse); O.shot = null;
     O.last = u.id;
@@ -248,5 +259,5 @@ function campOneFightRun(C, u, dt) {
 const campOneFightRunning = (C, u) => !!(C && C.onefight && u && u.ofRun && C.t < u.ofRun.until);
 function campOneFightStatus(C) {
   const O = C && C.onefight; if (!O) return { on: false };
-  return { on: true, kills: (C.kills | 0) - O.kills0, mine: (C.ownKills | 0) - O.mine0, s: O.t0 < 0 ? 0 : Math.floor((C.t - O.t0) / 1000), wave: O.wave, alive: campOneFightFoes(C).filter(u => !u.ofCtl).length, wing: !!O.wing, cruiser: !!O.cruiser, downs: O.downs, drones: !!O.drones, vance: campOneFightVance(C), ctls: (O.ctls || []).map(c => ({ id: c.id, stock: c.ofCtl.stock + c.ofCtl.pend.length, duel: c.ofCtl.duel, fled: c.ofCtl.fled })), beaten: O.beaten | 0 };
+  return { on: true, kills: (C.kills | 0) - O.kills0, mine: (C.ownKills | 0) - O.mine0, s: O.t0 < 0 ? 0 : Math.floor((C.t - O.t0) / 1000), wave: O.wave, alive: campOneFightFoes(C).filter(u => !u.ofCtl).length, wing: !!O.wing, cruiser: !!O.cruiser, downs: O.downs, out: O.outUntil > C.t, drones: !!O.drones, vance: campOneFightVance(C), ctls: (O.ctls || []).map(c => ({ id: c.id, stock: c.ofCtl.stock + c.ofCtl.pend.length, duel: c.ofCtl.duel, fled: c.ofCtl.fled })), beaten: O.beaten | 0 };
 }

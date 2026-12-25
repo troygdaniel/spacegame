@@ -76,6 +76,13 @@ campJuicePart({
       if (Q.flashes.length >= 8) Q.flashes.shift();
       Q.flashes.push({ id: e.id, x: e.x, y: e.y, t0: campOneFightNow(s) });
     }
+    if (e.type === 'ofout') { // HE IS SHOT DOWN: the kill's own pop, kick and thump, on him (nothing new is drawn)
+      const K = CAMPOFD.kill;
+      if (!campJuiceStill() && s.cameras && s.cameras.main && typeof s.cameras.main.shake === 'function') s.cameras.main.shake(K.kick[0] * 2, K.kick[1] * 1.5, true);
+      if (Q.pops.length >= 4) Q.pops.shift();
+      Q.pops.push({ x: e.x, y: e.y, t0: campOneFightNow(s) });
+      campJuiceSound(t => { burst(t, K.thump[0], K.thump[1], 'lowpass', K.thump[2], K.thump[3]); });
+    }
     if (e.type === 'boom' && e.by === me.id && e.team === 'alien' && !e.pod && campFlag('ofkill')) { // his kill: the freeze, the pop, the kick, the thump
       const K = CAMPOFD.kill, still = campJuiceStill();
       if (!still) { s.ofHold = K.stop; if (s.cameras && s.cameras.main && typeof s.cameras.main.shake === 'function') s.cameras.main.shake(K.kick[0], K.kick[1], true); }

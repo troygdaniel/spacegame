@@ -184,6 +184,7 @@ const CAMP = {
     ofgun: true,                           // one-fight test: his gun bites: each of his hits takes at least an eighth of a raider's hull (about 8 hits a kill; off: the game's own gun, 53 hits a raider with the aim help)
     ofcover: true,                         // one-fight test, round 2: the wingmen cover him: they fight only a raider that is on him, with a light gun, and it breaks away; they never kill (off: the first round's rule, ofyours)
     ofself: true,                          // one-fight test, round 2: the cruiser's turrets answer only a raider that hit her, at a quarter of their damage
+    ofhurt: true,                          // one-fight test: enemy hits on the fighter he flies hurt (4 strip the shield, 10 more finish him), and being shot down is a 1.5 s beat
     ofvance: true,                         // one-fight test: Vance's fighter: the Z volley is his (key B); off: the fighter before it, the gun only
     ofzvkill: true,                        // one-fight test: the volley refills 2 pulses for each kill with the gun, not on the timer and not from ore (off: round 2's timed refill)
     ofraid: true,                          // one-fight test: with the cruiser on, one raider in three of a wave goes for her, so her guns have something to answer
@@ -1580,6 +1581,7 @@ function campHurt(C, u, dmg, byId, ang) {
   if (u.runner && !(C.cockpit && byId && byId === C.cockpit.id)) dmg = 0; // the guard that runs (campRunner) takes a hit only from the fighter the player flies: the cruiser's turrets and the pilots' guns glance off it (card space-game-b12-c6-22-runner-stake)
   if (u.faction === 'pirate' && typeof campHardHurt === 'function') dmg = campHardHurt(C, u, dmg, byId); // WINNING TAKES THE PLAYER (src/camphardfight.js, CAMP.flags.hardfight): a pirate fighter takes more killing, and more still from the cruiser and the wing
   if (u.rival) dmg = campRivalHurt(C, u, dmg); // a rival's shield takes the hit first, as the carrier's does; with it down every hit goes through, and harder (src/camprival.js)
+  if (C.onefight && typeof campOneFightHitMe === 'function') dmg = campOneFightHitMe(C, u, dmg, byId); // the one-fight feel test: a hostile shot on the fighter he flies hurts (src/camponefight.js)
   if (typeof campFShieldHurt === 'function') dmg = campFShieldHurt(C, u, dmg); // the wing's fighters in the lab: a small shield takes it first (src/campfshield.js)
   if (C.onefight && typeof campOneFightHurt === 'function') dmg = campOneFightHurt(C, u, dmg, byId); // the one-fight feel test (src/camponefight.js): the wingmen leave his kill, his hit shoves the raider
   u.hp -= dmg; u.hurtAt = C.t; if (u.deathless && u.hp < 1) u.hp = 1; // a ship the story is not ready to lose (a bodyguard, src/m1story.js): it takes the hits, shows them, and stays at the last hit point

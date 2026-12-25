@@ -838,6 +838,7 @@ const UI_TEXT = {
   'camp.of.duel': "He's out of drones. He's coming in himself.",
   'camp.of.fled': "He's had enough. That one's beaten.",
   'camp.ui.tune.row.ofraid': 'One raider in three goes for the cruiser',
+  'camp.ui.tune.row.ofhurt': 'Enemy hits hurt you',
   'camp.ui.tune.row.ofgun': 'Your gun bites: 8 hits, not 53',
   'camp.ui.tune.row.ofhit': 'Hit: flash, shove, rising note',
   'camp.ui.tune.row.ofdamage': 'Damage: smoke, then fire',
