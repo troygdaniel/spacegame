@@ -140,7 +140,7 @@ campJuicePart({
     // the tight view: taken once when his switch is on and he has the stick, given back when it goes off (his own zoom keys work in between)
     if (typeof CAMZOOM === 'object') {
       const want = campOneFightFlag('ofcam', C) && !!me && !(O.game && s.mode !== 'play');
-      if (want && Q.cam == null) { Q.cam = CAMZOOM.want; CAMZOOM.want = typeof camzoomClamp === 'function' ? camzoomClamp(CAMPOF.cam.zoom) : CAMPOF.cam.zoom; }
+      if (want && Q.cam == null) { Q.cam = CAMZOOM.want; const z = O.game && typeof campZoomStart === 'function' ? campZoomStart() * CAMPOF.game.camK : CAMPOF.cam.zoom; CAMZOOM.want = typeof camzoomClamp === 'function' ? camzoomClamp(z) : z; } // (a campaign mission: the same piece of space on screen as the test's 1.2 shows, about 970 px across: camK times the mission's own start zoom, whose scale is another)
       else if ((!campOneFightFlag('ofcam', C) || (O.game && !me)) && Q.cam != null) { CAMZOOM.want = Q.cam; Q.cam = null; } // (in a campaign mission the view is given back when he leaves the fighter)
     }
     if (!O.game) campOneFightCamApply(s, me, dt > 0 ? dt : 16, Q); // the Camera row: soft, tight or lead (the test only)

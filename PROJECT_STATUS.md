@@ -3,7 +3,7 @@
 **An AI helper (ChatGPT) reading this? Read [`docs/FOR-CHATGPT.md`](docs/FOR-CHATGPT.md) first: one page of what is true, what is decided and how to send an idea.**
 
 
-**Updated: 23 Dec 2026. This file describes `main` as of the landing that last changed it: `git log -1 -- PROJECT_STATUS.md` names that commit (no hash is written here, because it is stale at the next landing).** It is the first thing to read after the README, and it says what the game is doing *now*. Whoever lands a change that alters what a player sees or does updates it in the same hand-in (rule in `CLAUDE.md`). If this file and the code disagree, the code is right and this file is stale: say so in an issue. The Campaign's controls today: `Q` who, `W` the order, `]` `[` `\` the target, `S` the one list (the cruiser list, a row for each digit), `Tab` the map, `H` every key; the fleet, ship, power, autopilot and all-squads lists are deleted (card `space-game-delete-off-lists`; the git tag `lists-before-delete` is `main` as they stood). The bullets below are cards in the order they landed; one marked superseded was replaced by a later one.
+**Updated: 25 Dec 2026. This file describes `main` as of the landing that last changed it: `git log -1 -- PROJECT_STATUS.md` names that commit (no hash is written here, because it is stale at the next landing).** It is the first thing to read after the README, and it says what the game is doing *now*. Whoever lands a change that alters what a player sees or does updates it in the same hand-in (rule in `CLAUDE.md`). If this file and the code disagree, the code is right and this file is stale: say so in an issue. The Campaign's controls today: `Q` who, `W` the order, `]` `[` `\` the target, `S` the one list (the cruiser list, a row for each digit), `Tab` the map, `H` every key; the fleet, ship, power, autopilot and all-squads lists are deleted (card `space-game-delete-off-lists`; the git tag `lists-before-delete` is `main` as they stood). The bullets below are cards in the order they landed; one marked superseded was replaced by a later one.
 
 ## In one minute
 
@@ -448,6 +448,19 @@ The batch is the answer to "I want to direct the fleet more". Each item has its 
 - **Retuning all nine missions** after the new systems (target: the plain bot wins all nine at all three paces with losses in the hard ones; an idle player never wins; a player who answers calls and uses convoy orders does clearly better; level 1 missions about five to eight minutes). 1.1 is done.
 - **Enemy torpedo boats**: on main and used in 1.1; finishing touches.
 - **Test upkeep** for the above (Chrome boot scripts that press keys that moved).
+
+### Night of 25 Dec 2026: fight feel in every mission (one switch, on; `docs/night/onefight-25dec.md` has the numbers, the proofs and how to undo)
+
+Troy played a one-fight test page for a day (`?lab=1&onefight=1`, `src/camponefight.js`) and said to fold what he kept into the game. **While he flies a fighter in a campaign mission** (`CAMP.flags.fightfeel`, the N panel's row "Fight feel in every mission", `?fightfeel=0` turns it off; the bots and the pinned fights fly with it off):
+
+- **His gun bites**: a raider dies in 8 of his hits, a skiff in 6, a cutter in 14. Leaders, gunships, towers and the mothership are as they were.
+- **A hit and a kill are felt**: the ship he hits flashes and is shoved, a hurt fighter smokes, burns under a quarter and breaks off once, a kill freezes for a moment and pops, a fighter's gun glints before it fires on him.
+- **The view is closer** (his fighter as big on screen as on the test page) and no longer swings to an off-screen target. It goes back when he leaves the fighter.
+- **At most four enemy fighters at once** (six with wingmen out): the rest of a wave wait where they arrived, alive, and come in as others die (or when he flies up to them).
+- **A wingman flying with him covers him**: it fights only what is on him and never takes the kill. Wingmen on any other order are as they were. **The cruiser's turrets** leave the fighters of his own dogfight to him unless they hit her, a hauler or a miner.
+- **Enemy hits matter**: each takes at least a twelfth of his hull. **The volley**, where it is his, refills from his gun kills (2 pulses a kill), not by the clock.
+
+The test page itself stays (`?lab=1&preview=1&onefight=1`): drones, the score, the wingman in trouble and mend-only-at-the-cruiser are there only.
 
 ### Night of 19 Dec 2026, helper A: the keys and the orders (each behind its own switch, all on; `docs/night/2026-12-19-a.md` has how to try and undo each)
 
