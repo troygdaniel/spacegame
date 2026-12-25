@@ -63,7 +63,7 @@ const CAMPOF = {
   hit: { push: 45, stun: 140, every: 600 },  // HIS HIT: px/s the raider is shoved along the shot, ms its gun is held, and at most one hold in this many ms (so steady fire does not silence it)
   run: { below: 0.3, ms: 4000, sayGap: 8000 }, // THE RUN: under this share of its hull a raider breaks off, once, for this long, then comes back; ms between two "he's running" lines
   tell: { ms: 300 },                         // THE TELL: ms the gun waits after the nose comes onto him
-  cam: { zoom: 1.2, mode: 0, soft: 0.12, lead: 150, rate: 5 } // (THE CAMERA row, ofcammode: 0 soft, the game's own follow (lerp `soft`: it lags at speed); 1 tight, locked on his fighter; 2 lead, locked on a point `lead` px ahead of his nose, which follows the nose at `rate` a second)
+  cam: { zoom: 1.2, mode: 0, lead: 150, rate: 5, peek: false } // (THE CAMERA row, ofcammode: 0 centred, as the game is since 20 Dec (CAMPFEEL.center: his fighter in the middle, the follow locked); 1 soft, the follow of before that (CAMPFEEL.center is put off while the row says so: it lags at speed and leads a boost); 2 lead, locked on a point `lead` px ahead of his nose, which follows the nose at `rate` a second. peek: false: in the test a target that is picked off the screen is NOT peeked at (src/campselzoom.js): the game's auto target picks each raider of a new wave while it is still off the screen, and the peek took the view off his fighter for about 2.3 s each time (true: the game's way, to compare)
   // THE TIGHT VIEW (the flight starts at 0.8): read by the scene half
 };
 function campOneFightAddr(search) {
@@ -315,6 +315,7 @@ function campOneFightTurretFoes(C, list) { // called by campTurrets: with the sw
   return list.filter(u => u.ofCarAt != null && C.t - u.ofCarAt < CAMPOF.self.ms);
 }
 const campOneFightVance = C => !C || !C.onefight || campOneFightFlag('ofvance'); // Vance's fighter (the volley on Z) or the one before it (the gun only); outside the test always true (campZvOn asks)
+const campOneFightNoPeek = C => !!(C && C.onefight && C.cockpit && CAMPOF.cam.peek !== true); // asked by campSelPeek (src/campselzoom.js): in the test, while he flies, the view stays on his fighter
 const campOneFightReach = C => (C && C.onefight && campOneFightFlag('ofcruiser') ? CAMPOF.home.reachK : 1);
 function campOneFightRun(C, u, dt) {
   const O = C && C.onefight; if (!O) return false;

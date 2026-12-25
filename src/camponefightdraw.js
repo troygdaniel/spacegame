@@ -50,20 +50,24 @@ function campOneFightStripText(C) {
   return 'ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (wing and cruiser ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   ' + (S.drones ? 'drones ' + S.alive + '   controllers ' + S.ctls.length + (S.ctls.length ? ' (stock ' + S.ctls.map(c => (c.duel ? 'duel' : c.stock)).join(', ') + ')' : '') + (S.beaten ? '   ran off ' + S.beaten : '') : 'raiders ' + S.alive) + (S.downs ? '   shot down ' + S.downs : '') + (S.mending ? '   MENDING' : '') + (S.scoreOn ? '   score ' + S.score + (S.streak > 1 ? '  x' + S.streak : '') + '   best ' + S.best + (S.lastRun >= 0 && !S.score ? '   last run ' + S.lastRun : '') : '') +
     '\n' + cap(K.bare) + ' bare   ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '   ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '   ' + cap(K.drones) + ' drones ' + on(S.drones) + '   ' + cap(K.vance) + " Vance's fighter " + on(S.vance) + '   N: the feedback switches (One fight test)';
 }
-// THE CAMERA row (CAMPOF.cam.mode): what the follow should be. PURE: { lerp, x, y }: the follow's lerp and the point ahead of his nose (world px) the view is centred on (0, 0: on him). L is the lead as it stood (eased toward the nose), dt ms
+// THE CAMERA row (CAMPOF.cam.mode): 0 centred (the game's own: nothing is touched), 1 soft (the game's follow of before 20 Dec: CAMPFEEL.center is put off while the row says so), 2 lead (centred ahead of his nose).
+// PURE: { center, x, y }: what CAMPFEEL.center should be, and the point ahead of his nose (world px) the view is centred on (0, 0: on him). L is the lead as it stood (eased toward the nose), dt ms
 function campOneFightCamWant(mode, rot, L, dt) {
   const K = CAMPOF.cam, m = Math.round(+mode || 0);
-  if (m !== 2) return { lerp: m === 1 ? 1 : K.soft, x: 0, y: 0 };
+  if (m !== 2) return { center: m !== 1, x: 0, y: 0 };
   const k = 1 - Math.exp(-Math.max(0, +dt || 0) / 1000 * K.rate), tx = Math.cos(rot) * K.lead, ty = Math.sin(rot) * K.lead;
-  return { lerp: 1, x: (L ? L.x : 0) + (tx - (L ? L.x : 0)) * k, y: (L ? L.y : 0) + (ty - (L ? L.y : 0)) * k };
+  return { center: true, x: (L ? L.x : 0) + (tx - (L ? L.x : 0)) * k, y: (L ? L.y : 0) + (ty - (L ? L.y : 0)) * k };
 }
-// once a frame in the test: the row's follow is put on the scene's camera. Soft (0) touches nothing, except once to give the game's follow back after another value
+// once a frame in the test: the row is put on the scene's camera. Centred (0) touches nothing, except once to give back what another value took (CAMPFEEL.center, the follow's offset)
 function campOneFightCamApply(s, me, dt, Q) {
   const cam = s && s.cameras && s.cameras.main; if (!cam || !Q) return 0;
   const mode = me && s.camp && s.camp.onefight ? Math.max(0, Math.min(2, Math.round(+CAMPOF.cam.mode || 0))) : 0, was = Q.camMode | 0;
   if (!mode && !was) return 0;
   const W = campOneFightCamWant(mode, me ? me.rot : 0, Q.lead, dt); Q.lead = { x: W.x, y: W.y }; Q.camMode = mode;
-  if (typeof cam.setLerp === 'function' && !(cam.lerp && cam.lerp.x === W.lerp && cam.lerp.y === W.lerp)) cam.setLerp(W.lerp, W.lerp);
+  if (typeof CAMPFEEL === 'object') { // soft: the game's own switch, taken while the row says so and given back after
+    if (!W.center && Q.center0 === undefined) { Q.center0 = CAMPFEEL.center; CAMPFEEL.center = false; }
+    else if (W.center && Q.center0 !== undefined) { CAMPFEEL.center = Q.center0; Q.center0 = undefined; }
+  }
   if (typeof cam.setFollowOffset === 'function' && (mode === 2 || was === 2)) cam.setFollowOffset(-W.x, -W.y); // (Phaser follows the ship minus the offset)
   return mode;
 }
