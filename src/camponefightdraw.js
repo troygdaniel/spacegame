@@ -65,7 +65,7 @@ campJuicePart({
   reset(s) { s.juice.of = { flashes: [], pops: [], puffs: [], last: {}, spark: {}, n: 0, cam: null }; s.ofHold = 0; s.ofStrip = null; s.ofHome = null; },
   event(s, e, me) {
     const C = s.camp, Q = s.juice.of; if (!C.onefight || !Q) return;
-    if (e.type === 'ofsay') { if (typeof toast === 'function') toast(s, uiText(e.key), e.key === 'camp.of.yours' ? '#7df0c0' : '#9fe9ff'); return; }
+    if (e.type === 'ofsay') { if (typeof toast === 'function') toast(s, uiText(e.key), e.key === 'camp.of.yours' || e.key === 'camp.of.clear' ? '#7df0c0' : '#9fe9ff'); return; }
     if (!me) return;
     if (e.type === 'hit' && e.by === me.id && e.side === 'own' && e.id !== me.id && campFlag('ofhit')) { // his shot landed: the ship flashes white
       const old = Q.flashes.findIndex(f => f.id === e.id); if (old >= 0) Q.flashes.splice(old, 1);

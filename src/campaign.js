@@ -182,6 +182,9 @@ const CAMP = {
     ofcruiser: false,                      // one-fight test: his cruiser is beside the fight as home base, her turrets reaching half as far (key O)
     ofyours: true,                         // one-fight test: the wingmen do not finish the raider he is on (they leave it at a fifth of its hull)
     ofgun: true,                           // one-fight test: his gun bites: each of his hits takes at least an eighth of a raider's hull (about 8 hits a kill; off: the game's own gun, 53 hits a raider with the aim help)
+    ofcover: true,                         // one-fight test, round 2: the wingmen cover him: they fight only a raider that is on him, with a light gun, and it breaks away; they never kill (off: the first round's rule, ofyours)
+    ofself: true,                          // one-fight test, round 2: the cruiser's turrets answer only a raider that hit her, at a quarter of their damage
+    ofzv: true,                            // one-fight test, round 2: the Z volley's pulses refill from the first second (the lab has no ore to pay for them)
     ofhit: true,                           // one-fight test: his hit flashes the raider white, shoves it and holds its gun a moment; the hit's note rises as the hull drops
     ofdamage: true,                        // one-fight test: a raider smokes under half its hull and burns under a quarter
     ofkill: true,                          // one-fight test: his kill freezes the fight a moment, pops bigger and kicks the view
@@ -2017,7 +2020,7 @@ function campTurretAt(C, i, slot) {
 // A turret fires only at its own slot: when the slot comes it shoots if it has an alien in reach and Space is held, and goes on to the next slot either way (a slot it could not use is
 // let go, so there is no catch-up burst when Space is pressed or an alien comes into reach). One shot per turret per cycle, whatever the stagger: the shots a second are the same.
 function campTurrets(C) {
-  const c = C.carrier, k = CAMP.carrier, beam = campHas(C, 'beam'), reach = campReach(C), dmg = k.pd * (beam ? CAMP.tech.beam.damage : 1) * (C.turretMul || 1), al = campFoes(C); // turretMul: the heavier turret of a looted cache (src/campanomaly.js)
+  const c = C.carrier, k = CAMP.carrier, beam = campHas(C, 'beam'), reach = campReach(C), dmg = k.pd * (beam ? CAMP.tech.beam.damage : 1) * (C.turretMul || 1), al = C.onefight && typeof campOneFightTurretFoes === 'function' ? campOneFightTurretFoes(C, campFoes(C)) : campFoes(C); // turretMul: the heavier turret of a looted cache (src/campanomaly.js)
   campTurretPlace(C);
   C.turrets.forEach((tu, i) => {
     if (C.gates && C.gates.length && campQuiet(C, tu)) { tu.target = ''; tu.rock = ''; return; } // in a gate's ring the turrets are quiet (src/campgate.js)
@@ -2403,6 +2406,7 @@ function campWingAI(C, u, dt) {
     foe = null; home = campFlightSlot(C, u, anchor);
     if (o.type === 'attack') u.order = { type: 'guard', at: { kind: 'carrier' } }; // the attack order was on a runner: it is over, or it would send the pilot out again the next frame
   }
+  if (C.onefight && typeof campOneFightWingFoe === 'function') { foe = campOneFightWingFoe(C, u, foe); if (!foe && !home) home = campFlightSlot(C, u, anchor); } // the one-fight feel test: with the cover on a wingman fights only a raider that is on him (src/camponefight.js)
   if (foe && (o.type === 'attack' || o.type === 'guard' || o.type === 'escort')) foe = o.word && o.type === 'guard' ? foe : campAceCover(C, u, foe); // a hostile on a friend's tail goes first, when the order names no target (src/aceflight.js)
   if (foe) {
     const dx = foe.x - u.x, dy = foe.y - u.y, dist = Math.hypot(dx, dy), target = Math.atan2(dy, dx);
