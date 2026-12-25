@@ -129,6 +129,8 @@ campJuicePart({
     } else Q.puffs.length = 0;
     // the raider a wingman has left for him: a thin mint ring
     if (O.said || O.tail) C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && (O.said[u.id] || u.ofTail)) { const Y = CAMPOFD.yours, pu = 0.6 + 0.4 * Math.sin(now * 0.008); g.lineStyle(Y.w * z, Y.color, 0.35 + 0.45 * pu); g.strokeCircle(u.x, u.y, (u.r || 6) + (Y.r + 2 * pu) * z); } });
+    // the ace: a gold ring, steady
+    C.ships.forEach(u => { if (u.ofAce && u.hp > 0) { const Y = CAMPOFD.yours; g.lineStyle(Y.w * 1.4 * z, CAMPOFD.pips.color, 0.9); g.strokeCircle(u.x, u.y, (u.r || 6) + (Y.r + 3) * z); } });
     // a controller's stock: a row of pips over it
     (O.ctls || []).forEach(c => { if (!(c.hp > 0) || c.ofCtl.duel) return; const P = CAMPOFD.pips, all = CAMPOF.drones.stock, left = c.ofCtl.stock + c.ofCtl.pend.length; for (let k = 0; k < all; k++) { g.fillStyle(k < left ? P.color : P.dim, k < left ? 0.95 : 0.5); g.fillCircle(c.x + (k - (all - 1) / 2) * P.gap * z, c.y - (c.r || 8) - P.up * z, P.r * z); } });
     // his hit: the white flash rides the ship

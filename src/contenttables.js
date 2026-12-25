@@ -847,6 +847,7 @@ const UI_TEXT = {
   'camp.of.thanks.pim': "Pim: He's off me. Thanks!",
   'camp.of.hit.noor': "Noor's hit. She's pulling back.",
   'camp.of.hit.pim': "Pim's hit. He's pulling back.",
+  'camp.ui.tune.row.ofbuild': 'Waves build, with an ace',
   'camp.ui.tune.row.ofgun': 'Your gun bites: 8 hits, not 53',
   'camp.ui.tune.row.ofhit': 'Hit: flash, shove, rising note',
   'camp.ui.tune.row.ofdamage': 'Damage: smoke, then fire',

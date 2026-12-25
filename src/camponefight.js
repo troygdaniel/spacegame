@@ -25,6 +25,7 @@
 //   ENEMY HITS HURT: ofhurt (on): campOneFightHitMe scales a hostile shot on his fighter (4 hits the shield, 10 more the hull); shot down he is out 1.5 s (event ofout: the scene half's blast, kick and thump), then back whole
 //   MEND AT THE CRUISER: ofmend (on): beside her (CAMPOF.mend.range) hull and shield come back in CAMPOF.mend.s seconds, the strip says MENDING; away from her the hull does not come back
 //   A WINGMAN IN TROUBLE: ofmayday (on): campOneFightMayday marks a raider on Noor or Pim once a wave (u.ofTail; the scene half rings it), lines camp.of.mayday.* / thanks.* / hit.*
+//   WAVES THAT BUILD: ofbuild (on): campOneFightWave makes each wave's raiders a little tougher and quicker to fire (CAMPOF.build), and from wave 2 one of them is the ACE (u.ofAce: tougher, faster, breaks across his line; the scene half rings it gold)
 //   campOneFightStatus(C)           what the strip shows: { on, kills, mine, s, wave, alive, wing, cruiser, downs }
 const CAMPOF = {
   force: null,                               // a test's way in: true makes every lab battle a one-fight test, false none, null asks the address
@@ -47,6 +48,8 @@ const CAMPOF = {
   hurt: { shield: 4, hull: 10, out: 1500 },  // ENEMY HITS HURT (ofhurt; Troy, 25 Dec 2026: dodging must matter): a raider's or a controller's shot on the fighter he flies takes his full shield in this many hits and then his hull in this many more, whatever the shot's own damage; shot down, he is out for this many ms (still, no shot of his counts, nothing hits him), then back whole
   mend: { range: 350, s: 3.5 },              // MEND AT THE CRUISER (ofmend): within this many px of her (cruiser on) his hull and his shield come back, a whole one in this many seconds; anywhere else in the test his hull does not come back at all (the game's own slow mend within 700 px of her is held off); his shield refills by itself as it does in the game
   mayday: { perWave: 1, after: 5000, ms: 10000, hurt: 0.4, floor: 0.2, rest: 12000, names: { kara: 'noor', apollo: 'pim' } }, // A WINGMAN IN TROUBLE (ofmayday; wingmen on): this many times a wave, this many ms after the wave came in, a raider gets on Noor or Pim and is marked; he has this long to kill it or drive it off (it runs, hurt); if he does not the wingman loses this share of its hull (never under `floor`) and is out of the fighting for `rest` ms; the lines' names by pilot
+  build: { hp: 0.08, shot: 0.06, most: 8,    // WAVES THAT BUILD (ofbuild): each wave after the first the raiders' hull is this share more and the wait between their shots this share less, for at most this many steps (wave 9 on: 64 percent more hull, about half the wait)
+    ace: { from: 2, hp: 1.6, speed: 1.12, turn: 1.25, cone: 0.16, range: 650, ms: 450, gap: 1500, kick: 0.6 } }, // THE ACE: from this wave on one raider of the wave: this many times the wave's hull, speed and turn; when his nose is within `cone` rad of it inside `range` px it breaks hard across his line for `ms` ms (a sideways shove of `kick` of its top speed to start it), at most once every `gap` ms (the game's ace flying, src/aceflight.js, never flies against a ship flown by hand, so the dodge is the test's own)
   vance: { perKill: 2 },                     // VANCE'S FIGHTER (ofvance; Troy, 25 Dec 2026: the Z volley is the feature of the fighter Vance gives Hale in Mission 2; before it the fighter has the gun only): pulses back for each kill made with the GUN (ofzvkill); a kill by the volley gives none; nothing on the timer, nothing from ore
   zv: { ore: 50 },                           // THE Z VOLLEY FROM THE START (ofzv): the store is kept at this much ore at least, so the pulses' trickle (CAMP.cockpit.zvOre a pulse; the lab starts with 0 ore) never runs dry
   first: 1200, beat: 2500,                   // ms before the first wave (after he has the stick), and between the last kill of a wave and the next
@@ -114,6 +117,14 @@ function campOneFightWave(C, me) { // the next raiders, ahead of his nose; never
   for (let i = 0; i < n; i++) {
     const a = P.a + (i - (n - 1) / 2) * K.fan, u = campSpawn(C, K.kind, P.x + Math.cos(a) * P.d, P.y + Math.sin(a) * P.d); if (!u) continue;
     u.lab = true; u.of = true; u.rot = a + Math.PI; u.goal = 'carrier'; if (raid && i % K.home.third === 1) u.ofRaid = true; made++; // every third of a wave goes for the cruiser
+    if (campOneFightFlag('ofbuild')) { // this wave's step up, and its ace (the first of the wave)
+      const B = K.build, w = C.onefight.wave + 1, k = Math.min(B.most, w - 1), ace = w >= B.ace.from && i === 0, hpK = (1 + B.hp * k) * (ace ? B.ace.hp : 1), sK = Math.max(0.3, 1 - B.shot * k);
+      if (k > 0 || ace) {
+        u.maxHp = u.hp = u.hp * hpK; u.def = Object.assign({}, u.def, { shot: [u.def.shot[0] * sK, u.def.shot[1] * sK] });
+        if (ace) { u.ofAce = { until: 0, next: 0, side: 1 }; u.vmax *= B.ace.speed; u.accel *= B.ace.speed; u.turn *= B.ace.turn; u.def.max = (u.def.max || u.vmax) * B.ace.speed; }
+        if (u.base) u.base = { vmax: u.vmax, accel: u.accel, turn: u.turn, def: u.def }; // (the lab's own note of a ship's numbers: what it puts back)
+      }
+    }
   }
   if (made) C.onefight.wave++;
   return made;
@@ -290,6 +301,11 @@ function campOneFightRun(C, u, dt) {
   const me = campOneFightMe(C); if (!me) return false;
   if (u.ofDieAt != null) { const keep = Math.pow(0.02, dt); u.vx *= keep; u.vy *= keep; u.x += u.vx * dt; u.y += u.vy * dt; if (C.t >= u.ofDieAt) { u.killer = u.ofKiller; campKill(C, u); } return true; } // a dead controller's drone: it stops, then goes up
   if (u.ofCtl) return campOneFightCtlFly(C, u, me, dt);
+  if (u.ofAce) { // THE ACE DODGES: his nose has come onto it: it breaks across his line
+    const A = CAMPOF.build.ace, S = u.ofAce, to = Math.atan2(u.y - me.y, u.x - me.x);
+    if (C.t >= S.until && C.t >= S.next && campDist(u, me) < A.range && Math.abs(campWrap(to - me.rot)) < A.cone) { S.until = C.t + A.ms; S.next = C.t + A.gap; S.side = -S.side; const k = to + S.side * Math.PI / 2; u.vx += Math.cos(k) * u.vmax * A.kick; u.vy += Math.sin(k) * u.vmax * A.kick; } // (the break starts with a shove sideways: it is off his line at once)
+    if (C.t < S.until) { const a = to + S.side * Math.PI / 2; campSeek(u, u.x + Math.cos(a) * 1000, u.y + Math.sin(a) * 1000, dt, a); return true; }
+  }
   if (u.ofOff && C.t < u.ofOff.until) { const a = Math.atan2(u.y - me.y, u.x - me.x); campSeek(u, u.x + Math.cos(a) * 1000, u.y + Math.sin(a) * 1000, dt, a); return true; } // chased off his tail by a wingman: it breaks away, no shot
   if (!u.of || !campOneFightFlag('ofrun')) return false;
   if (!u.ofRun) { if (!(u.hp < (u.maxHp || u.hp) * CAMPOF.run.below)) return false; u.ofRun = { until: C.t + CAMPOF.run.ms }; if (C.t - (O.runSaidAt == null ? -1e9 : O.runSaidAt) >= CAMPOF.run.sayGap) { O.runSaidAt = C.t; C.events.push({ type: 'ofsay', key: 'camp.of.run', id: u.id }); } }
