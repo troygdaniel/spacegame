@@ -460,6 +460,8 @@ Troy played a one-fight test page for a day (`?lab=1&onefight=1`, `src/camponefi
 - **A wingman flying with him covers him**: it fights only what is on him and never takes the kill. Wingmen on any other order are as they were. **The cruiser's turrets** leave the fighters of his own dogfight to him unless they hit her, a hauler or a miner.
 - **Enemy hits matter**: each takes at least a twelfth of his hull. **The volley**, where it is his, refills from his gun kills (2 pulses a kill), not by the clock.
 
+**The crew cards** (Hale, Pim, Noor, the cruiser) are small and at the top left, right under the orders row (`CAMP.flags.crewcompact`, the N panel's "Crew cards small, top left", `?crewcompact=0` puts them back at the centre left).
+
 The test page itself stays (`?lab=1&preview=1&onefight=1`): drones, the score, the wingman in trouble and mend-only-at-the-cruiser are there only.
 
 ### Night of 19 Dec 2026, helper A: the keys and the orders (each behind its own switch, all on; `docs/night/2026-12-19-a.md` has how to try and undo each)

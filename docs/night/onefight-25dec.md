@@ -132,6 +132,12 @@ Missions 1.1 and 1.2, the flying bot, 16 seeds each, on the tip with the test pa
 
 25 of 32 on, 24 of 32 off. The losses have the cause main already has: in 1.1 the pirate leader's guns on the transport (154 points of the convoy's damage with the switch on, 185 off; the skiffs 2 either way), and the switch does not touch the leader. In 1.2 the miners are lost less often with the switch on. No single cause that the switch makes was found, so nothing was changed.
 
+### After the night: the crew cards, and three things from Troy's screenshot (both branches)
+
+- **The crew cards are small and at the top left** (`bff896aa`; switch `CAMP.flags.crewcompact`, on; N row "Crew cards small, top left"; `?crewcompact=0` is the old place). They start right under the orders row with the "Orders go to" plate between: 84 px down the 720 px view (it was 176), 132 px wide (it was 224; 164 when the mouse is near, it was 256), 56 px high (it was 104). The line of what the pilot is doing wraps to two lines; the thin shield and hull bars stay under the face; the rows with numbers are gone when grown (no room). The colour edge, the picked frame and the click are untouched. `tests/crewtabs.mjs` pins the old place with the switch off and the new one in 11 new checks. NOT SEEN ON SCREEN (no Chrome: Troy was at the Mac): the two-line wrap, the face's size and whether anything else stands in that corner in a mission are unchecked by eye.
+- **The lab's two help lines** ran under the key hints at the foot: not drawn in the test (`d260feed`).
+- **"HULL 0% ... Lost the cruiser" on the hostile card** was two stale readings, not the cruiser's floor (she was whole, 600 of 600, in the reproduction). "Lost the cruiser" is the game's line for a hostile whose leash on her ran out; the test sends its raiders at a fighter or at her itself, so the line was left over: the card now says who the raider is on. "0%" was a living raider with a sliver of hull (0.125 of 37.5) left by the cruiser's quarter-damage guns: it reads 1%. Both only in the test.
+
 ### Not added
 
 No extra improvements ("anything else you think") were added: the time went to the proofs.
