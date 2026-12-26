@@ -15,6 +15,14 @@ Open: the `onefight` lane, `index.html?lab=1&preview=1&onefight=1`. Key T puts t
 
 The overshoot on a brake needed no new flying: the game's raider already carries its speed. A raider 300 px behind him at 400 px/s, he brakes hard: it is past him 1.1 s later, with the rule on or off. Pinned in the test.
 
+## After Troy flew it (26 Dec): "its better"
+
+- **The warning says what to do** (`36d66951`): ON YOUR TAIL · BRAKE HARD, with the brake key's cap (the down arrow) as a chip beside it. The key comes from the controls table and its mark from the keyboard picture.
+- **The gold lines and the ring are gone** ("i dont like the lines (yellow)"). The ship itself carries the cue (switch `ofends`, N row "Raider nose and tail"): an exhaust plume behind every raider that grows with its speed, a dark band across its tail, a bright tip on its nose. When he is on a tail inside 600 px the plume flares 1.7 times in pale gold and the band lights.
+- **The raiders are twice as big in the test** (switch `ofbig`, N row "Raiders bigger"; `CAMPOF.big.k`): drawn length 17 px to 35 (his fighter is 50), hit circle with it. It is the N panel's own enemy size, doubled only while a test battle is on and put back for any other battle. The bot's kill time does not move (1.7 s small, 1.8 s big, careless and bare).
+- NOT SEEN ON SCREEN: Troy was at the Mac, so no Chrome. The plume, band and tip are drawn over the ship's picture by numbers; how they sit on the hull, and whether the band reads as a tail or as a smudge, is unchecked by eye.
+- Undo: N rows off, or `git revert` of the two commits after `36d66951`.
+
 ## Numbers (all at the top of `src/camponefight.js`, `CAMPOF.tail`)
 
 | What | Number |
