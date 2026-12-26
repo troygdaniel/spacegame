@@ -458,7 +458,7 @@ Troy read the fight research and said "Implement them all". Five changes, each i
 - **A multiplier that runs down** (`spmult`): each spark raises it by 1 (25 at most); 5 s with no spark halves it. On the test page it multiplies the score; in a mission it is a small gold "x7" chip on Hale's crew card, shown only above 1.
 - **The ship shows it** (`spfeed`): sparks curve in with trails, a gold ring on his hull swells per spark, the shield bubble flashes, his bar is highlighted, a chime rises with the multiplier (no new sound files), held sparks wear a ring, and the hint "LET GO TO COLLECT" with the fire key shows at most 3 times a session.
 - **Waves that build** (`sparc`, the test page only): seven waves (5, 7, 9, 11, 13, 16, then 10 and an ace), 4 s of rest between, an end screen with score and best, Enter for one more go. A mission's own waves and script are untouched.
-- **Weaker and more** (`spweak`): a raider-class fighter takes half the hits (tail 4 to 2, side 12 to 6) and the cap of attackers is 2 higher; in a mission every second enemy fighter the story is not flying comes with a second one.
+- **Weaker and more** (`spweak`): a raider-class fighter takes half the hits (tail 4 to 2, side 12 to 6) and the cap of attackers is 2 higher; in a mission every third enemy fighter the story is not flying comes with a second one.
 
 ### 26 Dec 2026: the one-fight test page's fight is in every mission (the same switch, on; `docs/night/onefight-fold-handoff.md` has the numbers, the judgment calls, the bots and how to undo)
 
