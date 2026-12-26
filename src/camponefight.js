@@ -58,6 +58,8 @@ const CAMPOF = {
     brk: { range: 520, after: 800, ms: 450, gap: 1600, kick: 0.5, turn: 1.2, ace: { after: 400, ms: 550, gap: 1000, kick: 0.8 } }, // THEY PROTECT THEIR TAILS: he has been in a raider's rear arc within `range` px for `after` ms (the time he has for his shots; the ace gives him half): it breaks for `ms` (a shove sideways of `kick` of its top speed, a hard turn of `turn` rad off its nose), and not again for `gap` ms; the ace breaks longer, harder and sooner
     him: { arc: 1.05, nose: 0.87, rearK: 2, noseK: 0.6, range: 560, on: 0.6, settle: 450, sayGap: 8000 }, // THE SAME AGAINST HIM: a raider's shot from his rear arc takes rearK times of his hull, head-on noseK times. A raider within `range` px, in his rear arc, its nose within `on` rad of him, for `settle` ms is ON HIS TAIL (the warning; a wingman calls it, once in sayGap ms). A brake makes it overshoot: the game's raider flies at speed and cannot stop (nothing was added for that)
     score: 150 },                              // a kill from its tail is worth this much more (times the streak)
+  big: { k: 2, was: null },                  // THE RAIDERS ARE BIGGER IN THE TEST (ofbig; Troy, 26 Dec 2026: "if they are bigger, and improved.. so i can tell that im chasing the rear"): the enemies' size (the N panel's own number, src/campsizes.js: drawn length AND hit circle together) is k times what it was while a test battle is on; `was` holds the number to put back
+  ends: { plume: [0.35, 0.9], wide: 0.17, flare: 1.7, band: 0.3, bandW: 0.21, nose: 0.2, noseW: 0.08 }, // NOSE AND TAIL ON THE SHIP ITSELF (ofends): shares of the hull's length: the exhaust plume from standing to top speed and its half width, how much it grows when he is on that tail, the dark tail band and its half width, the bright nose tip and its half width
   vance: { perKill: 2 },                     // VANCE'S FIGHTER (ofvance; Troy, 25 Dec 2026: the Z volley is the feature of the fighter Vance gives Hale in Mission 2; before it the fighter has the gun only): pulses back for each kill made with the GUN (ofzvkill); a kill by the volley gives none; nothing on the timer, nothing from ore
   zv: { ore: 50, hits: 3 },                           // THE Z VOLLEY FROM THE START (ofzv): the store is kept at this much ore at least, so the pulses' trickle (CAMP.cockpit.zvOre a pulse; the lab starts with 0 ore) never runs dry
   first: 1200, beat: 2500,                   // ms before the first wave (after he has the stick), and between the last kill of a wave and the next
@@ -104,10 +106,22 @@ function campOneFightPoints(C, u, tail) { // a kill of his (the gun or the volle
   if (R.streak > was && R.streak > 1) C.events.push({ type: 'ofstreak', n: R.streak, x: u.x, y: u.y });
   return pts;
 }
+function campOneFightBig(C) { // the enemies' size for this battle: k times in a test battle with the switch on, the number it was in every other battle (put back the moment the test is left or the switch goes off); living ships take the new hit circle at once
+  const B = CAMPOF.big, want = !!(C && C.onefight && !C.onefight.game && campOneFightFlag('ofbig')); if (typeof CAMPSIZE !== 'object' || typeof campSizeSet !== 'function' || want === (B.was != null)) return false;
+  if (want) { B.was = CAMPSIZE.live.enemy; campSizeSet('enemy', B.was * B.k); } else { campSizeSet('enemy', B.was); B.was = null; }
+  ((C && C.ships) || []).forEach(u => { const t = CAMP.size[u.kind], h = t && t.hit > 0 ? t.hit : (u.team === 'alien' ? CAMP.pirateHit[u.kind] : 0); if (h > 0) u.r = h; });
+  return true;
+}
+function campOneFightEnds(u, on) { // PURE: the marks that tell a raider's nose from its tail, in world px from its own length: the plume behind it (longer with its speed, flaring when he is on that tail), the dark band across its tail (lit when he is on it), the bright tip of its nose
+  const E = CAMPOF.ends, L = (typeof CAMP === 'object' && CAMP.size[u.kind] && CAMP.size[u.kind].len) || (typeof SLOOKDRAW === 'object' && SLOOKDRAW.len[u.kind]) || (u.r || 6) * 3.4;
+  const c = Math.cos(u.rot || 0), n = Math.sin(u.rot || 0), sp = Math.min(1, Math.hypot(u.vx || 0, u.vy || 0) / (u.vmax || 400)), k = on ? E.flare : 1;
+  return { len: L, lit: !!on, tail: { x: u.x - c * L / 2, y: u.y - n * L / 2 }, nose: { x: u.x + c * L / 2, y: u.y + n * L / 2 }, plume: L * (E.plume[0] + (E.plume[1] - E.plume[0]) * sp) * k, wide: L * E.wide * k, band: L * E.band, bandW: L * E.bandW, tip: L * E.nose, tipW: L * E.noseW, c, n };
+}
 function campOneFightNew(C) {
   if (!C || !C.lab) return null;
   if (!(CAMPOF.force === null ? campOneFightAddr() : CAMPOF.force === true)) return null;
   C.onefight = { run: { score: 0, streak: 0, lastAt: -1e9, kills: 0 }, best: campOneFightBest(), lastRun: -1, reset: false, t0: -1, wave: 0, nextAt: -1, wing: null, cruiser: null, outUntil: -1, drones: null, ctls: [], beaten: 0, last: '', saidAt: -1e9, said: {}, downs: 0, kills0: C.kills | 0, mine0: C.ownKills | 0 };
+  campOneFightBig(C);
   return C.onefight;
 }
 const campOneFightMe = C => (C && C.cockpit && C.by ? C.by[C.cockpit.id] : null);
@@ -228,6 +242,7 @@ function campOneFightMayday(C, me) { // once a tick with the wingmen on
 }
 function campOneFightTick(C, dt) {
   const O = C && C.onefight; if (!O) return;
+  if (CAMPOF.big.was != null || campOneFightFlag('ofbig')) campOneFightBig(C); // (the Raiders bigger row put on or off in mid fight)
   const me = campOneFightMe(C); if (!me || !(me.hp > 0)) return; // (the lab takes the stick a moment after it opens; until then nothing is set up)
   if (O.t0 < 0) { O.t0 = C.t; O.nextAt = C.t + CAMPOF.first; }
   if (O.outUntil > C.t) { me.vx = 0; me.vy = 0; if (C.cockpit.input) { C.cockpit.input.fire = false; C.cockpit.input.zv = false; } } // SHOT DOWN: the beat: he hangs still, his guns silent
