@@ -224,7 +224,7 @@ function campLullWatch(L, C) {   // the moments nobody sends an event for, read 
 // ---- the scheduler ----
 function campLullPick(L, C) {
   const mis = campLullMission(C), t = C.t, room = campLullRoom(C) * 1000 - CAMPLULL.margin, sober = t - L.soberAt < CAMPLULL.sober, rows = campLullRows(), ph = campLullPhase(C);
-  const ok = r => r.mission === mis && !L.used[r.id] && !(sober && r.light) && (!r.phases || r.phases.indexOf(ph) >= 0) && (!r.needs || campLullNeeds(C, r.needs)) && campLullCast(C, r) && campLullDur(r) <= room && !campLullFight(C, r);
+  const ok = r => !(typeof m12leanLull === 'function' && m12leanLull(r)) && r.mission === mis && !L.used[r.id] && !(sober && r.light) && (!r.phases || r.phases.indexOf(ph) >= 0) && (!r.needs || campLullNeeds(C, r.needs)) && campLullCast(C, r) && campLullDur(r) <= room && !campLullFight(C, r);
   L.pend = L.pend.filter(m => t - m.at <= CAMPLULL.fresh);
   for (let k = L.pend.length - 1; k >= 0; k--) {   // what just happened first, the newest first
     const m = L.pend[k], row = rows.find(r => r.kind === 'react' && r.on.ev === m.ev && (!r.on.who || r.on.who === m.who) && ok(r));

@@ -37,7 +37,7 @@ function m2briefPlan(level, i) {
   const ctx = { L, pl, road }, K = WALKINBRIEF, color = typeof M1SCENE === 'object' ? M1SCENE.color : {};
   const tpls = M2BRIEF.views.map(v => { const view = campWalkBounds(v.view, ctx, road.a), marks = v.show.map(m => { const p = campWalkWhere(m.at, ctx); return p ? { kind: m.kind, x: p.x, y: p.y, r: +m.r || 300, label: m.label || '' } : null; }); return marks.every(Boolean) ? { view, fit: campMapFit(view, K.frame, K.pad), marks } : null; });
   if (!tpls.every(Boolean)) return null; // a mark that is nowhere: no briefing (never a guess)
-  const LINES = typeof storyfixBriefLines === 'function' ? storyfixBriefLines(M2BRIEF.lines) : M2BRIEF.lines;   // (THE STORY FIXES, src/storyfix.js: the talk with the fixes' lines; off, the talk as it was)
+  const LINES0 = typeof storyfixBriefLines === 'function' ? storyfixBriefLines(M2BRIEF.lines) : M2BRIEF.lines, LINES = typeof m12leanBrief === 'function' ? m12leanBrief(LINES0) : LINES0;   // (THE STORY FIXES, src/storyfix.js: the talk with the fixes' lines; off, the talk as it was)
   const beats = LINES.map((l, k) => {
     const t = tpls[Math.min(l.tpl, tpls.length - 1)];
     const bt = { n: k, key: 'm2.brief.' + k, text: l.text, who: l.who, note: l.note || '', color: color[l.who] || '#e9b872', view: t.view, fit: t.fit, marks: t.marks.map(m => Object.assign({}, m)), hold: 0 };
