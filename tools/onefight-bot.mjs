@@ -4,6 +4,7 @@
 //   node tools/onefight-bot.mjs --style careless --mode bare --seeds 10 --min 3
 //   node tools/onefight-bot.mjs --set hurt.hull=8 --set gun.hits=10     what if: a number of the CAMPOF table for this run only
 //   node tools/onefight-bot.mjs --tail seek            he goes for tails (ON HIS TAIL, src/camponefight.js): he steers for a spot behind the raider he is on, and shoots when his nose is on it from wherever he is; the row then also says how long he sits on a tail
+//   node tools/onefight-bot.mjs --off oftail              a switch of the test off for this run (the fight before ON HIS TAIL)
 //   node tools/onefight-bot.mjs --json
 // THE PERSON: sees the fight `react` ms late (aims at where the raider WAS), has a wandering aim error of up to `wobble` rad, changes target only every `retarget` ms, turns with the game's own stick (so he turns late and overshoots),
 // fires when his nose is within `cone` of the raider inside `range` px. CARELESS: flies straight at the nearest raider and never breaks off. CAREFUL: with his shield gone he breaks across the raider's line for a moment, and under
@@ -11,12 +12,13 @@
 import { nodeGame, NODEGAME_PAGE } from '../tests/nodegame.mjs';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const sets = process.argv.map((a, i) => (a === '--set' ? process.argv[i + 1] : null)).filter(Boolean);
-const STYLES = arg('style', 'careless,careful').split(','), MODES = arg('mode', 'bare,cruiser').split(','), SEEDS = +arg('seeds', 6), MIN = +arg('min', 3), JSON_OUT = process.argv.includes('--json'), VOLLEY = arg('volley', 'some'), TAIL = arg('tail', 'none');
+const STYLES = arg('style', 'careless,careful').split(','), MODES = arg('mode', 'bare,cruiser').split(','), SEEDS = +arg('seeds', 6), MIN = +arg('min', 3), JSON_OUT = process.argv.includes('--json'), VOLLEY = arg('volley', 'some'), TAIL = arg('tail', 'none'), OFF = process.argv.map((a, i) => (a === '--off' ? process.argv[i + 1] : null)).filter(Boolean);
 const P = { react: 260, wobble: 0.09, retarget: 900, cone: 0.13, range: 620, home: 0.45, dodgeMs: 700 };
 function run(style, mode, seed) {
   const g = nodeGame(Object.assign({ store: new Map() }, NODEGAME_PAGE));
   const out = g.run(`(() => { try {
     campLabEnsure(); Object.assign(CAMP.flags, { ofcruiser: ${mode === 'cruiser' || mode === 'both'}, ofwing: ${mode === 'wing' || mode === 'both'} });
+    ${OFF.map(k => 'CAMP.flags.' + k.replace(/[^a-z0-9]/gi, '') + ' = false;').join(' ')}
     ${sets.map(s => { const [k, v] = s.split('='); return 'CAMPOF.' + k + ' = ' + v + ';'; }).join(' ')}
     CAMPOF.force = true; const C = campNew('lab', [], { seed: ${seed}, pace: CAMP.pace.start }); CAMPOF.force = null;
     const P = ${JSON.stringify(P)}, careful = ${style === 'careful'}, volley = '${VOLLEY}', seek = ${TAIL === 'seek'};
