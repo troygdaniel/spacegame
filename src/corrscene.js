@@ -62,7 +62,7 @@ function corrPreview() { const id = corrAddr().p; return id ? corrScene(id) : nu
 const corrScenes = () => { const L = typeof CORRIDOR_SCRIPTS === 'object' && CORRIDOR_SCRIPTS && Array.isArray(CORRIDOR_SCRIPTS.scenes) ? CORRIDOR_SCRIPTS.scenes : []; return typeof m2refuseCorr === 'function' ? m2refuseCorr(L) : L; };   // (HALE SAYS NO TO VANCE'S SHIP, src/m2refuse.js: the hand-over scene's two lines; off, the file's own)
 const corrScene = id => corrScenes().find(s => s && String(s.id).toLowerCase() === String(id).toLowerCase()) || null;
 const corrVersion = s => String(s.id).slice(String(s.after).length + 1); // '1.1-a' -> 'a'
-const corrNeedsOk = s => (s.needs || []).every(f => typeof campFlag === 'function' && !!campFlag(f));
+const corrNeedsOk = s => (s.needs || []).every(f => typeof campFlag === 'function' && !!campFlag(f)) && !(typeof m12leanCorr === 'function' && m12leanCorr(s));
 function corrFor(after, before) { return corrScenes().filter(s => s && s.after === after && (before == null || s.before === before) && corrNeedsOk(s) && !corrCheck(s).length && (typeof storyfixCorrOk !== 'function' || storyfixCorrOk(s))); } // (a script that is not well formed is not played: never a broken scene; THE STORY FIXES, src/storyfix.js: a version that no longer fits the story is not played)
 // ---- what has been seen ----
 function corrSeen() {
