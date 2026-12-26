@@ -197,7 +197,8 @@ function campPageHudTargetPic(u) { return u && typeof slookOn === 'function' && 
 function campPageHudTarget(C) {
   const info = typeof campTcornerInfo === 'function' ? campTcornerInfo(C, 'host') : null, sub = info && info.subject, u = sub && sub.side === 'hostile' ? sub.u : null; if (!u || !(u.hp > 0)) return null;
   const sh = typeof campTdispShield === 'function' ? campTdispShield(C, u) : null, doing = typeof campTdispDoing === 'function' ? String(campTdispDoing(C, u) || '') : '';
-  return { id: u.id, u, pic: campPageHudTargetPic(u), hull: campPageHudBar({ frac: campTdispHull(u).share }, 'hull'), shield: sh ? campPageHudBar({ frac: sh.share }, 'shield') : null, noshield: sh ? '' : uiText('camp.tdisp.noshield'), doing: doing.charAt(0).toUpperCase() + doing.slice(1) };
+  const hb = campPageHudBar({ frac: campTdispHull(u).share }, 'hull'); if (C.onefight && !C.onefight.game && hb && hb.pct === 0) hb.pct = 1; // (the one-fight test: a raider left with a sliver by the cruiser's weak guns is alive: 1 percent, not 0)
+  return { id: u.id, u, pic: campPageHudTargetPic(u), hull: hb, shield: sh ? campPageHudBar({ frac: sh.share }, 'shield') : null, noshield: sh ? '' : uiText('camp.tdisp.noshield'), doing: doing.charAt(0).toUpperCase() + doing.slice(1) };
 }
 // the Enter chip and the word of the order Enter gives now: the SAME function the key runs (campSelOrder 'engage', asked as a dry run: it gives no order), so the word is the order model's, the chip is the key table's; shown with a picked hostile (attack) or a picked friendly (guard); with nothing picked Enter forms up and there is no hint
 function campPageHudEnter(C, verb) {

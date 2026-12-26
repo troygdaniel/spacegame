@@ -121,6 +121,17 @@ Main is untouched (`1e165ddd`, tree clean, no tag made, nothing pushed). What st
 
 To land it later, from a clean main: `git -C <main> tag main-before-onefight`, `git -C <main> merge --no-ff onefight-game`, run the touched suites, and `git reset --hard main-before-onefight` undoes it. To try it without landing: the lane link below.
 
+### After the night (25 Dec, morning): the weak spot again, on the final code
+
+Missions 1.1 and 1.2, the flying bot, 16 seeds each, on the tip with the test page's morning changes merged in:
+
+| Mission | switch OFF | switch ON |
+|---|---|---|
+| 1.1 | 13 of 16 (3 convoys lost) | 12 of 16 (4 convoys lost) |
+| 1.2 | 11 of 16 (5 times the miners lost) | 13 of 16 (3 times the miners lost) |
+
+25 of 32 on, 24 of 32 off. The losses have the cause main already has: in 1.1 the pirate leader's guns on the transport (154 points of the convoy's damage with the switch on, 185 off; the skiffs 2 either way), and the switch does not touch the leader. In 1.2 the miners are lost less often with the switch on. No single cause that the switch makes was found, so nothing was changed.
+
 ### Not added
 
 No extra improvements ("anything else you think") were added: the time went to the proofs.

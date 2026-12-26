@@ -6,10 +6,10 @@ import { nodeGame } from './nodegame.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 700) + ')' : ''}`); } };
-function mk(addr = '?preview=1', tune = '') {
+function mk(addr = '?preview=1', tune = '', compact = false) { // compact false: the tabs at the centre left as they were until 25 Dec 2026 (sections A to E pin that place, with CAMP.flags.crewcompact off); true: the compact tabs at the top left (section F)
   const g = nodeGame({ m1story: 'table', store: new Map() });
   const J = e => JSON.parse(g.run(`{ (() => { const r = (${e}); return r === undefined ? 'null' : JSON.stringify(r); })() }`));
-  g.run(`{ location = { search: '${addr}', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; ${tune}
+  g.run(`{ location = { search: '${addr}', pathname: '/night-all/index.html' }; CAMP.cockpit.fleetq = 1; CAMP.flags.crewcompact = ${compact ? 'true' : 'false'}; ${tune}
     campFleetQInstall(false); campWeInstall(false);
     const C = window.C = campNew(1, [], { seed: 3, mission: 0 }); campCockpitStartPilot(C);
     window.__tick = k => { for (let i = 0; i < k; i++) campStep(C, 1 / 60); };
@@ -113,6 +113,32 @@ console.log('E. the view: the elements, the click that is the tab\'s, E on the t
   check('7 a right press on a tab does nothing', J('(() => { campCrewTabsClick(C, "hale"); const g = S.crewTabsGeo; PTR.x = 20; PTR.y = g.y + g.tile + 10; PTR.leftButtonDown = () => false; press(); PTR.leftButtonDown = () => true; return campCrewTabsModel(C).picked; })()') === '');
   check('8 the map up, a list open, or the switch off: the tabs are hidden and take no click', J(`(() => { PTR.x = 640; S.mp = {}; fr(); const a = [S.juice.crewtabs.view.el.style.display, S.crewTabsGeo]; S.mp = null; fr(); const b = S.juice.crewtabs.view.el.style.display; CAMP.flags.crewtabs = false; fr(); const d = [S.juice.crewtabs.view.el.style.display, S.crewTabsGeo, campDragCanStart(S, 20, 200)]; CAMP.flags.crewtabs = true; return a.concat([b], d); })()`).join('|') === 'none|||none||true');
   check('9 the piece is alive (it never threw) and no error was logged', J(`!CAMPJUICE.parts.find(p => p.id === 'crewtabs').dead`) === true && g.errors.length === 0, JSON.stringify(g.errors).slice(0, 300));
+}
+
+console.log('F. compact, at the top left (Troy, 25 Dec 2026; CAMP.flags.crewcompact, on in the table)');
+{ const { g, J } = mk('?preview=1', '', true), Z = J('CAMPCREWTABS.compact'), css = readFileSync(new URL('../src/campcrewtabs.css', import.meta.url), 'utf8');
+  check('1 the switch is on in the table, the N panel has its row with words, and ?crewcompact=0 turns it off', nodeGame({ store: new Map() }).run('CAMP.flags.crewcompact') === true && J('CAMP_TUNE.rows.some(r => r.id === "crewcompact" && r.flag === "crewcompact")') && J('uiText("camp.ui.tune.row.crewcompact")') === 'Crew cards small, top left' && J('(() => { const a = campCrewTabsCompact(); const l = location.search; location.search = "?preview=1&crewcompact=0"; const b = campCrewTabsCompact(); location.search = l; return [a, b]; })()').join() === 'true,false');
+  check('2 the sizes: a tab 132 wide (it was 224), grown 164 (256), 56 high (104): about half each way; grown within 170 px, kept to 230', Z.rest === 132 && Z.open === 164 && Z.h === 56 && Z.near === 170 && Z.far === 230 && Z.rest <= 224 * 0.6 && Z.h <= 104 * 0.55 && J('campCrewTabsSize().rest') === 132);
+  const r = J('campCrewTabsGeo(false, 0, 720)'), o = J('campCrewTabsGeo(true, 0, 720)');
+  check('3 at the TOP left: the first tab starts 84 down (it was 176), four of them touching, Hale, Pim, Noor, Cruiser, flush to the left edge; all four end by 308 (they ended at 592)', r.y === 84 && r.x === 0 && r.tiles.map(t => t.id).join() === 'hale,pim,noor,cruiser' && r.tiles.every((t, i) => t.x === 0 && t.y === 84 + i * 56 && t.h === 56 && t.w === 132) && r.y + r.h === 308, JSON.stringify(r));
+  check('4 they grow SIDEWAYS only (132 to 164, the same top and height), and a grown tile is clear of the radio box (it starts at 340)', o.w === 164 && o.tiles.every((t, i) => t.w === 164 && t.y === r.tiles[i].y && t.h === 56) && o.w < 340);
+  check('5 the mouse within 170 px of the edge grows them, they stay grown to 230 px, and a picked pilot keeps them grown', J('[campCrewTabsGrown(false, 169, false), campCrewTabsGrown(false, 171, false), campCrewTabsGrown(true, 230, false), campCrewTabsGrown(true, 231, false), campCrewTabsGrown(false, 900, true)]').join() === 'true,false,true,false,true');
+  check('6 the tab under a point, by its row: the edge itself is the tab, beside it (133) is not, a grown tile is hit across its width', J('(() => { const g = campCrewTabsGeo(false, 0, 720), a = campCrewTabsGeo(true, 0, 720), y = i => g.y + i * g.tile + 5; return [campCrewTabsHit(g, 0, y(0)), campCrewTabsHit(g, 131, y(1)), campCrewTabsHit(g, -3, y(2)), campCrewTabsHit(g, 20, y(3)), campCrewTabsHit(g, 133, y(1)), campCrewTabsHit(g, 20, g.y - 1), campCrewTabsHit(g, 20, g.y + g.h), campCrewTabsHit(a, 160, y(1))]; })()').join('|') === 'hale|pim|noor|cruiser||||pim');
+  check('7 on a low window they are shorter, never under 44, and still clear of the foot', J('(() => { const g = campCrewTabsGeo(false, 0, 360); return g.tile >= 44 && g.tile < 56; })()') && J('(() => { const g = campCrewTabsGeo(true, 0, 720); return g.y + g.h <= 720 - CAMPCREWTABS.foot; })()'));
+  g.run(`{ const mkEl = tag => { const e = { tag, children: [], parentNode: null, _cls: '', _text: '', innerHTML: '', style: { setProperty(k, v) { this[k] = v; } } };
+      Object.defineProperty(e, 'className', { get() { return e._cls; }, set(v) { e._cls = v; } }); Object.defineProperty(e, 'textContent', { get() { return e._text; }, set(v) { e._text = v; } });
+      e.appendChild = c => { c.parentNode = e; e.children.push(c); return c; }; e.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 30, bottom: 50 }); return e; };
+    window.document = { createElement: mkEl, body: mkEl('body') };
+    const ls = {}; window.PTR = { x: 640, y: 360, moveTime: 1, downTime: 0, leftButtonDown: () => true };
+    window.S = { camp: C, mode: 'play', mp: null, pn: null, time: { now: 0 }, game: { canvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 1280, height: 720 }) } }, events: { once() {} },
+      input: { activePointer: PTR, on(n, f) { ls[n] = f; }, off() {} }, pageHud: { root: mkEl('div'), qamb: { el: mkEl('div') } } };
+    window.press = () => ls.pointerdown && ls.pointerdown(PTR);
+    C.ore = 500; campJuiceReset(S); window.fr = () => { S.time.now += 200; campJuiceFrame(S, 16); }; fr(); }`);
+  const cls = 'S.juice.crewtabs.view.el._cls';
+  check('8 the view: four tiles with the compact class, the "Orders go to" plate still over the first tab, and they stand right under the orders row: its foot (50), the gap (10) and the plate\'s room (30): 90 down', J('S.juice.crewtabs.view.el.children.filter(c => /crt-tile/.test(c._cls)).length') === 4 && J(cls) === 'ph-p crt-crew crt-compact' && J('S.juice.crewtabs.view.goto.el.parentNode === S.juice.crewtabs.view.el') && J('S.juice.crewtabs.view.goto.name._text') === 'whole wing' && J('S.crewTabsGeo.y') === 90 && J('S.crewTabsGeo.w') === 132 && J('S.juice.crewtabs.view.tiles.hale.el.style.height') === '5.6em', JSON.stringify(J('[S.crewTabsGeo.y, S.crewTabsGeo.w, ' + cls + ']')));
+  check('9 the mouse near the edge: grown, 164 wide for the click too; a left press on Pim\'s tab still picks him (the highlight, the plate says one)', J(`(() => { PTR.x = 100; PTR.y = 120; fr(); const a = [${cls}, S.crewTabsGeo.w]; const g = S.crewTabsGeo; PTR.x = 20; PTR.y = g.y + g.tile + 10; press(); fr(); return a.concat([campCrewTabsModel(C).picked, S.juice.crewtabs.view.tiles.pim.el._cls.indexOf(" sel") > 0, S.juice.crewtabs.view.goto.el._cls]); })()`).join('|') === 'ph-p crt-crew crt-open crt-compact|164|pim|true|crt-goto one');
+  check('10 the style agrees: 13.2em and 16.4em wide, the line of what he is doing wraps to two lines at most, the thin bars stay when grown, and the colour edge and the picked frame are the old rules (not overridden)', /\.crt-compact \.crt-tile \{ width: 13\.2em;/.test(css) && /\.crt-compact\.crt-open \.crt-tile \{ width: 16\.4em; \}/.test(css) && /\.crt-compact \.crt-stt \{[^}]*white-space: normal;[^}]*-webkit-line-clamp: 2;/.test(css) && /\.crt-compact\.crt-open \.crt-mini \{ display: flex; \}/.test(css) && !/\.crt-compact[^{]*\.crt-edge/.test(css) && !/\.crt-compact[^{]*\.sel/.test(css));
+  check('11 no error was logged', g.errors.length === 0, JSON.stringify(g.errors).slice(0, 300));
 }
 
 console.log(failed ? `\n${failed} of ${n} checks FAILED` : `\nall ${n} checks passed`);

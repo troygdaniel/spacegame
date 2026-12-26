@@ -107,12 +107,12 @@ campJuicePart({
     const strip = R.qamb && R.qamb.el && R.qamb.el.style.display !== 'none' && typeof R.qamb.el.getBoundingClientRect === 'function' ? R.qamb.el.getBoundingClientRect() : null, sb = strip && strip.bottom > r.top ? (strip.bottom - r.top) / k + K.gap : 0;
     const snt = R.sent && R.sent.el && R.sent.el.style.display !== 'none' && typeof R.sent.el.getBoundingClientRect === 'function' ? R.sent.el.getBoundingClientRect() : null, gq = V.view.goto && V.view.goto.el && typeof V.view.goto.el.getBoundingClientRect === 'function' ? V.view.goto.el.getBoundingClientRect() : null;
     const sn = snt && snt.height > 0 && snt.bottom > r.top ? (snt.bottom - r.top) / k + K.gap + (gq && gq.height > 0 ? gq.height / k : 24) + K.gap : 0; // Troy 20 Dec: the order sentence under the left panel (src/camppagehud.js R.sent) stood under "Orders go to:"; the tabs, and the line over them, go below it
-    const G = s.crewTabsGeo = campCrewTabsGeo(grown, Math.max(K.top, sb, sn), r.height / k);
+    const cmp = campCrewTabsCompact(), G = s.crewTabsGeo = campCrewTabsGeo(grown, Math.max(campCrewTabsSize().top, sb > 0 && cmp ? sb + K.compact.pill : sb, sn), r.height / k); // (compact: right under the orders row, with room for the "Orders go to" plate between)
     if (grown !== V.grown || !V.shown || qopen !== V.qopen) { V.grown = grown; V.qopen = qopen; V.at = -1e9; }
     if (now - V.at < CAMP_PAGEHUD.every && now >= V.at) return; // 10 a second at most, as the page HUD
     V.at = now; V.shown = true;
     const el = V.view.el; set(el, 'display', '');
-    set(el, 'cls', 'ph-p crt-crew' + (grown ? ' crt-open' : '') + (qopen ? ' crt-q' : '')); set(el, 'fontSize', Math.round(k * 1000) / 100 + 'px'); set(el, 'top', Math.round(G.y * k) + 'px'); // (1em of the tabs is 10 game px)
+    set(el, 'cls', 'ph-p crt-crew' + (grown ? ' crt-open' : '') + (qopen ? ' crt-q' : '') + (cmp ? ' crt-compact' : '')); set(el, 'fontSize', Math.round(k * 1000) / 100 + 'px'); set(el, 'top', Math.round(G.y * k) + 'px'); // (1em of the tabs is 10 game px)
     K.order.forEach(id => set(V.view.tiles[id].el, 'height', G.tile / 10 + 'em'));
     campCrewTabsPaint(V.view, M);
     campCrewTabsOrdersPaint(V.view, qopen && typeof campPageHudListModel === 'function' ? campCrewTabsOrders(campPageHudListModel(s.pn, C, now)) : []);
