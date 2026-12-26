@@ -132,6 +132,7 @@ function campPageHudReloadFrac(C) {
 const campPageHudOre = S => { const cap = S.ore.cap, f = x => cap > 0 ? Math.max(0, Math.min(1, x / cap)) : 0; return { frac: f(S.ore.n), full: !!S.ore.full, word: uiText('camp.corner.m.ore'), reserve: f(S.ore.reserve || 0), low: !!S.ore.low }; };
 function campPageHudStock(C) {
   const S = campCruiserStatus(C), M = S.missiles, zv = typeof campZvStock === 'function' ? campZvStock(C) : null; // a flown fighter with the Z volley on: the pulse charge where the missiles were (src/camplockon.js)
+  if (C && C.onefight && !C.onefight.game && typeof campOneFightVance === 'function' && !campOneFightVance(C) && typeof campCockpitFlown === 'function' && campCockpitFlown(C)) return { ore: campPageHudOre(S), missiles: { n: 0, cap: 0, building: false, loading: false, progress: 0, queued: 0, key: '', word: 'GUN ONLY' } }; // the one-fight test with the fighter before Vance's (src/camponefight.js): no volley, and not the cruiser's missiles: no pips, two words
   if (zv) return { ore: campPageHudOre(S), missiles: { n: zv.n, cap: zv.cap, building: zv.building, loading: false, progress: zv.progress, queued: 0, key: '', word: zv.noOre ? 'NO ORE' : 'PULSES' } };
   return { ore: campPageHudOre(S), missiles: { n: M.n, cap: M.cap, building: M.state === 'building', loading: M.state === 'building' || Math.floor(C.queued || 0) > 0, progress: campPageHudReloadFrac(C), queued: Math.max(0, Math.floor(C.queued || 0)), key: campCruiserMissileKey(), word: uiText('camp.corner.m.missiles'), hold: M.state === 'noore' } }; // hold: the builds have stopped for want of ore over the reserve (the word Missiles turns amber)
 }
@@ -196,7 +197,8 @@ function campPageHudTargetPic(u) { return u && typeof slookOn === 'function' && 
 function campPageHudTarget(C) {
   const info = typeof campTcornerInfo === 'function' ? campTcornerInfo(C, 'host') : null, sub = info && info.subject, u = sub && sub.side === 'hostile' ? sub.u : null; if (!u || !(u.hp > 0)) return null;
   const sh = typeof campTdispShield === 'function' ? campTdispShield(C, u) : null, doing = typeof campTdispDoing === 'function' ? String(campTdispDoing(C, u) || '') : '';
-  return { id: u.id, u, pic: campPageHudTargetPic(u), hull: campPageHudBar({ frac: campTdispHull(u).share }, 'hull'), shield: sh ? campPageHudBar({ frac: sh.share }, 'shield') : null, noshield: sh ? '' : uiText('camp.tdisp.noshield'), doing: doing.charAt(0).toUpperCase() + doing.slice(1) };
+  const hb = campPageHudBar({ frac: campTdispHull(u).share }, 'hull'); if (C.onefight && !C.onefight.game && hb && hb.pct === 0) hb.pct = 1; // (the one-fight test: a raider left with a sliver by the cruiser's weak guns is alive: 1 percent, not 0)
+  return { id: u.id, u, pic: campPageHudTargetPic(u), hull: hb, shield: sh ? campPageHudBar({ frac: sh.share }, 'shield') : null, noshield: sh ? '' : uiText('camp.tdisp.noshield'), doing: doing.charAt(0).toUpperCase() + doing.slice(1) };
 }
 // the Enter chip and the word of the order Enter gives now: the SAME function the key runs (campSelOrder 'engage', asked as a dry run: it gives no order), so the word is the order model's, the chip is the key table's; shown with a picked hostile (attack) or a picked friendly (guard); with nothing picked Enter forms up and there is no hint
 function campPageHudEnter(C, verb) {

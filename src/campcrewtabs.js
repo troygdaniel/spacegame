@@ -37,6 +37,7 @@ const CAMPCREWTABS = {
   top: 176, gap: 10, foot: 96,            // px: where the first one starts (under the Q strip, with room for the toast and the picked ship's line), the least room under the strip, and the room kept free at the foot of the screen (the selection panel and the key row)
   minH: 64,                               // px: on a low window they are shorter, never under this
   near: 260, far: 320,                    // px from the left edge: the mouse this near grows them; they stay grown until it is this far (they were 180 and 240, beside tabs 52 wide)
+  compact: { rest: 132, open: 164, h: 56, top: 84, minH: 44, near: 170, far: 230, pill: 30 }, // THE COMPACT TABS AT THE TOP LEFT (Troy, 25 Dec 2026, from a screenshot: the panel sat at the centre left, each card mostly empty): with CAMP.flags.crewcompact (on; ?crewcompact=0, the N panel's row) they start right under the orders row with the "Orders go to" plate between (pill: its room), about half as wide and half as high; the numbers above are the old place's
   fireMs: 1500, hurt: 0.4,                // a hit in the last 1.5 s is "under fire"; a hull under 40 percent is "hull low"
   orders: 8,                              // the most rows of the fleet orders under the tiles (Q expands the tabs)
   reserve: 100,                           // the ore the cruiser keeps back, where CAMP.ore.reserve is not in the table (the ore branch, orch-ore-lifeblood, sets it)
@@ -45,6 +46,8 @@ const CAMPCREWTABS = {
   squads: { hale: 'red', noor: 'green', pim: 'yellow' }, // whose fighter (src/campxchat.js CHATX.cast, read first)
   colors: { hale: ['#4f86bf', '#ffd166'], pim: ['#e79a4d', '#ffe08a'], noor: ['#7e48c8', '#7e48c8'], cruiser: ['#9fb4c8', '#9fb4c8'] } // the edge of a tab: the pilot's colour and, on its lower third, his stripe (Hale blue and gold, Pim orange and yellow, Noor deep purple)
 };
+function campCrewTabsCompact() { let off = false; try { off = typeof location !== 'undefined' && !!location && /[?&]crewcompact=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { /* no address */ } return !off && typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.crewcompact === true; }
+const campCrewTabsSize = () => (campCrewTabsCompact() ? CAMPCREWTABS.compact : CAMPCREWTABS); // the sizes in force: { rest, open, h, top, minH, near, far }
 function campCrewTabsAddrOff() { try { return typeof location !== 'undefined' && !!location && /[?&]crewtabs=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const campCrewTabsOn = C => !!C && typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && !!CAMP.flags.crewtabs && !campCrewTabsAddrOff() && typeof campWeOn === 'function' && campWeOn(C);
 const campCrewTabsReserve = () => (typeof CAMP === 'object' && CAMP && CAMP.ore && +CAMP.ore.reserve > 0 ? +CAMP.ore.reserve : CAMPCREWTABS.reserve);
@@ -92,7 +95,7 @@ function campCrewTabsModel(C) {
   const haleSel = !!(S && S.sel === 'hale' && typeof campRClickOn === 'function' && campRClickOn(C)); // Troy 20 Dec: 7 (or his tab) selects Hale alone (src/campnumkeys.js): his tab, and the line over the tabs, say so; any selection opens the tabs (hold), none leaves them flush
   const wingName = campCrewTabsText('camp.crewtabs.wing', null, 'whole wing');
   let picked = '';
-  const tiles = K.order.map(id => {
+  let tiles = K.order.map(id => {
     const col = K.colors[id];
     if (id === 'cruiser') {
       const c = C.carrier, st = campCruiserStatus(C), res = campCrewTabsReserve(), bar = res * K.oreBar, low = st.ore.n < res;
@@ -122,6 +125,7 @@ function campCrewTabsModel(C) {
     const line = count && count.word ? count.word : !u ? state : self ? campCrewTabsHaleLine(C, u) : (typeof campTdispDoing === 'function' && String(campTdispDoing(C, u) || '')) || state; // what he is doing NOW: the count, else his order (the red flash and the amber pulse say he is hit or hurt: `state` keeps those words)
     return { id, kind: 'pilot', name, squad: sq, self, out: !!u, color: col[0], color2: col[1], shield: sh, hull, ore: null, fire, hurt: !fire && hurt, tone: fire ? 'fire' : hurt ? 'hurt' : '', state, line, sub: '', you: self ? campCrewTabsText('camp.crewtabs.you', null, 'you') : '', sel: one, wing: false, chip: '', count };
   });
+  if (C.onefight && (C.onefight.game ? typeof campOneFightGameOn === 'function' && campOneFightGameOn() : !C.onefight.wing)) tiles = tiles.filter(t => t.kind !== 'pilot' || t.self || t.out);   // (in a campaign mission with CAMP.flags.fightfeel on, Troy, 26 Dec 2026: a pilot who is not flying has no card)   // (the one-fight test with the wingmen off, src/camponefight.js: Noor and Pim are not in the fight, so they have no card, not a card that says lost)
   const pt = tiles.find(t => t.id === picked) || null;
   tiles.forEach(t => {
     if (t.kind !== 'pilot') return;
@@ -150,11 +154,11 @@ const campCrewTabsOrders = LM => (LM && LM.id === 'cruiser' && !LM.pick && Array
 function campCrewTabsGrown(was, x, hold) {
   if (hold) return true;
   if (x == null || !isFinite(x) || x < 0) return false;
-  return x < CAMPCREWTABS.near || (!!was && x <= CAMPCREWTABS.far);
+  const Z = campCrewTabsSize(); return x < Z.near || (!!was && x <= Z.far);
 }
 function campCrewTabsGeo(grown, top, canvasH) {
-  const K = CAMPCREWTABS, n = K.order.length, y = Math.max(0, isFinite(top) && top > 0 ? top : K.top), room = (canvasH > 0 ? canvasH : 720) - K.foot - y;
-  const th = Math.max(K.minH, Math.min(K.h, Math.floor(room / n))), w = grown ? K.open : K.rest;
+  const K = CAMPCREWTABS, Z = campCrewTabsSize(), n = K.order.length, y = Math.max(0, isFinite(top) && top > 0 ? top : Z.top), room = (canvasH > 0 ? canvasH : 720) - K.foot - y;
+  const th = Math.max(Z.minH, Math.min(Z.h, Math.floor(room / n))), w = grown ? Z.open : Z.rest;
   return { x: 0, y, w, h: th * n, tile: th, grown: !!grown, tiles: K.order.map((id, i) => ({ id, x: 0, y: y + i * th, w, h: th })) };
 }
 function campCrewTabsHit(geo, x, y) {

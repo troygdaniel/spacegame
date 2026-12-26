@@ -25,6 +25,7 @@ const CAMPSIZE = {
   step: 5,                                               // the N panel's step for each length, px (the ALL SHIPS row's is 0.1: about 10 percent)
   kinds: { fighter: ['fighter'], escort: ['freighter', 'miner'], cruiser: ['carrier', 'pirateleader'], enemy: ['skiff', 'cutter', 'brute', 'patrol', 'tboat', 'lancer'] }, // the CAMP.size rows each size moves (enemy: a share of the 2 Dec length, 1.5, and the raider, drone and gunship go with it by CAMP.pirateHit, SLOOKDRAW.len and their pictures); the mothership and the towers are on no row
   foes: ['raider', 'drone', 'gunship'],                  // the enemy kinds with no CAMP.size row (their hit circles are CAMP.pirateHit, their drawn lengths SLOOKDRAW.len)
+  hold: {},                                              // kind: a share. An enemy kind named here takes the enemies' size times this (src/camponefight.js: the fighters double in a mission, the gunship and the boats do not); empty: nothing
   ver: 0,                                                // goes up at every apply: a scene that remembers the last one it saw knows to look again
   snap: null                                             // the 2 Dec tables, taken once
 };
@@ -48,21 +49,21 @@ function campSizeBaseLen(kind, drawn) { const S = CAMPSIZE.snap, r = S && (S.siz
 function campSizeApply() {
   const S = campSizeSnap(), W = CAMPSIZE.was, L = CAMPSIZE.live, A = L.all > 0 ? L.all / W.all : 1, kf = L.fighter / W.fighter * A, ke = L.escort / W.escort * A, kc = L.cruiser / W.cruiser * A, kn = L.enemy / W.enemy * A, r1 = v => Math.round(v * 100) / 100;
   const put = (kind, k) => { const b = S.size[kind]; if (!b) return; if (!CAMP.size[kind]) CAMP.size[kind] = { len: 0, hit: 0 }; CAMP.size[kind].len = r1(b.len * k); CAMP.size[kind].hit = r1(b.hit * k); };
-  put('fighter', kf); put('freighter', ke); put('miner', ke); put('carrier', kc); put('pirateleader', kc); CAMPSIZE.kinds.enemy.forEach(k => put(k, kn));
+  put('fighter', kf); put('freighter', ke); put('miner', ke); put('carrier', kc); put('pirateleader', kc); const H = CAMPSIZE.hold || {}, hk = k => (H[k] > 0 ? H[k] : 1); CAMPSIZE.kinds.enemy.forEach(k => put(k, kn * hk(k)));
   const tk = typeof campToughSizeK === 'function' ? campToughSizeK(S, kf, kn) : null, tough = k => !!tk && tk.kinds.indexOf(k) >= 0;                 // THE PIRATES ARE HIS EQUALS (src/camptoughpirates.js, CAMP.flags.toughpirates): the pirate fighters are drawn as long as his fighter, and their hit circles take a share of that growth; null with the switch off: the sizes as they were
   if (tk) tk.kinds.forEach(k => { const b = S.size[k]; if (b && CAMP.size[k]) { CAMP.size[k].len = r1(b.len * kn * tk.len); CAMP.size[k].hit = r1(b.hit * kn * tk.hit); } });
-  Object.keys(S.hit).forEach(k => { CAMP.pirateHit[k] = r1(S.hit[k] * kn); });                               // the raider, the drone and the gunship: hit circle, drawn length and picture with the enemies
-  Object.keys(S.foeLen).forEach(k => { SLOOKDRAW.len[k] = r1(S.foeLen[k] * kn); });
+  Object.keys(S.hit).forEach(k => { CAMP.pirateHit[k] = r1(S.hit[k] * kn * hk(k)); });                               // the raider, the drone and the gunship: hit circle, drawn length and picture with the enemies
+  Object.keys(S.foeLen).forEach(k => { SLOOKDRAW.len[k] = r1(S.foeLen[k] * kn * hk(k)); });
   CAMP.carrier.mounts = S.mounts.map(m => [r1(m[0] * kc), r1(m[1] * kc)]);                                  // the turrets stay on the hull
   CAMP.bay.mouth = [r1(S.mouth[0] * kc), r1(S.mouth[1] * kc)];
   CAMP.bay.dockAt = Math.round(S.dockAt + (CAMP.size.carrier.len - CAMPSIZE.was.cruiser) / 2);               // the dock distance is half the hull plus a fixed run (hull / 2 + 24 as it was at 32)
   CAMP.convoyOrders.slots = S.slots.map(m => [r1(m[0] * kc), r1(m[1] * kc)]);                                      // the tucked miners lie where they did, against the hull
-  if (typeof SLOOK === 'object' && SLOOK.K) { const kk = { carrier: kc, pirateleader: kc, fighter: kf, miner: ke, freighter: ke }; Object.keys(S.px).forEach(k => { SLOOK.K[k].px = r1(S.px[k] * (kk[k] || kn) * (tough(k) ? tk.len : 1)); }); }
+  if (typeof SLOOK === 'object' && SLOOK.K) { const kk = { carrier: kc, pirateleader: kc, fighter: kf, miner: ke, freighter: ke }; Object.keys(S.px).forEach(k => { SLOOK.K[k].px = r1(S.px[k] * (kk[k] || kn * hk(k)) * (tough(k) ? tk.len : 1)); }); }
   if (typeof SLOOKDRAW === 'object' && S.freighterLen !== undefined) SLOOKDRAW.len.freighter = r1(S.freighterLen * ke);
   if (typeof CAMP_LOOK === 'object' && typeof campArtLook === 'function') {                                // the pictures' scales: the length over the picture's width, as at the start
     ['carrier', 'fighter', 'pirateleader', 'miner'].concat(CAMPSIZE.kinds.enemy).forEach(k => { if (CAMP_LOOK[k] && CAMP_LOOK[k].art) Object.assign(CAMP_LOOK[k], campArtLook(k, CAMP_LOOK[k].art)); });
     if (CAMP_LOOK.freighter && S.freighterScale) CAMP_LOOK.freighter.scale = S.freighterScale * ke;
-    Object.keys(S.foeScale).forEach(k => { CAMP_LOOK[k].scale = S.foeScale[k] * kn; });
+    Object.keys(S.foeScale).forEach(k => { CAMP_LOOK[k].scale = S.foeScale[k] * kn * hk(k); });
   }
   if (typeof L3D === 'object' && S.land) { L3D.alt.land = r1(S.land.alt * kc); L3D.land.astern = r1(S.land.astern * kc); }
   CAMPSIZE.ver++;

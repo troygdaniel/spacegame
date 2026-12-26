@@ -39,6 +39,7 @@ campJuicePart({
   event(s, e, me) {
     if (e.type !== 'hit' || !me || e.by !== me.id || e.side !== 'own' || e.id === me.id) return;
     const H = s.juice.hit, C = s.camp, K = CAMPJHIT, N = campJuiceHitNote(H.note, C.t);
+    if (N.play && C.onefight && typeof campOneFightHitF === 'function') N.f = campOneFightHitF(C, e, N.f); // the one-fight feel test: the note rises as the target's hull drops (src/camponefightdraw.js; outside the test the note is as it was)
     if (N.play) campJuiceSound(t => { tone(t, 'triangle', N.f, N.f * 0.72, K.dur, K.vol); burst(t, 0.018, K.click, 'highpass', 5200, 5200); });
     const old = H.marks.findIndex(m => m.id === e.id); if (old >= 0) H.marks.splice(old, 1); // one mark a ship: a new hit starts it again
     if (H.marks.length >= K.mark.cap) H.marks.shift();

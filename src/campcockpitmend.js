@@ -21,6 +21,7 @@ const campCockpitMendHeld = (C, u) => campSlowMendOn() && !!u && u.hurtAt != nul
 
 const campCockpitMendRate = C => {
   const S = C && C.cockpit, r0 = +CAMP.cockpit.mend || 0, r = r0 > 0 && campSlowMendOn() && +CAMP.mend.flownSecs > 0 ? 100 / +CAMP.mend.flownSecs : r0;
+  if (C && C.onefight && typeof campOneFightAway === 'function' && campOneFightAway(C)) return 0; // the cruiser is away recharging (src/camponefight.js): no mending until she is back
   if (typeof campDock0Mends === 'function' && !campDock0Mends(C)) return 0; // key 0 is on (lab and lane pages): never on the flight deck (src/campdock0.js; CAMPDOCK0.mendBeside 0: not in flight either)
   return S && r > 0 && C.carrier && C.carrier.hp > 0 && !C.result ? r : 0;
 };

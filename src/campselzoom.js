@@ -92,6 +92,7 @@ function campSelPeek(s) {
   const fresh = units.filter(u => !M || M.ids.indexOf(u.id) < 0);
   s.selPeek = { ids };
   if (!fresh.length) return '';
+  if (C.onefight && typeof campOneFightNoPeek === 'function' && campOneFightNoPeek(C)) return ''; // the one-fight feel test (src/camponefight.js): the view stays on the fighter he flies
   if (s.mp || (s.pn && s.pn.pick) || s.panned || (typeof campFocusOf === 'function' && campFocusOf(s))) return ''; // the map, a target sub-list, a drag and F's follow have the view: the pick is seen there
   return campPeekPick(s, fresh[fresh.length - 1]);
 }

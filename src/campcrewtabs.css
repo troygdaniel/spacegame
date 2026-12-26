@@ -74,3 +74,17 @@
 .crt-or.zero { margin-top: .5em; }
 /* the one the [ ] keys hold as the ship to guard (src/campfrikeys.js): a dashed frame, so it is not mistaken for who takes the orders (the solid white one) */
 .crt-tile.tgt { outline: 2px dashed #7fe3a1; outline-offset: -4px; }
+/* COMPACT, AT THE TOP LEFT (Troy, 25 Dec 2026; CAMP.flags.crewcompact, src/campcrewtabs.js CAMPCREWTABS.compact): a tab 13.2em wide (grown 16.4em), 5.6em high (the script sets the height): the face small, the name,
+   the line of what the pilot is doing on at most two tight lines (it wraps: the card is not widened for it), and the thin shield and hull bars under the face at rest AND grown (the rows with numbers have no room) */
+.crt-compact .crt-tile { width: 13.2em; gap: .5em; padding: .4em .4em .4em .9em; }
+.crt-compact.crt-open .crt-tile { width: 16.4em; }
+.crt-compact .crt-pic, .crt-compact.crt-open .crt-pic { width: 2.3em; gap: .3em; }
+.crt-compact .crt-info { gap: .15em; }
+.crt-compact .crt-nm { font-size: 1.15em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crt-compact .crt-stt { font-size: .82em; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.crt-compact .crt-sub { font-size: .78em; }
+.crt-compact.crt-open .crt-row, .crt-compact.crt-open .crt-resl { display: none; }
+.crt-compact.crt-open .crt-mini { display: flex; }
+.crt-compact .crt-cdr b, .crt-compact.crt-open .crt-cdr b { font-size: .9em; }
+.crt-compact .crt-chip { font-size: .7em; right: .3em; top: .3em; }
+.crt-compact .crt-goto { font-size: 1em; margin-bottom: .5em; left: .5em; }

@@ -450,6 +450,34 @@ The batch is the answer to "I want to direct the fleet more". Each item has its 
 - **Enemy torpedo boats**: on main and used in 1.1; finishing touches.
 - **Test upkeep** for the above (Chrome boot scripts that press keys that moved).
 
+### 26 Dec 2026: the one-fight test page's fight is in every mission (the same switch, on; `docs/night/onefight-fold-handoff.md` has the numbers, the judgment calls, the bots and how to undo)
+
+Troy read the list of what existed only on the test page and said "bring it into the main game". All of it is under the one switch `CAMP.flags.fightfeel` (the N panel's row "Fight feel in every mission"; `?fightfeel=0` is the game exactly as it was before any of it). **NOT SEEN ON SCREEN in a mission: nobody has looked at it in a browser.** While he flies a fighter:
+
+- **On his tail.** Where his shot lands on an enemy fighter matters: 4 hits up its tail, 12 from the side, 30 head-on (the word "glance"). A fighter he sits behind runs straight for 0.8 s, then breaks. Every 5 s the nearest one flies for his tail. A shot from behind him takes twice as much, head-on 0.6. ON YOUR TAIL · BRAKE HARD with the brake key's cap; a wingman out with him calls it. Enemy fighters only: gunships, boats, leaders, towers, the mothership and ships the story flies are untouched.
+- **The look.** Raiders (and the alien drones) twice as big, with the hit circle; the gunship, the torpedo boats and the patrols keep their size; the pirates' skiffs are already his size. Every enemy fighter has a plume, a dark tail band and a bright nose tip; the plume flares when he is on that tail. Hale's flame is amber with a white core, blue-white on the boost, with two nose jets on a brake.
+- **Danger.** An enemy fighter's shot takes at least a twelfth of his hull (his shield first). A fighter whose nose is on him shoots quicker (the wait times 0.35) and its bullets fly 1.3 times as fast; its gun on a convoy or the cruiser is unchanged. The test page's harder numbers (1 hit for the shield, 4 for the hull) are NOT used: the good bot lost Mission 1.1 sixteen times in sixteen with them.
+- **A wingman in trouble.** About every 45 s an enemy fighter gets on a wingman who is near him; kill it or drive it off in 10 s or the wingman is hurt and pulls back for 12 s (never lost by this).
+- **The cruiser pulls out to recharge, and is bigger.** She is 3.5 of his fighter's lengths (175 px; the view is held where it was). Her turrets do a quarter of their damage to an enemy fighter within 500 px of him and leave it alone unless it hit her or a ship she guards; elsewhere (on a convoy) they shoot as ever. With her shield gone and her hull at half she calls it and flies 2,400 px off for 30 s: nothing hurts her, her turrets are silent, he is not mended. Then she comes back whole. While the rule is live no hit takes her under 0.3 of her hull. The script wins: see the handoff file for the cases.
+- **The crew cards** are small at the top left, and a pilot who is not flying has no card.
+- **Vance's fighter has the volley.** From the moment Hale takes it at the ambush of Mission 1.2 the Z volley is his and each gun kill of an enemy fighter puts 2 pulses back; before that, and in 1.1, he has the gun only (as before).
+- Not in the missions: the test's own waves, drones, the score and streak strip, the mend in 3.5 s (the missions keep their slow mend and the hangar), the lead camera.
+
+### Night of 25 Dec 2026: fight feel in every mission (one switch, on; `docs/night/onefight-25dec.md` has the numbers, the proofs and how to undo)
+
+Troy played a one-fight test page for a day (`?lab=1&onefight=1`, `src/camponefight.js`) and said to fold what he kept into the game. **While he flies a fighter in a campaign mission** (`CAMP.flags.fightfeel`, the N panel's row "Fight feel in every mission", `?fightfeel=0` turns it off; the bots and the pinned fights fly with it off):
+
+- **His gun bites**: a raider dies in 8 of his hits, a skiff in 6, a cutter in 14. Leaders, gunships, towers and the mothership are as they were.
+- **A hit and a kill are felt**: the ship he hits flashes and is shoved, a hurt fighter smokes, burns under a quarter and breaks off once, a kill freezes for a moment and pops, a fighter's gun glints before it fires on him.
+- **The view is closer** (his fighter as big on screen as on the test page) and no longer swings to an off-screen target. It goes back when he leaves the fighter.
+- **At most four enemy fighters at once** (six with wingmen out): the rest of a wave wait where they arrived, alive, and come in as others die (or when he flies up to them).
+- **A wingman flying with him covers him**: it fights only what is on him and never takes the kill. Wingmen on any other order are as they were. **The cruiser's turrets** leave the fighters of his own dogfight to him unless they hit her, a hauler or a miner.
+- **Enemy hits matter**: each takes at least a twelfth of his hull. **The volley**, where it is his, refills from his gun kills (2 pulses a kill), not by the clock.
+
+**The crew cards** (Hale, Pim, Noor, the cruiser) are small and at the top left, right under the orders row (`CAMP.flags.crewcompact`, the N panel's "Crew cards small, top left", `?crewcompact=0` puts them back at the centre left).
+
+The test page itself stays (`?lab=1&preview=1&onefight=1`): drones, the score, the wingman in trouble and mend-only-at-the-cruiser are there only.
+
 ### Night of 19 Dec 2026, helper A: the keys and the orders (each behind its own switch, all on; `docs/night/2026-12-19-a.md` has how to try and undo each)
 
 On the play page and the lab only (where the fleet orders are on); the bots and the pinned fights are unchanged.

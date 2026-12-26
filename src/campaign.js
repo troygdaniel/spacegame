@@ -155,6 +155,7 @@ const CAMP = {
     winggo: true,                          // A WING PILOT GOES WHERE YOU RIGHT CLICK (Troy, 12 Dec 2026 evening, src/camprclick.js): with Noor or Pim selected (a left click, or the W who keys) a right click on empty space sends that pilot to the spot, where he holds until another order or a form-up; the dashed line and cross of Hale's go. Off: the old order key, as before; ?winggo=0
     rguard: true,                          // A WING PILOT GUARDS THE SHIP OF YOURS YOU RIGHT CLICK (Troy, 14 Dec 2026, src/camprclick.js): with Noor or Pim selected a right click on another pilot's fighter, Hale, the cruiser or a ship you protect orders that pilot to guard it (the pilots' own Guard), with the words and the dashed line of Hale's guard. Off: the old click, as before; ?rguard=0
     wemouse: true,                         // W AND E ORDER THE WING, THE MOUSE SAYS AT WHAT (Troy, 17 Dec 2026, src/campwemouse.js): where the fleet orders are on, W is Form on me and E is the order that fits what the mouse is on (attack, guard, mine, fly to); a left click on a fighter of yours narrows the next one to that pilot; the W and E picks, their pill and the Q list's With me are gone, and the Q orders stand at the top left. Off: the two picks, as before; ?wemouse=0
+    crewcompact: true,                     // THE CREW TABS COMPACT, AT THE TOP LEFT (Troy, 25 Dec 2026; src/campcrewtabs.js CAMPCREWTABS.compact): right under the orders row, about half as wide and high; off (?crewcompact=0): the centre left, as they were
     crewtabs: true,                        // THE CREW TABS AT THE LEFT EDGE (Troy, 17 Dec 2026, src/campcrewtabs.js): where W and E order the wing, Hale, Pim, Noor and the cruiser are four slim tabs flush to the left edge (colour, face, thin shield and hull bars) that grow into full tiles when the mouse comes near; a click on Pim's or Noor's sends the next W or E to that pilot alone, Hale's is the whole wing, the cruiser's selects her. Off: no tabs; ?crewtabs=0
     tabcam: true,                          // A CLICK ON A CREW TAB SWINGS THE CAMERA TO THAT SHIP (Troy, 18 Dec 2026, src/camptabcam.js): Pim's, Noor's or the cruiser's tab glides the view to that ship and follows it while it stays picked (the F key's own glide and follow, src/campfocus.js); Hale's tab, the picked tab again, Esc, one of Hale's flight keys, the pick let go, or that ship lost brings the view back to Hale. He flies Hale the whole time. Off: a click on a tab moves no camera, as before; ?tabcam=0
     startout: true,                        // NO LAUNCH AT A MISSION'S START (Troy, 23 Dec 2026, src/startout.js: "the undocking.. its a waste of time.. i skip it. just load the mission with the ships beside the cruiser."): a mission's flight begins at once with Hale, Noor and Pim out beside the cruiser, each in its formation's own place, at her speed, and he has the stick: no bay, no launch, no flight status check, nothing to skip. Only the start: the docking after a win, key 0 and the launch after a repair, and the slip's docking are as they were. Off: the launch as before; ?startout=0
@@ -178,6 +179,35 @@ const CAMP = {
     hints: true,                           // the first-minute hints and the beats' tips (src/campnudge.js, src/campbeats.js): off, none shows
     pagehud: true,                         // the page HUD (card space-game-page-hud, src/camppagehud.js): the flight HUD as page elements over the canvas, in the look of the agent board. ON for every player since card space-game-page-hud-default-on (Troy, 25 Nov 2026: "no need to switch back"): no row of the N panel, nothing remembered. The canvas HUD is still in the code, for the tests and a comparison only: the address ?pagehud=0 (or this flag set false by a test) draws it; undo point: the tag pagehud-default-before
     pagedigit: true,                       // the page HUD's rings (card space-game-page-hud-3; Troy, 25 Nov 2026: the DIGIT inside the ring, for the pilots and the ships you protect, and the name under the ring only while its list is open): true; false puts the initial inside the ring and "1 Wedge" under it (a row of the N panel)
+    onefight: true,                        // THE ONE-FIGHT FEEL TEST (card space-game-one-fight-feel-test, src/camponefight.js): the switches below act ONLY in a lab battle opened with ?lab=1&onefight=1 (C.onefight); in every other battle none of them is read. This one is the scene half's own piece (the strip, the keys' picture)
+    ofwing: false,                         // one-fight test: Noor and Pim fly with him (key I)
+    ofcruiser: false,                      // one-fight test: his cruiser is beside the fight as home base, her turrets reaching half as far (key O)
+    ofyours: true,                         // one-fight test: the wingmen do not finish the raider he is on (they leave it at a fifth of its hull)
+    ofgun: true,                           // one-fight test: his gun bites: each of his hits takes at least an eighth of a raider's hull (about 8 hits a kill; off: the game's own gun, 53 hits a raider with the aim help)
+    ofcover: true,                         // one-fight test, round 2: the wingmen cover him: they fight only a raider that is on him, with a light gun, and it breaks away; they never kill (off: the first round's rule, ofyours)
+    ofself: true,                          // one-fight test, round 2: the cruiser's turrets answer only a raider that hit her, at a quarter of their damage
+    ofhurt: true,                          // one-fight test: enemy hits on the fighter he flies hurt (4 strip the shield, 10 more finish him), and being shot down is a 1.5 s beat
+    ofmend: true,                          // one-fight test: his hull comes back only beside the cruiser (cruiser on), a whole one in 3.5 s
+    ofmayday: true,                        // one-fight test: with the wingmen on, once a wave a raider gets on Noor or Pim and is marked: kill it or drive it off inside 10 s, or the wingman is hurt and pulls back
+    ofbuild: true,                         // one-fight test: each wave is a little harder than the last, and from wave 2 one raider is an ace
+    ofscore: true,                         // one-fight test: a score with a kill streak and his best; being shot down ends the run and the next begins at wave 1
+    fightfeel: true,                       // THE ONE-FIGHT TEST'S KEEPERS IN EVERY MISSION (Troy, 25 Dec 2026; src/camponefight.js, the fold-in): while he flies a fighter. ?fightfeel=0 turns it off; a node suite that has no word of it runs with it off (tests/nodegame.mjs)
+    ofvance: true,                         // one-fight test: the new fighter of Mission 2: the Z volley is his (key B); off: the fighter before it, the gun only
+    ofzvkill: true,                        // one-fight test: the volley refills 2 pulses for each kill with the gun, not on the timer and not from ore (off: round 2's timed refill)
+    ofraid: true,                          // one-fight test: with the cruiser on, one raider in three of a wave goes for her, so her guns have something to answer
+    ofdrones: false,                       // one-fight test, round 3: the raiders are drones of controllers that hang back (key U)
+    ofhit: true,                           // one-fight test: his hit flashes the raider white, shoves it and holds its gun a moment; the hit's note rises as the hull drops
+    ofdamage: true,                        // one-fight test: a raider smokes under half its hull and burns under a quarter
+    ofkill: true,                          // one-fight test: his kill freezes the fight a moment, pops bigger and kicks the view
+    ofrun: true,                           // one-fight test: a raider under 30 percent of its hull breaks off and runs, once
+    oftell: true,                          // one-fight test: a raider's gun waits 0.3 s after its nose comes onto him, so the glint is always seen first
+    ofbigcar: true,                        // one-fight test: the cruiser is drawn 3.5 fighter lengths long (she was 1.84), her hit circle, turrets and dock with her
+    ofpull: true,                          // one-fight test: the cruiser pulls out to recharge: her guns barely hurt raiders; shield gone and hull at half, she runs, stays away 30 s (no mending), comes back whole
+    offlame: true,                         // one-fight test: Hale's engine flame reads: a long amber plume with a white core that grows with the thrust, blue-white on the boost, two retro jets at the nose on a brake
+    ofbig: true,                           // one-fight test: the raiders are twice as big (drawn and hit circle), about the size of his fighter's wingmen
+    ofends: true,                          // one-fight test: a raider's nose and tail read on the ship itself: an exhaust plume, a dark tail band, a bright nose tip; the tail lights up when he is on it
+    oftail: true,                          // one-fight test: ON HIS TAIL (key G): a shot into a fighter's tail does 3 times, head-on 0.4; they break to protect their tails; one behind him hits harder and is called
+    ofcam: true,                           // one-fight test: a tighter view on his fighter
     laneall: true,                         // THE NIGHT BUILD (ORCH 8 Dec 2026): every feature that is on only in the lab or on a lane address (?lab=1, ?preview=1) is on in the normal page too: the campEffortLane / campLanePage / campFleetQAddr gates read it. Browser only (no location in a node suite: the suites are unchanged)
     m2story: true,                         // MISSION 2 OF THE NEW STORY, THE ENVOY (card space-game-m2-envoy; Troy, 8 Dec 2026): it replaces mission 1.2 "Mine and defend" (src/m2story.js). PLAY LANE ONLY: not for main (the story is private); off, mission 1.2 is as shipped
     m2refuse: true,                        // HALE SAYS NO TO THE NEW SHIP (Troy, 17 Dec 2026; src/m2refuse.js): he turns it down in the corridor after 1.1, flies his old fighter (guns only) in 1.2 until the President is ambushed, takes the new ship in the hangar before the slip and flies it from the swoop on. Off: he has her from the start of 1.2, as before; ?m2refuse=0. PLAY LANE ONLY
@@ -1474,7 +1504,9 @@ function campNew(level, techs, opts) {
   campAnomNew(C, opts.found); // the cloaked caches of the level (src/campanomaly.js); what was looted in earlier flights stays looted, and its weapons are yours
   campStartOut(C); // the three pilots are out beside the cruiser from the first second (card space-game-keys-orders)
   campSupplyNew(C); // the supply ship's state (src/campsupply.js): nothing is called yet
-  if (level === 'lab' && typeof campLabNew === 'function') campLabNew(C); // the Flight Lab (src/camplab.js): no goal, no score, nothing ends it
+  if (typeof campOneFightBig === 'function') campOneFightBig(C); if (typeof campOneFightBigCar === 'function') campOneFightBigCar(C); // (the one-fight test's bigger raiders, src/camponefight.js: a battle that is not the test puts the enemies' size back before any ship is made; nothing to do when the test never ran)
+  if (level === 'lab' && typeof campLabNew === 'function') { campLabNew(C); if (typeof campOneFightNew === 'function') campOneFightNew(C); /* the one-fight feel test, only when the address asks (src/camponefight.js) */ } // the Flight Lab (src/camplab.js): no goal, no score, nothing ends it
+  else if (typeof campOneFightNew === 'function' && CAMP.flags.fightfeel !== undefined) campOneFightNew(C); // the test page's rules in every mission (CAMP.flags.fightfeel): makes C.onefight, and the bigger raiders and cruiser, only with the switch on
   if (typeof CAMPSCHOOL === 'object' && level === CAMPSCHOOL.level && typeof campSchoolNew === 'function') campSchoolNew(C); // Flight School's First Flight (src/campschool.js): a lab battle with the six steps on top
   return C;
 }
@@ -1566,7 +1598,9 @@ function campHurt(C, u, dmg, byId, ang) {
   if (u.runner && !(C.cockpit && byId && byId === C.cockpit.id)) dmg = 0; // the guard that runs (campRunner) takes a hit only from the fighter the player flies: the cruiser's turrets and the pilots' guns glance off it (card space-game-b12-c6-22-runner-stake)
   if (u.faction === 'pirate' && typeof campHardHurt === 'function') dmg = campHardHurt(C, u, dmg, byId); // WINNING TAKES THE PLAYER (src/camphardfight.js, CAMP.flags.hardfight): a pirate fighter takes more killing, and more still from the cruiser and the wing
   if (u.rival) dmg = campRivalHurt(C, u, dmg); // a rival's shield takes the hit first, as the carrier's does; with it down every hit goes through, and harder (src/camprival.js)
+  if (C.onefight && typeof campOneFightHitMe === 'function') dmg = campOneFightHitMe(C, u, dmg, byId); // the one-fight feel test: a hostile shot on the fighter he flies hurts (src/camponefight.js)
   if (typeof campFShieldHurt === 'function') dmg = campFShieldHurt(C, u, dmg); // the wing's fighters in the lab: a small shield takes it first (src/campfshield.js)
+  if (C.onefight && typeof campOneFightHurt === 'function') dmg = campOneFightHurt(C, u, dmg, byId); // the one-fight feel test (src/camponefight.js): the wingmen leave his kill, his hit shoves the raider
   u.hp -= dmg; u.hurtAt = C.t; if (u.deathless && u.hp < 1) u.hp = 1; // a ship the story is not ready to lose (a bodyguard, src/m1story.js): it takes the hits, shows them, and stays at the last hit point
   const sh = byId && C.by ? C.by[byId] : null; // who fired, if the sim knows (the picture only: the hit's sparks are the firing side's colour, src/campmoments.js; nothing here reads it back)
   C.events.push({ type: 'hit', x: u.x, y: u.y, id: u.id, hull: dmg > 0, by: byId, side: sh ? (sh.team === 'earth' ? 'own' : 'foe') : (u.team === 'alien' ? 'own' : 'foe'), a: ang !== undefined ? ang : campHitAngle(C, u, byId) }); // hull: it got through to the hull (the carrier's shield takes the first of it); by: the shooter's id; side: 'own' or 'foe', the side that fired; a: the way the shot came from
@@ -1737,6 +1771,7 @@ function campTick(C, dt) {
   if (C.m1 && typeof m1storyStep === 'function') m1storyStep(C, dt); // the new story's hail (src/m1story.js, play lane only: C.m1 is set only when the overlay is on)
   if (C.lab && typeof campAceWatchTick === 'function') campAceWatchTick(C); // ?lab=1&watch=1: a dogfight to watch, nobody at the stick (src/aceflightwatch.js)
   if (C.lab && typeof campLabTick === 'function') campLabTick(C); // the Flight Lab keeps the cruiser whole and takes a fighter again (src/camplab.js)
+  if (C.onefight && typeof campOneFightTick === 'function') campOneFightTick(C, dt); // the one-fight feel test: its switches, its raiders, the cap (src/camponefight.js; C.onefight is made only by ?lab=1&onefight=1)
   if (C.clickord && C.clickord.word && typeof campNumHold === 'function') campNumHold(C); // an order of the number keys holds until the player's next one (src/campnumkeys.js)
   if (C.school && typeof campSchoolTick === 'function') campSchoolTick(C, dt); // First Flight's steps are ticked from what happened (src/campschool.js)
   C.t += dt * 1000; C.dt = dt; C.laserNow.length = 0;
@@ -1960,6 +1995,7 @@ function campWaveOn(C, on) {
 // the carrier: your stick
 function campCarrier(C, dt) {
   const c = C.carrier, k = CAMP.carrier, inp = C.input; if (c.hp <= 0) return;
+  if (C.onefight && typeof campOneFightGameHeld === 'function' && campOneFightGameHeld(C)) return; // away recharging (src/camponefight.js, only with CAMP.flags.fightfeel): the pull-out alone flies her
   const fx = campPowerFx(C); // the engines' power: 1 at the default, so the numbers below are today's
   c.rot += (inp.turn || 0) * k.turn * fx.turn * dt;
   const th = Math.max(0, Math.min(1, inp.thrust || 0)), bst = typeof campBoostStep === 'function' ? campBoostStep(C, th, dt) : { top: 1, acc: 1 }; // the boost (src/campboost.js): both are 1 unless Shift is held with thrust and the store has energy
@@ -1990,7 +2026,7 @@ function campLead(C, tu, u) {
   if (!(t > 0) || t * s > campReach(C) + u.r + 200) return direct; // it is gone before the shot gets there (a shot flies 300 px past the reach): aim where it is
   t *= k.lead; return Math.atan2(py + vy * t, px + vx * t);
 }
-const campReach = C => CAMP.carrier.pdRange * (campHas(C, 'beam') ? CAMP.tech.beam.reach : 1); // px a turret reaches: the beam tech reaches further
+const campReach = C => CAMP.carrier.pdRange * (campHas(C, 'beam') ? CAMP.tech.beam.reach : 1) * (C.onefight && typeof campOneFightReach === 'function' ? campOneFightReach(C) : 1); // (the one-fight feel test's cruiser reaches half as far: src/camponefight.js) // // px a turret reaches: the beam tech reaches further
 function campTurretPlace(C) { // each turret's place in the world, from the carrier's place and nose
   const c = C.carrier, cs = Math.cos(c.rot), sn = Math.sin(c.rot);
   const mt = typeof look3dOn === 'function' && look3dOn() ? look3dMounts() : CAMP.carrier.mounts; // ?look3d=1 (src/look3d.js): the eight turrets sit on the Sloop's slim hull, not out where the old pods were
@@ -2007,7 +2043,7 @@ function campTurretAt(C, i, slot) {
 // A turret fires only at its own slot: when the slot comes it shoots if it has an alien in reach and Space is held, and goes on to the next slot either way (a slot it could not use is
 // let go, so there is no catch-up burst when Space is pressed or an alien comes into reach). One shot per turret per cycle, whatever the stagger: the shots a second are the same.
 function campTurrets(C) {
-  const c = C.carrier, k = CAMP.carrier, beam = campHas(C, 'beam'), reach = campReach(C), dmg = k.pd * (beam ? CAMP.tech.beam.damage : 1) * (C.turretMul || 1), al = campFoes(C); // turretMul: the heavier turret of a looted cache (src/campanomaly.js)
+  const c = C.carrier, k = CAMP.carrier, beam = campHas(C, 'beam'), reach = campReach(C), dmg = k.pd * (beam ? CAMP.tech.beam.damage : 1) * (C.turretMul || 1), al = C.onefight && typeof campOneFightTurretFoes === 'function' ? campOneFightTurretFoes(C, campFoes(C)) : campFoes(C); // turretMul: the heavier turret of a looted cache (src/campanomaly.js)
   campTurretPlace(C);
   C.turrets.forEach((tu, i) => {
     if (C.gates && C.gates.length && campQuiet(C, tu)) { tu.target = ''; tu.rock = ''; return; } // in a gate's ring the turrets are quiet (src/campgate.js)
@@ -2182,6 +2218,7 @@ function campAI(C, u, dt) {
   if (u.m2hold && typeof m2storyHold === 'function' && m2storyHold(C, u, dt)) return; // a ship Mission 2's story flies (the raiders that load ore and run, the runner: src/m2story.js, play lane only)
   if (u.duel && typeof campDuelAI === 'function' && campDuelAI(C, u, dt)) return; // a fighter of the duel, while he flies a fighter (src/campduel.js, CAMP.flags.duel)
   if (u.m1hold && typeof m1storyHold === 'function' && m1storyHold(C, u, dt)) return; // a ship that flies to the place the new story's hail gave it (src/m1story.js, play lane only)
+  if (C.onefight && C.onefight.game && u.team === 'alien' && typeof campOneFightGameAI === 'function' && campOneFightGameAI(C, u, dt)) return; // the fold-in of the one-fight test (src/camponefight.js, CAMP.flags.fightfeel): an enemy fighter waiting off the field, or breaking off
   if (u.kind === 'tower') return campTowerAI(C, u, dt);
   if (u.kind === 'tender') return; // it holds still; its guns are campSupplyStep's
   if (u.kind === 'guard') return campGuardAI(C, u, dt);
@@ -2215,6 +2252,7 @@ function campTowerAI(C, u, dt) { // a gun on a post: turns on the nearest of you
 }
 function campAlienAI(C, u, dt) {
   const def = u.def;
+  if (C.onefight && typeof campOneFightRun === 'function' && campOneFightRun(C, u, dt)) return; // the one-fight feel test: a badly hurt raider runs (src/camponefight.js)
   if (u.runner && C.L.runner && C.carrier) { const dx = u.x - C.carrier.x, dy = u.y - C.carrier.y, d = Math.hypot(dx, dy) || 1; campSeek(u, u.x + dx / d * 1000, u.y + dy / d * 1000, dt); return; } // the guard that runs to call a group (campRunner): it flies straight away from the cruiser and does nothing else
   if (u.hold) { // a guard: it waits where it is until one of your ships comes within reach, then it is an ordinary alien
     if (!campNearest(C.ships.filter(s => s.team === 'earth' && s.hp > 0), u, def.engage * 0.9)) { const keep = Math.pow(0.5, dt); u.vx *= keep; u.vy *= keep; u.x += u.vx * dt; u.y += u.vy * dt; return; }
@@ -2392,6 +2430,7 @@ function campWingAI(C, u, dt) {
     foe = null; home = campFlightSlot(C, u, anchor);
     if (o.type === 'attack') u.order = { type: 'guard', at: { kind: 'carrier' } }; // the attack order was on a runner: it is over, or it would send the pilot out again the next frame
   }
+  if (C.onefight && typeof campOneFightWingFoe === 'function') { foe = campOneFightWingFoe(C, u, foe, anchor); if (!foe && !home) home = campFlightSlot(C, u, anchor); } // the one-fight feel test: with the cover on a wingman fights only a raider that is on him (src/camponefight.js)
   if (foe && (o.type === 'attack' || o.type === 'guard' || o.type === 'escort')) foe = o.word && o.type === 'guard' ? foe : campAceCover(C, u, foe); // a hostile on a friend's tail goes first, when the order names no target (src/aceflight.js)
   if (foe) {
     const dx = foe.x - u.x, dy = foe.y - u.y, dist = Math.hypot(dx, dy), target = Math.atan2(dy, dx);
@@ -2435,7 +2474,7 @@ function campBullets(C, dt) {
       if (campSegHit(px, py, b.x, b.y, u.x, u.y, u.r + 2 + (typeof campAimForgive === 'function' ? campAimForgive(C, b, u) : 0))) { // (his bolts hit the selected enemy a little wide: src/campaimassist.js)
         if (b.beam) { b.hit = b.hit || {}; if (b.hit[u.id]) continue; b.hit[u.id] = true; } // a beam goes through every ship in its line, but hurts each one once (it hurt a big one every step it was inside: 21 times as much on the mothership)
         if (b.tier > 1) C.events.push({ type: 'ladderhit', x: b.x, y: b.y, tier: b.tier }); // a ladder shot's hit spark (src/campladderdraw.js)
-        campHurt(C, u, (u.kind === 'tower' && C.cockpit && b.from === C.cockpit.id && CAMP.cockpit.towerK ? b.dmg * CAMP.cockpit.towerK : b.dmg) * (b.fac === 'pirate' && typeof campToughDmg === 'function' ? campToughDmg(C, b, u) : 1) * (b.fac === 'pirate' && typeof campHardDmg === 'function' ? campHardDmg(C, b, u) : 1) * (b.fac === 'pirate' && typeof campHarderDmg === 'function' ? campHarderDmg(C, b, u) : 1), b.from, Math.atan2(-b.vy, -b.vx)); if (!b.beam) { b.dead = true; return; } // (the angle: the way the shot came from, for the shield's arc) // (the fighter the player flies cuts a tower down `towerK` times as fast: card space-game-fighter-job-33)
+        campHurt(C, u, (u.kind === 'tower' && C.cockpit && b.from === C.cockpit.id && CAMP.cockpit.towerK ? b.dmg * CAMP.cockpit.towerK : b.dmg) * (C.onefight ? (C.onefight.shot = b, 1) : 1) * (b.fac === 'pirate' && typeof campToughDmg === 'function' ? campToughDmg(C, b, u) : 1) * (b.fac === 'pirate' && typeof campHardDmg === 'function' ? campHardDmg(C, b, u) : 1) * (b.fac === 'pirate' && typeof campHarderDmg === 'function' ? campHarderDmg(C, b, u) : 1), b.from, Math.atan2(-b.vy, -b.vx)); if (!b.beam) { b.dead = true; return; } // (the angle: the way the shot came from, for the shield's arc) // (the fighter the player flies cuts a tower down `towerK` times as fast: card space-game-fighter-job-33)
       }
     }
     if (C.torpedoes && C.torpedoes.length && (b.team === 'earth' || b.team === 'neutral') && campTorpedoShot(C, b, px, py)) return; // a torpedo in the way (src/camptorpedo.js)
