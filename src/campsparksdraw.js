@@ -14,14 +14,14 @@
 //   campSparksFireCap()       the fire key's cap, from the controls table
 const CAMPSPD = {
   gold: 0xffd37a, pale: 0xffe9b0, shield: 0x9fe9ff, hex: '#ffd37a', dark: '#1a0d00',
-  r: 3.5, wob: 1.2, halo: 5, blink: 2000,              // a spark: its half size (screen px), how much it breathes, the halo round it, the ms at the end of its life it blinks for
+  r: 4.2, wob: 1.2, halo: 5, blink: 2000,              // a spark: its half size (screen px), how much it breathes, the halo round it, the ms at the end of its life it blinks for
   trail: 6,                                            // points of a pulled spark's trail
   glow: { step: 0.3, most: 1.6, ms: 520, r: 12, grow: 16, w: 2.5 }, // the ring on his hull: what one spark adds, the most, ms it fades in, its distance outside his hull (screen px), how much it swells, its line
   bubble: { ms: 380, r: 8 },                           // the shield's flash: ms, px outside his hull
   chime: { base: 520, step: 38, up: 1.5, most: 25, dur: 0.09, vol: 0.07, fall: [300, 180, 0.16, 0.06] }, // the chime: Hz at a multiplier of 0, Hz a step, how far it glides up, the steps it stops rising at, s, level; the low note when the multiplier falls (from Hz, to Hz, s, level)
-  hint: { most: 3, gap: 3000, min: 1400, y: 258, size: 18 }, // the hint: times a page shows it, ms of quiet between two times, the least ms it stays up, its place down the screen and its size
+  hint: { most: 3, gap: 3000, min: 500, y: 258, size: 18 }, // the hint: times a page shows it, ms of quiet between two times, the least ms it stays up, its place down the screen and its size
   lit: 420,                                            // ms a bar of his crew card stays lit after a spark went into it
-  end: { y: 250, size: 34, line: 44, small: 18 },
+  end: { y: 110, size: 34, line: 36, small: 18 },                // the end screen: above his fighter (seen in Chrome, 26 Dec: at the middle the words lay on him)
   hints: { n: 0, at: -1e9, until: -1e9, on: false }    // the page's own count (not a battle's: at most three times a session)
 };
 function campSparksFireCap() { return typeof CAMP_KEYS === 'object' && CAMP_KEYS.fire ? CAMP_KEYS.fire.k : 'Space'; }
