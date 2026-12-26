@@ -3,6 +3,7 @@
 //   node tools/onefight-bot.mjs                         the table: careless and careful flying, bare and with the cruiser, 6 seeds of 3 minutes each
 //   node tools/onefight-bot.mjs --style careless --mode bare --seeds 10 --min 3
 //   node tools/onefight-bot.mjs --set hurt.hull=8 --set gun.hits=10     what if: a number of the CAMPOF table for this run only
+//   node tools/onefight-bot.mjs --tail seek            he goes for tails (ON HIS TAIL, src/camponefight.js): he steers for a spot behind the raider he is on, and shoots when his nose is on it from wherever he is; the row then also says how long he sits on a tail
 //   node tools/onefight-bot.mjs --json
 // THE PERSON: sees the fight `react` ms late (aims at where the raider WAS), has a wandering aim error of up to `wobble` rad, changes target only every `retarget` ms, turns with the game's own stick (so he turns late and overshoots),
 // fires when his nose is within `cone` of the raider inside `range` px. CARELESS: flies straight at the nearest raider and never breaks off. CAREFUL: with his shield gone he breaks across the raider's line for a moment, and under
@@ -10,7 +11,7 @@
 import { nodeGame, NODEGAME_PAGE } from '../tests/nodegame.mjs';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const sets = process.argv.map((a, i) => (a === '--set' ? process.argv[i + 1] : null)).filter(Boolean);
-const STYLES = arg('style', 'careless,careful').split(','), MODES = arg('mode', 'bare,cruiser').split(','), SEEDS = +arg('seeds', 6), MIN = +arg('min', 3), JSON_OUT = process.argv.includes('--json'), VOLLEY = arg('volley', 'some');
+const STYLES = arg('style', 'careless,careful').split(','), MODES = arg('mode', 'bare,cruiser').split(','), SEEDS = +arg('seeds', 6), MIN = +arg('min', 3), JSON_OUT = process.argv.includes('--json'), VOLLEY = arg('volley', 'some'), TAIL = arg('tail', 'none');
 const P = { react: 260, wobble: 0.09, retarget: 900, cone: 0.13, range: 620, home: 0.45, dodgeMs: 700 };
 function run(style, mode, seed) {
   const g = nodeGame(Object.assign({ store: new Map() }, NODEGAME_PAGE));
@@ -18,9 +19,9 @@ function run(style, mode, seed) {
     campLabEnsure(); Object.assign(CAMP.flags, { ofcruiser: ${mode === 'cruiser' || mode === 'both'}, ofwing: ${mode === 'wing' || mode === 'both'} });
     ${sets.map(s => { const [k, v] = s.split('='); return 'CAMPOF.' + k + ' = ' + v + ';'; }).join(' ')}
     CAMPOF.force = true; const C = campNew('lab', [], { seed: ${seed}, pace: CAMP.pace.start }); CAMPOF.force = null;
-    const P = ${JSON.stringify(P)}, careful = ${style === 'careful'}, volley = '${VOLLEY}';
+    const P = ${JSON.stringify(P)}, careful = ${style === 'careful'}, volley = '${VOLLEY}', seek = ${TAIL === 'seek'};
     let s = ${seed} * 7919 + 13; const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
-    const hist = [], R = { ttk: [], first: {}, downs: 0, downAt: [], kills: 0, gunKills: 0, pulsesUsed: 0, dry: 0, waves: 0, hitsTaken: 0, mendTrips: 0, zvKills: 0, ch: [] };
+    const hist = [], R = { ttk: [], first: {}, downs: 0, downAt: [], kills: 0, gunKills: 0, pulsesUsed: 0, dry: 0, waves: 0, hitsTaken: 0, mendTrips: 0, zvKills: 0, ch: [], onTail: 0, flown: 0, holds: [], arcs: { rear: 0, side: 0, nose: 0 }, tailKills: 0, warnS: 0, him: { rear: 0, side: 0, nose: 0 }, brakes: 0, passes: 0 }; let hold = 0;
     let tgt = null, tgtAt = -1e9, err = 0, errTo = 0, dodgeUntil = 0, dodgeSide = 1, homing = false, lastCh = null;
     const N = Math.round(${MIN} * 60 * 30);
     for (let i = 0; i < N; i++) {
@@ -41,26 +42,34 @@ function run(style, mode, seed) {
           const p = (old.pos[tgt.id]) || [tgt.x, tgt.y], d = campDist(tgt, me); aim = Math.atan2(p[1] - me.y, p[0] - me.x) + err;
           if (careful && shieldGone && C.t > dodgeUntil + 900 && d < 500) { dodgeUntil = C.t + P.dodgeMs; dodgeSide = -dodgeSide; }
           if (careful && C.t < dodgeUntil) { aim += dodgeSide * 1.3; thrust = 1; boost = true; }
-          else { thrust = d > 240 ? 1 : 0; fire = d < P.range && Math.abs(campWrap(aim - me.rot)) < P.cone; }
+          else { thrust = d > 240 ? 1 : 0; fire = d < P.range && Math.abs(campWrap(aim - me.rot)) < P.cone;
+            if (seek && campOneFightArc(tgt, me, CAMPOF.tail.arc, CAMPOF.tail.nose) !== 'rear' && d > 150 && !fire) { // GOING FOR ITS TAIL: not behind it yet, and no shot on: he steers for a spot behind where he saw it (its heading read from how it moved, late like the rest)
+              const vx = tgt.x - p[0], vy = tgt.y - p[1], vl = Math.hypot(vx, vy), hx = vl > 1 ? vx / vl : Math.cos(tgt.rot), hy = vl > 1 ? vy / vl : Math.sin(tgt.rot), back = Math.min(260, d * 0.7);
+              aim = Math.atan2(p[1] - hy * back - me.y, p[0] - hx * back - me.x) + err; thrust = 1; }
+          }
         }
         const off = aim == null ? 0 : campWrap(aim - me.rot);
         inp.turn = aim == null ? 0 : Math.max(-1, Math.min(1, off * 4)); inp.thrust = thrust; inp.boost = boost; inp.fire = fire;
         const L = C.cockpit.lock; inp.zv = !!(volley !== 'none' && fire && L && (volley === 'spam' ? L.ch >= 1 : volley === 'all' ? L.ch >= 1 && (i % 45) < 12 : L.ch >= 4 && (i % 45) < 12)); // some: a volley when 4 or more are in; all: whenever one is in; spam: Z held down the whole fight
         if (L) { if (lastCh != null && L.ch < lastCh) R.pulsesUsed += lastCh - L.ch; lastCh = L.ch; if (i % 300 === 0) R.ch.push(Math.round(L.ch)); }
       }
-      const d0 = C.onefight.downs, hp0 = me ? me.hp + (me.fsh || 0) : 0;
+      if (me) { R.flown++; const on = tgt && campOneFightOnTails(C, me).indexOf(tgt) >= 0; if (on) { R.onTail++; hold++; } else if (hold) { R.holds.push(hold / 30); hold = 0; } if (C.onefight.onTail) R.warnS++; }
+      const d0 = C.onefight.downs, tk0 = C.onefight.run.tails | 0, hp0 = me ? me.hp + (me.fsh || 0) : 0;
       C.events.length = 0; campStep(C, 1 / 30);
-      if (me && me.hp + (me.fsh || 0) < hp0 - 0.01) R.hitsTaken++;
+      if (me && me.hp + (me.fsh || 0) < hp0 - 0.01) { R.hitsTaken++; if (C.onefight.hitArc) R.him[C.onefight.hitArc]++; }
       if (C.onefight.downs > d0) { R.downs++; R.downAt.push(Math.round(C.t / 1000)); homing = false; }
       C.events.forEach(e => {
         if (e.type === 'hit' && C.cockpit && e.by === C.cockpit.id && R.first[e.id] == null) R.first[e.id] = C.t;
         if (e.type === 'boom' && e.team === 'alien') { if (C.cockpit && e.by === C.cockpit.id) { R.kills++; if (R.first[e.id] != null) R.ttk.push((C.t - R.first[e.id]) / 1000); } }
         if (e.type === 'ofpulses') R.gunKills++;
         if (e.type === 'zvdry') R.dry++;
+        if (e.type === 'oftail') R.arcs[e.arc]++;
+        if (e.type === 'hit' && C.cockpit && e.by === C.cockpit.id && e.side === 'own') R.arcs.side++; // (every hit of his; the tail and nose ones are taken off below)
       });
+      if ((C.onefight.run.tails | 0) > tk0) R.tailKills += (C.onefight.run.tails | 0) - tk0;
       R.waves = Math.max(R.waves, C.onefight.wave);
     }
-    delete R.first; R.best = C.onefight.best; R.score = Math.max(C.onefight.lastRun, C.onefight.run.score);
+    R.arcs.side = Math.max(0, R.arcs.side - R.arcs.rear - R.arcs.nose); delete R.first; R.best = C.onefight.best; R.score = Math.max(C.onefight.lastRun, C.onefight.run.score);
     return JSON.stringify(R);
   } catch (e) { return JSON.stringify({ err: String(e.stack).slice(0, 400) }); } })()`);
   return JSON.parse(out);
@@ -71,6 +80,7 @@ for (const style of STYLES) for (const mode of MODES) {
   const all = []; for (let sd = 1; sd <= SEEDS; sd++) all.push(run(style, mode, sd));
   const bad = all.find(a => a.err); if (bad) { console.log('ERROR ' + bad.err); process.exit(1); }
   const ttk = all.flatMap(a => a.ttk), mins = SEEDS * MIN, downs = all.reduce((n, a) => n + a.downs, 0), kills = all.reduce((n, a) => n + a.kills, 0);
-  rows.push({ style, mode, minutes: mins, ttkMedian: r1(med(ttk)), ttkP25: r1(ttk.slice().sort((a, b) => a - b)[Math.floor(ttk.length / 4)] || 0), ttkP75: r1(ttk.slice().sort((a, b) => a - b)[Math.floor(ttk.length * 3 / 4)] || 0), killsPerMin: r1(kills / mins), downs, minPerDown: downs ? r1(mins / downs) : 'never', hitsTakenPerMin: r1(all.reduce((n, a) => n + a.hitsTaken, 0) / mins), waves: r1(all.reduce((n, a) => n + a.waves, 0) / SEEDS), pulsesUsedPerMin: r1(all.reduce((n, a) => n + a.pulsesUsed, 0) / mins), dryPerMin: r1(all.reduce((n, a) => n + a.dry, 0) / mins), rackSeen: med(all.flatMap(a => a.ch)), mendTrips: all.reduce((n, a) => n + a.mendTrips, 0) });
+  rows.push({ style, mode, minutes: mins, ttkMedian: r1(med(ttk)), ttkP25: r1(ttk.slice().sort((a, b) => a - b)[Math.floor(ttk.length / 4)] || 0), ttkP75: r1(ttk.slice().sort((a, b) => a - b)[Math.floor(ttk.length * 3 / 4)] || 0), killsPerMin: r1(kills / mins), downs, minPerDown: downs ? r1(mins / downs) : 'never', hitsTakenPerMin: r1(all.reduce((n, a) => n + a.hitsTaken, 0) / mins), waves: r1(all.reduce((n, a) => n + a.waves, 0) / SEEDS), pulsesUsedPerMin: r1(all.reduce((n, a) => n + a.pulsesUsed, 0) / mins), dryPerMin: r1(all.reduce((n, a) => n + a.dry, 0) / mins), rackSeen: med(all.flatMap(a => a.ch)), mendTrips: all.reduce((n, a) => n + a.mendTrips, 0),
+    tail: (() => { const S = k => all.reduce((n, a) => n + k(a), 0), holds = all.flatMap(a => a.holds), hits = S(a => a.arcs.rear + a.arcs.side + a.arcs.nose) || 1; return { seek: TAIL, onTailShare: r1(100 * S(a => a.onTail) / (S(a => a.flown) || 1)) + '%', holdsPerMin: r1(holds.length / mins), holdMedianS: r1(med(holds)), holdsOver1s: holds.filter(h => h >= 1).length, holdLongestS: r1(Math.max(0, ...holds)), hitsRear: Math.round(100 * S(a => a.arcs.rear) / hits) + '%', hitsNose: Math.round(100 * S(a => a.arcs.nose) / hits) + '%', himRear: S(a => a.him.rear), himSide: S(a => a.him.side), himNose: S(a => a.him.nose), tailKills: S(a => a.tailKills), kills, warnedShare: r1(100 * S(a => a.warnS) / (S(a => a.flown) || 1)) + '%' }; })() });
 }
 if (JSON_OUT) console.log(JSON.stringify(rows)); else rows.forEach(r => console.log(JSON.stringify(r)));
