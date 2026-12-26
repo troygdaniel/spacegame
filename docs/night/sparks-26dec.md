@@ -69,6 +69,10 @@ Mission 1.2, 8 seeds:
 
 The mission is lost when the ship he guards dies, and it swings on one raider more or less. Every third is the number that keeps it where it was; it wants setting again by play.
 
+## Nine-mission bot (the old levels 1 to 3), fight feel on, the bot that flies a fighter
+
+3 seeds: every mission won 3 of 3 with sparks on. Without sparks the same, but 1.2, which it lost 3 of 3 (the miners die); with sparks it wins 3 of 3. At 8 seeds 1.2 goes from 2 of 8 to 7 of 8: the halved hull makes that mission easier, and he kills about twice as many (6 to 12). Times to win move by a few seconds either way. The bot that never flies is untouched. With sparks off the bot's whole output is main's, byte for byte.
+
 ## Undo
 
 N panel: the row "Sparks" off, or `?sparks=0`. To remove the code: delete the two source files and their script tags, the six flags in `src/campaign.js`, the six rows in `src/camptune.js`, and the calls named `campSparks*` (each is guarded).
