@@ -113,7 +113,7 @@ function campLabKey(s, e) {
 }
 function campLabStrip(s) { // the line at the foot of the screen: what the next Insert makes, and the keys
   const C = s && s.camp; if (!s || !s.add || typeof s.add.text !== 'function') return;
-  if (!C || !C.lab || C.school || s.mp) { if (s.labStrip) s.labStrip.setVisible(false); return; } // (First Flight is a lab battle with no lab keys: src/campschool.js)
+  if (!C || !C.lab || C.school || s.mp || (C.onefight && !C.onefight.game)) { if (s.labStrip) s.labStrip.setVisible(false); return; } // (the one-fight test has its own strip, and these two lines ran under the key hints at the foot: Troy's screenshot, 25 Dec 2026; the lab's keys still work) // (First Flight is a lab battle with no lab keys: src/campschool.js)
   if (!s.labStrip) s.labStrip = s.add.text(12, H - 36, '', { fontFamily: 'monospace', fontSize: '12px', color: '#9fc4d8' }).setScrollFactor(0).setDepth(60);
   const L = C.lab, want = 'LAB  ' + L.n + ' ' + L.kind + ' ' + L.where + '   V or Ins spawn  P Mission 1 quick  Del clear  Home mend  PgUp PgDn kind  End where\nMac (fn): Del = fn+Backspace   Home = fn+Left   End = fn+Right   PgUp = fn+Up   PgDn = fn+Down   (no Insert key: use V)';
   if (s.labStrip.text !== want) s.labStrip.setText(want); s.labStrip.setVisible(true);

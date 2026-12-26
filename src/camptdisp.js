@@ -71,7 +71,7 @@ function campTdispDoing(C, u) {
     if (u.kind === 'tower') return t('tower');
     if (u.arming > 0) return t('arm');
     if (u.kind === 'mother') { const near = campNearest(C.ships.filter(s => s.team === 'earth' && s.hp > 0), u, CAMP.mother.range); return near ? t('mother.fire', { who: campTdispWho(C, near) }) : t('mother.close'); }
-    if (u.lost) return t('lost');
+    if (u.lost && !(C.onefight && !C.onefight.game)) return t('lost'); // (the one-fight test, src/camponefight.js: its raiders are sent at a fighter or at the cruiser by the test, so "lost the cruiser", the game's leash on a hostile that gave her up, is a stale line there: the card says who it is on)
     return t('attack', { who: campTdispWho(C, campTdispFoe(C, u)) });
   }
   if (u.team === 'neutral') {
