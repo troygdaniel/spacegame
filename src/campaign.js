@@ -199,6 +199,8 @@ const CAMP = {
     ofkill: true,                          // one-fight test: his kill freezes the fight a moment, pops bigger and kicks the view
     ofrun: true,                           // one-fight test: a raider under 30 percent of its hull breaks off and runs, once
     oftell: true,                          // one-fight test: a raider's gun waits 0.3 s after its nose comes onto him, so the glint is always seen first
+    ofbigcar: true,                        // one-fight test: the cruiser is drawn 3.5 fighter lengths long (she was 1.84), her hit circle, turrets and dock with her
+    ofpull: true,                          // one-fight test: the cruiser pulls out to recharge: her guns barely hurt raiders; shield gone and hull at half, she runs, stays away 30 s (no mending), comes back whole
     offlame: true,                         // one-fight test: Hale's engine flame reads: a long amber plume with a white core that grows with the thrust, blue-white on the boost, two retro jets at the nose on a brake
     ofbig: true,                           // one-fight test: the raiders are twice as big (drawn and hit circle), about the size of his fighter's wingmen
     ofends: true,                          // one-fight test: a raider's nose and tail read on the ship itself: an exhaust plume, a dark tail band, a bright nose tip; the tail lights up when he is on it
@@ -1498,7 +1500,7 @@ function campNew(level, techs, opts) {
   campAnomNew(C, opts.found); // the cloaked caches of the level (src/campanomaly.js); what was looted in earlier flights stays looted, and its weapons are yours
   campStartOut(C); // the three pilots are out beside the cruiser from the first second (card space-game-keys-orders)
   campSupplyNew(C); // the supply ship's state (src/campsupply.js): nothing is called yet
-  if (typeof campOneFightBig === 'function') campOneFightBig(C); // (the one-fight test's bigger raiders, src/camponefight.js: a battle that is not the test puts the enemies' size back before any ship is made; nothing to do when the test never ran)
+  if (typeof campOneFightBig === 'function') campOneFightBig(C); if (typeof campOneFightBigCar === 'function') campOneFightBigCar(C); // (the one-fight test's bigger raiders, src/camponefight.js: a battle that is not the test puts the enemies' size back before any ship is made; nothing to do when the test never ran)
   if (level === 'lab' && typeof campLabNew === 'function') { campLabNew(C); if (typeof campOneFightNew === 'function') campOneFightNew(C); /* the one-fight feel test, only when the address asks (src/camponefight.js) */ } // the Flight Lab (src/camplab.js): no goal, no score, nothing ends it
   if (typeof CAMPSCHOOL === 'object' && level === CAMPSCHOOL.level && typeof campSchoolNew === 'function') campSchoolNew(C); // Flight School's First Flight (src/campschool.js): a lab battle with the six steps on top
   return C;

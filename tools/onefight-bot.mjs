@@ -21,9 +21,9 @@ function run(style, mode, seed) {
     ${OFF.map(k => 'CAMP.flags.' + k.replace(/[^a-z0-9]/gi, '') + ' = false;').join(' ')}
     ${sets.map(s => { const [k, v] = s.split('='); return 'CAMPOF.' + k + ' = ' + v + ';'; }).join(' ')}
     CAMPOF.force = true; const C = campNew('lab', [], { seed: ${seed}, pace: CAMP.pace.start }); CAMPOF.force = null;
-    const P = ${JSON.stringify(P)}, careful = ${style === 'careful'}, volley = '${VOLLEY}', seek = ${TAIL === 'seek'};
+    const P = ${JSON.stringify(P)}, careful = ${style === 'careful' || style === 'guard'}, guard = ${style === 'guard'}, volley = '${VOLLEY}', seek = ${TAIL === 'seek'};
     let s = ${seed} * 7919 + 13; const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
-    const hist = [], R = { ttk: [], first: {}, downs: 0, downAt: [], kills: 0, gunKills: 0, pulsesUsed: 0, dry: 0, waves: 0, hitsTaken: 0, mendTrips: 0, zvKills: 0, ch: [], onTail: 0, flown: 0, holds: [], arcs: { rear: 0, side: 0, nose: 0 }, tailKills: 0, warnS: 0, him: { rear: 0, side: 0, nose: 0 }, brakes: 0, passes: 0 }; let hold = 0;
+    const hist = [], R = { ttk: [], first: {}, downs: 0, downAt: [], kills: 0, gunKills: 0, pulsesUsed: 0, dry: 0, waves: 0, hitsTaken: 0, mendTrips: 0, zvKills: 0, ch: [], onTail: 0, flown: 0, holds: [], arcs: { rear: 0, side: 0, nose: 0 }, tailKills: 0, warnS: 0, him: { rear: 0, side: 0, nose: 0 }, brakes: 0, passes: 0, car: { awayF: 0, pulls: 0, downsHere: 0, downsAway: 0, kills: 0, lowHull: 1, lowShield: 1 } }; let hold = 0;
     let tgt = null, tgtAt = -1e9, err = 0, errTo = 0, dodgeUntil = 0, dodgeSide = 1, homing = false, lastCh = null;
     const N = Math.round(${MIN} * 60 * 30);
     for (let i = 0; i < N; i++) {
@@ -32,7 +32,7 @@ function run(style, mode, seed) {
         const foes = campAliens(C).filter(u => u.hp > 0 && u.ofDieAt == null);
         hist.push({ t: C.t, pos: Object.fromEntries(foes.map(u => [u.id, [u.x, u.y]])) }); while (hist.length > 30) hist.shift();
         const old = hist.find(h => C.t - h.t <= P.react) || hist[0];
-        if (!tgt || !(tgt.hp > 0) || !C.by[tgt.id] || C.t - tgtAt > P.retarget) { const n = campNearest(foes, me); if (n !== tgt) { tgt = n; } tgtAt = C.t; }
+        if (!tgt || !(tgt.hp > 0) || !C.by[tgt.id] || C.t - tgtAt > P.retarget) { const hers = guard && C.carrier ? foes.filter(u => u.hitBy === C.carrier.id || (u.ofCarAt != null && C.t - u.ofCarAt < 4000)) : [], n = campNearest(hers.length ? hers : foes, me); if (n !== tgt) { tgt = n; } tgtAt = C.t; } // (guard: he protects the cruiser: the raiders on her first)
         if (i % 12 === 0) errTo = (rnd() * 2 - 1) * P.wobble; err += (errTo - err) * 0.15;
         const O = C.onefight, car = C.carrier, cruiser = O.cruiser && car && car.hp > 0;
         const shieldGone = me.fsh !== undefined && me.fsh < 1, low = me.hp < me.maxHp * P.home;
@@ -59,10 +59,11 @@ function run(style, mode, seed) {
       const d0 = C.onefight.downs, tk0 = C.onefight.run.tails | 0, hp0 = me ? me.hp + (me.fsh || 0) : 0;
       C.events.length = 0; campStep(C, 1 / 30);
       if (me && me.hp + (me.fsh || 0) < hp0 - 0.01) { R.hitsTaken++; if (C.onefight.hitArc) R.him[C.onefight.hitArc]++; }
-      if (C.onefight.downs > d0) { R.downs++; R.downAt.push(Math.round(C.t / 1000)); homing = false; }
+      if (C.onefight.downs > d0) { R.downs++; R.downAt.push(Math.round(C.t / 1000)); homing = false; if (typeof campOneFightAway === 'function' && campOneFightAway(C)) R.car.downsAway++; else R.car.downsHere++; }
+      if (typeof campOneFightAway === 'function') { if (campOneFightAway(C)) R.car.awayF++; R.car.pulls = C.onefight.pull ? C.onefight.pull.n : 0; R.car.hits = C.onefight.carHits | 0; if (C.onefight.cruiser && C.carrier) { R.car.lowHull = Math.min(R.car.lowHull, C.carrier.hp / C.carrier.maxHp); R.car.lowShield = Math.min(R.car.lowShield, C.shield / campShieldMax(C)); } }
       C.events.forEach(e => {
         if (e.type === 'hit' && C.cockpit && e.by === C.cockpit.id && R.first[e.id] == null) R.first[e.id] = C.t;
-        if (e.type === 'boom' && e.team === 'alien') { if (C.cockpit && e.by === C.cockpit.id) { R.kills++; if (R.first[e.id] != null) R.ttk.push((C.t - R.first[e.id]) / 1000); } }
+        if (e.type === 'boom' && e.team === 'alien') { if (C.carrier && e.by === C.carrier.id) R.car.kills++; if (C.cockpit && e.by === C.cockpit.id) { R.kills++; if (R.first[e.id] != null) R.ttk.push((C.t - R.first[e.id]) / 1000); } }
         if (e.type === 'ofpulses') R.gunKills++;
         if (e.type === 'zvdry') R.dry++;
         if (e.type === 'oftail') R.arcs[e.arc]++;
@@ -83,6 +84,7 @@ for (const style of STYLES) for (const mode of MODES) {
   const bad = all.find(a => a.err); if (bad) { console.log('ERROR ' + bad.err); process.exit(1); }
   const ttk = all.flatMap(a => a.ttk), mins = SEEDS * MIN, downs = all.reduce((n, a) => n + a.downs, 0), kills = all.reduce((n, a) => n + a.kills, 0);
   rows.push({ style, mode, minutes: mins, ttkMedian: r1(med(ttk)), ttkP25: r1(ttk.slice().sort((a, b) => a - b)[Math.floor(ttk.length / 4)] || 0), ttkP75: r1(ttk.slice().sort((a, b) => a - b)[Math.floor(ttk.length * 3 / 4)] || 0), killsPerMin: r1(kills / mins), downs, minPerDown: downs ? r1(mins / downs) : 'never', hitsTakenPerMin: r1(all.reduce((n, a) => n + a.hitsTaken, 0) / mins), waves: r1(all.reduce((n, a) => n + a.waves, 0) / SEEDS), pulsesUsedPerMin: r1(all.reduce((n, a) => n + a.pulsesUsed, 0) / mins), dryPerMin: r1(all.reduce((n, a) => n + a.dry, 0) / mins), rackSeen: med(all.flatMap(a => a.ch)), mendTrips: all.reduce((n, a) => n + a.mendTrips, 0),
+    cruiser: (() => { const S = k => all.reduce((n, a) => n + k(a), 0), fl = S(a => a.flown) || 1, aw = S(a => a.car.awayF), hereMin = (fl - aw) / 1800, awayMin = aw / 1800; return { presentShare: r1(100 * (fl - aw) / fl) + '%', pullsPer10Min: r1(S(a => a.car.pulls) / mins * 10), downsPerMinHere: hereMin ? r1(S(a => a.car.downsHere) / hereMin * 10) / 10 : 0, downsPerMinAway: awayMin ? r1(S(a => a.car.downsAway) / awayMin * 10) / 10 : 'never away', herKills: S(a => a.car.kills), hitsOnHerPerMin: r1(S(a => a.car.hits || 0) / mins), hisKills: kills, lowestHull: r1(100 * Math.min(...all.map(a => a.car.lowHull))) + '%', lowestShield: r1(100 * Math.min(...all.map(a => a.car.lowShield))) + '%' }; })(),
     tail: (() => { const S = k => all.reduce((n, a) => n + k(a), 0), holds = all.flatMap(a => a.holds), hits = S(a => a.arcs.rear + a.arcs.side + a.arcs.nose) || 1; return { seek: TAIL, onTailShare: r1(100 * S(a => a.onTail) / (S(a => a.flown) || 1)) + '%', holdsPerMin: r1(holds.length / mins), holdMedianS: r1(med(holds)), holdsOver1s: holds.filter(h => h >= 1).length, holdLongestS: r1(Math.max(0, ...holds)), hitsRear: Math.round(100 * S(a => a.arcs.rear) / hits) + '%', hitsNose: Math.round(100 * S(a => a.arcs.nose) / hits) + '%', himRear: S(a => a.him.rear), himSide: S(a => a.him.side), himNose: S(a => a.him.nose), tailKills: S(a => a.tailKills), kills, warnedShare: r1(100 * S(a => a.warnS) / (S(a => a.flown) || 1)) + '%' }; })() });
 }
 if (JSON_OUT) console.log(JSON.stringify(rows)); else rows.forEach(r => console.log(JSON.stringify(r)));
