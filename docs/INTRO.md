@@ -14,6 +14,14 @@ The scene (`src/walkopening.js`) asks it in three lines. The words are `content/
 
 **The night pass (17 Dec 2026, `CAMP.flags.intronight`, ON; `?intronight=0` is the film as it was):** the crossing into "nineteen years later" goes through the dark and is held, the 2219 picture moves, the music stays under the narrator between his lines, and two beats stay a moment after their last line. See `docs/night/2026-12-17-intro.md`.
 
+**Troy's cut (26 Dec 2026): his own words, and a quicker film.** He rewrote the newsreel's lines from 2060 to 2200 (the table below has them to the letter) and took four out (`intro.1.c`, `intro.2.c`, `intro.5.c`, `intro.8.a`), and said: "the goal is to speed up the intro. make sure its shorter as well."
+
+- **The words.** Beats 1 and 2 are now one sentence, so its first half ("to terraform the moons of Jupiter", `intro.2.a`) is said under 2060 over the drones at work, and 2099 has the Republic's line alone. "One pilot won it: Stenton." is the last line of Ceres (`intro.7.c`), and Stenton's poster opens on "A legend from that day on." No picture, year or heading changed.
+- **The quick cut (`CAMP.flags.introfast`, ON; `?introfast=0` is the film at the times it had, with his new words).** A beat is no longer a written time: each line comes up as soon as the one before has been said (its clip and 0.12 s) or, with no recording, read (0.3 s a word and 0.2 s more), and the beat ends a short hold after its last line. Ceres runs straight into Stenton and 2060 into 2099; the dark before 2219 is about a second (it was 3.4 s); a crew card ends 0.4 s after its last word; the title card is up 2 s; no dissolve is longer than half a second. Every number is in one place: `INTROFILM.fast` in `src/introfilm.js`.
+- **How long.** With the clips the pack has: **107.8 s** (it was 169.1 s). With no voice at all: **90 s** (it was 134.1 s). The recordings that are left are 48.5 s of that; to go under 90 with the voice, lines of the peace, "now" or the cards would have to go, or be recorded brisker.
+- **Fourteen lines have no recording now and are shown, not said**, until Troy records them again: `intro.1.a`, `intro.1.b`, `intro.2.a`, `intro.2.b`, `intro.3.a`, `intro.3.b`, `intro.4.a`, `intro.4.b`, `intro.5.a`, `intro.5.b`, `intro.6.a`, `intro.6.b`, `intro.7.a`, `intro.7.b`. A clip is found by its words, so an old recording is never played under new words; the old files stay in `voicepack/`, unused. `intro.7.c` keeps its clip (the same words, recorded as `intro.8.a`). So the newsreel is silent text to 2139's last line, and from Stenton on every line is said.
+- **Not seen or heard:** the cut was made and measured in node (`tests/introfilm.mjs` section H); nobody has watched it on a screen.
+
 ## What is Troy's and what is a DRAFT
 
 **Troy's (15 Dec 2026):** the years (2060, 2099, 2129, about 2139, 2149, 2195 to 2200, 2200, 2219) and what happened in each; the sides of the war (the New Rim tried to drag the whole Rim out from under the inner worlds by force; the Rim Republic sided with Earth and Mars); the official story of Ceres (Stenton won it) and "STENTON STANDS FOR US"; the United Planets and its one shared fleet; that Hale and Arjun fly for hire in their own cruiser, the LONG HAUL; the facts on the four cards; that everyone calls Hale Captain.
@@ -26,14 +34,14 @@ The year is shown big; the heading is the small box under it; the lines are the 
 
 | # | year | heading | the narrator's lines | s (written) |
 |---|---|---|---|---|
-| 1 | 2060 | THE DRONES GO FIRST | (the title card, 3 s) First, we sent the drones. / They did the dangerous work, out where nothing could live. / (the second picture) They built the colonies before a single settler arrived. | 14 |
-| 2 | 2099 | THE RIM REPUBLIC | Then the people came, out to the moons of Jupiter. / They founded the Rim Republic. / It governs itself, and stands with Earth and Mars. | 9 |
-| 3 | 2129 | LOST BEYOND SATURN | The drones pushed on, out past Saturn. / Then they were lost. Every one. | 7.5 |
-| 4 | 2139 | THE SLIP-DRIVE | Ten years on, one drone came home. / It brought back the slip-drive. / Now the planets lie minutes apart. | 9 |
-| 5 | 2149 | THE NEW RIM | The slip-drive opened the moons of Saturn. / Settlers named them the New Rim. / Newer. Poorer. Farther out. | 9 |
-| 6 | 2195 | WAR | Then the New Rim reached for all of it. / It tried to tear the whole Rim away from the inner worlds, by force. / The Rim Republic stood with Earth and Mars. | 9.5 |
-| 7 | 2200 | THE BATTLE OF CERES | Five years of war came down to one day at Ceres. / The New Rim's fleet met the fleet of the inner worlds. / It was the last battle of the war. | 9.5 |
-| 8 | 2200 | STENTON | One pilot won it: Stenton. / A legend from that day on. / STENTON STANDS FOR US. | 9 |
+| 1 | 2060 | THE DRONES GO FIRST | (the title card) In the near future / We sent out drones / (the second picture) to terraform the moons of Jupiter | 14 |
+| 2 | 2099 | THE RIM REPUBLIC | The new settlers founded the Rim Republic. | 9 |
+| 3 | 2129 | LOST BEYOND SATURN | During this expanse, the drones were sent to Saturn / However, they were lost without a trace | 7.5 |
+| 4 | 2139 | THE SLIP-DRIVE | Ten years on, a drone came home. / It brought back the slip drive / Now the planets lie minutes apart. | 9 |
+| 5 | 2149 | THE NEW RIM | With moons of Saturn available, / settlers tamed them - and named them "New Rim." | 9 |
+| 6 | 2195 | WAR | Soon after war broke out. / The New Rim sought independence and more access to the belt / The Rim Republic stood with Earth and Mars. | 9.5 |
+| 7 | 2200 | THE BATTLE OF CERES | Five years of war at the battle of Ceres, / The New Rim lost the battle and the war. / One pilot won it: Stenton. | 9.5 |
+| 8 | 2200 | STENTON | A legend from that day on. / STENTON STANDS FOR US. | 9 |
 | 9 | 2200 | THE UNITED PLANETS | Then, peace. / Earth, Mars and the Republic became the United Planets. / One shared fleet to keep it. | 9 |
 | 10 | 2219 | NOW | Nineteen years later. / A cruiser holds off the Moon, flying for hire. / Protection. Odd jobs. | 8.5 |
 | 11 | | CAPTAIN HALE | Flies for hire. / Does not talk about the war. | 6 |
@@ -42,7 +50,7 @@ The year is shown big; the heading is the small box under it; the lines are the 
 | 14 | | NOOR | Pilot, hired by Hale. / Keeps Pim straight. / Says little about home. | 7 |
 | 15 | | LONG HAUL | The cruiser is their own. / Her name is the Long Haul. | 8.4 |
 
-No line's words changed in the second pass or the third. One line moved in time: the third line of 2060 ("They built the colonies...") now comes with the second picture, the domes, 9.5 s into the beat.
+The lines of beats 1 to 7 are Troy's own (26 Dec 2026); the written seconds are the times with the quick cut off. The third line of 2060 comes with the second picture, the domes.
 
 On the war's picture (small labels): EARTH AND MARS, CERES, THE RIM REPUBLIC, THE NEW RIM. On the peace's banner: THE UNITED PLANETS.
 
@@ -80,15 +88,15 @@ The comic's pictures on Troy's disk (the cruiser's cover, the portraits) are ren
 
 ## The narrator: a wartime radio
 
-The lines `.a .b .c` of every beat (`INTROFILM.narr`, **41 lines**, no digits in them) are read aloud by one narrator, and the captions stay on the screen with him. All of it is `src/introvoice.js`.
+The lines `.a .b .c` of every beat (`INTROFILM.narr`, **37 lines** since Troy's cut of 26 Dec 2026, no digits in them) are read aloud by one narrator, and the captions stay on the screen with him. All of it is `src/introvoice.js`.
 
-**The voice (ORCH's pick, for Troy to change):** ElevenLabs' stock voice **Daniel**, the British news presenter, as `eleven-daniel` (voice id `onwK4e9ZLuTAKqWW03F9`, written from memory: check it against the voice library before recording), on the model `eleven_v3`, the one that takes direction. Each line is sent with a direction before its words: `[1940s newsreel announcer, proud, brisk, clipped]` for the 26 lines of the years, `[quiet, close, unhurried]` for the 15 from "now" on. To change the voice, the model or the direction, edit `INTROVOICE` at the top of the file; a changed direction or model records the lines again.
+**The voice (ORCH's pick, for Troy to change):** ElevenLabs' stock voice **Daniel**, the British news presenter, as `eleven-daniel` (voice id `onwK4e9ZLuTAKqWW03F9`, written from memory: check it against the voice library before recording), on the model `eleven_v3`, the one that takes direction. Each line is sent with a direction before its words: `[1940s newsreel announcer, proud, brisk, clipped]` for the 22 lines of the years, `[quiet, close, unhurried]` for the 15 from "now" on. To change the voice, the model or the direction, edit `INTROVOICE` at the top of the file; a changed direction or model records the lines again.
 
 **To record him (Troy, in a terminal, with his own key; an agent never runs this):**
 
     export ELEVENLABS_API_KEY=...
-    node tools/voicepack.mjs --only intro.narr --dry-run     # the plan: 41 lines, 3,044 characters sent (1,354 of words, the rest direction), about $0.67
-    node tools/voicepack.mjs --only intro.narr               # asks "type yes", then records the 41 clips into voicepack/
+    node tools/voicepack.mjs --only intro.narr --dry-run     # the plan: which lines have no clip, the characters sent and the cost (after the cut of 26 Dec 2026: the 14 changed lines)
+    node tools/voicepack.mjs --only intro.narr               # asks "type yes", then records the missing clips into voicepack/
 
 Nothing else is recorded by that command and no existing recording is touched. A line whose words change later is a new clip: run it again and only that line is recorded.
 
