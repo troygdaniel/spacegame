@@ -192,6 +192,14 @@ campJuicePart({
       g.fillStyle(E.lit ? 0xffd37a : 0xc79bff, E.lit ? 0.85 : 0.6); g.fillTriangle(T.x - n * E.wide, T.y + c * E.wide, T.x + n * E.wide, T.y - c * E.wide, T.x - c * pl, T.y - n * pl);
       g.fillStyle(0xffffff, 0.9); g.fillTriangle(T.x - n * E.wide * 0.45, T.y + c * E.wide * 0.45, T.x + n * E.wide * 0.45, T.y - c * E.wide * 0.45, T.x - c * pl * 0.55, T.y - n * pl * 0.55);
       g.fillStyle(0xffffff, 0.9); g.fillTriangle(N.x + c * E.tip * 0.35, N.y + n * E.tip * 0.35, N.x - c * E.tip * 0.65 - n * E.tipW, N.y - n * E.tip * 0.65 + c * E.tipW, N.x - c * E.tip * 0.65 + n * E.tipW, N.y - n * E.tip * 0.65 - c * E.tipW); });
+    if (campFlag('offlame') && s.mode === 'play' && me && C.cockpit && !(O.outUntil > C.t)) { // HALE'S FLAME READS: amber with a white core (the raiders' is violet), longer with the thrust, blue-white and longer still on the boost; on a brake two short jets forward from the nose
+      const inp = C.cockpit.input, w0 = campOneFightFlame(me, inp), k = Math.min(1, CAMPOF.flame.ease * (dt > 0 ? dt : 16) / 1000); Q.flame = Q.flame == null ? w0.want : Q.flame + (w0.want - Q.flame) * k;
+      const F = campOneFightFlame(me, inp, Q.flame * (0.9 + 0.1 * Math.sin(now * 0.045))), c = F.c, n = F.n, T = F.tail, N = F.nose, tri = (bx, by, hw, ax, ay) => g.fillTriangle(bx - n * hw, by + c * hw, bx + n * hw, by - c * hw, ax, ay);
+      g.fillStyle(F.boost ? 0x7fd8ff : 0xff9a2e, 0.85); tri(T.x, T.y, F.wide, T.x - c * F.plume, T.y - n * F.plume);
+      g.fillStyle(F.boost ? 0xe8f8ff : 0xffe08a, 0.9); tri(T.x, T.y, F.wide * 0.7, T.x - c * F.plume * 0.75, T.y - n * F.plume * 0.75);
+      g.fillStyle(0xffffff, 0.95); tri(T.x, T.y, F.wide * 0.4, T.x - c * F.plume * F.core, T.y - n * F.plume * F.core);
+      if (F.retro > 0) [-1, 1].forEach(sd => { const bx = N.x - c * F.len * 0.12 - n * F.off * sd, by = N.y - n * F.len * 0.12 + c * F.off * sd; g.fillStyle(0xff9a2e, 0.85); tri(bx, by, F.wide * 0.45, bx + c * F.retro, by + n * F.retro); g.fillStyle(0xffffff, 0.9); tri(bx, by, F.wide * 0.2, bx + c * F.retro * 0.5, by + n * F.retro * 0.5); });
+    } else Q.flame = null;
     const GL = tailOn ? Q.glance : null, glOn = !!GL && now - GL.t0 < TL.glanceMs;
     if (glOn || s.ofGlance) { s.ofGlance = campOneFightText(s, s.ofGlance, 0, 0, TL.glance.size, TL.glance.hex, false); if (s.ofGlance) { if (glOn) { const u = C.by && C.by[GL.id], zm = cam && cam.zoom > 0 ? cam.zoom : 1, want = uiText('camp.of.glance'); if (s.ofGlance.text !== want) s.ofGlance.setText(want); if (typeof s.ofGlance.setOrigin === 'function') s.ofGlance.setOrigin(0.5); s.ofGlance.setScale(1 / zm); s.ofGlance.setPosition(u && u.hp > 0 ? u.x : GL.x, (u && u.hp > 0 ? u.y : GL.y) - ((u && u.r) || 6) - TL.glance.up / zm); } s.ofGlance.setVisible(glOn); } }
     const foe = tailOn && me && O.onTail ? C.by[O.onTail] : null, warn = !!(foe && foe.hp > 0);

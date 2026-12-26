@@ -199,6 +199,7 @@ const CAMP = {
     ofkill: true,                          // one-fight test: his kill freezes the fight a moment, pops bigger and kicks the view
     ofrun: true,                           // one-fight test: a raider under 30 percent of its hull breaks off and runs, once
     oftell: true,                          // one-fight test: a raider's gun waits 0.3 s after its nose comes onto him, so the glint is always seen first
+    offlame: true,                         // one-fight test: Hale's engine flame reads: a long amber plume with a white core that grows with the thrust, blue-white on the boost, two retro jets at the nose on a brake
     ofbig: true,                           // one-fight test: the raiders are twice as big (drawn and hit circle), about the size of his fighter's wingmen
     ofends: true,                          // one-fight test: a raider's nose and tail read on the ship itself: an exhaust plume, a dark tail band, a bright nose tip; the tail lights up when he is on it
     oftail: true,                          // one-fight test: ON HIS TAIL (key G): a shot into a fighter's tail does 3 times, head-on 0.4; they break to protect their tails; one behind him hits harder and is called

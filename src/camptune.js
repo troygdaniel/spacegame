@@ -214,6 +214,7 @@ const CAMP_TUNE = {
     { id: 'crewcompact', kind: 'flag', group: 'view', flag: 'crewcompact', when: 'now' },   // the crew tabs compact at the top left (src/campcrewtabs.js; Troy, 25 Dec 2026); off: the centre left, as they were
     { id: 'oftail', kind: 'flag', group: 'onefight', flag: 'oftail', when: 'now' },
     { id: 'ofbig', kind: 'flag', group: 'onefight', flag: 'ofbig', when: 'now' },
+    { id: 'offlame', kind: 'flag', group: 'onefight', flag: 'offlame', when: 'now' },
     { id: 'ofends', kind: 'flag', group: 'onefight', flag: 'ofends', when: 'now' },
     { id: 'ofwing', kind: 'flag', group: 'onefight', flag: 'ofwing', when: 'now' },
     { id: 'ofcruiser', kind: 'flag', group: 'onefight', flag: 'ofcruiser', when: 'now' },

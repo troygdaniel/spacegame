@@ -49,6 +49,7 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.of.brake | BRAKE HARD |
 | camp.ui.tune.row.oftail | On his tail |
 | camp.ui.tune.row.ofbig | Raiders bigger |
+| camp.ui.tune.row.offlame | Hale flame bright |
 | camp.ui.tune.row.ofends | Raider nose and tail |
 | camp.of.run | He's running. |
 | camp.of.down | Shot down. Back in. |

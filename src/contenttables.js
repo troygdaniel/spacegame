@@ -858,6 +858,7 @@ const UI_TEXT = {
   'camp.of.brake': 'BRAKE HARD',
   'camp.ui.tune.row.oftail': 'On his tail',
   'camp.ui.tune.row.ofbig': 'Raiders bigger',
+  'camp.ui.tune.row.offlame': 'Hale flame bright',
   'camp.ui.tune.row.ofends': 'Raider nose and tail',
   'camp.ui.tune.row.ofgun': 'Your gun bites: 12 hits, not 53',
   'camp.ui.tune.row.ofhit': 'Hit: flash, shove, rising note',

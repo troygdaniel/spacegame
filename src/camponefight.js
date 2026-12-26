@@ -60,6 +60,7 @@ const CAMPOF = {
     score: 150 },                              // a kill from its tail is worth this much more (times the streak)
   big: { k: 2, was: null },                  // THE RAIDERS ARE BIGGER IN THE TEST (ofbig; Troy, 26 Dec 2026: "if they are bigger, and improved.. so i can tell that im chasing the rear"): the enemies' size (the N panel's own number, src/campsizes.js: drawn length AND hit circle together) is k times what it was while a test battle is on; `was` holds the number to put back
   ends: { plume: [0.35, 0.9], wide: 0.17, flare: 1.7, band: 0.3, bandW: 0.21, nose: 0.2, noseW: 0.08 }, // NOSE AND TAIL ON THE SHIP ITSELF (ofends): shares of the hull's length: the exhaust plume from standing to top speed and its half width, how much it grows when he is on that tail, the dark tail band and its half width, the bright nose tip and its half width
+  flame: { idle: 0.12, thrust: 0.85, boost: 1.5, wide: 0.13, core: 0.55, brake: 0.4, brakeAt: 0.3, ease: 9 }, // HALE'S FLAME READS (offlame; Troy, 26 Dec 2026: "the white ship hale.. the flames arent obvious"): shares of his fighter's length: the plume with the engine idle, at full thrust and on the boost; its half width; the white core's share of it; the two retro jets at the nose on a brake and how far off the centre line they sit; how fast the plume follows the stick (per second)
   vance: { perKill: 2 },                     // VANCE'S FIGHTER (ofvance; Troy, 25 Dec 2026: the Z volley is the feature of the fighter Vance gives Hale in Mission 2; before it the fighter has the gun only): pulses back for each kill made with the GUN (ofzvkill); a kill by the volley gives none; nothing on the timer, nothing from ore
   zv: { ore: 50, hits: 3 },                           // THE Z VOLLEY FROM THE START (ofzv): the store is kept at this much ore at least, so the pulses' trickle (CAMP.cockpit.zvOre a pulse; the lab starts with 0 ore) never runs dry
   first: 1200, beat: 2500,                   // ms before the first wave (after he has the stick), and between the last kill of a wave and the next
@@ -111,6 +112,11 @@ function campOneFightBig(C) { // the enemies' size for this battle: k times in a
   if (want) { B.was = CAMPSIZE.live.enemy; campSizeSet('enemy', B.was * B.k); } else { campSizeSet('enemy', B.was); B.was = null; }
   ((C && C.ships) || []).forEach(u => { const t = CAMP.size[u.kind], h = t && t.hit > 0 ? t.hit : (u.team === 'alien' ? CAMP.pirateHit[u.kind] : 0); if (h > 0) u.r = h; });
   return true;
+}
+function campOneFightFlame(me, inp, level) { // PURE: his plume from the stick: how long it wants to be (a share of the hull: idle, thrust, boost), the marks' places, and the retro jets on a brake. `level` is the eased length the scene keeps
+  const F = CAMPOF.flame, L = (typeof CAMP === 'object' && CAMP.size.fighter && CAMP.size.fighter.len) || 50, th = inp ? Math.max(0, Math.min(1, +inp.thrust || 0)) : 0, boost = !!(inp && inp.boost && th > 0), brake = !!(inp && inp.brake);
+  const want = boost ? F.boost : F.idle + (F.thrust - F.idle) * th, lv = level == null ? want : level, c = Math.cos(me.rot || 0), n = Math.sin(me.rot || 0);
+  return { len: L, want, plume: L * lv, wide: L * F.wide * (boost ? 1.3 : 1), core: F.core, boost, brake, retro: brake ? L * F.brake : 0, off: L * F.brakeAt, tail: { x: me.x - c * L / 2, y: me.y - n * L / 2 }, nose: { x: me.x + c * L / 2, y: me.y + n * L / 2 }, c, n };
 }
 function campOneFightEnds(u, on) { // PURE: the marks that tell a raider's nose from its tail, in world px from its own length: the plume behind it (longer with its speed, flaring when he is on that tail), the dark band across its tail (lit when he is on it), the bright tip of its nose
   const E = CAMPOF.ends, L = (typeof CAMP === 'object' && CAMP.size[u.kind] && CAMP.size[u.kind].len) || (typeof SLOOKDRAW === 'object' && SLOOKDRAW.len[u.kind]) || (u.r || 6) * 3.4;
