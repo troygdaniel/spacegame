@@ -48,6 +48,14 @@ The bot, 6 seeds of 4 minutes a row (24 minutes), the volley used when 4 or more
 
 The rules' checks in `tests/camponefight.mjs` run on the reference numbers the rules were written with (8, 4 and 10, the game's raider gun, 2); one check pins what the table ships. A change of a number is one line there.
 
+### After the night (25 Dec, morning): the volley is 2 a kill again
+
+Troy's number stands: `vance.perKill` is 2 again (`df3ef8ed`). What gives instead is new: `zv.hits: 3`, a pulse of the volley takes at most a third of a test raider's hull (it was close to a kill a pulse), so a wave of three costs about a rack of 10.
+
+The bot, 24 minutes, careless and bare: using a volley now and then (when 4 or more pulses are in) the rack sits near 8 of 10 and a kill takes 2.2 s; holding Z the whole fight the rack sits near 2 of 10 and runs dry 4 times a minute. Shot down every 2.7 min careless and bare, every 8 min careful and bare, never careful with the cruiser. So the rack lasts for a player who uses it as a reward and runs out for one who leans on it.
+
+With Vance's fighter off the corner's stock row says GUN ONLY with no pips (`7170c7e0`); it showed the cruiser's MISSILES. Not seen on screen: no Chrome was run that morning (Troy may have been playing).
+
 ## Part 3: small polish (in `56cf4ec0`)
 
 - Pulses coming back on a gun kill: a small pale-blue ring on his own fighter and rising ticks (the kill's own pop and thump, smaller and higher).

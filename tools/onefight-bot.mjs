@@ -45,7 +45,7 @@ function run(style, mode, seed) {
         }
         const off = aim == null ? 0 : campWrap(aim - me.rot);
         inp.turn = aim == null ? 0 : Math.max(-1, Math.min(1, off * 4)); inp.thrust = thrust; inp.boost = boost; inp.fire = fire;
-        const L = C.cockpit.lock; inp.zv = !!(volley !== 'none' && fire && L && (volley === 'all' ? L.ch >= 1 : L.ch >= 4) && (i % 45) < 12);
+        const L = C.cockpit.lock; inp.zv = !!(volley !== 'none' && fire && L && (volley === 'spam' ? L.ch >= 1 : volley === 'all' ? L.ch >= 1 && (i % 45) < 12 : L.ch >= 4 && (i % 45) < 12)); // some: a volley when 4 or more are in; all: whenever one is in; spam: Z held down the whole fight
         if (L) { if (lastCh != null && L.ch < lastCh) R.pulsesUsed += lastCh - L.ch; lastCh = L.ch; if (i % 300 === 0) R.ch.push(Math.round(L.ch)); }
       }
       const d0 = C.onefight.downs, hp0 = me ? me.hp + (me.fsh || 0) : 0;
