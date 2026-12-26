@@ -65,9 +65,9 @@ const off8 = J('(() => { const C = campNew(1, [], { seed: 1 }); return [C.ships.
 g.run('CAMP.flags.m1story = true');
 const on8 = J('(() => { const C = campNew(1, [], { seed: 1 }); return [C.ships.filter(u => u.kind === "bodyguard").length, C.ships.filter(u => u.kind === "guardfighter").length, look3dOwn({ kind: "bodyguard", team: "neutral" })]; })()');
 check('both escorts are the one bodyguard kind, in the fighter\'s 3D look when the story is on (note 8): no swept-wing kind any more', off8.join() === '0,0,false,guard' && on8.join() === '2,0,true', JSON.stringify([off8, on8]));
-// ---- MISSION 1.1, LEAN (Troy, 26 Dec 2026; src/m11lean.js, tests/m11lean.mjs has the rest): the page flies it with ONE bodyguard and no miner. Everything above is the mission with the lean switch off (the harness's default)
+// ---- MISSION 1.1, LEAN (Troy, 26 Dec 2026; src/m11lean.js, tests/m11lean.mjs has the rest): the page flies it with no escort ship and no miner. Everything above is the mission with the lean switch off (the harness's default)
 { const lean = nodeGame({ m11lean: 'table' }); lean.run('CAMP.flags.m1story = true');
-  const L = JSON.parse(lean.run(`JSON.stringify((() => { const C = campNew(1, [], { seed: 1 }), b = C.ships.filter(u => u.kind === 'bodyguard'); return [C.ships.filter(u => u.kind === 'patrol').length, b.map(u => u.cname).join('+'), C.ships.filter(u => u.kind === 'miner').length, b.length === 1 && b[0].deathless === true && b[0].team === 'neutral', CAMP.flags.m11lean === true]; })())`));
-  check('the lean 1.1 (the table\'s switch, as the page has it): the patrol is replaced by ONE bodyguard, Vance, who cannot die; no Blake and no miner', L.join() === '0,Vance,0,true,true', L); }
+  const L = JSON.parse(lean.run(`JSON.stringify((() => { const C = campNew(1, [], { seed: 1 }), b = C.ships.filter(u => u.kind === 'bodyguard'); return [C.ships.filter(u => u.kind === 'patrol').length, b.map(u => u.cname).join('+'), C.ships.filter(u => u.kind === 'miner').length, b.length === 0, CAMP.flags.m11lean === true]; })())`));
+  check('the lean 1.1 (the table\'s switch, as the page has it): the patrol is gone and NO escort ship takes its place (Vance rides aboard the transport); no Blake and no miner', L.join() === '0,,0,true,true', L); }
 if (failed) { console.log(`\n${failed} check(s) FAILED`); process.exit(1); }
 console.log('\nall checks passed');
