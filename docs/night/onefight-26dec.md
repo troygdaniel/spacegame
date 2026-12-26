@@ -55,7 +55,7 @@ Before the 0.8 s of running straight was added: median hold 0.3 s, about 1.5 hol
 - `tail-3b-glance.png`: the word over a raider hit head-on. It was too small and grey in the first walk: made larger and paler.
 - `tail-4c-on-your-tail.png`: the warning. In the first walk the words were small and sat under the top of the screen, and the edge was faint: made bold, larger, lower, and the edge and arc thicker.
 - `crew-1-compact-top-left.png`, `crew-2-compact-grown.png`, `crew-3-old-place.png`: the small crew cards from the evening, now seen: top left under the orders row, 149 px wide and 63 high at a 1440 px window (the old ones 252 by 117). Nothing overlaps them. The status wraps to two lines.
-- The strip's five lines end 4 px above the key hints. The lab's two lines are gone.
+- The strip (four lines, five with drones) ends 4 px above the key hints. The lab's two lines are gone.
 - No console errors in either walk.
 
 ## Not sure
