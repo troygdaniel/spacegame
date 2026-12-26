@@ -29,7 +29,7 @@ function campQuickRoadThink(C) {   // once a tick: has a hostile come near a con
 }
 function campQuickRoadK(C, u) {
   if (!campQuickRoadOn() || !C || !u) return 1;
-  const K = CAMP.quickroad, Q = campQuickRoadThink(C), k = +K.k > 0 ? +K.k : 1;
+  const K = CAMP.quickroad, Q = campQuickRoadThink(C), k = (+K.k > 0 ? +K.k : 1) * (typeof m11leanRoadK === 'function' ? m11leanRoadK(C) : 1);   // (the lean Mission 1.1 flies its road a little faster still: src/m11lean.js)
   if (Q.slowAt == null) return k;
   const ms = (+K.ease || 0) * 1000, age = C.t - Q.slowAt;
   return ms > 0 && age < ms ? 1 + (k - 1) * (1 - age / ms) : 1;

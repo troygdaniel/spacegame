@@ -24,7 +24,8 @@ const m1briefOn = () => typeof m1storyOn === 'function' && m1storyOn();
 function m1briefPlan(plan, level, i) {
   if (!m1briefOn() || level !== 1 || i !== 0 || !plan || !plan.beats || plan.beats.length < 2) return null;
   const K = WALKINBRIEF, color = typeof M1SCENE === 'object' ? M1SCENE.color : {};
-  const lines = typeof briefRoomLines === 'function' ? briefRoomLines(M1BRIEF.lines, level, i) : M1BRIEF.lines; // (with the room after the briefing on, the last lines, the two on the private channel, are said in the ROOM, not over the map: src/briefroom.js. Their words, keys and recordings are these)
+  const all = typeof m11leanBrief === 'function' ? m11leanBrief(M1BRIEF.lines) : M1BRIEF.lines;   // (the lean 1.1, src/m11lean.js: one bodyguard, so three lines have new words)
+  const lines = typeof briefRoomLines === 'function' ? briefRoomLines(all, level, i) : all; // (with the room after the briefing on, the last lines, the two on the private channel, are said in the ROOM, not over the map: src/briefroom.js. Their words, keys and recordings are these)
   const beats = lines.map((l, k) => {
     const t = plan.beats[Math.min(l.tpl, plan.beats.length - 1)];
     const b = { n: k, key: 'm1.brief.' + k, text: l.text, who: l.who, note: l.note || '', color: color[l.who] || '#e9b872', view: t.view, fit: t.fit, marks: t.marks.map(m => Object.assign({}, m)), hold: 0 };

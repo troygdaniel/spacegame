@@ -71,7 +71,8 @@ function open13State(now) {
 function open13BackLines() {
   if (!open13On()) return null;
   const B = OPEN13.back, HB = OPENHOOK.back, K = OPENHOOK.keys, tx = k => (typeof uiText === 'function' ? String(uiText(k)) : k), a = tx(B.pim1), c = tx(B.pim2);
-  return [{ who: 'pim', key: B.pim1, text: a, dur: a.length / B.slow, wait: B.held }, { who: 'ship', key: K.back1, text: tx(K.back1), pauseAt: HB.pauseAt, pause: HB.pause }, { who: 'pim', key: B.pim2, text: c, dur: c.length / B.fast, gap: HB.linger }];
+  const lean = typeof m11leanOn === 'function' && m11leanOn();   // (the lean 1.1, src/m11lean.js: Blake was not there, so Pim does not begin with him)
+  return (lean ? [] : [{ who: 'pim', key: B.pim1, text: a, dur: a.length / B.slow, wait: B.held }]).concat([{ who: 'ship', key: K.back1, text: tx(K.back1), pauseAt: HB.pauseAt, pause: HB.pause }, { who: 'pim', key: B.pim2, text: c, dur: c.length / B.fast, gap: HB.linger }]);
 }
 // ---- the camera, the panel's place, where Hale stands ----
 function open13Cam() { if (!open13On()) return null; const C = OPEN13.cam; return { x: OPENART.INT.camR, z: C.z, cx: C.cx, cy: C.cy, oy: C.oy }; }

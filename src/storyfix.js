@@ -89,7 +89,7 @@ const storyfixLine = (id, extra) => Object.assign({}, STORYFIX.lines[id], extra 
 function storyfixCard(surface, mission) {
   if (surface !== 'won' || typeof chatxOn !== 'function' || !chatxOn() || typeof chatxLines !== 'function' || (typeof chatterMode === 'function' && chatterMode() === 'off')) return null;
   const rows = STORYFIX.won[mission]; if (!rows) return null;
-  if (mission === '1.1' ? !storyfixM1() : mission === '1.2' ? !storyfixM2() : true) return null;
+  if (mission === '1.1' ? !storyfixM1() || (typeof m11leanOn === 'function' && m11leanOn()) : mission === '1.2' ? !storyfixM2() : true) return null;   // (the lean 1.1: the won card's own exchange, not "Blake paid for it")
   return chatxLines({ lines: rows });
 }
 // has mission 1.1 of the new story just been won? The ready room then has its own sober pool, and no "Clean run" exchange.
@@ -102,7 +102,7 @@ function storyfixJust(P, key, nextI) {   // was `key` the mission just won: the 
   const f = typeof campFlownKey === 'function' ? campFlownKey() : ''; if (f) return f === key;
   if (typeof campHubNext !== 'function') return false; const nx = campHubNext(P); return nx.level === 1 && nx.i === nextI;
 }
-function storyfixAfter11(P) { return storyfixM1() && !!STORYFIX.dies['1.1'] && storyfixJust(P, '1.1', 1); }
+function storyfixAfter11(P) { return storyfixM1() && !!STORYFIX.dies['1.1'] && !(typeof m11leanOn === 'function' && m11leanOn()) && storyfixJust(P, '1.1', 1); }   // (the lean 1.1, src/m11lean.js: Blake is not in it and nobody dies, so the sober lines are not said)
 // LEFTOVER (13 Dec 2026, card space-game-play-tweaks-13dec): the ready room after 1.2 was still cheerful ("Clean run. That's how it's done.", "Who flies first?") after the ambush on the President and "Somebody wants this war".
 // There is no sober line for it yet (the words are Troy's to write), so while 1.2 is the mission just won the room says NOTHING after the win, and the cheerful exchange is not played: silence. The hello lines (coming in from the title) are as they were
 function storyfixAfter12(P) { return storyfixM2() && storyfixJust(P, '1.2', 2); }   // (the mission just won, as storyfixAfter11: a replay of 1.2 from further on is quiet too, and a replay of another mission from here is not)
@@ -434,13 +434,14 @@ function storyfixText() {
 // Only with the switch AND Mission 1's story on (storyfixM1): ?storyfix=0, or the old campaign's 1.1 (which has the leader), keeps every stop
 // The walk-in's beat b5 (the leader near Ceres, src/walkinbrief.js) is skipped too: the story's own talk (src/m1brief.js) stands in place of every beat and never shows it, but its mark is the rival, which the row no longer has (below)
 STORYFIX.walk11 = { '1.1': ['w3', 's5', 'b5'] };   // mission -> the keys of its briefing's stops that are skipped
-const storyfixWalkSkip = (level, i, key) => { const L = STORYFIX.walk11[level + '.' + ((i | 0) + 1)]; return !!L && L.indexOf(key) >= 0 && storyfixM1(); };
+const storyfixWalkSkip = (level, i, key) => { const id = level + '.' + ((i | 0) + 1), L = STORYFIX.walk11[id]; if (typeof m11leanWalkSkip === 'function' && m11leanWalkSkip(id, key)) return true; return !!L && L.indexOf(key) >= 0 && storyfixM1(); };   // (the lean 1.1, src/m11lean.js: the miner's stop is not shown either)
 // EVERY BRIEFING OF THE STORY'S 1.1 AGREES (ORCH, 13 Dec 2026): the mission's row (src/campaign.js campMissionRow, which every briefing reads) has no rival and no bonus for killing one, as src/m1story.js m1storyDo makes the battle's.
 // So the one-page briefing has no "Pirate leader" moment (its place is the rival: it is nowhere and left out) and no "Destroy the pirate leader" pill, and the "Expect" list no leader (nor the two skiffs that came with it).
 // The battle is as it was (m1storyDo strips the same); an old result's leader bonus is kept (campReplayDone keeps the ids the row does not list)
 function storyfixRow(level, i, row) {
   if (level !== 1 || (i | 0) !== 0 || !row || !storyfixM1()) return row;
   row.rivals = []; row.bonus = (row.bonus || []).filter(b => b.type !== 'rival');   // (row is campMissionRow's own copy: the level's table is not changed)
+  if (typeof m11leanOn === 'function' && m11leanOn()) Object.assign(row, m11leanLevel(row));   // (the lean 1.1, src/m11lean.js: no miner, so no "A miner may call" moment, no bonus for him, and his two pirates are not in the Expect list)
   return row;
 }
 // the words of a stop of the stepped walk: s6 keeps its stop and loses its second sentence ("The pirate leader is a bonus."): the key sf.walk.s6 is its first sentence alone
