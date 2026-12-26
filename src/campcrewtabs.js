@@ -125,7 +125,7 @@ function campCrewTabsModel(C) {
     const line = count && count.word ? count.word : !u ? state : self ? campCrewTabsHaleLine(C, u) : (typeof campTdispDoing === 'function' && String(campTdispDoing(C, u) || '')) || state; // what he is doing NOW: the count, else his order (the red flash and the amber pulse say he is hit or hurt: `state` keeps those words)
     return { id, kind: 'pilot', name, squad: sq, self, out: !!u, color: col[0], color2: col[1], shield: sh, hull, ore: null, fire, hurt: !fire && hurt, tone: fire ? 'fire' : hurt ? 'hurt' : '', state, line, sub: '', you: self ? campCrewTabsText('camp.crewtabs.you', null, 'you') : '', sel: one, wing: false, chip: '', count };
   });
-  if (C.onefight && !C.onefight.game && !C.onefight.wing) tiles = tiles.filter(t => t.kind !== 'pilot' || t.self || t.out);   // (the one-fight test with the wingmen off, src/camponefight.js: Noor and Pim are not in the fight, so they have no card, not a card that says lost)
+  if (C.onefight && (C.onefight.game ? typeof campOneFightGameOn === 'function' && campOneFightGameOn() : !C.onefight.wing)) tiles = tiles.filter(t => t.kind !== 'pilot' || t.self || t.out);   // (in a campaign mission with CAMP.flags.fightfeel on, Troy, 26 Dec 2026: a pilot who is not flying has no card)   // (the one-fight test with the wingmen off, src/camponefight.js: Noor and Pim are not in the fight, so they have no card, not a card that says lost)
   const pt = tiles.find(t => t.id === picked) || null;
   tiles.forEach(t => {
     if (t.kind !== 'pilot') return;
