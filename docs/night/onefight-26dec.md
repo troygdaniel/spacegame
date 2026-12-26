@@ -1,0 +1,81 @@
+# One-fight test, night of 25 to 26 Dec 2026: ON HIS TAIL
+
+Troy: "the fighting is better.. but still not engaging. make mocks and implement one overnight." The pick built here: ON HIS TAIL. Test page only (branch `onefight`). Not in the missions, not on main, nothing pushed.
+
+Open: the `onefight` lane, `index.html?lab=1&preview=1&onefight=1`. Key T puts the rule off and on; the N panel's "On his tail" is the same switch (`CAMP.flags.oftail`, on).
+
+## What it is
+
+1. **Where a shot lands matters.** Up a raider's tail (60 degrees either side of dead astern) a hit does 3 times: 4 hits kill. From the side 12, as before. Head-on (50 degrees either side of its nose) it glances, 0.4: 30 hits. A tail hit flashes bigger, in gold, and rings a fifth higher. A glance flashes small, rings an octave lower and shows the word "glance".
+2. **They protect their tails.** A raider he is behind (inside 520 px) runs straight for 0.8 s, then breaks hard: a shove sideways and a turn. The ace gives him 0.4 s and breaks harder. It will not break again for 1.6 s (the ace 1 s). The 0.8 s is new on purpose: without it the game's raider turned to face him at once and the bot never held a tail longer than 0.3 s.
+3. **He can see it.** Two gold lines down the edges of the raider's rear arc and a swelling gold ring, while he is in the arc inside 600 px.
+4. **The same against him.** A raider's shot from behind him takes twice as much, head-on 0.6. A raider that sits behind him, nose on him, for 0.45 s brings up ON YOUR TAIL (amber, with the screen's edge pulsing and an arc behind his fighter on the raider's side). Every 5 s the nearest raider flies for a spot 300 px behind him and from there runs in at its top speed, shooting, never slowing. A hard brake sends it past his nose, and then its tail is his.
+5. **The wingmen call it.** With Noor and Pim covering him: "One on your tail!", once in 8 s.
+6. **Score.** A tail kill is 150 more (times the streak). The strip's new last line counts them: `T on his tail ON   tail kills 3 (+150 each)`.
+
+The overshoot on a brake needed no new flying: the game's raider already carries its speed. A raider 300 px behind him at 400 px/s, he brakes hard: it is past him 1.1 s later, with the rule on or off. Pinned in the test.
+
+## Numbers (all at the top of `src/camponefight.js`, `CAMPOF.tail`)
+
+| What | Number |
+|---|---|
+| Rear arc, nose arc | 1.05 rad (60 deg), 0.87 rad (50 deg) |
+| His hit: tail, head-on | 3 times, 0.4 times |
+| Hits to kill: tail, side, head-on | 4, 12, 30 |
+| Break: after, lasts, gap | 0.8 s, 0.45 s, 1.6 s (ace 0.4 s, 0.55 s, 1 s) |
+| On him: from behind, head-on | 2 times, 0.6 times |
+| Warning after | 0.45 s behind him |
+| The raider sent for his tail | every 5 s, for at most 5 s |
+| Tail kill | +150 |
+
+## The bot (`tools/onefight-bot.mjs`, 18 minutes a row: 6 seeds of 3 minutes)
+
+New: `--tail seek` (he steers for a spot behind his raider) and `--off oftail` (the fight before). Each row now says how long he sits on a tail and where hits land.
+
+| Flying | Rule | Kill time, median | Kills a minute | Shot down every | Hits on him a minute |
+|---|---|---|---|---|---|
+| Careless, bare | off | 2.2 s | 14.8 | 2.3 min | 5.2 |
+| Careless, bare | on | 1.7 s | 17.1 | 2.6 min | 6.1 |
+| Careless, bare | on, going for tails | 2.3 s | 15.4 | 4.5 min | 5.9 |
+| Careless, cruiser | off | 1.6 s | 16.5 | 9 min | 4.1 |
+| Careless, cruiser | on | 1.8 s | 17.1 | 6 min | 4.0 |
+| Careful, bare | off | 1.9 s | 14.4 | 9 min | 3.8 |
+| Careful, bare | on | 1.9 s | 16.5 | never in 18 min | 5.4 |
+| Careful, cruiser | off | 1.5 s | 14.7 | never | 2.7 |
+| Careful, cruiser | on | 1.8 s | 16.7 | never | 2.6 |
+
+With the rule on (careless, bare): he is on a tail 16 percent of the fight, about 18 times a minute, for 0.5 s at the median; 44 holds of a second or more in 18 minutes (about 2.4 a minute), the longest 2.2 s. Of his hits 17 percent land up a tail and 44 percent are glances. 209 of his 307 kills were tail kills.
+
+Before the 0.8 s of running straight was added: median hold 0.3 s, about 1.5 holds a minute over a second.
+
+## Seen on screen (headless Chrome, the Mac idle 15 minutes; pictures in `docs/night/onefight-26dec/`)
+
+- `tail-1-on-its-tail.png`: the gold lines and ring on a raider he is behind. Reads at once.
+- `tail-2-tail-hit-flash.png`: the gold flash of a tail hit.
+- `tail-3b-glance.png`: the word over a raider hit head-on. It was too small and grey in the first walk: made larger and paler.
+- `tail-4c-on-your-tail.png`: the warning. In the first walk the words were small and sat under the top of the screen, and the edge was faint: made bold, larger, lower, and the edge and arc thicker.
+- `crew-1-compact-top-left.png`, `crew-2-compact-grown.png`, `crew-3-old-place.png`: the small crew cards from the evening, now seen: top left under the orders row, 149 px wide and 63 high at a 1440 px window (the old ones 252 by 117). Nothing overlaps them. The status wraps to two lines.
+- The strip's five lines end 4 px above the key hints. The lab's two lines are gone.
+- No console errors in either walk.
+
+## Not sure
+
+- **ON YOUR TAIL rarely shows for the bot** (under 1 percent of the fight; about 8 percent of the hits on him come from behind). The bot always turns to face the nearest raider, so nothing stays behind it. A person who fixes on one raider will see it more. Whether it is often enough for Troy only his hands can say. If it is too rare: `CAMPOF.tail.hunt.every` down from 5000.
+- **44 percent of the bot's hits are glances.** It shoots at raiders coming at it. That may feel like the gun got weaker until he learns to wait for a side or a tail. If it annoys: `CAMPOF.tail.noseK` up from 0.4.
+- **Careful flying is now never shot down bare** (it was every 9 minutes). Head-on shots on him do 0.6. If the fight feels soft: `CAMPOF.tail.him.noseK` up to 0.8.
+- **The cue was seen still, not in motion.** The lines are 46 px long; in a turning fight they may flicker as he crosses the arc's edge.
+- **The run in from behind** was checked in the logic test (it gets behind, shoots, and flies past on a brake), not watched on screen.
+- Drones and their controllers take the arc numbers too; not tuned.
+
+## How to undo
+
+- All of the night: `git reset --hard onefight-before-night2` on branch `onefight` (local tag, at `bb1a8572`).
+- The rule only, kept in the code: key T on the page, or `CAMP.flags.oftail = false` in `src/campaign.js`.
+- One commit: `git revert <hash>` (each is a `[night]` commit):
+  - `bee7ef76` the bot can go for tails
+  - `e0debf42` ON HIS TAIL (rules, scene, words, 13 new checks)
+  - the two after it in `git log`: the warning sooner and easier to read; this log and the pictures
+
+## Checks
+
+`tests/camponefight.mjs` 131 of 131 (13 new: the arcs, 4/12/30, the events, hits on him, the break, the raider sent for his tail, the overshoot, the warning, the call, the score, the cue and key, nothing outside the test). camptune, applytuning, campnrows, camppanelkeys, content, voicepack, hygiene, m1bodyguards, camppagehud, crewtabs, camplab, camptdisp, hudtiles, tabcam pass. Content check and economy pins hold. The whole node suite was not rerun on this branch (it ran on `onefight-game` at `ac89e007`: 633 run, 0 failed, before this rule).
