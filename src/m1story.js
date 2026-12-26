@@ -63,19 +63,21 @@ function m1storyApply(C) {
 }
 function m1storyDo(C) {
   if (!m1storyOn() || !C || !C.L || C.level !== 1 || C.L.id !== 'escort' || !(C.L.traffic || []).some(t => t.kind === 'patrol')) return false;
-  const B = M1STORY.bodyguards, T = M1STORY.timing, rows = (C.L.traffic || []).filter(t => t.kind !== 'patrol').map(t => t.id === 'dm' && T.minerHp > 0 ? Object.assign({}, t, { hp: Math.round((t.hp || 24) * T.minerHp) }) : t);
+  const lean = typeof m11leanOn === 'function' && m11leanOn(); if (lean) C.L = m11leanLevel(C.L);   // MISSION 1.1, LEAN (src/m11lean.js, CAMP.flags.m11lean): one bodyguard, no miner
+  const B = lean ? m11leanRow(M1STORY.bodyguards) : M1STORY.bodyguards, T = M1STORY.timing, rows = (C.L.traffic || []).filter(t => t.kind !== 'patrol').map(t => t.id === 'dm' && T.minerHp > 0 ? Object.assign({}, t, { hp: Math.round((t.hp || 24) * T.minerHp) }) : t);
   // THE TIMELINE (card space-game-m1-timing; Troy, 8 Dec 2026: "the fights and the talk do not line up"): the old probe (two skiffs when the patrol turned back) and the price (boats after the miner's call) are not in this mission, and the two waves that stay (the miner's pirates and the ambush) do not come by the road or the clock: they start on a CUE that
   // the story's own lines fire (src/m1flow.js: the miner's call, and the ambush once Pim is far away), so nothing hostile comes while anyone is talking and the next fight never begins on top of the last
   const dm = rows.find(t => t.id === 'dm'), far = w => !w.ambush && dm && dm.at && w.from ? { from: [dm.at[0] + (w.from[0] - dm.at[0]) * T.farK, dm.at[1] + (w.from[1] - dm.at[1]) * T.farK] } : {};   // (the miner's pirates are seen closing for some seconds)
   const waves = (C.L.waves || []).filter(w => w.beat === 'distress' || w.ambush).map(w => Object.assign({}, w, far(w), { on: { cue: w.ambush ? T.ambushCue : T.distressCue } })), cues = (C.L.cues || []).map(c => c && c.name === 'distress' ? Object.assign({}, c, { on: { cue: T.distressCue } }) : c);
-  C.L = Object.assign({}, C.L, { traffic: [Object.assign({ names: B.names.slice() }, B.row)].concat(rows), waves, cues, rivals: [], bonus: (C.L.bonus || []).filter(b => b.type !== 'rival') }); // (the pirate leader of the old road is not in the script, and the mercenaries are the fight: no rival, and no bonus for killing one)
+  C.L = Object.assign({}, C.L, { traffic: (B.row.n > 0 ? [Object.assign({ names: B.names.slice() }, B.row)] : []).concat(rows), waves, cues, rivals: [], bonus: (C.L.bonus || []).filter(b => b.type !== 'rival') }); // (the pirate leader of the old road is not in the script, and the mercenaries are the fight: no rival, and no bonus for killing one)
   C.waves = waves.map(() => ({ started: false, at: 0 }));
   m1storyKind();
   const wi = waves.findIndex(w => w.ambush);
-  C.m1 = { hail: wi >= 0 ? 'wait' : 'off', amb: wi, t: 0, contact: '' };
+  C.m1 = { hail: wi >= 0 ? 'wait' : 'off', amb: wi, t: 0, contact: '' }; if (lean) C.m1.lean = true;
   if (typeof m1closeApply === 'function') m1closeApply(C);   // MISSION 1'S BATTLE FITS ON ONE SCREEN (src/m1close.js, CAMP.flags.m1close): the places of the ambush and the hail, pulled in; off, the tables' own
   if (typeof storyfixM1Table === 'function') { const T = storyfixM1Table(); if (T) C.m1.table = T; }
   if (typeof m1deployTable === 'function' && typeof M1FLOW === 'object') { const T0 = C.m1.table || M1FLOW, T = m1deployTable(C, T0); if (T !== T0) C.m1.table = T; }   // MISSION 1'S DEPLOYING (src/m1deploy.js, CAMP.flags.m1deploy): its text-only captions join the scene table; off, the table is untouched   // THE STORY FIXES (src/storyfix.js): the flow's scene table with the fixes' scenes; off, none is set and the flow's own table stands
+  if (lean && typeof M1FLOW === 'object') C.m1.table = m11leanTable(C.m1.table || M1FLOW);   // (the lean 1.1: the scenes of the escorts, Blake and the miner are not in the table)
   if (C.carrier && !(C.carrier.rot > 0 || C.carrier.rot < 0)) { const pl = typeof campPlaces === 'function' ? campPlaces(C.level) : null, cv = (C.L.convoys || [])[0], a = pl && cv ? pl[cv.from] : null, b = pl && cv ? pl[cv.to] : null; if (a && b) C.carrier.rot = Math.atan2(b.y - a.y, b.x - a.x); }   // the cruiser starts pointed along the transport's road (note 11)
   return true;
 }
@@ -162,6 +164,7 @@ function m1storyUnit(C, who) {
   if (M.m2 && typeof m2storyUnit === 'function') { const u = m2storyUnit(C, who); if (u !== undefined) return u; }   // (Mission 2's cast: the President, Vance and Sato; the voices with no ship)
   if (who === 'Mercs') { const l = C.by[M.contact]; return l && l.hp > 0 ? l : m1storyFleet(C)[0] || null; }
   if (who === 'Pim' && M.pim && M.pim.id && C.by[M.pim.id] && C.by[M.pim.id].hp > 0) return C.by[M.pim.id];   // the pilot that went to the miner stays Pim
+  if (who === 'Vance' && M.lean && typeof m11leanVance === 'function') return m11leanVance(C);   // (the lean 1.1, src/m11lean.js: he has no ship: he is aboard the transport and speaks from her)
   if (who === 'Vance' || who === 'Blake') return m1storyGuards(C).find(u => u.cname === who) || null;
   if (who === 'Arjun') return C.carrier || null;
   const w = m1storyWing(C), named = w.find(u => typeof campPilotName === 'function' && campPilotName(u) === who); if (named) return named;
@@ -175,7 +178,7 @@ function m1storyAt(C, at) { // where a shot looks: a ship or a point (both sides
   const f = C.by['freighter-t1'], fl = m1storyCenter(m1storyFleet(C));
   if (at === 'fleet') return fl;
   if (at === 'two') return fl && f ? { x: (fl.x + f.x) / 2, y: (fl.y + f.y) / 2, d: Math.hypot(fl.x - f.x, fl.y - f.y) } : null;
-  if (at === 'guards') return m1storyCenter(m1storyGuards(C));
+  if (at === 'guards') return m1storyCenter(m1storyGuards(C)) || (C.m1 && C.m1.lean && typeof m11leanVance === 'function' ? m11leanVance(C) : null);   // (the lean 1.1 has no guards: a shot of them is a shot of the transport, where the bodyguard is)
   if (at === 'freighter') return f;
   if (at === 'carrier') return C.carrier;
   if (at === 'torp') { const t = C.by[C.m1.torp]; return t && !t.dead ? t : C.m1.blast || C.by[C.m1.blastOf] || null; }  // (the torpedo that comes, then where it went off)
@@ -250,7 +253,7 @@ function m1storyBegin(C, f) { // the quiet is over: the cinematic starts
   H.fleet.forEach((kind, i) => { const p = m1storyMerc(C, i), u = p ? campSpawn(C, kind, p.x, p.y) : null; if (!u) return; u.rot = p.face; u.hp = u.maxHp = (u.maxHp || u.hp) * M1STORY.night.tough; u.farContact = true; u.untargetable = true; u.goal = H.goal; u.m1hold = { kind: 'merc', slot: i }; M.fleet.push(u.id); if (i === 0) M.contact = u.id; if (i === M1STORY.unmanned.slot) { u.unmanned = true; u.hp = u.maxHp = u.maxHp * M1STORY.unmanned.tough; } });
   const w = m1storyWing(C), away = M.pim && (M.pim.st === 'away' || M.pim.st === 'escort') ? M.pim.id : ''; w.forEach((u, i) => { if (u.id !== away) u.m1hold = m1storyStationHold(C, u, i, w.length); });   // (Pim, if he is still with the miner, is called in by Hale's line: m1storyPimBack)
   M.fv0 = f.vmax; f.vmax = f.vmax * H.pace; // the transport cruises on at half her speed while they talk
-  C.ceasefire = true; C.m1scene = { id: 'hail', lines: (l => (typeof m1hailCountLines === 'function' ? m1hailCountLines(l, C) : l))(typeof storyfixHail === 'function' ? storyfixHail(H.lines, C) : H.lines).slice(), done: false }; C.m1cine = { on: true }; M.hail = 'scene';   // (ARJUN COUNTS THEM RIGHT, src/m1hailcount.js, night change 12b: "Seventeen more behind him." with the three groups on)   // (THE STORY FIXES, src/storyfix.js storyfixHail: the hail without the decoy line; off, the table's own lines)
+  C.ceasefire = true; C.m1scene = { id: 'hail', lines: (l => (typeof m11leanHail === 'function' ? m11leanHail(l, C) : l))((l => (typeof m1hailCountLines === 'function' ? m1hailCountLines(l, C) : l))(typeof storyfixHail === 'function' ? storyfixHail(H.lines, C) : H.lines)).slice(), done: false }; C.m1cine = { on: true }; M.hail = 'scene';   // (ARJUN COUNTS THEM RIGHT, src/m1hailcount.js, night change 12b: "Seventeen more behind him." with the three groups on)   // (THE STORY FIXES, src/storyfix.js storyfixHail: the hail without the decoy line; off, the table's own lines)
 }
 function m1storyClose(C) { m1storyGuards(C).forEach(u => { u.m1hold = { kind: 'station', ox: M1STORY.hail.close.ox, oy: ((u.slot | 0) % 2 ? 1 : -1) * M1STORY.hail.close.oy, weave: 0, w: 1, ph: 0 }; }); } // the escorts close up round the transport's nose
 function m1storyRelease(C) { // the scene is over: the mercenaries are hostile ships that can be shot, everyone's fire is let go, and every ship flies its own flight again
