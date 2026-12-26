@@ -88,11 +88,10 @@
 .crt-compact .crt-cdr b, .crt-compact.crt-open .crt-cdr b { font-size: .9em; }
 .crt-compact .crt-chip { font-size: .7em; right: .3em; top: .3em; }
 .crt-compact .crt-goto { font-size: 1em; margin-bottom: .5em; left: .5em; }
-/* SPARKS (Troy, 26 Dec 2026; src/campsparksdraw.js): the multiplier as a small amber chip in the corner of his own card, only while it is above 1 (inside the card: it lies on nothing outside it; under the ORDERS chip when that one shows),
+/* SPARKS (Troy, 26 Dec 2026; src/campsparksdraw.js): the multiplier as a small amber chip in the corner of his own card, only while it is above 1 (inside the card: it lies on nothing outside it; under the ORDERS chip when that one shows; on the small cards at the foot of the card, where that chip never is),
    and the bar a spark just went into lit for a moment */
 .crt-sp { position: absolute; right: .5em; top: .5em; display: none; font-size: .9em; font-weight: 700; line-height: 1; color: #1a0d00; background: #ffd37a; border-radius: .3em; padding: .22em .45em; font-variant-numeric: tabular-nums; }
 .crt-open .crt-tile.sel .crt-sp { top: 2.3em; }
-.crt-compact .crt-sp { font-size: .7em; right: .3em; top: .3em; }
-.crt-compact.crt-open .crt-tile.sel .crt-sp { top: 2em; }
+.crt-compact .crt-sp { font-size: .75em; right: .3em; top: auto; bottom: .3em; }
 .crt-bar.spup { box-shadow: 0 0 .5em .1em #ffd37a; } .crt-bar.spup b, .crt-mini i.spup b { filter: brightness(1.7); }
 .crt-mini i.spup { background: rgba(255, 211, 122, .55); }
