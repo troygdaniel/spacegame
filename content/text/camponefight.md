@@ -59,3 +59,18 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.ui.tune.row.ofends | Raider nose and tail |
 | camp.of.run | He's running. |
 | camp.of.down | Shot down. Back in. |
+| camp.ui.tune.row.sparks | Sparks (the five rows below) |
+| camp.ui.tune.row.spcore | Sparks: kills leave them, a quiet gun pulls them |
+| camp.ui.tune.row.spmult | Sparks: a multiplier that runs down |
+| camp.ui.tune.row.spfeed | Sparks: the ship shows it, and chimes |
+| camp.ui.tune.row.sparc | Sparks: seven waves, then the ace (test page) |
+| camp.ui.tune.row.spweak | Sparks: weaker raiders, more of them |
+| camp.of.letgo | LET GO TO COLLECT |
+| camp.of.spwave | Wave {n} of {of} |
+| camp.of.space | Last wave: the ace |
+| camp.of.spclear | Wave clear |
+| camp.of.spwon | ALL SEVEN WAVES |
+| camp.of.splost | SHOT DOWN ON WAVE {n} |
+| camp.of.spscore | score {score}   best {best} |
+| camp.of.spstats | kills {kills}   sparks {got}   time {time} |
+| camp.of.spagain | one more go |

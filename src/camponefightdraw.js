@@ -31,6 +31,7 @@ function campOneFightSet(id, v) { // a switch, through the N panel's setter (so 
 }
 function campOneFightKey(s, e) {
   const C = s && s.camp; if (!C || !C.onefight || C.onefight.game || !e || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
+  if (typeof campSparksKey === 'function' && campSparksKey(s, e)) return true; // SPARKS (src/campsparksdraw.js): Enter on the seven waves' end screen
   const K = CAMPOFD.keys, c = e.code, say = t => { if (typeof toast === 'function') toast(s, t, '#ffd37a'); return true; };
   if (c === K.bare) { campOneFightSet('ofwing', false); campOneFightSet('ofcruiser', false); campOneFightSet('ofdrones', false); return say('One fight: bare. You and the raiders.'); }
   if (c === K.tail) { const v = campOneFightSet('oftail', !campFlag('oftail')); return say(v ? 'On his tail: a shot up the tail does 3 times. Head-on it glances.' : 'On his tail: off. Every hit counts the same.'); }
@@ -64,6 +65,7 @@ function campOneFightStripText(C) {
   if (run) L.push(run.replace(/^ +/, ''));
   L.push(cap(K.bare) + ' bare  ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '  ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '  ' + cap(K.drones) + ' drones ' + on(S.drones) + '  ' + cap(K.vance) + ' Vance ' + on(S.vance) + '  N more');
   L.push(cap(K.tail) + ' on his tail ' + on(S.tailOn) + (S.tailOn ? '   tail kills ' + S.tails + ' (+' + CAMPOF.tail.score + ' each)' + (S.onTail ? '   ONE ON YOURS' : '') : '')); // (its own line: the keys' line is at its 72 letters)
+  const spl = typeof campSparksStripLine === 'function' ? campSparksStripLine(C) : ''; if (spl) L.splice(1, 0, spl); // SPARKS (src/campsparksdraw.js): its own line under the first; none with the switch off
   return L.join('\n');
 }
 // THE CAMERA row (CAMPOF.cam.mode): 0 centred (the game's own: nothing is touched), 1 soft (the game's follow of before 20 Dec: CAMPFEEL.center is put off while the row says so), 2 lead (centred ahead of his nose).

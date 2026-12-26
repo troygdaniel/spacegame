@@ -212,6 +212,12 @@ const CAMP_TUNE = {
     { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
     // THE ONE-FIGHT FEEL TEST (card space-game-one-fight-feel-test, src/camponefight.js): its three switches and its feedback switches, a group of their own after the ship sizes. They act only in a lab battle opened with ?lab=1&onefight=1
     { id: 'fightfeel', kind: 'flag', group: 'cockpit', flag: 'fightfeel', when: 'next' },   // the one-fight test's keepers in every mission while he flies a fighter (src/camponefight.js, the fold-in; Troy, 25 Dec 2026)
+    { id: 'sparks', kind: 'flag', group: 'cockpit', flag: 'sparks', when: 'now' },   // SPARKS, the master (src/campsparks.js; Troy, 26 Dec 2026): under the fight feel; its five rows follow
+    { id: 'spcore', kind: 'flag', group: 'cockpit', flag: 'spcore', when: 'now' },
+    { id: 'spmult', kind: 'flag', group: 'cockpit', flag: 'spmult', when: 'now' },
+    { id: 'spfeed', kind: 'flag', group: 'cockpit', flag: 'spfeed', when: 'now' },
+    { id: 'sparc', kind: 'flag', group: 'cockpit', flag: 'sparc', when: 'now' },
+    { id: 'spweak', kind: 'flag', group: 'cockpit', flag: 'spweak', when: 'now' },
     { id: 'crewcompact', kind: 'flag', group: 'view', flag: 'crewcompact', when: 'now' },   // the crew tabs compact at the top left (src/campcrewtabs.js; Troy, 25 Dec 2026); off: the centre left, as they were
     { id: 'oftail', kind: 'flag', group: 'onefight', flag: 'oftail', when: 'now' },
     { id: 'ofbig', kind: 'flag', group: 'onefight', flag: 'ofbig', when: 'now' },

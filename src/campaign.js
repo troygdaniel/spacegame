@@ -201,6 +201,12 @@ const CAMP = {
     ofkill: true,                          // one-fight test: his kill freezes the fight a moment, pops bigger and kicks the view
     ofrun: true,                           // one-fight test: a raider under 30 percent of its hull breaks off and runs, once
     oftell: true,                          // one-fight test: a raider's gun waits 0.3 s after its nose comes onto him, so the glint is always seen first
+    sparks: true,                          // SPARKS, THE MASTER (Troy, 26 Dec 2026; src/campsparks.js): the five rows below, on the test page and (under fightfeel) in every mission while he flies a fighter. ?sparks=0 turns it off; a node suite that has no word of it runs with it off (tests/nodegame.mjs)
+    spcore: true,                          // sparks 1: a killed enemy fighter leaves 3 sparks; they fly to him only while his gun is quiet; shield first, then hull, then a small overcharge
+    spmult: true,                          // sparks 2: each spark raises a multiplier; 5 s with no spark halves it
+    spfeed: true,                          // sparks 3: the ship shows it: the stream, the ring on his hull, the shield's flash, the bars' highlight, the chime, the hint
+    sparc: true,                           // sparks 4 (test page): seven waves that build, a rest between, the ace in the last, then the end with score and best
+    spweak: true,                          // sparks 5: enemy fighters take half the hits and there are more of them (two more at once; in a mission each comes with a second)
     ofbigcar: true,                        // one-fight test: the cruiser is drawn 3.5 fighter lengths long (she was 1.84), her hit circle, turrets and dock with her
     ofpull: true,                          // one-fight test: the cruiser pulls out to recharge: her guns barely hurt raiders; shield gone and hull at half, she runs, stays away 30 s (no mending), comes back whole
     offlame: true,                         // one-fight test: Hale's engine flame reads: a long amber plume with a white core that grows with the thrust, blue-white on the boost, two retro jets at the nose on a brake
@@ -1599,6 +1605,7 @@ function campHurt(C, u, dmg, byId, ang) {
   if (u.faction === 'pirate' && typeof campHardHurt === 'function') dmg = campHardHurt(C, u, dmg, byId); // WINNING TAKES THE PLAYER (src/camphardfight.js, CAMP.flags.hardfight): a pirate fighter takes more killing, and more still from the cruiser and the wing
   if (u.rival) dmg = campRivalHurt(C, u, dmg); // a rival's shield takes the hit first, as the carrier's does; with it down every hit goes through, and harder (src/camprival.js)
   if (C.onefight && typeof campOneFightHitMe === 'function') dmg = campOneFightHitMe(C, u, dmg, byId); // the one-fight feel test: a hostile shot on the fighter he flies hurts (src/camponefight.js)
+  if (C.onefight && C.onefight.sp && typeof campSparksHitMe === 'function') dmg = campSparksHitMe(C, u, dmg); // SPARKS (src/campsparks.js, CAMP.flags.sparks): the overcharge over his shield takes the shot first
   if (typeof campFShieldHurt === 'function') dmg = campFShieldHurt(C, u, dmg); // the wing's fighters in the lab: a small shield takes it first (src/campfshield.js)
   if (C.onefight && typeof campOneFightHurt === 'function') dmg = campOneFightHurt(C, u, dmg, byId); // the one-fight feel test (src/camponefight.js): the wingmen leave his kill, his hit shoves the raider
   u.hp -= dmg; u.hurtAt = C.t; if (u.deathless && u.hp < 1) u.hp = 1; // a ship the story is not ready to lose (a bodyguard, src/m1story.js): it takes the hits, shows them, and stays at the last hit point
@@ -1613,6 +1620,7 @@ function campKill(C, u) {
   u.hp = 0;
   C.events.push({ type: 'boom', x: u.x, y: u.y, big: u.kind === 'carrier' || u.kind === 'mother', id: u.id, kind: u.kind, team: u.team, fac: u.faction, by: u.killer }); // team, fac, by: who died and who fired the last shot, for the kill's colour and the pilot's ring (the picture only, src/campmoments.js)
   if (u.team === 'alien') {
+    if (C.onefight && typeof campSparksKill === 'function') campSparksKill(C, u); // SPARKS (src/campsparks.js, CAMP.flags.sparks): the kill leaves sparks; nothing with the switch off
     C.kills++;
     if (C.cockpit && u.killer && u.killer === C.cockpit.id) C.ownKills = (C.ownKills | 0) + 1; // a kill the player made himself, with the shot of the fighter he flies (card space-game-b10-c14-won-kills: the won card says how many)
     if (u.rival) campRivalDied(C, u);
@@ -1771,7 +1779,7 @@ function campTick(C, dt) {
   if (C.m1 && typeof m1storyStep === 'function') m1storyStep(C, dt); // the new story's hail (src/m1story.js, play lane only: C.m1 is set only when the overlay is on)
   if (C.lab && typeof campAceWatchTick === 'function') campAceWatchTick(C); // ?lab=1&watch=1: a dogfight to watch, nobody at the stick (src/aceflightwatch.js)
   if (C.lab && typeof campLabTick === 'function') campLabTick(C); // the Flight Lab keeps the cruiser whole and takes a fighter again (src/camplab.js)
-  if (C.onefight && typeof campOneFightTick === 'function') campOneFightTick(C, dt); // the one-fight feel test: its switches, its raiders, the cap (src/camponefight.js; C.onefight is made only by ?lab=1&onefight=1)
+  if (C.onefight && typeof campOneFightTick === 'function') { campOneFightTick(C, dt); if (typeof campSparksTick === 'function') campSparksTick(C, dt); } /* (SPARKS, src/campsparks.js: after the fight feel's own tick) */ // the one-fight feel test: its switches, its raiders, the cap (src/camponefight.js; C.onefight is made only by ?lab=1&onefight=1)
   if (C.clickord && C.clickord.word && typeof campNumHold === 'function') campNumHold(C); // an order of the number keys holds until the player's next one (src/campnumkeys.js)
   if (C.school && typeof campSchoolTick === 'function') campSchoolTick(C, dt); // First Flight's steps are ticked from what happened (src/campschool.js)
   C.t += dt * 1000; C.dt = dt; C.laserNow.length = 0;
