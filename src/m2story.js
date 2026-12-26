@@ -114,6 +114,7 @@ function m2storyApply(C) {
   C.L = Object.assign({}, C.L, { convoys: C.L.convoys.map(c => Object.assign({}, c)), waves: C.L.waves.slice() }); C.waves = C.L.waves.map(() => ({ started: false, at: 0 }));   // (a copy: the story starts her road by changing her `at`)
   C.m1 = { m2: true, table: m2storyTable(), hail: 'off', t: 0, m2t: {}, burn: '', raiders: 0, loaded: 0, act: '' };
   if (typeof m2refuseApply === 'function') m2refuseApply(C);   // (src/m2refuse.js: he starts in his old ship)
+  if (typeof m12leanOn === 'function' && m12leanOn()) { C.L = m12leanLevel(C.L); C.m1.lean = true; C.m1.table = m12leanTable(C.m1.table); }   // MISSION 1.2, LEAN (src/m12lean.js, CAMP.flags.m12lean): no escort ships; Vance is aboard with her
   C.ore = Math.max(C.ore || 0, M2STORY.burn.ore);
   return true;
 }
@@ -130,6 +131,7 @@ const m2storyPresident = C => C.by['freighter-p1'] && C.by['freighter-p1'].hp > 
 const m2storyEscort = (C, who) => C.ships.find(u => u.kind === 'bodyguard' && u.cname === who && u.hp > 0) || null;
 function m2storyUnit(C, who) { // the ship that speaks as `who`; null: a voice with no ship on the screen (the Foreman, Ceres, the raider); undefined: the engine's own rule (Hale, Noor, Pim, the cruiser for Arjun)
   if (who === 'President') return m2storyPresident(C);
+  if (who === 'Vance' && typeof m12leanVance === 'function') { const v = m12leanVance(C); if (v !== undefined) return v; }   // (the lean 1.2: he has no ship: he speaks from hers)
   if (who === 'Vance' || who === 'Sato') return m2storyEscort(C, who);
   if (who === 'Foreman' || who === 'Ceres') return null;
   if (who === 'Raider') { const all = C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.m2), f = all.filter(u => !u.m2.runner), p = m2storyPresident(C) || C.carrier; return (f.length ? campNearest(f, p) : all[0]) || null; }   // ("For the free moons!" is said by one that is in the fight, the nearest to her, not by the runner: Troy, 16 Dec 2026)
