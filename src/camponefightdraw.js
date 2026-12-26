@@ -155,6 +155,8 @@ campJuicePart({
       if (want && Q.cam == null) { Q.cam = CAMZOOM.want; CAMZOOM.want = typeof camzoomClamp === 'function' ? camzoomClamp(CAMPOF.cam.zoom) : CAMPOF.cam.zoom; }
       else if (!campFlag('ofcam') && Q.cam != null) { CAMZOOM.want = Q.cam; Q.cam = null; }
     }
+    if (typeof CAMZOOM === 'object') { // THE CRUISER BIGGER: the game's view is worked out from her length, so a longer cruiser zoomed the whole fight in (seen in Chrome, 26 Dec: 1.5 became 2.9 and she was off the screen). The view is held where it was: his zoom is taken down by as much as she grew, and given back when she is her own size again
+      const B = CAMPOF.bigcar, k = B.was != null && CAMP.size.carrier.len > 0 ? B.was / CAMP.size.carrier.len : 1; if ((Q.camK || 1) !== k) { CAMZOOM.want = CAMZOOM.want / (Q.camK || 1) * k; Q.camK = k; } }
     campOneFightCamApply(s, me, dt > 0 ? dt : 16, Q); // the Camera row: soft, tight or lead
     // the strip
     s.ofStrip = campOneFightText(s, s.ofStrip, CAMPOFD.strip.x, H - CAMPOFD.strip.up, 12, CAMPOFD.strip.color, true);
@@ -193,8 +195,8 @@ campJuicePart({
       g.fillStyle(0xffffff, 0.9); g.fillTriangle(T.x - n * E.wide * 0.45, T.y + c * E.wide * 0.45, T.x + n * E.wide * 0.45, T.y - c * E.wide * 0.45, T.x - c * pl * 0.55, T.y - n * pl * 0.55);
       g.fillStyle(0xffffff, 0.9); g.fillTriangle(N.x + c * E.tip * 0.35, N.y + n * E.tip * 0.35, N.x - c * E.tip * 0.65 - n * E.tipW, N.y - n * E.tip * 0.65 + c * E.tipW, N.x - c * E.tip * 0.65 + n * E.tipW, N.y - n * E.tip * 0.65 - c * E.tipW); });
     if (campFlag('offlame') && s.mode === 'play' && me && C.cockpit && !(O.outUntil > C.t)) { // HALE'S FLAME READS: amber with a white core (the raiders' is violet), longer with the thrust, blue-white and longer still on the boost; on a brake two short jets forward from the nose
-      const inp = C.cockpit.input, w0 = campOneFightFlame(me, inp), k = Math.min(1, CAMPOF.flame.ease * (dt > 0 ? dt : 16) / 1000); Q.flame = Q.flame == null ? w0.want : Q.flame + (w0.want - Q.flame) * k;
-      const F = campOneFightFlame(me, inp, Q.flame * (0.9 + 0.1 * Math.sin(now * 0.045))), c = F.c, n = F.n, T = F.tail, N = F.nose, tri = (bx, by, hw, ax, ay) => g.fillTriangle(bx - n * hw, by + c * hw, bx + n * hw, by - c * hw, ax, ay);
+      const inp = C.cockpit.input, spr = s.sp && s.sp[me.id], len = spr && spr.displayWidth > 0 ? spr.displayWidth * CAMPOF.flame.art : 0, w0 = campOneFightFlame(me, inp, null, len), k = Math.min(1, CAMPOF.flame.ease * (dt > 0 ? dt : 16) / 1000); Q.flame = Q.flame == null ? w0.want : Q.flame + (w0.want - Q.flame) * k;
+      const F = campOneFightFlame(me, inp, Q.flame * (0.9 + 0.1 * Math.sin(now * 0.045)), len), c = F.c, n = F.n, T = F.tail, N = F.nose, tri = (bx, by, hw, ax, ay) => g.fillTriangle(bx - n * hw, by + c * hw, bx + n * hw, by - c * hw, ax, ay);
       g.fillStyle(F.boost ? 0x7fd8ff : 0xff9a2e, 0.85); tri(T.x, T.y, F.wide, T.x - c * F.plume, T.y - n * F.plume);
       g.fillStyle(F.boost ? 0xe8f8ff : 0xffe08a, 0.9); tri(T.x, T.y, F.wide * 0.7, T.x - c * F.plume * 0.75, T.y - n * F.plume * 0.75);
       g.fillStyle(0xffffff, 0.95); tri(T.x, T.y, F.wide * 0.4, T.x - c * F.plume * F.core, T.y - n * F.plume * F.core);
