@@ -111,3 +111,51 @@ All default as listed, in `CAMP.flags`. "Game" says whether the first fold-in al
 ## Seen and not seen
 
 Seen in headless Chrome on 26 Dec (pictures in `docs/night/onefight-26dec/`): raiders at twice the size from the side; the BRAKE HARD chip; Hale's flame at idle and on the boost; the bigger cruiser with the view held; the CRUISER AWAY countdown. Not looked at: the flame at plain thrust and on the brake (pictures taken), docking with the bigger cruiser, the Lab rocks' spacing. Troy's "three white strokes" raiders were not reproduced. The "No fighters are out." pill still shows with the wingmen off.
+
+## The fold, done (26 Dec 2026, branch `fightfeel-main`)
+
+Started from `onefight-game-m11` merged with main, then `onefight` merged in, then main again (the intro film's edit). Everything is under `CAMP.flags.fightfeel`; the mission half reads `CAMPOF.game` (its numbers) and `CAMPOF.game.on` (which of the test's switches a mission carries). The test page itself is unchanged.
+
+### What a mission has now, and where
+
+| Rule | In a mission | Code |
+|---|---|---|
+| On his tail | 4 / 12 / 30 hits (`game.hits` 12 with `tail.rearK` 3 and `noseK` 0.4), "glance", the break, the one sent for his tail, twice from behind and 0.6 head-on on him, the warning with the brake key, the wingman's call. Enemy fighters only (`campOneFightTgt`): not a gunship, boat, leader, tower, the mothership or a ship the story flies | `campOneFightGameHurt`, `campOneFightGameHitMe`, `campOneFightTailAI`, `campOneFightGameTick` |
+| Raider look | The enemies' size times 2; `CAMPSIZE.hold` keeps the gunship, the torpedo boats and the patrol at their size. Plume, band and nose tip on every enemy fighter. Hale's flame | `campOneFightBig`, `src/campsizes.js`, the draw file |
+| Danger | A twelfth of his hull a hit, his shield first (`game.hurt`); the fast gun (`game.foe`) only for a fighter whose nose is on him | `campOneFightGameHitMe`, `campOneFightGameTick` |
+| Wingman in trouble | By the clock (`game.mayday`: first after 20 s, then 45 s apart, wingman within 1,200 px of him) | `campOneFightMayday` |
+| Cruiser pulls out | `campOneFightGamePull`: the test's thresholds and times (`CAMPOF.pull`), the mission's own damage until the call | also `campCarrier` (she is not flown while away), `src/campcockpitmend.js` (no mend while away) |
+| Cruiser bigger | 3.5 fighter lengths by the size setter; the flight's start zoom is worked out from her own length (`campOneFightCarK`, `src/campzoom.js`) | `campOneFightBigCar` |
+| Crew cards | Small, top left (already in the first fold-in); no card for a pilot who is not flying | `src/campcrewtabs.js` |
+| Vance's fighter | Already wired by the first fold-in: `campZvOn` is false until `C.m1.newShip` (the ambush of 1.2), then each gun kill gives `game.perKill` 2 pulses; a new check pins it | `campOneFightGameHurt` |
+
+### Judgment calls
+
+1. **Danger is not the test's numbers.** The test's 1 shield hit and 4 hull hits lost Mission 1.1 for the good bot 16 of 16 (he is shot down, and with "winning takes the player" the transport then dies). A mission keeps the first fold-in's twelfth of his hull, and adds the tail multipliers and the fast gun. Knobs: `CAMPOF.game.hurt` (`shield: 1, hull: 4` is the test), `CAMPOF.game.foe`.
+2. **The fast enemy gun is only for a fighter whose nose is on him.** On every target it shot the convoy of 1.1 down (0 of 8).
+3. **The turrets' real multiplier is 0.25** (`game.gunK`) on an enemy fighter within 500 px of him; it replaces the first fold-in's 0.75 and is not multiplied with it or with the test's `self.dmgK`. On a pirate it does multiply with main's own "winning takes the player" cut, as every turret hit on a pirate already does. Fighters elsewhere (on a convoy) and all big ships take her guns whole: weak everywhere lost 1.1 every time.
+4. **Her damage before the call is the mission's own**, not the test's 13 points a hit, so torpedoes and big ships still hurt her.
+5. **Mend only at the cruiser** was already the missions' rule (slow, within 700 px, and the hangar; Troy made it slow on 21 Dec). The test's 3.5 s mend is not carried; the only new thing is no mend while she is away. Where there is no cruiser nothing changes.
+6. **The one sent for his tail is in** (it is what brings the warning up), though the brief did not name it.
+7. **The pirate leader grows with the cruiser** (the size table moves them together, "her equal").
+8. **Score and streak strip: left in the test.** A mission has no free spot that was checked on screen, and no browser could be opened.
+9. **The lead camera and the test's own zoom row are not carried**; the first fold-in's closer view while he flies, with no peek, stays.
+10. **No card for a pilot who is not flying** is taken literally: a pilot aboard, mending or lost has no card.
+
+### Where a mission's script overrides the cruiser rule
+
+- He is not flying a fighter (shot down, in the pod, at her helm): no pull-out begins and the 0.3 floor is off, so the game's own rule holds and the mission can still be lost by her death.
+- The story holds her deathless (Missions 4 and 5): she never pulls out.
+- She is docked at an outpost: no pull-out; one under way ends.
+- Something else moves her while she is away (the burn's stop in 1.2, the slips of Missions 3, 4 and 5, a quick start): the pull-out ends at once, she is where the script put her, not mended, and does not call again for 30 s.
+- She has a trip of her own when her 30 s are up (an order, her job in 1.1, a route): she is given back to the trip, whole, instead of flying back to where she called it. While she is away the trip waits.
+- The battle is over: the pull-out stops where it is (the landing and the walk-in are not touched).
+- Docking while she is away is not blocked: the bay works where she is.
+
+### Proofs (numbers in the final report of this job)
+
+Flag off equals main: the campaign bot's JSON (9 missions, 2 bots, 3 seeds) byte for byte the same as main's, the two story bots' outputs line for line the same, and the seeded 200 s trace in `tests/camponefight.mjs`.
+
+### Not seen
+
+Nothing here was looked at in a browser in a mission. Most at risk: the cruiser at 175 px in the briefing, the launch, the landing, the dock and the slips; the marks on the pirates' skiffs (they were drawn for the raider); the view after the cruiser grew; the crew cards with pilots hidden.
