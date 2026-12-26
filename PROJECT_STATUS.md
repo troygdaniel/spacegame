@@ -450,6 +450,16 @@ The batch is the answer to "I want to direct the fleet more". Each item has its 
 - **Enemy torpedo boats**: on main and used in 1.1; finishing touches.
 - **Test upkeep** for the above (Chrome boot scripts that press keys that moved).
 
+### 26 Dec 2026: Sparks (a try-out branch, NOT on main until Troy says; `docs/night/sparks-26dec.md` has the numbers, the judgment calls, the bots and how to undo)
+
+Troy read the fight research and said "Implement them all". Five changes, each its own N-panel row under one master row "Sparks" (`CAMP.flags.sparks`; `?sparks=0`), all under the fight-feel switch. With the master off the game is the game without them, tick for tick (`tests/campsparks.mjs`, and the bots' output against main). The rules are `src/campsparks.js` (table `CAMPSP`), the drawing `src/campsparksdraw.js`.
+
+- **Sparks** (`spcore`): an enemy fighter he kills leaves 3 gold sparks (an ace 8, a big ship 6, a mothership 12; a kill by anyone else 1, or 2 for a big ship). They drift and fade in 6 s. They fly to Hale only while his gun has been quiet 0.25 s and they are within 340 px; while he fires they hold still. A spark fills 1 part in 6 of his shield first, then mends 1 part in 30 of his hull, and with both full gives a short overcharge (up to a quarter of the shield, gone in 8 s). Wingmen do not collect.
+- **A multiplier that runs down** (`spmult`): each spark raises it by 1 (25 at most); 5 s with no spark halves it. On the test page it multiplies the score; in a mission it is a small gold "x7" chip on Hale's crew card, shown only above 1.
+- **The ship shows it** (`spfeed`): sparks curve in with trails, a gold ring on his hull swells per spark, the shield bubble flashes, his bar is highlighted, a chime rises with the multiplier (no new sound files), held sparks wear a ring, and the hint "LET GO TO COLLECT" with the fire key shows at most 3 times a session.
+- **Waves that build** (`sparc`, the test page only): seven waves (5, 7, 9, 11, 13, 16, then 10 and an ace), 4 s of rest between, an end screen with score and best, Enter for one more go. A mission's own waves and script are untouched.
+- **Weaker and more** (`spweak`): a raider-class fighter takes half the hits (tail 4 to 2, side 12 to 6) and the cap of attackers is 2 higher; in a mission every second enemy fighter the story is not flying comes with a second one.
+
 ### 26 Dec 2026: the one-fight test page's fight is in every mission (the same switch, on; `docs/night/onefight-fold-handoff.md` has the numbers, the judgment calls, the bots and how to undo)
 
 Troy read the list of what existed only on the test page and said "bring it into the main game". All of it is under the one switch `CAMP.flags.fightfeel` (the N panel's row "Fight feel in every mission"; `?fightfeel=0` is the game exactly as it was before any of it). **NOT SEEN ON SCREEN in a mission: nobody has looked at it in a browser.** While he flies a fighter:
