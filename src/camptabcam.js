@@ -84,7 +84,7 @@ function campTabCamInput(s, click, esc) {
   let self = '', seen = false;
   if (click && CAMPTABCAM.tabs.indexOf(click) >= 0) { // is that ship on the screen now (the camera's own view, less a margin and the tabs' column: screen px over the zoom)
     const u = campTabCamShip(C, click), cam = s.cameras && s.cameras.main, v = cam && cam.worldView, z = cam && cam.zoom > 0 ? cam.zoom : 1;
-    seen = !!u && !!v && campTabCamSeen({ x: v.x, y: v.y, w: v.width, h: v.height }, u, CAMPTABCAM.inset / z, (typeof CAMPCREWTABS === 'object' ? CAMPCREWTABS.rest : 0) / z);
+    seen = !!u && !!v && campTabCamSeen({ x: v.x, y: v.y, w: v.width, h: v.height }, u, CAMPTABCAM.inset / z, (typeof campCrewTabsSize === 'function' ? campCrewTabsSize().rest : 0) / z);
   }
   CAMPTABCAM.tabs.forEach(id => { const u = campTabCamShip(C, id); alive[id] = !!u; if (u && eye && u === eye) self = id; });
   return { on: campTabCamOn() && typeof campCrewTabsOn === 'function' && campCrewTabsOn(C) && !C.result, click: click || '', esc: !!esc, picked: campTabCamPicked(C), self, alive, seen,

@@ -859,6 +859,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.ofrun': 'A badly hurt raider breaks off and runs',
   'camp.ui.tune.row.oftell': 'A raider always tells before it fires',
   'camp.ui.tune.row.ofcam': 'Tighter view on your fighter',
+  'camp.ui.tune.row.crewcompact': 'Crew cards small, top left',
   'camp.of.yours': "He's smoking. He's yours.",
   'camp.of.run': "He's running.",
   'camp.of.down': 'Shot down. Back in.',
