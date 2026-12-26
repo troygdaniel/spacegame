@@ -47,6 +47,7 @@ function m1flowDue(C, F, sc) {
   if (w.after != null) { if (F.endAt[w.after] == null) return false; from = F.endAt[w.after]; }
   if (w.beat || w.ambush) { const i = m1flowRow(C, w), st = i >= 0 && C.waves ? C.waves[i] : null; if (!st || !st.started) return false; from = st.at; } // (a wave's own clock is the mission's)
   if (w.lane != null && (w.of ? (typeof campLane === 'function' ? campLane(C, w.of) : 0) : m1flowLane(C)) < w.lane) return false;   // (of: the convoy whose road it is; the transport's by default)
+  if (w.road != null && !((typeof m11leanRoad === 'function' ? m11leanRoad(C) : 0) >= w.road)) return false;   // (px of road the transport has flown: the lean 1.1's ambush, src/m11lean.js)
   if (w.cue) { const at = C.cues && C.cues[w.cue]; if (at == null) return false; from = Math.max(from, (at - (C.arrivedAt || 0)) / 1000); }   // a cue the story or the level has fired
   if (w.kills != null && (C.kills || 0) < w.kills) return false;
   if (w.test) { const T = m1flowT(C).tests, fn = T && T[w.test]; if (!fn || !fn(C)) return false; }   // a condition of the mission's own, by name (Mission 2's: src/m2story.js)
