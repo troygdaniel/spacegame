@@ -46,6 +46,7 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.of.ontail | One on your tail! |
 | camp.of.glance | glance |
 | camp.of.warn | ON YOUR TAIL |
+| camp.of.brake | BRAKE HARD |
 | camp.ui.tune.row.oftail | On his tail |
 | camp.of.run | He's running. |
 | camp.of.down | Shot down. Back in. |

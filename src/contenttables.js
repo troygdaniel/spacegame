@@ -855,6 +855,7 @@ const UI_TEXT = {
   'camp.of.ontail': 'One on your tail!',
   'camp.of.glance': 'glance',
   'camp.of.warn': 'ON YOUR TAIL',
+  'camp.of.brake': 'BRAKE HARD',
   'camp.ui.tune.row.oftail': 'On his tail',
   'camp.ui.tune.row.ofgun': 'Your gun bites: 12 hits, not 53',
   'camp.ui.tune.row.ofhit': 'Hit: flash, shove, rising note',

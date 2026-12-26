@@ -48,6 +48,12 @@ function campOneFightHitF(C, e, f) {
   const a = campFlag('oftail') ? C.onefight.arc : 'side', k = a === 'rear' ? CAMPOFD.tail.noteK : a === 'nose' ? CAMPOFD.tail.glanceK : 1; // (ON HIS TAIL: a tail hit rings a fifth higher, a glance an octave lower)
   return N.base * Math.pow(2, Math.round((1 - frac) * N.semis) / 12) * k;
 }
+function campOneFightBrakeCap() { // the cap of the key that brakes, from the tables and never typed in here: the code is the controls table's (CAMP_KEYS.fly: thrust, BRAKE, turn), the mark on the cap is the keyboard picture's (SCRKB.arrows, src/scrkeyboard.js)
+  const code = typeof CAMP_KEYS === 'object' && CAMP_KEYS.fly ? CAMP_KEYS.fly.codes[1] : '';
+  const key = typeof SCRKB === 'object' && code ? [].concat(...SCRKB.arrows).find(k => k[0] === code) : null;
+  return { code, cap: key ? key[1] : code.replace('Arrow', '') };
+}
+const campOneFightWarnText = () => uiText('camp.of.warn') + '  ·  ' + uiText('camp.of.brake'); // ON YOUR TAIL, and what to do about it (Troy, 26 Dec 2026): the key's cap stands beside it as a chip
 function campOneFightStripText(C) {
   const S = campOneFightStatus(C); if (!S.on) return '';
   const mm = Math.floor(S.s / 60), ss = String(S.s % 60).padStart(2, '0'), on = v => (v ? 'ON' : 'off'), K = CAMPOFD.keys, cap = k => k.replace('Key', '');
@@ -104,7 +110,7 @@ function campOneFightText(s, old, x, y, size, color, fixed) { // one text object
 }
 campJuicePart({
   id: 'onefight', flag: 'onefight',
-  reset(s) { s.juice.of = { flashes: [], pops: [], puffs: [], last: {}, spark: {}, n: 0, cam: null }; s.ofHold = 0; s.ofStrip = null; s.ofHome = null; s.ofWarn = null; s.ofGlance = null; s.juice.of.glance = null; },
+  reset(s) { s.juice.of = { flashes: [], pops: [], puffs: [], last: {}, spark: {}, n: 0, cam: null }; s.ofHold = 0; s.ofStrip = null; s.ofHome = null; s.ofWarn = null; s.ofWarnKey = null; s.ofGlance = null; s.juice.of.glance = null; },
   event(s, e, me) {
     const C = s.camp, Q = s.juice.of; if (!C.onefight || !Q) return;
     if (e.type === 'ofsay') { if (typeof toast === 'function') toast(s, uiText(e.key), e.key === 'camp.of.yours' || e.key === 'camp.of.clear' ? '#7df0c0' : '#9fe9ff'); return; }
@@ -183,7 +189,10 @@ campJuicePart({
     const GL = tailOn ? Q.glance : null, glOn = !!GL && now - GL.t0 < TL.glanceMs;
     if (glOn || s.ofGlance) { s.ofGlance = campOneFightText(s, s.ofGlance, 0, 0, TL.glance.size, TL.glance.hex, false); if (s.ofGlance) { if (glOn) { const u = C.by && C.by[GL.id], zm = cam && cam.zoom > 0 ? cam.zoom : 1, want = uiText('camp.of.glance'); if (s.ofGlance.text !== want) s.ofGlance.setText(want); if (typeof s.ofGlance.setOrigin === 'function') s.ofGlance.setOrigin(0.5); s.ofGlance.setScale(1 / zm); s.ofGlance.setPosition(u && u.hp > 0 ? u.x : GL.x, (u && u.hp > 0 ? u.y : GL.y) - ((u && u.r) || 6) - TL.glance.up / zm); } s.ofGlance.setVisible(glOn); } }
     const foe = tailOn && me && O.onTail ? C.by[O.onTail] : null, warn = !!(foe && foe.hp > 0);
-    if (warn || s.ofWarn) { s.ofWarn = campOneFightText(s, s.ofWarn, W / 2, TL.warn.y, TL.warn.size, TL.warn.hex, true); if (s.ofWarn) { if (warn) { const want = uiText('camp.of.warn'); if (s.ofWarn.text !== want) { s.ofWarn.setText(want); if (typeof s.ofWarn.setFontStyle === 'function') s.ofWarn.setFontStyle('bold'); if (typeof s.ofWarn.setStroke === 'function') s.ofWarn.setStroke('#1a0d00', 5); } s.ofWarn.setAlpha && s.ofWarn.setAlpha(0.7 + 0.3 * Math.sin(now * 0.02)); if (typeof s.ofWarn.setOrigin === 'function') s.ofWarn.setOrigin(0.5); } s.ofWarn.setVisible(warn); } }
+    if (warn || s.ofWarn) { s.ofWarn = campOneFightText(s, s.ofWarn, W / 2, TL.warn.y, TL.warn.size, TL.warn.hex, true); if (s.ofWarn) { if (warn) { const want = campOneFightWarnText(); if (s.ofWarn.text !== want) { s.ofWarn.setText(want); if (typeof s.ofWarn.setFontStyle === 'function') s.ofWarn.setFontStyle('bold'); if (typeof s.ofWarn.setStroke === 'function') s.ofWarn.setStroke('#1a0d00', 5); } s.ofWarn.setAlpha && s.ofWarn.setAlpha(0.7 + 0.3 * Math.sin(now * 0.02)); if (typeof s.ofWarn.setOrigin === 'function') s.ofWarn.setOrigin(0.5); } s.ofWarn.setVisible(warn); } }
+    if (warn || s.ofWarnKey) { // the brake key's cap, as a chip beside the words: dark on amber
+      if (!s.ofWarnKey && s.add && typeof s.add.text === 'function') { s.ofWarnKey = s.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: TL.warn.size + 'px', fontStyle: 'bold', color: '#1a0d00', backgroundColor: TL.warn.hex, padding: { x: 9, y: 2 } }).setDepth(60).setScrollFactor(0); }
+      const kc = s.ofWarnKey; if (kc) { if (warn) { const cap = campOneFightBrakeCap().cap; if (kc.text !== cap) kc.setText(cap); if (typeof kc.setOrigin === 'function') kc.setOrigin(0, 0.5); const half = s.ofWarn && s.ofWarn.width > 0 ? s.ofWarn.width / 2 : 0; if (typeof kc.setPosition === 'function') kc.setPosition(W / 2 + half + 14, TL.warn.y); } kc.setVisible(warn); } }
     if (warn) { const pu = 0.5 + 0.5 * Math.sin(now * 0.02), vw = cam && cam.worldView, zm = cam && cam.zoom > 0 ? cam.zoom : 1, a = Math.atan2(foe.y - me.y, foe.x - me.x), R = ((me.r || 6) + TL.warn.arc * z);
       g.lineStyle(TL.warn.w * z, TL.warn.color, 0.6 + 0.4 * pu); g.beginPath(); g.arc(me.x, me.y, R, a - 0.7, a + 0.7); g.strokePath(); // the arc behind his fighter, on the side the raider is
       if (vw) { g.lineStyle(TL.warn.edge / zm, TL.warn.color, 0.35 + 0.5 * pu); g.strokeRect(vw.x + TL.warn.edge / zm / 2, vw.y + TL.warn.edge / zm / 2, vw.width - TL.warn.edge / zm, vw.height - TL.warn.edge / zm); } } // the edge of the screen pulses amber
@@ -218,5 +227,5 @@ campJuicePart({
       if (s.ofHome) { const km = me ? Math.hypot(car.x - me.x, car.y - me.y) : E.d, want = 'HOME ' + (typeof campNavKm === 'function' ? campNavKm(km) : Math.round(km / 10)) + ' km'; if (s.ofHome.text !== want) s.ofHome.setText(want); if (typeof s.ofHome.setOrigin === 'function') s.ofHome.setOrigin(0.5); s.ofHome.setScale(1 / zoom).setPosition(E.x - c * sz * 3.2, E.y - n * sz * 2.2).setVisible(true); }
     } else if (s.ofHome) s.ofHome.setVisible(false);
   },
-  idle(s) { if (s && s.juice && s.juice.of && s.juice.of.camMode) campOneFightCamApply(s, null, 16, s.juice.of); if (s.ofStrip) s.ofStrip.setVisible(false); if (s.ofHome) s.ofHome.setVisible(false); if (s.ofWarn) s.ofWarn.setVisible(false); if (s.ofGlance) s.ofGlance.setVisible(false); if (s) s.ofHold = 0; }
+  idle(s) { if (s && s.juice && s.juice.of && s.juice.of.camMode) campOneFightCamApply(s, null, 16, s.juice.of); if (s.ofStrip) s.ofStrip.setVisible(false); if (s.ofHome) s.ofHome.setVisible(false); if (s.ofWarn) s.ofWarn.setVisible(false); if (s.ofWarnKey) s.ofWarnKey.setVisible(false); if (s.ofGlance) s.ofGlance.setVisible(false); if (s) s.ofHold = 0; }
 });
