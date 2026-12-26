@@ -138,6 +138,10 @@ Missions 1.1 and 1.2, the flying bot, 16 seeds each, on the tip with the test pa
 - **The lab's two help lines** ran under the key hints at the foot: not drawn in the test (`d260feed`).
 - **"HULL 0% ... Lost the cruiser" on the hostile card** was two stale readings, not the cruiser's floor (she was whole, 600 of 600, in the reproduction). "Lost the cruiser" is the game's line for a hostile whose leash on her ran out; the test sends its raiders at a fighter or at her itself, so the line was left over: the card now says who the raider is on. "0%" was a living raider with a sliver of hull (0.125 of 37.5) left by the cruiser's quarter-damage guns: it reads 1%. Both only in the test.
 
+### The whole node suite on the final code
+
+At `ac89e007` (this branch with the crew cards and the screenshot's fixes merged in): **633 run, 0 failed**, with node --check, the content check, the smoke list and the economy pins. The Chrome suites were not run: Troy was at the Mac.
+
 ### Not added
 
 No extra improvements ("anything else you think") were added: the time went to the proofs.
