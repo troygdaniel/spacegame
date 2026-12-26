@@ -56,6 +56,12 @@ The bot, 24 minutes, careless and bare: using a volley now and then (when 4 or m
 
 With Vance's fighter off the corner's stock row says GUN ONLY with no pips (`7170c7e0`); it showed the cruiser's MISSILES. Not seen on screen: no Chrome was run that morning (Troy may have been playing).
 
+### After the night: the crew cards, and three things from Troy's screenshot
+
+- **The crew cards are small and at the top left** (`bff896aa`; switch `CAMP.flags.crewcompact`, on; N row "Crew cards small, top left"; `?crewcompact=0` is the old place): 84 px down the 720 px view (it was 176), 132 px wide (224), 56 px high (104). Not seen on screen (no Chrome: Troy was at the Mac).
+- **The lab's two help lines** ran under the key hints: not drawn in the test (`d260feed`).
+- **"HULL 0% ... Lost the cruiser"** was two stale readings, not the cruiser's floor: the game's line for a hostile whose leash on her ran out, and a living raider with a sliver of hull. The card now says who the raider is on, and 1%. The fuller note is in this file on branch `onefight-game`.
+
 ## Part 3: small polish (in `56cf4ec0`)
 
 - Pulses coming back on a gun kill: a small pale-blue ring on his own fighter and rising ticks (the kill's own pop and thump, smaller and higher).
