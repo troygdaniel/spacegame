@@ -199,6 +199,7 @@ const CAMP = {
     ofkill: true,                          // one-fight test: his kill freezes the fight a moment, pops bigger and kicks the view
     ofrun: true,                           // one-fight test: a raider under 30 percent of its hull breaks off and runs, once
     oftell: true,                          // one-fight test: a raider's gun waits 0.3 s after its nose comes onto him, so the glint is always seen first
+    oftail: true,                          // one-fight test: ON HIS TAIL (key G): a shot into a fighter's tail does 3 times, head-on 0.4; they break to protect their tails; one behind him hits harder and is called
     ofcam: true,                           // one-fight test: a tighter view on his fighter
     laneall: true,                         // THE NIGHT BUILD (ORCH 8 Dec 2026): every feature that is on only in the lab or on a lane address (?lab=1, ?preview=1) is on in the normal page too: the campEffortLane / campLanePage / campFleetQAddr gates read it. Browser only (no location in a node suite: the suites are unchanged)
     m2story: true,                         // MISSION 2 OF THE NEW STORY, THE ENVOY (card space-game-m2-envoy; Troy, 8 Dec 2026): it replaces mission 1.2 "Mine and defend" (src/m2story.js). PLAY LANE ONLY: not for main (the story is private); off, mission 1.2 is as shipped

@@ -43,5 +43,9 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.of.hit.pim | Pim's hit. He's pulling back. |
 | camp.of.streak | Streak x{n} |
 | camp.of.over | Run over: {score}. Best: {best}. |
+| camp.of.ontail | One on your tail! |
+| camp.of.glance | glance |
+| camp.of.warn | ON YOUR TAIL |
+| camp.ui.tune.row.oftail | On his tail |
 | camp.of.run | He's running. |
 | camp.of.down | Shot down. Back in. |

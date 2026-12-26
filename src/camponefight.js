@@ -53,6 +53,11 @@ const CAMPOF = {
     ace: { from: 2, hp: 1.6, speed: 1.12, turn: 1.25, cone: 0.16, range: 650, ms: 450, gap: 1500, kick: 0.6 } }, // THE ACE: from this wave on one raider of the wave: this many times the wave's hull, speed and turn; when his nose is within `cone` rad of it inside `range` px it breaks hard across his line for `ms` ms (a sideways shove of `kick` of its top speed to start it), at most once every `gap` ms (the game's ace flying, src/aceflight.js, never flies against a ship flown by hand, so the dodge is the test's own)
   score: { kill: 100, ace: 200, ctl: 200, gap: 4000, most: 5, store: 'longhaul.onefight.best' }, // ONE MORE GO (ofscore): points for a kill of his, extra for the ace and for a controller; a kill within `gap` ms of his last is one more on the streak (the points are times it, up to `most`); the browser's key his best is kept under
   foe: { shot: 0.35, bullet: 1.3 },               // THE RAIDERS' GUN IN THE TEST (with ofhurt on; set by the human-like bot, tools/onefight-bot.mjs): the wait between a raider's shots is times `shot`, its bullet's speed times `bullet` (1 and 1: the game's raider)
+  tail: { arc: 1.05, nose: 0.87, rearK: 3, noseK: 0.4, range: 600, // ON HIS TAIL (oftail; Troy, 25 Dec 2026: "the fighting is better.. but still not engaging"): WHERE A SHOT LANDS MATTERS. His shot into an enemy fighter's rear arc (within `arc` rad, 60 degrees, either side of dead astern) does rearK times, into its nose arc (within `nose` rad of dead ahead) noseK times (a glance), from the side as it was: 12 side hits, 4 tail hits, 30 head-on. range: how near he must be for the cue on a raider whose tail he is on
+    hunt: { every: 5000, ms: 5000, back: 300, range: 1100, min: 160, past: 320 }, // ONE OF THEM GOES FOR HIS TAIL: every `every` ms the nearest raider inside `range` px (not one closer than `min`) flies for at most `ms` at a spot `back` px behind him, at speed, and from behind him runs in straight at him, shooting, never slowing: a hard brake sends it past his nose (inside `past` px and out of his rear arc its run is over)
+    brk: { range: 520, after: 800, ms: 450, gap: 1600, kick: 0.5, turn: 1.2, ace: { after: 400, ms: 550, gap: 1000, kick: 0.8 } }, // THEY PROTECT THEIR TAILS: he has been in a raider's rear arc within `range` px for `after` ms (the time he has for his shots; the ace gives him half): it breaks for `ms` (a shove sideways of `kick` of its top speed, a hard turn of `turn` rad off its nose), and not again for `gap` ms; the ace breaks longer, harder and sooner
+    him: { arc: 1.05, nose: 0.87, rearK: 2, noseK: 0.6, range: 560, on: 0.6, settle: 700, sayGap: 8000 }, // THE SAME AGAINST HIM: a raider's shot from his rear arc takes rearK times of his hull, head-on noseK times. A raider within `range` px, in his rear arc, its nose within `on` rad of him, for `settle` ms is ON HIS TAIL (the warning; a wingman calls it, once in sayGap ms). A brake makes it overshoot: the game's raider flies at speed and cannot stop (nothing was added for that)
+    score: 150 },                              // a kill from its tail is worth this much more (times the streak)
   vance: { perKill: 2 },                     // VANCE'S FIGHTER (ofvance; Troy, 25 Dec 2026: the Z volley is the feature of the fighter Vance gives Hale in Mission 2; before it the fighter has the gun only): pulses back for each kill made with the GUN (ofzvkill); a kill by the volley gives none; nothing on the timer, nothing from ore
   zv: { ore: 50, hits: 3 },                           // THE Z VOLLEY FROM THE START (ofzv): the store is kept at this much ore at least, so the pulses' trickle (CAMP.cockpit.zvOre a pulse; the lab starts with 0 ore) never runs dry
   first: 1200, beat: 2500,                   // ms before the first wave (after he has the stick), and between the last kill of a wave and the next
@@ -77,6 +82,14 @@ function campOneFightAddr(search) {
   } catch (e) { return false; }
 }
 const campOneFightFlag = id => typeof campFlag === 'function' && campFlag(id);
+function campOneFightArc(of, from, arc, nose) { // PURE: where `from` stands round the ship `of`: 'rear' (within `arc` rad of dead astern), 'nose' (within `nose` rad of dead ahead) or 'side'
+  const a = Math.abs(campWrap(Math.atan2(from.y - of.y, from.x - of.x) - (of.rot || 0)));
+  return a > Math.PI - arc ? 'rear' : a < nose ? 'nose' : 'side';
+}
+function campOneFightOnTails(C, me) { // the raiders whose tail he is on now: he is in its rear arc and within the cue's range (the scene marks them; the bot reads it)
+  const O = C && C.onefight, T = CAMPOF.tail; if (!O || O.game || !me || !campOneFightFlag('oftail')) return [];
+  return C.ships.filter(u => u.team === 'alien' && u.hp > 0 && (u.of || u.ofCtl) && u.ofDieAt == null && campDist(u, me) < T.range && campOneFightArc(u, me, T.arc, T.nose) === 'rear');
+}
 function campOneFightBest(v) { // his best score, kept in the browser between loads (the N panel's own way, src/camptune.js: never for a browser a program drives); with a number: it is written
   try {
     if ((typeof campTuneBlocked === 'function' && campTuneBlocked()) || typeof localStorage === 'undefined') return 0;
@@ -84,10 +97,10 @@ function campOneFightBest(v) { // his best score, kept in the browser between lo
     localStorage.setItem(CAMPOF.score.store, String(Math.floor(v))); return v;
   } catch (e) { return 0; }
 }
-function campOneFightPoints(C, u) { // a kill of his (the gun or the volley): the run's score and streak
+function campOneFightPoints(C, u, tail) { // a kill of his (the gun or the volley): the run's score and streak
   const O = C.onefight, K = CAMPOF.score, R = O.run; if (!campOneFightFlag('ofscore')) return 0;
   const was = R.streak; R.streak = C.t - R.lastAt <= K.gap ? Math.min(K.most, R.streak + 1) : 1; R.lastAt = C.t; R.kills++;
-  const pts = (K.kill + (u.ofAce ? K.ace : u.ofCtl ? K.ctl : 0)) * R.streak; R.score += pts;
+  const pts = (K.kill + (u.ofAce ? K.ace : u.ofCtl ? K.ctl : 0) + (tail ? CAMPOF.tail.score : 0)) * R.streak; R.score += pts; if (tail) R.tails = (R.tails | 0) + 1; // (a kill from its tail: worth more, and counted)
   if (R.streak > was && R.streak > 1) C.events.push({ type: 'ofstreak', n: R.streak, x: u.x, y: u.y });
   return pts;
 }
@@ -244,17 +257,23 @@ function campOneFightTick(C, dt) {
   if (dr) { campOneFightCtlTick(C, me); foes = campOneFightFoes(C); }
   const cap = campOneFightCap(C), small = foes.filter(u => !u.ofCtl); if (small.length > cap) { campOneFightDrop(C, small.slice(cap)); foes = campOneFightFoes(C); } // THE CAP: more were made by hand (the lab's V): the newest go, no kill counted
   if (!foes.length) { if (O.nextAt < 0) O.nextAt = C.t + CAMPOF.beat; else if (C.t >= O.nextAt) { if (dr) campOneFightGroup(C, me); else campOneFightWave(C, me); O.nextAt = -1; foes = campOneFightFoes(C); } }
-  const mine = [me].concat(wing ? campOneFightMates(C, me) : []), T = CAMPOF.tell, tell = campOneFightFlag('oftell');
+  const mine = [me].concat(wing ? campOneFightMates(C, me) : []), T = CAMPOF.tell, tell = campOneFightFlag('oftell'); const tail = campOneFightFlag('oftail'); let onTail = null;
   foes.forEach(u => {
     const h = u.hitBy && u.distractedUntil > C.t ? C.by[u.hitBy] : null;
     if (u.ofRaid && O.cruiser && C.carrier && C.carrier.hp > 0 && campOneFightFlag('ofraid')) { if (!(h && h.hp > 0 && h !== C.carrier)) { u.hitBy = C.carrier.id; u.distractedUntil = C.t + 400; } } // it goes for the cruiser (until a fighter hits it: then it turns on that fighter for a while, as any raider does)
     else if (u.ofTail) { /* on a wingman (campOneFightMayday keeps it there) */ }
     else if (!(h && h.hp > 0)) { const near = campNearest(mine, u); if (near) { u.hitBy = near.id; u.distractedUntil = C.t + 400; } } // a raider of the test fights a fighter, the nearest one unless one just hit it: never the cruiser (she is the safe zone, not the goal)
     if (u.def && campDist(u, me) < CAMPOF.cover.range && Math.abs(campWrap(Math.atan2(me.y - u.y, me.x - u.x) - u.rot)) < CAMPOF.cover.cone) u.ofOnHim = C.t + CAMPOF.cover.stick; // it is ON HIM: near, its nose on him (the wingmen's cover reads it)
+    if (tail && u.of) { // ON HIS TAIL: is it behind him, its nose on him (the game's own raider already carries its speed: when he brakes hard it flies past him: measured, and pinned in tests/camponefight.mjs)
+      const H = CAMPOF.tail.him, beh = campDist(u, me) < H.range && campOneFightArc(me, u, H.arc, H.nose) === 'rear' && Math.abs(campWrap(Math.atan2(me.y - u.y, me.x - u.x) - u.rot)) < H.on;
+      if (!beh) u.ofBehind = null; else { if (u.ofBehind == null) u.ofBehind = C.t; if (C.t - u.ofBehind >= H.settle && !onTail) onTail = u; }
+    } else if (u.ofBehind != null) u.ofBehind = null;
     if (!tell || !u.def || typeof u.nextShot !== 'number') { u.ofOn = null; return; }
     const dx = me.x - u.x, dy = me.y - u.y, on = Math.hypot(dx, dy) < u.def.range && Math.abs(campWrap(Math.atan2(dy, dx) - u.rot)) < (u.def.aim || 0.14);
     if (!on) u.ofOn = null; else if (u.ofOn == null) { u.ofOn = C.t; if (u.nextShot < C.t + T.ms) u.nextShot = C.t + T.ms; } // THE TELL: the nose has just come onto him: the gun waits, and the glint swells over that wait
   });
+  const was = O.onTail || ''; O.onTail = onTail ? onTail.id : ''; // ON YOUR TAIL: the warning (the scene draws it), and with the wingmen covering him one of them calls it
+  if (O.onTail && O.onTail !== was && wing && campOneFightFlag('ofcover') && C.t - (O.tailSaidAt == null ? -1e9 : O.tailSaidAt) >= CAMPOF.tail.him.sayGap) { O.tailSaidAt = C.t; C.events.push({ type: 'ofsay', key: 'camp.of.ontail', id: O.onTail }); }
 }
 function campOneFightOwned(C, u) { // is this the raider he is on: the one his guns track or he has picked, or the last one he hit
   const O = C.onefight, S = C.cockpit; if (!S) return false;
@@ -265,7 +284,8 @@ function campOneFightHitMe(C, u, dmg, byId) { // called by campHurt BEFORE his s
   if (O.outUntil > C.t) return 0; // he is out: nothing hits him
   const sh = byId && C.by ? C.by[byId] : null; if (!sh || sh.team !== 'alien' || !campOneFightFlag('ofhurt')) return dmg;
   const H = CAMPOF.hurt, on = typeof campFShieldOn === 'function' && campFShieldOn(C, u), mx = on ? campFShieldMax(C, u) : 0, has = on ? (u.fsh === undefined ? mx : u.fsh) : 0;
-  return has > 0.001 ? Math.min(has, mx / H.shield) : (u.maxHp || u.hp) / H.hull; // (a shot on the last of the shield takes only the shield: none of it goes through)
+  let k = 1; if (campOneFightFlag('oftail')) { const T = CAMPOF.tail.him, a = campOneFightArc(u, sh, T.arc, T.nose); k = a === 'rear' ? T.rearK : a === 'nose' ? T.noseK : 1; O.hitArc = a; } // ON HIS TAIL, against him: from behind it hurts more, head-on less
+  return has > 0.001 ? Math.min(has, mx / H.shield * k) : (u.maxHp || u.hp) / H.hull * k; // (a shot on the last of the shield takes only the shield: none of it goes through)
 }
 function campOneFightHurt(C, u, dmg, byId) {
   const O = C && C.onefight; if (!O) return dmg;
@@ -294,8 +314,10 @@ function campOneFightHurt(C, u, dmg, byId) {
       u.ofStunAt = C.t; if (typeof u.nextShot === 'number' && u.nextShot < C.t + K.hit.stun) u.nextShot = C.t + K.hit.stun; // and its gun is held a moment
     }
     if (pulse) { const d = u.of && K.zv.hits > 0 && campOneFightFlag('ofzvkill') ? Math.min(dmg, (u.maxHp || u.hp) / K.zv.hits) : dmg; if (d >= u.hp) campOneFightPoints(C, u); return d; } // (zv.hits: a raider of the test takes at least that many pulses; 0: the game's pulse) // a pulse of the volley: its own damage, and a kill by it gives no pulses back
-    const out = !campOneFightFlag('ofgun') ? dmg : u.of ? Math.max(dmg, (u.maxHp || u.hp) / K.gun.hits) : u.ofCtl ? Math.max(dmg, (u.maxHp || u.hp) / K.drones.ctlHits) : dmg;
-    if (out >= u.hp) campOneFightPoints(C, u);
+    let out = !campOneFightFlag('ofgun') ? dmg : u.of ? Math.max(dmg, (u.maxHp || u.hp) / K.gun.hits) : u.ofCtl ? Math.max(dmg, (u.maxHp || u.hp) / K.drones.ctlHits) : dmg;
+    let arc = 'side'; if (campOneFightFlag('oftail') && sh && (u.of || u.ofCtl)) { arc = campOneFightArc(u, sh, K.tail.arc, K.tail.nose); out *= arc === 'rear' ? K.tail.rearK : arc === 'nose' ? K.tail.noseK : 1; if (out < u.hp && u.hp - out < 0.001) out = u.hp; if (arc !== 'side') C.events.push({ type: 'oftail', arc, id: u.id, x: u.x, y: u.y }); } // ON HIS TAIL: where the shot landed
+    O.arc = arc;
+    if (out >= u.hp) campOneFightPoints(C, u, arc === 'rear');
     if (out >= u.hp && campOneFightVance(C) && campOneFightFlag('ofzvkill') && typeof campLockState === 'function') { const L = campLockState(C), cap = campLockNum('zvCap', 24); L.ch = Math.min(cap, L.ch + K.vance.perKill); L.noOre = false; O.zvGot = (O.zvGot | 0) + K.vance.perKill; C.events.push({ type: 'ofpulses', n: K.vance.perKill, id: u.id }); } // A GUN KILL on Vance's fighter: pulses back
     return out;
   }
@@ -330,6 +352,27 @@ function campOneFightRun(C, u, dt) {
     if (C.t < S.until) { const a = to + S.side * Math.PI / 2; campSeek(u, u.x + Math.cos(a) * 1000, u.y + Math.sin(a) * 1000, dt, a); return true; }
   }
   if (u.ofOff && C.t < u.ofOff.until) { const a = Math.atan2(u.y - me.y, u.x - me.x); campSeek(u, u.x + Math.cos(a) * 1000, u.y + Math.sin(a) * 1000, dt, a); return true; } // chased off his tail by a wingman: it breaks away, no shot
+  if (u.of && campOneFightFlag('oftail') && !(u.ofRun && C.t < u.ofRun.until)) { // IT PROTECTS ITS TAIL: he is in its rear arc, in range: it breaks, turning hard
+    const T = CAMPOF.tail, B = T.brk, A = u.ofAce ? B.ace : B, S = u.ofBrk || (u.ofBrk = { until: -1, next: -1, side: u.side || 1 });
+    const six = !(O.outUntil > C.t) && campDist(u, me) < B.range && campOneFightArc(u, me, T.arc, T.nose) === 'rear'; if (!six) S.six = null; else if (S.six == null) S.six = C.t;
+    if (C.t >= S.until && C.t >= S.next && six && C.t - S.six >= A.after) { S.six = null; S.until = C.t + A.ms; S.next = C.t + A.ms + A.gap; S.side = -S.side; const k = u.rot + S.side * Math.PI / 2; u.vx += Math.cos(k) * u.vmax * A.kick; u.vy += Math.sin(k) * u.vmax * A.kick; }
+    if (C.t < S.until) { const a = u.rot + S.side * B.turn; campSeek(u, u.x + Math.cos(a) * 1000, u.y + Math.sin(a) * 1000, dt, a); return true; }
+    if (six && S.six != null && C.t >= S.next) { campSeek(u, u.x + Math.cos(u.rot) * 1000, u.y + Math.sin(u.rot) * 1000, dt, u.rot); return true; } // CAUGHT: until it breaks it runs straight ahead at its top speed, no shot: these are his shots up its tail (without this the game's raider turned to face him at once and no tail could be held: the bot's holds were 0.3 s)
+  }
+  if (u.of && campOneFightFlag('oftail') && !(O.outUntil > C.t) && !(u.ofRun && C.t < u.ofRun.until) && !(u.hp < (u.maxHp || u.hp) * CAMPOF.run.below && campOneFightFlag('ofrun') && !u.ofRun)) { // ONE OF THEM GOES FOR HIS TAIL
+    const N = CAMPOF.tail.hunt, Hm = CAMPOF.tail.him, Q = O.hunt || (O.hunt = { id: '', until: -1, next: C.t + N.every });
+    if (Q.id && (C.t >= Q.until || !C.by[Q.id] || !(C.by[Q.id].hp > 0))) { Q.id = ''; Q.run = false; Q.next = C.t + N.every; }
+    if (!Q.id && C.t >= Q.next) { const d = campDist(u, me); if (d < N.range && d > N.min && !C.ships.some(q => q !== u && q.team === 'alien' && q.of && q.hp > 0 && campDist(q, me) > N.min && campDist(q, me) < d)) { Q.id = u.id; Q.run = false; Q.until = C.t + N.ms; } }
+    if (Q.id === u.id) {
+      const d = campDist(u, me), beh = campOneFightArc(me, u, Hm.arc, Hm.nose) === 'rear', to = Math.atan2(me.y - u.y, me.x - u.x), def = u.def;
+      if (!Q.run && beh && d < Hm.range) Q.run = true; // it is behind him: the run in
+      if (Q.run && !beh && d < N.past) { Q.id = ''; Q.run = false; Q.next = C.t + N.every; return false; } // it has flown past him (he braked, or it overran him): its run is over, and its tail is his
+      if (!Q.run) { const bx = me.x - Math.cos(me.rot) * N.back, by = me.y - Math.sin(me.rot) * N.back, a = Math.atan2(by - u.y, bx - u.x); campSeek(u, u.x + Math.cos(a) * 1000, u.y + Math.sin(a) * 1000, dt, a); return true; } // (it flies THROUGH the spot, never slowing for it)
+      campSeek(u, u.x + Math.cos(to) * 1000, u.y + Math.sin(to) * 1000, dt, to); // THE RUN IN: straight at him at its top speed, never slowing, and it shoots as the game's raider shoots (the same range, aim, wait and bullet; the tell's wait is the test's own)
+      if (def && d < def.range && C.t > u.nextShot && Math.abs(campWrap(to - u.rot)) < def.aim) { u.nextShot = C.t + campFightGap(u, campBetween(C, def.shot[0], def.shot[1])); campBullet(C, u, u.rot, def.bullet * C.shot, def.dmg * C.dmgS, 1800, 'alien', 14); }
+      return true;
+    }
+  }
   if (!u.of || !campOneFightFlag('ofrun')) return false;
   if (!u.ofRun) { if (!(u.hp < (u.maxHp || u.hp) * CAMPOF.run.below)) return false; u.ofRun = { until: C.t + CAMPOF.run.ms }; if (C.t - (O.runSaidAt == null ? -1e9 : O.runSaidAt) >= CAMPOF.run.sayGap) { O.runSaidAt = C.t; C.events.push({ type: 'ofsay', key: 'camp.of.run', id: u.id }); } }
   if (C.t >= u.ofRun.until) return false; // it has run: it comes back and fights on as it was
@@ -339,5 +382,5 @@ function campOneFightRun(C, u, dt) {
 const campOneFightRunning = (C, u) => !!(C && C.onefight && u && u.ofRun && C.t < u.ofRun.until);
 function campOneFightStatus(C) {
   const O = C && C.onefight; if (!O) return { on: false };
-  return { on: true, kills: (C.kills | 0) - O.kills0, mine: (C.ownKills | 0) - O.mine0, s: O.t0 < 0 ? 0 : Math.floor((C.t - O.t0) / 1000), wave: O.wave, alive: campOneFightFoes(C).filter(u => !u.ofCtl).length, wing: !!O.wing, cruiser: !!O.cruiser, downs: O.downs, out: O.outUntil > C.t, mending: !!O.mending, scoreOn: campOneFightFlag('ofscore'), score: O.run.score, streak: O.run.streak, best: Math.max(O.best, O.run.score), lastRun: O.lastRun, tail: O.tail ? O.tail.who : '', drones: !!O.drones, vance: campOneFightVance(C), ctls: (O.ctls || []).map(c => ({ id: c.id, stock: c.ofCtl.stock + c.ofCtl.pend.length, duel: c.ofCtl.duel, fled: c.ofCtl.fled })), beaten: O.beaten | 0 };
+  return { on: true, kills: (C.kills | 0) - O.kills0, mine: (C.ownKills | 0) - O.mine0, s: O.t0 < 0 ? 0 : Math.floor((C.t - O.t0) / 1000), wave: O.wave, alive: campOneFightFoes(C).filter(u => !u.ofCtl).length, wing: !!O.wing, cruiser: !!O.cruiser, downs: O.downs, out: O.outUntil > C.t, mending: !!O.mending, scoreOn: campOneFightFlag('ofscore'), tailOn: campOneFightFlag('oftail'), tails: O.run.tails | 0, onTail: !!O.onTail, score: O.run.score, streak: O.run.streak, best: Math.max(O.best, O.run.score), lastRun: O.lastRun, tail: O.tail ? O.tail.who : '', drones: !!O.drones, vance: campOneFightVance(C), ctls: (O.ctls || []).map(c => ({ id: c.id, stock: c.ofCtl.stock + c.ofCtl.pend.length, duel: c.ofCtl.duel, fled: c.ofCtl.fled })), beaten: O.beaten | 0 };
 }
