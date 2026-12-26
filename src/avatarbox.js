@@ -34,7 +34,7 @@ const avbOn = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.f
 const avbWho = who => (who != null && Object.prototype.hasOwnProperty.call(AVBOX.who, String(who)) ? AVBOX.who[String(who)] : null);
 function avbPerson(id) {
   const p = AVBOX.people[id]; if (!p) return null;
-  return { id, name: p.name, role: p.role, color: p.color, line: p.line, intro: AVBOX.intro.indexOf(id) >= 0 };
+  return { id, name: p.name, role: typeof m11leanRole === 'function' ? m11leanRole(id, p.role) : p.role, color: p.color, line: p.line, intro: AVBOX.intro.indexOf(id) >= 0 };
 }
 // the box over the flight: the band's middle is (W / 2, sy); the portrait sits at its left edge, the name and the role on one row at the right of it, the words under them
 // PURE: the size of the box at the foot of the screen for words textW px wide in `rows` rows under a head row (the icon, the name, the role) headW px wide: { w, h }; and the most room its words have

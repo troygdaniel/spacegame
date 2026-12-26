@@ -69,7 +69,7 @@ function m1storyDo(C) {
   // the story's own lines fire (src/m1flow.js: the miner's call, and the ambush once Pim is far away), so nothing hostile comes while anyone is talking and the next fight never begins on top of the last
   const dm = rows.find(t => t.id === 'dm'), far = w => !w.ambush && dm && dm.at && w.from ? { from: [dm.at[0] + (w.from[0] - dm.at[0]) * T.farK, dm.at[1] + (w.from[1] - dm.at[1]) * T.farK] } : {};   // (the miner's pirates are seen closing for some seconds)
   const waves = (C.L.waves || []).filter(w => w.beat === 'distress' || w.ambush).map(w => Object.assign({}, w, far(w), { on: { cue: w.ambush ? T.ambushCue : T.distressCue } })), cues = (C.L.cues || []).map(c => c && c.name === 'distress' ? Object.assign({}, c, { on: { cue: T.distressCue } }) : c);
-  C.L = Object.assign({}, C.L, { traffic: [Object.assign({ names: B.names.slice() }, B.row)].concat(rows), waves, cues, rivals: [], bonus: (C.L.bonus || []).filter(b => b.type !== 'rival') }); // (the pirate leader of the old road is not in the script, and the mercenaries are the fight: no rival, and no bonus for killing one)
+  C.L = Object.assign({}, C.L, { traffic: (B.row.n > 0 ? [Object.assign({ names: B.names.slice() }, B.row)] : []).concat(rows), waves, cues, rivals: [], bonus: (C.L.bonus || []).filter(b => b.type !== 'rival') }); // (the pirate leader of the old road is not in the script, and the mercenaries are the fight: no rival, and no bonus for killing one)
   C.waves = waves.map(() => ({ started: false, at: 0 }));
   m1storyKind();
   const wi = waves.findIndex(w => w.ambush);
@@ -164,6 +164,7 @@ function m1storyUnit(C, who) {
   if (M.m2 && typeof m2storyUnit === 'function') { const u = m2storyUnit(C, who); if (u !== undefined) return u; }   // (Mission 2's cast: the President, Vance and Sato; the voices with no ship)
   if (who === 'Mercs') { const l = C.by[M.contact]; return l && l.hp > 0 ? l : m1storyFleet(C)[0] || null; }
   if (who === 'Pim' && M.pim && M.pim.id && C.by[M.pim.id] && C.by[M.pim.id].hp > 0) return C.by[M.pim.id];   // the pilot that went to the miner stays Pim
+  if (who === 'Vance' && M.lean && typeof m11leanVance === 'function') return m11leanVance(C);   // (the lean 1.1, src/m11lean.js: he has no ship: he is aboard the transport and speaks from her)
   if (who === 'Vance' || who === 'Blake') return m1storyGuards(C).find(u => u.cname === who) || null;
   if (who === 'Arjun') return C.carrier || null;
   const w = m1storyWing(C), named = w.find(u => typeof campPilotName === 'function' && campPilotName(u) === who); if (named) return named;
@@ -177,7 +178,7 @@ function m1storyAt(C, at) { // where a shot looks: a ship or a point (both sides
   const f = C.by['freighter-t1'], fl = m1storyCenter(m1storyFleet(C));
   if (at === 'fleet') return fl;
   if (at === 'two') return fl && f ? { x: (fl.x + f.x) / 2, y: (fl.y + f.y) / 2, d: Math.hypot(fl.x - f.x, fl.y - f.y) } : null;
-  if (at === 'guards') return m1storyCenter(m1storyGuards(C));
+  if (at === 'guards') return m1storyCenter(m1storyGuards(C)) || (C.m1 && C.m1.lean && typeof m11leanVance === 'function' ? m11leanVance(C) : null);   // (the lean 1.1 has no guards: a shot of them is a shot of the transport, where the bodyguard is)
   if (at === 'freighter') return f;
   if (at === 'carrier') return C.carrier;
   if (at === 'torp') { const t = C.by[C.m1.torp]; return t && !t.dead ? t : C.m1.blast || C.by[C.m1.blastOf] || null; }  // (the torpedo that comes, then where it went off)
