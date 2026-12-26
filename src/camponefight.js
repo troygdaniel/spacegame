@@ -134,22 +134,22 @@ function campOneFightGameTick(C, dt) { // once a tick in a campaign mission
 // THE CRUISER PULLS OUT TO RECHARGE, in a campaign mission (Troy, 26 Dec 2026). The same three states as the test's (here, away, back) and the same numbers (CAMPOF.pull: she calls it with her shield gone and her hull at half, 30 s away, back whole), with the mission's own rules round it:
 //   the mission's own guns hurt her as ever until the call (torpedoes and big ships too); from the call on nothing does, and while the rule is live no hit takes her under pull.floor of her hull
 //   it begins only while he flies a fighter, and never for a cruiser the story holds deathless or one docked at an outpost
-//   THE SCRIPT WINS: away, she is moved by this rule alone (campCarrier and her autopilot rest); the moment anything else moves her (a story's burn or slip, a quick start, a dock) or the battle ends, the pull-out is over at once and she is whole where the script put her
+//   THE SCRIPT WINS: away, she is moved by this rule alone (campCarrier and her autopilot rest); the moment anything else moves her (a story's burn or slip, a quick start, a dock) or the battle ends, the pull-out is over at once: she is where the script put her, as she was (not mended), and does not call it again for 30 s
 //   back: with a trip of her own on (C.nav) she is given back to it, whole; with none she flies to where she was when she called it
 function campOneFightGamePull(C, me, dt) {
   const O = C.onefight, P = CAMPOF.pull, c = C.carrier, S0 = O.pull;
   if (!c || !(c.hp > 0) || C.result || !campOneFightFlag('ofpull', C)) { O.pull = null; return; }
   const S = S0 || (O.pull = { st: 'here', until: -1, n: 0, max: Math.max(c.maxHp || 0, c.hp), game: true }), smax = typeof campShieldMax === 'function' ? campShieldMax(C) : 0;
   const go = (a, dist) => { c.x += Math.cos(a) * dist; c.y += Math.sin(a) * dist; c.rot = a; c.vx = 0; c.vy = 0; if (typeof campTurretPlace === 'function' && C.turrets) campTurretPlace(C); };
-  const end = () => { S.st = 'here'; C.shield = smax; c.hp = Math.max(c.hp, S.max * P.backHull); c.vx = 0; c.vy = 0; C.events.push({ type: 'ofsay', key: 'camp.of.pullback' }); };
+  const end = whole => { S.st = 'here'; c.vx = 0; c.vy = 0; if (whole) { C.shield = smax; c.hp = Math.max(c.hp, S.max * P.backHull); C.events.push({ type: 'ofsay', key: 'camp.of.pullback' }); } else S.noUntil = C.t + P.away; }; // (whole: her 30 s are done. Not whole: a script took her back early: she is as she was, and does not call it again for 30 s)
   if (S.st === 'here') {
     S.live = !!me && !c.deathless && !C.docked; if (!S.live) return;
-    if (C.shield <= smax * P.shield && c.hp <= S.max * P.hull) { S.st = 'away'; S.until = C.t + P.away; S.n++; S.home = { x: c.x, y: c.y }; S.a = campDist(c, me) > 1 ? Math.atan2(c.y - me.y, c.x - me.x) : me.rot + Math.PI; S.px = c.x; S.py = c.y; C.events.push({ type: 'ofsay', key: 'camp.of.pullout' }); }
+    if (C.shield <= smax * P.shield && c.hp <= S.max * P.hull && !(S.noUntil > C.t)) { S.st = 'away'; S.until = C.t + P.away; S.n++; S.home = { x: c.x, y: c.y }; S.a = campDist(c, me) > 1 ? Math.atan2(c.y - me.y, c.x - me.x) : me.rot + Math.PI; S.px = c.x; S.py = c.y; C.events.push({ type: 'ofsay', key: 'camp.of.pullout' }); }
     return; }
-  if (Math.abs(c.x - S.px) > 0.5 || Math.abs(c.y - S.py) > 0.5 || C.docked) return end(); // THE SCRIPT WINS: something else moved her
+  if (Math.abs(c.x - S.px) > 0.5 || Math.abs(c.y - S.py) > 0.5 || C.docked) return end(false); // THE SCRIPT WINS: something else moved her
   if (S.st === 'away') { if (campDist(c, S.home) < P.clear) go(S.a, P.speed * dt); if (C.t >= S.until) S.st = 'back'; }
-  else if (C.nav && C.nav.on) return end(); // she has a trip of her own: she takes it up again, whole
-  else { const d = campDist(c, S.home); if (d > 1) go(Math.atan2(S.home.y - c.y, S.home.x - c.x), Math.min(P.speed * dt, d)); if (campDist(c, S.home) <= 1) return end(); }
+  else if (C.nav && C.nav.on) return end(true); // she has a trip of her own: she takes it up again, whole
+  else { const d = campDist(c, S.home); if (d > 1) go(Math.atan2(S.home.y - c.y, S.home.x - c.x), Math.min(P.speed * dt, d)); if (campDist(c, S.home) <= 1) return end(true); }
   S.px = c.x; S.py = c.y;
 }
 const campOneFightGameHeld = C => !!(C && C.onefight && C.onefight.game && campOneFightAway(C)); // asked by campCarrier: away recharging in a mission, she is flown by the pull-out alone
