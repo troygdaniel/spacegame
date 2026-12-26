@@ -200,6 +200,12 @@ const CAMP = {
     ofkill: true,                          // one-fight test: his kill freezes the fight a moment, pops bigger and kicks the view
     ofrun: true,                           // one-fight test: a raider under 30 percent of its hull breaks off and runs, once
     oftell: true,                          // one-fight test: a raider's gun waits 0.3 s after its nose comes onto him, so the glint is always seen first
+    ofbigcar: true,                        // one-fight test: the cruiser is drawn 3.5 fighter lengths long (she was 1.84), her hit circle, turrets and dock with her
+    ofpull: true,                          // one-fight test: the cruiser pulls out to recharge: her guns barely hurt raiders; shield gone and hull at half, she runs, stays away 30 s (no mending), comes back whole
+    offlame: true,                         // one-fight test: Hale's engine flame reads: a long amber plume with a white core that grows with the thrust, blue-white on the boost, two retro jets at the nose on a brake
+    ofbig: true,                           // one-fight test: the raiders are twice as big (drawn and hit circle), about the size of his fighter's wingmen
+    ofends: true,                          // one-fight test: a raider's nose and tail read on the ship itself: an exhaust plume, a dark tail band, a bright nose tip; the tail lights up when he is on it
+    oftail: true,                          // one-fight test: ON HIS TAIL (key G): a shot into a fighter's tail does 3 times, head-on 0.4; they break to protect their tails; one behind him hits harder and is called
     ofcam: true,                           // one-fight test: a tighter view on his fighter
     laneall: true,                         // THE NIGHT BUILD (ORCH 8 Dec 2026): every feature that is on only in the lab or on a lane address (?lab=1, ?preview=1) is on in the normal page too: the campEffortLane / campLanePage / campFleetQAddr gates read it. Browser only (no location in a node suite: the suites are unchanged)
     m2story: true,                         // MISSION 2 OF THE NEW STORY, THE ENVOY (card space-game-m2-envoy; Troy, 8 Dec 2026): it replaces mission 1.2 "Mine and defend" (src/m2story.js). PLAY LANE ONLY: not for main (the story is private); off, mission 1.2 is as shipped
@@ -1497,8 +1503,9 @@ function campNew(level, techs, opts) {
   campAnomNew(C, opts.found); // the cloaked caches of the level (src/campanomaly.js); what was looted in earlier flights stays looted, and its weapons are yours
   campStartOut(C); // the three pilots are out beside the cruiser from the first second (card space-game-keys-orders)
   campSupplyNew(C); // the supply ship's state (src/campsupply.js): nothing is called yet
-  if (level === 'lab' && typeof campLabNew === 'function') { campLabNew(C); if (typeof campOneFightNew === 'function') campOneFightNew(C); /* the one-fight feel test, only when the address asks (src/camponefight.js) */ }
-  else if (typeof campOneFightNew === 'function' && CAMP.flags.fightfeel !== undefined) campOneFightNew(C); // its keepers in every mission (the fold-in, CAMP.flags.fightfeel): makes C.onefight only with the switch on // the Flight Lab (src/camplab.js): no goal, no score, nothing ends it
+  if (typeof campOneFightBig === 'function') campOneFightBig(C); if (typeof campOneFightBigCar === 'function') campOneFightBigCar(C); // (the one-fight test's bigger raiders, src/camponefight.js: a battle that is not the test puts the enemies' size back before any ship is made; nothing to do when the test never ran)
+  if (level === 'lab' && typeof campLabNew === 'function') { campLabNew(C); if (typeof campOneFightNew === 'function') campOneFightNew(C); /* the one-fight feel test, only when the address asks (src/camponefight.js) */ } // the Flight Lab (src/camplab.js): no goal, no score, nothing ends it
+  else if (typeof campOneFightNew === 'function' && CAMP.flags.fightfeel !== undefined) campOneFightNew(C); // the test page's rules in every mission (CAMP.flags.fightfeel): makes C.onefight, and the bigger raiders and cruiser, only with the switch on
   if (typeof CAMPSCHOOL === 'object' && level === CAMPSCHOOL.level && typeof campSchoolNew === 'function') campSchoolNew(C); // Flight School's First Flight (src/campschool.js): a lab battle with the six steps on top
   return C;
 }
@@ -1987,6 +1994,7 @@ function campWaveOn(C, on) {
 // the carrier: your stick
 function campCarrier(C, dt) {
   const c = C.carrier, k = CAMP.carrier, inp = C.input; if (c.hp <= 0) return;
+  if (C.onefight && typeof campOneFightGameHeld === 'function' && campOneFightGameHeld(C)) return; // away recharging (src/camponefight.js, only with CAMP.flags.fightfeel): the pull-out alone flies her
   const fx = campPowerFx(C); // the engines' power: 1 at the default, so the numbers below are today's
   c.rot += (inp.turn || 0) * k.turn * fx.turn * dt;
   const th = Math.max(0, Math.min(1, inp.thrust || 0)), bst = typeof campBoostStep === 'function' ? campBoostStep(C, th, dt) : { top: 1, acc: 1 }; // the boost (src/campboost.js): both are 1 unless Shift is held with thrust and the store has energy

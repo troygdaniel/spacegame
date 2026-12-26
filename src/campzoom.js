@@ -82,6 +82,7 @@ function campZoomPresses() { let z = 1; for (let i = 0; i < CAMPZOOM.view.startP
 // the zoom at which the cruiser is px long on the screen, from its own length (CAMP.size.carrier.len; walkBayShipLen counts the least size a far view draws it at): the smallest zoom that gives px, found by halving, else px over the length
 function campZoomShipPx(px) {
   const len = typeof CAMP === 'object' && CAMP.size && CAMP.size.carrier && CAMP.size.carrier.len > 0 ? CAMP.size.carrier.len : 0; if (!(len > 0 && px > 0)) return 0;
+  const grown = typeof campOneFightCarK === 'function' ? campOneFightCarK() : 1; if (grown !== 1) return px / (len / grown); // (the cruiser is drawn bigger in a mission, src/camponefight.js with CAMP.flags.fightfeel: the view is worked out from her own length, so it stays where it was and she is bigger in it)
   const z0 = px / len; if (typeof walkBayShipLen !== 'function') return z0;
   let lo = z0 / 64, hi = z0 * 2; if (!(walkBayShipLen(hi) >= px)) return z0; // (a picture that never gets that long: the plain figure)
   for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (walkBayShipLen(m) >= px) hi = m; else lo = m; }

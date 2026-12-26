@@ -11,7 +11,8 @@
 //   campOneFightStripText(C)    PURE: the two lines of the strip
 //   campOneFightEdge(v, x, y, m) PURE: where on the edge of the view v { x, y, width, height } the arrow to a point outside it stands (m world px in from the edge), and its angle; null when the point is in the view
 const CAMPOFD = {
-  keys: { bare: 'KeyY', wing: 'KeyI', cruiser: 'KeyO', drones: 'KeyU', vance: 'KeyB' },
+  keys: { bare: 'KeyY', wing: 'KeyI', cruiser: 'KeyO', drones: 'KeyU', vance: 'KeyB', tail: 'KeyT' },
+  tail: { noteK: 1.5, glanceK: 0.5, flashK: 1.9, glanceMs: 420, glance: { size: 13, up: 30, hex: '#c8d2dc' }, warn: { color: 0xffb040, hex: '#ffc060', y: 215, size: 26, edge: 9, arc: 46, w: 4 } }, // ON HIS TAIL: the cue on a raider whose tail he is on (two gold lines down its rear arc, screen px long, and a ring that swells); a tail hit's note is this much higher and its flash this much bigger, a glance's note this much lower; ms the word glance stands; the warning (amber: the words' place down the screen and size, the pulsing edge's width, the arc behind his fighter)
   pulses: { pop: 0.45, vol: 0.5, gap: 0.07, hz: 880 }, // pulses back on a gun kill: the pop's size against the kill's, the ticks' loudness against the kill's thump, s between two ticks, the first tick's pitch
   pips: { r: 2.4, gap: 7.5, up: 18, color: 0xffd37a, dim: 0x5a6672 }, // a controller's drone stock: a row of pips over it (screen px), gold for one it still carries, dim for one spent
   note: { base: 740, semis: 14 },            // his hit's note: Hz at a whole hull, and how many semitones it has risen by the time the hull is gone
@@ -32,6 +33,7 @@ function campOneFightKey(s, e) {
   const C = s && s.camp; if (!C || !C.onefight || C.onefight.game || !e || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
   const K = CAMPOFD.keys, c = e.code, say = t => { if (typeof toast === 'function') toast(s, t, '#ffd37a'); return true; };
   if (c === K.bare) { campOneFightSet('ofwing', false); campOneFightSet('ofcruiser', false); campOneFightSet('ofdrones', false); return say('One fight: bare. You and the raiders.'); }
+  if (c === K.tail) { const v = campOneFightSet('oftail', !campFlag('oftail')); return say(v ? 'On his tail: a shot up the tail does 3 times. Head-on it glances.' : 'On his tail: off. Every hit counts the same.'); }
   if (c === K.vance) { const v = campOneFightSet('ofvance', !campFlag('ofvance')); return say(v ? "Vance's fighter: the volley is yours." : 'The fighter before it: gun only.'); }
   if (!campFlag('ofvance') && typeof campKeyIs === 'function' && campKeyIs('missile', c)) return true; // gun only: the volley's key does nothing
   if (c === K.drones) { const v = campOneFightSet('ofdrones', !campFlag('ofdrones')); return say(v ? 'One fight: drones. Kill the controllers that send them.' : 'One fight: drones off.'); }
@@ -43,17 +45,25 @@ const campOneFightHoldK = s => (s && s.ofHold > 0 ? 0 : 1);
 function campOneFightHitF(C, e, f) {
   if (!C || !C.onefight || !campOneFightFlag('ofhit', C)) return f;
   const u = C.by && e ? C.by[e.id] : null, frac = u && u.maxHp > 0 ? Math.max(0, Math.min(1, u.hp / u.maxHp)) : 0, N = CAMPOFD.note;
-  return N.base * Math.pow(2, Math.round((1 - frac) * N.semis) / 12);
+  const a = campOneFightFlag('oftail', C) ? C.onefight.arc : 'side', k = a === 'rear' ? CAMPOFD.tail.noteK : a === 'nose' ? CAMPOFD.tail.glanceK : 1; // (ON HIS TAIL: a tail hit rings a fifth higher, a glance an octave lower)
+  return N.base * Math.pow(2, Math.round((1 - frac) * N.semis) / 12) * k;
 }
+function campOneFightBrakeCap() { // the cap of the key that brakes, from the tables and never typed in here: the code is the controls table's (CAMP_KEYS.fly: thrust, BRAKE, turn), the mark on the cap is the keyboard picture's (SCRKB.arrows, src/scrkeyboard.js)
+  const code = typeof CAMP_KEYS === 'object' && CAMP_KEYS.fly ? CAMP_KEYS.fly.codes[1] : '';
+  const key = typeof SCRKB === 'object' && code ? [].concat(...SCRKB.arrows).find(k => k[0] === code) : null;
+  return { code, cap: key ? key[1] : code.replace('Arrow', '') };
+}
+const campOneFightWarnText = () => uiText('camp.of.warn') + '  ·  ' + uiText('camp.of.brake'); // ON YOUR TAIL, and what to do about it (Troy, 26 Dec 2026): the key's cap stands beside it as a chip
 function campOneFightStripText(C) {
   const S = campOneFightStatus(C); if (!S.on) return '';
   const mm = Math.floor(S.s / 60), ss = String(S.s % 60).padStart(2, '0'), on = v => (v ? 'ON' : 'off'), K = CAMPOFD.keys, cap = k => k.replace('Key', '');
   // SHORT LINES (the night of 25 Dec: on screen the one long line ran under the target's hull bar at the foot of the screen): the fight, then (drones) the controllers, then the run, then the keys; none is longer than about 70 letters
   const L = ['ONE FIGHT   kills ' + S.mine + (S.kills > S.mine ? ' (others ' + (S.kills - S.mine) + ')' : '') + '   time ' + mm + ':' + ss + '   wave ' + S.wave + '   ' + (S.drones ? 'drones ' : 'raiders ') + S.alive];
   if (S.drones) L.push('controllers ' + S.ctls.length + (S.ctls.length ? ' (stock ' + S.ctls.map(c => (c.duel ? 'duel' : c.stock)).join(', ') + ')' : '') + (S.beaten ? '   ran off ' + S.beaten : ''));
-  const run = (S.scoreOn ? 'score ' + S.score + (S.streak > 1 ? '  x' + S.streak : '') + '   best ' + S.best + (S.lastRun >= 0 && !S.score ? '   last run ' + S.lastRun : '') : '') + (S.downs ? '   shot down ' + S.downs : '') + (S.mending ? '   MENDING' : '');
+  const run = (S.scoreOn ? 'score ' + S.score + (S.streak > 1 ? '  x' + S.streak : '') + '   best ' + S.best + (S.lastRun >= 0 && !S.score ? '   last run ' + S.lastRun : '') : '') + (S.downs ? '   shot down ' + S.downs : '') + (S.mending ? '   MENDING' : '') + (S.pull && S.pull.st !== 'here' ? '   ' + uiText('camp.of.away') + (S.pull.st === 'away' ? ' ' + S.pull.left + ' s' : '') : '');
   if (run) L.push(run.replace(/^ +/, ''));
   L.push(cap(K.bare) + ' bare  ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '  ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '  ' + cap(K.drones) + ' drones ' + on(S.drones) + '  ' + cap(K.vance) + ' Vance ' + on(S.vance) + '  N more');
+  L.push(cap(K.tail) + ' on his tail ' + on(S.tailOn) + (S.tailOn ? '   tail kills ' + S.tails + ' (+' + CAMPOF.tail.score + ' each)' + (S.onTail ? '   ONE ON YOURS' : '') : '')); // (its own line: the keys' line is at its 72 letters)
   return L.join('\n');
 }
 // THE CAMERA row (CAMPOF.cam.mode): 0 centred (the game's own: nothing is touched), 1 soft (the game's follow of before 20 Dec: CAMPFEEL.center is put off while the row says so), 2 lead (centred ahead of his nose).
@@ -100,15 +110,17 @@ function campOneFightText(s, old, x, y, size, color, fixed) { // one text object
 }
 campJuicePart({
   id: 'onefight', flag: 'onefight',
-  reset(s) { s.juice.of = { flashes: [], pops: [], puffs: [], last: {}, spark: {}, n: 0, cam: null }; s.ofHold = 0; s.ofStrip = null; s.ofHome = null; },
+  reset(s) { s.juice.of = { flashes: [], pops: [], puffs: [], last: {}, spark: {}, n: 0, cam: null }; s.ofHold = 0; s.ofStrip = null; s.ofHome = null; s.ofWarn = null; s.ofWarnKey = null; s.ofGlance = null; s.juice.of.glance = null; },
   event(s, e, me) {
     const C = s.camp, Q = s.juice.of; if (!C.onefight || !Q) return;
     if (e.type === 'ofsay') { if (typeof toast === 'function') toast(s, uiText(e.key), e.key === 'camp.of.yours' || e.key === 'camp.of.clear' ? '#7df0c0' : '#9fe9ff'); return; }
     if (!me) return;
+    if (e.type === 'oftail') { Q.arcOf = { id: e.id, arc: e.arc, t0: campOneFightNow(s) }; if (e.arc === 'nose') Q.glance = { id: e.id, x: e.x, y: e.y, t0: campOneFightNow(s) }; return; } // where his shot landed (it comes just before the hit): the flash that follows is bigger for a tail hit, small for a glance, and a glance shows its word
     if (e.type === 'hit' && e.by === me.id && e.side === 'own' && e.id !== me.id && campOneFightFlag('ofhit', C)) { // his shot landed: the ship flashes white
       const old = Q.flashes.findIndex(f => f.id === e.id); if (old >= 0) Q.flashes.splice(old, 1);
       if (Q.flashes.length >= 8) Q.flashes.shift();
-      Q.flashes.push({ id: e.id, x: e.x, y: e.y, t0: campOneFightNow(s) });
+      const A = Q.arcOf && Q.arcOf.id === e.id && campOneFightNow(s) - Q.arcOf.t0 < 50 ? Q.arcOf.arc : 'side';
+      Q.flashes.push({ id: e.id, x: e.x, y: e.y, t0: campOneFightNow(s), k: A === 'rear' ? CAMPOFD.tail.flashK : A === 'nose' ? 0.5 : 1, gold: A === 'rear' });
     }
     if (e.type === 'ofpulses' && me) { // PULSES BACK on a gun kill: a small pop on his own fighter and two rising ticks (the kill's own pop and thump, smaller and higher)
       if (Q.pops.length >= 4) Q.pops.shift(); Q.pops.push({ x: me.x, y: me.y, t0: campOneFightNow(s), k: CAMPOFD.pulses.pop });
@@ -143,6 +155,8 @@ campJuicePart({
       if (want && Q.cam == null) { Q.cam = CAMZOOM.want; const z = O.game && typeof campZoomStart === 'function' ? campZoomStart() * CAMPOF.game.camK : CAMPOF.cam.zoom; CAMZOOM.want = typeof camzoomClamp === 'function' ? camzoomClamp(z) : z; } // (a campaign mission: the same piece of space on screen as the test's 1.2 shows, about 970 px across: camK times the mission's own start zoom, whose scale is another)
       else if ((!campOneFightFlag('ofcam', C) || (O.game && !me)) && Q.cam != null) { CAMZOOM.want = Q.cam; Q.cam = null; } // (in a campaign mission the view is given back when he leaves the fighter)
     }
+    if (typeof CAMZOOM === 'object' && !O.game) { // (a campaign mission holds its view in src/campzoom.js, from her own length) THE CRUISER BIGGER: the game's view is worked out from her length, so a longer cruiser zoomed the whole fight in (seen in Chrome, 26 Dec: 1.5 became 2.9 and she was off the screen). The view is held where it was: his zoom is taken down by as much as she grew, and given back when she is her own size again
+      const B = CAMPOF.bigcar, k = B.was != null && CAMP.size.carrier.len > 0 ? B.was / CAMP.size.carrier.len : 1; if ((Q.camK || 1) !== k) { CAMZOOM.want = CAMZOOM.want / (Q.camK || 1) * k; Q.camK = k; } }
     if (!O.game) campOneFightCamApply(s, me, dt > 0 ? dt : 16, Q); // the Camera row: soft, tight or lead (the test only)
     // the strip
     if (!O.game) s.ofStrip = campOneFightText(s, s.ofStrip, CAMPOFD.strip.x, H - CAMPOFD.strip.up, 12, CAMPOFD.strip.color, true); // (a campaign mission has no strip)
@@ -172,6 +186,33 @@ campJuicePart({
     } else Q.puffs.length = 0;
     // the raider a wingman has left for him: a thin mint ring
     if (O.said || O.tail) C.ships.forEach(u => { if (u.team === 'alien' && u.hp > 0 && (O.said[u.id] || u.ofTail)) { const Y = CAMPOFD.yours, pu = 0.6 + 0.4 * Math.sin(now * 0.008), k = u.ofTail ? Y.tail : 1; g.lineStyle(Y.w * k * z, Y.color, 0.35 + 0.45 * pu); g.strokeCircle(u.x, u.y, (u.r || 6) + (Y.r * k + 2 * pu) * z); } }); // (the one on a wingman: a bigger, thicker ring: it was hard to pick out on screen)
+    // ON HIS TAIL: the cue on each raider whose tail he is on (two gold lines down the edges of its rear arc and a ring that swells), the word on a glance, and the warning when one is on his
+    const TL = CAMPOFD.tail, tailOn = campOneFightFlag('oftail', C) && s.mode === 'play';
+    const onT = tailOn && me ? campOneFightOnTails(C, me) : []; // (the gold lines and the ring that stood here are gone: Troy, 26 Dec 2026, "i dont like the lines (yellow)": the ship itself carries the cue)
+    if (campOneFightFlag('ofends', C) && s.mode === 'play') C.ships.forEach(u => { if (u.team !== 'alien' || !campOneFightTgt(C, u) || !(u.hp > 0)) return; // NOSE AND TAIL ON THE SHIP ITSELF: the plume, the tail band, the nose tip; on a tail he is on the plume flares pale gold and the band lights
+      const E = campOneFightEnds(u, onT.indexOf(u) >= 0), c = E.c, n = E.n, T = E.tail, N = E.nose, fl = 0.85 + 0.15 * Math.sin(now * 0.03 + u.x * 0.01), pl = E.plume * fl;
+      g.fillStyle(E.lit ? 0xffe9b0 : 0x4a2a78, E.lit ? 0.6 : 0.6); g.fillTriangle(T.x + c * E.band - n * E.bandW, T.y + n * E.band + c * E.bandW, T.x + c * E.band + n * E.bandW, T.y + n * E.band - c * E.bandW, T.x - n * E.bandW, T.y + c * E.bandW); g.fillTriangle(T.x + c * E.band + n * E.bandW, T.y + n * E.band - c * E.bandW, T.x + n * E.bandW, T.y - c * E.bandW, T.x - n * E.bandW, T.y + c * E.bandW);
+      g.fillStyle(E.lit ? 0xffd37a : 0xc79bff, E.lit ? 0.85 : 0.6); g.fillTriangle(T.x - n * E.wide, T.y + c * E.wide, T.x + n * E.wide, T.y - c * E.wide, T.x - c * pl, T.y - n * pl);
+      g.fillStyle(0xffffff, 0.9); g.fillTriangle(T.x - n * E.wide * 0.45, T.y + c * E.wide * 0.45, T.x + n * E.wide * 0.45, T.y - c * E.wide * 0.45, T.x - c * pl * 0.55, T.y - n * pl * 0.55);
+      g.fillStyle(0xffffff, 0.9); g.fillTriangle(N.x + c * E.tip * 0.35, N.y + n * E.tip * 0.35, N.x - c * E.tip * 0.65 - n * E.tipW, N.y - n * E.tip * 0.65 + c * E.tipW, N.x - c * E.tip * 0.65 + n * E.tipW, N.y - n * E.tip * 0.65 - c * E.tipW); });
+    if (campOneFightFlag('offlame', C) && s.mode === 'play' && me && C.cockpit && !(O.outUntil > C.t)) { // HALE'S FLAME READS: amber with a white core (the raiders' is violet), longer with the thrust, blue-white and longer still on the boost; on a brake two short jets forward from the nose
+      const inp = C.cockpit.input, spr = s.sp && s.sp[me.id], len = spr && spr.displayWidth > 0 ? spr.displayWidth * CAMPOF.flame.art : 0, w0 = campOneFightFlame(me, inp, null, len), k = Math.min(1, CAMPOF.flame.ease * (dt > 0 ? dt : 16) / 1000); Q.flame = Q.flame == null ? w0.want : Q.flame + (w0.want - Q.flame) * k;
+      const F = campOneFightFlame(me, inp, Q.flame * (0.9 + 0.1 * Math.sin(now * 0.045)), len), c = F.c, n = F.n, T = F.tail, N = F.nose, tri = (bx, by, hw, ax, ay) => g.fillTriangle(bx - n * hw, by + c * hw, bx + n * hw, by - c * hw, ax, ay);
+      g.fillStyle(F.boost ? 0x7fd8ff : 0xff9a2e, 0.85); tri(T.x, T.y, F.wide, T.x - c * F.plume, T.y - n * F.plume);
+      g.fillStyle(F.boost ? 0xe8f8ff : 0xffe08a, 0.9); tri(T.x, T.y, F.wide * 0.7, T.x - c * F.plume * 0.75, T.y - n * F.plume * 0.75);
+      g.fillStyle(0xffffff, 0.95); tri(T.x, T.y, F.wide * 0.4, T.x - c * F.plume * F.core, T.y - n * F.plume * F.core);
+      if (F.retro > 0) [-1, 1].forEach(sd => { const bx = N.x - c * F.len * 0.12 - n * F.off * sd, by = N.y - n * F.len * 0.12 + c * F.off * sd; g.fillStyle(0xff9a2e, 0.85); tri(bx, by, F.wide * 0.45, bx + c * F.retro, by + n * F.retro); g.fillStyle(0xffffff, 0.9); tri(bx, by, F.wide * 0.2, bx + c * F.retro * 0.5, by + n * F.retro * 0.5); });
+    } else Q.flame = null;
+    const GL = tailOn ? Q.glance : null, glOn = !!GL && now - GL.t0 < TL.glanceMs;
+    if (glOn || s.ofGlance) { s.ofGlance = campOneFightText(s, s.ofGlance, 0, 0, TL.glance.size, TL.glance.hex, false); if (s.ofGlance) { if (glOn) { const u = C.by && C.by[GL.id], zm = cam && cam.zoom > 0 ? cam.zoom : 1, want = uiText('camp.of.glance'); if (s.ofGlance.text !== want) s.ofGlance.setText(want); if (typeof s.ofGlance.setOrigin === 'function') s.ofGlance.setOrigin(0.5); s.ofGlance.setScale(1 / zm); s.ofGlance.setPosition(u && u.hp > 0 ? u.x : GL.x, (u && u.hp > 0 ? u.y : GL.y) - ((u && u.r) || 6) - TL.glance.up / zm); } s.ofGlance.setVisible(glOn); } }
+    const foe = tailOn && me && O.onTail ? C.by[O.onTail] : null, warn = !!(foe && foe.hp > 0);
+    if (warn || s.ofWarn) { s.ofWarn = campOneFightText(s, s.ofWarn, W / 2, TL.warn.y, TL.warn.size, TL.warn.hex, true); if (s.ofWarn) { if (warn) { const want = campOneFightWarnText(); if (s.ofWarn.text !== want) { s.ofWarn.setText(want); if (typeof s.ofWarn.setFontStyle === 'function') s.ofWarn.setFontStyle('bold'); if (typeof s.ofWarn.setStroke === 'function') s.ofWarn.setStroke('#1a0d00', 5); } s.ofWarn.setAlpha && s.ofWarn.setAlpha(0.7 + 0.3 * Math.sin(now * 0.02)); if (typeof s.ofWarn.setOrigin === 'function') s.ofWarn.setOrigin(0.5); } s.ofWarn.setVisible(warn); } }
+    if (warn || s.ofWarnKey) { // the brake key's cap, as a chip beside the words: dark on amber
+      if (!s.ofWarnKey && s.add && typeof s.add.text === 'function') { s.ofWarnKey = s.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: TL.warn.size + 'px', fontStyle: 'bold', color: '#1a0d00', backgroundColor: TL.warn.hex, padding: { x: 9, y: 2 } }).setDepth(60).setScrollFactor(0); }
+      const kc = s.ofWarnKey; if (kc) { if (warn) { const cap = campOneFightBrakeCap().cap; if (kc.text !== cap) kc.setText(cap); if (typeof kc.setOrigin === 'function') kc.setOrigin(0, 0.5); const half = s.ofWarn && s.ofWarn.width > 0 ? s.ofWarn.width / 2 : 0; if (typeof kc.setPosition === 'function') kc.setPosition(W / 2 + half + 14, TL.warn.y); } kc.setVisible(warn); } }
+    if (warn) { const pu = 0.5 + 0.5 * Math.sin(now * 0.02), vw = cam && cam.worldView, zm = cam && cam.zoom > 0 ? cam.zoom : 1, a = Math.atan2(foe.y - me.y, foe.x - me.x), R = ((me.r || 6) + TL.warn.arc * z);
+      g.lineStyle(TL.warn.w * z, TL.warn.color, 0.6 + 0.4 * pu); g.beginPath(); g.arc(me.x, me.y, R, a - 0.7, a + 0.7); g.strokePath(); // the arc behind his fighter, on the side the raider is
+      if (vw) { g.lineStyle(TL.warn.edge / zm, TL.warn.color, 0.35 + 0.5 * pu); g.strokeRect(vw.x + TL.warn.edge / zm / 2, vw.y + TL.warn.edge / zm / 2, vw.width - TL.warn.edge / zm, vw.height - TL.warn.edge / zm); } } // the edge of the screen pulses amber
     // the ace: a gold ring, steady
     C.ships.forEach(u => { if (u.ofAce && u.hp > 0) { const Y = CAMPOFD.yours; g.lineStyle(Y.w * 1.4 * z, CAMPOFD.pips.color, 0.9); g.strokeCircle(u.x, u.y, (u.r || 6) + (Y.r + 3) * z); } });
     // a controller's stock: a row of pips over it
@@ -180,7 +221,7 @@ campJuicePart({
     for (let i = Q.flashes.length - 1; i >= 0; i--) {
       const f = Q.flashes[i], F = CAMPOFD.flash, age = now - f.t0; if (!(age >= 0) || age >= F.ms) { Q.flashes.splice(i, 1); continue; }
       const u = C.by && C.by[f.id], x = u && u.hp > 0 ? u.x : f.x, y = u && u.hp > 0 ? u.y : f.y;
-      g.fillStyle(0xffffff, F.a * (1 - age / F.ms)); g.fillCircle(x, y, Math.max(F.min * z, ((u && u.r) || 6) * F.k));
+      g.fillStyle(f.gold ? 0xfff0a0 : 0xffffff, F.a * (1 - age / F.ms)); g.fillCircle(x, y, Math.max(F.min * z, ((u && u.r) || 6) * F.k) * (f.k || 1));
     }
     // his kill: the white disc of the freeze, then the ring and the rays
     for (let i = Q.pops.length - 1; i >= 0; i--) {
@@ -203,5 +244,5 @@ campJuicePart({
       if (s.ofHome) { const km = me ? Math.hypot(car.x - me.x, car.y - me.y) : E.d, want = 'HOME ' + (typeof campNavKm === 'function' ? campNavKm(km) : Math.round(km / 10)) + ' km'; if (s.ofHome.text !== want) s.ofHome.setText(want); if (typeof s.ofHome.setOrigin === 'function') s.ofHome.setOrigin(0.5); s.ofHome.setScale(1 / zoom).setPosition(E.x - c * sz * 3.2, E.y - n * sz * 2.2).setVisible(true); }
     } else if (s.ofHome) s.ofHome.setVisible(false);
   },
-  idle(s) { if (s && s.juice && s.juice.of && s.juice.of.camMode) campOneFightCamApply(s, null, 16, s.juice.of); if (s.ofStrip) s.ofStrip.setVisible(false); if (s.ofHome) s.ofHome.setVisible(false); if (s) s.ofHold = 0; }
+  idle(s) { if (s && s.juice && s.juice.of && s.juice.of.camMode) campOneFightCamApply(s, null, 16, s.juice.of); if (s.ofStrip) s.ofStrip.setVisible(false); if (s.ofHome) s.ofHome.setVisible(false); if (s.ofWarn) s.ofWarn.setVisible(false); if (s.ofWarnKey) s.ofWarnKey.setVisible(false); if (s.ofGlance) s.ofGlance.setVisible(false); if (s) s.ofHold = 0; }
 });

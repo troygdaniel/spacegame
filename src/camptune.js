@@ -213,6 +213,12 @@ const CAMP_TUNE = {
     // THE ONE-FIGHT FEEL TEST (card space-game-one-fight-feel-test, src/camponefight.js): its three switches and its feedback switches, a group of their own after the ship sizes. They act only in a lab battle opened with ?lab=1&onefight=1
     { id: 'fightfeel', kind: 'flag', group: 'cockpit', flag: 'fightfeel', when: 'next' },   // the one-fight test's keepers in every mission while he flies a fighter (src/camponefight.js, the fold-in; Troy, 25 Dec 2026)
     { id: 'crewcompact', kind: 'flag', group: 'view', flag: 'crewcompact', when: 'now' },   // the crew tabs compact at the top left (src/campcrewtabs.js; Troy, 25 Dec 2026); off: the centre left, as they were
+    { id: 'oftail', kind: 'flag', group: 'onefight', flag: 'oftail', when: 'now' },
+    { id: 'ofbig', kind: 'flag', group: 'onefight', flag: 'ofbig', when: 'now' },
+    { id: 'offlame', kind: 'flag', group: 'onefight', flag: 'offlame', when: 'now' },
+    { id: 'ofpull', kind: 'flag', group: 'onefight', flag: 'ofpull', when: 'now' },
+    { id: 'ofbigcar', kind: 'flag', group: 'onefight', flag: 'ofbigcar', when: 'now' },
+    { id: 'ofends', kind: 'flag', group: 'onefight', flag: 'ofends', when: 'now' },
     { id: 'ofwing', kind: 'flag', group: 'onefight', flag: 'ofwing', when: 'now' },
     { id: 'ofcruiser', kind: 'flag', group: 'onefight', flag: 'ofcruiser', when: 'now' },
     { id: 'ofdrones', kind: 'flag', group: 'onefight', flag: 'ofdrones', when: 'now' },

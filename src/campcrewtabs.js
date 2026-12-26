@@ -95,7 +95,7 @@ function campCrewTabsModel(C) {
   const haleSel = !!(S && S.sel === 'hale' && typeof campRClickOn === 'function' && campRClickOn(C)); // Troy 20 Dec: 7 (or his tab) selects Hale alone (src/campnumkeys.js): his tab, and the line over the tabs, say so; any selection opens the tabs (hold), none leaves them flush
   const wingName = campCrewTabsText('camp.crewtabs.wing', null, 'whole wing');
   let picked = '';
-  const tiles = K.order.map(id => {
+  let tiles = K.order.map(id => {
     const col = K.colors[id];
     if (id === 'cruiser') {
       const c = C.carrier, st = campCruiserStatus(C), res = campCrewTabsReserve(), bar = res * K.oreBar, low = st.ore.n < res;
@@ -125,6 +125,7 @@ function campCrewTabsModel(C) {
     const line = count && count.word ? count.word : !u ? state : self ? campCrewTabsHaleLine(C, u) : (typeof campTdispDoing === 'function' && String(campTdispDoing(C, u) || '')) || state; // what he is doing NOW: the count, else his order (the red flash and the amber pulse say he is hit or hurt: `state` keeps those words)
     return { id, kind: 'pilot', name, squad: sq, self, out: !!u, color: col[0], color2: col[1], shield: sh, hull, ore: null, fire, hurt: !fire && hurt, tone: fire ? 'fire' : hurt ? 'hurt' : '', state, line, sub: '', you: self ? campCrewTabsText('camp.crewtabs.you', null, 'you') : '', sel: one, wing: false, chip: '', count };
   });
+  if (C.onefight && !C.onefight.game && !C.onefight.wing) tiles = tiles.filter(t => t.kind !== 'pilot' || t.self || t.out);   // (the one-fight test with the wingmen off, src/camponefight.js: Noor and Pim are not in the fight, so they have no card, not a card that says lost)
   const pt = tiles.find(t => t.id === picked) || null;
   tiles.forEach(t => {
     if (t.kind !== 'pilot') return;

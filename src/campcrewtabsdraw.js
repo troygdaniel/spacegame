@@ -49,6 +49,7 @@ function campCrewTabsBuild(doc) {
 }
 function campCrewTabsPaint(V, M) {
   const set = campPageHudSet, pc = f => Math.round(Math.max(0, Math.min(1, f)) * 1000) / 10 + '%';
+  Object.keys(V.tiles).forEach(id => set(V.tiles[id].el, 'display', M.tiles.some(t => t.id === id) ? '' : 'none'));   // (a card the model leaves out, the one-fight test's wingmen while they are off, is not shown)
   M.tiles.forEach(t => {
     const T = V.tiles[t.id]; if (!T) return;
     const c = t.count || null, cdOn = !!c && c.n > 0, left = campCrewTabsDrain(V.drain || (V.drain = {}), t.id, c); // (the ring's share: the sim's where it knows the whole, else of the most this count has shown)

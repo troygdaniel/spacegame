@@ -44,5 +44,18 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.of.hit.pim | Pim's hit. He's pulling back. |
 | camp.of.streak | Streak x{n} |
 | camp.of.over | Run over: {score}. Best: {best}. |
+| camp.of.ontail | One on your tail! |
+| camp.of.glance | glance |
+| camp.of.warn | ON YOUR TAIL |
+| camp.of.brake | BRAKE HARD |
+| camp.ui.tune.row.oftail | On his tail |
+| camp.ui.tune.row.ofbig | Raiders bigger |
+| camp.ui.tune.row.offlame | Hale flame bright |
+| camp.ui.tune.row.ofpull | Cruiser pulls out to recharge |
+| camp.ui.tune.row.ofbigcar | Cruiser bigger |
+| camp.of.pullout | Cruiser: shields are gone. Pulling out to recharge. |
+| camp.of.pullback | Cruiser: back on station. Shields are full. |
+| camp.of.away | CRUISER AWAY |
+| camp.ui.tune.row.ofends | Raider nose and tail |
 | camp.of.run | He's running. |
 | camp.of.down | Shot down. Back in. |
