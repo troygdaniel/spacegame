@@ -529,8 +529,8 @@ class Campaign extends Phaser.Scene {
   update(time, dt) {
     if (typeof fillSync === 'function') fillSync(this); // the flight takes the window's shape while its switch is on (src/fillwindow.js): it asks every frame, and the window is given back by itself when no scene asks any more (a scene of the Long Haul)
     spaceBackdropTick(this);
-    if (typeof rvpauseSync === 'function') rvpauseSync(this); if (typeof rvsoundFrame === 'function') rvsoundFrame(this); if (typeof rvtunekeyMark === 'function') rvtunekeyMark(this);   // (review A4: in the pause the scene's timers stand still and the sound is down)
     if (typeof campWorldBackTick === 'function') campWorldBackTick(this, time); // the stars fade as the view zooms out (src/campworldback.js, switch CAMP.flags.starsfade)
+    if (typeof rvpauseSync === 'function') rvpauseSync(this); if (typeof rvsoundFrame === 'function') rvsoundFrame(this); if (typeof rvtunekeyMark === 'function') rvtunekeyMark(this);   // (review A4: in the pause the scene's timers stand still and the sound is down)
     if (typeof campLabLinkTick === 'function') campLabLinkTick(this, Date.now()); // the Flight Lab's live link: only in the lab (src/camplablink.js)
     if (typeof campQuickStrip === 'function') campQuickStrip(this);
     if (typeof campLabStrip === 'function') campLabStrip(this); // the Flight Lab's line at the foot (src/camplab.js)
