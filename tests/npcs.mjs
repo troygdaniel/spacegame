@@ -1,4 +1,5 @@
 // smoke: the Drift bar's six characters and the keeper of the other bars: persona cards, lines, reactions; IDA only after the first rescue is paid
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The Drift bar's six characters and the keeper of the other bars (src/shop.js NPCS, sprites in src/interior.js): the data rules of docs/NPC-CHAT.md 3.1 and docs/MODDING.md 5.3,
 // IDA appearing only after the first rescue is paid, and a real talk with each new character. One headless Chrome, closed at the end.
 // Run: node tests/npcs.mjs   (exit code 1 on any failure)

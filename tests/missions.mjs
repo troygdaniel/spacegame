@@ -1,4 +1,5 @@
 // smoke FULL=1: mission flow (the board, Rescue, Escort, Police patrol and their failure paths; about 2 minutes)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Mission flow checks: the board, Rescue, Escort, Police patrol and their failure paths, with the game clock stepped by
 // hand so every run lasts exactly the same game time. Ported from BuildBot's drive.mjs onto tests/cdp.mjs (random
 // port, throwaway Chrome profile, console errors caught). Run: node tests/missions.mjs   (exit code 1 on any failure)

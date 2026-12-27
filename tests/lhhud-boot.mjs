@@ -1,4 +1,5 @@
 // not in the smoke: the new Long Haul's one-style HUD in the real game (one Chrome, muted, through the test lock; card space-game-lh-hud-one-style, Troy 28 Nov 2026: yes, the layout picture)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Opens index.html?longhaul=new#space (the dev shortcut into the flight) and checks what only a browser shows:
 //   A  the supplies panel (Cr, Fuel, Ore, the six parts), the mission panel (with the T cap) and the tip are page panels, on the screen, in the Campaign's look; their numbers are the game's
 //   B  the old canvas pieces are gone: the strip's texts are not drawn, the tip's canvas text is hidden while the page shows the same words

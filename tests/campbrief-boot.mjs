@@ -1,4 +1,5 @@
 // not in the smoke: a boot of the big briefing, run by hand (one Chrome, muted, through the test lock; card space-game-campaign-briefing)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/campbrief.mjs (plain Node). This boots the real game with a campaign in progress (belt missions 1 and 2 done, 3 next), opens the ready room with K, picks the next mission with Enter and reads the
 // big briefing (three screens: where and why, what to do, how; card space-game-briefing-walkthrough), zooms its map with + - 0 and M (the sound is NOT muted by it), walks through the screens with Right and Left, closes it with Esc (the pause menu does not open), picks a replay with Up and R, and launches it from the last screen with Enter.
 //   node tests/campbrief-boot.mjs

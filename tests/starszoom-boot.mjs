@@ -1,4 +1,5 @@
 // not in the smoke: the stars at the flight's zooms in the real game (one Chrome, muted, through the test lock; card space-game-stars-at-zoom)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // It boots mission 1.1, flies the carrier on (moved by hand, the camera follows it), and at the start zoom (0.335), at the mission's farthest zoom and zoomed in measures how far each star layer
 // moves on the screen against how far a fixed place (Luna) does: the near layer must not move faster than the place, in proportion to its factor (0.85), at every zoom. Pictures of the start zoom
 // before and after the flight go to HUNT_SHOTS.

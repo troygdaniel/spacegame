@@ -1,4 +1,5 @@
 // not in the smoke: a boot of replaying a mission, run by hand (one Chrome, muted, through the test lock; card space-game-campaign-replay)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/campreplay.mjs (plain Node). This boots the real game with a campaign in progress (belt missions 1 and 2 done, 3 next) and does what Troy does: opens the ready room with K, chooses a mission done on
 // the missions overlay (Enter, then Up), picks it (R), reads its briefing, launches (L), wins it with a better score, reads the debrief, and comes back to the room: the best is kept and the story has not moved. Then a replay that is lost.
 //   node tests/campreplay-boot.mjs

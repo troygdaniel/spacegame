@@ -1,4 +1,5 @@
 // not in the smoke: a boot of the Tab map in the panel look, run by hand (one Chrome, muted, through the test lock; card space-game-b3-f-tab-map-build)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/campmappanel.mjs (plain Node, a stand-in page). This boots the Campaign with the page HUD and the new ships on (?pagehud=1&shiplook=1: the other boots ask for today's canvas HUD) and does what a player does:
 // opens the map with M (it was Tab until 20 Dec 2026), reads the panels, clicks a row of the list and the Fly pill with the real mouse, sees a radio line land in the map's own panel, zooms, and closes it with M and with Esc.
 //   node tests/campmappanel-boot.mjs        pictures go to MAPPANEL_SHOTS (default ~/dev/spacegame-night/shots/mappanel-*.png) at 1578 by 1000, never into the repository

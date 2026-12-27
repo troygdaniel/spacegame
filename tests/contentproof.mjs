@@ -1,4 +1,5 @@
 // smoke: the proof set in markdown: files over their defaults change nothing, edits change exactly what they say
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The proof set in markdown (card space-game-m4-proof, docs/MODDING.md sections 8 and 10): the raider and drone, the rescue call, JUNO and
 // nine ship part tiers (shields, weapons, engine) live in content/*.md, and the code tables in enemies.js, missions.js, shop.js, data_parts.js
 // and hud.js read them through the adapters in src/contenttables.js. Each case is a throwaway COPY of this folder with its own content.generated.js. The

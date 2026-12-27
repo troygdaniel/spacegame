@@ -1,4 +1,5 @@
 // not in the smoke: a boot of the walk-in briefing, run by hand (one Chrome, muted, through the test lock; card space-game-walkin-briefing-map)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/walkinbrief.mjs (plain Node). This boots the real game, opens the briefing on the title scene's stage and steps it: the first beat, the route drawn, the ambush, the goal, the way home, a key per beat, Esc.
 //   node tests/walkinbrief-boot.mjs        Pictures go to WALKIN_SHOTS (default ~/dev/spacegame-night/shots/walkinbrief-*.png), never into the repository. Exit code 1 when a check fails or the game logged an error.
 import { writeFileSync, mkdirSync } from 'node:fs';

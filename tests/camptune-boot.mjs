@@ -1,4 +1,5 @@
 // not in the smoke: a boot of the tuning panel, run by hand (one Chrome, muted, through the test lock; card space-game-tuning-panel)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are tests/camptune.mjs (plain Node). This boots the real game twice. In the Campaign (level 1, mission 1): N opens the panel and the battle waits (the battle's clock does not move), Down and Left and Right change
 // the cruiser's top speed and the turret damage with real key events (Shift: ten steps), a number that differs from its default shows amber with its default beside it, Backspace puts one back, Enter flips the distress call
 // switch, Enter on Reset everything puts all back, Esc closes and the battle goes on; the TUNED mark with its count is on the screen while any override is on and gone when none is; this Chrome is driven (navigator.webdriver),

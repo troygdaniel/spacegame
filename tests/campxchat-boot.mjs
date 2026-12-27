@@ -1,4 +1,5 @@
 // not in the smoke: the characters' exchanges in the real game, behind ?chatter=1 (card space-game-chatter-content; one Chrome, muted, through the test lock; the rows, the hooks and the models are pinned in plain Node by tests/campxchatcontent.mjs)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 //   A  the title's Campaign door carries one line from the last mission flown, in the speaker's name
 //   B  the ready room carries an exchange for what happened last (two named lines)
 //   C  in flight an exchange shows in the radio strip with the speaker's name (a moment fired by hand: the engine's budget decides when)

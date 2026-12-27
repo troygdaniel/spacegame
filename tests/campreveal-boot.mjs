@@ -1,4 +1,5 @@
 // not in the smoke: a boot to the Campaign's ending, run by hand (one Chrome, muted, through the test lock; card space-game-campaign-outpost-reveal)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/campreveal.mjs (plain Node). This boots level 3, wins it, and looks at the three cards a player meets: the won card (the victory), the ending (the reveal: "This is not their
 // home. It is an outpost." "The war is not over." the star, drawn small in the corner), then the same level 3 on a replay (the flag is in the save: the intro says the outpost). Three pictures.
 //   node tests/campreveal-boot.mjs

@@ -1,4 +1,5 @@
 // not in the smoke: a boot of both games with the map's click-to-fly buttons, run by hand (one Chrome, muted, through the test lock; card space-game-map-click-fly)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/mapclickfly.mjs (plain Node). This boots each game once and does what Troy does with a real mouse and real keys: opens the map, clicks a place, looks at the two buttons by it, and flies.
 //   node tests/mapclickfly-boot.mjs campaign     level 1 (the belt): Tab, a click on Vesta sets it, Fast flies at a burn (the speed passes 210), Shift+Enter and Enter (a burn with the wing out tows it), any steering key takes the wheel back
 //   node tests/mapclickfly-boot.mjs longhaul     the Space scene: the sector map, a click on the station sets it, Enter flies at regular speed (ap.local), Shift+Enter fast

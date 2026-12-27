@@ -1,4 +1,5 @@
 // not in the smoke: the lock-on volley in the real scene (card space-game-night-lockon): one Chrome, muted. node tests/campzvolley-boot.mjs
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The cockpit is ON for every player (CAMP.flags.cockpit true, ?cockpit=0 is only the tests' way back). This boots mission 1.1 with NO address switch (a boot is run with what a player has) and, with real key events, checks what only a browser shows:
 //   A  the switch is on with no ?cockpit in the address; the page HUD's bottom key row names C (Cockpit, then Hand back while it is flown) and the H keys page has its line (Pilot's stick: take, auto target)
 //   B  the first hostiles seen light the C chip (the teaching note) where it stands in the key row

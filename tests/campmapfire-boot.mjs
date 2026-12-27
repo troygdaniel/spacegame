@@ -1,4 +1,5 @@
 // not in the smoke: the Campaign's Tab map in a real fight, one picture, run by hand (one Chrome, muted, through the test lock; card space-game-campaign-map-lasers)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/campmapfire.mjs (plain Node). This boots level 1, puts a few raiders and drones on the carrier, launches the wing, holds Space (the turrets fire), steps the clock
 // by hand, opens the Tab map in the middle of it and takes ONE picture: the volleys, the bullets, the rings and the flashes, thin, on the map. It also looks at what the map holds:
 // marks alive while the fight goes on (and never more than the pool), the closed map keeping none, no console error.

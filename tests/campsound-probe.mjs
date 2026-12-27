@@ -1,4 +1,5 @@
 // not in the smoke: how loud the Campaign's firing sounds are at the master output, measured in headless Chrome (one Chrome, muted, through the test lock; card space-game-campaign-turret-sound-bug)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Troy could not hear the turrets or his ships' guns. A muted headless Chrome still runs the whole audio graph (--mute-audio mutes the device, not the graph), so an AnalyserNode on the master
 // gain (AUD.master) reads exactly what the game sends to the speakers, before the compressor. For each firing sound, with the music OFF and with it ON, it reads the loudest 46 ms (RMS, dBFS)
 // and the peak, and counts what the game did to make it: the sfx() calls, the audio nodes created (the pool should make none), the voices used and stolen, and the bullets the sim fired.

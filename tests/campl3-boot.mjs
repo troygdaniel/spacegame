@@ -1,4 +1,5 @@
 // not in the smoke: a player's walk through level 3 of the Campaign in the real game, run by hand (one Chrome, muted, through the test lock; card space-game-wrapup-hunt-l3)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Part 1 (the default): the ready room at Aegir Watch, the warp, the story, the approach (three scan points, the defenders), the debrief, back to the room.
 // Part 2 (--part 2): the outer ring.  Part 3 (--part 3): the inner ring, the ending and the reveal, the title after it.   Each under five minutes.
 //   node tests/campl3-boot.mjs [--part 1|2|3]       pictures go to L3_SHOTS (default ~/dev/spacegame-night/shots/l3-*.png), never into the repository

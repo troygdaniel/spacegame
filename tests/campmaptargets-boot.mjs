@@ -1,4 +1,5 @@
 // not in the smoke: a boot of the Campaign with the map's targets, run by hand (one Chrome, muted, through the test lock; card space-game-campaign-map-targets)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/campmaptargets.mjs (plain Node). This boots the belt once and does what Troy does: opens the map, clicks an enemy's mark, sees it set with Fly and Fast, clicks the stack,
 // flies, and watches the carrier close on it and hold. One picture of the set target and one of the follow.
 //   node tests/campmaptargets-boot.mjs        pictures go to MAPTARGETS_SHOTS (default ~/dev/spacegame-night/shots/maptargets-*.png), never into the repository

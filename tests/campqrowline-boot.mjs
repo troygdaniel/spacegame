@@ -1,4 +1,5 @@
 // not in the smoke: the always-on order line in the real game (one Chrome, muted, through the test lock; card space-game-q-row-always-visible, Troy 28 Nov 2026)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Boots mission 1.1 and checks what only a browser shows: the numbered orders stand on screen BEFORE any key, small and dim, along the very top and clear of the left and mission panels; Q brightens them and opens the full row; Q again leaves them dim; Pictures go to HUNT_SHOTS.
 //   node tests/campqrowline-boot.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';

@@ -1,4 +1,5 @@
 // not in the smoke: balance probes for docs/PLAYTEST.md; nothing is asserted
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Balance probes for docs/PLAYTEST.md: measures what the game actually does, nothing is asserted.
 // Run: node tests/probe.mjs    (about a minute; prints numbers)
 import { launch, sleep } from './cdp.mjs';

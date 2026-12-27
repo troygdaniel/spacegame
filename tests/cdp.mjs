@@ -1,4 +1,5 @@
 // not in the smoke: the Chrome DevTools helper the tests import
+// chrome: this library starts the headless Chrome; every suite that imports it carries this line too (tests/suitekinds.mjs)
 // Tiny Chrome DevTools helper for the Long Haul tests. No dependencies: needs Node 22+ (global WebSocket and fetch).
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, mkdirSync, existsSync, writeFileSync } from 'node:fs';

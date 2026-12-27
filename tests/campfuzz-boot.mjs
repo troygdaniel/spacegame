@@ -1,4 +1,5 @@
 // not in the smoke: a player who mashes keys, run by hand (one Chrome, muted, through the test lock; card space-game-night-hunt-l2-l3)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // It boots the game with a save at a level of the Campaign, opens the ready room with K, and sends random keys (a seeded run: the same seed is the same mash) through the ready room, the briefing,
 // the warp, the story card, the mission card and the flight, with the clock stepped, checking after every few keys that the game still shows a scene and has logged no error.
 //   node tests/campfuzz-boot.mjs [--level 2] [--mission 1] [--seed 1] [--keys 400] [--flight]

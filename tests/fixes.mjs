@@ -1,4 +1,5 @@
 // smoke: one check per fixed playtest bug (colonist, prompt box, toasts, ramming, insurance fee)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // One check per playtest bug fixed on card space-game-bugs (see docs/PLAYTEST.md). Run: node tests/fixes.mjs
 // Exit code 1 if any check fails. Each check says which bug it guards, so a regression names itself.
 import { chromePool, sleep } from './cdp.mjs';

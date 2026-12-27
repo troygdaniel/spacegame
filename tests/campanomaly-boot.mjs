@@ -1,4 +1,5 @@
 // not in the smoke: the picture check of the anomalies, run by hand (one Chrome, muted, through the test lock; card space-game-campaign-anomalies)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are tests/campanomaly.mjs (plain Node). This boots the Campaign once and does what the pilot does: comes near a warped spot (the haze is drawn, the map has its mark), stays two seconds in its
 // range (the cloak drops, the cache and its guards are shown), kills the guards (the loot lies on the cache and is saved), and opens the Tab map with the anomaly noticed. Pictures of each go to ANOM_SHOTS
 // (default ~/dev/spacegame-night/shots/anom-*.png), never into the repository.

@@ -1,4 +1,5 @@
 // not in the smoke: the launch scene seen from the seat in the real game (one Chrome, muted, through the test lock; card space-game-walkin-launch, Troy 1 Dec 2026)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Starts the WalkLaunch scene the way the walk-in's sequencer does, with mission 1.1's own start data, and checks what only a browser shows (the launch out through the slot from behind the ship, then the lift to top-down; card space-game-launch-through-the-slot):
 //   A  the long form: the flight is started under the picture early and HELD (paused, not drawn) while the bay, the slot and the lift play, then let go on the last frame (drawn, running), the scene ends, the cruiser at rest where mission 1.1 starts it
 //   B  the short form (Retry): about 6 seconds, the same hold and release

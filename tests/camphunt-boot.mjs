@@ -1,4 +1,5 @@
 // not in the smoke: one mission of the Campaign flown by hand as a player, in the real game (one Chrome, muted, through the test lock; card space-game-night-hunt-l2-l3)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // It boots the game with a save that stands at the mission, opens the ready room with K, reads the briefing (three screens), launches, and flies with the keys a player uses
 // (the key rounds of 23 Nov 2026, cards space-game-keys-orders to space-game-keys3-select, then space-game-keys5-qwe: Q opens the cruiser list and a digit gives its row; W opens the fleet pick and a digit says who; the backslash and ] pick an enemy, E a friendly; Enter is the one order key;
 // nothing clears (X is gone; form up is a row of a list); Z a missile (it was M until card space-game-missile-key-z), Enter the one order, the arrows to fly, the map on Tab, Space held; every code is read from the key table), then lets the autopilot carry the rest and writes down what the game says: the HUD line, the goal, the toasts.
