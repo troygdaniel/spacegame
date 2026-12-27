@@ -469,6 +469,7 @@ Troy read the fight research and said "Implement them all". Five changes, each i
 - **The ship shows it** (`spfeed`): sparks curve in with trails, a gold ring on his hull swells per spark, the shield bubble flashes, his bar is highlighted, a chime rises with the multiplier (no new sound files), held sparks wear a ring, and the hint "LET GO TO COLLECT" with the fire key shows at most 3 times a session.
 - **Waves that build** (`sparc`, the test page only): seven waves (5, 7, 9, 11, 13, 16, then 10 and an ace), 4 s of rest between, an end screen with score and best, Enter for one more go. A mission's own waves and script are untouched.
 - **Weaker and more** (`spweak`): a raider-class fighter takes half the hits (tail 4 to 2, side 12 to 6) and the cap of attackers is 2 higher; in a mission every third enemy fighter the story is not flying comes with a second one.
+- **Mission 1.1, easy kills** (`m11easy`, on; `?m11easy=0`; `src/m11easy.js`; Troy, 26 Dec: "the enemies are too hard to kill"): in the story's Mission 1.1 every enemy fighter dies to 2 of his hits up the tail, 4 from the side, 8 head-on, whatever its hull (a cutter took 4 / 11 / 28, a brute 9 / 27 / 68), and no leader or ace is made there. Other missions are not touched.
 
 **The six (same branch, same day; `docs/night/sparks-six-26dec.md`).** Troy read six more proposals and said "These changes look good. Implement them." Each is its own N-panel row under the Sparks master (`src/campsix.js`, table `CAMPSX`; `tests/campsix.mjs`):
 

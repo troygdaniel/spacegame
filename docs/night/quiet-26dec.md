@@ -87,3 +87,25 @@ SEEN, once, in one headless muted Chrome while the Mac was idle (lean Mission 1.
 What the pictures changed (three fixes made after the first look): a fight now puts the WHOLE corner key row away (lit teaching chips kept it up); the order sentence under the left panel ("All pilots attack Skiff 7") goes in a fight; Mission 1.1's opening hint in the goal box is taken out while the start line says the same thing. In calm flight a lit teaching chip stands alone and the chips beside it are taken out.
 
 Not seen: Mission 1.2, the fades in motion (pictures are stills), reduced motion, a window of another size, the non-compact crew cards.
+
+## Mission 1.1: easy kills (later the same day)
+
+Troy, flying it: "mission 1.1 .. the enemies are too hard to kill.. make it easier".
+
+The cause, measured (the story bot of 1.1, 8 seeds, the page's switches, fight feel, sparks and lean on; his gun hits to kill, tail / side / head-on): the fight feel sizes a fighter's hits by its hull against a raider's, and the sparks halve it. The first three (the duel's skiffs) took 2 / 5 / 13, but the later fight is cutters at 4 / 11 / 28 and brutes at 9 / 27 / 68. No leader and no ace was met by the bots in the lean 1.1 (the rule could still make them from a wave of four the story does not fly).
+
+The knob: `CAMP.flags.m11easy` (on; `?m11easy=0`; N panel row "Mission 1.1: easy kills"), numbers `M11EASY` in `src/m11easy.js`. In the story's Mission 1.1 only, while the fight feel is live, every enemy FIGHTER (skiff, cutter, brute, the duel's three, a second fighter of the sparks, a bomber) dies to 2 of his hits up the tail, 4 from the side, 8 head-on, whatever its hull; no leader and no ace is made. Not touched: big ships (torpedo boats), the enemies' own guns and flying, the wingmen's hits, other missions, the one-fight test page.
+
+| | before (tail / side / head-on) | after |
+|---|---|---|
+| skiff (the duel's three, and the later ones) | 2 / 5 / 13 | 2 / 4 / 8 |
+| cutter | 4 / 11 / 28 | 2 / 4 / 8 |
+| brute | 9 / 27 / 68 | 2 / 4 / 8 |
+
+Bots, 8 seeds, before to after: careless 0 to 0 wins, middling 8 to 8, good 1 to 1 (it loses the transport, as before: his kills do not decide that). Seconds from his first hit to the kill, median: middling 2.9 to 1.1 (mean 6.4 to 2.3); good 12.8 to 5.0; a brute 7.7 to 0.8; a cutter 2.9 to 1.4.
+
+Proofs: `tests/m11easy.mjs` 19 of 19. Switch off equals the tag: `tools/m1deploy-bot.mjs 8 all page duel tough hard restless wary harder press quick -v` with fight feel, sparks and lean on prints the same 11,725 bytes on the tag and on this branch with `m11easy` off; the plain `4 all page duel` run is the same 1,599 bytes with it on. Suites: camponefight, campsparks, campsix, campsparkteach, campquiet, m11lean, m1flow, m1acts, duel, m1deploy-teeth, camptune, campaigntune, voicepack, content, tidy, hygiene, the content check and the economy-sim check pass. `tests/contentproof.mjs` has one red that is on the tag too ("Docked." against "Docked. Welcome back.").
+
+Nothing was seen on a screen: node only.
+
+Undo: `git reset --hard quiet-before-m11-easy` (a local tag), or the switch off.
