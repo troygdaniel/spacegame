@@ -136,7 +136,7 @@ function campSixMend(C, S, w) { // one spark into a wingman: hull first, then it
   return 0;
 }
 function campSixGet(C, S, me, first) { // asked by campSparksGet. first: before his own shield and hull (a wingman with a raider on it). Not first: he is whole (a wingman under half, then the volley's charge). { kind, amt, to } or null: the spark is his own
-  if (campFlag('spwing')) { const w = campSixWing(C, me, first); if (w) { const a = campSixMend(C, S, w); if (a > 0) return { kind: 'wing', amt: a, to: w.id }; } }
+  if (campFlag('spwing')) { const w = campSixWing(C, me, first); if (w) { const part = w.hp < (w.maxHp || w.hp) - 1e-6 ? 'hull' : 'shield', a = campSixMend(C, S, w); if (a > 0) return { kind: 'wing', amt: a, to: w.id, part }; } }
   if (first || !campFlag('spbank') || typeof campZvOn !== 'function' || !campZvOn(C) || typeof campLockState !== 'function') return null;
   const L = campLockState(C), cap = campLockNum('zvCap', 24); if (!(L.ch < cap - 1e-6)) return null;
   const a = Math.min(cap - L.ch, CAMPSX.bank.pulse); L.ch += a; L.noOre = false; campSixState(C).banked += a;

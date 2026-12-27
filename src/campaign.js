@@ -220,6 +220,7 @@ const CAMP = {
     sppunch: true,                         // the six 5: his kill stops the fight a moment, shakes the view by the size of what died, kicks his gun harder, thumps deeper
     spshake: true,                         // the six 5: the screen shake of his kills (off: none; the page's reduced motion stops it too)
     spwing: true,                          // the six 6: a spark taken beside a wingman in trouble mends the wingman
+    spteach: true,                         // TEACH SPARKS (Troy, 26 Dec 2026: "its not obvious that this will happen, what can we do to educate the user? pause the screen the first time> more animated"; src/campsparkteach.js): the first time, the fight holds and points; then a hint by the sparks until he has let go for some once; waiting sparks pulse with a dotted line to him; words pop off his ship on a collect. Picture only: the scene holds its own step, no rule reads it
     ofbigcar: true,                        // one-fight test: the cruiser is drawn 3.5 fighter lengths long (she was 1.84), her hit circle, turrets and dock with her
     ofpull: true,                          // one-fight test: the cruiser pulls out to recharge: her guns barely hurt raiders; shield gone and hull at half, she runs, stays away 30 s (no mending), comes back whole
     offlame: true,                         // one-fight test: Hale's engine flame reads: a long amber plume with a white core that grows with the thrust, blue-white on the boost, two retro jets at the nose on a brake

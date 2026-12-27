@@ -79,11 +79,11 @@ function campSparksKill(C, u) { // a hostile died: its sparks, thrown from where
   S.dropped += n; C.events.push({ type: 'spdrop', x: u.x, y: u.y, n, id: u.id, his });
   return n;
 }
-function campSparksGet(C, S, me) { // he took one: the shield first, then the hull, then the overcharge; the multiplier steps up
+function campSparksGet(C, S, me, sp) { // he took one: the shield first, then the hull, then the overcharge; the multiplier steps up
   const K = CAMPSP, O = C.onefight, G = O.game ? K.game : K;
   const on = typeof campFShieldOn === 'function' && campFShieldOn(C, me), smx = on ? campFShieldMax(C, me) : 0, has = on ? (me.fsh === undefined ? smx : me.fsh) : 0, mx = me.maxHp || me.hp;
-  let kind = 'none', amt = 0, to = '';
-  const six = first => { const r = typeof campSixGet === 'function' ? campSixGet(C, S, me, first) : null; if (r) { kind = r.kind; amt = r.amt; to = r.to; } return !!r; }; // THE SIX (src/campsix.js): a wingman in trouble beside him, the volley's charge
+  let kind = 'none', amt = 0, to = '', part = '';
+  const six = first => { const r = typeof campSixGet === 'function' ? campSixGet(C, S, me, first) : null; if (r) { kind = r.kind; amt = r.amt; to = r.to; part = r.part || ''; } return !!r; }; // THE SIX (src/campsix.js): a wingman in trouble beside him, the volley's charge
   if (six(true)) { /* a wingman with a raider on it: before his own hurt */ }
   else if (on && has < smx - 1e-6) { amt = Math.min(smx - has, smx / G.shield); me.fsh = has + amt; S.shield += amt; kind = 'shield'; }
   else if (me.hp < mx - 1e-6) { amt = Math.min(mx - me.hp, mx / G.hull); me.hp += amt; if (O.hpKeep != null) O.hpKeep = me.hp; /* (the test's "mend only at the cruiser" holds his hull at a number of its own: it is told) */ S.hull += amt / mx; kind = 'hull'; }
@@ -91,7 +91,7 @@ function campSparksGet(C, S, me) { // he took one: the shield first, then the hu
   else if (on && K.over.cap > 0 && S.over < smx * K.over.cap - 1e-6) { amt = Math.min(smx * K.over.cap - S.over, smx / G.shield); S.over += amt; S.overGot += amt; kind = 'over'; }
   S.got++; S.run.got++;
   if (campFlag('spmult')) { S.mult = Math.min(K.mult.most, S.mult + 1); S.chainAt = C.t; if (!O.game && campOneFightFlag('ofscore')) O.run.score += K.mult.spark * S.mult; }
-  C.events.push({ type: 'spget', kind, mult: S.mult, x: me.x, y: me.y, id: me.id, to });
+  C.events.push({ type: 'spget', kind, mult: S.mult, x: me.x, y: me.y, id: me.id, to, part, sid: sp ? sp.id : 0, held: !!(sp && sp.h) }); // (part, sid, held: for the lesson's words and its hint, src/campsparkteach.js: which bar of a wingman, which spark, and whether it had waited while he fired)
 }
 function campSparksHitMe(C, u, dmg) { // a shot on the fighter he flies: the overcharge takes it first
   const O = C && C.onefight, S = O && O.sp; if (!S || !(S.over > 0) || !(dmg > 0) || !C.cockpit || u.id !== C.cockpit.id || !campSparksOn(C)) return dmg;
@@ -124,11 +124,11 @@ function campSparksTick(C, dt) {
     const s = S.list[i]; if (C.t - s.born >= K.life) { S.list.splice(i, 1); S.faded++; continue; }
     const dx = up ? me.x - s.x : 0, dy = up ? me.y - s.y : 0, d = up ? Math.hypot(dx, dy) || 1 : Infinity, near = d < K.range;
     if (near) S.near++;
-    s.st = !near ? 'drift' : S.quiet ? 'pull' : 'hold';
+    s.st = !near ? 'drift' : S.quiet ? 'pull' : 'hold'; if (s.st === 'hold') s.h = 1; // (h: it has waited while he fired: the lesson's note, src/campsparkteach.js; no rule reads it)
     if (s.st === 'pull') { const sp = K.pull.far + (K.pull.near - K.pull.far) * (1 - d / K.range), k = Math.min(1, K.pull.ease * dt); s.vx += ((me.vx || 0) + dx / d * sp - s.vx) * k; s.vy += ((me.vy || 0) + dy / d * sp - s.vy) * k; S.pulled++; }
     else { const k = Math.exp(-(s.st === 'hold' ? K.hold : K.drag) * dt); s.vx *= k; s.vy *= k; }
     s.x += s.vx * dt; s.y += s.vy * dt;
-    if (S.quiet && Math.hypot(me.x - s.x, me.y - s.y) < K.take) { S.list.splice(i, 1); campSparksGet(C, S, me); }
+    if (S.quiet && Math.hypot(me.x - s.x, me.y - s.y) < K.take) { S.list.splice(i, 1); campSparksGet(C, S, me, s); }
   }
 }
 // ----- 4. the seven waves of the test page -----

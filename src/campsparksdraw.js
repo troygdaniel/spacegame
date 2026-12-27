@@ -71,12 +71,13 @@ campJuicePart({
     const C = s.camp, Q = s.juice.sp, O = C.onefight, S = O && O.sp, on = !!S && !!Q && typeof campSparksOn === 'function' && campSparksOn(C) && s.mode === 'play' && !s.mp;
     if (!on) { campSparksHide(s); return; }
     const D = CAMPSPD, K = CAMPSP, now = campOneFightNow(s), z = campJuiceUnit(s), feed = campFlag('spfeed'), still = campJuiceStill(), st = campSparksStatus(C);
+    const teach = typeof campSpTeachOn === 'function' && campSpTeachOn(C); // THE LESSON (src/campsparkteach.js, the row "Teach sparks"): the waiting sparks beat, and its own hint by the sparks takes the place of the one below
     // the sparks
     if (g) {
-      const live = {};
+      const live = {}, beat = teach && !!me && !st.quiet;
       S.list.forEach(p => {
         const left = K.life - (C.t - p.born); if (left < D.blink && !still && Math.floor(left / 125) % 2 === 0) return;
-        const r = (D.r + (still || p.st === 'hold' ? 0 : Math.sin(now * 0.009 + p.ph) * D.wob)) * z, x = p.x, y = p.y;
+        const r = (D.r + (still ? 0 : beat ? campSpTeachPulse(now, p.ph) : p.st === 'hold' ? 0 : Math.sin(now * 0.009 + p.ph) * D.wob)) * z, x = p.x, y = p.y; // (beat: THE LESSON's waiting sparks, src/campsparkteach.js: while he fires every spark swells and shrinks)
         g.fillStyle(D.gold, 0.25); g.fillCircle(x, y, r + D.halo * z);
         g.fillStyle(p.st === 'pull' ? D.pale : D.gold, 1); g.fillTriangle(x, y - r, x + r, y, x, y + r); g.fillTriangle(x, y - r, x - r, y, x, y + r);
         if (!feed) return;
@@ -95,9 +96,9 @@ campJuicePart({
     }
     campSparksCardPaint(s, Q, st.multOn ? st.mult : 1, now);
     // the hint: he fires with sparks in reach
-    const HN = D.hints, HK = D.hint, want = feed && !!me && campSparksHintWants(st, HN.n);
+    const HN = D.hints, HK = D.hint, want = feed && !teach && !!me && campSparksHintWants(st, HN.n);
     if (want && !HN.on && now - HN.at >= HK.gap) { HN.on = true; HN.n++; HN.until = now + HK.min; }
-    if (HN.on && !(feed && me && st.held) && now >= HN.until) { HN.on = false; HN.at = now; }
+    if (HN.on && (teach || (!(feed && me && st.held) && now >= HN.until))) { HN.on = false; HN.at = now; }
     if (HN.on || s.spHint) {
       s.spHint = campOneFightText(s, s.spHint, W / 2, HK.y, HK.size, D.hex, true);
       if (!s.spHintKey && s.add && typeof s.add.text === 'function') s.spHintKey = s.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: HK.size + 'px', fontStyle: 'bold', color: D.dark, backgroundColor: D.hex, padding: { x: 8, y: 2 } }).setDepth(60).setScrollFactor(0);
