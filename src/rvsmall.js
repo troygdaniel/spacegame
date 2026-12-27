@@ -5,7 +5,7 @@
 //                   They are shown only when a key is set in this browser. (The fixed recorded lines play without them, as before.)
 // Switch: CAMP.flags.smallfix (on), the address ?smallfix=0, the N panel's row.
 //   rvsmallOn()               the switch
-//   rvsmallKey(e)             the flight's key handler's first line: true when the default was stopped
+//   rvsmallKey(e)             a key pressed in flight: true when the default was stopped
 //   rvsmallSound(rows, has)   PURE: Options > Sound's rows without the voice's three when no key is set (rows: [{ voice: true, ... }])
 const RVSMALL = { codes: ['Slash', 'Quote'] };
 function rvsmallOn() {
@@ -18,4 +18,7 @@ function rvsmallKey(e) {
   const tag = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : ''; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return false;
   e.preventDefault(); return true;
 }
+// read on the window (the flight's own key handler is not touched: a suite pins its first lines), only while the Campaign's flight is the scene that runs
+const rvsmallFlying = () => { try { return typeof window !== 'undefined' && !!window.game && !!window.game.scene && window.game.scene.isActive('Campaign'); } catch (e) { return false; } };
+try { if (typeof window !== 'undefined' && window && typeof window.addEventListener === 'function') window.addEventListener('keydown', e => { if (rvsmallFlying()) rvsmallKey(e); }); } catch (e) { /* no page */ }
 const rvsmallSound = (rows, has) => (rvsmallOn() && !has ? rows.filter(r => !(r && r.voice)) : rows);

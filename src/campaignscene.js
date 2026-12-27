@@ -406,7 +406,6 @@ class Campaign extends Phaser.Scene {
 
   // ----- keys -----
   onKey(e) {
-    if (typeof rvsmallKey === 'function') rvsmallKey(e); // (review A11, src/rvsmall.js: the browser's own default for / and ' is stopped)
     if (this.mode === 'bay' && typeof rbayKey === 'function' && rbayKey(this, e)) return; // Enter, Space or Escape skips the launch or the docking
     if (typeof m1sceneKey === 'function' && m1sceneKey(this, e)) return; // Enter skips the scene
     const zk = typeof campZoomKey === 'function' ? campZoomKey(e.code) : null;
