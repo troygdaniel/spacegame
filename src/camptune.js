@@ -245,6 +245,16 @@ const CAMP_TUNE = {
     { id: 'qnums', kind: 'flag', group: 'view', flag: 'qnums', when: 'now' },
     { id: 'qfight', kind: 'flag', group: 'view', flag: 'qfight', when: 'now' },
     { id: 'qgoal', kind: 'flag', group: 'view', flag: 'qgoal', when: 'now' },
+    { id: 'rvb', kind: 'flag', group: 'view', flag: 'rvb', when: 'now' },   // REVIEW, BATCH B, the master (src/rvb.js; Troy, 26 Dec 2026); its rows follow
+    { id: 'rvbmark', kind: 'flag', group: 'view', flag: 'rvbmark', when: 'now' },
+    { id: 'rvbfly', kind: 'flag', group: 'view', flag: 'rvbfly', when: 'now' },
+    { id: 'rvbtext', kind: 'flag', group: 'view', flag: 'rvbtext', when: 'now' },
+    { id: 'rvbtextsize', group: 'view', root: 'CAMP', path: 'rvb.textSize', min: 1, max: 1.3, step: 0.05, unit: 'x', when: 'now' },   // B3: the Text size as a number (1 leaves it to Options)
+    { id: 'rvbhull', kind: 'flag', group: 'view', flag: 'rvbhull', when: 'now' },
+    { id: 'aimcone', kind: 'flag', group: 'view', flag: 'aimcone', when: 'now' },   // B5: THE SIM
+    { id: 'rvbaimdeg', group: 'view', root: 'CAMP', path: 'rvb.aimCone', min: 20, max: 160, step: 5, unit: 'deg', when: 'now' },
+    { id: 'rvbview', kind: 'flag', group: 'view', flag: 'rvbview', when: 'now' },
+    { id: 'rvbfix', kind: 'flag', group: 'view', flag: 'rvbfix', when: 'now' },
     { id: 'oftail', kind: 'flag', group: 'onefight', flag: 'oftail', when: 'now' },
     { id: 'ofbig', kind: 'flag', group: 'onefight', flag: 'ofbig', when: 'now' },
     { id: 'offlame', kind: 'flag', group: 'onefight', flag: 'offlame', when: 'now' },

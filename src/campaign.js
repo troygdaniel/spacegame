@@ -244,6 +244,14 @@ const CAMP = {
     m1look: true,                          // THE FIRST PART OF 1.1 HAS SOMETHING TO LOOK AT (card space-game-m11-first-part-visuals, src/m1look.js; Troy, 13 Dec 2026: "fix it", "maybe just the first part of 1.1?"): the Moon's limb behind the launch and a far Earth, a small comm window with the ship a radio line is about, and the ambush lighting its drives. Picture only, from the launch to the end of the first ambush; ?m1look=0 is the old look exactly
     m1rocks: true,                         // THE AMBUSH OF 1.1 COMES OUT OF ROCKS (card space-game-play-tweaks-13dec, src/m1rocks.js; Troy, 13 Dec 2026: "have asteroids on the map.. that the come out from"): a strand of asteroids beside the road where the ambush waits, seen from the start on a far view and the Tab map; the wave's ships are drawn coming out of them as their drives light. Scenery only: no rule reads a rock. Off (or ?m1rocks=0): the game as it was
     m12lean: true,                         // MISSION 1.2, LEAN (Troy, 26 Dec 2026; src/m12lean.js, ?m12lean=0): no escort ships with the envoy (her bodyguard rides aboard), nothing said of the two who are not in 1.1
+    rvb: true,                             // REVIEW, BATCH B, THE MASTER (Troy said yes to each, 26 Dec 2026; src/rvb.js, ?rvb=0): the seven rows below. Off: the game before the batch
+    rvbmark: true,                         // review B1 (src/rvbmark.js): his own fighter wears one steady white-cyan bracket pair, never under 14 px on the screen. Picture only
+    rvbfly: true,                          // review B2 (src/rvbfly.js): the empty road at the start of Mission 1.1 shows turn, thrust and boost, brake, one at a time, each cleared by doing it, once a save. Picture only
+    rvbtext: true,                         // review B3 (src/rvbtext.js): no flight text under 11 px, and the Text size choice of Options. Picture only
+    rvbhull: true,                         // review B4 (src/rvbhull.js): a hull and shield bar near the bottom centre while he is under fire or under 60 percent hull. Picture only
+    aimcone: true,                         // review B5, THE SIM (src/rvbaim.js): his gun aims by itself only inside a forward cone (CAMP.rvb.aimCone degrees each side of the nose); outside it the shot flies straight ahead
+    rvbview: true,                         // review B7 (src/rvbview.js): every zoom change is eased and a flown fighter's view is no further out than CAMP.rvb.viewFloor. The camera only
+    rvbfix: true,                          // review B8 (src/rvbfix.js): small screen bugs (the hostiles' box, the edge pills, Spares and CRUISER AUTO, the key strip's word, the way back to the goal). Picture only
     m11easy: true,                         // MISSION 1.1, EASY KILLS (Troy, 26 Dec 2026: "the enemies are too hard to kill.. make it easier"; src/m11easy.js, ?m11easy=0): in the story's 1.1 every enemy fighter dies to 2 of his hits up the tail, 4 from the side, 8 head-on, and no leader or ace is made
     smallfix: true,                        // SMALL BUGS (review A11, 26 Dec 2026; src/rvsmall.js, ?smallfix=0): the browser's default for / and ' is stopped in flight (Firefox's quick find), and Options > Sound shows the spoken voice's three rows only when a key is set
     tuneshift: true,                       // THE TUNING PANEL OUT OF REACH (review A10, 26 Dec 2026; src/rvtunekey.js, ?tuneshift=0): Shift+N opens it on the plain page (bare N with ?lab=1, ?preview=1 or the one-fight page), and a tuned run shows a small 'TUNED · no score'
@@ -447,6 +455,13 @@ const CAMP = {
     bad: 0.3,                              // under this share the gun cuts out in bursts, and the smoke is thick with sparks
     slowK: 1.5,                            // times the gap between two shots while he is under `low` (a third fewer shots)
     burst: [1200, 800]                     // ms the gun fires, then ms it is dead, over and over while he is under `bad` (by the battle clock C.t: the same every run)
+  },
+  rvb: {                                   // REVIEW, BATCH B (Troy, 26 Dec 2026; src/rvb.js and its files; behind CAMP.flags.rvb and each row's own switch). Only aimCone is read by the sim
+    textSize: 1,                           // B3: times the size of the flight's text (the N panel's row; 1 leaves it to the Options choice: Normal 1, Large 1.15, Larger 1.3)
+    textFloor: 11,                         // B3: px: no flight text is smaller than this on the screen
+    aimCone: 70,                           // B5: degrees each side of the nose inside which his gun aims by itself (the arc before was 157.5 each side)
+    viewFloor: 0.9,                        // B7: while he flies a fighter the view is no further out than this zoom, unless the map, a scene or his own wheel asks
+    viewEase: 0.6                          // B7: seconds a big zoom change takes
   },
   ownbars: {                               // HIS OWN SHIELD AND HULL UNDER HIS SHIP WHILE HE IS UNDER FIRE (Troy, 22 Dec 2026; src/campownbars.js, src/campownbarsdraw.js; behind CAMP.flags.ownbars, ?ownbars=0). PICTURE ONLY: no rule of the sim reads these. Sizes are screen px, times ms. The colours are the hostile bar's (CAMP.hitbar.colors). Up longer or shorter: `hold`
     hold: 3000, fade: 600,                 // the bars stay this long after the last hit on him, then fade over this
