@@ -70,4 +70,13 @@ N panel, View, the row "Quiet screen" off, or `?quiet=0`. To remove the code: de
 
 ## Pictures
 
-UNSEEN in a browser: Troy was at the Mac playing the whole time, so no Chrome was started and no picture was taken. What stands for it: the view piece is driven on a page of plain objects in `tests/campquiet.mjs` (section I: which element is hidden when, the start line's place, the cards' numbers, the flash), and the stylesheet's numbers are pinned (section H). Worth a look by eye first: the number's corner on a crew card, the start line's place over the foot, the goal box's width with a long line, and the 0.4 s fades.
+SEEN, once, in one headless muted Chrome while the Mac was idle (lean Mission 1.1, the lane page, the same stepped moments with the master off and on). In `docs/night/quiet-26dec/`, `before-*` is the master off and `after-*` is on:
+
+1. `1-calm-start` (9 s in): before, the order line, the key strip, the full corner row and the goal's two lines; after, the goal line, the crew cards with 8 9 0, the stock, and "1  Fly to the goal" bottom centre.
+2. `2-after-pressing-1`: the order line and the foot row are up, the start line is gone.
+3. `3-seven-seconds-later`: they are gone again.
+4. `4-in-a-fight` (three skiffs put beside him): after, only the crew cards, one radio line, his own bars and ring, and the goal's edge pill.
+
+What the pictures changed (three fixes made after the first look): a fight now puts the WHOLE corner key row away (lit teaching chips kept it up); the order sentence under the left panel ("All pilots attack Skiff 7") goes in a fight; Mission 1.1's opening hint in the goal box is taken out while the start line says the same thing. In calm flight a lit teaching chip stands alone and the chips beside it are taken out.
+
+Not seen: Mission 1.2, the fades in motion (pictures are stills), reduced motion, a window of another size, the non-compact crew cards.

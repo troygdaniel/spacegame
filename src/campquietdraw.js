@@ -20,7 +20,7 @@ function campQuietShow(V, el, hide, ms) { // hide or show an element with a fade
 }
 function campQuietClean(s) { // the master is off, or the flight is not on the screen: nothing of ours is left on the page
   const V = s && s.juice && s.juice.quiet; if (!V) return;
-  V.els.forEach(el => { try { el.classList.remove('qt-on', 'qt-hide', 'qt-goal', 'qt-flash'); if (el.style && typeof el.style.removeProperty === 'function') el.style.removeProperty('--qt'); el._qtms = undefined; } catch (e) { /* gone */ } }); V.els = [];
+  V.els.forEach(el => { try { el.classList.remove('qt-on', 'qt-hide', 'qt-gone', 'qt-goal', 'qt-flash'); if (el.style && typeof el.style.removeProperty === 'function') el.style.removeProperty('--qt'); el._qtms = undefined; } catch (e) { /* gone */ } }); V.els = [];
   if (V.start && V.start.el && typeof campPageHudSet === 'function') campPageHudSet(V.start.el, 'display', 'none');
   Object.keys(V.nums || {}).forEach(id => { const n = V.nums[id]; if (n && n.el && typeof campPageHudSet === 'function') campPageHudSet(n.el, 'display', 'none'); });
   const P = s.juice.selpanel; if (P && V.selA !== 1) { [P.g, P.img, P.title, P.doing].forEach(o => { if (o && typeof o.setAlpha === 'function') o.setAlpha(1); }); V.selA = 1; }
@@ -66,10 +66,15 @@ if (typeof campJuicePart === 'function') campJuicePart({
     // 1 and 4: the key lines, and everything a fight puts away
     const keys = campQuietRow('qkeys'), open = typeof campPanelOpen === 'function' && !!campPanelOpen(s.pn), lit = campQuietFootLit(C);
     const gone = g => keys && campQuietKeyA(Q, g, now) < 1 && now - (Q.keys[g] === undefined ? -1e9 : Q.keys[g]) >= K.keys.showMs, fm = K.fight.outMs, km = K.keys.fadeMs;
-    const KS = s.juice.keystrip, M = R.last || {}, hint = !!M.hint;
+    const KS = s.juice.keystrip, M = R.last || {}, st = campQuietStart(Q, C), go = typeof campBeatGoHint === 'function' ? campBeatGoHint(C) : '';
+    const opening = !!M.hint && !!go && M.hint.text === go, hint = !!M.hint && !opening; // (mission 1.1's opening hint, "Stay with the transport: ...", is not a prompt: the start line says it, and a fight puts it away)
     campQuietShow(V, R.qamb && R.qamb.el, !open && (bare || gone('orders')), bare ? fm : km);
     campQuietShow(V, KS && KS.el, bare || gone('foot'), bare ? fm : km);
-    campQuietShow(V, R.first && R.first.el, !lit && (bare || gone('foot')), bare ? fm : km);
+    const away = bare || gone('foot'), FI = R.first, fit = M.first && M.first.items ? M.first.items : [];
+    campQuietShow(V, FI && FI.el, bare || (!lit && away), bare ? fm : km); // (a fight puts the whole row away, a lit chip too)
+    ((FI && FI.items) || []).forEach((it, i) => campQuietCls(V, it.el, 'qt-gone', lit && away && !(fit[i] && fit[i].lit))); // a teaching chip is lit: it stands alone, the chips beside it are taken out of the row
+    campQuietShow(V, R.sent && R.sent.el, bare, fm); // the order sentence under the left panel ("All pilots  attack  Skiff 7")
+    if (R.goal) campQuietCls(V, R.goal.hint, 'qt-gone', opening && (!!st || bare)); // the opening hint says what the start line says: one of them
     if (R.goal) { campQuietShow(V, R.goal.el, bare && !hint, fm); campQuietShow(V, R.goal.row, bare && hint, fm); campQuietShow(V, R.goal.meter, bare && hint, fm); } // (the goal's hint is a prompt, the dock's or the retreat's: it stays)
     campQuietShow(V, R.foes && R.foes.el, bare, fm); campQuietShow(V, R.stock && R.stock.el, bare, fm); campQuietShow(V, R.radio && R.radio.chat, bare, fm);
     const goal = bare && typeof campNumGoal === 'function' ? campNumGoal(C) : null, gid = goal && goal.unit ? goal.unit.id : '';
@@ -77,7 +82,7 @@ if (typeof campJuicePart === 'function') campJuicePart({
     (R.pills || []).forEach((p, i) => { const pl = (M.places || [])[i]; campQuietShow(V, p, bare && !!pl && !pl.goal, fm); });
     const CT = s.juice.crewtabs, gt = CT && CT.view && CT.view.goto ? CT.view.goto.el : null; campQuietShow(V, gt, bare && !/(^|\s)one(\s|$)/.test(String(gt && gt.className || '')), fm); // "Orders go to: whole wing"; a picked pilot's name stays
     // 2: the start line
-    campQuietStartPaint(s, V, R, campQuietStart(Q, C), r, k);
+    campQuietStartPaint(s, V, R, st, r, k);
     // 3: the numbers
     campQuietNumsPaint(s, V, campQuietNums(C));
     // 5: the goal's line

@@ -1,6 +1,7 @@
 /* THE QUIET SCREEN (src/campquiet.js, src/campquietdraw.js; Troy, 26 Dec 2026). Nothing here applies unless the view has put its classes on an element: with the master off no element has them. */
 .qt-on { transition: opacity var(--qt, 400ms) ease; }
 .qt-on.qt-hide { opacity: 0 !important; }
+.qt-gone { display: none !important; } /* out of its row: the chips beside a lit teaching chip, the opening hint while the start line says it */
 /* the start line: a key cap and the order's name, bottom centre */
 .qt-start { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: .7em; padding: .45em 1em; border-radius: .8em; white-space: nowrap; pointer-events: none; z-index: 5; font-size: 10px; }
 .qt-start .ph-k { font-size: 1.5em; min-width: 1.7em; height: 1.7em; }
