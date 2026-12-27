@@ -55,7 +55,7 @@ function corrAddr() { // what the address says, read once per address: { v: true
   } catch (e) { return { v: null, p: '', a: null }; }
 }
 function corrAdvance() { const a = corrAddr().a; if (a === true) return 'auto'; if (a === false) return 'key'; return CORRIDOR.advance === 'auto' ? 'auto' : 'key'; } // the address, then the setting
-const corrHint = () => (typeof uiText === 'function' ? String(uiText(corrAdvance() === 'key' ? 'open.hint.keys' : 'open.hint')) : ''); // the one hint line: in 'key' it says the line waits and names the three keys
+const corrHint = () => (typeof uiText === 'function' ? String(uiText(corrAdvance() === 'key' ? 'open.hint.keys' : (typeof rvtalkHint === 'function' ? rvtalkHint('open.hint') : 'open.hint'))) : ''); // the one hint line: in 'key' it says the line waits and names the three keys
 function corridorOn() { const a = corrAddr().v; if (a !== null && a !== undefined) return a; return typeof campFlag === 'function' && !!campFlag(CORRIDOR.addr); }
 function corrPreview() { const id = corrAddr().p; return id ? corrScene(id) : null; } // the scene the address asks for, or null
 // ---- the scripts ----

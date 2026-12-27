@@ -117,6 +117,7 @@ function m1sceneStart(scene, def) {
   S.name = scene.add.text(W / 2, sy - 36, '', uiFont(13, '#ffffff', { stroke: '#02060d', strokeThickness: 3, fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(60).setAlpha(0);
   S.txt = scene.add.text(W / 2, sy - 22, '', uiFont(21, '#e8f6ff', { align: 'center', wordWrap: { width: 780 }, stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5, 0).setScrollFactor(0).setDepth(60).setAlpha(0);
   S.hint = scene.add.text(W / 2 + 400, low ? sy - 70 : sy + 50, low ? 'Space pauses   Enter skips' : '', uiFont(13, '#5b7a92')).setOrigin(1, 0).setScrollFactor(0).setDepth(60);
+  if (low && typeof rvtalkOn === 'function' && rvtalkOn() && typeof uiText === 'function' && typeof S.hint.setText === 'function') { S.hint.setText(uiText('rv.hint.cine')); if (typeof S.hint.setStyle === 'function') S.hint.setStyle(uiFont(15, '#9fbdd1')); }   // (review A2, src/rvtalk.js: the hint names Esc too, a size larger and brighter)
   if (low && typeof tidyCineHint === 'function' && tidyCineHint(0, false, 0, M1SCENE.bar) && S.hint.setAlpha) S.hint.setAlpha(0); // (it comes in with the lower bar: m1cineFrame)
   S.pband = scene.add.rectangle(W / 2, H - 56, 980, 64, 0x000000, 0.82).setScrollFactor(0).setDepth(151).setAlpha(0); // the pause's label (inside the lower bar): what keys there are, which line, which shot
   S.pl1 = scene.add.text(W / 2, H - 72, '', uiFont(14, '#ffd166', { fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(152).setAlpha(0);
@@ -128,6 +129,7 @@ function m1sceneStart(scene, def) {
 }
 function m1sceneBegin(scene, S, line, cut, silent) { // a line starts: its words up, its recording through the radio (silent: only the words, for a line the pause stepped to)
   const A = typeof window !== 'undefined' ? window.M1AUDIO : null, file = A ? A[line.who + '|' + line.text] : null, h = file && !silent ? M1SCENE.io.play(file, line, cut) : null;
+  if (!silent && typeof rvlogAdd === 'function' && scene && scene.camp) rvlogAdd(scene.camp, line.who, line.text);   // (review A5, src/rvlog.js: the pause card reads the radio back)
   const lead = h ? h.lead || 0 : 0, dur = h ? h.dur : m1sceneRead(line), speechEnd = S.t + lead + dur;
   S.cur = { line, startT: S.t, h, lead, dur, speechEnd, end: speechEnd + (h ? M1SCENE.tail : 0) }; // speechEnd: the voice's last sound; end: the radio's closing click after it
   const col = M1SCENE.color[line.who] || '#ffffff';
@@ -148,7 +150,7 @@ function m1sceneWait(S, nx) { // a recording that is still on its way is waited 
 function m1sceneFrame(scene, ms) {
   const C = scene && scene.camp; if (!C) return;
   m1camFrame(scene, ms); m1cineFrame(scene, ms); if (typeof m1fxFrame === 'function') m1fxFrame(scene, ms); // (the slip's flash and the wreck's still: src/m1fx.js)
-  if (C.m1scene && !C.m1scene.done && !scene.m1s) m1sceneStart(scene, C.m1scene);
+  if (C.m1scene && !C.m1scene.done && !scene.m1s && !C.m1scene.rvFast) m1sceneStart(scene, C.m1scene);   // (rvFast, review A3, src/rvstick.js: a cinematic he has seen is run through fast by the battle's own clock, with no words and no voices)
   let S = scene.m1s; if (S && !S.over && C.m1scene && S.def !== C.m1scene) { m1sceneAbort(scene); S = null; } // (the battle has put another scene on: the one that was on stage is let go, quietly, and the new one starts on the next frame)
   if (!S || S.over) return;
   const dt = Math.max(0, Math.min(100, +ms || 0)) / 1000;

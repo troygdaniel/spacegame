@@ -105,7 +105,7 @@ console.log('C. the title');
 // ---------- D. the four paths ----------
 console.log('D. title to either game and back');
 {
-  g.run(`__calls.length = 0; window.C1 = Object.create(Campaign.prototype); C1.mode = 'pause'; C1.leaving = false; C1.camp = campNew(1, [], { seed: 1 }); C1.onKey({ code: 'KeyT' })`);
+  g.run(`__calls.length = 0; window.C1 = Object.create(Campaign.prototype); C1.mode = 'pause'; C1.leaving = false; C1.camp = campNew(1, [], { seed: 1 }); C1.showPause = () => {}; C1.onKey({ code: 'KeyT' }); C1.onKey({ code: 'KeyT' })`); // (review A4, src/rvpause.js: the first T asks, the second leaves)
   check('the Campaign: its pause card\'s T goes back to the title', J('__calls').join() === 'go Title', J('__calls').join());
   check('and its pause card says so (T title)', /T  title/.test(J(`uiText('camp.ui.paused')`)));
   check('Long Haul\'s save and the Campaign\'s save are apart: leaving the Campaign for the title touches no Long Haul number (credits stay)', (g.run('G.credits = 1234'), g.run(`campProgressSave({ level: 2, techs: [] })`), J('G.credits') === 1234));

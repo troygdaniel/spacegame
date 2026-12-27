@@ -93,7 +93,7 @@ function campBriefRoute(Y) {
 // ---- the words: the walkthrough is data ----
 function campBriefWalk(level, i) {
   const steps = [];
-  for (let k = 1; k <= CAMPBRIEF.walkMax; k++) { const key = 'camp.bf.' + level + '.' + (i + 1) + '.w' + k; if (!Object.prototype.hasOwnProperty.call(UI_TEXT, key)) break; if (typeof storyfixWalkSkip === 'function' && storyfixWalkSkip(level, i, 'w' + k)) continue; steps.push(uiText(key, Object.assign({}, typeof campBeatKeys === 'function' ? campBeatKeys() : {}, typeof campMissionDigits === 'function' ? campMissionDigits(level, i) : {}))); } // (the keys of the panels and the map come from the key table: src/campbeats.js)
+  for (let k = 1; k <= CAMPBRIEF.walkMax; k++) { const key = 'camp.bf.' + level + '.' + (i + 1) + '.w' + k; if (!Object.prototype.hasOwnProperty.call(UI_TEXT, key)) break; if (typeof storyfixWalkSkip === 'function' && storyfixWalkSkip(level, i, 'w' + k)) continue; steps.push(uiText(typeof rvwordsKey === 'function' ? rvwordsKey(key) : key, Object.assign({}, typeof campBeatKeys === 'function' ? campBeatKeys() : {}, typeof campMissionDigits === 'function' ? campMissionDigits(level, i) : {}))); } // (the keys of the panels and the map come from the key table: src/campbeats.js)
   return steps.length ? { steps, data: true } : { steps: [uiText('camp.bf.nowalk')], data: false };
 }
 const CAMPBRIEF_ORDER = ['skiff', 'cutter', 'brute', 'tboat', 'lancer', 'pirateleader', 'raider', 'drone', 'gunship', 'guard', 'tower', 'mother'];
@@ -220,5 +220,5 @@ function campBriefStory(P, level, i) {
 // the ship's line over a screen of a mission (screen 0 to 2): fixed lines of the content file, or '' (mission 1.1 has them: the basics, in the story's voice)
 function campBriefNote(level, i, screen) {
   const key = 'camp.bf.' + level + '.' + (i + 1) + '.n' + ((screen | 0) + 1);
-  return Object.prototype.hasOwnProperty.call(UI_TEXT, key) ? uiText(key, typeof campBeatKeys === 'function' ? campBeatKeys() : {}) : '';
+  return Object.prototype.hasOwnProperty.call(UI_TEXT, key) ? uiText(typeof rvwordsKey === 'function' ? rvwordsKey(key) : key, typeof campBeatKeys === 'function' ? campBeatKeys() : {}) : '';
 }

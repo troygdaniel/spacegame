@@ -84,7 +84,18 @@ const CAMP_TUNE = {
     { id: 'fshielddelay', group: 'cockpit', root: 'CAMP', path: 'fshield.delay', min: 0, max: 15, step: 0.5, unit: 's', when: 'now' },
     { id: 'aceflight', kind: 'flag', group: 'foes', flag: 'aceflight', when: 'now' }, // card orch-ace-flight: every fighter that flies itself, both sides, flies along its nose and fights with real manoeuvres (src/aceflight.js)
     { id: 'dockslow', kind: 'flag', group: 'systems', flag: 'dockslow', when: 'now' }, // she eases down while a fighter he has called flies home (src/campdockslow.js)
-    { id: 'duel', kind: 'flag', group: 'foes', flag: 'duel', when: 'next' },   // card spacegame-m1-duel-test: Mission 1's ambush is three fighters that duel him (src/campduel.js)
+    { id: 'duel', kind: 'flag', group: 'foes', flag: 'duel', when: 'next' },
+    { id: 'smallfix', kind: 'flag', group: 'systems', flag: 'smallfix', when: 'now' },   // review A11 (src/rvsmall.js)
+    { id: 'tuneshift', kind: 'flag', group: 'systems', flag: 'tuneshift', when: 'now' },   // review A10 (src/rvtunekey.js)
+    { id: 'tidywords', kind: 'flag', group: 'systems', flag: 'tidywords', when: 'now' },   // review A9 (src/rvtidy.js)
+    { id: 'menumusic', kind: 'flag', group: 'systems', flag: 'menumusic', when: 'now' },   // review A8 (src/rvmusic.js)
+    { id: 'stereopan', kind: 'flag', group: 'systems', flag: 'stereopan', when: 'next' },   // review A7 (src/rvpan.js)
+    { id: 'foesound', kind: 'flag', group: 'systems', flag: 'foesound', when: 'now' },   // review A6 (src/rvsound.js)
+    { id: 'loglines', kind: 'flag', group: 'systems', flag: 'radiolog', when: 'now' },   // review A5 (src/rvlog.js)
+    { id: 'autopause', kind: 'flag', group: 'systems', flag: 'autopause', when: 'now' },   // review A4 (src/rvpause.js)
+    { id: 'keepstick', kind: 'flag', group: 'systems', flag: 'keepstick', when: 'now' },   // review A3 (src/rvstick.js): cinematics once a save, a recap after; radio scenes wait while he is hit
+    { id: 'talkless', kind: 'flag', group: 'systems', flag: 'talkless', when: 'now' },   // review A2 (src/rvtalk.js): the opening seen once, Esc skip on the hints, Enter held skips a talk
+    { id: 'rightwords', kind: 'flag', group: 'foes', flag: 'rightwords', when: 'next' },   // review A1 (src/rvwords.js): the lean 1.1's duel is spoken of as three fighters   // card spacegame-m1-duel-test: Mission 1's ambush is three fighters that duel him (src/campduel.js)
     { id: 'foedog', kind: 'flag', group: 'foes', flag: 'foedog', when: 'now' },   // card space-game-fluid-flight: the hostile fighters dogfight the ship he flies (attack runs, breaks, jinks)
     { id: 'enemyfly', group: 'foes', root: 'CAMP', path: 'enemyFly.on', min: 0, max: 1, step: 1, unit: '', when: 'now' },
     { id: 'piratetough', group: 'foes', root: 'CAMP', path: 'alien.pirateToughness', min: 0, max: 3, step: 0.05, unit: 'x', when: 'next' },

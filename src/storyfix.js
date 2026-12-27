@@ -441,7 +441,9 @@ const storyfixWalkSkip = (level, i, key) => { const id = level + '.' + ((i | 0) 
 function storyfixRow(level, i, row) {
   if (level !== 1 || (i | 0) !== 0 || !row || !storyfixM1()) return row;
   row.rivals = []; row.bonus = (row.bonus || []).filter(b => b.type !== 'rival');   // (row is campMissionRow's own copy: the level's table is not changed)
-  if (typeof m11leanOn === 'function' && m11leanOn()) Object.assign(row, m11leanLevel(row));   // (the lean 1.1, src/m11lean.js: no miner, so no "A miner may call" moment, no bonus for him, and his two pirates are not in the Expect list)
+  if (typeof m11leanOn === 'function' && m11leanOn()) Object.assign(row, m11leanLevel(row));
+  if (typeof rvwordsRow === 'function') rvwordsRow(row);   // (review A1, src/rvwords.js: the lean 1.1 with the duel on: three fighters, and a bonus that can be missed)
+    // (the lean 1.1, src/m11lean.js: no miner, so no "A miner may call" moment, no bonus for him, and his two pirates are not in the Expect list)
   return row;
 }
 // the words of a stop of the stepped walk: s6 keeps its stop and loses its second sentence ("The pirate leader is a bonus."): the key sf.walk.s6 is its first sentence alone

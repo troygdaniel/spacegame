@@ -24,7 +24,9 @@ class WalkIn extends Phaser.Scene {
       handOff(key, data) { self.leaving = true; self.w.handedOff = true; self.w.done = true; self.w.target = walkTarget(self.w); self.scene.start(key, data); } // the screen goes to a scene of its own (the launch); the walk is over and the Campaign is that scene's to start
     };
     if (Object.prototype.hasOwnProperty.call(this, 'onKey')) delete this.onKey; // the ready room puts its own onKey on this reused scene object; a walk that was stopped in the room (Esc: the Title) must not leave it, or Enter does nothing in the next walk
-    this.input.keyboard.on('keydown', e => this.onKey(e));
+    this.rvHold = { at: null, fired: false };   // (review A2, src/rvtalk.js: Enter held skips the talk on screen)
+    this.input.keyboard.on('keydown', e => { if (typeof rvtalkDown === 'function' && e) rvtalkDown(this.rvHold, e.code, e.repeat, performance.now()); this.onKey(e); });
+    this.input.keyboard.on('keyup', e => { if (typeof rvtalkUp === 'function' && e) rvtalkUp(this.rvHold, e.code); });
   }
   onKey(e) {
     if (this.leaving || e.repeat) return;
@@ -34,6 +36,7 @@ class WalkIn extends Phaser.Scene {
   update(time, dt) {
     if (typeof fillSync === 'function') fillSync(this); // the walk keeps its 1280 by 720 picture in the safe area while Fill the window is on
     if (this.leaving) return;
+    if (typeof rvtalkDue === 'function' && Object.prototype.hasOwnProperty.call(this, 'onKey') && this.onKey && this.onKey.rvTalk === true && rvtalkDue(this.rvHold, performance.now())) this.onKey({ code: 'Escape', repeat: false, held: true });   // a talk has the keys and says so (onKey.rvTalk: the opening's shot, a corridor scene, the briefing room's talk): Enter held is its Esc. Not the ready room or the mission board, whose Esc is the title
     walkTick(this.w, this.host, dt);
     if (this.w.done && !this.w.handedOff) this.finish();
   }

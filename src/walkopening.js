@@ -83,6 +83,7 @@ function openingBeat(w, h) { // the camera goes to the next beat; after the last
 }
 function openingBrief(w, h) { // the centre screen comes up over the picture as it is now
   const O = w.op, s = h.scene, T = openingTalk(); if (O.phase === 'brief') return;
+  if (!O.skip && typeof rvtalkMark === 'function') rvtalkMark();   // (review A2, src/rvtalk.js: watched to its end: the Campaign door does not play it again)
   if (T && T.leave) { try { T.leave(); } catch (e) {} }
   openingQuiet();
   O.phase = 'brief'; O.fadeT = 0; O.bloom0 = OPENSTAGE.st ? OPENSTAGE.st.bloom : 0;
@@ -115,6 +116,8 @@ walkRegister({
     O.keys = Object.prototype.hasOwnProperty.call(s, 'onKey') ? s.onKey : null; O.took = true;
     s.onKey = e => {
       if (!e || s.leaving || e.repeat) return;
+      if (e.held && O.phase === 'brief') return;   // (a held Enter skips a talk, never the board)
+      if (e.code === 'Escape') { const now = performance.now(), soon = O.phase === 'brief' && typeof rvtalkGrace === 'function' && rvtalkGrace(O.escAt, now); if (O.phase !== 'brief') O.escAt = now; if (soon) return; }   // (review A2, src/rvtalk.js: the board's Esc is "back to the title": the second Esc of a skip is not taken)
       if (O.film && typeof introFilmKey === 'function' && introFilmKey(O.film, e.code)) return; // the intro film's keys: Enter, Space or Right the next card, Left the one before, Esc the whole film (not the shot)
       if (O.map && typeof openMapKey === 'function' && openMapKey(O.map, e.code)) return; // the map intro's keys: Enter the next line, Esc the whole intro (not the shot)
       if (O.phase === 'brief') { if (O.bs && O.fadeT >= OPENING.fade * 0.6) bscrKeyDown(O.bs, e.code); return; }
@@ -122,6 +125,7 @@ walkRegister({
       const T = openingTalk(); if (O.talk && T && typeof T.key === 'function') { try { if (T.key(e.code)) return; } catch (x) {} }
       if (walkSkipKey(e.code)) { if (O.talk && !T) O.held = OPENING.hold; else S.hurry(); }
     };
+    s.onKey.rvTalk = true;   // (review A2: Enter held is this screen's Esc)
     if (s.input && typeof s.input.on === 'function') {
       const xy = p => [p.worldX != null ? p.worldX : p.x, p.worldY != null ? p.worldY : p.y];
       O.ptr = p => { if (O.phase === 'brief' && O.bs) bscrPointer(O.bs, ...xy(p)); }; O.mv = p => { if (O.phase === 'brief' && O.bs) { const hot = bscrPointerMove(O.bs, ...xy(p)); if (s.input.setDefaultCursor) s.input.setDefaultCursor(hot ? 'pointer' : 'default'); } };
