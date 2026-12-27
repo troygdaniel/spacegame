@@ -460,6 +460,16 @@ Troy read the fight research and said "Implement them all". Five changes, each i
 - **Waves that build** (`sparc`, the test page only): seven waves (5, 7, 9, 11, 13, 16, then 10 and an ace), 4 s of rest between, an end screen with score and best, Enter for one more go. A mission's own waves and script are untouched.
 - **Weaker and more** (`spweak`): a raider-class fighter takes half the hits (tail 4 to 2, side 12 to 6) and the cap of attackers is 2 higher; in a mission every third enemy fighter the story is not flying comes with a second one.
 
+**The six (same branch, same day; `docs/night/sparks-six-26dec.md`).** Troy read six more proposals and said "These changes look good. Implement them." Each is its own N-panel row under the Sparks master (`src/campsix.js`, table `CAMPSX`; `tests/campsix.mjs`):
+
+- **Sparks charge the big shot** (`spbank`): no key. A spark mends him when hurt; when he is whole it puts half a pulse into the Z volley (its key cap turns gold, CHARGING); when that is full it overcharges the shield. In a mission only once he has Vance's ship.
+- **Leaders and bombers** (`sproles`): a leader (gold trim, three times the hits, 6 sparks) whose wing breaks away for 2.5 s when he kills it; a bomber that never goes for him but for the cruiser or the ship its wave was sent at, slow and weak from behind. Test page: a leader from wave 3, a bomber in waves 4 and 6 while the cruiser is in the fight. Missions: at most one leader in a wave of four or more fighters the story is not flying, one bomber at a time; no script changed.
+- **Missions build to an ace** (`spbuild`): the cap of enemy fighters at once is one more for each wave row started after the first (two at most), and the last wave row with fighters gets one ace (three times the hits, 8 sparks). Missions 4 and 5 have no wave rows: nobody is promoted there.
+- **A near miss counts** (`spgraze`): an enemy shot within 34 px outside his hit circle that does not hit raises the multiplier 0.25 and puts its clock back 1 s, with a gold flick and a tick.
+- **Punch on a kill** (`sppunch`) and **Screen shake** (`spshake`): a 45 to 60 ms hold of the fight (in the scene only: the seeded rules are the same), a shake by the enemy's size, a deeper last hit, more gun kick.
+- **Sparks mend a wingman** (`spwing`): a spark collected within 220 px of a wingman in mayday or under half hull mends him, with a stream and his crew card lit.
+- Bots: the story's good bot wins Mission 1.2 4 of 8 with the six on (8 of 8 off); the nine-mission bot still wins every mission.
+
 ### 26 Dec 2026: the one-fight test page's fight is in every mission (the same switch, on; `docs/night/onefight-fold-handoff.md` has the numbers, the judgment calls, the bots and how to undo)
 
 Troy read the list of what existed only on the test page and said "bring it into the main game". All of it is under the one switch `CAMP.flags.fightfeel` (the N panel's row "Fight feel in every mission"; `?fightfeel=0` is the game exactly as it was before any of it). **NOT SEEN ON SCREEN in a mission: nobody has looked at it in a browser.** While he flies a fighter:
