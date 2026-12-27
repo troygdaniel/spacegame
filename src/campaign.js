@@ -1879,6 +1879,7 @@ function campTick(C, dt) {
   campSupplyStep(C, dt); // the supply ship: its arrival, its stay, its guns (src/campsupply.js)
   if (C.m1 && C.m1.slip && typeof m1actsAfter === 'function') m1actsAfter(C, dt); // the new story's slip run: the party is carried along the road to Ceres once everything has moved (src/m1acts.js, play lane only: C.m1 is set only when the overlay is on)
   if (C.m1 && C.m1.m5 && typeof m5storyAfter === 'function') m5storyAfter(C, dt); // Mission 5's road home, which is steered: the cruiser is put where it says, from the slip's go on (src/m5story.js, play lane only)
+  if (C.m1 && typeof m11slipAfter === 'function') m11slipAfter(C, dt); /* Mission 1.1 opens with a slip jump (src/m11slip.js, switch m11slip; off: nothing is made or written) */
   if (C.m1 && C.m1.dock && typeof slipdockStep === 'function') slipdockStep(C, dt); // the fighters on their way into the cruiser before a slip, aboard her, and out again (src/slipdock.js): after the run has moved her
   C.ships = C.ships.filter(u => u.hp > 0 || (delete C.by[u.id], false)); // the dead leave the list (the scene was told by the boom event)
 }
