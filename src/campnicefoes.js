@@ -186,7 +186,7 @@ function niceFoesBack(scene, u, sp, F) { // the picture it had: the flat look ch
 }
 function niceFoesSync(scene, u, sp, F) {
   if (!scene || !u || !sp) return false;
-  const kind = niceFoesPick(u), wears = !!kind && niceFoesWears(u, sp._fz === true, !!(F ? F.on : typeof slookOn === 'function' && slookOn()), typeof look3dOn === 'function' && look3dOn()) && !!scene.camp && !!scene.textures && typeof scene.textures.createCanvas === 'function';
+  const kind = niceFoesPick(u), wears = !!kind && niceFoesWears(u, sp._fz === true, !!(F ? F.on : typeof slookOn === 'function' && slookOn()), typeof look3dOn === 'function' && look3dOn()) && !!scene.camp && !!scene.textures && typeof scene.textures.createCanvas === 'function' && !(typeof paintShipsWears === 'function' && paintShipsWears(scene, u, sp)); /* (a pirate that wears its painted picture is not this look's: src/paintships.js) */
   if (!wears) { if (sp._nf) { const mine = sp.texture && sp.texture.key === sp._nfk; if (mine) niceFoesBack(scene, u, sp, F); else { sp._nf = false; sp._nfk = ''; } } return false; } // (far out the flat look has already put the signal shape on: it is left alone)
   const S = niceFoesKeep(scene), C = scene.camp, now = niceFoesNow(scene), z = niceFoesSize(kind);
   let st = S.st[u.id]; if (!st) st = S.st[u.id] = { at: -1, cv: null };

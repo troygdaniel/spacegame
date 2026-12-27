@@ -159,7 +159,7 @@ function look3dPush(C, fly) { // PURE: fly the flown fighter's stick (null: not 
   return fly.thrust > 0 ? 1 : 0;
 }
 function look3dSync(scene, u, sp, F) {
-  const own = look3dOn() && look3dOwn(u) && !!scene.camp;
+  const own = look3dOn() && look3dOwn(u) && !!scene.camp && !(typeof paintShipsWears === 'function' && paintShipsWears(scene, u, sp)); /* (a ship that wears its painted picture is not this look's: src/paintships.js) */
   if (own) look3dState(scene, u).seen = scene._l3.n; // (seen in this pass: look3dSweep gives back what was not)
   if (!own) { // off or not his: the flat look's picture (his ships keep the 3D look at every zoom now: the least size, card space-game-look3d-min-size)
     if (sp._l3) { // today's picture first (its texture, tint and scale), so the sprite is never left on the canvas the sweep gives back (bug day 1 Dec 2026: Settings > 3D look OFF in flight, with the flat-cut look off too, threw on the next frame); then the flat-cut look chooses again

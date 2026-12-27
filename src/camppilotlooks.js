@@ -61,7 +61,7 @@ function campPilotLooksSync(scene) {
   const z = cam.zoom > 0 ? cam.zoom : 1; let g = V;
   C.ships.forEach(u => {
     const look = campPilotLook(u), sp = look && look.own && u.hp > 0 && !u.docked && scene.sp ? scene.sp[u.id] : null;
-    if (!sp || sp._l3 === true || sp._sg === true || sp.visible === false || !(sp.alpha > 0.5)) return; // (the 3D look paints it into the hull; a signal shape far out has none)
+    if (!sp || sp._l3 === true || sp._sg === true || sp._ps === true || sp.visible === false || !(sp.alpha > 0.5)) return; /* (_ps: a painted ship has the pilot's paint in its own picture, src/paintships.js) */ // (the 3D look paints it into the hull; a signal shape far out has none)
     const L = Math.max(sp.displayWidth || 0, sp.displayHeight || 0) * 0.86; if (!(L * z >= F.minPx)) return;
     if (!g) { g = scene.hud.pilotlooks = scene.add.graphics().setDepth(F.depth); }
     campPilotLooksStrokes(u, L, look).forEach(o => { g.lineStyle(o.w, o.color, o.a); g.lineBetween(o.x0, o.y0, o.x1, o.y1); });
