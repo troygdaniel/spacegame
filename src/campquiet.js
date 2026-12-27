@@ -80,7 +80,8 @@ function campQuietFootLit(C) {
 }
 
 // ---- 2: the start line ----
-function campQuietOrderKey() { // order 1's key as the key table has it: { cap, codes }
+function campQuietOrderKey() { // the key that flies HIM to the goal: Q where his own three keys are on (CAMP_MEKEYS, src/data_controls.js; Troy, 26 Dec 2026: "fix the line", since 1 sends the wing and Q flies Hale); else order 1's key as the key table has it: { cap, codes }
+  if (typeof CAMP_MEKEYS === 'object' && CAMP_MEKEYS && CAMP_MEKEYS.on && CAMP_MEKEYS.keys && CAMP_MEKEYS.keys.megoal) { const m = CAMP_MEKEYS.keys.megoal; return { cap: String(m.k), codes: m.codes.slice() }; }
   const N = typeof CAMP_NUMKEYS === 'object' && CAMP_NUMKEYS && CAMP_NUMKEYS.rows && CAMP_NUMKEYS.rows.orders ? CAMP_NUMKEYS.rows.orders.k : null, cap = N && N.length ? String(N[0]) : '';
   return { cap, codes: /^[0-9]$/.test(cap) ? ['Digit' + cap, 'Numpad' + cap] : [] };
 }
