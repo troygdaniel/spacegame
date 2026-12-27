@@ -1,6 +1,6 @@
-// smoke: the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md): one section an item, A1 the right words in the first fight, A2 less talk before flying, A3 keep the stick, A4 pause by itself, A5 read back the radio, A6 hear the enemy, A7 sound from left and right
+// smoke: the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md): one section an item, A1 the right words in the first fight, A2 less talk before flying, A3 keep the stick, A4 pause by itself, A5 read back the radio, A6 hear the enemy, A7 sound from left and right, A8 music
 // Run: node tests/review-a.mjs   (exit code 1 on a failed check)
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { nodeGame, NODEGAME_PAGE } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 700) + ')' : ''}`); } };
@@ -84,6 +84,15 @@ console.log('A7. sound from left and right');
   check('a world sound is panned by where it is on the screen: the middle is 0, the edges 0.8 left and right, off the screen no further', J('(() => { const v = { x: 1000, width: 2000 }; return [rvpanAt(2000, v) === 0, rvpanAt(1000, v) === -0.8, rvpanAt(3000, v) === 0.8, rvpanAt(9000, v) === 0.8, Math.abs(rvpanAt(2500, v) - 0.4) < 1e-9, rvpanAt(5, null) === 0, rvpanAt(NaN, v) === 0]; })()').every(Boolean));
   check('the scene sets it for an event with a place and puts it back in the middle: a sound of the interface is never panned', J('(() => { const s = { cameras: { main: { worldView: { x: 0, width: 1000 } } } }; const a = rvpanSet(s, 1000, 0), b = AUD.panNow, c = rvpanSet(s), d = AUD.panNow; CAMP.flags.stereopan = false; const e = rvpanSet(s, 1000, 0); CAMP.flags.stereopan = true; return [a === 0.8, b === 0.8, c === 0, d === 0, e === 0]; })()').every(Boolean) && /forEach\(e => \{ if \(typeof rvpanSet === 'function'\) rvpanSet\(this, typeof e\.x === 'number' \? e\.x : null, e\.y\); this\.onEvent\(e\); \}\); if \(typeof rvpanSet === 'function'\) rvpanSet\(this\);/.test(readFileSync(new URL('../src/campaignscene.js', import.meta.url), 'utf8')));
   check('one panner a voice of the pool (no more voices), only for the game\'s own master, with the square root of two after it; the reverb\'s share is not panned', /np\.pan = AUD\.master === AUD\.own && typeof AC\.createStereoPanner === 'function'/.test(au) && /v\.pk\.gain\.value = Math\.SQRT2/.test(au) && /v\.g\.connect\(v\.send\)/.test(au) && J('[SOUND.tones === 20, SOUND.noises === 8]').every(Boolean));
+}
+
+console.log('A8. music');
+{
+  const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map() })), J = mkJ(g);
+  check('the menu music plays on the Title and the menus, never over a flight, a walk or the film, and not with the switch off', J('(() => { const a = [rvmusicWants(["Title"]), rvmusicWants(["Settings", "Title"]), rvmusicWants(["CampHub"]), !rvmusicWants(["Campaign"]), !rvmusicWants(["Campaign", "Settings"]), !rvmusicWants(["WalkIn"]), !rvmusicWants([]), !rvmusicWants(null)]; CAMP.flags.menumusic = false; a.push(!rvmusicWants(["Title"])); CAMP.flags.menumusic = true; return a; })()').every(Boolean));
+  check('it is a piece the game already has, quieter than in flight', J('[RVMUSIC.file === MMUSIC.tracks.fly.file, RVMUSIC.level < MMUSIC.tracks.fly.level / 2]').every(Boolean) && existsSync(new URL('../music/machina-flying.mp3', import.meta.url)));
+  check('a sting for a win and one for a loss, synthesized, each with its words; silent with the Music switch off', J('(() => { const heard = []; const was = sfx; sfx = n => heard.push(n); const on = MUSIC.on; let r; try { MUSIC.on = true; const a = rvmusicSting("won"), b = rvmusicSting("lost"); MUSIC.on = false; const c = rvmusicSting("won"); r = [a === true, b === true, c === false, heard.join() === "winSting,loseSting", typeof SFX.winSting === "function", typeof SFX.loseSting === "function", !!SFX_BUILT.winSting, !!SFX_BUILT.loseSting]; } finally { sfx = was; MUSIC.on = on; } return r; })()').every(Boolean));
+  check('the wingmen\'s lines are shown only (no recording is asked for), and are switched on where he plays', J('typeof VOICEPACK')!== 'x' && /campLanePage\(\) && typeof CAMP === 'object' && CAMP && CAMP\.flags\) CAMP\.flags\.wingtalk = true/.test(readFileSync(new URL('../src/rvmusic.js', import.meta.url), 'utf8')) && /re: \/\^camp\\\.bark\\\.\/[^\n]*SHOW/.test(readFileSync(new URL('../src/voicepack.js', import.meta.url), 'utf8')));
 }
 
 console.log(failed ? `\n${failed} of ${n} FAILED` : `\nall ${n} ok`);

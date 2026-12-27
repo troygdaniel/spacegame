@@ -272,7 +272,7 @@ class Campaign extends Phaser.Scene {
     this.mode = 'debrief'; this.showCard(uiText(R ? 'camp.ui.replay' : 'camp.ui.debrief', { title: uiText(k + 'title') }), lines, uiText(this.mdone ? 'camp.ui.next' : 'camp.ui.debriefnext'), R ? 380 : 330);
     this.say([scoreLine]); // the voice says the score; the replay's comparison is for reading
   }
-  missionWon() { // a mission won: its result is kept and the ore comes with the cruiser; the debrief, then the next mission, or after the last one the level's story and the refit
+  missionWon() { if (typeof rvmusicSting === 'function') rvmusicSting('won'); // a mission won: its result is kept and the ore comes with the cruiser; the debrief, then the next mission, or after the last one the level's story and the refit
     if (typeof m5storyWon === 'function' && m5storyWon(this)) return; // Mission 5, a try-out: nothing is written to the save (src/m5story.js)
     if (typeof m4storyWon === 'function' && m4storyWon(this)) return; // Mission 4, a try-out: nothing is written to the save (src/m4story.js)
     if (typeof m3storyWon === 'function' && m3storyWon(this)) return; // a try-out flight of Mission 3: nothing is written to the save (src/m3story.js)
@@ -372,7 +372,7 @@ class Campaign extends Phaser.Scene {
     else if (e.stage === 'reveal') { this.cameras.main.flash(260, 190, 150, 255); this.cameras.main.shake(260, 0.004); this.boom.explode(34, e.x, e.y); sfx('shieldUp'); }
     else if (e.stage === 'done') { this.boom.explode(18, e.x, e.y); beep(660, 0.1, 'triangle', 0.05, 200); beep(990, 0.14, 'triangle', 0.05, 340); this.P.found = this.P.found || []; if (this.P.found.indexOf(e.key) < 0) this.P.found.push(e.key); campProgressSave(this.P); }
   }
-  showLost(why) {
+  showLost(why) { if (typeof rvmusicSting === 'function') rvmusicSting('lost'); /* review A8, src/rvmusic.js */
     this.mode = 'lost'; const lines = typeof campLoseLines === 'function' ? campLoseLines(this.camp, why) : [uiText('camp.lose.' + why)]; // src/camplose.js: what happened, how far, one thing to try
     const ms = !!(this.camp && this.camp.L && this.camp.L.objectives), chat = (typeof this.chatCard === 'function' ? this.chatCard('lost', { ev: 'lost', cruiser: why === 'carrier' }) : null); // (a line of Hale's, or the ship's when she is gone, behind ?chatter=1)
     if (campNewCard(this, () => scrLostModel(this.camp, why, { mission: ms, level: this.level, chat }))) { this.say([lines[0]].concat(lines.slice(2))); return; } // the new look: the cause, two numbers, the tip with its keys as chips; the cause and the tip are said as ever

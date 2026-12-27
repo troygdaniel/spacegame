@@ -331,7 +331,7 @@ const SOUND = {
     hyperCharge: 0.3, interdict: 0.3, cruiseOn: 0.3, cruiseOff: 0.3, shieldDown: 0.3, thrusters: 0.3, shieldUp: 0.25,
     hit: 0.22, bounty: 0.2, siren: 0.2, dash: 0.15, laser: 0.14, chime: 0.12, tick: 0.06, turret: 0.06, missileLaunch: 0.2, missileBlast: 0.4, missileFizzle: 0.1, wingShot: 0.15, ladderShot: 0.15, ladderUp: 0.3, blastSmall: 0.3, blastBig: 0.4, shieldHit: 0.15, hullHit: 0.1, earthHit: 0.3,
     fuelPump: 0.05, fuelLow: 0.05, beep: 0.05,
-    foeShot: 0.15, meLost: 0.4, targetPick: 0, objDone: 0.2, missionGo: 0.3,     // review A6 (src/rvsound.js)
+    winSting: 0.35, loseSting: 0.4, foeShot: 0.15, meLost: 0.4, targetPick: 0, objDone: 0.2, missionGo: 0.3,     // review A6 (src/rvsound.js)
     click: 0, uiOpen: 0, uiClose: 0, type: 0, buy: 0, sell: 0, empty: 0             // the interface: short and dry
   },
   other: 0.1,
@@ -494,6 +494,11 @@ const SFX = {
   objDone(t) { [523, 659, 784].forEach((f, i) => tone(t + i * 0.1, 'triangle', f, f * 0.995, 0.5, 0.05)); tone(t + 0.3, 'sine', 1047, 1040, 0.7, 0.03); tone(t, 'sine', 131, 131, 0.9, 0.04); },
   // missionGo: the flight begins: a low swell that opens and two rising horn tones on top
   missionGo(t) { swell(t, 'sine', 82, 110, 0.9, 0.06, 0.6); swell(t, 'sawtooth', 164, 220, 0.7, 0.012, 0.5); tone(t + 0.35, 'triangle', 392, 390, 0.25, 0.04); tone(t + 0.55, 'triangle', 587, 584, 0.5, 0.045); },
+  // ---- review A8 (src/rvmusic.js): the two stings ----
+  // winSting: a mission won: a rising fanfare of four triangle tones (G, C, E, G) with a sine fifth under the last, which is held
+  winSting(t) { [392, 523, 659, 784].forEach((f, i) => { tone(t + i * 0.14, 'triangle', f, f, i === 3 ? 1.1 : 0.22, 0.05); tone(t + i * 0.14, 'sine', f / 2, f / 2, i === 3 ? 1.1 : 0.22, 0.03); }); tone(t + 0.42, 'sine', 1175, 1170, 1.0, 0.018); },
+  // loseSting: a mission lost: three falling tones in a minor key (E, C, A) over a low A that dies away
+  loseSting(t) { [330, 262, 220].forEach((f, i) => { tone(t + i * 0.28, 'triangle', f, f * 0.98, i === 2 ? 1.3 : 0.4, 0.05); tone(t + i * 0.28, 'sine', f / 2, f / 2 * 0.98, i === 2 ? 1.3 : 0.4, 0.035); }); tone(t, 'sine', 55, 52, 1.9, 0.07); },
   // missileLaunch: a whoosh that climbs for half a second (a rising noise band and a rising sawtooth), then a dull thump as the motor catches
   missileLaunch(t) { burst(t, 0.5, 0.05, 'bandpass', 250, 3200, 1, 0.3); swell(t, 'sawtooth', 110, 520, 0.5, 0.025, 0.45); tone(t + 0.3, 'sine', 90, 36, 0.24, 0.07); burst(t + 0.3, 0.1, 0.045, 'lowpass', 700, 120); },
   // missileBlast: where a missile goes off: a low thump that falls, a rumble of low noise, and a short crackle of five quick bright bursts
@@ -566,6 +571,8 @@ const SFX_BUILT = {
   targetPick: { group: 'hum', says: 'a target is picked (review A6): two dry square ticks, 1.25 kHz then 1.87 kHz, 45 ms apart: a lock' },
   objDone: { group: 'hum', says: 'the objective is done (review A6): three triangle bell tones up a C major chord (523, 659, 784 Hz) a tenth of a second apart, a sine an octave over the first at the end and a low C under it all' },
   missionGo: { group: 'hum', says: 'the flight begins (review A6): a low sine swell opening from 82 to 110 Hz with a faint sawtooth an octave over it, then two triangle horn tones, 392 and 587 Hz' },
+  winSting: { group: 'hum', says: 'a mission won (review A8): a rising fanfare of four triangle tones (392, 523, 659, 784 Hz) 140 ms apart with a sine an octave under each, the last held for a second, and a faint high sine over the end' },
+  loseSting: { group: 'hum', says: 'a mission lost (review A8): three falling triangle tones in a minor key (330, 262, 220 Hz) with a sine an octave under each, the last held, over a low sine at 55 Hz that dies away' },
   turret: { group: 'turrets', says: 'the turret pew: a short bright square bolt that falls to under a third of its pitch in 70 ms, a thin sawtooth zip on top and a hair of click at the start; the pitch is set by the turret (four steps of 150 Hz, the back four a little higher) and moved 3 percent at random, so the eight rattle and do not smear' }
 };
 

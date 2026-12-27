@@ -21,6 +21,7 @@ The words of the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md; Troy
 | rv.pause.quit | T again to leave the mission |
 | rv.log.title | Radio, the last lines |
 | rv.log.ship | Ship |
+| camp.ui.tune.row.menumusic | Menu music and win, lose stings |
 | camp.ui.tune.row.stereopan | Sound from left and right |
 | camp.ui.tune.row.foesound | Hear the enemy: guns, shield, lock, start |
 | camp.ui.tune.row.radiolog | Pause card reads back the radio |
