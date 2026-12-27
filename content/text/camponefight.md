@@ -88,3 +88,9 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.of.sxbank | CHARGING |
 | camp.of.sxleadtag | LEADER |
 | camp.of.sxbombtag | BOMBER |
+| camp.ui.tune.row.spteach | Sparks: teach them (freeze, hint, words) |
+| camp.of.tcfire | LET GO OF FIRE |
+| camp.of.tcmend | Sparks mend your shield and hull. |
+| camp.of.tcshield | +SHIELD |
+| camp.of.tchull | +HULL |
+| camp.of.tccharge | +CHARGE |

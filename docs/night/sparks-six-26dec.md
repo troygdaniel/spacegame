@@ -75,3 +75,35 @@ Every plain-node suite (637) passes; content check, voice pack, economy-sim chec
 - Mission 1.2 is the one that got clearly harder (the story's good bot 8 to 4 of 8). Keep, or ease the mission bomber (`CAMPSX.bomb.min = 99` turns mission bombers off: 7 of 8).
 - The leader hurries its wing on the test page only. Say if missions should have it too (it made 1.2 close to unwinnable for the bot).
 - Item 1 has no key. Say if a held key to bank is still wanted.
+
+## Teach sparks (26 Dec, later)
+
+Troy flew it and said: "the sparks to recharge ..its not obvious that this will happen, what can we do to educate the user? pause the screen the first time> more animated." He picked four. They are one N-panel row under the Sparks master, "Sparks: teach them (freeze, hint, words)" (`spteach`, on). No sub-switches.
+
+Pure half: `src/campsparkteach.js` (table `CAMPST`). Picture and sound: `src/campsparkteachdraw.js`. Checks: `tests/campsparkteach.mjs` (41).
+
+Undo: the row off, or `?teach=0`; to remove the code, `git reset --hard sparks-before-teach` on the branch (a local tag at the tip before this work).
+
+1. **First time: freeze and point.** The first time ever in this browser that sparks of HIS kill are inside the pull's reach, 350 ms after they were thrown (so they have spread), the fight holds. The view goes 55 percent dark but for the sparks and his fighter, the sparks glow, a marching dotted arrow runs from the sparks to a ring on him, and the words say LET GO OF FIRE with the Space cap (from the controls table) and "Sparks mend your shield and hull." It ends the moment he is not holding fire (he was firing: never before 250 ms; he was not: after 600 ms), on Esc or Enter (taken, so it is not the pause), and by itself after 6 s. The engine and the pad are ducked as the pause menu ducks them. Then the sparks fly to him as ever. The hold is the scene's: it does not step the rules while the lesson is up, so the seeded rules and the bots are the same. Never: in a radio scene, under the bars, while the story has the camera or an act, while he is shot down, when the mode is not play, for a kill that is not his, or in a browser a program drives (unless the address says `?teach=1`). Knobs: `CAMPST.freeze` (delay, beat, floor, max, dim, fade), `CAMPST.big`.
+2. **After that: the hint.** The Space cap and LET GO TO COLLECT, small, over the waiting sparks (not at the middle), each time sparks wait while he fires. It stops for good once he has taken a spark that had waited while he fired, from a later drop than the lesson's own. It takes the place of the old hint (three times a session), which comes back with the row off. Knobs: `CAMPST.hint`.
+3. **Waiting sparks.** Always, while he fires: every spark swells and its halo beats; each spark in reach has a dotted gold line to him (more than 6 waiting: one line from their middle); out of reach: the beat only. When he lets go each line is drawn tight and bright as the spark flies. No lists are made in a frame. Knobs: `CAMPST.wait`.
+4. **On collect.** Words pop over his fighter and float up for a second: +SHIELD (the overcharge too), +HULL, +CHARGE (the volley), a wingman's name with +HULL or +SHIELD, and the new multiplier (x4) when it rose. Sparks of one kind inside 450 ms are one word, so a handful shows one +SHIELD and one x4. The bar that grew is lit by the sparks' own piece (as before). Knobs: `CAMPST.pop`.
+
+What is kept: `longhaul.sparks.teach` in the browser's localStorage, `{ froze, done }`: the lesson was given; the hint is done. Not in the save.
+
+**To see the lesson again:** add `&teach=1` to the address (it clears both flags when the page loads), or turn the row "Sparks: teach them" off and on in the N panel, or `campSpTeachForget()` in the console.
+
+Judgment calls:
+
+- The freeze waits for sparks IN REACH (340 px), not just any kill: at a kill out of reach, letting go would collect nothing and the lesson would be false. It starts when he flies into reach of them.
+- 350 ms after the kill, not at it: at the kill the sparks are one dot.
+- A 250 ms floor when he was firing, so a tap of Space does not flash it away unread.
+- "Collected without the freeze helping" is a spark that had WAITED while he fired, from a later drop. A spark he took by chance with a quiet gun does not end the hint: he has not yet shown he knows to let go.
+- A lesson cut short by a scene or the pause counts as given.
+- The rules now put three more words on the spark event (which spark, whether it had waited, which bar of a wingman) and a mark on a spark that waited. No rule reads them.
+- The hold does not step the rules at all (as the story's own pause does), not a step of zero as the punch does: six seconds of zero steps is not proven harmless.
+- The wingman's word is its name and what it truly got (+SHIELD when its hull was whole).
+
+Proofs (on the final code): `tests/campsparkteach.mjs` 41 of 41 (starts once; ends on release, timeout, Esc and Enter; never in a scene, shot down, driven; never twice; the hint stops after the first unaided collection; the words merge; a seeded fight is the same with the row on or off, and the same flown through the lesson as without it). The master-off proofs were run again: see the commit.
+
+Unseen: all of it in a real browser. Troy was at the Mac, so no Chrome was run. The drawing was run in node against a stand-in that counts the calls (the sheet, the arrow, the words, the lifted fighter, the dots, the tight lines), so it does not throw; how it LOOKS (the dim's strength, the arrow, where the words sit, the size of the pop words) is not seen.
