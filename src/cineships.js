@@ -28,6 +28,7 @@
 //   cineShipsSig(scene, u)                 what the lighting of a ship is made of, as a short string (a painter that repaints only on a change adds it to its own)
 const CINESHIPS = {
   light: { sun: [-0.75, -0.66], warm: [255, 240, 214], cool: [60, 170, 186], blast: [255, 176, 96] }, // the sampler's SUN (upper left, as on its planet) and its three lights
+  hull: false,                               // light the hulls (gradient, rims, blast glow, damage)? Troy, 27 Dec 2026: "still looks white washed. just the color of ship": off, so a ship is its own picture; trails and flames stay
   memoMs: 200,                               // the switch is read again this often
   steps: 16,                                 // lighting steps round the circle for a cached picture
   shade: [[0, 255, 240, 214, 0], [0.42, 0, 4, 8, 0.3], [0.8, 4, 22, 30, 0.54], [1, 3, 16, 22, 0.66]], // the gradient across the hull, lit edge to far edge: [at, r, g, b, a] laid OVER the picture (the sampler's mix toward warm, then 0.7, 0.24 and 0.14 of the base toward teal-black; a little lighter here, so a hostile's pink still reads on its dark side)
@@ -228,13 +229,13 @@ function cineShipsBlasts(scene, K) { // the blasts alight now, from the game's o
 const cineShipsLeader = u => !!u && (u.kind === 'pirateleader' || !!u.rival);
 const cineShipsLen = (u, sp) => { const t = typeof CAMP === 'object' && CAMP && CAMP.size ? CAMP.size[u.kind] : null, l = t && t.len > 0 ? t.len : typeof slookLen === 'function' ? slookLen(u.kind) : 26; return l * (sp && sp._k > 1 ? sp._k : 1); };
 function cineShipsSig(scene, u) { // for a painter that repaints only on a change: the light's step, the damage, and the blast's (coarse) direction and strength
-  if (!cineShipsOn()) return '';
+  if (!CINESHIPS.hull || !cineShipsOn()) return '';
   const K = cineShipsKeep(scene); if (!K) return '';
   const b = cineShipsBlastAt(K, u.x, u.y, CINESHIPS_V), bs = b[2] > 0 ? Math.round(Math.atan2(b[1], b[0]) * 4 / Math.PI) + ':' + Math.ceil(b[2] * 4) : '';
   return '|c' + Math.round((u.rot || 0) * 12 / Math.PI) + '.' + cineShipsDamage(u) + '.' + bs;
 }
 function cineShipsPaint(scene, u, ctx, z, once) {
-  if (!cineShipsOn() || !ctx || !z || !u) return false;
+  if (!CINESHIPS.hull || !cineShipsOn() || !ctx || !z || !u) return false;
   const K = cineShipsKeep(scene); if (!K) return false;
   if (!once && K.q < 1 && (K.odd & 1)) return false;
   const S = cineShipsLight().sun, rot = u.rot || 0, l = cineShipsLocal(rot, S[0], S[1], CINESHIPS_P.l), b = cineShipsBlastAt(K, u.x, u.y, CINESHIPS_V);
@@ -290,7 +291,7 @@ function cineShipsBack(sp) { // the picture it had, when the look goes off or th
 }
 function cineShipsSync(scene, u, sp, F) {
   if (!sp || !u) return;
-  if (!cineShipsOn()) { if (sp._cn) cineShipsBack(sp); return; }
+  if (!CINESHIPS.hull || !cineShipsOn()) { if (sp._cn) cineShipsBack(sp); return; }
   const K = cineShipsKeep(scene); if (!K || !sp.texture) return;
   let key = sp.texture.key, src = key;
   if (sp._cn && key === sp._cn) src = sp._cnSrc; else if (sp._cn) { sp._cn = ''; sp._cnSrc = ''; } // (another look gave it a new picture: that one is the source now)
