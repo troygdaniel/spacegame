@@ -230,6 +230,7 @@ campJuicePart({
       const p = Q.pops[i], K = CAMPOFD.kill, age = now - p.t0; if (!(age >= 0) || age >= K.ms) { Q.pops.splice(i, 1); continue; }
       const small = p.k > 0 && p.k < 1; // (a small pop: the pulses coming back, on his own fighter: the ring only, in the volley's pale blue)
       if (small) { const q = age / K.ms, e = 1 - Math.pow(1 - q, 3); g.lineStyle(3 * (1 - q) * z + 1, 0x9fe9ff, 0.9 * (1 - q)); g.strokeCircle(p.x, p.y, (K.r[0] + (K.r[1] - K.r[0]) * e) * p.k * z); continue; }
+      if (typeof cineFxPop === 'function' && cineFxPop(s, g, p.x, p.y, age, K, z)) continue; /* the cinematic look (src/cinefxdraw.js): the pop of his kill as a soft flash and a thin ring; the freeze, the kick and the thump are untouched */
       if (age < K.stop) { g.fillStyle(0xffffff, 0.95); g.fillCircle(p.x, p.y, K.disc * z); continue; }
       const q = (age - K.stop) / (K.ms - K.stop), e = 1 - Math.pow(1 - q, 3), r = (K.r[0] + (K.r[1] - K.r[0]) * e) * z;
       g.lineStyle(4 * (1 - q) * z + 1, 0xffe9b0, 0.9 * (1 - q)); g.strokeCircle(p.x, p.y, r);

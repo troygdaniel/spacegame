@@ -454,6 +454,10 @@ The batch is the answer to "I want to direct the fleet more". Each item has its 
 - **Enemy torpedo boats**: on main and used in 1.1; finishing touches.
 - **Test upkeep** for the above (Chrome boot scripts that press keys that moved).
 
+### 27 Dec 2026: the cinematic look, blasts and shots (a try-out branch, NOT on main until Troy says; `docs/night/cinema-27dec/fx/README.md` has the hooks, the lights list, the pictures and what was measured)
+
+- **Everything that flashes is drawn the cinematic way** (look B of the sampler; `src/cinefx.js` the rules, `src/cinefxdraw.js` the picture, `tests/feat-cinefx.mjs`; switch `CAMP.flags.cinefx`, the row "Cinematic blasts and shots", `?cinefx=0`, and only while the master `cinema` is on). A kill is a fireball with a hot white core that cools to red and smoke, a thin shock ring, embers and a lens flare, sized by what died (fighter, leader or ace, bomber, big ship, mothership); a hit is a small burst and sparks. Shots are soft streaks with a bright core in each side's own colour, with a flash at the gun; the cruiser's turrets, a bomber's bombs and the Z volley each look their own. Sparks glow gold with a short trail and a soft ring on his hull when taken. His shield is a faint glass sphere lit from the sun's side that ripples where it is hit. Every blast and flash is also written to a list of lights (`CINEFX_LIGHTS`) for the backdrop. Looks only: the sim, the shake and the hit-pause are untouched, and reduced motion gets no flash, flare or flicker.
+
 ### 26 Dec 2026: Quiet screen (a try-out branch on top of Sparks, NOT on main until Troy says; `docs/night/quiet-26dec.md` has the lines, the judgment calls, the proofs and how to undo)
 
 Troy: "less noise on the UI". Five changes, each its own N-panel row (group View) under one master row "Quiet screen" (`CAMP.flags.quiet`; `?quiet=0`). The picture only: the sim reads none of it, and with the master off the screen is the screen of before (`tests/campquiet.mjs`). Rules `src/campquiet.js`, view `src/campquietdraw.js`, look `src/campquiet.css`.
