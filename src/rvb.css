@@ -1,0 +1,17 @@
+/* REVIEW, BATCH B (src/rvb.js and its files; Troy, 26 Dec 2026). Nothing here applies unless a piece of the batch has made its element: with the master off none is shown. */
+/* B4: his hull and shield near the bottom centre while he is under fire or under 60 percent (src/rvbhull.js) */
+.rvb-hull { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; gap: .35em; padding: .5em .9em; border-radius: .8em; width: 30em; pointer-events: none; z-index: 5; font-size: 10px; }
+.rvb-hrow { display: flex; align-items: center; gap: .7em; }
+.rvb-hw { width: 3.6em; font-size: 1.15em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ph-mute); }
+.rvb-hm { flex: 1; height: .8em; border-radius: 1em; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.rvb-hf { display: block; height: 100%; border-radius: 1em; }
+.rvb-hshield { background: var(--ph-shield); }
+.rvb-hhull.rvb-good { background: var(--ph-good); }
+.rvb-hhull.rvb-warn { background: var(--ph-warn); }
+.rvb-hhull.rvb-foe { background: var(--ph-foe); }
+.rvb-hp { width: 2.8em; text-align: right; font-size: 1.2em; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ph-ink); }
+/* B2: a flying prompt, bottom centre, the look of the quiet screen's start line (src/rvbfly.js) */
+.rvb-fly { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: .7em; padding: .45em 1em; border-radius: .8em; white-space: nowrap; pointer-events: none; z-index: 5; font-size: 10px; }
+.rvb-fly .ph-k { font-size: 1.5em; min-width: 1.7em; height: 1.7em; }
+.rvb-fly b { font-size: 1.6em; font-weight: 600; color: var(--ph-ink); }
+.rvb-fly i { font-style: normal; font-size: 1.3em; color: var(--ph-mute); }

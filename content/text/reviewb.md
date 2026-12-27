@@ -17,3 +17,9 @@ The words of review batch B of 26 Dec 2026 (docs/night/review-b-26dec.md; Troy s
 | camp.ui.tune.row.rvbaimdeg | Review: gun cone each side |
 | camp.ui.tune.row.rvbview | Review: steadier view |
 | camp.ui.tune.row.rvbfix | Review: small screen fixes |
+| rvb.fly.turn | Turn |
+| rvb.fly.thrust | Thrust |
+| rvb.fly.boost | Boost |
+| rvb.fly.brake | Brake |
+| rvb.hull.shield | Shield |
+| rvb.hull.hull | Hull |
