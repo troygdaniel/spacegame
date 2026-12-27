@@ -674,7 +674,7 @@ class Campaign extends Phaser.Scene {
     else if (e.type === 'docked') this.openDock(e.id); // the carrier is in an outpost's bay: the ready room opens over the paused battle (src/campdock.js)
     else if (e.type === 'mend') { beep(660, 0.1, 'triangle', 0.04, 220); }
     else if (e.type === 'launch' || e.type === 'dock') { this.bayAt[e.type === 'launch' ? 'launch' : 'land'] = this.camp.t; beep(e.type === 'launch' ? 560 : 420, 0.07, 'triangle', 0.04, 160); if (typeof look3dEvent === 'function') look3dEvent(this, e); }
-    else if (e.type === 'fqwarn') { toast(this, 'CRUISER UNDER ATTACK', '#ff4d6d'); if (typeof sfx === 'function') sfx('empty'); } // fleet orders (lab, src/campfleetq.js): the cruiser is hit
+    else if (e.type === 'fqwarn') { if (typeof sfx === 'function') sfx('empty'); } // fleet orders (lab, src/campfleetq.js): the cruiser is hit. cinema (27 Dec 2026): the "CRUISER UNDER ATTACK" toast is gone from the screen (too much visual noise, Troy, M1.1); the state and the sound are untouched
     else if (e.type === 'dock0') { if (e.key) toast(this, uiText(e.key, e.vars), e.who === 'hale' ? '#9fe9ff' : e.who === 'deck' ? '#ffd37a' : '#c9a3ff'); if (e.sfx && typeof sfx === 'function') sfx(e.sfx); } // key 0: Hale's request, Arjun's clearance, the deck's word after a check (src/campdock0.js)
     else if (e.type === 'fqdock' && typeof campDock0On === 'function' && campDock0On(this.camp)) { /* key 0's own lines say it (the old line speaks of a flight key that launches) */ }
     else if (e.type === 'fqdock') toast(this, e.stage === 'in' ? 'Docked: shields, hull and pulses refill. Pick a spot on the map, or press a flight key to launch' : 'Launched', '#9fe9ff');

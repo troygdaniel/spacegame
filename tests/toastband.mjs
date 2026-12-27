@@ -31,7 +31,9 @@ g.run(`var __MSGS = ${JSON.stringify(MSGS)};`);
   const pairs = J(`(() => { const out = []; __MSGS.forEach(a => __MSGS.forEach(b => { const p = toastPlan({ msg: a, at: 0 }, b, 100), x = toastBox(p); out.push([p.lines.length, x.top, x.bottom, x.w, Math.max(...p.lines.map(l => l.length)) * 0.6 * p.size]); })); return out; })()`);
   const badPair = pairs.filter(([lines, top, bottom, w, tw]) => lines > 2 || top < T.top || bottom > T.bottom || w > T.w + 2 * T.pad || tw > T.w + 0.5);
   check(`${pairs.length} pairs of messages 100 ms apart: the same`, badPair.length === 0, JSON.stringify(badPair.slice(0, 3)));
-  check('a long message is set smaller before it is cut, and only the longest is cut', J(`toastFit(__MSGS[4]).size`) < T.sizes[0] && J(`toastFit(__MSGS[4]).lines.join(' ')`) === MSGS[4] && /\.\.\.$/.test(J(`toastFit(__MSGS[8]).lines[1]`)));
+  const stepMsg = ('word ').repeat(30).trim(); // ~149 chars: more than two lines at the top type size, so it is set a step smaller, yet it still fits two lines at that smaller size (not cut). Built from the sizes so it keeps testing "set smaller before cut" whatever the sizes are (cinema shrank them)
+  g.run(`var __STEP = ${JSON.stringify(stepMsg)};`);
+  check('a long message is set smaller before it is cut, and only the longest is cut', J(`toastFit(__STEP).size`) < T.sizes[0] && J(`toastFit(__STEP).lines.length`) <= 2 && J(`toastFit(__STEP).lines.join(' ')`) === stepMsg && /\.\.\.$/.test(J(`toastFit(__MSGS[8]).lines[1]`)));
   check('a short message keeps the full type on one line', J(`toastFit('Docked.')`).size === T.sizes[0] && J(`toastFit('Docked.').lines.length`) === 1);
 }
 

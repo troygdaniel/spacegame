@@ -336,7 +336,7 @@ const SOUND = {
   },
   other: 0.1,
   level: {                          // how loud each sound is against the rest, one line a group (card space-game-campaign-turret-sound-bug), multiplied into every tone and burst of it; 1 (a name not here) is as the sound is written. Measured at the master output in Chrome (tests/campsound-probe.mjs): the turrets were 5 dB under Long Haul's laser and 24 dB under a kill
-    turret: 6.4,                    // the carrier's turrets: the loudest 46 ms of eight, -40.8 dBFS as written, about -31 at 3.2; 6 dB more since the missions have music (Troy, 16 Dec 2026: "i didnt hear the cruiser firing")
+    turret: 4,                      // the carrier's turrets (the CRUISER's own gun; the fighters' and escorts' is wingShot below, the enemies' foeShot): was 6.4 (Troy, 16 Dec 2026: "i didnt hear the cruiser firing" — he had pushed it 6 dB over the old 3.2). cinema (27 Dec 2026): too loud now — cut about 4 dB to 4 (roughly a third quieter), still well above the old level so it is heard. Only the cruiser's fire changed
     foeShot: 3.2,                   // a hostile's gun, as loud as the wing's before its own scale (review A6: a shot aimed at him is at full, one that is not at 0.45 of its distance scale)
     wingShot: 3.2,                  // the fighters' and escorts' guns: a quieter, farther pew (about 6 dB under the turrets' up close; the scene scales it by the distance as well); there was no sound at all
     ladderShot: 3.2, ladderUp: 2,   // the weapon ladder's gun as loud as the wing's (it is the flown fighter's own, so a little more than a pew should be heard), and the unlock run (card space-game-weapon-ladder)

@@ -147,8 +147,8 @@ function campFrWatch(R, C) {
   if (R.shots && C.bullets) C.bullets.forEach(b => {
     if (b.team !== 'alien' || b.dead) return; let m = R.shots.get(b); if (m === undefined) { m = { d: 1e9, id: '' }; R.shots.set(b, m); } if (m.gone) return;
     P.forEach(u => { const d = Math.hypot(b.x - u.x, b.y - u.y); if (d < K.near.reach && d < m.d) { m.d = d; m.id = u.id; } });
-    if (!m.id) return; const u = C.by[m.id], d = u ? Math.hypot(b.x - u.x, b.y - u.y) : 1e9; if (d <= m.d + 1) return; m.gone = true;
-    if (u && u.hp > 0 && m.d > K.near.floor && !campFrHand(u)) campFrAdd(R, { who: campFrPilot(u), call: 'near', ok: () => u.hp > 0 && !(C.t - (R.hit[u.id] === undefined ? -1e9 : R.hit[u.id]) < 700), why: 'a shot went by ' + campFrPilot(u) + ' ' + Math.round(m.d) + ' px off' });
+    if (!m.id) return; const d = C.by[m.id] ? Math.hypot(b.x - C.by[m.id].x, b.y - C.by[m.id].y) : 1e9; if (d <= m.d + 1) return; m.gone = true;
+    // cinema (27 Dec 2026): the "near" call (a shot went by a pilot: shown as "PIM  Too close!") is suppressed — too much visual noise on screen in M1.1 (Troy). The shot-miss bookkeeping above is kept so nothing else changes; no call is raised, and the camp.fr.*.near.* lines are left in place for any later use.
   });
   if (t - (R.sweep || 0) > 5000) { R.sweep = t; Object.keys(R.pair).forEach(id => { const q = id.split('>'); if (!C.by[q[0]] || !C.by[q[1]] || C.by[q[0]].hp <= 0 || C.by[q[1]].hp <= 0) delete R.pair[id]; }); }
 }
