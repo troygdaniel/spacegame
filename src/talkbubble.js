@@ -280,7 +280,7 @@ const TALKBUBBLE = {
     TBTALK.cur = { st, h, i: -1, last: null, head: own('head') || (data ? null : tbOpeningHead), heads: own('heads') || (data ? null : tbOpeningHeads), keep: own('keep') || (data ? null : tbOpeningKeep), at: data || own('head') ? own('at') : null, follow: !!(data && data.follow === true) };
     if (TBTALK.B) { tbDestroy(TBTALK.B); TBTALK.B = null; }
     if (st.done) return false;
-    try { const hint = data && typeof data.hint === 'string' && data.hint ? data.hint : (typeof uiText === 'function' ? String(uiText('open.hint')) : ''); TBTALK.B = tbMake(h && h.scene, Object.assign({ layer: h && h.layer, hint }, data && data.make && typeof data.make === 'object' ? data.make : null)); if (!TBTALK.B) return false; tbmShow(); } catch (e) { if (TBTALK.B) TBTALK.B.dead = true; return false; } // (a scene that cannot draw it: the words are not shown and the beat is still its time; the walk does not hang)
+    try { const hint = data && typeof data.hint === 'string' && data.hint ? data.hint : (typeof uiText === 'function' ? String(uiText(typeof rvtalkHint === 'function' ? rvtalkHint('open.hint') : 'open.hint')) : ''); TBTALK.B = tbMake(h && h.scene, Object.assign({ layer: h && h.layer, hint }, data && data.make && typeof data.make === 'object' ? data.make : null)); if (!TBTALK.B) return false; tbmShow(); } catch (e) { if (TBTALK.B) TBTALK.B.dead = true; return false; } // (a scene that cannot draw it: the words are not shown and the beat is still its time; the walk does not hang)
     return true;
   },
   update(dt) {

@@ -81,7 +81,7 @@ walkRegister({
     if (O.box) { O.box.setDepth(5); try { if (s.make && typeof s.make.graphics === 'function') { O.cut = s.make.graphics({ x: 0, y: 0, add: false }); O.box.setMask(O.cut.createGeometryMask()); } } catch (e) { O.cut = null; } } // (on the scene, over the walk's layer, as the opening's board is: a picture inside the layer cannot be cut to the glass. It never meets the talk box: the glass is high on the far wall when the talk begins)
     if (s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(false); // one hint line: the talk box's
     O.keys = Object.prototype.hasOwnProperty.call(s, 'onKey') ? s.onKey : null; O.took = true;
-    s.onKey = e => { if (!e || s.leaving || e.repeat) return; corrKey(O.st, e.code, O.T); briefRoomSay(O); };
+    s.onKey = e => { if (!e || s.leaving || e.repeat) return; corrKey(O.st, e.code, O.T); briefRoomSay(O); }; s.onKey.rvTalk = true;   // (review A2, src/rvtalk.js: Enter held is this talk's Esc)
     briefRoomPaint(O, 0);
   },
   update(w, h, dt) {

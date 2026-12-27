@@ -116,7 +116,7 @@ function m1sceneStart(scene, def) {
   S.band = scene.add.rectangle(W / 2, sy, 820, 96, 0x02060d, 1).setScrollFactor(0).setDepth(59).setAlpha(0);
   S.name = scene.add.text(W / 2, sy - 36, '', uiFont(13, '#ffffff', { stroke: '#02060d', strokeThickness: 3, fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(60).setAlpha(0);
   S.txt = scene.add.text(W / 2, sy - 22, '', uiFont(21, '#e8f6ff', { align: 'center', wordWrap: { width: 780 }, stroke: '#02060d', strokeThickness: 4 })).setOrigin(0.5, 0).setScrollFactor(0).setDepth(60).setAlpha(0);
-  S.hint = scene.add.text(W / 2 + 400, low ? sy - 70 : sy + 50, low ? 'Space pauses   Enter skips' : '', uiFont(13, '#5b7a92')).setOrigin(1, 0).setScrollFactor(0).setDepth(60);
+  S.hint = scene.add.text(W / 2 + 400, low ? sy - 70 : sy + 50, low ? (typeof rvtalkOn === 'function' && rvtalkOn() && typeof uiText === 'function' ? uiText('rv.hint.cine') : 'Space pauses   Enter skips') : '', typeof rvtalkOn === 'function' && rvtalkOn() ? uiFont(15, '#9fbdd1') : uiFont(13, '#5b7a92')).setOrigin(1, 0).setScrollFactor(0).setDepth(60);
   if (low && typeof tidyCineHint === 'function' && tidyCineHint(0, false, 0, M1SCENE.bar) && S.hint.setAlpha) S.hint.setAlpha(0); // (it comes in with the lower bar: m1cineFrame)
   S.pband = scene.add.rectangle(W / 2, H - 56, 980, 64, 0x000000, 0.82).setScrollFactor(0).setDepth(151).setAlpha(0); // the pause's label (inside the lower bar): what keys there are, which line, which shot
   S.pl1 = scene.add.text(W / 2, H - 72, '', uiFont(14, '#ffd166', { fontStyle: 'bold' })).setOrigin(0.5).setScrollFactor(0).setDepth(152).setAlpha(0);

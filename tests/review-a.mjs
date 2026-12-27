@@ -1,4 +1,4 @@
-// smoke: the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md): one section an item, A1 the right words in the lean 1.1's first fight
+// smoke: the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md): one section an item, A1 the right words in the first fight, A2 less talk before flying
 // Run: node tests/review-a.mjs   (exit code 1 on a failed check)
 import { nodeGame, NODEGAME_PAGE } from './nodegame.mjs';
 let failed = 0, n = 0;
@@ -20,6 +20,16 @@ console.log('A1. the right words in the first fight');
   const g2 = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map(), duel: 'table' })), J2 = mkJ(g2);
   check('without the lean 1.1 (the duel alone) nothing is changed: the briefing and the bonus are the old ones', J2('[!rvwordsDuel11(), /torpedo boats/.test(campBriefWalk(1, 0).steps.join(" ")), campMissionRow(1, 0).bonus.some(b => b.type === "torpedoes")]').every(Boolean));
   check('the fire key is not called turrets on the Controls tab, the briefing\'s key list or the H page', J('[UI_TEXT["scr.ctl.campaign.1"] === "Fire", !/turret/i.test(UI_TEXT["camp.bf.key.fire"]), !/turret/i.test(CONTROLS.find(c => c.id === "campaign").rows[1].t)]').every(Boolean));
+}
+
+console.log('A2. less talk before flying');
+{
+  const store = new Map(), g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store, talkless: 'table' })), J = mkJ(g);
+  check('a new save that has seen nothing gets the opening; one with a mission won goes straight to the board; one that watched the shot (and the film) too', J('(() => { const P = campProgressNew(); const a = rvtalkOpenSkip(P); const b = rvtalkOpenSkip(Object.assign({}, P, { results: { "1.1": { score: 1 } } })); rvtalkMark(); const film = typeof introFilmOn === "function" && introFilmOn(); const c = rvtalkOpenSkip(P); if (film) introFilmMark(); const d = rvtalkOpenSkip(P); rvtalkForget(); if (film) introFilmForget(); return [a === false, b === true, film ? c === false : c === true, d === true, rvtalkOpenSkip(P) === false]; })()').every(Boolean));
+  check('Enter held 0.6 s is due once; a tap, a repeat or another key is not; released, it starts again', J('(() => { const H = { at: null, fired: false }; rvtalkDown(H, "Enter", false, 1000); const a = rvtalkDue(H, 1500), b = rvtalkDue(H, 1600), c = rvtalkDue(H, 1700); rvtalkDown(H, "Enter", true, 1650); rvtalkUp(H, "Enter"); const d = rvtalkDue(H, 5000); rvtalkDown(H, "Space", false, 6000); const e = rvtalkDue(H, 7000); rvtalkDown(H, "NumpadEnter", false, 8000); rvtalkUp(H, "NumpadEnter"); return [a === false, b === true, c === false, d === false, e === false, rvtalkDue(H, 9000) === false, RVTALK.holdMs === 600]; })()').every(Boolean));
+  check('the talk hint names Esc and the held Enter; the cinematic\'s hint reads its keys from the key table; the old words are not changed', J('[rvtalkHint("open.hint") === "rv.hint.talk", /Esc/.test(uiText("rv.hint.talk")) && /Hold Enter/.test(uiText("rv.hint.talk")), uiText("rv.hint.cine") === "Space  pause     Enter  skip", UI_TEXT["open.hint"] === "Enter  next", /Esc  skip/.test(UI_TEXT["open.hint.keys"]), /Esc  skip/.test(UI_TEXT["intro.hint"]), /Esc  skip/.test(UI_TEXT["open.map.hint"])]').every(Boolean), J('[uiText("rv.hint.cine"), uiText("rv.hint.talk")]'));
+  check('an Esc within 1.2 s of the Esc that skipped is not the board\'s; later it is', J('[rvtalkGrace(1000, 1500) === true, rvtalkGrace(1000, 2300) === false, rvtalkGrace(null, 5) === false]').every(Boolean));
+  check('off: the opening every time, the old hint, no hold, no grace', J('(() => { CAMP.flags.talkless = false; const H = { at: 0, fired: false }; const r = [rvtalkOpenSkip({ results: { a: 1 } }) === false, rvtalkHint("open.hint") === "open.hint", rvtalkDue(H, 9999) === false, rvtalkGrace(0, 1) === false]; CAMP.flags.talkless = true; return r; })()').every(Boolean));
 }
 
 console.log(failed ? `\n${failed} of ${n} FAILED` : `\nall ${n} ok`);
