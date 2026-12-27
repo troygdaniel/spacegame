@@ -30,7 +30,7 @@ const CINESHIPS = {
   light: { sun: [-0.75, -0.66], warm: [255, 240, 214], cool: [60, 170, 186], blast: [255, 176, 96] }, // the sampler's SUN (upper left, as on its planet) and its three lights
   memoMs: 200,                               // the switch is read again this often
   steps: 16,                                 // lighting steps round the circle for a cached picture
-  shade: [[0, 255, 240, 214, 0.04], [0.42, 0, 4, 8, 0.3], [0.8, 4, 22, 30, 0.54], [1, 3, 16, 22, 0.66]], // the gradient across the hull, lit edge to far edge: [at, r, g, b, a] laid OVER the picture (the sampler's mix toward warm, then 0.7, 0.24 and 0.14 of the base toward teal-black; a little lighter here, so a hostile's pink still reads on its dark side)
+  shade: [[0, 255, 240, 214, 0], [0.42, 0, 4, 8, 0.3], [0.8, 4, 22, 30, 0.54], [1, 3, 16, 22, 0.66]], // the gradient across the hull, lit edge to far edge: [at, r, g, b, a] laid OVER the picture (the sampler's mix toward warm, then 0.7, 0.24 and 0.14 of the base toward teal-black; a little lighter here, so a hostile's pink still reads on its dark side)
   painted: 0.7,                              // a hull that is painted with its own facets and shade (his ships, the pirates' solid ships) takes this share of the gradient, so its side's colour still reads
   span: 0.62,                                // the gradient runs this share of the hull's length each side of its middle
   rim: { k: 0.034, least: 1.2, a: 0.45, coolK: 0.026, coolA: 0.42, blastK: 0.055, blastA: 1 }, // the rims' widths as a share of the hull's length (and the least, px of the picture), and their strengths
