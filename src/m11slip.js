@@ -18,6 +18,7 @@
 //   m11slipAfter(C, dt)    the end of each tick (campTick)     m11slipBusy(C)      it is on now: from the spool to the stick's return
 //   m11slipHolds(C)        the rocks are not foretold again    m11slipSkip(C)      it is over at once
 //   m11slipKey(scene, e)   Enter skips it (the scene's keydown, before the scene engine's)
+//   m11slipFoes(C, O)      the ambush has come after a jump: its fighters are put up the road ahead (M11SLIP.foes; once)
 //   m11slipState(C)        PURE, for a picture: null, or { at, go, up, hold, down, total, V, D, ang, ids, end } (ms on the battle's clock and seconds; ids: the party; end: ms it stopped at, or null)
 const M11SLIP = {
   wait: 0.6,                        // s of flight before the spool begins (the first picture is the wing beside the cruiser)
@@ -28,6 +29,14 @@ const M11SLIP = {
   short: 330,                       // px of road before the ambush's cue that she stops at: the transport gathers her 135 px a second again and the ambush comes about 2.5 s after the stop
   least: 600,                       // px: a road shorter than this is not jumped (a game put down the road)
   settle: 0.7,                      // s after the stop: the bars lift and the stick comes back
+  // THE AMBUSH COMES IN FROM AHEAD (Troy, 27 Dec 2026: his yes to "After the jump the three skiffs appear right beside the transport, so the first kill is almost free. Should they come in from ahead instead?").
+  // After a jump the three of the ambush are not made 300 px up the road (47 to 424 px from the transport, one of them 65 px from his guns): they come out of the rocks further up the road the party arrived on.
+  // `on: false` is the old places, to the letter. ahead: px up the road from the transport (or from his fighter, if he has flown on past her) to the middle of the group; places: each one's own place about that
+  // middle, [px along the road, px to its right], a loose wedge and not a file (a fourth and later ship of a bigger wave: the same places, `row` px further up the road each time round).
+  // WHY 1,700: they fly 155 px a second at the player's pace and shoot from 620 px; his screen shows about 600 px of the road ahead of him (zoom 0.7 to 0.8, the road 58 degrees off the screen's width).
+  // The nearest is 1,500 px from him: a player who sits still is shot at 5.3 s after "Contacts in the rocks" (he has watched it come for 2 s), and one who flies at them at once meets them at 2 s,
+  // more than half way, and has his first kill at 4.7 s (it was 0.8 s). The rocks of the strand at 1,500 and 1,900 px (src/m1rocks.js) are the ones they come out of.
+  foes: { on: true, ahead: 1700, places: [[-200, -170], [0, 160], [200, -30]], row: 260 },
   cam: { spool: [1.0, 0.82, 2.2], run: [0.56, 5.5, 0.06], out: [0.8, 3] }   // the camera: the spool's zoom from and to and its pan; the run's zoom, pan and lead (s of travel ahead of his ship); after the stop: zoom, pan
 };
 function m11slipOn() { return typeof campFeatureOn === 'function' && campFeatureOn('m11slip') && typeof m11leanOn === 'function' && m11leanOn(); }
@@ -79,10 +88,24 @@ function m11slipEnd(C, O) { // she has stopped: the old picture is over, the par
   if (C.m1fx && C.m1fx.open) C.m1fx = null;
   O.ids.forEach(id => { const u = m11slipUnit(C, id); if (u) { u.vx = 0; u.vy = 0; } });
 }
+function m11slipFoes(C, O) { // the ambush has come this tick, after a jump: its fighters are put up the road, ahead of the party, nose to it (once; only their places, headings and speeds are written)
+  const K = M11SLIP.foes, M = C.m1; if (!K || K.on !== true || O.foes || O.go == null || !O.dir) return false;
+  const st = C.waves && M.amb >= 0 ? C.waves[M.amb] : null; if (!st || !st.started) return false;
+  O.foes = { t: C.t, ids: [] };
+  const f = C.by['freighter-t1'], F = C.cockpit ? C.by[C.cockpit.id] : null; if (!f || !(f.hp > 0)) return false;
+  const lead = F && F.hp > 0 ? Math.max(0, (F.x - f.x) * O.dir.x + (F.y - f.y) * O.dir.y) : 0, bx = f.x + O.dir.x * (K.ahead + lead), by = f.y + O.dir.y * (K.ahead + lead), n = K.places.length;
+  C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === M.amb && !u.boat).forEach((u, i) => {
+    const p = K.places[i % n], a = p[0] + K.row * Math.floor(i / n), l = p[1];
+    u.x = bx + O.dir.x * a - O.dir.y * l; u.y = by + O.dir.y * a + O.dir.x * l; u.vx = 0; u.vy = 0; u.rot = Math.atan2(f.y - u.y, f.x - u.x); O.foes.ids.push(u.id);
+  });
+  if (C.events) C.events.forEach(e => { if (e && e.type === 'wave' && e.i === M.amb) { e.x = bx; e.y = by; } });   // (the picture glows the edge they really come from, src/campmoments.js)
+  return true;
+}
 function m11slipAfter(C, dt) {
   const M = C && C.m1; if (!M || C.result) return;
   let O = M.open;
   if (!O) { O = M.open = m11slipStarts(C) ? { phase: 'wait', t0: C.t, at: null, go: null, end: null, plan: null, ang: 0, dir: null, A: null, ids: [], o0: {}, stick: '', cine: false } : { phase: 'off' }; }
+  if (O.go != null && !O.foes) m11slipFoes(C, O);
   if (O.phase === 'off' || O.phase === 'done') return;
   const K = M11SLIP, st = C.waves && M.amb >= 0 ? C.waves[M.amb] : null, R = m11slipRoad(C);
   if (O.phase !== 'settle' && ((st && st.started) || M.hail !== 'wait' || !R || (O.phase !== 'run' && m11slipFlown(C, R) > K.least / 2))) { // (a game put somewhere else meanwhile: the quick loop's beats)
