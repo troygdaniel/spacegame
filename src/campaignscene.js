@@ -589,7 +589,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campxchatSync === 'function') campxchatSync(this); // the radio mark over the speaker and the words in the radio strip (src/campxchatdraw.js)
     if (this.hud.chat) { const left = this.chatUntil - performance.now(); this.hud.chat.setAlpha(this.mode === 'play' && left > 0 ? Math.min(1, left / 500) : 0); } // the line fades; a card, the pause and the map hide it
     if (C.lab && typeof campLabLinkNote === 'function') campLabLinkNote(C, C.events); // the Flight Lab's short log of hits and kills (src/camplablink.js)
-    C.events.splice(0).forEach(e => this.onEvent(e));
+    C.events.splice(0).forEach(e => { if (typeof rvpanSet === 'function') rvpanSet(this, typeof e.x === 'number' ? e.x : null, e.y); this.onEvent(e); }); if (typeof rvpanSet === 'function') rvpanSet(this);   // (review A7, src/rvpan.js: a sound an event with a place makes comes from that side; after them, the middle again)
     this.syncFar(time); this.syncRockets(Math.min(dt, 100)); this.syncBay(); if (typeof campRivalWorld === 'function') campRivalWorld(this); // (src/camprivaldraw.js)
     if (typeof campSpeedDustSync === 'function') campSpeedDustSync(this); // faint near motes that pass faster than the world and streak at speed (src/campspeeddust.js; switch: speeddust, lane pages)
     if (typeof campConvoySync === 'function') campConvoySync(this); // the shield bubble and the links of the ships that are tucked in (src/campconvoyscene.js)

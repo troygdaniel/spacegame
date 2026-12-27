@@ -331,7 +331,7 @@ const SOUND = {
     hyperCharge: 0.3, interdict: 0.3, cruiseOn: 0.3, cruiseOff: 0.3, shieldDown: 0.3, thrusters: 0.3, shieldUp: 0.25,
     hit: 0.22, bounty: 0.2, siren: 0.2, dash: 0.15, laser: 0.14, chime: 0.12, tick: 0.06, turret: 0.06, missileLaunch: 0.2, missileBlast: 0.4, missileFizzle: 0.1, wingShot: 0.15, ladderShot: 0.15, ladderUp: 0.3, blastSmall: 0.3, blastBig: 0.4, shieldHit: 0.15, hullHit: 0.1, earthHit: 0.3,
     fuelPump: 0.05, fuelLow: 0.05, beep: 0.05,
-    foeShot: 0.15, meLost: 0.45, targetPick: 0, objDone: 0.2, missionGo: 0.3,     // review A6 (src/rvsound.js)
+    foeShot: 0.15, meLost: 0.4, targetPick: 0, objDone: 0.2, missionGo: 0.3,     // review A6 (src/rvsound.js)
     click: 0, uiOpen: 0, uiClose: 0, type: 0, buy: 0, sell: 0, empty: 0             // the interface: short and dry
   },
   other: 0.1,
@@ -396,9 +396,12 @@ function soundPool() {
   // turns the WHOLE mix down, and the music and a voice line are heard to dip and come back (pumping). The blasts (SOUND.blast) go out through a gain that follows the same volume, mute and pause and a
   // compressor of their own, so they can only turn each other down. Only for the game's own master (AUD.own): a test that renders into its own context has no compressor, and measures the levels as before.
   if (AUD.master === AUD.own && typeof rvsoundOn === 'function' && rvsoundOn()) { try { const bin = AC.createGain(), bc = AC.createDynamicsCompressor(); bin.gain.value = G.muted ? 0 : G.volume; bin.connect(bc); bc.connect(AC.destination); np.blast = { in: bin, comp: bc }; } catch (e) { np.blast = null; } }
+  np.pan = AUD.master === AUD.own && typeof AC.createStereoPanner === 'function' && typeof rvpanOn === 'function' && rvpanOn();
   const strip = v => { // a voice's own level and its share of the reverb
     v.g = AC.createGain(); v.g.gain.value = 0;
-    if (np.blast) { v.main = AC.createGain(); v.bl = AC.createGain(); v.bl.gain.value = 0; v.g.connect(v.main); v.main.connect(AUD.master); v.g.connect(v.bl); v.bl.connect(np.blast.in); } else v.g.connect(AUD.master);
+    let out = v.g;   // (review A7, src/rvpan.js: one StereoPanner a voice, and the square root of two after it, so the middle is as loud in each ear as with no panner)
+    if (np.pan) { try { v.pan = AC.createStereoPanner(); v.pk = AC.createGain(); v.pk.gain.value = Math.SQRT2; v.g.connect(v.pan); v.pan.connect(v.pk); out = v.pk; } catch (e) { v.pan = null; out = v.g; } }
+    if (np.blast) { v.main = AC.createGain(); v.bl = AC.createGain(); v.bl.gain.value = 0; out.connect(v.main); v.main.connect(AUD.master); out.connect(v.bl); v.bl.connect(np.blast.in); } else out.connect(AUD.master);
     v.send = AC.createGain(); v.send.gain.value = 0; v.g.connect(v.send); if (r) v.send.connect(r.in);
     v.until = 0; v.kind = '';
     return v;
@@ -424,6 +427,7 @@ function soundVoice(list, kind, t, end) {
     else v.g.gain.setValueAtTime(0, t);
   } else v.late = 0;
   if (v.main) { const b = AUD.busNow === true; v.main.gain.setValueAtTime(b ? 0 : 1, t + (v.late || 0)); v.bl.gain.setValueAtTime(b ? 1 : 0, t + (v.late || 0)); }   // (a blast goes out by its own path)
+  if (v.pan) v.pan.pan.setValueAtTime(Math.max(-1, Math.min(1, +AUD.panNow || 0)), t + (v.late || 0));   // (review A7: where on the screen the sound is; 0 for the interface)
   v.kind = kind; v.until = end + (v.late || 0); p.played++;
   v.send.gain.setValueAtTime(AUD.sendNow === undefined ? SOUND.other : AUD.sendNow, t);
   return v;
