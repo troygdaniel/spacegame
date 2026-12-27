@@ -3,6 +3,7 @@
 // Seen in the browser, 12 Dec 2026 afternoon: under Q 1 beside the transport skiffs came within 137 px of him, his shield went to 0 and his hull from 216 to 199, and he never fired.
 import { readFileSync } from 'node:fs';
 import { nodeGame, ROOT } from './nodegame.mjs';
+import { blockAround } from './srcpin.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 600) + ')' : ''}`); } };
 // (a test hostile is a gunship that cannot die, kept at its place beside him every tick, so the picture is the same whatever else flies)
@@ -58,7 +59,7 @@ console.log('D. the switch off, and what is left alone');
   [off, addr].forEach((m, i) => { m.run('window.X = foe(-180, 240); window.hp0 = X.hp; shots = 0; turns = []; __tick(300);');
     check(`${i ? '3 ?haledefend=0' : '2 the flag off'}: he holds his place and never fires or turns to it, as before`, m.J('[campFleetQDefendOn(), shots, turns.every(t => Math.abs(t) < 0.05), C.fq.home]').join() === 'false,0,true,go', JSON.stringify(m.J('[shots, Math.max(...turns.map(Math.abs))]'))); });
   const src = readFileSync(ROOT + '/src/campfleetq.js', 'utf8');
-  check('4 no new pilot: the reach is the holding pilot\'s own (the gun\'s range and 40 px, as campWingAI\'s hold), the gun is campWingFire, and it is asked in one place, inside the hold of his place', /campNearest\(campFoes\(C\), f, k\.range \+ 40\)/.test(src) && /campWingFire\(C, f, k, fo, campDist\(f, fo\), face, true\)/.test(src) && src.split('campFleetQDefend(C, f, I, wr)').length === 3 && /Y\.hold = true;[\s\S]{0,1400}if \(campFleetQDefend\(C, f, I, wr\)\) return wrote\(\);/.test(src));
+  check('4 no new pilot: the reach is the holding pilot\'s own (the gun\'s range and 40 px, as campWingAI\'s hold), the gun is campWingFire, and it is asked in one place, inside the hold of his place', /campNearest\(campFoes\(C\), f, k\.range \+ 40\)/.test(src) && /campWingFire\(C, f, k, fo, campDist\(f, fo\), face, true\)/.test(src) && src.split('campFleetQDefend(C, f, I, wr)').length === 3 && (() => { const hold = blockAround(src, 'Y.hold = true;'), a = hold.indexOf('Y.hold = true;'), b = hold.indexOf('if (campFleetQDefend(C, f, I, wr)) return wrote();'); return a >= 0 && b > a; })() /* (27 Dec 2026: in the same block as the hold and after it, read by indentation, tests/srcpin.mjs; before, a count of characters) */);
   check('5 only where the fleet orders are on: a page without them never flies him, so no bot table or pinned fight can move', on.J('(() => { const was = CAMP.cockpit.fleetq; CAMP.cockpit.fleetq = 0; const v = campFleetQOn(C); CAMP.cockpit.fleetq = was; return v; })()') === false && /function campFleetQStep\(C, dt\) \{\s*if \(!campFleetQOn\(C\)\) return;/.test(src));
 }
 

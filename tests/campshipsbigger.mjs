@@ -10,6 +10,7 @@
 // Run: node tests/campshipsbigger.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
 import { nodeGame, ROOT } from './nodegame.mjs';
+import { blockOf } from './srcpin.mjs';
 
 let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 500) + ')' : ''}`); } };
@@ -65,7 +66,7 @@ const scn = src('src/campaignscene.js'), tgt = src('src/camptargetdraw.js');
 check('the scene hands the square the ship\'s drawn size, only while the view holds it up (campTgtDrawn): the target\'s and the friend\'s and a squad\'s', /campTgtDrawn = \(s, v\)/.test(tgt) && /campTgtCorners\(g, v, col, z, a, campTgtDrawn\(s, v\)\)/.test(tgt) && /campTgtDrawn\(this, u\)/.test(scn));
 check('the sprite\'s scale (sp._k) is set from the least size as before: the scene reads campZoomShipScale of the camera\'s zoom and the drawn length', /campZoomShipScale\(this\.cameras\.main\.zoom, [^;]*campZoomHull\(u\.kind, sp\.width \* \(sp\._ls \|\| look\.scale\)\)/.test(scn) && /sp\._k !== k/.test(scn));
 check('the rule goes by the hull\'s own length (CAMP.size: 32 and 22, the picture being a little wider than the hull) and, for a kind with no row (the aliens, the freighter, the mothership), by the picture\'s drawn width', J('[campZoomHull("carrier", 110), campZoomHull("fighter", 26), campZoomHull("raider", 40), campZoomHull("mother", 291.2)]').join() === '32,22,40,291.2');
-check('the cruiser\'s turret mounts and bay lights are drawn at the cruiser\'s own scale (campShipK): where its turrets are on the hull, not where they are in the sim', /campShipK = \(s, id\)/.test(scn) && /syncBay\(\)[\s\S]{0,1400}campShipK\(/.test(scn) && /syncRockets\([\s\S]{0,2600}campShipK\(/.test(scn));
+check('the cruiser\'s turret mounts and bay lights are drawn at the cruiser\'s own scale (campShipK): where its turrets are on the hull, not where they are in the sim', /campShipK = \(s, id\)/.test(scn) && blockOf(scn, /^  syncBay\(\) \{/).includes('campShipK(') && blockOf(scn, /^  syncRockets\(/).includes('campShipK(') /* (27 Dec 2026: in the body of each method, read by indentation, tests/srcpin.mjs; before, a count of characters after the method's name) */);
 const mounts = k => J(`(() => {
   const C = campNew(1, [], { seed: 2 }); C.carrier.rot = 0.3; C.turrets.forEach(tu => { tu.target = ''; tu.aim = 0.5; tu.shotAt = C.t - 5000; });
   const rec = () => { const r = { circles: [], lines: [], style: null, fill: null, clear() { r.circles.length = 0; r.lines.length = 0; return r; }, lineStyle(w, c, a) { r.style = { w, c, a }; return r; }, fillStyle(c, a) { r.fill = { c, a }; return r; },
