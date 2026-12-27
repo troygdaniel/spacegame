@@ -293,7 +293,7 @@ class CampHub extends Phaser.Scene {
     if (typeof campBriefIsOpen === 'function' && campBriefIsOpen(this) && typeof wroomBriefLocked === 'function' && wroomBriefLocked(this.walkBriefAt, typeof performance !== 'undefined' ? performance.now() : Date.now())) return; // the briefing the walk's room has just opened takes no key in its first moment (walkOut, below)
     if (typeof campBriefIsOpen === 'function' && campBriefIsOpen(this)) { if (e.code === 'KeyH' && typeof campKeysOpen === 'function') { campKeysOpen(this, CAMPKEYS.room); return; } campBriefKey(this, e.code, e.repeat); if (e.preventDefault) e.preventDefault(); return; } // the big briefing is up (src/campbriefdraw.js): it takes the keys: Enter or L launch, Esc back to the board, Left Right page the walkthrough, M the map's zoom
     if (e.code === 'KeyH' && typeof campKeysOpen === 'function') { campKeysOpen(this, CAMPKEYS.room); return; } // H: the ready room's keys, on one page (src/campkeys.js)
-    if (typeof campTuneOpen === 'function' && campKeyIs('tune', e.code) && !this.hub.open) { campTuneOpen(this); return; } // N: the tuning panel (src/camptunedraw.js), at the top of the room (not over an open row)
+    if (typeof campTuneOpen === 'function' && campKeyIs('tune', e.code) && (typeof rvtunekeyOk !== 'function' || rvtunekeyOk(e)) && !this.hub.open) { campTuneOpen(this); return; } // N: the tuning panel (src/camptunedraw.js), at the top of the room (not over an open row)
     const r = campHubKey(this.hub, this.P, e.code, this.d); if (!r.used) return;
     if (e.preventDefault && (e.code === 'Backspace' || e.code === 'Tab')) e.preventDefault();
     this.apply(r);

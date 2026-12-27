@@ -32,6 +32,7 @@ async function flight() {
     check('the battle is on, nothing overridden, no TUNED mark', (await j(`${SC}.mode`)) === 'play' && (await j('campTuneCount()')) === 0 && !(await j(`!!(${SC}.tuneMark && ${SC}.tuneMark.text)`)));
     check('this Chrome is driven (navigator.webdriver is true): the panel will neither read nor keep overrides', (await j('navigator.webdriver')) === true);
     await t.run(600);
+    await j('CAMP.flags.tuneshift = false'); // (review A10, src/rvtunekey.js: the panel is on Shift+N on a plain page; this boot presses the bare key, the way a lab page opens it)
     const t0 = await j(`${SC}.camp.t`);
     await key(t, 'KeyN'); await t.run(300);
     check('N opens the panel: the scene is in its pause mode and the TUNING heading is on the screen', (await j(`campTuneIsOpen(${SC})`)) === true && (await j(`${SC}.mode`)) === 'pause' && (await j(`${SC}.tp.objs.some(o => o.text === 'TUNING')`)));
@@ -84,6 +85,7 @@ async function room() {
     await key(t, 'KeyK');
     for (let i = 0; i < 40 && !(await j(`game.scene.isActive('CampHub') && !!${HUB}.player`)); i++) { await sleep(60); await t.run(100); }
     check('K opens the ready room', await j(`game.scene.isActive('CampHub')`));
+    await j('CAMP.flags.tuneshift = false'); // (review A10, src/rvtunekey.js: the panel is on Shift+N on a plain page; this boot presses the bare key, the way a lab page opens it)
     await t.run(900);
     await key(t, 'KeyN'); await t.run(300);
     check('N opens the tuning panel in the ready room', (await j(`campTuneIsOpen(${HUB})`)) === true && (await j(`${HUB}.tp.objs.some(o => o.text === 'TUNING')`)));
@@ -105,6 +107,7 @@ async function tunedWin() { // a mission won while an override is on: the level 
     await t.waitFor(`!!(window.game && game.scene.isActive('Campaign'))`, 15000, 'the Campaign scene'); await t.clock(); await t.run(700);
     await t.ev(`localStorage.removeItem('longhaul.campaign')`);
     for (let i = 0; i < 8 && (await j(`${SC}.mode`)) !== 'play'; i++) { await key(t, 'Enter', {}, 40); await t.run(300); }
+    await j('CAMP.flags.tuneshift = false'); // (review A10, src/rvtunekey.js: the panel is on Shift+N on a plain page; this boot presses the bare key, the way a lab page opens it)
     await key(t, 'KeyN'); await t.run(200); await key(t, 'ArrowDown'); await key(t, 'ArrowDown'); await key(t, 'ArrowDown'); await key(t, 'ArrowRight'); await key(t, 'Escape'); await t.run(600); // (Copy, Reset, Live sliders, then the first number: three Downs in a flight)
     check('an override is on and the scene has marked the run as tuned', (await j('campTuneCount()')) === 1 && (await j(`${SC}.tuned`)) === true);
     await key(t, 'Digit6'); await t.run(1500);
