@@ -321,7 +321,8 @@ function campPageHudCruiserEdge(C, view) {
   if (!view || !C || !C.carrier || !(C.carrier.hp > 0) || typeof campCockpitFlown !== 'function' || typeof campEdgeOffscreen !== 'function' || typeof campNavEdge !== 'function') return null;
   const f = campCockpitFlown(C), c = C.carrier; if (!f || f === c) return null;
   const W_ = campPageW(), H_ = campPageH(), z = view.zoom > 0 ? view.zoom : 1, sx = (c.x - view.x - W_ / 2) * z + W_ / 2, sy = (c.y - view.y - H_ / 2) * z + H_ / 2;
-  if (!campEdgeOffscreen(sx, sy, W_, H_, !!(view.was && view.was.carrier))) return null; // the pill's own rule: off the screen only (the others': campSightFriends)
+  if (!campEdgeOffscreen(sx, sy, W_, H_, !!(view.was && view.was.carrier))) return null;
+  if (typeof rvbFixOn === 'function' && rvbFixOn() && rvbFixCruiserSeen(typeof campShipMarkHull === 'function' ? campShipMarkHull(c) : 0, sx, sy, W_, H_, z)) return null; // (review B8, src/rvbfix.js: no pill while any of her hull is on the screen; the rule above asks only where her middle is) // the pill's own rule: off the screen only (the others': campSightFriends)
   const e = campNavEdge(sx - W_ / 2, sy - H_ / 2, W_, H_, CAMP.nav.arrow.margin, null); if (!e) return null;
   const km = uiText('camp.tdisp.km', { km: campNavKm(campDist(c, f)) }), name = uiText('camp.corner.chip.cruiser'), text = name + ' \u00b7 ' + km; // (the chip's word, "Cruiser": no new key)
   return Object.assign({ id: 'carrier', n: '', name, km, text, label: text, hot: false, cruiser: true, angle: e.angle, x: e.x, y: e.y, tx: sx, ty: sy }, campPageHudPillSize(text));

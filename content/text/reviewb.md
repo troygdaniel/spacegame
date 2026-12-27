@@ -27,3 +27,6 @@ The words of review batch B of 26 Dec 2026 (docs/night/review-b-26dec.md; Troy s
 | rvb.text.normal | Normal |
 | rvb.text.large | Large |
 | rvb.text.larger | Larger |
+| rvb.keys | {keyfly} fly  {keyfire} guns  {keymissile} missile  {keymap} Map  {keyhelp} Keys |
+| rvb.stray | {name} is {km} km off, alone. {key}: fly to the goal. |
+| rvb.back | Fly back to the goal |

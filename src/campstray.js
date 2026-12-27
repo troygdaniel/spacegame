@@ -20,6 +20,7 @@ function campStrayTick(C) {
     if (S.said >= 0 && C.t - S.said < CAMPSTRAY.again * 1000) return;
     S.said = C.t;
     const u = campConvoys(C).slice().sort((a, b) => campDist(a, C.carrier) - campDist(b, C.carrier))[0];
-    campSay(C, 'camp.say.stray', { name: campConvoyName(u), km: campNavKm(d) });
+    const rk = typeof rvbFixStrayKey === 'function' ? rvbFixStrayKey(C) : null; // (review B8, src/rvbfix.js: where Q flies him to the goal the line names that one key, not the list's recipe)
+    campSay(C, rk ? rk.key : 'camp.say.stray', Object.assign({ name: campConvoyName(u), km: campNavKm(d) }, rk ? rk.vars : null));
   } catch (e) { /* a warning is a nicety */ }
 }
