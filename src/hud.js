@@ -127,6 +127,7 @@ function hudGlowPath(g, pts, color, a, closed, w) {
 // a panel of dark glass with two cut corners (top right, bottom left): a glowing edge, an inner line, a sheen along the top
 // that fades out, bright brackets on the two square corners, and a dot on each cut. edge is the accent colour.
 function hudPanel(g, x, y, w, ht, cut, alpha, edge) {
+  if (typeof cineHudPanel === 'function' && cineHudPanel(g, x, y, w, ht, cut, alpha, edge)) return; /* the Cinematic HUD's plate (src/cinehuddraw.js); off: not a thing is drawn by it */
   edge = edge || CYAN;
   const p = [[x, y], [x + w - cut, y], [x + w, y + cut], [x + w, y + ht], [x + cut, y + ht], [x, y + ht - cut]];
   g.fillStyle(HUD_BG, alpha); g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]);

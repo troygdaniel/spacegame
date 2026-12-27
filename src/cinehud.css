@@ -1,0 +1,170 @@
+/* THE CINEMATIC HUD (src/cinehud.js the tokens and the switch, src/cinehuddraw.js the canvas half; look B of the sampler, Troy, 27 Dec 2026).
+   A RESTYLE ONLY: no element, word, place or size of the screen is changed here. Every rule is under html.cinehud, the class src/cinehud.js puts on the page while the switch
+   "Cinematic HUD" (under "Cinematic look") is on: with it off no rule of this file applies. Colours, radii, blur and the type scale are the --cine-* tokens, written on the same
+   element by src/cinehud.js from its one table (CINEHUD): a later screen reads them, it does not copy a number.
+   NO FONT SIZE of the flight HUD is set in this file (src/rvbtext.css holds each of them over the 11 px floor, and the Text size choice multiplies their root): tests/feat-cinehud.mjs fails on one.
+   No web font, no image, no request. */
+
+/* ---- the page round the canvas: the letterbox and the moment before the canvas is there ---- */
+html.cinehud, html.cinehud body { background: var(--cine-page); }
+html.cinehud body { background-image: radial-gradient(120% 90% at 50% 38%, var(--cine-page-glow) 0%, var(--cine-page) 62%, var(--cine-page-edge) 100%); font-family: var(--cine-font); }
+
+/* ---- the flight HUD's tokens (src/camppagehud.css) and the menus' (src/screens.css), in the palette: amber the player and what to do, teal the shield and the friends, the game's own pink-red the enemy ---- */
+html.cinehud .ph-root {
+  --ph-ink: var(--cine-ink); --ph-mute: var(--cine-mute); --ph-line: var(--cine-line); --ph-panel: var(--cine-glass);
+  --ph-good: var(--cine-friend); --ph-shield: var(--cine-teal); --ph-warn: var(--cine-amber); --ph-foe: var(--cine-red); --ph-ore: var(--cine-gold);
+  font-family: var(--cine-font);
+}
+html.cinehud .sc-root {
+  --sc-bg: var(--cine-page); --sc-ink: var(--cine-ink); --sc-mute: var(--cine-mute); --sc-line: var(--cine-line); --sc-panel: var(--cine-glass-menu);
+  --sc-good: var(--cine-friend); --sc-warn: var(--cine-amber); --sc-amber: var(--cine-amber); --sc-foe: var(--cine-red); --sc-mine: var(--cine-mine); --sc-blue: var(--cine-teal); --sc-gold: var(--cine-gold);
+  --sc-text: var(--cine-font);
+}
+
+/* ---- one panel: frosted dark glass, a hairline of light, a soft shadow ---- */
+html.cinehud .ph-p:not(.crt-crew):not(.ph-qamb), html.cinehud .ph-qamb.ph-qwe, html.cinehud .crt-goto, html.cinehud .keystrip, html.cinehud .dep-rhint, html.cinehud .dep-hint, html.cinehud .dep-chips .dep-chip, html.cinehud .ct-live {
+  background: var(--cine-glass); border: 1px solid var(--cine-line); border-radius: var(--cine-r-panel);
+  backdrop-filter: var(--cine-frost); -webkit-backdrop-filter: var(--cine-frost); box-shadow: var(--cine-shadow);
+}
+html.cinehud .sc-p { background: var(--cine-glass-menu); border: 1px solid var(--cine-line); border-radius: var(--cine-r-card); backdrop-filter: var(--cine-frost); -webkit-backdrop-filter: var(--cine-frost); box-shadow: var(--cine-shadow-card); }
+html.cinehud .sc-root .sc-p.sc-deep { background: var(--cine-glass-deep); backdrop-filter: blur(var(--cine-blur)) brightness(.45); -webkit-backdrop-filter: blur(var(--cine-blur)) brightness(.45); }
+/* the in-world boards of the ready room keep their own look (src/readyroomlook.css, src/wallpages.css): no glass card is laid over the wall screen */
+html.cinehud .sc-root .sc-scr.rrl-on > .sc-p, html.cinehud .sc-root .sc-scr.rrl-pg > .sc-p { background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* pills (a place, a ship off the screen, the one-line plates) are round */
+html.cinehud .ph-place, html.cinehud .ph-edge, html.cinehud .ph-sent, html.cinehud .ph-first { border-radius: var(--cine-r-pill); }
+html.cinehud .ph-qrow { border-radius: var(--cine-r-panel); }
+html.cinehud .ph-place { background: var(--cine-glass-deep); color: var(--cine-teal-pale); }
+html.cinehud .ph-place.goal { color: var(--cine-amber-pale); border-color: rgba(255, 190, 110, .5); }
+/* the enemy: the same glass, warmed with the game's pink-red, its hairline lit */
+html.cinehud .ph-foes, html.cinehud .ph-edge { background: rgba(48, 12, 30, .62); border-color: rgba(255, 111, 168, .45); }
+html.cinehud .ph-fedge { background: rgba(44, 28, 8, .64); border-color: rgba(255, 190, 110, .5); color: var(--cine-amber-pale); }
+html.cinehud .ph-fedge.hot { background: rgba(70, 38, 6, .82); border-color: rgba(255, 190, 110, .95); }
+html.cinehud .ph-fcruiser { background: rgba(6, 26, 32, .7); border-color: rgba(127, 224, 234, .5); color: var(--cine-teal-pale); }
+html.cinehud .ph-fcruiser .ph-arrow { fill: var(--cine-teal); }
+@media (prefers-reduced-motion: no-preference) { html.cinehud .ph-foes { animation: cine-foe 2.4s ease-in-out infinite; } @keyframes cine-foe { 50% { box-shadow: 0 0 0 .35em rgba(255, 111, 168, .12), var(--cine-shadow); } } }
+
+/* ---- type: one family (the system's), the sizes and weights the HUD already keeps ---- */
+html.cinehud .sc-sm, html.cinehud .mp-sm, html.cinehud .mp-lr, html.cinehud .sc-tab, html.cinehud .sc-sec { color: var(--cine-soft); }
+html.cinehud .sc-t1 { letter-spacing: .01em; text-shadow: 0 0 1.2em rgba(127, 224, 234, .18); }
+/* words with no plate (the hurt line over his bars) keep a dark halo on a bright sky */
+html.cinehud .ph-hurt { text-shadow: 0 0 .5em rgba(1, 6, 10, .98), 0 0 .2em rgba(1, 6, 10, .98), 0 1px 0 rgba(1, 6, 10, .9); }
+html.cinehud .rvb-auto { color: var(--cine-teal-pale); }
+
+/* ---- key chips: what to press is amber, a small raised cap ---- */
+html.cinehud .ph-k, html.cinehud .sc-k, html.cinehud .crt-or b {
+  color: var(--cine-key-ink); background: linear-gradient(var(--cine-amber-pale), var(--cine-amber)); border-radius: var(--cine-r-chip);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 rgba(0, 0, 0, .5), 0 0 .7em rgba(255, 190, 110, .18);
+}
+html.cinehud .ph-first .ph-k { color: var(--cine-key-ink); background: linear-gradient(#fff3df, var(--cine-amber-pale)); border: 1px solid #fff3df; border-bottom: .22em solid var(--cine-amber-deep); border-radius: var(--cine-r-chip); box-shadow: 0 .12em .25em rgba(0, 0, 0, .55); }
+html.cinehud .ph-fc.lit .ph-k { background: #fff; box-shadow: 0 0 .8em var(--cine-amber); }
+html.cinehud .ph-foes .ph-k { background: #ffc3da; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 rgba(0, 0, 0, .5); }
+html.cinehud .ph-k.ph-mint { background: var(--ph-fire); box-shadow: 0 0 .7em var(--ph-fire); }
+html.cinehud .ph-qc.lit .ph-k { background: var(--ph-fire); }
+html.cinehud .crt-or.no b { background: rgba(255, 190, 110, .4); box-shadow: none; }
+html.cinehud .crt-or.lit b { background: #fff; }
+html.cinehud .ph-qwe .ph-qan { border-radius: var(--cine-r-chip); }
+html.cinehud .ph-qwe .ph-qac.on .ph-qal, html.cinehud .ph-qwe .ph-qac.on .ph-qan { color: var(--cine-amber); }
+html.cinehud .ph-qwe .ph-qac.on .ph-qan { border-color: var(--cine-amber); box-shadow: 0 0 .6em rgba(255, 190, 110, .25); }
+
+/* ---- bars: thin, exact, a soft glow; the shield teal, his own hull amber, a friend's hull the friends' teal-green, the enemy's the pink-red ---- */
+html.cinehud .ph-meter, html.cinehud .rvb-hm, html.cinehud .sc-m, html.cinehud .ph-lbar, html.cinehud .crt-bar { background: var(--cine-track); overflow: visible; }
+html.cinehud .ph-pip { background: var(--cine-track); }
+html.cinehud .ph-pip.on { background: var(--cine-ink); box-shadow: 0 0 .5em rgba(238, 246, 247, .35); }
+html.cinehud .ph-pip.build { background: linear-gradient(90deg, var(--ph-fire) var(--p, 0%), var(--cine-track) var(--p, 0%)); }
+html.cinehud .ph-pip.queued { background: transparent; }
+html.cinehud .crt-mini i { background: var(--cine-track); }
+html.cinehud .ph-fill.ph-shield, html.cinehud .rvb-hshield, html.cinehud .crt-fs, html.cinehud .sc-m.blue i { background: linear-gradient(90deg, var(--cine-teal-deep), var(--cine-teal-pale)); box-shadow: 0 0 .6em rgba(127, 224, 234, .45); }
+html.cinehud .ph-fill.ph-hull, html.cinehud .rvb-hhull.rvb-good, html.cinehud .crt-hale .crt-fh { background: linear-gradient(90deg, var(--cine-amber-deep), var(--cine-amber-pale)); box-shadow: 0 0 .6em rgba(255, 190, 110, .4); }
+html.cinehud .crt-fh, html.cinehud .ph-fill.ph-good, html.cinehud .sc-m i { background: linear-gradient(90deg, var(--cine-friend-deep), var(--cine-friend)); box-shadow: 0 0 .5em rgba(111, 227, 196, .35); }
+html.cinehud .rvb-hhull.rvb-warn, html.cinehud .ph-cruiser.warn .ph-fill.ph-hull, html.cinehud .ph-fill.ph-warn, html.cinehud .sc-m.amber i { background: linear-gradient(90deg, #c2551c, var(--cine-hot)); box-shadow: 0 0 .6em rgba(255, 138, 74, .5); }
+html.cinehud .rvb-hhull.rvb-foe, html.cinehud .ph-fill.ph-foe, html.cinehud .ph-foes .ph-fill.ph-hull { background: linear-gradient(90deg, #c2356e, var(--cine-red)); box-shadow: 0 0 .6em rgba(255, 111, 168, .5); }
+html.cinehud .ph-fill.ph-ore, html.cinehud .crt-fo { background: linear-gradient(90deg, #a9793a, var(--cine-gold)); box-shadow: 0 0 .5em rgba(233, 184, 114, .35); }
+html.cinehud .ph-fill.ph-ore.low { background: linear-gradient(90deg, var(--cine-teal-deep), var(--cine-teal-pale)); }
+html.cinehud .ph-fill.ph-ghost { box-shadow: none; }
+html.cinehud .crt-tile.orelow .crt-fo { background: var(--cine-red); }
+html.cinehud .sc-m.mute i { background: var(--cine-mute); box-shadow: none; }
+html.cinehud .ph-fill.ph-boost { background: var(--cine-amber-pale); }
+html.cinehud .ph-fill.ph-boost.on, html.cinehud .ph-fill.ph-boost.full { background: #fff; }
+html.cinehud .ph-fill.ph-boost.on { box-shadow: 0 0 .55em var(--cine-amber); }
+html.cinehud .ph-fill.ph-boost.dry, html.cinehud .ph-boostrow.dry b.ph-lab { color: var(--cine-amber-pale); }
+html.cinehud .ph-fill.ph-boost.dry { background: var(--cine-amber-pale); }
+html.cinehud .ph-speedrow.on b.ph-sp { text-shadow: 0 0 .6em var(--cine-amber); }
+html.cinehud .ph-ring span, html.cinehud .sc-ring > span, html.cinehud .crt-cdr b { background: var(--cine-well); }
+html.cinehud .ph-g.pick .ph-rw { box-shadow: 0 0 0 .14em var(--cine-well), 0 0 0 .3em var(--cine-amber-pale), 0 0 .9em rgba(255, 190, 110, .5); }
+html.cinehud .ph-g.speak .ph-rw { box-shadow: 0 0 0 .14em var(--cine-well), 0 0 0 .3em var(--cine-teal-pale), 0 0 .9em rgba(127, 224, 234, .5); }
+html.cinehud .ph-g.speak small { color: var(--cine-teal-pale); text-shadow: 0 0 .6em rgba(127, 224, 234, .6); }
+
+/* ---- the radio and the lines ---- */
+html.cinehud .ph-rad, html.cinehud .mp-rad { border-left-width: .18em; }
+html.cinehud .ph-lr { border-radius: var(--cine-r-chip); }
+html.cinehud .ph-lr.at { background: rgba(255, 190, 110, .16); }
+html.cinehud .ph-lr.lit { background: rgba(255, 190, 110, .34); }
+html.cinehud .ph-lr.mark { box-shadow: inset .18em 0 0 var(--cine-amber); }
+/* the goal: a line of what to do, so its accent is amber; the flash when it changes is the same flash in the palette */
+html.cinehud .ph-goal.qt-goal { border-color: rgba(255, 190, 110, .32); }
+@media (prefers-reduced-motion: no-preference) {
+  html.cinehud .ph-goal.qt-flash { animation: cine-flash 700ms ease-out 1; }
+  @keyframes cine-flash { 0% { box-shadow: 0 0 0 .2em rgba(255, 255, 255, .95), 0 0 2.2em rgba(255, 190, 110, .9); background: rgba(120, 78, 30, .85); } 100% { box-shadow: var(--cine-shadow); } }
+}
+
+/* ---- the crew cards: glass tiles, the pilot's own colour at the edge; the one who takes the orders is lit in amber ---- */
+html.cinehud .crt-tile { background: var(--cine-glass-tile); border-color: var(--cine-line-strong); backdrop-filter: var(--cine-frost); -webkit-backdrop-filter: var(--cine-frost); }
+html.cinehud .crt-tile.crt-hale { border-top-right-radius: var(--cine-r-panel); } html.cinehud .crt-tile:last-child { border-bottom-right-radius: var(--cine-r-panel); }
+html.cinehud .crt-tile.sel { background: rgba(58, 38, 14, .82); box-shadow: inset 0 0 0 1.5px var(--cine-amber-pale), 0 0 1.2em rgba(255, 190, 110, .22); }
+html.cinehud .crt-face { background: var(--cine-well); border-width: 1px; }
+html.cinehud .crt-ship { background: var(--cine-well); }
+html.cinehud .crt-chip { color: var(--cine-key-ink); background: var(--cine-amber-pale); border-radius: var(--cine-r-chip); }
+html.cinehud .crt-goto b { color: var(--cine-ink); border-radius: var(--cine-r-chip); }
+html.cinehud .crt-goto.one b { color: var(--cine-key-ink); background: var(--cine-amber-pale); }
+html.cinehud .crt-orders { background: var(--cine-glass-tile); border-color: var(--cine-line-strong); border-radius: 0 var(--cine-r-panel) var(--cine-r-panel) 0; backdrop-filter: var(--cine-frost); -webkit-backdrop-filter: var(--cine-frost); }
+html.cinehud .crt-sp { color: var(--cine-key-ink); background: linear-gradient(var(--cine-amber-pale), var(--cine-amber)); border-radius: var(--cine-r-chip); box-shadow: 0 0 .8em rgba(255, 190, 110, .45); }
+html.cinehud .crt-bar.spup { box-shadow: 0 0 .5em .1em var(--cine-amber); }
+html.cinehud .crt-mini i.spup { background: rgba(255, 190, 110, .55); }
+html.cinehud .crt-tile.tgt { outline-color: var(--cine-friend); }
+@keyframes cine-fire { 0%, 100% { background-color: rgba(6, 14, 20, .78); } 50% { background-color: rgba(150, 20, 44, .95); } }
+@keyframes cine-hurt { 0%, 100% { background-color: rgba(6, 14, 20, .78); } 50% { background-color: rgba(104, 60, 10, .92); } }
+html.cinehud .crt-tile.hurt { animation-name: cine-hurt; }
+html.cinehud .crt-tile.fire { animation-name: cine-fire; }
+
+/* ---- the menus: tiles, pills, tabs; the one the keys are on wears the amber hairline ---- */
+html.cinehud .sc-tile { border-radius: var(--cine-r-panel); background: rgba(255, 255, 255, .035); }
+html.cinehud .sc-tile.on, html.cinehud .sc-root .sc-tile.sc-flat.on, html.cinehud .sc-tab.on, html.cinehud .mp-tile.on { border-color: var(--cine-amber-pale); background: rgba(255, 190, 110, .1); box-shadow: 0 0 1.1em rgba(255, 190, 110, .16), inset 0 1px 0 rgba(255, 255, 255, .06); }
+html.cinehud .sc-root .sc-tile.act:hover { border-color: rgba(255, 217, 162, .55); background: rgba(255, 190, 110, .07); }
+html.cinehud .sc-pill, html.cinehud .mp-pill { background: rgba(255, 255, 255, .055); border-color: var(--cine-line); }
+html.cinehud .sc-pill.on { border-color: var(--cine-amber-pale); color: var(--cine-amber-pale); }
+html.cinehud .sc-pill.focus { outline-color: var(--cine-amber-pale); }
+html.cinehud .sc-pill.pink.on { border-color: var(--cine-red); color: var(--cine-red); }
+html.cinehud .sc-tab { border-radius: var(--cine-r-panel); }
+html.cinehud .mp-btn { background: var(--cine-glass-deep); border-color: var(--cine-line-strong); }
+html.cinehud .mp-btn.on { border-color: var(--cine-amber-pale); background: rgba(58, 38, 14, .9); }
+/* the in-world boards again: their own selection look stays */
+html.cinehud .sc-root .sc-scr.rrl-on > .sc-p .sc-tile.sc-flat.on { border-color: rgba(127, 233, 255, .65); background: #103a58; box-shadow: none; }
+html.cinehud .sc-root .sc-scr.rrl-on > .sc-p .sc-k { background: #7fe9ff; color: #02101c; box-shadow: none; border-radius: .25em; }
+
+/* ---- the Keys page (src/scrkeysmap.css) and Flight School (src/school.css): the same glass; their three key colours are a legend and stay three ---- */
+html.cinehud .km-panel, html.cinehud .km-card, html.cinehud .km-demo, html.cinehud .ph-root .fs-card, html.cinehud .ph-root .fs-strip, html.cinehud .ph-root .fs-end, html.cinehud .sc-root .fsm-card {
+  background: var(--cine-glass-menu); border-color: var(--cine-line); backdrop-filter: var(--cine-frost); -webkit-backdrop-filter: var(--cine-frost); box-shadow: var(--cine-shadow-card);
+}
+html.cinehud .sc-root .fsm-card.on { border-color: var(--cine-amber-pale); background: rgba(58, 38, 14, .82); }
+html.cinehud .fsm-go { color: var(--cine-amber-pale); }
+
+/* ---- the live sliders of the N panel ---- */
+html.cinehud .ct-live { color: var(--cine-ink); font-family: var(--cine-font); }
+html.cinehud .ct-live .ct-h, html.cinehud .ct-live .ct-d { color: var(--cine-mute); }
+html.cinehud .ct-live .ct-l, html.cinehud .ct-live .ct-r.chg .ct-v { color: var(--cine-amber-pale); }
+html.cinehud .ct-live .ct-s { accent-color: var(--cine-amber); }
+html.cinehud .ct-live .ct-b { border-color: var(--cine-line-strong); border-radius: var(--cine-r-chip); color: var(--cine-ink); }
+
+/* ---- motion: a panel comes in with a short fade and a small rise; none under reduced motion. (translate, not transform: the panels are centred with transform) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html.cinehud .ph-goal, html.cinehud .ph-stock, html.cinehud .ph-ship, html.cinehud .ph-radio, html.cinehud .ph-list, html.cinehud .ph-sent, html.cinehud .ph-qrow, html.cinehud .ph-bay, html.cinehud .qt-start, html.cinehud .rvb-fly,
+  html.cinehud .keystrip, html.cinehud .dep-hint, html.cinehud .dep-chips .dep-chip, html.cinehud .sc-p, html.cinehud .km-panel { animation: cine-in var(--cine-in) ease-out both; }
+  html.cinehud .rvb-hull, html.cinehud .qt-start, html.cinehud .rvb-fly { transition: translate .18s ease-out; }
+  html.cinehud .ph-edge { transition: left .1s linear, top .18s ease-out, translate .18s ease-out; }
+  @keyframes cine-in { from { opacity: 0; translate: 0 .5em; } }
+  html.cinehud .sc-root .sc-scr.rrl-on > .sc-p, html.cinehud .sc-root .sc-scr.rrl-pg > .sc-p { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.cinehud .crt-tile.fire { background: rgba(150, 20, 44, .9); } html.cinehud .crt-tile.hurt { background: rgba(104, 60, 10, .9); }
+  html.cinehud .ph-goal.qt-flash { box-shadow: 0 0 0 .14em rgba(255, 255, 255, .85); }
+}

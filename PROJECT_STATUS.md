@@ -455,6 +455,10 @@ The batch is the answer to "I want to direct the fleet more". Each item has its 
 - **Enemy torpedo boats**: on main and used in 1.1; finishing touches.
 - **Test upkeep** for the above (Chrome boot scripts that press keys that moved).
 
+### 27 Dec 2026: Cinematic HUD (a piece of the Cinematic look, a try-out branch, NOT on main until Troy says; `docs/night/cinema-27dec/hud/README.md` has the tokens, what is on the canvas and at what depth, and what was not reached)
+
+- **The HUD and the screens round the flight are frosted dark glass in teal and amber** (look B of the sampler; `src/cinehud.js` the tokens and the switch, `src/cinehud.css` the page's look, `src/cinehuddraw.js` the canvas's, `tests/feat-cinehud.mjs`; the row "Cinematic HUD" under "Cinematic look", `?cinehud=0`). A restyle: no element, word, place or size changed; the 11 px floor and Text size are the review's. One fix: his hull and shield bar now stands over the pill of a ship off the screen instead of on it.
+
 ### 26 Dec 2026: Quiet screen (a try-out branch on top of Sparks, NOT on main until Troy says; `docs/night/quiet-26dec.md` has the lines, the judgment calls, the proofs and how to undo)
 
 Troy: "less noise on the UI". Five changes, each its own N-panel row (group View) under one master row "Quiet screen" (`CAMP.flags.quiet`; `?quiet=0`). The picture only: the sim reads none of it, and with the master off the screen is the screen of before (`tests/campquiet.mjs`). Rules `src/campquiet.js`, view `src/campquietdraw.js`, look `src/campquiet.css`.
