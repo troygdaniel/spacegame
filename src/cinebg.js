@@ -64,7 +64,7 @@ const CINEBG = {
   // the finishing pass (src/cinebgfx.js): the sampler's numbers
   fx: {
     bloom: [0, 0.42, 0.45, 0.35],                                          // the weight of the copy at a half, a quarter, an eighth and a sixteenth of the view
-    bright: [0.8, 1.0], gain: 0.55,                                                  // what counts as bright: a pixel's strongest channel from here (nothing) to here (all of it)
+    bright: [0.92, 1.0], gain: 0.4,                                                  // what counts as bright: a pixel's strongest channel from here (nothing) to here (all of it)
     warm: [255, 176, 104, 0.24], mid: [120, 150, 150, 0.04], cool: [24, 120, 150, 0.3], // the soft-light grade: upper left, the middle, lower right
     vig: 0.6, vigCol: [0, 3, 6], vigIn: 0.32, vigOut: 0.56,               // the vignette: its strength at the corner, its colour, where it starts (a share of the shorter side) and ends (of the diagonal)
     grain: 0.13, grainPx: 1.5, grainFps: 24                                // film grain: an overlay at this strength, a grain this many screen px, changing this often (never, with reduced motion)
