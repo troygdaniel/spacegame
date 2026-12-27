@@ -1,4 +1,4 @@
-// smoke: the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md): one section an item, A1 the right words in the first fight, A2 less talk before flying, A3 keep the stick, A4 pause by itself, A5 read back the radio, A6 hear the enemy, A7 sound from left and right, A8 music
+// smoke: the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md): one section an item, A1 the right words in the first fight, A2 less talk before flying, A3 keep the stick, A4 pause by itself, A5 read back the radio, A6 hear the enemy, A7 sound from left and right, A8 music, A9 tidy the words
 // Run: node tests/review-a.mjs   (exit code 1 on a failed check)
 import { readFileSync, existsSync } from 'node:fs';
 import { nodeGame, NODEGAME_PAGE } from './nodegame.mjs';
@@ -93,6 +93,14 @@ console.log('A8. music');
   check('it is a piece the game already has, quieter than in flight', J('[RVMUSIC.file === MMUSIC.tracks.fly.file, RVMUSIC.level < MMUSIC.tracks.fly.level / 2]').every(Boolean) && existsSync(new URL('../music/machina-flying.mp3', import.meta.url)));
   check('a sting for a win and one for a loss, synthesized, each with its words; silent with the Music switch off', J('(() => { const heard = []; const was = sfx; sfx = n => heard.push(n); const on = MUSIC.on; let r; try { MUSIC.on = true; const a = rvmusicSting("won"), b = rvmusicSting("lost"); MUSIC.on = false; const c = rvmusicSting("won"); r = [a === true, b === true, c === false, heard.join() === "winSting,loseSting", typeof SFX.winSting === "function", typeof SFX.loseSting === "function", !!SFX_BUILT.winSting, !!SFX_BUILT.loseSting]; } finally { sfx = was; MUSIC.on = on; } return r; })()').every(Boolean));
   check('the wingmen\'s lines are shown only (no recording is asked for), and are switched on where he plays', J('typeof VOICEPACK')!== 'x' && /campLanePage\(\) && typeof CAMP === 'object' && CAMP && CAMP\.flags\) CAMP\.flags\.wingtalk = true/.test(readFileSync(new URL('../src/rvmusic.js', import.meta.url), 'utf8')) && /re: \/\^camp\\\.bark\\\.\/[^\n]*SHOW/.test(readFileSync(new URL('../src/voicepack.js', import.meta.url), 'utf8')));
+}
+
+console.log('A9. tidy the words');
+{
+  const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map(), tidywords: 'table' })), J = mkJ(g);
+  check('the ship he guards is the transport in every shown line that said freighter', J('["camp.dep.job.freighter", "camp.dep.job.exposed", "camp.dep.hint.cruisergo", "camp.lull.m1-hurt-noor.2", "camp.lull.m1-clear.1"].map(k => uiText(k))').every(t => /transport/.test(t) && !/freighter/i.test(t)));
+  check('the map\'s legend and the ready line name the pilots as the game does', J('[uiText("camp.map.red") === chatxNameOf("red"), uiText("camp.map.green") === chatxNameOf("green"), uiText("camp.map.yellow") === chatxNameOf("yellow"), !/Wedge|Kara|Apollo/.test(uiText("camp.bf.ready.bay", { f: 3 })), uiText("camp.bf.ready.bay", { f: 3 }) === "Pilots: " + ["red", "green", "yellow"].map(chatxNameOf).join(", ")]').every(Boolean), J('uiText("camp.bf.ready.bay", { f: 3 }) + " / " + uiText("camp.map.red")'));
+  check('every other row is as it was, and with the switch off these are too', J('(() => { const a = [uiText("camp.ui.pause") !== undefined, uiText("scr.room.hello.4") === "Haulers are fuelled. Say the word and we walk.", uiText("no.such.key") === "no.such.key"]; CAMP.flags.tidywords = false; a.push(uiText("camp.dep.job.freighter") === "guarding the freighter", uiText("camp.map.red") === "Wedge", uiText("camp.bf.ready.bay") === "Pilots: Wedge, Kara, Apollo"); CAMP.flags.tidywords = true; return a; })()').every(Boolean));
 }
 
 console.log(failed ? `\n${failed} of ${n} FAILED` : `\nall ${n} ok`);

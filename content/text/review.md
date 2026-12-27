@@ -21,6 +21,13 @@ The words of the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md; Troy
 | rv.pause.quit | T again to leave the mission |
 | rv.log.title | Radio, the last lines |
 | rv.log.ship | Ship |
+| rv.dep.job.transport | guarding the transport |
+| rv.dep.job.exposed | away: transport exposed |
+| rv.dep.hint.cruisergo | moves the cruiser. Away from the transport, it is exposed |
+| rv.lull.m1-hurt-noor.2 | Paint only. Keep your eyes on the transport. |
+| rv.lull.m1-clear.1 | Scope is clear. Nine ships, for one transport. |
+| rv.bf.ready.bay | Pilots: {a}, {b}, {c} |
+| camp.ui.tune.row.tidywords | Tidy words: one ship name, pilot names |
 | camp.ui.tune.row.menumusic | Menu music and win, lose stings |
 | camp.ui.tune.row.stereopan | Sound from left and right |
 | camp.ui.tune.row.foesound | Hear the enemy: guns, shield, lock, start |

@@ -85,6 +85,7 @@ const CAMP_TUNE = {
     { id: 'aceflight', kind: 'flag', group: 'foes', flag: 'aceflight', when: 'now' }, // card orch-ace-flight: every fighter that flies itself, both sides, flies along its nose and fights with real manoeuvres (src/aceflight.js)
     { id: 'dockslow', kind: 'flag', group: 'systems', flag: 'dockslow', when: 'now' }, // she eases down while a fighter he has called flies home (src/campdockslow.js)
     { id: 'duel', kind: 'flag', group: 'foes', flag: 'duel', when: 'next' },
+    { id: 'tidywords', kind: 'flag', group: 'systems', flag: 'tidywords', when: 'now' },   // review A9 (src/rvtidy.js)
     { id: 'menumusic', kind: 'flag', group: 'systems', flag: 'menumusic', when: 'now' },   // review A8 (src/rvmusic.js)
     { id: 'stereopan', kind: 'flag', group: 'systems', flag: 'stereopan', when: 'next' },   // review A7 (src/rvpan.js)
     { id: 'foesound', kind: 'flag', group: 'systems', flag: 'foesound', when: 'now' },   // review A6 (src/rvsound.js)
