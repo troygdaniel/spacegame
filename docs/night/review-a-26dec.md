@@ -20,6 +20,8 @@ Branch `review-fixes`, off `main` at `968ecf29` (local tag `review-before-a`). E
 | A10 tuning panel | Shift+N on the plain page (bare N with `?lab=1`, `?preview=1` or the one-fight page); a small "TUNED · no score" at the foot of the page while a run is tuned. | `tuneshift` (`?tuneshift=0`) | `1c0be4f7` |
 | A11 small bugs | `/` and `'` no longer reach the browser (Firefox's quick find) in flight; Options > Sound hides the spoken voice's three rows unless a key is set. | `smallfix` (`?smallfix=0`) | `941c3efb`, `71108069` |
 
+Later commits on the branch move pins that the items above disturbed and change nothing a player gets; an item is undone by reverting its own commit and these with it: `c828d99c` (A4: T twice in `tests/campaign.mjs`; the six harness switches in `tests/applytuning.mjs`; this note), `66f04410` (A4: the pause sync after the backdrop's pinned pair), `ae9eac0b` (A11: the two keys are read on the window, not in the flight's key handler), `9396a81d` (A4: `tests/pausedbig.mjs`; A5: the tuning row's id is `loglines`, the switch is still `radiolog`), and `c9db15f8` (A2: the cinematic's hint line as `tests/tidy12.mjs` holds it; A4: `tests/titlemodes.mjs`, `tests/uxpause.mjs`).
+
 The node harness (`tests/nodegame.mjs`) has `talkless`, `keepstick`, `foesound`, `tidywords`, `tuneshift` and `smallfix` OFF unless a test asks for the table's value, as it does for other switches that would move old pins.
 
 ## Findings that were wrong, already true, or left on purpose
