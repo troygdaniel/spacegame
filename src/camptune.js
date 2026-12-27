@@ -218,6 +218,13 @@ const CAMP_TUNE = {
     { id: 'spfeed', kind: 'flag', group: 'cockpit', flag: 'spfeed', when: 'now' },
     { id: 'sparc', kind: 'flag', group: 'cockpit', flag: 'sparc', when: 'now' },
     { id: 'spweak', kind: 'flag', group: 'cockpit', flag: 'spweak', when: 'now' },
+    { id: 'spbank', kind: 'flag', group: 'cockpit', flag: 'spbank', when: 'now' },   // THE SIX (src/campsix.js; Troy, 26 Dec 2026): six more rows under the sparks master, and the shake's own switch
+    { id: 'sproles', kind: 'flag', group: 'cockpit', flag: 'sproles', when: 'now' },
+    { id: 'spbuild', kind: 'flag', group: 'cockpit', flag: 'spbuild', when: 'now' },
+    { id: 'spgraze', kind: 'flag', group: 'cockpit', flag: 'spgraze', when: 'now' },
+    { id: 'sppunch', kind: 'flag', group: 'cockpit', flag: 'sppunch', when: 'now' },
+    { id: 'spshake', kind: 'flag', group: 'cockpit', flag: 'spshake', when: 'now' },
+    { id: 'spwing', kind: 'flag', group: 'cockpit', flag: 'spwing', when: 'now' },
     { id: 'crewcompact', kind: 'flag', group: 'view', flag: 'crewcompact', when: 'now' },   // the crew tabs compact at the top left (src/campcrewtabs.js; Troy, 25 Dec 2026); off: the centre left, as they were
     { id: 'oftail', kind: 'flag', group: 'onefight', flag: 'oftail', when: 'now' },
     { id: 'ofbig', kind: 'flag', group: 'onefight', flag: 'ofbig', when: 'now' },

@@ -207,6 +207,13 @@ const CAMP = {
     spfeed: true,                          // sparks 3: the ship shows it: the stream, the ring on his hull, the shield's flash, the bars' highlight, the chime, the hint
     sparc: true,                           // sparks 4 (test page): seven waves that build, a rest between, the ace in the last, then the end with score and best
     spweak: true,                          // sparks 5: enemy fighters take half the hits and there are more of them (two more at once; in a mission each comes with a second)
+    spbank: true,                          // the six 1: a spark he takes while whole charges the big shot (the Z volley), half a pulse each (src/campsix.js; all six stand under the sparks master)
+    sproles: true,                         // the six 2: a leader (its wing scatters when it dies) and a bomber (it goes for the cruiser or the ship he guards, never for him)
+    spbuild: true,                         // the six 3 (missions): the cap of enemy fighters steps up by one a beat, and the last wave of fighters brings one ace
+    spgraze: true,                         // the six 4: an enemy shot that passes close and misses raises the multiplier a quarter and puts its clock back a second
+    sppunch: true,                         // the six 5: his kill stops the fight a moment, shakes the view by the size of what died, kicks his gun harder, thumps deeper
+    spshake: true,                         // the six 5: the screen shake of his kills (off: none; the page's reduced motion stops it too)
+    spwing: true,                          // the six 6: a spark taken beside a wingman in trouble mends the wingman
     ofbigcar: true,                        // one-fight test: the cruiser is drawn 3.5 fighter lengths long (she was 1.84), her hit circle, turrets and dock with her
     ofpull: true,                          // one-fight test: the cruiser pulls out to recharge: her guns barely hurt raiders; shield gone and hull at half, she runs, stays away 30 s (no mending), comes back whole
     offlame: true,                         // one-fight test: Hale's engine flame reads: a long amber plume with a white core that grows with the thrust, blue-white on the boost, two retro jets at the nose on a brake

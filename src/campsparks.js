@@ -65,9 +65,11 @@ function campSparksKill(C, u) { // a hostile died: its sparks, thrown from where
   if (!u || u.team !== 'alien' || !campSparksOn(C)) return 0;
   const O = C.onefight, S = campSparksState(C), me = campOneFightMe(C), his = !!(C.cockpit && u.killer && u.killer === C.cockpit.id);
   if (his) S.run.kills++;
+  if (typeof campSixKill === 'function') campSixKill(C, u, his); // THE SIX (src/campsix.js): a leader's wing scatters; the scene is told how big his kill was
   if (!campFlag('spcore') || !me || !(me.hp > 0)) return 0;
   const K = CAMPSP, D = K.drop, small = O.game ? campOneFightFighter(u) : !u.ofCtl && !!u.def && !(typeof campBig === 'function' && campBig(u));
-  const n = u.kind === 'mother' ? (his ? D.mother : D.otherBig) : !his ? (small ? D.other : D.otherBig) : u.ofAce ? D.ace : small ? D.fighter : D.big;
+  const six = his && typeof campSixDrop === 'function' && campFlag('sproles') ? campSixDrop(u) : 0; // (a leader or a bomber he killed leaves more)
+  const n = u.kind === 'mother' ? (his ? D.mother : D.otherBig) : !his ? (small ? D.other : D.otherBig) : u.ofAce ? D.ace : six ? six : small ? D.fighter : D.big;
   const rnd = () => { S.seed = (S.seed * 1103515245 + 12345) & 0x7fffffff; return S.seed / 0x7fffffff; };
   for (let i = 0; i < n; i++) {
     const a = rnd() * Math.PI * 2, sp = K.speed[0] + (K.speed[1] - K.speed[0]) * rnd();
@@ -80,13 +82,16 @@ function campSparksKill(C, u) { // a hostile died: its sparks, thrown from where
 function campSparksGet(C, S, me) { // he took one: the shield first, then the hull, then the overcharge; the multiplier steps up
   const K = CAMPSP, O = C.onefight, G = O.game ? K.game : K;
   const on = typeof campFShieldOn === 'function' && campFShieldOn(C, me), smx = on ? campFShieldMax(C, me) : 0, has = on ? (me.fsh === undefined ? smx : me.fsh) : 0, mx = me.maxHp || me.hp;
-  let kind = 'none', amt = 0;
-  if (on && has < smx - 1e-6) { amt = Math.min(smx - has, smx / G.shield); me.fsh = has + amt; S.shield += amt; kind = 'shield'; }
+  let kind = 'none', amt = 0, to = '';
+  const six = first => { const r = typeof campSixGet === 'function' ? campSixGet(C, S, me, first) : null; if (r) { kind = r.kind; amt = r.amt; to = r.to; } return !!r; }; // THE SIX (src/campsix.js): a wingman in trouble beside him, the volley's charge
+  if (six(true)) { /* a wingman with a raider on it: before his own hurt */ }
+  else if (on && has < smx - 1e-6) { amt = Math.min(smx - has, smx / G.shield); me.fsh = has + amt; S.shield += amt; kind = 'shield'; }
   else if (me.hp < mx - 1e-6) { amt = Math.min(mx - me.hp, mx / G.hull); me.hp += amt; if (O.hpKeep != null) O.hpKeep = me.hp; /* (the test's "mend only at the cruiser" holds his hull at a number of its own: it is told) */ S.hull += amt / mx; kind = 'hull'; }
+  else if (six(false)) { /* he is whole: a wingman under half its hull, then the big shot's charge */ }
   else if (on && K.over.cap > 0 && S.over < smx * K.over.cap - 1e-6) { amt = Math.min(smx * K.over.cap - S.over, smx / G.shield); S.over += amt; S.overGot += amt; kind = 'over'; }
   S.got++; S.run.got++;
   if (campFlag('spmult')) { S.mult = Math.min(K.mult.most, S.mult + 1); S.chainAt = C.t; if (!O.game && campOneFightFlag('ofscore')) O.run.score += K.mult.spark * S.mult; }
-  C.events.push({ type: 'spget', kind, mult: S.mult, x: me.x, y: me.y, id: me.id });
+  C.events.push({ type: 'spget', kind, mult: S.mult, x: me.x, y: me.y, id: me.id, to });
 }
 function campSparksHitMe(C, u, dmg) { // a shot on the fighter he flies: the overcharge takes it first
   const O = C && C.onefight, S = O && O.sp; if (!S || !(S.over > 0) || !(dmg > 0) || !C.cockpit || u.id !== C.cockpit.id || !campSparksOn(C)) return dmg;
@@ -113,6 +118,7 @@ function campSparksTick(C, dt) {
   if (O.game && up && campFlag('spweak')) campSparksTwins(C, S, me);
   if (!campFlag('spmult')) S.mult = 1; else if (S.mult > 1 && C.t - S.chainAt >= K.mult.chain) { S.mult = Math.max(1, Math.floor(S.mult / 2)); S.chainAt = C.t; C.events.push({ type: 'spfall', mult: S.mult }); }
   if (S.over > 0) { const smx = me && typeof campFShieldMax === 'function' ? campFShieldMax(C, me) : 0; S.over = smx > 0 && up ? Math.max(0, S.over - smx * K.over.cap * dt * 1000 / K.over.ms) : 0; }
+  if (typeof campSixTick === 'function') campSixTick(C, S, me, up, dt); // THE SIX (src/campsix.js): a mission's leader, bomber and ace; the near miss
   if (!campFlag('spcore')) { S.list.length = 0; return; }
   for (let i = S.list.length - 1; i >= 0; i--) {
     const s = S.list[i]; if (C.t - s.born >= K.life) { S.list.splice(i, 1); S.faded++; continue; }
@@ -135,6 +141,7 @@ function campSparksRaider(C, me, wi, ace, k) { // one raider of wave wi (0 first
   u.def = Object.assign({}, u.def, { shot: [u.def.shot[0] * sK, u.def.shot[1] * sK], bullet: u.def.bullet * bK });
   const v = w.spd * (ace ? B.speed : 1); u.vmax *= v; u.accel *= v; u.def.max = (u.def.max || u.vmax / v) * v;
   if (ace) { u.ofAce = { until: 0, next: 0, side: 1 }; u.turn *= B.turn; u.spTough = A.aceTough; }
+  if (typeof campSixRole === 'function') campSixRole(C, u, wi, k, ace); // THE SIX (src/campsix.js): the wave's leader, or its bomber
   u.base = { vmax: u.vmax, accel: u.accel, turn: u.turn, def: u.def }; // (the lab's own note of a ship's numbers: what it puts back)
   return u;
 }

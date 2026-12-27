@@ -139,7 +139,7 @@ campJuicePart({
     Q.count.tails = 0; Q.count.sparks = 0; Q.count.kills = 0;
     // his gun: the kick of his picture, and the tongue at his nose
     if (me && me.hp > 0 && play) {
-      const age = now - Q.shotAt, px = campPunchRecoilAt(age, still), rot = me.rot || 0, c = Math.cos(rot), n = Math.sin(rot);
+      const age = now - Q.shotAt, px = campPunchRecoilAt(age, still) * (typeof campSixRecoilK === 'function' ? campSixRecoilK(s.camp) : 1) /* (MORE PUNCH, src/campsix.js: his gun kicks harder) */, rot = me.rot || 0, c = Math.cos(rot), n = Math.sin(rot);
       if (px > 0) { const sp = s.sp && s.sp[me.id]; if (sp && typeof sp.setPosition === 'function') sp.setPosition(me.x - c * px * z, me.y - n * px * z); }
       const T = campPunchTongueAt(age, still, A);
       if (g && T.a > 0) {
