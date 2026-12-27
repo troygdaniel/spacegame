@@ -95,6 +95,7 @@ class Campaign extends Phaser.Scene {
   create() {
     if (typeof campWarpDue === 'function' && campWarpDue(this)) return; // a level that warps in starts with the warp cinematic, which comes back here with warped: true (src/campwarp.js)
     const dark = this.warped ? 255 : 0; this.cameras.main.fadeIn(300, dark, dark, dark); // out of the warp's white flash, else out of black
+    if (typeof cineBgBackdrop === 'function' && cineBgBackdrop(this)) { /* the cinematic backdrop (src/cinebg.js, switch cinebg under cinema): nebula, stars, dust; off: the line below, as it was */ } else
     if (typeof campWorldOn === 'function' && campWorldOn() && typeof campWorldBackdrop === 'function') campWorldBackdrop(this); else spaceBackdrop(this, true); // the new world look's backdrop (near black, white stars, two faint slate clouds: card space-game-world-w1-backdrop) or today's
     campShotTextures(this); // the pirates', the neutrals' and the Earth side's shots
     this.boom = fxBoom(this);
@@ -174,6 +175,7 @@ class Campaign extends Phaser.Scene {
     const im = D ? this.add.image(p.x, p.y, D.key).setScale(r / D.R).setDepth(1) : p.kind === 'star' && typeof starTexture === 'function'
       ? this.add.image(p.x, p.y, starTexture(this, p.star || 'G')).setScale(r / 48).setDepth(1).setBlendMode(Phaser.BlendModes.ADD) // a star: the corona and the hot core (src/art_world.js), its disc r px across
       : this.add.image(p.x, p.y, planetTexture(this, p.kind || 'rock', p.seed || 1)).setScale(r / 300).setDepth(1); if (p.tint && !D) im.setTint(p.tint); // the place's own colour (CAMP.places tint): Mars is not grey like Luna
+    if (typeof cineBgPlace === 'function') cineBgPlace(this, im, p, id, r); // the cinematic look: the world as a lit sphere in its own tones (src/cinebgart.js); nothing while the switch cinebg is off
     const nm = label(this, p.x, p.y - r - 36, String(p.name).toUpperCase(), '#ffb454', 16), sn = p.base || (D && typeof orbStBakeOn === 'function' && orbStBakeOn() && typeof campStationName === 'function' ? campStationName(p, id, this.level) : null), sat = sn && typeof campStationAt === 'function' ? campStationAt(p, id, this.level) : { x: p.x + 70, y: p.y - 60 }, pb = sn ? label(this, sat.x, sat.y - 40 - (D && typeof orbStBakeOn === 'function' && orbStBakeOn() ? 60 : 0), String(sn).toUpperCase(), '#38e1ff', 13) : null; made.push(im, nm); (this.placeLabels = this.placeLabels || []).push(nm); // (the page HUD hides the labels of the places and draws a pill: src/camppagehud.js)
     (this.placeSets = this.placeSets || []).push({ p, nm, pb, im, r, base: im.scaleX }); // the pair's places follow the labels' scale, so that they never stand on each other (src/campplacelabels.js); (im, r, base: the picture of the world, its radius and its own scale: syncWorldLeast draws it up when the view is out)
     if (sn) { const ST = D && typeof campStationTexture === 'function' ? campStationTexture(this, p) : null; const sim = this.add.image(sat.x, sat.y, ST ? ST.key : 'station').setScale(ST ? (ST.scale || CAMPSTATION.world / ST.R) : 0.16).setDepth(2); if (ST && ST.frames) (this.stationImgs = this.stationImgs || []).push(sim); made.push(sim, pb); this.placeLabels.push(pb); } // the world look (card space-game-world-w3-stations): a flat-cut steel ring or hexagon (src/campworldstation.js), the same place and about the same size as Long Haul's station picture
@@ -530,6 +532,7 @@ class Campaign extends Phaser.Scene {
     if (typeof fillSync === 'function') fillSync(this); // the flight takes the window's shape while its switch is on (src/fillwindow.js): it asks every frame, and the window is given back by itself when no scene asks any more (a scene of the Long Haul)
     spaceBackdropTick(this);
     if (typeof campWorldBackTick === 'function') campWorldBackTick(this, time); // the stars fade as the view zooms out (src/campworldback.js, switch CAMP.flags.starsfade)
+    if (typeof cineBgTick === 'function') cineBgTick(this, time); // the cinematic backdrop's frame (src/cinebg.js): nothing while its switch is off
     if (typeof rvpauseSync === 'function') rvpauseSync(this); if (typeof rvsoundFrame === 'function') rvsoundFrame(this); if (typeof rvtunekeyMark === 'function') rvtunekeyMark(this);   // (review A4: in the pause the scene's timers stand still and the sound is down)
     if (typeof campLabLinkTick === 'function') campLabLinkTick(this, Date.now()); // the Flight Lab's live link: only in the lab (src/camplablink.js)
     if (typeof campQuickStrip === 'function') campQuickStrip(this);
@@ -760,6 +763,7 @@ class Campaign extends Phaser.Scene {
     C.pickups.forEach(o => { // rocks are asteroids, a wreck's ore glows; a wreck blinks in its last seconds
       let im = this.osp[o.id];
       if (!im) { im = this.osp[o.id] = o.kind === 'rock' ? this.add.image(o.x, o.y, (typeof slookRockKey === 'function' && slookRockKey(this, o.id)) || ['asteroid', 'asteroid2', 'asteroid3'][parseInt(String(o.id).split('-')[1], 10) % 3]).setDepth(2).setRotation(o.x) : (typeof campWorldOreImage === 'function' && campWorldOreImage(this, o)) || this.add.image(o.x, o.y, 'ore').setDepth(3).setBlendMode('ADD').setScale(1.4); } // ore: three pale shards with the world look on
+      if (o.kind === 'rock' && !im._cinebg && typeof cineBgRock === 'function') cineBgRock(this, im, o.id, o.x); // the cinematic look: shaded and rim-lit from the sun (src/cinebg.js)
       if (o.kind === 'wreck') im.setAlpha(C.t - o.born > CAMP.ore.wreckLife - 6000 && Math.sin(C.t / 90) < 0 ? 0.3 : 1);
       seenOre[o.id] = true;
     });
@@ -769,6 +773,7 @@ class Campaign extends Phaser.Scene {
     C.rocks.forEach(r => {
       let im = this.rsp[r.id];
       if (!im) im = this.rsp[r.id] = this.add.image(r.x, r.y, (typeof slookRockKey === 'function' && slookRockKey(this, r.id)) || ['asteroid', 'asteroid2', 'asteroid3'][parseInt(String(r.id).split('-')[1], 10) % 3]).setDepth(2).setRotation(r.x).setScale(r.r * 2.4 / 64);
+      if (!im._cinebg && typeof cineBgRock === 'function') cineBgRock(this, im, r.id, r.x); // the cinematic look: shaded and rim-lit from the sun (src/cinebg.js)
       const cut = Math.max(0, Math.min(1, 1 - r.hp / r.maxHp)), hot = now - r.cutAt < 160;
       im.setTint(hot ? 0xfff0b0 : cut > 0 ? (0xff << 16) | (Math.round(255 - 90 * cut) << 8) | Math.round(255 - 160 * cut) : 0xffffff).setRotation(r.x + (hot ? Math.sin(now / 25) * 0.04 : 0)); seenRock[r.id] = true;
       if (bg && cut > 0) { const n = 1 + Math.floor(cut * 4); bg.lineStyle(1.5, 0x2a1408, 0.9); for (let i = 0; i < n; i++) { const a = (parseInt(String(r.id).split('-')[1], 10) * 1.7 + i * 2.1), l = r.r * (0.5 + 0.5 * cut); bg.lineBetween(r.x + Math.cos(a) * 2, r.y + Math.sin(a) * 2, r.x + Math.cos(a) * l, r.y + Math.sin(a) * l + (i % 2 ? 3 : -3)); } } // the cracks
