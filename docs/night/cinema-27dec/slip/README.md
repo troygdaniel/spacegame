@@ -58,6 +58,25 @@ With `cineslip` off (or `cinema` off) the old lines of `src/m1fx.js` are drawn, 
 
 **Not said after a jump:** the launch scene's three lines ("Wing is clear." / "Clear and beautiful. You see that exit?" / "You nearly clipped the clamp."). They were already unsaid whenever the flight starts out beside the cruiser (`startout`, on). No recorded line was rewritten and no new line was written. "Contacts in the rocks" still fits: the exit is in the rocks. The quiet screen's start line ("1 Fly to the goal") and the hint "Stay with the transport: Shift+Q 1. Q flies you to the goal." are held back until the ambush on this mission (there is nothing to fly to: they would have flashed for two seconds); the hint comes back after the duel as before.
 
+## The ambush comes in from ahead (27 Dec 2026, later; Troy's yes to decision 1 below)
+
+After a jump the three skiffs are no longer made beside the transport. They come out of the rocks further up the road the party arrived on. The numbers are one row of the table in `src/m11slip.js`:
+`M11SLIP.foes = { on: true, ahead: 1700, places: [[-200, -170], [0, 160], [200, -30]], row: 260 }`. `on: false` is the old places, to the letter (the bot's whole output is the same bytes).
+
+- **Where.** The middle of the group is 1,700 px up the road from the transport (or from his fighter, if he has flown on past her). The three are a loose wedge about it: 200 px short and 170 px left, level and 160 px right, 200 px beyond and 30 px left. So they are 1,500 to 1,900 px from him, within 7 degrees of the heading, each at rest with its nose to the transport. The strand's rocks at 1,500 and 1,900 px are within reach of each, so they still come out of rocks.
+- **Why 1,700.** They fly 155 px a second at the player's pace and shoot from 620 px. A player who sits still is shot at 5.3 s after the ambush; the bot that flies straight at them the instant they appear fires at 2.0 s and has its first kill at 4.7 s. A person who takes a second to react is between the two. At 1,100 px the first kill was 2.6 s; at 2,300 px a still player waits 8 s for anything.
+- **What is not changed.** The same three skiffs, hulls, `m11easy` numbers, the ambush's time (12.8 s), the lines, the goal lines, the win and lose rules. With no jump (Enter before the go) the ambush is where it always was. Only their places, headings and (zero) speeds are written, once, on the tick they are made (`m11slipFoes`).
+
+| Player (8 seeds) | Skiffs beside the transport: wins, first kill, first shot at him (median s after the ambush) | From ahead: the same |
+|---|---|---|
+| Careless | 0 of 8, 16.2, 5.4 | 0 of 8, 17.3, 5.3 |
+| Middling | 8 of 8, 0.8, 5.1 (his own first shot 0.2) | 8 of 8, 4.7, 1.9 (his own first shot 2.0) |
+| Good | 3 of 8, 3.8, 5.1 | 2 of 8, 4.7, 2.5 |
+
+(The good bot's wins move by chance with any change of the fight: seeds 9 to 16 gave 1 of 8 before and 1 of 8 after; with the jump off it wins 1 of 16.)
+
+**Seen** (headless Chrome, 1280 by 720, a player who presses nothing, `ahead-21s.png`): the view while he flies is zoom 0.9, about 470 px of the road ahead of him, and the radio box covers the lower middle of it. The skiffs are off the screen for about 7 s (the edge arrows and "3 Skiffs 111 km" count them in), come on at the lower right at about 20 s, and the first hit on him lands at 21 s. So a player who sits still sees arrows, not ships, until they are almost in range: their guns reach further (620 px) than the screen shows.
+
 ## Shared files touched (each one guarded line; nothing reflowed)
 
 - `index.html`: four script tags (`feat_cineslip.js`, `feat_m11slip.js` by the scaffold; `m11slip.js` after `m11lean.js`; `cineslip.js` after `slipdockdraw.js`).
@@ -110,7 +129,7 @@ With `cineslip` off (or `cinema` off) the old lines of `src/m1fx.js` are drawn, 
 
 ## For the owner to decide
 
-1. Should the three skiffs come in from ahead after the drop out, in place of appearing beside the transport?
+1. ~~Should the three skiffs come in from ahead after the drop out, in place of appearing beside the transport?~~ Yes (Troy, 27 Dec): built, see above. New: should the view stay wider after the drop out until the first shot, so the skiffs are seen coming and not only their arrows?
 2. Should the fighters go aboard the cruiser before this jump, as they do before every other slip, or fly it beside her as built?
 3. Keep the slip to Ceres at the end of 1.1 as well?
 4. The sounds: keep, change or drop, after hearing them.
