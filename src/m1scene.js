@@ -128,6 +128,7 @@ function m1sceneStart(scene, def) {
 }
 function m1sceneBegin(scene, S, line, cut, silent) { // a line starts: its words up, its recording through the radio (silent: only the words, for a line the pause stepped to)
   const A = typeof window !== 'undefined' ? window.M1AUDIO : null, file = A ? A[line.who + '|' + line.text] : null, h = file && !silent ? M1SCENE.io.play(file, line, cut) : null;
+  if (!silent && typeof rvlogAdd === 'function' && scene && scene.camp) rvlogAdd(scene.camp, line.who, line.text);   // (review A5, src/rvlog.js: the pause card reads the radio back)
   const lead = h ? h.lead || 0 : 0, dur = h ? h.dur : m1sceneRead(line), speechEnd = S.t + lead + dur;
   S.cur = { line, startT: S.t, h, lead, dur, speechEnd, end: speechEnd + (h ? M1SCENE.tail : 0) }; // speechEnd: the voice's last sound; end: the radio's closing click after it
   const col = M1SCENE.color[line.who] || '#ffffff';
