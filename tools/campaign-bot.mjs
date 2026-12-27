@@ -283,6 +283,7 @@ g.run(`(() => {
       caches: C.cachesGot, towers: C.ships.filter(u => u.kind === 'tower').length, waves: M.waves, idle: Math.round(M.idle), first: M.first, recalls: M.recalls,
       hitC: Object.fromEntries(Object.entries(M.hitC).map(([k, v]) => [k, Math.round(v)])), drainE: Object.fromEntries(Object.entries(M.drainE).map(([k, v]) => [k, Math.round(v * 10) / 10])), orders: Object.assign({}, C.orders), calls: ((C.call && C.call.log) || []).map(l => l.id + ':' + l.pick + ':' + l.way) };
     { const ks = Object.keys(fr); r.convHurt = ks.length ? Math.round(ks.reduce((a, k) => a + (fr[k].max - fr[k].min), 0) / ks.reduce((a, k) => a + fr[k].max, 0) * 1000) / 1000 : 0; r.convDead = C.lost | 0; }
+    if (C.onefight && C.onefight.sx) { const X = C.onefight.sx; r.six = { leads: X.leads, bombs: X.bombs, aces: X.aces, grazes: X.grazes, banked: X.banked, wing: X.wing, step: typeof campSixCapStep === 'function' ? campSixCapStep(C) : 0 }; } // THE SIX (src/campsix.js): what the run met; nothing with the sparks master off
     window.__M = null; return r;
   };
 })()`);
@@ -330,7 +331,7 @@ if (process.argv[1] && process.argv[1].endsWith('campaign-bot.mjs') && !process.
       const key = level + '.' + (m + 1); keys.push([key, level, m]); out[key] = {};
       for (const b of botList) {
         const rs = []; for (let seed = 1; seed <= SEEDS; seed++) rs.push(run(level, seed, b, SKILL, techs, MAXSEC, m));
-        if (arg('runs', false)) rs.forEach(r => console.error(`run ${key} ${b} seed ${r.seed}: ${r.result} ${r.t}s delivered ${r.delivered} convoyLost ${r.convoyLost} (${r.convoyDead || '-'}) bonus ${r.bonus || '-'}`)); // --runs: one line per run on stderr (card space-game-13-all-haulers-savable: the haulers home, one by one)
+        if (arg('runs', false)) rs.forEach(r => console.error(`run ${key} ${b} seed ${r.seed}: ${r.result} ${r.t}s delivered ${r.delivered} convoyLost ${r.convoyLost} (${r.convoyDead || '-'}) bonus ${r.bonus || '-'}${r.six ? ' six ' + JSON.stringify(r.six) : ''}`)); // --runs: one line per run on stderr (card space-game-13-all-haulers-savable: the haulers home, one by one)
         out[key][b] = summarise(rs);
       }
     }

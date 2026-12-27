@@ -4,6 +4,7 @@
 //   spbank   1 SPARKS YOU CAN SPEND: a spark he takes while his shield and hull are WHOLE charges the big shot (the Z volley) by CAMPSX.bank.pulse of a pulse, where the volley exists (the test page with Vance's fighter;
 //            a mission from the ambush of 1.2 on: campZvOn). Hurt, a spark mends as before. The volley full, it goes to the overcharge as before. No key: clean flying charges the big shot.
 //   sproles  2 ENEMIES WITH JOBS: a LEADER (u.sxLead: CAMPSX.lead.tough times the hits, a bigger hit circle, CAMPSX.lead.sparks sparks; when it dies the fighters of its wave break off for CAMPSX.lead.scatter ms, no shot)
+//            while it lives the fighters of its wing shoot quicker (CAMPSX.lead.drive)
 //            and a BOMBER (u.sxBomb: it flies for the cruiser or the ship the mission guards and never for him, slower, CAMPSX.bomb.tough times the hits from the side but CAMPSX.bomb.rearK times weaker from behind,
 //            its shot CAMPSX.bomb.dmgK times a raider's). Test page: a leader from wave CAMPSX.lead.fromWave on, a bomber in the waves CAMPSX.bomb.waves while the cruiser is in the fight (no cruiser: no bomber).
 //            Mission: only fighters the story is not flying are promoted: one leader in a wave of CAMPSX.lead.min or more; one bomber at a time where there is a cruiser or a guarded ship to go for.
@@ -20,7 +21,7 @@
 //   campSixCarK(C, sh), campSixRearK(u), campSixDrop(u), campSixRecoilK(C), campSixStatus(C)
 const CAMPSX = {
   bank: { pulse: 0.5 },                                  // 1: pulses of the volley a spark charges (a gun kill gives 2 and leaves 3 sparks: a clean kill is 3.5 pulses of the 10)
-  lead: { tough: 2, r: 1.3, sparks: 6, scatter: 4500, fromWave: 3, min: 4 }, // 2, the leader: times the hits, times the hit circle, sparks it leaves, ms its wing breaks off for; test page: from this wave; mission: a wave of at least this many unflown fighters
+  lead: { tough: 3, r: 1.3, sparks: 6, scatter: 2500, drive: 0.7, driveMin: 400, fromWave: 3, at: 3, min: 4 }, // 2, the leader: times the hits, times the hit circle, sparks it leaves, ms its wing breaks off for; WHILE IT LIVES ITS WING SHOOTS QUICKER: the wait between two shots of a fighter of its wing is times `drive` (a wait under driveMin ms, the tell's and the hit's hold, is left alone); test page: from this wave, the `at`-th raider in (0 the first); mission: a wave of at least this many unflown fighters
   bomb: { tough: 4, rearK: 2, speed: 0.6, turn: 0.7, dmgK: 3, sparks: 6, waves: [4, 6], min: 3, gap: 45000, range: 1 }, // 2, the bomber: times the hits; from behind this many times weaker again (24 hits from the side, 4 up the tail); its speed and turn against a raider's; its shot against a raider's (on the test page: this many of the cruiser's own hit counts); sparks; test page: in these waves; mission: from a wave of at least this many, at most one alive, ms between two; its gun's range times its own
   build: { most: 2, ms: 60000 },                        // 3: the most the cap steps up in a mission; with no beats of its own, ms of fight a step
   graze: { ring: 34, mult: 0.25, clock: 1000, gap: 250 }, // 4: px beyond his hit circle; the multiplier's step; ms its clock is put back; ms between two grazes that count
@@ -50,7 +51,7 @@ function campSixBombTgt(C, u) { // what a bomber goes for: the ship its wave was
 function campSixRole(C, u, wi, k, ace) { // the test page: wave wi (0 first), its k-th raider: the leader of the wave, or its bomber
   if (!campSixFlag('sproles', C) || !u) return u;
   const L = CAMPSX.lead, B = CAMPSX.bomb, w = wi + 1;
-  if (!ace && w >= L.fromWave && k === (CAMPSP.arc.waves[wi] && CAMPSP.arc.waves[wi].ace ? 1 : 0)) { /* (the first raider of the wave; in the last wave the ace comes first) */ campSixLead(C, u); campSixState(C).lead['w' + w] = u.id; return u; }
+  if (!ace && w >= L.fromWave && k === L.at + (CAMPSP.arc.waves[wi] && CAMPSP.arc.waves[wi].ace ? 1 : 0)) { /* (the first raider of the wave; in the last wave the ace comes first) */ campSixLead(C, u); campSixState(C).lead['w' + w] = u.id; return u; }
   if (!ace && B.waves.indexOf(w) >= 0 && k === 2 && campSixBombTgt(C, u) && !campOneFightAway(C)) campSixBomb(C, u);
   return u;
 }
@@ -78,8 +79,9 @@ function campSixCapStep(C) { // THE BUILD in a mission: how many more enemy figh
 function campSixSeen(C, X) { // a mission: the enemy fighters met for the first time this tick, that the story is not flying: a leader, a bomber, the ace
   const fresh = []; C.ships.forEach(u => { if (u.sxSeen || u.team !== 'alien' || !(u.hp > 0)) return; u.sxSeen = true; if (campOneFightFighter(u) && !campOneFightStory(u) && !u.fromMother) fresh.push(u); });
   if (!fresh.length) return; if (X.t0 < 0) X.t0 = C.t;
+  if (!(C.waves && C.waves.length)) return; // a mission with no wave rows of its own (the story's Missions 4 and 5: every ship there is the script's): nobody is promoted
   const roles = campFlag('sproles'), build = campFlag('spbuild'), L = CAMPSX.lead, B = CAMPSX.bomb, by = {};
-  fresh.forEach(u => { const k = u.wave == null ? 'x' : 'w' + u.wave; (by[k] || (by[k] = [])).push(u); });
+  fresh.forEach(u => { const k = typeof u.wave === 'number' ? 'w' + u.wave : 'x'; (by[k] || (by[k] = [])).push(u); });
   if (X.aceWave === undefined) X.aceWave = campSixAceWave(C);
   Object.keys(by).forEach(k => {
     const G = by[k], all = k === 'x' ? G.length : C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === G[0].wave && campOneFightFighter(u) && !campOneFightStory(u)).length, free = G.slice();
@@ -91,6 +93,12 @@ function campSixSeen(C, X) { // a mission: the enemy fighters met for the first 
 function campSixTick(C, S, me, up, dt) {
   const O = C.onefight, X = campSixState(C);
   if (O.game && up && (campFlag('sproles') || campFlag('spbuild'))) campSixSeen(C, X);
+  if (campFlag('sproles') && CAMPSX.lead.drive !== 1) { // THE LEADER DRIVES ITS WING: a new wait between two shots of a fighter whose leader lives is cut (once a wait: the number it was cut to is kept)
+    const L = CAMPSX.lead, leads = C.ships.filter(u => u.sxLead && u.hp > 0);
+    if (leads.length) C.ships.forEach(u => { if (u.team !== 'alien' || !(u.hp > 0) || u.sxLead || u.sxBomb || typeof u.nextShot !== 'number' || u.nextShot === u.sxShot || !(u.nextShot - C.t > L.driveMin)) return;
+      if (!(O.game ? campOneFightTgt(C, u) && leads.some(l => l.wave === u.wave) : !!u.of)) return;
+      u.nextShot = C.t + (u.nextShot - C.t) * L.drive; u.sxShot = u.nextShot; });
+  }
   if (!up || !campFlag('spgraze') || !campFlag('spmult')) return;
   const G = CAMPSX.graze, K = CAMPSP, ring = (me.r || 6) + 2 + G.ring; // 4. THE NEAR MISS: a hostile shot that came inside the ring and is flying away again, alive: it did not hit
   for (let i = 0; i < C.bullets.length; i++) {
