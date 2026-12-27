@@ -15,13 +15,13 @@ import { findLine, editText, plan, FILES } from '../tools/apply-tuning.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
-const g = nodeGame({ walkin: 'table', slowmend: 'table', duel: 'table', foedog: 'table', fightfeel: 'table', sparks: 'table', quiet: 'table', rvb: 'table', talkless: 'table', keepstick: 'table', foesound: 'table', tidywords: 'table', tuneshift: 'table', smallfix: 'table' }), J = e => // (the walk-in's row, the slow mend's, the duel's, the hostile dogfight's, the fight feel's and the quiet screen's: the harness has the flag off unless it asks for the table's, and the row's default is the table's)
+const g = nodeGame({ features: 'table', walkin: 'table', slowmend: 'table', duel: 'table', foedog: 'table', fightfeel: 'table', sparks: 'table', quiet: 'table', rvb: 'table', talkless: 'table', keepstick: 'table', foesound: 'table', tidywords: 'table', tuneshift: 'table', smallfix: 'table' }), J = e => // (the walk-in's row, the slow mend's, the duel's, the hostile dogfight's, the fight feel's and the quiet screen's: the harness has the flag off unless it asks for the table's, and the row's default is the table's)
    JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 g.run('CAMP.cockpit.turretArc = 315; CAMP.cockpit.faceTarget = 0;'); // (nodegame.mjs pins these night modes to 0 for the other suites; this one asks what the SOURCE says, so the shipped defaults are put back)
 const SRC = Object.fromEntries(Object.keys(FILES).map(k => [k, readFileSync(join(ROOT, FILES[k]), 'utf8')])); // every table the tool writes: CAMP, CAMPZOOM and the radio rules' CAMPSTRAY, CAMPMINER (card space-game-stray-n-rows)
 
 console.log('A. every row has its line');
-const rows = J('CAMP_TUNE.rows.map(r => ({ id: r.id, flag: r.kind === "flag", name: r.kind === "flag" ? "CAMP" : r.root, path: r.kind === "flag" ? "flags." + r.flag : r.path, d: (() => { const s = campTuneSlot(r); return s.obj[s.key]; })() }))');
+const rows = J('CAMP_TUNE.rows.map(r => ({ id: r.id, flag: r.kind === "flag", name: r.kind === "flag" ? (r.table || "CAMP") : r.root, path: r.kind === "flag" ? "flags." + r.flag : r.path, d: (() => { const s = campTuneSlot(r); return s.obj[s.key]; })() }))');
 for (const r of rows) {
   const i = findLine(SRC[r.name], r.name, r.path.split('.')), line = i < 0 ? '' : SRC[r.name].split('\n')[i].replace(/\/\/.*$/, '');
   const key = r.path.split('.').pop(), m = new RegExp('\\b' + key + '\\s*:\\s*(\\[[^\\]]*\\]|true|false|-?[\\d.]+|\'[A-Za-z]+\')').exec(line);
