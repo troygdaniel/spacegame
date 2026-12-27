@@ -207,6 +207,12 @@ const CAMP = {
     spfeed: true,                          // sparks 3: the ship shows it: the stream, the ring on his hull, the shield's flash, the bars' highlight, the chime, the hint
     sparc: true,                           // sparks 4 (test page): seven waves that build, a rest between, the ace in the last, then the end with score and best
     spweak: true,                          // sparks 5: enemy fighters take half the hits and there are more of them (two more at once; in a mission each comes with a second)
+    quiet: true,                           // THE QUIET SCREEN, THE MASTER (Troy, 26 Dec 2026; src/campquiet.js the rules, src/campquietdraw.js the view): the five rows below. The picture only: no rule of the sim reads it. ?quiet=0 turns it off; a node suite that has no word of it runs with it off (tests/nodegame.mjs)
+    qkeys: true,                           // quiet 1: the order keys' line and the key rows at the foot show only for 5 s after a key of theirs is pressed
+    qstart: true,                          // quiet 2: at the start of a mission one line, bottom centre: order 1's key and its name, until he presses it, reaches the goal or the first fight starts
+    qnums: true,                           // quiet 3: the pick key (8, 9, 0) in the corner of each pilot's crew card
+    qfight: true,                          // quiet 4: while the guns are busy only his bars, the crew cards, one radio line, the sparks chip and the warnings stay
+    qgoal: true,                           // quiet 5: in the lean Missions 1.1 and 1.2 the goal box says what to do now, a short line for each part
     spbank: true,                          // the six 1: a spark he takes while whole charges the big shot (the Z volley), half a pulse each (src/campsix.js; all six stand under the sparks master)
     sproles: true,                         // the six 2: a leader (its wing scatters when it dies) and a bomber (it goes for the cruiser or the ship he guards, never for him)
     spbuild: true,                         // the six 3 (missions): the cap of enemy fighters steps up by one a beat, and the last wave of fighters brings one ace

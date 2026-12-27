@@ -33,7 +33,8 @@ campJuicePart({
     });
     if (V.selUnit && V.selUnit.hp > 0) { // the pick
       const u = V.selUnit, b = still ? 1 : 1 + K.breathe * Math.sin((C.t % K.period) / K.period * Math.PI * 2), r = R(u) * 1.15 * b, t = K.tick * z;
-      g.lineStyle(K.w * z, K.color, K.selA); g.strokeCircle(u.x, u.y, r);
+      const qa = typeof campQuietMarks === 'function' && u.cockpit ? campQuietMarks(s) : 1; // THE QUIET SCREEN (src/campquiet.js): in a fight the pick ring on the fighter he flies fades; 1 with it off
+      g.lineStyle(K.w * z, K.color, K.selA * qa); g.strokeCircle(u.x, u.y, r);
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(q => g.lineBetween(u.x + q[0] * (r + t * 0.4), u.y + q[1] * (r + t * 0.4), u.x + q[0] * (r + t * 1.4), u.y + q[1] * (r + t * 1.4)));
     }
     Q.n = V.n;

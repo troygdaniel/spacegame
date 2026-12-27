@@ -1,0 +1,21 @@
+/* THE QUIET SCREEN (src/campquiet.js, src/campquietdraw.js; Troy, 26 Dec 2026). Nothing here applies unless the view has put its classes on an element: with the master off no element has them. */
+.qt-on { transition: opacity var(--qt, 400ms) ease; }
+.qt-on.qt-hide { opacity: 0 !important; }
+/* the start line: a key cap and the order's name, bottom centre */
+.qt-start { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: .7em; padding: .45em 1em; border-radius: .8em; white-space: nowrap; pointer-events: none; z-index: 5; font-size: 10px; }
+.qt-start .ph-k { font-size: 1.5em; min-width: 1.7em; height: 1.7em; }
+.qt-start b { font-size: 1.6em; font-weight: 600; color: var(--ph-ink); }
+/* the pick key on a pilot's crew card: small, dim, the bottom right corner (the chips of the card are at its top right) */
+.crt-qn { position: absolute; right: .45em; bottom: .25em; font-size: .8em; line-height: 1; font-weight: 600; color: var(--ph-ink); opacity: .45; font-variant-numeric: tabular-nums; pointer-events: none; }
+.crt-tile.sel .crt-qn { opacity: .8; }
+/* the goal box with a line of what to do now: the line large and plain, the count a small second line */
+.ph-goal.qt-goal { width: auto; min-width: 15em; max-width: 26em; gap: 0; }
+.ph-goal.qt-goal .ph-between { flex-direction: column; align-items: center; justify-content: center; gap: .1em; font-size: 1em; }
+.ph-goal.qt-goal .ph-lab { font-size: 1.15em; font-weight: 600; letter-spacing: .01em; text-transform: none; color: var(--ph-ink); white-space: nowrap; }
+.ph-goal.qt-goal .ph-between b { font-size: .78em; font-weight: 400; color: var(--ph-mute); }
+.ph-goal.qt-goal .ph-between b:empty { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ph-goal.qt-flash { animation: qt-flash 700ms ease-out 1; }
+  @keyframes qt-flash { 0% { box-shadow: 0 0 0 .2em rgba(255, 255, 255, .95), 0 0 2.2em rgba(111, 214, 255, .9); background: rgba(60, 110, 150, .85); } 100% { box-shadow: 0 .6em 2em rgba(0, 0, 0, .35); } }
+}
+@media (prefers-reduced-motion: reduce) { .qt-on { transition: none; } .ph-goal.qt-flash { box-shadow: 0 0 0 .14em rgba(255, 255, 255, .85); } }

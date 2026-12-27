@@ -226,6 +226,12 @@ const CAMP_TUNE = {
     { id: 'spshake', kind: 'flag', group: 'cockpit', flag: 'spshake', when: 'now' },
     { id: 'spwing', kind: 'flag', group: 'cockpit', flag: 'spwing', when: 'now' },
     { id: 'crewcompact', kind: 'flag', group: 'view', flag: 'crewcompact', when: 'now' },   // the crew tabs compact at the top left (src/campcrewtabs.js; Troy, 25 Dec 2026); off: the centre left, as they were
+    { id: 'quiet', kind: 'flag', group: 'view', flag: 'quiet', when: 'now' },   // THE QUIET SCREEN, the master (src/campquiet.js; Troy, 26 Dec 2026); its five rows follow
+    { id: 'qkeys', kind: 'flag', group: 'view', flag: 'qkeys', when: 'now' },
+    { id: 'qstart', kind: 'flag', group: 'view', flag: 'qstart', when: 'now' },
+    { id: 'qnums', kind: 'flag', group: 'view', flag: 'qnums', when: 'now' },
+    { id: 'qfight', kind: 'flag', group: 'view', flag: 'qfight', when: 'now' },
+    { id: 'qgoal', kind: 'flag', group: 'view', flag: 'qgoal', when: 'now' },
     { id: 'oftail', kind: 'flag', group: 'onefight', flag: 'oftail', when: 'now' },
     { id: 'ofbig', kind: 'flag', group: 'onefight', flag: 'ofbig', when: 'now' },
     { id: 'offlame', kind: 'flag', group: 'onefight', flag: 'offlame', when: 'now' },
