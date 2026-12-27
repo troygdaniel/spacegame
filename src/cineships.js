@@ -30,13 +30,14 @@ const CINESHIPS = {
   light: { sun: [-0.75, -0.66], warm: [255, 240, 214], cool: [60, 170, 186], blast: [255, 176, 96] }, // the sampler's SUN (upper left, as on its planet) and its three lights
   memoMs: 200,                               // the switch is read again this often
   steps: 16,                                 // lighting steps round the circle for a cached picture
-  shade: [[0, 255, 240, 214, 0.34], [0.42, 0, 4, 8, 0.24], [0.8, 4, 22, 30, 0.6], [1, 3, 16, 22, 0.72]], // the gradient across the hull, lit edge to far edge: [at, r, g, b, a] laid OVER the picture (the sampler's mix toward warm, then 0.7, 0.24 and 0.14 of the base toward teal-black; a little lighter here, so a hostile's pink still reads on its dark side)
+  shade: [[0, 255, 240, 214, 0.28], [0.42, 0, 4, 8, 0.27], [0.8, 4, 22, 30, 0.54], [1, 3, 16, 22, 0.66]], // the gradient across the hull, lit edge to far edge: [at, r, g, b, a] laid OVER the picture (the sampler's mix toward warm, then 0.7, 0.24 and 0.14 of the base toward teal-black; a little lighter here, so a hostile's pink still reads on its dark side)
+  painted: 0.7,                              // a hull that is painted with its own facets and shade (his ships, the pirates' solid ships) takes this share of the gradient, so its side's colour still reads
   span: 0.62,                                // the gradient runs this share of the hull's length each side of its middle
-  rim: { k: 0.05, least: 1.2, a: 0.95, coolK: 0.035, coolA: 0.42, blastK: 0.07, blastA: 1 }, // the rims' widths as a share of the hull's length (and the least, px of the picture), and their strengths
+  rim: { k: 0.034, least: 1.2, a: 0.95, coolK: 0.026, coolA: 0.42, blastK: 0.055, blastA: 1 }, // the rims' widths as a share of the hull's length (and the least, px of the picture), and their strengths
   gold: { rgb: [240, 190, 96], k: 0.035, a: 0.9 },                                         // the leader's trim: a thin gold line all round (the sampler's rgba(240,190,96,.9))
   blast: { ms: 900, d2: 14000, least: 0.03, gain: 1.3, cap: 16, shade: 0.75, steps: 8 },   // a blast lights the ships near it for `ms`; d2: the distance (px squared) at which it is halved (the sampler's 52000 at its own, larger, ships); steps: directions of the warm overlay a cached picture can wear
   dmg: { steps: 3, at: [0.75, 0.5, 0.25], embers: [0, 1, 2, 4], flick: 90, r: 0.045, color: 0xffa040, hot: 0xfff0c0 }, // darker panels under these shares of the hull; embers at each step; a new flicker every `flick` ms; an ember's size as a share of the hull's length
-  trail: { n: 36, cap: 64, every: 33, jump: 220, min: 30, full: 150, w: 0.2, least: 2.2, a: 0.2, core: 0.34, coreW: 0.28, depth: 2.8, back: 0.46, not: ['tower'], noRibbon: ['carrier', 'mother', 'tower'] }, // n points a ship (the sampler's 36), one every `every` ms; none under `min` px/s, whole at `full`; the head's width as a share of the hull's length (never under `least` px on the screen); a, core: the sampler's 0.2 and 0.34
+  trail: { n: 36, cap: 64, every: 24, jump: 220, min: 30, full: 150, w: 0.1, least: 2.4, a: 0.2, core: 0.34, coreW: 0.3, soft: 2.1, softA: 0.38, depth: 2.8, back: 0.46, not: ['tower'], noRibbon: ['carrier', 'mother', 'tower'] }, // n points a ship (the sampler's 36), one every `every` ms; none under `min` px/s, whole at `full`; the head's width as a share of the hull's length (never under `least` px on the screen); a, core: the sampler's 0.2 and 0.34; soft, softA: a wider, fainter layer under it (the sampler's bloom does this there)
   flame: { len: 0.95, wid: 0.34, big: 0.4, bloom: 0.42, bloomA: 0.8, glow: 1.5, glowA: 0.13, depth: 2.9 }, // the flame's length and width at full speed, as shares of the hull's length (a big ship's are `big` of that); the bloom at the nozzle; the soft glow under the hull
   ember: { depth: 5.6 },
   engine: { friend: 0x6fd6ff, protect: 0xffb347, neutral: 0x9fb3c8, foe: 0xff6fa8, alien: 0xd58bff, flown: 0xffa84c }, // the engines' colours: the game's own for each side (the sampler's blue and pink); `flown` is not used while the game says his engines are blue (src/look3d.js)
@@ -97,13 +98,14 @@ function cineShipsStrip(stops) { // a gradient as a picture 256 px wide, so ligh
   stops.forEach(s => g.addColorStop(s[0], 'rgba(' + s[1] + ',' + s[2] + ',' + s[3] + ',' + s[4] + ')'));
   c.fillStyle = g; c.fillRect(0, 0, 256, 4); return cv;
 }
-function cineShipsTiles() { // the darkened panels of a hurt hull: three tiles, each with more of them (a fixed pattern: no random number of the game is read)
+function cineShipsTiles() { // the darkened panels of a hurt hull: three tiles, each the last one's panels and more (a fixed pattern: no random number of the game is read); the hull lies along the middle of a tile
   let r = 12345; const rnd = () => { r = (r * 1103515245 + 12345) & 0x7fffffff; return r / 0x7fffffff; };
-  const out = [];
-  for (let d = 1; d <= CINESHIPS.dmg.steps; d++) {
+  const out = [], Q = [], n = CINESHIPS.dmg.steps;
+  for (let i = 0; i < n * 7; i++) Q.push([rnd() * 58, 20 + rnd() * 22, 5 + rnd() * 9, 3 + rnd() * 6, rnd(), rnd(), rnd(), rnd()]);
+  for (let d = 1; d <= n; d++) {
     const cv = cineShipsCanvas(64, 64); if (!cv) return null; const c = cv.getContext('2d');
-    for (let i = 0; i < 4 + d * 5; i++) { const x = rnd() * 60, y = 10 + rnd() * 44, w = 5 + rnd() * 10, h = 3 + rnd() * 7; c.fillStyle = 'rgba(6,5,6,' + (0.3 + 0.14 * d + 0.2 * rnd()) + ')'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y + (rnd() - 0.5) * 3); c.lineTo(x + w - 2 * rnd(), y + h); c.lineTo(x + 2 * rnd(), y + h + (rnd() - 0.5) * 3); c.closePath(); c.fill(); }
-    for (let i = 0; i < d * 2; i++) { const x = 8 + rnd() * 48, y = 16 + rnd() * 32, rad = 5 + rnd() * 6, g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, 'rgba(0,0,0,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+    for (let i = 0; i < d * 7; i++) { const q = Q[i], x = q[0], y = q[1], w = q[2], h = q[3]; c.fillStyle = 'rgba(6,5,6,' + (0.2 + 0.07 * d + 0.16 * q[4]) + ')'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y + (q[5] - 0.5) * 3); c.lineTo(x + w - 2 * q[6], y + h); c.lineTo(x + 2 * q[7], y + h + (q[4] - 0.5) * 3); c.closePath(); c.fill(); }
+    for (let i = 0; i < d * 2; i++) { const q = Q[i * 3 + 1], x = 6 + q[0] * 0.9, y = 24 + q[5] * 16, rad = 5 + q[6] * 6, g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
     out.push(cv);
   }
   return out;
@@ -120,7 +122,7 @@ function cineShipsArt() {
 }
 
 // ---- the lighting ----
-// ctx holds the picture (w by h px of it are used). (lx, ly): where the sun is, in the picture's own frame (unit). o: { cx, cy (the hull's middle), L (its length, px), dmg (0..3), blast ([x, y, k] in the same frame, or null), gold, far (the teal rim too), once }
+// ctx holds the picture (w by h px of it are used). (lx, ly): where the sun is, in the picture's own frame (unit). o: { cx, cy (the hull's middle), L (its length, px), dmg (0..3), blast ([x, y, k] in the same frame, or null), gold, far (the teal rim too), k (the gradient's strength, default 1) }
 function cineShipsRim(ctx, M, B, w, h, ox, oy, css, alpha) { // the edge of the mask that faces (ox, oy): the mask less itself moved the other way
   const b = B.ctx;
   b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1; b.clearRect(0, 0, w, h); b.drawImage(M.cv, 0, 0, w, h, 0, 0, w, h);
@@ -146,7 +148,7 @@ function cineShipsRelight(ctx, w, h, lx, ly, o) {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-atop';
   const d = o && o.dmg > 0 && A.tiles ? Math.min(K.dmg.steps, o.dmg | 0) : 0;
   if (d) { const b = B.ctx, R = L * 0.55; b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1; b.clearRect(0, 0, w, h); b.drawImage(M.cv, 0, 0, w, h, 0, 0, w, h); b.globalCompositeOperation = 'source-in'; b.drawImage(A.tiles[d - 1], cx - R, cy - R, R * 2, R * 2); ctx.drawImage(B.cv, 0, 0, w, h, 0, 0, w, h); }
-  cineShipsWash(ctx, M, B, w, h, A.shade, cx, cy, L * K.span, lx, ly, 1);
+  cineShipsWash(ctx, M, B, w, h, A.shade, cx, cy, L * K.span, lx, ly, o && o.k > 0 ? o.k : 1);
   const bl = o && o.blast && o.blast[2] > K.blast.least ? o.blast : null;
   if (bl) cineShipsWash(ctx, M, B, w, h, A.warm, cx, cy, L * K.span, bl[0], bl[1], Math.min(1, bl[2]));
   if (o && o.gold) { const t = Math.max(1, L * K.gold.k); cineShipsRim(ctx, M, B, w, h, t, 0, A.goldCss, K.gold.a); cineShipsRim(ctx, M, B, w, h, -t, 0, A.goldCss, K.gold.a); cineShipsRim(ctx, M, B, w, h, 0, t, A.goldCss, K.gold.a); cineShipsRim(ctx, M, B, w, h, 0, -t, A.goldCss, K.gold.a); }
@@ -193,11 +195,11 @@ function cineShipsKeep(scene) {
   let K = scene._cine;
   if (!K || K.camp !== scene.camp) {
     if (K) cineShipsDrop(scene, K);
-    K = scene._cine = { camp: scene.camp, recs: [], by: new Map(), pass: 0, g: null, g2: null, blasts: new Float32Array(CINESHIPS.blast.cap * 3), nb: 0, q: 2, ema: 16.7, odd: 0, made: 0, lit: 0, hooked: false, prot: null };
+    K = scene._cine = { camp: scene.camp, recs: [], by: new Map(), pass: 0, g: null, g2: null, blasts: new Float32Array(CINESHIPS.blast.cap * 3), nb: 0, q: 2, ema: 16.7, odd: 0, made: 0, lit: 0, prot: null, shown: false };
     for (let i = 0; i < CINESHIPS.trail.cap; i++) K.recs.push(cineShipsTrailNew());
   }
-  if (!K.hooked && scene.events && typeof scene.events.on === 'function') { // once a frame, after the ships' sprites are in place and after the flat look's own trails (its listener was added first)
-    K.hooked = true; const frame = () => cineShipsFrame(scene), off = () => { scene.events.off('postupdate', frame); cineShipsDrop(scene, scene._cine); scene._cine = null; };
+  if (!scene._cineHook && scene.events && typeof scene.events.on === 'function') { // once a frame, after the ships' sprites are in place and after the flat look's own trails (its listener was added first); ONE listener a scene, however many battles it flies (a quick restart keeps the scene)
+    scene._cineHook = true; const frame = () => cineShipsFrame(scene), off = () => { scene.events.off('postupdate', frame); scene._cineHook = false; cineShipsDrop(scene, scene._cine); scene._cine = null; };
     scene.events.on('postupdate', frame); scene.events.once('shutdown', off);
   }
   return K;
@@ -235,18 +237,25 @@ function cineShipsPaint(scene, u, ctx, z, once) {
   if (!once && K.q < 1 && (K.odd & 1)) return false;
   const S = cineShipsLight().sun, rot = u.rot || 0, l = cineShipsLocal(rot, S[0], S[1], CINESHIPS_P.l), b = cineShipsBlastAt(K, u.x, u.y, CINESHIPS_V);
   let bl = null; if (b[2] > 0) { bl = CINESHIPS_P.b; cineShipsLocal(rot, b[0], b[1], bl); bl[2] = b[2]; }
-  const o = CINESHIPS_P.o; o.cx = z.px; o.cy = z.py; o.L = z.L; o.dmg = cineShipsDamage(u); o.blast = bl; o.gold = !!once && cineShipsLeader(u); o.far = !!once || K.q >= 2;
+  const o = CINESHIPS_P.o; o.cx = z.px; o.cy = z.py; o.L = z.L; o.dmg = cineShipsDamage(u); o.blast = bl; o.gold = !!once && cineShipsLeader(u); o.far = !!once || K.q >= 2; o.k = CINESHIPS.painted;
   K.lit++;
   return cineShipsRelight(ctx, z.w, z.h, l[0], l[1], o);
 }
-const CINESHIPS_P = { l: [0, 0], b: [0, 0, 0], o: { cx: 0, cy: 0, L: 0, dmg: 0, blast: null, gold: false, far: true } };
+const CINESHIPS_P = { l: [0, 0], b: [0, 0, 0], o: { cx: 0, cy: 0, L: 0, dmg: 0, blast: null, gold: false, far: true, k: 1 } };
 
 // ---- a picture that never changes: lit once a heading step and a damage step, and kept ----
 function cineShipsStatic(scene, u, sp, key) { // is `key` a picture of the kind that is made once (the flat look's own, or the old one of its kind)?
   if (sp._l3 === true || sp._nf === true || sp._sg === true) return false;       // painted afresh (lit in its own canvas), or the far view's signal shape (a sign, not a hull)
-  if (sp._aceV && key === sp._aceV) return false;                               // a roll's solid picture (src/aceflightbody.js)
+  if (sp._aceV && key === sp._aceV) return key.indexOf('acebody-') === 0;        // a roll's solid picture (src/aceflightbody.js): one kept picture a side and an attitude, so it is lit and kept the same way
   if (sp._sl && key === sp._sl) return true;
   return typeof scene.texOf === 'function' && key === scene.texOf(u.kind);
+}
+function cineShipsSrcLen(src, w) { // the hull's length in a kept picture, px: the flat look's own (its baked length, or the far view's bucket), a roll's (src/aceflightbody.js), else most of the picture's width
+  const m = /^look-([a-z0-9]+)-[a-z]+(?:-(\d+))?$/.exec(src), r = m ? null : /^acebody-([a-z0-9]+)-/.exec(src), ok = k => typeof SLOOK === 'object' && !!SLOOK && !!SLOOK.K[k] && typeof slookBakeL === 'function';
+  if (m && m[2]) return +m[2];
+  if (m && ok(m[1])) return slookBakeL(m[1]);
+  if (r && ok(r[1]) && typeof CAMPBODY === 'object' && CAMPBODY && CAMPBODY.bake > 0) return Math.round(slookBakeL(r[1]) * CAMPBODY.bake);
+  return w * 0.86;
 }
 function cineShipsTex(scene, K, u, sp, src, step, dmg) {
   const gold = cineShipsLeader(u), key = 'cine|' + src + '|' + step + '|' + dmg + (gold ? '|g' : '');
@@ -255,8 +264,8 @@ function cineShipsTex(scene, K, u, sp, src, step, dmg) {
   const w = fr.cutWidth, h = fr.cutHeight, ct = scene.textures.createCanvas(key, w, h); if (!ct || !ct.context) return '';
   const ctx = ct.context, m = /^look-([a-z0-9]+)-[a-z]+(?:-(\d+))?$/.exec(src), S = cineShipsLight().sun, l = cineShipsLocal(cineShipsStepRot(step), S[0], S[1], [0, 0]);
   ctx.clearRect(0, 0, w, h); ctx.drawImage(img, fr.cutX, fr.cutY, w, h, 0, 0, w, h);
-  let L = w * 0.86;
-  if (m && typeof SLOOK === 'object' && SLOOK.K[m[1]]) { L = m[2] ? +m[2] : typeof slookBakeL === 'function' ? slookBakeL(m[1]) : L; if (L >= 30) cineShipsDetail(ctx, m[1], L, w / 2, h / 2, l[0], l[1]); }
+  const L = cineShipsSrcLen(src, w);
+  if (m && typeof SLOOK === 'object' && SLOOK.K[m[1]] && L >= 30) cineShipsDetail(ctx, m[1], L, w / 2, h / 2, l[0], l[1]);
   cineShipsRelight(ctx, w, h, l[0], l[1], { cx: w / 2, cy: h / 2, L, dmg, blast: null, gold, far: true });
   if (typeof ct.refresh === 'function') ct.refresh();
   K.made++;
@@ -267,7 +276,7 @@ function cineShipsWarmTex(scene, K, src, step) { // the blast's light on a cache
   if (scene.textures.exists(key)) return key;
   const T = scene.textures.get(src), fr = T && typeof T.get === 'function' ? T.get() : null, img = fr && fr.source ? fr.source.image : null; if (!img || !(fr.cutWidth > 0)) return '';
   const w = fr.cutWidth, h = fr.cutHeight, ct = scene.textures.createCanvas(key, w, h); if (!ct || !ct.context) return '';
-  const a = step / CINESHIPS.blast.steps * 2 * Math.PI, m = /^look-([a-z0-9]+)-[a-z]+(?:-(\d+))?$/.exec(src), L = m && m[2] ? +m[2] : m && typeof slookBakeL === 'function' && SLOOK.K[m[1]] ? slookBakeL(m[1]) : w * 0.86;
+  const a = step / CINESHIPS.blast.steps * 2 * Math.PI, L = cineShipsSrcLen(src, w);
   cineShipsWarmOnly(ct.context, w, h, img, Math.cos(a), Math.sin(a), { cx: w / 2, cy: h / 2, L, sx: fr.cutX, sy: fr.cutY });
   if (typeof ct.refresh === 'function') ct.refresh();
   K.made++;
@@ -284,10 +293,14 @@ function cineShipsSync(scene, u, sp, F) {
   let key = sp.texture.key, src = key;
   if (sp._cn && key === sp._cn) src = sp._cnSrc; else if (sp._cn) { sp._cn = ''; sp._cnSrc = ''; } // (another look gave it a new picture: that one is the source now)
   if (typeof src !== 'string' || src.indexOf('cine') === 0) return;
+  const roll = src.indexOf('acebody-') === 0;
+  if (sp._cn && roll && sp._aceV !== src) { cineShipsBack(sp); if (sp._sl && sp.scene && sp.scene.textures.exists(sp._sl)) sp.setTexture(sp._sl); key = src = sp.texture.key; } // (the roll is over: src/aceflightbody.js campBodyBack would have put the level picture back, had the sprite still worn the roll's own)
   if (sp._cn) { if (sp._l3 === true || sp._nf === true || sp._sg === true) { cineShipsBack(sp); return; } } // (it is painted afresh now, or far out: its own look has it)
   else if (!cineShipsStatic(scene, u, sp, src)) return;
-  const want = cineShipsTex(scene, K, u, sp, src, cineShipsStep(u.rot), cineShipsDamage(u));
-  if (want && key !== want) { sp.setTexture(want); sp._cn = want; sp._cnSrc = src; }
+  let rot = u.rot || 0;
+  if (roll) { rot = sp.rotation || 0; if (sp.scaleY < 0) { const S = cineShipsLight().sun; rot = 2 * Math.atan2(S[1], S[0]) - rot; } } // (a roll's picture is turned by the look itself, and turned over for the other side: the light is turned over with it)
+  const want = cineShipsTex(scene, K, u, sp, src, cineShipsStep(rot), cineShipsDamage(u));
+  if (want && key !== want) { sp.setTexture(want); sp._cn = want; sp._cnSrc = src; if (sp._sl && src === sp._sl) sp._aceW = sp.width; } // (_aceW: the level picture's width, which the roll's look reads from the sprite while it wears that picture: src/aceflightbody.js)
 }
 
 // ---- the engines, the glow, the embers: once a frame ----
@@ -351,8 +364,9 @@ function cineShipsRibbon(g, T, ex, ey, col, wHead, kA, lite) { // the ribbon fro
     if (first) { nax = nbx; nay = nby; cineShipsRibbonAt(0, R); ha = wHead * R.w * 0.5; cineShipsRibbonAt(f, R); first = false; }
     const a = R.a * kA;
     if (a > 0.003) {
-      if (!lite) { g.fillStyle(col, a); g.fillTriangle(ax + nax * ha, ay + nay * ha, ax - nax * ha, ay - nay * ha, bx + nbx * hb, by + nby * hb); g.fillTriangle(ax - nax * ha, ay - nay * ha, bx - nbx * hb, by - nby * hb, bx + nbx * hb, by + nby * hb); }
-      const k2 = 0.5; g.fillStyle(col, a); g.fillTriangle(ax + nax * ha * k2, ay + nay * ha * k2, ax - nax * ha * k2, ay - nay * ha * k2, bx + nbx * hb * k2, by + nby * hb * k2); g.fillTriangle(ax - nax * ha * k2, ay - nay * ha * k2, bx - nbx * hb * k2, by - nby * hb * k2, bx + nbx * hb * k2, by + nby * hb * k2);
+      if (!lite) { const k0 = CINESHIPS.trail.soft, a0 = ha * k0, b0 = hb * k0; g.fillStyle(col, a * CINESHIPS.trail.softA); g.fillTriangle(ax + nax * a0, ay + nay * a0, ax - nax * a0, ay - nay * a0, bx + nbx * b0, by + nby * b0); g.fillTriangle(ax - nax * a0, ay - nay * a0, bx - nbx * b0, by - nby * b0, bx + nbx * b0, by + nby * b0); }
+      g.fillStyle(col, a * 0.6); g.fillTriangle(ax + nax * ha, ay + nay * ha, ax - nax * ha, ay - nay * ha, bx + nbx * hb, by + nby * hb); g.fillTriangle(ax - nax * ha, ay - nay * ha, bx - nbx * hb, by - nby * hb, bx + nbx * hb, by + nby * hb);
+      const k2 = 0.5; g.fillStyle(col, a * 0.6); g.fillTriangle(ax + nax * ha * k2, ay + nay * ha * k2, ax - nax * ha * k2, ay - nay * ha * k2, bx + nbx * hb * k2, by + nby * hb * k2); g.fillTriangle(ax - nax * ha * k2, ay - nay * ha * k2, bx - nbx * hb * k2, by - nby * hb * k2, bx + nbx * hb * k2, by + nby * hb * k2);
     }
     const ca = R.core * kA;
     if (ca > 0.003) { const h1 = wHead * cw * 0.5; g.fillStyle(pale, ca); g.fillTriangle(ax + nax * h1, ay + nay * h1, ax - nax * h1, ay - nay * h1, bx + nbx * h1, by + nby * h1); g.fillTriangle(ax - nax * h1, ay - nay * h1, bx - nbx * h1, by - nby * h1, bx + nbx * h1, by + nby * h1); }
