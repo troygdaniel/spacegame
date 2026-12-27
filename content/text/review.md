@@ -28,6 +28,7 @@ The words of the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md; Troy
 | rv.lull.m1-clear.1 | Scope is clear. Nine ships, for one transport. |
 | rv.bf.ready.bay | Pilots: {a}, {b}, {c} |
 | rv.tuned | TUNED · no score |
+| camp.ui.tune.row.smallfix | Small fixes: / and quote keys, voice rows |
 | camp.ui.tune.row.tuneshift | Tuning panel on Shift+N, TUNED mark |
 | camp.ui.tune.row.tidywords | Tidy words: one ship name, pilot names |
 | camp.ui.tune.row.menumusic | Menu music and win, lose stings |
