@@ -21,8 +21,8 @@
 //   campSixCarK(C, sh), campSixRearK(u), campSixDrop(u), campSixRecoilK(C), campSixStatus(C)
 const CAMPSX = {
   bank: { pulse: 0.5 },                                  // 1: pulses of the volley a spark charges (a gun kill gives 2 and leaves 3 sparks: a clean kill is 3.5 pulses of the 10)
-  lead: { tough: 3, r: 1.3, sparks: 6, scatter: 2500, drive: 0.7, driveMin: 400, fromWave: 3, at: 3, min: 4 }, // 2, the leader: times the hits, times the hit circle, sparks it leaves, ms its wing breaks off for; WHILE IT LIVES ITS WING SHOOTS QUICKER: the wait between two shots of a fighter of its wing is times `drive` (a wait under driveMin ms, the tell's and the hit's hold, is left alone); test page: from this wave, the `at`-th raider in (0 the first); mission: a wave of at least this many unflown fighters
-  bomb: { tough: 4, rearK: 2, speed: 0.6, turn: 0.7, dmgK: 3, sparks: 6, waves: [4, 6], min: 3, gap: 45000, range: 1 }, // 2, the bomber: times the hits; from behind this many times weaker again (24 hits from the side, 4 up the tail); its speed and turn against a raider's; its shot against a raider's (on the test page: this many of the cruiser's own hit counts); sparks; test page: in these waves; mission: from a wave of at least this many, at most one alive, ms between two; its gun's range times its own
+  lead: { tough: 3, r: 1.3, sparks: 6, scatter: 2500, drive: 0.7, gameDrive: 1, driveMin: 400, fromWave: 3, at: 3, min: 4 }, // 2, the leader: times the hits, times the hit circle, sparks it leaves, ms its wing breaks off for; WHILE IT LIVES ITS WING SHOOTS QUICKER: the wait between two shots of a fighter of its wing is times `drive` (a wait under driveMin ms, the tell's and the hit's hold, is left alone); test page: from this wave, the `at`-th raider in (0 the first); mission: a wave of at least this many unflown fighters
+  bomb: { tough: 4, rearK: 2, speed: 0.6, turn: 0.7, dmgK: 3, gameTough: 2, gameDmgK: 2, sparks: 6, waves: [4, 6], min: 3, gap: 45000, range: 1 }, // (gameTough, gameDmgK: the same two in a MISSION, lower: the bot of Mission 1.2 could not win with 4 and 3) // 2, the bomber: times the hits; from behind this many times weaker again (24 hits from the side, 4 up the tail); its speed and turn against a raider's; its shot against a raider's (on the test page: this many of the cruiser's own hit counts); sparks; test page: in these waves; mission: from a wave of at least this many, at most one alive, ms between two; its gun's range times its own
   build: { most: 2, ms: 60000 },                        // 3: the most the cap steps up in a mission; with no beats of its own, ms of fight a step
   graze: { ring: 34, mult: 0.25, clock: 1000, gap: 250 }, // 4: px beyond his hit circle; the multiplier's step; ms its clock is put back; ms between two grazes that count
   punch: { stop: [45, 55, 60, 60], shake: [1, 1.6, 2.2, 3], recoil: 2.5 }, // 5, by size (0 a fighter, 1 a leader or an ace, 2 a bomber or a big ship, 3 the mothership): ms the fight stands still (the scene's own 75 ms for a fighter is replaced), times the kill's own kick; times the gun's own recoil
@@ -36,8 +36,9 @@ const campSixDrop = u => (u && u.sxLead ? CAMPSX.lead.sparks : u && u.sxBomb ? C
 const campSixRecoilK = C => (C && C.onefight && campSixFlag('sppunch', C) ? CAMPSX.punch.recoil : 1);
 function campSixLead(C, u) { const L = CAMPSX.lead; u.sxLead = true; u.spTough = (u.spTough > 0 ? u.spTough : 1) * L.tough; u.r = (u.r || 8) * L.r; campSixState(C).leads++; return u; }
 function campSixBomb(C, u) { // a fighter becomes the bomber: slow, tough from the side, a heavy shot
-  const B = CAMPSX.bomb; u.sxBomb = true; u.spTough = (u.spTough > 0 ? u.spTough : 1) * B.tough; u.vmax *= B.speed; u.accel *= B.speed; u.turn *= B.turn; u.ofRaid = false;
-  if (u.def) u.def = Object.assign({}, u.def, { dmg: u.def.dmg * B.dmgK, range: u.def.range * B.range, max: (u.def.max || u.vmax / B.speed) * B.speed });
+  const B = CAMPSX.bomb, G = !!(C.onefight && C.onefight.game), dK = G ? B.gameDmgK : B.dmgK; u.sxBomb = true; u.spTough = (u.spTough > 0 ? u.spTough : 1) * (G ? B.gameTough : B.tough); u.vmax *= B.speed; u.accel *= B.speed; u.turn *= B.turn; u.ofRaid = false;
+  const gun = d => Object.assign({}, d, { dmg: d.dmg * dK, range: d.range * B.range, max: (d.max || u.vmax / B.speed) * B.speed });
+  if (u.def) u.def = gun(u.def); if (u.ofGun) u.ofGun = gun(u.ofGun); /* (ofGun: the gun the fight keeps aside while its nose is on him, src/camponefight.js, and puts back: without this the heavy shot was lost in a mission) */
   const X = campSixState(C); X.bombs++; X.bombAt = C.t + B.gap; C.events.push({ type: 'ofsay', key: 'camp.of.sxbomber', id: u.id }); return u;
 }
 function campSixAce(C, u) { u.ofAce = { until: 0, next: 0, side: 1 }; u.spTough = (u.spTough > 0 ? u.spTough : 1) * CAMPSP.arc.aceTough; const X = campSixState(C); X.ace = true; X.aces++; C.events.push({ type: 'ofsay', key: 'camp.of.space', id: u.id }); return u; }
@@ -51,7 +52,7 @@ function campSixBombTgt(C, u) { // what a bomber goes for: the ship its wave was
 function campSixRole(C, u, wi, k, ace) { // the test page: wave wi (0 first), its k-th raider: the leader of the wave, or its bomber
   if (!campSixFlag('sproles', C) || !u) return u;
   const L = CAMPSX.lead, B = CAMPSX.bomb, w = wi + 1;
-  if (!ace && w >= L.fromWave && k === L.at + (CAMPSP.arc.waves[wi] && CAMPSP.arc.waves[wi].ace ? 1 : 0)) { /* (the first raider of the wave; in the last wave the ace comes first) */ campSixLead(C, u); campSixState(C).lead['w' + w] = u.id; return u; }
+  if (!ace && w >= L.fromWave && k === L.at + (CAMPSP.arc.waves[wi] && CAMPSP.arc.waves[wi].ace ? 1 : 0)) { /* (the CAMPSX.lead.at-th raider of the wave, so its wing is in the fight before it; in the last wave the ace comes first) */ campSixLead(C, u); campSixState(C).lead['w' + w] = u.id; return u; }
   if (!ace && B.waves.indexOf(w) >= 0 && k === 2 && campSixBombTgt(C, u) && !campOneFightAway(C)) campSixBomb(C, u);
   return u;
 }
@@ -93,11 +94,11 @@ function campSixSeen(C, X) { // a mission: the enemy fighters met for the first 
 function campSixTick(C, S, me, up, dt) {
   const O = C.onefight, X = campSixState(C);
   if (O.game && up && (campFlag('sproles') || campFlag('spbuild'))) campSixSeen(C, X);
-  if (campFlag('sproles') && CAMPSX.lead.drive !== 1) { // THE LEADER DRIVES ITS WING: a new wait between two shots of a fighter whose leader lives is cut (once a wait: the number it was cut to is kept)
+  if (campFlag('sproles') && (O.game ? CAMPSX.lead.gameDrive : CAMPSX.lead.drive) !== 1) { /* (gameDrive 1: NOT in a mission, where with it the good bot of Mission 1.2 won 1 of 8) */ // THE LEADER DRIVES ITS WING: a new wait between two shots of a fighter whose leader lives is cut (once a wait: the number it was cut to is kept)
     const L = CAMPSX.lead, leads = C.ships.filter(u => u.sxLead && u.hp > 0);
     if (leads.length) C.ships.forEach(u => { if (u.team !== 'alien' || !(u.hp > 0) || u.sxLead || u.sxBomb || typeof u.nextShot !== 'number' || u.nextShot === u.sxShot || !(u.nextShot - C.t > L.driveMin)) return;
       if (!(O.game ? campOneFightTgt(C, u) && leads.some(l => l.wave === u.wave) : !!u.of)) return;
-      u.nextShot = C.t + (u.nextShot - C.t) * L.drive; u.sxShot = u.nextShot; });
+      u.nextShot = C.t + (u.nextShot - C.t) * (O.game ? L.gameDrive : L.drive); u.sxShot = u.nextShot; });
   }
   if (!up || !campFlag('spgraze') || !campFlag('spmult')) return;
   const G = CAMPSX.graze, K = CAMPSP, ring = (me.r || 6) + 2 + G.ring; // 4. THE NEAR MISS: a hostile shot that came inside the ring and is flying away again, alive: it did not hit
