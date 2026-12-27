@@ -743,6 +743,7 @@ class Campaign extends Phaser.Scene {
       if (typeof niceFoesSync === 'function') niceFoesSync(this, u, sp, F); // the pirates' fighters as small solid ships (src/campnicefoes.js; switch: nicefoes), before ace flight's pass
       if (typeof campAceLookShip === 'function') campAceLookShip(this, u, sp); // a fighter in a manoeuvre is drawn rolled, shortened, nearer or farther (src/aceflightlook.js; switch: aceflight)
       if (typeof artSprite === 'function') artSprite(this, u, sp); // src/artpics.js: Troy's cruiser picture on the carrier, over the other looks
+      if (typeof cineShipsSync === 'function') cineShipsSync(this, u, sp, F); // the cinematic look (src/cineships.js; switch: cineships): a picture that never changes is worn lit from the sun; nothing with the switch off
     });
     Object.keys(this.sp).forEach(id => { if (!seen[id]) { this.sp[id].destroy(); delete this.sp[id]; } });
     if (typeof niceFoesSweep === 'function') niceFoesSweep(this); // the canvases of the pirates that are gone (src/campnicefoes.js)
