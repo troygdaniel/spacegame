@@ -450,6 +450,16 @@ The batch is the answer to "I want to direct the fleet more". Each item has its 
 - **Enemy torpedo boats**: on main and used in 1.1; finishing touches.
 - **Test upkeep** for the above (Chrome boot scripts that press keys that moved).
 
+### 26 Dec 2026: Quiet screen (a try-out branch on top of Sparks, NOT on main until Troy says; `docs/night/quiet-26dec.md` has the lines, the judgment calls, the proofs and how to undo)
+
+Troy: "less noise on the UI". Five changes, each its own N-panel row (group View) under one master row "Quiet screen" (`CAMP.flags.quiet`; `?quiet=0`). The picture only: the sim reads none of it, and with the master off the screen is the screen of before (`tests/campquiet.mjs`). Rules `src/campquiet.js`, view `src/campquietdraw.js`, look `src/campquiet.css`.
+
+- **Key hints only when pressed** (`qkeys`): the order line at the top left and the key rows at the foot are not shown in flight; a key of a group shows it for 5 s, then it fades.
+- **One line at a mission's start** (`qstart`): "1  Fly to the goal" bottom centre, until he presses it, arrives at the goal or the first fight starts.
+- **Pick keys on the crew cards** (`qnums`): a small 8, 9, 0 in the corner of Hale's, Pim's and Noor's card.
+- **Bare in a fight** (`qfight`): while he fires, is hit or a hostile is within 760 px (and 5 s after), only his bars, the crew cards, one radio line, the sparks chip and the warnings stay.
+- **The goal box says what to do now** (`qgoal`): a short line for each part of the lean Missions 1.1 and 1.2 ("Stay with the transport", "Kill the three fighters", "Guard the miners"), flashing once when the part changes.
+
 ### 26 Dec 2026: Sparks (a try-out branch, NOT on main until Troy says; `docs/night/sparks-26dec.md` has the numbers, the judgment calls, the bots and how to undo)
 
 Troy read the fight research and said "Implement them all". Five changes, each its own N-panel row under one master row "Sparks" (`CAMP.flags.sparks`; `?sparks=0`), all under the fight-feel switch. With the master off the game is the game without them, tick for tick (`tests/campsparks.mjs`, and the bots' output against main). The rules are `src/campsparks.js` (table `CAMPSP`), the drawing `src/campsparksdraw.js`.

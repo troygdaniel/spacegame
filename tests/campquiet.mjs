@@ -114,5 +114,42 @@ check('the hooks on the canvas marks of his own ship ask campQuietMarks and are 
 check('the view writes nothing to the battle: no assignment to C or s.camp in src/campquietdraw.js, and the rules file writes only to its own memory Q', !/\b(C|s\.camp)\.[A-Za-z0-9_.]+\s*(=[^=]|\+=|-=|\+\+|--)/.test(draw) && !/\bC\.[A-Za-z0-9_.]+\s*(=[^=>]|\+=|-=|\+\+|--)/.test(src('src/campquiet.js').replace(/\/\/.*$/gm, '')));
 check('what stays in a fight is never handed to the hider: the crew cards\' tiles, the radio\'s line, the hint chips, the sparks chip', !/campQuietShow\(V, [^,]*(tiles|R\.radio\.line|hintchip|spChip|R\.radio\.el|R\.ship)/.test(draw) && /campQuietShow\(V, R\.radio && R\.radio\.chat, bare, fm\)/.test(draw));
 
+
+console.log('I. the piece itself, on a page made of plain objects');
+const part = J(`(() => {
+  const mkEl = () => { const set = new Set(); return { style: { setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; } }, children: [], className: '', textContent: '', offsetHeight: 30, offsetWidth: 200, appendChild(c) { this.children.push(c); return c; }, classList: { add(...a) { a.forEach(x => set.add(x)); }, remove(...a) { a.forEach(x => set.delete(x)); }, contains: x => set.has(x) } }; };
+  globalThis.document = { createElement: mkEl };
+  mk(0); steps(30); clearFoes();
+  const P = CAMPJUICE.parts.find(p => p.id === 'quiet'), el = mkEl, hid = e => e.classList.contains('qt-hide'), shown = e => e.style.display !== 'none';
+  const R = { root: el(), qamb: { el: el() }, first: { el: el() }, goal: { el: el(), row: el(), meter: el() }, foes: { el: el() }, stock: { el: el() }, radio: { el: el(), line: el(), chat: el() }, fedges: [{ el: el() }, { el: el() }], pills: [el(), el()], last: { goal: { quiet: 'm11.road' }, fedges: [{ id: 'x1', hot: false }, { id: 'x2', hot: true }], places: [{ name: 'a', goal: false }, { name: 'b', goal: true }] } };
+  const tiles = { hale: { el: el() }, pim: { el: el() }, noor: { el: el() }, cruiser: { el: el() } }, gt = el(), ks = el(); let keydown = null; const sel = { a: 1, setAlpha(a) { this.a = a; } };
+  const s = { camp: C, mode: 'play', juice: { crewtabs: { view: { tiles, goto: { el: gt } } }, keystrip: { el: ks }, selpanel: { g: sel, title: sel, doing: sel, img: null } }, pageHud: R, time: { now: 1000 }, input: { keyboard: { on(n, f) { if (n === 'keydown') keydown = f; }, off() {} } }, game: { canvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 1280, height: 720 }) } } };
+  const crew = s.juice.crewtabs, strip = s.juice.keystrip, panel = s.juice.selpanel; P.reset(s); s.juice.crewtabs = crew; s.juice.keystrip = strip; s.juice.selpanel = panel;
+  const fr = (ms, sim) => { for (let t = 0; t < ms; t += 50) { if (sim) { campStep(C, 0.05); clearFoes(); } s.time.now += 50; P.frame(s, 50); } }, V = () => s.juice.quiet, out = {};
+  fr(200);
+  out.calm = [hid(R.qamb.el), hid(ks), hid(R.first.el), !hid(R.goal.el), !hid(R.foes.el), !hid(R.stock.el), !hid(gt)];
+  out.start = [!!V().start && shown(V().start.el), V().start.key.textContent, V().start.word.textContent, V().start.el.style.left, parseInt(V().start.el.style.top, 10) === 720 - 58 - 30];
+  out.nums = ['hale', 'pim', 'noor'].map(id => V().nums[id].el.textContent + (shown(V().nums[id].el) ? '' : '-')).join('') + (V().nums.cruiser ? 'X' : '');
+  keydown({ code: 'Digit1' }); fr(200); out.press = [!hid(R.qamb.el), !hid(ks), !hid(R.first.el), !shown(V().start.el)];
+  fr(4600); out.at48 = [!hid(R.qamb.el), !hid(ks)]; fr(400); out.at52 = [hid(R.qamb.el), hid(ks), hid(R.first.el)];
+  keydown({ code: 'Digit9' }); fr(200); out.pick = [hid(R.qamb.el), !hid(ks)]; keydown({ code: 'Digit9', repeat: true });
+  C.cockpit.input.fire = true; fr(100, true); const mid = campQuietMarks(s); fr(500, true); C.cockpit.input.fire = false;
+  out.bare = [hid(R.goal.el), hid(R.foes.el), hid(R.stock.el), hid(R.radio.chat), hid(R.qamb.el), hid(ks), hid(gt), hid(R.fedges[0].el), !hid(R.fedges[1].el), hid(R.pills[0]), !hid(R.pills[1]), !hid(R.radio.line), !hid(R.radio.el), ['hale', 'pim', 'noor', 'cruiser'].every(id => !hid(tiles[id].el)), mid > 0 && mid < 1, campQuietMarks(s) === 0, sel.a === 0, R.goal.el.style['--qt'] === '400ms'];
+  R.last.hint = { text: 'dock' }; fr(150, true); out.hint = [!hid(R.goal.el), hid(R.goal.row), hid(R.goal.meter)]; R.last.hint = null;
+  gt.className = 'crt-goto one'; fr(150, true); out.one = !hid(gt); gt.className = 'crt-goto';
+  fr(4000, true); out.still = hid(R.goal.el); fr(1500, true); out.back = [!hid(R.goal.el), !hid(R.foes.el), !hid(R.stock.el), !hid(R.radio.chat), !hid(gt), !hid(R.fedges[0].el), hid(R.qamb.el), campQuietMarks(s) === 1, sel.a === 1, !shown(V().start.el)];
+  out.goal0 = [R.goal.el.classList.contains('qt-goal'), !R.goal.el.classList.contains('qt-flash')]; R.last.goal = { quiet: 'm11.ambush' }; fr(150); out.flash = R.goal.el.classList.contains('qt-flash'); fr(800); out.flashed = !R.goal.el.classList.contains('qt-flash'); R.last.goal = { label: 'x' }; fr(150); out.plain = !R.goal.el.classList.contains('qt-goal');
+  s.mode = 'pause'; P.frame(s, 16); out.covered = [!hid(R.qamb.el), !R.qamb.el.classList.contains('qt-on'), !shown(V().start.el)]; s.mode = 'play'; fr(200); out.again = hid(R.qamb.el);
+  CAMP.flags.quiet = false; P.idle(s); out.off = [R.qamb.el, ks, R.first.el, R.goal.el, R.foes.el, gt].every(e => !e.classList.contains('qt-on') && !e.classList.contains('qt-hide') && !e.classList.contains('qt-goal')) && ['hale', 'pim', 'noor'].every(id => !shown(V().nums[id].el)) && !shown(V().start.el) && V().els.length === 0; CAMP.flags.quiet = true;
+  delete globalThis.document; return out; })()`);
+check('calm flight: the order line and both foot rows are hidden, the goal box, the hostiles, the stock and "Orders go to" are not', part && part.calm && part.calm.every(Boolean), JSON.stringify(part));
+check('the start line is up bottom centre with the cap 1 and "Fly to the goal", 58 px over the foot; the cards say 8, 9, 0 and the cruiser\'s has none', part && part.start && part.start[0] && part.start[1] === '1' && part.start[2] === 'Fly to the goal' && part.start[3] === '640px' && part.start[4] && part.nums === '890', JSON.stringify([part.start, part.nums]));
+check('1 is pressed: the order line and the foot rows come up and the start line goes; they are up at 4.8 s and hidden after 5.2 s; 9 then shows the foot rows only; a held key\'s repeats are not presses', part && part.press.every(Boolean) && part.at48.every(Boolean) && part.at52.every(Boolean) && part.pick.every(Boolean), JSON.stringify([part.press, part.at48, part.at52, part.pick]));
+check('his gun: the goal box, the hostiles, the stock, the chatter, the key lines, "Orders go to", a friend\'s pill and a place pill are put away over 0.4 s; the pill of a friend under attack, the goal\'s place, the radio line and the four crew cards stay; the marks on his ship fade to nothing', part && part.bare.every(Boolean), JSON.stringify(part.bare));
+check('in a fight the goal\'s hint (a prompt) keeps the box up without its goal row; a picked pilot\'s "Orders go to" stays', part && part.hint.every(Boolean) && part.one === true, JSON.stringify([part.hint, part.one]));
+check('4 s after the last shot it is still bare; past 5 s everything is back (the order line stays hidden: no key was pressed) and the start line does not return', part && part.still === true && part.back.every(Boolean), JSON.stringify(part.back));
+check('the goal box wears the line\'s class; a new part flashes it once for 0.7 s; a goal with no line takes the class off', part && part.goal0.every(Boolean) && part.flash === true && part.flashed === true && part.plain === true, JSON.stringify([part.goal0, part.flash, part.flashed, part.plain]));
+check('under a card nothing of it is left on the page, and it is back with the flight; the master off takes every class, number and the start line away', part && part.covered.every(Boolean) && part.again === true && part.off === true, JSON.stringify([part.covered, part.again, part.off]));
+
 console.log(failed ? `\nQUIET FAIL (${failed} of ${n})` : `\nQUIET PASS (${n} checks)`);
 process.exit(failed ? 1 : 0);
