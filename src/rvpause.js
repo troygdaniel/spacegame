@@ -12,7 +12,7 @@
 //   rvpauseQuit(Q, now)                 PURE: Q { at } -> true: leave now; false: asked (Q.at is set)
 //   rvpauseK(paused)                    PURE: the share of the volume that is left
 //   rvpauseInstall(scene) / rvpauseSync(scene)   the Campaign scene: at create, and every frame
-const RVPAUSE = { duck: 0.3, askMs: 4000 };
+const RVPAUSE = { q: { at: null },   /* when T was last pressed on the pause card (one flight at a time: kept here, not on the scene) */ duck: 0.3, askMs: 4000 };
 function rvpauseOn() {
   let on = typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.autopause === true;
   try { if (on && typeof location === 'object' && location && /[?&]autopause=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || ''))) on = false; } catch (e) { /* no address */ }
@@ -38,5 +38,5 @@ function rvpauseSync(s) {
   if (!s) return;
   const p = s.mode === 'pause' && rvpauseOn();
   if (s.rvPaused !== p) { s.rvPaused = p; if (s.time) s.time.paused = p; if (typeof AUD === 'object' && AUD) { AUD.pauseK = rvpauseK(p); if (typeof syncMaster === 'function') { try { syncMaster(); } catch (e) { /* sound is optional */ } } } }
-  if (s.mode !== 'pause') { if (s.rvQuit) s.rvQuit.at = null; s.rvAsk = false; }
+  if (s.mode !== 'pause') { RVPAUSE.q.at = null; s.rvAsk = false; }
 }
