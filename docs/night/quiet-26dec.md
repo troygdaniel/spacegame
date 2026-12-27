@@ -68,6 +68,13 @@ The words are `camp.quiet.line.*` in `content/text/campquiet.md`. A part is read
 
 N panel, View, the row "Quiet screen" off, or `?quiet=0`. To remove the code: delete `src/campquiet.js`, `src/campquietdraw.js`, `src/campquiet.css` and their three tags in `index.html`, the six flags in `src/campaign.js`, the six rows in `src/camptune.js`, `content/text/campquiet.md` with its defaults in `src/contenttables.js` and its rule in `src/voicepack.js`, the line in `tests/nodegame.mjs`, and the five calls named `campQuiet*` (`src/camppagehud.js`, `src/campwingtag.js`, `src/camporderline.js`, `src/campkeyhintdraw.js`, `src/campclickorddraw.js`); each is guarded and is 1, or the goal itself, without the file.
 
+## Proofs, final numbers (26 Dec, late)
+
+- Bots, byte for byte the same on the base (3caacf74), this branch with the master off, and a copy with the master on: `m1deploy-bot 4 all page duel` (1,599 bytes), `m2bot 4 all` (1,792), `campaign-bot --level 1 --seeds 2 --fightfeel --sparks --json` (77,481).
+- Seeded tick trace, five flights of 200 s, seed 5: the same hashes on the base, master off, master on, and master on with every rule asked every tick.
+- Whole node suite (638 files): 634 passed on the first run; the four that did not were `applytuning` (asks for the quiet row's table default now), `tidy` (a real find: the wing's tag had its alpha written with the master off; fixed), `campquiet` (ran while it was being edited) and `bigsystems` (a timing check under load); all four pass on the tip. The run began at 72e79bcb; the later commits changed only the view piece, its style, the wing tag line, two tests and the docs, and those suites were run again on the tip.
+- `tests/contentproof.mjs`: 1 of 47 fails, the same one as on the base. Content check, voicepack (82), economy-sim check, hygiene: pass.
+
 ## Pictures
 
 SEEN, once, in one headless muted Chrome while the Mac was idle (lean Mission 1.1, the lane page, the same stepped moments with the master off and on). In `docs/night/quiet-26dec/`, `before-*` is the master off and `after-*` is on:
