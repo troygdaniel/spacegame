@@ -194,8 +194,9 @@ function campOneFightGameHurt(C, u, dmg, byId) {
     u.ofStunAt = C.t; if (typeof u.nextShot === 'number' && u.nextShot < C.t + K.hit.stun) u.nextShot = C.t + K.hit.stun;
   }
   if (pulse) return dmg;
-  let out = small && campOneFightFlag('ofgun', C) ? Math.max(dmg, (u.maxHp || u.hp) / campOneFightSpHits(C, u, campOneFightHits(u))) : dmg;
-  let arc = 'side'; if (small && sh && campOneFightFlag('oftail', C)) { arc = campOneFightArc(u, sh, K.tail.arc, K.tail.nose); out *= arc === 'rear' ? K.tail.rearK * (typeof campSixRearK === 'function' ? campSixRearK(u) : 1) : arc === 'nose' ? K.tail.noseK : 1; if (arc !== 'side') C.events.push({ type: 'oftail', arc, id: u.id, x: u.x, y: u.y }); } // ON HIS TAIL: where the shot landed (enemy fighters only)
+  const easy = small && typeof m11easyHit === 'function' && campOneFightFlag('ofgun', C) ? m11easyHit(C, u) : null; // MISSION 1.1, EASY KILLS (src/m11easy.js, CAMP.flags.m11easy): there every enemy fighter dies to the same few hits, whatever its hull; null everywhere else
+  let out = easy ? Math.max(dmg, easy.side) : small && campOneFightFlag('ofgun', C) ? Math.max(dmg, (u.maxHp || u.hp) / campOneFightSpHits(C, u, campOneFightHits(u))) : dmg;
+  let arc = 'side'; if (small && sh && campOneFightFlag('oftail', C)) { arc = campOneFightArc(u, sh, K.tail.arc, K.tail.nose); if (easy) out = Math.max(dmg, arc === 'rear' ? easy.rear : arc === 'nose' ? easy.nose : easy.side); else out *= arc === 'rear' ? K.tail.rearK * (typeof campSixRearK === 'function' ? campSixRearK(u) : 1) : arc === 'nose' ? K.tail.noseK : 1; if (arc !== 'side') C.events.push({ type: 'oftail', arc, id: u.id, x: u.x, y: u.y }); } // ON HIS TAIL: where the shot landed (enemy fighters only)
   O.arc = arc; if (out < u.hp && u.hp - out < 0.001) out = u.hp; // (the last hit takes the last sliver)
   if (out >= u.hp && small && campOneFightFlag('ofzvkill', C) && typeof campZvOn === 'function' && campZvOn(C) && typeof campLockState === 'function') { const L = campLockState(C), cap = campLockNum('zvCap', 24); L.ch = Math.min(cap, L.ch + K.game.perKill); L.noOre = false; C.events.push({ type: 'ofpulses', n: K.game.perKill, id: u.id }); } // A GUN KILL: pulses back
   return out;

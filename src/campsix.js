@@ -81,13 +81,14 @@ function campSixSeen(C, X) { // a mission: the enemy fighters met for the first 
   const fresh = []; C.ships.forEach(u => { if (u.sxSeen || u.team !== 'alien' || !(u.hp > 0)) return; u.sxSeen = true; if (campOneFightFighter(u) && !campOneFightStory(u) && !u.fromMother) fresh.push(u); });
   if (!fresh.length) return; if (X.t0 < 0) X.t0 = C.t;
   if (!(C.waves && C.waves.length)) return; // a mission with no wave rows of its own (the story's Missions 4 and 5: every ship there is the script's): nobody is promoted
+  const first = typeof m11easyIs === 'function' && m11easyIs(C); // (Mission 1.1 with its easy kills, src/m11easy.js: the first mission has no leader and no ace)
   const roles = campFlag('sproles'), build = campFlag('spbuild'), L = CAMPSX.lead, B = CAMPSX.bomb, by = {};
   fresh.forEach(u => { const k = typeof u.wave === 'number' ? 'w' + u.wave : 'x'; (by[k] || (by[k] = [])).push(u); });
   if (X.aceWave === undefined) X.aceWave = campSixAceWave(C);
   Object.keys(by).forEach(k => {
     const G = by[k], all = k === 'x' ? G.length : C.ships.filter(u => u.team === 'alien' && u.hp > 0 && u.wave === G[0].wave && campOneFightFighter(u) && !campOneFightStory(u)).length, free = G.slice();
-    if (roles && k !== 'x' && all >= L.min && !X.lead[k]) { const u = free.shift(); campSixLead(C, u); X.lead[k] = u.id; }
-    if (build && !X.ace && k !== 'x' && G[0].wave === X.aceWave && free.length) campSixAce(C, free.shift());
+    if (roles && !first && k !== 'x' && all >= L.min && !X.lead[k]) { const u = free.shift(); campSixLead(C, u); X.lead[k] = u.id; }
+    if (build && !first && !X.ace && k !== 'x' && G[0].wave === X.aceWave && free.length) campSixAce(C, free.shift());
     if (roles && all >= B.min && C.t >= X.bombAt && free.length && !C.ships.some(u => u.sxBomb && u.hp > 0)) { const u = free[free.length - 1]; if (campSixBombTgt(C, u)) { free.pop(); campSixBomb(C, u); } }
   });
 }

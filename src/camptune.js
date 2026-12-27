@@ -218,6 +218,7 @@ const CAMP_TUNE = {
     { id: 'spfeed', kind: 'flag', group: 'cockpit', flag: 'spfeed', when: 'now' },
     { id: 'sparc', kind: 'flag', group: 'cockpit', flag: 'sparc', when: 'now' },
     { id: 'spweak', kind: 'flag', group: 'cockpit', flag: 'spweak', when: 'now' },
+    { id: 'm11easy', kind: 'flag', group: 'cockpit', flag: 'm11easy', when: 'now' },   // MISSION 1.1, EASY KILLS (src/m11easy.js; Troy, 26 Dec 2026)
     { id: 'spbank', kind: 'flag', group: 'cockpit', flag: 'spbank', when: 'now' },   // THE SIX (src/campsix.js; Troy, 26 Dec 2026): six more rows under the sparks master, and the shake's own switch
     { id: 'sproles', kind: 'flag', group: 'cockpit', flag: 'sproles', when: 'now' },
     { id: 'spbuild', kind: 'flag', group: 'cockpit', flag: 'spbuild', when: 'now' },

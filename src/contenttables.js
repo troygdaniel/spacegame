@@ -883,6 +883,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.spfeed': 'Sparks: the ship shows it, and chimes',
   'camp.ui.tune.row.sparc': 'Sparks: seven waves and an ace',
   'camp.ui.tune.row.spweak': 'Sparks: weaker raiders, more of them',
+  'camp.ui.tune.row.m11easy': 'Mission 1.1: easy kills',
   'camp.of.letgo': 'LET GO TO COLLECT',
   'camp.of.spwave': 'Wave {n} of {of}',
   'camp.of.space': 'Last wave: the ace',
