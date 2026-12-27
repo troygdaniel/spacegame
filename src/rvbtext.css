@@ -1,5 +1,5 @@
 /* REVIEW B3: NO FLIGHT TEXT UNDER 11 PX (src/rvbtext.js; Troy, 26 Dec 2026). Nothing here applies unless the body has the class rvb-text, which the piece puts on while its switch is on.
-   One rule for every font-size of the flight HUD's stylesheets that is written in em: the same size, never under --rvb-floor (11px). The tests hold this file to those stylesheets (tests/review-b.mjs):
+   One rule for every font-size of the flight HUD's stylesheets (and the deploy chips and the review pieces) that is written in em: the same size, never under --rvb-floor (11px). The tests hold this file to those stylesheets (tests/review-b.mjs):
    a font-size added there needs its line here. The Text size choice is not here: it multiplies the font size of each HUD root (src/rvbtext.js rvbTextK), so a card grows with its words. */
 /* src/camppagehud.css */
 body.rvb-text .ph-k { font-size: max(var(--rvb-floor, 11px), .78em); }
@@ -74,3 +74,16 @@ body.rvb-text .ph-goal.qt-goal .ph-between b { font-size: max(var(--rvb-floor, 1
 /* src/campbaycount.css */
 body.rvb-text .ph-bay .ph-bayline { font-size: max(var(--rvb-floor, 11px), 1.05em); }
 body.rvb-text .ph-bay .ph-baynote { font-size: max(var(--rvb-floor, 11px), .78em); }
+/* src/m1deploy.css */
+body.rvb-text .dep-rhint .ph-k { font-size: max(var(--rvb-floor, 11px), .95em); }
+body.rvb-text .dep-rhint b { font-size: max(var(--rvb-floor, 11px), 1.25em); }
+body.rvb-text .dep-hint .ph-k { font-size: max(var(--rvb-floor, 11px), 1.05em); }
+body.rvb-text .dep-hint .dep-word { font-size: max(var(--rvb-floor, 11px), 1.3em); }
+body.rvb-text .dep-chips .ph-k { font-size: max(var(--rvb-floor, 11px), .95em); }
+body.rvb-text .dep-chips .dep-word { font-size: max(var(--rvb-floor, 11px), 1.15em); }
+/* src/rvb.css */
+body.rvb-text .rvb-hw { font-size: max(var(--rvb-floor, 11px), 1.15em); }
+body.rvb-text .rvb-hp { font-size: max(var(--rvb-floor, 11px), 1.2em); }
+body.rvb-text .rvb-fly .ph-k { font-size: max(var(--rvb-floor, 11px), 1.5em); }
+body.rvb-text .rvb-fly b { font-size: max(var(--rvb-floor, 11px), 1.6em); }
+body.rvb-text .rvb-fly i { font-size: max(var(--rvb-floor, 11px), 1.3em); }
