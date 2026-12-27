@@ -1,5 +1,7 @@
 # Project status
 
+**Changing the game? Read [`docs/CHANGING.md`](docs/CHANGING.md): one page on where things live, the scaffold for a new switch, the one check command (`node tools/check.mjs`) and the rules that bite. Why it is so: [`docs/ARCH-REVIEW.md`](docs/ARCH-REVIEW.md).**
+
 **An AI helper (ChatGPT) reading this? Read [`docs/FOR-CHATGPT.md`](docs/FOR-CHATGPT.md) first: one page of what is true, what is decided and how to send an idea.**
 
 
