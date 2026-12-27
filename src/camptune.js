@@ -91,7 +91,7 @@ const CAMP_TUNE = {
     { id: 'menumusic', kind: 'flag', group: 'systems', flag: 'menumusic', when: 'now' },   // review A8 (src/rvmusic.js)
     { id: 'stereopan', kind: 'flag', group: 'systems', flag: 'stereopan', when: 'next' },   // review A7 (src/rvpan.js)
     { id: 'foesound', kind: 'flag', group: 'systems', flag: 'foesound', when: 'now' },   // review A6 (src/rvsound.js)
-    { id: 'radiolog', kind: 'flag', group: 'systems', flag: 'radiolog', when: 'now' },   // review A5 (src/rvlog.js)
+    { id: 'loglines', kind: 'flag', group: 'systems', flag: 'radiolog', when: 'now' },   // review A5 (src/rvlog.js)
     { id: 'autopause', kind: 'flag', group: 'systems', flag: 'autopause', when: 'now' },   // review A4 (src/rvpause.js)
     { id: 'keepstick', kind: 'flag', group: 'systems', flag: 'keepstick', when: 'now' },   // review A3 (src/rvstick.js): cinematics once a save, a recap after; radio scenes wait while he is hit
     { id: 'talkless', kind: 'flag', group: 'systems', flag: 'talkless', when: 'now' },   // review A2 (src/rvtalk.js): the opening seen once, Esc skip on the hints, Enter held skips a talk

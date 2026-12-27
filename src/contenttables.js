@@ -889,7 +889,7 @@ const UI_TEXT = {
   'camp.ui.tune.row.menumusic': 'Menu music and win, lose stings',
   'camp.ui.tune.row.stereopan': 'Sound from left and right',
   'camp.ui.tune.row.foesound': 'Hear the enemy: guns, shield, lock, start',
-  'camp.ui.tune.row.radiolog': 'Pause card reads back the radio',
+  'camp.ui.tune.row.loglines': 'Pause card reads back the radio',
   'camp.ui.tune.row.autopause': 'Pause by itself when the window is left',
   'camp.ui.tune.row.keepstick': 'Keep the stick: scenes once, then a recap',
   'camp.ui.tune.row.talkless': 'Less talk: opening once, hold Enter skips',
