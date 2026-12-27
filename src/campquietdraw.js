@@ -30,7 +30,7 @@ function campQuietStartPaint(s, V, R, L, r, k) { // the start line: made once, p
   const set = campPageHudSet, mk = campPageHudEl, doc = document;
   if (!L) { if (V.start && V.start.el) set(V.start.el, 'display', 'none'); return; }
   if (!V.start || V.start.root !== R.root) { const el = mk(doc, 'div', 'ph-p qt-start', R.root); V.start = { el, root: R.root, key: mk(doc, 'span', 'ph-k', el), word: mk(doc, 'b', '', el) }; }
-  const S = V.start; set(S.key, 'text', L.key); set(S.word, 'text', L.label); set(S.el, 'display', ''); set(S.el, 'fontSize', Math.round(k * 1000) / 100 + 'px');
+  const S = V.start; set(S.key, 'text', L.key); set(S.word, 'text', L.label); set(S.el, 'display', ''); set(S.el, 'fontSize', Math.round(k * (typeof rvbTextK === 'function' ? rvbTextK() : 1) * 1000) / 100 + 'px'); /* (review B3: the Text size choice) */
   const sh = S.el.offsetHeight || 34 * k, sw = S.el.offsetWidth || 220 * k; let top = r.height - 58 * k - sh;
   const TR = typeof campPageHudTalkRect === 'function' ? campPageHudTalkRect(s, typeof fillOx === 'function' ? fillOx() : 0, typeof fillOy === 'function' ? fillOy() : 0) : null;
   if (TR && typeof campKeyStripUnder === 'function' && campKeyStripUnder(TR, { left: r.width / 2, top }, sw, sh, k)) top = (TR.y - TR.h / 2) * k - 10 * k - sh;

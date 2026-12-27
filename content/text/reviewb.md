@@ -23,3 +23,7 @@ The words of review batch B of 26 Dec 2026 (docs/night/review-b-26dec.md; Troy s
 | rvb.fly.brake | Brake |
 | rvb.hull.shield | Shield |
 | rvb.hull.hull | Hull |
+| rvb.text.label | Text size |
+| rvb.text.normal | Normal |
+| rvb.text.large | Large |
+| rvb.text.larger | Larger |

@@ -113,7 +113,7 @@ campJuicePart({
     if (now - V.at < CAMP_PAGEHUD.every && now >= V.at) return; // 10 a second at most, as the page HUD
     V.at = now; V.shown = true;
     const el = V.view.el; set(el, 'display', '');
-    set(el, 'cls', 'ph-p crt-crew' + (grown ? ' crt-open' : '') + (qopen ? ' crt-q' : '') + (cmp ? ' crt-compact' : '')); set(el, 'fontSize', Math.round(k * 1000) / 100 + 'px'); set(el, 'top', Math.round(G.y * k) + 'px'); // (1em of the tabs is 10 game px)
+    set(el, 'cls', 'ph-p crt-crew' + (grown ? ' crt-open' : '') + (qopen ? ' crt-q' : '') + (cmp ? ' crt-compact' : '')); set(el, 'fontSize', Math.round(k * (typeof rvbTextK === 'function' ? rvbTextK() : 1) * 1000) / 100 + 'px'); /* (review B3: the Text size choice) */ set(el, 'top', Math.round(G.y * k) + 'px'); // (1em of the tabs is 10 game px)
     K.order.forEach(id => set(V.view.tiles[id].el, 'height', G.tile / 10 + 'em'));
     campCrewTabsPaint(V.view, M);
     campCrewTabsOrdersPaint(V.view, qopen && typeof campPageHudListModel === 'function' ? campCrewTabsOrders(campPageHudListModel(s.pn, C, now)) : []);

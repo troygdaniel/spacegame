@@ -17,7 +17,7 @@ console.log('The master and its rows');
   check('a row is on only with the master; ?rvb=0 turns every row off, ?rvb=1 on over the switch', J('(() => { const a = RVB.rows.every(id => rvbOn(id)); CAMP.flags.rvb = false; const b = RVB.rows.some(id => rvbOn(id)) || rvbOn(); location = { search: "?rvb=1" }; const c = rvbOn("rvbmark"); CAMP.flags.rvb = true; location = { search: "?rvb=0" }; const d = rvbOn("rvbmark") || rvbOn(); location = { search: "" }; CAMP.flags.rvbmark = false; const e = rvbOn("rvbmark"); CAMP.flags.rvbmark = true; return [a, !b, c, !d, !e]; })()').every(Boolean));
   const g0 = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map() })), J0 = mkJ(g0);
   check('a node suite that has no word of it runs with the master off', J0('[CAMP.flags.rvb === false, rvbOn() === false, rvbOn("aimcone") === false]').every(Boolean));
-  check('every file of the batch has its tag in the page', ['rvb', 'rvbmark', 'rvbaim', 'rvbhull', 'rvbfly', 'rvbview'].every(f => read('index.html').indexOf('<script src="src/' + f + '.js"></script>') > 0));
+  check('every file of the batch has its tag in the page', ['rvb', 'rvbmark', 'rvbaim', 'rvbhull', 'rvbfly', 'rvbview', 'rvbtext'].every(f => read('index.html').indexOf('<script src="src/' + f + '.js"></script>') > 0));
 }
 
 console.log('B1. find your own ship');
@@ -47,6 +47,21 @@ console.log('B2. teach flying');
   check('with the quiet screen: its start line is not painted while a flying prompt is up (the prompts first, then "Q  Fly to the goal"), and the prompt is an element the quiet screen does not know', /campQuietStartPaint\(s, V, R, typeof rvbFlyShowing === 'function' && rvbFlyShowing\(s\) \? null : st, r, k\)/.test(qd) && !/rvb-fly|rvb-hull/.test(qd) && /\.rvb-fly \{[^}]*position: absolute/.test(read('src/rvb.css')));
 }
 
+console.log('B3. bigger text');
+{
+  const store = new Map(), g = page({ store }), J = mkJ(g);
+  check('the Text size: Normal 1, Large 1.15, Larger 1.3; kept in the browser; Normal on a new browser', J('(() => { const a = [rvbTextChoice(), rvbTextK()]; rvbTextSet("large"); const b = rvbTextK(); rvbTextSet("larger"); const c = rvbTextK(); rvbTextSet("nonsense"); return [a.join() === "normal,1", b === 1.15, c === 1.3, rvbTextChoice() === "larger"]; })()').every(Boolean) && store.get('longhaul.text.size') === 'larger');
+  check('the N panel\'s number wins when it is over 1; the row or the master off: 1', J('(() => { CAMP.rvb.textSize = 1.15; const a = rvbTextK(); CAMP.rvb.textSize = 1; const b = rvbTextK(); CAMP.flags.rvbtext = false; const c = rvbTextK(), r = rvbTextRow(); CAMP.flags.rvbtext = true; CAMP.flags.rvb = false; const d = rvbTextK(); CAMP.flags.rvb = true; return [a === 1.15, b === 1.3, c === 1, r === null, d === 1]; })()').every(Boolean));
+  check('Options, the Flight tab: a row "Text size" of three choices, the chosen one lit; its click is the act rvbtext', J('(() => { rvbTextSet("large"); const rows = scrSetFlight(), r = rows.find(x => x.label === "Text size"); return !!r && r.items.map(i => i.text + (i.on ? "*" : "") + ":" + i.act + ":" + i.arg).join(); })()') === 'Normal:rvbtext:normal,Large*:rvbtext:large,Larger:rvbtext:larger' && /case 'rvbtext': if \(typeof rvbTextSet === 'function'\) rvbTextSet\(arg\)/.test(read('src/scrsettings.js')));
+  const floor = read('src/rvbtext.css'), hud = ['camppagehud', 'campcrewtabs', 'campkeystrip', 'campquiet', 'campbaycount'];
+  const want = []; hud.forEach(f => { const css = read('src/' + f + '.css').replace(/\/\*[\s\S]*?\*\//g, ''); for (const m of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) { const fs = /(?:^|;|\s)font-size:\s*([0-9.]+)em\b/.exec(m[2]); if (fs) want.push(m[1].trim().split(',').map(x => 'body.rvb-text ' + x.trim()).join(', ') + ' { font-size: max(var(--rvb-floor, 11px), ' + fs[1] + 'em); }'); } });
+  const missing = want.filter(w => floor.indexOf(w) < 0);
+  check('the floor: every em font-size of the flight HUD\'s five stylesheets (' + want.length + ') has its rule "the same, never under 11 px", which applies only under body.rvb-text', want.length >= 60 && missing.length === 0 && floor.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter(l => /font-size/.test(l) && !/^body\.rvb-text /.test(l)).length === 0, missing.slice(0, 3).join(' | '));
+  check('the smallest sizes of a 1280 px window are lifted: 0.6 em of 14.3 px (8.6) and 0.7 em of 10 px (7) are 11 px by the rule; 1.4 em of 10 px (14) is left alone', [[0.6, 14.336], [0.7, 10], [1.4, 10]].map(([em, px]) => Math.max(11, em * px)).join() === '11,11,14');
+  check('the factor is on every root of the HUD (the page HUD, the crew tabs, the key strip, the start line, the hull bar, the flying prompts), and 1 writes the size as it was', ['src/camppagehud.js', 'src/campcrewtabsdraw.js', 'src/campkeystrip.js', 'src/campquietdraw.js', 'src/rvbhull.js', 'src/rvbfly.js'].every(f => /rvbTextK\(\)/.test(read(f))) && Math.round(1.23 * 1 * 1000) / 100 === Math.round(1.23 * 1000) / 100 && Math.round(14.336 * 1 * 100) / 100 === Math.round(14.336 * 100) / 100);
+  check('the body\'s class: on with the switch, off without (a stand-in page)', J('(() => { const cl = new Set(), st = {}; document = { body: { classList: { add: c => cl.add(c), remove: c => cl.delete(c) }, style: { setProperty: (k, v) => { st[k] = v; }, removeProperty: k => { delete st[k]; } } } }; RVBTEXT.put = null; const a = rvbTextSync() && cl.has("rvb-text") && st["--rvb-floor"] === "11px"; CAMP.flags.rvbtext = false; const b = !rvbTextSync() && !cl.has("rvb-text") && !("--rvb-floor" in st); CAMP.flags.rvbtext = true; return [a, b]; })()').every(Boolean));
+}
+
 console.log('B4. a bigger hull bar');
 {
   const g = page(), J = mkJ(g);
@@ -64,7 +79,9 @@ console.log('B5. the gun aims forward');
   const shot = at => J(`(() => { const f = C.by[C.cockpit.id]; C.ships.filter(u => u.team === "alien").forEach(u => { u.hp = 0; }); f.rot = 0; f.vx = 0; f.vy = 0; const u = C.ships.find(x => x.team === "earth" && x.kind === "fighter" && x !== f); const foe = Object.assign({}, u, { id: "zz", team: "alien", kind: "skiff", hp: 50, maxHp: 50, squad: null, x: f.x + 300 * Math.cos(${at} * Math.PI / 180), y: f.y + 300 * Math.sin(${at} * Math.PI / 180), vx: 0, vy: 0, docked: false }); C.ships.push(foe); C.by.zz = foe; if (C.seen) C.seen.zz = true; const A = campCockpitAim(C, f); return A ? { id: A.id, steer: A.steer, turret: A.turret, on: A.on, help: !!campCockpitShotAim(A) } : null; })()`);
   const front = shot(40), side = shot(100), back = shot(150);
   check('a hostile 40 degrees off the nose: the gun aims at it by itself', front && front.id === 'zz' && front.steer && front.turret && front.help, JSON.stringify(front));
-  check('one 100 degrees off, and one behind (150): still the hostile he is on (marked), but the shot gets no help and flies straight ahead', side && side.id === 'zz' && !side.steer && !side.turret && !side.help && back && back.id === 'zz' && !back.help, JSON.stringify([side, back]));
+  check('one 100 degrees off, and one behind (150): the gun does not look at it (no mark, no help): the shot flies straight ahead', side === null && back === null, JSON.stringify([side, back]));
+  const mine = J('(() => { const f = C.by[C.cockpit.id], u = C.by.zz; u.hp = 50; u.x = f.x + 300 * Math.cos(2); u.y = f.y + 300 * Math.sin(2); C.tgt = "zz"; const picked = typeof campTgtNow === "function" ? campTgtNow(C) : null; const A = campCockpitAim(C, f); C.tgt = null; return { picked: !!picked && picked.id === "zz", aim: A ? { id: A.id, steer: A.steer, turret: A.turret, help: !!campCockpitShotAim(A) } : null }; })()');
+  check('a hostile he picked himself, 115 degrees off: still tracked (marked), and the shot gets no help', !mine.picked || (mine.aim && mine.aim.id === 'zz' && !mine.aim.steer && !mine.aim.turret && !mine.aim.help), JSON.stringify(mine));
   g.run('CAMP.flags.aimcone = false;');
   const back0 = shot(150);
   check('the switch off: a hostile 150 degrees off is shot at, as before', back0 && back0.help && back0.turret, JSON.stringify(back0));

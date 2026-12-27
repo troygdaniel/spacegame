@@ -1,0 +1,76 @@
+/* REVIEW B3: NO FLIGHT TEXT UNDER 11 PX (src/rvbtext.js; Troy, 26 Dec 2026). Nothing here applies unless the body has the class rvb-text, which the piece puts on while its switch is on.
+   One rule for every font-size of the flight HUD's stylesheets that is written in em: the same size, never under --rvb-floor (11px). The tests hold this file to those stylesheets (tests/review-b.mjs):
+   a font-size added there needs its line here. The Text size choice is not here: it multiplies the font size of each HUD root (src/rvbtext.js rvbTextK), so a card grows with its words. */
+/* src/camppagehud.css */
+body.rvb-text .ph-k { font-size: max(var(--rvb-floor, 11px), .78em); }
+body.rvb-text .ph-lab { font-size: max(var(--rvb-floor, 11px), .72em); }
+body.rvb-text .ph-cruiser .ph-ctag { font-size: max(var(--rvb-floor, 11px), .62em); }
+body.rvb-text .ph-mh { font-size: max(var(--rvb-floor, 11px), .68em); }
+body.rvb-text .ph-g small { font-size: max(var(--rvb-floor, 11px), .66em); }
+body.rvb-text .ph-ring span { font-size: max(var(--rvb-floor, 11px), .6em); }
+body.rvb-text .ph-g.open .ph-ring span { font-size: max(var(--rvb-floor, 11px), .9em); }
+body.rvb-text .ph-ent .ph-lab { font-size: max(var(--rvb-floor, 11px), .66em); }
+body.rvb-text .ph-between { font-size: max(var(--rvb-floor, 11px), .9em); }
+body.rvb-text .ph-hint { font-size: max(var(--rvb-floor, 11px), .82em); }
+body.rvb-text .ph-oren { font-size: max(var(--rvb-floor, 11px), .86em); }
+body.rvb-text .ph-oreg { font-size: max(var(--rvb-floor, 11px), .74em); }
+body.rvb-text .ph-q { font-size: max(var(--rvb-floor, 11px), .72em); }
+body.rvb-text .ph-big { font-size: max(var(--rvb-floor, 11px), 1.05em); }
+body.rvb-text .ph-rad { font-size: max(var(--rvb-floor, 11px), .92em); }
+body.rvb-text .ph-chat { font-size: max(var(--rvb-floor, 11px), .8em); }
+body.rvb-text .ph-sub { font-size: max(var(--rvb-floor, 11px), .82em); }
+body.rvb-text .ph-place { font-size: max(var(--rvb-floor, 11px), .82em); }
+body.rvb-text .ph-edge { font-size: max(var(--rvb-floor, 11px), .86em); }
+body.rvb-text .ph-fnum { font-size: max(var(--rvb-floor, 11px), .8em); }
+body.rvb-text .ph-lh { font-size: max(var(--rvb-floor, 11px), .72em); }
+body.rvb-text .ph-lr { font-size: max(var(--rvb-floor, 11px), .92em); }
+body.rvb-text .ph-ls { font-size: max(var(--rvb-floor, 11px), .85em); }
+body.rvb-text .ph-lf1 { font-size: max(var(--rvb-floor, 11px), .82em); }
+body.rvb-text .ph-lf2 { font-size: max(var(--rvb-floor, 11px), .78em); }
+body.rvb-text .ph-first .ph-lab { font-size: max(var(--rvb-floor, 11px), .68em); }
+body.rvb-text .ph-first .ph-k { font-size: max(var(--rvb-floor, 11px), .8em); }
+body.rvb-text .ph-first .ph-lab { font-size: max(var(--rvb-floor, 11px), .72em); }
+body.rvb-text .ph-note { font-size: max(var(--rvb-floor, 11px), .68em); }
+body.rvb-text .ph-act { font-size: max(var(--rvb-floor, 11px), .82em); }
+body.rvb-text .ct-live .ct-h { font-size: max(var(--rvb-floor, 11px), .85em); }
+body.rvb-text .ct-live .ct-d { font-size: max(var(--rvb-floor, 11px), .85em); }
+body.rvb-text .ct-live .ct-l { font-size: max(var(--rvb-floor, 11px), .95em); }
+body.rvb-text .ph-sent { font-size: max(var(--rvb-floor, 11px), .85em); }
+body.rvb-text .ph-qrow { font-size: max(var(--rvb-floor, 11px), .92em); }
+body.rvb-text .ph-qamb { font-size: max(var(--rvb-floor, 11px), .7em); }
+body.rvb-text .ph-qamb.ph-qwe { font-size: max(var(--rvb-floor, 11px), .82em); }
+body.rvb-text .ph-sa { font-size: max(var(--rvb-floor, 11px), .85em); }
+body.rvb-text .ph-hurt { font-size: max(var(--rvb-floor, 11px), .82em); }
+/* src/campcrewtabs.css */
+body.rvb-text .crt-chip { font-size: max(var(--rvb-floor, 11px), .9em); }
+body.rvb-text .crt-cdr b { font-size: max(var(--rvb-floor, 11px), 1.2em); }
+body.rvb-text .crt-open .crt-cdr b { font-size: max(var(--rvb-floor, 11px), 1.9em); }
+body.rvb-text .crt-ini { font-size: max(var(--rvb-floor, 11px), 1.6em); }
+body.rvb-text .crt-sub { font-size: max(var(--rvb-floor, 11px), .9em); }
+body.rvb-text .crt-nm { font-size: max(var(--rvb-floor, 11px), 1.4em); }
+body.rvb-text .crt-stt { font-size: max(var(--rvb-floor, 11px), .95em); }
+body.rvb-text .crt-row { font-size: max(var(--rvb-floor, 11px), 1em); }
+body.rvb-text .crt-resl { font-size: max(var(--rvb-floor, 11px), .9em); }
+body.rvb-text .crt-goto { font-size: max(var(--rvb-floor, 11px), 1.15em); }
+body.rvb-text .crt-or { font-size: max(var(--rvb-floor, 11px), 1.25em); }
+body.rvb-text .crt-compact .crt-nm { font-size: max(var(--rvb-floor, 11px), 1.15em); }
+body.rvb-text .crt-compact .crt-stt { font-size: max(var(--rvb-floor, 11px), .82em); }
+body.rvb-text .crt-compact .crt-sub { font-size: max(var(--rvb-floor, 11px), .78em); }
+body.rvb-text .crt-compact .crt-cdr b, body.rvb-text .crt-compact.crt-open .crt-cdr b { font-size: max(var(--rvb-floor, 11px), .9em); }
+body.rvb-text .crt-compact .crt-chip { font-size: max(var(--rvb-floor, 11px), .7em); }
+body.rvb-text .crt-compact .crt-goto { font-size: max(var(--rvb-floor, 11px), 1em); }
+body.rvb-text .crt-sp { font-size: max(var(--rvb-floor, 11px), .9em); }
+body.rvb-text .crt-compact .crt-sp { font-size: max(var(--rvb-floor, 11px), .75em); }
+/* src/campkeystrip.css */
+body.rvb-text .keystrip .ph-k { font-size: max(var(--rvb-floor, 11px), .95em); }
+body.rvb-text .keystrip b { font-size: max(var(--rvb-floor, 11px), 1em); }
+/* src/campquiet.css */
+body.rvb-text .qt-start .ph-k { font-size: max(var(--rvb-floor, 11px), 1.5em); }
+body.rvb-text .qt-start b { font-size: max(var(--rvb-floor, 11px), 1.6em); }
+body.rvb-text .crt-qn { font-size: max(var(--rvb-floor, 11px), .8em); }
+body.rvb-text .ph-goal.qt-goal .ph-between { font-size: max(var(--rvb-floor, 11px), 1em); }
+body.rvb-text .ph-goal.qt-goal .ph-lab { font-size: max(var(--rvb-floor, 11px), 1.15em); }
+body.rvb-text .ph-goal.qt-goal .ph-between b { font-size: max(var(--rvb-floor, 11px), .78em); }
+/* src/campbaycount.css */
+body.rvb-text .ph-bay .ph-bayline { font-size: max(var(--rvb-floor, 11px), 1.05em); }
+body.rvb-text .ph-bay .ph-baynote { font-size: max(var(--rvb-floor, 11px), .78em); }
