@@ -221,6 +221,8 @@ function cineShipsBlasts(scene, K) { // the blasts alight now, from the game's o
   if (Q && Q.list) for (let i = 0; i < Q.list.length && n < cap; i++) { const p = Q.list[i], age = now - p.t0; if (age >= 0 && age < ms) { const q = 1 - age / ms; P[n * 3] = p.x; P[n * 3 + 1] = p.y; P[n * 3 + 2] = q * q * (p.big ? 1.6 : 1); n++; } }
   const S = scene.hud && scene.hud.slfx;
   if (S && S.kills && C) for (let i = 0; i < S.kills.length && n < cap; i++) { const k = S.kills[i], age = C.t - k.born; if (age >= 0 && age < ms) { const q = 1 - age / ms; P[n * 3] = k.x; P[n * 3 + 1] = k.y; P[n * 3 + 2] = q * q; n++; } }
+  const FL = typeof CINEFX_LIGHTS === 'object' && CINEFX_LIGHTS ? CINEFX_LIGHTS.list : null; // the cinematic blasts' own lights (src/cinefx.js): the shockwave ring above is skipped while they are on
+  if (FL) for (let i = 0; i < FL.length && n < cap; i++) { const L = FL[i]; if (L.on && L.a > 0.25) { P[n * 3] = L.x; P[n * 3 + 1] = L.y; P[n * 3 + 2] = Math.min(1.6, L.a); n++; } }
   K.nb = n;
 }
 const cineShipsLeader = u => !!u && (u.kind === 'pirateleader' || !!u.rival);
