@@ -85,6 +85,7 @@ const CAMP_TUNE = {
     { id: 'aceflight', kind: 'flag', group: 'foes', flag: 'aceflight', when: 'now' }, // card orch-ace-flight: every fighter that flies itself, both sides, flies along its nose and fights with real manoeuvres (src/aceflight.js)
     { id: 'dockslow', kind: 'flag', group: 'systems', flag: 'dockslow', when: 'now' }, // she eases down while a fighter he has called flies home (src/campdockslow.js)
     { id: 'duel', kind: 'flag', group: 'foes', flag: 'duel', when: 'next' },
+    { id: 'foesound', kind: 'flag', group: 'systems', flag: 'foesound', when: 'now' },   // review A6 (src/rvsound.js)
     { id: 'radiolog', kind: 'flag', group: 'systems', flag: 'radiolog', when: 'now' },   // review A5 (src/rvlog.js)
     { id: 'autopause', kind: 'flag', group: 'systems', flag: 'autopause', when: 'now' },   // review A4 (src/rvpause.js)
     { id: 'keepstick', kind: 'flag', group: 'systems', flag: 'keepstick', when: 'now' },   // review A3 (src/rvstick.js): cinematics once a save, a recap after; radio scenes wait while he is hit

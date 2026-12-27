@@ -528,7 +528,7 @@ class Campaign extends Phaser.Scene {
   update(time, dt) {
     if (typeof fillSync === 'function') fillSync(this); // the flight takes the window's shape while its switch is on (src/fillwindow.js): it asks every frame, and the window is given back by itself when no scene asks any more (a scene of the Long Haul)
     spaceBackdropTick(this);
-    if (typeof rvpauseSync === 'function') rvpauseSync(this);   // (review A4: in the pause the scene's timers stand still and the sound is down)
+    if (typeof rvpauseSync === 'function') rvpauseSync(this); if (typeof rvsoundFrame === 'function') rvsoundFrame(this);   // (review A4: in the pause the scene's timers stand still and the sound is down)
     if (typeof campWorldBackTick === 'function') campWorldBackTick(this, time); // the stars fade as the view zooms out (src/campworldback.js, switch CAMP.flags.starsfade)
     if (typeof campLabLinkTick === 'function') campLabLinkTick(this, Date.now()); // the Flight Lab's live link: only in the lab (src/camplablink.js)
     if (typeof campQuickStrip === 'function') campQuickStrip(this);
@@ -648,6 +648,7 @@ class Campaign extends Phaser.Scene {
     if (this.chx && typeof campXchatHears === 'function') campXchatHears(this.chx, this.camp, e); // the arrival and a tower's fall (src/campxchathooks.js)
     if (this.chx && typeof chatxHear === 'function') chatxHear(this.chx, this.camp, e); // and so do the characters' exchanges (src/campxchat.js): a kill, a hit, a stick taken, a wave, the computer's lines
     if (typeof campMomentsNote === 'function') campMomentsNote(this, e); // where the last kill, loss and arrival were, and the beat when the mission ends (src/campmoments.js)
+    if (typeof rvsoundEvent === 'function') rvsoundEvent(this, e); // (review A6, src/rvsound.js: a hostile's shot, his own ship lost, the objective done)
     if (typeof campJuiceEvent === 'function') campJuiceEvent(this, e); // the feel pieces hear every event too and change nothing of it (src/campjuice.js)
     if (e.type === 'end' && e.result === 'won' && typeof campRollStart === 'function') campRollStart(this); // Pim's victory roll, in the time before the card (src/campvictoryroll.js; picture only; switch: victoryroll, off)
     if (e.type === 'say') this.radioShow(campSayOffer(this.sayR || (this.sayR = campSayNew()), (this.time && this.time.now) || 0, { text: uiText(e.key, e.vars), keep: campSayKeep(e.key) })); // a radio line: shown at once, or after the kept line that is up (src/campsayhold.js)

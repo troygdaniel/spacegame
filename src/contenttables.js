@@ -876,6 +876,7 @@ const UI_TEXT = {
   'rv.pause.quit': 'T again to leave the mission',
   'rv.log.title': 'Radio, the last lines',
   'rv.log.ship': 'Ship',
+  'camp.ui.tune.row.foesound': 'Hear the enemy: guns, shield, lock, start',
   'camp.ui.tune.row.radiolog': 'Pause card reads back the radio',
   'camp.ui.tune.row.autopause': 'Pause by itself when the window is left',
   'camp.ui.tune.row.keepstick': 'Keep the stick: scenes once, then a recap',

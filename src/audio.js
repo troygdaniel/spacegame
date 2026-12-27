@@ -35,7 +35,7 @@ function audioReady() {
     if (!AUD.master) {
       const comp = AC.createDynamicsCompressor(); // keeps stacked effects from clipping
       AUD.master = AC.createGain();
-      AUD.master.connect(comp); comp.connect(AC.destination);
+      AUD.master.connect(comp); comp.connect(AC.destination); AUD.own = AUD.master;   // (AUD.own: the game's own master, behind the compressor: the blasts' own path is made only for it, see soundPool)
       AUD.master.gain.value = G.muted ? 0 : G.volume;
       AC.onstatechange = () => resumeAudio(); // the system took the output, or the browser held the context: it is woken at once, not at the next tick
     }
@@ -45,7 +45,8 @@ function audioReady() {
 
 function syncMaster() {
   if (!AUD.master) return;
-  AUD.master.gain.setTargetAtTime(G.muted ? 0 : G.volume * (AUD.pauseK > 0 && AUD.pauseK < 1 ? AUD.pauseK : 1), AC.currentTime, 0.05);   // (AUD.pauseK: the Campaign's pause card is up, src/rvpause.js: what is left of the volume)
+  AUD.master.gain.setTargetAtTime(G.muted ? 0 : G.volume * (AUD.pauseK > 0 && AUD.pauseK < 1 ? AUD.pauseK : 1), AC.currentTime, 0.05);
+  if (AUD.pool && AUD.pool.blast && AUD.pool.ac === AC) AUD.pool.blast.in.gain.setTargetAtTime(G.muted ? 0 : G.volume * (AUD.pauseK > 0 && AUD.pauseK < 1 ? AUD.pauseK : 1), AC.currentTime, 0.05);   // (the blasts' own path follows the same volume, mute and pause)   // (AUD.pauseK: the Campaign's pause card is up, src/rvpause.js: what is left of the volume)
   fxSync();
   resumeAudio(); // after M unmutes, wake a suspended context
 }
@@ -320,6 +321,8 @@ function duck(on) { // the pause menu: engine off, pad down to a murmur
 // It is all tied to the AudioContext and master gain in use: a test that renders into an OfflineAudioContext of its own (tests/sfxlevels.mjs)
 // gets a pool and a reverb of its own in that context.
 const SOUND = {
+  stealFade: 0.005,                 // s: a voice that is taken is faded over this, and the sound that takes it starts this much later (review A6)
+  blast: ['boom', 'blastSmall', 'blastBig', 'missileBlast', 'meLost'],   // the sounds that go out through the blasts' own compressor (review A6: see soundPool)
   tones: 20, noises: 8,             // the voices: no effect, however many at once, makes more (20: the worst instant of a fight, a shot, a kill, its bounty, a shield and the siren together, needs 18)
   rt60: 2.2, tail: 2.4,             // the reverb: seconds to fall 60 dB, and the length of the impulse
   wet: 0.6,                         // the level of the reverb's return into the master
@@ -328,11 +331,13 @@ const SOUND = {
     hyperCharge: 0.3, interdict: 0.3, cruiseOn: 0.3, cruiseOff: 0.3, shieldDown: 0.3, thrusters: 0.3, shieldUp: 0.25,
     hit: 0.22, bounty: 0.2, siren: 0.2, dash: 0.15, laser: 0.14, chime: 0.12, tick: 0.06, turret: 0.06, missileLaunch: 0.2, missileBlast: 0.4, missileFizzle: 0.1, wingShot: 0.15, ladderShot: 0.15, ladderUp: 0.3, blastSmall: 0.3, blastBig: 0.4, shieldHit: 0.15, hullHit: 0.1, earthHit: 0.3,
     fuelPump: 0.05, fuelLow: 0.05, beep: 0.05,
+    foeShot: 0.15, meLost: 0.45, targetPick: 0, objDone: 0.2, missionGo: 0.3,     // review A6 (src/rvsound.js)
     click: 0, uiOpen: 0, uiClose: 0, type: 0, buy: 0, sell: 0, empty: 0             // the interface: short and dry
   },
   other: 0.1,
   level: {                          // how loud each sound is against the rest, one line a group (card space-game-campaign-turret-sound-bug), multiplied into every tone and burst of it; 1 (a name not here) is as the sound is written. Measured at the master output in Chrome (tests/campsound-probe.mjs): the turrets were 5 dB under Long Haul's laser and 24 dB under a kill
     turret: 6.4,                    // the carrier's turrets: the loudest 46 ms of eight, -40.8 dBFS as written, about -31 at 3.2; 6 dB more since the missions have music (Troy, 16 Dec 2026: "i didnt hear the cruiser firing")
+    foeShot: 3.2,                   // a hostile's gun, as loud as the wing's before its own scale (review A6: a shot aimed at him is at full, one that is not at 0.45 of its distance scale)
     wingShot: 3.2,                  // the fighters' and escorts' guns: a quieter, farther pew (about 6 dB under the turrets' up close; the scene scales it by the distance as well); there was no sound at all
     ladderShot: 3.2, ladderUp: 2,   // the weapon ladder's gun as loud as the wing's (it is the flown fighter's own, so a little more than a pew should be heard), and the unlock run (card space-game-weapon-ladder)
     shieldHit: 1, hullHit: 1, earthHit: 1 // the carrier's shield, hull and Earth's shield (blasts, missiles: as written)
@@ -386,8 +391,14 @@ function soundPool() {
   const p = AUD.pool;
   if (p && p.ac === AC && p.master === AUD.master) return p;
   const r = revBus(), np = { ac: AC, master: AUD.master, tones: [], noises: [], stolen: 0, played: 0 };
+  // THE BLASTS' OWN PATH (review A6, 26 Dec 2026). By reasoning, not by measurement: everything, the music and the voices too, goes through ONE DynamicsCompressor behind the master, with the Web Audio defaults
+  // (threshold -24 dB, knee 30 dB, so it starts to turn down from about -39 dBFS; ratio 12; release 0.25 s). A kill's sub tones peak far over that, so for a quarter second after every blast the compressor
+  // turns the WHOLE mix down, and the music and a voice line are heard to dip and come back (pumping). The blasts (SOUND.blast) go out through a gain that follows the same volume, mute and pause and a
+  // compressor of their own, so they can only turn each other down. Only for the game's own master (AUD.own): a test that renders into its own context has no compressor, and measures the levels as before.
+  if (AUD.master === AUD.own && typeof rvsoundOn === 'function' && rvsoundOn()) { try { const bin = AC.createGain(), bc = AC.createDynamicsCompressor(); bin.gain.value = G.muted ? 0 : G.volume; bin.connect(bc); bc.connect(AC.destination); np.blast = { in: bin, comp: bc }; } catch (e) { np.blast = null; } }
   const strip = v => { // a voice's own level and its share of the reverb
-    v.g = AC.createGain(); v.g.gain.value = 0; v.g.connect(AUD.master);
+    v.g = AC.createGain(); v.g.gain.value = 0;
+    if (np.blast) { v.main = AC.createGain(); v.bl = AC.createGain(); v.bl.gain.value = 0; v.g.connect(v.main); v.main.connect(AUD.master); v.g.connect(v.bl); v.bl.connect(np.blast.in); } else v.g.connect(AUD.master);
     v.send = AC.createGain(); v.send.gain.value = 0; v.g.connect(v.send); if (r) v.send.connect(r.in);
     v.until = 0; v.kind = '';
     return v;
@@ -409,9 +420,11 @@ function soundVoice(list, kind, t, end) {
   if (!v) {
     v = list.reduce((a, b) => (b.until < a.until ? b : a)); p.stolen++;
     [v.g.gain, v.send.gain, v.o ? v.o.frequency : v.flt.frequency].forEach(q => { try { q.cancelScheduledValues(t); } catch (e) { /* not scheduled */ } });
-    v.g.gain.setValueAtTime(0, t);
-  }
-  v.kind = kind; v.until = end; p.played++;
+    if (typeof rvsoundOn === 'function' && rvsoundOn()) { v.g.gain.setTargetAtTime(0, t, SOUND.stealFade / 4); v.late = SOUND.stealFade; }   // (review A6: the voice that is taken was cut to nothing in one sample, mid wave: a click. It is faded over 5 ms and the sound that takes it starts those 5 ms later: tone, burst and swell add v.late)
+    else v.g.gain.setValueAtTime(0, t);
+  } else v.late = 0;
+  if (v.main) { const b = AUD.busNow === true; v.main.gain.setValueAtTime(b ? 0 : 1, t + (v.late || 0)); v.bl.gain.setValueAtTime(b ? 1 : 0, t + (v.late || 0)); }   // (a blast goes out by its own path)
+  v.kind = kind; v.until = end + (v.late || 0); p.played++;
   v.send.gain.setValueAtTime(AUD.sendNow === undefined ? SOUND.other : AUD.sendNow, t);
   return v;
 }
@@ -419,14 +432,14 @@ function soundVoice(list, kind, t, end) {
 // ---------- one-shot effects: envelopes on the pool's voices ----------
 function tone(t, type, f0, f1, dur, vol) {
   vol *= fxScale() * (AUD.lvl === undefined ? 1 : AUD.lvl); // the effects volume and the sound's own level
-  const v = soundVoice(soundPool().tones, type, t, t + dur + 0.012), g = v.g.gain;
+  const v = soundVoice(soundPool().tones, type, t, t + dur + 0.012), g = v.g.gain; t += v.late || 0;
   v.o.type = type;
   v.o.frequency.setValueAtTime(f0, t); v.o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   g.setValueAtTime(vol, t); g.exponentialRampToValueAtTime(0.0001, t + dur); g.setValueAtTime(0, t + dur + 0.006); // silent again: the voice goes on running
 }
 function burst(t, dur, vol, ftype, f0, f1, q = 1, attack = 0.005) {
   vol *= fxScale() * (AUD.lvl === undefined ? 1 : AUD.lvl); // the effects volume and the sound's own level
-  const v = soundVoice(soundPool().noises, ftype, t, t + dur + 0.012), g = v.g.gain;
+  const v = soundVoice(soundPool().noises, ftype, t, t + dur + 0.012), g = v.g.gain; t += v.late || 0;
   v.flt.type = ftype; v.flt.Q.setValueAtTime(q, t);
   v.flt.frequency.setValueAtTime(f0, t); v.flt.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   g.setValueAtTime(0.0001, t); g.linearRampToValueAtTime(vol, t + attack);
@@ -435,7 +448,7 @@ function burst(t, dur, vol, ftype, f0, f1, q = 1, attack = 0.005) {
 // a tone that swells in and then dies away: the first `attack` seconds are the rise (charge-up whines, a shield coming back)
 function swell(t, type, f0, f1, dur, vol, attack) {
   vol *= fxScale() * (AUD.lvl === undefined ? 1 : AUD.lvl); // the effects volume and the sound's own level
-  const v = soundVoice(soundPool().tones, type, t, t + dur + 0.012), g = v.g.gain;
+  const v = soundVoice(soundPool().tones, type, t, t + dur + 0.012), g = v.g.gain; t += v.late || 0;
   v.o.type = type;
   v.o.frequency.setValueAtTime(f0, t); v.o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   g.setValueAtTime(0.0001, t); g.linearRampToValueAtTime(vol, t + (attack || dur * 0.8)); g.exponentialRampToValueAtTime(0.0001, t + dur); g.setValueAtTime(0, t + dur + 0.006);
@@ -466,6 +479,17 @@ const SFX = {
   ladderShot(t, n) { n = Math.max(2, Math.min(5, n | 0 || 2)); const f = 1800 - n * 270, d = 0.05 + n * 0.025; tone(t, n < 4 ? 'square' : 'sawtooth', f, f * 0.3, d, 0.02 + n * 0.004); tone(t, 'sine', f * 0.5, f * 0.12, d * 1.3, 0.012 + n * 0.004); if (n >= 4) burst(t, 0.03 + (n - 4) * 0.03, 0.02 + (n - 4) * 0.01, 'lowpass', 2400, 400); },
   // ladderUp: a tier unlocked: a rising run of three bell tones with a low swell under it, the run climbing higher for a higher tier
   ladderUp(t, n) { n = Math.max(2, Math.min(5, n | 0 || 2)); const b = 330 * Math.pow(1.122, n * 2); [1, 1.26, 1.5].forEach((m, i) => tone(t + i * 0.09, 'triangle', b * m, b * m * 0.995, 0.3, 0.05)); tone(t, 'sine', b * 0.25, b * 0.5, 0.5, 0.05); },
+  // ---- review A6 (26 Dec 2026, src/rvsound.js): hear the enemy, and the moments that were silent ----
+  // foeShot: a hostile's gun: lower and rougher than the wing's (a sawtooth bolt falling from 520 Hz, a square under it, a short low crack); a = how loud, 0 to 1 (the scene: nearer is louder, aimed at him is loudest)
+  foeShot(t, a) { const k = Math.max(0, Math.min(1, a === undefined ? 1 : a)), f = 520 * (0.92 + Math.random() * 0.16); tone(t, 'sawtooth', f, f * 0.32, 0.09, 0.022 * k); tone(t, 'square', f * 0.5, f * 0.2, 0.07, 0.012 * k); burst(t, 0.02, 0.012 * k, 'bandpass', 900, 500, 1.2, 0.002); },
+  // meLost: the fighter he flies is lost: not a blast like any other: a falling alarm (two sawtooth tones sliding down a fifth, twice), a long sub that sinks, and a wash of noise closing down
+  meLost(t) { [0, 0.22].forEach(o => { tone(t + o, 'sawtooth', 660, 330, 0.2, 0.05); tone(t + o, 'square', 440, 220, 0.2, 0.02); }); tone(t, 'sine', 120, 28, 1.4, 0.16); burst(t, 1.3, 0.09, 'lowpass', 2400, 60); },
+  // targetPick: a target is picked: two dry, quick ticks rising (a lock, not a click of the interface)
+  targetPick(t) { tone(t, 'square', 1250, 1240, 0.03, 0.022); tone(t + 0.045, 'square', 1870, 1860, 0.045, 0.022); },
+  // objDone: the mission's objective is done: three bell tones up a major chord over a warm fifth
+  objDone(t) { [523, 659, 784].forEach((f, i) => tone(t + i * 0.1, 'triangle', f, f * 0.995, 0.5, 0.05)); tone(t + 0.3, 'sine', 1047, 1040, 0.7, 0.03); tone(t, 'sine', 131, 131, 0.9, 0.04); },
+  // missionGo: the flight begins: a low swell that opens and two rising horn tones on top
+  missionGo(t) { swell(t, 'sine', 82, 110, 0.9, 0.06, 0.6); swell(t, 'sawtooth', 164, 220, 0.7, 0.012, 0.5); tone(t + 0.35, 'triangle', 392, 390, 0.25, 0.04); tone(t + 0.55, 'triangle', 587, 584, 0.5, 0.045); },
   // missileLaunch: a whoosh that climbs for half a second (a rising noise band and a rising sawtooth), then a dull thump as the motor catches
   missileLaunch(t) { burst(t, 0.5, 0.05, 'bandpass', 250, 3200, 1, 0.3); swell(t, 'sawtooth', 110, 520, 0.5, 0.025, 0.45); tone(t + 0.3, 'sine', 90, 36, 0.24, 0.07); burst(t + 0.3, 0.1, 0.045, 'lowpass', 700, 120); },
   // missileBlast: where a missile goes off: a low thump that falls, a rumble of low noise, and a short crackle of five quick bright bursts
@@ -533,13 +557,18 @@ const SFX_BUILT = {
   missileBlast: { group: 'missiles', says: 'where a missile goes off: a low sine thump falling 80 to 30 Hz, a rumble of low-passed noise falling 1 kHz to 70 Hz for 0.3 s, and a crackle of five 25 ms bursts of high-passed noise in the first quarter second' },
   missileFizzle: { group: 'missiles', says: 'a missile out of fuel: a soft puff of band-passed air sweeping down from 1.2 kHz and a small sine falling 300 to 120 Hz, both very quiet' },
   beamhum: { group: 'hum', loop: true, says: 'the beam hum (a loop, BEAMHUM): a sine root with a sine fifth over it and a sawtooth buzz an octave up, through a low-pass that opens as it climbs, with a thin band of hiss; it rises from 140 to 320 Hz over two seconds of unbroken fire (Beam turrets tech with Space held and a turret on a target, or a mining laser on a rock) and fades in a quarter second when it stops' },
+  foeShot: { group: 'turrets', says: 'a hostile\'s gun (review A6): lower and rougher than the wing\'s pew: a sawtooth bolt falling from about 520 Hz to a third of it in 90 ms, a square an octave under it and a short low crack of band-passed noise; louder the nearer the ship, loudest when the shot is aimed at the ship he flies' },
+  meLost: { group: 'blasts', says: 'the fighter he flies is lost (review A6): a falling alarm, two sawtooth tones sliding 660 to 330 Hz with a square under them, twice, over a sub that sinks from 120 to 28 Hz for 1.4 s and a wash of low-passed noise closing down from 2.4 kHz' },
+  targetPick: { group: 'hum', says: 'a target is picked (review A6): two dry square ticks, 1.25 kHz then 1.87 kHz, 45 ms apart: a lock' },
+  objDone: { group: 'hum', says: 'the objective is done (review A6): three triangle bell tones up a C major chord (523, 659, 784 Hz) a tenth of a second apart, a sine an octave over the first at the end and a low C under it all' },
+  missionGo: { group: 'hum', says: 'the flight begins (review A6): a low sine swell opening from 82 to 110 Hz with a faint sawtooth an octave over it, then two triangle horn tones, 392 and 587 Hz' },
   turret: { group: 'turrets', says: 'the turret pew: a short bright square bolt that falls to under a third of its pitch in 70 ms, a thin sawtooth zip on top and a hair of click at the start; the pitch is set by the turret (four steps of 150 Hz, the back four a little higher) and moved 3 percent at random, so the eight rattle and do not smear' }
 };
 
 // every effect plays with its own share of the reverb, however it is called (sfx('boom'), or SFX.boom(t) from another effect or a test); a is the sound's own argument (the turret's number)
 Object.keys(SFX).forEach(name => {
   const play = SFX[name];
-  SFX[name] = (t, a) => { const was = AUD.sendNow, wl = AUD.lvl; AUD.sendNow = soundSend(name); AUD.lvl = soundLevel(name); try { play(t, a); } finally { AUD.sendNow = was; AUD.lvl = wl; } };
+  SFX[name] = (t, a) => { const was = AUD.sendNow, wl = AUD.lvl, wb = AUD.busNow; AUD.sendNow = soundSend(name); AUD.lvl = soundLevel(name); AUD.busNow = SOUND.blast.indexOf(name) >= 0; try { play(t, a); } finally { AUD.sendNow = was; AUD.lvl = wl; AUD.busNow = wb; } };   // (busNow: a blast goes out by its own path, review A6)
 });
 
 // ---------- the cruise rumble: a quiet sub-bass bed while the ship flies itself (src/cruise.js) ----------
