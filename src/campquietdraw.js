@@ -82,7 +82,7 @@ if (typeof campJuicePart === 'function') campJuicePart({
     (R.pills || []).forEach((p, i) => { const pl = (M.places || [])[i]; campQuietShow(V, p, bare && !!pl && !pl.goal, fm); });
     const CT = s.juice.crewtabs, gt = CT && CT.view && CT.view.goto ? CT.view.goto.el : null; campQuietShow(V, gt, bare && !/(^|\s)one(\s|$)/.test(String(gt && gt.className || '')), fm); // "Orders go to: whole wing"; a picked pilot's name stays
     // 2: the start line
-    campQuietStartPaint(s, V, R, st, r, k);
+    campQuietStartPaint(s, V, R, typeof rvbFlyShowing === 'function' && rvbFlyShowing(s) ? null : st, r, k); // (review B2, src/rvbfly.js: the three flying prompts come first and stand in this place; the start line waits for them)
     // 3: the numbers
     campQuietNumsPaint(s, V, campQuietNums(C));
     // 5: the goal's line
