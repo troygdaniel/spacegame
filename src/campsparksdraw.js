@@ -74,10 +74,11 @@ campJuicePart({
     const teach = typeof campSpTeachOn === 'function' && campSpTeachOn(C); // THE LESSON (src/campsparkteach.js, the row "Teach sparks"): the waiting sparks beat, and its own hint by the sparks takes the place of the one below
     // the sparks
     if (g) {
-      const live = {}, beat = teach && !!me && !st.quiet;
+      const live = {}, beat = teach && !!me && !st.quiet, cine = typeof cineFxOn === 'function' && cineFxOn(s); /* cine: the cinematic look draws each spark and his hull's glow (src/cinefxdraw.js) */
       S.list.forEach(p => {
         const left = K.life - (C.t - p.born); if (left < D.blink && !still && Math.floor(left / 125) % 2 === 0) return;
         const r = (D.r + (still ? 0 : beat ? campSpTeachPulse(now, p.ph) : p.st === 'hold' ? 0 : Math.sin(now * 0.009 + p.ph) * D.wob)) * z, x = p.x, y = p.y; // (beat: THE LESSON's waiting sparks, src/campsparkteach.js: while he fires every spark swells and shrinks)
+        if (cine && cineFxSpark(s, g, p, r, x, y, z, still, feed)) return;
         g.fillStyle(D.gold, 0.25); g.fillCircle(x, y, r + D.halo * z);
         g.fillStyle(p.st === 'pull' ? D.pale : D.gold, 1); g.fillTriangle(x, y - r, x + r, y, x, y + r); g.fillTriangle(x, y - r, x - r, y, x, y + r);
         if (!feed) return;
@@ -86,7 +87,7 @@ campJuicePart({
           for (let i = 0; i + 3 < T.length; i += 2) { g.lineStyle((1 + i / T.length * 2) * z, D.gold, 0.15 + 0.5 * i / T.length); g.lineBetween(T[i], T[i + 1], T[i + 2], T[i + 3]); } } // PULLED: the trail bends with its path into his fighter
       });
       Object.keys(Q.tr).forEach(id => { if (!live[id]) delete Q.tr[id]; });
-      if (me && feed) {
+      if (me && feed && cine && cineFxSparksHull(s, g, me, Q, st, now, z, still)) { /* drawn there */ } else if (me && feed) {
         const hr = campSparksHull(s, me), G = D.glow, gl = Q.glow * Math.exp(-(now - Q.glowAt) / G.ms);
         if (st.pulled > 0 && !still) { g.lineStyle(1 * z, D.gold, 0.2); g.strokeCircle(me.x, me.y, K.range - (now * 0.2) % K.range); } // the pull: a faint ring running in from the edge of its reach
         if (gl > 0.02 || st.pulled > 0) { const a = Math.min(1, gl); g.lineStyle((G.w + 2 * a) * z, D.gold, 0.22 + 0.6 * a); g.strokeCircle(me.x, me.y, hr + (G.r + G.grow * Math.min(1, gl / G.most)) * z); if (a > 0.05) { g.fillStyle(D.gold, 0.12 * a); g.fillCircle(me.x, me.y, hr + G.r * z); } } // the ring on his hull: there while sparks come, swelling and brightening with each one taken

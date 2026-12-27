@@ -33,6 +33,7 @@ campJuicePart({
   frame(s, dt, me, g) {
     const Q = s.juice.muzzle, C = s.camp, K = CAMPJMUZZLE; if (!Q) return; Q.drawn = 0;
     const A = campJuiceMuzzleAt(C.t - Q.t0); if (!A || !me || !(me.hp > 0) || !g) return;
+    if (typeof cineFxOn === 'function' && cineFxOn(s)) return; /* the cinematic look lights the gun itself */
     const z = campJuiceUnit(s) * campJuiceTouch('muzzle'), still = campJuiceStill(), k = (still ? 0.5 : 1) * (K.dim > 0 ? K.dim : 1), rot = me.rot || 0, d = (me.r || 8) + K.ahead * z, x = me.x + Math.cos(rot) * d, y = me.y + Math.sin(rot) * d;
     const turn = rot + (still ? 0 : campJuiceMuzzleTurn(Q.n));
     g.fillStyle(K.glow, 0.35 * A.a * k); g.fillCircle(x, y, A.r * 2 * z);

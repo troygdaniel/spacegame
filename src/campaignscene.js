@@ -792,6 +792,7 @@ class Campaign extends Phaser.Scene {
       const kb = typeof campZoomShotScale === 'function' && this.cameras && this.cameras.main ? campZoomShotScale(this.cameras.main.zoom) : 1; // thicker when the view is far out (src/campzoom.js)
       im.setVisible(true).setPosition(b.x, b.y).setRotation(b.rot).setTexture((typeof slookShotKey === 'function' && slookShotKey(b)) || (b.team === 'earth' ? 'shot-earth' : b.team === 'neutral' ? 'shot-neutral' : b.fac === 'pirate' ? 'shot-pirate' : 'ebullet')).setScale((b.beam ? 3 : b.pd ? 0.9 : 1) * kb, (b.beam ? 1.2 : 1) * kb);
       if (b.tier > 1 && typeof campLadderBullet === 'function') campLadderBullet(this, im, b, kb); else if (b.beam) im.setTint(0x7fe9ff); else im.clearTint(); // a weapon ladder shot has its own picture (src/campladderdraw.js) // the Earth side's shots (turrets and pilots) are green as they are, no tint; the beam tech's keep their cyan tint (on the green, a teal), long and go through
+      if (typeof cineFxBullet === 'function') cineFxBullet(this, im, b, kb); /* the cinematic look (src/cinefxdraw.js, the switch cinefx): a soft streak with a bright core; with it off the line does nothing */
     });
   }
   // the bays of the cruiser: dimly lit in the picture, and bright while the wing leaves (the launch tubes, at the front of the pods) and while it comes home (the landing bays, at the back): the order to launch or recall can be seen on the ship

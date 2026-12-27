@@ -11,6 +11,7 @@ const CAMPBLAST_A = {}, CAMPBLAST_S = {};
 const campBlastNow = s => (typeof campPunchClock === 'function' ? campPunchClock(s) : s && s.camp ? s.camp.t : 0);
 const campBlastQuiet = s => !s || s.mode !== 'play' || !!s.mp || (typeof campPanelOpen === 'function' && campPanelOpen(s.pn) !== '') || !!(s.camp && s.camp.result); // the map, an order list, a card, the pause, the end: no shake
 function campBlastAt(s, x, y, R, kind, big) {
+  if (typeof cineFxBlastAt === 'function') cineFxBlastAt(s, x, y, R, kind, big); /* the cinematic look's fireball of a staged kill (src/cinefxdraw.js); nothing with its switch off */
   const Q = s && s.juice && s.juice.blast; if (!Q || !Q.list.length || typeof campBlastOn !== 'function' || !campBlastOn() || !campJuiceOn('blast') || campJuiceStill() || !isFinite(x) || !isFinite(y)) return false;
   const z = campJuiceUnit(s), p = Q.list[Q.i]; Q.i = (Q.i + 1) % Q.list.length;
   p.t0 = campBlastNow(s); p.x = x; p.y = y; p.R = Math.max(+R || 0, CAMP.blast.least * z); p.big = campBlastBig(kind, big); Q.n++;
@@ -31,6 +32,7 @@ if (typeof campJuicePart === 'function') campJuicePart({
   frame(s, dt, me, g) {
     const Q = s.juice.blast; if (!Q) return; Q.count = 0;
     if (!g || typeof g.strokeCircle !== 'function' || !campBlastOn()) return;
+    if (typeof cineFxOn === 'function' && cineFxOn(s)) return; /* the cinematic look draws the shock ring */
     const now = campBlastNow(s), z = campJuiceUnit(s), col = CAMP.blast.ring.color, A = CAMPBLAST_A;
     for (let i = 0; i < Q.list.length; i++) {
       const p = Q.list[i], age = now - p.t0; if (!(age >= 0) || age > 2500) continue;

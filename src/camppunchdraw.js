@@ -137,12 +137,13 @@ campJuicePart({
     const C = s.camp, P = CAMP.punch, now = campPunchClock(s), still = campJuiceStill(), z = campJuiceUnit(s), A = CAMPPUNCH_A, cam = s.cameras && s.cameras.main, V = cam && cam.worldView, play = s.mode === 'play';
     const inView = (x, y, m) => !V || !(V.width > 0) || (x > V.x - m && x < V.x + V.width + m && y > V.y - m && y < V.y + V.height + m);
     Q.count.tails = 0; Q.count.sparks = 0; Q.count.kills = 0;
+    const cine = typeof cineFxOn === 'function' && cineFxOn(s); /* the cinematic look (src/cinefxdraw.js): his gun's tongue, the shots' tails, the hostiles' muzzle discs and the kill's discs and rings are drawn there instead */
     // his gun: the kick of his picture, and the tongue at his nose
     if (me && me.hp > 0 && play) {
       const age = now - Q.shotAt, px = campPunchRecoilAt(age, still) * (typeof campSixRecoilK === 'function' ? campSixRecoilK(s.camp) : 1) /* (MORE PUNCH, src/campsix.js: his gun kicks harder) */, rot = me.rot || 0, c = Math.cos(rot), n = Math.sin(rot);
       if (px > 0) { const sp = s.sp && s.sp[me.id]; if (sp && typeof sp.setPosition === 'function') sp.setPosition(me.x - c * px * z, me.y - n * px * z); }
       const T = campPunchTongueAt(age, still, A);
-      if (g && T.a > 0) {
+      if (g && T.a > 0 && !cine) {
         const u = z * campJuiceTouch('muzzle') / 0.8, d = (me.r || 8) + 3 * z, x = me.x + c * d, y = me.y + n * d, L = T.len * u; // (his own number for the flash at his nose scales this too)
         g.lineStyle(T.w * 2.4 * z, P.kill.colors.mine, T.a * 0.35); g.lineBetween(x, y, x + c * L * 0.8, y + n * L * 0.8);
         g.lineStyle(T.w * z, 0xffffff, T.a); g.lineBetween(x, y, x + c * L, y + n * L);
@@ -160,7 +161,7 @@ campJuicePart({
           if (!dup) { const m = Q.muz[Q.mi]; Q.mi = (Q.mi + 1) % Q.muz.length; const u = C.by && C.by[b.from]; m.t0 = now; m.id = u ? b.from : ''; m.x = b.x; m.y = b.y; m.ox = u ? b.x - u.x : 0; m.oy = u ? b.y - u.y : 0; m.rot = b.rot || 0; }
         }
       }
-      if (!g || b.beam || b.tier > 1 || Q.count.tails >= Q.tails) continue;
+      if (!g || cine || b.beam || b.tier > 1 || Q.count.tails >= Q.tails) continue;
       const mine = !foe && !!me && b.from === me.id && b.team === 'earth'; if (!foe && !mine) continue;
       if (!inView(b.x, b.y, 80)) continue;
       const sp = Math.hypot(b.vx || 0, b.vy || 0), ux = sp > 1 ? b.vx / sp : Math.cos(b.rot || 0), uy = sp > 1 ? b.vy / sp : Math.sin(b.rot || 0), src = mine ? me : C.by && C.by[b.from];
@@ -172,7 +173,7 @@ campJuicePart({
       }
       const T = campPunchTailStep(-1, foe, A); g.lineStyle(T.w * z, 0xffffff, T.a); g.lineBetween(b.x - ux * T.d0 * z, b.y - uy * T.d0 * z, b.x - ux * T.d1 * z, b.y - uy * T.d1 * z);
     }
-    if (g) for (let i = 0; i < Q.muz.length; i++) { // the hostiles' flashes at the muzzle: they ride the ship that fired
+    if (g && !cine) for (let i = 0; i < Q.muz.length; i++) { // the hostiles' flashes at the muzzle: they ride the ship that fired
       const m = Q.muz[i], M = campPunchMuzzleAt(now - m.t0, A); if (!(M.a > 0)) continue;
       const u = m.id && C.by ? C.by[m.id] : null, x = u && u.hp > 0 ? u.x + m.ox : m.x, y = u && u.hp > 0 ? u.y + m.oy : m.y; if (!inView(x, y, 40)) continue;
       const c = Math.cos(m.rot), n = Math.sin(m.rot), k = still ? 0.6 : 1;
@@ -226,11 +227,12 @@ campJuicePart({
       if (!k.blast) { // it goes up: once
         k.blast = true; if (im && typeof im.setVisible === 'function') im.setVisible(false);
         const far = P.kill.sparkFar;
-        for (let j = 0; j < K.sparks; j++) { const j2 = campPunchJit(k.seed, j + 100) * 0.5 + 0.5; campPunchSpark(Q, now, x, y, j * Math.PI * 2 / K.sparks + campPunchJit(k.seed, j + 130) * 0.3, (far[0] + (far[1] - far[0]) * j2) * K.size * z, P.kill.sparkMs * (0.6 + 0.4 * j2), j % 3 === 0 ? col.core : j % 3 === 1 ? P.hit.hot : P.hit.ember, P.hit.w * 1.2); }
+        for (let j = 0; j < (cine ? 0 : K.sparks); j++) { const j2 = campPunchJit(k.seed, j + 100) * 0.5 + 0.5; campPunchSpark(Q, now, x, y, j * Math.PI * 2 / K.sparks + campPunchJit(k.seed, j + 130) * 0.3, (far[0] + (far[1] - far[0]) * j2) * K.size * z, P.kill.sparkMs * (0.6 + 0.4 * j2), j % 3 === 0 ? col.core : j % 3 === 1 ? P.hit.hot : P.hit.ember, P.hit.w * 1.2); }
         if (k.hold && typeof s.battleSound === 'function') s.battleSound('blast', 'blastSmall'); // the scene's own blast sound, held back to here
         if (typeof campBlastAt === 'function') campBlastAt(s, x, y, R * K.size, '', false); // the thin shockwave ring of a ship that goes up (src/campblastdraw.js, CAMP.flags.blast; the picture only)
         if (K.nudge > 0 && cam && typeof cam.shake === 'function') cam.shake(P.kill.nudge.ms, K.nudge / (cam.width > 0 ? cam.width : 1280));
       }
+      if (cine) { if (k.glowIm) k.glowIm.setVisible(false); if (k.coreIm) k.coreIm.setVisible(false); continue; } /* the blast itself is the cinematic look's (asked through campBlastAt above) */
       const glowIm = campPunchLight(s, k, 'glowIm'), coreIm = glowIm ? campPunchLight(s, k, 'coreIm') : null;
       if (glowIm && coreIm) { // the soft lights: the glow that fades last, the white core over it
         if (D.glow.a > 0) glowIm.setPosition(x, y).setScale(R * D.glow.r * 1.7 / 64).setTint(col.glow).setAlpha(Math.min(1, D.glow.a * 2.6)).setVisible(true); else glowIm.setVisible(false);
