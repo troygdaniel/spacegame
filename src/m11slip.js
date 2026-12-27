@@ -25,7 +25,7 @@ const M11SLIP = {
   spoolSp: 0.16,                    // the old picture's share of a full run while it spools (M1ACTS.slip.spoolSp)
   noShip: 8,                        // s of spool with no transport out: there is no jump (the mission goes on as it was)
   up: 1.5, hold: 2.5, down: 2.3,    // s: the push, at speed, the stop (6.3 s for about 3,800 px: about 860 px a second at the top; the slip to Ceres takes 12.6 s and tops at 1,500)
-  short: 420,                       // px of road before the ambush's cue that she stops at: the transport gathers her 135 px a second again and the ambush comes about 2.5 s after the stop
+  short: 330,                       // px of road before the ambush's cue that she stops at: the transport gathers her 135 px a second again and the ambush comes about 2.5 s after the stop
   least: 600,                       // px: a road shorter than this is not jumped (a game put down the road)
   settle: 0.7,                      // s after the stop: the bars lift and the stick comes back
   cam: { spool: [1.0, 0.82, 2.2], run: [0.56, 5.5, 0.06], out: [0.8, 3] }   // the camera: the spool's zoom from and to and its pan; the run's zoom, pan and lead (s of travel ahead of his ship); after the stop: zoom, pan
@@ -33,6 +33,7 @@ const M11SLIP = {
 function m11slipOn() { return typeof campFeatureOn === 'function' && campFeatureOn('m11slip') && typeof m11leanOn === 'function' && m11leanOn(); }
 const m11slipIs = C => !!(C && C.m1 && C.m1.open && C.m1.open.phase !== 'off');
 const m11slipBusy = C => { const O = C && C.m1 && C.m1.open; return !!O && (O.phase === 'spool' || O.phase === 'run' || O.phase === 'settle'); };
+const m11slipHush = C => { const O = C && C.m1 && C.m1.open; return !!C && !!C.m1 && !(C.cues && C.cues.m1ambush != null && C.t - C.cues.m1ambush > 1000) && (O ? O.phase !== 'off' : m11slipStarts(C)); };   // from the mission's start to the ambush: the start line ("1 Fly to the goal") and the stay-with-the-transport hint are not shown (there is nowhere to fly: the jump carries him, and the fight is two seconds after the bars lift)
 const m11slipHolds = C => { const O = C && C.m1 && C.m1.open; return !!O && O.phase !== 'off' && O.phase !== 'wait' && (O.phase !== 'done' || C.t - O.end < 1500); };
 const m11slipSS = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / ((b - a) || 1))); return u * u * (3 - 2 * u); };
 function m11slipRoad(C) { // the transport's road: { ux, uy, flown }, from the level's places while she has not left
@@ -41,6 +42,7 @@ function m11slipRoad(C) { // the transport's road: { ux, uy, flown }, from the l
   const len = Math.hypot(f.dest.x - f.from.x, f.dest.y - f.from.y); if (!(len > 1)) return null;
   const ux = (f.dest.x - f.from.x) / len, uy = (f.dest.y - f.from.y) / len; return { ux, uy, flown: (f.x - f.from.x) * ux + (f.y - f.from.y) * uy };
 }
+const m11slipFlown = (C, R) => (typeof m11leanRoad === 'function' ? m11leanRoad(C) : R ? R.flown : 0);   // px of road she has flown, as the ambush's own rule counts it (src/m11lean.js)
 const m11slipCue = () => (typeof M1ROCKS === 'object' && M1ROCKS.cue > 0 ? M1ROCKS.cue : 4190);
 function m11slipStarts(C) { // a lean 1.1 seen at its first tick, with nothing of the ambush out yet
   const M = C.m1; if (!m11slipOn() || C.lab || C.result || !(typeof m11leanIs === 'function' && m11leanIs(C)) || M.m2 || M.m3 || M.m4 || M.m5) return false;
@@ -83,7 +85,7 @@ function m11slipAfter(C, dt) {
   if (!O) { O = M.open = m11slipStarts(C) ? { phase: 'wait', t0: C.t, at: null, go: null, end: null, plan: null, ang: 0, dir: null, A: null, ids: [], o0: {}, stick: '', cine: false } : { phase: 'off' }; }
   if (O.phase === 'off' || O.phase === 'done') return;
   const K = M11SLIP, st = C.waves && M.amb >= 0 ? C.waves[M.amb] : null, R = m11slipRoad(C);
-  if (O.phase !== 'settle' && ((st && st.started) || M.hail !== 'wait' || !R || (O.phase !== 'run' && R.flown > K.least / 2))) { // (a game put somewhere else meanwhile: the quick loop's beats)
+  if (O.phase !== 'settle' && ((st && st.started) || M.hail !== 'wait' || !R || (O.phase !== 'run' && m11slipFlown(C, R) > K.least / 2))) { // (a game put somewhere else meanwhile: the quick loop's beats)
     if (O.phase === 'run') { m11slipPlace(C, O, O.plan.total + 1, 0); m11slipEnd(C, O); } m11slipOff(C, O); O.phase = O.go != null ? 'done' : 'off'; if (O.end == null) O.end = C.t; return; }
   if (O.phase === 'wait') {
     if ((C.t - O.t0) / 1000 < K.wait) return;
@@ -96,7 +98,7 @@ function m11slipAfter(C, dt) {
     const age = (C.t - O.at) / 1000, f = C.by['freighter-t1'];
     if (C.m1fx && C.m1fx.open) C.m1fx.sp = K.spoolSp * m11slipSS(0, K.spool, age);
     if (age >= K.spool && f && f.hp > 0) { // the go
-      const D = m11slipCue() - K.short - R.flown;
+      const D = m11slipCue() - K.short - m11slipFlown(C, R);
       if (!(D >= K.least)) { m11slipOff(C, O); O.phase = 'off'; return; }
       O.phase = 'run'; O.go = C.t; O.A = { x: f.x, y: f.y }; if (C.cues) C.cues.m11slipgo = C.t;
       O.plan = { D, up: K.up, down: K.down, hold: K.hold, V: D / ((K.up + K.down) / 2 + K.hold), total: K.up + K.hold + K.down };
@@ -115,7 +117,7 @@ function m11slipAfter(C, dt) {
 function m11slipSkip(C) { // Enter: the party is where it would have stopped, the bars lift, the stick is back
   const M = C && C.m1, O = M && M.open; if (!O || !m11slipBusy(C)) return false;
   if (O.phase === 'spool') { // (the go, now, if she is out; else there is no jump and the road is flown as it was)
-    const f = C.by['freighter-t1'], R = m11slipRoad(C), D = R ? m11slipCue() - M11SLIP.short - R.flown : 0;
+    const f = C.by['freighter-t1'], R = m11slipRoad(C), D = R ? m11slipCue() - M11SLIP.short - m11slipFlown(C, R) : 0;
     if (!f || !(f.hp > 0) || !(D >= M11SLIP.least)) { m11slipOff(C, O); O.phase = 'off'; return true; }
     O.phase = 'run'; O.go = C.t; O.A = { x: f.x, y: f.y }; if (C.cues) C.cues.m11slipgo = C.t;
     O.plan = { D, up: M11SLIP.up, down: M11SLIP.down, hold: M11SLIP.hold, V: D / ((M11SLIP.up + M11SLIP.down) / 2 + M11SLIP.hold), total: M11SLIP.up + M11SLIP.hold + M11SLIP.down };

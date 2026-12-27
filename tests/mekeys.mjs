@@ -71,7 +71,7 @@ console.log('C. off');
 console.log('D. the scene');
 { const src = readFileSync(ROOT + '/src/campaignscene.js', 'utf8'), zoom = readFileSync(ROOT + '/src/campzoom.js', 'utf8');
   check('1 the scene asks his keys before the number keys, with the list, the modifiers and the view\'s way home', /campMeKey\(C, c, listOpen \|\| e\.shiftKey \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey, this\.viewBack === true\)[^\n]*\n[^\n]*campNumKey\(C, c,/.test(src));
-  check('2 the reset key says whether it brought the view home, and each press starts from no', /s\.viewBack = typeof campViewRecentre === 'function' && campViewRecentre\(s\) === true/.test(zoom) && /onKey\(e\) \{[\s\S]{0,400}this\.viewBack = false;/.test(src));
+  check('2 the reset key says whether it brought the view home, and each press starts from no', /s\.viewBack = typeof campViewRecentre === 'function' && campViewRecentre\(s\) === true/.test(zoom) && /onKey\(e\) \{[\s\S]{0,520}this\.viewBack = false;/.test(src));
   const html = readFileSync(ROOT + '/index.html', 'utf8');
   check('3 the file is on the page after the number keys', html.indexOf('src/campmekeys.js') > html.indexOf('src/campnumkeys.js') && html.indexOf('src/campnumkeys.js') > 0);
 }

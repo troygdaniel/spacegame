@@ -188,7 +188,7 @@ function cineslipFrame(s, dt) {
   // the punch and the drop: a flash and a lens streak at the bow, a ring left on the road
   const fl = Math.max(B.punch, B.drop), zoom = s.cameras && s.cameras.main && s.cameras.main.zoom > 0 ? s.cameras.main.zoom : 1, px = 1 / zoom;
   V.flash.setVisible(fl > 0.01 && !!lead); V.flare.setVisible(fl > 0.02 && !!lead && !still); V.flare2.setVisible(fl > 0.02 && !!lead && !still);
-  if (fl > 0.01 && lead) { V.flash.setPosition(bx, by).setScale((1.4 + 6.5 * fl) * px).setAlpha(Math.min(1, fl * 1.1));
+  if (fl > 0.01 && lead) { V.flash.setPosition(bx, by).setScale((1.4 + 5 * fl) * px).setAlpha(Math.min(1, fl * 1.1));
     V.flare.setPosition(bx, by).setScale((0.6 + 2.6 * fl) * px, (0.5 + 0.7 * fl) * px).setAlpha(Math.min(1, fl)); V.flare2.setPosition(bx - 60 * px * fl, by + 3 * px).setScale((0.3 + 1.1 * fl) * px, 0.35 * px).setAlpha(0.6 * fl); }
   const ring = (o, d, Q, sAt) => { if (d < 0 || !lead) { o.setVisible(false); return; } const a = Math.exp(-d * Q[3]) * 0.85; if (!(a > 0.01)) { o.setVisible(false); return; }
     const back = B.s - sAt, r = Q[0] + Q[1] * (1 - Math.exp(-d * Q[2])); o.setVisible(true).setPosition(bx - ca * back, by - sa * back).setScale(r / 220).setAlpha(a); };
