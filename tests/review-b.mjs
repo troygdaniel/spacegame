@@ -87,6 +87,13 @@ console.log('B5. the gun aims forward');
   check('the switch off: a hostile 150 degrees off is shot at, as before', back0 && back0.help && back0.turret, JSON.stringify(back0));
 }
 
+console.log('B6. a sense of speed (there already: src/campspeeddust.js)');
+{
+  const g = page(), J = mkJ(g);
+  check('the speed dust is what the finding asks for: two layers nearer than the ships (parallax over 1), pale grey-blue, under a pixel, dimmer than half, a fixed lattice made once, capped, and it stands back near a fight', J('(() => { const K = CAMPDUST, c = K.color, r = c >> 16, gg = (c >> 8) & 255, b = c & 255; return [K.par.length === 2 && K.par.every(p => p > 1), b > r && Math.abs(r - gg) < 40 && r > 150, K.r.every(x => x < 1), K.a.every(x => x < 0.5), campSpeedDustMotes() === campSpeedDustMotes(), K.cap > 0, K.calmA < 1, CAMP.flags.speeddust === true]; })()').every(Boolean));
+  check('new: with the batch\'s master on it is not drawn under reduced motion (one line in its sync)', /if \(!campSpeedDustOn\(\) \|\| \(typeof rvbOn === 'function' && rvbOn\(\) && typeof rvbStill === 'function' && rvbStill\(\)\)\)/.test(read('src/campspeeddust.js')));
+}
+
 console.log('B7. a steadier view');
 {
   const g = page({ cockpit: 'table' }), J = mkJ(g); g.run(NEW);
