@@ -89,6 +89,7 @@ function campQuietOrderName() { const r = typeof campKeyRowAs === 'function' ? c
 function campQuietStart(Q, C) {
   if (!Q || !C || C.result || !campQuietRow('qstart') || Q.pressed || Q.fought || Q.reached) return null;
   if (!(typeof campNumKeysOn === 'function' && campNumKeysOn(C))) return null;
+  if (typeof m11slipHush === 'function' && m11slipHush(C)) return null;   // the lean 1.1 that opens with a jump (src/m11slip.js): nothing to fly to before the ambush
   const f = campQuietFlown(C); if (!f || campQuietAboard(C) || (C.m1cine && C.m1cine.on)) return null;
   const g = typeof campNumGoal === 'function' ? campNumGoal(C) : null, k = campQuietOrderKey(), label = campQuietOrderName(); if (!g || !k.cap || !label) return null;
   const at = g.unit || g, near = Math.hypot(at.x - f.x, at.y - f.y) <= CAMPQUIET.start.reach + (g.unit ? g.unit.r || 0 : 0); // REACHED is an arrival: a goal he starts beside (the transport of 1.1, which then leaves) is not reached until he has been away from it
