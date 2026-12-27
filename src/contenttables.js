@@ -873,6 +873,8 @@ const UI_TEXT = {
   'rv.recap.1.1.wreck': 'Before: one wreck is of a metal nobody knows.',
   'rv.recap.1.2.m2burn': 'Before: the burn carried you to the President.',
   'rv.recap.any': 'Before: a scene you have seen. Stepped over.',
+  'rv.pause.quit': 'T again to leave the mission',
+  'camp.ui.tune.row.autopause': 'Pause by itself when the window is left',
   'camp.ui.tune.row.keepstick': 'Keep the stick: scenes once, then a recap',
   'camp.ui.tune.row.talkless': 'Less talk: opening once, hold Enter skips',
   'camp.ui.tune.row.rightwords': 'Mission 1.1: words fit the three fighters',

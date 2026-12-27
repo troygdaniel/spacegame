@@ -45,7 +45,7 @@ function audioReady() {
 
 function syncMaster() {
   if (!AUD.master) return;
-  AUD.master.gain.setTargetAtTime(G.muted ? 0 : G.volume, AC.currentTime, 0.05);
+  AUD.master.gain.setTargetAtTime(G.muted ? 0 : G.volume * (AUD.pauseK > 0 && AUD.pauseK < 1 ? AUD.pauseK : 1), AC.currentTime, 0.05);   // (AUD.pauseK: the Campaign's pause card is up, src/rvpause.js: what is left of the volume)
   fxSync();
   resumeAudio(); // after M unmutes, wake a suspended context
 }

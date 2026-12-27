@@ -1,5 +1,6 @@
-// smoke: the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md): one section an item, A1 the right words in the first fight, A2 less talk before flying, A3 keep the stick
+// smoke: the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md): one section an item, A1 the right words in the first fight, A2 less talk before flying, A3 keep the stick, A4 pause by itself
 // Run: node tests/review-a.mjs   (exit code 1 on a failed check)
+import { readFileSync } from 'node:fs';
 import { nodeGame, NODEGAME_PAGE } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail !== '' ? '  (' + String(detail).slice(0, 700) + ')' : ''}`); } };
@@ -45,6 +46,16 @@ console.log('A3. keep the stick');
   const J = mkJ(g1);
   check('a radio scene waits while he is being hit: 1.5 calm seconds, 8 at most, and not at all when nobody hits him', J('(() => { const me = {}, C2 = { t: 100000 }, F = {}, r = []; const h = s => rvstickHold(C2, F, s, me); me.hurtAt = 99500; r.push(h(10) === true); me.hurtAt = 99000; C2.t = 100400; r.push(h(10.4) === true); C2.t = 100600; r.push(h(10.6) === false && F.rvHold === null); me.hurtAt = C2.t; r.push(h(20) === true); me.hurtAt = C2.t = 107900; r.push(h(27.9) === true); me.hurtAt = C2.t = 108100; r.push(h(28.1) === false); me.hurtAt = undefined; r.push(h(30) === false); CAMP.flags.keepstick = false; me.hurtAt = C2.t; r.push(h(31) === false); CAMP.flags.keepstick = true; return r; })()').every(Boolean));
   check('the recap of a cinematic with no line of its own is the plain one', J('[rvstickRecap("1.1:hail") === UI_TEXT["rv.recap.1.1.hail"], rvstickRecap("2.2:x") === UI_TEXT["rv.recap.any"], rvstickKey({ m1: { m2: true } }, { id: "m2burn" }) === "1.2:m2burn"]').every(Boolean));
+}
+
+console.log('A4. pause by itself');
+{
+  const g = nodeGame(Object.assign({}, NODEGAME_PAGE, { store: new Map() })), J = mkJ(g);
+  check('a battle being flown pauses itself when the tab is hidden or the window loses the keyboard; not on a card, not while leaving, not under the tuning panel, never in a driven browser', J('(() => { const st = o => rvpauseShould(Object.assign({ mode: "play", leaving: false, over: false, hidden: false, focused: true, robot: false }, o)); return [st({}) === false, st({ hidden: true }) === true, st({ focused: false }) === true, st({ hidden: true, mode: "pause" }) === false, st({ hidden: true, mode: "debrief" }) === false, st({ focused: false, leaving: true }) === false, st({ focused: false, over: true }) === false, st({ hidden: true, robot: true }) === false]; })()').every(Boolean));
+  check('T on the pause card asks once and leaves at the second T within 4 s; later it asks again', J('(() => { const Q = { at: null }; return [rvpauseQuit(Q, 1000) === false, rvpauseQuit(Q, 3000) === true, rvpauseQuit(Q, 4000) === false, rvpauseQuit(Q, 9000) === false, rvpauseQuit(Q, 9500) === true, uiText("rv.pause.quit") === "T again to leave the mission"]; })()').every(Boolean));
+  check('the pause card: its T word asks for the second T when one was pressed, and a key cap of two words does not break ("Right click")', J('(() => { const C = campNew(1, [], { seed: 1 }); const a = JSON.stringify(scrPauseModel(C, { mission: true })), b = JSON.stringify(scrPauseModel(C, { mission: true, quit: true })); return [a.indexOf("T again") < 0, b.indexOf("T again to leave the mission") > 0]; })()').every(Boolean) && /String\(r\.k\)\.replace\(\/ \/g, '\\u00a0'\)/.test(readFileSync(new URL('../src/scrcards.js', import.meta.url), 'utf8')));
+  check('in the pause the sound is down to 0.3 of the volume and the scene\'s clock stands still; out of it both are back', J('(() => { const s = { mode: "pause", time: { paused: false } }; AUD.pauseK = 1; rvpauseSync(s); const a = [s.time.paused === true, AUD.pauseK === 0.3]; s.mode = "play"; s.rvAsk = true; rvpauseSync(s); return a.concat([s.time.paused === false, AUD.pauseK === 1, s.rvAsk === false]); })()').every(Boolean) && /G\.volume \* \(AUD\.pauseK > 0 && AUD\.pauseK < 1 \? AUD\.pauseK : 1\)/.test(readFileSync(new URL('../src/audio.js', import.meta.url), 'utf8')));
+  check('off: no pause by itself, T leaves at once, the sound stays up', J('(() => { CAMP.flags.autopause = false; const r = [rvpauseShould({ mode: "play", hidden: true }) === false, rvpauseQuit({ at: null }, 1) === true, rvpauseK(true) === 1]; CAMP.flags.autopause = true; return r; })()').every(Boolean));
 }
 
 console.log(failed ? `\n${failed} of ${n} FAILED` : `\nall ${n} ok`);
