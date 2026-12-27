@@ -84,7 +84,8 @@ const CAMP_TUNE = {
     { id: 'fshielddelay', group: 'cockpit', root: 'CAMP', path: 'fshield.delay', min: 0, max: 15, step: 0.5, unit: 's', when: 'now' },
     { id: 'aceflight', kind: 'flag', group: 'foes', flag: 'aceflight', when: 'now' }, // card orch-ace-flight: every fighter that flies itself, both sides, flies along its nose and fights with real manoeuvres (src/aceflight.js)
     { id: 'dockslow', kind: 'flag', group: 'systems', flag: 'dockslow', when: 'now' }, // she eases down while a fighter he has called flies home (src/campdockslow.js)
-    { id: 'duel', kind: 'flag', group: 'foes', flag: 'duel', when: 'next' },   // card spacegame-m1-duel-test: Mission 1's ambush is three fighters that duel him (src/campduel.js)
+    { id: 'duel', kind: 'flag', group: 'foes', flag: 'duel', when: 'next' },
+    { id: 'rightwords', kind: 'flag', group: 'foes', flag: 'rightwords', when: 'next' },   // review A1 (src/rvwords.js): the lean 1.1's duel is spoken of as three fighters   // card spacegame-m1-duel-test: Mission 1's ambush is three fighters that duel him (src/campduel.js)
     { id: 'foedog', kind: 'flag', group: 'foes', flag: 'foedog', when: 'now' },   // card space-game-fluid-flight: the hostile fighters dogfight the ship he flies (attack runs, breaks, jinks)
     { id: 'enemyfly', group: 'foes', root: 'CAMP', path: 'enemyFly.on', min: 0, max: 1, step: 1, unit: '', when: 'now' },
     { id: 'piratetough', group: 'foes', root: 'CAMP', path: 'alien.pirateToughness', min: 0, max: 3, step: 0.05, unit: 'x', when: 'next' },

@@ -59,7 +59,7 @@ function walkinBriefPlan(level, i) {
       marks.push({ kind: String(m.kind), x: p.x, y: p.y, r: +m.r || 300, label: m.label || '' });
     }
     const view = campWalkBounds(b.view, ctx, road.a); // the same area rule as the stepped walk's stops
-    beats.push({ n: beats.length, key, text: uiText(key, vars), who, view, fit: campMapFit(view, F, K.pad), marks, hold: 0 }); // (hold is filled below)
+    beats.push({ n: beats.length, key, text: uiText(typeof rvwordsKey === 'function' ? rvwordsKey(key) : key, vars), who, view, fit: campMapFit(view, F, K.pad), marks, hold: 0 }); // (hold is filled below)
   }
   beats.forEach(b => { b.hold = WALKINBRIEF.move + WALKINBRIEF.lead + b.text.length / WALKINBRIEF.type + Math.max(WALKINBRIEF.dwell.min, WALKINBRIEF.dwell.perChar * b.text.length); });
   const secs = beats.reduce((a, b) => a + b.hold, 0);

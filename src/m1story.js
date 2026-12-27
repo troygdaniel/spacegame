@@ -70,6 +70,7 @@ function m1storyDo(C) {
   const dm = rows.find(t => t.id === 'dm'), far = w => !w.ambush && dm && dm.at && w.from ? { from: [dm.at[0] + (w.from[0] - dm.at[0]) * T.farK, dm.at[1] + (w.from[1] - dm.at[1]) * T.farK] } : {};   // (the miner's pirates are seen closing for some seconds)
   const waves = (C.L.waves || []).filter(w => w.beat === 'distress' || w.ambush).map(w => Object.assign({}, w, far(w), { on: { cue: w.ambush ? T.ambushCue : T.distressCue } })), cues = (C.L.cues || []).map(c => c && c.name === 'distress' ? Object.assign({}, c, { on: { cue: T.distressCue } }) : c);
   C.L = Object.assign({}, C.L, { traffic: (B.row.n > 0 ? [Object.assign({ names: B.names.slice() }, B.row)] : []).concat(rows), waves, cues, rivals: [], bonus: (C.L.bonus || []).filter(b => b.type !== 'rival') }); // (the pirate leader of the old road is not in the script, and the mercenaries are the fight: no rival, and no bonus for killing one)
+  if (lean && typeof rvwordsLevel === 'function') C.L = rvwordsLevel(C.L);   // (review A1, src/rvwords.js: with the duel on no torpedo is fired, so the bonus is "No ships lost")
   C.waves = waves.map(() => ({ started: false, at: 0 }));
   m1storyKind();
   const wi = waves.findIndex(w => w.ambush);
