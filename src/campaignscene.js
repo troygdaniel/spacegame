@@ -565,6 +565,7 @@ class Campaign extends Phaser.Scene {
       inp.fire = cp ? false : k.SPACE.isDown; // (in a fighter Space is his gun: the cruiser's turrets fire by themselves, or not, by CAMP.cockpit.turrets)
       if (this.sayR && this.sayR.wait.length) this.radioShow(campSayDue(this.sayR, this.time.now)); // the radio lines that waited for a kept line's hold are shown now (src/campsayhold.js)
       if (!(typeof m1scenePaused === 'function' && m1scenePaused(this))) campStep(C, Math.min(dt, 100) / 1000 * (typeof campLockSlowK === 'function' ? campLockSlowK(C) : 1) * (C.onefight && typeof campOneFightHoldK === 'function' ? campOneFightHoldK(this) : 1)); // (the one-fight feel test's freeze on his kill: src/camponefightdraw.js) // (the new story's hail held by Space: the world and its clock stand still; src/m1scene.js, play lane only)
+      if (C.rvFast && typeof rvstickFast === 'function') rvstickFast(C, () => performance.now());   // (review A3, src/rvstick.js: a cinematic he has seen runs through at about twenty times the pace)
       // // (a lock-on chain's slow-motion beat: src/camplockon.js)
       if (typeof this.eyeSync === 'function') this.eyeSync();
       if (typeof campCamFrame === 'function') campCamFrame(this, dt); // the glide's step, the ring and the CRUISER AUTO pill
@@ -671,6 +672,7 @@ class Campaign extends Phaser.Scene {
     else if (e.type === 'fqdock' && typeof campDock0On === 'function' && campDock0On(this.camp)) { /* key 0's own lines say it (the old line speaks of a flight key that launches) */ }
     else if (e.type === 'fqdock') toast(this, e.stage === 'in' ? 'Docked: shields, hull and pulses refill. Pick a spot on the map, or press a flight key to launch' : 'Launched', '#9fe9ff');
     else if (e.type === 'ctl') this.ctlBanner(e); // the stick changed hands: one line at the top (src/campcockpit.js, card space-game-control-changes-clear)
+    else if (e.type === 'rvrecap') { const now = performance.now(), R = this.rvRecap && now - this.rvRecap.at < 4000 ? this.rvRecap : (this.rvRecap = { at: now, a: [] }); R.at = now; R.a.push(e.text); toast(this, R.a.slice(-2).join('\n'), '#9fe9ff', 6000); } // (review A3, src/rvstick.js: a cinematic he has seen is stepped over: its line of recap, the last two when they come together)
     else if (e.type === 'pod') this.podShow(e); // the fighter he flew was shot down (card space-game-chunk5-pod-eject)
     else if (e.type === 'cockpit') { if (e.stage === 'take') { if (typeof campCockpitTakeTunes !== 'function' || campCockpitTakeTunes(e)) this.tuned = true; if (e.price) toast(this, uiText(e.price), '#9fe9ff'); } } // (e.price: the price of taking the stick in 1.2, said once as a toast on the radio panel and not voiced) // the stick of a fighter taken: the run is a tuned one (its score and rank are not kept) while the numbers are Troy's to settle (card space-game-fly-fighter-l1)
     else if (e.type === 'alarm') { sfx('siren'); this.cameras.main.flash(300, 255, 60, 60); this.cameras.main.shake(300, 0.004); } // the ambush: out of the dark

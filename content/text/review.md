@@ -11,5 +11,13 @@ The words of the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md; Troy
 | rv.walkin.1.1.b4 | Pirates are likely to lie in wait along the middle of the road. Fighters: take them yourself. |
 | rv.hint.talk | Enter  next     Hold Enter or Esc  skip |
 | rv.hint.cine | {keyfire}  pause     {keypick}  skip |
+| rv.recap.1.1.hail | Before: mercenaries hailed, Vance refused. They charge. |
+| rv.recap.1.1.cost | Before: Blake took the torpedo meant for her. |
+| rv.recap.1.1.jump | Before: the slip drive carried you clear, to Ceres. |
+| rv.recap.1.1.president | Before: your passenger is President Reyes. She knows Hale. |
+| rv.recap.1.1.wreck | Before: one wreck is of a metal nobody knows. |
+| rv.recap.1.2.m2burn | Before: the burn carried you to the President. |
+| rv.recap.any | Before: a scene you have seen. Stepped over. |
+| camp.ui.tune.row.keepstick | Keep the stick: scenes once, then a recap |
 | camp.ui.tune.row.talkless | Less talk: opening once, hold Enter skips |
 | camp.ui.tune.row.rightwords | Mission 1.1: words fit the three fighters |

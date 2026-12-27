@@ -1,4 +1,4 @@
-// smoke: the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md): one section an item, A1 the right words in the first fight, A2 less talk before flying
+// smoke: the review fixes of 26 Dec 2026 (docs/night/review-a-26dec.md): one section an item, A1 the right words in the first fight, A2 less talk before flying, A3 keep the stick
 // Run: node tests/review-a.mjs   (exit code 1 on a failed check)
 import { nodeGame, NODEGAME_PAGE } from './nodegame.mjs';
 let failed = 0, n = 0;
@@ -30,6 +30,21 @@ console.log('A2. less talk before flying');
   check('the talk hint names Esc and the held Enter; the cinematic\'s hint reads its keys from the key table; the old words are not changed', J('[rvtalkHint("open.hint") === "rv.hint.talk", /Esc/.test(uiText("rv.hint.talk")) && /Hold Enter/.test(uiText("rv.hint.talk")), uiText("rv.hint.cine") === "Space  pause     Enter  skip", UI_TEXT["open.hint"] === "Enter  next", /Esc  skip/.test(UI_TEXT["open.hint.keys"]), /Esc  skip/.test(UI_TEXT["intro.hint"]), /Esc  skip/.test(UI_TEXT["open.map.hint"])]').every(Boolean), J('[uiText("rv.hint.cine"), uiText("rv.hint.talk")]'));
   check('an Esc within 1.2 s of the Esc that skipped is not the board\'s; later it is', J('[rvtalkGrace(1000, 1500) === true, rvtalkGrace(1000, 2300) === false, rvtalkGrace(null, 5) === false]').every(Boolean));
   check('off: the opening every time, the old hint, no hold, no grace', J('(() => { CAMP.flags.talkless = false; const H = { at: 0, fired: false }; const r = [rvtalkOpenSkip({ results: { a: 1 } }) === false, rvtalkHint("open.hint") === "open.hint", rvtalkDue(H, 9999) === false, rvtalkGrace(0, 1) === false]; CAMP.flags.talkless = true; return r; })()').every(Boolean));
+}
+
+console.log('A3. keep the stick');
+{
+  const store = new Map(), FLY = `(() => { ${NEW} let cine = 0, n = 0, fast = 0; const ids = []; for (; n < 60 * 700 && !C.result; n++) { campStep(C, 1 / 60); if (C.m1cine && C.m1cine.on) cine++; C.events.forEach(e => { if (e.type === 'rvrecap') ids.push(e.id + '|' + e.text); }); C.events.length = 0; if (C.rvFast) fast++; } return { result: C.result ? String(C.result.won != null ? C.result.won : C.result) : '', secs: Math.round(n / 60), cine: Math.round(cine / 60), recaps: ids, fast: Math.round(fast / 60), n: C.rvRecaps | 0, seen: rvstickList() }; })()`;
+  const g1 = page({ store, keepstick: 'table' }), a = mkJ(g1)(FLY);
+  check('a first flight plays every cinematic in full (the stick is away for more than a minute in all), shows no recap, and remembers each when it has ended', a.cine > 60 && a.n === 0 && a.recaps.length === 0 && a.fast === 0 && ['1.1:hail', '1.1:jump'].every(k => a.seen.indexOf(k) >= 0), JSON.stringify(a));
+  const g2 = page({ store, keepstick: 'table' }), b = mkJ(g2)(FLY);
+  check('the next flight of the same save runs through each of them fast (C.rvFast) with one line of recap each, and it is the SAME FIGHT to the second: nothing is stepped over', b.n >= 2 && b.recaps.length === b.n && b.recaps.every(t => /\|Before: /.test(t)) && b.result === a.result && b.secs === a.secs && b.cine === a.cine && b.fast > 50 && a.fast === 0, JSON.stringify(b));
+  check('while one runs, the flight scene makes up to 24 more steps of the battle a frame (about twenty times the pace) and its own engine does not take the scene; none when no seen cinematic is on', mkJ(g2)(`(() => { ${NEW} let n = 0, extra = 0, most = 0, eng = 0; for (; n < 60 * 400 && !C.result; n++) { campStep(C, 1 / 60); if (C.rvFast) { const k = rvstickFast(C, () => 0); extra += k; most = Math.max(most, k); if (C.m1scene && !C.m1scene.done && !C.m1scene.rvFast) eng++; } C.events.length = 0; if (C.m1 && C.m1.hail === 'fight' && !C.rvFast) break; } const idle = rvstickFast(C, () => 0); return [extra > 60 * 30, most === RVSTICK.fast, eng === 0, idle === 0, n < 60 * 200]; })()`).every(Boolean));
+  const g3 = page({ store }), c = mkJ(g3)(FLY);
+  check('off (the node harness\'s default, ?keepstick=0): the same save sees them in full again', c.cine === a.cine && c.n === 0 && c.secs === a.secs, JSON.stringify(c));
+  const J = mkJ(g1);
+  check('a radio scene waits while he is being hit: 1.5 calm seconds, 8 at most, and not at all when nobody hits him', J('(() => { const me = {}, C2 = { t: 100000 }, F = {}, r = []; const h = s => rvstickHold(C2, F, s, me); me.hurtAt = 99500; r.push(h(10) === true); me.hurtAt = 99000; C2.t = 100400; r.push(h(10.4) === true); C2.t = 100600; r.push(h(10.6) === false && F.rvHold === null); me.hurtAt = C2.t; r.push(h(20) === true); me.hurtAt = C2.t = 107900; r.push(h(27.9) === true); me.hurtAt = C2.t = 108100; r.push(h(28.1) === false); me.hurtAt = undefined; r.push(h(30) === false); CAMP.flags.keepstick = false; me.hurtAt = C2.t; r.push(h(31) === false); CAMP.flags.keepstick = true; return r; })()').every(Boolean));
+  check('the recap of a cinematic with no line of its own is the plain one', J('[rvstickRecap("1.1:hail") === UI_TEXT["rv.recap.1.1.hail"], rvstickRecap("2.2:x") === UI_TEXT["rv.recap.any"], rvstickKey({ m1: { m2: true } }, { id: "m2burn" }) === "1.2:m2burn"]').every(Boolean));
 }
 
 console.log(failed ? `\n${failed} of ${n} FAILED` : `\nall ${n} ok`);

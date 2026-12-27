@@ -148,7 +148,7 @@ function m1sceneWait(S, nx) { // a recording that is still on its way is waited 
 function m1sceneFrame(scene, ms) {
   const C = scene && scene.camp; if (!C) return;
   m1camFrame(scene, ms); m1cineFrame(scene, ms); if (typeof m1fxFrame === 'function') m1fxFrame(scene, ms); // (the slip's flash and the wreck's still: src/m1fx.js)
-  if (C.m1scene && !C.m1scene.done && !scene.m1s) m1sceneStart(scene, C.m1scene);
+  if (C.m1scene && !C.m1scene.done && !scene.m1s && !C.m1scene.rvFast) m1sceneStart(scene, C.m1scene);   // (rvFast, review A3, src/rvstick.js: a cinematic he has seen is run through fast by the battle's own clock, with no words and no voices)
   let S = scene.m1s; if (S && !S.over && C.m1scene && S.def !== C.m1scene) { m1sceneAbort(scene); S = null; } // (the battle has put another scene on: the one that was on stage is let go, quietly, and the new one starts on the next frame)
   if (!S || S.over) return;
   const dt = Math.max(0, Math.min(100, +ms || 0)) / 1000;
