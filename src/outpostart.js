@@ -72,7 +72,7 @@ function outpostDraw(scene, O, name, x, y, s, rot, t, depth, a) {
   }
   const A = O.arms, turn = outpostTurn(rot);
   if (A.turn !== turn) { A.turn = turn; const c = A.ctx; c.save(); if (typeof c.setTransform === 'function') c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, A.N, A.N); c.translate(A.N / 2, A.N / 2); c.scale(A.px, A.px); outpostArmsPaint(c, turn / K.turns * T); c.restore(); if (typeof A.ct.refresh === 'function') A.ct.refresh(); O.painted++; }
-  if (!O.armsIm) { O.armsIm = scene.add.image(x, y, A.key).setDepth(depth); O.ringIm = O.ringKey ? scene.add.image(x, y, O.ringKey).setDepth(depth + 0.01) : null; O.hubIm = O.hubKey ? scene.add.image(x, y, O.hubKey).setDepth(depth + 0.02) : null; }
+  if (!O.armsIm) { O.armsIm = scene.add.image(x, y, A.key).setDepth(depth); O.ringIm = O.ringKey ? scene.add.image(x, y, O.ringKey).setDepth(depth + 0.01) : null; O.hubIm = O.hubKey ? scene.add.image(x, y, O.hubKey).setDepth(depth + 0.02) : null; if (O.tint !== undefined) [O.armsIm, O.ringIm, O.hubIm].forEach(q => { if (q && typeof q.setTint === 'function') q.setTint(O.tint); }); /* (O.tint: a caller's own dimming, so the outpost reads as scenery behind the ships) */ }
   O.shown = true;
   const im = O.armsIm; im.x = x; im.y = y; im.rotation = rot; im.setScale(s / A.px); im.alpha = a; if (!im.visible) im.setVisible(true);
   if (O.ringIm) { const r = O.ringIm; r.x = x; r.y = y; r.rotation = rot + t * K.ring.spin; r.setScale(s / K.ring.px); r.alpha = a; if (!r.visible) r.setVisible(true); }

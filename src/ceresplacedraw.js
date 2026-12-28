@@ -17,7 +17,7 @@ function ceresPlaceFrame(scene, dt) {
   const on = !!p && ceresPlaceOn() && typeof cineBgSt === 'function' && !!cineBgSt(scene) && !!scene.add && !!scene.cameras && !!scene.textures && typeof cineBgCanvas === 'function' && !!cineBgCanvas(1, 1) && typeof cineBgPlanetTexture === 'function';
   if (!on) { if (Q) ceresPlaceIdle(scene, Q); return; }
   const K = CERESPLACE, D = CERESPLACED;
-  if (!Q) Q = hud.ceresplace = { p, sky: null, tex: null, lights: ceresPlaceLights(), near: ceresPlaceNear(), li: [], pu: [], ha: [], ne: [], O: {}, st: null, shown: false };
+  if (!Q) Q = hud.ceresplace = { p, sky: null, tex: null, lights: ceresPlaceLights(), near: ceresPlaceNear(), li: [], pu: [], ha: [], ne: [], O: { tint: CERESPLACE.outpost.tint }, st: null, shown: false };
   Q.shown = true; Q.p = p;
   const V = placeKitView(scene), f = placeKitZoom(V.z), still = typeof cineBgReduced === 'function' && cineBgReduced(), t = still ? 0 : C.t / 1000, u = V.u;
   // ---- the outpost, where the Works' own picture stands (in the world) ----

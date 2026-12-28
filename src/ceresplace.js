@@ -24,7 +24,7 @@ const CERESPLACE = {
     claim: { r: 2.4, color: [255, 190, 100], night: 0.9, day: 0.35, edge: 0.1, rate: 2 },      // a claim's lamp: amber, strong on the night side
     flat: { rx: 7, ry: 4, color: [255, 252, 240], a: 0.5, wave: 0.3, rate: 1 } },              // a salt flat: every ninth, white, wide, shimmering
   plumes: { sites: 3, from: 2.5, step: 0.35, at: 0.7, puffs: 4, rate: 0.25, lag: 0.1, drift: [-30, -26], r: [6, 22], a: 0.25, color: [190, 176, 150], depth: -7.88 },
-  outpost: { s: 1.15, spin: 0.05, depth: 2, cull: 260 },                 // the mock's size; rad/s; the station's own depth; px past the view it is still drawn
+  outpost: { s: 0.58, tint: 0xbcbcbc, spin: 0.05, depth: 2, cull: 260 },  // half the mock's size (about 250 px across at the zoom of 1.2: it dwarfed the flown ship at 1.15), dimmed a little so it reads as scenery; rad/s; the station's own depth; px past the view it is still drawn
   haul: { n: 4, kind: 'miner', L: 30, rate: 0.07, bulge: 50, to: [-0.62, -0.42], step: [26, 30], far: 0.6, thr: 0.7, color: [255, 192, 112], tail: 46, depth: -7.8, a: 0.95 },
   near: { n: 4, tile: [3200, 1600], r: [60, 60], par: 1.6, spin: 0.3, lane: 140, fade: 110, depth: 8.6, zoom: [0.45, 0.65], reach: [2600, 4200] }
 };
