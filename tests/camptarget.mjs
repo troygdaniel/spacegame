@@ -68,7 +68,7 @@ check('Enter with a target fires at THAT ship inside the lock range (CAMP.missil
 g.run(`C.nextRocket = 0; C.missiles = 6; C.rockets.length = 0; a2.x = C.carrier.x + 3000;`);
 check('and out of range it is refused in words: "The target is out of missile range", no missile is gone', (() => { const r = J(`campPanelKey(F, C, 'KeyZ', 9)`); return r.ran && !r.ok && r.say === 'The target is out of missile range, pilot.' && J('C.missiles') === 6; })());
 g.run(`C.nextRocket = 0; C.missiles = 0; a2.x = C.carrier.x + 1000;`);
-check('with the magazine empty the refusal is the magazine\'s', J(`campPanelKey(F, C, 'KeyZ', 12).say`) === 'The magazine is empty, pilot. R builds more, for ore.');
+check('with the magazine empty the refusal is the magazine\'s', J(`campPanelKey(F, C, 'KeyZ', 12).say`) === 'The magazine is empty, pilot.');
 check('the list rows say it: the target row names it and how far, and says "no target" when there is none', (() => { const sh = J(`campPanelRows(C, 'cruiser')`); const t = /^Tower \d+  \d+ km$/.test(sh.find(r => r.id === 'target').state); g.run('campTgtClear(C)'); const none = J(`campPanelRows(C, 'cruiser').find(r => r.id === 'target').short`) === 'no target'; return t && none; })());
 
 console.log('C. the state and the words');

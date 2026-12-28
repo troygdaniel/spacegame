@@ -109,7 +109,7 @@ console.log('D. the keys and the lists');
   check('W with the red pilot picked, then the yellow one: each goes at the target alone, so all three are on it', r0.ok && t0.ok && J('__ord("red")') === R3('attack:' + tg) && J('__ord("yellow")') === R2('attack:' + tg) && J('__ord("green")') === R3('attack:' + tg));
   g.run(`C.sel = 'pilot:red';`);
   const e2 = key('KeyR');
-  check('R is the missiles\' key (card space-game-missiles-cost-ore; it was free): with the red pilot picked it builds missiles, not an order to a squad, and all three stay on their attack', e2.used && e2.row === 'sreload' && J('__ord("red")').startsWith('attack') && J('__ord("green")').startsWith('attack') && J('__ord("yellow")').startsWith('attack'));
+  check('R is a free key again (it was the missiles\' until 27 Dec 2026): with the red pilot picked it gives no order to a squad, and all three stay on their attack', !e2.used && !e2.ran && J('__ord("red")').startsWith('attack') && J('__ord("green")').startsWith('attack') && J('__ord("yellow")').startsWith('attack'));
   g.run(`C.sel = 'all'; C.fsel = ''; C.tgt = '';`);
   const rg = ord();
   check('E with All pilots and none picked forms all three squads up on the cruiser', J('C.sel') === 'all' && J('C.fsel') === '' && J('C.tgt') === '' && rg.ran && rg.ok && rg.row === 'guard' && J(`campWing(C, 'fighter').every(u => u.order.type === 'guard')`));

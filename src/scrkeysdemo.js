@@ -13,7 +13,7 @@ const SCRKEYSDEMO = {
   near: [2, 0, 1],                                               // the pirates, nearest Hale first
   stars: (function () { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, a = []; for (let i = 0; i < 90; i++) a.push([r() * 700, r() * 500, 0.4 + r() * 1.1, 0.25 + r() * 0.6]); return a; })()
 };
-const scrKeysDemoHas = spec => ['fly', 'fire', 'boost', 'missile', 'reload', 'zoom', 'cockpit', 'megoal', 'mecruiser', 'metarget', 'medock', 'ordgoal', 'ordcruiser', 'ordme', 'pil', 'frienemy', 'frikeys', 'order', 'look', 'map', 'esc', 'tune'].indexOf(spec) >= 0;
+const scrKeysDemoHas = spec => ['fly', 'fire', 'boost', 'missile', 'zoom', 'cockpit', 'megoal', 'mecruiser', 'metarget', 'medock', 'ordgoal', 'ordcruiser', 'ordme', 'pil', 'frienemy', 'frikeys', 'order', 'look', 'map', 'esc', 'tune'].indexOf(spec) >= 0;
 function scrKeysDemoNew(X) {
   const COL = SCRKEYSDEMO.col, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * u, ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
   const w = (k, v) => X.word(k, v), key = id => { const it = X.item(id); return it ? it.k : ''; }, label = id => { const it = X.item(id); return it ? it.t : ''; };
@@ -45,7 +45,6 @@ function scrKeysDemoNew(X) {
     missile: { P: 3.8, init(S) { S.mark = { t: S.pir[0], k: 'foe' }; S.ov.rack = { full: 3, build: 0, ore: 0.8 }; }, step(S, t, dt) { const p = S.pir[0]; S.caps = tap(t, 0.6) ? [key('missile')] : []; S.note = t > 0.6 ? w('missile') : '';
       if (t > 0.6 && !S.m) { S.m = { x: S.hale.x + 8, y: S.hale.y, a: S.hale.a - 0.9, on: 1 }; S.ov.rack.full = 2; }
       if (S.m && S.m.on) { const m = S.m; turnTo(m, Math.atan2(p.y - m.y, p.x - m.x), dt, 3.4); m.x += Math.cos(m.a) * 135 * dt; m.y += Math.sin(m.a) * 135 * dt; if (every(t, dt, 0.04)) S.fx.push({ x: m.x, y: m.y, life: 0.4, max: 0.4, r: 0, puff: 1, col: '#fff' }); if (Math.hypot(p.x - m.x, p.y - m.y) < 8) { m.on = 0; p.dead = 1; boom(S, p); S.mark = null; } } } },
-    reload: { P: 3.8, init(S) { S.ov.rack = { full: 1, build: 0, ore: 0.8 }; }, step(S, t) { const r = S.ov.rack; S.caps = tap(t, 0.6) ? [key('reload')] : []; S.note = t > 0.6 && t < 2.6 ? w('building') : t >= 2.6 ? w('onemore') : ''; r.ore = lerp(0.8, 0.55, seg(t, 0.6, 1)); r.build = t < 2.6 ? seg(t, 0.6, 2.6) : 0; r.full = t < 2.6 ? 1 : 2; } },
     zoom: { P: 5.2, step(S, t) { const c = S.cam, out = X.role('zoomout'), inn = X.role('zoomin'); if (t < 0.5) c.z = 1; else if (t < 1.7) c.z = lerp(1, 0.55, ease(seg(t, 0.5, 1.7))); else if (t < 2.3) c.z = 0.55; else if (t < 3.9) c.z = lerp(0.55, 1.55, ease(seg(t, 2.3, 3.9))); else if (t < 4.4) c.z = 1.55; else c.z = lerp(1.55, 1, ease(seg(t, 4.4, 5.1)));
       const o = (t > 0.5 && t < 1.7) || t > 4.4, i = t > 2.3 && t < 3.9; S.caps = o ? [out] : i ? [inn] : []; S.note = o ? w('zoomout') : i ? w('zoomin') : ''; } },
     cockpit: { P: 5, init(S) { S.cam.x = -110; S.cam.y = 30; S.you = 'cru'; }, step(S, t, dt) { const fly = t > 0.7 && t < 3.8, p = S.pir[1]; S.you = fly ? 'hale' : 'cru'; S.caps = tap(t, 0.7) || tap(t, 3.8) ? [key('cockpit')] : [];

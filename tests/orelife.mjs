@@ -85,8 +85,8 @@ g.run(`
   check('a long fight: 150 ore builds two (50 to spare) and stops at 110; the rack does not fill', J('C.missiles') === 2 && J('C.ore') === 110 && J('C.reloadAt') === 0, J('[C.missiles, C.ore]'));
   g.run('C.ore += 40; __run(10.2);');
   check('ore comes in (a rock, a wreck: 40 more, 50 to spare): the builds start again by themselves; one lands and the next is under way', J('C.missiles') === 3 && J('C.ore') === 110 && J('C.reloadAt') > 0, J('[C.missiles, C.ore]'));
-  g.run('__m(300, 3); window.__r1 = campOrder(C, "reload", "", "key"); window.__r2 = campOrder(C, "reload", "", "key");');
-  check('R still works: it queues (the count shows +2), and only from the spare ore (refused at 110: "The last 100 ore are the shield\'s, pilot.")', J('__r1.ok') === true && J('__r2.ok') === true && J('campMissileState(C).pending') === 2 && (() => { g.run('__m(110, 3); window.__r3 = campOrder(C, "reload", "", "key");'); return J('__r3.ok') === false && J('__r3.code') === 'orereserve' && /100/.test(J('__r3.say')); })(), J('[__r1.code, __r2.code]'));
+  g.run('__m(300, 3); window.__r1 = campOrder(C, "reload", "", "key"); __run(0.1);');
+  check('R is gone (Troy, 27 Dec 2026): "reload" is no order, nothing is queued, and the rack builds one at a time by itself; under the reserve it simply does not (110 ore: nothing builds, nothing is said)', J('__r1.ok') === false && J('campMissileState(C).pending') === 1 && J('C.queued') === 0 && (() => { g.run('__m(110, 3); C.events.length = 0; __run(30);'); return J('C.missiles') === 3 && J('C.reloadAt') === 0 && J('C.ore') === 110 && J('campMissileState(C).state') === 'noore' && J('C.events.filter(e => e.type === "say" && /rack|reload|missile/i.test(e.key || "")).length') === 0; })(), J('[__r1.code, C.missiles, C.ore]'));
   g.run('CAMP.missile.auto = false; __m(300, 3); __run(30); window.__a = [C.missiles, C.ore]; __m(300, 0); __run(10.2); window.__b = [C.missiles, C.ore]; CAMP.missile.auto = true;');
   check('with CAMP.missile.auto off it is the rule of before: nothing is built with three left, one is built at zero', J('__a').join() === '3,300' && J('__b').join() === '1,280', J('[__a, __b]'));
 }

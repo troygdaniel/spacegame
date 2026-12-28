@@ -21,7 +21,7 @@ check('every code is on the board once, and the keys the game uses are all there
 console.log('B. the flight\'s page');
 const F = lit('scrKeysModel()');
 check('the page has the picture and each group its colour', !!F && J('scrKeysModel().groups.map(x => x.id + ":" + x.tone)').join() === 'fly:blue,fleet:gold,cruiser:good');
-check('fly and fire: the four arrows, Space, both Shifts, Z, R, - and = are blue', ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyZ', 'KeyR', 'Minus', 'Equal'].every(c => F[c] === 'blue'), JSON.stringify(F));
+check('fly and fire: the four arrows, Space, both Shifts, Z, - and = are blue; R is no key of a battle (27 Dec 2026) and has no colour', ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyZ', 'Minus', 'Equal'].every(c => F[c] === 'blue') && !F.KeyR, JSON.stringify(F));
 check('the fleet: W, E, ], \\, Enter and F are gold; the cruiser: Q, M (the map: it was Tab until 20 Dec 2026) and Esc are green, and Tab is dark here (it is the enemy key only where the friendly keys are on: tests/frikeys.mjs)', ['KeyW', 'KeyE', 'BracketRight', 'Backslash', 'Enter', 'KeyF'].every(c => F[c] === 'gold') && ['KeyQ', 'KeyM', 'Escape'].every(c => F[c] === 'good') && !F.Tab, JSON.stringify(F));
 check('every lit key is a key a row of the page names (a code of the table), and a key no row names is dark', (() => { const want = J(`scrKeysModel().groups.reduce((l, x) => l.concat(x.codes), [])`); return Object.keys(F).every(c => want.indexOf(c) >= 0) && want.every(c => F[c]) && !F.KeyA && !F.KeyP && !F.Digit1 && J('scrKeysModel().board.lit') === Object.keys(F).length; })());
 

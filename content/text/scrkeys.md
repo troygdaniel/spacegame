@@ -14,7 +14,6 @@ The words of the new keys page (card space-game-screens-e-keys-settings; Troy, 2
 | scr.keys.r.fly | Fly |
 | scr.keys.r.fire | Fire |
 | scr.keys.r.missile | Missile |
-| scr.keys.r.reload | Build a missile |
 | scr.keys.r.zoom | Zoom |
 | scr.keys.r.who | Who, then 1 to {nwho} |
 | scr.keys.r.friend | Friendly, then a digit |
