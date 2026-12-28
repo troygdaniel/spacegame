@@ -399,6 +399,7 @@ function cineShipsFrame(scene) {
     const rot = u.rot || 0, c = Math.cos(rot), s = Math.sin(rot), len = cineShipsLen(u, sp), x = sp.x, y = sp.y, ex = x - c * len * TR.back, ey = y - s * len * TR.back;
     const speed = Math.sqrt((u.vx || 0) * (u.vx || 0) + (u.vy || 0) * (u.vy || 0)), fixed = TR.not.indexOf(u.kind) >= 0 || !!u.fixed, far = sp._sg === true, big = len > 40 || TR.noRibbon.indexOf(u.kind) >= 0;
     const kS = fixed ? 0 : speed <= TR.min ? 0 : speed >= TR.full ? 1 : (speed - TR.min) / (TR.full - TR.min); T.k += (kS - T.k) * 0.15;
+    if (typeof hurtKitFlame === 'function') { const hk = hurtKitFlame(scene, u); if (hk < 1 && T.k > kS * hk) T.k = kS * hk; } /* the damage looks (src/hurtkit.js): an engine that coughs or is lost has less flame; 1 with those looks off */
     const col = cineShipsEngine(scene, K, u);
     // the ribbon
     if (!fixed && TR.noRibbon.indexOf(u.kind) < 0 && !still) { cineShipsTrailPush(T, ex, ey, t); if (T.k > 0.02) cineShipsRibbon(g, T, ex, ey, col, Math.max(len * TR.w, TR.least / zoom), T.k, lite || far); } else if (T.n) cineShipsTrailClear(T);

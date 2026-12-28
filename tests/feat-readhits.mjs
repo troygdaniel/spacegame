@@ -5,7 +5,7 @@ import { nodeGame } from './nodegame.mjs';
 import { HURT_SCENE } from './hurtscene.mjs';
 
 let failed = 0;
-const hullHalf = () => 22;   // a fighter's hull is 22 world px long (CAMP.size): a mark is inside it
+const hullHalf = () => J('CAMP.size.fighter.len') / 2;   // half a fighter's hull (CAMP.size): a mark is inside it
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 300) + ')' : ''}`); } };
 const g = nodeGame({ readhits: 'table', cinema: 'table' }), J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 
