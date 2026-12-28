@@ -9,24 +9,20 @@
 //   The status line's +n is the missiles on their way: the queue and the one building (pending).
 //   campMissileStep(C)          every frame (campMissiles): a build that is done goes into the rack; a new one starts when the queue (or a rack at zero) asks for one and the ore is there
 //   campMissileState(C)         what the HUD and the rows say (pure): { state: 'building' | 'noore' | 'ready' | 'full', secs, rack, cost, n, cap, queued, pending }
-//   campReloadDo(C, dry)        the order 'reload' (campDo, src/campaign.js): refused in words when the rack is full, every empty slot is queued already, or the ore is short; else it queues one more (and starts it at once when nothing is building)
-//   campReloadPlan(C)           what R would do now, pure: { missing, building, queued, pending, free, afford, need, n, ore, cost }  (the empty slots, a build under way, the missiles waiting, both together, the slots no one is on the way to, whether the ore pays one more, the ore it would take, 1 or 0 missiles one press queues, the ore that one costs)
 // THEY REBUILD BY THEMSELVES NOW (Troy, 17 Dec 2026: "missiles rebuild automatically"; CAMP.missile.auto): while the rack is not full the ship starts the next build as the last one lands, one at a time, 20 ore and a build time each,
 //   and ONLY from the ore over the shield's reserve (CAMP.ore.reserve, campOreSpare: src/campaign.js). With no spare ore the builds stop, a rack at zero included, and the rack empties as he fires; they start again by themselves when ore comes in.
 //   R still works as it did (it queues, the count shows +n, its refusals are in words, and it too can spend only the spare ore), but the ship now builds the same missiles without it: nobody needs R any more. A queue that outlives the
 //   spare ore is dropped with the old line (camp.say.rackdry); the state 'noore' is now "the rack is not full, nothing is building and the spare ore does not pay one" (the HUD's reason why the missiles stopped).
+// R IS GONE (Troy, 27 Dec 2026: "do not require 'r' to reload.. auto reload the missiles"; told that under the reserve the builds stop: "when its under 100.. just dont reload"). The rule above is untouched: the rack rebuilds by itself
+//   from the ore over the shield's reserve, and under it it does not. What went: the key R (CAMP_KEYS.reload), the Q list's row Reload missiles, the order 'reload' and the words "reload missiles" (fleet_reload), the functions
+//   campReloadDo and campReloadPlan, the R chip beside the count, the teaching chip, the key pages' rows and the order's lines. Read the lines above about R and the queue as history.
+//   LEFT IN PLACE, UNREACHABLE: the number C.queued (always 0 now: no key, row or order adds to it) and the places that read it (campMissileStep, campMissileFillNow, campDockReload, campMissileState, the page HUD's +N and
+//   outlined pips). They are pinned by tests/missilefillnow.mjs, tests/dockreload.mjs and tests/camppagehud.mjs and cost nothing at 0; taking them out is a tidy-up of its own.
 // The pure half: no Phaser, no page; tests/campmissilecost.mjs and tests/orelife.mjs run it in Node.
 
 const campMissileCost = () => Math.max(0, Math.floor(CAMP.missile.cost || 0)); // ore a missile costs to build (0: they are free, as they were)
 const campMissileOre = C => typeof campOreSpare === 'function' ? campOreSpare(C) : Math.floor(C.ore || 0); // the ore a missile may be built from: the whole ore over the shield's reserve (Troy, 17 Dec 2026; it was the whole store)
 const campMissileAuto = C => CAMP.missile.auto === true && C.missiles < Math.min(C.magazine, CAMP.missile.max); // the rack is not full: the ship builds the next one by itself
-
-function campReloadPlan(C) {
-  const cost = campMissileCost(), have = campMissileOre(C), building = C.reloadAt > 0 ? 1 : 0, queued = Math.max(0, C.queued || 0), missing = Math.max(0, C.magazine - C.missiles), pending = building + queued, free = Math.max(0, missing - pending);
-  const need = (queued + 1) * cost, afford = cost <= 0 || have >= need; // the ore must pay every missile still waiting, with the one this press adds (the build under way is paid)
-  const n = free > 0 && afford ? 1 : 0;
-  return { missing, building, queued, pending, free, afford, need, n, ore: n * cost, cost };
-}
 
 // the build and the queue, once a frame
 function campMissileStep(C) {
@@ -36,7 +32,7 @@ function campMissileStep(C) {
   if ((C.queued || 0) > room) C.queued = Math.max(0, room); // the rack was filled from outside (loot): the queue is cut to the slots left
   if (C.reloadAt || !((C.queued || 0) > 0 || C.missiles <= 0 || campMissileAuto(C))) return; // building already, or nothing asks for one: a rack that is not full builds by itself (CAMP.missile.auto; off: only a rack at zero)
   if (campMissileOre(C) >= cost) { C.ore -= cost; C.reloadAt = C.t + campReload(C); if (C.queued > 0) C.queued--; return; } // the ore is paid now, the missile is done in a build time
-  if (C.queued > 0) { C.queued = 0; campSay(C, 'camp.say.rackdry', { n: C.missiles }); } // the queue ran out of ore: it stops where it is, and says so
+  if (C.queued > 0) C.queued = 0; // (a queue with no ore to pay it is dropped; nothing sets one since R went, 27 Dec 2026)
 }
 
 // a fighter is recharged (its mend is done, at the cruiser or in the hands of the pilot): the rack loads AT ONCE for the ore (card space-game-recharge-missiles-instant; Troy, 5 Dec 2026: "when recharging a fighter, if there is enough ore.. give me the missiles immediately").
@@ -89,17 +85,4 @@ function campMissileState(C) {
   if ((C.missiles <= 0 || campMissileAuto(C)) && campMissileOre(C) < cost) { out.state = 'noore'; return out; } // the builds have stopped for want of spare ore (auto off: only said of a rack at zero)
   if (C.missiles >= C.magazine) out.state = 'full';
   return out;
-}
-
-// the order 'reload' (R, the Q list's row, "reload missiles"): the refusals in words, else one more missile is queued (and starts at once when nothing is building)
-function campReloadDo(C, dry) {
-  if (!dry) (C.keysUsed || (C.keysUsed = {})).reload = true; // R has been pressed (the key or the Q list's row; a refusal too): the key row's teaching chip for it goes quiet (src/campteach.js, card space-game-b10-c9-teach-r)
-  const P = campReloadPlan(C);
-  if (P.missing <= 0) return campNo('rackfull');
-  if (P.free <= 0) return campNo('reloading'); // every empty slot has a missile on its way already
-  if (!P.afford) return Math.floor(C.ore || 0) >= P.need ? campNo('orereserve', { n: campOreReserve() }) : campNo('noore2', { need: P.need, have: Math.floor(C.ore || 0) }); // the ore does not pay for one more: the store is short, or what is left is the shield's reserve (Troy, 17 Dec 2026), and the words say which
-  if (dry) return campYes('reload', { n: P.pending + 1, ore: P.need });
-  C.queued = (C.queued || 0) + 1;
-  campMissileStep(C); // the first build starts now when nothing was building (the ore is paid): the HUD shows it this frame
-  return campYes('reload', { n: P.pending + 1, ore: P.need });
 }

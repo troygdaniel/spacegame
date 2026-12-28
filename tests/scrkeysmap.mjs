@@ -17,7 +17,7 @@ const { g, J } = mk();
 console.log('A. the items are the key tables\'');
 { const items = J(`M.items.map(it => ({ id: it.id, g: it.g, k: it.k, codes: it.codes, t: it.t, spec: it.spec, who: it.who || '', what: it.what || '' }))`);
   check('1 the page is this model\'s to draw here, in three groups: what flies him, the fleet, the cruiser', J(`[M.ok, scrKeysMapOn(), M.groups.map(x => x.id + ':' + x.tone).join()]`).join('|') === 'true|true|fly:blue,fleet:gold,cruiser:good');
-  check('2 the items, in the page\'s order', items.map(it => it.id).join() === 'fly,fire,boost,missile,reload,zoom,cockpit,megoal,mecruiser,metarget,medock,ordgoal,ordcruiser,ordme,pilhale,pilpim,pilnoor,frienemy,frikeys,order,look,map,esc,tune', items.map(it => it.id).join());
+  check('2 the items, in the page\'s order', items.map(it => it.id).join() === 'fly,fire,boost,missile,zoom,cockpit,megoal,mecruiser,metarget,medock,ordgoal,ordcruiser,ordme,pilhale,pilpim,pilnoor,frienemy,frikeys,order,look,map,esc,tune', items.map(it => it.id).join());
   // every key shown is a real binding: a code of an entry of the key table, his three's own table, or a digit of the number keys' two tables
   const bound = J(`(() => { const codes = {}; Object.keys(CAMP_KEYS).forEach(id => (CAMP_KEYS[id].codes || []).forEach(c => { codes[c] = (codes[c] || []).concat(id); })); return codes; })()`);
   const digits = J(`[Object.keys(CAMPNUMKEYS.orders).map(d => 'Digit' + d), Object.keys(CAMPNUMKEYS.picks).map(d => 'Digit' + d)]`);

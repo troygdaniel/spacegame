@@ -17,7 +17,7 @@
 //   paintFlyFx(scene, u, sp, st, P, pose, len, rot)   the nozzles' heat and the afterimage, placed on the sprite          paintFlyDrop(st)   a ship that is gone: its lights go
 const PAINTFLY = {
   memoMs: 200,
-  roll: { k: 0.4, max: 0.86, ease: 6, ref: 3, smooth: 12, big: 0.35, still: 0.5 }, // ref: the sampler's fighters turned 3 rad/s at their hardest; a ship's own best turn is read as that, so every class banks as far at its own hardest turn
+  roll: { k: 0.4, max: 0.86, ease: 6, ref: 3, smooth: 4, big: 0.35, still: 0.5 }, // ref: the sampler's fighters turned 3 rad/s at their hardest; a ship's own best turn is read as that, so every class banks as far at its own hardest turn
   lead: { k: 0.1, max: 0.3, ease: 10, big: 0.35, flown: 0 },                      // flown: the share of the nose lead the ship he flies gets (none: see above)
   thr: { idle: 0.3, accK: 0.67, spdAt: 0.53, spdK: 0.84, lo: 0.08, hi: 1.35, ease: 8, accEase: 10, hand: 0.55, boost: 0.35, brake: 0.08 }, // the sampler's 0.3 + acc/190 + (spd - 150)/240 at its 285 px/s, as shares of the ship's own top speed
   boost: { over: 1.02, ease: 6, from: 0.25, a: [0.13, 0.08, 0.04], back: [3, 6, 9], every: 33, n: 12, jump: 200 },                       // the afterimage: three ghosts 3, 6 and 9 points back (a point every 33 ms), the sampler's strengths

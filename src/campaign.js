@@ -1738,7 +1738,6 @@ function campDo(C, name, arg, dry, how) {
   if (name === 'guard') return campWingOrder(C, null, 'guard', t && t.kind === 'place' ? 'place:' + t.id : t && t.kind === 'convoy' ? t.id : null, how, dry);
   if (name === 'recall') return campWingOrder(C, null, 'recall', null, how, dry);
   if (name === 'wing') return campWingText(C, arg, dry); // a group, a verb and a target in words: "fighters at the mothership", "all guard Ceres"
-  if (name === 'reload') return campReloadDo(C, dry); // R: queue one missile to build, for ore (src/campmissilebuild.js)
   if (name === 'missiles') { // the launcher: the mothership if you name it (or if it is in reach), else the nearest big ship in reach
     if (C.missiles <= 0) return campNo('nomissiles');
     if (C.t < C.nextRocket) return campNo('missilewait');
@@ -1787,7 +1786,7 @@ function campIntent(text) {
   q = q.replace(/^(?:the |our )?(?:fighters?|wing|squadron|ships)\s+(?=(?:attack|engage|guard|defend|protect|launch|recall|return|escort)\b)/, '');
   let m;
   if ((m = /^(?:(?:take|use|pick|choose|go|fly|run|send (?:her|it|them|the transport|the convoy|the haulers))\s+(?:by |along |down |via |on |through |over )?)?(?:the |our )?([a-z]+(?: [a-z]+)?)\s+(?:lane|route)$/.exec(q))) return { act: 'fleet_lane', arg: m[1] }; // "take the long lane", "go by the short lane", "long lane": the pick at a fork in the road (card space-game-scout-route)
-  if (/^(?:reload|rearm|restock|rebuild|build|make)(?: (?:the|our|all|some|more|new))*(?: (?:missiles?|rockets?|rack|magazine|launcher|tubes?))?$/.test(q) && !/^(?:build|make|rebuild)$/.test(q)) return { act: 'fleet_reload', arg: '' }; // "reload", "reload missiles", "build more missiles": the rack is built up for ore (before the missiles line below: "reload missiles" fired one)
+  if (/^(?:reload|rearm|restock|rebuild|build|make)(?: (?:the|our|all|some|more|new))*(?: (?:missiles?|rockets?|rack|magazine|launcher|tubes?))?$/.test(q) && !/^(?:build|make|rebuild)$/.test(q)) return null; // "reload", "reload missiles", "build more missiles": no order any more (Troy, 27 Dec 2026: the rack rebuilds by itself; the order fleet_reload is gone). Still caught here, before the missiles line below, so that "reload missiles" does not FIRE one
   if (/\b(?:missiles?|rockets?|torpedoe?s?)\b/.test(q)) return { act: 'fleet_missiles', arg: q.replace(/\b(?:fire|launch|shoot|send|loose|use|the|our|all|some|a|one|missiles?|rockets?|torpedoe?s?|with|at|on|to)\b/g, ' ').replace(/\s+/g, ' ').trim() }; // "fire missiles", "missiles at the mothership": before "launch", which is the bay
   if (/^(?:launch|scramble|deploy|open the bay|open the bay doors|bay doors|send out the (?:wing|fighters|ships|fleet)|launch the (?:wing|fighters|ships|fleet)|get them out)(?: now)?$/.test(q) || /^launch\b/.test(q)) return { act: 'fleet_launch', arg: '' };
   if (campFlag('supply') && (/^(?:call|request|summon|call in|order|get)\s+(?:in\s+)?(?:a |the |our |us a |me a )?(?:supply|tender)(?: ship)?$/.test(q) || /^(?:supply|tender)(?: ship)?$/.test(q))) return { act: 'fleet_supply', arg: '' }; // "call supply", "request supply ship": the supply ship (src/campsupply.js)

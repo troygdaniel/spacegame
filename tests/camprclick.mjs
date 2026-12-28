@@ -131,7 +131,7 @@ console.log('E. Control + left is the right click; the browser\'s menu; the old 
 
 console.log('F. the words');
 { const { J } = mk();
-  check('1 the key table\'s mouse row and the Controls tab say it short: left selects, right orders', J(`controlsGroup('campaign').rows.some(r => r.k.join() === 'Click' && r.t === 'Left click: select. Right click: order.')`) && J(`uiText('scr.ctl.campaign.11')`) === 'Left: select. Right: order');
+  check('1 the key table\'s mouse row and the Controls tab say it short: left selects, right orders', J(`controlsGroup('campaign').rows.some(r => r.k.join() === 'Click' && r.t === 'Left click: select. Right click: order.')`) && J(`uiText('scr.ctl.campaign.10')`) === 'Left: select. Right: order');
   check('2 the hint names the trackpad\'s two ways', /two fingers, or Control \+ click/.test(J(`uiText('camp.sel.hint')`)));
 }
 
