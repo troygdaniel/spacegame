@@ -40,7 +40,7 @@ const SEEMISSILE = {
   puff: { every: 28, ms: 2600, back: 9, r: [5, 13], grow: 1.3, a: 0.62, pow: 1.1, drift: [16, 22], rise: 5, warmFor: 0.5, warm: [238, 236, 226], cool: [220, 226, 230], glowFor: 0.3, glow: 0.55, glowR: 1.3, share: 3, depth: 2.95 }, // the smoke: a puff every 28 ms (fewer each when more than `share` missiles fly), under the ships
   curl: { amp: 6, rate: 14.3, ease: 1.4 },   // the smoke's curl: this far to each side, this many rad a second, fading over the missile's first seconds (the mock's 20 rad over its 1.4 s flight)
   lock: {
-    own: 450, grace: 250,                    // ms: your own lock closes in this time; a lock with nothing homing on its ship for `grace` ms is over
+    own: 450, grace: 250, most: 1.6,                    // ms: your own lock closes in this time; a lock with nothing homing on its ship for `grace` ms is over; most: the corners, line and pips are never more than this many times the mock's on the screen
     R: [66, 50, 38], step: 12, locked: 30,   // the diamond's radius at each step (it falls `step` px into each), and locked
     arm: [0.36, 0.5], w: [2, 2.6],           // the arms of each corner as a share of the radius, and the line's width: closing, locked
     blink: { ms: 300, hz: 16, low: 0.35 },   // locked: it blinks for this long
@@ -104,8 +104,8 @@ function seeMissileWant(Q, id, t0, dur, now) { // something homes on this ship (
   else if (t0 + dur < L.t0 + L.dur) { L.t0 = t0; L.dur = dur > 0 ? dur : 1; } // the lock that is done first is the one shown
   L.seen = now;
 }
-function seeMissileDiamond(g, x, y, A, u, col, pips) {
-  const K = SEEMISSILE.lock, R = A.R * u, a = A.arm * u;
+function seeMissileDiamond(g, x, y, A, k, z, col, pips) { // k: the target's length over the mock's (the diamond stands round it); z: world px for a screen px
+  const K = SEEMISSILE.lock, R = A.R * k, u = Math.max(z, Math.min(k, K.most * z)), a = A.arm * u; // (round a big ship the diamond is wide, but its corners, its line and its pips keep their size)
   g.lineStyle(A.w * u, col, A.a);
   for (let i = 0; i < 4; i++) { const c = i === 0 ? 1 : i === 2 ? -1 : 0, s = i === 1 ? 1 : i === 3 ? -1 : 0, px = x + c * R, py = y + s * R;
     g.lineBetween(x + c * R - s * a - c * a, y + s * R + c * a - s * a, px, py); g.lineBetween(px, py, x + c * R + s * a - c * a, y + s * R - c * a - s * a); }
@@ -179,8 +179,8 @@ if (typeof campJuicePart === 'function') campJuicePart({
       const q = (now - L.t0) / L.dur; if (q >= 1 && L.lockedAt < 0) L.lockedAt = L.t0 + L.dur;
       if (L.rel < 0 && (!live || now - L.seen > K.lock.grace)) { if (L.lockedAt < 0) { Q.locks.delete(id); return; } L.rel = now; } // nothing homes on it any more: a lock that had closed opens out, one that had not is gone
       if (!g) return;
-      if (L.rel >= 0) { const A = still ? null : seeMissileRelease((now - L.rel) / 1000, SEEMISSILE_L); if (!A) { Q.locks.delete(id); return; } seeMissileDiamond(g, L.x, L.y, A, L.k, hurtKitInt(K.lock.color), false); N.locks++; return; }
-      const A = seeMissileLock(q, (now - L.lockedAt) / 1000, still, SEEMISSILE_L); seeMissileDiamond(g, L.x, L.y, A, L.k, hurtKitInt(A.locked ? K.lock.pale : K.lock.color), true); N.locks++;
+      if (L.rel >= 0) { const A = still ? null : seeMissileRelease((now - L.rel) / 1000, SEEMISSILE_L); if (!A) { Q.locks.delete(id); return; } seeMissileDiamond(g, L.x, L.y, A, L.k, z, hurtKitInt(K.lock.color), false); N.locks++; return; }
+      const A = seeMissileLock(q, (now - L.lockedAt) / 1000, still, SEEMISSILE_L); seeMissileDiamond(g, L.x, L.y, A, L.k, z, hurtKitInt(A.locked ? K.lock.pale : K.lock.color), true); N.locks++;
     });
     Q.arm.forEach((a, id) => { const b = C.by ? C.by[id] : null; if (!b || !(b.hp > 0) || now - a.t0 > 20000) Q.arm.delete(id); });
   },
