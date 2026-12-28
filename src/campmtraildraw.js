@@ -25,7 +25,8 @@ if (typeof campJuicePart === 'function') campJuicePart({
     const Q = s.juice.mtrail, C = s.camp; if (!Q) return;
     if (!campMtrailOn() || campJuiceStill() || s.mode !== 'play' || s.mp) { campMtrailWipe(s); return; }
     const K = CAMP.mtrail, t = C.t, R = C.rockets || [], B = C.bullets || []; Q.f++;
-    for (let i = 0; i < R.length; i++) { const m = R[i]; if (m && !m.dead) campMtrailLay(Q, m, m.x, m.y, t, K.color); }
+    const sm = typeof seeMissileOwns === 'function' && seeMissileOwns(s); /* missiles you can follow (src/seemissile.js; switch: seemissile): a missile's smoke is that piece's puffs; a homing pulse keeps its line */
+    for (let i = 0; i < R.length; i++) { const m = R[i]; if (m && !m.dead && !sm) campMtrailLay(Q, m, m.x, m.y, t, K.color); }
     for (let i = 0; i < B.length; i++) { const b = B[i]; if (b && b.homeId && !b.dead) campMtrailLay(Q, b, b.x, b.y, t, K.pulse); }
     const g = campMtrailG(s), z = campJuiceUnit(s), A = CAMPMTRAIL_A, P = CAMPMTRAIL_P; if (g && typeof g.clear === 'function') g.clear(); Q.drawn = true; Q.lines = 0;
     for (let i = 0; i < Q.list.length; i++) {

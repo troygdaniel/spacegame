@@ -257,7 +257,7 @@ const CINEFX_PART = {
       cineFxDg(Q, cineFxHardInt(m.col), W, x, y, r, r, a, 0);
     }
     // the missiles in flight: a hot point at the motor (their smoke is the game's own thin line, src/campmtraildraw.js)
-    const RK = C.rockets; if (RK && RK.length) for (let i = 0; i < RK.length; i++) { const m = RK[i]; if (!m || m.dead) continue; const c = Math.cos(m.rot || 0), n = Math.sin(m.rot || 0); cineFxDg(Q, cineFxHard('fireHot'), W, m.x - c * 6 * zu, m.y - n * 6 * zu, 8 * zu, 8 * zu, 0.9, 0); cineFxDg(Q, F.soft, cineFxPalInt('amber'), m.x - c * 12 * zu, m.y - n * 12 * zu, 15 * zu, 9 * zu, 0.4, m.rot || 0); }
+    const RK = typeof seeMissileOwns === 'function' && seeMissileOwns(s) ? null /* missiles you can follow (src/seemissile.js; switch: seemissile): the missile's flame is that piece's */ : C.rockets; if (RK && RK.length) for (let i = 0; i < RK.length; i++) { const m = RK[i]; if (!m || m.dead) continue; const c = Math.cos(m.rot || 0), n = Math.sin(m.rot || 0); cineFxDg(Q, cineFxHard('fireHot'), W, m.x - c * 6 * zu, m.y - n * 6 * zu, 8 * zu, 8 * zu, 0.9, 0); cineFxDg(Q, F.soft, cineFxPalInt('amber'), m.x - c * 12 * zu, m.y - n * 12 * zu, 15 * zu, 9 * zu, 0.4, m.rot || 0); }
     // the blasts
     for (let i = 0; i < Q.booms.length; i++) { const e = Q.booms[i]; if (e.t0 > -1e8) cineFxBoomDraw(Q, g, e, now, zu, Q.low); }
     // the hits that do not kill: a small burst of light where the shot went in, and a few sparks thrown back along it
