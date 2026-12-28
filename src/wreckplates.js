@@ -37,7 +37,7 @@ const WRECKPLATES = {
   depth: { plate: 2.8, smoke: 2.74, light: 2.84, fire: 3.16 }, // under the ships (3) and their flames (2.9); the fire on a hull that is breaking is over its picture (3.1)
   view: 90                                   // px outside the view a plate is still drawn
 };
-const WRECKPLATES_D = { ct: null, ctx: null, F: { lit: [], dark: [], smoke: null, soft: null } }, WRECKPLATES_M = [{}, {}], WRECKPLATES_O = {}, WRECKPLATES_K = {};
+const WRECKPLATES_D = { part: null, ct: null, ctx: null, F: { lit: [], dark: [], smoke: null, soft: null } }, WRECKPLATES_M = [{}, {}], WRECKPLATES_O = {}, WRECKPLATES_K = {};
 const wreckPlatesHash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }; // the mocks' own repeatable 0..1
 const wreckPlatesInt = c => ((c[0] & 255) << 16) | ((c[1] & 255) << 8) | (c[2] & 255);
 const wreckPlatesCss = (c, a) => 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')';
@@ -87,7 +87,7 @@ function wreckPlatesSwitch(i, id) { // is the look `id` on: asked again only whe
   M.a = a; M.b = b; M.q = q; return (M.on = typeof campFeatureOn === 'function' && campFeatureOn(id));
 }
 const wreckPlatesAsked = () => (wreckPlatesSwitch(0, 'stagedkill') || wreckPlatesSwitch(1, 'wreckstays')) && typeof campJuiceOn === 'function' && campJuiceOn('wreckage') && !(typeof campJuiceWreckAddrOff === 'function' && campJuiceWreckAddrOff());
-function wreckPlatesOn(s) { const Q = s && s.juice && s.juice.plates; return !!Q && Q.on === true; }
+function wreckPlatesOn(s) { const Q = s && s.juice && s.juice.plates, p = WRECKPLATES_D.part; return !!Q && Q.on === true && !!p && !p.dead; } // (a piece that threw is switched off by the hook: the older wreckage is then drawn again)
 const wreckPlatesFighter = e => !!e && e.type === 'boom' && e.team === 'alien' && !e.big && !e.pod && WRECKPLATES.not.indexOf(e.kind) < 0;
 function wreckPlatesOwn(s, e) { return wreckPlatesOn(s) && wreckPlatesFighter(e) && !(typeof campJuiceStill === 'function' && campJuiceStill()); }
 function wreckPlatesAt(p, age, stay, out) {
@@ -122,7 +122,7 @@ function wreckPlatesBlast(s, Q, k) { // a kill goes up: its plates are thrown fr
   wreckPlatesThrow(s, o.x, o.y, WRECKPLATES.blast, k.seed * 7 + 4, 1, u); Q.blasts++;
   if (typeof wreckStaysBlast === 'function') wreckStaysBlast(s, k, o.x, o.y); /* THE WRECKAGE STAYS (src/wreckstays.js; switch: wreckstays): now and then a broken hull is left as well */
 }
-if (typeof campJuicePart === 'function') campJuicePart({
+if (typeof campJuicePart === 'function') campJuicePart(WRECKPLATES_D.part = {
   id: 'wreckplates', flag: 'wreckage',
   reset(s) {
     const K = WRECKPLATES, list = [], kills = [];
