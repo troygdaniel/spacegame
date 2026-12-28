@@ -73,6 +73,10 @@ The pictures are renders of these Sketchfab models (the model files are not in t
 - `art/ship-enemy.png`: "EAS Badger" by Chris Clark, https://sketchfab.com/3d-models/eas-badger-5b143079f74e4722a654b9dd798ca24a (the maker's take on a Babylon 5 ship: for private play only; replace before the game is published)
 - `art/ship-military.png`: "Heavy VTOL gunship" by Kai Xiang, https://sketchfab.com/3d-models/heavy-vtol-gunship-86d336e0fa6f40329de8cda4a71d8a17
 
+## Generated video in `art/genie/` (an experiment, off by default)
+
+- `art/genie/intro-wing.mp4`: generated with Google Genie 4 from a text description of the game's own ships (Hale's blue fighter, the cruiser Long Haul, Noor's purple and Pim's orange fighters), 28 Dec 2026. No other person's picture, model or music was given to it, and its sound is its own. It plays only behind the address `?genieintro=1` (`src/genieintro.js`, `docs/INTRO.md`); check the generator's terms before the game is published with it.
+
 ## Music
 
 - 'Legionnaire' (2022 Remaster) , 'Titan', 'Machina', 'Juggernaut', 'The Fury', 'Decoherence', 'The Old Ones', 'Starfire' and 'Eyes In The Void' by Scott Buckley, all released under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). www.scottbuckley.com.au. Cuts of them play under the intro film and in the missions: the files in `music/` (what was changed: `music/README.md`).

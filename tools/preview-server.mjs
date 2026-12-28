@@ -11,7 +11,7 @@ import { readFileSync, existsSync, statSync, readdirSync, realpathSync, mkdirSyn
 import { execFileSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join, resolve, extname, sep } from 'node:path';
-export const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.woff': 'font/woff', '.woff2': 'font/woff2' };
+export const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.woff': 'font/woff', '.woff2': 'font/woff2' };
 export const MAIN_PATH = process.env.PREVIEW_MAIN || join(homedir(), 'dev', 'spacegame'); // (PREVIEW_MAIN: the tests' throwaway repo)
 export const LANE_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,39}$/;
 export const previewDir = () => process.env.PREVIEW_DIR || join(homedir(), 'dev', 'spacegame-night', 'preview');

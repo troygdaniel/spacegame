@@ -109,6 +109,7 @@ walkRegister({
     O.seq = typeof openHookBeats === 'function' ? openHookBeats(OPENING.beats) : OPENING.beats; // THE HOOK (src/openhook.js, CAMP.flags.openhook): the camera stops at the corridor's window on its way to the ready room; off, the five beats
     O.map = typeof openMapStart === 'function' ? openMapStart(w, O) : null; // THE MAP INTRO (src/openmap.js, CAMP.flags.openmap): a new game sees the solar system's map first; off, or not due, null and the shot as ever
     O.film = typeof introFilmStart === 'function' ? introFilmStart(w, O) : null; // THE INTRO FILM (src/introfilm.js, CAMP.flags.intro): a new campaign sees the timeline's cards first, in the map intro's place; off, null and nothing is touched
+    if (typeof genieIntroStart === 'function') genieIntroStart(w, O); // THE VIDEO OPENING, an experiment (src/genieintro.js, CAMP.flags.genieintro, OFF; ?genieintro=1): a generated video in the place of the film's pictures, riding on the film's state; off, nothing
     if (!S.st || S.st.phase === 'in') S.reset();
     if (S.st.phase === 'title') { if (!w.fromTitle) S.st.ui = 0; S.startZoom(O.skip); }
     O.m = openingMount(s); if (h.layer && typeof h.layer.add === 'function') h.layer.add(O.m.img);
@@ -118,6 +119,7 @@ walkRegister({
       if (!e || s.leaving || e.repeat) return;
       if (e.held && O.phase === 'brief') return;   // (a held Enter skips a talk, never the board)
       if (e.code === 'Escape') { const now = performance.now(), soon = O.phase === 'brief' && typeof rvtalkGrace === 'function' && rvtalkGrace(O.escAt, now); if (O.phase !== 'brief') O.escAt = now; if (soon) return; }   // (review A2, src/rvtalk.js: the board's Esc is "back to the title": the second Esc of a skip is not taken)
+      if (typeof genieIntroKey === 'function' && genieIntroKey(O, e.code)) return; // the video opening's keys (the film's own table); false when no video is up
       if (O.film && typeof introFilmKey === 'function' && introFilmKey(O.film, e.code)) return; // the intro film's keys: Enter, Space or Right the next card, Left the one before, Esc the whole film (not the shot)
       if (O.map && typeof openMapKey === 'function' && openMapKey(O.map, e.code)) return; // the map intro's keys: Enter the next line, Esc the whole intro (not the shot)
       if (O.phase === 'brief') { if (O.bs && O.fadeT >= OPENING.fade * 0.6) bscrKeyDown(O.bs, e.code); return; }
@@ -135,6 +137,7 @@ walkRegister({
   },
   update(w, h, dt) {
     const O = w.op, S = OPENSTAGE, st = S.st, T = openingTalk(); if (!O || !st) return;
+    if (typeof genieIntroFrame === 'function' && genieIntroFrame(O, dt)) return; // the video opening has the frame; when it ends it runs the film's own ending, and when it falls back the film plays
     if (O.film && typeof introFilmFrame === 'function' && introFilmFrame(O, dt)) return; // the intro film has the frame: the stage's clock stands still until it is over
     if (O.map && typeof openMapFrame === 'function' && openMapFrame(O, dt)) return; // the map intro has the frame: the stage's clock stands still until it is over
     if (O.phase === 'brief') { O.fadeT += dt; const k = Math.min(1, O.fadeT / OPENING.fade), R = openingScreen(true);
@@ -163,6 +166,7 @@ walkRegister({
     const s = h && h.scene, O = w.op || {}, T = openingTalk();
     if (T && T.leave) { try { T.leave(); } catch (e) {} }
     openingQuiet();
+    if (typeof genieIntroLeave === 'function') genieIntroLeave(O); // (the video opening lets go of its file)
     if (s && s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(true);
     if (s && O.took) { if (O.keys) s.onKey = O.keys; else delete s.onKey; O.took = false; }
     if (s && s.input && O.ptr && typeof s.input.off === 'function') { s.input.off('pointerdown', O.ptr); s.input.off('pointermove', O.mv); if (s.input.setDefaultCursor) s.input.setDefaultCursor('default'); }
