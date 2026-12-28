@@ -59,6 +59,7 @@ function m1storyCruiserLook() {
 function m1storyApply(C) {
   const r = m1storyDo(C), m2 = !!(C && C.m1 && C.m1.m2); m1storySizes(r); if (m2) m1storyCruiserLook();
   if (r && !m2 && typeof m1groupsApply === 'function') m1groupsApply(C);   // MISSION 1'S THREE GROUPS (src/m1groups.js, CAMP.flags.m1groups): its numbers in the story's tables; off, the tables' own
+  if (r && !m2 && typeof m11wavesApply === 'function') m11wavesApply(C);   /* THE MERCENARIES COME IN WAVES (src/m11waves.js): is it on for this battle, and the story's two latest ends for a longer fight */
   return r;
 }
 function m1storyDo(C) {
@@ -251,7 +252,8 @@ function m1storyCarrier(C, f) { // the cruiser takes station behind the transpor
 function m1storyBegin(C, f) { // the quiet is over: the cinematic starts
   const M = C.m1, H = M1STORY.hail; M.cineT = 0; M.shot = 'hold'; M.shotAt = C.t; M.nowSeen = null; M.fleet = []; M.stick = C.cockpit ? C.cockpit.id : '';
   if (C.cockpit && typeof campCockpitGive === 'function') campCockpitGive(C, 'cine'); // the stick is taken: his fighter flies on by itself, with the wing
-  H.fleet.forEach((kind, i) => { const p = m1storyMerc(C, i), u = p ? campSpawn(C, kind, p.x, p.y) : null; if (!u) return; u.rot = p.face; u.hp = u.maxHp = (u.maxHp || u.hp) * M1STORY.night.tough; u.farContact = true; u.untargetable = true; u.goal = H.goal; u.m1hold = { kind: 'merc', slot: i }; M.fleet.push(u.id); if (i === 0) M.contact = u.id; if (i === M1STORY.unmanned.slot) { u.unmanned = true; u.hp = u.maxHp = u.maxHp * M1STORY.unmanned.tough; } });
+  const fleet0 = typeof m11wavesFleet === 'function' ? m11wavesFleet(C, H.fleet) : H.fleet;   /* THE MERCENARIES COME IN WAVES (src/m11waves.js, the switch m11waves): only the first wave stands at the hail; off, the table's own nine */
+  fleet0.forEach((kind, i) => { const p = m1storyMerc(C, i), u = p ? campSpawn(C, kind, p.x, p.y) : null; if (!u) return; u.rot = p.face; u.hp = u.maxHp = (u.maxHp || u.hp) * M1STORY.night.tough; u.farContact = true; u.untargetable = true; u.goal = H.goal; u.m1hold = { kind: 'merc', slot: i }; M.fleet.push(u.id); if (i === 0) M.contact = u.id; if (i === M1STORY.unmanned.slot) { u.unmanned = true; u.hp = u.maxHp = u.maxHp * M1STORY.unmanned.tough; } });
   const w = m1storyWing(C), away = M.pim && (M.pim.st === 'away' || M.pim.st === 'escort') ? M.pim.id : ''; w.forEach((u, i) => { if (u.id !== away) u.m1hold = m1storyStationHold(C, u, i, w.length); });   // (Pim, if he is still with the miner, is called in by Hale's line: m1storyPimBack)
   M.fv0 = f.vmax; f.vmax = f.vmax * H.pace; // the transport cruises on at half her speed while they talk
   C.ceasefire = true; C.m1scene = { id: 'hail', lines: (l => (typeof m11leanHail === 'function' ? m11leanHail(l, C) : l))((l => (typeof m1hailCountLines === 'function' ? m1hailCountLines(l, C) : l))(typeof storyfixHail === 'function' ? storyfixHail(H.lines, C) : H.lines)).slice(), done: false }; C.m1cine = { on: true }; M.hail = 'scene';   // (ARJUN COUNTS THEM RIGHT, src/m1hailcount.js, night change 12b: "Seventeen more behind him." with the three groups on)   // (THE STORY FIXES, src/storyfix.js storyfixHail: the hail without the decoy line; off, the table's own lines)

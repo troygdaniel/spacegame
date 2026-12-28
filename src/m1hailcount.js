@@ -11,6 +11,7 @@ if (typeof CAMP === 'object' && CAMP && CAMP.flags && CAMP.flags.m1hailcount ===
 function m1hailCountAddrOff() { try { return typeof location === 'object' && !!location && /[?&]m1hailcount=(0|off|false|no)(?:&|#|$)/i.test(String(location.search || '')); } catch (e) { return false; } }
 const m1hailCountOn = () => typeof CAMP === 'object' && !!CAMP && !!CAMP.flags && CAMP.flags.m1hailcount === true && !m1hailCountAddrOff();
 function m1hailCount(C) {
+  if (typeof m11wavesHailCount === 'function') { const n = m11wavesHailCount(C); if (n > 0) return n; }   /* THE MERCENARIES COME IN WAVES (src/m11waves.js): the first wave is all that stands there */
   const base = typeof M1STORY === 'object' && M1STORY.hail && M1STORY.hail.fleet ? M1STORY.hail.fleet.length : 0;
   const more = typeof m1groupsOn === 'function' && m1groupsOn(C) && typeof M1GROUPS === 'object' ? M1GROUPS.merc.wedge.length + M1GROUPS.merc.flank.length : 0;
   return base + more;
