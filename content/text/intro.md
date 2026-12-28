@@ -1,7 +1,7 @@
 ---
 type: text
 ---
-The words of the intro film (src/introfilm.js, docs/INTRO.md; Troy, 15 Dec 2026). A wartime newsreel of the official legend, 2060 to 2200, then quiet: nineteen years later, a card for each of the four aboard, the cruiser's name. Fifteen beats: a year (.y), a heading (.h), one to three NARRATOR'S lines (.a .b .c: text until a voice is chosen, see src/voicepack.js). The timeline, the sides and the cards are Troy's; beats 1 to 7 are Troy's own words (26 Dec 2026; 1.c, 2.c, 5.c, 8.a are out), the rest ORCH's DRAFT. Only the official story of Ceres. Switch: CAMP.flags.intro (?intro=0 off).
+The words of the intro film (src/introfilm.js, docs/INTRO.md; Troy, 15 Dec 2026). A wartime newsreel of the official legend, 2060 to 2200, then quiet: nineteen years later, a card for each of the four aboard, the cruiser's name. Fourteen beats (no beat 2; 2.a is 2060's third line): a year (.y), a heading (.h), one to three NARRATOR'S lines (.a .b .c). The timeline, the sides and the cards are Troy's; beats 1 to 7 are Troy's own words (26 Dec 2026; 1.c, 2.c, 5.c, 8.a, 2.b are out), the rest ORCH's DRAFT. Only the official story of Ceres. Switch: CAMP.flags.intro (?intro=0 off).
 
 ## Strings
 | key | text |
@@ -19,10 +19,7 @@ The words of the intro film (src/introfilm.js, docs/INTRO.md; Troy, 15 Dec 2026)
 | intro.1.h | THE DRONES GO FIRST |
 | intro.1.a | In the near future |
 | intro.1.b | We sent out drones |
-| intro.2.y | 2099 |
-| intro.2.h | THE RIM REPUBLIC |
 | intro.2.a | to terraform the moons of Jupiter |
-| intro.2.b | The new settlers founded the Rim Republic. |
 | intro.3.y | 2129 |
 | intro.3.h | LOST BEYOND SATURN |
 | intro.3.a | During this expanse, the drones were sent to Saturn |
