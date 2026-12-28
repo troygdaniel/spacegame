@@ -18,6 +18,8 @@ function scrBriefOpen(s) {
   bf.g = put(s.add.graphics(), 2); bf.mg = put(s.add.graphics(), 2);
   if (s.input && typeof s.input.on === 'function') { bf.onWheel = (p, over, dx, dy) => { campBriefZoomTo(s, camzoomWheel(bf.z, dy, K.zoom.min, K.zoom.max)); }; s.input.on('wheel', bf.onWheel); }
   bf.el = scrView(R, R.root, scrBriefModel(s.P, bf));
+  if (typeof briefGlass === 'function') briefGlass(s, bf, put); // in the ready room of the opening's look the page lies on the wall screen's glass (src/briefglass.js)
+  scrBriefDress(bf);
   campBriefPaintMap(s);
   if (typeof sfx === 'function') sfx('uiOpen');
   const line = scrGoalSpoken(t.level, t.i);
@@ -78,7 +80,13 @@ function scrBriefStep(s, dir) {
 }
 function scrBriefRepaint(s) { // the page again, with the moment lit (the tiles are the model's: `on` is the step)
   const bf = s.bf, R = s.scrHost; if (!bf || !R || typeof scrView !== 'function') return false;
-  scrBriefDrop(s); bf.el = scrView(R, R.root, scrBriefModel(s.P, bf)); scrBriefSync(s); return true;
+  scrBriefDrop(s); bf.el = scrView(R, R.root, scrBriefModel(s.P, bf)); scrBriefDress(bf); scrBriefSync(s); return true;
+}
+// the page's classes, each time it is made: sc-bf always (the briefing's screen, by name: its rows wrap inside the page, src/briefglass.css), and the glass's own where the page lies on the wall screen (src/briefglass.js)
+function scrBriefDress(bf) {
+  const el = bf && bf.el; if (!el || !el.classList || typeof el.classList.add !== 'function') return false;
+  el.classList.add('sc-bf'); if (bf.glass === true && typeof BRIEFGLASS === 'object') el.classList.add(BRIEFGLASS.cls);
+  return true;
 }
 function scrBriefTick(s, time) { // the map's move, one frame (the room's update calls it with its clock)
   const bf = s && s.bf, a = bf && bf.anim; if (!bf || bf.one !== true || !a) return false;
