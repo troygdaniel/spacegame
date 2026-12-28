@@ -63,7 +63,7 @@ function campBriefMoments(level, i) {
   }).filter(Boolean).map((m, k) => Object.assign(m, { n: k + 1 }));
 }
 function scrBriefModel(P, bf) { // bf: { t: { level, i, replay, skipped }, brief: campHubBrief, moments: campBriefMoments }
-  const B = bf.brief, t = bf.t, rp = t.replay === true && t.skipped !== true, goal = scrGoalLine(t.level, t.i), moments = bf.moments || [];
+  const B = bf.brief, t = bf.t, rp = t.replay === true && t.skipped !== true && t.offer !== true /* (the room's own offer is not headed REPLAY: src/camphub.js campHubOffer) */, goal = scrGoalLine(t.level, t.i), moments = bf.moments || [];
   const head = scrCardN('brief.head', { bare: true, at: { left: '4%', right: '4%', top: '4%' }, gap: 0 }, [scrRowN([
     scrColN([scrTextN('lab', uiText(rp ? 'scr.bf.headreplay' : 'scr.bf.head', { n: campMissionNoAll(t.level, t.i), kind: B.kindText }), 'gold'), scrTextN('t1', B.title), goal ? scrTextN('sm', goal) : null], { gap: 0.1 }),
     scrRowN([scrChipN('pick'), scrTextN('t3', uiText('scr.hub.launch')), scrChipN('left'), scrChipN('right'), scrTextN('lab', uiText('scr.walk.step')), scrChipN('close'), scrTextN('lab', uiText('scr.hub.back'))])], { just: 'sp', full: true })]);

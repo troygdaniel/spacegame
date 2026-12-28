@@ -2633,7 +2633,23 @@ function campProgressLoad() {
   }, 0);
   if (P.mission >= campMissions(P.level).length) P.mission = 0;
   if (typeof storyjoinResume === 'function') storyjoinResume(P); // the new story, joined past Mission 3: a save that stood at its old end goes on to the next mission (src/storyjoin.js, play lane only)
+  if (typeof campFeatureOn === 'function' && campFeatureOn('onenext')) campProgressFirst(P); // (below: the save never stands past a mission that has not been flown; the switch is src/feat_onenext.js)
   return P;
+}
+// THE NEXT MISSION IS THE FIRST ONE NEVER FLOWN (Troy, 27 Dec 2026, after 1.2 on a save that stood at level 2: "i cant get to 1.3 using the mission board ... not sure if its the right one").
+// A save can stand PAST a mission that has no result: missions were joined on under it (1.4 and 1.5 came into level 1 on 17 Dec, under saves that had left level 1 when it had three), a level
+// was won when it was shorter (levelDone on a level that has more missions now), or the tune kit skipped a level. The board then showed those missions as SKIPPED behind a later level's NEXT.
+// The rule, at every load: the save stands on the FIRST mission in story order, up to where it stood, that has no result. Nothing is taken away: every result, the ore, the techs and the
+// credits stay, and a mission flown further on is still on the board to fly again. A save with nothing unflown behind it is not touched. true when the save moved.
+// SWITCH  CAMP.flags.onenext (src/feat_onenext.js: on for a player, ?onenext=0 for the save as it stands; off in a node suite that does not ask, so the suites' hand-made saves load as they were written).
+function campProgressFirst(P) {
+  if (!P || !P.results || typeof P.results !== 'object') return false;
+  const here = P.level | 0, won = (P.levelDone | 0) === here, rows = l => (CAMP.levels[l] && CAMP.levels[l].missions && CAMP.levels[l].missions.length ? campMissions(l).length : 0); // (a level with no mission rows keeps no results: never looked at)
+  for (let l = 1; l <= here; l++) {
+    const n = l < here || won ? rows(l) : Math.min(rows(l), P.mission | 0);
+    for (let i = 0; i < n; i++) if (!P.results[campResultKey(l, i)]) { P.level = l; P.mission = i; P.levelDone = 0; return true; }
+  }
+  return false;
 }
 function campProgressSave(P) { if (typeof CAMPQUICK === 'object' && CAMPQUICK.noSave) return; /* a quick Mission 1 (src/campquick.js) writes nothing */ campTry(() => localStorage.setItem(CAMP.store, JSON.stringify({ level: P.level, mission: P.mission | 0, levelDone: P.levelDone | 0, techs: P.techs, found: P.found || [], ore: P.ore | 0, credits: Math.max(0, Math.floor(P.credits || 0)), bonus: P.bonus, results: P.results || {}, revealed: P.revealed === undefined ? campProgressLoad().revealed : P.revealed === true })), 0); } // revealed: the ending has been seen (SPOILER: campReveal)
 // a mission won: its result is kept (the best score, how many tries), and the mission to fly next moves on. Answers { levelDone }: true when it was the last mission of its level (the caller goes to the level's story and refit, then the next level)
