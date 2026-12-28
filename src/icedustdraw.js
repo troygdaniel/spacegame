@@ -61,9 +61,9 @@ function iceDustFrame(scene, dt) {
     if (im._k !== key) { im.setTexture(key); im._k = key; }
     im.x = x; im.y = y; im.rotation = rot; im.alpha = k; if (!im.visible) im.setVisible(true);
     const gl = iceDustGlint(face);
-    if (gl > 0 && gi < G.cap) { let g = Q.gl[gi]; if (!g) g = Q.gl[gi] = scene.add.image(0, 0, D.glint).setDepth(G.depth).setBlendMode('ADD'); gi++; const r = c.s * G.k * gl + G.plus; g.x = x; g.y = y; g.setDisplaySize(r * 2, r * 2); g.alpha = Math.min(1, gl * k); if (!g.visible) g.setVisible(true); }
+    if (gl > 0 && gi < G.cap) { let g = Q.gl[gi]; if (!g) g = Q.gl[gi] = scene.add.image(0, 0, D.glint).setDepth(G.depth).setBlendMode((typeof lookWorldAdd === 'function' ? lookWorldAdd(scene) : 'ADD')); gi++; const r = c.s * G.k * gl + G.plus; g.x = x; g.y = y; g.setDisplaySize(r * 2, r * 2); g.alpha = Math.min(1, gl * k); if (!g.visible) g.setVisible(true); }
     for (let j = 0; j < nf && ei < E.cap; j++) { const f = fl[j], a = iceDustEngine(Math.hypot(f.x - x, f.y - y)); if (!(a > 0)) continue;
-      let e = Q.en[ei]; if (!e) { e = Q.en[ei] = scene.add.image(0, 0, D.soft).setDepth(E.depth).setBlendMode('ADD'); e._c = -1; } ei++; if (e._c !== f.c) { e._c = f.c; e.setTint(f.c); }
+      let e = Q.en[ei]; if (!e) { e = Q.en[ei] = scene.add.image(0, 0, D.soft).setDepth(E.depth).setBlendMode((typeof lookWorldAdd === 'function' ? lookWorldAdd(scene) : 'ADD')); e._c = -1; } ei++; if (e._c !== f.c) { e._c = f.c; e.setTint(f.c); }
       e.x = x; e.y = y; e.setDisplaySize(c.s * E.k * 2, c.s * E.k * 2); e.alpha = a * k; if (!e.visible) e.setVisible(true); }
   }
   iceDustHide(Q.gl, gi); iceDustHide(Q.en, ei); Q.glN = gi; Q.enN = ei;

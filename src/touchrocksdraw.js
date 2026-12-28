@@ -91,7 +91,7 @@ function touchRocksFrame(scene, dt) {
     if (!R.g.glints.length) continue;
     const c = Math.cos(im.rotation), sn = Math.sin(im.rotation), gk = Math.max(0.5, Math.min(1.2, q.r / 80));
     for (let j = 0; j < R.g.glints.length; j++) { const p = R.g.glints[j], tw = still ? G.still : Math.max(0, Math.sin(t * G.rate + p[2])), rad = (G.r[0] + G.r[1] * tw) * gk;
-      let gm = T.gl[gi]; if (!gm) gm = T.gl[gi] = scene.add.image(0, 0, D.glint).setDepth(K.depth.glint).setBlendMode('ADD'); gi++;
+      let gm = T.gl[gi]; if (!gm) gm = T.gl[gi] = scene.add.image(0, 0, D.glint).setDepth(K.depth.glint).setBlendMode((typeof lookWorldAdd === 'function' ? lookWorldAdd(scene) : 'ADD')); gi++;
       gm.x = im.x + (p[0] * c - p[1] * sn) * s; gm.y = im.y + (p[0] * sn + p[1] * c) * s; gm.setDisplaySize(rad * 2, rad * 2); gm.alpha = Math.min(1, (G.a[0] + G.a[1] * tw) * im.alpha); if (!gm.visible) gm.setVisible(true); }
   }
   L.n = n; T.live = n; for (let i = gi; i < T.gl.length; i++) if (T.gl[i].visible) T.gl[i].setVisible(false);
