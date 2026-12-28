@@ -627,6 +627,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campJuiceFrame === 'function') campJuiceFrame(this, dt); // the feel pieces' marks and sounds, each behind its own switch (src/campjuice.js)
     if (typeof m1rocksFrame === 'function') m1rocksFrame(this, dt); // the rocks the ambush of 1.1 hides in, and its ships coming out of them (src/m1rocks.js; picture only; switch: m1rocks)
     if (typeof m1lookFrame === 'function') m1lookFrame(this, dt); // the first part of 1.1: the Moon's limb and the far Earth, the comm window, the ambush's drives (src/m1look.js; picture only; switch: m1look)
+    if (typeof lookWorldFrame === 'function') lookWorldFrame(this, dt); // the painted world (src/lookworld.js; pictures only; each look has its own switch): the painted rocks of 1.1 and what lies on them, the nebula's depth, the ice and dust
     if (typeof m4storyFrame === 'function') m4storyFrame(this, dt); // Mission 4's moon, lights, guns and marks (src/m4storydraw.js; picture only)
     if (typeof m5storyFrame === 'function') m5storyFrame(this, dt); // Mission 5's ring, their ships, the shots and the marks (src/m5storydraw.js; picture only)
     if (typeof m2refuseFrame === 'function') m2refuseFrame(this, dt); // the hangar beat of Mission 2, before the slip (src/m2refusedraw.js; picture only)
