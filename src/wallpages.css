@@ -39,3 +39,10 @@
 .sc-root .sc-scr.rrl-pg .sc-m{border-radius:0;background:rgba(127,233,255,.12)}
 .sc-root .sc-scr.rrl-pg .sc-m i{border-radius:0}
 .sc-root .sc-scr.rrl-pg .sc-ring>span{background:#07131f}
+/* THE MISSIONS LIST FITS ITS WIDTH (Troy, 27 Dec 2026: the list ran off the right of his window). The grid was sized for three missions a level, in type 1.4 times as large; level 1 has five now (the story's
+   Missions 4 and 5), and a tile's title, its tag and its score, which never wrap, stood wider than the tile and ran over the next one and past the page's edge. A list with a level of five or more keeps the small
+   type, and in any list a tile's tag goes under its title when the two do not fit side by side. Size and place only. */
+.sc-root .sc-scr.rrl-pg>.sc-abs:nth-child(2):nth-last-child(2):has(>.sc-r>.sc-tile:nth-child(6)){font-size:1em!important}
+.sc-root .sc-scr.rrl-pg>.sc-abs:nth-child(2) .sc-tile{overflow:hidden}
+.sc-root .sc-scr.rrl-pg>.sc-abs:nth-child(2) .sc-tile>.sc-r{flex-wrap:wrap;row-gap:.1em;column-gap:.5em;min-width:0}
+.sc-root .sc-scr.rrl-pg>.sc-abs:nth-child(2) .sc-tile>.sc-r>*{min-width:0}
