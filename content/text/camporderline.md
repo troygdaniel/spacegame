@@ -19,7 +19,6 @@ The order as a sentence (card space-game-orders-f1-sentence; Troy, 27 Nov 2026, 
 | camp.corner.qrow.fmine | Mine |
 | camp.corner.qrow.dock | Dock |
 | camp.corner.qrow.srepair | Repair |
-| camp.corner.qrow.sreload | Reload |
 | camp.corner.qrow.emergency | Shields |
 | camp.corner.qrow.blink | Blink |
 | camp.corner.qrow.formup | Form up |

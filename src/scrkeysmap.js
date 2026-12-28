@@ -20,7 +20,7 @@ const SCRKEYSMAP = {
   // where an item's words stand (the mock's layout A; px of the keyboard's own box, a key 60 wide): side top | bot | left | right; lx or ly the place along that side; over: straight above its key;
   // street: the gap above this key row that a side line runs out along; lane [y past row 4's top, x in keys]: the gap a line from the bottom letter row runs to before it drops; ex: the x (in keys) a line drops at
   place: {
-    fly: { side: 'bot', lx: 1020 }, fire: { side: 'bot', lx: 412 }, boost: { side: 'left', ly: 214 }, missile: { side: 'bot', lx: 95, ex: 2.5 }, reload: { side: 'top', lx: 400 }, zoom: { side: 'top', lx: 720 },
+    fly: { side: 'bot', lx: 1020 }, fire: { side: 'bot', lx: 412 }, boost: { side: 'left', ly: 214 }, missile: { side: 'bot', lx: 95, ex: 2.5 }, zoom: { side: 'top', lx: 720 },
     cockpit: { side: 'bot', lx: 232, lane: [6, 3.75] }, medock: { side: 'bot', lx: 172, lane: [2, 3.7] }, megoal: { side: 'left', ly: 42, street: 1 }, mecruiser: { side: 'left', ly: 126, street: 2 }, metarget: { side: 'top', lx: 296 },
     ordgoal: { side: 'top', lx: -22 }, ordcruiser: { side: 'top', lx: 84 }, ordme: { side: 'top', lx: 190 }, pil: { side: 'top', over: 1 },
     frienemy: { side: 'left', ly: 84 }, frikeys: { side: 'right', ly: 84 }, order: { side: 'right', ly: 150 }, look: { side: 'left', ly: 172, street: 3 },
@@ -28,7 +28,7 @@ const SCRKEYSMAP = {
   },
   // the keys an item's card names under "Works with": [the item, the role whose cap the chip shows ('' the item's own caps)]; its words are scr.keys.w.<spec>.<n>
   works: {
-    fly: [['boost', '']], fire: [['frienemy', '']], boost: [['fly', 'up'], ['frienemy', '']], missile: [['frienemy', ''], ['reload', '']], reload: [['missile', '']], zoom: [['look', '']], cockpit: [['fly', ''], ['fire', '']],
+    fly: [['boost', '']], fire: [['frienemy', '']], boost: [['fly', 'up'], ['frienemy', '']], missile: [['frienemy', '']], zoom: [['look', '']], cockpit: [['fly', ''], ['fire', '']],
     megoal: [['ordgoal', ''], ['fly', '']], mecruiser: [['fly', 'down'], ['ordcruiser', '']], metarget: [['frienemy', ''], ['fly', '']],
     ordgoal: [['pil', 'numpick'], ['ordme', '']], ordcruiser: [['pil', 'numpick'], ['ordme', '']], ordme: [['pil', 'numpick'], ['ordgoal', '']], pil: [['ordgoal', 'numord'], ['order', '']],
     frienemy: [['order', ''], ['missile', ''], ['metarget', '']], frikeys: [['order', ''], ['look', '']], order: [['frienemy', ''], ['frikeys', ''], ['pil', 'numpick']], look: [['frienemy', ''], ['zoom', '']],
@@ -48,7 +48,7 @@ function scrKeysMapItems() {
   const out = [], tone = id => (typeof scrKeyboardTone === 'function' ? scrKeyboardTone(id) : ''), N = typeof CAMPNUMKEYS === 'object' && CAMPNUMKEYS ? CAMPNUMKEYS : null;
   const digit = d => 'Digit' + d, name = who => (typeof campNumName === 'function' ? campNumName(null, who) : who.charAt(0).toUpperCase() + who.slice(1));
   SCRKEYS.groups.forEach(g => {
-    const rows = g.rows.slice(); if (g.id === 'fly' && typeof campCockpitOn === 'function' && campCockpitOn()) rows.splice(Math.min(rows.length, 6), 0, ['cockpit', ['cockpit']]); // C takes a pilot's stick: on the page only while its switch is on, as on the page of three columns
+    const rows = g.rows.slice(); if (g.id === 'fly' && typeof campCockpitOn === 'function' && campCockpitOn()) rows.splice(Math.min(rows.length, 5), 0, ['cockpit', ['cockpit']]); // C takes a pilot's stick: on the page only while its switch is on, as on the page of three columns (after Zoom: the sixth row, the fifth since R went, 27 Dec 2026)
     rows.forEach(([w, roles]) => {
       const chip = scrKeysChip(roles), codes = roles.reduce((l, r) => l.concat(scrKeyboardCodes(r, true)), []); if (!chip || !codes.length) return; // a key the table has not: no item
       const base = { g: g.id, tone: tone(g.id) };

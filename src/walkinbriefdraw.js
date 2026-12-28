@@ -29,6 +29,7 @@ function walkinBriefOpen(s, level, i, onDone, into) { // into (optional): a cont
   };
   w.head.setPosition(40, 22); w.title.setPosition(1240, 22); w.who.setPosition(60, 560); w.words.setPosition(60, 590); w.hint.setPosition(1240, 662);
   if (typeof briefwideOpen === 'function') briefwideOpen(w, txt); // (the names of the wide opening: src/briefwide.js)
+  if (typeof briefPaintOpen === 'function') briefPaintOpen(s, w, own); // the painted map's pictures (src/briefpaint.js; switch briefpaint): a sky under the map's drawing, lit worlds and the cruiser over it
   if (into && typeof into.add === 'function') into.add(objs.slice().sort((a, b) => (+a.depth || 0) - (+b.depth || 0))); // (a container draws in the order of its list, not by depth: g, the names and labels, the bands, the words)
   s.wbm = w; walkinBriefUpdate(s, 0, 0);
   return true;
@@ -61,6 +62,7 @@ function walkinBriefUpdate(s, time, dt) {
   g.fillStyle(L.panel, 1).fillRect(F.x, F.y, F.w, F.h);
   // the grid: lines every nice step of the world, never closer than 90 px
   const step = walkinBriefStep(v.s), x0 = v.cx - F.w / 2 / v.s, x1 = v.cx + F.w / 2 / v.s, y0 = v.cy - F.h / 2 / v.s, y1 = v.cy + F.h / 2 / v.s;
+  if (typeof briefPaintUnder === 'function') briefPaintUnder(w, g); // (the painted map: the sky is the ground, so the flat ground just queued is dropped; off: nothing)
   g.lineStyle(1, L.grid, 0.55);
   for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) { const p = pt(x, 0); g.lineBetween(p.x, F.y, p.x, F.y + F.h); }
   for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) { const p = pt(0, y); g.lineBetween(F.x, p.y, F.x + F.w, p.y); }
@@ -106,6 +108,7 @@ function walkinBriefUpdate(s, time, dt) {
   const last = st.i >= plan.beats.length - 1; plan.beats.forEach((b, k) => { const x = 60 + k * 22; ui.fillStyle(k === st.i ? 0xe9b872 : k < st.i ? 0x4d7a96 : 0x1c3b52, 1).fillCircle(x, 700, k === st.i ? 5 : 3.5); });
   const wait = last && st.t >= n.beat.hold, blink = wait ? 0.55 + 0.45 * Math.sin(w.clock * 5) : 1;
   w.hint.setText(uiText(last ? w.lastHint || 'walkin.brief.hint.last' : 'walkin.brief.hint.next') + '     ' + uiText('walkin.brief.hint.skip')).setAlpha(blink);
+  if (typeof briefPaintFrame === 'function') briefPaintFrame(s, w, n, v); // (the painted map's pictures follow the map's camera)
 }
 
 // THE WALK-IN'S SCENE (src/walkin.js: walkRegister({ id, enter, update, skip, done, leave }); src/walkbriefing.js registers this one for id 'briefing'): the walk hands it the mission that is next (w.ctx.level, w.ctx.mission) and the host

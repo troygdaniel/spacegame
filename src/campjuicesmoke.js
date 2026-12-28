@@ -40,6 +40,7 @@ campJuicePart({
     const z = campJuiceUnit(s);
     (C.ships || []).forEach(u => { // a new puff for each ship whose time has come
       if (!campJuiceSmokeShip(C, u)) return;
+      if (typeof wearHullOwns === 'function' && wearHullOwns(s, u)) return; /* your ship wears the damage (src/wearhull.js; switch: wearhull): his fighter's smoke is that piece's one trail */
       const frac = u.hp / u.maxHp, every = campJuiceSmokeRate(frac, Math.hypot(u.vx || 0, u.vy || 0)); if (!every) return;
       const was = Q.last[u.id]; if (was !== undefined && C.t - was >= 0 && C.t - was < every) return;
       Q.last[u.id] = C.t; Q.n++;

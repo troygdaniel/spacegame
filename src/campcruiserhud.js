@@ -37,7 +37,7 @@ function campCruiserStatus(C) {
   };
 }
 const campCruiserOreLine = S => uiText('camp.cruiser.ore') + '  ' + S.ore.n + '/' + S.ore.cap;
-const campCruiserMissileKey = () => (typeof CAMP_KEYS === 'object' && CAMP_KEYS.reload && CAMP_KEYS.reload.codes.length ? CAMP_KEYS.reload.k : ''); // the key that builds missiles (R), from the key table; '' when no key has it
+const campCruiserMissileKey = () => (typeof CAMP_KEYS === 'object' && CAMP_KEYS.reload && CAMP_KEYS.reload.codes.length ? CAMP_KEYS.reload.k : ''); // the key that builds missiles, from the key table; '' when no key has it: there is none since 27 Dec 2026 (R is gone, the rack rebuilds by itself), so no chip is drawn
 const campCruiserMissileLine = S => uiText('camp.cruiser.missiles') + '  ' + S.missiles.n + '/' + S.missiles.cap + (S.missiles.pending > 0 ? ' +' + S.missiles.pending : ''); // the missiles on their way follow the count (card space-game-missile-queue): MISSILES  3/6 +2 (the queue and the one being built)
 const campCruiserMissileWhy = S => S.missiles.state === 'building' ? uiText('camp.cruiser.building', { s: S.missiles.secs }) : S.missiles.state === 'noore' ? uiText('camp.cruiser.noore') : ''; // what is going on with the rack: a build under way (the seconds), or no ore when that is why it is at zero
 // the credits when there are some (what the outposts paid, and what the save brought: card space-game-credits-apart-from-ore) and +n for the ships being mended

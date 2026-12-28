@@ -1738,7 +1738,6 @@ function campDo(C, name, arg, dry, how) {
   if (name === 'guard') return campWingOrder(C, null, 'guard', t && t.kind === 'place' ? 'place:' + t.id : t && t.kind === 'convoy' ? t.id : null, how, dry);
   if (name === 'recall') return campWingOrder(C, null, 'recall', null, how, dry);
   if (name === 'wing') return campWingText(C, arg, dry); // a group, a verb and a target in words: "fighters at the mothership", "all guard Ceres"
-  if (name === 'reload') return campReloadDo(C, dry); // R: queue one missile to build, for ore (src/campmissilebuild.js)
   if (name === 'missiles') { // the launcher: the mothership if you name it (or if it is in reach), else the nearest big ship in reach
     if (C.missiles <= 0) return campNo('nomissiles');
     if (C.t < C.nextRocket) return campNo('missilewait');
@@ -1787,7 +1786,7 @@ function campIntent(text) {
   q = q.replace(/^(?:the |our )?(?:fighters?|wing|squadron|ships)\s+(?=(?:attack|engage|guard|defend|protect|launch|recall|return|escort)\b)/, '');
   let m;
   if ((m = /^(?:(?:take|use|pick|choose|go|fly|run|send (?:her|it|them|the transport|the convoy|the haulers))\s+(?:by |along |down |via |on |through |over )?)?(?:the |our )?([a-z]+(?: [a-z]+)?)\s+(?:lane|route)$/.exec(q))) return { act: 'fleet_lane', arg: m[1] }; // "take the long lane", "go by the short lane", "long lane": the pick at a fork in the road (card space-game-scout-route)
-  if (/^(?:reload|rearm|restock|rebuild|build|make)(?: (?:the|our|all|some|more|new))*(?: (?:missiles?|rockets?|rack|magazine|launcher|tubes?))?$/.test(q) && !/^(?:build|make|rebuild)$/.test(q)) return { act: 'fleet_reload', arg: '' }; // "reload", "reload missiles", "build more missiles": the rack is built up for ore (before the missiles line below: "reload missiles" fired one)
+  if (/^(?:reload|rearm|restock|rebuild|build|make)(?: (?:the|our|all|some|more|new))*(?: (?:missiles?|rockets?|rack|magazine|launcher|tubes?))?$/.test(q) && !/^(?:build|make|rebuild)$/.test(q)) return null; // "reload", "reload missiles", "build more missiles": no order any more (Troy, 27 Dec 2026: the rack rebuilds by itself; the order fleet_reload is gone). Still caught here, before the missiles line below, so that "reload missiles" does not FIRE one
   if (/\b(?:missiles?|rockets?|torpedoe?s?)\b/.test(q)) return { act: 'fleet_missiles', arg: q.replace(/\b(?:fire|launch|shoot|send|loose|use|the|our|all|some|a|one|missiles?|rockets?|torpedoe?s?|with|at|on|to)\b/g, ' ').replace(/\s+/g, ' ').trim() }; // "fire missiles", "missiles at the mothership": before "launch", which is the bay
   if (/^(?:launch|scramble|deploy|open the bay|open the bay doors|bay doors|send out the (?:wing|fighters|ships|fleet)|launch the (?:wing|fighters|ships|fleet)|get them out)(?: now)?$/.test(q) || /^launch\b/.test(q)) return { act: 'fleet_launch', arg: '' };
   if (campFlag('supply') && (/^(?:call|request|summon|call in|order|get)\s+(?:in\s+)?(?:a |the |our |us a |me a )?(?:supply|tender)(?: ship)?$/.test(q) || /^(?:supply|tender)(?: ship)?$/.test(q))) return { act: 'fleet_supply', arg: '' }; // "call supply", "request supply ship": the supply ship (src/campsupply.js)
@@ -2633,7 +2632,23 @@ function campProgressLoad() {
   }, 0);
   if (P.mission >= campMissions(P.level).length) P.mission = 0;
   if (typeof storyjoinResume === 'function') storyjoinResume(P); // the new story, joined past Mission 3: a save that stood at its old end goes on to the next mission (src/storyjoin.js, play lane only)
+  if (typeof campFeatureOn === 'function' && campFeatureOn('onenext')) campProgressFirst(P); // (below: the save never stands past a mission that has not been flown; the switch is src/feat_onenext.js)
   return P;
+}
+// THE NEXT MISSION IS THE FIRST ONE NEVER FLOWN (Troy, 27 Dec 2026, after 1.2 on a save that stood at level 2: "i cant get to 1.3 using the mission board ... not sure if its the right one").
+// A save can stand PAST a mission that has no result: missions were joined on under it (1.4 and 1.5 came into level 1 on 17 Dec, under saves that had left level 1 when it had three), a level
+// was won when it was shorter (levelDone on a level that has more missions now), or the tune kit skipped a level. The board then showed those missions as SKIPPED behind a later level's NEXT.
+// The rule, at every load: the save stands on the FIRST mission in story order, up to where it stood, that has no result. Nothing is taken away: every result, the ore, the techs and the
+// credits stay, and a mission flown further on is still on the board to fly again. A save with nothing unflown behind it is not touched. true when the save moved.
+// SWITCH  CAMP.flags.onenext (src/feat_onenext.js: on for a player, ?onenext=0 for the save as it stands; off in a node suite that does not ask, so the suites' hand-made saves load as they were written).
+function campProgressFirst(P) {
+  if (!P || !P.results || typeof P.results !== 'object') return false;
+  const here = P.level | 0, won = (P.levelDone | 0) === here, rows = l => (CAMP.levels[l] && CAMP.levels[l].missions && CAMP.levels[l].missions.length ? campMissions(l).length : 0); // (a level with no mission rows keeps no results: never looked at)
+  for (let l = 1; l <= here; l++) {
+    const n = l < here || won ? rows(l) : Math.min(rows(l), P.mission | 0);
+    for (let i = 0; i < n; i++) if (!P.results[campResultKey(l, i)]) { P.level = l; P.mission = i; P.levelDone = 0; return true; }
+  }
+  return false;
 }
 function campProgressSave(P) { if (typeof CAMPQUICK === 'object' && CAMPQUICK.noSave) return; /* a quick Mission 1 (src/campquick.js) writes nothing */ campTry(() => localStorage.setItem(CAMP.store, JSON.stringify({ level: P.level, mission: P.mission | 0, levelDone: P.levelDone | 0, techs: P.techs, found: P.found || [], ore: P.ore | 0, credits: Math.max(0, Math.floor(P.credits || 0)), bonus: P.bonus, results: P.results || {}, revealed: P.revealed === undefined ? campProgressLoad().revealed : P.revealed === true })), 0); } // revealed: the ending has been seen (SPOILER: campReveal)
 // a mission won: its result is kept (the best score, how many tries), and the mission to fly next moves on. Answers { levelDone }: true when it was the last mission of its level (the caller goes to the level's story and refit, then the next level)

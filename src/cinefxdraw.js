@@ -218,6 +218,8 @@ const CINEFX_PART = {
     if (e.type === 'mboom' || e.type === 'tboom') { cineFxBoom(s, Q, e.x, e.y, 0, 0, Math.max(e.type === 'mboom' ? CINEFX.small.missile : CINEFX.small.torpedo, (+e.r || 0) / 95), false); return; }
     if (e.type === 'hit') {
       if (e.tender || typeof e.a !== 'number' || !isFinite(e.a)) return;
+      if (typeof readHitsOwns === 'function' && readHitsOwns(s, me, e.id)) return; /* hits you can read (src/readhits.js; switch: readhits): a hit on his fighter is that piece's picture */
+      if (e.hull && typeof tpHurtOwns === 'function' && tpHurtOwns(s, e.id)) return; /* the transport shows its hurt (src/tphurt.js; switch: tphurt): a hit on a transport's hull is that piece's picture */
       const u = C.by && C.by[e.id], r = ((u && u.r) || 6) * 0.9, h = Q.hits[Q.hi]; Q.hi = (Q.hi + 1) % Q.hits.length;
       h.t0 = now; h.id = u ? e.id : ''; h.ox = Math.cos(e.a) * r; h.oy = Math.sin(e.a) * r; h.x = e.x + h.ox; h.y = e.y + h.oy; h.a = e.a; h.own = u ? u.team === 'earth' : e.side !== 'own'; h.seed = ++Q.seed; Q.any = true;
       const H = CINEFX.hit; cineFxLight(h.x, h.y, cineFxPal(h.own ? 'hitFoe' : 'hitOwn'), H.light, H.lightMs, H.lightRad, now); return;
