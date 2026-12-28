@@ -38,6 +38,7 @@ function m1longStep(C) {
   }
   // the mercenaries: the charge is the front of the wedge only; the back holds where it was, out of reach, and charges when the front has lost a ship (not once the cost has begun)
   if ((M.hail !== 'charge' && M.hail !== 'fight') || M.act) return;
+  if (typeof m11wavesStep === 'function' && m11wavesStep(C, L)) return;   /* THE MERCENARIES COME IN WAVES (src/m11waves.js, the switch m11waves): the waves of its table, one after the other, in place of the three groups below */
   if (typeof m1groupsMercs === 'function' && m1groupsMercs(C, L)) return;   // (src/m1groups.js: eighteen, in three groups, in place of the two parts below)
   const K0 = M1LONG.mercs, K = typeof m1deployFront === 'function' ? Object.assign({}, K0, { front: m1deployFront(C, K0.front) }) : K0, fl = (M.fleet || []).map(id => C.by[id]).filter(u => u && u.hp > 0);   // (src/m1deploy.js: the runner got away, so all nine charge at once; and its group from astern stands for the second part of the ambush above)
   if (!L.split) {   // (the tick after the scene let them go, m1storyRelease: the back is put back in its place)

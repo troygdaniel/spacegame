@@ -3,7 +3,7 @@
 //   middling   flies and shoots by hand at whatever is near the transport, and orders nobody (no tab, no right click, no Q, no mending)
 //   good       deploys his four pieces by the game's own orders: sends Pim to the miner, goes for the torpedo boats in the rocks himself, puts Noor on the transport, leaves the cruiser on her job,
 //              catches the runner, mends near the cruiser when he is hurt
-// Run: node tools/m1deploy-bot.mjs [seeds=12] [who=both|all|careless|middling|good] [-v] [chatter] [page] [duel] [tough] [hard] [restless] [wary] ["tune=<js run before the battle is made>"]
+// Run: node tools/m1deploy-bot.mjs [seeds=12] [who=both|all|careless|middling|good] [-v] [chatter] [page] [duel] [tough] [hard] [restless] [wary] ["tune=<js run before the battle is made>"] [with=<switch,switch: each at the table's own value, with page>]
 //   hard (with page): WINNING TAKES THE PLAYER (CAMP.flags.hardfight, src/camphardfight.js; Troy, 21 Dec 2026). The page has it on; the bot and the suites kill the pirates as easily as before unless this word is given.
 //   WITH IT (21 Dec 2026, seeds 1 to 16, `all page duel tough hard`): careless 1, middling 13, good 14 of 16 (without `hard`, seeds 1 to 8: 8, 8, 8 of 8).
 //   opt.foedog === false (with page; a suite's word, not a word of the command line): the hostile dogfight OFF (CAMP.flags.foedog, on in the table since 20 Dec 2026), for a suite whose numbers were measured with the old ring steer (tests/m1deploy-teeth.mjs).
@@ -27,7 +27,7 @@ export const M1DEPLOY_CHATTER = {
   each: `C.events.forEach(e => campLullHear(LL, C, e)); { const v = campLullTick(LL, C, false); if (v) { X.text[v.id.slice(5) + ':' + v.i] = v.name + ': ' + v.text; if (campLullCalm(LL, C, false)) X.bad++; } }`
 };
 export function m1deployPlay(seed, who, opt = {}) {
-  const g = nodeGame(opt.page ? Object.assign({}, NODEGAME_PAGE, { store: new Map() }, opt.duel ? { duel: 'table' } : {}, opt.tough ? { toughpirates: 'table' } : {}, opt.hard ? { hardfight: 'table' } : {}, opt.restless ? { restless: 'table' } : {}, opt.wary ? { wary: 'table' } : {}, opt.harder ? { harderhits: 'table' } : {}, opt.press ? { press: 'table' } : {}, opt.quick ? { quickroad: 'table' } : {}, opt.foedog === false ? { foedog: false } : {}) : { m1story: 'table', store: new Map() });   // (duel: the ambush as three fighters that duel him, src/campduel.js, as the page has it since 20 Dec 2026; without the word the bot meets the wave, which is what the suites pin)
+  const g = nodeGame(opt.page ? Object.assign({}, NODEGAME_PAGE, { store: new Map() }, opt.duel ? { duel: 'table' } : {}, opt.tough ? { toughpirates: 'table' } : {}, opt.hard ? { hardfight: 'table' } : {}, opt.restless ? { restless: 'table' } : {}, opt.wary ? { wary: 'table' } : {}, opt.harder ? { harderhits: 'table' } : {}, opt.press ? { press: 'table' } : {}, opt.quick ? { quickroad: 'table' } : {}, opt.foedog === false ? { foedog: false } : {}, opt.game || {}) : { m1story: 'table', store: new Map() });   // (duel: the ambush as three fighters that duel him, src/campduel.js, as the page has it since 20 Dec 2026; without the word the bot meets the wave, which is what the suites pin)
   return JSON.parse(g.run(`{ (() => {
     location = { search: '?${opt.page ? 'lab=1&' : ''}preview=1${opt.addr || ''}', pathname: '${opt.page ? '/play/index.html' : '/night-all/index.html'}' }; CAMP.cockpit.fleetq = 1; ${opt.tune || ''}
     campFleetQInstall(false); campWeInstall(false);
@@ -82,9 +82,10 @@ export function m1deployPlay(seed, who, opt = {}) {
 }
 if (process.argv[1] && process.argv[1].endsWith('m1deploy-bot.mjs')) {
   const n = parseInt(process.argv[2], 10) || 12, who = process.argv[3] || 'both', v = process.argv.includes('-v'), chat = process.argv.includes('chatter'), page = process.argv.includes('page'), duel = process.argv.includes('duel'), tough = process.argv.includes('tough'), hard = process.argv.includes('hard'), restless = process.argv.includes('restless'), wary = process.argv.includes('wary'), harder = process.argv.includes('harder'), press = process.argv.includes('press'), quick = process.argv.includes('quick'), tune = (process.argv.find(x => x.startsWith('tune=')) || '').slice(5);
+  const game = {}; (process.argv.find(x => x.startsWith('with=')) || '').slice(5).split(',').filter(Boolean).forEach(k => { game[k] = 'table'; });   // with=m11lean,fightfeel,features : more switches at the table's own value (tests/nodegame.mjs), so the bot can fly the mission a player meets
   for (const p of who === 'both' ? ['careless', 'good'] : who === 'all' ? ['careless', 'middling', 'good'] : [who]) {
     let won = 0; const rows = [];
-    for (let s = 1; s <= n; s++) { const r = m1deployPlay(s, p, Object.assign({ page, duel, tough, hard, restless, wary, harder, press, quick, tune }, chat ? M1DEPLOY_CHATTER : {})); if (r.result === 'won') won++; rows.push(r); if (v) console.log(JSON.stringify(r)); }
+    for (let s = 1; s <= n; s++) { const r = m1deployPlay(s, p, Object.assign({ page, duel, tough, hard, restless, wary, harder, press, quick, tune, game }, chat ? M1DEPLOY_CHATTER : {})); if (r.result === 'won') won++; rows.push(r); if (v) console.log(JSON.stringify(r)); }
     console.log(`${page ? 'page ' : ''}${p}: won ${won} of ${n}   (ends ${rows.map(r => r.result[0] + r.t).join(' ')})`);
     console.log(waryStatLine(rows));
     console.log(pressureStatLine(rows));

@@ -169,6 +169,6 @@ function campQuietLine(C) {
   return n > 0 ? mk('m12.raid', left(n)) : mk('m12.claim');
 }
 function campQuietGoal(C, g) {
-  const L = g ? campQuietLine(C) : null; if (!L || !L.text) return g;
+  const L0 = g ? campQuietLine(C) : null, L = typeof m11wavesLine === 'function' ? m11wavesLine(C, L0) : L0; if (!L || !L.text) return g;   /* (src/m11waves.js: "Wave 2 of 3" in the box's small line while the mercenaries of 1.1 come in waves) */
   return Object.assign({}, g, { label: L.text, value: L.sub, frac: null, ghost: null, quiet: L.id });
 }

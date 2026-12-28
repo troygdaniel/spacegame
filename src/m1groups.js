@@ -128,6 +128,7 @@ function m1groupsAmbStep(C, D) {
 
 // ---- the mercenaries ----
 function m1groupsMercSpawn(C, D) {   // the hail has begun (m1storyBegin made the nine): three more in the back of the wedge, and the six on the flank
+  if (typeof m11wavesIs === 'function' && m11wavesIs(C)) return;   /* THE MERCENARIES COME IN WAVES (src/m11waves.js): nobody else stands there at the hail; the later waves come out of the dark */
   const M = C.m1, G = m1groupsState(C), K = M1GROUPS.merc, f = C.by['freighter-t1']; if (G.merc || !f || !(M.fleet && M.fleet.length)) return;
   const A = G.ax || (G.ax = m1groupsAxes(C, D, f)), tough = M1STORY.night.tough, n0 = M.fleet.length;
   const make = (kind, p, face) => { const u = campSpawn(C, kind, p.x, p.y); if (!u) return null; u.rot = face; u.hp = u.maxHp = (u.maxHp || u.hp) * tough; u.farContact = true; u.untargetable = true; u.goal = M1STORY.hail.goal; u.dep = true; u.grp = true; if (u.faction === 'pirate' || u.boat) u.prey = 'any'; return u; };
