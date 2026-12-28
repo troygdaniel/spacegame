@@ -60,7 +60,7 @@ function placeKitShip(scene, kind, L, rot) {
 }
 function placeKitIm(list, i, scene, key, depth, sky, add) {
   let im = list[i];
-  if (!im) { im = list[i] = scene.add.image(0, 0, key); if (sky) im.setScrollFactor(0); im.setDepth(depth); if (add) im.setBlendMode('ADD'); im._k = key; }
+  if (!im) { im = list[i] = scene.add.image(0, 0, key); if (sky) im.setScrollFactor(0); im.setDepth(depth); if (add && sky) im.setBlendMode('ADD'); /* (an added light only on the sky's camera, whose layer is opaque; in the world a light is a soft round picture in the plain blend: an added one darkened the square round itself on the world camera's own layer, 28 Dec 2026) */ im._k = key; }
   else if (im._k !== key) { im.setTexture(key); im._k = key; }
   if (!im.visible) im.setVisible(true);
   return im;

@@ -1,7 +1,7 @@
 // ---------- ICE AND DUST THAT REACT: the picture (the rules and every number are src/icedust.js) ----------
 // Once a frame (src/lookworld.js), only in the ice of Mission 3's rings and only close enough in to see it. A crystal is one plain Image: its picture is painted ONCE for each of
 // ICEDUST.ice.faces steps of how its face is turned to the sun (a small six-sided shard: body, pale edge, spine, a lit upper facet), and the Image wears the step it is at as it
-// turns. A glint and an engine's light are additive soft lights from two small pools; a mote of dust is one plain Image of a white dot, tinted. All are made as they are first
+// turns. A glint and an engine's light are soft round lights in the plain blend, from two small pools; a mote of dust is one plain Image of a white dot, tinted. All are made as they are first
 // needed and used again; nothing is made in a frame after that. Each ship's wake is a ring of its last few places, kept here (the sim is not asked for a history).
 //   iceDustFrame(scene, dt)     once a frame
 const ICEDUSTD = { c: [0, 0, 0], p: [0, 0], pts: null, ice: 'icedust-ice-', glint: 'icedust-glint', soft: 'icedust-soft', mote: 'icedust-mote' };
@@ -51,6 +51,8 @@ function iceDustFrame(scene, dt) {
     im.x = x + P[0]; im.y = y + P[1]; im.alpha = (d.warm ? U.warmA : U.coolA) * k; if (!im.visible) im.setVisible(true);
   }
   Q.parted = parted;
+  // (THE GLINT AND THE ENGINE'S LIGHT ARE IN THE PLAIN BLEND, 28 Dec 2026: an added light on the world camera's own layer darkened the whole square of its picture, a dark box
+  // round the crystal. A soft round picture in the plain blend changes nothing where it is clear, so the light is only inside its own round shape.)
   // the ice: each crystal at the step of its face; a glint when the face is square to the sun; the engines' light on the ones near a nozzle
   const I = K.ice, G = K.glint; let gi = 0, ei = 0;
   for (let i = 0; i < Q.ice.length; i++) {
@@ -61,9 +63,9 @@ function iceDustFrame(scene, dt) {
     if (im._k !== key) { im.setTexture(key); im._k = key; }
     im.x = x; im.y = y; im.rotation = rot; im.alpha = k; if (!im.visible) im.setVisible(true);
     const gl = iceDustGlint(face);
-    if (gl > 0 && gi < G.cap) { let g = Q.gl[gi]; if (!g) g = Q.gl[gi] = scene.add.image(0, 0, D.glint).setDepth(G.depth).setBlendMode('ADD'); gi++; const r = c.s * G.k * gl + G.plus; g.x = x; g.y = y; g.setDisplaySize(r * 2, r * 2); g.alpha = Math.min(1, gl * k); if (!g.visible) g.setVisible(true); }
+    if (gl > 0 && gi < G.cap) { let g = Q.gl[gi]; if (!g) g = Q.gl[gi] = scene.add.image(0, 0, D.glint).setDepth(G.depth); gi++; const r = c.s * G.k * gl + G.plus; g.x = x; g.y = y; g.setDisplaySize(r * 2, r * 2); g.alpha = Math.min(1, gl * k); if (!g.visible) g.setVisible(true); }
     for (let j = 0; j < nf && ei < E.cap; j++) { const f = fl[j], a = iceDustEngine(Math.hypot(f.x - x, f.y - y)); if (!(a > 0)) continue;
-      let e = Q.en[ei]; if (!e) { e = Q.en[ei] = scene.add.image(0, 0, D.soft).setDepth(E.depth).setBlendMode('ADD'); e._c = -1; } ei++; if (e._c !== f.c) { e._c = f.c; e.setTint(f.c); }
+      let e = Q.en[ei]; if (!e) { e = Q.en[ei] = scene.add.image(0, 0, D.soft).setDepth(E.depth); e._c = -1; } ei++; if (e._c !== f.c) { e._c = f.c; e.setTint(f.c); }
       e.x = x; e.y = y; e.setDisplaySize(c.s * E.k * 2, c.s * E.k * 2); e.alpha = a * k; if (!e.visible) e.setVisible(true); }
   }
   iceDustHide(Q.gl, gi); iceDustHide(Q.en, ei); Q.glN = gi; Q.enN = ei;
