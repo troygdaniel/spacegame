@@ -379,6 +379,7 @@ class Campaign extends Phaser.Scene {
   showLost(why) { if (typeof rvmusicSting === 'function') rvmusicSting('lost'); /* review A8, src/rvmusic.js */
     this.mode = 'lost'; const lines = typeof campLoseLines === 'function' ? campLoseLines(this.camp, why) : [uiText('camp.lose.' + why)]; // src/camplose.js: what happened, how far, one thing to try
     const ms = !!(this.camp && this.camp.L && this.camp.L.objectives), chat = (typeof this.chatCard === 'function' ? this.chatCard('lost', { ev: 'lost', cruiser: why === 'carrier' }) : null); // (a line of Hale's, or the ship's when she is gone, behind ?chatter=1)
+    if (typeof lostComicShow === 'function' && lostComicShow(this, why, { mission: ms, level: this.level, chat })) { this.say([lines[0]].concat(lines.slice(2))); return; } // the loss as a comic page (src/lostcomic.js; switch lostcomic): the same model, the same keys, the cause and the tip said as ever; off: the card below
     if (campNewCard(this, () => scrLostModel(this.camp, why, { mission: ms, level: this.level, chat }))) { this.say([lines[0]].concat(lines.slice(2))); return; } // the new look: the cause, two numbers, the tip with its keys as chips; the cause and the tip are said as ever
     this.showCard(ms ? uiText('camp.ui.lostmission', { title: uiText('camp.m.' + this.level + '.' + (this.camp.L.mission + 1) + '.title') }) : uiText('camp.ui.lost', { n: this.level }), lines.concat(chat ? chat.map(l => l.name + ': ' + l.text) : []), uiText(ms ? 'camp.ui.retrymission' : 'camp.ui.retry')); this.say([lines[0]].concat(lines.slice(2))); // the numbers are for reading: the cause and the tip are said
   }
@@ -613,6 +614,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campSelPeek === 'function') campSelPeek(this); // a ship newly picked (a key or a click) that is off the screen starts a peek: the camera glides to it, holds, glides back; one on the screen moves nothing (src/campselzoom.js)
     if (typeof campPeekFrame === 'function') campPeekFrame(this, dt); // the glide out, the hold and the glide back, by time
     if (typeof wonComicSync === 'function') wonComicSync(this); // the comic page of a mission won draws while its panels land (src/woncomic.js)
+    if (typeof lostComicSync === 'function') lostComicSync(this); // the comic page of a mission lost draws while its panels land and its wreck burns (src/lostcomic.js)
     if (typeof scrCardSync === 'function') scrCardSync(this); // a card of the new look (src/scrcardsdraw.js) follows the canvas and hides under the H page and the tuning panel
     if (typeof lookPauseSync === 'function') lookPauseSync(this); /* the pause page in the comic look (src/lookpause.js): the flight frozen into a panel, the pause card's pieces round it */
     if (typeof campPageHudSync === 'function') campPageHudSync(this, this.time.now); // the page HUD, when its switch is on (src/camppagehud.js); before the corners, which open under its panel
