@@ -164,6 +164,7 @@ function campBarkPick(B, C, q) {
   for (let ci = 0; ci < cands.length; ci++) {
     const who = cands[ci], pool = campBarkPool(who, q.moment), lastIdx = B.last[who + ':' + q.moment];
     const ok = pool.map((k, i) => i).filter(i => pool[i] !== B.lastKey && (pool.length < 2 || i !== lastIdx));
+    if (typeof lessPraiseMay === 'function') for (let j = ok.length - 1; j >= 0; j--) if (!lessPraiseMay(C, pool[ok[j]])) ok.splice(j, 1); // less praise (src/lesspraise.js): a compliment that may not be said now is not in the draw
     if (!ok.length) continue;
     const i = ok[campBarkHash(campBarkMission(C) + ':' + B.n + ':' + who + q.moment) % ok.length];
     return { who, key: pool[i], idx: i };
@@ -184,6 +185,7 @@ function campBarkTick(B, C, busy) {
   const block = campBarkBlock(B, C, t, busy, q); if (block) { q.block = block; return null; }
   const pick = campBarkPick(B, C, q); B.q = null;
   if (!pick) { B.dropped++; return null; }                                       // nobody can say it (the speaker was lost, he is the ship flown): dropped
+  if (typeof lessPraiseSaid === 'function') lessPraiseSaid(C, pick.key);          // (counted: src/lesspraise.js)
   const text = typeof uiText === 'function' ? uiText(pick.key) : pick.key, c = typeof CHATX === 'object' ? CHATX.cast[pick.who] : null;
   B.n++; B.shown++; B.lastStart = t; B.lastKey = pick.key; B.spoke[pick.who] = t; B.last[pick.who + ':' + q.moment] = pick.idx; B.said.push({ t, who: pick.who, moment: q.moment, key: pick.key });
   if (B.said.length > 40) B.said.shift();

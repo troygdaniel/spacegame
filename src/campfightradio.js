@@ -156,11 +156,13 @@ function campFrWatch(R, C) {
 // ---- the radio ----
 function campFrLine(R, C, o) { // the words: of the pool's lines the ones not heard for a while, one drawn; null when all are too fresh
   const call = o.call + (o.side && (o.call === 'brk' || o.call === 'order') ? o.side : ''), pool = campFrPool(o.who, call, o.to).map(k => ({ k, at: R.said[uiText(k)] })); if (!pool.length) return null;
+  if (typeof lessPraiseMay === 'function') for (let i = pool.length - 1; i >= 0; i--) if (!lessPraiseMay(C, pool[i].k)) pool.splice(i, 1); /* less praise (src/lesspraise.js): a compliment that may not be said now is not in the draw */
   const fresh = pool.filter(p => p.at === undefined || R.now - p.at >= CAMPFR.same), list = fresh.length ? fresh : []; if (!list.length) return null;
   return list[campFrHash(R, C, o.who + call) % list.length].k;
 }
 function campFrSay(R, C, o) {
   const key = campFrLine(R, C, o); if (!key) return false; const t = C.t, text = uiText(key), c = CHATX.cast[o.who]; R.n++;
+  if (typeof lessPraiseSaid === 'function') lessPraiseSaid(C, key); /* (counted: src/lesspraise.js) */
   R.said[text] = t; R.calls[o.who + ':' + o.kind] = t; R.kinds[o.kind === 'warn' ? 'onme' : o.kind] = t; R.spoke[o.who] = t; R.lastAt = t; R.last = o; const g = CAMPFR.gap; R.wait = g[0] + campFrHash(R, C, 'gap') % (g[1] - g[0]) + (o.answer ? CAMPFR.rest : 0);
   R.rows.push({ who: o.who, name: typeof chatxName === 'function' ? chatxName(o.who) : o.who, squad: c ? c.squad : '', text, key, t0: t, answer: !!o.answer }); if (R.rows.length > 2) R.rows.shift();
   R.log.push({ t, who: o.who, call: o.call + (o.side || ''), to: o.to || '', key, text, why: o.why || '', answer: !!o.answer, late: Math.max(0, t - o.from) }); if (R.log.length > 400) R.log.shift();

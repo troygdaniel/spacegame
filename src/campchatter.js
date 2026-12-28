@@ -114,7 +114,7 @@ function chatterHold(S, now) { if (S) S.hold = now + CHATTER.hold; }
 // the lines of a call: camp.chat.<call>.1, .2, ... in content/text/chatter.md
 function chatterPool(ev) {
   const out = [];
-  for (let i = 1; i < 20; i++) { const k = 'camp.chat.' + ev + '.' + i, t = uiText(k); if (t === k) break; out.push(t); }
+  for (let i = 1; i < 20; i++) { const k = 'camp.chat.' + ev + '.' + i, t = uiText(k); if (t === k) break; if (typeof lessPraiseNever === 'function' && lessPraiseNever(k)) continue; /* less praise (src/lesspraise.js): "Good kill." is not a kill call */ out.push(t); }
   return out;
 }
 
