@@ -141,7 +141,7 @@ campJuicePart({
     // his gun: the kick of his picture, and the tongue at his nose
     if (me && me.hp > 0 && play) {
       const age = now - Q.shotAt, px = campPunchRecoilAt(age, still) * (typeof campSixRecoilK === 'function' ? campSixRecoilK(s.camp) : 1) /* (MORE PUNCH, src/campsix.js: his gun kicks harder) */, rot = me.rot || 0, c = Math.cos(rot), n = Math.sin(rot);
-      if (px > 0) { const sp = s.sp && s.sp[me.id]; if (sp && typeof sp.setPosition === 'function') sp.setPosition(me.x - c * px * z, me.y - n * px * z); }
+      if (px > 0 && !(typeof noShakeRecoil === 'function' && noShakeRecoil())) { /* (no screen shake, src/noshake.js: the view is locked on this picture, so its kick moved the whole world) */ const sp = s.sp && s.sp[me.id]; if (sp && typeof sp.setPosition === 'function') sp.setPosition(me.x - c * px * z, me.y - n * px * z); }
       const T = campPunchTongueAt(age, still, A);
       if (g && T.a > 0 && !cine) {
         const u = z * campJuiceTouch('muzzle') / 0.8, d = (me.r || 8) + 3 * z, x = me.x + c * d, y = me.y + n * d, L = T.len * u; // (his own number for the flash at his nose scales this too)

@@ -24,16 +24,19 @@ function homeSkyFrame(scene, dt) {
   const hud = scene && scene.hud; if (!hud) return;
   let Q = hud.homesky; const C = scene.camp, p = C ? homeSkyOf(C) : null;
   const can = !!p && homeSkyOn() && typeof cineBgSt === 'function' && !!cineBgSt(scene) && !!scene.add && !!scene.cameras && !!scene.textures && typeof cineBgCanvas === 'function' && !!cineBgCanvas(1, 1) && typeof cineBgPlanetTexture === 'function';
-  const part = can && homeSkyPart(C);
+  const gone = can && typeof slipSkyGone === 'function' && slipSkyGone(C);   // the opening jump has gone: the home sky goes with it and does not come back (src/slipsky.js)
+  const part = can && !gone && homeSkyPart(C);
   if (!can || (!Q && !part)) { if (Q) homeSkyIdle(scene, Q); return; }       // (nothing is made in any other battle, or with the switch off)
   const K = HOMESKY, D = HOMESKYD;
   if (!Q) Q = hud.homesky = { k: 0, sky: [], ci: [], tr: [], cities: homeSkyCities(), O: {}, st: null, earth: null, moon: null, shown: false, art: false };
+  const k0 = Q.k;
   Q.k = homeSkyFade(Q.k, part, Math.max(0, Math.min(100, +dt || 0)));
+  if (gone) Q.k = slipSkyFade(k0, Math.max(0, Math.min(100, +dt || 0)));
   if (!(Q.k > 0)) { homeSkyIdle(scene, Q); return; }
   if (!Q.art) { Q.art = true; Q.earth = homeSkyEarth(scene); Q.moon = cineBgPlanetTexture(scene, K.moon.world, K.moon.id, CINEBG.limb); }
   Q.shown = true;
   const V = placeKitView(scene), f = placeKitZoom(V.z) * Q.k, still = typeof cineBgReduced === 'function' && cineBgReduced(), t = still ? 0 : C.t / 1000, u = V.u;
-  const M = hud.m1look; if (M) { if (M.moon && M.moon.visible) M.moon.setVisible(false); if (M.earth && M.earth.visible) M.earth.setVisible(false); }   // the limb and the small Earth are not drawn while this look is
+  const M = hud.m1look; if (M && gone) { const sh = slipSkyShare(Q.k); if (M.moon && M.moon.visible) M.moon.setAlpha(M.moon.alpha * sh); if (M.earth && M.earth.visible) M.earth.setAlpha(M.earth.alpha * sh); } /* (the jump has gone: the road's own small Earth comes up as the home sky goes, src/slipsky.js) */ else if (M) { if (M.moon && M.moon.visible) M.moon.setVisible(false); if (M.earth && M.earth.visible) M.earth.setVisible(false); }   // the limb and the small Earth are not drawn while this look is
   // ---- the shipyard, where the Lunar Base's own picture stands (in the world) ----
   const st = placeKitStation(scene, p), at = st ? st : typeof campStationAt === 'function' ? campStationAt(p, 'luna', C.level) : { x: p.x + 70, y: p.y - 60 };
   if (Q.st && Q.st !== st && Q.st.active !== false && Q.st.scene) Q.st.setAlpha(1);

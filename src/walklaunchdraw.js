@@ -140,6 +140,7 @@ class WalkLaunch extends Phaser.Scene {
     const cc = this.scene.get && this.scene.get('Campaign'), zs = cc && cc.cameras && cc.cameras.main && typeof campZoomStart === 'function' ? Math.abs(cc.cameras.main.zoom - campZoomStart()) : 0, reveal = f.reveal * (1 - Math.max(0, Math.min(1, (zs - 0.005) / 0.05))); // the flight's world is not shown while its camera is still settling on the mission's zoom (about a second after it runs): it is the same pictures at the wrong size
     if (this.layers) { const w = 1 - walkSS(0.8, WALKLAUNCH.decalTheta, cm.theta), u = (cm.phi - Math.PI / 2) * 420 * w, v = (cm.theta - Math.PI / 2) * 420 * w, ox = -f.x * 18 * w; this.layers.forEach(l => { l.tilePositionX = (u + ox) * l.par; l.tilePositionY = v * l.par; l.setAlpha(1 - reveal); }); if (this.veil) this.veil.setAlpha(1 - reveal); } // the sky swings with the camera and is still at the flight's own start positions once the camera is overhead; then it fades off the flight's own identical layers
     const sx = (Math.random() - 0.5) * 8 * f.shake, sy = (Math.random() - 0.5) * 8 * f.shake; this.pic.setPosition(sx, sy);
+    if (typeof noShakeOn === 'function' && noShakeOn()) this.pic.setPosition(0, 0); /* no screen shake (src/noshake.js): the clamps' thud is heard, the launch's picture stands still */
     if (f.run && this.phase === 'held' && this.prepared) this.startRun();
     const sheets = this.phase === 'run' ? this.sheets() : null;                       // (read before the ships are put out of sight)
     if (this.phase === 'run') this.hideMine();
