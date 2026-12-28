@@ -12,12 +12,12 @@
 // PICTURE ONLY: the scene's line, its clock and the speaker's ship are read; nothing is written to the scene's rules or the battle. The panel is painted once a line and the bubble when another
 // letter is up; per frame only two images are placed and one Graphics is drawn (the tail, the dots, the ring).
 // Switch: campFeatureOn('lookradio') (src/feat_lookradio.js), ?lookradio=0; off in the node harness. Off, or no page to paint on: the band as it was.
-//   lookRadioLayout(band, bw, bh, W_)       PURE: where the panel and the bubble go for the band's rectangle { x, y, w, h } (its middle) and a bubble bw by bh: { px, py, bx, by, tx, ty }
+//   lookRadioLayout(band, bw, bh, W_)       PURE: where the panel and the bubble go for the band's rectangle { x, y, w, h } (its middle) and a bubble bw by bh: { px, py, bx, by, tx, ty, rect }
 //   lookRadioWrapW(bandW)                   PURE: the most room the bubble's words have for a band that wide
 //   lookRadioCount(len, shown, full)        PURE: how many letters of a text `len` long are up when the avatar box has `shown` of its `full` up (shown < 0: none; no box: all)
 //   lookRadioTail(tx, ty, sx, sy)           PURE: the tail from its root toward the ship: { ang, x, y } (its tip)
 //   lookRadioIn(ms)                         PURE: the scale a panel comes in with, ms after its line began
-//   lookRadioOwns(S)                        is the line on stage drawn by this file now
+//   lookRadioOwns(S)                        is the line on stage drawn by this file now;  lookRadioRect(S): the card's rectangle { x, y, w, h } while it is up, else null
 //   lookRadioFrame(scene, S, dt)            every frame of a radio scene (src/m1scene.js);  lookRadioDrop(S): the scene is over (src/avatarboxdraw.js avbDestroy)
 const LOOKRADIO = {
   panel: { w: 128, h: 150, rot: -0.035, frame: 5, line: 4, shadow: 7, rays: 14, rayA: 0.22, dot: 7, dotCol: 'rgba(0,0,0,0.22)', mx: 30, my: 36 },   // mx, my: the room round the panel on its canvas (the caption and the tilt reach out of it)
@@ -30,13 +30,16 @@ const LOOKRADIO = {
 function lookRadioWrapW(bandW) { const B = LOOKRADIO.bubble, P = LOOKRADIO.panel; return Math.max(B.wrapMin, Math.min(B.wrapMax, (+bandW || 0) - P.w - B.gap - B.padX * 2)); }
 function lookRadioLayout(band, bw, bh, W_) {
   const P = LOOKRADIO.panel, B = LOOKRADIO.bubble, K = LOOKRADIO, total = P.w + B.gap + bw, wide = W_ > 0 ? W_ : 1280;
-  const px = Math.round(Math.max(K.edge, Math.min(wide - total - K.edge, band.x - total / 2))), py = Math.round(Math.max(K.top, band.y + band.h / 2 - P.h)), bx = px + P.w + B.gap, by = py + B.dy;
-  return { px, py, bx, by, tx: bx + K.tail.at, ty: by };
+  const px = Math.round(Math.max(K.edge, Math.min(wide - total - K.edge, band.x - total / 2))), foot = band.y + band.h / 2, py = Math.round(Math.max(K.top, foot - P.h)), bx = px + P.w + B.gap;
+  const by = Math.round(Math.max(K.top, bh <= band.h ? band.y - bh / 2 : foot - bh)); // THE BUBBLE IS INSIDE THE BAND'S RECTANGLE (in its middle; a bubble taller than the band stands on the band's foot): the page's hint and pointers stand just over the band and covered the words (a browser pass, 28 Dec 2026)
+  const x0 = px + Math.min(0, K.cap.dx), y0 = Math.min(py + K.cap.dy, by), x1 = bx + bw + B.shadow, y1 = Math.max(py + P.h, by + bh + B.shadow);
+  return { px, py, bx, by, tx: bx + K.tail.at, ty: by, rect: { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 } }; // rect: all of the card (the panel with its caption, the bubble), its middle and size
 }
 const lookRadioCount = (len, shown, full) => full > 0 ? (shown < 0 ? 0 : Math.min(len, Math.round(len * Math.min(1, shown / full)))) : len;
 function lookRadioTail(tx, ty, sx, sy) { const ang = Math.atan2(sy - ty, sx - tx), L = LOOKRADIO.tail.len; return { ang, x: tx + Math.cos(ang) * L, y: ty + Math.sin(ang) * L }; }
 const lookRadioIn = ms => { const q = ms / LOOKRADIO.inMs; return !(q >= 0) ? 0.86 : q < 1 ? 0.86 + 0.2 * Math.sin(q * Math.PI * 0.9) : 1; };
 const lookRadioOwns = S => !!(S && S.lk && S.lk.on === true);
+const lookRadioRect = S => (lookRadioOwns(S) && S.lk.rect) || null; // the card's rectangle while it is up: the page HUD keeps its pills, its hint and its note clear of THIS, not of the band alone (src/camppagehud.js campPageHudTalkRect)
 function lookRadioTex(scene, key, w, h) { // a canvas texture of the game, made once (the scene object and its textures live on across a restart)
   const T = scene && scene.textures; if (!T || typeof T.createCanvas !== 'function') return null;
   let tex = null; try { tex = typeof T.exists === 'function' && T.exists(key) ? T.get(key) : T.createCanvas(key, w, h); } catch (e) { tex = null; }
@@ -117,7 +120,7 @@ function lookRadioFrame(scene, S, dt) {
     if (!vis) { lookRadioQuiet(scene, S); return false; }
     V.on = true; lookRadioOld(scene, S, true);
     const K = LOOKRADIO, P = K.panel, B = K.bubble, L = V.L, W_ = typeof W === 'number' ? W : 1280, H_ = typeof H === 'number' ? H : 720;
-    const G = lookRadioLayout({ x: S.band.x, y: S.band.y, w: +S.band.displayWidth || 0, h: +S.band.displayHeight || 0 }, L.bw, L.bh, W_);
+    const G = lookRadioLayout({ x: S.band.x, y: S.band.y, w: +S.band.displayWidth || 0, h: +S.band.displayHeight || 0 }, L.bw, L.bh, W_); V.rect = G.rect;
     // the ship that speaks, on the screen (as the scene's own marks find it)
     const C = scene.camp, scan = typeof tidyScanMarks === 'function' && !tidyScanMarks(C && C.m1fx), u = !scan && typeof m1storyUnit === 'function' ? m1storyUnit(C, line.who) : null, cam = scene.cameras && scene.cameras.main; // (scan: the wreck's scan is the picture, src/tidy12.js: no tail or ring across it, as the scene's own marks keep off it)
     const p = !u || !cam ? null : typeof camzoomScreen === 'function' && scene._cz ? camzoomScreen(scene, u.x, u.y) : { x: u.x - cam.scrollX, y: u.y - cam.scrollY };

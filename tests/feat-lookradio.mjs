@@ -19,7 +19,7 @@ check('the lettering is the intro film\'s hand', /Chalkboard SE/.test(J('lookCom
 // ---- the radio (src/lookradio.js) ----
 check('the words in the bubble are no larger than the band\'s were (21 px)', J('LOOKRADIO.bubble.font') <= 21 && J('LOOKRADIO.bubble.font') === 18);
 { const G = J('lookRadioLayout({ x: 640, y: 600, w: 600, h: 96 }, 300, 78, 1280)');
-  check('the panel and the bubble stand on the band\'s place: centred on it, the panel\'s foot on the band\'s foot, the bubble beside the panel', G.px === 640 - (128 + 34 + 300) / 2 && G.py === 648 - 150 && G.bx === G.px + 128 + 34 && G.by === G.py + 6 && G.tx === G.bx + 40 && G.ty === G.by, JSON.stringify(G));
+  check('the panel and the bubble stand on the band\'s place: centred on it, the panel\'s foot on the band\'s foot, the bubble beside the panel', G.px === 640 - (128 + 34 + 300) / 2 && G.py === 648 - 150 && G.bx === G.px + 128 + 34 && G.by === 600 - 39 && G.tx === G.bx + 40 && G.ty === G.by, JSON.stringify(G));
   const E = J('lookRadioLayout({ x: 100, y: 100, w: 600, h: 96 }, 300, 78, 1280)'), F = J('lookRadioLayout({ x: 1250, y: 600, w: 600, h: 96 }, 300, 78, 1280)');
   check('never off the screen: kept in from the left, the top and the right', E.px === 24 && E.py === 30 && F.px === 1280 - 462 - 24, JSON.stringify([E, F])); }
 check('the bubble\'s words have the band\'s width less the panel, between 200 and 400 px', J('lookRadioWrapW(600)') === 600 - 128 - 34 - 40 && J('lookRadioWrapW(300)') === 200 && J('lookRadioWrapW(2000)') === 400);
@@ -28,6 +28,15 @@ check('the letters come up at the voice\'s rate, as the avatar box types them: n
 { const T = J('lookRadioTail(100, 100, 100, 0)'), U = J('lookRadioTail(100, 100, 400, 100)');
   check('the tail points from its root at the ship, 46 px long', near(T.x, 100) && near(T.y, 54) && near(U.x, 146) && near(U.y, 100) && near(U.ang, 0), JSON.stringify([T, U])); }
 check('a panel comes in a little small, swells past its size and settles at it in 0.18 s', near(J('lookRadioIn(0)'), 0.86) && J('lookRadioIn(100)') > 1 && J('lookRadioIn(180)') === 1 && J('lookRadioIn(9999)') === 1);
+// the bubble inside the band (a browser pass, 28 Dec 2026: it stood over the band, where the page's "Q Fly to the goal" hint and the hostiles' pointer stand, and they covered the words)
+check('THE WORDS ARE INSIDE THE OLD BAND\'S RECTANGLE: a bubble of one, two or three rows (53, 78, 103 px) is wholly inside the band it stands on (96 px, and 112 with three rows), top and foot', J('[[53, 96], [78, 96], [103, 112], [96, 96]].every(([bh, h]) => { const G = lookRadioLayout({ x: 640, y: 600, w: 600, h }, 300, bh, 1280); return G.by >= 600 - h / 2 && G.by + bh <= 600 + h / 2 && G.bx >= 340 && G.bx + 300 <= 940; })') === true);
+check('a bubble taller than the band (a very long line) stands on the band\'s foot and grows upward, never under it', J('(() => { const G = lookRadioLayout({ x: 640, y: 600, w: 600, h: 96 }, 300, 128, 1280); return G.by + 128 === 648 && G.ty === G.by; })()') === true);
+{ const G = J('lookRadioLayout({ x: 640, y: 600, w: 600, h: 96 }, 300, 78, 1280)'), R = G.rect;
+  check('the card\'s rectangle holds all of it: the panel with its caption (taller than the band) and the bubble with its shadow', R.x - R.w / 2 === G.px - 14 && R.y - R.h / 2 === G.py - 18 && R.x + R.w / 2 === G.bx + 300 + 6 && R.y + R.h / 2 === 648, JSON.stringify(R)); }
+check('the page HUD keeps clear of the CARD while it is up (its pills, its hint and its note ask campPageHudTalkRect), and of the band as before when it is not', (() => {
+  const band = '{ x: 640, y: 600, displayWidth: 600, displayHeight: 96, alpha: 1 }';
+  const off = J(`campPageHudTalkRect({ m1s: { low: false, band: ${band} } }, 0, 0)`), on = J(`campPageHudTalkRect({ m1s: { low: false, band: ${band}, lk: { on: true, rect: { x: 600, y: 570, w: 500, h: 170 } } } }, 10, 5)`), gone = J(`campPageHudTalkRect({ m1s: { low: false, band: ${band}, lk: { on: false, rect: { x: 600, y: 570, w: 500, h: 170 } } } }, 0, 0)`);
+  return off.w === 600 && off.h === 96 && off.y === 600 && on.x === 610 && on.y === 575 && on.w === 500 && on.h === 170 && gone.h === 96 && J('lookRadioRect(null)') === null; })());
 // the frame, on a stand-in radio scene: fake textures whose 2D context counts what it is asked, fake images and Graphics
 g.run(`globalThis.LRT = (() => {
   const obj = () => { const o = { visible: false, alpha: 1, cameraFilter: 4, active: true, n: {} }; const self = k => (...a) => { o.n[k] = (o.n[k] || 0) + 1; o['_' + k] = a; return o; };
@@ -51,8 +60,9 @@ g.run('LRT.S.t = 2; lookRadioFrame(LRT.scene, LRT.S, 0.016); lookRadioFrame(LRT.
 check('nothing is painted again while the same words are up (the panel once a line, the bubble once a letter)', J('LRT.tex["lookradio-panel"].fresh') === 1 && J('LRT.tex["lookradio-bubble"].fresh') === 1);
 g.run('LRT.S.av = { on: true, shown: 12, len: 48, img: null, role: null, g: null }; lookRadioFrame(LRT.scene, LRT.S, 0.016)');
 check('typed with the avatar box: a quarter of the letters up, a quarter in the bubble', J('LRT.S.lk.n') === 12 && J('LRT.tex["lookradio-bubble"].fresh') === 2);
+check('while the card is up its rectangle is the layout\'s, for the page to keep clear of', J('(() => { const q = lookRadioRect(LRT.S), G = lookRadioLayout({ x: 640, y: 600, w: 600, h: 96 }, LRT.S.lk.L.bw, LRT.S.lk.L.bh, 1280); return !!q && q.w === G.rect.w && q.h === G.rect.h && q.y - q.h / 2 < 600 - 48; })()') === true);
 g.run('LRT.S.band.alpha = 0; lookRadioFrame(LRT.scene, LRT.S, 0.016)');
-check('a silence (the scene takes the band down): the panel and the bubble go, and the old pieces are given back to their cameras', J('lookRadioOwns(LRT.S)') === false && J('!LRT.S.lk.pimg.visible && !LRT.S.lk.bimg.visible') === true && J('[LRT.S.band, LRT.S.name, LRT.S.txt].every(o => o.cameraFilter === 4)'));
+check('a silence (the scene takes the band down): the panel and the bubble go, and the old pieces are given back to their cameras', J('lookRadioOwns(LRT.S)') === false && J('!LRT.S.lk.pimg.visible && !LRT.S.lk.bimg.visible') === true && J('[LRT.S.band, LRT.S.name, LRT.S.txt].every(o => o.cameraFilter === 4)') && J('lookRadioRect(LRT.S)') === null);
 g.run('LRT.S.band.alpha = 0.6; lookRadioFrame(LRT.scene, LRT.S, 0.016); lookRadioDrop(LRT.S)');
 check('the scene over: its pieces are destroyed and the band is as it was', J('LRT.S.lk') === null && J('LRT.S.band.cameraFilter') === 4);
 g.run('LRT.S.lk = null; LRT.scene.textures = { exists: () => false, createCanvas: () => { throw new Error("no canvas"); } }; LRT.S.cur = { line: { who: "Pim", text: "Holding." }, startT: 0 }');
