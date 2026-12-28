@@ -85,7 +85,10 @@ function campKeyLaunchDockOk(C, owned) {
 }
 // WHERE D DOCKS HIM (src/campdockkey.js; Troy, 22 Dec 2026) the prompt names D and Down is only his brake: D docks him from anywhere, so the arrow that also stops his ship is not a dock key there
 const campKeyLaunchDockD = C => typeof campDockKeyOn === 'function' && campDockKeyOn(C);
-const campKeyLaunchDockPrompt = (C, owned) => (campKeyLaunchDockOk(C, owned) ? campKeyLaunchText('keylaunch.prompt.dock', { key: campKeyLaunchDockD(C) ? String(campDockKeyCap()).toUpperCase() : campKeyLaunchCap('down') }) : '');
+// THE PROMPT ONLY WHEN A STOP WOULD DO SOMETHING (Troy, 27 Dec 2026: "d dock .. shouldnt appear unless its relevant.. just cruising, it feels like i should be pressing it"): a hurt hull, room in the rack, pulses spent
+// (campDock0Needs, src/campdock0.js: what the crew below would do). The key itself is not gated: D still docks him whenever it did.
+const campKeyLaunchDockWorth = C => { const f = typeof campDock0Hale === 'function' ? campDock0Hale(C) : null; return !!f && (typeof campDock0Needs !== 'function' || campDock0Needs(C, f)); };
+const campKeyLaunchDockPrompt = (C, owned) => (campKeyLaunchDockOk(C, owned) && campKeyLaunchDockWorth(C) ? campKeyLaunchText('keylaunch.prompt.dock', { key: campKeyLaunchDockD(C) ? String(campDockKeyCap()).toUpperCase() : campKeyLaunchCap('down') }) : '');
 function campKeyLaunchDockKey(C, code, owned) {
   if (campKeyLaunchDockD(C)) return { used: false };
   if (typeof campKeyIs !== 'function' || !campKeyIs('down', code) || !campKeyLaunchDockOk(C, owned) || typeof campDock0OneKey !== 'function') return { used: false };
