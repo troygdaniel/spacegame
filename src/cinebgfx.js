@@ -74,7 +74,20 @@ function cineBgFxClass(game) { // the pipeline's class, made once (Phaser is the
   }
   CINEBGFX.cls = CineBgFX;
   if (game && game.renderer && game.renderer.pipelines) game.renderer.pipelines.addPostPipeline(CINEBGFX.name, CineBgFX);
+  cineBgFxAdd(game); // (a glow no longer leaves a dark box on a camera's own layer)
   return CineBgFX;
+}
+// ADDED LIGHT IS ONLY ADDED (28 Dec 2026, the first look at the painted world in a browser). Phaser's ADD blend is (ONE, DST_ALPHA): on the page's opaque canvas that is the light plus what
+// was there. A camera with this pass draws into a layer of its own that starts clear, and there the same blend multiplies what is already in the layer by the layer's own alpha: the square
+// of every glow wiped the faint things under it (dust, fog, a rock fading in, the Moon) and stood as a DARK BOX round each glint, engine, shield and blast; the darker the backdrop, the plainer
+// the box (the nebula's depth and the ring ice's glints made it one a crystal). Now the colour is added and the layer's alpha is left as it was: (ONE, ONE) for the colour, (ZERO, ONE) for the
+// alpha. On the opaque canvas (no pass, or the look off) that is the picture it always was. Made once, when the pass is first made; the address ?trueadd=0 leaves Phaser's own blend.
+function cineBgFxAdd(game) {
+  const r = game && game.renderer, gl = r && r.gl, b = r && r.blendModes && typeof Phaser === 'object' && Phaser && Phaser.BlendModes ? r.blendModes[Phaser.BlendModes.ADD] : null;
+  if (!gl || !b || !Array.isArray(b.func)) return false;
+  // OFF UNLESS ASKED FOR (28 Dec 2026, Troy on his own Mac: with it on, the painted rocks of Mission 1.1 did not show at all; only the test browser had seen it). The address ?trueadd=1 turns it on to try.
+  try { if (!(typeof location === 'object' && location && /[?&]trueadd=(1|on|yes|true)(?:&|#|$)/i.test(String(location.search || '')))) return false; } catch (e) { return false; }
+  b.func = [gl.ONE, gl.ONE, gl.ZERO, gl.ONE]; return true;
 }
 function cineBgFxCam(cam, cls) { // the camera's own instance of the pass, put on if it is not there
   if (!cam || typeof cam.setPostPipeline !== 'function') return null;

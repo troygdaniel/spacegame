@@ -40,6 +40,7 @@ campJuicePart({
     for (let i = M.streaks.length - 1; i >= 0; i--) {
       const k = M.streaks[i], q = (C.t - k.t0) / K.streak.ms; if (!(q >= 0 && q < 1)) { M.streaks.splice(i, 1); continue; }
       if (!g || campJuiceStill()) continue;
+      if (typeof feelMissOwns === 'function' && feelMissOwns(s)) continue; /* near misses you can feel (src/feelmiss.js; switch: feelmiss): the streak is that piece's; the whoosh stays here */
       const len = K.streak.len * z; g.lineStyle(K.streak.w * z, K.streak.color, K.streak.a * (1 - q)).lineBetween(k.x - k.ux * len, k.y - k.uy * len, k.x + k.ux * len * 0.2, k.y + k.uy * len * 0.2);
     }
   }

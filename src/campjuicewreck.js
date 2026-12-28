@@ -61,7 +61,9 @@ campJuicePart({
     if (e.type !== 'boom' || e.kind === 'torpedo' || campJuiceStill() || campJuiceWreckAddrOff()) return;
     const L = Q.last, w = campJuiceWreckMake(e, L.id === e.id && L.t === C.t ? L.a : undefined, typeof CAMP === 'object' && CAMP.size && CAMP.size[e.kind] ? CAMP.size[e.kind].len / 2 : 0, C.t); if (!w) return;
     w.color = typeof campMomentsColor === 'function' && typeof campMomentsSide === 'function' ? campMomentsColor(campMomentsSide(e)) : 0x9fb3c8;
+    if (typeof wreckPlatesOwn === 'function' && wreckPlatesOwn(s, e)) return; /* plates in the raiders' paint (src/wreckplates.js; switches: stagedkill, wreckstays): an enemy fighter's wreckage is those plates, so no wreck is made here (no grey pieces, no cut picture) */
     if (typeof campPunchWreck === 'function') campPunchWreck(s, e, w); // SHOOTING AND KILLING HAVE WEIGHT (src/camppunchdraw.js, CAMP.flags.punch): a hostile that breaks before it goes up throws its wreckage at the blast, 6 to 12 pieces by its kind (w.late: its clock is the look's, w.t0 the blast)
+    if (typeof paintWreckTake === 'function') paintWreckTake(s, e, w); /* wreckage in the ship's own paint (src/paintwreck.js; switch: paintwreck): the dead ship's picture is cut into this wreck's pieces */
     if (Q.list.length >= K.cap) Q.list.shift();
     Q.list.push(w);
   },
@@ -71,6 +73,7 @@ campJuicePart({
     const wg = campJuiceWreckG(s), z = campJuiceUnit(s), o = CAMPJWRECK_O; if (wg && typeof wg.clear === 'function') wg.clear(); Q.drawn = true;
     for (let j = Q.list.length - 1; j >= 0; j--) {
       const w = Q.list[j], age = (w.late === true && typeof campPunchClock === 'function' ? campPunchClock(s) : C.t) - w.t0; let live = 0;
+      if (typeof paintWreckOwns === 'function' && paintWreckOwns(s, w, age)) continue; /* its pieces are the ship's own picture, drawn by src/paintwreck.js: no grey triangles */
       for (let i = 0; i < w.n; i++) {
         const p = campJuiceWreckPiece(w, i, age, o); if (!p) continue; live++;
         if (!wg) continue;

@@ -1,0 +1,22 @@
+/* The room's own briefing on the wall screen's glass (src/briefglass.js; Troy, 27 Dec 2026: "shows the old look and feel"): the one-page briefing of src/scrbrief.js, in the mission board's look
+   (src/wallpages.css): its typeface, square tiles and pills in its colours, cyan key caps, gold for the mission's line. Only under .rrl-bf, the class src/briefglass.js puts on the briefing's
+   screen in a room the opening's look drew (?readyroom=0: never). Colours and type only: no word, key or place of the page is changed. No image, no font, no request. */
+.sc-root .sc-scr.rrl-bf{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.sc-root .sc-scr.rrl-bf .sc-t1{font-size:2.2em;color:#e8f6ff;text-shadow:none}
+.sc-root .sc-scr.rrl-bf .sc-t3{color:#e8f6ff}
+.sc-root .sc-scr.rrl-bf .sc-sm{color:#9fb3c8}
+.sc-root .sc-scr.rrl-bf .sc-lab{color:#9fb3c8;letter-spacing:.1em}
+.sc-root .sc-scr.rrl-bf .sc-lab.sc-gold,.sc-root .sc-scr.rrl-bf .sc-gold{color:#ffd37a}
+.sc-root .sc-scr.rrl-bf .sc-k{border-radius:.25em;background:#7fe9ff;color:#02101c;box-shadow:none}
+.sc-root .sc-scr.rrl-bf .sc-pill{border-radius:.2em;background:#081a2b;border-color:rgba(77,122,150,.7)}
+.sc-root .sc-scr.rrl-bf .sc-tile{border-radius:0;background:#081a2b;border-color:rgba(77,122,150,.7);box-shadow:none}
+.sc-root .sc-scr.rrl-bf .sc-tile.on{background:#103a58;border-color:rgba(127,233,255,.85)}
+.sc-root .sc-scr.rrl-bf .sc-ring>span{background:#07131f}
+/* THE PAGE FITS ITS WIDTH (Troy, 27 Dec 2026: the briefing and the Missions list ran off the right of his window). The briefing's heading row and its bonus row are each two groups pushed
+   apart; when the two do not fit side by side the second goes under the first, and a long line wraps, where before the row grew past the page's right edge and was cut there. In every look
+   (.sc-bf is on the briefing's screen always: src/scrbriefdraw.js). */
+.sc-root .sc-scr.sc-bf>.sc-abs{max-width:92%;box-sizing:border-box}
+.sc-root .sc-scr.sc-bf>.sc-abs>.sc-r{flex-wrap:wrap;row-gap:.4em;min-width:0;max-width:100%}
+.sc-root .sc-scr.sc-bf>.sc-abs>.sc-r>*{min-width:0;max-width:100%}
+.sc-root .sc-scr.sc-bf>.sc-abs>.sc-r>.sc-r{flex-wrap:wrap;row-gap:.3em}
+.sc-root .sc-scr.sc-bf .sc-t1{overflow-wrap:anywhere}

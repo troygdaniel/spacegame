@@ -123,6 +123,7 @@ function toast(s, msg, color = '#ffd37a', hold = 0) { // hold: ms this one stays
 
 function go(s, key, data) {
   if (s.leaving) return;
+  if (typeof cineCutGo === 'function' && cineCutGo(s, key, data)) return; // into the flight: a comic cut in place of the dip to black (src/cinecut.js; switch cinecut); it starts the scene itself
   s.leaving = true;
   s.cameras.main.fadeOut(280, 0, 0, 0);
   s.cameras.main.once('camerafadeoutcomplete', () => s.scene.start(key, data));

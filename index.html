@@ -20,12 +20,15 @@
 <link rel="stylesheet" href="src/campmappanel.css">
 <link rel="stylesheet" href="src/readyroomlook.css">
 <link rel="stylesheet" href="src/wallpages.css">
+<link rel="stylesheet" href="src/briefglass.css">
 <link rel="stylesheet" href="src/screens.css">
 <link rel="stylesheet" href="src/scrset.css">
 <link rel="stylesheet" href="src/scrkeysmap.css">
 <link rel="stylesheet" href="src/school.css">
 <link rel="stylesheet" href="src/campbaycount.css">
 <link rel="stylesheet" href="src/cinehud.css">
+<link rel="stylesheet" href="src/lookalerts.css">
+<link rel="stylesheet" href="src/lookpause.css">
 <script src="phaser.min.js"></script>
 </head>
 <body>
@@ -193,6 +196,12 @@
 <script src="src/camplose.js"></script>
 <script src="src/scrcards.js"></script>
 <script src="src/scrcardsdraw.js"></script>
+<script src="src/cinestill.js"></script>
+<script src="src/comickit.js"></script>
+<script src="src/woncomic.js"></script>
+<script src="src/lostcomic.js"></script>
+<script src="src/cinecut.js"></script>
+<script src="src/briefpaint.js"></script>
 <script src="src/scrhub.js"></script>
 <script src="src/walkinroom.js"></script>
 <script src="src/walkinroomdraw.js"></script>
@@ -234,16 +243,44 @@
 <script src="src/camptunedraw.js"></script>
 <script src="src/campfeature.js"></script>
 <!-- features: one tag a feature file (src/feat_<id>.js), in name order; node tools/new-feature.mjs adds the line -->
+<script src="src/feat_blastrocks.js"></script>
+<script src="src/feat_briefpaint.js"></script>
+<script src="src/feat_ceresplace.js"></script>
 <script src="src/feat_cinebg.js"></script>
+<script src="src/feat_cinecut.js"></script>
 <script src="src/feat_cinefx.js"></script>
 <script src="src/feat_cinehud.js"></script>
 <script src="src/feat_cinema.js"></script>
 <script src="src/feat_cineships.js"></script>
 <script src="src/feat_cineslip.js"></script>
+<script src="src/feat_feelmiss.js"></script>
 <script src="src/feat_genieintro.js"></script>
+<script src="src/feat_homesky.js"></script>
+<script src="src/feat_icedust.js"></script>
+<script src="src/feat_lookalerts.js"></script>
+<script src="src/feat_lookmarks.js"></script>
+<script src="src/feat_lookpause.js"></script>
+<script src="src/feat_lookradio.js"></script>
+<script src="src/feat_lostcomic.js"></script>
 <script src="src/feat_m11slip.js"></script>
+<script src="src/feat_nebdepth.js"></script>
+<script src="src/feat_oldwreck.js"></script>
+<script src="src/feat_onenext.js"></script>
 <script src="src/feat_paintfly.js"></script>
 <script src="src/feat_paintships.js"></script>
+<script src="src/feat_paintwreck.js"></script>
+<script src="src/feat_readhits.js"></script>
+<script src="src/feat_rockshadow.js"></script>
+<script src="src/feat_saturnsky.js"></script>
+<script src="src/feat_seeboost.js"></script>
+<script src="src/feat_seemining.js"></script>
+<script src="src/feat_seemissile.js"></script>
+<script src="src/feat_stagedkill.js"></script>
+<script src="src/feat_touchrocks.js"></script>
+<script src="src/feat_tphurt.js"></script>
+<script src="src/feat_wearhull.js"></script>
+<script src="src/feat_woncomic.js"></script>
+<script src="src/feat_wreckstays.js"></script>
 <!-- /features -->
 <script src="src/cineships.js"></script>
 <script src="src/paintships.js"></script>
@@ -350,6 +387,7 @@
 <script src="src/m2lose.js"></script>
 <script src="src/m2hints.js"></script>
 <script src="src/wallpages.js"></script>
+<script src="src/briefglass.js"></script>
 <script src="src/walkbriefing.js"></script>
 <script src="src/walklaunchtime.js"></script>
 <script src="src/walkcruiser.js"></script>
@@ -405,6 +443,11 @@
 <script src="src/campjuicehit.js"></script>
 <script src="src/campsizes.js"></script>
 <script src="src/campjuicewreck.js"></script>
+<script src="src/hurtkit.js"></script>
+<script src="src/readhits.js"></script>
+<script src="src/wearhull.js"></script>
+<script src="src/tphurt.js"></script>
+<script src="src/paintwreck.js"></script>
 <script src="src/camppilotlooks.js"></script>
 <script src="src/look3dpaint.js"></script>
 <script src="src/rearbay.js"></script>
@@ -463,6 +506,9 @@
 <script src="src/camppunchdraw.js"></script>
 <script src="src/campwreckstage.js"></script>
 <script src="src/campwreckdraw.js"></script>
+<script src="src/wreckplates.js"></script>
+<script src="src/stagedkill.js"></script>
+<script src="src/wreckstays.js"></script>
 <script src="src/campbubble.js"></script>
 <script src="src/campbubbledraw.js"></script>
 <script src="src/camphitbar.js"></script>
@@ -479,6 +525,9 @@
 <script src="src/campschooldraw.js"></script>
 <script src="src/schoolmenu.js"></script>
 <script src="src/campboostkick.js"></script>
+<script src="src/fxkit3.js"></script>
+<script src="src/seeboost.js"></script>
+<script src="src/feelmiss.js"></script>
 <script src="src/campjuicetrail.js"></script>
 <script src="src/campjuiceconvoy.js"></script>
 <script src="src/campjuicewarn.js"></script>
@@ -513,6 +562,7 @@
 <script src="src/campblastdraw.js"></script>
 <script src="src/campmtrail.js"></script>
 <script src="src/campmtraildraw.js"></script>
+<script src="src/seemissile.js"></script>
 <script src="src/camptidy.js"></script>
 <script src="src/camphurthud.js"></script>
 <script src="src/campwonextra.js"></script>
@@ -552,6 +602,29 @@
 <script src="src/m1look.js"></script>
 <script src="src/m1groupsay.js"></script>
 <script src="src/m1rocks.js"></script>
+<script src="src/touchrocks.js"></script>
+<script src="src/touchrocksdraw.js"></script>
+<script src="src/blastrocks.js"></script>
+<script src="src/blastrocksdraw.js"></script>
+<script src="src/seemining.js"></script>
+<script src="src/seeminingdraw.js"></script>
+<script src="src/rockshadow.js"></script>
+<script src="src/rockshadowdraw.js"></script>
+<script src="src/nebdepth.js"></script>
+<script src="src/nebdepthdraw.js"></script>
+<script src="src/icedust.js"></script>
+<script src="src/icedustdraw.js"></script>
+<script src="src/lookworld.js"></script>
+<script src="src/placekit.js"></script>
+<script src="src/outpostart.js"></script>
+<script src="src/ceresplace.js"></script>
+<script src="src/ceresplacedraw.js"></script>
+<script src="src/oldwreck.js"></script>
+<script src="src/oldwreckdraw.js"></script>
+<script src="src/saturnsky.js"></script>
+<script src="src/saturnskydraw.js"></script>
+<script src="src/homesky.js"></script>
+<script src="src/homeskydraw.js"></script>
 <script src="src/m1deploydraw.js"></script>
 <script src="src/hintchip.js"></script>
 <script src="src/music.js"></script>
@@ -568,6 +641,11 @@
 <script src="src/rvbtext.js"></script>
 <script src="src/rvbfix.js"></script>
 <script src="src/cinehuddraw.js"></script>
+<script src="src/lookmarks.js"></script>
+<script src="src/lookcomic.js"></script>
+<script src="src/lookradio.js"></script>
+<script src="src/lookalerts.js"></script>
+<script src="src/lookpause.js"></script>
 <script src="src/cinefx.js"></script>
 <script src="src/cinefxdraw.js"></script>
 <script src="src/cinewire.js"></script>

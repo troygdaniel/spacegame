@@ -158,6 +158,7 @@ function m1sceneFrame(scene, ms) {
   m1sceneSettle(scene, S);
   if (typeof avbFrame === 'function') avbFrame(scene, S, dt); // (the portrait follows the band; the words are typed at the voice's rate, all up while held)
   m1sceneBandFollow(scene, S, false);
+  if (typeof lookRadioFrame === 'function') lookRadioFrame(scene, S, dt); /* the radio as comic panels (src/lookradio.js): the panel and the bubble stand on the band's place, and the band is not drawn */
   if (S.held) { m1sceneMarks(scene, S); m1sceneLabel(scene, S); return; } // held (Space, or the game's own pause): the clock, the lines and the voices stand still; the camera, the bars and the marks go on
   S.t += dt;
   if (S.cutting && S.t >= S.cutting.at) { try { S.cutting.h.stop(); } catch (e) { /* over */ } S.cutting = null; } // the break-in's voice has started: the one it broke in on stops dead
@@ -223,6 +224,7 @@ function m1sceneIcon(g, x, y, col, t, s) {
 function m1sceneMarks(scene, S) {
   const g = S.mark; if (!g) return; g.clear();
   const cur = S.cur, line = cur && cur.line; if (!line) return;
+  if (typeof lookRadioOwns === 'function' && lookRadioOwns(S)) return; /* the radio as comic panels (src/lookradio.js) draws the speaker's ring and the bubble's tail itself */
   if (typeof tidyScanMarks === 'function' && !tidyScanMarks(scene.camp && scene.camp.m1fx)) return; // (the wreck's scan is the picture: the speaker's ring and arcs were drawn across it, src/tidy12.js)
   const col = parseInt(String(M1SCENE.color[line.who] || '#ffffff').slice(1), 16), t = S.t, C = scene.camp;
   const sy = S.sy || m1sceneSubY(true), atFoot = S.low === false && m1sceneFootOn(), top = atFoot ? M1SCENE_FOOT.top : S.low === false ? sy + 90 : M1SCENE.bar + 24, foot = S.low === false && !atFoot ? H - 70 : sy - 60; // (the picture's room: under the upper bar, over the words)

@@ -46,6 +46,7 @@ function campTorpedoSync(scene, ms) {
     let r = T.sp[t.id];
     if (!r) r = T.sp[t.id] = { body: scene.add.image(t.x, t.y, K.tex).setScale(K.scale).setDepth(5), flame: scene.add.image(t.x, t.y, 'ember').setBlendMode('ADD').setTint(col).setScale(K.flame.scale).setDepth(5), puff: 0 };
     r.body.setPosition(t.x, t.y).setRotation(t.rot); r.flame.setPosition(t.x - ux * K.flame.back, t.y - uy * K.flame.back).setTint(col); seen[t.id] = true;
+    if (typeof seeMissileOwns === 'function') { const own = seeMissileOwns(scene); if (r.body.visible === own) { r.body.setVisible(!own); r.flame.setVisible(!own); } if (own) r.puff = 1e9; else if (r.puff > 1e8) r.puff = 0; } /* missiles you can follow (src/seemissile.js; switch: seemissile): the painted torpedo, its flame and its smoke are that piece's picture; the ring and the line to its target stay */
     const pulse = Math.sin(now / K.ring[2] * Math.PI * 2); // the warning ring: it swells and fades
     if ((typeof campCircles !== 'function' || campCircles())) g.lineStyle(K.width, col, K.ringAlpha * (0.65 + 0.35 * pulse)).strokeCircle(t.x, t.y, K.ring[0] + K.ring[1] * pulse);
     const tg = C.by[t.target];

@@ -74,7 +74,7 @@ function campWreckFireAt(age, out) {
 // Not his: the rocking picture, the stuttering engine, the kill's spin.
 //   campWreckOwn(C, me)        the fighter he flies when it wears its damage now, else null        campWreckStage(frac, true) and the lists' asks with `own`: its stage (0 to 4) and what each stage wears
 const campWreckOwn = (C, me) => (campWreckOn() && me && me.hp > 0 && typeof campBubbleWears === 'function' && campBubbleWears(C, me) ? me : null);
-const campWreckBreakMs = () => (campWreckOn() ? Math.max(0, +CAMP.wreck.kill.spinMs || 0) : 0);
+const campWreckBreakMs = () => (campWreckOn() ? (typeof stagedKillMs === 'function' && stagedKillMs()) || Math.max(0, +CAMP.wreck.kill.spinMs || 0) : 0); /* ENEMIES GO DOWN IN STAGES (src/stagedkill.js; switch: stagedkill): 1.7 s while that look is on */
 function campWreckSpinAt(age, seed) {
   const ms = campWreckBreakMs(); if (!(ms > 0) || !(age > 0)) return 0;
   const K = CAMP.wreck.kill, q = Math.min(1, age / ms), j = campPunchJit(seed, 11), turns = K.turns[0] + (K.turns[1] - K.turns[0]) * (campPunchJit(seed, 12) * 0.5 + 0.5);

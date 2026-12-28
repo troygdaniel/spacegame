@@ -125,6 +125,7 @@ function campLockSync(scene) { // the markers: a bracket on each lock that close
   const held = scene.input && scene.input.keyboard && L && L.prev && !one;
   if (held) { const cone = campLockNum('lockCone', 40) * Math.PI / 180, R = campLockNum('lockRange', 900); g.lineStyle(1 / z, col, 0.25).lineBetween(f.x, f.y, f.x + Math.cos(f.rot - cone) * R, f.y + Math.sin(f.rot - cone) * R).lineBetween(f.x, f.y, f.x + Math.cos(f.rot + cone) * R, f.y + Math.sin(f.rot + cone) * R); }
   if (L) L.list.forEach((x, i) => {
+    if (typeof seeMissileOwns === 'function' && seeMissileOwns(scene)) return; /* missiles you can follow (src/seemissile.js; switch: seemissile): a lock is that piece's diamond, closing in three steps */
     const age = Math.min(1, (C.t - x.at) / 250), r = ((x.u.r || 10) + 8 + 14 * (1 - age)) / 1, rr = r, a = 0.5 + 0.5 * age;
     g.lineStyle(2 / z, col, a);
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { const cx = x.u.x + sx * rr, cy = x.u.y + sy * rr, k = rr * 0.45; g.lineBetween(cx, cy, cx - sx * k, cy).lineBetween(cx, cy, cx, cy - sy * k); });

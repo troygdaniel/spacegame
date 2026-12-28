@@ -49,11 +49,18 @@ function wroomLine(o) {
   const n = Math.max(0, Math.floor(Number(o.n) || 0)), l = pool[n % pool.length];
   return { who: l[0], name: typeof chatxName === 'function' ? chatxName(l[0]) : l[0], text: typeof uiText === 'function' ? uiText(l[1]) : l[1], how, key: l[1] };
 }
+// ONE NEXT (src/camphub.js campHubOffer): the mission the room offers after the one just flown is the wall's lit tile, the word next under it, though it has been flown before (the story's
+// own wall, src/storyfix.js and src/m3story.js, shows a flown mission as flown: here the offer wins). af: campHubAfterFlown's answer, or null: the wall as it came
+function wroomOfferLit(wall, af) {
+  if (!af || !wall || wall.level !== af.level || typeof campFeatureOn !== 'function' || !campFeatureOn('onenext')) return wall; // (the switch: src/feat_onenext.js)
+  wall.rows.forEach(r => { if (r.n === af.i + 1 && r.state === 'done') r.state = 'next'; else if (r.n !== af.i + 1 && r.state === 'next') r.state = 'later'; });
+  return wall;
+}
 function wroomBoard(P) {
   if (typeof campHubBoard !== 'function' || typeof campHubNext !== 'function') return { level: 1, name: '', rows: [] };
   const af = typeof campHubAfterFlown === 'function' ? campHubAfterFlown(P) : null, nx = af || campHubNext(P); // (the mission after the one just flown, where the room offers that one: src/camphub.js; the wall shows its level and marks it next)
   const rows = campHubBoard(P).filter(r => !r.head && r.level === nx.level).map(r => (af && r.i === af.i ? Object.assign({}, r, { state: 'next' }) : af && r.state === 'next' ? Object.assign({}, r, { state: 'later' }) : r));
-  if (typeof storyfixWall === 'function') { const sf = storyfixWall(P, nx, rows); if (sf) return sf; }   // THE STORY FIXES (src/storyfix.js fix 11): the wall shows the story's missions and, when they are flown, where the story ends
+  if (typeof storyfixWall === 'function') { const sf = storyfixWall(P, nx, rows); if (sf) return wroomOfferLit(sf, af); }   // THE STORY FIXES (src/storyfix.js fix 11): the wall shows the story's missions and, when they are flown, where the story ends
   return { level: nx.level, name: String(CAMP.levels[nx.level] ? CAMP.levels[nx.level].name : ''), rows: rows.map(r => ({ id: r.level + '.' + r.n, n: r.n, title: r.title, state: r.state, score: r.score | 0 })) };
 }
 function wroomModel(P, o) {

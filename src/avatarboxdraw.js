@@ -106,6 +106,7 @@ function avbFrame(scene, S, dt) {
 }
 const avbIconX = S => (S && S.av && S.av.on && S.av.L ? { x: S.av.L.icon.x, y: S.av.L.icon.y } : null);
 function avbDestroy(S) {
+  if (typeof lookRadioDrop === 'function') lookRadioDrop(S); /* the comic panel and bubble of the scene go with it (src/lookradio.js) */
   const A = S && S.av; if (!A) return;
   [A.img, A.role, A.g].forEach(o => { if (o && o.destroy) o.destroy(); }); S.av = null;
 }
