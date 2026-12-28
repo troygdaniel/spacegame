@@ -6,7 +6,7 @@ He watched that one too: "its good.. not great. the first slide.. we need to sta
 
 He watched that one too: "the intro is really good. now, make it amazing. add in voices... war time radio style.. and any other changes to improve it." The third pass (the same day): **the narrator has a voice** (a wartime radio, made live; see The narrator), the film follows his clips, there are sounds under the pictures, and the pictures named weakest were drawn again (the war, the peace, Stenton, the four cards, Earth's land, the drones leaving, the last shot and its hand-off).
 
-A new story campaign starts with the film, BEFORE the opening's airlock scene. Fifteen beats, one drawn scene each (the first has two) in a comic panel (a bold black border on a paper page, the year slammed on at the top left, a yellow caption box for each of the narrator's lines, halftone dots, a slow camera move). The newsreel's pictures have film grain, a flicker and now and then a scratch; the war's pictures come in on a white hard cut, the others through a dissolve (slower into the peace and into "now"); the quiet beats have none of the print. Left alone and not recorded it runs **130 seconds**; once the narrator is recorded every line holds for its clip, and it runs about **150 to 170 seconds** (a guess from the letters, at 12 to 15 a second; the real figure is the clips'). At the end the last picture is the opening's own first frame: the panel opens to the whole frame, the veil only dims, and the opening goes on (Esc is still a quick dip to dark).
+A new story campaign starts with the film, BEFORE the opening's airlock scene. Fourteen beats (fifteen until 27 Dec 2026, see below), one drawn scene each (the first has two) in a comic panel (a bold black border on a paper page, the year slammed on at the top left, a yellow caption box for each of the narrator's lines, halftone dots, a slow camera move). The newsreel's pictures have film grain, a flicker and now and then a scratch; the war's pictures come in on a white hard cut, the others through a dissolve (slower into the peace and into "now"); the quiet beats have none of the print. Left alone and not recorded, at its written times, it runs **128 seconds**; once the narrator is recorded every line holds for its clip, and it runs about **150 to 170 seconds** (a guess from the letters, at 12 to 15 a second; the real figure is the clips'). At the end the last picture is the opening's own first frame: the panel opens to the whole frame, the veil only dims, and the opening goes on (Esc is still a quick dip to dark).
 
 All of the film is `src/introfilm.js`; the narrator is `src/introvoice.js`.
 
@@ -22,9 +22,18 @@ The scene (`src/walkopening.js`) asks it in three lines. The words are `content/
 - **Fourteen lines have no recording now and are shown, not said**, until Troy records them again: `intro.1.a`, `intro.1.b`, `intro.2.a`, `intro.2.b`, `intro.3.a`, `intro.3.b`, `intro.4.a`, `intro.4.b`, `intro.5.a`, `intro.5.b`, `intro.6.a`, `intro.6.b`, `intro.7.a`, `intro.7.b`. A clip is found by its words, so an old recording is never played under new words; the old files stay in `voicepack/`, unused. `intro.7.c` keeps its clip (the same words, recorded as `intro.8.a`). So the newsreel is silent text to 2139's last line, and from Stenton on every line is said.
 - **Not seen or heard:** the cut was made and measured in node (`tests/introfilm.mjs` section H); nobody has watched it on a screen.
 
+**The 2099 beat is out (Troy, 27 Dec 2026).** His words, with a screenshot of the 2099 picture (THE RIM REPUBLIC, Jupiter and its moons, "The new settlers founded the Rim Republic."): "cutscene - before mission 1 there are 3 initial scenes. remove the 3rd so the first 2 aren't too fast."
+
+- **What went.** The beat `republic`: its year, its heading, its one line (`intro.2.y`, `intro.2.h`, `intro.2.b`, taken out of the words file and the code's defaults, as the four lines of 26 Dec were), its picture (Jupiter's moons lighting up) and its notes. The film is fourteen beats and goes from 2060 (Earth, then the domes) straight to 2129. The other beats keep their numbers in the content keys, so there is no beat 2; `intro.2.a` ("to terraform the moons of Jupiter") is still 2060's third line.
+- **2099 is still Troy's timeline** (the Rim Republic was founded then); the film no longer shows the year, so it is not in the film's list of years (`INTROFILM.owner`). The Republic is still named on the war's map (`intro.map.republic`), in the war's and the peace's lines, and on the game's other maps.
+- **The first two scenes are slower, and the film is no longer.** The quick cut, with no recording: Earth is up **6.05 s** (it was 4.75) and the domes **4.2 s** (it was 2.55); the title is up 2 s as before, then the year and Earth alone, the first line at 3.95 s, and the last line stays 1.5 s after it has been read before the cut to 2129 (it was 0.15 s). Together that is 10.25 s: exactly what the two scenes and the 2099 beat took (7.3 s and 2.95 s). The numbers are `INTROFILM.fast.cards.drones` (`lead`, `hold`) and `INTROFILM.fast.then`.
+- **How long now.** The quick cut: **86.65 s** with no voice and **106.2 s** with the clips the pack has, the same as before this change (the 90 s and 107.8 s written above were the figures of 26 Dec). At the written times (`?introfast=0`): 128.1 s with no voice (it was 134.1 s): the 9 s of 2099 are out and 3 of them went to 2060 (17 s: Earth 10.2 s, the domes 6.8 s; they were 8.9 s and 5.1 s).
+- **Thirteen lines have no recording** (the list above without `intro.2.b`), and the narrator has 36 lines.
+- **Not seen or heard:** measured in node only (`tests/introfilm.mjs`, the check THE FIRST TWO SCENES ARE NOT TOO FAST); nobody has watched it on a screen.
+
 ## What is Troy's and what is a DRAFT
 
-**Troy's (15 Dec 2026):** the years (2060, 2099, 2129, about 2139, 2149, 2195 to 2200, 2200, 2219) and what happened in each; the sides of the war (the New Rim tried to drag the whole Rim out from under the inner worlds by force; the Rim Republic sided with Earth and Mars); the official story of Ceres (Stenton won it) and "STENTON STANDS FOR US"; the United Planets and its one shared fleet; that Hale and Arjun fly for hire in their own cruiser, the LONG HAUL; the facts on the four cards; that everyone calls Hale Captain.
+**Troy's (15 Dec 2026):** the years (2060, 2099 (no longer shown in the film, 27 Dec 2026), 2129, about 2139, 2149, 2195 to 2200, 2200, 2219) and what happened in each; the sides of the war (the New Rim tried to drag the whole Rim out from under the inner worlds by force; the Rim Republic sided with Earth and Mars); the official story of Ceres (Stenton won it) and "STENTON STANDS FOR US"; the United Planets and its one shared fleet; that Hale and Arjun fly for hire in their own cruiser, the LONG HAUL; the facts on the four cards; that everyone calls Hale Captain.
 
 **DRAFT (ORCH's wording, for Troy to edit):** the newsreel's title card over the first picture, **THE STORY OF OUR SYSTEM** / **A UNITED PLANETS NEWSREEL** (`intro.title`, `intro.title.sub`; shown 3 s, not narrated); the wording of every line below, and every heading. Nothing in a line adds a fact to his timeline, with these small choices of words to check: "It governs itself, and stands with Earth and Mars" (his: self-running, tied to Earth and Mars like a Commonwealth country); "Ten years on" (his: about 2139); "A legend from that day on"; "Flies with Hale" on Arjun's card; "Pilot, hired by Hale" on Pim's and Noor's; the map's name EARTH AND MARS for the inner worlds.
 
@@ -34,8 +43,7 @@ The year is shown big; the heading is the small box under it; the lines are the 
 
 | # | year | heading | the narrator's lines | s (written) |
 |---|---|---|---|---|
-| 1 | 2060 | THE DRONES GO FIRST | (the title card) In the near future / We sent out drones / (the second picture) to terraform the moons of Jupiter | 14 |
-| 2 | 2099 | THE RIM REPUBLIC | The new settlers founded the Rim Republic. | 9 |
+| 1 | 2060 | THE DRONES GO FIRST | (the title card) In the near future / We sent out drones / (the second picture) to terraform the moons of Jupiter | 17 |
 | 3 | 2129 | LOST BEYOND SATURN | During this expanse, the drones were sent to Saturn / However, they were lost without a trace | 7.5 |
 | 4 | 2139 | THE SLIP-DRIVE | Ten years on, a drone came home. / It brought back the slip drive / Now the planets lie minutes apart. | 9 |
 | 5 | 2149 | THE NEW RIM | With moons of Saturn available, / settlers tamed them - and named them "New Rim." | 9 |
@@ -50,7 +58,7 @@ The year is shown big; the heading is the small box under it; the lines are the 
 | 14 | | NOOR | Pilot, hired by Hale. / Keeps Pim straight. / Says little about home. | 7 |
 | 15 | | LONG HAUL | The cruiser is their own. / Her name is the Long Haul. | 8.4 |
 
-The lines of beats 1 to 7 are Troy's own (26 Dec 2026); the written seconds are the times with the quick cut off. The third line of 2060 comes with the second picture, the domes.
+The lines of beats 1 to 7 are Troy's own (26 Dec 2026); the written seconds are the times with the quick cut off. The third line of 2060 comes with the second picture, the domes. There is no row 2: the 2099 beat (THE RIM REPUBLIC, "The new settlers founded the Rim Republic.", 9 s) was taken out on 27 Dec 2026, and the numbers are the content keys' own.
 
 On the war's picture (small labels): EARTH AND MARS, CERES, THE RIM REPUBLIC, THE NEW RIM. On the peace's banner: THE UNITED PLANETS.
 
@@ -68,7 +76,6 @@ Drawn in code on the opening's own canvas (`INTROART.scenes`), in the comic's lo
 | beat | picture | reused from the game |
 |---|---|---|
 | 2060 | **first: Earth** (the Americas in the light, Europe and Africa going into the night with their cities lit, ice, cloud in bands and two storms, a thin blue air, the Moon small beyond) and the drones leaving it in waves from launch fires on its edge, under power with their fins swept back, three of them going by close as the camera pulls back; **then** the drones building domes on a bare moon | |
-| 2099 | Jupiter, its four moons lighting up one by one, lanes between them | |
 | 2129 | Saturn (its rings' shadow on it); a line of drones going into the dark, their lamps going out | |
 | 2139 | the one drone that came home, close and scarred (burnt, scratched, a vane torn, its eye gone amber), the slip-drive's light behind it; a bolt through four planets | |
 | 2149 | Saturn and its rings over Titan in its haze, a shanty with a few dim lamps, one tired hauler coming down | |
@@ -88,19 +95,19 @@ The comic's pictures on Troy's disk (the cruiser's cover, the portraits) are ren
 
 ## The narrator: a wartime radio
 
-The lines `.a .b .c` of every beat (`INTROFILM.narr`, **37 lines** since Troy's cut of 26 Dec 2026, no digits in them) are read aloud by one narrator, and the captions stay on the screen with him. All of it is `src/introvoice.js`.
+The lines `.a .b .c` of every beat (`INTROFILM.narr`, **36 lines** since the 2099 beat went on 27 Dec 2026, no digits in them) are read aloud by one narrator, and the captions stay on the screen with him. All of it is `src/introvoice.js`.
 
-**The voice (ORCH's pick, for Troy to change):** ElevenLabs' stock voice **Daniel**, the British news presenter, as `eleven-daniel` (voice id `onwK4e9ZLuTAKqWW03F9`, written from memory: check it against the voice library before recording), on the model `eleven_v3`, the one that takes direction. Each line is sent with a direction before its words: `[1940s newsreel announcer, proud, brisk, clipped]` for the 22 lines of the years, `[quiet, close, unhurried]` for the 15 from "now" on. To change the voice, the model or the direction, edit `INTROVOICE` at the top of the file; a changed direction or model records the lines again.
+**The voice (ORCH's pick, for Troy to change):** ElevenLabs' stock voice **Daniel**, the British news presenter, as `eleven-daniel` (voice id `onwK4e9ZLuTAKqWW03F9`, written from memory: check it against the voice library before recording), on the model `eleven_v3`, the one that takes direction. Each line is sent with a direction before its words: `[1940s newsreel announcer, proud, brisk, clipped]` for the 21 lines of the years, `[quiet, close, unhurried]` for the 15 from "now" on. To change the voice, the model or the direction, edit `INTROVOICE` at the top of the file; a changed direction or model records the lines again.
 
 **To record him (Troy, in a terminal, with his own key; an agent never runs this):**
 
     export ELEVENLABS_API_KEY=...
-    node tools/voicepack.mjs --only intro.narr --dry-run     # the plan: which lines have no clip, the characters sent and the cost (after the cut of 26 Dec 2026: the 14 changed lines)
+    node tools/voicepack.mjs --only intro.narr --dry-run     # the plan: which lines have no clip, the characters sent and the cost (after the cuts of 26 and 27 Dec 2026: the 13 changed lines)
     node tools/voicepack.mjs --only intro.narr               # asks "type yes", then records the missing clips into voicepack/
 
 Nothing else is recorded by that command and no existing recording is touched. A line whose words change later is a new clip: run it again and only that line is recorded.
 
-**Until he is recorded** the film is exactly as it was: the lines are shown, every beat keeps its written times (130 s), and nothing is fetched.
+**Until he is recorded** the film is exactly as it was: the lines are shown, every beat keeps its written times (128 s), and nothing is fetched.
 
 **Once he is recorded** a line's clip plays as its caption comes up, and **the film follows the audio** (`introFilmPlan`): the next line waits until the clip has ended and 0.45 s more, and the beat stays until its last clip has ended and 1.2 s more. A beat is never shorter than its written time. The first beat's second picture moves with its line; the music's held notes stretch to the beat's new end and the war's drums go on. Enter, Left and Esc cut the clip at once (a 20 ms fade, no click). While he speaks the music is at 0.42 of itself (`INTROFILM.sound.duck`).
 
@@ -125,7 +132,7 @@ Troy, 16 Dec 2026: "love the intro.. is there free music we can add?" He picked 
 
 The game has synthesised audio and no sound files, so the film has a small score of its own on that audio (`introFilmScore`, played by `introFilmSound` through the game's master volume and mute): a low drone that builds over the years, drum hits and a tense chord for the war and Ceres (the loudest), a bright chord for Stenton, a warm one for the peace, then nearly nothing: one bell for "now", one soft bell a card, a low swell for her name.
 
-**Sounds under the pictures (the third pass), made the same way:** a rumble that climbs under the launch and three waves going by; a small light for each of Jupiter's moons; the lost drones' signal, a ping fainter each time; the slip-drive's CRACK on its flash (a snap of white noise, its roll, a thump); a thin wind at Titan; the fleet's engines under the war's drums; at Ceres quick falling zaps and the roll of the three big guns; a crowd for Stenton (three bands of noise that swell and fall); the crowd far off for the peace; a ship's hum and air for "now"; her engines lighting and the blow of her name.
+**Sounds under the pictures (the third pass), made the same way:** a rumble that climbs under the launch and three waves going by; the lost drones' signal, a ping fainter each time; the slip-drive's CRACK on its flash (a snap of white noise, its roll, a thump); a thin wind at Titan; the fleet's engines under the war's drums; at Ceres quick falling zaps and the roll of the three big guns; a crowd for Stenton (three bands of noise that swell and fall); the crowd far off for the peace; a ship's hum and air for "now"; her engines lighting and the blow of her name.
 
 **Nobody has heard any of it yet** (the score, the sounds, the radio): it was built in a muted browser to check that it runs. `?introsound=0` plays the film silent; `INTROFILM.sound.on = false` turns it off for good.
 
@@ -134,7 +141,7 @@ The game has synthesised audio and no sound files, so the film has a small score
 - **Enter, Space or Right**: the next beat at once (on the last: the hand-off to the opening). The narrator's clip is cut.
 - **Left**: the beat before (the clip is cut; that beat's first line is said again).
 - **Esc**: the whole film is over and the opening begins (the opening's shot has its own Esc, as before).
-- The hint in the gutter says so (`intro.hint`); fifteen small marks at its left show which beat is up.
+- The hint in the gutter says so (`intro.hint`); fourteen small marks at its left show which beat is up.
 
 ## When it plays, and seeing it again
 

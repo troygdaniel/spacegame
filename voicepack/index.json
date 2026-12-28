@@ -1312,6 +1312,15 @@
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[1940s newsreel announcer, proud, brisk, clipped] A legend from that day on."
   },
+  "eleven-daniel-03adf1c7c03350": {
+   "text": "In the near future",
+   "voice": "eleven-daniel",
+   "bytes": 20105,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] In the near future"
+  },
   "eleven-daniel-04f177ec3d991c": {
    "text": "Newer. Poorer. Farther out.",
    "voice": "eleven-daniel",
@@ -1320,6 +1329,15 @@
    "model": "eleven_v3",
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[1940s newsreel announcer, proud, brisk, clipped] Newer. Poorer. Farther out."
+  },
+  "eleven-daniel-04f3c017e403e9": {
+   "text": "to terraform the moons of Jupiter",
+   "voice": "eleven-daniel",
+   "bytes": 51034,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] to terraform the moons of Jupiter"
   },
   "eleven-daniel-050e16b8d7966f": {
    "text": "They built the colonies before a single settler arrived.",
@@ -1348,6 +1366,15 @@
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[1940s newsreel announcer, proud, brisk, clipped] The slip-drive opened the moons of Saturn."
   },
+  "eleven-daniel-078e88bf17124a": {
+   "text": "Five years of war at the battle of Ceres,",
+   "voice": "eleven-daniel",
+   "bytes": 44764,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] Five years of war at the battle of Ceres,"
+  },
   "eleven-daniel-07a705e5103e52": {
    "text": "Keeps the ship.",
    "voice": "eleven-daniel",
@@ -1365,6 +1392,15 @@
    "model": "eleven_v3",
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[1940s newsreel announcer, proud, brisk, clipped] Then they were lost. Every one."
+  },
+  "eleven-daniel-0876870012088d": {
+   "text": "The New Rim lost the battle and the war.",
+   "voice": "eleven-daniel",
+   "bytes": 49780,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] The New Rim lost the battle and the war."
   },
   "eleven-daniel-0918e679be62ce": {
    "text": "The military turned him down.",
@@ -1410,6 +1446,15 @@
    "model": "eleven_v3",
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[1940s newsreel announcer, proud, brisk, clipped] First, we sent the drones."
+  },
+  "eleven-daniel-0c95e01a219881": {
+   "text": "Soon after war broke out.",
+   "voice": "eleven-daniel",
+   "bytes": 25538,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] Soon after war broke out."
   },
   "eleven-daniel-0d1c87bad29eeb": {
    "text": "Captain Hale. Flies for hire.",
@@ -1474,6 +1519,24 @@
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[1940s newsreel announcer, proud, brisk, clipped] The Rim Republic stood with Earth and Mars."
   },
+  "eleven-daniel-10f8f0ec3a40e0": {
+   "text": "We sent out drones",
+   "voice": "eleven-daniel",
+   "bytes": 25538,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] We sent out drones"
+  },
+  "eleven-daniel-111f1252134ea7": {
+   "text": "During this expanse, the drones were sent to Saturn",
+   "voice": "eleven-daniel",
+   "bytes": 62318,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] During this expanse, the drones were sent to Saturn"
+  },
   "eleven-daniel-117c8d0d2fd4e4": {
    "text": "They founded the Rim Republic.",
    "voice": "eleven-daniel",
@@ -1528,6 +1591,15 @@
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[1940s newsreel announcer, proud, brisk, clipped] Five years of war came down to one day at Ceres."
   },
+  "eleven-daniel-1568db18755f6b": {
+   "text": "However, they were lost without a trace",
+   "voice": "eleven-daniel",
+   "bytes": 41838,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] However, they were lost without a trace"
+  },
   "eleven-daniel-15ada7a36732b3": {
    "text": "Flies with Hale.",
    "voice": "eleven-daniel",
@@ -1546,6 +1618,24 @@
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[quiet, close, unhurried] A cruiser holds off the Moon, flying for hire."
   },
+  "eleven-daniel-15d4326ef8f72d": {
+   "text": "The New Rim sought independence and more access to the belt",
+   "voice": "eleven-daniel",
+   "bytes": 69006,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] The New Rim sought independence and more access to the belt"
+  },
+  "eleven-daniel-1645825c136740": {
+   "text": "settlers tamed them - and named them \"New Rim.\"",
+   "voice": "eleven-daniel",
+   "bytes": 99517,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] settlers tamed them - and named them \"New Rim.\""
+  },
   "eleven-daniel-16b57ddb84a239": {
    "text": "Arjun. Flies with Hale.",
    "voice": "eleven-daniel",
@@ -1554,6 +1644,15 @@
    "model": "eleven_v3",
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[quiet, close, unhurried] Arjun. Flies with Hale."
+  },
+  "eleven-daniel-172e32d5434c27": {
+   "text": "It brought back the slip drive",
+   "voice": "eleven-daniel",
+   "bytes": 28046,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] It brought back the slip drive"
   },
   "eleven-daniel-17431cd29e281e": {
    "text": "They did the dangerous work, out where nothing could live.",
@@ -1572,6 +1671,15 @@
    "model": "eleven_v3",
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[1940s newsreel announcer, proud, brisk, clipped] The New Rim's fleet met the fleet of the inner worlds."
+  },
+  "eleven-daniel-184c4b21dfc11d": {
+   "text": "With moons of Saturn available,",
+   "voice": "eleven-daniel",
+   "bytes": 38077,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] With moons of Saturn available,"
   },
   "eleven-daniel-189064c9d3b7e8": {
    "text": "Settlers named them the New Rim.",
@@ -1599,6 +1707,15 @@
    "model": "eleven_v3",
    "vid": "onwK4e9ZLuTAKqWW03F9",
    "say": "[quiet, close, unhurried] The cruiser is their own."
+  },
+  "eleven-daniel-1988a688d0fc63": {
+   "text": "Ten years on, a drone came home.",
+   "voice": "eleven-daniel",
+   "bytes": 46018,
+   "source": "intro.narr",
+   "model": "eleven_v3",
+   "vid": "onwK4e9ZLuTAKqWW03F9",
+   "say": "[1940s newsreel announcer, proud, brisk, clipped] Ten years on, a drone came home."
   },
   "eleven-daniel-19a1ad051aed0e": {
    "text": "Does not talk about the war.",

@@ -1,5 +1,5 @@
 // ---------- THE INTRO FILM'S NARRATOR (Troy, 15 Dec 2026: "add in voices... war time radio style"; docs/INTRO.md). PRIVATE: PLAY LANE ONLY, NOT FOR MAIN ----------
-// The film's lines (src/introfilm.js INTROFILM.narr, the 41 keys intro.N.a .b .c) are READ ALOUD by one narrator. Troy records them once with his own key
+// The film's lines (src/introfilm.js INTROFILM.narr, the keys intro.N.a .b .c: 36 since the 2099 beat went, 27 Dec 2026) are READ ALOUD by one narrator. Troy records them once with his own key
 // (node tools/voicepack.mjs --only intro.narr; an agent never runs it); the recordings are files of the voice pack (voicepack/), so a player needs no key and nothing is fetched live.
 // A line's clip plays when its caption comes up, and THE FILM FOLLOWS THE AUDIO: a line holds until its clip has ended and a breath more (introFilmPlan, src/introfilm.js). A line with no clip keeps the film's
 // written time, so the film is whole before anything is recorded. Enter, Left and Esc cut the clip at once; the film's music goes under the voice while he speaks.
@@ -26,7 +26,7 @@ const INTROVOICE = {
   cut: 0.02,                                     // s a clip takes to go when a key cuts it
   buf: {}, len: {}, want: {}
 };
-const introVoiceTone = key => { const m = /^intro\.(\d+)\./.exec(String(key)), c = m && INTROFILM.cards[+m[1] - 1]; return c ? c.tone : 'reel'; };
+const introVoiceTone = key => { const m = /^intro\.(\d+)\./.exec(String(key)), c = m && (INTROFILM.cards.find(x => x.lines.indexOf(String(key)) >= 0) || INTROFILM.cards.find(x => x.n === +m[1])); return c ? c.tone : 'reel'; };   // (the beat that has the line, or the beat of that number: since the 2099 beat went, 27 Dec 2026, a beat's number is not its place in the list)
 const introVoiceCaption = key => String(typeof uiText === 'function' ? uiText(key) : '');
 // WHAT HE SAYS is the caption; on the first line of a character's card he says the NAME first (Troy, 16 Dec 2026: "the character intros .. say their names"): the card's heading, "Captain Hale. Flies for hire." The caption is as it was, under the heading.
 const introVoiceText = key => { const t = introVoiceCaption(key), c = INTROFILM.cards.find(x => x.kind === 'card' && x.lines[0] === key); return t && c ? introVoiceCaption(c.head).toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()) + '. ' + t : t; };

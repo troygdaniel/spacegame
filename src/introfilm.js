@@ -18,6 +18,8 @@
 //         CAMP.flags.intronight, ON. The address ?intronight=0 is the film exactly as it was before that night: every number below is read only while the switch is on.
 // TROY'S CUT (26 Dec 2026): he rewrote the newsreel's lines to 2200 and took four out (1.c, 2.c, 5.c, 8.a), and asked for a faster, shorter film: INTROFILM.fast, behind its own switch
 //         CAMP.flags.introfast, ON. The address ?introfast=0 is the film at the times it had (with his new words). A line he changed has no recording until he records it again: it is shown, not said.
+// THE 2099 BEAT IS OUT (Troy, 27 Dec 2026: "before mission 1 there are 3 initial scenes. remove the 3rd so the first 2 aren't too fast"): the film has fourteen beats and goes from 2060 (Earth, then the
+//         domes) straight to 2129. The beats keep their numbers in the content keys (there is no beat 2; intro.2.a is 2060's third line), and the seconds 2099 had went to 2060's two pictures.
 // SWITCH  CAMP.flags.intro, ON. The address ?intro=0 turns it off: the start is then exactly as before (the map intro and the opening). ?intro=1 plays it again at the next Campaign door, seen or not.
 // WHEN    only where the opening's shot plays (the title's Campaign door; not Esc on the title, not Single Mission), while the save has no mission won, and once: when it has ended or been skipped it is marked seen in
 //         a key of its own beside the save (introfilm.seen). The mark is forgotten when a save with a mission won is met, so a campaign begun again after that sees the film again.
@@ -44,9 +46,8 @@ const INTROFILM = {
   // the beats. n: its number in the content keys (intro.N.y .h .a .b .c); kind: era (a year, the newsreel), now, card (one of the four aboard), title; tone: reel (loud: yellow captions) or quiet (dark ones);
   // s: seconds it stays; lines: how many (its own .a .b .c), or the keys themselves without 'intro.' where Troy's cut of 26 Dec 2026 took a line out or moved one; scene: its picture (INTROART.scenes); cam: the slow push-in, from [x, y, zoom] to [x, y, zoom] on the 1280 by 720 picture
   cards: [
-    { n: 1, id: 'drones', kind: 'era', tone: 'reel', s: 14, lines: ['1.a', '1.b', '2.a'], scene: 'earth', cam: [[470, 420, 1.34], [640, 338, 1]], opener: 3, at: [3.7, 6.2, 9.5],   // THE FIRST PICTURE IS EARTH (Troy, 15 Dec: "we need to start at earth.. sending out the ai drones"): the newsreel's title for 3 s, the year, two lines over the drones leaving in waves as the camera pulls back;
-      then: { scene: 'drones', at: 8.9, line: 2, mix: 1.4, cam: [[660, 345, 1], [610, 330, 1.12]] } },                                                              // then the second picture, with the third line: the drones at work on a colony
-    { n: 2, id: 'republic', kind: 'era', tone: 'reel', s: 9, lines: ['2.b'], scene: 'jupiter', cam: [[760, 360, 1.16], [640, 338, 1]] },   // (Troy's cut, 26 Dec 2026: beats 1 and 2 are one sentence, so its first half, intro.2.a, is said under 2060 over the drones at work, and 2099 has the Republic's line alone)
+    { n: 1, id: 'drones', kind: 'era', tone: 'reel', s: 17, lines: ['1.a', '1.b', '2.a'], scene: 'earth', cam: [[470, 420, 1.34], [640, 338, 1]], opener: 3, at: [3.7, 6.7, 10.9],   // THE FIRST PICTURE IS EARTH (Troy, 15 Dec: "we need to start at earth.. sending out the ai drones"): the newsreel's title for 3 s, the year, two lines over the drones leaving in waves as the camera pulls back;
+      then: { scene: 'drones', at: 10.2, line: 2, mix: 1.4, cam: [[660, 345, 1], [610, 330, 1.12]] } },                                                              // then the second picture, with the third line: the drones at work on a colony (27 Dec 2026: Earth is up 10.2 s and the domes 6.8 s; they were 8.9 s and 5.1 s before the 2099 beat went)
     { n: 3, id: 'lost', kind: 'era', tone: 'reel', s: 7.5, lines: 2, scene: 'lost', cam: [[600, 340, 1], [720, 330, 1.12]] },
     { n: 4, id: 'slip', kind: 'era', tone: 'reel', s: 9, lines: 3, scene: 'slip', trans: 'flash', cam: [[700, 335, 1.14], [680, 338, 1]] },
     { n: 5, id: 'newrim', kind: 'era', tone: 'reel', s: 9, lines: 2, scene: 'saturn', cam: [[600, 330, 1], [690, 350, 1.1]] },
@@ -61,7 +62,7 @@ const INTROFILM = {
     { n: 14, id: 'noor', kind: 'card', tone: 'quiet', s: 7, lines: 3, scene: 'card', who: 'noor', mix: 0.7, cam: [[640, 338, 1], [625, 334, 1.04]] },
     { n: 15, id: 'longhaul', kind: 'title', tone: 'quiet', s: 8.4, lines: 2, scene: 'title', mix: 1.6, cam: [[330, 344, 1.5], [640, 338, 1]] }   // (it ends where the opening's own picture begins: the same cruiser, in the same place)
   ],
-  owner: ['2060', '2099', '2129', '2139', '2149', '2195', '2200', '2219'],   // Troy's own: the years (and the order of things, the sides, the four cards, STENTON STANDS FOR US, the name LONG HAUL). Every line's wording is a DRAFT
+  owner: ['2060', '2129', '2139', '2149', '2195', '2200', '2219'],   // Troy's own: the years (and the order of things, the sides, the four cards, STENTON STANDS FOR US, the name LONG HAUL). Every line's wording is a DRAFT. (2099, the Rim Republic's founding, is still his timeline; the film no longer shows it: 27 Dec 2026)
   names: { inners: 'intro.map.inners', ceres: 'intro.map.ceres', republic: 'intro.map.republic', newrim: 'intro.map.newrim', united: 'intro.name.united' },   // the words on the war's map and on the peace's banner
   hull: 'scr.title.name',                      // her name on the hull in the last shot: the game's own name
   page: '#e8dfc6', ink: '#0d0d10',             // the comic's page (old paper) and its ink
@@ -102,9 +103,10 @@ const INTROFILM = {
     read: { word: 0.3, beat: 0.2, min: 0.9 },
     gap: 0.12, tail: 0.4, hold: 0.3,
     lead: { flash: 0.2, mix: 0.35 }, mix: 0.5,
-    opener: 2, then: 0.4,
+    opener: 2, then: 0.7,
     cards: {
-      drones: { hold: 0.15 }, ceres: { hold: 0.2 },   // (each runs straight on into the next beat: one sentence over two pictures)
+      drones: { lead: 3.95, hold: 1.5 },             // (Troy, 27 Dec 2026: the 2099 beat is out "so the first 2 aren't too fast": the 2.95 s it took are here. The title 2 s, the year and Earth alone, the first line at 3.95 s; the last line stays 1.5 s after it has been read: it was 0.15 s)
+      ceres: { hold: 0.2 },                          // (it runs straight on into Stenton: one sentence over two pictures)
       stenton: { hold: 0.9 }, pim: { hold: 0.7 },    // (a moment after STENTON STANDS FOR US and after Pim's last line: the night pass had 2.2 s and 2 s)
       peace: { hold: 1.2 },                          // (the last word, then the dark)
       now: { lead: 1 },                              // ("Nineteen years later." waits for the picture)
@@ -250,9 +252,8 @@ function introFilmScore(id, plan) {
   const R = i => { const v = Math.sin(i * 91.733 + 13.17) * 43758.5453; return v - Math.floor(v); };
   let out;
   switch (id) {
-    case 'drones': out = [pad(82.41, 0.026, 0, 14, 3), pad(164.81, 0.008, 0.2, 3.2, 1.2, 'triangle'), pad(123.47, 0.016, 3.5, 10.5, 3), pad(246.94, 0.006, 6, 6, 3),
-      nz(70, 0.06, 2.6, 6.6, 2.6, { f1: 230 }), nz(500, 0.012, 4.1, 1.5, 0.9, { f1: 1900, bp: true, q: 1.2 }), nz(420, 0.012, 5.7, 1.6, 1, { f1: 1700, bp: true, q: 1.2 }), nz(460, 0.01, 7.2, 1.7, 1.1, { f1: 1800, bp: true, q: 1.2 })]; break;   // the launch: a rumble that climbs, and three waves going by
-    case 'republic': out = [pad(82.41, 0.032, 0, 9), pad(123.47, 0.022, 0, 9), pad(164.81, 0.016, 2.5, 6.5, 2.5, 'triangle')].concat([0, 1, 2, 3].map(k => fx(1318.5 * Math.pow(1.122, k), 0.006, 1 + k * 1.3, 1.4, 0.01))); break;   // (a small light for each moon as it lights up)
+    case 'drones': out = [pad(82.41, 0.026, 0, 17, 3), pad(164.81, 0.008, 0.2, 3.2, 1.2, 'triangle'), pad(123.47, 0.016, 3.5, 13.5, 3), pad(246.94, 0.006, 6, 9, 3),
+      nz(70, 0.06, 2.6, 7.9, 2.6, { f1: 230 }), nz(500, 0.012, 4.1, 1.5, 0.9, { f1: 1900, bp: true, q: 1.2 }), nz(420, 0.012, 5.7, 1.6, 1, { f1: 1700, bp: true, q: 1.2 }), nz(460, 0.01, 7.2, 1.7, 1.1, { f1: 1800, bp: true, q: 1.2 })]; break;   // the launch: a rumble that climbs, and three waves going by
     case 'lost': out = [pad(82.41, 0.03, 0, 7.5), pad(65.41, 0.026, 1.5, 6, 2.5), pad(155.56, 0.01, 3, 4.5, 2)].concat([0, 1, 2, 3, 4, 5].map(k => fx(1568, 0.012 * Math.pow(0.62, k), 0.8 + k * 0.8, 0.16, 0.005))); break;   // their signal: a ping, fainter each time, then none
     case 'slip': out = [{ f: 220, f1: 1760, vol: 0.022, at: 0, dur: 1.4, a: 1.2, type: 'sine' }, hit(1.2, 0.07, 900, 0.9), pad(110, 0.034, 1.2, 7.8, 0.4), pad(164.81, 0.024, 1.2, 7.8, 0.6), pad(277.18, 0.016, 1.4, 7.6, 0.8, 'triangle'), pad(440, 0.008, 1.8, 6, 1.2),
       nz(5200, 0.085, 1.2, 0.4, 0.003, { bp: true, q: 0.5 }), nz(2600, 0.04, 1.22, 2.6, 0.01, { f1: 160, bp: true, q: 0.8 }), hit(1.22, 0.09, 110, 1.6)]; break;   // THE CRACK: a snap of white, its roll going away, a thump under it
@@ -490,19 +491,6 @@ INTROART.scenes.drones = (ctx, t) => {
   [[650, 150, 0.45, 0], [968, 240, 0.62, 0], [150, 350, 0.55, 0], [520, 270, 0.8, 0], [742, 296, 0.95, 1], [1120, 320, 0.9, 1], [300, 226, 1.15, 1]].forEach(([x, y, k, load], i) => I.drone(ctx, x + Math.sin(t * 0.4 + i * 2) * 16, y + Math.sin(t * 1.1 + i) * 8, k, t, i, true, !!load));
   // near us, a dark rock: the ground we stand on
   ctx.beginPath(); ctx.moveTo(1010, 760); ctx.lineTo(1040, 640); ctx.lineTo(1120, 600); ctx.lineTo(1200, 540); ctx.lineTo(1300, 520); ctx.lineTo(1420, 560); ctx.lineTo(1420, 760); ctx.closePath(); ctx.fillStyle = '#15131a'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = I.ink; ctx.stroke();
-};
-// 2099: the moons of Jupiter light up, one after another
-INTROART.scenes.jupiter = (ctx, t) => {
-  const I = INTROART; I.bg(ctx, '#0b0d26', '#2c1a3c'); I.stars(ctx, 100, 31, t);
-  I.jupiter(ctx, 960, 380, 330);
-  [[190, 210, 76, '#9d8f7f'], [470, 250, 48, '#d6d0be'], [310, 440, 64, '#d8c25a'], [590, 520, 56, '#77726d']].forEach(([x, y, r, col], k) => {
-    const lit = I.c01((t - 0.8 - k * 1.3) / 2.4);
-    if (lit > 0) { ctx.save(); ctx.globalAlpha = 0.28 * lit; ctx.fillStyle = '#ffd35a'; ctx.beginPath(); ctx.arc(x, y, r * 1.5, 0, 7); ctx.fill(); ctx.restore(); }
-    I.moon(ctx, x, y, r, col);
-    for (let i = 0; i < 16; i++) { if (I.rnd(i + k * 20) > lit) continue; const a = I.rnd(i + k * 31 + 2) * 6.3, d = Math.sqrt(I.rnd(i + k * 17 + 5)) * r * 0.78, f = 0.75 + 0.25 * Math.sin(t * 5 + i * 2 + k); ctx.fillStyle = 'rgba(255,224,120,' + (0.3 * f) + ')'; ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 7, 0, 7); ctx.fill(); I.disc(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, 2.8, '#fff3b8', 0); }
-  });
-  // the lanes between them, once they are lit
-  const p = I.c01((t - 4.5) / 2.5); if (p > 0) { ctx.save(); ctx.globalAlpha = 0.8 * p; ctx.setLineDash([10, 9]); ctx.lineDashOffset = -t * 14; ctx.strokeStyle = '#7fe9ff'; ctx.lineWidth = 2.5; [[190, 210, 470, 250], [470, 250, 310, 440], [310, 440, 590, 520], [190, 210, 310, 440]].forEach(([a, b, c, d]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + c) / 2, (b + d) / 2 - 40, c, d); ctx.stroke(); }); ctx.restore(); }
 };
 // 2129: the drones push on past Saturn, and their lamps go out
 INTROART.scenes.lost = (ctx, t) => {
@@ -764,7 +752,7 @@ function introFilmDraw(ctx, st, vx) {
     const n = L.lines.length, C = F.cap; L.lines.forEach((key, j) => { const a = introFilmLineA(st, j), x = L.kind === 'card' ? C.cardX : P.x + 30, y = L.kind === 'card' ? C.cardY + j * (C.h + C.gap + 4) : L.kind === 'title' ? P.y + 28 + j * (C.h + C.gap) : P.y + P.h - 26 - (n - j) * (C.h + C.gap) + C.gap; introFilmCap(ctx, word(key), x, y, a, L.tone); });
   }
   { const dk = introFilmDark(st); if (dk > 0.002) { ctx.save(); ctx.globalAlpha = dk; ctx.fillStyle = F.night.dark; ctx.fillRect(P.x + P.lw / 2, P.y + P.lw / 2, P.w - P.lw, P.h - P.lw); ctx.restore(); } }   // (the night pass: the dark between two eras, over the picture and its words, inside the panel's border)
-  // the gutter: which beat of the fifteen, and the keys (gone as the panel opens)
+  // the gutter: which beat of the fourteen, and the keys (gone as the panel opens)
   if (open >= 1) return true; ctx.save(); ctx.globalAlpha = 1 - open;
   const left = VL + Math.max(0, S.OX - Math.max(0, Math.min(S.OX, +vx || 0))) + F.pips.x, right = 1280 + Math.max(0, Math.min(S.OX, +vx || 0)) - 34;
   F.cards.forEach((q, j) => { ctx.fillStyle = j === st.i && on ? '#c2402e' : 'rgba(13,13,16,' + (j < st.i || !on ? 0.8 : 0.22) + ')'; ctx.fillRect(left + j * (F.pips.w + F.pips.gap), F.pips.y, F.pips.w, F.pips.h); });
