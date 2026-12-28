@@ -837,6 +837,7 @@ class Campaign extends Phaser.Scene {
       this.msp = {}; this.reachG = this.add.graphics().setDepth(2); this.mountG = this.add.graphics().setDepth(6);
     }
     C.rockets.forEach(m => {
+      if (typeof seeMissileOwns === 'function' && seeMissileOwns(this)) return; /* missiles you can follow (src/seemissile.js; switch: seemissile): the painted missile, its flame and its smoke are that piece's picture */
       if (typeof slookRocket === 'function' && slookRocket(this, m, seen)) return; // the new ship look's dart and tail (src/shiplookfx.js, card space-game-ship-look-c-fire-trails): with the switch on it draws the missile
       const ux = Math.cos(m.rot), uy = Math.sin(m.rot);
       let r = this.msp[m.id];

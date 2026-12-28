@@ -257,7 +257,7 @@ const CINEFX_PART = {
       cineFxDg(Q, cineFxHardInt(m.col), W, x, y, r, r, a, 0);
     }
     // the missiles in flight: a hot point at the motor (their smoke is the game's own thin line, src/campmtraildraw.js)
-    const RK = C.rockets; if (RK && RK.length) for (let i = 0; i < RK.length; i++) { const m = RK[i]; if (!m || m.dead) continue; const c = Math.cos(m.rot || 0), n = Math.sin(m.rot || 0); cineFxDg(Q, cineFxHard('fireHot'), W, m.x - c * 6 * zu, m.y - n * 6 * zu, 8 * zu, 8 * zu, 0.9, 0); cineFxDg(Q, F.soft, cineFxPalInt('amber'), m.x - c * 12 * zu, m.y - n * 12 * zu, 15 * zu, 9 * zu, 0.4, m.rot || 0); }
+    const RK = typeof seeMissileOwns === 'function' && seeMissileOwns(s) ? null /* missiles you can follow (src/seemissile.js; switch: seemissile): the missile's flame is that piece's */ : C.rockets; if (RK && RK.length) for (let i = 0; i < RK.length; i++) { const m = RK[i]; if (!m || m.dead) continue; const c = Math.cos(m.rot || 0), n = Math.sin(m.rot || 0); cineFxDg(Q, cineFxHard('fireHot'), W, m.x - c * 6 * zu, m.y - n * 6 * zu, 8 * zu, 8 * zu, 0.9, 0); cineFxDg(Q, F.soft, cineFxPalInt('amber'), m.x - c * 12 * zu, m.y - n * 12 * zu, 15 * zu, 9 * zu, 0.4, m.rot || 0); }
     // the blasts
     for (let i = 0; i < Q.booms.length; i++) { const e = Q.booms[i]; if (e.t0 > -1e8) cineFxBoomDraw(Q, g, e, now, zu, Q.low); }
     // the hits that do not kill: a small burst of light where the shot went in, and a few sparks thrown back along it
@@ -270,7 +270,7 @@ const CINEFX_PART = {
       if (g && !still) { g.lineStyle(1.6 * zu, cineFxPalInt(h.own ? 'hitFoe' : 'hitOwn'), f); for (let k = 0; k < 4; k++) { const a = h.a + (cineFxHash(h.seed * 7.7 + k * 3.3) - 0.5) * 2.4, d0 = (3 + 90 * t) * zu, d1 = d0 + (4 + 9 * cineFxHash(h.seed + k)) * zu; g.lineBetween(x + Math.cos(a) * d0, y + Math.sin(a) * d0, x + Math.cos(a) * d1, y + Math.sin(a) * d1); } }
     }
     // a shot that just missed him: a soft pale streak beside him (the game's own thin line is its core)
-    const NM = s.juice.miss; if (NM && NM.streaks && !still && typeof CAMPJMISS === 'object') for (let i = 0; i < NM.streaks.length; i++) { const k = NM.streaks[i], q = (C.t - k.t0) / CAMPJMISS.streak.ms; if (!(q >= 0) || q >= 1) continue; const len = CAMPJMISS.streak.len * zu; cineFxDg(Q, F.soft, CAMPJMISS.streak.color, k.x - k.ux * len * 0.4, k.y - k.uy * len * 0.4, len * 1.1, 5 * zu, 0.55 * (1 - q), Math.atan2(k.uy, k.ux)); }
+    const NM = typeof feelMissOwns === 'function' && feelMissOwns(s) ? null /* near misses you can feel (src/feelmiss.js; switch: feelmiss): the streak is that piece's */ : s.juice.miss; if (NM && NM.streaks && !still && typeof CAMPJMISS === 'object') for (let i = 0; i < NM.streaks.length; i++) { const k = NM.streaks[i], q = (C.t - k.t0) / CAMPJMISS.streak.ms; if (!(q >= 0) || q >= 1) continue; const len = CAMPJMISS.streak.len * zu; cineFxDg(Q, F.soft, CAMPJMISS.streak.color, k.x - k.ux * len * 0.4, k.y - k.uy * len * 0.4, len * 1.1, 5 * zu, 0.55 * (1 - q), Math.atan2(k.uy, k.ux)); }
     // a spark taken: a soft gold flash on his hull and a ring that opens
     if (me && me.hp > 0) {
       const S = K.spark, hr = typeof campSparksHull === 'function' ? campSparksHull(s, me) : (me.r || 6) * 2;
