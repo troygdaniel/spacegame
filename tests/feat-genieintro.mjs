@@ -8,8 +8,8 @@ let failed = 0;
 const check = (name, cond, detail = '') => { if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 300) + ')' : ''}`); } };
 const g = nodeGame({ genieintro: 'table', intro: 'table', introfast: 'table', intronight: 'table' }), J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
 
-check('the switch is in the table with its default', J('CAMP.flags.genieintro') === false);
-check('the N panel has its row, in its group, with its words', J("(campTuneRow('genieintro') || {}).group") === 'view' && J("uiText('camp.ui.tune.row.genieintro')") === 'Video opening (experiment)' && J("campTuneDefault('genieintro')") === false);
+check('the switch is in the table with its default', J('CAMP.flags.genieintro') === true);   // ON (Troy, 28 Dec 2026: "default")
+check('the N panel has its row, in its group, with its words', J("(campTuneRow('genieintro') || {}).group") === 'view' && J("uiText('camp.ui.tune.row.genieintro')") === 'Video opening (experiment)' && J("campTuneDefault('genieintro')") === true);
 check('the address turns it off and on, whatever the table says', (() => { g.run("location = { search: '?genieintro=0' }"); const a = J("campFeatureOn('genieintro')"); g.run("location = { search: '?genieintro=1' }"); const b = J("campFeatureOn('genieintro')"); g.run("location = { search: '' }"); return a === false && b === true; })());
 check('a suite that does not ask for it has it off', nodeGame().run('CAMP.flags.genieintro') === false);
 // ---- the hybrid (src/genieintro.js): the film as it is, with a video for the picture of two beats. The element and the fetch are made-up ones: what they are asked, and what the game does with what they answer ----
@@ -52,7 +52,7 @@ const VID = Object.keys(X.beats), by = (r, id, k = 0) => r.beats.filter(b => b.i
 const SKIP = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [(0.5 + i * 0.3).toFixed(1), 'ArrowRight']));
 
 console.log('B. off: the game without it');
-const off = P(`return __genie('', { dur: ${D} });`), off0 = P(`return __genie('?genieintro=0', { stop: 3 });`);
+const off = P(`return __genie('?genieintro=0', { dur: ${D} });`), off0 = P(`return __genie('?genieintro=0', { stop: 3 });`);
 check('with the switch off no video element is made, nothing is fetched, and the film plays', off.vids === 0 && off.asked.length === 0 && off.has === false && ids(off) === F.ids.concat(['out', 'back']).join() && off0.vids === 0 && off0.asked.length === 0 && off0.has === false, JSON.stringify([off.vids, off.asked, ids(off)]).slice(0, 300));
 check('on, but no film due (the save has seen it): no element, no fetch', (() => { const r = P(`return __genie('${ON}', { nofilm: true });`); return r.vids === 0 && r.asked.length === 0; })());
 
@@ -88,7 +88,7 @@ const escComic = P(`return __genie('${ON}', { dur: ${D} }, { 3: 'Escape' });`);
 check('Esc on a comic beat: the film\'s own, and no video frame is ever drawn', escComic.how === 'skip' && escComic.seen === true && escComic.beats.every(b => b.drawn === 0 && b.quiet === 0) && escComic.v.freed === true, JSON.stringify(escComic.beats));
 
 console.log('F. the fallback: the film\'s own beat, per beat');
-const offK = P(`return __genie('', { dur: ${D} }, ${JSON.stringify(SKIP(8))});`), sameAsOff = r => ids(r) === ids(offK) && r.beats.every((b, i) => b.at === offK.beats[i].at) && r.end === offK.end && r.beats.every(b => !b.live && b.drawn === 0);
+const offK = P(`return __genie('?genieintro=0', { dur: ${D} }, ${JSON.stringify(SKIP(8))});`), sameAsOff = r => ids(r) === ids(offK) && r.beats.every((b, i) => b.at === offK.beats[i].at) && r.end === offK.end && r.beats.every(b => !b.live && b.drawn === 0);
 const miss = P(`return __genie('${ON}', { dur: ${D}, fetch: 'missing', ready: 0 }, ${JSON.stringify(SKIP(8))});`);
 check('a missing file: every beat is the comic\'s, at the film\'s own times to the frame, and the film ends as it does', sameAsOff(miss) && miss.seen === true && miss.how === 'done' && miss.v.plays === 0, JSON.stringify([ids(miss), miss.end, offK.end]));
 const never = P(`return __genie('${ON}', { dur: ${D}, ready: 0 }, ${JSON.stringify(SKIP(8))});`);

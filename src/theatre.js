@@ -102,6 +102,7 @@ function theatreOpen(s) { // the CUTSCENES door
 }
 function theatreEnd(T) { // whatever is playing stops, at once
   if (!T) return;
+  if (T.O && typeof genieIntroLeave === 'function') { try { genieIntroLeave(T.O); } catch (e) { /* the video is optional */ } }
   if (T.O && T.O.film) { const st = T.O.film; try { introFilmSoundEnd(st); if (typeof introVoiceEnd === 'function') introVoiceEnd(st); if (typeof introMusicEnd === 'function') introMusicEnd(st); } catch (e) { /* audio is optional */ } }
   if (T.fr) THEATRE.host.close(T.fr);
   T.O = null; T.fr = null; T.at = null; T.phase = 'list';
@@ -113,6 +114,7 @@ function theatrePlay(s, i) { // the film of row i, with its own player
   if (F.kind === 'intro') {
     if (typeof introFilmNew !== 'function' || typeof introFilmFrame !== 'function') return false;
     T.O = { film: Object.assign(introFilmNew(), { marked: true }), map: null, m: s.openTitle };   // marked: the film's own frame marks it seen once, when it ends; from the list nothing is marked
+    if (typeof genieIntroStart === 'function') genieIntroStart(null, T.O);   // the video opening (src/genieintro.js): the list plays the film as a new campaign sees it, video beats and all
     T.phase = 'film'; return true;
   }
   T.fr = THEATRE.host.open(THEATRE.page + '?film=' + encodeURIComponent(F.film) + '&in&play'); if (!T.fr) { T.at = null; return false; }
@@ -144,7 +146,7 @@ function theatreDown(s, x, y) {
 function theatreFrame(s, dt) {
   const T = theatreOf(s); if (!T) return false;
   if (!s.openTitle || !theatreOn()) { theatreClose(s); return false; }
-  if (T.phase === 'film') { if (T.O && T.O.film && introFilmFrame(T.O, dt)) return true; theatreEnd(T); }   // the film's own frame: its clock, its picture, its sound; over (or Esc): the list
+  if (T.phase === 'film') { if (T.O && T.O.film && (T.O.film.genie && typeof genieIntroFrame === 'function' ? genieIntroFrame(T.O, dt) : introFilmFrame(T.O, dt))) return true; theatreEnd(T); }   // the film's own frame: its clock, its picture, its sound; over (or Esc): the list
   if (T.phase === 'frame' && THEATRE.host.over(T.fr)) theatreEnd(T);
   theatrePaint(s.openTitle, T, dt);
   return true;

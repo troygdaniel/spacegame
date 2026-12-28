@@ -24,6 +24,7 @@ function rvtalkMark() { if (!rvtalkOn()) return false; try { localStorage.setIte
 function rvtalkForget() { try { if (typeof localStorage !== 'undefined') localStorage.removeItem(RVTALK.store); } catch (e) { /* storage is optional */ } }
 function rvtalkOpenSkip(P) {
   if (!rvtalkOn()) return false;
+  if (typeof introFilmAddr === 'function' && introFilmAddr() === true) return false;   // (the address asks for the intro film, ?intro=1: the door plays the opening, whatever the save holds; Troy, 28 Dec 2026, could not see the new opening from the Campaign door)
   const won = P && P.results && typeof P.results === 'object' ? Object.keys(P.results).length : 0;
   if (won > 0) return true;
   const film = typeof introFilmOn === 'function' && introFilmOn() && typeof introFilmSeen === 'function' ? introFilmSeen() : true;   // (a new campaign that has not seen the film sees the film and the shot)
