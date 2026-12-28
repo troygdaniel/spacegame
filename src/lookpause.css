@@ -1,0 +1,46 @@
+/* THE PAUSE PAGE IN THE COMIC LOOK (look mock 26; src/lookpause.js): the page over the window (.lkp) and the pause card's pieces dressed as a comic's. The card's rules are under html.lookpause,
+   the class that script puts on <html> while the comic page is up; off, none applies. No image, no font file, no filter. Colours and lettering: the comic kit's (src/lookcomic.js). */
+.lkp { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; background: #e8dfc6; }
+.lkp-page { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lkp-shot { position: absolute; transform-origin: 50% 50%; box-shadow: 0 0 0 0 #0d0d10, 0 0 0 0 #f4f1e4; }
+.lkp-pic, .lkp-dots { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lkp-dots { opacity: 0; }
+.lkp.on .lkp-shot { transform: translate(var(--tx, 0), var(--ty, 0)) rotate(-0.025rad) scale(.5714); box-shadow: 0 0 0 9px #0d0d10, 0 0 0 19px #f4f1e4; }
+.lkp.on .lkp-dots { opacity: 1; }
+/* the card: no glass, the whole of the host; its pieces stand round the panel */
+html.lookpause .sc-root .lkp-card { left: 0 !important; top: 0 !important; width: 100% !important; height: 100%; transform: none !important; display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; text-align: left; color: #16141a; }
+html.lookpause .sc-root .lkp-card > * { position: absolute; margin: 0; }
+html.lookpause .lkp-title { left: 2.7%; top: 5.4%; font: italic 800 2.05em/1.7 "Chalkboard SE", "Comic Sans MS", "Marker Felt", "Chalkboard", cursive; letter-spacing: 0; text-transform: uppercase; color: #111; background: #ffe45c; border: 3px solid #0d0d10; box-shadow: 5px 5px 0 rgba(0, 0, 0, .5); padding: 0 .6em; rotate: -2.9deg; }
+html.lookpause .lkp-goal { left: 65.2%; top: 16%; width: 29.5% !important; box-sizing: border-box; flex-wrap: wrap; gap: .35em .7em; padding: .9em 1.1em 1em; background: #f4f1e4; border: 3px solid #0d0d10; border-radius: 1.35em; }
+html.lookpause .lkp-goal::before, html.lookpause .lkp-goal::after { content: ''; position: absolute; clip-path: polygon(100% 0, 0 100%, 100% 62%); }
+html.lookpause .lkp-goal::before { left: -2.4em; bottom: .9em; width: 2.5em; height: 1.7em; background: #0d0d10; }
+html.lookpause .lkp-goal::after { left: -1.7em; bottom: 1.12em; width: 2em; height: 1.16em; background: #f4f1e4; }
+html.lookpause .lkp-goal .sc-lab { flex: 1 1 100%; font: 600 .95em/1.3 "Chalkboard SE", "Comic Sans MS", "Marker Felt", "Chalkboard", cursive; letter-spacing: 0; text-transform: none; color: #16141a; }
+html.lookpause .lkp-goal .sc-m { flex: 1 1 6em; height: .5em; box-sizing: border-box; background: rgba(13, 13, 16, .12); border: 2px solid #0d0d10; box-shadow: none; overflow: hidden; }
+html.lookpause .lkp-goal .sc-m i { background: #b0402a !important; box-shadow: none; border-radius: 0; }
+html.lookpause .lkp-goal .sc-t3 { font: italic 800 .95em/1.2 "Chalkboard SE", "Comic Sans MS", "Marker Felt", "Chalkboard", cursive; color: #b0402a; }
+html.lookpause .lkp-keys { left: 64.3%; top: 45%; width: 34% !important; display: grid !important; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: max-content; justify-content: start; justify-items: start; align-items: center; gap: 1.2em 1.3em !important; }
+html.lookpause .lkp-keys > * { gap: .55em; padding: .32em .75em; background: #f4f1e4; border: 3px solid #0d0d10; box-shadow: 5px 5px 0 rgba(0, 0, 0, .5); rotate: -1.7deg; white-space: nowrap; }
+html.lookpause .lkp-keys > :nth-child(even) { rotate: 1.7deg; }
+html.lookpause .lkp-keys > :first-child { background: #ffe45c; }
+html.lookpause .lkp-keys .sc-k, html.lookpause .lkp-keys .sc-lab { font: italic 800 .8em/1.4 "Chalkboard SE", "Comic Sans MS", "Marker Felt", "Chalkboard", cursive; letter-spacing: .02em; text-transform: uppercase; color: #111; }
+html.lookpause .lkp-keys .sc-k { display: inline; min-width: 0; height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+html.lookpause .lkp-more { left: 4.5%; top: 72.5%; width: 57%; max-height: 26.5%; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; gap: .3em; padding: .6em .9em; font-size: .74em; background: #f4f1e4; border: 3px solid #0d0d10; box-shadow: 5px 5px 0 rgba(0, 0, 0, .45); rotate: .6deg; }
+html.lookpause .lkp-more .sc-sm, html.lookpause .lkp-more .sc-t3, html.lookpause .lkp-more .sc-lab { color: #16141a; }
+html.lookpause .lkp-more .sc-gold, html.lookpause .lkp-more .sc-amber { color: #b0402a; }
+html.lookpause .lkp-more .sc-mine { color: #1d4f73; }
+html.lookpause .lkp-more .sc-tile { background: none; border: 0; padding: 0; box-shadow: none; }
+@keyframes lkp-slam { 0% { scale: 0; opacity: 0; } 1% { scale: 1.3; opacity: 1; } 100% { scale: 1; opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .lkp-shot { transition: transform .3s cubic-bezier(.22, .9, .3, 1), box-shadow .3s ease-out; }
+  .lkp-dots { transition: opacity .3s ease-out; }
+  html.lookpause .lkp-card:not(.lkp-still) .lkp-title { animation: lkp-slam .18s linear .3s both; }
+  html.lookpause .lkp-card:not(.lkp-still) .lkp-goal { animation: lkp-slam .18s linear .6s both; }
+  html.lookpause .lkp-card:not(.lkp-still) .lkp-more { animation: lkp-slam .18s linear .75s both; }
+  html.lookpause .lkp-card:not(.lkp-still) .lkp-keys > * { animation: lkp-slam .18s linear .9s both; }
+  html.lookpause .lkp-card:not(.lkp-still) .lkp-keys > :nth-child(2) { animation-delay: .98s; }
+  html.lookpause .lkp-card:not(.lkp-still) .lkp-keys > :nth-child(3) { animation-delay: 1.06s; }
+  html.lookpause .lkp-card:not(.lkp-still) .lkp-keys > :nth-child(4) { animation-delay: 1.14s; }
+  html.lookpause .lkp-card:not(.lkp-still) .lkp-keys > :nth-child(5) { animation-delay: 1.22s; }
+  html.lookpause .lkp-card:not(.lkp-still) .lkp-keys > :nth-child(6) { animation-delay: 1.3s; }
+}

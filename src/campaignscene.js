@@ -179,6 +179,7 @@ class Campaign extends Phaser.Scene {
     const nm = label(this, p.x, p.y - r - 36, String(p.name).toUpperCase(), '#ffb454', 16), sn = p.base || (D && typeof orbStBakeOn === 'function' && orbStBakeOn() && typeof campStationName === 'function' ? campStationName(p, id, this.level) : null), sat = sn && typeof campStationAt === 'function' ? campStationAt(p, id, this.level) : { x: p.x + 70, y: p.y - 60 }, pb = sn ? label(this, sat.x, sat.y - 40 - (D && typeof orbStBakeOn === 'function' && orbStBakeOn() ? 60 : 0), String(sn).toUpperCase(), '#38e1ff', 13) : null; made.push(im, nm); (this.placeLabels = this.placeLabels || []).push(nm); // (the page HUD hides the labels of the places and draws a pill: src/camppagehud.js)
     (this.placeSets = this.placeSets || []).push({ p, nm, pb, im, r, base: im.scaleX }); // the pair's places follow the labels' scale, so that they never stand on each other (src/campplacelabels.js); (im, r, base: the picture of the world, its radius and its own scale: syncWorldLeast draws it up when the view is out)
     if (sn) { const ST = D && typeof campStationTexture === 'function' ? campStationTexture(this, p) : null; const sim = this.add.image(sat.x, sat.y, ST ? ST.key : 'station').setScale(ST ? (ST.scale || CAMPSTATION.world / ST.R) : 0.16).setDepth(2); if (ST && ST.frames) (this.stationImgs = this.stationImgs || []).push(sim); made.push(sim, pb); this.placeLabels.push(pb); } // the world look (card space-game-world-w3-stations): a flat-cut steel ring or hexagon (src/campworldstation.js), the same place and about the same size as Long Haul's station picture
+    if (typeof placeKitNote === 'function') placeKitNote(this, p, id, made); /* the painted places (src/placekit.js; pictures only): what was made for this place, so a look can stand a painted outpost where its station's picture is */
     return made;
   }
   syncWorldLeast() {
@@ -613,6 +614,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campPeekFrame === 'function') campPeekFrame(this, dt); // the glide out, the hold and the glide back, by time
     if (typeof wonComicSync === 'function') wonComicSync(this); // the comic page of a mission won draws while its panels land (src/woncomic.js)
     if (typeof scrCardSync === 'function') scrCardSync(this); // a card of the new look (src/scrcardsdraw.js) follows the canvas and hides under the H page and the tuning panel
+    if (typeof lookPauseSync === 'function') lookPauseSync(this); /* the pause page in the comic look (src/lookpause.js): the flight frozen into a panel, the pause card's pieces round it */
     if (typeof campPageHudSync === 'function') campPageHudSync(this, this.time.now); // the page HUD, when its switch is on (src/camppagehud.js); before the corners, which open under its panel
     if (typeof campHurtHudSync === 'function') campHurtHudSync(this); // the spares, the hurt gun's word and the wait for a new fighter, over his own bars (src/camphurthud.js)
     if (typeof campPickPaint === 'function') campPickPaint(this); // the candidate a target sub-list is on, shown in the flight view (and the zoom out to it; src/camppickdraw.js)

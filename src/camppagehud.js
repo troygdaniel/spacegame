@@ -261,6 +261,7 @@ function campPageHudEdgesClear(M, panels, floor) {
 // speaker's role and "Flying Hale" on his words at a mission's start (night card space-game-night-polish-12dec). Picture only.
 function campPageHudTalkRect(s, sox, soy) {
   const S = s && s.m1s, b = S && S.band; if (!S || S.low !== false || !b || !(b.alpha > 0.01) || !(b.displayWidth > 0) || !(b.displayHeight > 0)) return null;
+  if (typeof lookRadioRect === 'function') { const q = lookRadioRect(S); if (q) return { x: q.x + (sox || 0), y: q.y + (soy || 0), w: q.w, h: q.h }; } /* the radio as comic panels (src/lookradio.js): the panel stands taller than the band, so the card's own rectangle is the one to keep clear of */
   return { x: b.x + (sox || 0), y: b.y + (soy || 0), w: b.displayWidth, h: b.displayHeight };
 }
 // where the panels at the top left (the ship panel, the sentence line under it, the open Q list) and at the top right (the stock, the hostiles) stand, in the safe area's numbers: { l, r: where the room between them starts and ends, left: [[x0, y0, x1, y1]] the left ones }. The speaker's box

@@ -57,6 +57,7 @@ campJuicePart({
     const g = campOwnBarsG(s, Q); if (!g) return;
     if (typeof g.clear === 'function') g.clear();
     Q.drawn = 0;
+    if (typeof lookMarksOwns === 'function' && lookMarksOwns(s)) { Q.count = A.a > 0 ? 1 : 0; return; } /* the cleaner marks (src/lookmarks.js): his brackets' posts are these bars; count stays, so the hull arc is left out as before */
     if (!(A.a > 0) || s.mp) return; // (the Tab map is over the view: no bars under it)
     const cam = s.cameras && s.cameras.main, zoom = cam && cam.zoom > 0 ? cam.zoom : 1, r = cam && typeof cam.rotation === 'number' ? cam.rotation : 0, col = CAMP.hitbar.colors;
     const rx = Math.cos(r) / zoom, ry = -Math.sin(r) / zoom, dx = Math.sin(r) / zoom, dy = Math.cos(r) / zoom; // one screen px to the right and one screen px DOWN, in the world
