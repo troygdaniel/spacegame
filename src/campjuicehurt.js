@@ -25,6 +25,7 @@ campJuicePart({
   frame(s, dt, me, g) {
     const Q = s.juice.hurt, C = s.camp, K = CAMPJHURT; if (!Q) return;
     if (campJuiceStill() || s.mode !== 'play') { Q.list.length = 0; Q.level = 0; return; }
+    if (typeof wearHullOwns === 'function' && wearHullOwns(s, me)) { Q.list.length = 0; Q.level = campJuiceHurtLevel(C, me); return; } /* your ship wears the damage (src/wearhull.js; switch: wearhull): his fighter's smoke is that piece's one trail */
     const level = campJuiceHurtLevel(C, me), every = campJuiceHurtEvery(level), z = campJuiceUnit(s); Q.level = level;
     if (every && (C.t - Q.last >= every || C.t < Q.last)) { // a new puff
       Q.last = C.t; Q.n++;

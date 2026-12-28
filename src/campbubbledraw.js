@@ -26,6 +26,7 @@ if (typeof campJuicePart === 'function') campJuicePart({
     if (!g) return;
     const sp = s.sp && s.sp[me.id], x = sp && typeof sp.x === 'number' ? sp.x : me.x, y = sp && typeof sp.y === 'number' ? sp.y : me.y; // (round his picture: the recoil's pixel moves both)
     const len = typeof slookMarkLen === 'function' ? slookMarkLen(s, me) : 22, R = Math.max(len * B.k, B.min * z), col = campBubbleColor(frac), A = CAMPBUBBLE_A;
+    if (typeof readHitsOwns === 'function' && readHitsOwns(s, me, me.id)) { V.count.ring = 0; /* hits you can read (src/readhits.js; switch: readhits): his shield is drawn where it is hit, by that piece, and has no steady picture */ } else
     if (frac > 0 && typeof cineFxBubble === 'function' && cineFxBubble(s, g, me, x, y, R, col, frac, V, now, still, z)) { V.count.ring = 1; /* the cinematic look's glass sphere (src/cinefxdraw.js) */ } else if (frac > 0) {
       const S0 = campBubbleRing(frac, still ? 0 : now, CAMPBUBBLE_B); // the steady ring: a dim whole circle and the bright arc of the shield that is left, from the top, clockwise
       if (S0.on) { const K = B.ring, n = Math.max(1, Math.ceil(K.segs * S0.arc));
