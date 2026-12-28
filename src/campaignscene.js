@@ -784,8 +784,10 @@ class Campaign extends Phaser.Scene {
       if (!im._cinebg && typeof cineBgRock === 'function') cineBgRock(this, im, r.id, r.x); // the cinematic look: shaded and rim-lit from the sun (src/cinebg.js)
       const cut = Math.max(0, Math.min(1, 1 - r.hp / r.maxHp)), hot = now - r.cutAt < 160;
       im.setTint(hot ? 0xfff0b0 : cut > 0 ? (0xff << 16) | (Math.round(255 - 90 * cut) << 8) | Math.round(255 - 160 * cut) : 0xffffff).setRotation(r.x + (hot ? Math.sin(now / 25) * 0.04 : 0)); seenRock[r.id] = true;
+      if (typeof seeMiningRock === 'function' && seeMiningRock(this, r, im)) return; /* mining you can watch (src/seeminingdraw.js; switch seemining): a hot seam in place of the red tint and the cracks below; off: as it was */
       if (bg && cut > 0) { const n = 1 + Math.floor(cut * 4); bg.lineStyle(1.5, 0x2a1408, 0.9); for (let i = 0; i < n; i++) { const a = (parseInt(String(r.id).split('-')[1], 10) * 1.7 + i * 2.1), l = r.r * (0.5 + 0.5 * cut); bg.lineBetween(r.x + Math.cos(a) * 2, r.y + Math.sin(a) * 2, r.x + Math.cos(a) * l, r.y + Math.sin(a) * l + (i % 2 ? 3 : -3)); } } // the cracks
     });
+    if (typeof seeMiningFrame === 'function') seeMiningFrame(this, C, seenRock); // mining you can watch: the seams, the sparks, a rock just cut through splitting in two, its ore going to the ship that takes it (pictures only; before the gone rocks' pictures are taken away, because the halves are cut from them)
     Object.keys(this.rsp).forEach(id => { if (!seenRock[id]) { this.rsp[id].destroy(); delete this.rsp[id]; } });
     if (bg && this.beams) { this.beams = this.beams.filter(b => b.until > performance.now()); this.beams.forEach(b => { // a beam: a soft wide line, a bright core, a hot spot where it lands. The same for a rock and an alien
       if (typeof campWorldBeamDraw === 'function' && typeof campWorldOn === 'function' && campWorldOn()) return campWorldBeamDraw(bg, b, campWorldZoom(this)); // the world look: one thin line and a dot, pale blue at a rock, mint at an alien (src/campworldobjects.js)
