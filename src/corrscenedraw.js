@@ -58,7 +58,7 @@ walkRegister({
     O.m = openingMount(s); if (h.layer && typeof h.layer.add === 'function') h.layer.add(O.m.img);
     if (s.hint && typeof s.hint.setVisible === 'function') s.hint.setVisible(false); // one hint line: the talk box's
     O.keys = Object.prototype.hasOwnProperty.call(s, 'onKey') ? s.onKey : null; O.took = true;
-    s.onKey = e => { if (!e || s.leaving || e.repeat) return; const r = corrKey(O.st, e.code, O.T); if (r === 'skip' && typeof openingQuiet === 'function') openingQuiet(); };
+    s.onKey = e => { if (!e || s.leaving || e.repeat) return; const r = corrKey(O.st, e.code, O.T); if (r === 'skip' && typeof openingQuiet === 'function') openingQuiet(); }; s.onKey.rvTalk = true;   // (review A2, src/rvtalk.js: Enter held is this scene's Esc)
     corrPaint(O, 0);
   },
   update(w, h, dt) {

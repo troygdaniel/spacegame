@@ -30,7 +30,7 @@ check('level 2: the goal is that level\'s ("Gather resources: 0 of 2.")', J('__c
 g.run(`window.F = __fake(3); F.onKey({ code: 'Enter' }); __cards.length = 0; F.onKey({ code: 'Escape' });`);
 check('level 3: the goal is the towers left', J('__cards.pop().lines[0]') === 'Goal: Break the defence towers: 12 left.');
 g.run(`window.F = __fake(1); F.onKey({ code: 'Enter' }); F.onKey({ code: 'Escape' });`);
-check('Esc again goes back to the battle and the sim runs; T goes to the title (as before)', (g.run(`F.onKey({ code: 'Escape' })`), J('F.mode') === 'play') && (g.run(`F.onKey({ code: 'Escape' }); F.onKey({ code: 'KeyT' })`), J('__went.pop()').key === 'Title'));
+check('Esc again goes back to the battle and the sim runs; T goes to the title (as before)', (g.run(`F.onKey({ code: 'Escape' })`), J('F.mode') === 'play') && (g.run(`F.onKey({ code: 'Escape' }); F.onKey({ code: 'KeyT' }); F.onKey({ code: 'KeyT' })`), J('__went.pop()').key === 'Title')); // (review A4, src/rvpause.js: the first T asks, the second leaves)
 check('every line is short enough for the card: 100 letters at most', J('__cards.length') >= 0 && ['Goal: Hold off the waves; the mothership comes last.', 'Goal: Destroy the alien mothership.', 'Goal: Break the defence towers: 12 left.', 'Goal: Hold the ring at the relic: 100%.'].every(l => l.length <= 100));
 check('the words are in content/text/ui.md and the code table', J(`uiText('camp.ui.pausegoal', { goal: 'X' })`) === 'Goal: X');
 check('no errors in the game scripts', g.errors.length === 0, g.errors.join(' | '));

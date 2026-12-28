@@ -1,4 +1,5 @@
 // not in the smoke: the 3D-from-above look in the real game (card space-game-look3d-build; one Chrome, muted, through the test lock; the maths and the painter's calls are pinned in plain Node by tests/look3d.mjs and tests/look3dpaint.mjs)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Starts 2.1 (eight hostiles in sight at 2 s) with the address ?look3d=1, flies for ten seconds with the arrow keys held by real key events, takes the stick of a fighter with C, flies that, hands it back, and checks what only a browser shows:
 //   A  the look is on, the cruiser and the three pilots have a canvas texture of their own and their sprites show it; the enemies, the transport and the rocks have none; no sprite is tinted (your ships stay pale blue; no pink, amber or gold)
 //   A2 the least size (card space-game-look3d-min-size): at the start zoom, zoomed out and zoomed in, the hull on the screen is at least 40 px (a pilot) and 110 px (the cruiser), true size when the camera is close enough; two pictures at two zooms are saved

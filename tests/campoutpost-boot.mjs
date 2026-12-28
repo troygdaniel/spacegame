@@ -1,4 +1,5 @@
 // not in the smoke: a boot of the Campaign's outposts, run by hand (one Chrome, muted, through the test lock; card space-game-campaign-outposts)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/campoutpost.mjs and tests/campdock.mjs (plain Node). This boots the belt (level 1: the cruiser starts by Occator Works) and does what Troy does: opens the cruiser list (Q) undocked, docks
 // through it (Q, then the digit of the dock row, read from the list of this mission), mends the hull in the ready room (nothing is built any more), undocks with L, and flies away hurt and alone to see the retreat line and the map's stations.
 //   node tests/campoutpost-boot.mjs

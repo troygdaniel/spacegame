@@ -30,17 +30,18 @@ const scrST = (text, o) => Object.assign({ t: 'text', text: String(text) }, o ||
 function scrSetSound() {
   const muted = !!G.muted, vol = muted ? 0 : G.volume, mus = MUSIC.on ? MUSIC.vol : 0, st = voiceStatus(), waits = !!VOICE.on && st !== 'ON', bad = st === 'KEY REJECTED';
   const vc = VOICE_CHOICES.find(x => x[0] === VOICE.voice) || VOICE_CHOICES[0], pc = v => Math.round(v * 100) + '%';
-  return [
+  const rows = [
     { label: uiText('scr.sett.s.volume'), items: [scrSM(vol * 100, 'blue', { act: 'volume' }), scrST(pc(vol), { cls: 'val' }), scrSP(uiText(muted ? 'scr.sett.s.muted' : 'scr.sett.s.mute'), { on: muted, tone: muted ? 'pink' : '', act: 'mute' })] },
     { label: uiText('scr.sett.s.music'), items: [scrSM(mus * 100, 'blue', { act: 'music' }), scrST(pc(mus), { cls: 'val' })] },   // a meter at 0 is off (the old switch and the old volume are one)
     { label: uiText('scr.sett.s.fx'), items: [scrSM(FX.vol * 100, 'blue', { act: 'fx' }), scrST(pc(FX.vol), { cls: 'val' })] },
     { label: uiText('scr.sett.s.chatter'), items: CHATTER_MODES.map(([id, name]) => scrSP(scrSetCase(name), { on: chatterMode() === id, act: 'chatter', arg: id })) },
     { label: uiText('scr.sett.s.radiovoice'), items: [scrSM(radiofxLevel('voice') * 10, 'blue', { act: 'radiovoice' }), scrST(radiofxLevel('voice') * 10 + '%', { cls: 'val' })] },   // the characters' radio lines and the walk-in's traffic control: 100% is how loud they were before 2 Dec, the default is 70% (src/radiofx.js)
     { label: uiText('scr.sett.s.radiobeep'), items: [scrSM(radiofxLevel('beep') * 10, 'blue', { act: 'radiobeep' }), scrST(radiofxLevel('beep') * 10 + '%', { cls: 'val' })] },    // the snap, clicks, blips and Morse before and after a radio line: the default is 60% (-12 dB)
-    { label: uiText('scr.sett.s.voice'), items: [scrSP(uiText(!VOICE.on ? 'scr.sett.s.voiceoff' : bad ? 'scr.sett.s.voicebad' : waits ? 'scr.sett.s.voiceneeds' : 'scr.sett.s.voiceon'), { on: !!VOICE.on && !waits, tone: waits ? (bad ? 'pink' : 'amber') : '', act: 'voiceon' }), waits ? scrST(uiText('scr.sett.s.voicehint'), { dim: true }) : null].filter(Boolean) },
-    { label: uiText('scr.sett.s.voicename'), items: [scrSP(scrSetCase(vc[1]), { on: true, act: 'voicestep' }), scrSP(uiText('scr.sett.s.hear'), { act: 'hear' })] },
-    { label: uiText('scr.sett.s.replies'), items: VOICE_SPOKEN_MODES.map(([id, name]) => scrSP(scrSetCase(name), { on: VOICE.spoken === id, act: 'spoken', arg: id })) }
+    { voice: true, label: uiText('scr.sett.s.voice'), items: [scrSP(uiText(!VOICE.on ? 'scr.sett.s.voiceoff' : bad ? 'scr.sett.s.voicebad' : waits ? 'scr.sett.s.voiceneeds' : 'scr.sett.s.voiceon'), { on: !!VOICE.on && !waits, tone: waits ? (bad ? 'pink' : 'amber') : '', act: 'voiceon' }), waits ? scrST(uiText('scr.sett.s.voicehint'), { dim: true }) : null].filter(Boolean) },
+    { voice: true, label: uiText('scr.sett.s.voicename'), items: [scrSP(scrSetCase(vc[1]), { on: true, act: 'voicestep' }), scrSP(uiText('scr.sett.s.hear'), { act: 'hear' })] },
+    { voice: true, label: uiText('scr.sett.s.replies'), items: VOICE_SPOKEN_MODES.map(([id, name]) => scrSP(scrSetCase(name), { on: VOICE.spoken === id, act: 'spoken', arg: id })) }
   ];
+  return typeof rvsmallSound === 'function' ? rvsmallSound(rows, !!VOICE.key) : rows;   // (review A11, src/rvsmall.js: the spoken voice's rows only when a key is set)
 }
 function scrSetKeys(s) {
   const rows = [{ kind: 'warn', text: uiText('scr.sett.k.warn') }], inp = s && s.inputs ? s.inputs : {};
@@ -90,6 +91,7 @@ function scrSetFlight() {
     rows.push({ label: uiText('scr.sett.f.' + key), items: [{ t: 'meter2', ms: ids.map(id => ({ pct: Math.round(Math.min(1, f(HANDLING[id]) / max) * 1000) / 10, tone: id === now.id ? 'amber' : 'blue' })) }, scrST(v ? uiText('scr.sett.f.secs', { s: v.toFixed(1) }) : uiText('scr.sett.f.now'), { cls: 'sec' })] });
   });
   if (typeof campKeyHintOn === 'function') rows.push({ label: uiText('scr.sett.f.keyhints'), items: [scrSP(uiText('scr.sett.f.on'), { on: campKeyHintOn(), act: 'keyhints', arg: true }), scrSP(uiText('scr.sett.f.off'), { on: !campKeyHintOn(), act: 'keyhints', arg: false })] }); // the small key badge over the target a key acts on (src/campkeyhint.js; card space-game-key-hint-badges): On by default
+  if (typeof rvbTextRow === 'function') { const tr = rvbTextRow(); if (tr) rows.push(tr); } // the flight's text size (review B3, src/rvbtext.js): Normal, Large, Larger, kept in this browser
   if (typeof look3dOn === 'function') rows.push({ label: uiText('scr.sett.f.look3d'), items: [scrSP(uiText('scr.sett.f.on'), { on: look3dOn(), act: 'look3d', arg: true }), scrSP(uiText('scr.sett.f.off'), { on: !look3dOn(), act: 'look3d', arg: false })] }); // your own ships in the 3D-from-above look (src/look3d.js; card space-game-chatter-look3d-default-on): On by default, kept in this browser
   return rows;
 }
@@ -169,6 +171,7 @@ function scrSetAct(s, act, arg, frac) {
     case 'ctab': s.ctab = arg; s.show('controls'); break;
     case 'feel': s.setFeel(arg); break;
     case 'look3d': look3dSetPref(!!arg); beep(660, 0.08, 'triangle', 0.05); if (s.section === 'flight') s.show('flight'); break;
+    case 'rvbtext': if (typeof rvbTextSet === 'function') rvbTextSet(arg); beep(660, 0.08, 'triangle', 0.05); if (s.section === 'flight') s.show('flight'); break; // (review B3, src/rvbtext.js)
     case 'keyhints': campKeyHintSet(!!arg); beep(660, 0.08, 'triangle', 0.05); if (s.section === 'flight') s.show('flight'); break;
     case 'press': s.press(arg); break;
     case 'plon': s.playlogToggle(); break;

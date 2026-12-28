@@ -201,6 +201,26 @@ const CAMP = {
     ofkill: true,                          // one-fight test: his kill freezes the fight a moment, pops bigger and kicks the view
     ofrun: true,                           // one-fight test: a raider under 30 percent of its hull breaks off and runs, once
     oftell: true,                          // one-fight test: a raider's gun waits 0.3 s after its nose comes onto him, so the glint is always seen first
+    sparks: true,                          // SPARKS, THE MASTER (Troy, 26 Dec 2026; src/campsparks.js): the five rows below, on the test page and (under fightfeel) in every mission while he flies a fighter. ?sparks=0 turns it off; a node suite that has no word of it runs with it off (tests/nodegame.mjs)
+    spcore: true,                          // sparks 1: a killed enemy fighter leaves 3 sparks; they fly to him only while his gun is quiet; shield first, then hull, then a small overcharge
+    spmult: true,                          // sparks 2: each spark raises a multiplier; 5 s with no spark halves it
+    spfeed: true,                          // sparks 3: the ship shows it: the stream, the ring on his hull, the shield's flash, the bars' highlight, the chime, the hint
+    sparc: true,                           // sparks 4 (test page): seven waves that build, a rest between, the ace in the last, then the end with score and best
+    spweak: true,                          // sparks 5: enemy fighters take half the hits and there are more of them (two more at once; in a mission each comes with a second)
+    quiet: true,                           // THE QUIET SCREEN, THE MASTER (Troy, 26 Dec 2026; src/campquiet.js the rules, src/campquietdraw.js the view): the five rows below. The picture only: no rule of the sim reads it. ?quiet=0 turns it off; a node suite that has no word of it runs with it off (tests/nodegame.mjs)
+    qkeys: true,                           // quiet 1: the order keys' line and the key rows at the foot show only for 5 s after a key of theirs is pressed
+    qstart: true,                          // quiet 2: at the start of a mission one line, bottom centre: order 1's key and its name, until he presses it, reaches the goal or the first fight starts
+    qnums: true,                           // quiet 3: the pick key (8, 9, 0) in the corner of each pilot's crew card
+    qfight: true,                          // quiet 4: while the guns are busy only his bars, the crew cards, one radio line, the sparks chip and the warnings stay
+    qgoal: true,                           // quiet 5: in the lean Missions 1.1 and 1.2 the goal box says what to do now, a short line for each part
+    spbank: true,                          // the six 1: a spark he takes while whole charges the big shot (the Z volley), half a pulse each (src/campsix.js; all six stand under the sparks master)
+    sproles: true,                         // the six 2: a leader (its wing scatters when it dies) and a bomber (it goes for the cruiser or the ship he guards, never for him)
+    spbuild: true,                         // the six 3 (missions): the cap of enemy fighters steps up by one a beat, and the last wave of fighters brings one ace
+    spgraze: true,                         // the six 4: an enemy shot that passes close and misses raises the multiplier a quarter and puts its clock back a second
+    sppunch: true,                         // the six 5: his kill stops the fight a moment, shakes the view by the size of what died, kicks his gun harder, thumps deeper
+    spshake: true,                         // the six 5: the screen shake of his kills (off: none; the page's reduced motion stops it too)
+    spwing: true,                          // the six 6: a spark taken beside a wingman in trouble mends the wingman
+    spteach: true,                         // TEACH SPARKS (Troy, 26 Dec 2026: "its not obvious that this will happen, what can we do to educate the user? pause the screen the first time> more animated"; src/campsparkteach.js): the first time, the fight holds and points; then a hint by the sparks until he has let go for some once; waiting sparks pulse with a dotted line to him; words pop off his ship on a collect. Picture only: the scene holds its own step, no rule reads it
     ofbigcar: true,                        // one-fight test: the cruiser is drawn 3.5 fighter lengths long (she was 1.84), her hit circle, turrets and dock with her
     ofpull: true,                          // one-fight test: the cruiser pulls out to recharge: her guns barely hurt raiders; shield gone and hull at half, she runs, stays away 30 s (no mending), comes back whole
     offlame: true,                         // one-fight test: Hale's engine flame reads: a long amber plume with a white core that grows with the thrust, blue-white on the boost, two retro jets at the nose on a brake
@@ -224,6 +244,26 @@ const CAMP = {
     m1look: true,                          // THE FIRST PART OF 1.1 HAS SOMETHING TO LOOK AT (card space-game-m11-first-part-visuals, src/m1look.js; Troy, 13 Dec 2026: "fix it", "maybe just the first part of 1.1?"): the Moon's limb behind the launch and a far Earth, a small comm window with the ship a radio line is about, and the ambush lighting its drives. Picture only, from the launch to the end of the first ambush; ?m1look=0 is the old look exactly
     m1rocks: true,                         // THE AMBUSH OF 1.1 COMES OUT OF ROCKS (card space-game-play-tweaks-13dec, src/m1rocks.js; Troy, 13 Dec 2026: "have asteroids on the map.. that the come out from"): a strand of asteroids beside the road where the ambush waits, seen from the start on a far view and the Tab map; the wave's ships are drawn coming out of them as their drives light. Scenery only: no rule reads a rock. Off (or ?m1rocks=0): the game as it was
     m12lean: true,                         // MISSION 1.2, LEAN (Troy, 26 Dec 2026; src/m12lean.js, ?m12lean=0): no escort ships with the envoy (her bodyguard rides aboard), nothing said of the two who are not in 1.1
+    rvb: true,                             // REVIEW, BATCH B, THE MASTER (Troy said yes to each, 26 Dec 2026; src/rvb.js, ?rvb=0): the seven rows below. Off: the game before the batch
+    rvbmark: true,                         // review B1 (src/rvbmark.js): his own fighter wears one steady white-cyan bracket pair, never under 14 px on the screen. Picture only
+    rvbfly: true,                          // review B2 (src/rvbfly.js): the empty road at the start of Mission 1.1 shows turn, thrust and boost, brake, one at a time, each cleared by doing it, once a save. Picture only
+    rvbtext: true,                         // review B3 (src/rvbtext.js): no flight text under 11 px, and the Text size choice of Options. Picture only
+    rvbhull: true,                         // review B4 (src/rvbhull.js): a hull and shield bar near the bottom centre while he is under fire or under 60 percent hull. Picture only
+    aimcone: true,                         // review B5, THE SIM (src/rvbaim.js): his gun aims by itself only inside a forward cone (CAMP.rvb.aimCone degrees each side of the nose); outside it the shot flies straight ahead
+    rvbview: true,                         // review B7 (src/rvbview.js): every zoom change is eased and a flown fighter's view is no further out than CAMP.rvb.viewFloor. The camera only
+    rvbfix: true,                          // review B8 (src/rvbfix.js): small screen bugs (the hostiles' box, the edge pills, Spares and CRUISER AUTO, the key strip's word, the way back to the goal). Picture only
+    m11easy: true,                         // MISSION 1.1, EASY KILLS (Troy, 26 Dec 2026: "the enemies are too hard to kill.. make it easier"; src/m11easy.js, ?m11easy=0): in the story's 1.1 every enemy fighter dies to 2 of his hits up the tail, 4 from the side, 8 head-on, and no leader or ace is made
+    smallfix: true,                        // SMALL BUGS (review A11, 26 Dec 2026; src/rvsmall.js, ?smallfix=0): the browser's default for / and ' is stopped in flight (Firefox's quick find), and Options > Sound shows the spoken voice's three rows only when a key is set
+    tuneshift: true,                       // THE TUNING PANEL OUT OF REACH (review A10, 26 Dec 2026; src/rvtunekey.js, ?tuneshift=0): Shift+N opens it on the plain page (bare N with ?lab=1, ?preview=1 or the one-fight page), and a tuned run shows a small 'TUNED · no score'
+    tidywords: true,                       // TIDY THE WORDS (review A9, 26 Dec 2026; src/rvtidy.js, ?tidywords=0): the ship he guards in 1.1 is 'the transport' in every shown line (it was also 'the freighter'), and the map's legend and the ready line name the pilots Hale, Noor, Pim
+    menumusic: true,                       // MUSIC ON THE TITLE AND THE MENUS, A STING FOR A WIN AND A LOSS (review A8, 26 Dec 2026; src/rvmusic.js, ?menumusic=0): the flying piece, quietly, on the Title and the menus; a short synthesized sting as a mission is won or lost
+    stereopan: true,                       // SOUND FROM LEFT AND RIGHT (review A7, 26 Dec 2026; src/rvpan.js, ?stereopan=0): a sound of the world is panned by where it is on the screen; the interface, the voices and the music stay in the middle
+    foesound: true,                        // HEAR THE ENEMY (review A6, 26 Dec 2026; src/rvsound.js, ?foesound=0): a hostile's gun is heard (louder when aimed at him), his shield going down and coming back, his own ship lost, a target picked, the pause, the objective done and the mission's start have sounds; the blasts go out through a compressor of their own and a stolen voice is faded
+    radiolog: true,                        // READ BACK THE RADIO (review A5, 26 Dec 2026; src/rvlog.js, ?radiolog=0): the pause card lists the last ten radio and story lines of the battle, the speaker and the line
+    autopause: true,                       // PAUSE BY ITSELF (review A4, 26 Dec 2026; src/rvpause.js, ?autopause=0): the battle pauses when the window loses the keyboard or the tab is hidden, the scene's timers stand still and the sound goes down in the pause, T asks once before it leaves
+    keepstick: true,                       // KEEP THE STICK (review A3, 26 Dec 2026; src/rvstick.js, ?keepstick=0): a story cinematic plays in full once a save and is stepped over with one line of recap after that, and a radio scene waits for 1.5 calm seconds (8 at most) while he is being hit
+    talkless: true,                        // LESS TALK BEFORE FLYING (review A2, 26 Dec 2026; src/rvtalk.js, ?talkless=0): the opening's shot is not replayed to a player who has won a mission or watched it, the talk hints name Esc, Enter held skips the talk on screen, the board does not take the second Esc of a skip
+    rightwords: true,                      // THE RIGHT WORDS IN THE FIRST FIGHT (review A1, 26 Dec 2026; src/rvwords.js, ?rightwords=0): with the lean 1.1 and the duel both on, the ambush scene, three briefing lines, the Expect list and one bonus speak of three fighters, not of torpedo boats
     m11lean: true,                         // MISSION 1.1, LEAN (Troy, 26 Dec 2026: "time to reduce the noise"; src/m11lean.js, ?m11lean=0): no escort ships (the bodyguard rides aboard the transport), no miner, the lines about them not said, a quicker road to the rocks, the briefing to match
     m1story: true,                         // MISSION 1'S NEW STORY, STEP 1(card space-game-m1-bodyguards; Troy, 7 Dec 2026): the transport of 1.1 is escorted all the way by two big military bodyguards that cannot die yet, in place of the patrol that turns back (src/m1story.js). PLAY LANE ONLY: not for main (main is pushed to the public repository and the story is private); off, the mission is as shipped
     shiplook: true,                        // the new ship look, the flat cut (card space-game-ship-look-default-on; Troy played it on 25 Nov 2026: "no switch back"; the mock is docs/ship-look-mock.html, the table src/shiplook.js). ON for every player: no row of the N panel, nothing is remembered. ?shiplook=0 draws today's pictures (the tests' and the comparison's way, not shown to a player; the old drawing code stays for now)
@@ -415,6 +455,13 @@ const CAMP = {
     bad: 0.3,                              // under this share the gun cuts out in bursts, and the smoke is thick with sparks
     slowK: 1.5,                            // times the gap between two shots while he is under `low` (a third fewer shots)
     burst: [1200, 800]                     // ms the gun fires, then ms it is dead, over and over while he is under `bad` (by the battle clock C.t: the same every run)
+  },
+  rvb: {                                   // REVIEW, BATCH B (Troy, 26 Dec 2026; src/rvb.js and its files; behind CAMP.flags.rvb and each row's own switch). Only aimCone is read by the sim
+    textSize: 1,                           // B3: times the size of the flight's text (the N panel's row; 1 leaves it to the Options choice: Normal 1, Large 1.15, Larger 1.3)
+    textFloor: 11,                         // B3: px: no flight text is smaller than this on the screen
+    aimCone: 70,                           // B5: degrees each side of the nose inside which his gun aims by itself (the arc before was 157.5 each side)
+    viewFloor: 0.9,                        // B7: while he flies a fighter the view is no further out than this zoom, unless the map, a scene or his own wheel asks
+    viewEase: 0.6                          // B7: seconds a big zoom change takes
   },
   ownbars: {                               // HIS OWN SHIELD AND HULL UNDER HIS SHIP WHILE HE IS UNDER FIRE (Troy, 22 Dec 2026; src/campownbars.js, src/campownbarsdraw.js; behind CAMP.flags.ownbars, ?ownbars=0). PICTURE ONLY: no rule of the sim reads these. Sizes are screen px, times ms. The colours are the hostile bar's (CAMP.hitbar.colors). Up longer or shorter: `hold`
     hold: 3000, fade: 600,                 // the bars stay this long after the last hit on him, then fade over this
@@ -1599,6 +1646,7 @@ function campHurt(C, u, dmg, byId, ang) {
   if (u.faction === 'pirate' && typeof campHardHurt === 'function') dmg = campHardHurt(C, u, dmg, byId); // WINNING TAKES THE PLAYER (src/camphardfight.js, CAMP.flags.hardfight): a pirate fighter takes more killing, and more still from the cruiser and the wing
   if (u.rival) dmg = campRivalHurt(C, u, dmg); // a rival's shield takes the hit first, as the carrier's does; with it down every hit goes through, and harder (src/camprival.js)
   if (C.onefight && typeof campOneFightHitMe === 'function') dmg = campOneFightHitMe(C, u, dmg, byId); // the one-fight feel test: a hostile shot on the fighter he flies hurts (src/camponefight.js)
+  if (C.onefight && C.onefight.sp && typeof campSparksHitMe === 'function') dmg = campSparksHitMe(C, u, dmg); // SPARKS (src/campsparks.js, CAMP.flags.sparks): the overcharge over his shield takes the shot first
   if (typeof campFShieldHurt === 'function') dmg = campFShieldHurt(C, u, dmg); // the wing's fighters in the lab: a small shield takes it first (src/campfshield.js)
   if (C.onefight && typeof campOneFightHurt === 'function') dmg = campOneFightHurt(C, u, dmg, byId); // the one-fight feel test (src/camponefight.js): the wingmen leave his kill, his hit shoves the raider
   u.hp -= dmg; u.hurtAt = C.t; if (u.deathless && u.hp < 1) u.hp = 1; // a ship the story is not ready to lose (a bodyguard, src/m1story.js): it takes the hits, shows them, and stays at the last hit point
@@ -1613,6 +1661,7 @@ function campKill(C, u) {
   u.hp = 0;
   C.events.push({ type: 'boom', x: u.x, y: u.y, big: u.kind === 'carrier' || u.kind === 'mother', id: u.id, kind: u.kind, team: u.team, fac: u.faction, by: u.killer }); // team, fac, by: who died and who fired the last shot, for the kill's colour and the pilot's ring (the picture only, src/campmoments.js)
   if (u.team === 'alien') {
+    if (C.onefight && typeof campSparksKill === 'function') campSparksKill(C, u); // SPARKS (src/campsparks.js, CAMP.flags.sparks): the kill leaves sparks; nothing with the switch off
     C.kills++;
     if (C.cockpit && u.killer && u.killer === C.cockpit.id) C.ownKills = (C.ownKills | 0) + 1; // a kill the player made himself, with the shot of the fighter he flies (card space-game-b10-c14-won-kills: the won card says how many)
     if (u.rival) campRivalDied(C, u);
@@ -1768,10 +1817,10 @@ function campStep(C, sec) {
   while (sec > 1e-9 && !C.result) { const d = Math.min(sec, CAMP.step); campTick(C, d); sec -= d; }
 }
 function campTick(C, dt) {
-  if (C.m1 && typeof m1storyStep === 'function') m1storyStep(C, dt); // the new story's hail (src/m1story.js, play lane only: C.m1 is set only when the overlay is on)
+  if (C.m1 && typeof m1storyStep === 'function') m1storyStep(C, dt); if (C.m1 && typeof rvstickStep === 'function') rvstickStep(C); /* (review A3, src/rvstick.js: a cinematic seen in an earlier flight of this save is stepped over) */ // the new story's hail (src/m1story.js, play lane only: C.m1 is set only when the overlay is on)
   if (C.lab && typeof campAceWatchTick === 'function') campAceWatchTick(C); // ?lab=1&watch=1: a dogfight to watch, nobody at the stick (src/aceflightwatch.js)
   if (C.lab && typeof campLabTick === 'function') campLabTick(C); // the Flight Lab keeps the cruiser whole and takes a fighter again (src/camplab.js)
-  if (C.onefight && typeof campOneFightTick === 'function') campOneFightTick(C, dt); // the one-fight feel test: its switches, its raiders, the cap (src/camponefight.js; C.onefight is made only by ?lab=1&onefight=1)
+  if (C.onefight && typeof campOneFightTick === 'function') { campOneFightTick(C, dt); if (typeof campSparksTick === 'function') campSparksTick(C, dt); } /* (SPARKS, src/campsparks.js: after the fight feel's own tick) */ // the one-fight feel test: its switches, its raiders, the cap (src/camponefight.js; C.onefight is made only by ?lab=1&onefight=1)
   if (C.clickord && C.clickord.word && typeof campNumHold === 'function') campNumHold(C); // an order of the number keys holds until the player's next one (src/campnumkeys.js)
   if (C.school && typeof campSchoolTick === 'function') campSchoolTick(C, dt); // First Flight's steps are ticked from what happened (src/campschool.js)
   C.t += dt * 1000; C.dt = dt; C.laserNow.length = 0;
@@ -1830,6 +1879,7 @@ function campTick(C, dt) {
   campSupplyStep(C, dt); // the supply ship: its arrival, its stay, its guns (src/campsupply.js)
   if (C.m1 && C.m1.slip && typeof m1actsAfter === 'function') m1actsAfter(C, dt); // the new story's slip run: the party is carried along the road to Ceres once everything has moved (src/m1acts.js, play lane only: C.m1 is set only when the overlay is on)
   if (C.m1 && C.m1.m5 && typeof m5storyAfter === 'function') m5storyAfter(C, dt); // Mission 5's road home, which is steered: the cruiser is put where it says, from the slip's go on (src/m5story.js, play lane only)
+  if (C.m1 && typeof m11slipAfter === 'function') m11slipAfter(C, dt); /* Mission 1.1 opens with a slip jump (src/m11slip.js, switch m11slip; off: nothing is made or written) */
   if (C.m1 && C.m1.dock && typeof slipdockStep === 'function') slipdockStep(C, dt); // the fighters on their way into the cruiser before a slip, aboard her, and out again (src/slipdock.js): after the run has moved her
   C.ships = C.ships.filter(u => u.hp > 0 || (delete C.by[u.id], false)); // the dead leave the list (the scene was told by the boom event)
 }
@@ -2088,7 +2138,7 @@ function campBullet(C, from, rot, speed, dmg, lifeMs, team, ahead, extra) {
   if (C.ceasefire) return { dead: true, quiet: true, x: from.x, y: from.y, vx: 0, vy: 0, dmg: 0, life: 0, team, from: from.id, rot }; // fire is held on all sides (the new story's hail, src/m1story.js): no shot is made by anyone
   if (C.gates && C.gates.length && campQuiet(C, from)) return { dead: true, quiet: true, x: from.x, y: from.y, vx: 0, vy: 0, dmg: 0, life: 0, team, from: from.id, rot }; // inside a gate's ring nothing fires (src/campgate.js): the shot is not made
   const b = Object.assign({ x: from.x + Math.cos(rot) * (ahead || 0), y: from.y + Math.sin(rot) * (ahead || 0), vx: Math.cos(rot) * speed + (from.vx || 0) * campDrift, vy: Math.sin(rot) * speed + (from.vy || 0) * campDrift, dmg, life: lifeMs, team, from: from.id, rot }, extra || {});
-  C.bullets.push(b); return b;
+  C.bullets.push(b); if (team === 'alien' && C.events && typeof rvsoundOn === 'function' && rvsoundOn()) C.events.push({ type: 'foeshot', x: b.x, y: b.y, rot, id: from.id }); /* (review A6, src/rvsound.js: a hostile's gun is heard: an event only, no number of the fight) */ return b;
 }
 
 // the bay: Launch queues the ships, one leaves every launchEvery ms

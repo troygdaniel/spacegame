@@ -1,4 +1,5 @@
 // smoke: the dev server: serves, refuses, rebuilds on change, Shift+R or a click on the chip reloads (plain R is the game's)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The dev server (tools/serve.mjs, docs/MODDING.md section 4). Needs no packages; one headless Chrome for the reload keys at the end.
 // Checks: it serves the game with the dev script added to HTML only; it refuses everything it should (.., dot-names, POST, a foreign
 // Host header, other network interfaces); it rebuilds and tells the page when content/ changes, also when a file is broken; and Shift+R

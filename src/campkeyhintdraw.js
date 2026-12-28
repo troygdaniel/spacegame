@@ -11,7 +11,8 @@ function campKeyHintPaint(s) {
   if (!hint || (typeof m1rocksHid === 'function' && m1rocksHid(s.camp, hint.unit))) { t.setVisible(false); return; } // (src/m1rocks.js: no chip over a ship of 1.1's ambush that is still in its rock)
   const z = s.cameras && s.cameras.main && s.cameras.main.zoom > 0 ? s.cameras.main.zoom : 1, u = hint.unit, drawn = typeof campTgtDrawn === 'function' ? campTgtDrawn(s, u) : 0;
   const half = Math.max((u.r || 20) + 10, 34 / 2 / z, drawn > 0 ? drawn / 2 + 10 : 0); // the ship's bracket's half size, in world px: the chip stands above it
-  const aside = typeof campFightCalm === 'function' && campFightFlown(s.camp, u) ? 1 - campFightCalm(s, u) : 1; if (aside <= 0.01) { t.setVisible(false); return; } hint.alpha *= aside; // far out in a dogfight, and that attack is being flown already (src/campfightmarks.js)
+  const aside = typeof campFightCalm === 'function' && campFightFlown(s.camp, u) ? 1 - campFightCalm(s, u) : 1; if (aside <= 0.01) { t.setVisible(false); return; } hint.alpha *= aside;
+  const qa = typeof campQuietMarks === 'function' ? campQuietMarks(s) : 1; if (qa < 1) { if (qa <= 0.01) { t.setVisible(false); return; } hint.alpha *= qa; } // THE QUIET SCREEN (src/campquiet.js): in a fight the badge fades; 1 with it off // far out in a dogfight, and that attack is being flown already (src/campfightmarks.js)
   if (t.text !== hint.key) t.setText(hint.key);
   const w = Math.max(t.width, K.font) + K.pad * 2, h = K.font + K.pad * 2, cx = u.x, cy = u.y - half - (K.lift + h / 2) / z;
   if (typeof tidyLabelCovered === 'function' && s.tidyCover && s.cameras && s.cameras.main && typeof campCamMid === 'function' && tidyLabelCovered(s, cx, cy, campCamMid(s.cameras.main), z, w / 2, h / 2)) { t.setVisible(false); return; } // (not under the speaker's box or the radio note: src/tidy12.js)

@@ -59,3 +59,38 @@ The words of the one-fight feel test (card space-game-one-fight-feel-test; src/c
 | camp.ui.tune.row.ofends | Raider nose and tail |
 | camp.of.run | He's running. |
 | camp.of.down | Shot down. Back in. |
+| camp.ui.tune.row.sparks | Sparks (the five rows below) |
+| camp.ui.tune.row.spcore | Sparks: a quiet gun pulls them |
+| camp.ui.tune.row.spmult | Sparks: a multiplier that runs down |
+| camp.ui.tune.row.spfeed | Sparks: the ship shows it, and chimes |
+| camp.ui.tune.row.sparc | Sparks: seven waves and an ace |
+| camp.ui.tune.row.spweak | Sparks: weaker raiders, more of them |
+| camp.of.letgo | LET GO TO COLLECT |
+| camp.of.spwave | Wave {n} of {of} |
+| camp.of.space | Last wave: the ace |
+| camp.of.spclear | Wave clear |
+| camp.of.spwon | ALL SEVEN WAVES |
+| camp.of.splost | SHOT DOWN ON WAVE {n} |
+| camp.of.spscore | score {score}   best {best} |
+| camp.of.spstats | kills {kills}   sparks {got}   time {time} |
+| camp.of.spagain | one more go |
+| camp.ui.tune.row.spbank | Sparks: whole, they charge the big shot |
+| camp.ui.tune.row.sproles | Sparks: a leader and a bomber |
+| camp.ui.tune.row.spbuild | Sparks: missions build, an ace at the end |
+| camp.ui.tune.row.spgraze | Sparks: a near miss counts |
+| camp.ui.tune.row.sppunch | Sparks: more punch on a kill |
+| camp.ui.tune.row.spshake | Sparks: screen shake |
+| camp.ui.tune.row.spwing | Sparks: mend a wingman in trouble |
+| camp.of.sxleader | Leader down. They scatter! |
+| camp.of.sxleader1 | Leader down. |
+| camp.of.sxbomber | Bomber inbound. It wants the big ship. |
+| camp.of.sxbomberdown | Bomber down. |
+| camp.of.sxbank | CHARGING |
+| camp.of.sxleadtag | LEADER |
+| camp.of.sxbombtag | BOMBER |
+| camp.ui.tune.row.spteach | Sparks: teach them (freeze, hint, words) |
+| camp.of.tcfire | LET GO OF FIRE |
+| camp.of.tcmend | Sparks mend your shield and hull. |
+| camp.of.tcshield | +SHIELD |
+| camp.of.tchull | +HULL |
+| camp.of.tccharge | +CHARGE |

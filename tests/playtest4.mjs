@@ -1,4 +1,5 @@
 // not in the smoke: the playtest round 4 walk (docs/PLAYTEST4.md), run by hand in parts of under 5 minutes each (PT4_PART=a to g)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Playtest round 4 (card space-game-playtest-4): the new flight, played in the real game in headless Chrome the way tests/playtest3.mjs
 // walks the loop. One Chrome at a time (tests/lock.mjs), --mute-audio, the game clock stepped by hand so every number is exact whatever
 // the load. It flies each order of the flight assist and measures it (seconds, top speed, how close, how often the engine cuts in and out,

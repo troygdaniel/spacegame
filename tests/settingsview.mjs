@@ -1,4 +1,5 @@
 // not in the smoke: what a PLAYER sees on the Title and the Settings screen, read the same way whichever look the page has (the Chrome suites chat.mjs, settings.mjs and contentui.mjs import it)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Card space-game-tests-old-screens (1 Dec 2026). The new screens (src/scrsettings.js, src/scrhost.js) put the Title's cards and the Settings tabs on PAGE panels, so the words are in the page, not in the
 // canvas's Text objects the old suites walked. This reads what is on the screen: the page text of the Settings panel when it has one (the new look), the canvas texts when it has not (the old look, ?screens=0,
 // the second pass of the batch). Words are compared without case: the page sets some labels in capitals with CSS (innerText gives them in capitals), the old canvas wrote them in capitals itself.

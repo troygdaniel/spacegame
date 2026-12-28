@@ -1,4 +1,5 @@
 // not in the smoke: a boot of mission 1.1 with its four beats, run by hand (one Chrome, muted, through the test lock; card space-game-l1-1-beats)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/campbeats.mjs (plain Node). This boots the rim run once and meets, for the first time in one scene, the systems the beats use: the torpedo boats,
 // the rival ship's bars and its charge ring, the patrol and the miner on the map. The sim is run forward in the page (campStep in a loop, no drawing) to each beat; the scene then draws it for a moment.
 // One picture of each beat. Nothing is judged by eye: the page must stay quiet and the beats must be there.

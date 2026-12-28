@@ -159,7 +159,7 @@ function look3dPush(C, fly) { // PURE: fly the flown fighter's stick (null: not 
   return fly.thrust > 0 ? 1 : 0;
 }
 function look3dSync(scene, u, sp, F) {
-  const own = look3dOn() && look3dOwn(u) && !!scene.camp;
+  const own = look3dOn() && look3dOwn(u) && !!scene.camp && !(typeof paintShipsWears === 'function' && paintShipsWears(scene, u, sp)); /* (a ship that wears its painted picture is not this look's: src/paintships.js) */
   if (own) look3dState(scene, u).seen = scene._l3.n; // (seen in this pass: look3dSweep gives back what was not)
   if (!own) { // off or not his: the flat look's picture (his ships keep the 3D look at every zoom now: the least size, card space-game-look3d-min-size)
     if (sp._l3) { // today's picture first (its texture, tint and scale), so the sprite is never left on the canvas the sweep gives back (bug day 1 Dec 2026: Settings > 3D look OFF in flight, with the flat-cut look off too, threw on the next frame); then the flat-cut look chooses again
@@ -196,7 +196,7 @@ function look3dSync(scene, u, sp, F) {
   if (kind === 'fighter' && typeof fighters4Design === 'function') { const f4 = fighters4Design(C, u); if (f4) st.dz = o.design = f4; } // round 4: each pilot's own ship (src/fighters4.js; Hale's too, at the size his ship has)
   if (typeof campAceLookRoll === 'function') campAceLookRoll(scene, u, st, o); // a fighter that flies itself rolls right round (src/aceflightlook.js; switch: aceflight)
   if (big) { o.bakeL = big.L; o.sh = dockSharpShadow(big, o, kind === 'carrier'); }
-  if (!big || dockSharpDue(big, cv, kind, now)) { look3dFrame(cv.ctx, dk, st, o); cv.tex.refresh(); }
+  if (!big || dockSharpDue(big, cv, kind, now)) { look3dFrame(cv.ctx, dk, st, o); if (typeof cineShipsPaint === 'function') cineShipsPaint(scene, u, cv.ctx, z, false); /* (the cinematic look lights the painted hull: src/cineships.js) */ cv.tex.refresh(); }
   if (!sp._l3 || sp.texture.key !== key) { sp._l3 = true; sp.setTexture(key); sp.clearTint(); sp.setOrigin(z.px / z.w, z.py / z.h); }
   if (typeof dockSharpSwap === 'function') dockSharpSwap(scene, u, key); // (sp._sl stays the flat look's key: slookSync then leaves the texture alone)
   // THE LEAST SIZE (card space-game-look3d-min-size): zoomed out his ship is drawn up so its hull is at least look3d's 40 px (a pilot) or 110 px (the cruiser) long; the Campaign's own least-size rule is overridden for his ships only (the picture only: the hit circles, the sim and the turrets' places are the sim's)

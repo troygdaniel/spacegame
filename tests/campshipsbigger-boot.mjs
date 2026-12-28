@@ -1,4 +1,5 @@
 // not in the smoke: a look at the Campaign's ships at three zooms, run by hand (one Chrome, muted, through the test lock; card space-game-ships-bigger)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rule is tests/campshipsbigger.mjs (plain Node). This boots the real game once (level 1) and reads what the scene DRAWS: at the default zoom (0.335) the cruiser's hull is 52 px long on the screen and a fighter's 16 (3.25 times: card space-game-ships-bigger-proportions) (the hull: CAMP.size.len times the zoom times how many times the picture is drawn up); zoomed all the way out
 // they are the same (they do not shrink); zoomed in to 1.6 they are their own size (the flat-cut pictures 104 and 28 wide, the hulls and 3 px of rim room each side; today's 110 and 26 with ?shiplook=0), nothing held up. A picture is taken at each (twice: the first capture after a step can be a frame behind).
 //   node tests/campshipsbigger-boot.mjs

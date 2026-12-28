@@ -1,4 +1,5 @@
 // not in the smoke: the mission-complete card and the lose card inside the walk-in, run by hand (one Chrome, muted, through the test lock; card space-game-walkin-landing-and-loss)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Troy: after a win the mission-complete card comes first and then the landing; after a loss the lose card keeps its Retry, which goes through the walk (the short launch) to the flight. This wins and loses
 // mission 1.1 on purpose with ?walkin=1, takes a picture of each card, and follows the keys: the win card's Enter to the landing, the lose card's Enter to the flight. Pictures go to WALKLAND_SHOTS
 // (default ~/dev/spacegame-night/shots/walkcards-*.png), never into the repository.

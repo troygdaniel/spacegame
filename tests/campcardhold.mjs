@@ -7,6 +7,7 @@
 // Run: node tests/campcardhold.mjs   (exit code 1 on a failed check)
 import { readFileSync } from 'node:fs';
 import { nodeGame, ROOT } from './nodegame.mjs';
+import { blockOf } from './srcpin.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
@@ -85,7 +86,7 @@ g.run(`
 {
   const s = src('src/campaignscene.js');
   check('Space is a held-key read of the frame (k.SPACE.isDown), not a press the scene reads: no key handler of the scene says Space, so no card closes on it and the Enter of a card cannot be it', !/'Space'|"Space"|KeyCodes\.SPACE/.test(s) && /inp\.fire = (cp \? false : )?k\.SPACE\.isDown/.test(s)); // (in a fighter, card space-game-fly-fighter-l1-scene, the cruiser's fire is false: Space is the fighter's gun)
-  check('the battle does not run under a card: campStep (the turrets, the beams, the rockets) is only called while the mode is play', /if \(this\.mode === 'play' && !C\.result\) \{[\s\S]{0,3800}campStep\(C, /.test(s)); // (3800: the fighter's stick adds lines before the step, card space-game-fly-fighter-l1-scene)
+  check('the battle does not run under a card: campStep (the turrets, the beams, the rockets) is only called while the mode is play', (() => { const play = blockOf(s, /^\s*if \(this\.mode === 'play' && !C\.result\) \{/); return play.includes('campStep(C, ') && s.split('campStep(C, ').length === play.split('campStep(C, ').length; })()); // (27 Dec 2026: the step is INSIDE the play block, read by the block's own indentation (tests/srcpin.mjs), and the scene has no other call of it; before, a count of characters that was widened for every line added above the step: // (3800: the fighter's stick adds lines before the step, card space-game-fly-fighter-l1-scene; 3900: the sparks' lesson asks its question before the step, src/campsparkteachdraw.js)
   g.run(`__new(); __foe('gunship', 400, 0); const before = C.ships.map(u => u.hp).join();`);
   check('the turrets fire on `input.fire` alone (the Space the player holds): with it off and a held press, nothing fires', J('C.input.fire') === false && J('C.rockets.length') === 0);
 }

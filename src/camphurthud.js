@@ -25,7 +25,7 @@ function campHurtHudSync(s) {
   const G = typeof campHealthGeom === 'function' ? campHealthGeom(typeof campHealthSize === 'function' ? campHealthSize() : 1, 'left') : { y: 620 }, soy = typeof fillOy === 'function' ? fillOy() : 0;
   let top = G.y + soy - CAMPHURTHUD.gap;
   if (r && r.width > 0 && typeof campTidySparesTop === 'function' && typeof campPageHudTalkRect === 'function') { const k = r.width / Wd; top = campTidySparesTop(top, (H.el.offsetHeight || 0) / k, Wd / 2, (H.el.offsetWidth || 0) / k, campPageHudTalkRect(s, typeof fillOx === 'function' ? fillOx() : 0, soy), R.pillBoxes, R.last ? (R.last.edge ? 1 : 0) + (R.last.fedges ? R.last.fedges.length : 0) : 0, typeof fillOx === 'function' ? fillOx() : 0, soy); } // (clear of the speaker's box and of an edge pill while one stands on the line: src/camptidy.js)
-  if (r && r.width > 0) set(H.el, 'top', Math.round(top * (r.width / Wd) * 10) / 10 + 'px');
+  if (!(typeof rvbFixHurt === 'function' && rvbFixHurt(s, H, r, Wd)) && r && r.width > 0) set(H.el, 'top', Math.round(top * (r.width / Wd) * 10) / 10 + 'px'); // (review B8, src/rvbfix.js: with its switch on the line stands under the crew cards, with the CRUISER AUTO word, not in open space over the foot)
   set(H.spares, 'display', M.spares >= 0 ? '' : 'none');
   if (M.spares >= 0) { set(H.spares, 'text', M.spares <= CAMPHURTHUD.marks && M.spares > 0 ? uiText('camp.hurt.sparesword') + ' ' + '▲'.repeat(M.spares) : M.sparesText); set(H.spares, 'cls', 'ph-hurt-spares' + (M.spares === 0 ? ' last' : '')); }
   set(H.gun, 'display', M.gun ? '' : 'none'); if (M.gun) { set(H.gun, 'text', M.gunText); set(H.gun, 'cls', 'ph-hurt-gun' + (M.gun >= 2 ? ' bad' : '')); }

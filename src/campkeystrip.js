@@ -72,6 +72,6 @@ if (typeof campJuicePart === 'function') campJuicePart({
     if (typeof campTidyStrip === 'function') { const ox = typeof fillOx === 'function' ? fillOx() : 0, oy = typeof fillOy === 'function' ? fillOy() : 0, c = campTidyStrip(at.left, at.top, sw, sh, s.pageKeyLeft > 0 ? (s.pageKeyLeft + ox) * k : 0, s.pageKeyTop > 0 ? (s.pageKeyTop + oy) * k : 0, CAMPKEYSTRIP.edge * k); if (c < 0) { campKeyStripHide(s); return; } at.left = c; } // (clear of the bottom key row when it is wide: src/camptidy.js)
     V.rect = { at, w: sw, h: sh, k };
     if (campKeyStripUnder(TR, at, sw, sh, k)) { campKeyStripHide(s); return; } // never on the speaker's box (night fix 1)
-    set(V.el, 'display', ''); V.shown = true; set(V.el, 'fontSize', Math.round(k * 1000) / 100 + 'px'); set(V.el, 'left', at.left + 'px'); set(V.el, 'top', at.top + 'px');
+    set(V.el, 'display', ''); V.shown = true; set(V.el, 'fontSize', Math.round(k * (typeof rvbTextK === 'function' ? rvbTextK() : 1) * 1000) / 100 + 'px'); /* (review B3: the Text size choice) */ set(V.el, 'left', at.left + 'px'); set(V.el, 'top', at.top + 'px');
   }
 });

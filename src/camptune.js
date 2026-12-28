@@ -84,7 +84,18 @@ const CAMP_TUNE = {
     { id: 'fshielddelay', group: 'cockpit', root: 'CAMP', path: 'fshield.delay', min: 0, max: 15, step: 0.5, unit: 's', when: 'now' },
     { id: 'aceflight', kind: 'flag', group: 'foes', flag: 'aceflight', when: 'now' }, // card orch-ace-flight: every fighter that flies itself, both sides, flies along its nose and fights with real manoeuvres (src/aceflight.js)
     { id: 'dockslow', kind: 'flag', group: 'systems', flag: 'dockslow', when: 'now' }, // she eases down while a fighter he has called flies home (src/campdockslow.js)
-    { id: 'duel', kind: 'flag', group: 'foes', flag: 'duel', when: 'next' },   // card spacegame-m1-duel-test: Mission 1's ambush is three fighters that duel him (src/campduel.js)
+    { id: 'duel', kind: 'flag', group: 'foes', flag: 'duel', when: 'next' },
+    { id: 'smallfix', kind: 'flag', group: 'systems', flag: 'smallfix', when: 'now' },   // review A11 (src/rvsmall.js)
+    { id: 'tuneshift', kind: 'flag', group: 'systems', flag: 'tuneshift', when: 'now' },   // review A10 (src/rvtunekey.js)
+    { id: 'tidywords', kind: 'flag', group: 'systems', flag: 'tidywords', when: 'now' },   // review A9 (src/rvtidy.js)
+    { id: 'menumusic', kind: 'flag', group: 'systems', flag: 'menumusic', when: 'now' },   // review A8 (src/rvmusic.js)
+    { id: 'stereopan', kind: 'flag', group: 'systems', flag: 'stereopan', when: 'next' },   // review A7 (src/rvpan.js)
+    { id: 'foesound', kind: 'flag', group: 'systems', flag: 'foesound', when: 'now' },   // review A6 (src/rvsound.js)
+    { id: 'loglines', kind: 'flag', group: 'systems', flag: 'radiolog', when: 'now' },   // review A5 (src/rvlog.js)
+    { id: 'autopause', kind: 'flag', group: 'systems', flag: 'autopause', when: 'now' },   // review A4 (src/rvpause.js)
+    { id: 'keepstick', kind: 'flag', group: 'systems', flag: 'keepstick', when: 'now' },   // review A3 (src/rvstick.js): cinematics once a save, a recap after; radio scenes wait while he is hit
+    { id: 'talkless', kind: 'flag', group: 'systems', flag: 'talkless', when: 'now' },   // review A2 (src/rvtalk.js): the opening seen once, Esc skip on the hints, Enter held skips a talk
+    { id: 'rightwords', kind: 'flag', group: 'foes', flag: 'rightwords', when: 'next' },   // review A1 (src/rvwords.js): the lean 1.1's duel is spoken of as three fighters   // card spacegame-m1-duel-test: Mission 1's ambush is three fighters that duel him (src/campduel.js)
     { id: 'foedog', kind: 'flag', group: 'foes', flag: 'foedog', when: 'now' },   // card space-game-fluid-flight: the hostile fighters dogfight the ship he flies (attack runs, breaks, jinks)
     { id: 'enemyfly', group: 'foes', root: 'CAMP', path: 'enemyFly.on', min: 0, max: 1, step: 1, unit: '', when: 'now' },
     { id: 'piratetough', group: 'foes', root: 'CAMP', path: 'alien.pirateToughness', min: 0, max: 3, step: 0.05, unit: 'x', when: 'next' },
@@ -212,7 +223,38 @@ const CAMP_TUNE = {
     { id: 'dockfly', kind: 'flag', group: 'systems', flag: 'dockfly', when: 'now' },
     // THE ONE-FIGHT FEEL TEST (card space-game-one-fight-feel-test, src/camponefight.js): its three switches and its feedback switches, a group of their own after the ship sizes. They act only in a lab battle opened with ?lab=1&onefight=1
     { id: 'fightfeel', kind: 'flag', group: 'cockpit', flag: 'fightfeel', when: 'next' },   // the one-fight test's keepers in every mission while he flies a fighter (src/camponefight.js, the fold-in; Troy, 25 Dec 2026)
+    { id: 'sparks', kind: 'flag', group: 'cockpit', flag: 'sparks', when: 'now' },   // SPARKS, the master (src/campsparks.js; Troy, 26 Dec 2026): under the fight feel; its five rows follow
+    { id: 'spcore', kind: 'flag', group: 'cockpit', flag: 'spcore', when: 'now' },
+    { id: 'spmult', kind: 'flag', group: 'cockpit', flag: 'spmult', when: 'now' },
+    { id: 'spfeed', kind: 'flag', group: 'cockpit', flag: 'spfeed', when: 'now' },
+    { id: 'sparc', kind: 'flag', group: 'cockpit', flag: 'sparc', when: 'now' },
+    { id: 'spweak', kind: 'flag', group: 'cockpit', flag: 'spweak', when: 'now' },
+    { id: 'm11easy', kind: 'flag', group: 'cockpit', flag: 'm11easy', when: 'now' },   // MISSION 1.1, EASY KILLS (src/m11easy.js; Troy, 26 Dec 2026)
+    { id: 'spbank', kind: 'flag', group: 'cockpit', flag: 'spbank', when: 'now' },   // THE SIX (src/campsix.js; Troy, 26 Dec 2026): six more rows under the sparks master, and the shake's own switch
+    { id: 'sproles', kind: 'flag', group: 'cockpit', flag: 'sproles', when: 'now' },
+    { id: 'spbuild', kind: 'flag', group: 'cockpit', flag: 'spbuild', when: 'now' },
+    { id: 'spgraze', kind: 'flag', group: 'cockpit', flag: 'spgraze', when: 'now' },
+    { id: 'sppunch', kind: 'flag', group: 'cockpit', flag: 'sppunch', when: 'now' },
+    { id: 'spshake', kind: 'flag', group: 'cockpit', flag: 'spshake', when: 'now' },
+    { id: 'spwing', kind: 'flag', group: 'cockpit', flag: 'spwing', when: 'now' },
+    { id: 'spteach', kind: 'flag', group: 'cockpit', flag: 'spteach', when: 'now' },   // TEACH SPARKS (src/campsparkteach.js; Troy, 26 Dec 2026): the first-time freeze, the hint, the waiting sparks' line, the words on a collect. Off and on again: the lesson is given again
     { id: 'crewcompact', kind: 'flag', group: 'view', flag: 'crewcompact', when: 'now' },   // the crew tabs compact at the top left (src/campcrewtabs.js; Troy, 25 Dec 2026); off: the centre left, as they were
+    { id: 'quiet', kind: 'flag', group: 'view', flag: 'quiet', when: 'now' },   // THE QUIET SCREEN, the master (src/campquiet.js; Troy, 26 Dec 2026); its five rows follow
+    { id: 'qkeys', kind: 'flag', group: 'view', flag: 'qkeys', when: 'now' },
+    { id: 'qstart', kind: 'flag', group: 'view', flag: 'qstart', when: 'now' },
+    { id: 'qnums', kind: 'flag', group: 'view', flag: 'qnums', when: 'now' },
+    { id: 'qfight', kind: 'flag', group: 'view', flag: 'qfight', when: 'now' },
+    { id: 'qgoal', kind: 'flag', group: 'view', flag: 'qgoal', when: 'now' },
+    { id: 'rvb', kind: 'flag', group: 'view', flag: 'rvb', when: 'now' },   // REVIEW, BATCH B, the master (src/rvb.js; Troy, 26 Dec 2026); its rows follow
+    { id: 'rvbmark', kind: 'flag', group: 'view', flag: 'rvbmark', when: 'now' },
+    { id: 'rvbfly', kind: 'flag', group: 'view', flag: 'rvbfly', when: 'now' },
+    { id: 'rvbtext', kind: 'flag', group: 'view', flag: 'rvbtext', when: 'now' },
+    { id: 'rvbtextsize', group: 'view', root: 'CAMP', path: 'rvb.textSize', min: 1, max: 1.3, step: 0.05, unit: 'x', when: 'now' },   // B3: the Text size as a number (1 leaves it to Options)
+    { id: 'rvbhull', kind: 'flag', group: 'view', flag: 'rvbhull', when: 'now' },
+    { id: 'aimcone', kind: 'flag', group: 'view', flag: 'aimcone', when: 'now' },   // B5: THE SIM
+    { id: 'rvbaimdeg', group: 'view', root: 'CAMP', path: 'rvb.aimCone', min: 20, max: 160, step: 5, unit: 'deg', when: 'now' },
+    { id: 'rvbview', kind: 'flag', group: 'view', flag: 'rvbview', when: 'now' },
+    { id: 'rvbfix', kind: 'flag', group: 'view', flag: 'rvbfix', when: 'now' },
     { id: 'oftail', kind: 'flag', group: 'onefight', flag: 'oftail', when: 'now' },
     { id: 'ofbig', kind: 'flag', group: 'onefight', flag: 'ofbig', when: 'now' },
     { id: 'offlame', kind: 'flag', group: 'onefight', flag: 'offlame', when: 'now' },

@@ -45,7 +45,7 @@ const CAMP_PAUSE = { veil: 0.72, lift: 40, bandH: 106, bandAlpha: 0.94, edge: 2,
 const CAMP_ADDR = { used: false }; // the address (?campaign=N, src/title.js) opens the Campaign once per page load: coming back to the title from it must not open it again
 
 // (every start of the ready room passes {}: Phaser starts a scene with the data of its LAST start when it is given none, and the last may have been a dock's, with a battle that is long over in it)
-function campaignStart(s, level) { if (typeof campFlownClear === 'function') campFlownClear(); /* coming in from the title: no mission was just flown (src/campaign.js) */ // the title's K: the ready room (src/camphubscene.js) of the mission the save says is next; a level asked for by number goes straight to that level, as the tune kit does
+function campaignStart(s, level) { if (typeof campFlownClear === 'function') campFlownClear(); if (!level && typeof rvtalkDoor === 'function' && rvtalkDoor(s)) return; /* coming in from the title: no mission was just flown (src/campaign.js) */ // the title's K: the ready room (src/camphubscene.js) of the mission the save says is next; a level asked for by number goes straight to that level, as the tune kit does
   if (!level) { if (typeof walkinOn === 'function' && walkinOn()) { walkGo(s, 'start'); return; } go(s, 'CampHub', {}); return; } // the walk-in (src/walkin.js, card space-game-walkin-spine): the approach, the ready room, the briefing and the launch, then the mission; off, the ready room as it was
   let n = level; while (n > 1 && !CAMP.levels[n]) n--;
   go(s, 'Campaign', { level: n });
@@ -95,6 +95,7 @@ class Campaign extends Phaser.Scene {
   create() {
     if (typeof campWarpDue === 'function' && campWarpDue(this)) return; // a level that warps in starts with the warp cinematic, which comes back here with warped: true (src/campwarp.js)
     const dark = this.warped ? 255 : 0; this.cameras.main.fadeIn(300, dark, dark, dark); // out of the warp's white flash, else out of black
+    if (typeof cineBgBackdrop === 'function' && cineBgBackdrop(this)) { /* the cinematic backdrop (src/cinebg.js, switch cinebg under cinema): nebula, stars, dust; off: the line below, as it was */ } else
     if (typeof campWorldOn === 'function' && campWorldOn() && typeof campWorldBackdrop === 'function') campWorldBackdrop(this); else spaceBackdrop(this, true); // the new world look's backdrop (near black, white stars, two faint slate clouds: card space-game-world-w1-backdrop) or today's
     campShotTextures(this); // the pirates', the neutrals' and the Earth side's shots
     this.boom = fxBoom(this);
@@ -144,6 +145,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campTabKeyInstall === 'function') campTabKeyInstall(this); // the next enemy on Tab, the one before on Shift+Tab (src/camptabkey.js; read on the window, as the map's key is)
     if (typeof campMapInstall === 'function') campMapInstall(this); // M: the map of the level, over the battle, which goes on behind it (src/campmap.js, src/campmapdraw.js)
     this.events.once('shutdown', () => { if (typeof stopBeamHum === 'function') stopBeamHum(); });
+    if (typeof rvpauseInstall === 'function') rvpauseInstall(this);   // (review A4, src/rvpause.js: the battle pauses itself when the window loses the keyboard or the tab is hidden)
  // no hum left behind when the level ends or the title comes
     if (typeof campFeelInstall === 'function') campFeelInstall(this); // the cruiser's flight feel, the camera half (src/campfeel.js): on the postupdate event BEFORE camzoomSetup adds the zoom's own, so the boost's zoom-out is the base zoom camzoom multiplies and every reader sees one zoom
     if (typeof camzoomSetup === 'function') { // the Long Haul's own camera zoom (src/camzoom.js): the world on one camera, the HUD, panels and strip on another that never scales; + - = 0 and the wheel zoom the world (src/campzoom.js)
@@ -173,6 +175,7 @@ class Campaign extends Phaser.Scene {
     const im = D ? this.add.image(p.x, p.y, D.key).setScale(r / D.R).setDepth(1) : p.kind === 'star' && typeof starTexture === 'function'
       ? this.add.image(p.x, p.y, starTexture(this, p.star || 'G')).setScale(r / 48).setDepth(1).setBlendMode(Phaser.BlendModes.ADD) // a star: the corona and the hot core (src/art_world.js), its disc r px across
       : this.add.image(p.x, p.y, planetTexture(this, p.kind || 'rock', p.seed || 1)).setScale(r / 300).setDepth(1); if (p.tint && !D) im.setTint(p.tint); // the place's own colour (CAMP.places tint): Mars is not grey like Luna
+    if (typeof cineBgPlace === 'function') cineBgPlace(this, im, p, id, r); // the cinematic look: the world as a lit sphere in its own tones (src/cinebgart.js); nothing while the switch cinebg is off
     const nm = label(this, p.x, p.y - r - 36, String(p.name).toUpperCase(), '#ffb454', 16), sn = p.base || (D && typeof orbStBakeOn === 'function' && orbStBakeOn() && typeof campStationName === 'function' ? campStationName(p, id, this.level) : null), sat = sn && typeof campStationAt === 'function' ? campStationAt(p, id, this.level) : { x: p.x + 70, y: p.y - 60 }, pb = sn ? label(this, sat.x, sat.y - 40 - (D && typeof orbStBakeOn === 'function' && orbStBakeOn() ? 60 : 0), String(sn).toUpperCase(), '#38e1ff', 13) : null; made.push(im, nm); (this.placeLabels = this.placeLabels || []).push(nm); // (the page HUD hides the labels of the places and draws a pill: src/camppagehud.js)
     (this.placeSets = this.placeSets || []).push({ p, nm, pb, im, r, base: im.scaleX }); // the pair's places follow the labels' scale, so that they never stand on each other (src/campplacelabels.js); (im, r, base: the picture of the world, its radius and its own scale: syncWorldLeast draws it up when the view is out)
     if (sn) { const ST = D && typeof campStationTexture === 'function' ? campStationTexture(this, p) : null; const sim = this.add.image(sat.x, sat.y, ST ? ST.key : 'station').setScale(ST ? (ST.scale || CAMPSTATION.world / ST.R) : 0.16).setDepth(2); if (ST && ST.frames) (this.stationImgs = this.stationImgs || []).push(sim); made.push(sim, pb); this.placeLabels.push(pb); } // the world look (card space-game-world-w3-stations): a flat-cut steel ring or hexagon (src/campworldstation.js), the same place and about the same size as Long Haul's station picture
@@ -271,7 +274,7 @@ class Campaign extends Phaser.Scene {
     this.mode = 'debrief'; this.showCard(uiText(R ? 'camp.ui.replay' : 'camp.ui.debrief', { title: uiText(k + 'title') }), lines, uiText(this.mdone ? 'camp.ui.next' : 'camp.ui.debriefnext'), R ? 380 : 330);
     this.say([scoreLine]); // the voice says the score; the replay's comparison is for reading
   }
-  missionWon() { // a mission won: its result is kept and the ore comes with the cruiser; the debrief, then the next mission, or after the last one the level's story and the refit
+  missionWon() { if (typeof rvmusicSting === 'function') rvmusicSting('won'); // a mission won: its result is kept and the ore comes with the cruiser; the debrief, then the next mission, or after the last one the level's story and the refit
     if (typeof m5storyWon === 'function' && m5storyWon(this)) return; // Mission 5, a try-out: nothing is written to the save (src/m5story.js)
     if (typeof m4storyWon === 'function' && m4storyWon(this)) return; // Mission 4, a try-out: nothing is written to the save (src/m4story.js)
     if (typeof m3storyWon === 'function' && m3storyWon(this)) return; // a try-out flight of Mission 3: nothing is written to the save (src/m3story.js)
@@ -371,7 +374,7 @@ class Campaign extends Phaser.Scene {
     else if (e.stage === 'reveal') { this.cameras.main.flash(260, 190, 150, 255); this.cameras.main.shake(260, 0.004); this.boom.explode(34, e.x, e.y); sfx('shieldUp'); }
     else if (e.stage === 'done') { this.boom.explode(18, e.x, e.y); beep(660, 0.1, 'triangle', 0.05, 200); beep(990, 0.14, 'triangle', 0.05, 340); this.P.found = this.P.found || []; if (this.P.found.indexOf(e.key) < 0) this.P.found.push(e.key); campProgressSave(this.P); }
   }
-  showLost(why) {
+  showLost(why) { if (typeof rvmusicSting === 'function') rvmusicSting('lost'); /* review A8, src/rvmusic.js */
     this.mode = 'lost'; const lines = typeof campLoseLines === 'function' ? campLoseLines(this.camp, why) : [uiText('camp.lose.' + why)]; // src/camplose.js: what happened, how far, one thing to try
     const ms = !!(this.camp && this.camp.L && this.camp.L.objectives), chat = (typeof this.chatCard === 'function' ? this.chatCard('lost', { ev: 'lost', cruiser: why === 'carrier' }) : null); // (a line of Hale's, or the ship's when she is gone, behind ?chatter=1)
     if (campNewCard(this, () => scrLostModel(this.camp, why, { mission: ms, level: this.level, chat }))) { this.say([lines[0]].concat(lines.slice(2))); return; } // the new look: the cause, two numbers, the tip with its keys as chips; the cause and the tip are said as ever
@@ -379,7 +382,7 @@ class Campaign extends Phaser.Scene {
   }
   showPause() {
     this.mode = 'pause'; const C = this.camp, ms = !!(C && C.L && C.L.objectives);
-    if (campNewCard(this, () => scrPauseModel(C, { mission: ms, debug: typeof campDebugOn === 'function' && campDebugOn() && typeof campDebugLine === 'function' ? campDebugLine(C) : '' }), CAMP_PAUSE.veil)) return;
+    if (campNewCard(this, () => scrPauseModel(C, { mission: ms, quit: this.rvAsk === true, debug: typeof campDebugOn === 'function' && campDebugOn() && typeof campDebugLine === 'function' ? campDebugLine(C) : '' }), CAMP_PAUSE.veil)) return;
     this.showCard(uiText('camp.ui.pausetitle'), [uiText('camp.ui.pausegoal', { goal: campObjective(this.camp) }), uiText('camp.ui.pausemap'), uiText('camp.ui.pausepanels')].concat([uiText('camp.ui.pausehelp')], (this.camp && this.camp.L && this.camp.L.objectives) ? [uiText('camp.ui.pauseretry')] : [], typeof campDebugOn === 'function' && campDebugOn() && typeof campDebugLine === 'function' ? [campDebugLine(this.camp)] : []), uiText('camp.ui.paused'), (this.camp && this.camp.L && this.camp.L.objectives) ? 428 : 398, true); } // the band (card space-game-paused-big: PAUSED large across the middle; the height only keeps the old card's room for the tests); the goal first (docs/night/ux.md 7), then the map and the help lines, then campDebugLine: the tune kit's one short line of its keys
   next(w) { // after the story (and the pick, or the refit): the next level, or after the last one the end, with a new campaign waiting. w: the ore and the credits that are left to carry (the refit spent some), { ore, credits }
     const last = !CAMP.levels[this.level + 1]; this.P.levelDone = 0; // the story and the pick are done: the level is over
@@ -406,10 +409,11 @@ class Campaign extends Phaser.Scene {
   // ----- keys -----
   onKey(e) {
     if (this.mode === 'bay' && typeof rbayKey === 'function' && rbayKey(this, e)) return; // Enter, Space or Escape skips the launch or the docking
-    if (typeof m1sceneKey === 'function' && m1sceneKey(this, e)) return; // Enter skips the scene
+    if (typeof m11slipKey === 'function' && m11slipKey(this, e)) return; if (typeof m1sceneKey === 'function' && m1sceneKey(this, e)) return; // Enter skips the scene (and, before it, the opening jump of the lean 1.1: src/m11slip.js)
     const zk = typeof campZoomKey === 'function' ? campZoomKey(e.code) : null;
     this.viewBack = false; if (zk && !this.leaving && this.mode === 'play') { campZoomPress(this, zk, e.repeat); if (!zk.reset || e.repeat || this.mp) return; } // (this.viewBack, set by campZoomPress: the reset brought the view home from a pan, a look or a peek: Q then does only that, src/campmekeys.js) // S (the reset) puts the view back on the cruiser and goes ON to open the cruiser list (card space-game-keys2-cruiser); the other zoom keys are done here // + - = 0: the zoom of the view, or of the map when it is open (src/campzoom.js); a held key repeats, so this is read before the repeat guard
     if (this.leaving) return;
+    if (typeof campSpTeachKey === 'function' && campSpTeachKey(this, e)) return; // the sparks' lesson (src/campsparkteachdraw.js): Esc or Enter ends it, and is not the pause's
     if (typeof campTuneIsOpen === 'function' && campTuneIsOpen(this)) { if (campTuneKey(this, e) === 'close' && typeof this.closeTune === 'function') this.closeTune(); return; } // the tuning panel (src/camptunedraw.js) takes every key while it is open, a held arrow too
     const c = e.code, C = this.camp;
     if (e.repeat && !(this.mode === 'play' && (c === 'ArrowUp' || c === 'ArrowDown') && this.pn && typeof campPanelOwnsArrows === 'function' && campPanelOwnsArrows(this.pn))) return; // a held key is one press, but for Up and Down in an open list that has the arrows (not the numbered Q list: it has the digits): the highlight keeps moving
@@ -426,10 +430,10 @@ class Campaign extends Phaser.Scene {
     if (this.mode === 'end') { if (c === 'Enter' || c === 'KeyT') go(this, 'Title'); return; }
     if (this.mode === 'pick') { this.pickKey(c); return; }
     if (this.mode === 'lost') { if (c === 'Enter') this.retryMission(); else if (c === 'KeyT') go(this, 'Title'); else if (c === 'Escape' && campCardEsc(this)) this.nextMission(); return; } // a lost mission is flown again; the level is not lost
-    if (this.mode === 'pause') { if (c === 'Escape' || campKeyIs('pick', c)) { this.hideCard(); this.mode = 'play'; } else if (c === 'KeyT') go(this, 'Title'); else if (c === 'KeyK') this.nextMission(); else if (c === 'KeyH') this.openKeys(); else if (campKeyIs('settings', c) && typeof settingsOpen === 'function') settingsOpen(this, 'sound'); else if (campKeyIs('restart', c) && (this.camp && this.camp.L && this.camp.L.objectives)) this.retryMission(); return; } // Enter resumes as Esc does and K goes to the ready room, as the lost card's Esc does (the key table's pick and hub roles; card space-game-b13-a3-a9-pause-settings); Backspace (CAMP_KEYS restart; it was R, which is the missile rack in play): restart the mission (the level is kept; a replay is flown again as a replay); H: every key
+    if (this.mode === 'pause') { if (c === 'Escape' || campKeyIs('pick', c)) { this.hideCard(); this.mode = 'play'; } else if (c === 'KeyT') { if (typeof rvpauseQuit !== 'function' || rvpauseQuit(RVPAUSE.q, performance.now())) go(this, 'Title'); else { this.rvAsk = true; if (typeof this.showPause === 'function') { this.showPause(); if (!(typeof scrOn === 'function' && scrOn())) toast(this, uiText('rv.pause.quit'), '#ffb454', 4000); } } /* (review A4: T asks once: the card's own T word says "T again to leave the mission"; the old card has no such word, so a toast) */ } else if (c === 'KeyK') this.nextMission(); else if (c === 'KeyH') this.openKeys(); else if (campKeyIs('settings', c) && typeof settingsOpen === 'function') settingsOpen(this, 'sound'); else if (campKeyIs('restart', c) && (this.camp && this.camp.L && this.camp.L.objectives)) this.retryMission(); return; } // Enter resumes as Esc does and K goes to the ready room, as the lost card's Esc does (the key table's pick and hub roles; card space-game-b13-a3-a9-pause-settings); Backspace (CAMP_KEYS restart; it was R, which is the missile rack in play): restart the mission (the level is kept; a replay is flown again as a replay); H: every key
     if (C && C.school && typeof campSchoolSceneKey === 'function' && campSchoolSceneKey(this, e)) return; // First Flight (src/campschooldraw.js): Esc is back to Flight School, Enter on its end card flies it again
     if (campKeyCodes('help').indexOf(c) >= 0) { this.openKeys(); return; } // H: every key, on one page
-    if (campKeyIs('tune', c)) { if (typeof campTuneLiveIsOpen === 'function' && campTuneLiveIsOpen(this)) { campTuneLiveClose(this); return; } if (typeof this.openTune === 'function') this.openTune(); return; } // N: closes the live sliders when they are up (card space-game-cruiser-feel-sliders), else the tuning panel (src/camptunedraw.js), over the battle, which waits
+    if (campKeyIs('tune', c) && (typeof rvtunekeyOk !== 'function' || rvtunekeyOk(e) || (typeof campTuneLiveIsOpen === 'function' && campTuneLiveIsOpen(this)))) { if (typeof campTuneLiveIsOpen === 'function' && campTuneLiveIsOpen(this)) { campTuneLiveClose(this); return; } if (typeof this.openTune === 'function') this.openTune(); return; } // N: closes the live sliders when they are up (card space-game-cruiser-feel-sliders), else the tuning panel (src/camptunedraw.js), over the battle, which waits
     const typing = typeof document !== 'undefined' && !!document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName); // a word typed into the strip is not a key
     if (typeof campTabKeyIs === 'function' && campTabKeyIs(c)) return; // the enemy walk's key (Tab, where the friendly keys are on) is the window listener's (src/camptabkey.js): never taken twice
     if (campKeyIs('reload', c) && (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey)) return; // R with a modifier is the browser's (Shift+R: the dev reload); plain R builds missiles (card space-game-missiles-cost-ore)
@@ -528,6 +532,8 @@ class Campaign extends Phaser.Scene {
     if (typeof fillSync === 'function') fillSync(this); // the flight takes the window's shape while its switch is on (src/fillwindow.js): it asks every frame, and the window is given back by itself when no scene asks any more (a scene of the Long Haul)
     spaceBackdropTick(this);
     if (typeof campWorldBackTick === 'function') campWorldBackTick(this, time); // the stars fade as the view zooms out (src/campworldback.js, switch CAMP.flags.starsfade)
+    if (typeof cineBgTick === 'function') cineBgTick(this, time); // the cinematic backdrop's frame (src/cinebg.js): nothing while its switch is off
+    if (typeof rvpauseSync === 'function') rvpauseSync(this); if (typeof rvsoundFrame === 'function') rvsoundFrame(this); if (typeof rvtunekeyMark === 'function') rvtunekeyMark(this);   // (review A4: in the pause the scene's timers stand still and the sound is down)
     if (typeof campLabLinkTick === 'function') campLabLinkTick(this, Date.now()); // the Flight Lab's live link: only in the lab (src/camplablink.js)
     if (typeof campQuickStrip === 'function') campQuickStrip(this);
     if (typeof campLabStrip === 'function') campLabStrip(this); // the Flight Lab's line at the foot (src/camplab.js)
@@ -564,7 +570,8 @@ class Campaign extends Phaser.Scene {
       } else { inp.strafe = 0; inp.reverse = false; } // the autopilot flies: A and D and the back arrow do nothing (and no stale slide is left in the input)
       inp.fire = cp ? false : k.SPACE.isDown; // (in a fighter Space is his gun: the cruiser's turrets fire by themselves, or not, by CAMP.cockpit.turrets)
       if (this.sayR && this.sayR.wait.length) this.radioShow(campSayDue(this.sayR, this.time.now)); // the radio lines that waited for a kept line's hold are shown now (src/campsayhold.js)
-      if (!(typeof m1scenePaused === 'function' && m1scenePaused(this))) campStep(C, Math.min(dt, 100) / 1000 * (typeof campLockSlowK === 'function' ? campLockSlowK(C) : 1) * (C.onefight && typeof campOneFightHoldK === 'function' ? campOneFightHoldK(this) : 1)); // (the one-fight feel test's freeze on his kill: src/camponefightdraw.js) // (the new story's hail held by Space: the world and its clock stand still; src/m1scene.js, play lane only)
+      if (typeof campSpTeachHeld === 'function' && campSpTeachHeld(this)) { /* held */ } else if (!(typeof m1scenePaused === 'function' && m1scenePaused(this))) campStep(C, Math.min(dt, 100) / 1000 * (typeof campLockSlowK === 'function' ? campLockSlowK(C) : 1) * (C.onefight && typeof campOneFightHoldK === 'function' ? campOneFightHoldK(this) : 1)); // (the one-fight feel test's freeze on his kill: src/camponefightdraw.js) // (THE SPARKS' LESSON, src/campsparkteachdraw.js: the first time, the fight holds until he lets go of fire; the rules are not stepped, so they are the same with it or without) // (the new story's hail held by Space: the world and its clock stand still; src/m1scene.js, play lane only)
+      if (C.rvFast && typeof rvstickFast === 'function') rvstickFast(C, () => performance.now());   // (review A3, src/rvstick.js: a cinematic he has seen runs through at about twenty times the pace)
       // // (a lock-on chain's slow-motion beat: src/camplockon.js)
       if (typeof this.eyeSync === 'function') this.eyeSync();
       if (typeof campCamFrame === 'function') campCamFrame(this, dt); // the glide's step, the ring and the CRUISER AUTO pill
@@ -586,7 +593,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campxchatSync === 'function') campxchatSync(this); // the radio mark over the speaker and the words in the radio strip (src/campxchatdraw.js)
     if (this.hud.chat) { const left = this.chatUntil - performance.now(); this.hud.chat.setAlpha(this.mode === 'play' && left > 0 ? Math.min(1, left / 500) : 0); } // the line fades; a card, the pause and the map hide it
     if (C.lab && typeof campLabLinkNote === 'function') campLabLinkNote(C, C.events); // the Flight Lab's short log of hits and kills (src/camplablink.js)
-    C.events.splice(0).forEach(e => this.onEvent(e));
+    C.events.splice(0).forEach(e => { if (typeof rvpanSet === 'function') rvpanSet(this, typeof e.x === 'number' ? e.x : null, e.y); this.onEvent(e); }); if (typeof rvpanSet === 'function') rvpanSet(this);   // (review A7, src/rvpan.js: a sound an event with a place makes comes from that side; after them, the middle again)
     this.syncFar(time); this.syncRockets(Math.min(dt, 100)); this.syncBay(); if (typeof campRivalWorld === 'function') campRivalWorld(this); // (src/camprivaldraw.js)
     if (typeof campSpeedDustSync === 'function') campSpeedDustSync(this); // faint near motes that pass faster than the world and streak at speed (src/campspeeddust.js; switch: speeddust, lane pages)
     if (typeof campConvoySync === 'function') campConvoySync(this); // the shield bubble and the links of the ships that are tucked in (src/campconvoyscene.js)
@@ -637,7 +644,7 @@ class Campaign extends Phaser.Scene {
     if (this.keysBack && this.keysBack.setVisible) this.keysBack.setVisible(on);
     if (this.hudBack && this.hudBack.setVisible) this.hudBack.setVisible(on);
   }
-  radioShow(lines) { lines.forEach(l => { toast(this, l.text, '#9fe9ff', l.keep ? CAMP.sayhold.ms : 0); this.say([l.text]); }); } // the toast and the voice together; a kept line stays CAMP.sayhold.ms
+  radioShow(lines) { lines.forEach(l => { if (typeof rvlogAdd === 'function') rvlogAdd(this.camp, '', l.text); /* (review A5, src/rvlog.js: the pause card reads it back) */ toast(this, l.text, '#9fe9ff', l.keep ? CAMP.sayhold.ms : 0); this.say([l.text]); }); } // the toast and the voice together; a kept line stays CAMP.sayhold.ms
   chatShow(line, now) { chatterPlay(line); const t = this.hud.chat; if (!t) return; t.setText(line.call + ': ' + line.text); this.chatUntil = now + CHATTER.show; } // said in the pilot's voice (prio 0), shown with his callsign
   onEvent(e) {
     if (this.mp) campFireHear(this.mp.fire, this.camp, e, performance.now()); // the Tab map shows the fight too: its marks come from the events, only while it is open (src/campmapfire.js)
@@ -645,6 +652,7 @@ class Campaign extends Phaser.Scene {
     if (this.chx && typeof campXchatHears === 'function') campXchatHears(this.chx, this.camp, e); // the arrival and a tower's fall (src/campxchathooks.js)
     if (this.chx && typeof chatxHear === 'function') chatxHear(this.chx, this.camp, e); // and so do the characters' exchanges (src/campxchat.js): a kill, a hit, a stick taken, a wave, the computer's lines
     if (typeof campMomentsNote === 'function') campMomentsNote(this, e); // where the last kill, loss and arrival were, and the beat when the mission ends (src/campmoments.js)
+    if (typeof rvsoundEvent === 'function') rvsoundEvent(this, e); // (review A6, src/rvsound.js: a hostile's shot, his own ship lost, the objective done)
     if (typeof campJuiceEvent === 'function') campJuiceEvent(this, e); // the feel pieces hear every event too and change nothing of it (src/campjuice.js)
     if (e.type === 'end' && e.result === 'won' && typeof campRollStart === 'function') campRollStart(this); // Pim's victory roll, in the time before the card (src/campvictoryroll.js; picture only; switch: victoryroll, off)
     if (e.type === 'say') this.radioShow(campSayOffer(this.sayR || (this.sayR = campSayNew()), (this.time && this.time.now) || 0, { text: uiText(e.key, e.vars), keep: campSayKeep(e.key) })); // a radio line: shown at once, or after the kept line that is up (src/campsayhold.js)
@@ -666,11 +674,12 @@ class Campaign extends Phaser.Scene {
     else if (e.type === 'docked') this.openDock(e.id); // the carrier is in an outpost's bay: the ready room opens over the paused battle (src/campdock.js)
     else if (e.type === 'mend') { beep(660, 0.1, 'triangle', 0.04, 220); }
     else if (e.type === 'launch' || e.type === 'dock') { this.bayAt[e.type === 'launch' ? 'launch' : 'land'] = this.camp.t; beep(e.type === 'launch' ? 560 : 420, 0.07, 'triangle', 0.04, 160); if (typeof look3dEvent === 'function') look3dEvent(this, e); }
-    else if (e.type === 'fqwarn') { toast(this, 'CRUISER UNDER ATTACK', '#ff4d6d'); if (typeof sfx === 'function') sfx('empty'); } // fleet orders (lab, src/campfleetq.js): the cruiser is hit
+    else if (e.type === 'fqwarn') { if (typeof sfx === 'function') sfx('empty'); } // fleet orders (lab, src/campfleetq.js): the cruiser is hit. cinema (27 Dec 2026): the "CRUISER UNDER ATTACK" toast is gone from the screen (too much visual noise, Troy, M1.1); the state and the sound are untouched
     else if (e.type === 'dock0') { if (e.key) toast(this, uiText(e.key, e.vars), e.who === 'hale' ? '#9fe9ff' : e.who === 'deck' ? '#ffd37a' : '#c9a3ff'); if (e.sfx && typeof sfx === 'function') sfx(e.sfx); } // key 0: Hale's request, Arjun's clearance, the deck's word after a check (src/campdock0.js)
     else if (e.type === 'fqdock' && typeof campDock0On === 'function' && campDock0On(this.camp)) { /* key 0's own lines say it (the old line speaks of a flight key that launches) */ }
     else if (e.type === 'fqdock') toast(this, e.stage === 'in' ? 'Docked: shields, hull and pulses refill. Pick a spot on the map, or press a flight key to launch' : 'Launched', '#9fe9ff');
     else if (e.type === 'ctl') this.ctlBanner(e); // the stick changed hands: one line at the top (src/campcockpit.js, card space-game-control-changes-clear)
+    else if (e.type === 'rvrecap') { const now = performance.now(), R = this.rvRecap && now - this.rvRecap.at < 4000 ? this.rvRecap : (this.rvRecap = { at: now, a: [] }); R.at = now; R.a.push(e.text); toast(this, R.a.slice(-2).join('\n'), '#9fe9ff', 6000); } // (review A3, src/rvstick.js: a cinematic he has seen is stepped over: its line of recap, the last two when they come together)
     else if (e.type === 'pod') this.podShow(e); // the fighter he flew was shot down (card space-game-chunk5-pod-eject)
     else if (e.type === 'cockpit') { if (e.stage === 'take') { if (typeof campCockpitTakeTunes !== 'function' || campCockpitTakeTunes(e)) this.tuned = true; if (e.price) toast(this, uiText(e.price), '#9fe9ff'); } } // (e.price: the price of taking the stick in 1.2, said once as a toast on the radio panel and not voiced) // the stick of a fighter taken: the run is a tuned one (its score and rank are not kept) while the numbers are Troy's to settle (card space-game-fly-fighter-l1)
     else if (e.type === 'alarm') { sfx('siren'); this.cameras.main.flash(300, 255, 60, 60); this.cameras.main.shake(300, 0.004); } // the ambush: out of the dark
@@ -735,8 +744,10 @@ class Campaign extends Phaser.Scene {
       if (typeof campZoomShipScale === 'function' && this.cameras && this.cameras.main && sp.width) { const look = campLookOf(u.kind), k = campZoomShipScale(this.cameras.main.zoom, typeof campZoomHull === 'function' ? campZoomHull(u.kind, sp.width * (sp._ls || look.scale)) : sp.width * (sp._ls || look.scale)); if (sp._k !== k) { sp._k = k; sp.setScale((sp._ls || look.scale) * k); } } // zoomed far out a ship is drawn no smaller than its least size (CAMPZOOM.view.leastSmall and leastBig, src/campzoom.js; the hull's length, campZoomHull)
       if (typeof look3dSync === 'function') look3dSync(this, u, sp, F); // ?look3d=1: Troy's own ships take the 3D-from-above look (src/look3dpaint.js); nothing without the address
       if (typeof niceFoesSync === 'function') niceFoesSync(this, u, sp, F); // the pirates' fighters as small solid ships (src/campnicefoes.js; switch: nicefoes), before ace flight's pass
+      if (typeof paintShipsSync === 'function') paintShipsSync(this, u, sp, F); // painted ships (src/paintships.js; switch: paintships): a ship whose kind has a painter wears its painted picture, banked as it flies; any other is left as it is
       if (typeof campAceLookShip === 'function') campAceLookShip(this, u, sp); // a fighter in a manoeuvre is drawn rolled, shortened, nearer or farther (src/aceflightlook.js; switch: aceflight)
       if (typeof artSprite === 'function') artSprite(this, u, sp); // src/artpics.js: Troy's cruiser picture on the carrier, over the other looks
+      if (typeof cineShipsSync === 'function') cineShipsSync(this, u, sp, F); // the cinematic look (src/cineships.js; switch: cineships): a picture that never changes is worn lit from the sun; nothing with the switch off
     });
     Object.keys(this.sp).forEach(id => { if (!seen[id]) { this.sp[id].destroy(); delete this.sp[id]; } });
     if (typeof niceFoesSweep === 'function') niceFoesSweep(this); // the canvases of the pirates that are gone (src/campnicefoes.js)
@@ -754,6 +765,7 @@ class Campaign extends Phaser.Scene {
     C.pickups.forEach(o => { // rocks are asteroids, a wreck's ore glows; a wreck blinks in its last seconds
       let im = this.osp[o.id];
       if (!im) { im = this.osp[o.id] = o.kind === 'rock' ? this.add.image(o.x, o.y, (typeof slookRockKey === 'function' && slookRockKey(this, o.id)) || ['asteroid', 'asteroid2', 'asteroid3'][parseInt(String(o.id).split('-')[1], 10) % 3]).setDepth(2).setRotation(o.x) : (typeof campWorldOreImage === 'function' && campWorldOreImage(this, o)) || this.add.image(o.x, o.y, 'ore').setDepth(3).setBlendMode('ADD').setScale(1.4); } // ore: three pale shards with the world look on
+      if (o.kind === 'rock' && !im._cinebg && typeof cineBgRock === 'function') cineBgRock(this, im, o.id, o.x); // the cinematic look: shaded and rim-lit from the sun (src/cinebg.js)
       if (o.kind === 'wreck') im.setAlpha(C.t - o.born > CAMP.ore.wreckLife - 6000 && Math.sin(C.t / 90) < 0 ? 0.3 : 1);
       seenOre[o.id] = true;
     });
@@ -763,6 +775,7 @@ class Campaign extends Phaser.Scene {
     C.rocks.forEach(r => {
       let im = this.rsp[r.id];
       if (!im) im = this.rsp[r.id] = this.add.image(r.x, r.y, (typeof slookRockKey === 'function' && slookRockKey(this, r.id)) || ['asteroid', 'asteroid2', 'asteroid3'][parseInt(String(r.id).split('-')[1], 10) % 3]).setDepth(2).setRotation(r.x).setScale(r.r * 2.4 / 64);
+      if (!im._cinebg && typeof cineBgRock === 'function') cineBgRock(this, im, r.id, r.x); // the cinematic look: shaded and rim-lit from the sun (src/cinebg.js)
       const cut = Math.max(0, Math.min(1, 1 - r.hp / r.maxHp)), hot = now - r.cutAt < 160;
       im.setTint(hot ? 0xfff0b0 : cut > 0 ? (0xff << 16) | (Math.round(255 - 90 * cut) << 8) | Math.round(255 - 160 * cut) : 0xffffff).setRotation(r.x + (hot ? Math.sin(now / 25) * 0.04 : 0)); seenRock[r.id] = true;
       if (bg && cut > 0) { const n = 1 + Math.floor(cut * 4); bg.lineStyle(1.5, 0x2a1408, 0.9); for (let i = 0; i < n; i++) { const a = (parseInt(String(r.id).split('-')[1], 10) * 1.7 + i * 2.1), l = r.r * (0.5 + 0.5 * cut); bg.lineBetween(r.x + Math.cos(a) * 2, r.y + Math.sin(a) * 2, r.x + Math.cos(a) * l, r.y + Math.sin(a) * l + (i % 2 ? 3 : -3)); } } // the cracks
@@ -785,6 +798,7 @@ class Campaign extends Phaser.Scene {
       const kb = typeof campZoomShotScale === 'function' && this.cameras && this.cameras.main ? campZoomShotScale(this.cameras.main.zoom) : 1; // thicker when the view is far out (src/campzoom.js)
       im.setVisible(true).setPosition(b.x, b.y).setRotation(b.rot).setTexture((typeof slookShotKey === 'function' && slookShotKey(b)) || (b.team === 'earth' ? 'shot-earth' : b.team === 'neutral' ? 'shot-neutral' : b.fac === 'pirate' ? 'shot-pirate' : 'ebullet')).setScale((b.beam ? 3 : b.pd ? 0.9 : 1) * kb, (b.beam ? 1.2 : 1) * kb);
       if (b.tier > 1 && typeof campLadderBullet === 'function') campLadderBullet(this, im, b, kb); else if (b.beam) im.setTint(0x7fe9ff); else im.clearTint(); // a weapon ladder shot has its own picture (src/campladderdraw.js) // the Earth side's shots (turrets and pilots) are green as they are, no tint; the beam tech's keep their cyan tint (on the green, a teal), long and go through
+      if (typeof cineFxBullet === 'function') cineFxBullet(this, im, b, kb); /* the cinematic look (src/cinefxdraw.js, the switch cinefx): a soft streak with a bright core; with it off the line does nothing */
     });
   }
   // the bays of the cruiser: dimly lit in the picture, and bright while the wing leaves (the launch tubes, at the front of the pods) and while it comes home (the landing bays, at the back): the order to launch or recall can be seen on the ship

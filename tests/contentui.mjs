@@ -1,4 +1,5 @@
 // smoke: content on the Title screen: problems chip, panel, MODDED tag (nothing shows when all is well)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The Title screen's content chip, panel and MODDED tag (card space-game-m2b-content-ui, docs/MODDING.md 5.2; src/contentui.js).
 // Each case runs the real game in headless Chrome from a throwaway copy of the folder with its own content.generated.js:
 //   the real pack            nothing at all on the Title screen

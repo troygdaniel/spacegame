@@ -80,5 +80,5 @@ function campOrderLineTipSync(scene) {
   const z = cam.zoom > 0 ? cam.zoom : 1, word = L.tip.text + (L.check ? ' ✓' : '');
   if (typeof campLabel === 'function') campLabel(t, word, '#e6edf7'); else if (t.text !== word) t.setText(word);
   const aside = typeof campFightCalm === 'function' && campFightFlown(C, u) ? 1 - campFightCalm(scene, u) : 1; // far out in a dogfight, and that attack is being flown already: no words over the ship (src/campfightmarks.js)
-  t.setScale(1 / z).setAlpha(L.a * aside).setPosition(u.x, u.y - ((L.tip.at ? 0 : (u.r || 14)) + 18) / z).setVisible(true); // the same size on the screen at any zoom, above the ship
+  t.setScale(1 / z).setAlpha(L.a * aside * (typeof campQuietMarks === 'function' ? campQuietMarks(scene) : 1) /* (the quiet screen, src/campquiet.js: in a fight the tip fades; 1 with it off) */).setPosition(u.x, u.y - ((L.tip.at ? 0 : (u.r || 14)) + 18) / z).setVisible(true); // the same size on the screen at any zoom, above the ship
 }

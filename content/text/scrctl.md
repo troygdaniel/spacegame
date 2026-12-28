@@ -52,7 +52,7 @@ The short words of the Controls tab of Settings in the new look (card space-game
 | scr.ctl.surface.2 | Talk, or board |
 | scr.ctl.surface.3 | Controls panel |
 | scr.ctl.campaign.0 | Fly |
-| scr.ctl.campaign.1 | Turrets |
+| scr.ctl.campaign.1 | Fire |
 | scr.ctl.campaign.2 | Boost |
 | scr.ctl.campaign.3 | Missile |
 | scr.ctl.campaign.4 | Build a missile |

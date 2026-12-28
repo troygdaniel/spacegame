@@ -1,4 +1,5 @@
 // not in the smoke: the zoom out in the real game (one Chrome, muted, through the test lock; card space-game-zoom-out-more)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // It boots a mission, launches the wing and zooms the FLIGHT view out with the - key (the flight starts at 0.335, six presses of -; it goes out to the mission's farthest zoom, where the route fits: 0.2 or under; the small ships keep a size you can see), with a fight and the
 // convoy in it, and times the same stretch of the battle at the start zoom and at the farthest; then opens the Tab map and zooms it out with - and the wheel until the whole system fits, a picture on the way.
 //   node tests/zoomout-boot.mjs [--level 1] [--mission 1]        pictures go to HUNT_SHOTS (default ~/dev/spacegame-night/shots/zoom-*.png), never into the repository

@@ -1,4 +1,5 @@
 // not in the smoke: the new Long Haul in the real game (one Chrome, muted, through the test lock; PROMPT 23, the cloud session's brief 15, piece 10 of docs/longhaul-earth.html)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Opens index.html?longhaul=new#space (the dev shortcut straight into the flight), flies for ten seconds with W and Space held by real key events, and checks what only a browser shows:
 //   A  the switch is on, the home system reads Earth Orbit and the home dock Keel Station; Earth is drawn behind the flight and the landable world is a flat disc
 //   B  the ships: your ship shows its flat-cut picture, and a pirate put beside it takes its own on the next frame, with the hit circle it had

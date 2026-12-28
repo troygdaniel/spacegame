@@ -58,7 +58,7 @@ function sceneGone(s, fn) {
 const TOAST = {
   top: 86, bottom: 150,        // px down the screen: the band
   w: 520, pad: 16,             // px: the widest line of text, and the box's margin around it
-  sizes: [20, 16, 14],         // px: the type, and what a long message steps down to
+  sizes: [14, 11, 10],         // px: the type, and what a long message steps down to (cinema, 27 Dec 2026: was [20, 16, 14]; the radio/chatter toast lines were too big on screen — shrunk ~30% for less visual noise. The player's own bars and the goal box are drawn elsewhere and are not touched)
   pair: 1500,                  // ms: a toast this soon after another shares the box with it
   hold: 2800, fade: 600,       // ms it stays, ms it takes to go
   readY: 166                   // px: the autopilot and cruise readout's line, just under the band (src/autopilot.js, src/cruise.js)

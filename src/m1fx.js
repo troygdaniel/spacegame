@@ -45,6 +45,7 @@ function m1fxFrame(scene, ms) {
   const C = scene && scene.camp; if (!C || typeof m1sceneState !== 'function') return;
   const St = m1sceneState(scene), fx = C.m1fx;
   if (!fx || !scene.add || !scene.add.graphics) { if (St.fx) m1fxClear(St); return; }
+  if (fx.kind === 'slip' && typeof cineslipOwns === 'function' && cineslipOwns(scene)) { if (St.fx) m1fxClear(St); return; }   // (the cinematic look draws the slip itself: src/cineslip.js, switch cineslip)
   if (St.fx && St.fx.kind !== fx.kind) m1fxClear(St);
   const o = St.fx || m1fxMake(scene, St, fx.kind), g = o.g, age = Math.max(0, (C.t - fx.at) / 1000);
   const fw = typeof fillW === 'function' ? fillW() : W, oy = typeof fillOy === 'function' ? fillOy() : 0, L = W / 2 - fw / 2 - 4, T = -oy - 4, WW = fw + 8, HH = H + 2 * oy + 8;

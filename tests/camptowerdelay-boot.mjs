@@ -1,4 +1,5 @@
 // not in the smoke: the tower's ring in the real game (card space-game-b12-c9-tower-delay; one Chrome, muted, through the test lock; the rule itself is pinned in plain Node by tests/camptowerdelay.mjs)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // 3.2 booted from a save, the stick taken, the fighter put 600 px from a tower: a tower that turns on the fighter you fly fires its first shot CAMP.tower.flownDelay (1 s) late, and a thin pink ring closes on it for that long.
 //   A  the tell comes once, the moment the tower turns on the fighter: the scene's towerTell is called with 1000 ms and a ring image of the tell's colour is on the tower
 //   B  the ring CLOSES: it is smaller and brighter half a second on, and gone once the second is over; the tower's first shot comes after it, not before

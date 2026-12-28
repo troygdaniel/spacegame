@@ -1,4 +1,5 @@
 // smoke: ship parts: shields, weapons, engine, tank, cargo, aim: the tables, every effect, the shop's six cards, the save
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The six ship parts (src/data_parts.js, docs/UNIVERSE.md section 7): shields, weapons, engine, tank, cargo, aim, tiers 1 to 3 (the aim is tests/autotarget.mjs's).
 //   A. the tables and prices     B. every effect through shipStat     C. shields in flight (points, hull, recharge, the HUD ring)
 //   D. weapons (shot rate, damage)  E. engine and cargo in flight     F. the shop (six cards, price, fit, stock, credits)     G. saves

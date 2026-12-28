@@ -36,7 +36,7 @@ function campPanelFade(P, now) {
 }
 const campPanelCase = t => t.charAt(0) + t.slice(1).toLowerCase();
 const campPanelKeyLine = () => ['left', 'right'].map(side => CAMP_PANELS.panels.filter(p => p.side === side && p.key).map(p => p.key + ' ' + p.tab).join('  ')).join('    ');
-const campKeyLine = () => uiText('camp.ui.keys'); // the bottom line is the flying keys only: Arrows, Space, Enter, Tab, H (card space-game-layout-hud: the lists' keys, S Cruiser, are written on their own corner's title now)
+const campKeyLine = () => uiText(typeof rvbFixKeys === 'function' ? rvbFixKeys() : 'camp.ui.keys'); /* (review B8, src/rvbfix.js: guns, not turrets) */ // the bottom line is the flying keys only: Arrows, Space, Enter, Tab, H (card space-game-layout-hud: the lists' keys, S Cruiser, are written on their own corner's title now)
 // a row that can never be used in this mission is not in its list: the convoy's part with no convoy to give orders to, the blink without its tech, the dock where there is no outpost
 function campPanelWhen(C, row) {
   if (row.off) return false; // a row switched off (the Q list's Dock and repair, card space-game-keys3-repair: it stays in the table)

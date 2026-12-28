@@ -74,7 +74,7 @@ function campCockpitAim(C, fly) {
   const f = C.by && C.by[S.id], K = CAMP.cockpit;
   if (!f || f.hp <= 0) { S.aim = null; return null; }
   campCockpitAutoPick(C, f);
-  const arc = +K.turretArc > 0 ? +K.turretArc : 0, cone = arc > 0 ? campAimRad(arc / 2) : campAimRad(K.aimCone), e = campCockpitAimPick(C, f, cone > 0 ? cone : campAimRad(K.aimMark), S.aim && S.aim.id, fly); // with the cone 0 the marker still looks about (aimMark) but nothing steers
+  const arc = +K.turretArc > 0 ? +K.turretArc : 0, cone0 = arc > 0 ? campAimRad(arc / 2) : campAimRad(K.aimCone), cone = typeof rvbAimCone === 'function' ? rvbAimCone(cone0) : cone0 /* (review B5, src/rvbaim.js: the gun looks for a hostile, and aims by itself, only inside a forward cone; the hostile he picked himself is still tracked wherever it is, and shot at only inside it) */, e = campCockpitAimPick(C, f, cone > 0 ? cone : campAimRad(K.aimMark), S.aim && S.aim.id, fly); // with the cone 0 the marker still looks about (aimMark) but nothing steers
   if (!e) { S.aim = null; return null; }
   const L = campCockpitLead(C, f, e.u, fly);
   const as = arc > 0 ? 1 : Math.max(0, Math.min(1, K.assist === undefined ? 1 : +K.assist || 0)); // the strength: the share of the correction the shot takes (card space-game-fighter-auto-target)

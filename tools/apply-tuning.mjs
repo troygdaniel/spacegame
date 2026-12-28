@@ -7,7 +7,7 @@
 // The rows and their places are CAMP_TUNE in src/camptune.js (the one table the panel and this tool share); the block is read with the game's own campTuneParse, so a line the panel would not write is listed
 // as "not understood" and nothing is guessed. A switch (CAMP.flags) prints true or false. A row of pips (a shield's mend rate) is written as its whole array: every pip scaled with the one the row shows.
 // Exit code 1 when a line is not understood or its place in the source cannot be found. Plain Node 22, no packages.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { nodeGame } from '../tests/nodegame.mjs';
@@ -15,6 +15,8 @@ import { nodeGame } from '../tests/nodegame.mjs';
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const FILES = { CAMP: 'src/campaign.js', CAMPZOOM: 'src/campzoom.js', CAMPSTRAY: 'src/campstray.js', CAMPMINER: 'src/campminer.js', CAMPSIZE: 'src/campsizes.js', CAMPFX: 'src/campfeelfx.js', CAMPLAB: 'src/camplab.js', CAMPOF: 'src/camponefight.js' }; // where each table is written (the last two: card space-game-stray-n-rows, a table on ONE line: const CAMPSTRAY = { far: 1500, grace: 4, again: 25 };)
 
+// a feature file (src/feat_<id>.js, src/campfeature.js) holds its own switches in its own table FEAT_<ID>: each is a table of FILES, so a switch row of a feature (row.table) is found and edited in its own file
+try { readdirSync(join(HERE, 'src')).filter(f => /^feat_[a-z0-9]+\.js$/.test(f)).sort().forEach(f => { FILES['FEAT_' + f.slice(5, -3).toUpperCase()] = 'src/' + f; }); } catch (e) { /* no src folder here */ }
 // the line of a path in a table written as the sources write them: one key a line (an inline object may carry the next keys on its own lines, indented further)
 // text: the file; name: a table of FILES; parts: ['carrier', 'speed']. Returns the 0-based index of the line that holds the last key, or -1.
 // A part that is a whole number is a place in a list: the key before it is `key: [`, and the list's items are objects that each start a line with `{` (the first may follow the `[` on the key's own line): 'waves', '2' is the third wave's line.
@@ -67,7 +69,7 @@ export function plan(g, block) { // what the block means: [{ id, label, ref, was
   const P = JSON.parse(g.run(`JSON.stringify(campTuneParse(${JSON.stringify(block)}))`)), out = [];
   for (const r of P.rows) {
     const row = JSON.parse(g.run(`JSON.stringify(campTuneRow(${JSON.stringify(r.id)}))`)), isFlag = row.kind === 'flag';
-    const name = isFlag ? 'CAMP' : row.root, path = isFlag ? 'flags.' + row.flag : row.path;
+    const name = isFlag ? (row.table || 'CAMP') : row.root, path = isFlag ? 'flags.' + row.flag : row.path;   // (row.table: a feature file's own table)
     const was = JSON.parse(g.run(`JSON.stringify((() => { const s = campTuneSlot(campTuneRow(${JSON.stringify(r.id)})); return s.obj[s.key]; })())`));
     let now;
     if (isFlag) now = r.value;

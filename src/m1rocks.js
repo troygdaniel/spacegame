@@ -67,6 +67,7 @@ function m1rocksField(C) {
   if (F && come) return F; if (!m1rocksPart(C) || !st) return F;
   if (!F && come) return null; // (a battle first seen with the ambush already out: nothing to hide in)
   const R = m1rocksRoad(C); if (!R) return F;
+  if (F && typeof m11slipHolds === 'function' && m11slipHolds(C)) { F.flown = R.flown; F.t = C.t; return F; }   // (the opening jump of the lean 1.1, src/m11slip.js: she is carried down the road, not put there: the rocks stay where they were foretold)
   if (F && R.flown - F.flown <= M1ROCKS.jump + (C.t - F.t) / 1000 * F.v * 1.5) { F.flown = R.flown; F.t = C.t; return F; }
   F = m1rocksBuild(C, R); M1ROCKS_OF.set(C, F); return F;
 }

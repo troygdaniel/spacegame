@@ -1,4 +1,5 @@
 // smoke: pirate bounty you can see: per type, the BOUNTY +N text, the HUD glow, the dock summary
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Pirate bounty you can see: node tests/bounty.mjs
 // Kills one raider, one drone and one gunship in flight and checks what each pays, the gold BOUNTY +N text, the HUD
 // credits glow, the chime, the per-flight count, and the "Bounty this flight" toast on docking.

@@ -1,4 +1,5 @@
 // not in the smoke: the fleet orders in the real scene (card space-game-q-fleet-orders): one Chrome, muted. node tests/campfleetq-boot.mjs
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // ?lab=1&quick=1 (the quick Mission 1 loop, flying Hale): the Q list has the four orders; 3 sends Hale home on his own and a key takes the stick back; 4 recalls the pilots, Hale docks, a flight key launches him; the arrows do not fly the cruiser
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

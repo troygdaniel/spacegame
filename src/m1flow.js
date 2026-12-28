@@ -82,6 +82,7 @@ function m1flowFlush(C, d) { if (!d) return; const did = d.did || (d.did = {}); 
 const m1flowWarm = C => !!C.m1 && (C.kills || 0) - (C.m1.kills0 || 0) >= 1; // the escorts are warm to a pilot who has shot down a hostile since the fight began
 function m1flowBusy(C) { // a scene is on stage, or the hail has the radio (its quiet before, its cinematic)
   const M = C && C.m1; if (!M) return false;
+  if (typeof m11slipBusy === 'function' && m11slipBusy(C)) return true;   // (the opening jump of the lean 1.1, src/m11slip.js: no radio scene and no wave begins while it is on)
   return (!!C.m1scene && !C.m1scene.done) || M.hail === 'scene' || M.hail === 'charge';
 }
 function m1flowEst(lines) { return (lines || []).reduce((a, l) => a + (l.pause != null ? l.pause : (typeof m1sceneRead === 'function' ? m1sceneRead(l) : 3) + (l.gap != null && l.gap > 0 ? l.gap : 0.15) + 0.6), 0); } // about how long a scene takes, read
@@ -92,7 +93,7 @@ function m1flowWatch(C) { // a scene the engine never ends (no engine in a headl
   if ((C.t - d.born) / 1000 > d.est * k[0] + k[1]) d.done = true;
 }
 function m1flowSim(C, dt) { // no engine in the page (a headless run: the bots, the node tests): the battle tells the scene line by line itself, each line for the time it reads in, so every order a line gives (the torpedo, Blake, the slip) is given
-  const d = C.m1scene; if (!d || d.done || C.m1engine) return;
+  const d = C.m1scene; if (!d || d.done || (C.m1engine && !d.rvFast)) return;   // (rvFast, src/rvstick.js: a seen cinematic is the clock's, though the flight scene has an engine)
   if (d.simT == null) { d.simT = 0; d.simI = -1; d.simAt = 0.2; }
   d.simT += dt; if (d.simT < d.simAt) return;
   d.simI++; if (d.simI >= d.lines.length) { d.done = true; return; }
@@ -112,9 +113,10 @@ function m1flowStep(C, dt) {
     if (F.cur || F.q.length || m1flowBusy(C) || M.hail === 'quiet') return;
     if (m1flowDue(C, F, fr)) { F.fired[fr.id] = true; if (typeof campCue === 'function') campCue(C, fr.cue); }
   });
-  T.scenes.forEach(sc => { if (!F.done[sc.id] && m1flowDue(C, F, sc)) { F.done[sc.id] = true; if (sc.bay && typeof startoutOn === 'function' && startoutOn()) F.endAt[sc.id] = sec + m1flowEst(sc.lines); else F.q.push(sc.id); } }); // (a scene with `bay` is the pilots' talk of the launch they have just flown ("You see that exit?", "You nearly clipped the clamp."). NO LAUNCH AT A MISSION'S START, src/startout.js, Troy, 23 Dec 2026: with that on there was no launch, so it is not said; it counts as ended when it would have been read out, so the scene that comes after it comes when it did)
+  T.scenes.forEach(sc => { if (!F.done[sc.id] && m1flowDue(C, F, sc)) { F.done[sc.id] = true; if (sc.bay && ((typeof startoutOn === 'function' && startoutOn()) || (typeof m11slipIs === 'function' && m11slipIs(C)))) F.endAt[sc.id] = sec + m1flowEst(sc.lines); else F.q.push(sc.id); } }); // (a scene with `bay` is the pilots' talk of the launch they have just flown ("You see that exit?", "You nearly clipped the clamp."). NO LAUNCH AT A MISSION'S START, src/startout.js, Troy, 23 Dec 2026: with that on there was no launch, so it is not said; it counts as ended when it would have been read out, so the scene that comes after it comes when it did)
   if (typeof m1scenePrep === 'function' && sec - (F.prepAt || -9) >= 1) { F.prepAt = sec; T.scenes.filter(sc => !F.done[sc.id]).slice(0, 2).forEach(sc => m1scenePrep(sc.lines)); } // (the recordings of the next two scenes are fetched and decoded ahead, once each: the first line of a scene is not waited for)
   if (F.cur || !F.q.length || m1flowBusy(C) || M.hail === 'quiet') return;
+  if (typeof rvstickHold === 'function' && rvstickHold(C, F, sec)) return;   // (review A3, src/rvstick.js: not while he is being hit: 1.5 calm seconds, 8 at most)
   let sc = null; while (F.q.length && !sc) { const qid = F.q.shift(), x = T.scenes.find(v => v.id === qid); if (!x) continue; if ((x.needs === 'pim' && !(M.pim && M.pim.st === 'away')) || (x.skip && C.cues && C.cues[x.skip] != null)) { F.endAt[x.id] = sec; continue; } sc = x; } // (a scene about Pim's errand is not said when he is not on it)
   if (!sc) return;
   const lines = (typeof m1duelSceneLines === 'function' && m1duelSceneLines(C, sc)) || (typeof storyfixSceneLines === 'function' && storyfixSceneLines(C, sc)) || (sc.trust === 'kills' && sc.cold && !m1flowWarm(C) ? sc.cold : sc.lines);   // (THE STORY FIXES, src/storyfix.js: a scene's lines for what happened in this battle; else the scene's own, warm or cold)

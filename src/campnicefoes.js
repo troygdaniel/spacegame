@@ -186,7 +186,7 @@ function niceFoesBack(scene, u, sp, F) { // the picture it had: the flat look ch
 }
 function niceFoesSync(scene, u, sp, F) {
   if (!scene || !u || !sp) return false;
-  const kind = niceFoesPick(u), wears = !!kind && niceFoesWears(u, sp._fz === true, !!(F ? F.on : typeof slookOn === 'function' && slookOn()), typeof look3dOn === 'function' && look3dOn()) && !!scene.camp && !!scene.textures && typeof scene.textures.createCanvas === 'function';
+  const kind = niceFoesPick(u), wears = !!kind && niceFoesWears(u, sp._fz === true, !!(F ? F.on : typeof slookOn === 'function' && slookOn()), typeof look3dOn === 'function' && look3dOn()) && !!scene.camp && !!scene.textures && typeof scene.textures.createCanvas === 'function' && !(typeof paintShipsWears === 'function' && paintShipsWears(scene, u, sp)); /* (a pirate that wears its painted picture is not this look's: src/paintships.js) */
   if (!wears) { if (sp._nf) { const mine = sp.texture && sp.texture.key === sp._nfk; if (mine) niceFoesBack(scene, u, sp, F); else { sp._nf = false; sp._nfk = ''; } } return false; } // (far out the flat look has already put the signal shape on: it is left alone)
   const S = niceFoesKeep(scene), C = scene.camp, now = niceFoesNow(scene), z = niceFoesSize(kind);
   let st = S.st[u.id]; if (!st) st = S.st[u.id] = { at: -1, cv: null };
@@ -194,11 +194,12 @@ function niceFoesSync(scene, u, sp, F) {
   if (!st.cv || st.cv.w !== z.w || st.cv.id !== u.id) { st.cv = niceFoesCanvas(scene, S, u.id, z.w, now); if (!st.cv) return false; }
   if (st.at !== now) { niceFoesStep(st, u, st.at < 0 ? 16.7 : now - st.at); st.at = now; }
   const ace = typeof campAceLookStep === 'function' ? campAceLookStep(scene, u) : null, M = ace && ace.m ? campBodyTurn(ace.m, -(u.rot || 0)) : campBodyFrom(0, 0, st.roll || 0); // her attitude in her own canvas: ace flight's (a bank, a roll, a loop), else the bank of her own turn
-  const hurt = niceFoesHurt(u), burn = ace && ace.flies && ace.burn > 0.1 ? Math.max(st.burn || 0, ace.burn) : st.burn || 0, sig = niceFoesSig({ burn }, M, u.rot || 0, hurt, C.t, u.id) + (niceFoesBare(u) ? '|b' : '');
+  const hurt = niceFoesHurt(u), burn = ace && ace.flies && ace.burn > 0.1 ? Math.max(st.burn || 0, ace.burn) : st.burn || 0, sig = niceFoesSig({ burn }, M, u.rot || 0, hurt, C.t, u.id) + (niceFoesBare(u) ? '|b' : '') + (typeof cineShipsSig === 'function' ? cineShipsSig(scene, u) : ''); /* (the cinematic look's light is part of the picture: src/cineships.js) */
   const cv = st.cv;
   if (cv.sig !== sig && (cv.sig === '' || S.painted < NICEFOES.cap)) {
     cv.ctx.clearRect(0, 0, cv.w, cv.w);
     niceFoesPaint(cv.ctx, kind, M, { x: cv.w / 2, y: cv.w / 2, L: z.L, rot: u.rot || 0, thrust: burn, hurt, bare: niceFoesBare(u), t: C.t, id: u.id });
+    if (typeof cineShipsPaint === 'function') cineShipsPaint(scene, u, cv.ctx, { w: cv.w, h: cv.w, px: cv.w / 2, py: cv.w / 2, L: z.L }, true); // the cinematic look lights the painted hull (src/cineships.js; nothing with the switch off)
     cv.tex.refresh(); cv.sig = sig; S.painted++;
   }
   if (!sp._nf || sp.texture.key !== cv.key) { sp._nf = true; sp._nfk = cv.key; sp.setTexture(cv.key); if (sp.clearTint) sp.clearTint(); sp.setOrigin(0.5, 0.5); }

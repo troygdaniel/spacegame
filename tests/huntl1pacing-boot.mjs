@@ -1,4 +1,5 @@
 // not in the smoke: missions 1.2 and 1.3 flown as a player in the real game, beat by beat (one Chrome, muted, through the test lock; card space-game-hunt-l1-pacing)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // It is tests/huntfleet-boot.mjs with another player: the three pilots are ordered apart (W opens the fleet pick and a digit picks the pilot, the backslash and ] pick the enemy, Enter sends that pilot; then W and 4 put who back on All pilots: cards space-game-keys5-qwe and space-game-keys6-enter), the miners or the
 // haulers are tucked in when torpedo boats come (the convoy's order: it has no key and no row now, so it is given as the strip gives it and said so), the power goes to the shields for the heavy raid and first contact while the key
 // table still has power keys (card space-game-power-removed takes them out), a missile goes at the big ships. There is no recall and no launch: the pilots start out, and a badly hurt one flies home and comes back by itself.

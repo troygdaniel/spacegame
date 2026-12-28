@@ -1,4 +1,5 @@
 // not in the smoke: the F1 scripted playthrough (docs/PLAYTEST.md round 4), run by hand: about 4 minutes
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Card space-game-u-f1-qa, docs/UNIVERSE.md 10.2: one scripted run the way a new player goes: new game, fuel up, launch, cruise, jump to
 // Kestrel and back, dock, buy a ship, save and reload; the frame cost in a 36000 px system (Halcyon and Kestrel, in flight and in cruise)
 // against the docs/PERF.md baseline. Headless Chrome, one at a time (tests/lock.mjs), --mute-audio; the flight runs on the stepped clock

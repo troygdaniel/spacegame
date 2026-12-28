@@ -7,9 +7,9 @@ function campHaleLookMode() { try { const m = /[?&]hale=([a-z0-9]+)/i.exec(Strin
 campJuicePart({
   id: 'halelook', flag: 'halelook',
   frame(s) {
-    const C = s.camp, mode = campHaleLookMode(); if (!C || !s.sp) return;
+    const C = s.camp, mode0 = campHaleLookMode(), mode = typeof paintShipsNoWhite === 'function' && paintShipsNoWhite(mode0) ? '' : mode0; if (!C || !s.sp) return; // (painted ships on: the ship he flies shows Hale's own blue paint, as in the cutscenes; ?hale=white by name still repaints it: src/paintships.js)
     const u = (C.ships || []).find(x => x && x.cockpit && x.kind === 'fighter' && x.hp > 0), sp0 = u ? s.sp[u.id] : null, sp = sp0 && typeof sp0.setTint === 'function' && typeof sp0.clearTint === 'function' ? sp0 : null; // (a stand-in scene's picture has no tint: left alone)
-    if (!/[?&]pim=(0|off)/i.test(String(location.search || '')) && typeof campNumSquad === 'function') { const psq = campNumSquad('pim'); (C.ships || []).forEach(x => { if (x && x.kind === 'fighter' && x.team === 'earth' && x.squad === psq && !x.cockpit && s.sp[x.id] && typeof s.sp[x.id].setTint === 'function') s.sp[x.id].setTint(CAMPHALELOOK.pim); }); }
+    if (!/[?&]pim=(0|off)/i.test(String(location.search || '')) && typeof campNumSquad === 'function') { const psq = campNumSquad('pim'); (C.ships || []).forEach(x => { if (x && x.kind === 'fighter' && x.team === 'earth' && x.squad === psq && !x.cockpit && s.sp[x.id] && typeof s.sp[x.id].setTint === 'function' && s.sp[x.id]._ps !== true) s.sp[x.id].setTint(CAMPHALELOOK.pim); }); }
     let G = s._haleGlow; if (G && (!G.scene || !G.active)) G = s._haleGlow = null;
     if (s._haleWas && s._haleWas !== sp && s._haleWas.scene) s._haleWas.clearTint();
     s._haleWas = sp || null;

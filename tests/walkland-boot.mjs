@@ -1,4 +1,5 @@
 // not in the smoke: the landing's pictures, run by hand (one Chrome, muted, through the test lock; card space-game-walkin-landing-and-loss)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/walkland.mjs. This runs the real walk after a win (the spine's WalkIn scene, ?walkin=1), steps the game's clock by hand and takes a picture in each phase of the landing, checks the skip key
 // and that the ready room comes next with how the win went in the walk's ctx, then wins mission 1.1 for real and checks the Campaign scene's way home goes through the landing. Pictures go to WALKLAND_SHOTS
 // (default ~/dev/spacegame-night/shots/walkland-*.png), never into the repository.

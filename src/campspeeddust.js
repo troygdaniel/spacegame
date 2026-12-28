@@ -51,7 +51,7 @@ function campSpeedDustCalm(C, u) {
 }
 function campSpeedDustSync(scene) {
   const C = scene && scene.camp, K = CAMPDUST; if (!C || !scene.add || !scene.hud || !scene.cameras) return;
-  if (!campSpeedDustOn()) { if (scene.hud.dust) scene.hud.dust.setVisible(false); return; }
+  if (!campSpeedDustOn() || (typeof rvbOn === 'function' && rvbOn() && typeof rvbStill === 'function' && rvbStill())) { if (scene.hud.dust) scene.hud.dust.setVisible(false); return; } // (review B6, src/rvb.js: with the batch's master on, no dust for a player who wants no motion)
   if (!scene.hud.dust) { const g = scene.add.graphics().setScrollFactor(0).setDepth(K.depth); if (g.setBlendMode && typeof Phaser === 'object') g.setBlendMode(Phaser.BlendModes.ADD); scene.hud.dust = g; } // (scroll factor 0 and under the world: the sky's camera, src/camzoom.js camzoomSort)
   const g = scene.hud.dust, main = scene.cameras.main, show = scene.mode === 'play' && !scene.mp; g.clear(); g.setVisible(show); if (!show) return;
   const cam = scene._cz && scene._cz.bg ? scene._cz.bg : main, W = cam.width || 1280, H = cam.height || 720, z = main.zoom > 0 ? main.zoom : 1, u = typeof campFeelShip === 'function' ? campFeelShip(C) : C.carrier, mid = main.midPoint || { x: 0, y: 0 }; // (the camera's own middle in the world, as src/campmoments.js reads it)

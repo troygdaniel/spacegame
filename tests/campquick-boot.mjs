@@ -1,4 +1,5 @@
 // not in the smoke: the quick Mission 1 loop in the real scene (card space-game-quick-mission-loop): one Chrome, muted. node tests/campquick-boot.mjs
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // ?lab=1&quick=1&beat=ambush drops straight into Mission 1 flying Hale at that beat; G saves, P restarts in the same scene (timed), B brings the checkpoint back; nothing is saved
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

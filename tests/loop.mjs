@@ -1,4 +1,5 @@
 // smoke: scripted rescue loop from station to payout, +500 credits
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Scripted playthrough of the whole rescue loop through the real game code (real key presses over DevTools).
 // Station: take the Rescue call (E opens the board, 1 picks Rescue, E accepts) -> Space: land on Kepler-4b -> Surface: wake the colonist, board -> Space: dock -> payout.
 // Asserts credits go up by exactly REWARD (500). Drones and crawlers are removed so the run is deterministic;

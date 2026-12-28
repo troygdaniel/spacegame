@@ -1,4 +1,5 @@
 // not in the smoke: a boot of the Campaign under ?chatter=1 with the radio sound, run by hand (one Chrome, muted, through the test lock; card space-game-chatter-radio-fx)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/radiofx.mjs (plain Node). This boots the first mission with the characters on, lets a recorded line of Pim's play for real (the pack's file, decoded by the browser) and checks the radio built its chain
 // around it, ran its length plus the open, and left the game with no error; then the switch off (the same line does not go through the radio).
 //   node tests/radiofx-boot.mjs

@@ -22,4 +22,5 @@ function campWingTagSync(scene) {
   if (typeof campLabel === 'function') campLabel(t, word, CAMP_WINGTAG.color); else if (t.text !== word) t.setText(word); // (set only when the word changes)
   const gap = typeof campTidyTagGap === 'function' && typeof campOwnBarsUp === 'function' && campOwnBarsUp(scene) ? campTidyTagGap(CAMP_WINGTAG.gap, true, (typeof slookMarkLen === 'function' ? slookMarkLen(scene, f) : 2 * (f.r || 12)) * z, typeof campOwnBarsSh === 'function' && campOwnBarsSh(C, f) >= 0) : CAMP_WINGTAG.gap; // (while his own bars are up the word stands under them: src/camptidy.js)
   t.setScale(1 / z).setPosition(f.x, f.y + gap / z).setVisible(true); // the same size on the screen at any zoom
+  const qa = typeof campQuietMarks === 'function' ? campQuietMarks(scene) : 1; if ((qa !== 1 || t._qa) && typeof t.setAlpha === 'function') { t.setAlpha(qa); t._qa = qa !== 1; } // THE QUIET SCREEN (src/campquiet.js): in a fight the tag fades; off: the alpha is never written
 }

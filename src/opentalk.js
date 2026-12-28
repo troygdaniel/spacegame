@@ -109,7 +109,7 @@ function otMake(h) { // the box's objects, once for this scene (a new scene make
   o.name = put(s.add.text(0, 0, '', uiFont(15, '#ffffff', { fontStyle: 'bold', stroke: '#02060d', strokeThickness: 3 })).setOrigin(0, 0.5), 2);
   o.role = put(s.add.text(0, 0, '', uiFont(13, '#8fb3cc', { stroke: '#02060d', strokeThickness: 3 })).setOrigin(0, 0.5), 2);
   o.words = put(s.add.text(0, 0, '', uiFont(20, '#e8f6ff', { wordWrap: { width: 600 }, stroke: '#02060d', strokeThickness: 3 })).setOrigin(0, 0), 2);
-  o.hint = put(s.add.text(0, 0, typeof uiText === 'function' ? uiText('open.hint') : '', uiFont(12, '#5b7a92')).setOrigin(1, 1), 2);
+  o.hint = put(s.add.text(0, 0, typeof uiText === 'function' ? uiText(typeof rvtalkHint === 'function' ? rvtalkHint('open.hint') : 'open.hint') : '', uiFont(12, '#5b7a92')).setOrigin(1, 1), 2);
   return o;
 }
 function otAt(who) { // where the scene says they stand: { x, y } or null
@@ -166,7 +166,7 @@ const OPENTALK = {
   enter(h, beat) {
     const st = otNew(beat), data = beat && typeof beat === 'object' ? beat : null; OT.cur = { st, h, i: -1, at: data && typeof data.at === 'function' ? data.at : null, follow: !!(data && data.follow === true) };
     if (st.done) return false;
-    try { if (!otMake(h)) { OT.o = null; return false; } if (OT.o.hint && OT.o.hint.setText) OT.o.hint.setText(data && typeof data.hint === 'string' && data.hint ? data.hint : (typeof uiText === 'function' ? uiText('open.hint') : '')); otShow(); } catch (e) { if (OT.o) OT.o.dead = true; return false; } // (a scene that cannot draw it: the words are not shown and the beat is still its time; the walk does not hang)
+    try { if (!otMake(h)) { OT.o = null; return false; } if (OT.o.hint && OT.o.hint.setText) OT.o.hint.setText(data && typeof data.hint === 'string' && data.hint ? data.hint : (typeof uiText === 'function' ? uiText(typeof rvtalkHint === 'function' ? rvtalkHint('open.hint') : 'open.hint') : '')); otShow(); } catch (e) { if (OT.o) OT.o.dead = true; return false; } // (a scene that cannot draw it: the words are not shown and the beat is still its time; the walk does not hang)
     return true;
   },
   update(dt) {

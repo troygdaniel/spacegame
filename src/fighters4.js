@@ -19,7 +19,7 @@
 //   fighters4Uniform()          puts Noor's uniform on or back, as the switch says (asked at load and whenever a design is)
 const FIGHTERS4 = {
   addr: 'fighters4', memo: { s: null, v: null }, forced: null,
-  C: { hale: { c: '#3d7fd0', trim: '#f2b632', glow: '#5aa8ff' }, pim: { c: '#ff8420', trim: '#ffe45c', glow: '#ff9a40' }, noor: { c: '#7e48c8', trim: '#e6d4ff', glow: '#a98bff' }, grey: { c: '#8f98a4', trim: '#b6bdc7', glow: '#bfe6ff' } }, // the accent, the trim, the engines' glow (the grey wing's engines are a plain white-blue)
+  C: { hale: { c: '#2468e0', trim: '#f2b632', glow: '#5aa8ff' }, pim: { c: '#ff8420', trim: '#ffe45c', glow: '#ff9a40' }, noor: { c: '#7e48c8', trim: '#e6d4ff', glow: '#a98bff' }, grey: { c: '#8f98a4', trim: '#b6bdc7', glow: '#bfe6ff' } }, // the accent, the trim, the engines' glow (the grey wing's engines are a plain white-blue)
   M: { noz: '#444c58', rim: '#e8edf2', line: '#141c28', tub: '#7b838e', wing: '#666e79' }, // a nozzle, the canopy's frame, a plate's edge, and the grey wing's old hull and stubby wings
   cast: { wedge: 'hale', kara: 'noor', apollo: 'pim' },   // by the pilot's id (CAMP.pilots)
   uni: { noor: { main: '#7e48c8', dark: '#58308f', light: '#a98bff', trim: '#e6d4ff' } }, // Noor's uniform while the switch is on (it was teal with pink trim)
@@ -73,7 +73,7 @@ const F4 = {
 };
 function f4Colours(who) { // the colour of each plate of the Facet for a pilot: pale grey metal, and whole plates in the pilot's colour
   const K = FIGHTERS4.C[who], d = (c, t) => f4Mix(c, '#000000', t);
-  return { nose: who === 'hale' ? K.c : '#a4acb8', h1: '#b3bbc6', h2: '#c2c9d2', h3: '#9aa2ae', w1: K.c, w2: d(K.c, 0.1), w3: d(K.c, 0.24), tip: who === 'noor' ? K.trim : f4Mix(K.c, '#ffffff', 0.16) };
+  return { nose: who === 'hale' ? K.c : '#a4acb8', h1: who === 'hale' ? f4Mix('#b3bbc6', K.c, 0.5) : '#b3bbc6', h2: who === 'hale' ? f4Mix('#c2c9d2', K.c, 0.42) : '#c2c9d2', h3: who === 'hale' ? f4Mix('#9aa2ae', K.c, 0.55) : '#9aa2ae', /* Troy, 27 Dec 2026: "make me more blue": Hale's grey hull plates carry his blue too, so he is not taken for Noor */ w1: K.c, w2: d(K.c, 0.1), w3: d(K.c, 0.24), tip: who === 'noor' ? K.trim : f4Mix(K.c, '#ffffff', 0.16) };
 }
 const f4SpineZ = x => { const S = F4.spine; let i = 0; while (i < S.length - 2 && x < S[i + 1][0]) i++; const a = S[i], b = S[i + 1]; return a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (a[0] - x) / (a[0] - b[0]))); };
 const f4Lines = who => (who === 'hale' ? [[.04, -.62, .014]] : who === 'pim' ? [[.57, .36, .012], [.04, -.62, .016]] : []); // the line down the spine: [from x, to x, half width] (Hale's gold behind the canopy; Pim's yellow ahead of it and behind it; Noor has none: her lilac wing tips are her sign)

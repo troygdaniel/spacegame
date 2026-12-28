@@ -31,6 +31,7 @@ function campOneFightSet(id, v) { // a switch, through the N panel's setter (so 
 }
 function campOneFightKey(s, e) {
   const C = s && s.camp; if (!C || !C.onefight || C.onefight.game || !e || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
+  if (typeof campSparksKey === 'function' && campSparksKey(s, e)) return true; // SPARKS (src/campsparksdraw.js): Enter on the seven waves' end screen
   const K = CAMPOFD.keys, c = e.code, say = t => { if (typeof toast === 'function') toast(s, t, '#ffd37a'); return true; };
   if (c === K.bare) { campOneFightSet('ofwing', false); campOneFightSet('ofcruiser', false); campOneFightSet('ofdrones', false); return say('One fight: bare. You and the raiders.'); }
   if (c === K.tail) { const v = campOneFightSet('oftail', !campFlag('oftail')); return say(v ? 'On his tail: a shot up the tail does 3 times. Head-on it glances.' : 'On his tail: off. Every hit counts the same.'); }
@@ -64,6 +65,7 @@ function campOneFightStripText(C) {
   if (run) L.push(run.replace(/^ +/, ''));
   L.push(cap(K.bare) + ' bare  ' + cap(K.wing) + ' wingmen ' + on(S.wing) + '  ' + cap(K.cruiser) + ' cruiser ' + on(S.cruiser) + '  ' + cap(K.drones) + ' drones ' + on(S.drones) + '  ' + cap(K.vance) + ' Vance ' + on(S.vance) + '  N more');
   L.push(cap(K.tail) + ' on his tail ' + on(S.tailOn) + (S.tailOn ? '   tail kills ' + S.tails + ' (+' + CAMPOF.tail.score + ' each)' + (S.onTail ? '   ONE ON YOURS' : '') : '')); // (its own line: the keys' line is at its 72 letters)
+  const spl = typeof campSparksStripLine === 'function' ? campSparksStripLine(C) : ''; if (spl) L.splice(1, 0, spl); // SPARKS (src/campsparksdraw.js): its own line under the first; none with the switch off
   return L.join('\n');
 }
 // THE CAMERA row (CAMPOF.cam.mode): 0 centred (the game's own: nothing is touched), 1 soft (the game's follow of before 20 Dec: CAMPFEEL.center is put off while the row says so), 2 lead (centred ahead of his nose).
@@ -205,7 +207,7 @@ campJuicePart({
     } else Q.flame = null;
     const GL = tailOn ? Q.glance : null, glOn = !!GL && now - GL.t0 < TL.glanceMs;
     if (glOn || s.ofGlance) { s.ofGlance = campOneFightText(s, s.ofGlance, 0, 0, TL.glance.size, TL.glance.hex, false); if (s.ofGlance) { if (glOn) { const u = C.by && C.by[GL.id], zm = cam && cam.zoom > 0 ? cam.zoom : 1, want = uiText('camp.of.glance'); if (s.ofGlance.text !== want) s.ofGlance.setText(want); if (typeof s.ofGlance.setOrigin === 'function') s.ofGlance.setOrigin(0.5); s.ofGlance.setScale(1 / zm); s.ofGlance.setPosition(u && u.hp > 0 ? u.x : GL.x, (u && u.hp > 0 ? u.y : GL.y) - ((u && u.r) || 6) - TL.glance.up / zm); } s.ofGlance.setVisible(glOn); } }
-    const foe = tailOn && me && O.onTail ? C.by[O.onTail] : null, warn = !!(foe && foe.hp > 0);
+    const foe = tailOn && me && O.onTail ? C.by[O.onTail] : null, warn = false; // cinema (27 Dec 2026): the "ON YOUR TAIL" warning and its brake-key chip no longer draw on screen (too much visual noise, Troy, M1.1); O.onTail tracking and the tail rule are untouched — only this on-screen text is suppressed (was: !!(foe && foe.hp > 0))
     if (warn || s.ofWarn) { s.ofWarn = campOneFightText(s, s.ofWarn, W / 2, TL.warn.y, TL.warn.size, TL.warn.hex, true); if (s.ofWarn) { if (warn) { const want = campOneFightWarnText(); if (s.ofWarn.text !== want) { s.ofWarn.setText(want); if (typeof s.ofWarn.setFontStyle === 'function') s.ofWarn.setFontStyle('bold'); if (typeof s.ofWarn.setStroke === 'function') s.ofWarn.setStroke('#1a0d00', 5); } s.ofWarn.setAlpha && s.ofWarn.setAlpha(0.7 + 0.3 * Math.sin(now * 0.02)); if (typeof s.ofWarn.setOrigin === 'function') s.ofWarn.setOrigin(0.5); } s.ofWarn.setVisible(warn); } }
     if (warn || s.ofWarnKey) { // the brake key's cap, as a chip beside the words: dark on amber
       if (!s.ofWarnKey && s.add && typeof s.add.text === 'function') { s.ofWarnKey = s.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: TL.warn.size + 'px', fontStyle: 'bold', color: '#1a0d00', backgroundColor: TL.warn.hex, padding: { x: 9, y: 2 } }).setDepth(60).setScrollFactor(0); }
@@ -228,6 +230,7 @@ campJuicePart({
       const p = Q.pops[i], K = CAMPOFD.kill, age = now - p.t0; if (!(age >= 0) || age >= K.ms) { Q.pops.splice(i, 1); continue; }
       const small = p.k > 0 && p.k < 1; // (a small pop: the pulses coming back, on his own fighter: the ring only, in the volley's pale blue)
       if (small) { const q = age / K.ms, e = 1 - Math.pow(1 - q, 3); g.lineStyle(3 * (1 - q) * z + 1, 0x9fe9ff, 0.9 * (1 - q)); g.strokeCircle(p.x, p.y, (K.r[0] + (K.r[1] - K.r[0]) * e) * p.k * z); continue; }
+      if (typeof cineFxPop === 'function' && cineFxPop(s, g, p.x, p.y, age, K, z)) continue; /* the cinematic look (src/cinefxdraw.js): the pop of his kill as a soft flash and a thin ring; the freeze, the kick and the thump are untouched */
       if (age < K.stop) { g.fillStyle(0xffffff, 0.95); g.fillCircle(p.x, p.y, K.disc * z); continue; }
       const q = (age - K.stop) / (K.ms - K.stop), e = 1 - Math.pow(1 - q, 3), r = (K.r[0] + (K.r[1] - K.r[0]) * e) * z;
       g.lineStyle(4 * (1 - q) * z + 1, 0xffe9b0, 0.9 * (1 - q)); g.strokeCircle(p.x, p.y, r);

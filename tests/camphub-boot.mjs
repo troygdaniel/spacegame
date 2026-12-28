@@ -1,4 +1,5 @@
 // not in the smoke: a boot of the Campaign's ready room (the hub), run by hand (one Chrome, muted, through the test lock; card space-game-campaign-hub)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The rules are in tests/camphub.mjs (the model) and tests/camphubscene.mjs (the scene on a stand-in). This boots the real game and does what Troy does: the title's K opens the room, he reads the four rows
 // with the digits, opens the missions and the refit with Enter (the overlay at the top of the screen), buys at the refit, launches with L, and a won mission comes back to the room (card space-game-ready-room-simple).
 //   node tests/camphub-boot.mjs

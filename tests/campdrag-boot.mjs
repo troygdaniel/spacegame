@@ -1,4 +1,5 @@
 // not in the smoke: dragging the view in the real game (one Chrome, muted, through the test lock; card space-game-drag-view)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // It boots mission 1.1 and, with real mouse events, drags the flight view and the Tab map: the camera lets go of the cruiser and moves by the hand over the zoom, stays while the battle goes on, shows the RECENTRE
 // mark, zooms about the pointer, and comes back by a click on the mark, Q and a flying key held; a click without a drag still works on the map. Pictures go to HUNT_SHOTS.
 //   node tests/campdrag-boot.mjs [--level 1] [--mission 1]        pictures go to HUNT_SHOTS (default ~/dev/spacegame-night/shots/drag-*.png), never into the repository

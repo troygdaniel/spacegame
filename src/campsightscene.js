@@ -5,9 +5,9 @@
 // The scene (src/campaignscene.js) calls campSightSync(scene) every frame. Nothing here decides anything; the graphics and the texts are kept in scene.hud (a scene that starts again has a new one: the
 // objects of the old scene are destroyed with it). The goal's own arrow (src/campnav.js) is amber; these are red like the hostiles' dots.
 const CAMP_SIGHT = {
-  color: 0xff4d6d, text: '#ff9aae', font: 12,                 // the arrow of a hostile group (the hostiles' colour on the map), and the label
+  color: 0xff4d6d, text: '#ff9aae', font: 7,                  // the arrow of a hostile group (the hostiles' colour on the map), and the label. font was 12 (cinema, 27 Dec 2026): the hostile-group labels at the screen edge ("4 Skiffs, 2 Cutters 410 km") were too big — Troy nearly cut them. Shrunk to a very compact 7 px (~40% smaller) with a smaller arrow and tighter gap below
   friend: { color: 0xffb454, text: '#ffd37a' },               // the arrow of a ship you protect that is in trouble: the convoy's amber on the map
-  tri: 11, depth: 62, gap: 12                                 // the triangle's size, the depth (over the far marks, 60), and the clear space between the arrow and the near edge of its label (px)
+  tri: 7, depth: 62, gap: 7                                   // the triangle's size (was 11), the depth (over the far marks, 60), and the clear space between the arrow and the near edge of its label (px, was 12)
 };
 function campSightSync(scene) {
   const C = scene.camp, cam = scene.cameras && scene.cameras.main, K = CAMP_SIGHT; if (!C || !scene.hud || !cam || typeof campSightArrows !== 'function') return;

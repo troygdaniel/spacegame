@@ -119,7 +119,8 @@ function campPageHudGoal(C) {
   const objs = C.L && C.L.objectives && typeof campObjectives === 'function' ? campObjectives(C) : null, o = objs ? objs.find(x => !x.done) : null, i = full.indexOf(': ');
   const label = i > 0 ? full.slice(0, i) : full.replace(/\.$/, ''), value = i > 0 ? full.slice(i + 2).split(/\.\s/)[0].replace(/\.$/, '').replace(/ of /, ' / ') : '', need = o && o.need >= 1 && value ? o.need : 0; // a meter when the objective is counted (it has a value to show)
   const clamp = x => Math.max(0, Math.min(1, x)); // ghost: the ore aboard toward a sale, as a faint fill after the ore sold (card space-game-12-goal-sold-aboard); null for every other goal
-  return { label, value, frac: need ? clamp(o.got / need) : null, ghost: need && o.aboard > 0 ? clamp((o.got + o.aboard) / need) : null, tone: o && (o.type === 'ore' || o.type === 'cashin') ? 'ore' : 'good' };
+  const g = { label, value, frac: need ? clamp(o.got / need) : null, ghost: need && o.aboard > 0 ? clamp((o.got + o.aboard) / need) : null, tone: o && (o.type === 'ore' || o.type === 'cashin') ? 'ore' : 'good' };
+  return typeof campQuietGoal === 'function' ? campQuietGoal(C, g) : g; // THE QUIET SCREEN (src/campquiet.js, CAMP.flags.quiet and qgoal): in the lean Missions 1.1 and 1.2 the box says what to do now; anywhere else, and with the switch off, g itself
 }
 // the stock (landing 2): the ore as a meter, the missiles as one pip each with the reload key's chip (the key table's). The credits are not shown in flight
 // the build under way (card space-game-page-hud-reload-progress; Troy, 25 Nov 2026): how far the missile being built is, 0 to 1 (C.reloadAt is when it is done, the build time is campReload(C), CAMP.missile.reload: nothing typed here; src/campmissilebuild.js), 0 when none is building. The next empty pip fills with it and turns solid when it lands; queued (C.queued) is the builds waiting behind it, shown as +N to the right of the pips. What R does, its cost and its time are not touched
@@ -320,7 +321,8 @@ function campPageHudCruiserEdge(C, view) {
   if (!view || !C || !C.carrier || !(C.carrier.hp > 0) || typeof campCockpitFlown !== 'function' || typeof campEdgeOffscreen !== 'function' || typeof campNavEdge !== 'function') return null;
   const f = campCockpitFlown(C), c = C.carrier; if (!f || f === c) return null;
   const W_ = campPageW(), H_ = campPageH(), z = view.zoom > 0 ? view.zoom : 1, sx = (c.x - view.x - W_ / 2) * z + W_ / 2, sy = (c.y - view.y - H_ / 2) * z + H_ / 2;
-  if (!campEdgeOffscreen(sx, sy, W_, H_, !!(view.was && view.was.carrier))) return null; // the pill's own rule: off the screen only (the others': campSightFriends)
+  if (!campEdgeOffscreen(sx, sy, W_, H_, !!(view.was && view.was.carrier))) return null;
+  if (typeof rvbFixOn === 'function' && rvbFixOn() && rvbFixCruiserSeen(typeof campShipMarkHull === 'function' ? campShipMarkHull(c) : 0, sx, sy, W_, H_, z)) return null; // (review B8, src/rvbfix.js: no pill while any of her hull is on the screen; the rule above asks only where her middle is) // the pill's own rule: off the screen only (the others': campSightFriends)
   const e = campNavEdge(sx - W_ / 2, sy - H_ / 2, W_, H_, CAMP.nav.arrow.margin, null); if (!e) return null;
   const km = uiText('camp.tdisp.km', { km: campNavKm(campDist(c, f)) }), name = uiText('camp.corner.chip.cruiser'), text = name + ' \u00b7 ' + km; // (the chip's word, "Cruiser": no new key)
   return Object.assign({ id: 'carrier', n: '', name, km, text, label: text, hot: false, cruiser: true, angle: e.angle, x: e.x, y: e.y, tx: sx, ty: sy }, campPageHudPillSize(text));
@@ -621,7 +623,7 @@ function campPageHudSync(s, now) {
   R.at = t;
   const r = canvas.getBoundingClientRect(), set = campPageHudSet, cam = s.cameras && s.cameras.main, gk = r.width / campPageW(), fs = gk * W * K.em, soy = typeof fillOy === 'function' ? fillOy() : 0; // the HUD sits over the canvas, the same size; the font size is a share of 1280 game px (the canvas's width, unless the flight has taken a wider window's shape: the text does not grow with the extra view); soy: where the canvas HUD's 1280 by 720 safe area starts, game px down
   set(R.root, 'display', ''); // shown again when a card closes (set 'none' while one is up)
-  set(R.root, 'left', Math.round(r.left) + 'px'); set(R.root, 'top', Math.round(r.top) + 'px'); set(R.root, 'width', Math.round(r.width) + 'px'); set(R.root, 'height', Math.round(r.height) + 'px'); set(R.root, 'fontSize', Math.round(fs * 100) / 100 + 'px');
+  set(R.root, 'left', Math.round(r.left) + 'px'); set(R.root, 'top', Math.round(r.top) + 'px'); set(R.root, 'width', Math.round(r.width) + 'px'); set(R.root, 'height', Math.round(r.height) + 'px'); set(R.root, 'fontSize', Math.round(fs * (typeof rvbTextK === 'function' ? rvbTextK() : 1) * 100) / 100 + 'px'); /* (review B3, src/rvbtext.js: the Text size choice; 1 unless it is Large or Larger) */
   const view = cam ? { x: cam.scrollX + (typeof fillHalfX === 'function' ? fillHalfX() : 0), y: cam.scrollY + (typeof fillHalfY === 'function' ? fillHalfY() : 0), zoom: cam.zoom, was: R.was || {}, pulse: s.momPulse || null, now: typeof performance !== 'undefined' ? performance.now() : 0 } : null; // was: which edge pills showed at the last look (a pill stays until its ship is well inside the screen)
   campPageHudPaint(R, campPageModel(C, view), document);
   campPageHudRowFitPaint(R, r.width, fs);

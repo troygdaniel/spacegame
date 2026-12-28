@@ -1,4 +1,5 @@
 // not in the smoke: 3.1's first minute in the real game (card space-game-b14-c20-31-first-minute; one Chrome, muted, through the test lock; the rule is pinned in plain Node by tests/campl3waves.mjs)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // 3.1 booted from a save, the cloud's test: Q then 1 (the cruiser flies to Kolga), then hands off.
 //   A  the cruiser arrives at Kolga about 12 s in (the radio says so)
 //   B  the first wave comes on arrival, not when a ring is entered: within two seconds of arriving the wave is started, a hostile is in sight, and the HOSTILES panel is lit with raiders on the page (it first lit at 72 s before)

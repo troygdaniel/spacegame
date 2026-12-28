@@ -27,6 +27,7 @@ campJuicePart({
   frame(s, dt, me, g) {
     const Q = s.juice.tracer, C = s.camp, K = CAMPJTRACER; if (!Q) return; Q.n = 0;
     if (!me || !g || !C.bullets || !C.bullets.length || campJuiceTracerAddrOff()) return;
+    if (typeof cineFxOn === 'function' && cineFxOn(s)) return; /* the cinematic look's bolt is its own streak */
     const z = campJuiceUnit(s), segs = [];
     for (let i = 0; i < C.bullets.length && segs.length < K.cap; i++) { const q = campJuiceTracerSeg(C.bullets[i], me, z); if (q) segs.push(q); }
     if (!segs.length) return;

@@ -1,4 +1,5 @@
 // smoke: adding new things from markdown: voice lines, NPCs, missions, ships
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Adding new things from markdown (card space-game-m9-add-new, docs/MODDING.md section 12): a file with an id the code does not know
 // becomes a new voice line, bar character, mission, or ship. Each case runs the real game in headless Chrome from a throwaway COPY of this
 // folder whose content.generated.js is built from a small pack made here, then reads what the game plays from. Types so far: voice, ship, mission, npc.

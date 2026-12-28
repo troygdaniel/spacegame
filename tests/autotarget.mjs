@@ -1,4 +1,5 @@
 // smoke: autotarget: the sixth part: its table, prices and stock, the save and the R switch, the aim and the lead, the reticle, in flight
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The autotarget (card space-game-cannon-autotarget, src/autotarget.js, PARTS.aim in src/data_parts.js).
 //   Part 1 runs the game's scripts in plain Node (tests/nodegame.mjs): the table, shipStat, prices and which station sells which tier, what each hull
 //   can fit, the save and a reload (the part and the R switch), the lead mathematics, and aimPick and aimAngle on a made-up scene.

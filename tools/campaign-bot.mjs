@@ -73,7 +73,7 @@ const SKILLS = { sharp: { gain: 3, thr: 0.15, noise: 0 }, steady: { gain: 2, thr
 const KEYLEASH = Number(arg('leash', 3000));                  // --leash N: with --keys, the pilots are sent only at a threat this near the cruiser (px) and called back from a chase past it (card space-game-12-keys-lose-miners)
 const OLD = process.argv.includes('--old');
 const SETS = process.argv.map((a, i) => a === '--set' ? process.argv[i + 1] : null).filter(Boolean); // --set alien.hpScale=2 --set alien.damageScale=2: change the table before the run (what-if)
-const g = nodeGame(Object.assign(process.argv.includes('--ceresfar') ? { ceresfar: 'table' } : {}, process.argv.includes('--fightfeel') ? { fightfeel: 'table' } : {}, // --fightfeel: the one-fight test's keepers in every mission, as the page has them (src/camponefight.js)
+const g = nodeGame(Object.assign(process.argv.includes('--ceresfar') ? { ceresfar: 'table' } : {}, process.argv.includes('--fightfeel') ? { fightfeel: 'table' } : {}, process.argv.includes('--sparks') ? { sparks: 'table' } : {}, /* --sparks: SPARKS as the table has them (src/campsparks.js; it needs --fightfeel) */ // --fightfeel: the one-fight test's keepers in every mission, as the page has them (src/camponefight.js)
   process.argv.includes('--hurt') ? { hurtguns: 'table', spares: 'table' } : {})); // --hurt: the hurt gun and the spare fighters as the table has them (src/camphurt.js; Troy, 20 Dec 2026), for the bots that fly a fighter (ace, m1ace, ace1) // --ceresfar: level 1 with Ceres far from Earth (src/ceresfar.js), as the page has it
 if (process.argv.includes('--m2')) g.run('CAMP.flags.m1story = true; CAMP.flags.m2story = true;'); // --m2: Mission 2 of the new story (src/m2story.js, play lane) stands where 1.2 stood; fly it with --level 1 --mission 2
 if (!process.argv.includes('--live-sizes')) g.run('campSizeAll(22, 27.5, 32);'); // the bots fly the 2 Dec sizes (the tables of the balance were made at them); --live-sizes flies the sizes in src/campsizes.js (card space-game-ship-sizes-second-cut: the balance there is not measured)
@@ -283,6 +283,7 @@ g.run(`(() => {
       caches: C.cachesGot, towers: C.ships.filter(u => u.kind === 'tower').length, waves: M.waves, idle: Math.round(M.idle), first: M.first, recalls: M.recalls,
       hitC: Object.fromEntries(Object.entries(M.hitC).map(([k, v]) => [k, Math.round(v)])), drainE: Object.fromEntries(Object.entries(M.drainE).map(([k, v]) => [k, Math.round(v * 10) / 10])), orders: Object.assign({}, C.orders), calls: ((C.call && C.call.log) || []).map(l => l.id + ':' + l.pick + ':' + l.way) };
     { const ks = Object.keys(fr); r.convHurt = ks.length ? Math.round(ks.reduce((a, k) => a + (fr[k].max - fr[k].min), 0) / ks.reduce((a, k) => a + fr[k].max, 0) * 1000) / 1000 : 0; r.convDead = C.lost | 0; }
+    if (C.onefight && C.onefight.sx) { const X = C.onefight.sx; r.six = { leads: X.leads, bombs: X.bombs, aces: X.aces, grazes: X.grazes, banked: X.banked, wing: X.wing, step: typeof campSixCapStep === 'function' ? campSixCapStep(C) : 0 }; } // THE SIX (src/campsix.js): what the run met; nothing with the sparks master off
     window.__M = null; return r;
   };
 })()`);
@@ -330,7 +331,7 @@ if (process.argv[1] && process.argv[1].endsWith('campaign-bot.mjs') && !process.
       const key = level + '.' + (m + 1); keys.push([key, level, m]); out[key] = {};
       for (const b of botList) {
         const rs = []; for (let seed = 1; seed <= SEEDS; seed++) rs.push(run(level, seed, b, SKILL, techs, MAXSEC, m));
-        if (arg('runs', false)) rs.forEach(r => console.error(`run ${key} ${b} seed ${r.seed}: ${r.result} ${r.t}s delivered ${r.delivered} convoyLost ${r.convoyLost} (${r.convoyDead || '-'}) bonus ${r.bonus || '-'}`)); // --runs: one line per run on stderr (card space-game-13-all-haulers-savable: the haulers home, one by one)
+        if (arg('runs', false)) rs.forEach(r => console.error(`run ${key} ${b} seed ${r.seed}: ${r.result} ${r.t}s delivered ${r.delivered} convoyLost ${r.convoyLost} (${r.convoyDead || '-'}) bonus ${r.bonus || '-'}${r.six ? ' six ' + JSON.stringify(r.six) : ''}`)); // --runs: one line per run on stderr (card space-game-13-all-haulers-savable: the haulers home, one by one)
         out[key][b] = summarise(rs);
       }
     }

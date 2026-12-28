@@ -1,4 +1,5 @@
 // smoke: how to travel (card space-game-travel-clarity): every star in the ship's jump range is charted at once (named, pickable, saved), the map says what a "?" is, and one line says G opens the map until a jump is made
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // How a new player finds the other places (card space-game-travel-clarity). Troy played it and found one other place on the galaxy map: a new game knew Halcyon and Kestrel, so Brass Reach and
 // The Hollow, both inside the jump range, were "?" dots that could not be picked, and nothing said that G opens the map. Now:
 //   part 1 (plain Node, tests/nodegame.mjs): galaxyChart() (src/galaxymap.js) puts every star within the jump range of the system you are in into G.known, once, and returns the ones it added: the starter

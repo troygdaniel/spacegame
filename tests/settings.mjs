@@ -1,4 +1,5 @@
 // smoke: the Settings screen: sound, keys with a mocked fetch, controls from the one table, content, reset; S V C P on the Title; the Pause row
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // The Settings screen (src/settings.js, src/data_controls.js; card space-game-settings-screen) with a MOCKED fetch: nothing here ever calls
 // Deepgram, OpenAI or Anthropic, so nothing is spent. Run: node tests/settings.mjs   (exit code 1 on any failure)
 // Checks: the one table of keys (its shape, and that the H page and the Ship bay's list are built from it); S, V, C and P on the title;
@@ -48,7 +49,7 @@ const canvas = (t, scene = 'Settings') => t.ev(`(() => { const out = []; const w
 // a GAP is something the old Settings screen said that the new one does not (card space-game-tests-old-screens): printed, never hidden, and it does not fail the run
 const gap = (name, ok) => console.log(ok ? '  ok   ' + name + ' (the new screen has it now)' : '  GAP  ' + name);
 const calls = t => t.ev('__calls.map(c => c.url).join(" ")');
-const open = async (t, press, key, section) => { await press(key); await t.waitFor(`game.scene.isActive('Settings') && ${SE}.section === '${section}'`, 8000, 'settings ' + section); await sleep(400); };
+const open = async (t, press, key, section) => { await t.ev("if (typeof CAMP === 'object' && CAMP.flags) CAMP.flags.smallfix = false"); /* (review A11, src/rvsmall.js: Options > Sound hides the spoken voice's rows when no key is set; this suite reads those rows on a clean profile) */ await press(key); await t.waitFor(`game.scene.isActive('Settings') && ${SE}.section === '${section}'`, 8000, 'settings ' + section); await sleep(400); };
 
 // ---- part 1: the title screen ----
 {

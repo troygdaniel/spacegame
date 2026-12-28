@@ -1,4 +1,5 @@
 // smoke: autopilot: P flies the ship to a body at local speed, stops at the dock, any key cancels, a hostile or a hit stops it, the Tab map picks
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Autopilot for local transit (src/autopilot.js, docs/UNIVERSE.md 2.2). Run: node tests/autopilot.mjs
 // The game clock is stepped by hand (cdp.mjs clock()), so the speeds and distances below are exact whatever the load on the Mac.
 // Checks: a short hop from the station to Kepler-4b (cruise refuses it: too close to the mass) arrives slow enough to land; a hop to the

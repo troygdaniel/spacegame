@@ -96,5 +96,5 @@ function m1duelRaid(C, D, f) {   // the ambush has come: no nest of boats, no gr
 }
 function m1duelSceneLines(C, sc) {
   if (!sc || sc.id !== 'ambush' || !C.m1 || !C.m1.duelRow || C.m1.m2 || C.m1.m3 || C.m1.m4 || C.m1.m5) return null;
-  const out = (sc.lines || []).filter(l => !/boats|formation/i.test(l.text || '')); return out.length ? out : null;
+  const out = (sc.lines || []).filter(l => !/boats|formation/i.test(l.text || '')); return out.length ? out : (typeof rvwordsAmbush === 'function' ? rvwordsAmbush() : null);   // (the lean 1.1: all three lines were about boats and a formation, so the scene fell back to them; it has its own three now, src/rvwords.js)
 }

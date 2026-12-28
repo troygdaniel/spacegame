@@ -1,4 +1,5 @@
 // not in the smoke: five Retries in a row leave nothing over (one Chrome, muted, through the test lock; card space-game-walkin-landing-and-loss)
+// chrome: starts a headless Chrome. Run it only when nobody is at the Mac, and with the word --chrome (the suite runner refuses it otherwise)
 // Troy: after a LOSS, Retry goes straight back in, "clean five times in a row". tests/walkland.mjs proves the simulation starts from the same state each time; this proves the SCENE does: it loses mission 1.1 on
 // purpose, presses Enter on the lose card, and after each of the five Retries counts what the scene holds (its objects, tweens, timers, labels) and looks at the battle's start. Every Retry must look like the first.
 //   node tests/walkretry-boot.mjs                 the Retry as it is with the walk-in off

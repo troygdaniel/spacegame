@@ -38,7 +38,7 @@ let ART_READY = false, ART_BAYREADY = false;
 function artMark(scene) { ART_READY = !!artImage(scene, 'cruiser'); ART_BAYREADY = !!(artImage(scene, 'bay') && artImage(scene, 'bayout') && artImage(scene, 'bayin')); return ART_READY; }
 const artShips = kind => ART_READY && kind === 'carrier';
 function artSprite(scene, u, sp) {
-  if (!artShips(u.kind) || !sp || typeof scene.texOf !== 'function') return;
+  if (!artShips(u.kind) || !sp || typeof scene.texOf !== 'function' || sp._ps === true) return; /* (_ps: she wears her painted picture, src/paintships.js) */
   const key = scene.texOf(u.kind), look = typeof campLookOf === 'function' ? campLookOf(u.kind) : { scale: 1 };
   if (sp.texture && sp.texture.key !== key) sp.setTexture(key);
   if (sp.clearTint) sp.clearTint(); if (sp.setOrigin) sp.setOrigin(0.5, 0.5); sp.setScale(look.scale * (sp._k > 1 ? sp._k : 1));

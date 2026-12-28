@@ -103,7 +103,7 @@ function campZoomPress(s, zk, repeat) {
   const mp = s.mp, R = CAMPZOOM.map;
   if (mp) { mp.zWant = zk.reset ? 1 : campMapZoomKey(mp.zWant, zk.dir, repeat, campMapZLo(mp), R.max); if (zk.reset && mp.panned && typeof campMapRecentre === 'function') { campMapRecentre(mp, CAMPMAP.frame); mp.namesZ = -1; } } // Backspace: the zoom back to the level fitted, and the map back on it (card space-game-drag-view)
   else if (zk.reset) { if (typeof campPeekZoomBack === 'function') campPeekZoomBack(s); s.viewBack = typeof campViewRecentre === 'function' && campViewRecentre(s) === true; } /* (viewBack: the press brought the view home; where Q also flies him, src/campmekeys.js, it then does only this) */ // ... and the flight view back on the cruiser. THE ZOOM IS LEFT AS HE HAS IT (Troy, 17 Dec 2026: Q for the orders snapped it back to the start zoom); one that a peek or F took is given back first
-  else CAMZOOM.want = campViewKey(CAMZOOM.want, zk.dir, repeat);
+  else { CAMZOOM.want = campViewKey(CAMZOOM.want, zk.dir, repeat); if (typeof rvbViewHand === 'function') rvbViewHand(); /* (review B7, src/rvbview.js: his own zoom keys are not slowed, and lift the fighter's floor) */ }
   return true;
 }
 // the wheel over the open map

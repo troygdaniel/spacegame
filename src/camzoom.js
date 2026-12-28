@@ -82,7 +82,7 @@ function camzoomSetup(s) {
   bg.inputEnabled = false;
   const down = p => { const w = main.getWorldPoint(p.x, p.y); p.worldX = w.x; p.worldY = w.y; };
   s.input.on('gameobjectdown', down);
-  const wheel = (p, over, dx, dy) => { if (camzoomCanWheel(s)) CAMZOOM.want = camzoomWheel(CAMZOOM.want, dy); };
+  const wheel = (p, over, dx, dy) => { if (camzoomCanWheel(s)) { CAMZOOM.want = camzoomWheel(CAMZOOM.want, dy); if (typeof rvbViewHand === 'function') rvbViewHand(); /* (review B7: his own hand is not slowed) */ } };
   const frame = () => camzoomFrame(s);
   s.input.on('wheel', wheel); s.events.on('postupdate', frame);
   s.events.once('shutdown', () => { s.input.off('wheel', wheel); s.input.off('gameobjectdown', down); s.events.off('postupdate', frame); s._cz = null; }); // the scene object is used again on the next launch
@@ -103,7 +103,7 @@ function camzoomFrame(s) {
   camzoomSort(s, c);
   c.base = camzoomBase(c, main.zoom, main.zoomEffect);
   c.cur = camzoomEase(c.cur, s.leaving || s.dead ? 1 : CAMZOOM.want, s.game.loop.delta);
-  main.setZoom(camzoomCompose(c.base, c.cur)); c.out = main.zoom;
+  main.setZoom(typeof rvbViewZoom === 'function' ? rvbViewZoom(s, c, camzoomCompose(c.base, c.cur), s.game.loop.delta) : camzoomCompose(c.base, c.cur)); c.out = main.zoom; // (review B7, src/rvbview.js: the Campaign's zoom is eased and a flown fighter's view has a floor; any other scene, or the switch off: the zoom as composed)
   const z = c.out;
   if (c.anchor) { const q = camzoomAnchorScroll(c.anchor, z); main.setScroll(camzoomPutX(q.x), camzoomPutY(q.y)); if (c.cur === CAMZOOM.want) c.anchor = null; } // a zoom about a point (src/campdrag.js): the scroll follows the zoom until it has arrived
   c.bg.setScroll(main.scrollX, main.scrollY); // the distant bodies drift as they always did, at their own size
