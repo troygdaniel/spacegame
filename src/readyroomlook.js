@@ -204,7 +204,8 @@ function rrlTick(sc, R, time) {
     if (k >= 1 && R.then) { const f = R.then; R.then = null; f(); }
   }
   const pg = typeof wpgTick === 'function' ? wpgTick(sc, R, time, open) : 0, wall = pg > 0 || (open && typeof wallPagesOn === 'function' && wallPagesOn()); // the pages on the wall screen (card space-game-pages-on-wall-screen, src/wallpages.js; ?wallpages=0: the panels over the dimmed room)
-  const a = (1 - X.go) * (open ? 0 : 1) * (1 - Math.min(1, pg * 3)), sa = a * Math.max(0, Math.min(1, (t - K.say.delay) / K.say.fade));
+  const brief = typeof campBriefIsOpen === 'function' && campBriefIsOpen(sc) === true; // the room's own briefing is up (src/scrbriefdraw.js): the room's key line and its line said are not seen through it (Troy, 27 Dec 2026)
+  const a = (1 - X.go) * (open || brief ? 0 : 1) * (1 - Math.min(1, pg * 3)), sa = a * Math.max(0, Math.min(1, (t - K.say.delay) / K.say.fade));
   if (X.say && sa !== X.sayA) { X.sayA = sa; X.say.forEach(o => o.setAlpha(sa)); }
   if (X.say && typeof openVoiceSay === 'function') { if (!X.voiced && sa > 0.2) { X.voiced = true; openVoiceSay(R.M.line); } else if (X.voiced === true && R.going) { X.voiced = 'over'; openVoiceEnd(); } }   // (its recording, as the words come up; cut when he leaves the room)
   if (R.hookBack && typeof openHookBackTick === 'function') openHookBackTick(sc, R, time, a);

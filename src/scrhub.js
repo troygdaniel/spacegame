@@ -21,7 +21,7 @@ const scrHubMsg = o => (o && o.msg && o.msg.text ? scrTextN('sm', o.msg.text, o.
 const scrHubGhost = (c, ghost) => c && ghost ? Object.assign(c, { ghost: true }) : c; // a chip drawn but not seen (visibility hidden): the unlit chips of the ready room keep the room of the lit one's Enter chip, so the row does not move as the cursor does (card space-game-screens-hub-polish-2)
 function scrReadyModel(P, H, o) { // o: { chat: the exchange's lines (scrChatN), station: the dock's name, msg: { text, ok }, oldNote: tell an older save once }
   o = o || {}; const t = campHubTarget(P, H), b = campHubBrief(P, t.level, t.i), nx = campHubNext(P), id = scrHubRowIds(H)[H.row] || '', all = campHubAll(), no = scrMissionNo(t.level, t.i);
-  const tag = uiText(t.skipped ? 'scr.hub.skippedmission' : t.replay ? 'scr.hub.replay' : 'scr.hub.next', { n: no, all }), rk = campHubRank(P);
+  const tag = uiText(t.skipped ? 'scr.hub.skippedmission' : t.replay && !t.offer ? 'scr.hub.replay' : 'scr.hub.next', { n: no, all }), rk = campHubRank(P); /* (t.offer: the room's own offer is NEXT: src/camphub.js campHubOffer) */
   const credits = Math.max(0, Math.floor(P.credits || 0)), first = campHubFlown(P) === 0; // first: the first visit, nothing flown yet (card space-game-b13-a5-a7-a8-trim, BRIEF 13 A7; Troy, 27 Nov 2026: yes): "0 of 9" and "0 credits" say nothing yet, and the pilots are on the briefing, so the room shows neither and no pilots strip
   const note = { board: first ? '' : uiText('scr.hub.notemissions', { done: campHubFlown(P), all }), refit: first && !credits ? '' : uiText('scr.hub.notecredits', { credits }), rank: rk.ranked ? rk.name : uiText('scr.hub.points', { n: rk.points }) };
   const items = ['board', 'refit', 'rank'].filter(k => scrHubRowIds(H).indexOf(k) >= 0).map(k => scrTileN([scrRowN([scrChipN(scrHubDigit(H, k)), scrTextN('t3', uiText('scr.hub.' + { board: 'missions', refit: 'refit', rank: 'rank' }[k])), note[k] ? scrTextN('sm', note[k]) : null, scrHubGhost(scrChipN('pick'), id !== k)])], { flat: true, fit: true, on: id === k, click: 'row:' + scrHubRowIds(H).indexOf(k) })); // fit: a chip is as wide as its words and never shrinks to run them over its border; the picked one carries its key (Enter) inside it, where it reads as what it opens (card space-game-screens-hub-polish: a lone Enter OPEN chip after Rank read as a fourth button)
@@ -65,12 +65,13 @@ function scrHubRankModel(P) {
 // ---- the mission pick ----
 function scrHubPickModel(P, H, o) { // o: { msg }
   o = o || {}; const sel = campHubSelectable(P), cur = H.lit === false ? null : sel[Math.max(0, Math.min(sel.length - 1, H.cur | 0))] || null, pk = H.pick, board = campHubBoard(P);
+  const up = campHubOffer(P, H); // ONE NEXT (src/camphub.js campHubOffer): the room's own offer carries the word NEXT; the first one never flown, when that is another, says so
   const levels = campHubLevels().map(level => {
     const L = board.filter(r => !r.head && r.level === level);
     return scrRowN([Object.assign(scrTextN('lab', uiText('scr.hub.levelrow', { n: level, name: CAMP.levels[level].name })), { w: 11 })].concat(L.map(r => {
-      const at = sel.findIndex(s => s.level === r.level && s.i === r.i), isCur = !!cur && cur.level === r.level && cur.i === r.i, isPick = !!pk && pk.level === r.level && pk.i === r.i;
-      const tag = r.state === 'next' ? scrTextN('lab', uiText('scr.hub.nexttag'), 'gold') : r.state === 'passed' ? scrTextN('lab', uiText('scr.hub.skipped'), 'dim') : r.state === 'done' ? scrTextN('lab', scrNum(r.score), 'gold') : null;
-      return scrTileN([scrRowN([scrTextN('t3', r.title), scrRowN([isPick ? scrTextN('lab', uiText('scr.hub.replaytag'), 'ok') : null, tag], { gap: 0.5 })], { just: 'sp' }), scrTextN('lab', uiText('camp.hub.kind.' + r.kind))], { on: isCur, dim: r.state === 'later', dash: r.state === 'passed', click: at >= 0 ? at : undefined, grow: 1 });
+      const at = sel.findIndex(s => s.level === r.level && s.i === r.i), isCur = !!cur && cur.level === r.level && cur.i === r.i, isUp = !!up && up.level === r.level && up.i === r.i, isPick = !isUp && !!pk && pk.level === r.level && pk.i === r.i;
+      const tag = r.state === 'next' ? (up ? scrTextN('lab', uiText('scr.hub.notflown'), 'dim') : scrTextN('lab', uiText('scr.hub.nexttag'), 'gold')) : r.state === 'passed' ? scrTextN('lab', uiText('scr.hub.skipped'), 'dim') : r.state === 'done' ? scrTextN('lab', scrNum(r.score), 'gold') : null;
+      return scrTileN([scrRowN([scrTextN('t3', r.title), scrRowN([isUp ? scrTextN('lab', uiText('scr.hub.nexttag'), 'gold') : isPick ? scrTextN('lab', uiText('scr.hub.replaytag'), 'ok') : null, tag], { gap: 0.5 })], { just: 'sp' }), scrTextN('lab', uiText('camp.hub.kind.' + r.kind))], { on: isCur, dim: r.state === 'later', dash: r.state === 'passed', click: at >= 0 ? at : undefined, grow: 1 });
     })), { gap: 0.7 });
   });
   const b = cur ? campHubBrief(P, cur.level, cur.i) : null, n = b ? b.bonus.length : 0, pts = typeof CAMP === 'object' ? CAMP.score.bonus : 250;

@@ -90,7 +90,7 @@ console.log('E. Z and R from a fighter');
   g.run(`__mk(); campCockpitTake(C); __away(5000, 0); C.missiles = 3; C.nextRocket = 0; const a = campSpawn(C, 'gunship', __fly().x + 300, __fly().y); a.vmax = 0; a.accel = 0; a.nextShot = 1e12; a.hp = 1e6; a.maxHp = 1e6; P.open = 'fleet'; window.__z = campPanelKey(P, C, 'KeyZ', 0);`);
   check('Z with a list open fires (a letter takes no list\'s key), and the rocket leaves the fighter', J('__z.used') === true && J('__z.ran') === true && J('__z.ok') === true && J('C.rockets.length') === 1 && J('Math.hypot(C.rockets[0].x - __fly().x, C.rockets[0].y - __fly().y)') < 30, JSON.stringify(J('__z')));
   g.run(`campPanelClose(P); C.ore = 100 + CAMP.ore.reserve; /* (100 to spend, over the shield's reserve: 17 Dec 2026) */ C.missiles = 0; window.__r = campPanelKey(P, C, 'KeyR', 5000);`);
-  check('R from a fighter queues a missile for ore: the cruiser\'s hold pays (a build is under way)', J('__r.used') === true && J('__r.ran') === true && J('__r.ok') === true && (J('C.ore') < 100 + J('CAMP.ore.reserve') || J('C.reloadAt') > 0 || J('(C.reloadQ || 0)') > 0), JSON.stringify(J('[__r, C.ore, C.reloadAt, C.reloadQ]')));
+  check('R from a fighter is no key (27 Dec 2026): nothing runs and nothing is said; the rack rebuilds by itself, and the cruiser\'s hold pays (a build starts on the next step)', J('__r.used') === false && J('__r.ran') === false && !J('__r.say') && (g.run('campMissileStep(C)'), J('C.ore') < 100 + J('CAMP.ore.reserve') && J('C.reloadAt') > 0), JSON.stringify(J('[__r, C.ore, C.reloadAt]')));
   const sc = src('src/campaignscene.js');
   check('Z and Enter with the map open do nothing (the map has the keys), from a fighter too: the same scene branch', /campKeyIs\('missile', c\) \|\| campKeyIs\('order', c\)\)\) \{ if \(campKeyIs\('missile', c\) \|\| campKeyIs\('order', c\)\) return;/.test(sc));
 }
@@ -99,7 +99,7 @@ console.log('F. the keys pages');
 {
   const rows = J('campKeysPage()').flatMap(gr => gr.rows.map(r => r.caps.join('+') + ':' + r.t));
   check('the Campaign page says, on its Enter row, that the cruiser flies there from the map (Shift: fast)', rows.some(r => /^Enter:Map: cruiser flies there; Shift: fast$/.test(r)), JSON.stringify(rows.filter(r => /Map:/.test(r))));
-  check('the new keys page\'s map row (M; it was Tab until 20 Dec 2026) says Map: Enter flies the cruiser (five words), and the Controls tab\'s word is "The cruiser flies there"', J(`scrKeysModel().groups.find(gr => gr.id === 'cruiser').rows.find(r => r.chips[0].k === 'M').t`) === 'Map: Enter flies the cruiser' && J(`uiText('scr.ctl.campaign.15')`) === 'The cruiser flies there');
+  check('the new keys page\'s map row (M; it was Tab until 20 Dec 2026) says Map: Enter flies the cruiser (five words), and the Controls tab\'s word is "The cruiser flies there"', J(`scrKeysModel().groups.find(gr => gr.id === 'cruiser').rows.find(r => r.chips[0].k === 'M').t`) === 'Map: Enter flies the cruiser' && J(`uiText('scr.ctl.campaign.14')`) === 'The cruiser flies there');
 }
 check('the game logged no error', g.errors.length === 0, g.errors.join(' | '));
 

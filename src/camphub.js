@@ -127,9 +127,15 @@ const campHubFlyable = P => campHubBoard(P).filter(r => !r.head && (r.state === 
 // the mission Launch flies: the replay picked on the board (if it can still be flown), else the next one the save says. skipped: the pick has no result yet
 function campHubTarget(P, H) {
   const pk = H && H.pick, row = pk && campHubFlyable(P).find(r => r.level === pk.level && r.i === pk.i);
+  if (row && campHubOffer(P, H)) return { level: pk.level, i: pk.i, replay: true, skipped: row.state === 'passed', offer: true }; // (below: the room's own offer is NEXT on every screen, not a replay he chose)
   if (row) return { level: pk.level, i: pk.i, replay: true, skipped: row.state === 'passed' };
   const nx = campHubNext(P); return { level: nx.level, i: nx.i, replay: false, skipped: false };
 }
+// ONE NEXT (Troy, 27 Dec 2026, after 1.2: Space opened a briefing headed REPLAY while the list said NEXT on another mission: "not sure if its the right one"). What Space or Enter opens when he
+// has chosen nothing himself is NEXT, on the room's card, the wall's tiles, the briefing's heading and the Missions list alike: the mission after the one just flown (campHubAfterFlown: the room
+// picks it as it opens), else the first one never flown (campHubNext). This answers the first: { level, i } while the pick is still the room's own, else null. It flies as a replay does (the
+// save does not move, the best score is kept); only the word differs. A mission he picks himself on the list is a REPLAY as before.
+function campHubOffer(P, H) { const pk = H && H.pick, af = pk && typeof campFeatureOn === 'function' && campFeatureOn('onenext') ? campHubAfterFlown(P) : null; /* (the switch: src/feat_onenext.js) */ return af && af.level === pk.level && af.i === pk.i ? af : null; }
 // the missions the board's cursor can stand on: the ones done, the ones skipped (they can be flown) and the next one
 const campHubSelectable = P => campHubBoard(P).filter(r => !r.head && (r.state === 'done' || r.state === 'passed' || r.state === 'next'));
 // the mission under the cursor becomes the one Launch flies: a mission done or skipped is a replay (picked), the next one is the road (nothing picked); the answer says which

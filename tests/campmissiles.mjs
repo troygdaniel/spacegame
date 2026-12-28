@@ -16,7 +16,7 @@ import { nodeGame } from './nodegame.mjs';
 
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name + (detail ? '  ' + String(detail).slice(0, 200) : '')); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 300) + ')' : ''}`); } };
-const g = nodeGame(); g.run('CAMP.missile.auto = false; CAMP.ore.reserve = 0; CAMP.ore.start = 30;'); /* this suite is about the launcher and the magazine as card space-game-missiles-cost-ore left them (a build at zero, R queues, a store of 30): the rack's own rebuild, the shield's reserve and the start of 300 (Troy, 17 Dec 2026) are switched off here and tested in tests/orelife.mjs */ g.run('CAMP.alien.hpScale = 1'); // these numbers were set when the table factor was 1; it is 1.5 since card space-game-enemies-too-easy, so the suite pins 1 (the factor itself is pinned by camptune and measured by the bots)
+const g = nodeGame(); g.run('CAMP.missile.auto = false; CAMP.ore.reserve = 0; CAMP.ore.start = 30;'); /* this suite is about the launcher and the magazine as card space-game-missiles-cost-ore left them (a build at zero, a store of 30; R queued until 27 Dec 2026): the rack's own rebuild, the shield's reserve and the start of 300 (Troy, 17 Dec 2026) are switched off here and tested in tests/orelife.mjs */ g.run('CAMP.alien.hpScale = 1'); // these numbers were set when the table factor was 1; it is 1.5 since card space-game-enemies-too-easy, so the suite pins 1 (the factor itself is pinned by camptune and measured by the bots)
 g.run('campSizeAll(22, 27.5, 32);'); // the sizes of 2 Dec 2026: the ships' sizes are live numbers now (card space-game-ship-sizes-live-tuning, 3 Dec: first cut 27, 40, 54, under tuning); this suite's numbers are the 2 Dec ones
 g.run("CAMP.bay.startOut = false"); // this suite is about the missile: the pilots begin in the bay, as the suites of the bay and the turrets do (in the game they start out beside the cruiser, at CAMP.bay.mouth, and shoot a raider that is near too: with the mouth moved onto the flat-cut hull, card space-game-ship-look-default-on, their guns took 24 of a raider's 200 hit points in four seconds and the 190 of this check was 166)
 g.run('campPowerSet(true)'); // the pips are OFF in the game (card space-game-power-removed; CAMP_POWER in src/data_controls.js): this suite is about the lists and the keys as they were, with the power list, so it switches them on. The game as it is now: tests/powerremoved.mjs
@@ -69,7 +69,7 @@ console.log('B. firing');
   check('campCheck answers the same words and changes nothing (the ship computer checks, announces, then orders)', (() => { g.run('__run(0.8)'); const a = J(`campCheck(C, 'missiles', '')`); return a.ok && a.say === 'Missile away.' && J('C.missiles') === 4 && J('C.rockets.length') === 2; })());
   g.run('__m(1); window.__gun = __foe("gunship", 1500, 0, 5000); C.missiles = 0');
   const empty = J(`__fire('')`);
-  check('an empty magazine: refused in words that say which key builds more, for ore', empty.ok === false && empty.code === 'nomissiles' && /R builds more, for ore/.test(empty.say) && J('C.rockets.length') === 0);
+  check('an empty magazine: refused in plain words that name no key (27 Dec 2026: there is none, the rack rebuilds by itself)', empty.ok === false && empty.code === 'nomissiles' && empty.say === 'The magazine is empty, pilot.' && J('C.rockets.length') === 0);
   g.run('__m(1)');
   check('the mothership named before it has come: "The mothership has not come yet."', J(`__fire('the mothership')`).code === 'nomother' && J('C.missiles') === 6);
   g.run('window.__mo = __foe("mother", 3000, 0)');
@@ -119,14 +119,14 @@ console.log('D. the magazine');
   check('three fired: three left', J('C.missiles') === 3);
   g.run('window.__o0 = C.ore; __run(60)');
   check('nothing reloads for free (card space-game-missiles-cost-ore): after a minute of play there is still no missile back, none is building and no ore is spent', J('C.missiles') === 3 && J('C.reloadAt') === 0 && J('C.ore') >= J('__o0'), J('C.missiles'));
-  g.run('C.ore = 100; campOrder(C, "reload", "", "key"); campOrder(C, "reload", "", "key"); campOrder(C, "reload", "", "key"); __run(11)');
-  check('three presses of R with ore queue three (card space-game-missile-queue: one a press), built one every 10 s: one comes back', J('C.missiles') === 4, J('C.missiles'));
+  g.run('C.ore = 100; CAMP.missile.auto = true; __run(11)'); // (the rack's own rebuild, switched on for these four checks: R and its queue went on 27 Dec 2026)
+  check('with the rebuild on and ore in the store the ship builds them by itself, one every 10 s: one comes back', J('C.missiles') === 4, J('C.missiles'));
   g.run('__run(10)');
   check('and the next 10 s another', J('C.missiles') === 5);
   g.run('__run(10)');
-  check('the rack stops at the full magazine (6) and never goes past it', J('C.missiles') === 6 && J('C.reloadAt') === 0 && J('C.queued') === 0);
+  check('the rack stops at the full magazine (6) and never goes past it', J('C.missiles') === 6 && J('C.reloadAt') === 0 && J('C.queued') === 0); g.run('CAMP.missile.auto = false');
   g.run('__fire("")');
-  check('a full magazine that fires one starts no build (it builds only at zero, or on R)', J('C.missiles') === 5 && J('C.reloadAt') === 0);
+  check('a full magazine that fires one starts no build (with the rebuild off it builds only at zero)', J('C.missiles') === 5 && J('C.reloadAt') === 0);
   check('the ore code adds with campMissileAdd: it says how many went in, up to the most the magazine holds (12)', J('campMissileAdd(C, 3)') === 3 && J('C.missiles') === 8 && J('campMissileAdd(C, 10)') === 4 && J('C.missiles') === 12 && J('campMissileAdd(C, 5)') === 0);
   g.run('__run(40)');
   check('more than the full is kept (nothing is built past 6, none taken away)', J('C.missiles') === 12);
