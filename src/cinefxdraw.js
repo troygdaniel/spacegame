@@ -270,7 +270,7 @@ const CINEFX_PART = {
       if (g && !still) { g.lineStyle(1.6 * zu, cineFxPalInt(h.own ? 'hitFoe' : 'hitOwn'), f); for (let k = 0; k < 4; k++) { const a = h.a + (cineFxHash(h.seed * 7.7 + k * 3.3) - 0.5) * 2.4, d0 = (3 + 90 * t) * zu, d1 = d0 + (4 + 9 * cineFxHash(h.seed + k)) * zu; g.lineBetween(x + Math.cos(a) * d0, y + Math.sin(a) * d0, x + Math.cos(a) * d1, y + Math.sin(a) * d1); } }
     }
     // a shot that just missed him: a soft pale streak beside him (the game's own thin line is its core)
-    const NM = s.juice.miss; if (NM && NM.streaks && !still && typeof CAMPJMISS === 'object') for (let i = 0; i < NM.streaks.length; i++) { const k = NM.streaks[i], q = (C.t - k.t0) / CAMPJMISS.streak.ms; if (!(q >= 0) || q >= 1) continue; const len = CAMPJMISS.streak.len * zu; cineFxDg(Q, F.soft, CAMPJMISS.streak.color, k.x - k.ux * len * 0.4, k.y - k.uy * len * 0.4, len * 1.1, 5 * zu, 0.55 * (1 - q), Math.atan2(k.uy, k.ux)); }
+    const NM = typeof feelMissOwns === 'function' && feelMissOwns(s) ? null /* near misses you can feel (src/feelmiss.js; switch: feelmiss): the streak is that piece's */ : s.juice.miss; if (NM && NM.streaks && !still && typeof CAMPJMISS === 'object') for (let i = 0; i < NM.streaks.length; i++) { const k = NM.streaks[i], q = (C.t - k.t0) / CAMPJMISS.streak.ms; if (!(q >= 0) || q >= 1) continue; const len = CAMPJMISS.streak.len * zu; cineFxDg(Q, F.soft, CAMPJMISS.streak.color, k.x - k.ux * len * 0.4, k.y - k.uy * len * 0.4, len * 1.1, 5 * zu, 0.55 * (1 - q), Math.atan2(k.uy, k.ux)); }
     // a spark taken: a soft gold flash on his hull and a ring that opens
     if (me && me.hp > 0) {
       const S = K.spark, hr = typeof campSparksHull === 'function' ? campSparksHull(s, me) : (me.r || 6) * 2;
