@@ -16,6 +16,7 @@ function campWingTag(C) {
 function campWingTagSync(scene) {
   const C = scene.camp, cam = scene.cameras && scene.cameras.main; if (!C || !cam || !scene.hud) return;
   const key = scene.mode === 'play' && !scene.mp ? campWingTag(C) : '', f = key ? campCockpitFlown(C) : null, sp = f && scene.sp ? scene.sp[f.id] : null;
+  if (typeof lookMarksOwns === 'function' && lookMarksOwns(scene)) { if (scene.hud.wingTag) scene.hud.wingTag.setVisible(false); return; } /* the cleaner marks (src/lookmarks.js): no word under his ship (the crew's tabs say what the wing does) */
   let t = scene.hud.wingTag; if (!key || !sp) { if (t) t.setVisible(false); return; }
   if (!t) t = scene.hud.wingTag = scene.add.text(0, 0, '', uiFont(CAMP_WINGTAG.font, CAMP_WINGTAG.color, { stroke: '#02060d', strokeThickness: 3 })).setOrigin(0.5, 0).setDepth(CAMP_WINGTAG.depth);
   const z = cam.zoom > 0 ? cam.zoom : 1, word = uiText(key);

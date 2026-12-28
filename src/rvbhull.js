@@ -27,6 +27,7 @@ if (typeof campJuicePart === 'function') campJuicePart({
     const V = s.juice.rvbhull, C = s.camp, R = s.pageHud, canvas = s.game && s.game.canvas; if (!V) return;
     const up = typeof rvbOn === 'function' && rvbOn('rvbhull') && typeof document !== 'undefined' && s.mode === 'play' && !s.mp && !s.leaving && !C.result && !!me && me.kind === 'fighter' && me.hp > 0 && !!R && !!R.root && !(R.root.style && R.root.style.display === 'none') && !!canvas && typeof canvas.getBoundingClientRect === 'function' && typeof campPageHudSet === 'function';
     if (!up) { rvbHullHide(V); return; }
+    if (typeof lookMarksOwns === 'function' && lookMarksOwns(s)) { rvbHullHide(V); return; } /* the cleaner marks (src/lookmarks.js): his brackets' posts are the gauges */
     if (V.id !== me.id) { V.S = rvbHullNew(); V.id = me.id; V.hitAt = -1e9; } // another fighter (a new one after a pod)
     const K = RVBHULL, hull = me.maxHp > 0 ? Math.max(0, Math.min(1, me.hp / me.maxHp)) : 1, sh = typeof campOwnBarsSh === 'function' ? campOwnBarsSh(C, me) : -1;
     const hit = C.t - V.hitAt < K.hitMs || (typeof me.hurtAt === 'number' && C.t - me.hurtAt < K.hitMs) || (typeof me.fshHitAt === 'number' && C.t - me.fshHitAt < K.hitMs);

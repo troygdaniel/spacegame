@@ -614,6 +614,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campPeekFrame === 'function') campPeekFrame(this, dt); // the glide out, the hold and the glide back, by time
     if (typeof wonComicSync === 'function') wonComicSync(this); // the comic page of a mission won draws while its panels land (src/woncomic.js)
     if (typeof scrCardSync === 'function') scrCardSync(this); // a card of the new look (src/scrcardsdraw.js) follows the canvas and hides under the H page and the tuning panel
+    if (typeof lookPauseSync === 'function') lookPauseSync(this); /* the pause page in the comic look (src/lookpause.js): the flight frozen into a panel, the pause card's pieces round it */
     if (typeof campPageHudSync === 'function') campPageHudSync(this, this.time.now); // the page HUD, when its switch is on (src/camppagehud.js); before the corners, which open under its panel
     if (typeof campHurtHudSync === 'function') campHurtHudSync(this); // the spares, the hurt gun's word and the wait for a new fighter, over his own bars (src/camphurthud.js)
     if (typeof campPickPaint === 'function') campPickPaint(this); // the candidate a target sub-list is on, shown in the flight view (and the zoom out to it; src/camppickdraw.js)
