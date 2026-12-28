@@ -112,7 +112,7 @@ function campBriefPaintMap(s) {
   const ring = (q, r) => campMapArcs(q.x, q.y, r, F).forEach(pts => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.strokePath(); }), whole = (q, r) => q.x - r >= F.x && q.x + r <= F.x + F.w && q.y - r >= F.y && q.y + r <= F.y + F.h;
   const one = bf.one === true, FF = one && typeof CAMPMAPPANEL === 'object' ? { fontFamily: CAMPMAPPANEL.face } : {}; // the one page's map has the Tab map's panel look (card space-game-screens-batch-fixes): the page's typeface, a thin frame, thin rings for the docks and the goal
   campBriefMapSpace(g, fit, F, Y.level);
-  if (one) g.lineStyle(1, 0x8caad2, 0.4).strokeRoundedRect(F.x + 0.5, F.y + 0.5, F.w - 1, F.h - 1, 14); else hudGlowPath(g, [[F.x, F.y], [F.x + F.w, F.y], [F.x + F.w, F.y + F.h], [F.x, F.y + F.h]], CYAN, 0.85, true, 1.25);
+  if (one && typeof briefGlassFrame === 'function' && briefGlassFrame(s, g, F)) { /* on the wall screen's glass: the board's square frame (src/briefglass.js) */ } else if (one) g.lineStyle(1, 0x8caad2, 0.4).strokeRoundedRect(F.x + 0.5, F.y + 0.5, F.w - 1, F.h - 1, 14); else hudGlowPath(g, [[F.x, F.y], [F.x + F.w, F.y], [F.x + F.w, F.y + F.h], [F.x, F.y + F.h]], CYAN, 0.85, true, 1.25);
   // the places: a disc and a name (the names are put where they touch nothing: mapPlace); the outposts wear the Tab map's green frame
   const items = [], texts = [];
   const a = X(Y.start.x, Y.start.y), b = X(Y.focus.x, Y.focus.y), R = bf.route; // the start and the mission's place: their labels are placed first, the names of the places go round them

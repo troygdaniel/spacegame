@@ -14,7 +14,6 @@ import { nodeGame, ROOT } from './nodegame.mjs';
 let failed = 0, n = 0;
 const check = (name, cond, detail = '') => { n++; if (cond) console.log('  ok   ' + name); else { failed++; console.log(`  FAIL ${name}${detail ? '  (' + String(detail).slice(0, 400) + ')' : ''}`); } };
 const g = nodeGame();
-g.run("CAMP_PANELS.panels[0].rows.find(r => r.id === 'sreload').off = 0"); // card space-game-keys7-trim: the Reload missiles row is off the Q list in the game (the R key and the rack stay); this suite is about the row, so it puts it back
 g.run('campPowerSet(true)'); // the pips are OFF in the game (card space-game-power-removed; CAMP_POWER in src/data_controls.js): this suite is about the lists and the keys as they were, with the power list, so it switches them on. The game as it is now: tests/powerremoved.mjs
 g.run('CAMP.bay.startOut = false; // this suite\'s set-up is the old start: the pilots begin in the bay (the game starts them out beside the cruiser: card space-game-keys-orders; tests/campkeysorders.mjs has the new start)');
 const J = e => JSON.parse(g.run(`JSON.stringify(${e}) ?? 'null'`));
@@ -68,8 +67,8 @@ console.log('B. a click on a row of the open list');
   const before = J('S6.camp.mends.length');
   g.run(`window.__c1 = campPanelsClick(S6, __gc.x + 120, __gc.rowY(__ri) + 6); campPanelsPaint(S6, 5100);`);
   check('a click on the Repair hull row does that row, as its digit would: the mend starts, the list closes (the order was taken)', J('__c1') === true && J('S6.camp.mends.length') === before + 1 && J('campPanelOpen(S6.pn)') === '' && J('__rowsOn(S6).length') === 0);
-  g.run(`__k2(S6, 'KeyQ', 6000); campPanelsPaint(S6, 6000); window.__gc = __geo(S6); window.__gi = __ix(S6, 'cruiser', 'sreload'); S6.camp.missiles = S6.camp.missileMax || S6.camp.missiles; window.__c2 = campPanelsClick(S6, __gc.x + 120, __gc.rowY(__gi) + 6);`);
-  check('a click on a row that is refused (Reload missiles with the rack full) answers in words and the list stays open, a refusal does not close it', J('__c2') === true && J('campPanelOpen(S6.pn)') === 'cruiser');
+  g.run(`__k2(S6, 'KeyQ', 6000); campPanelsPaint(S6, 6000); window.__gc = __geo(S6); window.__gi = __ix(S6, 'cruiser', 'srepair'); window.__c2 = campPanelsClick(S6, __gc.x + 120, __gc.rowY(__gi) + 6);`);
+  check('a click on a row that is refused (Repair hull with the hull sound; it was Reload missiles with the rack full until R went, 27 Dec 2026) answers in words and the list stays open, a refusal does not close it', J('__c2') === true && J('campPanelOpen(S6.pn)') === 'cruiser');
   check('a click on the foot of the open list is the list\'s (it is swallowed) and does nothing: no order, no page to turn', (() => { const o = J('JSON.stringify(S6.camp.orders)'); const r = J(`campPanelsClick(S6, __gc.foot.x + 40, __gc.foot.y + 10)`); return r === true && J('JSON.stringify(S6.camp.orders)') === o && J('campPanelOpen(S6.pn)') === 'cruiser'; })());
   check('a click anywhere else is not the lists\' (it is not swallowed): the map and the battle get it, and the list stays open', J(`campPanelsClick(S6, 1100, 640)`) === false && J('campPanelOpen(S6.pn)') === 'cruiser');
 }
