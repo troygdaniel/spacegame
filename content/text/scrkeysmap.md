@@ -28,9 +28,6 @@ The keys page as a show and tell (Troy, 22 Dec 2026: "looks good.. roll it into 
 | scr.keys.w.boost.2 | Shift with {enemy} or {friend} steps back one |
 | scr.keys.say.missile | Launches a homing missile at the marked enemy. |
 | scr.keys.w.missile.1 | mark the enemy, then fire it |
-| scr.keys.w.missile.2 | build another when the rack is low |
-| scr.keys.say.reload | Queues one more missile to build. Each one costs ore. |
-| scr.keys.w.reload.1 | fires what you build |
 | scr.keys.say.zoom | Minus pulls the view out to see more, equals pushes it back in. |
 | scr.keys.w.zoom.1 | centre on the marked ship, then zoom in |
 | scr.keys.say.cockpit | Takes the stick of a pilot's fighter, and hands it back. While you fly it the guns find a target near the nose by themselves. |
@@ -89,8 +86,6 @@ The keys page as a show and tell (Troy, 22 Dec 2026: "looks good.. roll it into 
 | scr.keys.d.fire | fire |
 | scr.keys.d.boost | boost |
 | scr.keys.d.missile | missile |
-| scr.keys.d.building | building |
-| scr.keys.d.onemore | one more missile |
 | scr.keys.d.zoomout | zoom out |
 | scr.keys.d.zoomin | zoom in |
 | scr.keys.d.youfly | you fly {name} |

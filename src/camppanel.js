@@ -179,11 +179,6 @@ function campPanelKey(P, C, code, now) {
     const r = campOrder(C, 'power', pw, 'key');
     res.ran = true; res.ok = !!(r && r.ok); res.say = (r && r.say) || ''; res.row = pw; return res;
   }
-  if (campKeyIs('reload', code)) { // R: queue one missile to build, for ore (card space-game-missiles-cost-ore: it is also the Q list's row Reload missiles, so the row lights as the key is pressed)
-    res.used = true; if (!C) return res;
-    const r = campOrder(C, 'reload', '', 'key');
-    res.ran = true; res.ok = !!(r && r.ok); res.say = (r && r.say) || ''; res.row = 'sreload'; if (typeof now === 'number' && P && P.lit) P.lit.sreload = now; return res;
-  }
   if (campKeyIs('missile', code)) { // Z: a homing missile at the target (card space-game-keys6-enter: it was Enter; a letter takes no list's key, so it fires with a list open too)
     if (C && typeof campZvOn === 'function' && campZvOn(C) && typeof campCockpitFlown === 'function' && campCockpitFlown(C)) { res.used = true; return res; } // a fighter's Z is the pulse volley (src/camplockon.js: tap, or hold to lock, read from the key's state each tick): no missile here; the cruiser's Z is the missile. (It stood in the Enter branch by mistake, and Enter did nothing while a fighter was flown with the volley on: fixed 7 Dec.)
     res.used = true; if (!C || campPanelHeld(P, now)) return res; // a card has just closed (campPanelHold): the press that closed it, or a second one at once, fires nothing and says nothing
@@ -243,7 +238,6 @@ const campPanelCost = (C, row, short) => {
   const k = row.cost, K = CAMP.mend; if (!k || !C || !C.carrier) return '';
   if (k === 'hull') { const q = campMendQuote(C); return q.missing <= 0.5 ? 'hull sound' : q.cost + ' ore' + (short || C.docked ? '' : ', ' + Math.max(1, Math.round(K.hullSecs * q.missing / C.carrier.maxHp)) + ' s'); }
   if (k === 'ward') { const u = typeof campWardsNear === 'function' ? campWardsNear(C)[0] : null; return u ? campWardQuote(C, u).cost + ' ore' : ''; }
-  if (k === 'missiles') { const q = campReloadPlan(C); return q.ore + ' ore' + (short ? '' : ', ' + q.n + (q.n === 1 ? ' missile' : ' missiles')); } // the rack R would build now: what it spends ('60 ore, 3 missiles', short '60 ore'; src/campmissilebuild.js)
   return '';
 };
 function campPanelState(C, row) {

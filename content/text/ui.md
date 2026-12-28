@@ -134,7 +134,7 @@ To translate, change the text column here, or copy this file to a name after ui 
 | camp.no.nowing | No ships are out. |
 | camp.no.what | I cannot do that, pilot. |
 | camp.no.nofriend | That ship is gone, pilot. |
-| camp.no.nomissiles | The magazine is empty, pilot. {keyreload} builds more, for ore. |
+| camp.no.nomissiles | The magazine is empty, pilot. |
 | camp.no.missilewait | The launcher is still cycling. |
 | camp.no.nobig | No big ship in missile range, pilot. |
 | camp.no.range | The mothership is out of missile range, pilot. |
