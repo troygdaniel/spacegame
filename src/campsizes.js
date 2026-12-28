@@ -66,6 +66,7 @@ function campSizeApply() {
     Object.keys(S.foeScale).forEach(k => { CAMP_LOOK[k].scale = S.foeScale[k] * kn * hk(k); });
   }
   if (typeof L3D === 'object' && S.land) { L3D.alt.land = r1(S.land.alt * kc); L3D.land.astern = r1(S.land.astern * kc); }
+  if (typeof sideSizeApply === 'function') sideSizeApply(); /* the drawn sizes by side (src/sidesize.js; switch: sidesize): his small craft a bit longer, the enemies' a bit shorter, the hit circles as they are */
   CAMPSIZE.ver++;
   return CAMPSIZE.ver;
 }
