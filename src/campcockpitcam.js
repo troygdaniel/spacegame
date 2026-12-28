@@ -41,6 +41,7 @@ const campCamState = s => s.camX || (s.camX = { glide: null, ring: null, g: null
 function campCamEye(s, e, sp, was) {
   const cam = s && s.cameras && s.cameras.main, C = s && s.camp; if (!cam || !C || !e || !sp || typeof cam.stopFollow !== 'function' || typeof cam.startFollow !== 'function') return false;
   if (typeof softBackHolds === 'function' && softBackHolds(s)) return true; /* the story has the camera (C.m1cam): its shot is the only writer, no glide and no ring begin (src/softback.js) */
+  if (typeof fastCamHolds === 'function' && fastCamHolds(C)) return true; /* a seen cinematic is run through fast: the view stays with his ship, no glide to the cruiser and no ring (src/fastcam.js) */
   if (typeof campCockpitOn === 'function' && !campCockpitOn()) return false;
   const X = campCamState(s), taking = !!C.cockpit && e !== C.carrier, red = campCamReduced(), prev = was && C.by ? C.by[was] : null, ringed = taking ? e : prev && prev.hp > 0 && prev !== C.carrier ? prev : null;
   if (s.panned) { s.panned = false; s.dragFly = 0; if (s._cz) s._cz.anchor = null; } // the hand's drag and a focus on another ship have the view: the ship he flies takes it back, as a take always did
