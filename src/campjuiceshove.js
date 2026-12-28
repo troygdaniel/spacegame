@@ -33,6 +33,7 @@ function campJuiceShoveTake(Q, now, e, block) {
 const campJuiceShoveNow = s => (s && s.time && typeof s.time.now === 'number' ? s.time.now : s && s.camp ? s.camp.t : 0); // the scene's own clock (it runs on while the battle's pace is slowed, and a stepped test steps it)
 function campJuiceShoveOffset(s) {
   const Q = s && s.juice && s.juice.shove, h = Q && Q.sh; if (!h || !campJuiceOn('hitshove')) return null;
+  if (typeof noShakeNudge === 'function' && noShakeNudge()) return null; /* no screen shake (src/noshake.js): a hit does not shove the view */
   const n = campJuiceShoveAt(campJuiceShoveNow(s) - h.t0); if (!(n > 0)) return null;
   const cam = s.cameras && s.cameras.main, z = cam && cam.zoom > 0 ? cam.zoom : 1, m = n * h.k * CAMPJSHOVE.px * CAMPJSHOVE.gain / z, o = Q.o;
   o.x = h.x * m; o.y = h.y * m; return o;

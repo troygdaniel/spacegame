@@ -209,6 +209,7 @@ function campMomentsBeatStep(s, S, B, dt) { // the beat's clock and its ring, on
 function campMomentsOffset(s, out) { // the follow offset now (world px, Phaser's sign: the camera aims at the ship minus it): the nudge (toward the kill, so the offset is against it), the beat's ease onto what decided the mission, and the lead another card sets
   const S = s && s.hud && s.hud.mom, lead = (s && s.camLead) || null, cam = s && s.cameras && s.cameras.main, z = cam && cam.zoom > 0 ? cam.zoom : 1, o = out || { x: 0, y: 0 }, B = s && s.beat; o.x = 0; o.y = 0;
   if (S && S.nudge && s.camp) { const n = campMomentsNudgeAt(campMomentsNow(s) - S.nudge.t0), m = n * CAMPMOM.nudge.px * CAMPMOM.nudge.gain / z; o.x = -S.nudge.x * m; o.y = -S.nudge.y * m; }
+  if (typeof noShakeNudge === 'function' && noShakeNudge()) { o.x = 0; o.y = 0; } /* no screen shake (src/noshake.js): the kill's nudge is not put on the view */
   if (B && !B.still && B.ease > 0) { o.x -= (B.x - B.ex) * B.ease; o.y -= (B.y - B.ey) * B.ease; }
   if (lead) { o.x -= lead.x || 0; o.y -= lead.y || 0; }
   const sh = typeof campJuiceShoveOffset === 'function' ? campJuiceShoveOffset(s) : null; if (sh) { o.x -= sh.x; o.y -= sh.y; } // the shove away from a hit on the fighter he flies (src/campjuiceshove.js, behind its own switch: it asks for a push, this sum is still the one writer)
