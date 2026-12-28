@@ -71,6 +71,7 @@ function campReticleSync(scene) {
   const body = (id, p, isGoal) => {
     const r = (p.r > 0 ? p.r : 60) * z, X = sx(p.x), Y = sy(p.y); if (!inside(X, Y) || r * 2 > K.bodyGone * (isGoal ? 2 : 1) * 1.5) return;
     if (!isGoal && typeof m1lookHides === 'function' && m1lookHides(scene, p)) return; // (src/m1look.js: in the first part of 1.1 the Moon's limb stands in for Luna's small disc, which is not drawn: no box round the empty place)
+    if (!isGoal && typeof placeKitHides === 'function' && placeKitHides(scene, p)) return; /* (src/placekit.js: a big painted world stands in the sky for this place's small disc, which is not drawn) */
     const s = Math.max(K.floor + 4, r * 2 + 2 * K.pad), c = isGoal ? K.color.goal : K.color.place; box({ x: X, y: Y, w: s, h: s }, c, K.alpha * (isGoal ? 1 : 0.7 * rest));
     drawn.push(id);
   };
