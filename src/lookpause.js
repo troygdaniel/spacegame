@@ -47,15 +47,22 @@ function lookPauseTag(V, card) { // the card's pieces get their names, and the r
   kids.forEach((e, i) => { const r = roles[i]; if (r === 'more') { if (!more) { more = doc.createElement('div'); more.className = 'lkp-more'; card.appendChild(more); } more.appendChild(e); } else e.classList.add('lkp-' + r); });
   card.classList.add('lkp-card'); if (V.again) card.classList.add('lkp-still'); // (the card made again while the page is up, "T again to leave": nothing slams in twice)
 }
+function lookPauseTalk(s) { // what a radio scene has on the screen over the flight: its card (the comic one, src/lookradio.js, or the band, the name, the words, the portrait), its marks, and its strip of keys shown while the game is held
+  const S = s && s.m1s, A = S && S.av, V = S && S.lk; return !S ? [] : [S.pband, S.pl1, S.pl2, S.hint, S.band, S.name, S.txt, S.mark, A && A.img, A && A.role, A && A.g, V && V.pimg, V && V.bimg, V && V.g].filter(o => !!o && o.active !== false && o._cz === 1);
+}
+function lookPauseBare(s, V, bare) { // THE FROZEN PICTURE IS THE FLIGHT ALONE: for the one frame that is copied, the radio scene's things are kept off the cameras (not changed: the trick of src/lookradio.js), and given back when it is taken.
+  if (bare) { if (!V.off) V.off = lookPauseTalk(s).map(o => { const was = o.cameraFilter; o.cameraFilter = -1; return { o, was }; }); return V.off.length; }   // (one not yet sorted onto a camera by src/camzoom.js is left in the picture)
+  (V.off || []).forEach(h => { if (h.o && h.o.active !== false && h.o.cameraFilter === -1) h.o.cameraFilter = h.was; }); V.off = null; return 0;
+}
 function lookPauseVeil(s, show) { const r = s.card && s.card[0]; if (r && typeof r.setVisible === 'function' && r.active !== false) r.setVisible(!!show); }
 function lookPauseHide(s) {
   const V = s && s.lookPause; if (!V || !V.up) return;
-  V.up = false; V.card = null; V.again = false; if (V.O) { V.O.el.style.display = 'none'; V.O.el.classList.remove('on'); }
+  lookPauseBare(s, V, false); V.up = false; V.card = null; V.again = false; if (V.O) { V.O.el.style.display = 'none'; V.O.el.classList.remove('on'); }
   lookComicClass(LOOKPAUSE.cls, false); lookPauseVeil(s, true);
 }
 function lookPauseSync(s) {
   if (!s || typeof lookComicClass !== 'function' || typeof document !== 'object' || !document || !document.body || typeof document.body.appendChild !== 'function') return false;
-  const V = s.lookPause || (s.lookPause = { up: false, card: null, again: false, O: null, on: false, dead: false, ev: false }); if (V.dead) return false;
+  const V = s.lookPause || (s.lookPause = { up: false, card: null, again: false, off: null, O: null, on: false, dead: false, ev: false }); if (V.dead) return false;
   try {
     const C = s.scrCard, el = C && C.el, shown = !!el && !!el.style && el.style.display !== 'none' && !!el.parentNode;
     if (s.mode === 'pause' && C && !V.up) V.on = typeof campFeatureOn === 'function' && campFeatureOn('lookpause'); // (the switch is asked as a pause begins)
@@ -71,9 +78,11 @@ function lookPauseSync(s) {
       const st = O.shot.style; st.left = Math.round(r.left) + 'px'; st.top = Math.round(r.top) + 'px'; st.width = Math.round(r.width) + 'px'; st.height = Math.round(r.height) + 'px';
       O.el.style.setProperty('--tx', B.tx + 'px'); O.el.style.setProperty('--ty', B.ty + 'px');
       O.pic.width = canvas.width; O.pic.height = canvas.height;
+      lookPauseBare(s, V, true);
       const take = () => { // the flight as it stands, copied once (right after a frame is drawn, while the canvas still holds it); then the page comes up and the picture shrinks into its panel
         if (!V.up) return;
         try { O.pic.getContext('2d').drawImage(canvas, 0, 0, O.pic.width, O.pic.height); } catch (e) { lookPauseHide(s); V.dead = true; return; }
+        lookPauseBare(s, V, false);
         O.el.style.display = ''; void O.el.offsetWidth; O.el.classList.add('on');
       };
       if (s.game.events && typeof s.game.events.once === 'function') s.game.events.once('postrender', take); else take();
