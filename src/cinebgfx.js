@@ -85,7 +85,8 @@ function cineBgFxClass(game) { // the pipeline's class, made once (Phaser is the
 function cineBgFxAdd(game) {
   const r = game && game.renderer, gl = r && r.gl, b = r && r.blendModes && typeof Phaser === 'object' && Phaser && Phaser.BlendModes ? r.blendModes[Phaser.BlendModes.ADD] : null;
   if (!gl || !b || !Array.isArray(b.func)) return false;
-  try { if (typeof location === 'object' && location && /[?&]trueadd=(0|off|no|false)(?:&|#|$)/i.test(String(location.search || ''))) return false; } catch (e) { /* no address: the fix stands */ }
+  // OFF UNLESS ASKED FOR (28 Dec 2026, Troy on his own Mac: with it on, the painted rocks of Mission 1.1 did not show at all; only the test browser had seen it). The address ?trueadd=1 turns it on to try.
+  try { if (!(typeof location === 'object' && location && /[?&]trueadd=(1|on|yes|true)(?:&|#|$)/i.test(String(location.search || '')))) return false; } catch (e) { return false; }
   b.func = [gl.ONE, gl.ONE, gl.ZERO, gl.ONE]; return true;
 }
 function cineBgFxCam(cam, cls) { // the camera's own instance of the pass, put on if it is not there
