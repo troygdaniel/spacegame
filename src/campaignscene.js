@@ -379,6 +379,7 @@ class Campaign extends Phaser.Scene {
   showLost(why) { if (typeof rvmusicSting === 'function') rvmusicSting('lost'); /* review A8, src/rvmusic.js */
     this.mode = 'lost'; const lines = typeof campLoseLines === 'function' ? campLoseLines(this.camp, why) : [uiText('camp.lose.' + why)]; // src/camplose.js: what happened, how far, one thing to try
     const ms = !!(this.camp && this.camp.L && this.camp.L.objectives), chat = (typeof this.chatCard === 'function' ? this.chatCard('lost', { ev: 'lost', cruiser: why === 'carrier' }) : null); // (a line of Hale's, or the ship's when she is gone, behind ?chatter=1)
+    if (typeof lostComicShow === 'function' && lostComicShow(this, why, { mission: ms, level: this.level, chat })) { this.say([lines[0]].concat(lines.slice(2))); return; } // the loss as a comic page (src/lostcomic.js; switch lostcomic): the same model, the same keys, the cause and the tip said as ever; off: the card below
     if (campNewCard(this, () => scrLostModel(this.camp, why, { mission: ms, level: this.level, chat }))) { this.say([lines[0]].concat(lines.slice(2))); return; } // the new look: the cause, two numbers, the tip with its keys as chips; the cause and the tip are said as ever
     this.showCard(ms ? uiText('camp.ui.lostmission', { title: uiText('camp.m.' + this.level + '.' + (this.camp.L.mission + 1) + '.title') }) : uiText('camp.ui.lost', { n: this.level }), lines.concat(chat ? chat.map(l => l.name + ': ' + l.text) : []), uiText(ms ? 'camp.ui.retrymission' : 'camp.ui.retry')); this.say([lines[0]].concat(lines.slice(2))); // the numbers are for reading: the cause and the tip are said
   }
@@ -613,6 +614,7 @@ class Campaign extends Phaser.Scene {
     if (typeof campSelPeek === 'function') campSelPeek(this); // a ship newly picked (a key or a click) that is off the screen starts a peek: the camera glides to it, holds, glides back; one on the screen moves nothing (src/campselzoom.js)
     if (typeof campPeekFrame === 'function') campPeekFrame(this, dt); // the glide out, the hold and the glide back, by time
     if (typeof wonComicSync === 'function') wonComicSync(this); // the comic page of a mission won draws while its panels land (src/woncomic.js)
+    if (typeof lostComicSync === 'function') lostComicSync(this); // the comic page of a mission lost draws while its panels land and its wreck burns (src/lostcomic.js)
     if (typeof scrCardSync === 'function') scrCardSync(this); // a card of the new look (src/scrcardsdraw.js) follows the canvas and hides under the H page and the tuning panel
     if (typeof lookPauseSync === 'function') lookPauseSync(this); /* the pause page in the comic look (src/lookpause.js): the flight frozen into a panel, the pause card's pieces round it */
     if (typeof campPageHudSync === 'function') campPageHudSync(this, this.time.now); // the page HUD, when its switch is on (src/camppagehud.js); before the corners, which open under its panel
@@ -782,8 +784,10 @@ class Campaign extends Phaser.Scene {
       if (!im._cinebg && typeof cineBgRock === 'function') cineBgRock(this, im, r.id, r.x); // the cinematic look: shaded and rim-lit from the sun (src/cinebg.js)
       const cut = Math.max(0, Math.min(1, 1 - r.hp / r.maxHp)), hot = now - r.cutAt < 160;
       im.setTint(hot ? 0xfff0b0 : cut > 0 ? (0xff << 16) | (Math.round(255 - 90 * cut) << 8) | Math.round(255 - 160 * cut) : 0xffffff).setRotation(r.x + (hot ? Math.sin(now / 25) * 0.04 : 0)); seenRock[r.id] = true;
+      if (typeof seeMiningRock === 'function' && seeMiningRock(this, r, im)) return; /* mining you can watch (src/seeminingdraw.js; switch seemining): a hot seam in place of the red tint and the cracks below; off: as it was */
       if (bg && cut > 0) { const n = 1 + Math.floor(cut * 4); bg.lineStyle(1.5, 0x2a1408, 0.9); for (let i = 0; i < n; i++) { const a = (parseInt(String(r.id).split('-')[1], 10) * 1.7 + i * 2.1), l = r.r * (0.5 + 0.5 * cut); bg.lineBetween(r.x + Math.cos(a) * 2, r.y + Math.sin(a) * 2, r.x + Math.cos(a) * l, r.y + Math.sin(a) * l + (i % 2 ? 3 : -3)); } } // the cracks
     });
+    if (typeof seeMiningFrame === 'function') seeMiningFrame(this, C, seenRock); // mining you can watch: the seams, the sparks, a rock just cut through splitting in two, its ore going to the ship that takes it (pictures only; before the gone rocks' pictures are taken away, because the halves are cut from them)
     Object.keys(this.rsp).forEach(id => { if (!seenRock[id]) { this.rsp[id].destroy(); delete this.rsp[id]; } });
     if (bg && this.beams) { this.beams = this.beams.filter(b => b.until > performance.now()); this.beams.forEach(b => { // a beam: a soft wide line, a bright core, a hot spot where it lands. The same for a rock and an alien
       if (typeof campWorldBeamDraw === 'function' && typeof campWorldOn === 'function' && campWorldOn()) return campWorldBeamDraw(bg, b, campWorldZoom(this)); // the world look: one thin line and a dot, pale blue at a rock, mint at an alien (src/campworldobjects.js)
@@ -833,6 +837,7 @@ class Campaign extends Phaser.Scene {
       this.msp = {}; this.reachG = this.add.graphics().setDepth(2); this.mountG = this.add.graphics().setDepth(6);
     }
     C.rockets.forEach(m => {
+      if (typeof seeMissileOwns === 'function' && seeMissileOwns(this)) return; /* missiles you can follow (src/seemissile.js; switch: seemissile): the painted missile, its flame and its smoke are that piece's picture */
       if (typeof slookRocket === 'function' && slookRocket(this, m, seen)) return; // the new ship look's dart and tail (src/shiplookfx.js, card space-game-ship-look-c-fire-trails): with the switch on it draws the missile
       const ux = Math.cos(m.rot), uy = Math.sin(m.rot);
       let r = this.msp[m.id];
