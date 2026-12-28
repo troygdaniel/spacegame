@@ -249,6 +249,7 @@ function m1camFrame(scene, ms) {
   if (St.co && e) scene.eyeId = e.id; // (the scene's own eye sync stays out of it while the camera is flown by the story)
   if (V && V.on && V.x != null && sp) {
     let O = St.co;
+    if (!O && typeof softBackBegin === 'function') softBackBegin(scene); /* a glide of the cockpit's that still runs is ended as the story takes the camera: one writer (src/softback.js) */
     if (!O) { const mid = cam.midPoint && Number.isFinite(cam.midPoint.x) ? cam.midPoint : sp; O = St.co = { obj: scene.add.rectangle(mid.x, mid.y, 2, 2, 0x000000, 0), x: mid.x, y: mid.y, z: zk ? zk.want : 1, z0: zk ? zk.want : 1, back: 0 }; St.k = 1; St.wrote = zk ? zk.want : 0; cam.startFollow(O.obj, true, 0.2, 0.2); }
     if (cam._follow !== O.obj) cam.startFollow(O.obj, true, 0.2, 0.2);
     if (zk && St.wrote > 0 && Math.abs(zk.want - St.wrote) > 1e-9) St.k = Math.max(0.1, Math.min(10, St.k * zk.want / St.wrote)); // (the wheel or - / = moved the zoom since last frame: that is HIS, kept as a share of every shot's zoom, and the same held or not)
@@ -256,6 +257,7 @@ function m1camFrame(scene, ms) {
     if (zk) { const w = Math.min(zk.max > 0 ? zk.max : 1e9, Math.max(zk.min > 0 ? zk.min : 0, O.z * St.k)); St.k = O.z > 0 ? w / O.z : 1; zk.want = St.wrote = w; }
   } else if (St.co) {
     const O = St.co;
+    if (sp && typeof softBackTake === 'function' && softBackTake(scene, cam, e, sp)) { St.k = 1; St.wrote = 0; if (zk) zk.want = O.z0; try { O.obj.destroy(); } catch (e2) { /* gone */ } St.co = null; return; } /* the view comes home by the cockpit's glide and lands on the ship: no jump on the frame the story lets go (src/softback.js) */
     if (!sp) { try { O.obj.destroy(); } catch (e2) { /* gone */ } St.co = null; St.k = 1; St.wrote = 0; if (zk) zk.want = O.z0; return; }
     St.k = 1; St.wrote = 0; O.back += dt; const k = 1 - Math.exp(-dt * M1SCENE.pan.back); O.x += (sp.x - O.x) * k; O.y += (sp.y - O.y) * k; O.z += (O.z0 - O.z) * k; O.obj.setPosition(O.x, O.y); if (zk) zk.want = O.z;
     if (Math.hypot(sp.x - O.x, sp.y - O.y) < 140 || O.back > 1.5) { cam.startFollow(sp, true, 0.12, 0.12); if (zk) zk.want = O.z0; try { O.obj.destroy(); } catch (e2) { /* gone */ } St.co = null; }
