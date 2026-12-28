@@ -244,7 +244,7 @@ function m1sceneState(scene) { let w = M1SCENE.st; if (!w) w = M1SCENE.st = new 
 // THE CAMERA: the story's C.m1cam { on, x, y, z, pan } (the shot it wants now); the camera is made to follow a point that glides there (pan: how fast, per second) while the zoom eases to z, and glides back to the ship he flies when it is cleared
 function m1camFrame(scene, ms) {
   const C = scene && scene.camp, cam = scene && scene.cameras && scene.cameras.main; if (!C || !cam || typeof cam.startFollow !== 'function' || !scene.add || !scene.add.rectangle) return;
-  const St = m1sceneState(scene), V = C.m1cam, dt = Math.max(0, Math.min(100, +ms || 0)) / 1000, zk = typeof CAMZOOM === 'object' ? CAMZOOM : null;
+  const St = m1sceneState(scene), V = (typeof fastCamView === 'function' && fastCamView(scene, C)) || C.m1cam /* (a seen cinematic run through fast: one soft move with his ship, not its shots, src/fastcam.js) */, dt = Math.max(0, Math.min(100, +ms || 0)) / 1000, zk = typeof CAMZOOM === 'object' ? CAMZOOM : null;
   const e = typeof campEye === 'function' ? campEye(C) : null, sp = e && scene.sp ? scene.sp[e.id] : null;
   if (St.co && e) scene.eyeId = e.id; // (the scene's own eye sync stays out of it while the camera is flown by the story)
   if (V && V.on && V.x != null && sp) {

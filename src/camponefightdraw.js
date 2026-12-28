@@ -155,7 +155,7 @@ campJuicePart({
     if (typeof CAMZOOM === 'object') {
       const want = campOneFightFlag('ofcam', C) && !!me && !(O.game && s.mode !== 'play');
       if (want && Q.cam == null) { Q.cam = CAMZOOM.want; const z = O.game && typeof campZoomStart === 'function' ? campZoomStart() * CAMPOF.game.camK : CAMPOF.cam.zoom; CAMZOOM.want = typeof camzoomClamp === 'function' ? camzoomClamp(z) : z; } // (a campaign mission: the same piece of space on screen as the test's 1.2 shows, about 970 px across: camK times the mission's own start zoom, whose scale is another)
-      else if ((!campOneFightFlag('ofcam', C) || (O.game && !me)) && Q.cam != null) { CAMZOOM.want = Q.cam; Q.cam = null; } // (in a campaign mission the view is given back when he leaves the fighter)
+      else if ((!campOneFightFlag('ofcam', C) || (O.game && !me && !(typeof fastCamHolds === 'function' && fastCamHolds(C)) /* (a seen cinematic run through fast: the tight view is kept, src/fastcam.js) */)) && Q.cam != null) { CAMZOOM.want = Q.cam; Q.cam = null; } // (in a campaign mission the view is given back when he leaves the fighter)
     }
     if (typeof CAMZOOM === 'object' && !O.game) { // (a campaign mission holds its view in src/campzoom.js, from her own length) THE CRUISER BIGGER: the game's view is worked out from her length, so a longer cruiser zoomed the whole fight in (seen in Chrome, 26 Dec: 1.5 became 2.9 and she was off the screen). The view is held where it was: his zoom is taken down by as much as she grew, and given back when she is her own size again
       const B = CAMPOF.bigcar, k = B.was != null && CAMP.size.carrier.len > 0 ? B.was / CAMP.size.carrier.len : 1; if ((Q.camK || 1) !== k) { CAMZOOM.want = CAMZOOM.want / (Q.camK || 1) * k; Q.camK = k; } }
