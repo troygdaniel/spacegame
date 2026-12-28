@@ -1,0 +1,49 @@
+/* ALERTS AND POINTERS IN THE COMIC LOOK (look mock 20; src/lookalerts.js): every rule is under html.lookalerts, the class that script puts on <html> while its switch is on.
+   Off: no rule here applies. No image, no font file, no filter; the light under an arrow is a gradient, its beat an opacity. Colours: the comic kit's (src/lookcomic.js). */
+/* ---- the crew rail: round faces at rest (the tiles as they were when the mouse comes near: .crt-open) ---- */
+html.lookalerts .crt-crew:not(.crt-open) .crt-tile { background: none; border-color: transparent; box-shadow: none; animation: none; overflow: visible; padding-left: .6em; gap: 1.1em; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-edge, html.lookalerts .crt-crew:not(.crt-open) .crt-stt, html.lookalerts .crt-crew:not(.crt-open) .crt-sub, html.lookalerts .crt-crew:not(.crt-open) .crt-mini { display: none; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-pic { --d: 8.4em; width: var(--d); height: var(--d); flex: none; border-radius: 50%; overflow: hidden; background: var(--c); box-shadow: 0 0 0 3px #0d0d10, 0 0 0 5.5px var(--c); }
+html.lookalerts .crt-crew.crt-compact:not(.crt-open) .crt-pic { --d: 4.5em; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-face { width: 108%; margin: 0 -4%; border: 0; border-radius: 0; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-tile.sel .crt-pic { box-shadow: 0 0 0 3px #0d0d10, 0 0 0 6px #fff; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-tile.fire .crt-pic { box-shadow: 0 0 0 3px #0d0d10, 0 0 0 6px #ff6fa8; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-tile.tgt { outline: none; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-tile.tgt .crt-pic { outline: 2px dashed #7fe3a1; outline-offset: 7px; }
+/* the badge: what the pilot is at, in one sign */
+html.lookalerts .crt-crew:not(.crt-open) .crt-tile::after { content: '\26E8'; position: absolute; left: 6.4em; top: 6em; width: 1.9em; height: 1.9em; box-sizing: border-box; display: grid; place-items: center; border-radius: 50%;
+  background: #ffe45c; border: 2px solid #0d0d10; color: #0d0d10; font: 900 1.25em/1 system-ui, sans-serif; pointer-events: none; }
+html.lookalerts .crt-crew.crt-compact:not(.crt-open) .crt-tile::after { left: 3.5em; top: 3.1em; font-size: 1em; width: 1.75em; height: 1.75em; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-tile.crt-hale::after { content: '\2605'; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-tile.hurt::after { content: '!'; background: #ffbe6e; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-tile.fire::after { content: '!'; background: #ff6fa8; }
+/* his own name: a yellow caption beside his face; the others' names come with their tiles */
+html.lookalerts .crt-crew:not(.crt-open) .crt-tile:not(.crt-hale) .crt-info { display: none; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-hale .crt-info { flex: none; align-self: flex-start; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-hale .crt-nm { font: italic 800 1.2em/1.2 "Chalkboard SE", "Comic Sans MS", "Marker Felt", "Chalkboard", cursive; color: #111; filter: none; letter-spacing: 0; background: #ffe45c; border: 2px solid #0d0d10;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, .5); padding: .1em .5em; rotate: -2.3deg; white-space: nowrap; overflow: visible; }
+html.lookalerts .crt-crew:not(.crt-open) .crt-qn { right: auto; left: .1em; bottom: .1em; opacity: 1; text-shadow: 0 0 3px #000, 0 1px 2px #000; } /* the quiet screen's digit (src/campquiet.css): at the face, not out where the tile's corner was */
+/* ---- the pointers at the screen's edge: painted arrows ---- */
+html.lookalerts .ph-edge { background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-weight: 700; color: #ff6fa8; text-shadow: 0 0 4px rgba(0, 0, 0, .9), 0 1px 2px #000; gap: .7em; overflow: visible; max-width: none; }
+html.lookalerts .ph-fedge, html.lookalerts .ph-fedge.hot { background: none; border-color: transparent; color: #ffbe6e; }
+html.lookalerts .ph-edge .ph-edgeic { position: relative; width: 2.3em; height: 2.3em; flex: none; display: grid; place-items: center; }
+html.lookalerts .ph-edge .ph-edgeic::before { content: ''; position: absolute; inset: -.9em; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 111, 168, .5), rgba(255, 111, 168, 0)); opacity: .6; }
+html.lookalerts .ph-fedge .ph-edgeic::before { background: radial-gradient(closest-side, rgba(255, 190, 110, .5), rgba(255, 190, 110, 0)); }
+html.lookalerts .ph-edge .ph-edgeic svg { position: relative; width: 100%; height: 100%; overflow: visible; fill: #ff6fa8; }
+html.lookalerts .ph-fedge .ph-edgeic svg { fill: #ffbe6e; }
+html.lookalerts .ph-edge .ph-edgeic svg path { stroke: #0d0d10; stroke-width: 1; stroke-linejoin: round; paint-order: stroke; }
+html.lookalerts .ph-fedge .ph-fnum { background: #ffe45c; color: #0d0d10; border: 2px solid #0d0d10; text-shadow: none; }
+html.lookalerts .ph-fedge.hot .ph-edgeic::before { opacity: 1; }
+@keyframes lk-beat { 0%, 100% { opacity: .45; } 50% { opacity: .85; } }
+/* ---- an alert: the pink burst ---- */
+html.lookalerts .ph-radio.lk-hot .ph-rad { display: none !important; }
+html.lookalerts .ph-radio.lk-hot { background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; } /* (no empty plate where the line was) */
+.lk-alert { position: absolute; top: 50%; left: 13.4%; width: 15em; height: 7.5em; margin: -3.75em 0 0 -7.5em; display: grid; place-items: center; pointer-events: none; }
+.lk-alert[data-side="r"] { left: 86.6%; }
+.lk-alert canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lk-alert-t { position: relative; max-width: 64%; font: italic 900 .92em/1.15 "Chalkboard SE", "Comic Sans MS", "Marker Felt", "Chalkboard", cursive; color: #fff; text-align: center; white-space: pre-line; text-shadow: 0 1px 0 rgba(13, 13, 16, .55); }
+@keyframes lk-slam { from { scale: 1.3; } to { scale: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  html.lookalerts .ph-edge .ph-edgeic::before { animation: lk-beat 1.8s ease-in-out infinite; }
+  .lk-alert.on { animation: lk-slam .18s ease-out both; }
+}
